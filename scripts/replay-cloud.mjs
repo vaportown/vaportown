@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from 'node:assert/strict';
+import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES } from '../apps/web/src/data/plan-features.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -65,7 +66,13 @@ try {
         checkoutCalls++;
         requestedPlan = route.request().postDataJSON().plan;
         if (goal === 'billing-recovery' && checkoutCalls === 1) return respond({ ok: false, error: { code: 'STRIPE_ERROR', message: 'Checkout is temporarily unavailable. Please try again.' } }, 503);
-        active = !booking; return respond({ ok: true, trial: true, url: `${base}/account?checkout=success` });
+        // Eligibility can change between presenting the offer and checking out.
+        // The two declined trials must leave both screens on their original URL.
+        if (goal === 'billing-recovery' && checkoutCalls <= 3) {
+          return respond({ ok: true, trial: false, url: `${base}/account?checkout=unexpected` });
+        }
+        active = !booking;
+        return respond({ ok: true, trial: goal !== 'billing-recovery', url: `${base}/account?checkout=success` });
       case '/api/devices': return respond({ devices });
       case '/api/devices/fixture-phone': devices = []; return respond({ ok: true, id: 'fixture-phone' });
       case '/api/device/approve': {
@@ -92,6 +99,19 @@ try {
     await cta().waitFor();
     await page.getByText('$10/month', { exact: true }).waitFor();
     const rect = await cta().boundingBox(); assert.ok(rect && rect.y + rect.height <= 844, 'The subscription action must be visible in the initial phone viewport.');
+    await page.getByText(CLI_TERMS, { exact: true }).waitFor();
+    const features = page.locator('.plan-features');
+    assert.equal(await features.count(), 2);
+    for (const { title, detail } of PRO_FEATURES) {
+      const row = features.first().getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) });
+      assert.ok((await row.innerText()).includes(detail), title);
+    }
+    const local = await features.last().getByRole('listitem').allTextContents();
+    assert.equal(local.length, FREE_FEATURES.length);
+    for (const [i, line] of FREE_FEATURES.entries()) {
+      // ShortcutText draws the shortcut with keycaps.
+      for (const part of line.split('⌘⇧V')) assert.ok(local[i].includes(part), line);
+    }
     await shot('01-pricing.png');
     await cta().click(); await page.getByLabel('Email Address').fill(user.email);
     await button('Send sign-in link').click();
@@ -104,9 +124,34 @@ try {
     await page.goto(`${base}/pricing?checkout=canceled`);
     await page.getByText(/canceled\. No charge was made/).waitFor(); await shot('01-checkout-canceled.png');
     await cta().click(); await page.getByText('Checkout is temporarily unavailable. Please try again.', { exact: true }).waitFor();
-    await shot('02-checkout-error.png'); await cta().click();
+    await shot('02-checkout-error.png');
+    const declinedTrial = async (attempt, next, image) => {
+      const url = page.url();
+      await cta().click();
+      await page.getByText('This checkout has no free trial. Choose the plan again to continue at the listed price.', { exact: true }).waitFor();
+      await button(next).waitFor();
+      assert.equal(await cta().count(), 0);
+      await shot(image);
+      assert.equal(checkoutCalls, attempt);
+      assert.equal(page.url(), url);
+      assert.equal(active, false);
+    };
+    await declinedTrial(2, 'Start Vapor Pro', '03-pricing-no-trial.png');
+    await page.goto(`${base}/account`);
+    await declinedTrial(3, 'Upgrade to Vapor Pro', '04-billing-no-trial.png');
+    await button('Upgrade to Vapor Pro').click();
     await page.waitForURL('**/account?checkout=success'); await activated();
-    assert.equal(checkoutCalls, 2); await shot('03-checkout-recovered.png');
+    assert.equal(checkoutCalls, 4); await shot('05-checkout-recovered.png');
+    // Open and dismiss the confirmation with the synthetic subscription intact.
+    await button('Delete my Vapor account').click();
+    await page.getByText(/Vapor requests cancellation of the Pro subscriptions it finds/).waitFor();
+    await page.getByRole('link', { name: 'Read about deletion and refunds' }).waitFor();
+    assert.equal(await button('Delete account').isDisabled(), true);
+    await button('Keep my account').click();
+    await button('Delete my Vapor account').waitFor();
+    assert.equal(await page.locator('#delete-confirm').count(), 0);
+    assert.equal(checkoutCalls, 4);
+    assert.equal(active, true);
   } else if (booking) {
     await page.goto(`${base}/account`);
     await page.getByText('$10/month or $96/year', { exact: true }).waitFor();

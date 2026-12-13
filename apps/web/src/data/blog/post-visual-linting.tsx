@@ -66,7 +66,7 @@ With Python 3 installed, run a local server in that directory. Stop it with Cont
 python3 -m http.server 4183 --bind 127.0.0.1
 \`\`\`
 
-In a second terminal in the same directory, use Node.js and npm to install the versions for this example. The browser download is separate.
+In a second terminal in the same directory, use Node.js 22.18 or later and npm to install the versions for this example. The browser download is separate.
 
 \`\`\`sh
 npm install -D ${VLINT_RELEASE} playwright-core@1.65.1
@@ -161,7 +161,7 @@ A reviewer can also look at the picture. For a proposed font change, the harder 
   {
     id: "agent-and-ci-loop",
     label: "Keep the failure reproducible",
-    body: `\`vlint look\` is for inspection. It returned a successful process status on our page with three findings. For a CI job, define the relevant states and views and use \`vlint check\`. It returns a failing status for findings. Include the open menu if that’s where the issue lives. A run that stops before opening the menu can’t see it.
+    body: `\`vlint look\` is for inspection. It returned a successful process status on our page with three findings. For a CI job, define the relevant states and views and use \`vlint check\`. It returns a failing status for unaccepted findings. Include the open menu if that’s where the issue lives. A run that stops before opening the menu can’t see it.
 
 A useful review comment on this change would say “Remove the article’s bottom margin. The wrapper supplies 10 pixels already. Keep the footer full width.” The next developer has both a measurement to reproduce and a reason to preserve the part that looked unusual.
 

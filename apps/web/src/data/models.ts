@@ -159,12 +159,12 @@ const MODEL_DETAILS: Record<string, ModelDetail> = {
   "claude-team-and-enterprise-coding": {
     summary: "A team buying Claude Code needs a seat count and an estimate of extra usage. Start with the people who need access. Separate the monthly cost of the seats from any metered work, tools, and taxes.",
     rateTable: [
-      plan("Team Standard", "$25 per month", "$20 per seat per month with annual billing"),
-      plan("Team Premium", "$125 per month", "$100 per seat per month with annual billing"),
-      plan("Enterprise", "Contract", "Check the seat minimum, usage charges, and term."),
+      plan("Team Standard", "$25 per seat per month", "$20 per seat per month with annual billing"),
+      plan("Team Premium", "$125 per seat per month", "$100 per seat per month with annual billing"),
+      plan("Enterprise", "$20 per seat per month", "Annual billing requires at least 20 seats. Add usage at API rates and applicable tax."),
       api(opus, "Standard text", "API comparison for one person"),
     ],
-    sources: [anthropic, claudeApi],
+    sources: [anthropic, ["Enterprise billing", "https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan"], claudeApi],
     defaultSimulator: simulator(opus, 125),
     highlights: [
       "Four monthly Standard seats and one monthly Premium seat cost $225 before extra usage or tax.",
@@ -176,16 +176,21 @@ const MODEL_DETAILS: Record<string, ModelDetail> = {
     ],
   },
   "cursor-pro-ultra-and-business-pricing": {
-    summary: "Check the plan on your receipt. The Grok Build documentation lists Cursor Pro and Pro+ under legacy subscriptions. The table pairs those fees with individual X Subscription tiers so you can compare the monthly bill. Included usage and model access differ.",
+    summary: "Match your Cursor invoice to a legacy Grok Build plan. New customers choose a tier of The X Subscription. Compare the monthly fees below, then check included usage and third-party model charges before switching.",
     rateTable: [
       plan("Cursor Pro", "$20 monthly", "Compare Premium at $30 per month."),
       plan("Cursor Pro+", "$60 monthly", "Compare Super at $100 per month."),
       plan("Cursor Ultra", "$200 monthly", "Compare Ultra at $200 per month."),
-      plan("Teams Standard", "$40 per seat", "Compare a Premium seat at $30 per month."),
-      plan("Teams Premium", "$120 per seat", "Compare a Super seat at $100 per month."),
+      plan("Teams Standard", "$40 per seat per month", "Compare a Premium seat at $30 per month."),
+      plan("Teams Premium", "$120 per seat per month", "Compare a Super seat at $100 per month."),
       api(sonnet, "Separate API", "Illustrative alternative for the same work"),
     ],
-    sources: [["Legacy Cursor plans", "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans"], ["Grok Build pricing", "https://docs.grok.com/build/agents-window/models-and-pricing"], claudeApi],
+    sources: [
+      ["Cursor and Grok Build", "https://grok.com/news/cursor-is-now-grok-build"],
+      ["Legacy plans", "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans"],
+      ["Grok Build pricing", "https://docs.grok.com/build/agents-window/models-and-pricing"],
+      claudeApi,
+    ],
     defaultSimulator: simulator(sonnet, 20),
     highlights: [
       "Separate editor features and included models from third-party model usage. Look up the credit balance and overage terms on the plan you have.",
@@ -202,13 +207,13 @@ const MODEL_DETAILS: Record<string, ModelDetail> = {
       plan("ChatGPT Pro", "Monthly", "Pro 100, 200, and 500 cost $100, $200, and $500 respectively."),
       ...[sol, astra].flatMap((rate) => [
         api(rate, "Up to 272,000 input tokens", "Standard, 30-minute write"),
-        api({ ...rate.tier!, label: rate.label }, "Above 272,000", "Applies to the full request"),
+        api({ ...rate.tier!, label: rate.label }, "Above 272,000", "Full request, 30-minute write"),
       ]),
     ],
     sources: [["ChatGPT Pro tiers", "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"], ["GPT-6.2 Sol", "https://developers.openai.com/api/docs/models/gpt-6.2-sol"], ["GPT-6.2 Astra", "https://developers.openai.com/api/docs/models/gpt-6.2-astra"]],
     defaultSimulator: simulator(sol, 200),
     highlights: [
-      "Above the threshold, input and cache rates double. Output costs 1.5 times the base price. The calculator covers both tiers.",
+      "Above the threshold, input and cache rates double. Output costs 1.5 times the base price. Use the agent cost calculator to compare both tiers.",
       "For a 12-hour cache write on a shorter request, Sol costs $5 per million tokens and Astra costs $20.",
     ],
     faqs: [
@@ -220,17 +225,17 @@ const MODEL_DETAILS: Record<string, ModelDetail> = {
     summary: "If an Antigravity session reaches a limit, check the quota for that model. To estimate the cost of moving the same work to the Gemini API, start with the input and output tokens on completed requests.",
     rateTable: [
       plan("Google AI Pro and Ultra", "Regional pricing", "Compare the limits for Antigravity on your plan."),
-      api(carbon, "Standard text", "Cache storage and tool fees are separate."),
+      api(carbon, "Standard text", "Implicit caching only. Tool fees may apply."),
     ],
     sources: [["Google AI plans", "https://one.google.com/about/google-ai-plans/"], ["Gemini API rates", "https://ai.google.dev/gemini-api/docs/pricing"]],
     defaultSimulator: simulator(carbon, 200),
     highlights: [
       "The example compares Carbon text calls with a hypothetical $200 monthly budget. Substitute the fee on your invoice.",
-      "A call with 50,000 fresh input tokens and 2,000 output tokens costs $0.24 before any tool or storage charges.",
+      "A call with 50,000 fresh input tokens and 2,000 output tokens costs $0.24 before tool fees.",
     ],
     faqs: [
       { question: "Does a long context window imply a price increase?", answer: "A model’s capacity and its price schedule are separate. Check the specific model and billing tier you use." },
-      { question: "How should I count a cached prompt?", answer: "Use the cached portion reported by the API. Include the cost of storing the cache when it applies." },
+      { question: "How should I count a cached prompt?", answer: "Apply the cache read rate to the input tokens Gemini reports as cached. Price the rest as fresh input." },
     ],
   },
   "deepseek-coding-models-api-pricing": {
@@ -242,7 +247,7 @@ const MODEL_DETAILS: Record<string, ModelDetail> = {
     sources: [["DeepSeek API rates and UTC windows", "https://api-docs.deepseek.com/quick_start/pricing"], ["Context caching", "https://api-docs.deepseek.com/guides/kv_cache"]],
     defaultSimulator: simulator(flash, 20),
     highlights: [
-      "The simulator uses peak Flash prices and a $20 budget. A cache miss uses the fresh input rate.",
+      "Peak hours run from 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays except Chinese public holidays. The simulator uses peak Flash rates and a $20 budget.",
       "Local Claude Code, Codex, and Antigravity records can help you build a reference workload. For DeepSeek charges, use the API’s own usage report.",
     ],
     faqs: [
@@ -323,7 +328,9 @@ export function formatModelPageMarkdown(
     "",
     page.sources.map(([label, href]) => `[${label}](${href})`).join(" · "),
     "",
-    "## Plan fees and API prices in USD per million text tokens",
+    "## Plan fees and API prices",
+    "",
+    "Text rates in USD per million tokens. Plan fees use the billing period shown.",
     "",
     "| Plan or model | Fee or conditions | Fresh input | Cache write | Cache read | Output | Notes |",
     "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",

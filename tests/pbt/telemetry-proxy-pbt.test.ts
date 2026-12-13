@@ -157,7 +157,39 @@ describe("telemetry proxy sanitizer", () => {
     assert.equal(scrubText("read ~/notes.md and /etc/hosts and C:\\Users\\x"), "read [path] and [path] and [path]");
     assert.equal(scrubText("at f (https://vapor.town/assets/a.js:1:5)"), "at f (https://vapor.town/assets/a.js:1:5)");
     assert.equal(scrubText("at f (https://vapor.town/docs?q=secret)"), "at f (https://vapor.town/docs)");
+    assert.equal(scrubText("https://vapor.town/unknown/.."), "https://vapor.town/");
+    assert.equal(scrubText("https://vapor.town/unknown/%2e%2E?private"), "https://vapor.town/");
+    assert.equal(scrubText("https://vapor.town/unknown/."), "https://vapor.town/other");
     assert.equal(scrubText("ratio 1/2 ok"), "ratio 1/2 ok");
+  });
+
+  it("keeps script coordinates while reducing page addresses in error text", () => {
+    fc.assert(fc.property(
+      fc.constantFrom("vapor.town", "www.vapor.town", "vaportown.co", "www.vaportown.co"),
+      fc.stringMatching(/^[A-Za-z0-9._-]{1,40}$/),
+      fc.constantFrom("v19.", "v20/", "v100.", "v19.A=(a,b);"),
+      (host, label, version) => {
+        const site = "https://" + host;
+        const score = "/music/" + version + "example-" + label + "/A=notes?mix=private#part";
+        const stack = "at render (" + site + "/assets/player.js:7:3)";
+        const message = "Open " + site + score + "\n" + stack;
+        assert.equal(scrubText(message), "Open " + site + "/music/score\n" + stack);
+        assert.ok(!scrubText("See " + score).includes("example-"));
+        // The URL parser resolves a parent segment before route grouping.
+        assert.equal(scrubText(site + "/unknown/" + label), site + (label === ".." ? "/" : "/other"));
+      },
+    ));
+  });
+
+  it("drops CLI source file names while preserving the symbol and line", () => {
+    fc.assert(fc.property(fc.string({ maxLength: 80 }), fc.nat(), (part, lineno) => {
+      const symbol = { module: "engine", function: "run", lineno, in_app: true };
+      const frames = ["lib.rs", "crates/" + part + "/lib.rs", part].map((filename) => ({ ...symbol, filename }));
+      const list = sanitizeValue({ kind: "exception_list" }, [
+        { type: "panic", value: "panic (message withheld)", stacktrace: { frames } },
+      ]) as { stacktrace: { frames: unknown[] } }[];
+      assert.deepEqual(list[0]!.stacktrace.frames, frames.map(() => symbol));
+    }));
   });
 
   it("drops directories from stack frame modules", () => {

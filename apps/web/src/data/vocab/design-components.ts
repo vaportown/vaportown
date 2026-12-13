@@ -2091,8 +2091,8 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
       {
         finding: "image",
         status: "enforced",
-        defectLabel: "Broken avatar URL or portrait stretched more than 8% off natural ratio",
-        expectedSignal: "Set object-fit: cover and swap broken images to the initials fallback on onError.",
+        defectLabel: "A broken avatar URL or a stretch of more than 8% under object-fit: fill",
+        expectedSignal: "The stretch check skips SVG URLs and needs both content dimensions to exceed 24px. Use object-fit: cover for portraits and show initials if the image fails to load.",
       },
       {
         finding: "contrast",

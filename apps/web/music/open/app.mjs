@@ -802,7 +802,7 @@ function syncSmart(progress) {
   chip.querySelector('.smart-name').textContent = state === 'ready' ? 'Smart composer on' : state === 'loading' ? 'Smart composer ' + percent + '%' : 'Smart composer';
   chip.title = state === 'ready' ? 'Prompts are planned by a language model on your GPU. Press to turn it off and free the GPU.'
     : state === 'loading' ? 'Loading the smart composer. Press to cancel.'
-    : 'A small language model plans each track from your words, and the engine writes the notes. It downloads about 1 GB once and runs on your GPU.';
+    : 'A small language model plans each track from your words, and the engine writes the notes. The model downloads about 1 GB on first use and runs on your GPU.';
   $('smart-progress').hidden = state !== 'loading';
   $('change').hidden = !(state === 'ready' && planned() && !silent);
 }

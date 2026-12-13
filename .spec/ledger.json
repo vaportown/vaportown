@@ -1,11 +1,12 @@
 {
   "names": {
-    "account": 196,
-    "task": 108
+    "account": 186,
+    "task": 105
   },
   "verified": [
     "notification.push.no-agent-text",
     "sync.facets.relay-same",
+    "telemetry.identity.opaque-id-only",
     "vapor-pro.active.grace",
     "vapor-pro.enforce.server",
     "vapor-pro.ios.us-link-switch",

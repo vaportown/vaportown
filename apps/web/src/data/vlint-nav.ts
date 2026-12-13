@@ -18,7 +18,7 @@ export const VLINT_NAV_ITEMS: readonly VlintNavItem[] = [
     title: "Visual linter quickstart",
     searchTitle: "vlint Quickstart · Visual linter for coding agents",
     description:
-      "Install vlint in one command and lint any live web page in Chromium for CSS layout bugs, uneven gutters, and painted WCAG contrast with zero baselines.",
+      "Install vlint and Chromium to check a running app for clipped controls, uneven spacing, and low contrast without baseline screenshots.",
     path: "/vlint/docs/quickstart",
     mdPath: "/vlint/docs/quickstart.md",
   },
@@ -96,9 +96,9 @@ export const VLINT_NAV_ITEMS: readonly VlintNavItem[] = [
     slug: "recipes",
     group: "Guides",
     title: "Recipes & worked examples",
-    searchTitle: "vlint Recipes · User journeys, responsive checks, dark mode & native captures",
+    searchTitle: "vlint recipes · Map a checkout recovery journey",
     description:
-      "Copy-paste recipes for mapping and replaying user journeys, mocking SSR upstreams, checking dark mode contrast, and verifying native screenshots.",
+      "Map a checkout failure and recovery in vlint.journeys.json. Check the journey and its source files before replaying it and inspecting each image.",
     path: "/vlint/docs/recipes",
     mdPath: "/vlint/docs/recipes.md",
   },
@@ -106,9 +106,9 @@ export const VLINT_NAV_ITEMS: readonly VlintNavItem[] = [
     slug: "reference",
     group: "Reference",
     title: "CLI commands & exit codes reference",
-    searchTitle: "vlint CLI Reference · look, check, snap, diff, map, walk & doctor",
+    searchTitle: "vlint CLI reference · Commands and exit codes",
     description:
-      "Complete CLI reference for vlint: look, check, snap, diff, map, walk, and doctor commands, viewport and interaction flags, and exit codes (0, 1, 2, 3).",
+      "Choose a vlint command to inspect a page, compare an edit, replay a journey, or fail CI on findings. See what each exit code means.",
     path: "/vlint/docs/reference",
     mdPath: "/vlint/docs/reference.md",
   },

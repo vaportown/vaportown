@@ -48,7 +48,7 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
     status: "Shipping",
     tone: "live",
     summary:
-      "Run vapor claude, vapor codex, or vapor agy in Ghostty, iTerm2, tmux, or SSH to pick your least-used account, rotate in place, and claim resets.",
+      "Run vapor claude, vapor codex, or vapor agy to select a subscription at launch. At a quota limit, Claude Code and Codex can hand work to a replacement session in the same pane.",
     to: "/harness",
     cta: "Explore the CLI",
     repo: REPOS.vapor,

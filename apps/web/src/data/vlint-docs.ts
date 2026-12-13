@@ -2,6 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { VLINT_RELEASE } from "./product";
+import { VLINT_NAV_ITEMS, resolveVlintDocSlug, type VlintNavItem } from "./vlint-nav";
+
+export const VLINT_OVERVIEW = {
+  title: "Visual linting for web UI without baseline screenshots",
+  description: "Find clipped labels, overlapping controls, and low contrast on a new page. vlint measures the rendered layout and painted pixels in Chromium.",
+} as const;
 
 export interface VlintDocSection {
   readonly bullets?: readonly string[];
@@ -19,17 +25,29 @@ export interface VlintDocSection {
   };
 }
 
-export interface VlintDocPage {
+export interface VlintDocPage extends VlintNavItem {
   readonly lead: string;
-  readonly group: "Overview" | "Guides" | "Reference";
-  readonly title: string;
-  readonly searchTitle: string;
-  readonly slug: string;
-  readonly description: string;
-  readonly mdPath: string;
   readonly sections: readonly VlintDocSection[];
-  readonly path: string;
 }
+
+// Serialize the same data that the release parser reads in the site check.
+export const VLINT_SAMPLE_PROJECT = {
+  app: { command: "npm run preview -- --port {port}" },
+  views: ["desktop", "phone", "phone.dark"],
+  states: {
+    home: { url: "/" },
+    "projects-empty": {
+      url: "/projects",
+      world: { replies: { "GET /api/projects": { json: [] } } },
+      see: ["No projects yet"],
+    },
+    "billing-failed": {
+      url: "/billing",
+      world: { replies: { "GET /api/billing": { status: 503, json: { error: "unavailable" } } } },
+      see: ["Billing temporarily unavailable"],
+    },
+  },
+};
 
 export const VLINT_INSTALL = {
   npm: `npm install -D ${VLINT_RELEASE} playwright-core\nnpx playwright-core install chromium\nnpx vlint look http://127.0.0.1:3000/ --at phone`,
@@ -67,7 +85,7 @@ export const VLINT_FINDINGS_GROUPS = [
   {
     group: "Content",
     items: [
-      { kind: "image", summary: "An image failed to load or is stretched more than 8% off its natural aspect ratio." },
+      { kind: "image", summary: "An image failed to load, or object-fit: fill stretched it more than 8% from its natural aspect ratio. The stretch check skips SVG URLs and needs both content dimensions to exceed 24px." },
       { kind: "blank", summary: "Nothing is visible on the page: no text, picture, or control." },
       { kind: "document", summary: "Missing title or mobile viewport meta tag, unexpected HTTP status, or HTML served as text/plain." },
       { kind: "error-overlay", summary: "A Vite, Next.js, or webpack dev-server error overlay is visible." },
@@ -112,7 +130,7 @@ export const VLINT_COMPARISON_ROWS: readonly (readonly string[])[] = [
   [
     "Vision LLMs on screenshots",
     "No baselines",
-    "Broad aesthetic feel & hierarchy; CVPR 2026 UI-Lens: 50.04% overflow, 54.14% overlap",
+    "On balanced single-screen tests in UI-Lens (CVPR 2026), nine models averaged 50.04% accuracy on text overflow and 54.14% on container overlap.",
     "None built in; downscales tall pages & misses mid-scroll occlusion",
     "Non-deterministic prose; misses exact WCAG ratios and sub-10px drift",
   ],
@@ -139,7 +157,7 @@ export const VLINT_FAQ_ITEMS = [
   },
   {
     q: "Why not just pass screenshots to a multimodal vision LLM?",
-    a: "Vision models are useful for aesthetic feel and hierarchy, but unreliable for pixel geometry. In UI-Lens (CVPR 2026), nine multimodal models averaged 50.04% accuracy on text overflow (coin-flip odds) and 54.14% on container overlap. Screenshots also crop sideways overflow, downscale tall pages before tokenization, and miss sticky bars covering buttons mid-scroll. vlint measures Chromium's layout tree and painted pixels deterministically, then saves screenshots for human design review.",
+    a: "A screenshot can show the visual hierarchy and miss a button covered halfway through a scroll. On the balanced single-screen tests in UI-Lens (CVPR 2026), nine models averaged 50.04% accuracy on text overflow and 54.14% on container overlap. vlint measures boxes and painted pixels in Chromium and saves screenshots for design review.",
   },
   {
     q: "How does vlint avoid false positives on deliberate CSS patterns?",
@@ -155,16 +173,9 @@ export const VLINT_FAQ_ITEMS = [
   },
 ] as const;
 
-export const VLINT_DOC_PAGES: readonly VlintDocPage[] = [
+const GUIDES: readonly Pick<VlintDocPage, "slug" | "lead" | "sections">[] = [
   {
     slug: "quickstart",
-    group: "Overview",
-    title: "Visual linter quickstart",
-    searchTitle: "vlint Quickstart · Visual linter for coding agents",
-    description:
-      "Install vlint in one command and lint any live web page in Chromium for CSS layout bugs, uneven gutters, and painted WCAG contrast with zero baselines.",
-    path: "/vlint/docs/quickstart",
-    mdPath: "/vlint/docs/quickstart.md",
     lead: "Lint a live page of your running web app in headless Chromium with zero configuration and zero baseline screenshots.",
     sections: [
       {
@@ -184,7 +195,7 @@ export const VLINT_DOC_PAGES: readonly VlintDocPage[] = [
         id: "what-prints",
         heading: "What vlint look prints",
         paragraphs: [
-          "That first command prints every finding as one plain-English sentence naming the element and exact pixel or contrast delta, followed by an accessibility outline, a compact layout sketch, and paths to two saved screenshots (first screen and whole page).",
+          "vlint look prints findings, an outline, a layout sketch, and paths to the screenshots. When more than ten contrast findings share the same color pair and threshold, the text report counts the rest. Use --json for the full list. Pictures and contrast checks cover the first 12,000 pixels of a tall page.",
           "Once you want repeatable coverage across empty, error, overflow, and dark-mode states, add a vlint.config.ts file and run vlint check in CI.",
         ],
       },
@@ -192,13 +203,6 @@ export const VLINT_DOC_PAGES: readonly VlintDocPage[] = [
   },
   {
     slug: "findings",
-    group: "Reference",
-    title: "Visual lint findings",
-    searchTitle: "vlint Findings · CSS layout, uneven-gutter, edge-sliver & WCAG contrast rules",
-    description:
-      "Reference for vlint's visual linting rules: cut-off, spill, overlap, off-center, uneven-gutter, edge-sliver, covered, contrast, and network checks.",
-    path: "/vlint/docs/findings",
-    mdPath: "/vlint/docs/findings.md",
     lead: "Every finding is one actionable sentence naming what is wrong, which element, and by how much. Every check prefers silence to a guess.",
     sections: [
       {
@@ -244,7 +248,7 @@ edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bo
         id: "contrast",
         heading: "Two-picture painted WCAG contrast",
         paragraphs: [
-          "CSS-only contrast checkers guess or skip gradients, photos, translucent overlays, and WebGL canvases. vlint captures the page twice (once normally, and once with every text glyph made transparent via an injected stylesheet outside the page's CSP), then computes WCAG AA ratios (4.5:1 normal, 3:1 large) from the actual painted background pixels directly beneath each line of text.",
+          "vlint compares two pictures of the page, one with text and one with transparent glyphs. It samples the painted background under the text and checks the contrast ratio against 4.5:1 for normal text and 3:1 for large text. This check covers the first 12,000 pixels.",
         ],
       },
       {
@@ -266,21 +270,14 @@ edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bo
   },
   {
     slug: "how-it-works",
-    group: "Overview",
-    title: "How rendered DOM linting & closed-world mocking work",
-    searchTitle: "How vlint Works · Rendered DOM linting & fail-closed browser mocking",
-    description:
-      "Inside vlint's two halves: a fail-closed Chromium network fixture (the world) and five deterministic browser measurements (the look) with zero AI models.",
-    path: "/vlint/docs/how-it-works",
-    mdPath: "/vlint/docs/how-it-works.md",
-    lead: "vlint combines two halves: a fail-closed network sandbox that makes hard UI states one command away, and a deterministic visual linter that reads Chromium's real render.",
+    lead: "Set up the responses for a page, then inspect its layout, painted pixels, and click targets in Chromium.",
     sections: [
       {
         id: "world",
-        heading: "The world: fail-closed network mocking",
+        heading: "How vlint routes requests",
         paragraphs: [
-          "Every request your page makes is decided in strict priority order: (1) a reply you wrote in replies, (2) a host listed in block, (3) your app's own origin, (4) a host explicitly listed in allow (such as a font CDN), and (5) everything else is stopped and reported as an outside finding.",
-          "Even requests that Playwright routing never sees (redirect hops, raw IPs, or WebRTC leaks) are stopped at the Chromium switch level. Run vlint doctor to prove all four escape trials stay blocked.",
+          "For a local run, vlint checks an HTTP request it routes against your replies first, then block rules, the app origin, and allow rules, in that order. If no rule matches an external request, vlint reports an outside finding.",
+          "On a deployment, the app answers its own requests unless a block rule matches. A local reply for the app cannot stand in for that response. Run vlint doctor to test the browser and request rules on your machine.",
         ],
       },
       {
@@ -294,7 +291,7 @@ edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bo
           rows: [
             ["Boxes", "Layout rectangles for elements, text runs, surfaces, and images against viewport, clips, gutters, and natural dimensions.", "page-scroll, cut-off, spill, overlap, off-center, uneven-gutter, edge-sliver, small-target, image, blank"],
             ["Hit-testing", "elementFromPoint at each control's centre while scrolling in half-screen steps up to 40 screens.", "covered"],
-            ["Two pictures", "Normal capture vs transparent-glyph capture to read true painted background RGB behind every line of text.", "contrast"],
+            ["Two pictures", "Compare a normal capture with a capture that hides text to sample its background in the first 12,000 pixels.", "contrast"],
             ["Roles & document", "Accessible roles, names, combobox popups, page title, viewport meta, HTTP status, and dev error overlays.", "no-name, combobox, document, error-overlay"],
             ["Console & network", "Every console error, uncaught exception, failed request, and unanswered external host until quiet.", "console, request, outside, load, busy"],
           ],
@@ -304,13 +301,6 @@ edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bo
   },
   {
     slug: "how-it-compares",
-    group: "Overview",
-    title: "Visual linter vs screenshot testing, vision LLMs & axe-core",
-    searchTitle: "Compare vlint vs Percy, Chromatic, Playwright toHaveScreenshot, Applitools & axe-core",
-    description:
-      "Side-by-side comparison of deterministic visual linting (vlint) against Playwright screenshot diffs, Percy, Chromatic, Applitools, Argos CI, and axe-core.",
-    path: "/vlint/docs/how-it-compares",
-    mdPath: "/vlint/docs/how-it-compares.md",
     lead: "Visual regression tools diff pixels against past baselines. Vision models guess from downscaled pictures. vlint lints rendered geometry and painted contrast on the first run.",
     sections: [
       {
@@ -328,7 +318,7 @@ edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bo
         id: "vision-models",
         heading: "Why not send screenshots to a vision LLM?",
         paragraphs: [
-          "In UI-Lens (CVPR 2026), nine multimodal vision models evaluated on real app screens averaged 50.04% accuracy on text overflow (coin-flip odds) and 54.14% on container overlap. Full-page screenshots are also downscaled before tokenization, hide sideways overflow, and cannot see sticky headers covering buttons mid-scroll.",
+          "On the balanced single-screen tests in UI-Lens (CVPR 2026), nine models averaged 50.04% accuracy on text overflow and 54.14% on container overlap. For a layout bug, compare the text bounds to the edges of its container in Chromium. A screenshot can crop the overflow.",
           "Use vlint for exact deterministic geometry and contrast findings, and open the saved checkpoint screenshots for aesthetic taste and hierarchy.",
         ],
       },
@@ -344,77 +334,48 @@ edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bo
   },
   {
     slug: "setting-up",
-    group: "Guides",
-    title: "Configure states, views & network mocks",
-    searchTitle: "Configure vlint.config.ts · Responsive views, dark mode & closed-world states",
-    description:
-      "Define named visual-risk states, responsive views, dark mode, network replies, SSR upstreams, storage, cookies, and frozen clocks in vlint.config.ts.",
-    path: "/vlint/docs/setting-up",
-    mdPath: "/vlint/docs/setting-up.md",
     lead: "Name your app's high-risk visual states once in vlint.config.ts so developers and coding agents can reach empty, overflowing, failed, and dark-mode states in one command.",
     sections: [
       {
         id: "config",
         heading: "Minimal vlint.config.ts",
         paragraphs: [
-          "Name states after visual risk (typical, empty, overflowing, failed payment, 80-character username) rather than mirroring every route.",
+          "This example expects npm run preview to accept --port. Build the app first. Replace the routes, requests, and expected labels with values from your app.",
         ],
         code: {
           language: "ts",
           title: "vlint.config.ts",
           body: `import { defineConfig } from "@vaportown/vlint";
 
-export default defineConfig({
-  app: { command: "npm run preview -- --port {port}" },
-  views: ["desktop", "phone", "phone.dark"],
-  states: {
-    home: { url: "/" },
-    "projects-empty": {
-      url: "/projects",
-      world: { replies: { "GET /api/projects": { json: [] } } },
-      see: ["No projects yet"],
-    },
-    "billing-failed": {
-      url: "/billing",
-      world: { replies: { "GET /api/billing": { status: 503, json: { error: "unavailable" } } } },
-      see: ["Billing temporarily unavailable"],
-    },
-  },
-});`,
+export default defineConfig(${JSON.stringify(VLINT_SAMPLE_PROJECT, null, 2)});`,
         },
       },
     ],
   },
   {
     slug: "for-coding-agents",
-    group: "Guides",
-    title: "Visual linter skill for Claude Code, Codex & Antigravity",
-    searchTitle: "Visual Linting for Coding Agents · Claude Code, Codex & Cursor skill",
-    description:
-      "Use the vlint skill with Claude Code, Codex, Antigravity, or Cursor to inspect a page, compare layout changes, and replay UI tests.",
-    path: "/vlint/docs/for-coding-agents",
-    mdPath: "/vlint/docs/for-coding-agents.md",
-    lead: "Coding agents can ship seven UI commits an hour, but they cannot feel a broken layout from JSX alone. vlint turns rendered browser geometry into exact sentences an agent can fix in one pass.",
+    lead: "Ask your coding agent to compare a page before and after a CSS edit. vlint reports layout changes and new findings for each named state.",
     sections: [
       {
         id: "agent-loop",
         heading: "The agent verification loop",
         paragraphs: [
-          "Every finding names the element, selector, and exact measurement so an agent never wastes tokens guessing from a fuzzy full-page PNG.",
+          "Start with the named states in the setup guide. Run vlint states to check that projects-empty is listed. Build the app before each measurement if your preview serves a build directory.",
         ],
         code: {
           language: "bash",
           title: "Agent UI edit loop",
-          body: `# 1. Capture structural baseline before a risky CSS refactor
+          body: `# 1. Confirm the states and take a snapshot before editing CSS
+npx vlint states
 npx vlint snap
 
 # 2. Edit CSS/components, then inspect exact structural deltas and new findings
 npx vlint diff
 
 # 3. Inspect one state closely across phone + desktop
-npx vlint look checkout --at phone,desktop
+npx vlint look projects-empty --at phone,desktop
 
-# 4. Gate before opening a PR (exit 0 = clean across every state and view)
+# 4. Fail CI on unaccepted findings
 npx vlint check`,
         },
       },
@@ -422,13 +383,6 @@ npx vlint check`,
   },
   {
     slug: "user-journeys",
-    group: "Guides",
-    title: "Replay web & native user journeys",
-    searchTitle: "vlint walk & vlint map · Replay web and native macOS user journeys",
-    description:
-      "Map end-to-end user journeys in vlint.journeys.json and replay them with vlint walk across web apps and native macOS Swift UI tests with checkpoints.",
-    path: "/vlint/docs/user-journeys",
-    mdPath: "/vlint/docs/user-journeys.md",
     lead: "Passing assertions can still produce a screen that is hard to use. vlint.journeys.json gives agents a map of key user flows and one command to replay each flow and inspect its checkpoint images.",
     sections: [
       {
@@ -436,9 +390,10 @@ npx vlint check`,
         heading: "Mapping and replaying a journey",
         paragraphs: [
           "Put vlint.journeys.json in your repository root. Each journey records the user's goal, starting fixture, ordered actions, expected results, checkpoint image names, and source file paths.",
+          "Use the checkout-recovery example in Recipes, or substitute a journey from your own vlint.journeys.json. Run the map command and read the program it names before you replay it.",
           "Use vlint map --summary to find journeys that share a command and steps without a screenshot. A cancellation can have a testable outcome even when the screen stays the same.",
           "In a trusted checkout, run vlint walk --all to replay every journey. Journeys with the same command and working directory can share a run. Check the result and expected images for each journey.",
-          "For web journeys, vlint walk runs vlint check or a Playwright journey script. For native macOS apps, vlint walk invokes your Swift UI test runner, verifies exit status and declared checkpoint PNGs, and saves walk.json and replay.log.",
+          "The walk command runs the program listed in the map. Your test runner controls the browser or native app and writes the screenshots to VLINT_WALK_DIR. vlint checks the exit status and looks for nonempty files at the declared paths. It saves walk.json and replay.log.",
         ],
         code: {
           language: "bash",
@@ -453,25 +408,19 @@ npx vlint walk --all`,
   },
   {
     slug: "in-ci",
-    group: "Guides",
-    title: "Visual linting in CI without baseline screenshots",
-    searchTitle: "Visual Linting in GitHub Actions CI · Zero baseline screenshot flakes",
-    description:
-      "Run vlint check in GitHub Actions to catch CSS overflow, uneven gutters, covered controls, and WCAG contrast regressions on every PR with zero baselines.",
-    path: "/vlint/docs/in-ci",
-    mdPath: "/vlint/docs/in-ci.md",
     lead: "Run deterministic visual linting in GitHub Actions without storing, syncing, or re-approving baseline screenshots across operating systems.",
     sections: [
       {
         id: "github-actions",
         heading: "GitHub Actions step",
         paragraphs: [
-          "vlint check starts your built app on an ephemeral loopback port, runs every state across every configured view in a fail-closed Chromium instance, prints a compact report grouped by state, and exits 1 if any unaccepted finding occurs.",
+          "Name the states and views in vlint.config.ts. With the preview command from the setup guide, vlint check starts the app on a loopback port and exits 1 for unaccepted findings. When you supply a deployment with --url, check the report for skipped local fixtures.",
         ],
         code: {
           language: "yaml",
           title: ".github/workflows/visual-lint.yml",
-          body: `jobs:
+          body: `on: [pull_request]
+jobs:
   visual-lint:
     runs-on: ubuntu-24.04
     steps:
@@ -489,32 +438,30 @@ npx vlint walk --all`,
   },
   {
     slug: "recipes",
-    group: "Guides",
-    title: "Recipes & worked examples",
-    searchTitle: "vlint Recipes · User journeys, responsive checks, dark mode & native captures",
-    description:
-      "Copy-paste recipes for mapping and replaying user journeys, mocking SSR upstreams, checking dark mode contrast, and verifying native screenshots.",
-    path: "/vlint/docs/recipes",
-    mdPath: "/vlint/docs/recipes.md",
-    lead: "Worked recipes for the highest-leverage visual linting and user-journey patterns.",
+    lead: "Check a failed checkout and the path back to a receipt with three screenshots.",
     sections: [
       {
         id: "map-and-replay-a-user-journey",
         heading: "Map and replay a user journey",
         paragraphs: [
-          "Add a root vlint.journeys.json that names each key flow, its synthetic starting fixture, a common path plus a meaningful recovery step, its replay command, and the checkpoint screenshots an agent should inspect in order.",
+          "Save this example as vlint.journeys.json at the project root. Use a test checkout with a declined payment and a backup card. Replace the three source paths with files in your repository and point run at your test script. That script must write each named image into VLINT_WALK_DIR.",
         ],
         code: {
           language: "json",
           title: "vlint.journeys.json",
           body: `{
+  "version": 1,
   "journeys": {
     "checkout-recovery": {
-      "goal": "Recover cleanly when a card declines and complete checkout with a backup card.",
-      "fixture": "checkout-declined",
-      "command": "node scripts/checkout-journey.mjs",
-      "checkpoints": ["01-declined-banner.png", "02-backup-card.png", "03-receipt.png"],
-      "sources": ["src/routes/CheckoutPage.tsx", "src/styles/checkout.css"]
+      "title": "Recover from a declined card",
+      "start": "checkout-declined",
+      "steps": [
+        { "action": "Submit the test card", "expect": "The decline banner appears", "image": "01-declined.png" },
+        { "action": "Choose the backup card", "expect": "The selection changes", "image": "02-backup.png" },
+        { "action": "Pay with the backup card", "expect": "The receipt appears", "image": "03-receipt.png" }
+      ],
+      "run": ["node", "scripts/checkout-journey.mjs"],
+      "sources": ["src/routes/CheckoutPage.tsx", "src/styles/checkout.css", "scripts/checkout-journey.mjs"]
     }
   }
 }`,
@@ -522,38 +469,32 @@ npx vlint walk --all`,
       },
       {
         id: "product-examples-in-a-guide-or-tour",
-        heading: "Verify published guide screenshots against captures",
+        heading: "Check the map before replay",
         paragraphs: [
-          "When a product guide embeds a screenshot captured from a native app or live preview, keep the capture metadata alongside the asset so CI confirms the published PNG bytes match the latest verified capture and never drift out of date.",
+          "Run npx vlint map checkout-recovery --summary first. Expect one journey, three steps, and three distinct images. This reads the map without running your script. Inspect the command and test data before using npx vlint walk checkout-recovery. Open the files in the reported evidence directory and compare each screen with its expected result.",
         ],
       },
     ],
   },
   {
     slug: "reference",
-    group: "Reference",
-    title: "CLI commands & exit codes reference",
-    searchTitle: "vlint CLI Reference · look, check, snap, diff, map, walk & doctor",
-    description:
-      "Complete CLI reference for vlint: look, check, snap, diff, map, walk, and doctor commands, viewport and interaction flags, and exit codes (0, 1, 2, 3).",
-    path: "/vlint/docs/reference",
-    mdPath: "/vlint/docs/reference.md",
-    lead: "Every CLI command, flag, and exit code supported by vlint.",
+    lead: "Use vlint look to investigate a page and vlint check to fail CI on unaccepted findings.",
     sections: [
       {
         id: "commands",
         heading: "Commands",
-        paragraphs: ["Run vlint through your project package runner (npx vlint or bunx --no-install vlint)."],
+        paragraphs: ["Run npx vlint --help for the full flag list. Use --url for a running app, --config for a project file, --jobs to choose concurrency, and --json for machine-readable results. Use --allow only for an external host you intend to reach."],
         table: {
           headers: ["Command", "Purpose"],
           rows: [
-            ["vlint look <url|state> [--at phone,desktop] [--in selector] [--then code] [--json]", "Inspect one page or named state, printing findings, outline, layout sketch, and saved PNG paths."],
-            ["vlint check [--json]", "Run every named state across every configured view; exit 0 when clean, 1 on findings."],
-            ["vlint snap / vlint diff", "Record structural element positions, sizes, outline, and findings before an edit, then diff after."],
-            ["vlint states", "List named states and views defined in vlint.config.ts."],
-            ["vlint map [journey] [--json]", "Print the user journey map from vlint.journeys.json without launching a browser."],
-            ["vlint walk <journey> [--json]", "Replay a web or native user journey and keep its checkpoint screenshots and logs."],
-            ["vlint doctor", "Verify Chromium launch policy and prove all four closed-world escape trials stay blocked."],
+            ["vlint look <url|state> [--at phone,desktop] [--in selector]", "Inspect an address, path, or named state. Use --full for the full outline and --then to run trusted Playwright code."],
+            ["vlint states", "List the states and views defined in the project."],
+            ["vlint check [state…]", "Check the selected states or all named states across their views."],
+            ["vlint snap [state…]", "Record the layout and findings for named states before an edit."],
+            ["vlint diff [state…]", "Compare the edited page with the saved snapshot."],
+            ["vlint map [journey…] [--summary]", "Read the journey map or count its steps and images without starting a replay."],
+            ["vlint walk <journey…> | --all", "Run selected journeys or the whole map once per distinct command and directory."],
+            ["vlint doctor", "Check the browser launch and network policy tests."],
           ],
         },
       },
@@ -561,27 +502,26 @@ npx vlint walk --all`,
         id: "exit-codes",
         heading: "Exit codes",
         paragraphs: [
-          "Exit 0: clean look or check. Exit 1: one or more unaccepted findings. Exit 2: invalid CLI arguments or config. Exit 3: app failed to start or browser could not run.",
+          "A completed vlint look exits 0 even when it finds problems. For a CI gate, use vlint check. It exits 1 for unaccepted findings. A failed replay or a missing or empty checkpoint makes vlint walk exit 1. Invalid arguments or configuration give exit 2. An app or browser startup error gives exit 3.",
         ],
       },
     ],
   },
 ];
 
+export const VLINT_DOC_PAGES: readonly VlintDocPage[] = GUIDES.map((guide) => {
+  const nav = VLINT_NAV_ITEMS.find((item) => item.slug === guide.slug);
+  if (!nav) throw new Error("Missing vlint navigation for " + guide.slug);
+  return { ...nav, ...guide };
+});
+
 export function getVlintDocBySlug(slug: string): VlintDocPage | undefined {
-  const clean = slug.replace(/^\/+|\/+$/g, "");
-  if (!clean) return VLINT_DOC_PAGES[0];
-  // Map legacy README slugs cleanly so old github.io/vlint/docs/* redirects never 404
-  const aliases: Record<string, string> = {
-    "what-it-finds": "findings",
-    "when-to-use-it": "how-it-compares",
-    "design-decisions": "how-it-works",
-    "verification": "findings",
-    "skill": "for-coding-agents",
-    "from-direct": "setting-up",
-  };
-  const resolved = aliases[clean] ?? clean;
+  const resolved = resolveVlintDocSlug(slug);
   return VLINT_DOC_PAGES.find((doc) => doc.slug === resolved);
+}
+
+export function vlintHeadingIds(doc: VlintDocPage) {
+  return new Map(doc.sections.flatMap(({ heading, id }) => id ? [[heading, id] as const] : []));
 }
 
 export function getAdjacentVlintDocs(slug: string): {
@@ -597,7 +537,7 @@ export function getAdjacentVlintDocs(slug: string): {
 
 export function renderVlintDocMarkdown(doc: VlintDocPage, origin: string): string {
   const base = origin.replace(/\/+$/, "");
-  const lines: string[] = [
+  return [
     `# ${doc.title}`,
     "",
     `> ${doc.description}`,
@@ -611,8 +551,12 @@ export function renderVlintDocMarkdown(doc: VlintDocPage, origin: string): strin
     "",
     doc.lead,
     "",
-  ];
+    renderVlintDocSections(doc),
+  ].join("\n");
+}
 
+export function renderVlintDocSections(doc: VlintDocPage): string {
+  const lines: string[] = [];
   for (const section of doc.sections) {
     lines.push(`## ${section.heading}`, "");
     for (const p of section.paragraphs) lines.push(p, "");
@@ -627,7 +571,11 @@ export function renderVlintDocMarkdown(doc: VlintDocPage, origin: string): strin
       lines.push(`| ${section.table.headers.join(" | ")} |`);
       lines.push(`| ${section.table.headers.map(() => "---").join(" | ")} |`);
       for (const row of section.table.rows) {
-        lines.push(`| ${row.join(" | ")} |`);
+        const cells = row.map((text, column) => {
+          const value = text.replaceAll("|", "\\|");
+          return section.id === "commands" && column === 0 ? "`" + value + "`" : value;
+        });
+        lines.push(`| ${cells.join(" | ")} |`);
       }
       lines.push("");
     }

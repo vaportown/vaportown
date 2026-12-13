@@ -9,8 +9,9 @@ import { ShortcutText } from "@vaportown/ui";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { trackEvent } from "../lib/analytics";
 import { type BillingPlan, fetchBillingPlans } from "../lib/billing-plans";
-import { BillingTerms, BookingSteps, EnterpriseOffer, PlanOptions } from "../components/PlanOptions";
+import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanOptions } from "../components/PlanOptions";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING } from "../data/enterprise";
+import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES } from "../data/plan-features";
 import { REPOS } from "../data/product";
 
 interface SessionResponse {
@@ -39,35 +40,6 @@ interface MagicLinkResponse {
   readonly message?: string;
   readonly ok: boolean;
 }
-
-const FREE_FEATURES = [
-  "Unlimited local Claude Code, Codex, and Antigravity subscriptions",
-  "Project Missions with editable briefs, fuel allowances, and session history",
-  "In-place harness rotation at 5-hour and weekly limits",
-  "Automatic Codex reset claiming and one-click Claude reset helper",
-  "Vapor for Mac (⌘⇧V menu bar + ⌘O session window) and cross-platform CLI",
-  "Vapor Browser with CLI and MCP tools, saved workflows, and desktop mode",
-  "Hot-reloaded lifecycle hooks and routing plugins in ~/.config/vapor/plugins/",
-] as const;
-
-const PRO_FEATURES = [
-  {
-    title: "Cloud Relay",
-    detail: "Connect Macs and Linux hosts over outbound HTTPS. No open ports required.",
-  },
-  {
-    title: "Sessions on iPhone",
-    detail: "If you have access to the iOS test build, check quota resets and reply to sessions on a paired host.",
-  },
-  {
-    title: "Project Forum",
-    detail: "Read and answer project questions from a paired device.",
-  },
-  {
-    title: "Credentials stay local",
-    detail: "Cloud Relay carries the workspace data you open or send. Provider tokens stay on your hosts.",
-  },
-] as const;
 
 export function PricingPage() {
   const [session, setSession] = useState<SessionResponse | null>(null);
@@ -174,7 +146,7 @@ export function PricingPage() {
       // say so and let the person choose again instead of redirecting.
       if (data.trial === false && trialOffered) {
         setTrialDeclined(true);
-        setStatusMsg("This email has already had a free month, so checkout starts a paid plan. Choose the plan again to continue.");
+        setStatusMsg(PAID_CHECKOUT_NOTICE);
         return;
       }
       window.location.assign(data.url);
@@ -338,7 +310,7 @@ export function PricingPage() {
               {PRO_FEATURES.map((item) => (
                 <li key={item.title}>
                   <NerdGlyph name="check" className="glyph-accent" />
-                  <span><strong>{item.title}</strong>{item.detail}</span>
+                  <span><strong>{item.title}</strong>{" "}{item.detail}</span>
                 </li>
               ))}
             </ul>
@@ -372,7 +344,7 @@ export function PricingPage() {
                 </li>
               ))}
             </ul>
-            <p className="plan-note">Source available under FSL-1.1-MIT.</p>
+            <p className="plan-note">{CLI_TERMS}</p>
           </article>
 
           <article className="plan plan-licensing" id="licensing" tabIndex={-1}>

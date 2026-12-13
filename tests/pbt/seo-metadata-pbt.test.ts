@@ -512,6 +512,12 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
   it("serves the public reading pages with a title and body before the app loads", () => {
     if (!existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) return;
     const get = (route: string) => readFileSync(path.join(DIST_CLIENT_DIR, route, "index.html"), "utf8");
+    for (const entry of Object.values(ROUTE_PAGE_META)) {
+      if (entry.noindex || !entry.markdownHref) continue;
+      const body = get(entry.path);
+      assert.equal(body.match(/<h1\b/g)?.length, 1, entry.path);
+      assert.ok(body.includes("<main") && body.includes("<h2"), entry.path);
+    }
     const index = get("blog");
     for (const post of BLOG_NAV_ITEMS) {
       if (post.indexable) assert.ok(index.includes(`href="/blog/${post.slug}"`));
@@ -700,25 +706,27 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         fc.subarray(SANDBOX_CAPABILITIES.map((c) => c.id)),
         fc.boolean(),
         fc.boolean(),
-        (enabledCapabilityIds, useGitWorktree, unattendedMission) => {
+        fc.boolean(),
+        (enabledCapabilityIds, useGitWorktree, unattendedMission, codexWorkspaceWrite) => {
           const policy = buildAgentSandboxPolicy({
             enabledCapabilityIds,
             useGitWorktree,
             unattendedMission,
+            codexWorkspaceWrite,
           });
           const parsed = JSON.parse(policy.claudeSettingsJson) as {
-            permissions: { allow: string[]; deny: string[] };
+            permissions: { allow: string[]; ask: string[]; deny: string[] };
           };
           assert.equal(parsed.permissions.allow.length, policy.allowRuleCount);
           assert.equal(parsed.permissions.deny.length, policy.denyRuleCount);
           assert.ok(parsed.permissions.deny.includes("Read(~/.ssh/**)"));
           assert.ok(parsed.permissions.deny.includes("Read(./.env)"));
-          assert.ok(parsed.permissions.allow.every((rule) => !rule.includes("*")));
-          assert.equal(parsed.permissions.allow.includes("Bash(npm test)"), enabledCapabilityIds.includes("run-tests"));
+          assert.deepEqual(parsed.permissions.allow, []);
+          assert.equal(parsed.permissions.ask.length, policy.askRuleCount);
+          assert.equal(parsed.permissions.ask.includes("Bash(npm test)"), enabledCapabilityIds.includes("run-tests"));
           assert.ok(policy.codexCommand.includes(unattendedMission ? "--ask-for-approval never" : "--ask-for-approval on-request"));
           assert.ok(!policy.codexCommand.includes("\\ "));
-          const writes = enabledCapabilityIds.some((id) => id === "run-tests" || id === "loopback-server");
-          assert.ok(policy.codexCommand.includes(writes ? "--sandbox workspace-write" : "--sandbox read-only"));
+          assert.ok(policy.codexCommand.includes(codexWorkspaceWrite ? "--sandbox workspace-write" : "--sandbox read-only"));
           assert.equal(policy.worktreeSnippet.includes("worktree add"), useGitWorktree);
           if (unattendedMission) assert.equal(policy.riskTier, "elevated");
         },
@@ -1088,6 +1096,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
             ? path.join(DIST_CLIENT_DIR, "index.html")
             : path.join(DIST_CLIENT_DIR, spec.route.slice(1), "index.html");
         const builtHtml = readFileSync(htmlPath, "utf8");
+        if (spec.route === "/developers" || spec.route === "/cumulus") {
+          const style = 'href="/styles/developer-tools.css"';
+          assert.equal(builtHtml.split(style).length, 2, "Load the developer stylesheet once");
+          assert.ok(builtHtml.split("</head>")[0]!.includes(style), "Keep the grid when React replaces the reading view");
+        }
         assert.ok(!builtHtml.includes('<div id="root"></div>'), `Built ${spec.route} must not ship an empty root`);
         assert.ok(builtHtml.includes(`<div id="root"><main data-prerendered-route="${spec.route}">`), `Built ${spec.route} missing prerendered main`);
         const builtH1s = builtHtml.match(/<h1\b[^>]*>/g) ?? [];

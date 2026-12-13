@@ -896,7 +896,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     ],
     whenNotToUse: [
       "Do not use object-fit: cover on technical diagrams, UI screenshots, or logos where cropping edges destroys labels; use object-fit: contain instead.",
-      "Do not test tiny decorative spacers or SVGs under the raster stretching rule; vlint intentionally exempts SVGs and images under 24px.",
+      "Check small icons separately. The stretch check skips SVG URLs and any image with a content width or height of 24px or less.",
     ],
     anatomy: [
       { id: "intrinsic", label: "Intrinsic Ratio", role: "Source naturalWidth divided by naturalHeight" },
@@ -928,8 +928,8 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
       {
         finding: "image",
         status: "enforced",
-        defectLabel: "Image failed to load or renders > 8% off its natural aspect ratio with object-fit: fill",
-        expectedSignal: "Zero image findings; vlint catches broken image loads and raster stretching over 8% under object-fit: fill while exempting SVGs and images smaller than 24px.",
+        defectLabel: "A broken image or a stretch of more than 8% under object-fit: fill",
+        expectedSignal: "vlint checks for failed loads separately. The stretch check skips SVG URLs and needs both content dimensions to exceed 24px.",
       },
     ],
     specimenKind: "defect-image",
@@ -938,7 +938,7 @@ export const DESIGN_DEFECT_TERMS: readonly VocabTerm[] = [
     faq: [
       {
         q: "How much aspect-ratio distortion triggers vlint's image finding?",
-        a: "vlint reports an image finding when an image fails to load or when a raster image at least 24px wide renders with an aspect ratio more than 8% off from its natural dimensions while using object-fit: fill.",
+        a: "With object-fit: fill, vlint flags a change of more than 8% in aspect ratio when both content dimensions exceed 24px. A square PNG at 108px by 100px passes. At 109px by 100px it fails. The stretch check skips SVG URLs.",
       },
       {
         q: "When should you pick object-fit: cover versus object-fit: contain?",

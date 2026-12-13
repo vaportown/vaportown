@@ -307,14 +307,15 @@ export function BrowserPage() {
                 Zero browser extensions and zero Chrome remote-debugging ports.
               </li>
               <li>
-                Accepts commands only from local CLI and MCP tools on your Mac (
+                By default, listens on your Mac at the loopback address (
                 <code>127.0.0.1:7846</code>), blocking websites open in Safari
                 or Chrome from driving your signed-in profiles via
                 Origin, Sec-Fetch-Site, and Host header checks.
               </li>
               <li>
-                Inspect or close tabs from Vapor for Mac. Hidden tabs expire
-                after 30 idle minutes by default. Tabs waiting for you stay open.
+                Inspect or close active tabs from Vapor.app. The default idle
+                timeout is 30 minutes. Visible, minimized, busy, and handoff
+                tabs stay open.
               </li>
             </ul>
           </FeatureRow>

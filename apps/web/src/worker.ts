@@ -815,14 +815,34 @@ export default {
       });
     }
 
-    if (pathname === "/llms.txt" && (method === "GET" || method === "HEAD")) {
-      const vocabSection = [
-        "## Engineering Vocabulary",
-        "",
-        `- [Vapor Engineering Vocabulary](${siteForOrigin.url}/vocab.md): 120 design engineering terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, exact agent prompts, and vlint visual lint rules.`,
-        `- [Vocabulary dedicated llms.txt](${siteForOrigin.url}/vocab/llms.txt): Complete Markdown index of all vocabulary entries.`,
-        `- [Installable Vocabulary Skill (SKILL.md)](${siteForOrigin.url}/vocab/skill.md): Coding-agent skill for Claude Code, Codex, and Antigravity.`,
-      ].join("\n");
+    if (isRead && (pathname === "/llms.txt" || pathname === "/llms-full.txt")) {
+      const headers = new Headers({
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "content-signal": CONTENT_SIGNAL,
+      });
+      if (pathname === "/llms-full.txt") headers.set("access-control-allow-origin", "*");
+      if (mirrorHost) headers.append("link", `<${SITE_META.url}${pathname}>; rel="canonical"`);
+
+      // The build includes the vocabulary catalog and counts reviewed by Cumulus.
+      // A missing published file must stay visible as an error.
+      if (env.ASSETS) {
+        const asset = await env.ASSETS.fetch(new URL(pathname, url.origin), { method });
+        if (!asset.ok) {
+          const missing = asset.status === 404;
+          return new Response(method === "HEAD" ? null : missing ? "Not Found\n" : "Assets unavailable\n", {
+            status: missing ? 404 : 503,
+          });
+        }
+        if (method === "HEAD") return new Response(null, { headers });
+        if (siteForOrigin.url === SITE_META.url) return new Response(asset.body, { headers });
+        const text = (await asset.text()).replaceAll(SITE_META.url, siteForOrigin.url);
+        return new Response(text, { headers });
+      }
+
+      // A standalone Worker can list the navigation links without bundling the catalog.
+      if (pathname === "/llms-full.txt") return new Response(method === "HEAD" ? null : "Assets unavailable\n", { status: 503 });
+      if (method === "HEAD") return new Response(null, { headers });
       const body = [
         renderLlmsTxt(DOC_NAV_ITEMS, siteForOrigin).trimEnd(),
         "",
@@ -830,7 +850,11 @@ export default {
         "",
         vlintLlmsSection(siteForOrigin.url).trimEnd(),
         "",
-        vocabSection,
+        "## Engineering Vocabulary",
+        "",
+        `- [Vocabulary](${siteForOrigin.url}/vocab.md)`,
+        `- [Vocabulary index](${siteForOrigin.url}/vocab/llms.txt)`,
+        `- [Vocabulary skill](${siteForOrigin.url}/vocab/skill.md)`,
         "",
         toolsLlmsSection(siteForOrigin.url).trimEnd(),
         "",
@@ -849,35 +873,7 @@ export default {
         musicLlmsSection(siteForOrigin.url).trimEnd(),
         "",
       ].join("\n");
-      const headers = new Headers({
-        "content-type": "text/plain; charset=utf-8",
-        "cache-control": "public, max-age=300",
-        "content-signal": CONTENT_SIGNAL,
-      });
-      if (mirrorHost) {
-        headers.append("link", `<${SITE_META.url}/llms.txt>; rel="canonical"`);
-      }
-      return new Response(method === "HEAD" ? null : body, { status: 200, headers });
-    }
-
-    if (pathname === "/llms-full.txt" && (method === "GET" || method === "HEAD")) {
-      if (!env.ASSETS) return new Response("Assets unavailable\n", { status: 503 });
-      const assetRes = await env.ASSETS.fetch(new URL("/llms-full.txt", url.origin));
-      if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
-      let text = await assetRes.text();
-      if (siteForOrigin.url !== SITE_META.url) {
-        text = text.replaceAll(SITE_META.url, siteForOrigin.url);
-      }
-      const headers = new Headers({
-        "content-type": "text/plain; charset=utf-8",
-        "cache-control": "public, max-age=300",
-        "content-signal": CONTENT_SIGNAL,
-        "access-control-allow-origin": "*",
-      });
-      if (mirrorHost) {
-        headers.append("link", `<${SITE_META.url}/llms-full.txt>; rel="canonical"`);
-      }
-      return new Response(method === "HEAD" ? null : text, { status: 200, headers });
+      return new Response(body, { headers });
     }
 
     if (pathname === "/sitemap.xml" && method === "GET") {

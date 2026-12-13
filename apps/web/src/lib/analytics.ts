@@ -23,7 +23,7 @@
  */
 
 import { landingAttribution, userAgentProperties, type LandingAttribution, type UserAgentProperties } from "./attribution";
-import { normalizeSitePath } from "../data/site-attribution";
+import { maskMusicPaths, normalizeSitePath } from "../data/site-attribution";
 
 interface AnalyticsConfig {
   readonly enabled: boolean;
@@ -68,12 +68,29 @@ function uuidv7(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+// If storage was unavailable at sign-out, discard the old IDs before the
+// first read or write when it returns. A later sign-in must keep that reset.
+let pendingReset: "signed-in" | "signed-out" | null = null;
+function identityStorage(): Storage {
+  const storage = window.sessionStorage;
+  if (pendingReset) {
+    storage.removeItem(IDENTITY_KEY);
+    if (pendingReset === "signed-out") {
+      storage.removeItem(SESSION_KEY);
+      storage.removeItem(SESSION_ID_KEY);
+    }
+    pendingReset = null;
+  }
+  return storage;
+}
+
 function getSessionId(): string | undefined {
   try {
-    const existing = window.sessionStorage.getItem(SESSION_ID_KEY);
+    const storage = identityStorage();
+    const existing = storage.getItem(SESSION_ID_KEY);
     if (existing) return existing;
     const id = uuidv7();
-    window.sessionStorage.setItem(SESSION_ID_KEY, id);
+    storage.setItem(SESSION_ID_KEY, id);
     return id;
   } catch {
     return undefined;
@@ -96,6 +113,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && typeof n
 
 let configPromise: Promise<AnalyticsConfig> | null = null;
 let identityPromise: Promise<void> | null = null;
+let identityEpoch = 0;
 /** The signed-in user id as last read, and when; events never wait for a read. */
 let knownUserId: string | null = null;
 let knownUserIdAt = 0;
@@ -135,10 +153,11 @@ function randomAnonId(): string {
 /** The tab's anonymous id, and whether it persists for the tab (only those are ever linked by $identify). */
 function anonymousId(): { readonly id: string; readonly persistent: boolean } {
   try {
-    const existing = window.sessionStorage.getItem(SESSION_KEY);
+    const storage = identityStorage();
+    const existing = storage.getItem(SESSION_KEY);
     if (existing && /^anon_[0-9a-f]{16,64}$/.test(existing)) return { id: existing, persistent: true };
     const id = randomAnonId();
-    window.sessionStorage.setItem(SESSION_KEY, id);
+    storage.setItem(SESSION_KEY, id);
     return { id, persistent: true };
   } catch {
     pageAnonId ??= randomAnonId();
@@ -148,7 +167,7 @@ function anonymousId(): { readonly id: string; readonly persistent: boolean } {
 
 function readCachedIdentity(): void {
   try {
-    const cached = window.sessionStorage.getItem(IDENTITY_KEY);
+    const cached = identityStorage().getItem(IDENTITY_KEY);
     if (!cached) return;
     const parsed = JSON.parse(cached) as { id: unknown; at: unknown };
     if (typeof parsed.at === "number" && parsed.at > knownUserIdAt) {
@@ -169,6 +188,7 @@ function refreshIdentityInBackground(): void {
   if (typeof window === "undefined" || identityPromise) return;
   readCachedIdentity();
   if (Date.now() - knownUserIdAt < IDENTITY_TTL_MS) return;
+  const epoch = identityEpoch;
   identityPromise = fetch("/api/auth/session", { credentials: "same-origin" })
     .then(async (res) => {
       if (!res.ok) return null;
@@ -178,16 +198,17 @@ function refreshIdentityInBackground(): void {
     })
     .catch(() => null)
     .then((id) => {
+      if (epoch !== identityEpoch) return;
       knownUserId = id;
       knownUserIdAt = Date.now();
       try {
-        window.sessionStorage.setItem(IDENTITY_KEY, JSON.stringify({ id, at: knownUserIdAt }));
+        identityStorage().setItem(IDENTITY_KEY, JSON.stringify({ id, at: knownUserIdAt }));
       } catch {
         // Private mode: keep the in-memory value.
       }
     })
     .finally(() => {
-      identityPromise = null;
+      if (epoch === identityEpoch) identityPromise = null;
     });
 }
 
@@ -197,16 +218,17 @@ function refreshIdentityInBackground(): void {
  * so later anonymous events are not linked to the signed-in user id.
  */
 export function refreshAnalyticsIdentity(change: "signed-in" | "signed-out"): void {
+  // A pending session read belongs to the previous user. Its reply must
+  // neither restore that ID nor release the next user's pending read.
+  identityEpoch++;
+  identityPromise = null;
   knownUserId = null;
   knownUserIdAt = 0;
+  if (pendingReset !== "signed-out") pendingReset = change;
   try {
-    window.sessionStorage.removeItem(IDENTITY_KEY);
-    if (change === "signed-out") {
-      window.sessionStorage.removeItem(SESSION_KEY);
-      window.sessionStorage.removeItem(SESSION_ID_KEY);
-    }
+    identityStorage();
   } catch {
-    // Nothing cached.
+    // Keep the reset pending.
   }
   if (change === "signed-out") {
     pageAnonId = null;
@@ -235,7 +257,7 @@ async function loadAnalyticsConfig(): Promise<AnalyticsConfig> {
 function cleanProperties(raw: Record<string, PropValue>): Record<string, string | number | boolean> {
   const out: Record<string, string | number | boolean> = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (v !== undefined && v !== null) out[k] = v;
+    if (v !== undefined && v !== null) out[k] = typeof v === "string" ? maskMusicPaths(v) : v;
   }
   return out;
 }
@@ -271,8 +293,9 @@ export async function trackEvent(
   event: AnalyticsEventName,
   properties: Record<string, PropValue> = {},
 ): Promise<void> {
+  const epoch = identityEpoch;
   const cfg = await loadAnalyticsConfig();
-  if (!cfg.enabled) return;
+  if (!cfg.enabled || epoch !== identityEpoch) return;
 
   const anon = anonymousId();
   refreshIdentityInBackground();

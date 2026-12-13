@@ -12,7 +12,8 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, DOWNLOAD, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI, CONTINUATION_NOTE, DOWNLOAD, HANDOFF_SUMMARY, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../src/data/product.ts";
+import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -205,6 +206,8 @@ function renderHarness(REPOS) {
         cta: "Install Vapor CLI",
       },
     ]),
+    `<h3>Interrupted turns</h3>`,
+    `<p>${esc(CONTINUATION_NOTE)} Use <code>--no-auto-continue</code> to skip retries. <a href="/docs/coding-agent-outage-and-cross-vendor-failover">Diagnose a stopped session</a>.</p>`,
     renderLinksNav("CLI links", [
       ["Download Vapor", "/download"],
       ["Getting Started", "/docs/getting-started"],
@@ -281,7 +284,7 @@ function renderBrowser(REPOS) {
       },
       {
         title: "Explicit 2FA and CAPTCHA handoff",
-        body: "Run vapor-browser show tab_1 --wait to bring the tab forward. Complete the step and choose Return to agent, or choose Cancel to hide the window.",
+        body: "Run vapor-browser show tab_1 --wait with your tab ID. Enter the code or complete the CAPTCHA yourself. Choose Return to agent when you finish, or Cancel to hide the window.",
         href: "/blog/agent-browsers-and-vapor-browser",
         cta: "Read architecture essay",
       },
@@ -315,18 +318,11 @@ function renderPricing(REPOS) {
     `<p class="section-lead">Run Missions and switch between your own subscriptions for free on one machine. With Vapor Pro, you can follow that work or answer a Forum question from another paired device.</p>`,
     `</div>`,
     `<div class="cols-3">`,
-    `<article class="col-card"><h2>Local · $0</h2><p>No sign-up required. Source available under FSL-1.1-MIT.</p><ul>`,
-    `<li>Unlimited local Claude Code, Codex, and Antigravity subscriptions</li>`,
-    `<li>Project Missions with editable briefs, fuel allowances, and session history</li>`,
-    `<li>In-place harness rotation at 5-hour and weekly limits</li>`,
-    `<li>Automatic Codex reset claiming and one-click Claude reset helper</li>`,
-    `<li>Vapor for Mac, cross-platform CLI, Vapor Browser, and hot-reloaded plugins</li>`,
+    `<article class="col-card"><h2>Local · $0</h2><p>No sign-up required. ${esc(CLI_TERMS)}</p><ul>`,
+    ...FREE_FEATURES.map((detail) => `<li>${esc(detail)}</li>`),
     `</ul><div class="cta-row"><a href="/download" class="btn">Download Vapor</a></div></article>`,
-    `<article class="col-card"><h2>Vapor Pro</h2><p>First 30 days free for eligible subscribers. <a href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a>.</p><ul>`,
-    `<li>Multi-machine Cloud Relay connecting Macs and Linux hosts over outbound HTTPS with zero open ports</li>`,
-    `<li>Paired iPhone companion (Vapor for iOS) to check sessions, quota resets, Missions, and dispatch sessions</li>`,
-    `<li>Project Forum on iPhone to read questions and send answers over Cloud Relay</li>`,
-    `<li>Vendor credentials stay local in native directories and Keychain on your machines</li>`,
+    `<article class="col-card"><h2>Vapor Pro</h2><p>${esc(TRIAL_SUMMARY)} <a href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a>.</p><ul>`,
+    ...PRO_FEATURES.map(({ title, detail }) => `<li><strong>${esc(title)}.</strong> ${esc(detail)}</li>`),
     `</ul><div class="cta-row"><a href="/docs/cloud-relay" class="btn btn-primary">Read Cloud Relay guide</a><a href="/app" class="sl-link">See Mac and iOS apps</a></div></article>`,
     `<article class="col-card" id="enterprise"><h2>Vapor Enterprise</h2><p>${esc(ENTERPRISE_PRICE)}. Get hands-on help adopting the Vapor suite, coaching on managing agent swarms from Vapor creator <a href="${esc(ENTERPRISE_BEN)}">Ben Guo</a>, and priority for feature requests and support.</p>`,
     `<p>${esc(ENTERPRISE_STEPS.join(" "))}</p><a class="btn" href="${esc(BOOKING_PATH)}">Book a call</a></article>`,
@@ -348,10 +344,14 @@ function renderPricing(REPOS) {
   ].join("");
 }
 
-export function renderLandingRouteHtml(routePath, bundle) {
+export function renderLandingRouteHtml(routePath, bundle, download) {
+  if (routePath === "/docs") routePath = bundle.DOC_PAGES[0].path;
+  if (routePath === "/vlint/docs") routePath = bundle.VLINT_DOC_PAGES[0].path;
   const { INSTALL, REPOS } = bundle;
-  if (routePath === "/directory" || /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) || /^\/docs\/[^/]+$/.test(routePath)) {
-    return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS }));
+  if (download !== undefined || routePath === "/directory" || routePath === "/privacy" || routePath === "/vlint" ||
+      /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) ||
+      /^\/(?:vlint\/)?docs\/[^/]+$/.test(routePath)) {
+    return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS, download }));
   }
   switch (routePath) {
     case "/":

@@ -64,7 +64,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Install & update harnesses",
     "Overview",
     "Installing and updating Claude Code, Codex CLI, and Antigravity",
-    "Install and update native Claude Code, OpenAI Codex CLI, Google Antigravity, and Vapor on macOS and Linux without sudo npm permission errors.",
+    "Install Claude Code, Codex CLI, Antigravity CLI, and Vapor on macOS or Linux. Verify each version and update it through the original installer.",
   ),
   item(
     "missions",
@@ -78,7 +78,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Vapor for Mac",
     "Overview",
     "Vapor for Mac",
-    "Dispatch coding agents with ⌘⇧V, manage active panes in the ⌘O desktop window, monitor 5-hour and weekly subscription meters, and claim resets.",
+    "Press ⌘⇧V to open Vapor for Mac, check the 5-hour and weekly meters, and claim eligible resets. Start a session in Rex on macOS 15 or later.",
   ),
   item(
     "vapor-browser",
@@ -92,7 +92,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Agent pricing & quota limits",
     "Overview",
     "Claude Code, Codex, and Antigravity pricing, plans, and quota limits",
-    "Compare Claude Code, Codex CLI, and Antigravity $20, $100, and $200 subscriptions against cache-tier API pricing and 5-hour or weekly limits.",
+    "Estimate what your coding sessions would cost at API rates. Compare the result with your subscription and check which quota stops work.",
   ),
   item(
     "in-place-rotation",
@@ -106,7 +106,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Sending tasks",
     "Architecture",
     "Sending tasks into Rex",
-    "Route dispatched prompts into 2×2 Superlogical Rex panes, reclaim exited slots automatically, and customize placement with routing.toml or plugins.",
+    "Send a prompt to a project in Rex. Check which pane Vapor selects, how it reuses an exited pane, and when it opens a new tab.",
   ),
   item(
     "git-worktrees-for-coding-agents",
@@ -148,7 +148,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Reset claiming",
     "Operations",
     "Claiming earned resets",
-    "Redeem banked OpenAI Codex quota resets automatically over app-server JSON-RPC and claim eligible Claude resets in one click on macOS.",
+    "See when Vapor can redeem a banked Codex reset. On Mac, check claude.ai for an offer and decide whether to claim it.",
   ),
   item(
     "pool-and-rex",
@@ -225,7 +225,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Mac mini agent host",
     "Operations",
     "Running an always-on Mac mini coding agent host with Vapor",
-    "Configure an Apple silicon Mac mini as a headless 24/7 host for Vapor Missions, OpenClaw, Claude Code, and Codex with LaunchAgents, WebKit, and Cloud Relay.",
+    "Prepare a Mac mini to run coding sessions while your laptop is offline. Check sleep settings, the Vapor service, and access after a restart.",
   ),
   item(
     "clawhub-and-agent-skills-browser-automation",
@@ -267,14 +267,14 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Telemetry",
     "Operations",
     "Telemetry: what Vapor sends and how to turn it off",
-    "The usage events and crash reports the Vapor CLI, vapord, and the Vapor apps send to vapor.town, the first-run notice, and every way to turn telemetry off.",
+    "Check which usage events and crash reports Vapor sends. Turn reporting off for the CLI, the local service, and the apps.",
   ),
   item(
     "updates",
     "Updates",
     "Operations",
     "Updating Vapor: self-update, release channels, and opt-outs",
-    "How the Vapor CLI and vapord install signed releases, how the stable and beta channels work, why vapord restarts only when idle, and how to turn updates off.",
+    "Check for a signed Vapor release, choose a channel, and control background updates. See when the local service applies an update.",
   ),
   item(
     "post-quantum-security",

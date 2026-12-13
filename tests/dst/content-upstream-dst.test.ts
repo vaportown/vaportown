@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { inspect } from "../../scripts/content-upstream.mjs";
-import { pins } from "../../scripts/verify-content.mjs";
+import { pins } from "../../scripts/content-pins.mjs";
 import { parseSeeds } from "../support/dst-seeds.ts";
 
 it("isolates unavailable sources and compares only changed release tags", async () => {

@@ -1,10 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { MAC_HOST_SETUP, TRAIL_FEE_EXAMPLE, VLINT_RELEASE } from "./product";
+import { CLI_SOURCE, MAC_HOST_SETUP, TRAIL_FEE_EXAMPLE, VLINT_RELEASE } from "./product";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
 import { type ComparisonTable, tableMarkdown } from "./compare-groups";
 import browserArchive from "./browser-archive.json";
+import { checkBrowserHandoff } from "./browser-handoff";
 
 // claim[browser.archive]
 const browserFootprint = `Vapor Browser ${browserArchive.version}, ${(browserArchive.unpackedBytes / 1_000_000).toFixed(1)} MB unpacked`;
@@ -66,7 +67,7 @@ export const COMPARE_PAGES: readonly ComparisonPageSpec[] = [
   start=$(git rev-parse HEAD)
   git worktree add --detach "$root/codex" "$start"
   git worktree add --detach "$root/claude" "$start"
-  printf '%s\n' "$root/codex" "$root/claude"
+  printf '%s\\n' "$root/codex" "$root/claude"
 )`,
         },
         references: [
@@ -305,7 +306,7 @@ git -C web status --short`,
   {
     ...navMeta("vapor-browser-vs-playwright-mcp"),
     reviewedAt: "2026-12-13",
-    summary: "Use Playwright MCP if your agent already speaks MCP and you need to choose a browser engine. Use a browser CLI if the agent can run shell commands. On an Apple silicon Mac, Vapor Browser lets you sign in once and give several agents separate tabs in one named WebKit profile.",
+    summary: "Use Playwright MCP if your agent already speaks MCP and you need to choose a browser engine. Use a browser CLI if the agent can run shell commands. Vapor Browser runs on Apple silicon Macs with macOS 14 or later. Agents can share one sign-in across separate tabs in a named WebKit profile.",
     table: {
       title: "Where the sign-in lives",
       columns: ["Interface", "How to isolate a visitor", "Better than Vapor Browser at"],
@@ -333,15 +334,18 @@ git -C web status --short`,
         id: "wkwebsitedatastore-and-auth-handoff",
         heading: "Make the sign-in difference visible",
         paragraphs: [
-          "On a Mac with Vapor Browser installed, substitute the test origin and use a staging identity. Finish the first sign-in yourself. The first open should show the member view. The second should show only what you intend a visitor to see.",
+          "Replace the example origin with your staging site. Sign in yourself, check the site and identity, and choose Return to agent. If you cancel, the example stops before opening the invitation. The first open should show the member view. The second should show only what you intend a visitor to see.",
           `The Mac release measured here is ${browserFootprint}. That figure covers the unpacked files. It excludes macOS WebKit, profile data, and memory while running.`,
         ],
         codeBlock: {
           title: "Compare one URL with two identities",
           lang: "sh",
-          code: `vapor-browser login staging https://staging.example.com
-vapor-browser open https://staging.example.com/invite --profile staging
-vapor-browser open https://staging.example.com/invite --ephemeral`,
+          code: `(
+  site=https://staging.example.com
+${checkBrowserHandoff('vapor-browser login staging "$site" --message "Sign in with the staging account and choose Return to agent."')}
+  vapor-browser open "$site/invite" --profile staging || exit 1
+  vapor-browser open "$site/invite" --ephemeral
+)`,
         },
         references: [
           ["Run a two-context example in Chromium", "/blog/agent-browsers-and-vapor-browser"],
@@ -415,7 +419,7 @@ tmux list-panes -t review -F '#{pane_pid}'`,
         heading: "Choose what else the terminal needs to do",
         paragraphs: [
           "For a long build, start with a multiplexer on the machine doing the work. For interruptions caused by a subscription limit, look at the CLI and its usage meter. Reattaching to a pane will show the same limit.",
-          "Vapor runs in a terminal you already use. Add Rex when you want the daemon to launch work in a pane it can address later. For an interactive session you start yourself, Rex is optional.",
+          "Vapor runs in your terminal on macOS or Linux. Add Rex when you want the daemon to launch work in a pane it can address later. On a Mac, Rex requires macOS 15 or later. Linux supports the Rex server. For an interactive session you start yourself, Rex is optional.",
         ],
         references: [
           ["Dispatch a session to a Rex pane", "/docs/rex-task-dispatch"],
@@ -470,8 +474,8 @@ tmux list-panes -t review -F '#{pane_pid}'`,
           "When the first session finishes, record the revision and a failing or passing command. Have the second session recover both without reading the first conversation. If it can do that, the handoff contains the information a reviewer needs.",
         ],
         references: [
-          ["How Forum compares paths and updates claims", "https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-store/src/forum_claims.rs"],
-          ["How a Mission waits for a Forum reply", "https://github.com/vaportown/vapor/blob/v0.7.24/docs/missions.md"],
+          ["How Forum compares paths and updates claims", `${CLI_SOURCE}/crates/vapor-store/src/forum_claims.rs`],
+          ["How a Mission waits for a Forum reply", `${CLI_SOURCE}/docs/missions.md`],
         ],
       },
     ],
@@ -523,7 +527,7 @@ tmux list-panes -t review -F '#{pane_pid}'`,
         id: "where-vapor-music-wins",
         heading: "Send one edit to someone else",
         paragraphs: [
-          "In Vapor Music, open Score and find the drum pattern. Change ~house to ~deep and keep the tempo at 118. The number of drum events rises from 88 to 108 while the bass and keyboard parts keep their counts. Open the new link in a fresh tab to check the handoff.",
+          "In Vapor Music, choose Edit score and find the drum pattern. Change ~house to ~deep and keep the tempo at 118. The number of drum events rises from 88 to 108 while the bass and keyboard parts keep their counts. Choose Play this, then Share. Open the copied link in a fresh tab to check the handoff.",
           "BeepBox is a close alternative for that last step. Try it when the person receiving the link wants to move a single note by dragging. For a performance in which a pattern keeps evolving, sending the Strudel or Sonic Pi program may preserve more of the musician’s intent.",
         ],
         references: [
@@ -619,7 +623,7 @@ tmux list-panes -t review -F '#{pane_pid}'`,
       columns: ["Individual plan", "What to inspect", "When to consider it"],
       rows: [
         ["Claude Max", "https://claude.com/pricing", "$100 monthly in the US", "Five-hour and weekly limits relative to Claude Pro", "Your recurring work is in Claude Code and you reach those limits"],
-        ["Claude Ultra", "https://claude.com/pricing", "$200 monthly in the US", "Verification requirement for removing the five-hour limit and the separate weekly allowance", "A short window regularly interrupts a longer job"],
+        ["Claude Ultra", "https://claude.com/pricing", "$200 monthly in the US", "Verified accounts have no five-hour limit. A separate weekly limit applies.", "A short window regularly interrupts a longer job"],
         ["ChatGPT Pro", "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers", "US tiers at $100, $200, and $500 monthly", "The Pro tier and usage shared with other ChatGPT work", "You rely on Codex and can identify the limiting allowance"],
         ["Google AI Ultra", "https://support.google.com/googleone/answer/16286513?hl=en", "Google lists 5× and 20× variants relative to AI Pro", "The variant available to you, local price, and Antigravity quota", "You use Antigravity enough to reach the applicable window"],
         ["Keep your plan", "/docs/coding-agent-pricing-and-quotas", "No extra monthly fee", "How often you can defer the next job until reset", "Waiting rarely costs you a review or blocks delivery"],
@@ -760,7 +764,7 @@ tmux list-panes -t review -F '#{pane_pid}'`,
         heading: "Check the file, then judge the run",
         paragraphs: [
           "For a synthetic report, use a known row count and a distinctive order ID. A downloaded file called report.csv could hold a sign-in page or the previous month’s data. Check the header and the expected record before comparing time or model cost.",
-          `Vapor Browser uses macOS WebKit. The package size for the release in this comparison is ${browserFootprint}. Use its interactive handoff when a person needs to complete sign-in on that Mac.`,
+          `Vapor Browser runs on Apple silicon Macs with macOS 14 or later and uses the system WebKit engine. We measured ${browserFootprint}. Use its interactive handoff when a person needs to complete sign-in on that Mac.`,
         ],
         codeBlock: {
           title: "Check a test export in the current folder",
@@ -945,7 +949,7 @@ git status --short`,
           "With a Mission, link the checkpoint to a Forum question that names the client, failing revision, and decision needed. Read questions in vapor tui. Answer in Vapor for Mac. To reply on iPhone, pair the host through Vapor Pro and use the iOS test build. When the Mission becomes due, the next pass needs enough fuel and an eligible subscription. Ask it to recheck the revision before acting.",
         ],
         references: [
-          ["When a Mission returns after an answer", "https://github.com/vaportown/vapor/blob/v0.7.24/docs/missions.md#decide-when-to-return"],
+          ["When a Mission returns after an answer", `${CLI_SOURCE}/docs/missions.md#decide-when-to-return`],
         ],
       },
     ],
@@ -1048,16 +1052,17 @@ git status --short`,
         heading: "Pause at the question that needs an owner",
         paragraphs: [
           "A rollback test fails because the new schema can’t represent an old value. The owner has to decide whether to keep supporting it. With a Vapor Mission, the pass can record the affected revision, ask that question in Forum, and end. A linked reply makes the Mission due for another pass.",
-          "On a host with the daemon, Rex, and a configured client, run setup in the project directory. Set a small fuel allowance and state when the work should stop. An event-based return needs a producer to send that event. For the first trial, watch one pass and confirm that it waits at the question.",
+          "On a host with the daemon, Rex, and an eligible subscription, run these commands in the project directory. The first lists Missions. The second opens a setup conversation in a Rex pane. Set a small fuel allowance and state when the work should stop. After you accept the brief and the agent saves it, run vapor mission list again.",
+          "An event-based return needs a producer to send that event. For the first trial, watch one pass and confirm that it waits at the question.",
         ],
         codeBlock: {
-          title: "Create a Mission and find it on the host",
+          title: "Inspect Missions and open the setup conversation",
           lang: "sh",
-          code: `vapor mission setup
-vapor mission list`,
+          code: `vapor mission list
+vapor mission setup`,
         },
         references: [
-          ["How Missions return and use fuel", "https://github.com/vaportown/vapor/blob/v0.7.24/docs/missions.md"],
+          ["How Missions return and use fuel", `${CLI_SOURCE}/docs/missions.md`],
         ],
       },
     ],
@@ -1221,7 +1226,7 @@ git cat-file -e HEAD:fixtures/case.json && echo 'Committed file present'`,
         id: "pooling-agy-with-vapor",
         heading: "Measure only the sessions you can observe",
         paragraphs: [
-          "For a local Antigravity session, Vapor can select a configured sign-in when you launch agy. Trail can index the usage records it finds on that host. After the run, inspect the number of priced calls and what period the report covers.",
+          "For a local Antigravity session, Vapor can select a configured sign-in when you run vapor agy. Trail can index the usage records it finds on that host. After the run, inspect the number of priced calls and what period the report covers.",
           "A separate Grok Build cloud project won’t appear in a local Trail report. Compare the completed change, elapsed time, and human interventions on both sides. Keep provider billing records separate.",
         ],
         codeBlock: {
@@ -1345,7 +1350,7 @@ vapor trail status`,
         heading: "Try a second interruption at the subscription limit",
         paragraphs: [
           "A phone can reconnect to a session that has no allowance left. To see what Vapor adds, inspect the subscriptions on the host. At an eligible Claude Code or Codex limit, Vapor can pass recent context to a new session and keep the terminal pane. That creates a new conversation. The repository remains on the host.",
-          "For a new Mac host, sign in to your coding clients and inspect the linked installer before running it. Use the setup below only for a new host. If you already run Vapor, start with vapor daemon status and vapor harness status.",
+          "On a new Apple silicon Mac with macOS 14 or later, sign in to your coding clients and inspect the installer before running it. If you already run Vapor, skip installation and start with vapor daemon status and vapor harness status.",
         ],
         codeBlock: {
           title: "Set up a new Mac host and check its subscriptions",
@@ -1601,12 +1606,12 @@ npx vlint look http://127.0.0.1:4183/report.html --at desktop,phone`,
         heading: "Test a review against two commits",
         paragraphs: [
           "Push a failing change to a test repository. Check which runner accepts its workflow and where it reports the failure. Push the fix. The merge decision should follow the second commit, even if a slow job reports the first result afterward.",
-          "Vapor’s adapter reads the combined commit status for this forge family and includes the expected head in a squash request. Use watch mode to inspect the review while leaving the merge to a maintainer. The same API path on two servers doesn’t guarantee identical runner labels, token scopes, or merge rules.",
+          "Vapor’s adapter reads the combined commit status for this forge family and includes the expected head in its merge request. The default method is squash. Use watch mode to inspect the review while leaving the merge to a maintainer. The same API path on two servers doesn’t guarantee identical runner labels, token scopes, or merge rules.",
         ],
         references: [
           ["Forgejo Actions compatibility", "https://forgejo.org/docs/latest/user/actions/github-actions/"],
           ["Gitea Actions differences", "https://docs.gitea.com/usage/actions/comparison/"],
-          ["The expected head in Vapor’s adapter", "https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2666-L2692"],
+          ["The expected head in Vapor’s adapter", `${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2703-L2717`],
         ],
       },
     ],

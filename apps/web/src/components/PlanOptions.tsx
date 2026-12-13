@@ -49,11 +49,13 @@ export function PlanOptions({ plans, selected, onSelect, disabled }: {
   );
 }
 
+export const PAID_CHECKOUT_NOTICE = "This checkout has no free trial. Choose the plan again to continue at the listed price.";
+
 export function BillingTerms({ selected, trial }: { selected: BillingPlan; trial: boolean }) {
   return (
     <p className="plan-note">
       {trial
-        ? `Stripe asks for a card and charges ${formatPlanPrice(selected)} after 30 days unless you cancel. One free month per customer.`
+        ? `Stripe asks for a payment method and charges ${formatPlanPrice(selected)} after 30 days unless you cancel. One free month per eligible customer.`
         : `Stripe charges ${formatPlanPrice(selected)}. Cancel anytime in Stripe.`}
     </p>
   );

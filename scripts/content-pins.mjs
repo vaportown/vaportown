@@ -1,0 +1,116 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { CLI_VERSION, CUMULUS_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
+import { archiveRelease } from "./content-browser.mjs";
+
+export const sourceRepos = {
+  cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", vlint: "vlint",
+  reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac", trail: "vapor-trail", music: "vapor-music",
+};
+
+const run = promisify(execFile);
+const read = (path) => JSON.parse(readFileSync(new URL("../" + path, import.meta.url), "utf8"));
+export const registry = read("cumulus.json");
+
+// The Music guide and skill use the package installed by the web build.
+// Match the version in both the tag and filename before resolving the release.
+export function musicTag(url) {
+  const match = /^https:\/\/github\.com\/vaportown\/vapor-music\/releases\/download\/v(\d{1,9}\.\d{1,9}\.\d{1,9})\/vapor-music-\1\.tgz$/.exec(url);
+  assert.ok(match && match[0] === url, "Expected a versioned Vapor Music release");
+  return "v" + match[1];
+}
+
+// Local queries and CI use the same release commits. CI also checks the
+// Cumulus pin against the signed release that provided its executable.
+export const pins = {
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "4e003a0d70e941aa3c2b12f0a31c7175826cdde5" },
+  reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
+  spec: { commit: read(".spec/lock.json").commit },
+  browser: {
+    tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
+    commit: "ae34a5edcde0bb987760093d2ea5f7178225b3a3",
+  },
+  mac: { tag: "v0.14.27", commit: "cec22339307e8e813d9998b41db75731bd2a181c" },
+  music: {
+    tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
+    commit: "a945c2c770f39ee2b2a5e671bb4908c91a41dbfc",
+  },
+  trail: { tag: "v0.6.6", commit: "fc4ddb0f4bf7f9703383621896dad55494f7a9b8" },
+  vlint: { tag: "v" + VLINT_VERSION, commit: "1bf2c6c977fd0bef3361d3b562a1041c59898740" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "d63828efe319155aba84067c7980eb61b1ca7a77" },
+};
+export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
+
+export function verifyRelease({ commit, tag, version }) {
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  assert.equal(tag, pins.cumulus.tag);
+  assert.equal(version, CUMULUS_VERSION);
+  return commit;
+}
+
+// A temporary, template-free repository only receives literal files. Keep
+// credentials, hooks, global checkout filters, and URL rewrites out of it.
+const git = (cwd, ...args) => run("git", ["-c", "http.followRedirects=false", ...args], {
+  cwd, timeout: 30_000,
+  env: {
+    PATH: process.env.PATH, LC_ALL: "C", GIT_TERMINAL_PROMPT: "0", GIT_ALLOW_PROTOCOL: "https",
+    GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull,
+  },
+});
+
+export async function checkout(dir, alias, pin, claims = registry.claims) {
+  const sources = Object.values(claims).flatMap((claim) => claim.sources ?? []);
+  assert.ok(Object.hasOwn(sourceRepos, alias), "Unknown source repository");
+  const files = [...new Set(sources.filter((s) => s.repository === alias).map((s) => s.path))];
+  assert.ok(files.length && files.length <= 100, "Expected registered source files");
+  for (const file of files) assert.match(file, /^\w[\w.-]*(?:\/\w[\w.-]*)*$/, "Expected a literal source path");
+  const path = join(dir, alias);
+  await git(dir, "init", "--quiet", "--template=", path);
+  await git(path, "remote", "add", "origin", "https://github.com/vaportown/" + sourceRepos[alias] + ".git");
+  await git(path, "sparse-checkout", "set", "--no-cone", "--", ...files.map((name) => "/" + name));
+
+  async function select({ tag, commit }) {
+    assert.match(commit, /^[0-9a-f]{40}$/);
+    if (tag !== undefined) assert.match(tag, releaseTag);
+    const ref = tag === undefined ? commit : "refs/tags/" + tag;
+    await git(path, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", ref);
+    const actual = (await git(path, "rev-parse", "FETCH_HEAD^{commit}")).stdout.trim();
+    assert.equal(actual, commit, alias + ": unexpected source for " + ref);
+    const entries = (await git(path, "ls-tree", "-z", commit, "--", ...files)).stdout;
+    for (const entry of entries.split("\0").filter(Boolean)) {
+      assert.match(entry, /^100(?:644|755) blob [0-9a-f]{40}\t/);
+      assert.ok(files.includes(entry.split("\t")[1]));
+    }
+    await git(path, "checkout", "--quiet", "--detach", commit);
+  }
+  await select(pin);
+  return { path, select };
+}
+
+// Wait for every checkout to settle before removing the shared directory.
+// Queries can emit JSON on stdout, so keep source diagnostics in the caller.
+export async function withPinnedSources(binary, handle) {
+  const version = (await run(binary, ["--version"])).stdout.trim();
+  assert.equal(version, CUMULUS_VERSION, "Install the Cumulus release listed in the site");
+  const dir = mkdtempSync(join(tmpdir(), "vapor-content-"));
+  try {
+    const jobs = await Promise.allSettled(Object.entries(pins).map(async ([alias, pin]) => {
+      const { path } = await checkout(dir, alias, pin);
+      return [alias, path];
+    }));
+    const repos = Object.fromEntries(jobs.map((job) => {
+      if (job.status === "rejected") throw job.reason;
+      return job.value;
+    }));
+    return await handle(repos, version);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}

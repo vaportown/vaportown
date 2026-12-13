@@ -58,7 +58,7 @@ const PIECES = [
   },
   {
     name: "Vapor CLI",
-    what: "Start Claude Code, Codex, or Antigravity in your terminal. Vapor picks the harness with the most quota to spare before its reset and keeps the session in its pane.",
+    what: "Start Claude Code, Codex, or Antigravity in your terminal. Vapor starts the client you chose and weighs quota, reset time, and active sessions when picking a harness.",
     needs: "macOS (Apple silicon) and Linux (x86_64, ARM64)",
     to: "/harness" as const,
     cta: "Inspect CLI commands",

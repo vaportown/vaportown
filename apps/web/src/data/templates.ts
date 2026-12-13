@@ -38,6 +38,11 @@ function estimateTokens(files: readonly TemplateFileBlock[]): number {
   return Math.ceil(chars / 4);
 }
 
+const projectCheck = {
+  type: "command",
+  command: 'node "$CLAUDE_PROJECT_DIR/.claude/check.mjs"',
+};
+
 const TEMPLATE_DETAILS: Record<string, TemplateDetail> = {
   "karpathy-minimal-claude-md-and-agents-md": {
     summary: "Use this when a new contributor can build the project but can’t tell which test counts as proof. The example assumes an npm project with a test script. Replace the command with the one your team actually runs.",
@@ -81,7 +86,7 @@ Leave unrelated changes alone. Ask before publishing a package or pushing a tag.
   },
   "best-claude-code-skills-and-mcp-servers": {
     summary: "A pull request can turn green while you’re reading it, or change revisions after it turns green. This skill asks for a named pull request, collects the evidence for one revision, and stops before taking action.",
-    clients: ["Codex", "Antigravity", "OpenCode"],
+    clients: ["Claude Code", "Codex", "Antigravity", "OpenCode"],
     reference: { title: "GitHub CLI check statuses", url: "https://cli.github.com/manual/gh_pr_checks" },
     files: [
       {
@@ -95,13 +100,13 @@ Ask for the repository and pull request number if either is missing.
 Use the GitHub CLI in the intended repository. Substitute the pull request number for NUMBER.
 
 1. Run \`gh pr view NUMBER --json url,headRefOid,isDraft\` and record the commit.
-2. Run \`gh pr checks NUMBER\`. Report pending checks separately from failures.
-3. Read the head commit again. If it changed, discard the previous result and report the change.
+2. Run \`gh pr checks NUMBER\`. Report pending checks separately from failures. Treat absent checks or access errors as unknown.
+3. Run the first command again. If the commit changed, discard the previous result and report the change.
 4. Return the URL, commit, draft state, and unresolved checks. Do not approve or merge.`,
       },
     ],
     notes: [
-      "For Claude Code, use .claude/skills/check-pull/SKILL.md. Confirm the skill is available in the intended project.",
+      "For Claude Code, use .claude/skills/check-pull/SKILL.md. Confirm the skill is available in the intended project. The example needs the GitHub CLI and read access to the repository.",
       "Verify a known pull request first. Then test the case where the server returns no checks or your account cannot read them.",
     ],
     faqs: [
@@ -118,51 +123,67 @@ Use the GitHub CLI in the intended repository. Substitute the pull request numbe
     relatedDocSlug: "cli-skills-and-mcp-setup",
   },
   "claude-code-hooks-and-guardrails": {
-    summary: "Use a reminder when a project reserves a command for a release engineer. This example catches one literal command, npm publish. It is a test fixture for hook behavior. Enforce release access separately through registry permissions.",
+    summary: "Test a Claude Code hook that blocks the literal command npm publish in a disposable Node.js project. Two related hooks check package.json after edits and before Claude stops. Enforce release access separately through registry permissions.",
     clients: ["Claude Code"],
     reference: { title: "Claude Code hooks reference", url: "https://code.claude.com/docs/en/hooks" },
-    testCommand: "printf '%s\\n' '{\"tool_input\":{\"command\":\"npm publish\"}}' | python3 .claude/check_publish.py\nprintf 'Exit status %s\\n' \"$?\"",
+    testCommand: String.raw`for command in 'npm publish' 'npm test'; do
+  status=0
+  printf '{"hook_event_name":"PreToolUse","tool_input":{"command":"%s"}}\n' "$command" |
+    node .claude/check.mjs || status=$?
+  printf '%s returned %s\n' "$command" "$status"
+done`,
     files: [
       {
         filename: ".claude/settings.json",
         lang: "json",
-        content: String.raw`{
-  "hooks": {
-    "PreToolUse": [
+        content: JSON.stringify({
+          hooks: {
+            PreToolUse: [{ matcher: "Bash", hooks: [projectCheck] }],
+            PostToolUse: [{ matcher: "Edit|Write", hooks: [projectCheck] }],
+            Stop: [{ hooks: [projectCheck] }],
+          },
+        }, null, 2),
+      },
       {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/check_publish.py\""
-          }
-        ]
-      }
-    ]
+        filename: ".claude/check.mjs",
+        lang: "javascript",
+        content: `import { readFileSync } from "node:fs";
+
+const event = JSON.parse(readFileSync(0, "utf8"));
+const type = event.hook_event_name;
+
+function report(message) {
+  console.error(message);
+  process.exitCode = 2;
+}
+
+if (type === "PreToolUse") {
+  const command = event.tool_input?.command;
+  if (typeof command !== "string") {
+    report("Expected a Bash command.");
+  } else if (command.trim() === "npm publish") {
+    report("Ask the release engineer to publish this package.");
+  }
+} else if (type === "PostToolUse" || (type === "Stop" && !event.stop_hook_active)) {
+  try {
+    JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  } catch {
+    report("Check that package.json exists and contains valid JSON.");
   }
 }`,
       },
-      {
-        filename: ".claude/check_publish.py",
-        lang: "python",
-        content: `import json
-import sys
-
-event = json.load(sys.stdin)
-command = event.get("tool_input", {}).get("command", "")
-if command.strip() == "npm publish":
-    print("Ask the release engineer to publish this package.", file=sys.stderr)
-    sys.exit(2)`,
-      },
     ],
     notes: [
-      "Test with the sample below in a scratch repository. The script reads data from standard input. It does not execute the command inside the event.",
-      "Merge the hook with the project settings after reviewing the script. Inspect /hooks in a trusted Claude Code session. Test a different input, such as npm test, and expect status 0.",
+      "Save both files under .claude in a disposable Node.js project. The example needs a package.json file and a shell that expands $CLAUDE_PROJECT_DIR.",
+      "Run the sample from the project root. Expect status 2 for npm publish and 0 for npm test. The script reads the proposed commands as data and executes neither.",
+      "PostToolUse checks package.json after Edit or Write. It reports invalid JSON to Claude and leaves the edit in place.",
+      "At Stop, a failed check asks Claude to continue. The stop_hook_active flag lets the next stop finish even if the file needs more work.",
+      "Review the script before merging these hooks with your project settings. Inspect /hooks in a trusted Claude Code session.",
     ],
     faqs: [
       {
         question: "Why return 2?",
-        answer: "For a PreToolUse command hook, status 2 blocks the call and gives Claude the message from standard error. Other events can interpret exit statuses differently.",
+        answer: "This synchronous PreToolUse hook leaves stdout empty. Exit 2 blocks the call and passes the stderr message to Claude. Exit 1 reports an error without blocking by default. Structured JSON decisions have separate rules.",
       },
       {
         question: "Can this control who publishes?",
@@ -232,7 +253,8 @@ Start at the workspace root. Read the affected crate’s Cargo.toml before chang
 Reproduce the bug with a named test. Run it with \`cargo test -p PACKAGE TEST_NAME\` and confirm the filter ran the intended test.
 Use \`cargo check -p PACKAGE\` between edits. Replace PACKAGE with the manifest’s package name.
 
-Before review run:
+Before review, check the whole workspace.
+- \`cargo check --workspace --all-targets\`
 - \`cargo fmt --all -- --check\`
 - \`cargo clippy --workspace --all-targets -- -D warnings\`
 - \`cargo test --workspace\`

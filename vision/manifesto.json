@@ -157,7 +157,7 @@
       "narrative": [
         "The Homebrew Computer Club succeeded in 1975 because builders refused to ask permission from mainframe operators. They bought bare microprocessors, soldered memory boards on kitchen tables, and shared monitor routines on folded newsprint. Today an individual builder routinely holds multiple frontier subscriptions across Claude Code, Codex, and Antigravity, commanding more raw reasoning horsepower from a bedroom desk than an entire 2015 research lab.",
         "Vendor CLIs assume one login owns one terminal forever. Hit a 5-hour quota ceiling at 2:40 a.m. while you are asleep, and eight hours of overnight discovery evaporate into a dead prompt. Vapor sits one layer above the harness inside Superlogical Rex: vapord watches live terminal escape streams, checks quota horizons, confirms the stalled process has exited, and resumes the session in the exact same terminal pane on your next available harness.",
-        "To steer multiple models rationally, Vapor Trail replaces misleading raw token counts with Fuel: one cent of normalized API-equivalent work across fresh input, cache writes, cache reads, and reasoning output. When you can see Fuel drawdowns and reset forecasts in cents on a half-ring gauge, your personal intelligence budget stops feeling like a slot machine and starts handling like an instrument."
+        "To steer multiple models rationally, Vapor Trail replaces misleading raw token counts with Fuel: one cent of normalized API-equivalent work across fresh input, cache writes, cache reads, and output. When you can see Fuel drawdowns and reset forecasts in cents on a half-ring gauge, your personal intelligence budget stops feeling like a slot machine and starts handling like an instrument."
       ],
       "marginNote": {
         "id": "mn-02",
@@ -198,8 +198,8 @@
       "claim": "Delegating real autonomy to agents faster and smarter than any single human reviewer requires machine-checked invariants rather than manual diff squinting.",
       "narrative": [
         "Agents already outread humans across million-line repositories and refactor distributed state machines and compiler passes in minutes. Soon, specialist agents will exceed the sharpest human minds across entire engineering and scientific domains. Operating those minds through manual line-by-line code review is like trying to brake a supersonic jet with a boot heel.",
-        "Before writing Vapor, we tested Christopher Alexander's 1964 mathematical synthesis of form empirically in pattern-language. The lesson was stark: prose pattern catalogs drift as soon as ten agents edit concurrently, whereas explicit, trace-checkable statements hold firm. That finding produced vapor-spec: 131 ruled and proposed terms, 1,249 behavioral statements, and 200 decision records checked deterministically in CI without calling a model.",
-        "Around that specification sits a five-layer verification funnel calibrated for <60-second feedback: pure zero-I/O domain cores, fast-check and proptest property suites, seeded deterministic crash simulations in vapor-sim, zero-baseline Chromium geometry and contrast checks in ra, and targeted TLA+, Lean 4, Tamarin, and Kani proofs on the 5% concurrency and crypto core. Even userspace Mission programs execute inside a confined QuickJS-NG worker with zero ambient clock or network globals, running twice on every step and refusing to commit if a single byte diverges."
+        "Before writing Vapor, we tested Christopher Alexander's 1964 mathematical synthesis of form empirically in pattern-language. The lesson was stark: prose pattern catalogs drift as soon as ten agents edit concurrently, whereas explicit, trace-checkable statements hold firm. That finding led to vapor-spec. Its checker follows citations from code and tests to named requirements.",
+        "A reviewer can start with the change. Cumulus points from the changed source to the passages that describe it. A vlint journey replays the interaction and saves screenshots. Property tests check input ranges, and vapor-sim replays faults from a seed. For the rules that govern rotation, we also check state transitions and invariants with TLA+ and Lean."
       ],
       "marginNote": {
         "id": "mn-04",
@@ -269,7 +269,7 @@
       "capability": "Cent-denominated Fuel ledger & quota runway",
       "surface": "vapor-trail (trail)",
       "status": "shipped",
-      "todayDetail": "Indexes local transcripts in SQLite with zero prompt bytes copied by default, pricing four cache tiers at 1 fuel = $0.01.",
+      "todayDetail": "Indexes local transcripts in SQLite with zero prompt bytes copied by default, pricing four token classes at 1 fuel = $0.01.",
       "horizonDetail": "Self-calibrating empirical task estimators and DSPy-style workflow optimizers trained on personal Trail distributions.",
       "sourceId": "vapor-trail-readme"
     },
@@ -287,7 +287,7 @@
       "capability": "Shared WebKit profiles & demonstrated workflows",
       "surface": "Vapor Browser",
       "status": "shipped",
-      "todayDetail": "7.3 MB macOS WebKit daemon with isolated named profiles, --epoch DOM fences, 120 Hz native 2FA handoffs, and /browser#teach replay.",
+      "todayDetail": "Vapor Browser shares named WebKit profiles on macOS. It checks the snapshot version with --epoch and hands sign-in back to you.",
       "horizonDetail": "Self-growing local site adapters synthesized automatically from everyday human browsing across macOS, Linux, and Windows.",
       "sourceId": "vapor-browser-readme"
     },
@@ -302,10 +302,10 @@
     },
     {
       "id": "led-spec",
-      "capability": "Model-free behavioral glossary & 5-layer proofs",
-      "surface": "vapor-spec, vapor-sim, ra",
+      "capability": "Requirements, documentation, and interface checks",
+      "surface": "vapor-spec, vapor-sim, vlint, and Cumulus",
       "status": "shipped",
-      "todayDetail": "131 terms, 1,249 statements, and 200 decisions checked in CI alongside property tests, seeded crash simulations, TLA+, Lean 4, Kani, and ra lints.",
+      "todayDetail": "vapor-spec checks requirement citations. Cumulus checks passages against their sources. vlint replays interface changes, and vapor-sim replays faults.",
       "horizonDetail": "Continuous formal synthesis where agent-authored workflow mutations carry machine-checked safety certificates before execution.",
       "sourceId": "spec-field"
     },

@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { FORGE_COVERAGE } from "../data/forges";
-import { CLI, CLI_HOST_SETUP, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
+import { CLI, CLI_HOST_SETUP, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, ROTATION_CHECK } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const LiveMockupFrame = lazy(() =>
@@ -66,8 +66,8 @@ const COMMANDS = [
     "Manage the LaunchAgent on macOS or the systemd user service on Linux.",
   ],
   [
-    "vapor land [<url>] [--no-merge] · --list · --cancel · --forges",
-    "Watch a pushed change. Use --no-merge to keep the merge decision with you. Support varies by forge.",
+    "vapor land [<url>] [--no-merge | --merge] · --list · --cancel · --forges",
+    "Watch a pushed change. Use --no-merge to keep the merge decision with you. Run vapor land --forges to see which actions each forge supports.",
   ],
   [
     "vapor prs track · list · forges · sweep · revivals · ack",
@@ -265,8 +265,7 @@ export function HarnessPage() {
               Supervise running sessions without stealing control
             </h2>
             <p className="section-lead">
-              Vapor handles routine startup prompts and transient network drops
-              automatically, and disables auto-actions the moment you type.
+              Choose who answers startup prompts and when to retry an interrupted turn.
             </p>
           </div>
           <div className="cols-3">
@@ -281,9 +280,7 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>Transient API errors</h3>
               <p>
-                When an API turn fails on an overloaded or unreachable endpoint,
-                Vapor waits and prompts Claude Code or Codex to continue.
-                Disable with <code>--no-auto-continue</code>.
+                {CONTINUATION_NOTE} Use <code>--no-auto-continue</code> to skip retries.
               </p>
             </article>
             <article className="col-card">
@@ -317,7 +314,9 @@ export function HarnessPage() {
             </article>
             <article className="col-card">
               <h3>Watch a build</h3>
-              <p>Run <code>vapor land --no-merge</code> in a Vapor session to hear about failed checks without authorizing a merge.</p>
+              <p>Start with <code>vapor land --no-merge</code> to hear about failed checks.
+                To authorize that watch to merge, run <code>vapor land --merge</code>.
+                Use <code>--method</code> to choose squash, merge, or rebase where the forge supports it.</p>
             </article>
             <article className="col-card">
               <h3>Ask another session</h3>
@@ -472,8 +471,9 @@ export function HarnessPage() {
               <h3>Account and session naming</h3>
               <p>
                 Use <code>select_account</code> to prefer specific subscriptions
-                per repo, or <code>name_task</code> to title sessions. Eject
-                the defaults with{" "}
+                per repository. The local Sessions view can use a topic from{" "}
+                <code>name_task</code> until it has a verified chapter title.
+                Copy the built-in naming plugin for editing with{" "}
                 <code>vapor plugin eject session-namer</code>.
               </p>
             </article>

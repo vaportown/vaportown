@@ -35,14 +35,23 @@ test("the tap counter can leave the default tempo after the formatter omits temp
   assert.equal(measureTaps([1, 1]), null);
 });
 
+test("a half BPM rounds up when the mean interval repeats", () => {
+  assert.deepEqual(measureTaps([0, 500, 1000, 1600]), { bpm: 112.5, tempo: 113 });
+});
+
 test("only the last eight intervals count, and rounding and limiting apply to the score alone", () => {
   fc.assert(fc.property(
     fc.array(fc.integer({ min: 25, max: 2500 }), { minLength: 1, maxLength: 25 }),
     gaps => {
       const taps = gaps.reduce((t, gap) => [...t, t[t.length - 1]! + gap], [0]);
       const recent = gaps.slice(-8);
-      const bpm = 60000 / (recent.reduce((sum, n) => sum + n, 0) / recent.length);
-      assert.deepEqual(measureTaps(taps), { bpm, tempo: Math.min(200, Math.max(52, Math.round(bpm))) });
+      const total = recent.reduce((sum, n) => sum + n, 0);
+      // Add half an interval in the numerator before dividing. A rounded
+      // floating-point average can sit just below a half-BPM boundary.
+      const nearest = Math.floor((120000 * recent.length + total) / (2 * total));
+      const measured = measureTaps(taps);
+      assert.ok(measured && Math.abs(measured.bpm * total - 60000 * recent.length) < 1e-8);
+      assert.equal(measured.tempo, Math.min(200, Math.max(52, nearest)));
     },
   ));
 });

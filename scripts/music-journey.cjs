@@ -474,19 +474,23 @@ async function verifyLessons(browser, watch) {
 
     await page.goto(base + '/music/tap-tempo');
     await ready(page);
-    // Send the taps through the actual button. Control only the timestamps,
+    // Exercise both the button and the T shortcut. Control only the timestamps,
     // with a pause between readings, so a slow renderer cannot change the beat.
     const tempos = await page.evaluate(() => {
       const results = [];
-      for (const t of [0, 600, 4000, 4500, 8000, 8250]) {
+      for (const t of [0, 600, 4000, 4500, 8000, 8500, 9000, 9600, 13000, 13250]) {
         Object.defineProperty(performance, 'now', {value: () => t, configurable: true});
-        try { document.querySelector('#tap-bpm-btn').click(); }
+        try {
+          if (t >= 8000 && t < 13000) {
+            document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true }));
+          } else document.querySelector('#tap-bpm-btn').click();
+        }
         finally { delete performance.now; }
         results.push(Number(window.vaporMusic.text.match(/\/tempo=(\d+)/)?.[1] ?? 100));
       }
       return results;
     });
-    assert.deepEqual(tempos, [100, 100, 100, 120, 120, 200]);
+    assert.deepEqual(tempos, [100, 100, 100, 120, 120, 120, 120, 113, 113, 200]);
     assert.equal(await page.locator('#tap-reading').textContent(), 'Measured 240.0 BPM · score 200 BPM');
     assert.doesNotMatch(await page.locator('#meta').textContent(), /C major/);
     await image(page, 'tapped-tempo-320.png');

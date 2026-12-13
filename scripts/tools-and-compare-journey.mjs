@@ -182,7 +182,7 @@ try {
   assert.match(await coverage.innerText(), /80%/);
   assert.match(await monthly.innerText(), /\$103\.49/);
   const triBtn = page.getByRole("button", {
-    name: /Claude Ultra \+ ChatGPT Pro \+ AI Ultra/,
+    name: /Claude Ultra \+ ChatGPT Pro 200 \+ Google AI Ultra 20x/,
   });
   await triBtn.click();
   assert.equal(await triBtn.getAttribute("aria-pressed"), "true");
@@ -209,6 +209,22 @@ try {
       name: "Claude Code and Codex sandbox and permission policy builder",
     })
     .waitFor();
+  const rules = page.locator('.vt-card[aria-live="polite"]');
+  const tests = page.getByRole("checkbox", { name: /Run project tests/ });
+  const writes = page.getByRole("checkbox", { name: /Allow Codex to write in the workspace/ });
+  assert.match(await rules.innerText(), /0 allow · 2 ask · 13 deny/);
+  assert.match(await rules.innerText(), /--sandbox read-only --ask-for-approval on-request/);
+  await tests.check();
+  assert.match(await rules.innerText(), /0 allow · 5 ask · 13 deny/);
+  assert.match(await rules.innerText(), /Bash\(npm test\)/);
+  assert.match(await rules.innerText(), /--sandbox read-only/);
+  await writes.check();
+  assert.match(await rules.innerText(), /--sandbox workspace-write --ask-for-approval on-request/);
+  await tests.uncheck();
+  assert.doesNotMatch(await rules.innerText(), /Bash\(npm test\)/);
+  assert.match(await rules.innerText(), /--sandbox workspace-write/);
+  await writes.uncheck();
+  assert.match(await rules.innerText(), /--sandbox read-only/);
   await assertNoOverflow(page, "/tools/agent-sandbox-policy-builder desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03d-sandbox-builder.png");
@@ -324,6 +340,23 @@ try {
   await assertNoOverflow(page, "/tools/agent-transcript-markdown-scrubber desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03h-transcript-scrubber.png");
+  const transcript = page.locator("#jsonl-input");
+  const counts = page.locator('.vt-card[aria-live="polite"]');
+  const entry = (usage) => JSON.stringify({ role: "assistant", content: "Example", usage });
+  await transcript.fill([
+    entry({ input_tokens: 2400, input_tokens_details: { cached_tokens: 1600, cache_write_tokens: 400 }, output_tokens: 7 }),
+    entry({ input_tokens: 14, cache_read_input_tokens: 2, cache_creation_input_tokens: 8 }),
+    entry({ input_tokens: 2, cached_input_tokens: 3 }),
+  ].join("\n"));
+  const totals = await counts.innerText();
+  assert.match(totals, /Fresh input · 414/);
+  assert.match(totals, /Cache reads · 1,602/);
+  assert.match(totals, /Cache writes · 408/);
+  assert.match(totals, /Output · 7\b/);
+  assert.match(totals, /Usage counts · 2 of 3 records · 1 partial · 1 skipped/);
+  await transcript.fill(entry({ input_tokens: 0, output_tokens: 0 }));
+  assert.match(await counts.innerText(), /Fresh input · 0/);
+  assert.doesNotMatch(await counts.innerText(), /Cache reads ·|Cache writes ·/);
 
   await page.goto(`${origin}/tools/llms-txt-and-ai-crawler-validator`);
   await page

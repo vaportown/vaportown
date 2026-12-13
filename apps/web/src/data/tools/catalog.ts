@@ -152,7 +152,7 @@ export interface McpServerProfile {
   readonly id: string;
   readonly name: string;
   readonly toolCount: number;
-  /** Tokens injected into system/tool definitions on every turn when active via raw MCP */
+  /** Tokens for the full set of definitions before the schema percentage applies. */
   readonly mcpSchemaTokens: number;
   /** Average verbose JSON response payload overhead per active tool call */
   readonly avgMcpResultTokensPerTurn: number;
@@ -545,7 +545,7 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly PlanExample[] = [
   { id: "chatgpt-pro-200", label: "ChatGPT Pro 200", clients: ["Codex"], exampleFeeUsd: 200 },
   { id: "dual-max-100-pool", label: "Two Claude Max subscriptions", clients: ["Claude Code A", "Claude Code B"], exampleFeeUsd: 200 },
   { id: "dual-200-cross-vendor", label: "Claude Ultra + ChatGPT Pro 200", clients: ["Claude Code", "Codex"], exampleFeeUsd: 400 },
-  { id: "tri-vendor-flagship", label: "Claude Ultra + ChatGPT Pro + AI Ultra", clients: ["Claude Code", "Codex", "Antigravity"], exampleFeeUsd: 600 },
+  { id: "tri-vendor-flagship", label: "Claude Ultra + ChatGPT Pro 200 + Google AI Ultra 20x", clients: ["Claude Code", "Codex", "Antigravity"], exampleFeeUsd: 600 },
 ];
 
 export interface SubscriptionPoolInput {
@@ -558,6 +558,20 @@ export interface SubscriptionPoolInput {
   readonly centsPerTurn: number;
   readonly daysPerMonth: number;
 }
+
+export const SUBSCRIPTION_POOL_DEFAULTS = {
+  plan: SUBSCRIPTION_POOL_PORTFOLIOS.find((p) => p.id === "dual-200-cross-vendor")!,
+  parallelPanes: 3,
+  activeHoursPerDay: 8,
+  turnsPerPaneHour: 10,
+  daysPerMonth: 22,
+  turnsPerSubscription: 60,
+  extraTurns: 0,
+  centsPerTurn: 1.96,
+};
+
+export const PLAN_FEE_NOTE =
+  "Starting fees use US monthly web prices from December 13, 2026, rounded to whole dollars. The three subscriptions total $599.99 before rounding.";
 
 const positive = (value: number) => Number.isFinite(value) ? Math.max(0, value) : 0;
 const whole = (value: number) => Math.floor(positive(value));
@@ -587,7 +601,7 @@ export function computeSubscriptionPoolEstimate(input: SubscriptionPoolInput) {
 }
 
 export interface SandboxCapabilityOption {
-  readonly claudeAllowRules: readonly string[];
+  readonly claudeAskRules: readonly string[];
   readonly detail: string;
   readonly id: string;
   readonly label: string;
@@ -597,32 +611,32 @@ export const SANDBOX_CAPABILITIES: readonly SandboxCapabilityOption[] = [
   {
     id: "git-local",
     label: "Inspect the working tree",
-    detail: "Allow git status and git diff with the arguments shown. Review the repository’s Git configuration first.",
-    claudeAllowRules: ["Bash(git status --short)", "Bash(git diff --stat)"],
+    detail: "Ask before git status and git diff with the arguments shown. Review the repository’s Git configuration first.",
+    claudeAskRules: ["Bash(git status --short)", "Bash(git diff --stat)"],
   },
   {
     id: "run-tests",
     label: "Run project tests",
     detail: "Test scripts execute project code. Select this only for projects you trust.",
-    claudeAllowRules: ["Bash(npm test)", "Bash(cargo test)", "Bash(pytest)"],
+    claudeAskRules: ["Bash(npm test)", "Bash(cargo test)", "Bash(pytest)"],
   },
   {
     id: "loopback-server",
     label: "Start the npm development server",
     detail: "Review the dev script and its bind address. This rule can’t force the server to use loopback.",
-    claudeAllowRules: ["Bash(npm run dev)"],
+    claudeAskRules: ["Bash(npm run dev)"],
   },
   {
     id: "git-push-pr",
     label: "Check pull request results",
     detail: "The gh client uses the host’s account and network. Publishing a branch or merging needs a separate decision.",
-    claudeAllowRules: ["Bash(gh pr checks)"],
+    claudeAskRules: ["Bash(gh pr checks)"],
   },
   {
     id: "vapor-browser",
     label: "Check the local browser service",
-    detail: "Allow the health command. Opening tabs and acting on a signed-in site are separate operations.",
-    claudeAllowRules: ["Bash(vapor-browser health)"],
+    detail: "Ask before running the health command. Opening tabs and acting on a signed-in site are separate operations.",
+    claudeAskRules: ["Bash(vapor-browser health)"],
   },
 ];
 
@@ -630,7 +644,18 @@ export interface SandboxPolicyInput {
   readonly enabledCapabilityIds: readonly string[];
   readonly useGitWorktree: boolean;
   readonly unattendedMission: boolean;
+  readonly codexWorkspaceWrite?: boolean;
 }
+
+export const SANDBOX_DEFAULTS = {
+  enabledCapabilityIds: ["git-local"],
+  useGitWorktree: true,
+  unattendedMission: false,
+  codexWorkspaceWrite: false,
+} as const satisfies SandboxPolicyInput;
+
+export const SUPERVISED_CLAUDE_COMMAND =
+  "vapor claude --no-auto-approve --approvals off --permission-mode default";
 
 export interface SandboxPolicyResult {
   readonly riskTier: "low" | "moderate" | "elevated";
@@ -640,52 +665,53 @@ export interface SandboxPolicyResult {
   readonly codexCommand: string;
   readonly claudeSettingsJson: string;
   readonly allowRuleCount: number;
+  readonly askRuleCount: number;
 }
 
 export function buildAgentSandboxPolicy(input: SandboxPolicyInput): SandboxPolicyResult {
   const enabled = new Set(input.enabledCapabilityIds);
-  const allowRules = SANDBOX_CAPABILITIES
+  const ask = SANDBOX_CAPABILITIES
     .filter((cap) => enabled.has(cap.id))
-    .flatMap((cap) => cap.claudeAllowRules);
-  const denyRules = [
+    .flatMap((cap) => cap.claudeAskRules);
+  const deny = [
     "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.config/gh/**)",
     "Read(./.env)", "Read(./.env.*)", "Read(./**/.env)", "Read(./**/.env.*)",
-    "Bash(git push)", "Bash(git push *)", "Bash(gh pr merge)", "Bash(gh pr merge *)",
+    "Bash(git push)", "Bash(git push *)", "Bash(gh pr create)", "Bash(gh pr create *)",
+    "Bash(gh pr merge)", "Bash(gh pr merge *)",
   ];
+  const permissions = { allow: [], ask, deny };
   const runsCode = enabled.has("run-tests") || enabled.has("loopback-server");
   const riskTier = input.unattendedMission
     ? "elevated"
-    : runsCode || enabled.has("git-push-pr") ? "moderate" : "low";
+    : runsCode || enabled.has("git-push-pr") || input.codexWorkspaceWrite ? "moderate" : "low";
 
-  const claudeSettingsJson = JSON.stringify({
-    permissions: { defaultMode: "default", allow: allowRules, deny: denyRules },
-  }, null, 2);
-  const codexSandboxFlag = runsCode ? "workspace-write" : "read-only";
+  const claudeSettingsJson = JSON.stringify({ permissions }, null, 2);
+  const codexSandboxFlag = input.codexWorkspaceWrite ? "workspace-write" : "read-only";
   const codexApprovalFlag = input.unattendedMission ? "never" : "on-request";
   const codexCommand = `vapor codex --no-auto-approve --approvals off --sandbox ${codexSandboxFlag} --ask-for-approval ${codexApprovalFlag}`;
   const worktreeSnippet = input.useGitWorktree
-    ? "git worktree add -b feat/agent-task ../repo-agent-task HEAD && cd ../repo-agent-task"
+    ? "git worktree add -b feat/agent-task ../repo-agent-task HEAD &&\n  cd ../repo-agent-task &&\n  git status --short --branch"
     : "git status --short --branch";
   const findings: AgentsMdFinding[] = [
     {
       id: "skip-permissions-replacement",
       severity: "warn",
       title: "Review the effective Claude Code rules",
-      detail: "Merge these entries into your settings. Read restrictions cover file tools. A shell script can access other paths with the permissions of its process. Keep secrets out of the environment.",
+      detail: "The draft adds no automatic approvals. Check matching deny rules first. A shell script can read files with its own process permissions. Keep secrets out of the environment.",
     },
     {
       id: "worktree-isolation",
       severity: input.useGitWorktree ? "ok" : "warn",
       title: input.useGitWorktree ? "Separate checkout" : "Shared checkout",
       detail: input.useGitWorktree
-        ? "Check that the new branch opened and the intended settings are present. A worktree shares host permissions and Git history."
+        ? "Check the starting commit and choose unused names for the branch and directory. A worktree shares host permissions and Git history."
         : "Check for another writer and save unfinished work before you start.",
     },
     {
       id: "codex-approvals",
-      severity: input.unattendedMission || runsCode ? "warn" : "ok",
+      severity: input.unattendedMission || input.codexWorkspaceWrite ? "warn" : "ok",
       title: `Codex starts with ${codexSandboxFlag}`,
-      detail: (runsCode
+      detail: (input.codexWorkspaceWrite
         ? "Tests and development servers often need to write build output. This mode can also allow other writes in the workspace."
         : "Try read-only first. Even a status command may need a cache or network connection.") +
         (input.unattendedMission
@@ -696,8 +722,9 @@ export function buildAgentSandboxPolicy(input: SandboxPolicyInput): SandboxPolic
 
   return {
     riskTier,
-    allowRuleCount: allowRules.length,
-    denyRuleCount: denyRules.length,
+    allowRuleCount: permissions.allow.length,
+    askRuleCount: ask.length,
+    denyRuleCount: deny.length,
     claudeSettingsJson,
     codexCommand,
     worktreeSnippet,
@@ -715,7 +742,7 @@ interface DispatchRule {
 }
 
 // Keep the literal prompt matchers and their order identical in the file and
-// preview. Vapor 0.7.24 matches any ASCII-case-insensitive substring, in file
+// preview. Vapor matches any ASCII-case-insensitive substring, in file
 // order. See vapor-core/src/routing_config.rs, RoutingRule::matches.
 export const DISPATCH_RULES: readonly DispatchRule[] = [
   { id: "planning", tag: "[plan]", window: "plan", provider: "claude" },
@@ -1074,6 +1101,11 @@ export const TRANSCRIPT_SAMPLE_JSONL = [
 ].join("\n");
 
 export interface TranscriptScrubResult {
+  readonly usageRecords: number;
+  readonly partialUsage: number;
+  readonly skippedUsage: number;
+  readonly usageSummary: string;
+  readonly usageLines: readonly string[];
   readonly cacheReadTokens: number;
   readonly cacheWriteTokens: number;
   readonly outputTokens: number;
@@ -1106,6 +1138,51 @@ function redactSensitiveText(raw: string): {
   return { cleaned, credentialHits, pathHits };
 }
 
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function tokenCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+const tokenLabels = {
+  fresh: "Fresh input",
+  reads: "Cache reads",
+  writes: "Cache writes",
+  output: "Output",
+};
+type TokenField = keyof typeof tokenLabels;
+const tokenFields = Object.keys(tokenLabels) as TokenField[];
+
+// OpenAI includes reads and writes in the input count. Anthropic reports
+// them alongside fresh input. Mixed layouts would count some tokens twice.
+function transcriptUsage(value: unknown) {
+  if (!isObject(value)) return;
+  const prompt = "prompt_tokens" in value || "prompt_tokens_details" in value;
+  if (prompt && ("input_tokens" in value || "input_tokens_details" in value)) return;
+  if ("output_tokens" in value && "completion_tokens" in value) return;
+  const input = prompt ? value.prompt_tokens : value.input_tokens;
+  const output = "completion_tokens" in value ? value.completion_tokens : value.output_tokens;
+  const details = prompt ? value.prompt_tokens_details : value.input_tokens_details;
+  const flat = "cached_tokens" in value || "cache_write_tokens" in value;
+  const codex = "cached_input_tokens" in value || "cache_write_input_tokens" in value;
+  const separate = "cache_read_input_tokens" in value || "cache_creation_input_tokens" in value;
+  if ([details !== undefined, flat, codex, separate].filter(Boolean).length > 1 || (prompt && separate)) return;
+  if (details !== undefined &&
+      (!isObject(details) || !("cached_tokens" in details || "cache_write_tokens" in details))) return;
+  const source = details ?? value;
+  const read = separate ? value.cache_read_input_tokens : codex ? value.cached_input_tokens : source.cached_tokens;
+  const write = separate ? value.cache_creation_input_tokens : codex ? value.cache_write_input_tokens : source.cache_write_tokens;
+  if ([input, output, read, write].every((v) => v === undefined)) return;
+  if (input === undefined && !separate && (read !== undefined || write !== undefined)) return;
+  if ((input !== undefined && !tokenCount(input)) || (output !== undefined && !tokenCount(output)) ||
+      (read !== undefined && !tokenCount(read)) || (write !== undefined && !tokenCount(write))) return;
+  const fresh = separate || input === undefined ? input : input - (read ?? 0) - (write ?? 0);
+  if (fresh !== undefined && fresh < 0) return;
+  return { fresh, reads: read, writes: write, output };
+}
+
 export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResult {
   const lines = rawInput
     .split("\n")
@@ -1113,12 +1190,12 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
     .filter(Boolean);
 
   let turnCount = 0;
+  let usageRecords = 0;
+  let partialUsage = 0;
+  let skippedUsage = 0;
   let redactedCredentials = 0;
   let redactedPaths = 0;
-  let freshInputTokens = 0;
-  let cacheReadTokens = 0;
-  let cacheWriteTokens = 0;
-  let outputTokens = 0;
+  const totals: Partial<Record<TokenField, number>> = {};
   const mdTurns: string[] = [];
 
   for (const line of lines) {
@@ -1127,10 +1204,7 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
     let body = line;
     try {
       const parsed = JSON.parse(line) as Record<string, unknown>;
-      const msg =
-        typeof parsed.message === "object" && parsed.message !== null
-          ? (parsed.message as Record<string, unknown>)
-          : parsed;
+      const msg = isObject(parsed.message) ? parsed.message : parsed;
       role = String(msg.role ?? parsed.type ?? "turn");
       model = typeof msg.model === "string" ? msg.model : "";
       if (typeof msg.content === "string") {
@@ -1145,24 +1219,18 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
           .filter(Boolean)
           .join("\n");
       }
-      const usage =
-        typeof msg.usage === "object" && msg.usage !== null
-          ? (msg.usage as Record<string, unknown>)
-          : typeof parsed.usage === "object" && parsed.usage !== null
-            ? (parsed.usage as Record<string, unknown>)
-            : null;
-      if (usage) {
-        const rawIn = Number(usage.input_tokens ?? usage.prompt_tokens ?? 0) || 0;
-        const cachedNested = Number(usage.cached_tokens ?? 0) || 0;
-        const cacheRead =
-          (Number(usage.cache_read_input_tokens ?? 0) || 0) + cachedNested;
-        const cacheWrite = Number(usage.cache_creation_input_tokens ?? 0) || 0;
-        const out =
-          Number(usage.output_tokens ?? usage.completion_tokens ?? 0) || 0;
-        freshInputTokens += Math.max(0, rawIn - cachedNested);
-        cacheReadTokens += cacheRead;
-        cacheWriteTokens += cacheWrite;
-        outputTokens += out;
+      if (msg.usage !== undefined || parsed.usage !== undefined) {
+        const ambiguous = msg !== parsed && msg.usage !== undefined && parsed.usage !== undefined;
+        const usage = ambiguous ? undefined : transcriptUsage(msg.usage ?? parsed.usage);
+        if (usage && tokenFields.every((key) => tokenCount((totals[key] ?? 0) + (usage[key] ?? 0)))) {
+          for (const key of tokenFields) {
+            if (usage[key] !== undefined) totals[key] = (totals[key] ?? 0) + usage[key];
+          }
+          usageRecords++;
+          if (usage.fresh === undefined || usage.output === undefined) partialUsage++;
+        } else {
+          skippedUsage++;
+        }
       }
     } catch {
       role = "text";
@@ -1186,20 +1254,30 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
     mdTurns.push(`### ${heading}${name ? " (" + name + ")" : ""}\n\n${literal}`);
   }
 
+  const usageSummary = `Usage counts · ${usageRecords} of ${turnCount} ${turnCount === 1 ? "record" : "records"} · ${partialUsage} partial · ${skippedUsage} skipped`;
+  const usageLines = tokenFields.flatMap((key) =>
+    totals[key] === undefined ? [] : [tokenLabels[key] + " · " + totals[key].toLocaleString("en-US")]);
   const headerLines = [
     "## Transcript excerpt",
-    `- Records processed · ${turnCount}\n- Patterns masked · ${redactedCredentials} credential matches and ${redactedPaths} home paths\n- Cache reads · ${cacheReadTokens.toLocaleString("en-US")} tokens\n- Output · ${outputTokens.toLocaleString("en-US")} tokens`,
+    `- Patterns masked · ${redactedCredentials} credential ${redactedCredentials === 1 ? "match" : "matches"} and ${redactedPaths} home ${redactedPaths === 1 ? "path" : "paths"}`,
+    "- " + usageSummary,
+    ...usageLines.map((line) => "- " + line),
     ...mdTurns,
   ];
 
   return {
     turnCount,
+    usageRecords,
+    partialUsage,
+    skippedUsage,
+    usageSummary,
+    usageLines,
     redactedCredentials,
     redactedPaths,
-    freshInputTokens,
-    cacheReadTokens,
-    cacheWriteTokens,
-    outputTokens,
+    freshInputTokens: totals.fresh ?? 0,
+    cacheReadTokens: totals.reads ?? 0,
+    cacheWriteTokens: totals.writes ?? 0,
+    outputTokens: totals.output ?? 0,
     markdown: headerLines.join("\n\n").replace(/\n{3,}/g, "\n\n").trim(),
   };
 }
@@ -1573,6 +1651,11 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
           "No. Some clients discover tools on demand. Check what your client sends before counting a server. A cached definition can take up context space while costing less than fresh input.",
       },
       {
+        question: "When do deferred tools change the result?",
+        answer:
+          "Select all five groups and set tool use to 35%. At 0% schema tokens, MCP averages 728 input tokens per request and the CLI skill averages 752.9. They break even at about 25 schema tokens per request. Move the slider to 1% to see the cost difference reverse.",
+      },
+      {
         question: "When should I use a SKILL.md CLI skill instead of an MCP server?",
         answer:
           "Try a CLI when your client has a shell and you can return the result in a few lines. An MCP server can be a better fit when the client discovers tools on demand or lacks shell access. Compare the same operation both ways.",
@@ -1580,7 +1663,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How do I scope MCP servers per repository in Codex CLI and Claude Code?",
         answer:
-          "Claude Code supports a project .mcp.json. Codex can load .codex/config.toml from a trusted project. Check which servers are active and which tool definitions actually reach the model.",
+          "Claude Code supports a project .mcp.json. Codex can load .codex/config.toml from a trusted project. Run claude mcp list or codex mcp list there. Check which definitions reach the model.",
       },
     ],
   },
@@ -1641,11 +1724,15 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[4]!,
     eyebrow: "Command permissions",
-    lead: "Draft Claude Code rules for specific commands. Compare them with a Codex launch that limits filesystem writes and sets an approval policy. Review the settings in each client before starting an agent.",
+    lead: "Choose which commands Claude Code should ask about. Set the Codex sandbox separately and review its approval policy before starting an agent.",
     faqs: [
       {
         question: "Can I paste the same policy into both clients?",
-        answer: "Each client enforces its own settings. The checkboxes add Claude Code command rules. The Codex example uses read-only or workspace-write depending on the expected file writes. It does not import the Claude Code rules.",
+        answer: "Each client enforces its own settings. Codex starts with a read-only sandbox unless you select workspace writes. Changing a Claude Code rule has no effect on Codex.",
+      },
+      {
+        question: "What happens if I clear a Claude Code option?",
+        answer: "Clearing a box removes its review request from this draft. Other rules and your session’s permission mode can affect the outcome. Check the effective rules in /permissions.",
       },
       {
         question: "Does a deny rule keep a credential out of every process?",
@@ -1664,7 +1751,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
     faqs: [
       {
         question: "Does a rule apply to a session I open with vapor codex?",
-        answer: "These rules apply to vapor dispatch. Starting a client directly in your terminal skips Rex placement. A rule can replace even an explicit provider on a dispatch.",
+        answer: "These rules apply to vapor dispatch. Starting a client directly in your terminal skips Rex placement. On a dispatch, an explicit --provider wins over a rule or plugin. This preview assumes you left that flag out.",
       },
       {
         question: "Why did my review prompt go to the planning window?",
@@ -1732,7 +1819,12 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "What does the tool count?",
         answer:
-          "Each nonempty line counts as one record. The parser looks for content and usage at the top level or under message. It reads text parts and a few common input, output, and cache fields. A missing count can mean an unfamiliar format. Repeated events can count the same call twice.",
+          "Each nonempty line counts as one record. The tool adds reported token counts from a usage object at the top level or under message. It marks missing input or output as partial and skips invalid or conflicting counts. Repeated events can count the same call twice.",
+      },
+      {
+        question: "How can I check the sample?",
+        answer:
+          "The second record reports 1,840 fresh input tokens, 96,400 cache reads, and 4,200 cache writes. Together they make 102,440 input tokens. The 1,420 output tokens count separately.",
       },
       {
         question: "Does the tool send a transcript to Vapor?",
@@ -1805,7 +1897,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "Which WCAG ratio applies to my text?",
         answer:
-          "WCAG 2.2 criterion 1.4.3 sets a minimum of 4.5:1 for ordinary text and 3:1 for large text, with exceptions such as logotypes. Large means at least 18 points, or 14 points in bold. Compare the unrounded value with the threshold in each theme.",
+          "WCAG 2.1 and 2.2 set AA minimums of 4.5:1 for ordinary text and 3:1 for large text, with exceptions such as logotypes. At AAA, the minimums are 7:1 and 4.5:1 respectively. Large means at least 18 points, or 14 points in bold. Compare the unrounded value with the threshold in each theme.",
       },
       {
         question: "Why do the WCAG and APCA results differ?",
@@ -1865,10 +1957,13 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
   ];
 
   if (tool.slug === "agent-cost-calculator") {
+    const preset = COST_PRESETS[1]!;
     const sample = computeAgentCostEstimate({
       modelId: "claude-opus-5-5",
-      ...COST_PRESETS[1]!,
+      ...preset,
     });
+    const writePct = sample.cacheWriteShare * 100;
+    const whole = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 0 });
     header.push(
       "## Reference model cache-tier pricing (USD per 1M tokens)",
       "",
@@ -1891,11 +1986,15 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
         (p) => `| ${p.plan} | ${p.model} | $${p.fee} | $${p.api.toLocaleString("en-US")} |`,
       ),
       "",
-      "## Sample calculation: Heavy single-agent workflow (180 turns/day, 96% cache hit rate)",
+      "## Sample month with one coding agent",
       "",
-      `- **Model:** \`${sample.model.id}\` (${sample.totalMonthlyTurns.toLocaleString("en-US")} turns/month)`,
-      `- **Warm cached turn:** $${sample.warmTurnUsd.toFixed(2)} vs. **Cold uncached turn:** $${sample.coldTurnUsd.toFixed(2)}`,
-      `- **Monthly API cost (96% cached):** $${sample.monthlyApiCachedUsd.toFixed(0)}/mo ($${sample.monthlyApiUncachedUsd.toFixed(0)}/mo without prompt caching)`,
+      `At ${preset.turnsPerDay} turns per day over ${preset.activeDaysPerMonth} workdays, ${sample.model.label} handles ${whole(sample.totalMonthlyTurns)} turns.`,
+      "",
+      `Each turn uses ${whole(preset.contextTokensPerTurn)} input tokens and ${whole(preset.outputTokensPerTurn)} output tokens. The model reads ${preset.cacheHitPct}% of the input from cache, writes ${writePct}% to cache, and treats ${100 - preset.cacheHitPct - writePct}% as fresh input.`,
+      "",
+      `One turn costs $${sample.warmTurnUsd.toFixed(2)} with all input cached or $${sample.coldTurnUsd.toFixed(2)} with all input fresh.`,
+      "",
+      `The monthly API estimate is **$${whole(sample.monthlyApiCachedUsd)}** with the example cache mix and **$${whole(sample.monthlyApiUncachedUsd)}** without caching.`,
       "",
       "## Measure your own machine locally with Vapor Trail",
       "",
@@ -1918,7 +2017,9 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Sample inputs for MCP and CLI skills",
       "",
-      "These inputs illustrate a workload. Each active request uses one tool from a uniformly chosen category. The example sends all schemas, calls a tool on 35% of requests, and loads 850 tokens of instructions on each skill invocation. Change these assumptions for your client.",
+      "The example sends all schemas on every turn. On 35% of turns it uses one tool, with an equal chance of choosing each category. The CLI estimate includes one 850-token skill body on those turns plus the command output.",
+      "",
+      "With deferred tools, count the definitions your client sends. For example, one 500-token definition sent on 10 of 100 turns contributes 5,000 tokens. Sending it every turn contributes 50,000. Count discovery, instructions, and results separately.",
       "",
       "| Category | Raw MCP tools | MCP schema tokens / turn | CLI example | Skill metadata tokens | MCP result tokens | CLI output tokens |",
       "| --- | ---: | ---: | --- | ---: | ---: | ---: |",
@@ -1929,8 +2030,8 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
       "## Example with five servers and 120 daily requests over 22 workdays",
       "",
-      `- **Fixed MCP schema preamble on every turn:** ${sampleMcp.mcpFixedSchemaTokensPerTurn.toLocaleString("en-US")} tokens (${sampleMcp.contextPctOf200kWindow.toFixed(1)}% of a 200K context window) across ${sampleMcp.totalMcpTools} tool schemas`,
-      `- **SKILL.md idle frontmatter preamble:** ${sampleMcp.cliFixedFrontmatterTokensPerTurn} tokens/turn`,
+      `- **Upfront schemas per turn:** ${sampleMcp.mcpFixedSchemaTokensPerTurn.toLocaleString("en-US")} tokens (${sampleMcp.contextPctOf200kWindow.toFixed(1)}% of a 200K context window) across ${sampleMcp.totalMcpTools} tool schemas`,
+      `- **Skill descriptions:** ${sampleMcp.cliFixedFrontmatterTokensPerTurn} tokens/turn`,
       `- **Monthly tool context volume:** ${sampleMcp.mcpMonthlyTokensM.toFixed(1)}M tokens (MCP) vs. ${sampleMcp.cliMonthlyTokensM.toFixed(1)}M tokens (CLI skills), a difference of ${(sampleMcp.mcpMonthlyTokensM - sampleMcp.cliMonthlyTokensM).toFixed(1)}M tokens`,
       "",
     );
@@ -1963,16 +2064,28 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
     );
   } else if (tool.slug === "subscription-pool-planner") {
+    const { plan, turnsPerSubscription, ...workload } = SUBSCRIPTION_POOL_DEFAULTS;
     const example = computeSubscriptionPoolEstimate({
-      availableTurns: [60, 60], extraTurns: 0, parallelPanes: 3, activeHoursPerDay: 8,
-      turnsPerPaneHour: 10, monthlyFeeUsd: 400, centsPerTurn: 1.96, daysPerMonth: 22,
+      ...workload,
+      availableTurns: plan.clients.map(() => turnsPerSubscription),
+      monthlyFeeUsd: plan.exampleFeeUsd,
     });
     header.push(
       "## Workload example",
       "",
-      `Three panes at ten turns per hour need ${example.peakTurns} turns in five hours. Two subscriptions with 60 usable turns each cover ${example.coveragePct}% of that demand. The remaining ${example.shortfall} turns need to wait or move. These inputs describe a sample workload, independent of any plan limit.`,
+      `The ${plan.label} example uses ${workload.parallelPanes} panes at ${workload.turnsPerPaneHour} turns per hour. They need ${example.peakTurns} turns in five hours. Two subscriptions with ${turnsPerSubscription} usable turns each cover ${example.coveragePct}% of that demand. The remaining ${example.shortfall} turns need to wait or move. These inputs describe a sample workload, independent of any plan limit.`,
       "",
-      `At eight hours a day for 22 days, the same pace implies ${example.monthlyTurns.toLocaleString("en-US")} turns. At the [sample retry’s](${base}/blog/agent-tracing-tools) 1.96 cents per turn, completing all that work at API rates would cost $${example.apiValueUsd.toFixed(2)}. Compare it with your total monthly fee. This calculation assumes every planned turn runs.`,
+      `At ${workload.activeHoursPerDay} hours a day for ${workload.daysPerMonth} days, the same pace implies ${example.monthlyTurns.toLocaleString("en-US")} turns. At the [sample retry’s](${base}/blog/agent-tracing-tools) ${workload.centsPerTurn} cents per turn, completing all that work at API rates would cost $${example.apiValueUsd.toFixed(2)}. Compare it with your total monthly fee. This calculation assumes every planned turn runs.`,
+      "",
+      "## Starting fees by subscription",
+      "",
+      PLAN_FEE_NOTE,
+      "",
+      "| Example | Monthly fee (USD) |",
+      "| --- | ---: |",
+      ...SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => `| ${p.label} | $${p.exampleFeeUsd} |`),
+      "",
+      "Check current prices for [Claude](https://claude.com/pricing), [ChatGPT Pro](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers), and [Google AI](https://gemini.google/subscriptions/).",
       "",
       "## Try another month",
       "",
@@ -1982,19 +2095,33 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
     );
   } else if (tool.slug === "agent-sandbox-policy-builder") {
-    const samplePolicy = buildAgentSandboxPolicy({
-      enabledCapabilityIds: ["git-local"],
-      useGitWorktree: true,
-      unattendedMission: false,
-    });
+    const samplePolicy = buildAgentSandboxPolicy(SANDBOX_DEFAULTS);
     header.push(
-      "## Example rules to merge into `.claude/settings.json`",
+      "## Prepare a worktree if needed",
+      "",
+      "Confirm the starting commit and choose unused branch and directory names. Stop on error. Check the branch before starting a client.",
+      "",
+      "```sh",
+      samplePolicy.worktreeSnippet,
+      "```",
+      "",
+      "## Review the Claude Code draft",
+      "",
+      "The default selection asks about two Git commands. Review the [Claude Code permission rules](https://code.claude.com/docs/en/permissions) before merging the draft into `.claude/settings.json` in the intended checkout.",
       "",
       "```json",
       samplePolicy.claudeSettingsJson,
       "```",
       "",
-      "## Separate Codex example for supervised reads",
+      "For a supervised Claude Code session, run this command in the intended checkout.",
+      "",
+      "```sh",
+      SUPERVISED_CLAUDE_COMMAND,
+      "```",
+      "",
+      "## Start Codex separately",
+      "",
+      "The [Codex sandbox and approval settings](https://developers.openai.com/codex/cli/reference/) apply independently. This example starts a supervised session in the current checkout.",
       "",
       "```sh",
       samplePolicy.codexCommand,

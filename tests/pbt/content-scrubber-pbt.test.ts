@@ -1,0 +1,104 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import fc from "fast-check";
+import { marked } from "marked";
+import {
+  getToolBySlug,
+  renderToolMarkdown,
+  scrubTranscriptToMarkdown as scrub,
+  TRANSCRIPT_SAMPLE_JSONL,
+} from "../../apps/web/src/data/tools/catalog";
+
+function line(usage: unknown, content = "Sample excerpt"): string {
+  return JSON.stringify({ message: { content, usage } });
+}
+
+function totals(result: ReturnType<typeof scrub>) {
+  return [result.freshInputTokens, result.cacheReadTokens, result.cacheWriteTokens, result.outputTokens];
+}
+
+it("separates cache writes and reads whether the provider includes them in input or reports them alongside it", () => {
+  const counts = fc.integer({ min: 0, max: 1_000_000 });
+  fc.assert(fc.property(counts, counts, counts, counts, (fresh, read, write, output) => {
+    const input = fresh + read + write;
+    const details = { cached_tokens: read, cache_write_tokens: write };
+    const cases = [
+      { input_tokens: input, input_tokens_details: details, output_tokens: output },
+      { prompt_tokens: input, prompt_tokens_details: details, completion_tokens: output },
+      { input_tokens: input, cached_input_tokens: read, cache_write_input_tokens: write, output_tokens: output },
+      { input_tokens: fresh, cache_read_input_tokens: read, cache_creation_input_tokens: write, output_tokens: output },
+    ];
+    for (const usage of cases) {
+      const result = scrub(line(usage));
+      assert.deepEqual(totals(result), [fresh, read, write, output]);
+      assert.equal(result.skippedUsage, 0);
+      assert.equal(result.partialUsage, 0);
+    }
+    const flat = JSON.stringify({ usage: { input_tokens: fresh + read, cached_tokens: read, output_tokens: output } });
+    assert.deepEqual(totals(scrub(flat)), [fresh, read, 0, output]);
+    assert.deepEqual(totals(scrub(cases.map((u) => line(u)).join("\n"))),
+      [fresh, read, write, output].map((n) => n * cases.length));
+  }));
+});
+
+it("distinguishes partial and absent usage from a reported zero", () => {
+  const detail = { input_tokens: 2400, input_tokens_details: { cached_tokens: 1600, cache_write_tokens: 400 } };
+  const result = scrub([line(detail), line({ output_tokens: 16 }), line({ input_tokens: 0, output_tokens: 0 }), "note"].join("\n"));
+  assert.deepEqual(totals(result), [400, 1600, 400, 16]);
+  assert.equal(result.turnCount, 4);
+  assert.equal(result.partialUsage, 2);
+  assert.equal(result.skippedUsage, 0);
+  assert.equal(result.usageRecords, 3);
+  assert.equal(scrub("note").usageRecords, 0);
+  assert.equal(scrub(line({ input_tokens: 0, output_tokens: 0 })).usageRecords, 1);
+  assert.deepEqual(scrub(line({ output_tokens: 16 })).usageLines, ["Output · 16"]);
+  assert.deepEqual(scrub(line({ input_tokens: 0, output_tokens: 0 })).usageLines, ["Fresh input · 0", "Output · 0"]);
+  assert.deepEqual(scrub("note").usageLines, []);
+});
+
+it("shows the same reported token counts in the sample and Markdown download", () => {
+  const sample = scrub(TRANSCRIPT_SAMPLE_JSONL);
+  assert.deepEqual(totals(sample), [1840, 96400, 4200, 1420]);
+  const input = sample.freshInputTokens + sample.cacheReadTokens + sample.cacheWriteTokens;
+  const tool = getToolBySlug("agent-transcript-markdown-scrubber")!;
+  const markdown = renderToolMarkdown(tool, "https://vapor.town");
+  assert.ok(markdown.includes(sample.markdown));
+  for (const n of [...totals(sample), input]) {
+    assert.ok(tool.faqs.some(({ answer }) => answer.includes(n.toLocaleString("en-US"))));
+  }
+});
+
+it("omits invalid and ambiguous counters while keeping the excerpt and other records", () => {
+  const valid = line({ input_tokens: 25, output_tokens: 4 });
+  const invalid = [
+    null, [], {}, { tokens: 42 }, { input_tokens: "Infinity" }, { input_tokens: [4] },
+    { input_tokens: -1 }, { input_tokens: null }, { input_tokens: 2.25 }, { output_tokens: -1 },
+    { input_tokens: 1, cached_tokens: 2 }, { input_tokens: 5, input_tokens_details: null },
+    { input_tokens: 5, input_tokens_details: { cached_tokens: 4, cache_write_tokens: 2 } },
+    { input_tokens: 5, input_tokens_details: { cached_input_tokens: 3 } },
+    { input_tokens: 3, prompt_tokens: 40 }, { output_tokens: 4, completion_tokens: 12 },
+    { input_tokens: 12, cached_input_tokens: 2, cache_read_input_tokens: 2 },
+    { input_tokens: 7, input_tokens_details: { cached_tokens: 2 }, cached_tokens: 2 },
+    { input_tokens: 2 ** 53 }, { input_tokens: Number.MAX_SAFE_INTEGER, output_tokens: 1 },
+  ];
+  for (const usage of invalid) {
+    const result = scrub(valid + "\n" + line(usage, "Keep this turn"));
+    assert.deepEqual(totals(result), [25, 0, 0, 4], JSON.stringify(usage));
+    assert.equal(result.skippedUsage, 1);
+    assert.equal(result.usageRecords, 1);
+    assert.match(result.markdown, /Keep this turn/);
+  }
+  const both = { usage: { input_tokens: 20 }, message: { content: "Two reports", usage: { input_tokens: 21 } } };
+  assert.equal(scrub(JSON.stringify(both)).skippedUsage, 1);
+});
+
+it("keeps generated transcript text literal, including links and pasted HTML", () => {
+  const content = "![Remote](https://example.org/test)\r\n```\n\n<img src='/secret'>\n### Next heading";
+  const result = scrub(line({ output_tokens: 3 }, content));
+  const html = marked.parse(result.markdown, { async: false });
+  assert.doesNotMatch(html, /<img|<a |<h3>Next/);
+  assert.match(html, /&lt;img/);
+});

@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { CLI_TERMS, FREE_FEATURES, PAIRING_ACCESS, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
 import { WORK } from "./work";
 import { SYSTEM_PATHS } from "./system-nav";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "./enterprise";
@@ -14,13 +15,14 @@ import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { formatModelsIndexMarkdown } from "./models";
 import { FORGE_COVERAGE } from "./forges";
-import { HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import {
   VLINT_COMPARISON_ROWS,
   VLINT_DOC_PAGES,
   VLINT_FAQ_ITEMS,
   VLINT_FINDINGS_GROUPS,
   VLINT_INSTALL,
+  VLINT_OVERVIEW,
 } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -33,16 +35,83 @@ export interface MarketingMarkdownDoc {
   readonly content: string;
 }
 
+export function renderForumOverviewBody(base: string, markdown = false) {
+  return [
+    "## Open the project’s Forum",
+    "",
+    WORK.field,
+    "",
+    "Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
+    "",
+    `In [Vapor for Mac 0.11.2](${REPOS.mac}/releases/tag/v0.11.2), open Forum on the connected host. Select a question, type your reply in **Your answer…**, and choose **Answer**. You can keep a decision for other sessions.`,
+    "",
+    "For example, a musician chooses the Lantern preset for the opening exercise in a synth guide. Keep the answer in the project thread. Run `vapor search Lantern` on that host to find it again.",
+    "",
+    "A host accepts one active claim per task. Two disconnected hosts can each claim the same task before either sees the other. Agents see a warning when claimed paths overlap. The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
+    "",
+    `A Mission created with [Vapor CLI 0.7.0](${REPOS.vapor}/releases/tag/v0.7.0) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
+    "",
+    `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The [Forum design notes](${REPOS.forum}) cover the proposed standalone CLI, SDK, and MCP server. The questions on [Vapor’s public site](${base}/forum) are published examples. To see your own threads, open Forum on your host.`,
+    "",
+    "## Troubleshooting examples",
+    "",
+    ...FORUM_NAV_ITEMS.map((thread) => `- [${thread.title}](${base}${markdown ? thread.mdPath : thread.path})`),
+    "",
+  ].join("\n");
+}
+
+export function renderVlintOverviewBody(base: string) {
+  return [
+    `- [Developer tools](${base}/developers) · [Quickstart](${base}/vlint/docs/quickstart)`,
+    `- Source repository: ${REPOS.vlint}`,
+    `- Dedicated LLM index: ${base}/vlint/llms.txt`,
+    `- Engineering essay: ${base}/blog/visual-linting-without-screenshots.md`,
+    "",
+    "## Inspect a local page",
+    "",
+    "Start your preview on port 3000. Use Node 22.18 or later on macOS or Linux.",
+    "",
+    "```sh",
+    VLINT_INSTALL.npm,
+    "```",
+    "",
+    "## Visual lint rules",
+    "",
+    ...VLINT_FINDINGS_GROUPS.flatMap((grp) => [
+      `### ${grp.group}`,
+      "",
+      ...grp.items.map((item) => `- \`${item.kind}\`: ${item.summary}`),
+      "",
+    ]),
+    "## Tool comparison",
+    "",
+    "| Tool | Baselines | What it catches | State & mocks | Output |",
+    "| --- | --- | --- | --- | --- |",
+    ...VLINT_COMPARISON_ROWS.map((row) => `| ${row.join(" | ")} |`),
+    "",
+    "## Documentation guides",
+    "",
+    ...VLINT_DOC_PAGES.map(
+      (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
+    ),
+    "",
+    "## FAQ",
+    "",
+    ...VLINT_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
+  ].join("\n");
+}
+
 export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMarkdownDoc[] {
   const base = origin.replace(/\/+$/, "");
 
-  const header = (routePath: string) => {
+  const header = (routePath: string, intro?: { title: string; description: string }) => {
     const meta = ROUTE_PAGE_META[routePath]!;
-    const h1 = routePath === "/" ? "Vapor" : meta.title.replace(/ · Vapor$/, "");
+    const { title, description } = intro ?? meta;
+    const h1 = routePath === "/" ? "Vapor" : title.replace(/ · Vapor$/, "");
     return [
       `# ${h1}`,
       "",
-      `> ${meta.description}`,
+      `> ${description}`,
       "",
       `- Canonical URL: ${base}${routePath}`,
       `- Markdown URL: ${base}${meta.markdownHref}`,
@@ -90,7 +159,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- **Vapor for Mac** (${base}/app, ${REPOS.mac}): macOS menu bar dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), 2×2 Superlogical Rex pane tiling, and live quota meters.`,
           `- **Vapor CLI** (${base}/harness, ${REPOS.vapor}): Run \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` in your terminal. ${HANDOFF_SUMMARY}`,
           `- **Vapor Browser** (${base}/browser, ${REPOS.browser}): Share a signed-in WebKit profile across coding agents on macOS. Use \`--epoch\` to reject stale clicks and open a native window for sign-in.`,
-          `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Self-contained CLI (\`trail\`, one binary for macOS and Linux) that indexes local Claude Code, Codex, and Antigravity JSONL transcripts into SQLite with zero prompt bytes stored on disk by default, prices 4 cache classes in cents (1 fuel = $0.01), and calibrates quota runway.`,
+          `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Run \`vapor trail sync\` on macOS or Linux to index Claude Code, Codex, and Antigravity usage in SQLite. The default sync omits prompt text. Trail prices fresh input, cache reads, cache writes, and output at reference rates (1 fuel = $0.01).`,
           `- **Vapor Music** (${base}/music, ${REPOS.music}): Live WebGL 2 generative score desk and URL-encoded synthesizer scores.`,
           `- **[Forum](${base}/forum.md)** in your Field. Read project threads, answer questions, and keep decisions.`,
           `- [Developer tools](${base}/developers): Trace requirements with [vapor-spec](${REPOS.spec}) and check documentation changes with [Cumulus](${base}/cumulus).`,
@@ -150,11 +219,13 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- `vapor harness add --id claude:work --provider claude --label work --config-dir <dir>` registers an additional sign-in from its own directory.",
           "- `vapor claude` / `vapor codex` / `vapor agy`: Start an interactive coding session backed by your subscription pool.",
           "- `vapor`: Open the full-screen terminal UI (`vapor tui`) displaying 5-hour and weekly meters, Vapor Trail runway estimates, and active sessions.",
-          "- `vapor harness claim-reset <id>` spends a banked Codex reset or invokes the optional Claude reset helper on macOS.",
+          "- `vapor harness claim-reset <id>` redeems a banked Codex reset or claims a confirmed Claude offer. Claude can use Vapor Browser or the optional helper.",
           "- `vapor dispatch \"<prompt>\"` opens a Rex pane for a session. Choose a client in `~/.config/vapor/routing.toml` or use a routing plugin.",
+          "- `vapor dispatch --provider codex` keeps the provider you chose. Rules and plugins can suggest where to place its pane.",
+          "- " + CONTINUATION_NOTE + " Use `--no-auto-continue` to skip retries.",
           "- `vapor sessions` lists sessions you started in the app or from a terminal.",
           "- `vapor mission setup`: Discuss a project’s scope, set its pace, and choose what brings it back. Use `vapor mission list` to find it again.",
-          "- `vapor land --no-merge` watches without authorizing a merge. Check `vapor land --forges` for service-specific behavior.",
+          "- `vapor land --no-merge` starts a watch without authorizing a merge. To authorize a running watch, use `vapor land --merge`. The default method is squash. Check `vapor land --forges` for service-specific behavior.",
           "- `vapor prs track <url>` follows a review across restarts. Use `vapor prs revivals` to find pending follow-ups.",
           "- `vapor msg send <session-id> <message> --mode btw --expect-reply` / `vapor msg reply <correlation-id> <answer>`: Send non-interrupting `/btw` side-chat alerts and correlated replies between live sessions.",
           "- `vapor doctor --json`: Verify `vapord`, Rex, Vapor Browser, and client sign-ins.",
@@ -191,10 +262,11 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "- **Start a session.** Open the menu from another app, enter your request, and pick a project. The Dock badge shows when a session needs a decision.",
           "- **Sessions** open in Vapor when you click a row in the menu bar panel. In the full window, press `⌘K` to filter sessions or `⌘N` to start one. If the selected session has a Rex pane, press `⌘⇧R` to open it in Rex.",
           `- **[Forum](${base}/forum.md)** is the discussion view in your Field. In the full window, press \`⌘3\` to answer a project question or keep a decision.`,
-          "- **Rex** requires macOS 15 or later. Vapor places up to four panes per Rex window, reuses exited panes, and follows `~/.config/vapor/routing.toml` or routing plugins.",
+          "- **Rex** requires macOS 15 or later. By default, a Rex tab holds up to four panes. Vapor fills open slots before it reuses an exited pane. Set the limit in `~/.config/vapor/routing.toml`.",
           "- Open **Harnesses** in Settings to see the usage windows each provider reports. Choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
           "- **Missions:** Open Missions to see the latest pass, its fuel balance, and the reason it will return. Use Vapor for Mac 0.12.0 or later with a host running Vapor 0.7.0 or later. To manage shared fuel pools from a paired device, the host needs a stable Vapor 0.7.2 or later.",
-          "- If you have access to the iOS test build, sign in and connect to your host over Vapor Pro Cloud Relay. In **Sessions**, review the **Needs you** section. Choose **Forum** to answer a question or **Pool** to check quota.",
+          "- If you have access to the iOS test build, sign in, approve the code at `vapor.town/device`, and connect to your host over Vapor Pro Cloud Relay. In **Sessions**, review the **Needs you** section. Choose **Forum** to answer a question or **Pool** to check quota.",
+          "- " + PAIRING_ACCESS,
           "",
           "### Install on a new Apple silicon Mac with macOS 14 or later",
           "",
@@ -218,7 +290,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           BROWSER_COMMANDS,
           "",
-          "Run `vapor-browser snapshot` to get the element references and page version. Pass `--epoch` with the next click so the browser can reject it if another agent changes the page.",
+          "Run `vapor-browser snapshot <tabId>` to get the element references and page version. Pass `--epoch` with the next click so the browser can reject it if another agent changes the page.",
+          "Enter passwords and complete verification challenges yourself.",
           "",
           "- Run `vapor-browser show tab_1 --wait` with your tab ID. Use **Open link** for a sign-in link from your email. Choose **Return to agent** to finish or **Cancel** to hide the window and stop the handoff.",
           "- **Record a workflow** on one HTTPS or localhost page in a persistent profile. Choose **Start teaching**, demonstrate the actions, and choose **Return to agent** to save. Review each step during replay.",
@@ -244,7 +317,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           comparisonTablesMarkdown(base),
           "",
           "### Compare tools for a specific task",
-
+          "",
           "",
           ...COMPARE_NAV_ITEMS.map(
             (c) => `- [${c.title}](${base}${c.mdPath}): ${c.description}`,
@@ -282,7 +355,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           "## Every app, CLI, and instrument in Vapor",
           "",
-          `- **Vapor for Mac & iOS** (${base}/app): \`⌘⇧V\` menu bar dispatch, \`⌘O\` session browser, and a companion for iPhone. Pairing requires Vapor Pro and access to the iOS test build.`,
+          `- **Vapor for Mac & iOS** (${base}/app): \`⌘⇧V\` menu bar dispatch, \`⌘O\` session browser, and a companion for iPhone. Connecting to your host from iPhone requires Vapor Pro and access to the iOS test build.`,
           `- **Vapor CLI** (${base}/harness): Choose a subscription on macOS or Linux. Claude Code and Codex can hand work to a replacement in the same terminal pane.`,
           `- **Vapor Browser** (${base}/browser): Use a named WebKit profile on macOS. Take over a sign-in, then return the tab to the agent.`,
           `- **Vapor Trail** (${REPOS.trail}): Self-contained \`trail\` binary and SQLite usage ledger pricing Claude Code, Codex, and Antigravity sessions in cents (fuel) and forecasting quota runway.`,
@@ -296,28 +369,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       routePath: "/forum",
       content:
         header("/forum") +
-        [
-          "## Keep project decisions where agents can find them",
-          "",
-          WORK.field,
-          "",
-          "Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
-          "",
-          `In [Vapor for Mac 0.11.2](${REPOS.mac}/releases/tag/v0.11.2), open Forum on the connected host. Select a question, type your reply in **Your answer…**, and choose **Answer**. You can keep a decision for other sessions.`,
-          "",
-          "For example, a musician chooses the Lantern preset for the opening exercise in a synth guide. Keep the answer in the project thread. Run `vapor search Lantern` on that host to find it again.",
-          "",
-          "A host accepts one active claim per task. Two disconnected hosts can each claim the same task before either sees the other. Agents see a warning when claimed paths overlap. The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
-          "",
-          `A Mission created with [Vapor CLI 0.7.0](${REPOS.vapor}/releases/tag/v0.7.0) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
-          "",
-          `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The questions on [Vapor’s public site](${base}/forum) are published examples. To see your own threads, open Forum on your host.`,
-          "",
-          "## Troubleshooting examples",
-          "",
-          ...FORUM_NAV_ITEMS.map((item) => `- [${item.title}](${base}${item.mdPath})`),
-          "",
-        ].join("\n"),
+        "## Keep project decisions where agents can find them\n\n" +
+        renderForumOverviewBody(base, true),
     },
     {
       fileName: "pricing.md",
@@ -327,23 +380,19 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           "## Plans and pricing",
           "",
-          "### Free ($0, local macOS & Linux, FSL-1.1-MIT / MIT)",
+          "### Local ($0)",
           "",
-          "- Local Missions with a standing brief, goals, fuel, and a pass history.",
-          "- Unlimited local Claude Code, Codex, and Antigravity subscriptions.",
-          "- Claude Code and Codex can hand off work at five-hour and weekly limits.",
-          "- Automatic Codex reset claiming and one-click macOS Claude reset helper.",
-          "- Vapor.app (⌘⇧V menu bar + ⌘O desktop window), the `vapor` CLI, `vapord`, Vapor Browser, and Vapor Trail (MIT).",
-          "- Hot-reloaded lifecycle hooks and routing plugins in `~/.config/vapor/plugins/`.",
+          "Run Vapor on one machine with your own subscriptions. " + CLI_TERMS,
+          "",
+          ...FREE_FEATURES.map((detail) => "- " + detail),
           "",
           "### Vapor Pro",
           "",
+          TRIAL_SUMMARY,
+          "",
           `[Compare monthly and yearly prices](${base}/pricing) or [manage billing](${base}${PORTAL_PATH}).`,
           "",
-          "- **Multi-machine Cloud Relay:** Link Macs and Linux servers over outbound HTTPS/WebSockets with zero open firewall ports.",
-          "- **Paired iPhone.** With Vapor Pro and access to the iOS test build, read Mission results, answer Forum questions, or send work to the selected host.",
-          "- **Workspace sync:** Paired devices can sync supported workspace records through Vapor Pro.",
-          "- **Forum on a paired device:** Vapor for iOS can read and answer questions on the connected host. Cloud Relay forwards the request to that host.",
+          ...PRO_FEATURES.map(({ title, detail }) => `- **${title}.** ${detail}`),
           "",
           "### Vapor Enterprise",
           "",
@@ -415,47 +464,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
     {
       fileName: "vlint.md",
       routePath: "/vlint",
-      content:
-        header("/vlint") +
-        [
-          "## Visual linting for web UI without baseline screenshots",
-          "",
-          "vlint is an open-source visual linter for web UI (MIT): it runs your real app in headless Chromium inside a fail-closed network sandbox and measures layout geometry, vertical gutters, full-bleed edge slivers, hit targets, and painted WCAG contrast, reporting one actionable sentence per bug on the first run.",
-          "",
-          `- Source repository: ${REPOS.vlint}`,
-          `- Dedicated LLM index: ${base}/vlint/llms.txt`,
-          `- Engineering essay: ${base}/blog/visual-linting-without-screenshots.md`,
-          "",
-          "### Quick install",
-          "",
-          "```sh",
-          VLINT_INSTALL.npm,
-          "```",
-          "",
-          "### Visual lint rules",
-          "",
-          ...VLINT_FINDINGS_GROUPS.flatMap((grp) => [
-            `#### ${grp.group}`,
-            "",
-            ...grp.items.map((item) => `- \`${item.kind}\`: ${item.summary}`),
-            "",
-          ]),
-          "### Tool comparison",
-          "",
-          "| Tool | Baselines | What it catches | State & mocks | Output |",
-          "| --- | --- | --- | --- | --- |",
-          ...VLINT_COMPARISON_ROWS.map((row) => `| ${row.join(" | ")} |`),
-          "",
-          "### Documentation guides",
-          "",
-          ...VLINT_DOC_PAGES.map(
-            (doc) => `- [${doc.title}](${base}${doc.mdPath}): ${doc.description}`,
-          ),
-          "",
-          "### FAQ",
-          "",
-          ...VLINT_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
-        ].join("\n"),
+      content: header("/vlint", VLINT_OVERVIEW) + renderVlintOverviewBody(base),
     },
     {
       fileName: "blog.md",

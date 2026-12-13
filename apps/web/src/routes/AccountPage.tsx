@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import type { EnterpriseAction, EnterpriseStatus } from "@vaportown/contracts";
-import { BillingTerms, BookingSteps, EnterpriseOffer, PlanOptions } from "../components/PlanOptions";
+import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanOptions } from "../components/PlanOptions";
 import { EnterpriseCall } from "../components/EnterpriseCall";
 import { BOOKING_PATH, BOOKING_REQUIREMENT } from "../data/enterprise";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
@@ -274,7 +274,7 @@ export function AccountPage() {
       // say so and let the person choose again instead of redirecting.
       if (data.trial === false && endpoint === "/api/billing/checkout" && billing?.trialEligible) {
         setBilling((prev) => (prev ? { ...prev, trialEligible: false } : prev));
-        setStatusMsg("This email has already had a free month, so checkout starts a paid plan. Choose the plan again to continue.");
+        setStatusMsg(PAID_CHECKOUT_NOTICE);
         return;
       }
       window.location.assign(data.url);
@@ -413,8 +413,9 @@ export function AccountPage() {
         )}
         {deleted && (
           <div className="status-banner status-ok" role="status">
-            Your Vapor account is deleted. Any subscription is canceled and
-            every paired device is signed out.
+            Your Vapor account is deleted. Paired devices are signed out.
+            If you see a continuing subscription or an unexpected charge, email{" "}
+            <a href="mailto:security@vapor.town">security@vapor.town</a>.
           </div>
         )}
         {billing?.graceEndsAtMs && billing.active && (
@@ -655,10 +656,11 @@ export function AccountPage() {
               ) : (
                 <form onSubmit={handleDeleteAccount} className="field" style={{ gap: 12, maxWidth: 520 }}>
                   <p className="kv-key">
-                    This cancels any Vapor Pro subscription right away with no
-                    refund for the rest of the period, signs out every paired
-                    Mac, Linux host, and iPhone, and deletes your synced data.
-                    Local Vapor keeps working. You cannot undo this.
+                    Vapor requests cancellation of the Pro subscriptions it finds.
+                    You won’t get a refund for the rest of a paid period. Deleting
+                    your account signs out paired devices and removes your synced
+                    data. Local Vapor keeps working. You cannot undo this.{" "}
+                    <a href="/privacy#retention">Read about deletion and refunds</a>.
                   </p>
                   <div className="field">
                     <label htmlFor="delete-confirm">Type {session.user?.email} to confirm</label>

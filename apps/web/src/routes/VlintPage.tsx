@@ -14,11 +14,12 @@ import {
   VLINT_FAQ_ITEMS,
   VLINT_FINDINGS_GROUPS,
   VLINT_INSTALL,
+  VLINT_OVERVIEW,
   getAdjacentVlintDocs,
   getVlintDocBySlug,
-  renderVlintDocMarkdown,
+  renderVlintDocSections,
+  vlintHeadingIds,
 } from "../data/vlint-docs";
-import { SITE_META } from "../data/docs";
 
 const VLINT_DOC_GROUPS = ["Overview", "Guides", "Reference"] as const;
 
@@ -31,13 +32,8 @@ export function VlintLandingPage() {
           <div className="hero-grid" style={{ marginTop: 8 }}>
             <div className="hero-claim-col">
               <div className="eyebrow-quiet"><a className="sl-link" href="/developers">Developer tools</a> · vlint</div>
-              <h1 className="hero-claim">
-                Visual linting for web UI without baseline screenshots
-              </h1>
-              <p className="hero-sub">
-                Find clipped labels, overlapping controls, and low contrast on a new page.
-                vlint measures the rendered layout and painted pixels in Chromium.
-              </p>
+              <h1 className="hero-claim">{VLINT_OVERVIEW.title}</h1>
+              <p className="hero-sub">{VLINT_OVERVIEW.description}</p>
               <div className="cta-row">
                 <Link
                   to="/vlint/docs/$slug"
@@ -65,7 +61,7 @@ export function VlintLandingPage() {
                 </a>
               </div>
               <p className="ps-note" style={{ marginTop: 10 }}>
-                Node 22.18+ · macOS &amp; Linux · Zero runtime dependencies ·{" "}
+                Node 22.18+ · macOS &amp; Linux · Playwright and Chromium for web checks ·{" "}
                 <a href="/vlint.md" className="sl-link">
                   Markdown
                 </a>{" "}
@@ -104,15 +100,15 @@ export function VlintLandingPage() {
                     id: "output",
                     label: "Example output",
                     content: (
-                      <TerminalFrame
-                        title="vlint look / --at desktop,phone"
-                        commands={[
+                      <figure className="term-frame code-frame has-caption">
+                        <figcaption className="code-caption">vlint look / --at desktop,phone</figcaption>
+                        <samp className="term-body" style={{ display: "block", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{[
                           'uneven-gutter  div.sl-footer-bar has uneven vertical gutters: 20px below section.panel and 10px above section.home-showcase-stage.',
                           'edge-sliver    Full-bleed section.home-showcase-stage stops 10px short of the bottom of the page.',
                           'cut-off        "Subscribe to updates" is cut off on the right by its own box (84px hidden).',
                           'contrast       "Sign in" has 2.1:1 contrast (#ffffff on #b2b2b2); text this size needs 4.5:1.',
-                        ]}
-                      />
+                        ].join("\n")}</samp>
+                      </figure>
                     ),
                   },
                 ]}
@@ -377,46 +373,24 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
   }
 
   const { prev, next } = getAdjacentVlintDocs(doc.slug);
-  const fullMarkdown = renderVlintDocMarkdown(doc, SITE_META.url);
 
   return (
     <section className="panel t-paper">
+      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
       <div className="panel-inner">
-        <div className="docs-shell" style={{ marginTop: 0 }}>
-          <aside className="docs-sidebar" aria-label="vlint documentation navigation">
-            <div className="docs-group">
-              <div className="docs-group-label">vlint Visual Linter</div>
-              <Link to="/vlint" className="docs-nav-link">
-                ← Overview
-              </Link>
-            </div>
-            {VLINT_DOC_GROUPS.map((group) => (
-              <div key={group} className="docs-group">
-                <div className="docs-group-label">{group}</div>
-                {VLINT_DOC_PAGES.filter((d) => d.group === group).map((item) => (
-                  <Link
-                    key={item.slug}
-                    to="/vlint/docs/$slug"
-                    params={{ slug: item.slug }}
-                    className={`docs-nav-link${item.slug === doc.slug ? " active" : ""}`}
-                  >
-                    {item.title}
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </aside>
-
-          <article className="docs-article">
+        <div className="docs-shell vlint-docs" style={{ marginTop: 0 }}>
+          <article className={doc.slug === "reference" ? "docs-article vlint-reference" : "docs-article"}>
             <div className="docs-header">
               <div className="eyebrow-quiet">vlint · {doc.group}</div>
               <h1 className="docs-title">{doc.title}</h1>
               <p className="docs-desc">{doc.lead}</p>
               <div className="docs-meta-row" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+                <a href="#vlint-guides" className="sl-chip-btn guide-jump">All guides</a>
                 <button
                   type="button"
                   className="sl-chip-btn"
                   data-active={viewMode === "editorial"}
+                  aria-pressed={viewMode === "editorial"}
                   onClick={() => setViewMode("editorial")}
                 >
                   Formatted
@@ -425,6 +399,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
                   type="button"
                   className="sl-chip-btn"
                   data-active={viewMode === "markdown"}
+                  aria-pressed={viewMode === "markdown"}
                   onClick={() => setViewMode("markdown")}
                 >
                   Markdown
@@ -443,7 +418,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
             </div>
 
             {viewMode === "markdown" ? (
-              <MarkdownView markdown={fullMarkdown} />
+              <MarkdownView markdown={renderVlintDocSections(doc)} headingIds={vlintHeadingIds(doc)} />
             ) : (
               <div className="sl-article" style={{ marginTop: 24 }}>
                 {doc.sections.map((section) => (
@@ -491,14 +466,13 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
                                 {row.map((cell, cIdx) => (
                                   <td
                                     key={cIdx}
+                                    className="vlint-cell"
                                     style={{
-                                      padding: "8px 10px",
-                                      borderBottom: "1px solid var(--rule)",
                                       verticalAlign: "top",
                                       fontWeight: cIdx === 0 ? 700 : 400,
                                     }}
                                   >
-                                    {cell}
+                                    {section.id === "commands" && cIdx === 0 ? <code>{cell}</code> : cell}
                                   </td>
                                 ))}
                               </tr>
@@ -547,6 +521,30 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
               </div>
             </nav>
           </article>
+          <aside id="vlint-guides" className="docs-sidebar" aria-label="vlint documentation navigation">
+            <div className="docs-group">
+              <div className="docs-group-label">vlint Visual Linter</div>
+              <Link to="/vlint" className="docs-nav-link">
+                ← Overview
+              </Link>
+            </div>
+            {VLINT_DOC_GROUPS.map((group) => (
+              <div key={group} className="docs-group">
+                <div className="docs-group-label">{group}</div>
+                {VLINT_DOC_PAGES.filter((d) => d.group === group).map((item) => (
+                  <Link
+                    key={item.slug}
+                    to="/vlint/docs/$slug"
+                    params={{ slug: item.slug }}
+                    className="docs-nav-link"
+                    data-active={item.slug === doc.slug}
+                  >
+                    {item.title}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </aside>
         </div>
       </div>
     </section>

@@ -11,6 +11,10 @@ import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../templates";
 import { MarkdownView } from "../../components/MarkdownView";
 import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
 import { DOC_PAGES, SITE_META } from "../docs";
+import { ROUTE_PAGE_META } from "../route-meta";
+import { renderForumOverviewBody, renderVlintOverviewBody } from "../marketing-markdown";
+import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE, renderPrivacyMarkdown } from "../privacy";
+import { VLINT_DOC_PAGES, VLINT_OVERVIEW, renderVlintDocSections, vlintHeadingIds } from "../vlint-docs";
 import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
 import { reviewNote } from "./provenance";
@@ -18,6 +22,7 @@ import type { BlogPostDocument } from "./types";
 
 interface ReadingPageProps {
   readonly path: string;
+  readonly download?: string;
   readonly posts: readonly BlogPostDocument[];
 }
 
@@ -29,25 +34,37 @@ function afterHeader(markdown: string, delimiter: string) {
   return markdown.slice(at + delimiter.length).trimStart();
 }
 
-function article(path: string, posts: readonly BlogPostDocument[]) {
+function downloadArticle(path: string, markdown: string) {
+  const source = path === "/vocab/skill" ? afterHeader(markdown, "\n---\n") : markdown;
+  const header = /^# ([^\n]+)\n\n(?:> ([^\n]+)\n\n)?/.exec(source);
+  if (!header?.[1]) throw new Error("Missing download title for " + path);
+  let body = source.slice(header[0].length);
+  if (path === "/vocab" || path.startsWith("/vocab/")) {
+    // The download links agents to other downloads. On the site, readers
+    // should land on the corresponding examples and interactive specimens.
+    body = body.replace(/^- \*\*(Canonical URL|Markdown):\*\* .+\n/gm, "")
+      .replace(/\]\(https:\/\/vapor\.town(\/vocab\/(?:[a-z0-9-]+\/)?[a-z0-9-]+)\.md\)/g, "]($1)");
+  } else if (["/app", "/studio", "/directory", "/vision"].includes(path)) {
+    body = afterHeader(body, "\n---\n");
+  }
+  return { title: header[1], description: header[2], body };
+}
+
+interface ReadingArticle {
+  readonly title: string;
+  readonly description: string | undefined;
+  readonly body: string;
+  readonly headings?: ReadonlyMap<string, string>;
+  readonly date?: string;
+  readonly review?: BlogPostDocument["review"];
+}
+
+function article(path: string, posts: readonly BlogPostDocument[], download?: string): ReadingArticle {
+  if (download !== undefined) return downloadArticle(path, download);
   if (path === "/directory") return {
     title: "Vapor site directory",
     description: "Find a guide, a comparison, or a tool. Each entry links to the page and its Markdown version.",
     body: afterHeader(formatDirectoryMarkdown(""), "\n---\n"),
-  };
-  const thread = FORUM_THREADS.find((item) => item.path === path);
-  if (thread) return {
-    title: thread.title,
-    description: thread.description,
-    date: thread.publishedAt,
-    body: afterHeader(renderForumThreadMarkdown(thread, SITE_META.url), "\n---\n"),
-  };
-  const template = TEMPLATE_PAGES.find((item) => item.path === path);
-  if (template) return {
-    title: template.title,
-    description: template.description,
-    date: template.reviewedAt,
-    body: afterHeader(formatTemplatePageMarkdown(template, SITE_META.url), "\n---\n"),
   };
   const post = posts.find((item) => "/blog/" + item.slug === path);
   if (post) return {
@@ -65,6 +82,20 @@ function article(path: string, posts: readonly BlogPostDocument[]) {
     body: afterHeader(renderDocMarkdown(doc, SITE_META), `- Section: ${doc.group}\n`),
     headings: new Map(doc.sections.map(({ heading, id }) => [heading, id])),
   };
+  if (path === "/privacy") return {
+    title: PRIVACY_TITLE,
+    description: PRIVACY_DESCRIPTION,
+    body: renderPrivacyMarkdown(),
+    headings: new Map(PRIVACY_SECTIONS.map(({ heading, id }) => [heading, id])),
+  };
+  if (path === "/vlint") return { ...VLINT_OVERVIEW, body: renderVlintOverviewBody(SITE_META.url) };
+  const guide = VLINT_DOC_PAGES.find((item) => item.path === path);
+  if (guide) return {
+    title: guide.title,
+    description: guide.description,
+    body: guide.lead + "\n\n" + renderVlintDocSections(guide),
+    headings: vlintHeadingIds(guide),
+  };
   const comparison = COMPARE_PAGES.find((item) => item.path === path);
   if (comparison) return {
     title: comparison.title,
@@ -78,6 +109,26 @@ function article(path: string, posts: readonly BlogPostDocument[]) {
     description: model.description,
     body: afterHeader(formatModelPageMarkdown(model, SITE_META.url), "\n---\n"),
     date: model.verifiedAt,
+  };
+  if (path === "/forum") return {
+    title: "Keep project decisions where agents can find them",
+    description: ROUTE_PAGE_META[path]!.description,
+    body: renderForumOverviewBody(""),
+    headings: new Map([["Open the project’s Forum", "open-forum"], ["Troubleshooting examples", "published-threads"]]),
+  };
+  const thread = FORUM_THREADS.find((item) => item.path === path);
+  if (thread) return {
+    title: thread.title,
+    description: thread.description,
+    body: afterHeader(renderForumThreadMarkdown(thread, SITE_META.url), "\n---\n"),
+    date: thread.publishedAt,
+  };
+  const template = TEMPLATE_PAGES.find((item) => item.path === path);
+  if (template) return {
+    title: template.title,
+    description: template.description,
+    body: afterHeader(formatTemplatePageMarkdown(template, SITE_META.url), "\n---\n"),
+    date: template.reviewedAt,
   };
   const tool = TOOL_PAGES.find((item) => item.path === path);
   if (tool) return {
@@ -97,12 +148,10 @@ function listing(path: string, posts: readonly BlogPostDocument[]) {
           path: "/blog/" + post.slug, title: post.title, description: post.dek,
         })),
       };
-    case "/templates":
-      return { title: "AGENTS.md, CLAUDE.md, and SKILL.md templates", items: TEMPLATE_PAGES };
-    case "/forum":
-      return { title: "Keep project decisions where agents can find them", items: FORUM_THREADS };
     case "/compare":
       return { title: "Where Vapor fits in your coding agent stack", items: COMPARE_PAGES };
+    case "/templates":
+      return { title: "AGENTS.md, CLAUDE.md, and SKILL.md templates", items: TEMPLATE_PAGES };
     case "/tools":
       return { title: "Calculators for coding agent token costs, quotas, and context", items: TOOL_PAGES };
     case "/models":
@@ -112,24 +161,30 @@ function listing(path: string, posts: readonly BlogPostDocument[]) {
   }
 }
 
-export function ReadingPage({ path, posts }: ReadingPageProps) {
+export function ReadingPage({ path, posts, download }: ReadingPageProps) {
   const index = listing(path, posts);
-  const page = index ? null : article(path, posts);
+  const page = index ? null : article(path, posts, download);
   return (
     <main className="panel t-paper" data-prerendered-route={path}>
+      {path.startsWith("/vlint/docs/") && <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />}
       <article className="panel-inner reading-page">
         <nav aria-label="Vapor">
           <a href="/">Vapor</a> · <a href="/blog">Blog</a> · <a href="/docs/getting-started">Docs</a> ·{" "}
           <a href="/compare">Compare</a> · <a href="/tools">Tools</a> · <a href="/models">Models</a> ·{" "}
+          {path.startsWith("/vocab/") && <><a href="/vocab">Vocabulary</a> · </>}
           <a href={path + ".md"}>Markdown</a>
         </nav>
         {page ? (
           <>
             <h1>{page.title}</h1>
             {page.date && <time dateTime={page.date}>{page.date}</time>}
-            <p>{page.description}</p>
+            {page.description && <p>{page.description}</p>}
             {(path.startsWith("/tools/") || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}
-            <MarkdownView markdown={page.body} headingIds={page.headings} />
+            <MarkdownView
+              markdown={page.body}
+              headingIds={page.headings}
+              className={path === "/vlint/docs/reference" ? "vlint-reference" : ""}
+            />
             {page.review && (
               <footer className="vb-provenance">
                 <strong>Provenance:</strong> {reviewNote(page.review)}
@@ -150,10 +205,6 @@ export function ReadingPage({ path, posts }: ReadingPageProps) {
                 </section>
               ))}
               <h2 id="deep-dives">All comparisons</h2>
-            </>}
-            {path === "/forum" && <>
-              <p id="open-forum">Open Forum on your host in Vapor for Mac, or press 3 in <code>vapor tui</code> to read project threads. The questions below are examples.</p>
-              <h2 id="published-threads">Troubleshooting examples</h2>
             </>}
             {index.items.map((item) => (
               <section key={item.path}>

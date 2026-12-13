@@ -70,7 +70,7 @@ Move the push one step later, after the second read. Both reads say A. The clien
 | [AWS CodeCommit](https://docs.aws.amazon.com/cli/latest/reference/codecommit/merge-pull-request-by-squash.html) | Evaluate approval rules for the pull request revision. Passing that evaluation alone says nothing about unit tests. | Request a squash through the AWS CLI with the source commit ID. |
 | [SourceHut](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L1425-L1505) | Track the emailed patch set. The landing adapter returns no build checks because it can’t associate arbitrary builds with those patches. | Leave application of the patch to the maintainer. |
 | [Phabricator and Phorge](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2516-L2529) | Look up Harbormaster builds for the diff attached to a Differential revision. | Watch only. The developer can land locally with \`arc land\`. |
-| [Tangled](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2118-L2141) | Read Spindle checks from the pull request data. | Watch only. The maintainer merges on the forge. |`,
+| [Tangled](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2073-L2102) | Read Spindle checks from the pull request data. | Watch only. The maintainer merges on the forge. |`,
   },
   {
     id: "late-checks",

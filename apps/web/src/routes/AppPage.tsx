@@ -9,6 +9,7 @@ import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/
 import { TerminalFrame } from "../components/TerminalFrame";
 import { PORTAL_PATH } from "../data/enterprise";
 import { INSTALL, REPOS } from "../data/product";
+import { PAIRING_ACCESS } from "../data/plan-features";
 
 const NEEDS = [
   [
@@ -140,9 +141,9 @@ export function AppPage() {
             <article className="col-card">
               <h3>2×2 Rex pane tiling</h3>
               <p>
-                When dispatching tasks, Vapor places up to four panes per Rex
-                window, reuses exited panes, and opens an overflow window on the
-                fifth task.
+                A Rex tab holds up to four panes by default. Vapor fills open
+                slots, then looks for a reusable exited pane before opening
+                another tab.
               </p>
             </article>
           </div>
@@ -168,8 +169,8 @@ export function AppPage() {
             </p>
             <ul>
               <li>
-                Vapor groups related sessions into Rex tabs by topic (ci,
-                ui, auth, or main) and tiles up to four panes per tab in a 2×2 grid.
+                Vapor groups related sessions into Rex tabs by topic. The
+                built-in groups are ci, ui, auth, and main.
               </li>
               <li>
                 Sessions waiting on a permission, an answer, or a sign-in appear
@@ -376,7 +377,7 @@ export function AppPage() {
               time until a reset. With a host online, pull to refresh its readings.
             </p>
             <p>
-              Your provider credentials stay on the host. When you open a Mission
+              {PAIRING_ACCESS} When you open a Mission
               on your iPhone, the relay forwards its brief, recent passes, and
               Forum answers from the Mac you selected.
             </p>

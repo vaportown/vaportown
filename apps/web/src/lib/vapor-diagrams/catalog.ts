@@ -331,7 +331,7 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
   eyebrow: "VAPOR-PLUGIN-CLAUDE-RESET  ·  vapor.town",
   headerBadge: "RESET CLAIM FLOW",
   ariaLabel:
-    "vapor-plugin-claude-reset 3-step architecture showing vapord cap detection, WKWebView claim with flock journal, and native re-probe to Ready state",
+    "You request a reset. The optional Mac helper checks the offer and submits it. Vapor checks usage again after submission.",
   width: 960,
   height: 455,
   columns: [
@@ -341,29 +341,29 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
       cards: [
         {
           id: "step-detect",
-          eyebrow: "STEP 1 · TRIGGER",
-          title: "vapord Cap Detector",
-          subtitle: "Weekly limit >= 98% & > 24h left",
-          icon: "graph",
+          eyebrow: "STEP 1 · REQUEST",
+          title: "Choose when to claim",
+          subtitle: "Review the signed-in profile",
+          icon: "terminal",
           subcards: [
             {
               tone: "warn",
               icon: "zap",
-              badge: "GUARD",
-              title: "Eligibility Gate",
+              badge: "OFFER",
+              title: "Background check",
               lines: [
-                "Weekly usage >= 98% threshold",
-                "Remaining window > 24 hours",
+                "At least 98% of weekly quota",
+                "Over 24 hours left to reset",
               ],
             },
             {
               tone: "accent",
               icon: "code",
-              badge: "STDIN",
-              title: "PluginActionRequest",
+              badge: "MAC",
+              title: "Both can redeem",
               lines: [
-                "action: claim_reset:claude",
-                "account_id + expected email",
+                "Check for reset",
+                "Claim Reset",
               ],
             },
           ],
@@ -376,9 +376,9 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
       cards: [
         {
           id: "step-plugin",
-          eyebrow: "STEP 2 · MACOS PLUGIN",
+          eyebrow: "STEP 2 · MAC HELPER",
           title: "vapor-plugin-claude-reset",
-          subtitle: "Isolated macOS WKWebView executor",
+          subtitle: "Optional macOS helper",
           icon: "sync",
           accent: true,
           subcards: [
@@ -386,30 +386,30 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
               tone: "ok",
               icon: "lock",
               badge: "STORE",
-              title: "UUIDv5 StoreId",
+              title: "Sign-in profile",
               lines: [
-                "Deterministic per-account WebKit",
-                "Loads claude.ai/settings/usage",
+                "WebKit profile for this harness",
+                "Opens claude.ai/settings/usage",
               ],
             },
             {
               tone: "accent",
               icon: "shield",
               badge: "VERIFY",
-              title: "Identity & Button Check",
+              title: "Look for one offer",
               lines: [
-                "Verifies signed-in email matches",
-                "Locates \"Reset for free\" control",
+                "Compares emails if both appear",
+                "Looks for one \"Reset for free\"",
               ],
             },
             {
               tone: "warn",
               icon: "verified",
-              badge: "FLOCK",
-              title: "Atomic Journal Before Click",
+              badge: "LOG",
+              title: "Record the request",
               lines: [
-                "flock + fsync claim record first",
-                "Prevents double-claim on crash",
+                "Writes the key before clicking",
+                "Stops if the key is on file",
               ],
             },
           ],
@@ -422,29 +422,29 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
       cards: [
         {
           id: "step-reprobe",
-          eyebrow: "STEP 3 · CONFIRMATION",
-          title: "Re-Probe -> Ready",
-          subtitle: "Closed-loop quota verification",
+          eyebrow: "STEP 3 · USAGE",
+          title: "Check the result",
+          subtitle: "A usage check can fail",
           icon: "check",
           subcards: [
             {
               tone: "ok",
               icon: "code",
-              badge: "STDOUT",
-              title: "Plugin Result",
+              badge: "RESULT",
+              title: "Helper reply",
               lines: [
-                "{\"status\":\"submitted\"}",
-                "No blind trust of UI click",
+                "The helper reports submitted",
+                "Usage may be unchanged",
               ],
             },
             {
               tone: "ok",
               icon: "terminal",
-              badge: "READY",
-              title: "Native Usage Re-Probe",
+              badge: "USAGE",
+              title: "Fresh reading",
               lines: [
-                "vapord runs claude -p /usage",
-                "Promotes account back to Ready",
+                "Vapor checks usage again",
+                "Read the remaining allowance",
               ],
             },
           ],
@@ -469,12 +469,12 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
     },
   ],
   footer: {
-    eyebrow: "ResetClaim.tla INVARIANTS",
+    eyebrow: "What to check",
     items: [
-      { icon: "shield", tone: "ok", label: "AtMostOneClaim", detail: "flock journal before click" },
-      { icon: "lock", tone: "accent", label: "EmailMatchRequired", detail: "Abort on account mismatch" },
-      { icon: "sync", tone: "warn", label: "CrashSafeJournal", detail: "fsync precedes DOM click" },
-      { icon: "verified", tone: "ok", label: "ProbeBeforeReady", detail: "Verified via /usage probe" },
+      { icon: "shield", tone: "ok", label: "Profile", detail: "Confirm the sign-in" },
+      { icon: "lock", tone: "accent", label: "Email", detail: "May be unavailable" },
+      { icon: "sync", tone: "warn", label: "Offer", detail: "Look for one button" },
+      { icon: "verified", tone: "ok", label: "Usage", detail: "Check after submission" },
     ],
   },
 };
