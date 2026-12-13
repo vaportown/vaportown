@@ -192,6 +192,14 @@ export function supportsCompletePoolWeights(version: string): boolean {
     && (major > 0 || minor > 7 || (minor === 7 && patch >= 2));
 }
 
+// Both the Worker and the relay must choose the host assigned to the device.
+// Keep the wire spellings accepted by deployed clients.
+export function agentHostId(params: URLSearchParams, assigned: string | null): string | null {
+  if (!assigned || assigned.trim() !== assigned) return null;
+  const ids = params.getAll("hostId").concat(params.getAll("host_id"));
+  return ids.length === 1 && ids[0] === assigned ? assigned : null;
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response([204, 205, 304].includes(status) ? null : JSON.stringify(body), {
     status,
@@ -1635,10 +1643,10 @@ export class UserPoolDO {
         );
       }
 
-      const hostId =
-        url.searchParams.get("hostId")?.trim() ||
-        url.searchParams.get("host_id")?.trim() ||
-        `host_${crypto.randomUUID().slice(0, 8)}`;
+      const hostId = agentHostId(url.searchParams, request.headers.get("x-vapor-host-id"));
+      if (!hostId) {
+        return jsonResponse({ ok: false, error: { code: "HOST_IDENTITY_MISMATCH", message: "This device is not authorized for that host." } }, 403);
+      }
       const hostName =
         url.searchParams.get("hostName")?.trim() ||
         url.searchParams.get("host_name")?.trim() ||

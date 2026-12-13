@@ -26,10 +26,23 @@ async function relayHarness(extra: Partial<UserPoolEnv> = {}) {
   const request = (path: string, id = "phone", init?: RequestInit) => relay.fetch(new Request(`https://vapor.town${path}`, {
     ...init, headers: { "x-vapor-account-id": "user", "x-vapor-device-id": id, ...(init?.headers ?? {}) },
   }));
-  for (const [id, host] of [["host1", "mac1"], ["host2", "mac2"]]) await request(`/api/relay/agent/ws?hostId=${host}`, id!, { headers: { upgrade: "websocket" } });
+  for (const [id, host] of [["host1", "mac1"], ["host2", "mac2"]] as const) {
+    await request(`/api/relay/agent/ws?host_id=${host}`, id, { headers: { upgrade: "websocket", "x-vapor-host-id": host } });
+  }
   const flush = async () => { let n = 0; while (n < pending.length) { const batch = pending.slice(n); n = pending.length; await Promise.all(batch); } };
   return { store, sockets, relay, request, flush };
 }
+
+it("keeps registered host sockets intact when an upgrade lacks a matching host", async () => {
+  const { request, sockets } = await relayHarness();
+  assert.equal(sockets.length, 2);
+  for (const query of ["", "?hostId=mac2", "?hostId=mac1&host_id=mac1"]) {
+    const response = await request(`/api/relay/agent/ws${query}`, "host1", { headers: { upgrade: "websocket", "x-vapor-host-id": "mac1" } });
+    assert.equal(response.status, 403);
+  }
+  assert.equal((await request("/api/relay/agent/ws?host_id=mac1", "host1", { headers: { upgrade: "websocket" } })).status, 403);
+  assert.equal(sockets.length, 2);
+});
 
 it("allows a host catalog probe to finish while preserving the ordinary RPC deadline", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });

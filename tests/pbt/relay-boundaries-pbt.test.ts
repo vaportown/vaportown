@@ -6,9 +6,29 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { buildPushForPoolEvent } from "../../apps/web/src/server/apns.ts";
 import { validAuthReturn } from "../../apps/web/src/lib/auth-return.ts";
-import { redactRelayValue } from "../../apps/web/src/server/user-pool-do.ts";
+import { agentHostId, redactRelayValue } from "../../apps/web/src/server/user-pool-do.ts";
 import { isSubscriptionActive, toPublicDeviceView } from "../../apps/web/src/server/billing-store.ts";
 import { computeStripeSignatureHmac, verifyStripeWebhookSignature } from "../../apps/web/src/server/stripe.ts";
+
+it("accepts one exact host identifier under either supported spelling", () => {
+  fc.assert(fc.property(
+    fc.constantFrom("hostId", "host_id"),
+    fc.stringMatching(/^[a-zA-Z0-9_.-]{1,60}$/),
+    fc.string(),
+    (key, host, other) => {
+      const params = new URLSearchParams({ [key]: host, hostName: other });
+      assert.equal(agentHostId(params, host), host);
+      assert.equal(agentHostId(params, null), null);
+      assert.equal(agentHostId(new URLSearchParams({ [key]: ` ${host}` }), host), null);
+      assert.equal(agentHostId(params, other), other === host ? host : null);
+      for (const alias of ["hostId", "host_id"]) {
+        const repeated = new URLSearchParams(params);
+        repeated.append(alias, other);
+        assert.equal(agentHostId(repeated, host), null);
+      }
+    },
+  ), { numRuns: 100 });
+});
 
 it("recursively strips private auth fields without changing public JSON and is idempotent", () => {
   fc.assert(fc.property(fc.jsonValue(), (value) => {

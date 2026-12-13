@@ -112,6 +112,7 @@ import {
 } from "./server/stripe";
 import {
   UserPoolDO,
+  agentHostId,
   type DurableObjectNamespaceLike,
 } from "./server/user-pool-do";
 import {
@@ -2164,8 +2165,7 @@ export default {
       if (!device) return unauthorized("Valid device Bearer token required.");
 
       if (pathname === "/api/relay/agent/ws") {
-        const hostId = url.searchParams.get("host_id") ?? url.searchParams.get("hostId");
-        if (!["mac", "host", "linux", "cli"].includes(device.kind) || !device.hostId || hostId !== device.hostId) {
+        if (!["mac", "host", "linux", "cli"].includes(device.kind) || !agentHostId(url.searchParams, device.hostId)) {
           return jsonResponse({ ok: false, error: { code: "HOST_IDENTITY_MISMATCH", message: "This device is not authorized for that host." } }, 403);
         }
       }
