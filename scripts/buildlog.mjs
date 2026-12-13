@@ -21,7 +21,7 @@
  *  - Zero runtime Worker bloat: compiles static JSON & Markdown outputs.
  */
 
-import { admitBuildlogTrail, loadBuildlogTrail, syncBuildlogTrail, withTrailAdmissions, withTrailPublicationLock } from "./buildlog-trail.mjs";
+import { admitBuildlogTrail, loadBuildlogTrail, resolveTrailCommand, syncBuildlogTrail, withTrailAdmissions, withTrailPublicationLock } from "./buildlog-trail.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
@@ -713,9 +713,9 @@ async function cmdCheck() {
 const [, , command = "status", ...rest] = process.argv;
 switch (command) {
   case "sync": {
-    const trail = optionValue(rest, "--trail-bin") ?? "trail";
+    const trail = resolveTrailCommand(optionValue(rest, "--trail-bin"));
     // Incremental indexing and publication are local. CI verifies the resulting static capture.
-    execFileSync(trail, ["sync"], { stdio: "inherit" });
+    execFileSync(trail.command, [...trail.argsPrefix, "sync"], { stdio: "inherit" });
     syncBuildlogTrail(ROOT, () => loadReviewedPrompts().events, trail, optionValue(rest, "--replace-sha256"));
     cmdSync(rest);
     break;

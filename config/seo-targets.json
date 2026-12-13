@@ -3,7 +3,7 @@
   "domains": [
     "vapor.town"
   ],
-  "brandRegex": "(?i)(vapor[ .-]?town|vaportown|vapor[ .-]?trail|vapor[ .-]?browser|vapor[ .-]?music)",
+  "brandRegex": "(?i)(vapor[ .-]?town|vaportown|vapor[ .-]?trail|vapor[ .-]?browser|vapor[ .-]?music|vlint|cumulus)",
   "availability": [
     { "url": "https://vapor.town/" },
     { "url": "https://vapor.town/tools" },
@@ -41,7 +41,7 @@
       "vaportown/vaportown/vapor",
       "vaportown/vapor-browser/vapor-browser",
       "vaportown/vapor-trail/vapor-trail",
-      "vaportown/ra/ra"
+      "vaportown/vlint/vlint"
     ],
     "clawhub": [
       { "owner": "hraness", "slug": "vapor" },
