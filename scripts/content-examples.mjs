@@ -331,6 +331,7 @@ export function verifyExamples(build, source, binary = "cumulus") {
     assert.ok(article.includes("\n" + code + "\n"), "Missing Cumulus example in the article: " + code);
   }
 
+  verifyVendorNotice(build, html, markdown, blocks, run);
   verifyDriftExample(build, article, {
     "README.md": readme, "install.md": guide, "platforms.json": platforms, "cumulus.json": registry,
   }, run);
@@ -408,6 +409,59 @@ export function verifyExamples(build, source, binary = "cumulus") {
     assert.throws(submit, (error) => error.status === 2 && !error.stdout && /evidence inputs changed/.test(error.stderr));
     assert.equal(readFileSync(join(dir, "cumulus.reviews.json"), "utf8"), next);
   });
+}
+
+// Keep the project usable outside Git. A vendor notice affects an instruction
+// via the release claim even when neither guide prints the vendor's URL.
+function verifyVendorNotice(build, html, markdown, blocks, run) {
+  const path = "/examples/vendor-notice.zip";
+  assert.ok(html.includes(path) && markdown.includes(path), "Missing the vendor notice download");
+  const bundle = unzipSync(readFileSync(join(build, path.slice(1))));
+  const prefix = "vendor-notice/";
+  const names = ["README.md", "install.md", "platforms.json", "cumulus.json", "cumulus.tests.json"];
+  assert.deepEqual(Object.keys(bundle).sort(), names.map((name) => prefix + name).sort());
+  const resource = "https://example.org/downloads";
+  const url = resource + "#linux";
+  const dir = mkdtempSync(join(tmpdir(), "cumulus-notice-"));
+  try {
+    for (const name of names) writeFileSync(join(dir, name), bundle[prefix + name]);
+    const registry = readFileSync(join(dir, "cumulus.json"), "utf8").trimEnd();
+    const command = "cumulus references " + resource + " --summary";
+    const summary = run(dir, "references", resource, "--summary").trimEnd();
+    for (const code of [command, summary, registry]) {
+      assert.ok(blocks.includes(code) && markdown.includes("\n" + code + "\n"), "Vendor example differs from " + code);
+    }
+    const rows = (...args) => JSON.parse(run(dir, "references", ...args, "--json"));
+    const report = rows(resource);
+    assert.deepEqual(report.map(({ id, via, direct, occurrences }) =>
+      [id, via, direct, occurrences]), [
+      ["release.targets", [], [{ index: 0, url, path: "platforms.json" }],
+        [{ path: "README.md", line: 2, kind: "claim", text: "The CLI runs on macOS and Linux." }]],
+      ["guide.download", ["release.targets"], [],
+        [{ path: "install.md", line: 4, kind: "claim", text: "Download the Linux build." }]],
+    ]);
+    assert.deepEqual(rows("--graph"), report);
+    assert.deepEqual(rows(resource + "#mac"), report);
+    assert.deepEqual(rows(url, "--exact"), report);
+    for (const args of [[resource, "--exact"], [resource + "?preview=1"]]) {
+      assert.throws(() => rows(...args), (error) => error.status === 1 && error.stdout.trim() === "[]");
+    }
+    assert.equal(run(dir, "test").trim(), "4 of 4 cases passed");
+    assert.equal(run(dir, "check"), "");
+    const result = JSON.parse(run(dir, "test", "--json"));
+    assert.deepEqual(result.map(({ id, kind, path, affected }) => [id, kind ?? "source", path, affected]), [
+      ["color", "source", "platforms.json", []],
+      ["download", "document", "install.md", ["guide.download"]],
+      ["drop-linux", "source", "platforms.json", ["guide.download", "release.targets"]],
+      ["heading", "document", "install.md", []],
+    ]);
+    // A missing evidence file must stop a check, while URL lookup remains usable.
+    rmSync(join(dir, "platforms.json"));
+    assert.deepEqual(rows(resource), report);
+    assert.throws(() => run(dir, "check"), (error) => error.status === 1 && error.stdout.includes("release.targets"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 // Read the links a visitor gets with scripting disabled. Paths on disk are

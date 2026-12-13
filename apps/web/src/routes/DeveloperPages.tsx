@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import {
   CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
+  NOTICE_BODY, NOTICE_COMMAND, NOTICE_FILES, NOTICE_OUTPUT, NOTICE_RUN, NOTICE_TITLE,
   DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE, UNCOVERED_DOWNLOAD,
 } from "../data/developer-tools";
 import { CUMULUS_RELEASE, REPOS } from "../data/product";
@@ -48,6 +49,7 @@ export function DeveloperPage() {
 const demoChanges = [
   { button: "Remove Linux", file: "platforms.json", diff: '- "os": ["macOS", "Linux"]\n+ "os": ["macOS"]' },
   { button: "Edit color", file: "platforms.json", diff: '- "color": "clay"\n+ "color": "sand"' },
+  { button: "Vendor notice", file: "Release page", diff: NOTICE_COMMAND },
   { button: "Remove a marker", file: "install.md", diff: "- <!-- claim[cli.platforms] -->\n  Download the Linux build." },
 ] as const;
 
@@ -70,6 +72,12 @@ function ChangeExample() {
           ) : change === demoChanges[1] ? (
             <><strong>No passages need review</strong>
               <p>The claim watches <code>/os</code>. Changing the color leaves the list of operating systems intact.</p></>
+          ) : change.button === "Vendor notice" ? (
+            <>
+              <strong>One release affects two claims</strong>
+              <samp>{NOTICE_OUTPUT}</samp>
+              <a className="sl-link" href="#vendor-notice">Trace the dependency</a>
+            </>
           ) : (
             <>
               <strong>The install guide drops out of the review</strong>
@@ -135,6 +143,24 @@ export function CumulusPage() {
               </div>
             </div>
           ))}
+          <div className="dev-row" id="vendor-notice">
+            <div>
+              <h2 className="section-title">{NOTICE_TITLE}</h2>
+              <p className="section-lead">{NOTICE_BODY}</p>
+              <p className="dev-exercise">
+                <a className="sl-link" href="/examples/vendor-notice.zip">Download the vendor example (ZIP)</a>
+              </p>
+              <p className="section-lead">{NOTICE_RUN}</p>
+            </div>
+            <div>
+              <CodeBlock title="From the vendor-notice folder" code={NOTICE_COMMAND} lang="bash" />
+              <CodeBlock title="One direct citation and one dependency" code={NOTICE_OUTPUT} copyable={false} />
+              <details className="dev-files">
+                <summary>See how the claims connect</summary>
+                <CodeBlock title="cumulus.json" code={NOTICE_FILES["cumulus.json"]} lang="json" />
+              </details>
+            </div>
+          </div>
           <div className="cta-row">
             <a className="btn" href={REPOS.cumulus + "#readme"}>Read the guide</a>
             <a className="sl-link" href="/blog/documentation-drift">Review a sample release</a>

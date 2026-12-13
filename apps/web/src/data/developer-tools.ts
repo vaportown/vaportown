@@ -69,6 +69,51 @@ export const DEMO_CONFIG = {
   },
 };
 
+// claim[tools.cumulus.references]
+export const NOTICE_COMMAND = "cumulus references https://example.org/downloads --summary";
+// watch[tools.cumulus.references]
+export const NOTICE_OUTPUT = `release.targets  occurrences=1
+  sources[0]  https://example.org/downloads#linux  platforms.json
+guide.download  occurrences=1  via release.targets`;
+export const NOTICE_TITLE = "Trace a vendor notice to two guides";
+// watch[tools.cumulus.references]
+export const NOTICE_BODY = "A vendor changes its downloads page. Neither guide prints the URL. The README cites a saved list of release targets. The install step depends on that list, so it appears under via.";
+// watch[tools.cumulus.references]
+export const NOTICE_RUN = "Open the extracted vendor-notice folder and run this command with Cumulus 0.8 or later. Omit --summary to read both passages. The lookup runs offline. Check the vendor’s release before you change either guide.";
+export const NOTICE_FILES = {
+  "README.md": "<!-- claim[release.targets] -->\nThe CLI runs on macOS and Linux.",
+  "install.md": "# Install\n\n<!-- claim[guide.download] -->\nDownload the Linux build.",
+  "platforms.json": JSON.stringify({ os: ["macOS", "Linux"], color: "clay" }, null, 2),
+  "cumulus.json": JSON.stringify({
+    version: 1,
+    documents: ["README.md", "install.md"],
+    claims: {
+      "release.targets": {
+        statement: "The vendor lists Linux as a release target.",
+        sources: [{ path: "platforms.json", pointer: "/os", url: "https://example.org/downloads#linux" }],
+        review: "Compare the saved list with the release page.",
+      },
+      "guide.download": {
+        statement: "The install guide can point readers to a Linux build.",
+        dependsOn: ["release.targets"],
+        review: "Check the Linux build is available for download.",
+      },
+    },
+  }, null, 2),
+  "cumulus.tests.json": JSON.stringify({
+    version: 1,
+    cases: {
+      "drop-linux": { path: "platforms.json", before: "Linux", after: "FreeBSD", expect: ["release.targets", "guide.download"] },
+      "color": { path: "platforms.json", before: "clay", after: "sand", expect: [] },
+      "download": {
+        kind: "document", path: "install.md", before: "Download the Linux build.",
+        after: "Download the Linux build for Arm only.", expect: ["guide.download"],
+      },
+      "heading": { kind: "document", path: "install.md", before: "# Install", after: "# Download", expect: [] },
+    },
+  }, null, 2),
+};
+
 export const DEMO_STEPS = [
   {
     title: "Mark each passage",
@@ -174,6 +219,11 @@ export function cumulusMarkdown(base: string) {
       ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [
         file.filename, "", "```".concat(file.language), file.code, "```", "",
       ]),
-    ]), `[Source](${REPOS.cumulus}) · [Review a sample release](${base}/blog/documentation-drift) · [Developer tools](${base}/developers)`, "",
+    ]),
+    `## ${NOTICE_TITLE}`, "", NOTICE_BODY, "",
+    `[Download the vendor example (ZIP)](${base}/examples/vendor-notice.zip)`, "", NOTICE_RUN, "",
+    "```bash", NOTICE_COMMAND, "```", "", "```text", NOTICE_OUTPUT, "```", "",
+    "### Inside the vendor example", "", "```json", NOTICE_FILES["cumulus.json"], "```", "",
+    `[Source](${REPOS.cumulus}) · [Review a sample release](${base}/blog/documentation-drift) · [Developer tools](${base}/developers)`, "",
   ].join("\n");
 }

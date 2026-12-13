@@ -36,6 +36,8 @@ Read [WRITING.md](WRITING.md) and [STYLE.md](STYLE.md) before changing copy, inc
 
 Use fresh Ahrefs research for each content or marketing brief and Search Console for pages with search history or competing URLs. Keep research in private GTM notes. Record unavailable evidence and the fallback used. Ask a different agent to review the pushed revision for technical accuracy and first-read comprehension before publication.
 
+For a provider notice, run `npm run content:review -- references URL --summary`. Follow the [affected passages](docs/engineering/content-review.md#start-with-an-external-change) before changing a review.
+
 ## Before pushing
 
 Use the names and behavior in the [Vapor spec](https://github.com/vaportown/vapor-spec). Use `python3 ../vapor-spec/tool/vapor_spec show <id>` to look up a statement. Cite each statement you implement or verify with its marker. Keep a clone of the spec beside this checkout and run the pinned check.

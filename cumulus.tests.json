@@ -1455,8 +1455,7 @@
       "before": "path.join(publicVocabDir, \"skill.md\")",
       "after": "path.join(publicVocabDir, \"setup.md\")",
       "expect": [
-        "vocab.skill",
-        "tools.cumulus.cases"
+        "vocab.skill"
       ],
       "expectBroken": [
         "vocab.skill"
@@ -5031,8 +5030,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.7.1\"",
-      "after": "CUMULUS_VERSION = \"0.8.0\"",
+      "before": "CUMULUS_VERSION = \"0.8.0\"",
+      "after": "CUMULUS_VERSION = \"0.8.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5049,8 +5048,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.7.1\"",
-      "after": "version = \"0.8.0\"",
+      "before": "version = \"0.8.0\"",
+      "after": "version = \"0.8.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -6937,8 +6936,7 @@
       "before": "path.join(publicDir, \"llms-full.txt\"),",
       "after": "path.join(publicDir, \"reference.txt\"),",
       "expect": [
-        "site.discovery",
-        "tools.cumulus.cases"
+        "site.discovery"
       ],
       "expectBroken": []
     },
@@ -8366,8 +8364,7 @@
       "after": "name: \"Vapor Free (Local)\",\n      price: \"5\",",
       "expect": [
         "pro.local",
-        "pro.monthly",
-        "tools.cumulus.cases"
+        "pro.monthly"
       ],
       "expectBroken": []
     },
@@ -8574,6 +8571,1721 @@
       "expect": [
         "site.weather"
       ]
+    },
+    "mac-setup.codex-profile": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountHelpers.swift",
+      "before": "envVarName = \"CODEX_HOME\"",
+      "after": "envVarName = \"CLAUDE_CONFIG_DIR\"",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.antigravity-profile": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountHelpers.swift",
+      "before": "case .antigravity, .unknown:\n            throw ProfileLoginError.unsupportedProvider(provider)",
+      "after": "case .antigravity, .unknown:\n            return .empty",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.settings-title": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+      "before": "case .accounts: return \"Harnesses\"",
+      "after": "case .accounts: return \"Logins\"",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.import-action": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/InlineAddAccountSection.swift",
+      "before": "Task { await store.importLocalAccounts() }",
+      "after": "Task { await store.syncUsage(userInitiated: true) }",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.optional-name": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "effectiveSeed = \"\\(provider.rawValue)-\\(count)\"",
+      "after": "throw ProfileLoginError.unsupportedProvider(provider)",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.sync-color": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/InlineAddAccountSection.swift",
+      "before": "isSyncHovered ? VaporTheme.ink : VaporTheme.inkSubtle",
+      "after": "VaporTheme.ink",
+      "expect": []
+    },
+    "mac-setup.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "an optional nickname. Choose Sign in",
+      "after": "a required nickname. Choose Sign in",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.app": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "to sign in to\n              another Claude or Codex subscription",
+      "after": "to sign in to\n              another Claude or Antigravity subscription",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-meters.active": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "if account.activeSessions > 0 {",
+      "after": "if account.activeSessions > 1 {",
+      "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.weekly": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "VaporPrecisionMeter(title: \"7d\", window: weekly, nowSecs: now)",
+      "after": "VaporPrecisionMeter(title: \"5h\", window: weekly, nowSecs: now)",
+      "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.spent": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountPresentation.swift",
+      "before": "guard let window, window.used >= 10_000",
+      "after": "guard let window, window.used >= 9_000",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.no-date": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountPresentation.swift",
+      "before": "guard let resets = window.resetsAtSecs else { return \"used up\" }",
+      "after": "guard let resets = window.resetsAtSecs else { return \"0m\" }",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.docs": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Sessions currently running on this subscription",
+      "after": "Sessions ever started on this subscription",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "the usage windows each provider reports",
+      "after": "the usage windows of all providers",
+      "expect": [
+        "mac.harnesses",
+        "mac.meters"
+      ]
+    },
+    "mac-alerts.limit": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/PoolReducer.swift",
+      "before": "guard !resolved else { return nil }",
+      "after": "guard resolved else { return nil }",
+      "expect": [
+        "mac.notifications"
+      ]
+    },
+    "mac-alerts.reset": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/PoolReducer.swift",
+      "before": "category: Self.resetEligibleCategory,\n                accountId: accountId",
+      "after": "category: Self.limitHitCategory,\n                accountId: accountId",
+      "expect": [
+        "mac.notifications"
+      ]
+    },
+    "mac-alerts.waiting": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/PoolReducer.swift",
+      "before": "guard hasInitialSnapshot, task.needsYou, let attention = task.attention else {",
+      "after": "guard hasInitialSnapshot, !task.needsYou, let attention = task.attention else {",
+      "expect": [
+        "mac.notifications"
+      ],
+      "expectBroken": [
+        "mac.notifications"
+      ]
+    },
+    "mac-alerts.preference": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/SettingsView.swift",
+      "before": "store.notificationsEnabled = enabled",
+      "after": "store.notificationsEnabled = false",
+      "expect": [
+        "mac.notifications"
+      ],
+      "expectBroken": [
+        "mac.notifications"
+      ]
+    },
+    "mac-alerts.delivery": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/NotificationManager.swift",
+      "before": "UNUserNotificationCenter.current().add(request)",
+      "after": "_ = request",
+      "expect": [
+        "mac.notifications"
+      ],
+      "expectBroken": [
+        "mac.notifications"
+      ]
+    },
+    "mac-alerts.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "quota limits, session handoffs, available resets, and sessions waiting on you",
+      "after": "every new session",
+      "expect": [
+        "mac.notifications"
+      ]
+    },
+    "daemon-setup.pairing": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/daemon.rs",
+      "before": "let relay = crate::cloud::cloud_config_path(&home).is_file();",
+      "after": "let relay = false;",
+      "expect": [
+        "cli.daemon"
+      ],
+      "expectBroken": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.relay": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/daemon.rs",
+      "before": "<string>{state}</string>{relay_arg}",
+      "after": "<string>{state}</string>",
+      "expect": [
+        "cli.daemon"
+      ],
+      "expectBroken": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.user-service": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/systemd.rs",
+      "before": "systemctl_ok(&[\"enable\", UNIT])?;",
+      "after": "systemctl_ok(&[\"disable\", UNIT])?;",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.relay-flag": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/command.rs",
+      "before": "\"--relay\" => {\n                cfg.relay = true;",
+      "after": "\"--relay\" => {\n                cfg.relay = false;",
+      "expect": [
+        "cli.daemon"
+      ],
+      "expectBroken": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.foreground": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Start the service in the foreground on Linux",
+      "after": "Start the service in the background on Linux",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.paired-mac": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "enable Relay in the LaunchAgent after pairing",
+      "after": "enable Relay in the LaunchAgent before pairing",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.title": {
+      "kind": "document",
+      "path": "apps/web/src/routes/HarnessPage.tsx",
+      "before": "New host on macOS or Linux with systemd",
+      "after": "New host on macOS or Linux without systemd",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "platform-setup.mac-default": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "\"aarch64-apple-darwin\" sure \"macOS on Apple silicon\"",
+      "after": "\"x86_64-apple-darwin\" sure \"macOS on Intel\"",
+      "expect": [
+        "cli.platforms"
+      ],
+      "expectBroken": [
+        "cli.platforms"
+      ]
+    },
+    "platform-setup.linux-default": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "\"aarch64-unknown-linux-musl\" sure \"the only ARM64 Linux build, static\"",
+      "after": "\"x86_64-unknown-linux-musl\" sure \"x86-64 Linux\"",
+      "expect": [
+        "cli.platforms"
+      ],
+      "expectBroken": [
+        "cli.platforms"
+      ]
+    },
+    "platform-setup.nav": {
+      "kind": "document",
+      "path": "apps/web/src/data/doc-nav.ts",
+      "before": "Install Vapor on a Mac or Linux host",
+      "after": "Install Vapor on a Windows host",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "platform-setup.summary": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Vapor for Claude Code, Codex, and Antigravity on Mac and Linux.",
+      "after": "Vapor for Claude Code, Codex, and Antigravity on Windows.",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "platform-setup.tool": {
+      "kind": "document",
+      "path": "apps/web/src/data/tool-nav.ts",
+      "before": "Plan a fresh macOS or Linux setup for Claude Code, Codex, Antigravity, and Vapor.",
+      "after": "Plan a fresh Windows setup for Claude Code, Codex, Antigravity, and Vapor.",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "mac-setup.browser-handler": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/HarnessLoginRunner.swift",
+      "before": "NSWorkspace.shared.open(url)",
+      "after": "_ = url",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.browser-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Choose Sign in and finish in your browser.",
+      "after": "Choose Sign in and finish in Terminal.",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.sign-in": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/InlineAddAccountSection.swift",
+      "before": "store.startHarnessSignIn(provider: provider, label: labelDraft)\n                    } label: {",
+      "after": "store.startHarnessSignIn(provider: .antigravity, label: \"\")\n                    } label: {",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-meters.cooldown": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountPresentation.swift",
+      "before": "text = \"cooldown \" + DurationFormatter.formatResetCountdown",
+      "after": "text = \"limited \" + DurationFormatter.formatResetCountdown",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.cooldown-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A session hit a limit. The five-hour and weekly windows can have quota left.",
+      "after": "All windows are full.",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-setup.first-run": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/OnboardingWindow.swift",
+      "before": "store.isInlineAddExpanded = true",
+      "after": "store.isInlineAddExpanded = false",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.settings": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/SetupSection.swift",
+      "before": "store.isInlineAddExpanded = true",
+      "after": "store.isInlineAddExpanded = false",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.alt": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Find on this Mac or Add harness to finish",
+      "after": "Find on this Mac or Add profile to finish",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-recovery.stopped": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/VaporClient.swift",
+      "before": "\"session stopped\", \"session ended\", \"connection task stopped\"",
+      "after": "\"session ended\", \"connection task stopped\"",
+      "expect": [
+        "mac.recovery"
+      ]
+    },
+    "mac-recovery.uncertain": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "case NativeModelDispatch.StartError.unconfirmed, VaporClientError.invalidResponse, is DecodingError,",
+      "after": "case NativeModelDispatch.StartError.unconfirmed, is DecodingError,",
+      "expect": [
+        "mac.recovery"
+      ]
+    },
+    "mac-reset.reconnected": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "self.connectionGeneration == generation,",
+      "after": "self.connectionGeneration != generation,",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "ios-check.cookies": {
+      "path": "Sources/VaporMacCore/CompanionAppStore.swift",
+      "repository": "mac",
+      "before": "request.httpShouldHandleCookies = false",
+      "after": "request.httpShouldHandleCookies = true",
+      "expect": [
+        "ios.update-check"
+      ]
+    },
+    "ios-check.bearer": {
+      "path": "Sources/VaporMacCore/CompanionAppStore.swift",
+      "repository": "mac",
+      "before": "path: \"/api/update/check\", bearerToken: \"\"",
+      "after": "path: \"/api/update/check\", bearerToken: nil",
+      "expect": [
+        "ios.update-check"
+      ]
+    },
+    "ios-check.device-field": {
+      "path": "Sources/VaporMacCore/CompanionAppStore.swift",
+      "repository": "mac",
+      "before": "URLQueryItem(name: \"install\", value: install),",
+      "after": "URLQueryItem(name: \"device\", value: \"example\"),",
+      "expect": [
+        "ios.update-check"
+      ]
+    },
+    "ios-check.shared-auth": {
+      "path": "Sources/VaporMacCore/VaporClient.swift",
+      "repository": "mac",
+      "before": "if let token = bearerToken ?? mode.bearerToken, !token.isEmpty {",
+      "after": "if let token = mode.bearerToken {",
+      "expect": [
+        "ios.update-check"
+      ]
+    },
+    "ios-check.store": {
+      "path": "apps/web/src/server/update-check.ts",
+      "before": "product !== \"vapor-ios\" && latest.manifestAsset",
+      "after": "latest.manifestAsset",
+      "expect": [
+        "ios.update-check"
+      ],
+      "expectBroken": [
+        "ios.update-check"
+      ]
+    },
+    "ios-check.copy": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "This request omits tokens and IDs.",
+      "after": "This request sends a token.",
+      "expect": [
+        "ios.update-check"
+      ]
+    },
+    "update-data.cli-fields": {
+      "path": "crates/vapor-update/src/check.rs",
+      "repository": "vapor",
+      "before": "&channel={}&os={}&arch={}&install={}",
+      "after": "&channel={}&os={}&arch={}&install={}&id=example",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "update-data.cookie": {
+      "path": "crates/vapor-update/src/fetch.rs",
+      "repository": "vapor",
+      "before": ".args([\"--connect-timeout\", \"15\", \"--max-time\"])",
+      "after": ".args([\"--cookie\", \"example=1\", \"--max-time\"])",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "update-data.stored-id": {
+      "path": "apps/web/src/server/update-check.ts",
+      "before": "indexes: [product],",
+      "after": "indexes: [params.get(\"id\") ?? product],",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "update-data.unknown-version": {
+      "path": "apps/web/src/server/update-check.ts",
+      "before": ".test(raw) ? raw : \"unknown\";",
+      "after": ".test(raw) ? raw : raw;",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "update-data.copy": {
+      "path": "apps/web/src/data/privacy.ts",
+      "kind": "document",
+      "before": "The rows hold no IP address or id.",
+      "after": "The rows include an IP address.",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "event-forwarding.privacy": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "properties.$geoip_disable = true;",
+      "after": "properties.$geoip_disable = false;",
+      "expect": [
+        "site.event-forwarding",
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.event-forwarding"
+      ]
+    },
+    "event-forwarding.headers": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "\"user-agent\": \"vapor.town telemetry proxy\"",
+      "after": "\"user-agent\": \"vapor.town telemetry proxy\", \"x-forwarded-for\": \"192.0.2.1\"",
+      "expect": [
+        "site.event-forwarding"
+      ]
+    },
+    "event-forwarding.unlisted": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "if (!spec || !allowed) return null;",
+      "after": "if (!spec && !allowed) return null;",
+      "expect": [
+        "site.event-forwarding",
+        "site.telemetry"
+      ]
+    },
+    "event-forwarding.copy": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "drops your IP address, and forwards the allowed data to PostHog",
+      "after": "keeps your IP address, and forwards the allowed data to PostHog",
+      "expect": [
+        "site.event-forwarding"
+      ]
+    },
+    "pairing-event.kind": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "[\"mac\", \"ios\", \"cli\", \"linux\", \"host\"].includes(k) ? k : \"other\"",
+      "after": "[\"mac\", \"ios\"].includes(k) ? k : \"other\"",
+      "expect": [
+        "site.pairing-event"
+      ]
+    },
+    "pairing-event.gate": {
+      "path": "apps/web/src/worker.ts",
+      "before": "emit(\"device_paired\", accountId, { kind: telemetryDeviceKind(deviceRecord.kind) });",
+      "after": "emit(\"device_paired\", accountId, {});",
+      "expect": [
+        "site.pairing-event",
+        "relay.pairing"
+      ],
+      "expectBroken": [
+        "site.pairing-event"
+      ]
+    },
+    "pairing-event.unlisted": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "if (!allowed || !distinctId || distinctId.includes(\"@\")) return null;",
+      "after": "if (!allowed || !distinctId) return null;",
+      "expect": [
+        "site.pairing-event"
+      ]
+    },
+    "pairing-event.copy": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "kind": "document",
+      "before": "A device was paired",
+      "after": "A device was removed",
+      "expect": [
+        "site.pairing-event"
+      ]
+    },
+    "call-retention.week": {
+      "path": "packages/domain/src/enterprise.ts",
+      "before": "export const ENTERPRISE_REQUEST_TTL_MS = 7 * 24",
+      "after": "export const ENTERPRISE_REQUEST_TTL_MS = 2 * 24",
+      "expect": [
+        "pro.call-retention"
+      ],
+      "expectBroken": [
+        "pro.call-retention"
+      ]
+    },
+    "call-retention.expiry": {
+      "path": "packages/domain/src/enterprise.ts",
+      "before": "return nowMs < expiresAtMs",
+      "after": "return nowMs <= expiresAtMs",
+      "expect": [
+        "pro.call-retention"
+      ]
+    },
+    "call-retention.cascade": {
+      "path": "packages/adapters/src/d1-auth-store.ts",
+      "before": "\"user_sync_databases\", \"enterprise_calls\",",
+      "after": "\"user_sync_databases\",",
+      "expect": [
+        "pro.call-retention",
+        "identity.deletion"
+      ],
+      "expectBroken": [
+        "pro.call-retention"
+      ]
+    },
+    "call-retention.copy": {
+      "path": "apps/web/src/data/privacy.ts",
+      "kind": "document",
+      "before": "Pending requests expire after seven days.",
+      "after": "Pending requests expire after one day.",
+      "expect": [
+        "pro.call-retention"
+      ]
+    },
+    "phone-privacy.precision": {
+      "path": "Sources/VaporMacCore/PhoneContext.swift",
+      "repository": "mac",
+      "before": " : \"%.1f, %.1f\"",
+      "after": " : \"%.3f, %.3f\"",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "phone-privacy.contacts": {
+      "path": "Sources/VaporIOS/IOSPhoneContext.swift",
+      "repository": "mac",
+      "before": "CNContactFormatter.string(from: contact, style: .fullName)",
+      "after": "contact.emailAddresses.first?.value as String?",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "phone-privacy.busy": {
+      "path": "apps/web/src/data/privacy.ts",
+      "kind": "document",
+      "before": "previews availability without titles, attendees, or locations",
+      "after": "previews titles and attendees",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "phone-privacy.photos": {
+      "path": "apps/web/src/data/privacy.ts",
+      "kind": "document",
+      "before": "strips the original metadata, including GPS tags",
+      "after": "retains the original metadata, including GPS tags",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "update-data.control": {
+      "path": "apps/web/src/server/update-check.ts",
+      "before": "const STALE_KEEP_SEC = 7 * 24 * 3600;",
+      "after": "const STALE_KEEP_SEC = 8 * 24 * 3600;",
+      "expect": []
+    },
+    "call-retention.control": {
+      "path": "packages/domain/src/enterprise.ts",
+      "before": "export const ENTERPRISE_RESEND_DELAY_MS = 5 * 60",
+      "after": "export const ENTERPRISE_RESEND_DELAY_MS = 6 * 60",
+      "expect": []
+    },
+    "pairing-event.kinds": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "kind": "document",
+      "before": "Vapor records the kind as mac, ios, cli, linux, host, or other.",
+      "after": "Only the iOS app reports a kind.",
+      "expect": [
+        "site.pairing-event"
+      ]
+    },
+    "update-data.counting": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "When counting is configured, vapor.town stores one row per check",
+      "after": "By default, vapor.town stores one row per check",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "codexbar.link": {
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "https://github.com/steipete/CodexBar",
+      "after": "https://github.com/steipete/CodexBar/issues",
+      "expect": [
+        "clients.codexbar"
+      ],
+      "expectBroken": [
+        "clients.codexbar"
+      ]
+    },
+    "codexbar.provider": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/lib.rs",
+      "before": "    Antigravity,\n}\n\nimpl ProviderKind {",
+      "after": "    Antigravity,\n    Other,\n}\n\nimpl ProviderKind {",
+      "expect": [
+        "clients.codexbar"
+      ],
+      "expectBroken": []
+    },
+    "codexbar.provider-name": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/lib.rs",
+      "before": "pub enum ProviderKind {",
+      "after": "pub enum ProviderName {",
+      "expect": [
+        "clients.codexbar"
+      ],
+      "expectBroken": [
+        "clients.codexbar"
+      ]
+    },
+    "codexbar.provider-control": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/lib.rs",
+      "before": "Self::Antigravity => \"antigravity\",",
+      "after": "Self::Antigravity => \"agy\",",
+      "expect": []
+    },
+    "codexbar.neighbor-source": {
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "https://github.com/realiti4/claude-swap",
+      "after": "https://example.org/comparison",
+      "expect": []
+    },
+    "codexbar.neighbor": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "Changing the login a running Claude client can pick up",
+      "after": "Switching an active login",
+      "expect": []
+    },
+    "codexbar.reset": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "Shows the time left until a reset",
+      "after": "Resets the active plan",
+      "expect": [
+        "clients.codexbar"
+      ]
+    },
+    "codexbar.source-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "https://github.com/steipete/CodexBar",
+      "after": "https://github.com/steipete/CodexBar/issues",
+      "expect": [
+        "clients.codexbar"
+      ]
+    },
+    "codexbar.menu": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "watching multiple providers from a menu bar",
+      "after": "changing logins in a menu bar",
+      "expect": [
+        "clients.codexbar"
+      ]
+    },
+    "codexbar.trace": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "To see when a quota window resets",
+      "after": "To change a login on a schedule",
+      "expect": [
+        "clients.codexbar"
+      ]
+    },
+    "codexbar.range": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-above.tsx",
+      "before": "Following reset times across a wider range of providers",
+      "after": "Showing reset times only for Codex",
+      "expect": [
+        "clients.codexbar"
+      ]
+    },
+    "codexbar.article-neighbor": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-above.tsx",
+      "before": "Switching the login a running Claude client can pick up",
+      "after": "Selecting a login",
+      "expect": []
+    },
+    "agent-browser.repository": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "https://github.com/vercel-labs/agent-browser",
+      "after": "https://github.com/vercel-labs/agent-browser/issues",
+      "expect": [
+        "clients.agent-browser"
+      ],
+      "expectBroken": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.product": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "\"https://agent-browser.dev/\"",
+      "after": "\"https://agent-browser.dev/sessions\"",
+      "expect": [
+        "clients.agent-browser"
+      ],
+      "expectBroken": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.sessions": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Use independent sessions for the two identities",
+      "after": "Share a session between both identities",
+      "expect": [
+        "clients.agent-browser"
+      ],
+      "expectBroken": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.build": {
+      "repository": "browser",
+      "path": "Package.swift",
+      "before": "#if os(macOS)",
+      "after": "#if os(Linux)",
+      "expect": [
+        "clients.agent-browser"
+      ],
+      "expectBroken": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.install": {
+      "repository": "browser",
+      "path": "scripts/install.sh",
+      "before": "(detected $(uname -s))\" >&2\n    exit 1",
+      "after": "(detected $(uname -s))\" >&2\n    exit 0",
+      "expect": [
+        "browser.install",
+        "clients.agent-browser"
+      ],
+      "expectBroken": []
+    },
+    "agent-browser.build-control": {
+      "repository": "browser",
+      "path": "Package.swift",
+      "before": "exact: \"2.6.4\"",
+      "after": "exact: \"2.6.5\"",
+      "expect": []
+    },
+    "agent-browser.neighbor-source": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "https://github.com/microsoft/playwright-cli",
+      "after": "https://example.org/cli",
+      "expect": []
+    },
+    "agent-browser.playwright-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Adding browser commands to a Playwright workflow",
+      "after": "Scripting a sign-in",
+      "expect": []
+    },
+    "agent-browser.use-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Finding a path across unfamiliar pages",
+      "after": "Finding a button",
+      "expect": []
+    },
+    "agent-browser.identities": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Use independent sessions for the two identities",
+      "after": "Share a session between both identities",
+      "expect": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.linux": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Running the same CLI approach on a Linux host",
+      "after": "Running on macOS only",
+      "expect": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.shell": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A shell caller",
+      "after": "An autonomous agent",
+      "expect": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.chooser": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "when a coding agent already has the instructions",
+      "after": "when the agent has no instructions",
+      "expect": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.article-linux": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-agent-browsers.tsx",
+      "before": "Running a browser automation CLI on a Linux host",
+      "after": "Running only on Windows",
+      "expect": [
+        "clients.agent-browser"
+      ]
+    },
+    "agent-browser.article-neighbor": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-agent-browsers.tsx",
+      "before": "Giving a separate agent the whole browsing job",
+      "after": "Delegating a goal",
+      "expect": []
+    },
+    "agent-browser.navigation": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-nav.ts",
+      "before": "Vapor Browser vs. Playwright MCP and agent-browser",
+      "after": "Vapor Browser vs. agent-browser and Playwright MCP",
+      "expect": []
+    },
+    "pairing-event.normalize": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "const k = kind.trim().toLowerCase();",
+      "after": "const k = kind;",
+      "expect": [
+        "site.pairing-event"
+      ]
+    },
+    "deletion.skip-events": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "/?delete_events=true",
+      "after": "/?delete_events=false",
+      "expect": [
+        "identity.deletion"
+      ]
+    },
+    "deletion.send-failure": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "return ok ? \"deleted\" : \"failed\";",
+      "after": "return \"deleted\";",
+      "expect": [
+        "identity.deletion"
+      ]
+    },
+    "deletion.endpoint": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "POSTHOG_API_BASE = \"https://us.posthog.com\"",
+      "after": "POSTHOG_API_BASE = \"https://example.invalid\"",
+      "expect": [
+        "identity.deletion"
+      ],
+      "expectBroken": [
+        "identity.deletion"
+      ]
+    },
+    "deletion.project-comment": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "Numeric PostHog project id",
+      "after": "Numeric analytics project id",
+      "expect": []
+    },
+    "notice.resource": {
+      "path": "src/policy.rs",
+      "before": "if byte == b'#' {",
+      "after": "if byte == b'?' {",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "repository": "cumulus"
+    },
+    "notice.anchor": {
+      "path": "src/policy.rs",
+      "before": "pub(crate) fn reference_key(url: &[u8], exact: bool)",
+      "after": "pub(crate) fn alternate_key(url: &[u8], exact: bool)",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ],
+      "repository": "cumulus"
+    },
+    "notice.dependents": {
+      "path": "src/reference.rs",
+      "before": ".filter(|parent| reached.contains(parent.as_str()))",
+      "after": ".filter(|_| false)",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "repository": "cumulus"
+    },
+    "notice.include-everything": {
+      "path": "src/reference.rs",
+      "before": "if direct.is_empty() && via.is_empty() {",
+      "after": "if false {",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "repository": "cumulus"
+    },
+    "notice.summary": {
+      "path": "src/reference_cli.rs",
+      "before": "if !args.summary {",
+      "after": "if args.summary {",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "repository": "cumulus"
+    },
+    "notice.no-match": {
+      "path": "src/reference_cli.rs",
+      "before": "No registered source URL matched.",
+      "after": "All claims passed.",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "repository": "cumulus"
+    },
+    "notice.case-clause": {
+      "path": "src/policy.rs",
+      "before": "self.changed |= parent.affected;",
+      "after": "self.changed |= false;",
+      "expect": [
+        "tools.cumulus.delta"
+      ],
+      "repository": "cumulus"
+    },
+    "notice.project": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "dependsOn: [\"release.targets\"]",
+      "after": "dependsOn: []",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.artifact": {
+      "path": "apps/web/blog/build.mjs",
+      "before": "[\"vendor-notice\", bundle.NOTICE_FILES]",
+      "after": "[\"vendor-note\", bundle.NOTICE_FILES]",
+      "expect": [
+        "tools.cumulus.references",
+        "tools.cumulus.cases"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references",
+        "tools.cumulus.cases"
+      ]
+    },
+    "notice.read-zip": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const prefix = \"vendor-notice/\";",
+      "after": "const prefix = \"announcement/\";",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.run-zip": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifyVendorNotice(build, html, markdown, blocks, run);",
+      "after": "// vendor check omitted",
+      "expect": [
+        "tools.cumulus.references",
+        "tools.cumulus.replay",
+        "tools.cumulus.cases"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.no-review": {
+      "path": "scripts/content-review.mjs",
+      "before": "const stage = references ? stagePublicText : stagePublished;",
+      "after": "const stage = stagePublished;",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.no-fetch": {
+      "path": "scripts/content-review.mjs",
+      "before": "query(binary, {}, options);",
+      "after": "query(binary, localSources(), options);",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.pin": {
+      "path": "scripts/content-binary.mjs",
+      "before": "  return version;\n}",
+      "after": "  return CUMULUS_VERSION;\n}",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.miss": {
+      "path": "scripts/content-review.mjs",
+      "before": "process.exitCode = 2;",
+      "after": "process.exitCode = 1;",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.agent": {
+      "path": "docs/engineering/content-review.md",
+      "before": "--published references --graph --json",
+      "after": "--published references --exact --json",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.agent-control": {
+      "path": "docs/engineering/content-review.md",
+      "before": "Use the pinned versions for publication.",
+      "after": "Publish only reviewed versions.",
+      "expect": []
+    },
+    "notice.pin-neighbor": {
+      "path": "scripts/content-pins.mjs",
+      "before": "tag: \"v\" + CLI_VERSION",
+      "after": "tag: \"v\" + (\"preview\" + CLI_VERSION)",
+      "expect": []
+    },
+    "notice.install-action": {
+      "path": ".github/workflows/ci.yml",
+      "before": "vaportown/cumulus@14497866c5d0068bc41d15733b242696a66fa0c6",
+      "after": "vaportown/cumulus@dev",
+      "expect": [
+        "tools.cumulus.install"
+      ]
+    },
+    "notice.install-commit": {
+      "path": "scripts/content-pins.mjs",
+      "before": "4f82099d0764cbe7baf87232489a0d119c70760a",
+      "after": "0000000000000000000000000000000000000000",
+      "expect": [
+        "tools.cumulus.install"
+      ],
+      "expectBroken": [
+        "tools.cumulus.install"
+      ]
+    },
+    "notice.offline": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The lookup runs offline.",
+      "after": "This sends a request to the vendor.",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "kind": "document"
+    },
+    "notice.source": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The README cites a saved list",
+      "after": "The README fetches a new list",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "kind": "document"
+    },
+    "notice.row": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "guide.download  occurrences=1  via release.targets",
+      "after": "guide.download  occurrences=1",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "kind": "document"
+    },
+    "notice.copy": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Trace a vendor notice to two guides",
+      "after": "Download a package",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "kind": "document"
+    },
+    "notice.screen": {
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "One release affects two claims",
+      "after": "One release affects one claim",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "kind": "document"
+    },
+    "notice.filename": {
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "href=\"/examples/vendor-notice.zip\"",
+      "after": "href=\"/examples/old.zip\"",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "kind": "document"
+    },
+    "mac-meters.ready": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountPresentation.swift",
+      "before": "return ReadinessBadge(tone: usedUp ? .err : .ok, text: nil)",
+      "after": "return ReadinessBadge(tone: (usedUp || !hasUsage) ? .err : .ok, text: nil)",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.theme": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporAppearanceModel.swift",
+      "before": "ok = Color(platform: role { $0.ok })",
+      "after": "ok = Color.green",
+      "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.busy": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountPresentation.swift",
+      "before": "text: account.activeSessions > 0 ? nil : \"in use\"",
+      "after": "text: account.activeSessions > 0 ? \"in use\" : nil",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.managed": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountInventory.swift",
+      "before": "guard account.id.hasPrefix(\"codex:managed:\"), account.provider == .codex,",
+      "after": "guard account.id.hasPrefix(\"codex:\"), account.provider == .codex,",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.ready-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A harness can appear ready before the first usage reading.",
+      "after": "A harness can appear ready only after the first usage reading.",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.busy-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "the host reports zero active sessions for it.",
+      "after": "the host reports at least one active session for it.",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-meters.app": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "shows the session count when at least one session is active.",
+      "after": "shows the session count even when no session is active.",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-setup.remote": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/InlineAddAccountSection.swift",
+      "before": "RemoteAccountImportView()",
+      "after": "LocalAccountImportView()",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.button": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/InlineAddAccountSection.swift",
+      "before": "store.startHarnessSignIn(provider: provider, label: labelDraft)\n                    } label: {\n                        HStack(spacing: 5) {\n                            Text(\"Sign in\")",
+      "after": "store.startHarnessSignIn(provider: provider, label: labelDraft)\n                    } label: {\n                        HStack(spacing: 5) {\n                            Text(\"Log in\")",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.pause": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "title: \"Resume routing\",",
+      "after": "title: \"Allow routing\",",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.row-menu": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Pause routing, Resume routing, or Remove harness",
+      "after": "Pause routing, Resume routing, or Remove subscription",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.host": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Connect to the host on this Mac.",
+      "after": "Connect to any remote host.",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-meters.home": {
+      "kind": "document",
+      "path": "apps/web/src/routes/HomePage.tsx",
+      "before": "look for a countdown if the provider supplies a reset time.",
+      "after": "look for a countdown whenever you reach a limit.",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "mac-setup.home": {
+      "kind": "document",
+      "path": "apps/web/src/routes/HomePage.tsx",
+      "before": "Choose Sign in and finish in your browser.",
+      "after": "Choose Sign in and finish in Terminal.",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
+    "privacy.install-id": {
+      "path": "crates/vapor-telemetry/src/consent.rs",
+      "before": "install_id: fsutil::uuid_v4(),",
+      "after": "install_id: String::new(),",
+      "expect": [
+        "native.identity"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "privacy.install-constructor": {
+      "path": "crates/vapor-telemetry/src/consent.rs",
+      "before": "pub fn fresh(enabled: bool) -> Self {",
+      "after": "pub fn new(enabled: bool) -> Self {",
+      "expect": [
+        "native.identity"
+      ],
+      "repository": "vapor",
+      "expectBroken": [
+        "native.identity"
+      ]
+    },
+    "privacy.install-neighbor": {
+      "path": "crates/vapor-telemetry/src/consent.rs",
+      "before": "other: Map::new(),",
+      "after": "other: Map::default(),",
+      "expect": [],
+      "repository": "vapor"
+    },
+    "privacy.install-mac": {
+      "path": "Sources/VaporMacCore/Telemetry/TelemetryConsent.swift",
+      "before": "static func newInstallId() -> String { UUID().uuidString.lowercased() }",
+      "after": "static func newInstallId() -> String { \"fixed\" }",
+      "expect": [
+        "native.identity"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "native.identity"
+      ]
+    },
+    "privacy.install-browser": {
+      "path": "Sources/VaporBrowserCore/TelemetryConsent.swift",
+      "before": "TelemetryConsent(enabled: true, installId: newInstallId(), salt: newSalt(),",
+      "after": "TelemetryConsent(enabled: true, installId: \"fixed\", salt: newSalt(),",
+      "expect": [
+        "browser.telemetry",
+        "native.identity"
+      ],
+      "repository": "browser",
+      "expectBroken": [
+        "browser.telemetry"
+      ]
+    },
+    "privacy.install-profile": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "const identified = USER_ID_RE.test(distinctId);",
+      "after": "const identified = true;",
+      "expect": [
+        "native.identity",
+        "site.event-forwarding",
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "native.identity"
+      ]
+    },
+    "privacy.install-copy": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "share the installation ID when they read the same file",
+      "after": "each use a separate ID when they read the same file",
+      "expect": [
+        "native.identity"
+      ],
+      "kind": "document"
+    },
+    "privacy.posthog-fields": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "...(withoutPersonProfile ? { $process_person_profile: false } : {}),",
+      "after": "...(withoutPersonProfile ? { $process_person_profile: true } : {}),",
+      "expect": [
+        "identity.deletion"
+      ],
+      "expectBroken": [
+        "identity.deletion"
+      ]
+    },
+    "privacy.posthog-lookup": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "/?distinct_id=${encodeURIComponent(distinctId)}",
+      "after": "/?installation=${encodeURIComponent(distinctId)}",
+      "expect": [
+        "identity.deletion"
+      ],
+      "expectBroken": []
+    },
+    "privacy.posthog-control": {
+      "path": "apps/web/src/server/posthog-capture.ts",
+      "before": "Product analytics never affect",
+      "after": "Product event delivery leaves untouched",
+      "expect": []
+    },
+    "privacy.posthog-retention": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Vapor sends no separate deletion request",
+      "after": "Vapor sends a separate deletion request",
+      "expect": [
+        "identity.deletion"
+      ],
+      "kind": "document"
+    },
+    "privacy.posthog-events": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "requests deletion of that profile and its events",
+      "after": "leaves its events in place",
+      "expect": [
+        "identity.deletion"
+      ],
+      "kind": "document"
+    },
+    "privacy.posthog-neighbor": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Questions or deletion requests",
+      "after": "Questions about this notice",
+      "expect": [],
+      "kind": "document"
+    },
+    "privacy.page-url": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "$current_url: `${window.location.origin}${path}`,",
+      "after": "$current_url: window.location.href,",
+      "expect": [
+        "site.telemetry",
+        "site.identity"
+      ],
+      "expectBroken": []
+    },
+    "privacy.page-event": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "void trackEvent(\"$pageview\", { $pathname: reportablePath(pathname) });",
+      "after": "void trackEvent(\"$pageview\", { $pathname: window.location.href });",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.page-query": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "Campaign tags can appear in separate fields.",
+      "after": "Vapor drops all campaign tags.",
+      "expect": [
+        "site.telemetry"
+      ],
+      "kind": "document"
+    },
+    "privacy.copy-fields": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "install_target: source.copyEventTarget, lang: source.lang",
+      "after": "install_target: source.text, lang: source.lang",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": []
+    },
+    "privacy.copy-button": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "async function copy() {",
+      "after": "async function copyCommand() {",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-label": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "const source = useMemo(() => ({ text, lang, copyEventTarget }),",
+      "after": "const source = useMemo(() => ({ text, lang, copyEventTarget: text }),",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-nearby": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "setReceipt(undefined), 1800",
+      "after": "setReceipt(undefined), 1900",
+      "expect": []
+    },
+    "privacy.copy-control": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "className=\"code-copy\"",
+      "after": "className=\"copy-button\"",
+      "expect": []
+    },
+    "privacy.copy-description": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "They omit the copied text.",
+      "after": "They include the copied text.",
+      "expect": [
+        "site.telemetry"
+      ],
+      "kind": "document"
+    },
+    "privacy.copy-neighbor": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "its placement and destination target.",
+      "after": "its placement.",
+      "expect": [],
+      "kind": "document"
+    },
+    "privacy.copy-terminal": {
+      "path": "apps/web/src/components/TerminalFrame.tsx",
+      "before": "<CodeCopyButton text={commands.join(\"\\n\")} lang=\"bash\" copyEventTarget={copyEventTarget} />",
+      "after": "<CodeCopyButton text={commands.join(\"\\n\")} lang=\"bash\" copyEventTarget={commands[0]} />",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-terminal-control": {
+      "path": "apps/web/src/components/TerminalFrame.tsx",
+      "before": "className=\"term-body\"",
+      "after": "className=\"terminal-body\"",
+      "expect": []
+    },
+    "privacy.copy-code-block": {
+      "path": "apps/web/src/components/CodeBlock.tsx",
+      "before": "{copyable && <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}",
+      "after": "{copyable && <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={source.text} />}",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-code-block-control": {
+      "path": "apps/web/src/components/CodeBlock.tsx",
+      "before": "data-highlight-state={highlightState}",
+      "after": "data-state={highlightState}",
+      "expect": []
+    },
+    "privacy.copy-props": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "useCodeCopy(props);",
+      "after": "useCodeCopy({ ...props, copyEventTarget: props.text });",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-props-neighbor": {
+      "path": "apps/web/src/components/CodeCopyButton.tsx",
+      "before": "aria-live=\"polite\"",
+      "after": "aria-live=\"assertive\"",
+      "expect": []
+    },
+    "privacy.copy-browser": {
+      "path": "apps/web/src/routes/BrowserPage.tsx",
+      "before": "copyEventTarget={copyEventTarget}",
+      "after": "copyEventTarget={command}",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-browser-neighbor": {
+      "path": "apps/web/src/routes/BrowserPage.tsx",
+      "before": "margin: \"0 0 12px\"",
+      "after": "margin: \"0 0 14px\"",
+      "expect": []
+    },
+    "privacy.copy-download": {
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "copyEventTarget={option.target}",
+      "after": "copyEventTarget={option.cmd}",
+      "expect": [
+        "site.telemetry"
+      ],
+      "expectBroken": [
+        "site.telemetry"
+      ]
+    },
+    "privacy.copy-download-neighbor": {
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "key={option.title}",
+      "after": "key={option.target}",
+      "expect": []
+    },
+    "notice.native-config": {
+      "path": "scripts/content-binary.mjs",
+      "before": "[\"references\", \"--json\"]",
+      "after": "[\"--version\"]",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.input-bytes": {
+      "path": "scripts/content-binary.mjs",
+      "before": "writeFileSync(join(dir, \"cumulus.json\"), raw);",
+      "after": "writeFileSync(join(dir, \"cumulus.json\"), JSON.stringify(JSON.parse(raw)));",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.validate": {
+      "path": "scripts/content-review.mjs",
+      "before": "references ? readReferenceConfig(binary, registryPath)",
+      "after": "references ? JSON.parse(readFileSync(registryPath, \"utf8\"))",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "update.count": {
+      "path": "apps/web/src/server/update-check.ts",
+      "before": "doubles: [1],",
+      "after": "doubles: [2],",
+      "expect": [
+        "cli.update-data"
+      ]
+    },
+    "update.counter": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "those six fields and a count of one",
+      "after": "those six fields and a running count",
+      "expect": [
+        "cli.update-data"
+      ],
+      "kind": "document"
     }
   }
 }
