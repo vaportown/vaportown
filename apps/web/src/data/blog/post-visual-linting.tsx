@@ -114,12 +114,9 @@ const VISUAL_TESTING_ROWS: readonly ComparisonRow[] = [
   },
 ];
 
-const VISUAL_LINTING_MARKDOWN_BODY = `A passing unit test and a green Playwright E2E suite can still ship a broken screen. Yesterday, while polishing the landing page of **vapor.town**, two real layout bugs slipped past TypeScript, Vite, and our existing navigation checks:
+const VISUAL_LINTING_MARKDOWN_BODY = `A footer should meet the bottom of the screen. Add ten pixels of bottom padding to the page and every link can keep working while a strip appears below the footer. A test that clicks the links will pass.
 
-1. A stray \`body { padding-bottom: 10px }\` left a **10px light strip** underneath a full-bleed dark 3D ocean canvas at the very bottom of the page.
-2. Moving the dark footer bar above that 3D stage introduced a **20px gap above the bar and a 10px gap below it**, because the final \`.panel\` card's \`margin-bottom: 10px\` did not collapse into the \`padding-top: 10px\` inside a \`display: grid\` footer wrapper.
-
-Every human looking at the screenshot spotted both bugs in half a second. Neither bug tripped a unit test, a TypeScript check, or a traditional accessibility audit. And when we shipped a subtle range slider in the same PR, Linux Chrome's default light user-agent colors turned an unreadable grey value (\`2.92:1\` contrast) into a failure that never appeared on macOS.
+To catch that gap, compare the footer’s bottom edge with the bottom of the document. To catch uneven spacing, compare the gaps on either side of the bar. Both checks can run on the first build, before you have a reference screenshot.
 
 This is the gap **visual linting** closes. Unlike screenshot-based visual regression testing (Playwright \`toHaveScreenshot\`, Percy, Chromatic, Applitools, Argos CI, or Lost Pixel) and unlike passing screenshots to vision LLMs, **vlint** ([vapor.town/vlint](https://vapor.town/vlint)) renders your real web app in headless Chromium and measures layout geometry, hit targets, vertical gutters, full-bleed edges, and painted pixels deterministically on the very first run, with zero baseline images.
 
@@ -199,7 +196,7 @@ Read the full documentation, the finding rules, and the coding-agent skill at [v
 const META: BlogPostMeta = {
   slug: "visual-linting-without-screenshots",
   title: "Visual linting without screenshots: catching CSS bugs in Chromium",
-  dek: "Playwright screenshot diffs flake across fonts and miss first-run bugs. How vlint lints rendered Chromium geometry and painted pixels directly.",
+  dek: "Find a gap below a footer on the first build. See how vlint measures the rendered page and where screenshot comparisons help.",
   category: "Visual linting",
   publishedAt: "2026-12-08",
   readingMinutes: 12,
@@ -322,31 +319,11 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
           </MarginNote>
         }
       >
-        <p>
-          A passing unit test and a green Playwright E2E suite can still ship a visibly
-          broken screen. While polishing the 3D seaside footer on{" "}
-          <strong>vapor.town</strong> with{" "}
-          <MarginTerm noteId="note-ra-home" number={1}>
-            vlint
-          </MarginTerm>
-          , two subtle CSS layout regressions slipped past TypeScript, Vite, and our
-          functional assertions: a stray{" "}
-          <code>body &#123; padding-bottom: 10px &#125;</code> left a 10px grey strip
-          underneath a full-bleed dark ocean canvas, and moving the footer bar above
-          that stage produced a <strong>20px gap above</strong> the bar and a{" "}
-          <strong>10px gap below</strong> it.
-        </p>
+        <p>A footer should meet the bottom of the screen. Add ten pixels of bottom padding to the page and every link can keep working while a strip appears below the footer. A test that clicks the links will pass.</p>
       </ProseWithNote>
+      <p>To catch that gap, <MarginTerm noteId="note-ra-home" number={1}>vlint</MarginTerm> can compare the footer’s bottom edge with the bottom of the document. To catch uneven spacing, compare the gaps on either side of the bar. Both checks can run before you have a reference screenshot.</p>
 
-      <p>
-        Every human looking at the rendered page spotted both defects in half a second.
-        Neither defect tripped a unit test, a static CSS linter, or a traditional DOM
-        accessibility audit. And in the very same pull request, Linux Chrome&apos;s
-        default light user-agent palette on an <code>&lt;input type=&quot;range&quot;&gt;</code>{" "}
-        dropped contrast to <code>2.92:1</code> on CI while looking clean on macOS.
-      </p>
-
-      <TakeawayCard title="Core idea: lint rendered geometry, not stored PNGs">
+      <TakeawayCard title="Measure the layout the browser draws">
         Visual regression testing tools diff pixels against a past approved screenshot,
         so they cannot judge a brand-new UI and flake across OS font rasterizers.{" "}
         <strong>Visual linting</strong> measures Chromium&apos;s actual post-cascade
@@ -356,7 +333,7 @@ export const POST_VISUAL_LINTING: BlogPostDocument = {
       </TakeawayCard>
 
       <SectionHeading id="two-real-bugs">
-        1. Two real bugs that slipped past tests
+        How two CSS rules change the gap
       </SectionHeading>
 
       <ProseWithNote

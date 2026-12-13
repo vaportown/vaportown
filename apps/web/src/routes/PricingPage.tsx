@@ -57,7 +57,7 @@ const PRO_FEATURES = [
   },
   {
     title: "Sessions on iPhone",
-    detail: "Check quota resets, see which sessions need attention, and send work to your Mac.",
+    detail: "If you have access to the iOS test build, check quota resets and reply to sessions on a paired host.",
   },
   {
     title: "Project Forum",
@@ -288,7 +288,7 @@ export function PricingPage() {
         <div className="plan-grid">
           <article className="plan plan-pro">
             <h2>Vapor Pro</h2>
-            <p>Run sessions on your Mac or Linux host and pick up the work from your iPhone.</p>
+            <p>Run agents on a Mac or Linux host. Connect a second device through Cloud Relay.</p>
             {billing?.active || billing?.status === "past_due" ? (
               <>
                 <p className="plan-price">

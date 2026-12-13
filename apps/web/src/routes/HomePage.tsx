@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { HANDOFF_SUMMARY, INSTALL, HOME, ROTATION_CHECK } from "../data/product";
+import { HANDOFF_SUMMARY, INSTALL, HOME, ROTATION_CHECK, LOCAL_BIN_PATH } from "../data/product";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
@@ -130,8 +130,9 @@ export function HomePage() {
                         copyEventTarget="mac"
                         commands={[
                           INSTALL.mac,
+                          LOCAL_BIN_PATH,
                           "vapor daemon install",
-                          "vapor pool import",
+                          "vapor harness import",
                         ]}
                       />
                     ),
@@ -145,8 +146,9 @@ export function HomePage() {
                         copyEventTarget="cli-macos"
                         commands={[
                           INSTALL.cli,
+                          LOCAL_BIN_PATH,
                           "vapor daemon install",
-                          "vapor pool import",
+                          "vapor harness import",
                           "vapor claude",
                         ]}
                       />
@@ -161,8 +163,9 @@ export function HomePage() {
                         copyEventTarget="cli-linux"
                         commands={[
                           INSTALL.cli,
+                          LOCAL_BIN_PATH,
                           "nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &",
-                          "vapor pool import",
+                          "vapor harness import",
                           "vapor claude",
                         ]}
                       />
@@ -175,7 +178,7 @@ export function HomePage() {
                       <TerminalFrame
                         title="From source (stable Rust)"
                         copyEventTarget="cargo"
-                        commands={[INSTALL.cargo, "vapor pool import", "vapor"]}
+                        commands={[INSTALL.cargo, "vapor harness import", "vapor"]}
                       />
                     ),
                   },
@@ -357,8 +360,9 @@ export function HomePage() {
               Rotate subscriptions in place without closing your pane
             </h2>
             <p className="section-lead">
-              When Claude Code or Codex hits a 5-hour or weekly limit, Vapor
-              can switch to another ready harness in the same pane.
+              When Claude Code or Codex reaches a five-hour or weekly limit,
+              Vapor looks for a way to continue. A banked Codex reset can keep
+              the current session running.
             </p>
           </div>
 
@@ -386,7 +390,7 @@ export function HomePage() {
               <p>{HANDOFF_SUMMARY}</p>
             </article>
             <article className="col-card">
-              <h3>Cross-provider fallback</h3>
+              <h3>Choose who can take over</h3>
               <p>
                 If no harness from the same provider is ready, Vapor can try
                 another provider when routing allows it. A native Claude resume
@@ -446,7 +450,7 @@ export function HomePage() {
             <article className="col-card">
               <h3>Claim a reset from the terminal</h3>
               <p>
-                Run <code>vapor pool claim-reset &lt;account&gt;</code> from any
+                Run <code>vapor harness claim-reset &lt;id&gt;</code> from any
                 terminal to redeem a reset on demand.{" "}
                 <Link
                   to="/docs/$slug"
@@ -465,50 +469,33 @@ export function HomePage() {
       {/* 4b. Multi-forge PR Shepherd & /btw messaging */}
       <section className="panel t-dark" id="pr-shepherd">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Multi-forge PRs &amp; /btw</div>
+          <div className="eyebrow-quiet">Code review</div>
           <div className="section-head">
-            <h2 className="section-title">
-              Track, land, and revive pull requests across every Git forge
-            </h2>
+            <h2 className="section-title">Follow a review after the session ends</h2>
             <p className="section-lead">
-              Built directly into <code>vapor</code> and <code>vapord</code> across{" "}
-              <strong>10 Git forge families</strong>: <strong>GitHub &amp; Enterprise</strong>,{" "}
-              <strong>GitLab (nested subgroups)</strong>,{" "}
-              <strong>Bitbucket (Cloud &amp; Data Center)</strong>,{" "}
-              <strong>Forgejo / Gitea / Codeberg</strong>,{" "}
-              <strong>Azure DevOps Repos</strong>, <strong>SourceHut (<code>sr.ht</code>)</strong>,{" "}
-              <strong>Gerrit Code Review</strong>, <strong>Phabricator / Phorge</strong>,{" "}
-              <strong>Tangled</strong>, and <strong>AWS CodeCommit</strong>. Not GitHub-only.
+              Vapor tracks pull requests, merge requests, and patches across 10 Git forge families.
+              If an upstream fix lands after you close the terminal, you can pick up the follow-up on the same host.
             </p>
           </div>
 
           <div className="cols-3">
             <article className="col-card">
-              <h3>Durable PR Shepherd (<code>vapor prs</code>)</h3>
-              <p>
-                Watches internal and upstream PRs or MRs across restarts, saves SQLite ground-truth
-                revival packets, and triggers post-merge follow-up work.
-              </p>
+              <h3>Track an upstream fix</h3>
+              <p>Use <code>vapor prs</code> to follow a review across restarts. Check pending work when you return to the project.</p>
             </article>
             <article className="col-card">
-              <h3>Multi-forge landing (<code>vapor land</code>)</h3>
-              <p>
-                Hands pushed commits to <code>vapord</code> so sessions stop polling CI. Reports
-                conflicts and failed checks, merges on green, and recalls queued merges.
-              </p>
+              <h3>Watch a build</h3>
+              <p>Run <code>vapor land --no-merge</code> in a Vapor session to hear about failed checks without authorizing a merge.</p>
             </article>
             <article className="col-card">
-              <h3>Courteous <code>/btw</code> messaging (<code>vapor msg</code>)</h3>
-              <p>
-                Delivers reviewer alerts and bidirectional replies over <code>/btw</code> side chat
-                without hijacking active turns or typing untrusted comment text.
-              </p>
+              <h3>Ask another session</h3>
+              <p>Send a question with <code>vapor msg</code>. Vapor uses <code>/btw</code> where supported and waits if someone is typing.</p>
             </article>
           </div>
 
           <div className="cta-row" style={{ marginTop: 22 }}>
             <Link to="/harness" hash="forges" className="btn btn-primary">
-              <span>Inspect the forge coverage matrix</span>
+              <span>Check forge support</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
             <Link

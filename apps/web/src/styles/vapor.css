@@ -957,6 +957,20 @@ a code:not(pre code) {
    Monospace Markdown Prose (.md-prose)
    ========================================================================== */
 
+.panel-inner.reading-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 78ch;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.reading-page a { text-decoration: underline; }
+.reading-page .code-copy { display: none; }
+.reading-page .md-prose :is(h2, h3),
+.reading-page :is(h1, h2, h3) { text-transform: none; line-height: 1.25; }
+.reading-page h1 { font-size: clamp(22px, 3vw, 34px); }
+.reading-page h2 { font-size: 18px; }
+
 .md-prose {
   font-family: var(--font-mono);
   font-size: 13.5px;

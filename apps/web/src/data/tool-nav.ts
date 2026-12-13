@@ -35,7 +35,7 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "Agent cost & quota calculator",
     "Token economics",
     "Coding agent pricing and subscription cost calculator",
-    "Calculate Claude Code, Codex CLI, and Antigravity API token costs across prompt cache tiers and compare $20, $100, and $200 subscriptions.",
+    "Price fresh input, cache reads, cache writes, and output for Claude Code, Codex, or Antigravity. Compare the estimate with your subscription fee.",
   ),
   toolItem(
     "mcp-vs-cli-token-estimator",
@@ -56,7 +56,7 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "Subscription pool & tier planner",
     "Token economics",
     "Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner",
-    "Compare $20, $100, $200, and $250 coding plans against multi-seat and cross-vendor Vapor pools across 5-hour limits, weekly caps, and API value.",
+    "Test a sample subscription against your busiest five hours of coding. Adjust the number of panes, hours, and turns in each session.",
   ),
   toolItem(
     "agent-sandbox-policy-builder",
@@ -84,7 +84,7 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
     "Context cliff & compaction simulator",
     "Context engineering",
     "Context window cliff, extended thinking, and compaction simulator",
-    "Simulate 30-turn coding sessions across 200K, 272K, and 1M context windows, extended thinking levels, /compact checkpoints, and subagent forks.",
+    "See how a coding session grows over 30 turns. Compare summaries and separate searches, and see when the model’s input rate changes.",
   ),
   toolItem(
     "agent-transcript-markdown-scrubber",

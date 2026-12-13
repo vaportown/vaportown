@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { VaporPlume } from "../components/VaporMark";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
+import { reviewNote } from "../data/blog/provenance";
 import type { BlogPostDocument, BlogPostMeta } from "../data/blog/types";
 import "../styles/blog.css";
 
@@ -52,9 +53,8 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
           </div>
           <h1 className="vb-title">Systems engineering behind coding agents</h1>
           <p className="vb-dek">
-            Deep dives on formal verification, live terminal handoffs, isolated
-            agent browsers, and token economics, linked to shipped Rust, Swift,
-            and TypeScript.
+            Follow a coding session through a quota limit, compare tools for reviewing agent work,
+            or try the browser experiments behind Vapor Music.
           </p>
           <div className="vb-meta-bar">
             <div className="vb-meta-group">
@@ -234,9 +234,7 @@ export function BlogPostView({ post, allPosts }: BlogPostViewProps) {
         <footer className="vb-provenance" aria-label="Provenance and navigation">
           <div className="vb-provenance-card">
             <p>
-              <strong>Provenance:</strong> Drafted with AI from the source code
-              and reviewed by {post.review.reviewer} ({post.review.reviewerType}
-              ). Sources verified {post.review.sourceCheckedAt}.
+              <strong>Provenance:</strong> {reviewNote(post.review)}
             </p>
             <div className="vb-meta-group">
               <a className="vb-pill-link" href={`/blog/${post.slug}.md`}>

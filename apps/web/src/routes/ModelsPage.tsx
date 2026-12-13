@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
 import { MODEL_NAV_ITEMS } from "../data/model-nav";
-import { MODEL_PAGES, getModelPageBySlug, type ModelPageSpec } from "../data/models";
+import { VERIFIED_DATE, MODEL_PAGES, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
 import "../styles/tools.css";
 
@@ -21,7 +21,7 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
   const uncachedTokens = totalInput - cachedTokens;
 
   const coldTurnUsd =
-    (totalInput / 1_000_000) * sim.cacheWriteUsdPerM +
+    (totalInput / 1_000_000) * (sim.cacheWriteUsdPerM ?? sim.inputUsdPerM) +
     (outputTokens / 1_000_000) * sim.outputUsdPerM;
   const warmTurnUsd =
     (cachedTokens / 1_000_000) * sim.cacheReadUsdPerM +
@@ -29,7 +29,7 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
     (outputTokens / 1_000_000) * sim.outputUsdPerM;
 
   const monthlyTurns = turnsPerDay * 22;
-  const coldTurnsMonthly = Math.max(22, Math.round(monthlyTurns * 0.08));
+  const coldTurnsMonthly = 22;
   const warmTurnsMonthly = Math.max(0, monthlyTurns - coldTurnsMonthly);
   const monthlyApiUsd =
     coldTurnsMonthly * coldTurnUsd + warmTurnsMonthly * warmTurnUsd;
@@ -40,8 +40,14 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
   return (
     <div className="col-card" style={{ padding: 20, marginTop: 18 }}>
       <div className="eyebrow-quiet" style={{ marginBottom: 8 }}>
-        Interactive four-bucket turn &amp; plan break-even simulator
+        {sim.label} · Example with a ${sim.planFeeUsd} monthly budget
       </div>
+      <p style={{ lineHeight: 1.6, marginBottom: 16 }}>
+        Assume one new conversation on each of 22 workdays. The first call uses{" "}
+        {sim.cacheWriteUsdPerM === null ? "fresh input" : "a cache write for all input"}.
+        Later calls use the selected share of cache reads and price the rest as fresh input.
+        The example excludes taxes, credits, storage, and tool fees.
+      </p>
       <div
         style={{
           display: "grid",
@@ -110,13 +116,12 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
 
       <div className="cols-3">
         <div className="col-card">
-          <div className="eyebrow-quiet">Warm vs. cold turn</div>
+          <div className="eyebrow-quiet">Follow-up and first call</div>
           <p style={{ fontSize: 20, fontWeight: 700, margin: "6px 0" }}>
-            ${warmTurnUsd.toFixed(3)} warm · ${coldTurnUsd.toFixed(2)} cold
+            ${warmTurnUsd.toFixed(3)} follow-up · ${coldTurnUsd.toFixed(3)} first
           </p>
           <p style={{ fontSize: 13 }}>
-            {cacheHitPct}% cache read (${sim.cacheReadUsdPerM}/M) vs. cold cache write ($
-            {sim.cacheWriteUsdPerM}/M).
+            {cacheHitPct}% read from cache on follow-up calls at ${sim.cacheReadUsdPerM} per million tokens.
           </p>
         </div>
         <div className="col-card">
@@ -125,17 +130,17 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
             ${monthlyApiUsd.toFixed(0)} / mo
           </p>
           <p style={{ fontSize: 13 }}>
-            {monthlyTurns.toLocaleString()} monthly turns ({subsidyMultiple.toFixed(1)}x a $
-            {sim.planFeeUsd}/mo plan).
+            {monthlyTurns.toLocaleString()} monthly turns ({subsidyMultiple.toFixed(1)}× the $
+            {sim.planFeeUsd} budget).
           </p>
         </div>
         <div className="col-card">
           <div className="eyebrow-quiet">${sim.planFeeUsd}/mo break-even</div>
           <p style={{ fontSize: 20, fontWeight: 700, margin: "6px 0" }}>
-            {breakEvenTurns.toLocaleString()} warm turns
+            {breakEvenTurns.toLocaleString()} follow-up calls
           </p>
           <p style={{ fontSize: 13 }}>
-            ~{Math.max(1, Math.ceil(breakEvenTurns / 22))} turns per workday to beat pay-per-token API billing.
+            Follow-up calls alone would reach the example budget at this count.
           </p>
         </div>
       </div>
@@ -159,8 +164,8 @@ export function ModelsIndexPage() {
               Coding model API rates and subscription break-even reference
             </h1>
             <p className="section-lead">
-              Four-bucket prompt-cache pricing (uncached input, cache write, cache read, and output),
-              200K context-cliff thresholds, and $20 to $250 subscription multiples synced with Vapor Trail.
+              Compare the monthly fee with the cost of the same work through an API.
+              Change the share of cached input to see what a follow-up question costs.
             </p>
           </div>
           <div className="cta-row">
@@ -183,7 +188,7 @@ export function ModelsIndexPage() {
 
       <section className="panel t-paper">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Verified 2026-12-08 · {MODEL_NAV_ITEMS.length} guides</div>
+          <div className="eyebrow-quiet">Pricing reviewed {VERIFIED_DATE} · {MODEL_NAV_ITEMS.length} guides</div>
           <div className="section-head">
             <h2 className="section-title">Model families and coding subscriptions</h2>
             <p className="section-lead">
@@ -287,31 +292,43 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
       <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            {page.category} · Rates verified {page.verifiedAt}
+            {page.category} · Pricing reviewed {page.verifiedAt}
           </div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Four-bucket cache-tier rates and plan comparison</h2>
+            <h2 className="section-title">Plan fees and API prices</h2>
           </div>
           <p style={{ maxWidth: "76ch", fontSize: 15, lineHeight: 1.7, marginBottom: 18 }}>
             {page.summary}
           </p>
 
+          <p style={{ marginBottom: 12 }}>
+            Text rates in USD per million tokens. Plan fees use the billing period shown.
+          </p>
+          <ul style={{ marginBottom: 20 }}>
+            {page.sources.map(([label, href]) => (
+              <li key={href}>
+                <a className="sl-link" href={href} style={{ display: "inline-block", paddingBlock: 8 }}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
           <div style={{ overflowX: "auto", marginBottom: 20 }}>
             <table className="compare-table" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  <th>Tier / Model</th>
-                  <th>Context</th>
-                  <th>Uncached Input</th>
-                  <th>Cache Write</th>
-                  <th>Cache Read</th>
+                  <th>Plan or model</th>
+                  <th>Fee or conditions</th>
+                  <th>Fresh input</th>
+                  <th>Cache write</th>
+                  <th>Cache read</th>
                   <th>Output</th>
-                  <th>Engineering Benchmark</th>
+                  <th>Notes</th>
                 </tr>
               </thead>
               <tbody>
                 {page.rateTable.map((row) => (
-                  <tr key={row.label}>
+                  <tr key={row.label + row.contextWindow}>
                     <td>
                       <strong>{row.label}</strong>
                     </td>
@@ -333,9 +350,9 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
 
       <section className="panel t-light">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Local metering · Zero prompt text stored</div>
+          <div className="eyebrow-quiet">Local usage</div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Key findings and local Vapor Trail metering</h2>
+            <h2 className="section-title">How to read the numbers</h2>
           </div>
           <ul style={{ maxWidth: "74ch", lineHeight: 1.7, marginBottom: 18 }}>
             {page.highlights.map((item, i) => (
@@ -345,6 +362,11 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             ))}
           </ul>
           <div style={{ maxWidth: "76ch" }}>
+            <p style={{ marginBottom: 12 }}>
+              The bundled Vapor Trail companion prices supported Claude Code, Codex, and Antigravity
+              records for the current UTC month. Check coverage before comparing totals. Other clients
+              may need their own usage reports.
+            </p>
             <CodeBlock title="trail-audit.sh" lang="bash" code={page.trailSnippet} />
           </div>
         </div>

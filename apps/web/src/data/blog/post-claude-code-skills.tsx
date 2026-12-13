@@ -11,11 +11,11 @@ import {
 } from "../../components/blog/TuftePrimitives";
 import type { BlogFaqItem, BlogPostDocument } from "./types";
 
-const opening = `A Claude Code skill is a modular instruction package stored in a \`SKILL.md\` file that loads on demand when a prompt matches its YAML frontmatter description. Instead of stuffing deployment checklists, browser recipes, and linting rules into a root \`CLAUDE.md\` file that burns tokens on every turn, skills keep idle overhead near 60 tokens per entry and load full procedures only for matching work.
+const opening = `A repository’s test command belongs where an agent can find it on every change. A 40-step release procedure matters only when someone prepares a release. A Claude Code skill gives that procedure a name and a description so the agent can find it when needed.
 
-Every coding agent hits context bloat once a repository grows past a few services. Teams paste SQL conventions, release tagging steps, browser login flows, and CI workarounds into \`CLAUDE.md\`. Every parent turn and every spawned subagent re-reads that file from byte zero, crowding the 200,000-token context cliff and draining 5-hour subscription quotas.
+The description in SKILL.md is the first part to test. “Help with development” gives the agent little reason to choose this skill over another. “Prepare a release candidate and verify the package contents” tells it which request should trigger the procedure.
 
-Moving domain procedures into portable \`SKILL.md\` directories fixes both token burn and cross-harness drift. Claude Code, OpenAI Codex CLI, and Google Antigravity all discover Markdown skill folders with identical YAML frontmatter, letting one instruction package serve every terminal agent on your workstation.`;
+Start with a pull request check below, then compare where Claude Code, Codex, and Antigravity look for skills.`;
 
 const takeawayTitle = "Progressive SKILL.md design across Claude Code, Codex, and Antigravity";
 const takeaways = [
@@ -301,7 +301,7 @@ Start with the maintained templates in [vaportown/product-skills](https://github
 export const POST_CLAUDE_CODE_SKILLS: BlogPostDocument = {
   slug: "claude-code-skills-and-skill-md",
   title: "Claude Code skills and SKILL.md: progressive context",
-  dek: "Replace bloated CLAUDE.md files with progressive SKILL.md modules across Claude Code, Codex, and Antigravity using 3 recipes.",
+  dek: "Keep shared project instructions short. Move a release procedure into SKILL.md and check when Claude Code, Codex, and Antigravity load it.",
   category: "Agent architecture",
   publishedAt: "2026-12-11",
   readingMinutes: 13,

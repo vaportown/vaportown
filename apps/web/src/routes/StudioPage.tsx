@@ -33,10 +33,10 @@ const SUITE_ITEMS: readonly SuiteEntry[] = [
     id: "app",
     name: "Vapor for Mac & iOS",
     surface: "macOS menu bar · ⌘O window · iOS companion",
-    status: "Shipping",
+    status: "Mac release · iOS testing",
     tone: "live",
     summary:
-      "Press ⌘⇧V for menu bar dispatch, open the ⌘O desktop session browser, or pair iPhone over Cloud Relay to manage Claude Code, Codex, and Antigravity.",
+      "Dispatch a session from the Mac menu bar with ⌘⇧V. Press ⌘O to find a session. The iOS companion uses Vapor Pro Cloud Relay to reach the host.",
     to: "/app",
     cta: "See Mac & iOS apps",
     repo: REPOS.mac,
@@ -156,8 +156,7 @@ export function StudioPage() {
               Every app, CLI, and instrument in Vapor
             </h1>
             <p className="hero-sub">
-              Browse the macOS and iOS apps, terminal router, agent browser,
-              usage ledger, and generative music desk in one place.
+              Start with the Mac app or CLI to run coding agents. Choose Vapor Browser for signed-in web work or Vapor Trail to measure usage.
             </p>
             <div className="cta-row">
               <a href="#suite" className="btn btn-primary">
@@ -210,8 +209,8 @@ export function StudioPage() {
               Run one tool or the full Vapor suite
             </h2>
             <p className="section-lead">
-              Local-first on one machine, linked across Macs, Linux hosts, and
-              iPhone over Vapor Pro Cloud Relay.
+              Start with a Mac or Linux host. Pair another machine through
+              Vapor Pro Cloud Relay when you want to manage it remotely.
             </p>
           </div>
 

@@ -103,6 +103,16 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "02-cost-calculator.png");
 
+  // Reproduce the pricing article, including cache writes and the monthly fee.
+  await page.locator("#calc-model").selectOption("claude-opus-5-5");
+  for (const [field, value] of Object.entries({ ctx: 100000, out: 1000, cache: 90, writes: 5, fee: 100 })) {
+    await page.locator("#calc-" + field).fill(String(value));
+  }
+  const example = await page.locator('.vt-card[aria-live="polite"]').innerText();
+  assert.match(example, /\$0\.083/);
+  assert.match(example, /\$0\.420 all fresh/);
+  assert.match(example, /Compared with \$100\/month/i);
+
   // 2. Open MCP vs. CLI token estimator and toggle server checkboxes.
   await page.goto(`${origin}/tools/mcp-vs-cli-token-estimator`);
   await page
@@ -149,7 +159,7 @@ try {
     })
     .waitFor();
   const triBtn = page.getByRole("button", {
-    name: /Max 20x \+ ChatGPT Pro \+ AI Ultra/,
+    name: /Claude Ultra \+ ChatGPT Pro \+ AI Ultra/,
   });
   await triBtn.click();
   assert.equal(await triBtn.getAttribute("aria-pressed"), "true");
@@ -371,6 +381,9 @@ try {
       name: "Claude Code pricing, subscription tiers, and API token rates",
     })
     .waitFor();
+  await page.locator('a[href="https://claude.com/pricing"]').first().waitFor();
+  const pricingExample = await page.locator("main").innerText();
+  assert.ok(pricingExample.includes("$0.078 follow-up") && pricingExample.includes("$0.520 first"));
   await assertNoOverflow(page, "/models/:slug desktop");
   await checkMissing("/models/no-such-model");
   await page

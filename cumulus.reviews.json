@@ -2,13 +2,13 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Both provider exporters cap available messages at 20. Codex stages a transcript copy only for another Codex harness. stage.rs writes JSON, and swap.rs takes up to 80 terminal lines. Compared the landing page, CLI page, guides, model answer, and Markdown copies.",
-    "fingerprint": "3635bcf342787707c486e93aa86fb7e2275fb7780cd9c7a6de23383ffbe8ed48"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Claude and Codex extract at most 20 user or assistant messages. Short or missing logs yield fewer. swap.rs requests 80 lines. stage.rs writes private JSON. Claude can stage across providers. Codex copies only for Codex. The source path remains in the watermark.",
+    "fingerprint": "a83c01e89ebd6a5f50750794b93f4864749e166875f9555c40627d3aa8a3d817"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). swap.rs recognizes Claude Code and Codex quota stops. rotation.rs rechecks the original before stopping it and withdraws on progress or recovery. ranking.rs and command.rs restrict fallback. Compared the CLI page, guide, both diagram themes, and Markdown copies.",
-    "fingerprint": "8dbba3e766b25135e3af179de59827255ecbf0bf9308c6e6c190ce21733584ec"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Followed quota detection in swap.rs and stage, readiness, and recheck in rotation.rs. Progress, recovery, or renewed quota withdraws the switch. Ranking restricts cross-provider fallback. The CLI reports unavailable alternatives. A native Claude resume stays on Claude.",
+    "fingerprint": "a44c463fca7f012bf1d10f133ce2392eb7c9801909d9111a3c3023333b04f717"
   }
 }

@@ -102,7 +102,7 @@ const LIMIT_ROWS: readonly Row[] = [
 const TASK_COLUMNS = [
   "Agents",
   "Interface & terminal",
-  "Quota & multi-host support",
+  "Session management",
   "Where it beats Vapor",
 ] as const;
 
@@ -113,7 +113,7 @@ const TASK_ROWS: readonly Row[] = [
     cells: [
       "Claude Code, Codex, and Antigravity",
       "Menu bar + ⌘O Mac window (Rex panes), iOS companion, or any terminal via CLI",
-      "Selects your least-used account, rotates in place, claims resets, and links hosts via Cloud Relay",
+      "Chooses by available quota and can hand off Claude Code and Codex work in place",
       "Baseline",
     ],
   },
@@ -141,20 +141,20 @@ const TASK_ROWS: readonly Row[] = [
     name: "T3 Code",
     href: "https://github.com/pingdotgg/t3code",
     cells: [
-      "Claude Code, Codex, and others",
-      "Dedicated desktop and mobile app",
-      "Displays pooled usage and redeems banked resets; account switching is manual",
-      "Windows and Linux desktop UI, built-in diff review",
+      "Claude Code, Codex, OpenCode, and other providers",
+      "Desktop, web, iOS, and Android",
+      "Clients share threads on a server and can switch agents in a thread",
+      "Reviewing a worktree diff across devices and providers",
     ],
   },
   {
     name: "Paseo",
     href: "https://github.com/getpaseo/paseo",
     cells: [
-      "Claude Code, Codex, and OpenCode",
-      "Dedicated desktop app, mobile app, and CLI",
-      "Displays usage meters; does not switch accounts at a limit",
-      "End-to-end encrypted relay streaming full terminal transcripts",
+      "Claude Code, Codex, OpenCode, Antigravity, and other providers",
+      "Desktop, web, mobile, and CLI",
+      "Clients connect to a host daemon, with an optional encrypted relay",
+      "Coordinating OpenCode with other agents from Android",
     ],
   },
   {
@@ -308,19 +308,16 @@ export function ComparePage() {
               Where Vapor fits in your coding agent stack
             </h1>
             <p className="section-lead">
-              See how Vapor, Vapor Browser, and Vapor Trail compare with account
-              switchers, multi-agent workspaces like Conductor, terminals like
-              Rex, Chrome MCP setups, and transcript tools like Atuin Threads,
-              Letta Trajectory, and ccusage.
+              Start with what you want to change. Choosing a coding agent, reviewing a diff,
+              and continuing after a quota limit involve different tools.
             </p>
           </div>
           <div className="cols-3">
             <article className="col-card">
               <h3>Where Vapor fits</h3>
               <p>
-                Routes Claude Code, Codex, and Antigravity by remaining
-                headroom, rotates in the same pane at quota limits, claims Codex
-                resets, and leaves tokens in vendor CLIs.
+                Vapor chooses an eligible subscription at launch. Claude Code and Codex
+                can pass recent turns to a fresh session in the same pane.
               </p>
             </article>
             <article className="col-card">
@@ -374,9 +371,9 @@ export function ComparePage() {
               Dispatch tasks across agents and devices
             </h2>
             <p className="section-lead">
-              First-party apps integrate tightly with a single vendor.
-              Multi-vendor workspaces add worktrees and diff views while leaving
-              multi-account quota rotation manual.
+              T3 Code and Paseo both let you direct agents from another device.
+              <a className="sl-link" href="/blog/above-the-harness"> Above the harness</a> follows
+              a review through a quota limit to explain where Vapor fits.
             </p>
           </div>
           <CompareTable columns={TASK_COLUMNS} rows={TASK_ROWS} />
@@ -400,10 +397,10 @@ export function ComparePage() {
           <div className="cta-row" style={{ marginTop: 18 }}>
             <Link
               to="/blog/$slug"
-              params={{ slug: "measuring-ai-subscription-subsidies" }}
+              params={{ slug: "agent-tracing-tools" }}
               className="btn"
             >
-              <span>Read the transcript market map</span>
+              <span>Compare agent tracing tools</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
             <Link

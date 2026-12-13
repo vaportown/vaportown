@@ -94,7 +94,7 @@ export async function loadBlogBundle() {
   return mod.exports;
 }
 
-function formatPostMarkdown(post) {
+function formatPostMarkdown(post, reviewNote) {
   const header = [
     `# ${post.title}`,
     "",
@@ -104,7 +104,7 @@ function formatPostMarkdown(post) {
     `- **Published:** ${post.publishedAt}`,
     `- **Reading time:** ${post.readingMinutes} min`,
     `- **Canonical URL:** ${CANONICAL_ORIGIN}/blog/${post.slug}`,
-    `- **Provenance:** Drafted with AI from the source code and reviewed by ${post.review.reviewer} (${post.review.reviewerType}). Sources verified ${post.review.sourceCheckedAt}.`,
+    `- **Provenance:** ${reviewNote(post.review)}`,
     "",
     "---",
     "",
@@ -139,7 +139,7 @@ function formatRssXml(posts, selfPath = "/blog/rss.xml") {
     "  <channel>",
     "    <title>Vapor Engineering Blog</title>",
     `    <link>${CANONICAL_ORIGIN}/blog</link>`,
-    "    <description>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, always-on harnesses, and transcript economics, backed by shipped Rust, Swift, and TypeScript.</description>",
+    "    <description>Follow a code review through a quota limit, check a guide against a release, or try a Web Audio example.</description>",
     "    <language>en-us</language>",
     `    <atom:link href="${CANONICAL_ORIGIN}${selfPath}" rel="self" type="application/rss+xml" />`,
     items,
@@ -186,7 +186,7 @@ function formatAtomXml(posts) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<feed xmlns="http://www.w3.org/2005/Atom">',
     "  <title>Vapor Engineering Blog</title>",
-    "  <subtitle>Deep dives on formal verification, live terminal handoffs, isolated agent browsers, always-on harnesses, and transcript economics.</subtitle>",
+    "  <subtitle>Follow a code review through a quota limit, check a guide against a release, or try a Web Audio example.</subtitle>",
     `  <link href="${CANONICAL_ORIGIN}/blog/atom.xml" rel="self" type="application/atom+xml" />`,
     `  <link href="${CANONICAL_ORIGIN}/blog" rel="alternate" type="text/html" />`,
     `  <id>${CANONICAL_ORIGIN}/blog</id>`,
@@ -1014,7 +1014,7 @@ export async function prepareBlog() {
 
   const postMarkdownList = [];
   for (const post of BLOG_POSTS) {
-    const md = formatPostMarkdown(post);
+    const md = formatPostMarkdown(post, bundle.reviewNote);
     postMarkdownList.push({ post, md });
     await writeFile(path.join(publicBlogDir, `${post.slug}.md`), md, "utf8");
   }

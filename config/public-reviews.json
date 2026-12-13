@@ -2,13 +2,13 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). The generated CLI pages, guides, and plan answer qualify the 20-message cap and the local JSON file. The Codex table distinguishes the staged copy from the original transcript path. The dated Rex example describes one run.",
-    "fingerprint": "c3694029afe553a7af50e35710c52cbd08a9be32e807a89852320943c3fe0be5"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Compared both terminal essays, the diagram, HTML, and Markdown. The CLI and guide qualify the 20-message limit, describe the private JSON, and distinguish Codex-to-Codex staging from the original path in the watermark.",
+    "fingerprint": "771b9db769ba63d6e7d0e485035579486bbc03175c95b120565b3be9ac991d9c"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). The rendered pages and Markdown copies name the Claude Code and Codex limits. The replacement starts before the original is stopped. The guide includes recovery, routing restrictions, and the case with no replacement.",
-    "fingerprint": "8f3e56fa8a88e257b90c0ef3357506c68113aed8866da12b00e0c880c01e71ab"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Checked both terminal essays, the rendered overview, CLI guide, and diagram against swap.rs and rotation.rs. The replacement must be ready. Recovery or new output from the original can cancel a switch. The guide covers no eligible harness and launch selection for Antigravity.",
+    "fingerprint": "56068c838ca1f77c2e9dded6b05b6b7b08a1ded1c6b301e3f214c9317bc223d6"
   }
 }

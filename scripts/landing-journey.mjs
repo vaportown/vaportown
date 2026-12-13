@@ -147,14 +147,14 @@ try {
   // The CLI page: any terminal, accounts, two machines.
   await page.getByRole("link", { name: "Explore the CLI", exact: true }).first().click();
   await page.waitForURL("**/harness");
-  await page.getByRole("heading", { level: 1, name: "Rotate rate-limited agents live in the same pane" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Keep working in the same terminal pane" }).waitFor();
   await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
   await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   await start.focus();
   await page.keyboard.press("ArrowRight");
-  assert.equal(await page.getByRole("tab", { name: "Your accounts", exact: true }).getAttribute("aria-selected"), "true");
-  assert.match(await page.getByRole("tabpanel").innerText(), /vapor pool claim-reset codex:team/);
+  assert.equal(await page.getByRole("tab", { name: "Your sign-ins", exact: true }).getAttribute("aria-selected"), "true");
+  assert.match(await page.getByRole("tabpanel").innerText(), /vapor harness claim-reset codex:team/);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Two machines", exact: true }).getAttribute("aria-selected"), "true");
   assert.match(await page.getByRole("tabpanel").innerText(), /ssh -fN -L 17845/);
@@ -217,7 +217,7 @@ try {
 
   // The browser page and the comparison page.
   await page.goto(`${origin}/browser`);
-  await page.getByRole("heading", { level: 1, name: "Share one web sign-in across every coding agent" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Share a staging sign-in across coding agents" }).waitFor();
   const example = page.getByRole("region", { name: "Browser sign-in example" });
   const clickHandoff = (name) => example.getByRole("button", { name, exact: true }).click();
   await clickHandoff("Continue");
@@ -335,14 +335,14 @@ try {
   await page.setViewportSize({ width: 320, height: 760 });
   for (const [path, heading] of [
     ["/", "Run your coding agents on your own hardware"],
-    ["/harness", "Rotate rate-limited agents live in the same pane"],
+    ["/harness", "Keep working in the same terminal pane"],
     ["/docs/in-place-rotation", "What happens at a 5-hour or weekly limit"],
     ["/app", "Dispatch and unblock agents from Mac and iPhone"],
     ["/studio", "Every app, CLI, and instrument in Vapor"],
     ["/forum", "Keep project decisions where agents can find them"],
-    ["/browser", "Share one web sign-in across every coding agent"],
+    ["/browser", "Share a staging sign-in across coding agents"],
     ["/compare", "Where Vapor fits in your coding agent stack"],
-    ["/download", "Install Vapor and import your signed-in accounts"],
+    ["/download", "Install Vapor and import your sign-ins"],
   ]) {
     await page.goto(`${origin}${path}`);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();

@@ -15,6 +15,12 @@ All marketing surfaces, documentation (`docs.ts`), READMEs, UI microcopy, and `/
 - **Precision Floor & Anti-Slop:** Never leak internal `AGENTS.md` / TLA+ identifiers into marketing or README openings, and never overcorrect into folksy vagueness (*"works out the project"*, *"things on a page"*). Ban AI-slop words (*delve, tapestry, seamlessly, pivotal, underscore, showcase, supercharge, cutting-edge*) and self-grading adjectives (*honest, plain, calm, lightweight*).
 - **Tufte Evidence Discipline:** Every chart, benchmark, and comparison table states its denominator/scope, locks small multiples to shared axes, separates enforced CI budget bounds from measured runs, and includes an explicit *"Better than Vapor at"* trade-off column where comparing alternatives.
 
+### Research and edit public content
+
+Read [the editorial guide](docs/editorial/guide.md) before drafting or revising public copy. Run fresh Ahrefs Keywords Explorer research for every content or marketing brief. Check Search Console for pages with search history and for competing URLs. Keep the evidence in private GTM research. If access fails, record the gap and the fallback used. Never invent a volume, ranking, or review.
+
+Choose between improving a page, writing a comparison, adding a guide, and building a tool before choosing a title. Give each distinct reader need one destination. Verify claims against releases, run the example, and check every published format. Ask a different agent to review the pushed revision for technical accuracy and first-read comprehension before publication.
+
 ## Verification Policy (The 5% Rule & No Disconnected Specs)
 Keep verification high-signal and fast (<60s parallel CI wall-clock). Never add formal-methods ceremony to CRUD, UI styling, copy, or glue code.
 
@@ -193,7 +199,7 @@ Read `apps/web/dist/cumulus/passages.jsonl` outside the public directory. Each r
 
 `coverage.json` lists the documents for each claim and counts unassigned signals. `config/public-claims.json` names the routes where each topic must appear. A missing sitemap document or a dropped watch on one of these routes fails review. Rebuild after copy edits and rerun the review when you change sources or watches.
 
-CI runs `npm run content:verify` with the signed release installed by the pinned Cumulus action. It fetches the registered files at pinned release commits and the spec commit in `.spec/lock.json`. Review the source pins in `scripts/verify-content.mjs` when upgrading a release. For Cumulus, update the action pin, source commit, and product version together, verify the Homebrew formula, and run the article’s Cargo replay.
+CI runs `npm run content:verify` with the signed release installed by the pinned Cumulus action. It fetches the registered files at pinned release commits and the spec commit in `.spec/lock.json`. Review the source pins in `scripts/verify-content.mjs` when upgrading a release. For Cumulus, update the action pin, source commit, and product version together, verify the Homebrew formula, and replay the article’s color and platform edits against the released CLI.
 
 Before publishing a monthly price, run `npm run content:plans` after the build. This separate live check reads the public billing endpoint. If the amount, currency, or interval differs from `config/public-plans.json`, review every listed passage. Update the snapshot and watch phrases with the copy. An unavailable plan leaves the review open.
 

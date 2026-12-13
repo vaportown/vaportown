@@ -135,16 +135,16 @@ const CARDS = [
     eyebrow: "Mac, iOS, Linux CLI, & WebKit browser",
     title: "Run your coding agents on your own hardware",
     subtitle:
-      "Pool Claude Code, Codex, and Antigravity in local SQLite, pace standing Missions in Fuel, and reshape views live.",
+      "Launch Claude Code, Codex, and Antigravity on a Mac or Linux host. Follow the work across sessions.",
     pathLabel: "vapor.town",
     footerRight: "macOS 14+ & Linux · FSL-1.1-MIT",
   },
   {
     file: "vapor-cli.png",
     eyebrow: "Cross-platform CLI",
-    title: "Rotate rate-limited agents live in the same pane",
+    title: "Keep working in the same terminal pane",
     subtitle:
-      "Wrap claude, codex, or agy in Ghostty, Rex, iTerm2, tmux, or SSH with zero HTTP proxying.",
+      "At a Claude Code or Codex limit, Vapor can pass recent turns to a fresh session in the same pane.",
     pathLabel: "vapor.town/harness",
     footerRight: "macOS & Linux · vapor & vapord",
   },
@@ -158,7 +158,7 @@ const CARDS = [
   {
     file: "vapor-browser.png",
     eyebrow: "Agent browser for Mac",
-    title: "Share one web sign-in across every coding agent",
+    title: "Share a staging sign-in across coding agents",
     subtitle:
       "Share signed-in WebKit profiles across agents and use --epoch to reject clicks on a changed page.",
     pathLabel: "vapor.town/browser",
@@ -212,7 +212,7 @@ const CARDS = [
     eyebrow: "Token economics directory",
     title: "Coding model prompt-cache rates and plan break-even",
     subtitle:
-      "Four-bucket input, cache-write, cache-read, and output pricing across Opus, GPT-6.2 Sol, and Gemini 3.1 Pro.",
+      "Compare subscriptions with API rates for Claude, Codex, Gemini, and DeepSeek.",
     pathLabel: "vapor.town/models",
     footerRight: "Interactive simulators + Raw .md",
   },
@@ -272,10 +272,10 @@ const CARDS = [
   },
   {
     file: "vapor-blog.png",
-    eyebrow: "Engineering Blog",
+    eyebrow: "Engineering blog",
     title: "Systems engineering behind coding agents",
     subtitle:
-      "Deep dives on formal verification, live terminal handoffs, isolated agent browsers, and transcript economics.",
+      "Follow a code review through a quota limit, check a guide against a release, or measure the cost of a session.",
     pathLabel: "vapor.town/blog",
     footerRight: "HTML + /blog/<slug>.md + RSS",
   },
@@ -317,7 +317,7 @@ const CARDS = [
     title: model.title,
     subtitle: model.description,
     pathLabel: `vapor.town${model.path}`,
-    footerRight: "4-bucket cache rates · Raw .md",
+    footerRight: "Rates and examples · Raw .md",
   })),
   ...TEMPLATE_NAV_ITEMS.map((tmpl) => ({
     file: `template-${tmpl.slug}.png`,
@@ -337,11 +337,11 @@ const CARDS = [
   })),
 ];
 
-const filename = process.argv[2];
-const cards = filename
-  ? CARDS.filter((card) => card.file === filename)
-  : CARDS.filter((card) => !BESPOKE_REMOTION_CARDS.has(card.file));
-if (!cards.length) throw new Error(`Unknown share card: ${filename}`);
+const names = new Set(process.argv.slice(2));
+for (const name of names) {
+  if (!CARDS.some((card) => card.file === name)) throw new Error("Unknown share card: " + name);
+}
+const cards = CARDS.filter((card) => names.size ? names.has(card.file) : !BESPOKE_REMOTION_CARDS.has(card.file));
 for (const card of cards) {
   const sceneId = pickOgSceneId(card.title);
   const backdropPath = resolve(backdropDir, `backdrop-${sceneId}.png`);

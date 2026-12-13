@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { INSTALL, TRAIL_CHECK, TRAIL_MONTH } from "../product";
+import { INSTALL, TRAIL_CHECK, TRAIL_FEE_EXAMPLE } from "../product";
 import { TOOL_NAV_ITEMS, type ToolNavItem } from "../tool-nav";
 import {
   THEME_CONTRAST_PRESETS,
@@ -9,34 +9,8 @@ import {
   generateContrastNodeTest,
 } from "../../lib/theme-contrast";
 
-export interface AgentRateModel {
-  readonly id: string;
-  readonly label: string;
-  readonly vendor: "Anthropic" | "OpenAI" | "Google";
-  readonly harness: string;
-  /** USD per 1M fresh input tokens below longContextThresholdTokens */
-  readonly freshInputPerM: number;
-  /** USD per 1M cache-read input tokens */
-  readonly cacheReadPerM: number;
-  /** USD per 1M 5-minute cache-write tokens */
-  readonly cacheWritePerM: number;
-  /** USD per 1M output tokens */
-  readonly outputPerM: number;
-  /** Single-request input threshold above which input & cache rates double */
-  readonly longContextThresholdTokens: number;
-  readonly longContextMultiplier: number;
-}
-
-export interface SubscriptionPlanTier {
-  readonly id: string;
-  readonly planName: string;
-  readonly vendor: "Anthropic" | "OpenAI" | "Google";
-  readonly monthlyFeeUsd: number;
-  readonly harnesses: string;
-  /** Published or measured monthly API-equivalent ceiling in USD at standard rates */
-  readonly estimatedMonthlyApiCeilingUsd: number;
-  readonly quotaStructure: string;
-}
+import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS, rateTierLabel, ratesFor, type AgentRateModel } from "./rates";
+export { AGENT_RATE_MODELS, type AgentRateModel } from "./rates";
 
 export interface CostPreset {
   readonly id: string;
@@ -49,151 +23,6 @@ export interface CostPreset {
   readonly summary: string;
   readonly cacheSeedSharePct: number;
 }
-
-/**
- * Reference model rates aligned with Vapor Trail v0.2.0
- * (`models.dev/2026-12-06/standard-text-v1`).
- */
-export const AGENT_RATE_MODELS: readonly AgentRateModel[] = [
-  {
-    id: "claude-opus-5-5",
-    label: "Claude Opus 5.5 (Claude Code deep reasoning)",
-    vendor: "Anthropic",
-    harness: "Claude Code",
-    freshInputPerM: 4.0,
-    cacheReadPerM: 0.4,
-    cacheWritePerM: 5.0,
-    outputPerM: 20.0,
-    longContextThresholdTokens: 200_000,
-    longContextMultiplier: 2.0,
-  },
-  {
-    id: "claude-fable-5-2",
-    label: "Claude Fable 5.2 (Claude Code high-throughput)",
-    vendor: "Anthropic",
-    harness: "Claude Code",
-    freshInputPerM: 8.0,
-    cacheReadPerM: 0.8,
-    cacheWritePerM: 10.0,
-    outputPerM: 40.0,
-    longContextThresholdTokens: 200_000,
-    longContextMultiplier: 2.0,
-  },
-  {
-    id: "gpt-6.2-sol",
-    label: "GPT-6.2 Sol (Codex CLI daily driver)",
-    vendor: "OpenAI",
-    harness: "Codex CLI",
-    freshInputPerM: 2.0,
-    cacheReadPerM: 0.2,
-    cacheWritePerM: 2.5,
-    outputPerM: 10.0,
-    longContextThresholdTokens: 272_000,
-    longContextMultiplier: 2.0,
-  },
-  {
-    id: "gpt-6.2-astra",
-    label: "GPT-6.2 Astra (Codex CLI heavy architecture)",
-    vendor: "OpenAI",
-    harness: "Codex CLI",
-    freshInputPerM: 8.0,
-    cacheReadPerM: 0.8,
-    cacheWritePerM: 10.0,
-    outputPerM: 40.0,
-    longContextThresholdTokens: 272_000,
-    longContextMultiplier: 2.0,
-  },
-  {
-    id: "gemini-4-neon",
-    label: "Gemini 4 Neon (Antigravity & Gemini CLI fast)",
-    vendor: "Google",
-    harness: "Antigravity / Gemini CLI",
-    freshInputPerM: 1.5,
-    cacheReadPerM: 0.15,
-    cacheWritePerM: 1.875,
-    outputPerM: 8.0,
-    longContextThresholdTokens: 200_000,
-    longContextMultiplier: 2.0,
-  },
-  {
-    id: "gemini-4-carbon",
-    label: "Gemini 4 Carbon (Antigravity frontier reasoning)",
-    vendor: "Google",
-    harness: "Antigravity / Gemini CLI",
-    freshInputPerM: 4.5,
-    cacheReadPerM: 0.45,
-    cacheWritePerM: 5.625,
-    outputPerM: 22.0,
-    longContextThresholdTokens: 200_000,
-    longContextMultiplier: 2.0,
-  },
-];
-
-export const SUBSCRIPTION_PLAN_TIERS: readonly SubscriptionPlanTier[] = [
-  {
-    id: "claude-pro-20",
-    planName: "Claude Pro",
-    vendor: "Anthropic",
-    monthlyFeeUsd: 20,
-    harnesses: "Claude Code + Claude web/desktop",
-    estimatedMonthlyApiCeilingUsd: 240,
-    quotaStructure: "Rolling 5-hour window + weekly cap shared with web chat",
-  },
-  {
-    id: "claude-max-100",
-    planName: "Claude Max (5x)",
-    vendor: "Anthropic",
-    monthlyFeeUsd: 100,
-    harnesses: "Claude Code + Claude web/desktop",
-    estimatedMonthlyApiCeilingUsd: 2_900,
-    quotaStructure: "5x Pro 5-hour window + separate model-weighted weekly cap",
-  },
-  {
-    id: "claude-ultra-200",
-    planName: "Claude Max (20x) / Ultra",
-    vendor: "Anthropic",
-    monthlyFeeUsd: 200,
-    harnesses: "Claude Code + Claude web/desktop",
-    estimatedMonthlyApiCeilingUsd: 11_726,
-    quotaStructure: "$11,726 Opus 5.5 ceiling ($2,460 on Fable 5.2 0.50 weekly cap)",
-  },
-  {
-    id: "chatgpt-plus-20",
-    planName: "ChatGPT Plus",
-    vendor: "OpenAI",
-    monthlyFeeUsd: 20,
-    harnesses: "Codex CLI + ChatGPT web/mobile",
-    estimatedMonthlyApiCeilingUsd: 260,
-    quotaStructure: "Shared 5-hour and weekly meter across web, mobile, and Codex CLI",
-  },
-  {
-    id: "chatgpt-pro-200",
-    planName: "ChatGPT Pro 200",
-    vendor: "OpenAI",
-    monthlyFeeUsd: 200,
-    harnesses: "Codex CLI + Codex app + ChatGPT",
-    estimatedMonthlyApiCeilingUsd: 4_484,
-    quotaStructure: "$4,484 Sol ceiling ($3,538 Astra); supports banked reset claims",
-  },
-  {
-    id: "google-ai-pro-20",
-    planName: "Google AI Pro",
-    vendor: "Google",
-    monthlyFeeUsd: 20,
-    harnesses: "Antigravity + Gemini CLI",
-    estimatedMonthlyApiCeilingUsd: 310,
-    quotaStructure: "Per-model rolling request and token allowance",
-  },
-  {
-    id: "google-ai-ultra-200",
-    planName: "Google AI Ultra 20x",
-    vendor: "Google",
-    monthlyFeeUsd: 200,
-    harnesses: "Antigravity + Gemini CLI",
-    estimatedMonthlyApiCeilingUsd: 10_436,
-    quotaStructure: "$10,436 Neon ceiling ($3,477 Carbon); separate effort buckets",
-  },
-];
 
 export const COST_PRESETS: readonly CostPreset[] = [
   {
@@ -242,20 +71,17 @@ export interface AgentCostInput {
 }
 
 export interface AgentCostEstimate {
+  readonly cacheWriteShare: number;
   readonly blendedTurnFuel: number;
-  readonly recommendedSinglePlan: SubscriptionPlanTier;
   readonly blendedTurnUsd: number;
   readonly monthlyApiUncachedUsd: number;
   readonly totalMonthlyTurns: number;
   readonly seedTurnUsd: number;
-  readonly rateMultiplier: number;
-  readonly realizedMultipleOn200Plan: number;
   readonly isLongContext: boolean;
   readonly model: AgentRateModel;
   readonly monthlyCacheSavingsUsd: number;
   readonly coldTurnUsd: number;
   readonly monthlyFuel: number;
-  readonly estimatedSubscriptionsNeeded: number;
   readonly warmTurnUsd: number;
   readonly monthlyApiCachedUsd: number;
   readonly totalOutputTokensM: number;
@@ -270,20 +96,17 @@ export function computeAgentCostEstimate(input: AgentCostInput): AgentCostEstima
   const ctxTokens = Math.max(1_000, Math.min(1_000_000, Math.round(input.contextTokensPerTurn)));
   const outTokens = Math.max(100, Math.min(128_000, Math.round(input.outputTokensPerTurn)));
   const hitShare = Math.max(0, Math.min(0.995, input.cacheHitPct / 100));
-  const maxSeed = Math.max(0, 1 - hitShare);
+  const rates = ratesFor(model, ctxTokens);
+  const maxSeed = rates.cacheWritePerM === null ? 0 : Math.max(0, 1 - hitShare);
   const seedShare =
-    hitShare === 0
-      ? 0
-      : Math.max(0, Math.min(maxSeed, input.cacheSeedSharePct / 100));
+    Math.max(0, Math.min(maxSeed, input.cacheSeedSharePct / 100));
   const freshShare = Math.max(0, 1 - hitShare - seedShare);
 
-  const isLongContext = ctxTokens > model.longContextThresholdTokens;
-  const rateMultiplier = isLongContext ? model.longContextMultiplier : 1.0;
-
-  const freshRate = model.freshInputPerM * rateMultiplier;
-  const readRate = model.cacheReadPerM * rateMultiplier;
-  const writeRate = model.cacheWritePerM * rateMultiplier;
-  const outRate = model.outputPerM;
+  const isLongContext = rates !== model;
+  const freshRate = rates.freshInputPerM;
+  const readRate = rates.cacheReadPerM;
+  const writeRate = rates.cacheWritePerM ?? freshRate;
+  const outRate = rates.outputPerM;
 
   const ctxM = ctxTokens / 1_000_000;
   const outM = outTokens / 1_000_000;
@@ -303,36 +126,13 @@ export function computeAgentCostEstimate(input: AgentCostInput): AgentCostEstima
 
   const monthlyApiCachedUsd = totalMonthlyTurns * blendedTurnUsd;
   const monthlyApiUncachedUsd = totalMonthlyTurns * coldTurnUsd;
-  const monthlyCacheSavingsUsd = Math.max(0, monthlyApiUncachedUsd - monthlyApiCachedUsd);
+  const monthlyCacheSavingsUsd = monthlyApiUncachedUsd - monthlyApiCachedUsd;
   const monthlyFuel = monthlyApiCachedUsd * 100;
-
-  const vendorPlans = SUBSCRIPTION_PLAN_TIERS.filter((p) => p.vendor === model.vendor);
-  const fittingPlan =
-    vendorPlans.find((p) => p.estimatedMonthlyApiCeilingUsd >= monthlyApiCachedUsd) ??
-    vendorPlans[vendorPlans.length - 1]!;
-  const flagship200 =
-    vendorPlans.find((p) => p.monthlyFeeUsd === 200) ?? fittingPlan;
-
-  const perPlanEffectiveCeiling =
-    model.id === "claude-fable-5-2"
-      ? 2_460
-      : model.id === "gpt-6.2-astra"
-        ? 3_538
-        : model.id === "gemini-4-carbon"
-          ? 3_477
-          : flagship200.estimatedMonthlyApiCeilingUsd;
-
-  const estimatedSubscriptionsNeeded = Math.max(
-    1,
-    Math.ceil(monthlyApiCachedUsd / Math.max(1, perPlanEffectiveCeiling)),
-  );
-  const realizedMultipleOn200Plan =
-    Math.min(monthlyApiCachedUsd, perPlanEffectiveCeiling) / 200;
 
   return {
     model,
     isLongContext,
-    rateMultiplier,
+    cacheWriteShare: seedShare,
     totalMonthlyTurns,
     totalInputTokensM,
     totalOutputTokensM,
@@ -345,9 +145,6 @@ export function computeAgentCostEstimate(input: AgentCostInput): AgentCostEstima
     monthlyApiUncachedUsd,
     monthlyCacheSavingsUsd,
     monthlyFuel,
-    recommendedSinglePlan: fittingPlan,
-    estimatedSubscriptionsNeeded,
-    realizedMultipleOn200Plan,
   };
 }
 
@@ -787,11 +584,11 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] 
     fiveHourBurstTurns: 45,
     monthlyApiCeilingUsd: 260,
     resetClaimSeats: 0,
-    summary: "Entry single-pane tier for light daily prompts and small diffs.",
+    summary: "Example for one developer working in a single pane.",
   },
   {
     id: "claude-max-100",
-    label: "Claude Max 5x ($100)",
+    label: "Claude Max ($100)",
     monthlyFeeUsd: 100,
     seatCount: 1,
     vendorCount: 1,
@@ -799,11 +596,11 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] 
     fiveHourBurstTurns: 210,
     monthlyApiCeilingUsd: 1_230,
     resetClaimSeats: 1,
-    summary: "Steady single-pane Claude Code development across normal workdays.",
+    summary: "One subscription shared across the panes you open.",
   },
   {
     id: "claude-max-200",
-    label: "Claude Max 20x ($200)",
+    label: "Claude Ultra ($200)",
     monthlyFeeUsd: 200,
     seatCount: 1,
     vendorCount: 1,
@@ -811,7 +608,7 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] 
     fiveHourBurstTurns: 780,
     monthlyApiCeilingUsd: 4_800,
     resetClaimSeats: 1,
-    summary: "High single-seat burst ceiling; shares one weekly Opus sub-cap.",
+    summary: "One subscription with a larger assumed allowance.",
   },
   {
     id: "chatgpt-pro-200",
@@ -823,23 +620,23 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] 
     fiveHourBurstTurns: 820,
     monthlyApiCeilingUsd: 4_010,
     resetClaimSeats: 0,
-    summary: "High-autonomy GPT-6.2 runs inside Seatbelt and Landlock sandboxes.",
+    summary: "A Codex session uses the subscription you sign in with.",
   },
   {
     id: "dual-max-100-pool",
-    label: "2x Claude Max 5x Pool ($200)",
+    label: "Two Claude Max subscriptions ($200)",
     monthlyFeeUsd: 200,
     seatCount: 2,
     vendorCount: 1,
-    harnesses: "Claude Code (2 accounts)",
+    harnesses: "Claude Code (two subscriptions)",
     fiveHourBurstTurns: 420,
     monthlyApiCeilingUsd: 2_460,
     resetClaimSeats: 2,
-    summary: "Two independent 5-hour windows and two banked resets in Vapor.",
+    summary: "This case assumes two separate subscriptions with unused capacity.",
   },
   {
     id: "dual-200-cross-vendor",
-    label: "Claude Max 20x + ChatGPT Pro ($400)",
+    label: "Claude Ultra + ChatGPT Pro ($400)",
     monthlyFeeUsd: 400,
     seatCount: 2,
     vendorCount: 2,
@@ -847,11 +644,11 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] 
     fiveHourBurstTurns: 1_600,
     monthlyApiCeilingUsd: 8_810,
     resetClaimSeats: 1,
-    summary: "Uncorrelated quota clocks plus cross-model adversarial PR review.",
+    summary: "The work has to be suitable for both clients to use the combined capacity.",
   },
   {
     id: "tri-vendor-flagship",
-    label: "Max 20x + ChatGPT Pro + AI Ultra ($650)",
+    label: "Claude Ultra + ChatGPT Pro + AI Ultra ($650)",
     monthlyFeeUsd: 650,
     seatCount: 3,
     vendorCount: 3,
@@ -859,7 +656,7 @@ export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] 
     fiveHourBurstTurns: 2_450,
     monthlyApiCeilingUsd: 15_760,
     resetClaimSeats: 1,
-    summary: "Full three-vendor pool for parallel worktrees and overnight Missions.",
+    summary: "Each provider has separate limits. Check the model you need before dispatch.",
   },
 ];
 
@@ -914,11 +711,11 @@ export function computeSubscriptionPoolEstimate(
   const resilienceLabel =
     portfolio.vendorCount === 1
       ? portfolio.seatCount > 1
-        ? "Multi-seat single-vendor clock"
-        : "Single-seat single-vendor clock"
+        ? "Several subscriptions with one provider"
+        : "One subscription with one provider"
       : portfolio.vendorCount === 2
-        ? "Dual-vendor independent clocks"
-        : "Tri-vendor independent clocks";
+        ? "Two providers"
+        : "Three providers";
 
   return {
     portfolio,
@@ -1377,17 +1174,17 @@ export const COMPACTION_STRATEGIES: readonly {
   {
     id: "unbounded",
     label: "Unbounded single thread (no /compact)",
-    detail: "Accumulates every file read and test log until crossing the 2x cliff.",
+    detail: "Keep prior file reads and test output in the conversation.",
   },
   {
     id: "compact-75pct",
-    label: "Checkpoint /compact at 75% of cliff",
-    detail: "Summarizes history down to ~18K tokens before 2x long-context billing fires.",
+    label: "Compact at 75% of the reference size",
+    detail: "In this scenario, each summary replaces the history with 16,000 tokens.",
   },
   {
     id: "subagent-forks",
     label: "Subagent search forks + /compact",
-    detail: "Delegates grep and test loops to short-lived forks (0.42x parent growth).",
+    detail: "Assume searches elsewhere reduce growth in the main session to 42%. The cost of those searches is separate.",
   },
 ];
 
@@ -1429,7 +1226,8 @@ function simulateSessionPass(
 } {
   const effectiveGrowth =
     strategy === "subagent-forks" ? Math.round(growthPerTurn * 0.42) : growthPerTurn;
-  const compactTrigger = Math.round(model.longContextThresholdTokens * 0.78);
+  // Models without a price tier use 200K as a planning reference only.
+  const compactTrigger = Math.round((model.tier?.above ?? 200_000) * 0.75);
   let historyTokens = 4_000;
   let peakContext = 0;
   let cliffTurn: number | null = null;
@@ -1447,18 +1245,18 @@ function simulateSessionPass(
     }
     const ctx = fixedPreamble + historyTokens;
     if (ctx > peakContext) peakContext = ctx;
-    const overCliff = ctx > model.longContextThresholdTokens;
+    const rates = ratesFor(model, ctx);
+    const overCliff = rates !== model;
     if (overCliff) {
       turnsOverCliff += 1;
       if (cliffTurn === null) cliffTurn = turn;
     }
-    const mult = overCliff ? model.longContextMultiplier : 1.0;
     const readTokens = turn === 1 ? 0 : Math.max(0, ctx - effectiveGrowth);
     const freshTokens = ctx - readTokens;
     const turnInUsd =
-      (readTokens / 1_000_000) * model.cacheReadPerM * mult +
-      (freshTokens / 1_000_000) * model.freshInputPerM * mult;
-    const turnOutUsd = (outputPerTurn / 1_000_000) * model.outputPerM;
+      (readTokens / 1_000_000) * rates.cacheReadPerM +
+      (freshTokens / 1_000_000) * rates.freshInputPerM;
+    const turnOutUsd = (outputPerTurn / 1_000_000) * rates.outputPerM;
     totalUsd += turnInUsd + turnOutUsd;
     historyTokens += effectiveGrowth;
   }
@@ -2089,22 +1887,22 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[0]!,
     eyebrow: "Token economics · Interactive calculator",
-    lead: "Model real per-turn and monthly token spend across fresh input, cache reads, cache writes, and output tokens, then compare API billing against $20, $100, and $200 flat-rate coding plans.",
+    lead: "Estimate the API cost of a coding session. Set the share of input read from cache, written to cache, or sent fresh. Compare the monthly estimate with your own fee.",
     faqs: [
       {
-        question: "How much does Claude Code cost per month on subscriptions versus API keys?",
+        question: "How do I compare a Claude subscription with the API?",
         answer:
-          "Claude Code runs on Claude Pro ($20/month), Claude Max 5x ($100/month), Claude Max 20x / Ultra ($200/month), or Anthropic API billing. At a typical 95% to 97% prompt-cache hit rate, 180 coding turns per workday consume roughly $850 to $1,900/month at API list rates, making a $100 or $200 Max plan 5x to 15x cheaper than raw API keys until a 5-hour or weekly quota cap is reached.",
+          "Enter your monthly fee and use counts from the same billing period. Include extra usage charges. If you have several models, estimate each separately and add their API costs before comparing the total with the fee.",
       },
       {
-        question: "Why do two 110,000-token coding turns differ in price by more than 10x?",
+        question: "Why can two calls with the same token count have different prices?",
         answer:
-          "Frontier coding models split input tokens into fresh uncached input, cache writes (1.25x to 2x fresh rate), and cache reads (0.10x fresh rate). A warm 100,000-read plus 10,000-output turn costs $0.11 on GPT-6.2 Sol or $0.22 on Claude Opus 5.5, whereas seeding that same 100,000-token prefix cold costs $0.35 to $1.40.",
+          "For Opus 5.5, 100,000 fresh input tokens and 1,000 output tokens cost $0.420 at the rates below. Reading 90% of the input from cache and writing 5% brings that example to $0.083. The remaining 5% is fresh.",
       },
       {
-        question: "Is Claude Max 20x or ChatGPT Pro 200 worth it for full-time agentic coding?",
+        question: "Can the calculator tell me which subscription will cover my workload?",
         answer:
-          "Published full-utilization benchmarks (SemiAnalysis, 2026-12-03, bundled in Vapor Trail) measure monthly API-equivalent ceilings of $2,460 to $11,726 on Claude $200 plans, $3,538 to $4,484 on ChatGPT Pro 200, and $3,477 to $10,436 on Google AI Ultra 20x. Heavy parallel builders often pool two $200 subscriptions in Vapor so sessions rotate in place at 5-hour limits without dropping to pay-as-you-go API overages.",
+          "It estimates API cost. A provider can limit a particular model or time window even if that estimate is below your monthly fee. Check the window that interrupted your work before changing plans.",
       },
       {
         question: "How can I measure my actual local Claude Code, Codex, and Antigravity token spend?",
@@ -2116,12 +1914,12 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[1]!,
     eyebrow: "Context engineering · Interactive estimator",
-    lead: "Quantify how many context tokens enabled MCP servers consume on every turn before your agent reads a single source file, and compare progressive-disclosure SKILL.md CLI workflows.",
+    lead: "Estimate the space that tool definitions take up in a request. Compare sending the selected schemas every turn with loading a short skill when you need it.",
     faqs: [
       {
-        question: "Why do multiple MCP servers slow down Claude Code and Codex or burn quota faster?",
+        question: "Do all MCP clients send every schema on every request?",
         answer:
-          "Every active MCP server serializes its full JSON-Schema tool definitions into the model preamble on every turn, whether the agent calls those tools or not. Five common MCP servers (browser, GitHub, Postgres, Sentry, issue tracker) inject roughly 30,200 schema tokens into every request, consuming 15% of a 200,000-token window before long-context 2x pricing triggers.",
+          "No. Some clients discover tools on demand. Check what your client sends before counting a server. A cached definition can take up context space while costing less than fresh input.",
       },
       {
         question: "When should I use a SKILL.md CLI skill instead of an MCP server?",
@@ -2138,17 +1936,17 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[2]!,
     eyebrow: "Context engineering · Local browser-only auditor",
-    lead: "Paste your CLAUDE.md or AGENTS.md file to measure per-turn token tax, detect workstation-specific path leaks or cross-harness drift, and see how much quota you save by extracting specialized runbooks into SKILL.md files. Runs 100% in your browser with zero network upload.",
+    lead: "Estimate the size of your project instructions and find references that depend on one client or machine. The text stays in this tab.",
     faqs: [
       {
         question: "What is the difference between CLAUDE.md and AGENTS.md?",
         answer:
-          "CLAUDE.md is Claude Code's native repository memory file, while AGENTS.md is the open cross-harness standard read natively by OpenAI Codex CLI, Google Antigravity, OpenCode, and Cursor. Putting canonical rules in AGENTS.md and placing @AGENTS.md inside CLAUDE.md keeps every coding agent aligned on one file.",
+          "Claude Code reads CLAUDE.md. Codex reads AGENTS.md. Check which files each client loads before assuming a shared rule will reach both. Put a short shared rule in one place and reference it from the other file.",
       },
       {
         question: "How large should a root CLAUDE.md or AGENTS.md file be?",
         answer:
-          "Aim for 300 to 800 tokens covering repository boundaries, exact typecheck/test commands, and commit or PR conventions. Because root instruction files are prepended to every turn and every subagent fork, database dumps, deployment runbooks, and UI guides belong in on-demand .claude/skills/*/SKILL.md or .agents/skills/*/SKILL.md files.",
+          "Put rules that apply throughout the project at the root. Move release steps or an individual package’s test setup closer to that work. The token count here is an estimate for comparing two drafts.",
       },
       {
         question: "Does this auditor upload my private CLAUDE.md or AGENTS.md text?",
@@ -2160,22 +1958,22 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[3]!,
     eyebrow: "Token economics · Subscription portfolio planner",
-    lead: "Compare a single $20, $100, or $200 coding plan against 2x $100 seat pools and cross-vendor Claude Max + ChatGPT Pro + Google AI Ultra portfolios across 5-hour burst demand, weekly sub-caps, and banked resets.",
+    lead: "Compare sample workloads across several plans. These scenarios assume 22 workdays and $0.24 per turn. The fees, five-hour turn counts, and monthly spending limits are examples. Providers do not promise these turn counts.",
     faqs: [
       {
-        question: "What is the difference between Claude Pro ($20), Claude Max 5x ($100), and Claude Max 20x ($200) for Claude Code?",
+        question: "What does five-hour coverage mean?",
         answer:
-          "Claude Pro ($20/month) fits light single-pane sessions, whereas Claude Max 5x ($100/month) and Max 20x ($200/month) scale 5-hour rolling token allowances by roughly 5x and 20x for heavy agentic coding. All single-account tiers still enforce one shared weekly model sub-cap, which is why full-time multi-pane engineers often pool two seats or add ChatGPT Pro in Vapor.",
+          "The planner divides the example turn allowance by your busiest five hours of work. At 100%, the example has room for that many turns. Longer prompts or a weekly cap can change the result.",
       },
       {
-        question: "Is one $200 Claude Max 20x plan better than two $100 Max 5x plans or adding ChatGPT Pro ($200)?",
+        question: "Will two subscriptions cover twice as much work?",
         answer:
-          "One $200 Max 20x seat delivers roughly double the monthly token volume of two $100 Max 5x seats, while two $100 seats provide two independent weekly clocks and two banked 5-hour resets. Once you spend $400/month, pairing $200 Claude Max 20x with $200 ChatGPT Pro beats two single-vendor seats because Codex CLI and Claude Code run on uncorrelated quota clocks and can adversarially review each other's pull requests.",
+          "Only if you can split the work across both and each has capacity. A project that needs one specific client might have to wait even while another subscription sits idle.",
       },
       {
-        question: "How does Vapor rotate across pooled subscriptions when a 5-hour bar hits 100%?",
+        question: "How does Vapor handle a session that reaches a limit?",
         answer:
-          "Wrap your harness as vapor claude, vapor codex, or vapor agy. Vapor monitors 5-hour and weekly quota headroom across every imported subscription, claims banked free resets when eligible, and swaps to your next healthy seat or fallback provider inside the same terminal pane without losing repo context.",
+          "For Claude Code and Codex, Vapor can start a replacement in the same pane and pass recent context to it. An eligible subscription and a supported handoff are required. For Antigravity, selection happens at launch.",
       },
     ],
   },
@@ -2204,12 +2002,12 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[5]!,
     eyebrow: "Multi-agent routing · Interactive routing.toml builder",
-    lead: "Assign planning, implementation, adversarial diff review, and UI verification lanes across Claude Code, Codex CLI, and Antigravity, preview workload balance, and export a ready-to-use ~/.config/vapor/routing.toml.",
+    lead: "Choose which client to use for planning, implementation, and review. Inspect the routing configuration and commands before applying them to your project.",
     faqs: [
       {
         question: "How is Vapor routing different from claude-code-router, LiteLLM, or OpenRouter?",
         answer:
-          "API proxy routers intercept ANTHROPIC_BASE_URL and translate requests into pay-per-token API calls, forfeiting your $200 flat-rate subscription subsidy and risking prompt-cache misses or OAuth header mismatches. Vapor orchestrates the official native claude, codex, and agy CLIs directly over their first-party OAuth subscriptions.",
+          "Vapor chooses an eligible subscription for a local coding client. An API gateway works with model requests. Check which credentials, billing model, and tool interface your workflow needs.",
       },
       {
         question: "Why assign implementation and PR review to different coding agent vendors?",
@@ -2248,22 +2046,22 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[7]!,
     eyebrow: "Context engineering · Cliff & thinking simulator",
-    lead: "Simulate how AGENTS.md preambles, MCP schemas, file reads, and extended-thinking effort levels accumulate across a multi-turn coding session, find the exact turn where 200K or 272K 2x long-context pricing fires, and compare /compact checkpoints against subagent forks.",
+    lead: "Model how instructions, tool schemas, and file reads change the size of a request. Compare a growing conversation with periodic summaries. The estimate covers the main conversation only.",
     faqs: [
       {
-        question: "What is the context window size and 2x pricing cliff for Claude Code, Codex, and Antigravity?",
+        question: "Does crossing 200,000 tokens always change the price?",
         answer:
-          "Claude Opus 5.5 and Fable 5.2 apply a 2x input and cache-read rate multiplier once a single request exceeds 200,000 input tokens. OpenAI GPT-6.2 Astra and Sol apply their 2x cliff above 272,000 input tokens, and Google Gemini 4 Carbon and Ion step up 2x above 200,000 input tokens across their 1M window.",
+          "No. In the rate table used here, GPT-6.2 Sol and Astra charge twice the input and cache rates and 1.5 times the output rate above 272,000 input tokens. For the other models, 200,000 is a reference size for planning summaries.",
       },
       {
-        question: "Why does extended thinking or max reasoning effort drain 5-hour quota bars faster?",
+        question: "Where do the reasoning multipliers come from?",
         answer:
-          "Extended thinking bills internal reasoning tokens at the model's full output rate ($12 to $25 per 1M tokens, never the $0.18 to $0.50 cache-read rate). Stepping from standard output to max deep reasoning can multiply per-turn output spend by 3x to 5.5x.",
+          "They are scenario inputs. Each option multiplies the number of output tokens in the simulation. Actual usage depends on the model and the work you give it.",
       },
       {
         question: "Should I run /compact or delegate searches to subagents?",
         answer:
-          "Use both. Delegating broad grep, file exploration, and verbose test triage to subagents keeps tens of thousands of transient log tokens out of your parent thread, and running /compact around 140K to 160K tokens prevents crossing the 200K 2x cliff.",
+          "Summarize when old file reads crowd out recent decisions. A separate search can keep a large log out of the parent session. Count the cost of the other session as well before comparing totals.",
       },
     ],
   },
@@ -2366,7 +2164,7 @@ export function renderToolsIndexMarkdown(origin: string): string {
   return [
     "# Interactive Agent Calculators and Tools",
     "",
-    "> Estimate Claude Code, Codex, and Antigravity token costs across prompt cache tiers, compare $200 plan ceilings, and measure MCP schema overhead.",
+    "> Estimate the cost of a coding session, check which tools fill its context window, and compare ways to run it.",
     "",
     `- Canonical URL: ${base}/tools`,
     `- Markdown URL: ${base}/tools.md`,
@@ -2408,22 +2206,23 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Reference model cache-tier pricing (USD per 1M tokens)",
       "",
-      "Basis: models.dev 2026-12-06 standard-text-v1 snapshot bundled in [Vapor Trail v0.2.0](https://github.com/vaportown/vapor-trail).",
+      "Use the [Vapor Trail rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) from December 6, 2026. The calculator counts unpriced cache writes as fresh input. Compare with the provider’s current rate before budgeting.",
       "",
-      "| Model | Harness | Fresh input | Cache read | 5m cache write | Output | Long-context cliff |",
-      "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+      "| Model | Client | Fresh input | Cache read | Cache write | Output | Context pricing |",
+      "| --- | --- | ---: | ---: | ---: | ---: | --- |",
       ...AGENT_RATE_MODELS.map(
         (m) =>
-          `| \`${m.id}\` | ${m.harness} | $${m.freshInputPerM.toFixed(2)} | $${m.cacheReadPerM.toFixed(2)} | $${m.cacheWritePerM.toFixed(2)} | $${m.outputPerM.toFixed(2)} | >${Math.round(m.longContextThresholdTokens / 1000)}K (${m.longContextMultiplier}x) |`,
+          `| \`${m.id}\` | ${m.harness} | $${m.freshInputPerM.toFixed(2)} | $${m.cacheReadPerM.toFixed(2)} | ${m.cacheWritePerM === null ? "Unlisted" : "$" + m.cacheWritePerM.toFixed(2)} | $${m.outputPerM.toFixed(2)} | ${rateTierLabel(m)} |`,
       ),
       "",
-      "## Flat-rate coding subscription tiers vs. API ceilings",
+      "## Subscription benchmark from December 3, 2026",
       "",
-      "| Plan | Vendor | Monthly fee | Harnesses | Published API ceiling | Quota structure |",
-      "| --- | --- | ---: | --- | ---: | --- |",
-      ...SUBSCRIPTION_PLAN_TIERS.map(
-        (p) =>
-          `| **${p.planName}** | ${p.vendor} | $${p.monthlyFeeUsd}/mo | ${p.harnesses} | ~$${p.estimatedMonthlyApiCeilingUsd.toLocaleString("en-US")}/mo | ${p.quotaStructure} |`,
+      "The [Trail benchmark](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/benchmarks.json) projects a month at full utilization for the study’s coding traffic. The same plan gives different estimates for different models. Your usage and quota can differ.",
+      "",
+      "| Plan | Model | Monthly fee in study | Estimated monthly API value |",
+      "| --- | --- | ---: | ---: |",
+      ...TRAIL_BENCHMARKS.map(
+        (p) => `| ${p.plan} | ${p.model} | $${p.fee} | $${p.api.toLocaleString("en-US")} |`,
       ),
       "",
       "## Sample calculation: Heavy single-agent workflow (180 turns/day, 96% cache hit rate)",
@@ -2431,15 +2230,13 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       `- **Model:** \`${sample.model.id}\` (${sample.totalMonthlyTurns.toLocaleString("en-US")} turns/month)`,
       `- **Warm cached turn:** $${sample.warmTurnUsd.toFixed(2)} vs. **Cold uncached turn:** $${sample.coldTurnUsd.toFixed(2)}`,
       `- **Monthly API cost (96% cached):** $${sample.monthlyApiCachedUsd.toFixed(0)}/mo ($${sample.monthlyApiUncachedUsd.toFixed(0)}/mo without prompt caching)`,
-      `- **Realized value on $200 plan:** ${sample.realizedMultipleOn200Plan.toFixed(1)}x subscription fee`,
       "",
       "## Measure your own machine locally with Vapor Trail",
       "",
-      "The [Vapor CLI](/download) includes Vapor Trail. Compare this UTC month’s estimate with your subscription fee after reviewing the number of priced calls.",
+      "The [Vapor CLI](/download) includes Vapor Trail. Check how many calls Trail priced, then replace the payer alias, month, and fee in the example.",
       "",
       "```sh",
-      TRAIL_CHECK,
-      TRAIL_MONTH,
+      TRAIL_FEE_EXAMPLE,
       "```",
       "",
     );
@@ -2509,9 +2306,9 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     );
   } else if (tool.slug === "subscription-pool-planner") {
     header.push(
-      "## Coding subscription portfolio matrix",
+      "## Subscription scenarios",
       "",
-      "| Portfolio | Monthly fee | Harnesses | 5-hour burst turns | Monthly API ceiling | Independent vendor clocks |",
+      "| Portfolio | Monthly fee | Harnesses | Example turns in five hours | Assumed monthly API value | Providers |",
       "| --- | ---: | --- | ---: | ---: | ---: |",
       ...SUBSCRIPTION_POOL_PORTFOLIOS.map(
         (p) =>
@@ -2583,7 +2380,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Sample 30-turn Opus 5.5 session (high thinking, 12K MCP schemas)",
       "",
-      `- **Unbounded 200K cliff turn:** Turn ${sampleSim.cliffTurnUnbounded ?? "none"} ($${sampleSim.unboundedSessionUsd.toFixed(2)} session cost)`,
+      `- **First higher price tier in an unbounded thread:** ${sampleSim.cliffTurnUnbounded ?? "none"} ($${sampleSim.unboundedSessionUsd.toFixed(2)} session cost)`,
       `- **With subagent forks + /compact:** Peak ${sampleSim.peakContextTokens.toLocaleString("en-US")} tokens, $${sampleSim.sessionUsd.toFixed(2)} session cost (${sampleSim.savingsPct}% saved)`,
       "",
     );

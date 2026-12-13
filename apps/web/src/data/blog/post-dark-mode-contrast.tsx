@@ -165,7 +165,7 @@ const FAQS: readonly BlogFaqItem[] = [
   },
 ];
 
-const DARK_MODE_CONTRAST_MARKDOWN = `Switching a developer site to dark mode should not turn technical diagrams into blank charcoal rectangles. After shipping five adaptive palettes on **vapor.town**, a dark mode accessibility audit uncovered an invisible defect inside our engineering figures: SVG labels pinned to \`fill="#141414"\` sitting on a \`#191916\` dark surface.
+const DARK_MODE_CONTRAST_MARKDOWN = `Switch a diagram from a white background to charcoal and its labels can disappear. Try a label with a fixed fill of #141414 on a background of #191916. The surrounding page can follow the theme while the SVG keeps drawing the same dark letters.
 
 To a reader in dark mode, the text vanished. The WCAG 2.1 and 2.2 contrast ratio was **1.05:1**, the APCA W3 0.0.98G-4g contrast score was **0.0 Lc**, and the Euclidean sRGB distance between ink and surface was **7.3**. Yet our Playwright accessibility testing and browser visual checks stayed green.
 
@@ -267,7 +267,7 @@ ${FAQS.map((f) => `### ${f.question}\n\n${f.answer}`).join("\n\n")}
 const META: BlogPostMeta = {
   slug: "dark-mode-contrast-linting",
   title: "Why dark mode contrast checkers miss black-on-black SVG text",
-  dek: "Dark SVG labels on charcoal passed Playwright accessibility testing. Why pixel-diff and axe-core miss dark mode, APCA vs WCAG 2.2, and a 2 ms token gate.",
+  dek: "An SVG can keep its dark lettering when the page changes color. Measure the label against the background the browser paints.",
   category: "Visual linting",
   publishedAt: "2026-12-11",
   readingMinutes: 12,
@@ -311,15 +311,7 @@ export const POST_DARK_MODE_CONTRAST: BlogPostDocument = {
           </MarginNote>
         }
       >
-        <p>
-          Switching a developer site to dark mode should not turn technical
-          diagrams into blank charcoal rectangles. After shipping five adaptive
-          syntax-highlighting palettes on <strong>vapor.town</strong>, a dark
-          mode accessibility audit caught an invisible defect inside our
-          editorial SVG figures: labels pinned to{" "}
-          <code>fill=&quot;#141414&quot;</code> sitting on a{" "}
-          <code>#191916</code> dark background.
-        </p>
+        <p>Switch a diagram from a white background to charcoal and its labels can disappear. Try a label with a fixed fill of #141414 on a background of #191916. The surrounding page can follow the theme while the SVG keeps drawing the same dark letters.</p>
       </ProseWithNote>
 
       <p>

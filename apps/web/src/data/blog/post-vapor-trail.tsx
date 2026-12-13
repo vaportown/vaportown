@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE } from "../product";
 import { CodeBlock } from "../../components/CodeBlock";
 import {
   MarginNote,
@@ -17,9 +18,7 @@ import {
 } from "../../components/blog/TrailFigures";
 import type { BlogPostDocument, BlogPostMeta } from "./types";
 
-const CODE_SYNC_COMMANDS = `trail sync
-trail status
-trail list --limit 5`;
+const CODE_SYNC_COMMANDS = TRAIL_CHECK;
 
 const CODE_STATUS_OUTPUT = `Vapor Trail  ·  since 2026-11-29
 184 exchanges in 19 sessions · 11.4 hours covered by exchange spans
@@ -58,7 +57,7 @@ def price_call(row):
     cost = sum(n * Decimal(rates.get(key, 0)) for key, n in counts.items())
     return int((100 * cost).to_integral_value(rounding=ROUND_HALF_UP))`;
 
-const CODE_TASK_AND_FORECAST = `# Group turns into a named task and compare monthly API output against your plan fee
+const CODE_TASK_AND_FORECAST = `# Historical Trail 0.2.0 example with sample data. These commands write to the index.
 trail task auth-refactor --kind feature --budget 400 --exchange EXCHANGE_ID
 trail task auth-refactor --outcome accepted --evidence https://github.com/org/repo/pull/42
 trail estimate --kind feature --budget 400
@@ -69,15 +68,8 @@ trail meter --account work-codex --provider openai --bucket weekly --used 74 --a
 trail plan --account work-codex --provider openai --sku 'ChatGPT Pro 200' --at 1796560000
 trail forecast --account work-codex --model gpt-6.2-sol --fuel 100 --as-of 1796560060`;
 
-const CODE_QUICKSTART = `target=aarch64-apple-darwin  # or x86_64-unknown-linux-gnu, aarch64-unknown-linux-musl
-gh release download v0.2.0 --repo vaportown/vapor-trail --pattern "trail-$target" --pattern SHA256SUMS
-gh release verify-asset v0.2.0 "trail-$target" --repo vaportown/vapor-trail
-chmod 755 "trail-$target"
-"./trail-$target" install --sha256 "$(awk -v f="trail-$target" '$2 == f {print $1}' SHA256SUMS)" --background
-trail sync
-trail status
-trail sync --claude ~/.claude/projects --account work-claude
-trail fuel --account work-claude --month 2026-12 --fee 200`;
+// claim[trail.commands]
+const CODE_QUICKSTART = TRAIL_FEE_EXAMPLE;
 
 interface MarketMapRow {
   readonly category: string;
@@ -205,18 +197,14 @@ const SEMIANALYSIS_TABLE_ROWS: readonly SemiAnalysisTableRow[] = [
   },
 ];
 
-export const VAPOR_TRAIL_MARKDOWN_BODY = `Thursday afternoon arrives, and your active coding agent stops on a 100% weekly limit banner. On disk, the Claude Code, Codex, and Antigravity session folders hold gigabytes of raw JSONL logs totaling hundreds of millions of tokens. Multiplied by fresh API list prices, that folder looks like a four-thousand-dollar bill.
+export const VAPOR_TRAIL_MARKDOWN_BODY = `Two coding sessions can report the same input token count and cost different amounts at API rates. A model may reuse most of the first conversation from cache while processing the second from scratch. A subscription meter won’t tell you how much of either session came from cache.
 
-Both numbers mislead in opposite directions. Roughly 95% to 99% of input tokens in coding loops are cached prefix reads billed at 2.5% to 10% of fresh input. Those logs also repeat streaming snapshots and copy parent histories into subagent files. Meanwhile, flat-rate $200 plans hide dollar capacity behind a 0 to 100% bar that vendors re-meter without UI changes.
-
-Across 2026, an active open-source ecosystem grew around those local session folders. Tools such as **Atuin Threads**, **Letta's \`@letta-ai/trajectory\`**, **Entire**, **SpecStory**, **claude-code-transcripts**, **ccusage**, and **CodexBar** each serve a distinct job. They span cross-machine session resumption, memory formation, Git provenance, and daily cost tables.
-
-We built [Vapor Trail](https://github.com/vaportown/vapor-trail) (MIT) for the missing operational slice: a ledger shipped as one self-contained \`trail\` binary for macOS and Linux. By default, Trail indexes Claude Code, Codex, and Antigravity logs into local SQLite with **zero prompt bytes stored on disk**. It prices four cache classes in cents (1 fuel = $0.01) and calibrates quota bars into remaining hours inside [Vapor](https://github.com/vaportown/vapor) and [Vapor.app](https://github.com/vaportown/vapor-mac).
+Vapor Trail reads local Claude Code, Codex, and Antigravity histories. It separates fresh input, cache reads, cache writes, and output before pricing the work in cents. By default, the SQLite index stores usage metadata and leaves prompts in the source logs. To investigate a slow request inside an application, [compare agent tracing tools](/blog/agent-tracing-tools).
 
 > **Why this matters if you ship with AI:** Raw token totals and percentage bars hide agent spend and remaining capacity.
 > - **Six categories:** Know when to pick Atuin Threads, Letta Trajectory, Entire, ccusage, or Vapor Trail.
-> - **12.7x cache spread:** One 110k-token coding step costs $0.11 warm versus $1.40 seeding cache.
-> - **Zero-text runway:** Price local sessions in cents and forecast hours left with 0 prompt bytes stored.
+> - **Model and cache state** change the price of a 110,000-token call from $0.11 for a Sol cache read to $1.40 for a Fable cache write.
+> - **Default indexing:** Price local sessions in cents and forecast hours left with prompt text excluded by default.
 
 ## Why raw token counters and percentage bars mislead
 
@@ -226,9 +214,9 @@ OpenAI's Codex CLI logs report **inclusive** \`input_tokens\` that already conta
 
 > **Note (Prompt cache economics):** Providers bill cached prefix reads at 2.5% to 10% of fresh input rates while charging a write premium to seed the cache. Anthropic splits cache writes into 5-minute (1.25x fresh input) and 1-hour (2.0x fresh input) time-to-live tiers.
 
-Once every request is normalized into four disjoint buckets (input, cache read, cache write, and output), cache state dominates coding cost. In web chat, most input tokens are fresh. In multi-turn coding sessions over one repository, 95% to 99% of input tokens re-read the cached conversation prefix and tool definitions.
+Compare two requests on one model first. Both use 100,000 input tokens and 10,000 output tokens. At the December 6 [models.dev](https://models.dev) standard text rates, \`claude-opus-5-5\` costs **$0.22 (22 fuel)** if all the input comes from cache. Fresh input costs $0.40 instead of $0.02. Output costs $0.20 in either case, so the second request costs **$0.60 (60 fuel)**.
 
-Because cache reads cost 2.5% to 10% of fresh input while output tokens cost 5x fresh input, identical token totals carry very different bills. Using Anomaly's open-source [models.dev](https://models.dev) catalog (2026-12-06 standard-text snapshot), one 110,000-token turn (100k in plus 10k out) costs **$0.11 (11 fuel)** warm on \`gpt-6.2-sol\` and **$0.22 (22 fuel)** warm on \`claude-opus-5-5\`. Cold uncached input raises \`claude-opus-5-5\` to **$0.60 (60 fuel)**, and seeding a 5-minute cache on \`claude-fable-5-2\` or \`gpt-6.2-astra\` reaches **$1.40 (140 fuel)**.
+Change the model and the range widens. Reading the same input from cache on [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) costs **$0.11 (11 fuel)** including output. Writing it for [five minutes on Claude Fable 5.2](https://platform.claude.com/docs/en/about-claude/pricing) or [30 minutes on GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) costs **$1.40 (140 fuel)** including output. A one-hour write on Fable brings the total to $2.
 
 Vendor percentage bars obscure the subscription side of the equation as well. On December 3, 2026, semiconductor and AI research firm [SemiAnalysis](https://x.com/SemiAnalysis_/status/2128294227326926985) measured full-utilization monthly API ceilings across $200 individual plans:
 
@@ -347,7 +335,7 @@ Refusing to guess matters on two production edge cases. First, several frontier 
 
 > **Note (Task-level fuel budgets):** Grouping parent turns, subagent runs, and retries under \`trail task <name> --kind feature\` measures total cents per merged pull request. \`trail estimate --kind feature\` then reports P50 and P90 fuel and wall-clock time across accepted tasks.
 
-Once calls are priced in cents and bound to the account that paid for them, you can audit both **task-level budgets** and **realized subscription value**:
+The following example shows how the standalone Trail 0.2.0 release recorded a budget and a quota reading. Use a disposable index for sample data. The guide ends with a readout for your own subscription.
 
 \`\`\`sh
 ${CODE_TASK_AND_FORECAST}
@@ -379,7 +367,9 @@ Vapor Trail does one narrow job well, and several sibling open-source tools are 
 - **Zero-index CLI tables and broad IDE meters:** Run [ccusage](https://github.com/ryoppippi/ccusage) for instant ad-hoc cost tables without a local SQLite database, or [CodexBar](https://github.com/steipete/CodexBar) for Cursor and Copilot menu bar timers.
 - **Trail's three measurement boundaries:** Fuel uses standard models.dev text list rates rather than enterprise discounts. Ambiguous cumulative deltas stay unpriced and show as the gap between calls and priced calls, and unlogged web or mobile chats surface as unattributed meter movement.
 
-Download and verify the \`trail\` binary for your platform (no runtime dependencies, MIT), then install it to index and price your own local transcripts with zero prompt bytes written to disk:
+${TRAIL_COMPATIBILITY}
+
+With [Vapor installed](/docs/getting-started), check the companion version and compare a month of priced usage with the fee you paid. Choose the payer from your own list.
 
 \`\`\`sh
 ${CODE_QUICKSTART}
@@ -388,9 +378,10 @@ ${CODE_QUICKSTART}
 const VAPOR_TRAIL_META: BlogPostMeta = {
   slug: "measuring-ai-subscription-subsidies",
   title: "What coding agent transcripts hide about token costs and quotas",
-  dek: "Atuin Threads, Letta Trajectory, and ccusage parse agent logs for different jobs. Vapor Trail prices local sessions in cents and forecasts quota runway.",
+  dek: "A token count can include cached input. Follow one exchange through Vapor Trail to estimate its API cost and compare it with remaining quota.",
   category: "Token economics",
   publishedAt: "2026-12-06",
+  updatedAt: "2026-12-12",
   readingMinutes: 14,
   indexable: true,
   headings: [
@@ -421,7 +412,7 @@ const VAPOR_TRAIL_META: BlogPostMeta = {
   ],
   highlights: [
     "Six-category market map across Atuin Threads, Letta Trajectory, Entire, SpecStory, ccusage, and OTel",
-    "$0.11 warm vs. $1.40 cache-seed across identical 110k-token coding turns (95 to 99% cache reads)",
+    "A 110,000-token call costs $0.11 with a Sol cache read or $1.40 with a five-minute Fable write",
     "$2,460 to $11,726/mo API value measured across $200 plans behind opaque 0 to 100% quota bars",
     "Local SQLite ledger storing 0 bytes of prompt text by default, with calibrated quota runway",
   ],
@@ -439,68 +430,10 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
   renderBody: () => (
     <>
       <p>
-        Thursday afternoon arrives, and your active coding agent stops on a{" "}
-        100% weekly limit banner. On disk, the Claude Code, Codex, and
-        Antigravity session folders hold gigabytes of raw JSONL logs
-        totaling hundreds of millions of tokens. Multiplied by fresh API list
-        prices, that folder looks like a four-thousand-dollar bill.
+        Two coding sessions can report the same input token count and cost different amounts at API rates. A model may reuse most of the first conversation from cache while processing the second from scratch. A subscription meter won’t tell you how much of either session came from cache.
       </p>
-
       <p>
-        Both numbers mislead in opposite directions. Roughly 95% to{" "}
-        99% of input tokens in coding loops are cached prefix reads
-        billed at 2.5% to 10% of fresh input. Those
-        logs also repeat streaming snapshots and copy parent histories into
-        subagent files. Meanwhile, flat-rate $200 plans hide dollar
-        capacity behind a 0 to 100% bar that vendors
-        re-meter without UI changes.
-      </p>
-
-      <p>
-        Across 2026, an active open-source ecosystem grew around those local
-        session folders. Tools such as <strong>Atuin Threads</strong>,{" "}
-        <strong>
-          Letta&apos;s <code>@letta-ai/trajectory</code>
-        </strong>
-        , <strong>Entire</strong>, <strong>SpecStory</strong>,{" "}
-        <strong>claude-code-transcripts</strong>,{" "}
-        <strong>ccusage</strong>, and <strong>CodexBar</strong> each serve a distinct job. They span
-        cross-machine session resumption, memory formation, Git provenance, and
-        daily cost tables.
-      </p>
-
-      <p>
-        We built{" "}
-        <a
-          href="https://github.com/vaportown/vapor-trail"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Vapor Trail
-        </a>{" "}
-        (MIT) for the missing operational
-        slice: a ledger shipped as one self-contained{" "}
-        <code>trail</code> binary for macOS and Linux. By
-        default, Trail indexes Claude Code, Codex, and Antigravity logs into
-        local SQLite with <strong>zero prompt bytes stored on disk</strong>. It
-        prices four cache classes in cents (1 fuel = $0.01) and
-        calibrates quota bars into remaining hours inside{" "}
-        <a
-          href="https://github.com/vaportown/vapor"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Vapor
-        </a>{" "}
-        and{" "}
-        <a
-          href="https://github.com/vaportown/vapor-mac"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Vapor.app
-        </a>
-        .
+        Vapor Trail reads local Claude Code, Codex, and Antigravity histories. It separates fresh input, cache reads, cache writes, and output before pricing the work in cents. By default, the SQLite index stores usage metadata and leaves prompts in the source logs. To investigate a slow request inside an application, <a href="/blog/agent-tracing-tools">compare agent tracing tools</a>.
       </p>
 
       <TakeawayCard
@@ -512,13 +445,12 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
             Letta Trajectory, Entire, ccusage, or Vapor Trail.
           </>,
           <>
-            <strong>12.7x cache spread:</strong> One 110k-token
-            coding step costs $0.11 warm versus $1.40{" "}
-            seeding cache.
+            <strong>Model and cache state</strong> change the price of a 110,000-token
+            call from $0.11 for a Sol cache read to $1.40 for a Fable cache write.
           </>,
           <>
-            <strong>Zero-text runway:</strong> Price local sessions in cents and
-            forecast hours left with 0 prompt bytes stored.
+            <strong>Default indexing:</strong> Price local sessions in cents and
+            forecast hours left with prompt text excluded by default.
           </>,
         ]}
       />
@@ -567,42 +499,22 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
       </ProseWithNote>
 
       <p>
-        Once every request is normalized into four disjoint buckets (input,
-        cache read, cache write, and output), cache state dominates coding cost. In web
-        chat, most input tokens are fresh. In multi-turn coding sessions over
-        one repository, 95% to 99% of input tokens
-        re-read the cached conversation prefix and tool definitions.
+        Compare two requests on one model first. Both use 100,000 input tokens
+        and 10,000 output tokens. At the December 6{" "}
+        <a href="https://models.dev">models.dev</a> standard text rates,{" "}
+        <code>claude-opus-5-5</code> costs <strong>$0.22 (22 fuel)</strong> if
+        all the input comes from cache. Fresh input costs $0.40 instead of $0.02.
+        Output costs $0.20 in either case, so the second request costs{" "}
+        <strong>$0.60 (60 fuel)</strong>.
       </p>
 
       <p>
-        Because cache reads cost 2.5% to 10% of fresh
-        input while output tokens cost 5x fresh input, identical
-        token totals carry very different bills. Using Anomaly&apos;s
-        open-source{" "}
-        <a href="https://models.dev" target="_blank" rel="noreferrer">
-          models.dev
-        </a>{" "}
-        catalog (2026-12-06 standard-text snapshot), one{" "}
-        110,000-token turn (100k in plus{" "}
-        10k out) costs{" "}
-        <strong>
-          $0.11 (11 fuel)
-        </strong>{" "}
-        warm on <code>gpt-6.2-sol</code> and{" "}
-        <strong>
-          $0.22 (22 fuel)
-        </strong>{" "}
-        warm on <code>claude-opus-5-5</code>. Cold uncached input raises{" "}
-        <code>claude-opus-5-5</code> to{" "}
-        <strong>
-          $0.60 (60 fuel)
-        </strong>
-        , and seeding a 5-minute cache on <code>claude-fable-5-2</code> or{" "}
-        <code>gpt-6.2-astra</code> reaches{" "}
-        <strong>
-          $1.40 (140 fuel)
-        </strong>
-        .
+        Change the model and the range widens. Reading the same input from cache on{" "}
+        <a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol</a>{" "}
+        costs <strong>$0.11 (11 fuel)</strong> including output. Writing it for{" "}
+        <a href="https://platform.claude.com/docs/en/about-claude/pricing">five minutes on Claude Fable 5.2</a>{" "}
+        or <a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">30 minutes on GPT-6.2 Astra</a>{" "}
+        costs <strong>$1.40 (140 fuel)</strong> including output. A one-hour write on Fable brings the total to $2.
       </p>
 
       <TokenToFuelPrismFigure />
@@ -1135,12 +1047,12 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
         }
       >
         <p>
-          Once calls are priced in cents and bound to the account that paid for
-          them, you can audit both{" "}
+          This example shows how the standalone Trail 0.2.0 release recorded{" "}
           <MarginTerm noteId="mn-task-budgets" number={6}>
             <strong>task-level budgets</strong>
           </MarginTerm>{" "}
-          and <strong>realized subscription value</strong>:
+          and a quota reading. Use a disposable index for sample data. The guide
+          ends with a readout for your own subscription.
         </p>
       </ProseWithNote>
 
@@ -1336,15 +1248,18 @@ export const POST_VAPOR_TRAIL: BlogPostDocument = {
       </ul>
 
       <p>
-        Download and verify the <code>trail</code> binary for your platform (no
-        runtime dependencies, MIT), then install it to index and price your
-        own local transcripts with zero prompt bytes written to disk:
+        {TRAIL_COMPATIBILITY}
+      </p>
+      <p>
+        With <a href="/docs/getting-started">Vapor installed</a>, check the companion
+        version and compare a month of priced usage with the fee you paid.
+        Choose the payer from your own list.
       </p>
 
       <CodeBlock
         code={CODE_QUICKSTART}
         lang="bash"
-        title="Verify and install trail, then measure your local archive"
+        title="Compare a month of usage with your subscription fee"
       />
     </>
   ),

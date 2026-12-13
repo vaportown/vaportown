@@ -5,6 +5,8 @@
     "apps/web/src/data/*.ts",
     "apps/web/blog/landing-prerender.mjs",
     "apps/web/music/player.html",
+    "apps/web/src/data/blog/post-*.tsx",
+    "apps/web/src/routes/*Page.tsx",
     "apps/web/src/lib/vapor-diagrams/catalog.ts",
     "README.md"
   ],
@@ -108,28 +110,33 @@
       ]
     },
     "tools.cumulus.replay": {
-      "statement": "The article replays the GitLab support change and the subsequent documentation fix.",
-      "review": "Run the article commands in an empty directory. Compare the reported manual and guide lines, then verify that the old quote fails after the fix.",
+      "statement": "Changing only the color leaves both instructions alone. Dropping Linux flags two passages in the sample project.",
+      "review": "Run npm run content:review. Compare the sample files, commands, and output in the article with the demo on the Cumulus page. Verify that a color edit gives no output and deleting Linux flags both passages.",
       "sources": [
         {
           "repository": "cumulus",
-          "path": "examples/replay.rs"
+          "path": "src/source.rs"
         },
         {
           "repository": "cumulus",
-          "path": "Cargo.toml"
+          "path": "src/main.rs"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts"
+        },
+        {
+          "path": "scripts/content-examples.mjs"
         }
       ],
       "terms": [
-        "land.forges",
-        "--example replay"
+        "cli.platforms",
+        "cumulus affected --since HEAD"
       ],
       "mentions": [
-        "cumulus/Cargo.toml",
-        "land.forges",
-        "The replay reads",
-        "The replay checks",
-        "replay uses a known failure"
+        "cli.platforms",
+        "cumulus affected --since HEAD",
+        "Test the change and a control",
+        "cumulus candidates"
       ]
     },
     "tools.spec": {
@@ -290,6 +297,10 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/land_cli.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forge_client.rs"
         }
       ],
       "mentions": [
@@ -446,7 +457,7 @@
         }
       ],
       "mentions": [
-        " MB unpacked)",
+        " MB unpacked",
         "7.3 MB"
       ],
       "terms": [
@@ -649,7 +660,7 @@
     },
     "trail.fuel": {
       "statement": "Vapor Trail prices one fuel at one US cent using its reference rates.",
-      "review": "Check the token classes, denomination, and fuel options against the pricing module and trail fuel --help. Preserve the prices used in dated examples.",
+      "review": "Check the token classes, denomination, and fuel options against the pricing module and trail fuel --help. Preserve the prices used in dated examples. Compare the calculator, fees, and model tiers with the rates and benchmark files from that release.",
       "sources": [
         {
           "repository": "trail",
@@ -665,6 +676,14 @@
           "repository": "trail",
           "path": "src/cli.rs",
           "contains": "sub(\"fuel\","
+        },
+        {
+          "repository": "trail",
+          "path": "data/rates.json"
+        },
+        {
+          "repository": "trail",
+          "path": "data/benchmarks.json"
         }
       ],
       "mentions": [
@@ -675,7 +694,9 @@
         "one cent of",
         "fuel at pinned",
         "fuel is one",
-        "1 FUEL ="
+        "1 FUEL =",
+        "Trail benchmark",
+        "rate table"
       ],
       "terms": [
         "1 fuel =",
@@ -707,6 +728,7 @@
         "0 B prompt",
         "never stores prompt",
         "without storing prompt",
+        "without saving prompt text",
         "does not store prompt",
         "never writes prompt",
         "no prompt text",
@@ -812,7 +834,10 @@
         "trail status",
         "trail forecast",
         "trail baseline",
-        "trail turns"
+        "trail turns",
+        "trail accounts",
+        "trail fuel",
+        "trail list"
       ],
       "review": "Test vapor trail sync and vapor trail status against a temporary home. Check supported flags for status, fuel, baseline, and forecast. Keep payer-specific examples explicit about the account and month.",
       "terms": [

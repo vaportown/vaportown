@@ -65,7 +65,7 @@ export function AppPage() {
               </h1>
               <p className="hero-sub">
                 Send a task from the menu bar and follow its session on your Mac.
-                When an agent needs a decision, pick it up on your iPhone.
+                With the iOS companion and Vapor Pro, reply from a paired iPhone.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -320,11 +320,10 @@ export function AppPage() {
               Monitor pools and unblock sessions from iPhone
             </h2>
             <p className="section-lead">
-              Vapor for iOS is free. Sign in with a vapor.town account that
-              has Vapor Pro access, then approve the code at{" "}
-              <code>vapor.town/device</code>. Your phone reaches the selected
-              Mac through its outbound Cloud Relay connection. The app sells
-              nothing and has no in-app purchase.
+              The iOS companion is in testing. If you have access, sign in with
+              Vapor Pro and approve the code at <code>vapor.town/device</code>.
+              Select a paired host to see which sessions need your reply.
+              The host runs the agent and connects to Cloud Relay.
             </p>
           </div>
 

@@ -4,7 +4,7 @@
 import { Link } from "@tanstack/react-router";
 import { Kbd, NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { INSTALL } from "../data/product";
+import { DOWNLOAD, HOST_FIRST_RUN, INSTALL } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 import "../styles/download.css";
 
@@ -19,7 +19,7 @@ const OPTIONS = [
       <>
         Vapor.app (with its <Kbd keys="cmd+o" platform="mac" /> window and Vapor Browser), <code>vapor</code>{" "}
         and <code>vapord</code> for Apple silicon Macs on macOS 14 or later.
-        Developer ID signed, Apple notarized and updated through Sparkle 2.{" "}
+        Developer ID signed, Apple notarized, and updated through Sparkle 2.{" "}
         <a
           href={RELEASES}
           target="_blank"
@@ -50,7 +50,7 @@ const OPTIONS = [
     body: (
       <>
         The agent browser on its own, for Apple silicon Macs on macOS 14 or
-        later. Vapor.app already includes it; install it separately to launch
+        later. Vapor.app includes it. Install it separately to launch
         it from Applications or connect to it over the CLI and MCP.
       </>
     ),
@@ -68,27 +68,14 @@ const OPTIONS = [
   },
 ] as const;
 
-const START = `# macOS
-vapor daemon install
-vapor pool import
-
-# Linux
-nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &
-vapor pool import`;
-
 export function DownloadPage() {
   return (
     <section className="panel t-dark">
       <div className="panel-inner">
         <div className="eyebrow-quiet">macOS and Linux</div>
         <div className="section-head">
-          <h1 className="section-title">
-            Install Vapor and import your signed-in accounts
-          </h1>
-          <p className="section-lead">
-            Choose the Mac app or the CLI. CLI downloads include Trail, which
-            measures the work your Missions do.
-          </p>
+          <h1 className="section-title">{DOWNLOAD.title}</h1>
+          <p className="section-lead">{DOWNLOAD.summary}</p>
         </div>
 
         <div className="install-list">
@@ -112,10 +99,11 @@ export function DownloadPage() {
         <div className="install-list">
           <article className="install-row">
             <div className="install-copy">
-              <h3>Start Vapor and import accounts</h3>
+              <h3>Start Vapor and import sign-ins</h3>
               <p>
-                Imports the accounts you are already signed in to. Dispatch from
-                the menu opens each session as a pane in{" "}
+                Sign in to an agent first. On Linux without a systemd user session,
+                run <code>vapord --state ~/.config/vapor/pool.json</code> in another
+                terminal in place of the service install. Menu dispatch opens a pane in{" "}
                 <a
                   href="https://www.superlogical.com/rex"
                   target="_blank"
@@ -128,7 +116,7 @@ export function DownloadPage() {
               </p>
             </div>
             <CodeBlock
-              code={START}
+              code={HOST_FIRST_RUN}
               lang="bash"
               className="install-cmd"
               copyEventTarget="start"
@@ -156,7 +144,7 @@ export function DownloadPage() {
             <div className="install-copy">
               <h3>Connect another device</h3>
               <p>
-                Link Macs, Linux hosts and Vapor for iOS with{" "}
+                Link Macs and Linux hosts with{" "}
                 <Link to="/pricing" className="sl-link">
                   Vapor Pro
                 </Link>{" "}

@@ -191,21 +191,26 @@ try {
   await assertNoOverflow(page, "Post #1 desktop");
   await checkpoint(page, "03-post-verification.png");
 
-  // 4. Open Post #2 (Rex & in-place handoff), exercise market-map layer filter chips & margin rail.
+  // 4. Open Post #2 (Rex & in-place handoff), exercise decisions, diagrams, and margin notes.
   await page.goto(`${origin}/blog/rex-and-the-layer-above-the-harness`);
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Swapping rate-limited coding agents live in the same terminal pane/,
+      name: /How Vapor changes subscriptions in one terminal pane/,
     })
     .waitFor();
   const rexMap = page.locator("#fig-ecosystem-map");
   await rexMap.waitFor();
   const rexChips = rexMap.locator(".vb-chip");
-  if ((await rexChips.count()) > 1) {
-    await rexChips.nth(1).click();
-    assert.equal(await rexChips.nth(1).getAttribute("aria-pressed"), "true");
+  for (const [index, name] of ["Rex", "OpenCode", "T3 Code", "Paseo", "Vapor"].entries()) {
+    await rexChips.nth(index).click();
+    assert.equal(await rexChips.nth(index).getAttribute("aria-pressed"), "true");
+    assert.equal(await rexMap.locator("h4").innerText(), name);
   }
+  await page.locator("#fig-hourglass-stack").getByRole("button", { name: "Managed pane" }).click();
+  await page.locator("#fig-swap-timeline").getByRole("button", { name: /Recheck/ }).click();
+  assert.match(await page.locator("#fig-swap-timeline h4").innerText(), /Check for new work/);
+  await page.locator("#fig-ecosystem-map").scrollIntoViewIfNeeded();
   await assertDesktopMarginNotes(page, "Post #2 (Rex & Vapor)");
   await assertSyntaxHighlighting(page, "Post #2 (Rex & Vapor)");
   await assertNoOverflow(page, "Post #2 desktop");
@@ -216,7 +221,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Why Chrome breaks when three coding agents browse at once/,
+      name: /How three coding agents can share a browser sign-in/,
     })
     .waitFor();
   const browserMap = page.locator("#fig-agent-browser-market-map");
@@ -248,7 +253,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Claude Code worktrees and Rust: stopping target\/ from eating 1 TB/,
+      name: /Why Rust builds fill the disk in Claude Code worktrees/,
     })
     .waitFor();
   await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
@@ -262,7 +267,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Multi-forge PR shepherd and \/btw messaging for coding agents/,
+      name: /How Vapor watches code reviews across 10 Git forges/,
     })
     .waitFor();
   await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
@@ -281,11 +286,11 @@ try {
     ],
     [
       "rex-and-the-layer-above-the-harness",
-      "# Swapping rate-limited coding agents live in the same terminal pane",
+      "# How Vapor changes subscriptions in one terminal pane",
     ],
     [
       "agent-browsers-and-vapor-browser",
-      "# Why Chrome breaks when three coding agents browse at once",
+      "# How three coding agents can share a browser sign-in",
     ],
     [
       "visual-linting-without-screenshots",
@@ -293,11 +298,11 @@ try {
     ],
     [
       "claude-code-worktree-rust-disk-space",
-      "# Claude Code worktrees and Rust: stopping target/ from eating 1 TB",
+      "# Why Rust builds fill the disk in Claude Code worktrees",
     ],
     [
       "multi-forge-pr-shepherd-and-btw-messaging",
-      "# Multi-forge PR shepherd and /btw messaging for coding agents",
+      "# How Vapor watches code reviews across 10 Git forges",
     ],
   ]) {
     const mdRes = await page.request.get(`${origin}/blog/${slug}.md`);
@@ -317,24 +322,42 @@ try {
   const llmsRes = await page.request.get(`${origin}/llms.txt`);
   assert.equal(llmsRes.status(), 200);
   const llmsText = await llmsRes.text();
-  assert.match(llmsText, /## Engineering Blog/);
+  assert.match(llmsText, /^## Engineering blog$/im);
   assert.ok(llmsText.includes("measuring-ai-subscription-subsidies.md"));
 
-  // Trace the replay from the article to its Markdown twin and product page.
+  // Trace the demo from the article to its Markdown twin and product page.
   const drift = "/blog/documentation-drift";
   await page.goto(origin + drift);
   await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
-  const replay = "cargo run --locked --manifest-path cumulus/Cargo.toml --example replay -- vapor";
-  assert.ok((await page.locator(".vb-prose").innerText()).includes(replay));
-  await assertSyntaxHighlighting(page, "Cumulus replay");
+  assert.match(await page.locator(".vb-prose").innerText(), /brew install vaportown\/tap\/cumulus\s+cumulus demo/);
+  await assertSyntaxHighlighting(page, "Cumulus demo");
   await assertNoOverflow(page, "Cumulus desktop");
   const markdown = await page.request.get(origin + drift + ".md");
   assert.equal(markdown.status(), 200);
-  const article = await markdown.text();
-  assert.ok(article.includes("<!-- claim[land.forges] -->"));
-  assert.ok(article.includes(replay));
+  assert.ok((await markdown.text()).includes("<!-- claim[cli.platforms] -->"));
   assert.ok(rssText.includes(drift));
   assert.ok(llmsText.includes(drift + ".md"));
+
+  const essays = [
+    ["above-the-harness", "/docs/in-place-rotation"],
+    ["cross-platform-rust", "/download"],
+    ["spec-driven-development-tools", "/blog/documentation-drift"],
+    ["agent-tracing-tools", "/tools/agent-cost-calculator"],
+    ["music-sequencer-in-a-url", "/blog/web-audio-sequencer"],
+    ["web-audio-sequencer", "/blog/electronic-music-synthesis"],
+  ];
+  for (const [slug, link] of essays) {
+    const path = `/blog/${slug}`;
+    await page.goto(origin + path);
+    await page.locator(`.vb-prose a[href="${link}"]`).first().waitFor();
+    const title = await page.getByRole("heading", { level: 1 }).innerText();
+    const response = await page.request.get(origin + path + ".md");
+    assert.equal(response.status(), 200);
+    const text = await response.text();
+    assert.ok(text.includes(`# ${title}`) && text.includes(`](${link})`), path);
+    assert.ok(rssText.includes(path) && llmsText.includes(path + ".md"), path);
+    await assertNoOverflow(page, path);
+  }
 
   // 7. The Worker serves the shared 404 page for unknown blog slugs.
   const missing = await page.goto(`${origin}/blog/no-such-essay`);
@@ -358,6 +381,11 @@ try {
   await page.locator('.vb-prose a[href="/cumulus"]').waitFor();
   await assertNoOverflow(page, "Cumulus 320px phone");
 
+  for (const [slug, link] of essays) {
+    await page.goto(`${origin}/blog/${slug}`);
+    await page.locator(`.vb-prose a[href="${link}"]`).first().waitFor();
+    await assertNoOverflow(page, `${slug} 320px phone`);
+  }
   for (const path of [
     "/blog/measuring-ai-subscription-subsidies",
     "/blog/formal-verification-and-testing",
@@ -374,6 +402,22 @@ try {
   await page.goto(`${origin}/blog/measuring-ai-subscription-subsidies`);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await checkpoint(page, "06-blog-phone.png");
+
+  // The reading page must fit its parent even when a wide table scrolls.
+  const reader = await owned.browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 780 } });
+  try {
+    const article = await reader.newPage();
+    await article.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await article.goto(origin + "/blog/above-the-harness");
+    await article.getByRole("heading", { level: 1, name: "Above the harness" }).waitFor();
+    const box = await article.locator(".reading-page").boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= 320, "The panel clips the article without JavaScript.");
+    await article.locator('.reading-page a[href="/docs/in-place-rotation"]').first().click();
+    await article.waitForURL("**/docs/in-place-rotation");
+    await article.locator(".reading-page pre").first().waitFor({ state: "attached" });
+  } finally {
+    await reader.close();
+  }
 
   assert.deepEqual(errors, [], "Uncaught page errors on /blog.");
   console.log(

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useState } from "react";
+import { TRAIL_FEE_EXAMPLE } from "../data/product";
+import { TRAIL_BENCHMARKS, rateTierLabel } from "../data/tools/rates";
 import { Link } from "@tanstack/react-router";
-import { TRAIL_CHECK, TRAIL_MONTH } from "../data/product";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { ThemeContrastCheckerBody } from "../components/tools/ThemeContrastChecker";
@@ -17,7 +18,6 @@ import {
   PQC_ALGORITHM_SPECS,
   ROUTING_TASK_LANES,
   SANDBOX_CAPABILITIES,
-  SUBSCRIPTION_PLAN_TIERS,
   SUBSCRIPTION_POOL_PORTFOLIOS,
   THINKING_EFFORT_LEVELS,
   TOOL_PAGES,
@@ -67,6 +67,9 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
   );
   const [cacheHitPct, setCacheHitPct] = useState<number>(defaultPreset.cacheHitPct);
 
+  const [fee, setFee] = useState(200);
+  const [writePct, setWritePct] = useState(defaultPreset.cacheSeedSharePct);
+
   const estimate = computeAgentCostEstimate({
     modelId,
     activeDaysPerMonth: activeDays,
@@ -74,7 +77,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
     contextTokensPerTurn: contextTokens,
     outputTokensPerTurn: outputTokens,
     cacheHitPct,
-    cacheSeedSharePct: Math.min(3, Math.max(0, 100 - cacheHitPct)),
+    cacheSeedSharePct: writePct,
   });
 
   function applyPreset(id: string) {
@@ -86,6 +89,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
     setContextTokens(found.contextTokensPerTurn);
     setOutputTokens(found.outputTokensPerTurn);
     setCacheHitPct(found.cacheHitPct);
+    setWritePct(found.cacheSeedSharePct);
   }
 
   return (
@@ -196,7 +200,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <span>Average context window per turn</span>
                   <span className="vt-field-val">
                     {Math.round(contextTokens / 1000)}K tokens
-                    {estimate.isLongContext ? ` (${estimate.rateMultiplier}x long-ctx)` : ""}
+                    {estimate.isLongContext ? " (higher rate)" : ""}
                   </span>
                 </label>
                 <input
@@ -245,7 +249,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   id="calc-cache"
                   className="vt-range"
                   type="range"
-                  min={50}
+                  min={0}
                   max={99}
                   step={1}
                   value={cacheHitPct}
@@ -255,15 +259,38 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   }}
                 />
               </div>
+              {estimate.model.cacheWritePerM !== null && (
+                <div className="vt-field">
+                  <label className="vt-field-head" htmlFor="calc-writes">
+                    <span>Cache writes as a share of input</span>
+                    <span className="vt-field-val">{Math.round(estimate.cacheWriteShare * 100)}%</span>
+                  </label>
+                  <input id="calc-writes" type="range" className="vt-range"
+                    min={0} max={100 - cacheHitPct} step={1}
+                    value={Math.min(writePct, 100 - cacheHitPct)}
+                    onChange={(e) => { setPresetId("custom"); setWritePct(Number(e.target.value)); }}
+                  />
+                </div>
+              )}
+              <div className="vt-field">
+                <label className="vt-field-head" htmlFor="calc-fee">
+                  <span>Monthly fee to compare</span>
+                  <span className="vt-field-val">${fee}</span>
+                </label>
+                <input id="calc-fee" type="range" className="vt-range"
+                  min={5} max={500} step={5} value={fee}
+                  onChange={(e) => setFee(Number(e.target.value))}
+                />
+              </div>
             </div>
 
             <div className="vt-card" aria-live="polite">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · API list cost vs. subscription value
+                2 · Estimated API cost
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Monthly API spend ({cacheHitPct}% cached)</div>
+                  <div className="vt-stat-label">Monthly API estimate ({cacheHitPct}% cached)</div>
                   <div className="vt-stat-num">
                     {formatUsd(estimate.monthlyApiCachedUsd, 0)}/mo
                   </div>
@@ -279,49 +306,39 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     {formatUsd(estimate.monthlyApiUncachedUsd, 0)}/mo
                   </div>
                   <div className="vt-stat-sub">
-                    Prompt caching saves {formatUsd(estimate.monthlyCacheSavingsUsd, 0)}/mo
+                    {formatUsd(Math.abs(estimate.monthlyCacheSavingsUsd), 0)}/mo {estimate.monthlyCacheSavingsUsd < 0 ? "less" : "more"} without caching
                   </div>
                 </div>
 
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Per-turn cost spread</div>
+                  <div className="vt-stat-label">Per turn at this mix</div>
                   <div className="vt-stat-num">
-                    {formatUsd(estimate.warmTurnUsd, 2)} warm
+                    {formatUsd(estimate.blendedTurnUsd, 3)}
                   </div>
                   <div className="vt-stat-sub">
-                    {formatUsd(estimate.coldTurnUsd, 2)} cold ·{" "}
-                    {formatUsd(estimate.seedTurnUsd, 2)} 5m cache seed
+                    {formatUsd(estimate.warmTurnUsd, 3)} all reads · {formatUsd(estimate.coldTurnUsd, 3)} all fresh
                   </div>
                 </div>
-
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Value on one $200 plan</div>
+                  <div className="vt-stat-label">Compared with ${fee}/month</div>
                   <div className="vt-stat-num">
-                    {estimate.realizedMultipleOn200Plan.toFixed(1)}x fee
+                    {(estimate.monthlyApiCachedUsd / fee).toFixed(2)}× fee
                   </div>
-                  <div className="vt-stat-sub">
-                    {estimate.estimatedSubscriptionsNeeded === 1
-                      ? `Fits inside 1 ${estimate.recommendedSinglePlan.planName} ($${estimate.recommendedSinglePlan.monthlyFeeUsd}/mo) ceiling`
-                      : `Needs ~${estimate.estimatedSubscriptionsNeeded} pooled $200 subscriptions in Vapor`}
-                  </div>
+                  <div className="vt-stat-sub">At the selected workload</div>
                 </div>
               </div>
 
               <p className="ps-note" style={{ marginTop: 0, marginBottom: 14 }}>
-                <strong>Routing takeaway:</strong> At{" "}
-                {estimate.totalInputTokensM.toFixed(0)}M input and{" "}
-                {estimate.totalOutputTokensM.toFixed(1)}M output tokens/month,{" "}
-                {estimate.monthlyApiCachedUsd <= 220
-                  ? "a $20 Pro/Plus tier or pay-as-you-go API key covers most days, while a $100 Max 5x tier eliminates 5-hour stalls."
-                  : estimate.estimatedSubscriptionsNeeded === 1
-                    ? `a single $${estimate.recommendedSinglePlan.monthlyFeeUsd}/mo ${estimate.recommendedSinglePlan.planName} subscription delivers ${formatUsd(estimate.monthlyApiCachedUsd, 0)} of API tokens without overage billing.`
-                    : `one $200 subscription will hit 5-hour or weekly quota walls mid-sprint. Pooling ${estimate.estimatedSubscriptionsNeeded} subscriptions in Vapor (${formatUsd(estimate.estimatedSubscriptionsNeeded * 200, 0)}/mo) still costs ${formatUsd(Math.max(0, estimate.monthlyApiCachedUsd - estimate.estimatedSubscriptionsNeeded * 200), 0)}/mo less than raw API billing.`}
+                The estimate counts {estimate.totalInputTokensM.toFixed(1)}M input and{" "}
+                {estimate.totalOutputTokensM.toFixed(1)}M output tokens per month.
+                {estimate.model.cacheWritePerM === null && " The reference lists no write price, so the estimate treats uncached input as fresh."}{" "}
+                A plan can run out of quota before you finish this work.{" "}
+                <a href="/blog/claude-code-pricing-and-real-session-costs">Check the calculation</a>.
               </p>
-
               <CodeBlock
-                title="Estimate local token costs for this UTC month with the Vapor CLI"
+                title="Compare one month of recorded usage in Vapor Trail"
                 lang="bash"
-                code={`${TRAIL_CHECK}\n${TRAIL_MONTH}`}
+                code={TRAIL_FEE_EXAMPLE}
               />
 
               <div
@@ -335,7 +352,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   GitHub profile README SVG scorecard
                 </div>
                 <img
-                  src={`/api/trail/badge.svg?spend=${Math.round(estimate.monthlyApiCachedUsd)}&fee=${estimate.recommendedSinglePlan.monthlyFeeUsd}&cache=${cacheHitPct.toFixed(1)}&window=30d`}
+                  src={`/api/trail/badge.svg?spend=${Math.round(estimate.monthlyApiCachedUsd)}&fee=${fee}&cache=${cacheHitPct.toFixed(1)}&window=30d`}
                   alt="Vapor Trail coding agent token economics SVG scorecard"
                   width={520}
                   height={148}
@@ -344,7 +361,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <CodeBlock
                   title="Paste into your GitHub profile README.md (or generate locally with trail badge --markdown)"
                   lang="markdown"
-                  code={`[![Vapor Trail coding agent token scorecard](https://vapor.town/api/trail/badge.svg?spend=${Math.round(estimate.monthlyApiCachedUsd)}&fee=${estimate.recommendedSinglePlan.monthlyFeeUsd}&cache=${cacheHitPct.toFixed(1)}&window=30d)](https://vapor.town/tools/agent-cost-calculator)`}
+                  code={`[![Vapor Trail coding agent token scorecard](https://vapor.town/api/trail/badge.svg?spend=${Math.round(estimate.monthlyApiCachedUsd)}&fee=${fee}&cache=${cacheHitPct.toFixed(1)}&window=30d)](https://vapor.town/tools/agent-cost-calculator)`}
                 />
               </div>
             </div>
@@ -354,16 +371,15 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
       <section className="panel t-light" id="subscription-ceilings">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Subscription reference · Dec 2026</div>
+          <div className="eyebrow-quiet">Subscription study · December 3, 2026</div>
           <div className="section-head">
             <h2 className="section-title">
-              Claude Code, Codex CLI, and Antigravity plan ceilings compared
+              How the same plan compares across models
             </h2>
             <p className="section-lead">
-              Flat-rate subscriptions meter usage behind 5-hour and weekly
-              percentage bars rather than showing dollars. Below are the
-              published fees, supported CLIs, and measured monthly API-equivalent
-              ceilings.
+              The <a href="https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/benchmarks.json">Trail benchmark</a>{" "}
+              projects a month at full use of the limits measured in the study.
+              Your workload and quota can differ.
             </p>
           </div>
           <div className="doc-table-wrap">
@@ -371,26 +387,18 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <thead>
                 <tr>
                   <th>Plan</th>
-                  <th>Vendor</th>
-                  <th>Fee</th>
-                  <th>Harnesses</th>
-                  <th>API ceiling</th>
-                  <th>Quota window rules</th>
+                  <th>Model</th>
+                  <th>Monthly fee in study</th>
+                  <th>Estimated monthly API value</th>
                 </tr>
               </thead>
               <tbody>
-                {SUBSCRIPTION_PLAN_TIERS.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <strong>{p.planName}</strong>
-                    </td>
-                    <td data-label="Vendor">{p.vendor}</td>
-                    <td data-label="Fee">${p.monthlyFeeUsd}/mo</td>
-                    <td data-label="Harnesses">{p.harnesses}</td>
-                    <td data-label="API ceiling">
-                      ~{formatUsd(p.estimatedMonthlyApiCeilingUsd, 0)}/mo
-                    </td>
-                    <td data-label="Quota window rules">{p.quotaStructure}</td>
+                {TRAIL_BENCHMARKS.map((row) => (
+                  <tr key={row.model}>
+                    <td>{row.plan}</td>
+                    <td data-label="Model">{row.model}</td>
+                    <td data-label="Monthly fee in study">{formatUsd(row.fee, 0)}</td>
+                    <td data-label="Estimated monthly API value">{formatUsd(row.api, 0)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -404,12 +412,12 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
           <div className="eyebrow-quiet">models.dev/2026-12-06/standard-text-v1</div>
           <div className="section-head">
             <h2 className="section-title">
-              Four-bucket cache-tier API rates per 1M tokens
+              Text API rates per million tokens
             </h2>
             <p className="section-lead">
-              Summing input plus output tokens without separating cache reads
-              from fresh input misstates coding-agent API bills by up to an order
-              of magnitude.
+              These <a href="https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json">Trail reference rates</a>{" "}
+              apply to separate categories of tokens. The calculator treats cache
+              writes as fresh input when the snapshot omits a write price.
             </p>
           </div>
           <div className="doc-table-wrap">
@@ -420,7 +428,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <th>Harness</th>
                   <th>Fresh input</th>
                   <th>Cache read</th>
-                  <th>5m cache write</th>
+                  <th>Cache write</th>
                   <th>Output</th>
                   <th>Long-context rule</th>
                 </tr>
@@ -434,11 +442,10 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     <td data-label="Harness">{m.harness}</td>
                     <td data-label="Fresh input">${m.freshInputPerM.toFixed(2)}</td>
                     <td data-label="Cache read">${m.cacheReadPerM.toFixed(2)}</td>
-                    <td data-label="5m cache write">${m.cacheWritePerM.toFixed(2)}</td>
+                    <td data-label="Cache write">{m.cacheWritePerM === null ? "Unlisted" : formatUsd(m.cacheWritePerM, 2)}</td>
                     <td data-label="Output">${m.outputPerM.toFixed(2)}</td>
                     <td data-label="Long-context rule">
-                      &gt;{Math.round(m.longContextThresholdTokens / 1000)}K (
-                      {m.longContextMultiplier}x)
+                      {rateTierLabel(m)}
                     </td>
                   </tr>
                 ))}
@@ -697,7 +704,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
   const [parallelPanes, setParallelPanes] = useState<number>(3);
   const [activeHours, setActiveHours] = useState<number>(8);
   const [turnsPerPaneHour, setTurnsPerPaneHour] = useState<number>(25);
-  const [claimResets, setClaimResets] = useState<boolean>(true);
+  const [claimResets, setClaimResets] = useState<boolean>(false);
 
   const est = computeSubscriptionPoolEstimate({
     portfolioId,
@@ -809,11 +816,10 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                   onChange={(e) => setClaimResets(e.target.checked)}
                 />
                 <span>
-                  <strong>Auto-claim banked 5-hour resets in Vapor</strong>
+                  <strong>Model an extra allowance for eligible Claude plans</strong>
                   <br />
                   <span style={{ color: "var(--ink-dark-muted)" }}>
-                    Adds eligible Claude free-reset bursts via{" "}
-                    <code>vapor pool claim-reset</code>
+                    Assume 140 extra turns and $310 of API value per eligible subscription. This choice leaves your subscriptions unchanged.
                   </span>
                 </span>
               </label>
@@ -821,7 +827,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
 
             <div className="vt-card" aria-live="polite">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · 5-hour burst headroom &amp; monthly API multiple
+                2 · Five-hour coverage and monthly cost
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
@@ -834,13 +840,13 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                 </div>
 
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Realized plan multiple</div>
+                  <div className="vt-stat-label">Estimated API value divided by fee</div>
                   <div className="vt-stat-num">
                     {est.realizedSubsidyMultiple.toFixed(1)}x
                   </div>
                   <div className="vt-stat-sub">
                     {formatUsd(est.portfolio.monthlyFeeUsd)}/mo fee · up to{" "}
-                    {formatUsd(est.effectiveMonthlyCeilingUsd)} API ceiling
+                    {formatUsd(est.effectiveMonthlyCeilingUsd)} assumed maximum
                   </div>
                 </div>
               </div>
@@ -852,8 +858,8 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                   </span>
                   <strong>
                     {est.fitsFiveHourBurst
-                      ? "Covers peak 5-hour multi-pane burst"
-                      : "5-hour rolling bar saturates under peak burst"}
+                      ? "The example covers the busiest five hours"
+                      : "The example runs out of turns"}
                   </strong>
                   <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
                     {est.portfolio.summary}
@@ -867,7 +873,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                   <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
                     Harnesses: {est.portfolio.harnesses}. Monthly demand:{" "}
                     {est.monthlyTurnDemand.toLocaleString("en-US")} turns (~
-                    {formatUsd(est.estimatedMonthlyApiDemandUsd)} warm API list value).
+                    {formatUsd(est.estimatedMonthlyApiDemandUsd)} estimated API cost).
                   </div>
                 </li>
               </ul>
@@ -1292,7 +1298,7 @@ export function ToolsIndexPage() {
             </h1>
             <p className="section-lead">
               Model real four-bucket cache pricing across Claude Code, Codex CLI,
-              and Antigravity, compare $20 to $200 subscription ceilings, and
+              and Antigravity, compare sample subscription costs, and
               quantify MCP tool-schema overhead before it burns your 5-hour bar.
             </p>
           </div>
@@ -1853,7 +1859,7 @@ function ContextCompactionSimulatorBody({
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="ctx-model">
-                  <span>Model &amp; long-context cliff</span>
+                  <span>Model and context pricing</span>
                 </label>
                 <select
                   id="ctx-model"
@@ -1863,8 +1869,7 @@ function ContextCompactionSimulatorBody({
                 >
                   {AGENT_RATE_MODELS.map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.label} (&gt;
-                      {Math.round(m.longContextThresholdTokens / 1000)}K 2x)
+                      {m.label} · {m.tier ? "tiered" : "one rate"}
                     </option>
                   ))}
                 </select>
@@ -1970,7 +1975,7 @@ function ContextCompactionSimulatorBody({
 
             <div className="vt-card" aria-live="polite">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Context cliff turn &amp; session API cost
+                2 · Context size and estimated session cost
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
@@ -1989,9 +1994,7 @@ function ContextCompactionSimulatorBody({
                     {Math.round(sim.peakContextTokens / 1000)}K tok
                   </div>
                   <div className="vt-stat-sub">
-                    {sim.turnsOverCliff} turn(s) over{" "}
-                    {Math.round(sim.model.longContextThresholdTokens / 1000)}K
-                    cliff
+                    {sim.model.tier ? `${sim.turnsOverCliff} turns at the higher price` : "One price tier in this snapshot"}
                   </div>
                 </div>
               </div>
@@ -2003,18 +2006,14 @@ function ContextCompactionSimulatorBody({
                   </span>
                   <strong>
                     {sim.cliffTurnUnbounded === null
-                      ? "Unbounded thread stays under the 2x cliff"
-                      : `Unbounded thread crosses ${Math.round(sim.model.longContextThresholdTokens / 1000)}K on turn ${sim.cliffTurnUnbounded}`}
+                      ? "The simulation uses the same rates throughout."
+                      : `Without compaction, prices change on turn ${sim.cliffTurnUnbounded}.`}
                   </strong>
-                  <div style={{ marginTop: 4, color: "var(--ink-dark-muted)" }}>
-                    Selected strategy ran {sim.compactCount} /compact
-                    checkpoint(s) across {sessionTurns} turns.
-                  </div>
                 </li>
               </ul>
 
               <CodeBlock
-                title="Checkpoint before 200K cliff"
+                title="Save decisions before compacting"
                 lang="bash"
                 code={`# Inside Claude Code or Antigravity (~150K tok):
 /compact Keep branch plan and failing tests.

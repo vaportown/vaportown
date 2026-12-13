@@ -115,7 +115,7 @@ export function CumulusPage() {
           ))}
           <div className="cta-row">
             <a className="btn" href={REPOS.cumulus + "#readme"}>Read the guide</a>
-            <a className="sl-link" href="/blog/documentation-drift">Read the GitLab example</a>
+            <a className="sl-link" href="/blog/documentation-drift">Review a sample release</a>
             <a className="sl-link" href="/developers">All developer tools</a>
           </div>
         </div>

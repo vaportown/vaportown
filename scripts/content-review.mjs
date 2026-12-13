@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, 
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "parse5";
 import { SaxesParser } from "saxes";
-import { verifyExamples, verifyHandoffPassage, verifyTrailPassage } from "./content-examples.mjs";
+import { verifyExamples, verifyHandoffPassage, verifyTrailExamples, verifyTrailPassage } from "./content-examples.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 export const sourceRepos = {
@@ -258,6 +258,7 @@ export function review(binary, repos) {
   const bindings = Object.entries(repos).flatMap(([name, dir]) => ["--repo", name + "=" + dir]);
   run(root, "check", "--summary", ...bindings);
   verifyExamples(build, run, repos.cumulus);
+  verifyTrailExamples(build, repos.trail);
   const temp = mkdtempSync(join(dist, "cumulus-"));
   try {
     const config = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8"));

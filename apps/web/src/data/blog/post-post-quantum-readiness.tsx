@@ -42,9 +42,9 @@ cargo test -p vapor-tls
 # 3. Verify hybrid Ed25519 + ML-DSA-65 release manifest & plugin verification
 cargo test -p vapor-update -p vapor-store -- manifest plugins`;
 
-const MARKDOWN_BODY = `Post-quantum cryptography has an engineering signal-to-noise problem. Half the internet treats it like a compliance checkbox to defer until 2030; the other half writes panicked migration checklists that tell you to rip out AES-256-GCM and SHA-256 tomorrow morning.
+const MARKDOWN_BODY = `A stored backup and a signed software update have different lifetimes. Someone could keep a copy of encrypted data for years. A client may need to verify an update long after its signing key changes.
 
-Neither helps a real engineering team shipping Rust daemons, Apple native apps, and Cloudflare Workers. When we audited all 11 repositories across the Vapor ecosystem to make every Vapor project post-quantum ready, the exercise paid off immediately: not because we rewrote working symmetric encryption, but because a real Cryptographic Bill of Materials (CBOM) caught three subtle, load-bearing gaps before they turned into painful post-launch migrations.
+We traced how Vapor’s Rust services, Apple clients, and Cloudflare Workers use cryptography. For each use, we recorded what it protects and which readers would have to accept a new format.
 
 ## Start with the threat model, not an algorithm checklist
 
@@ -115,7 +115,7 @@ Use our interactive [Post-Quantum Wire-Budget & Readiness Calculator](/tools/pos
 export const POST_POST_QUANTUM_READINESS: BlogPostDocument = {
   slug: "post-quantum-readiness",
   title: "Post-quantum readiness across a Rust, Swift, and Cloudflare stack",
-  dek: "Why AES-256-GCM stayed untouched, how rustls with ring misses X25519MLKEM768 behind Cloudflare, and the 512-byte E2EE cap we caught early.",
+  dek: "Trace how a Rust service, an Apple client, and a Cloudflare Worker exchange keys. See which message sizes constrain a change in cryptography.",
   category: "Security engineering",
   publishedAt: "2026-12-09",
   readingMinutes: 11,
@@ -153,20 +153,8 @@ export const POST_POST_QUANTUM_READINESS: BlogPostDocument = {
           </MarginNote>
         }
       >
-        <p>
-          Post-quantum cryptography has an engineering signal-to-noise problem.
-          Half the industry treats it like a compliance checkbox to defer until
-          2030; the other half writes panicked checklists telling you to rewrite
-          working <code>AES-256-GCM</code> and <code>SHA-256</code> code
-          tomorrow morning. Neither helps a team shipping Rust daemons, Apple
-          native apps, and Cloudflare Workers.
-        </p>
-        <p>
-          When we audited all 11 repositories across the Vapor ecosystem, a real
-          Cryptographic Bill of Materials (CBOM) caught three load-bearing gaps
-          before they ossified into production wire formats, and confirmed that
-          most of our local at-rest cryptography needed zero changes at all.
-        </p>
+        <p>A stored backup and a signed software update have different lifetimes. Someone could keep a copy of encrypted data for years. A client may need to verify an update long after its signing key changes.</p>
+      <p>We traced how Vapor’s Rust services, Apple clients, and Cloudflare Workers use cryptography. For each use, we recorded what it protects and which readers would have to accept a new format.</p>
       </ProseWithNote>
 
       <SectionHeading id="threat-model">

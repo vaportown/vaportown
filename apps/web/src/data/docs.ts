@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
-import { HANDOFF_DESCRIPTION, HANDOFF_SUMMARY, INSTALL, MAC_HOST_SETUP, ROTATION_CHECK, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_MONTH } from "./product";
-import { PORTAL_PATH } from "./enterprise";
+import { INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
 
@@ -17,55 +17,49 @@ export const DOC_PAGES: readonly DocPage[] = [
     eyebrow: "Quickstart tutorial",
     title: "Getting started with Vapor",
     description:
-      "Install Vapor for Mac or the Linux CLI, import your Claude Code, Codex, and Antigravity accounts, and launch an agent that rotates at a limit.",
+      "Install Vapor on a Mac or Linux host, import your coding agent sign-ins, and start your first session from the terminal.",
     sections: [
       {
         id: "what-vapor-does",
         heading: "What Vapor does",
         paragraphs: [
-          "Vapor is a free macOS app and cross-platform CLI for running Claude Code, Codex, and Antigravity across multiple subscriptions. Everything you and your agents produce lives in one browsable archive called your Field (read the full philosophy at /vision).",
+          "Run Claude Code, Codex, or Antigravity from a terminal on a Mac or Linux host. Vapor checks the quota available on your subscriptions before it starts the agent. With a second eligible subscription, you can continue a Claude Code or Codex review after a limit.",
         ],
         diagram: {
           title: "How Vapor works",
           chart: "how-vapor-works",
         },
         bullets: [
-          "Starts each agent on an eligible account with room for more work.",
+          "Chooses a subscription with enough remaining quota to start.",
           "Keeps a project brief, goals, and a fuel allowance between sessions with Missions.",
           `When Claude Code or Codex reaches a usage limit, Vapor can switch harnesses in the same terminal pane. ${HANDOFF_SUMMARY}`,
-          "Redeems banked Codex resets automatically and claims eligible Claude resets in one click.",
-          "Dispatches tasks from anywhere on macOS via the ⌘⇧V menu bar popover or the ⌘O desktop window.",
-          "Bundles Vapor Browser so concurrent agents share named web sign-ins apart from your personal Safari and Chrome.",
+          "Checks for banked Codex resets and supports an optional Mac helper for eligible Claude resets.",
+          "Uses Rex for dispatch from the Mac menu bar (⌘⇧V) or session window (⌘O).",
+          "Includes Vapor Browser with the Mac app for sharing a named web sign-in across agents.",
         ],
         callout:
-          "Each subscription authenticates through its vendor CLI and keeps credentials in its own folder or Keychain. Vapor runs no proxy and needs no local account.",
+          "Each subscription authenticates through its vendor CLI and keeps credentials in its own folder or Keychain. You can use Vapor locally without signing up or configuring a proxy.",
       },
       {
         id: "quickstart",
         heading: "Install Vapor and open a session",
         paragraphs: [
-          "On an Apple silicon Mac (macOS 14+), run three commands to install Vapor, import your existing sign-ins, and launch an agent.",
+          "On an Apple silicon Mac running macOS 14 or later, sign in to Claude Code first. Start the host and check that Vapor found the sign-in before opening a session.",
         ],
         codeBlocks: [
           {
             title: "quickstart.sh",
             lang: "bash",
-            code: `# 1. Install Vapor.app, vapor, and vapord
-${INSTALL.mac}
+            code: `${MAC_HOST_SETUP}
 
-# 2. Start the background daemon and import signed-in accounts
-vapor daemon install && vapor pool import
-# -> Imported claude:default -> ~/.claude
-# -> Imported codex:default -> ~/.codex
-
-# 3. Launch an agent on your least-used account
+# Start a session after you see a Claude Code sign-in.
 vapor claude`,
           },
         ],
         bullets: [
           "Run `vapor` with no arguments to open the full-screen terminal UI showing 5-hour and weekly meters.",
           "Press ⌘⇧V to toggle the menu bar popover, or press ⌘O to open the full desktop session window.",
-          "Run `vapor doctor` to verify `vapord`, Rex connectivity, Vapor Browser, and account sign-ins.",
+          "Run `vapor doctor` to verify `vapord`, Rex connectivity, Vapor Browser, and your sign-ins.",
         ],
       },
       {
@@ -79,18 +73,19 @@ vapor claude`,
             title: "install-linux.sh",
             lang: "bash",
             code: `${INSTALL.cli}
+${LOCAL_BIN_PATH}
 nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &
-vapor pool import`,
+vapor harness import`,
           },
           {
             title: "install-cargo.sh",
             lang: "bash",
             code: `${INSTALL.cargo}
-vapor pool import`,
+vapor harness import`,
           },
         ],
         bullets: [
-          "Without `vapord` running, `vapor claude` still rotates accounts from ~/.config/vapor/pool.json, while usage probes and plugins stay off.",
+          "With `vapord` stopped, `vapor claude` can use the subscriptions in `~/.config/vapor/pool.json`. Usage probes and plugins need the daemon.",
           "Vapor approves the startup folder prompt strictly for the launch directory. Disable it with `--no-auto-approve` or `VAPOR_AUTO_APPROVE=0`.",
           "Vapor retries turns interrupted by transient API errors until you type. Disable retries with `--no-auto-continue` or `VAPOR_AUTO_CONTINUE=0`.",
         ],
@@ -99,7 +94,7 @@ vapor pool import`,
         id: "second-account",
         heading: "Add a second subscription",
         paragraphs: [
-          "Vapor rotates sessions once two or more subscriptions are registered. Click Add account in Vapor.app, or sign in inside a dedicated folder from a terminal.",
+          "A handoff needs another eligible subscription. Click Add account in Vapor.app, or sign in inside a dedicated folder from a terminal.",
         ],
         codeBlocks: [
           {
@@ -109,9 +104,9 @@ vapor pool import`,
 CLAUDE_CONFIG_DIR=~/.config/vapor/profiles/claude/work claude   # run /login
 
 # 2. Register the directory in Vapor's pool
-vapor pool add --id claude:work --provider claude --label work \\
+vapor harness add --id claude:work --provider claude --label work \\
   --config-dir ~/.config/vapor/profiles/claude/work
-vapor pool ls`,
+vapor harness ls`,
           },
         ],
       },
@@ -150,7 +145,7 @@ vapor pool ls`,
         id: "non-root-install",
         heading: "1. Install native binaries under ~/.local/bin (no sudo npm)",
         paragraphs: [
-          "Avoid `sudo npm install -g`, which writes root-owned files into /usr/local and breaks self-updaters. Install Claude Code's native binary installer, point npm's global prefix at ~/.local for OpenAI Codex CLI, and add `~/.local/bin` to your shell PATH on macOS (Apple silicon) or Linux (x86_64 and ARM64).",
+          "Install each coding agent on the machine where it will run. Sign in through its own CLI and check that it opens from your terminal before importing the sign-in into Vapor.",
         ],
         codeBlocks: [
           {
@@ -234,7 +229,7 @@ vapor harness status`,
         id: "start",
         heading: "Start with a standing brief",
         paragraphs: [
-          "A Mission gives an agent a project to look after. A pass is one working session. It can finish a goal, leave it open, or identify the next one. The Mission stays open until you end it.",
+          "A Mission keeps a project brief for an agent that returns to the same work. Each visit is a pass. Set a fuel allowance and choose what should bring the agent back.",
           "For example, ask an agent to keep a synthesizer’s beginner guide in step with its presets. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
           "This walkthrough uses Vapor 0.7.4 on the Mac or Linux host that holds the project. The download includes the CLI, daemon, and Trail 0.1.3. A host on this version can show when an answered Mission is waiting for fuel.",
           "If this host already runs Vapor 0.7.4 or later, keep your installed version and service and go straight to project setup. On a fresh host, install the walkthrough version and choose the startup command for your operating system. The Linux example runs in the foreground, so use a second terminal for the remaining commands. Make Rex available to open sessions, then run setup from the project directory.",
@@ -245,7 +240,7 @@ vapor harness status`,
           { title: "Fresh host: install the walkthrough version", lang: "bash", code: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh" },
           { title: "macOS: start a new host with a LaunchAgent", lang: "bash", code: "vapor daemon install" },
           { title: "Linux: start a new host in the foreground", lang: "bash", code: 'vapord --state "$HOME/.config/vapor/pool.json"' },
-          { title: "Set up a Mission in your project", lang: "bash", code: `vapor pool import
+          { title: "Set up a Mission in your project", lang: "bash", code: `vapor harness import
 vapor doctor
 vapor mission setup
 vapor mission list` },
@@ -291,7 +286,7 @@ vapor mission list` },
         heading: "Use spare capacity before a reset",
         paragraphs: [
           "A Mission can wait for subscription capacity that would otherwise expire. For example, let an agent check the guide in the last hour before a reset, while keeping 30 fuel’s worth of capacity for your own work.",
-          "The Mission still needs enough fuel for its pass. Vapor checks the account’s latest verified usage, Trail’s forecast for the exact model, and the reserve you asked it to protect. If the model has no reference price or the account’s usage is too old to forecast, the Mission waits.",
+          "The Mission still needs enough fuel for its pass. Vapor checks the subscription’s latest usage reading, Trail’s forecast for the exact model, and the reserve you asked it to protect. If the model has no reference price or the account’s usage is too old to forecast, the Mission waits.",
         ],
         terminal: { title: "Protect a reserve for interactive work", commands: [
           'vapor mission create guide-check "Check that the beginner guide still matches the presets." --every 3600 --class routine --estimate 20 --spare-reserve 30 --within-reset 3600',
@@ -302,7 +297,7 @@ vapor mission list` },
         heading: "Choose models for the work",
         paragraphs: [
           "Work that depends on taste, such as writing, visual design, or music, has its own preference list. Complex reasoning and routine tasks have separate lists. Vapor chooses the newest compatible model it can verify in the first available family and requests its highest supported effort.",
-          "Use routing setup to discuss your preferences, then preview the choices against the accounts on this host. The preferences live in your user configuration. Automatic dispatch uses them too. An explicit provider choice takes precedence for ordinary tasks. A Mission can change work class at a checkpoint.",
+          "Use routing setup to discuss your preferences, then preview the choices against the subscriptions on this host. The preferences live in your user configuration. Automatic dispatch uses them too. An explicit provider choice takes precedence for ordinary tasks. A Mission can change work class at a checkpoint.",
         ],
         bullets: [
           "Taste work tries Fable, Opus, Astra, Carbon, Sol, then Neon.",
@@ -317,7 +312,7 @@ vapor mission list` },
         paragraphs: [
           "Use the ID from mission list to see the brief, fuel balance, and last result. Pass history shows the work already admitted. Pause holds future passes while an active pass finishes. Resume to continue, or end the Mission when the project no longer needs attention.",
           "In Vapor for Mac 0.12.0 or later, open Sessions and choose Missions. Select your project’s Mission to see when it will return, edit its brief, grant fuel, or answer a Forum question. To reuse the answer in other sessions, select Keep as project decision before you choose Send answer.",
-          "On iPhone, sign in to Vapor for iOS and pair it with the host through Vapor Pro. Open Tasks, then Missions, to read a pass or send your answer to that host.",
+          "If you have access to the iOS companion, pair it with the host through Vapor Pro. Open Tasks, then Missions, to read a pass or send a reply.",
         ],
         markdown: "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest)",
         terminal: { title: "Review and pause an example Mission", commands: ["vapor mission show synth-guide", "vapor mission passes synth-guide", "vapor mission pause synth-guide"] },
@@ -339,7 +334,7 @@ vapor mission list` },
         id: "install-app",
         heading: "Install and launch",
         paragraphs: [
-          "Vapor.app runs on Apple silicon Macs with macOS 14 or later. It is Developer ID signed, Apple notarized, and updated via Sparkle 2.",
+          "On an Apple silicon Mac running macOS 14 or later, start a session from the menu bar and open the session window to follow it. You can answer a question there while other sessions keep working.",
           "The installer places Vapor.app in /Applications and installs both `vapor` and `vapord` into ~/.local/bin.",
         ],
         terminal: {
@@ -383,7 +378,7 @@ vapor mission list` },
         ],
         bullets: [
           "For example, @api fix the flaky sync test starts a session in the api project.",
-          "Pane dispatch requires Rex and vapord. Without Rex, subscription meters, account management, and reset claiming continue to work.",
+          "Pane dispatch requires Rex and vapord. Without Rex, subscription meters, sign-in management, and reset claims continue to work.",
           "Needs you lists agents blocked on a permission, question, sign-in, or error first and updates the menu bar badge.",
           "Paste or drag files, folders, and images into the composer (or click the paperclip) to pass their local paths.",
           "Sessions started manually in a shell with `vapor claude` or `vapor codex` appear in the same list.",
@@ -393,7 +388,7 @@ vapor mission list` },
         id: "accounts",
         heading: "Subscription meters and actions",
         paragraphs: [
-          "Each account row displays 5-hour and weekly usage alongside active session counts, queried directly from Claude Code, Codex, and Antigravity.",
+          "Each row shows active sessions and the usage windows reported by that provider.",
         ],
         table: {
           headers: ["Indicator", "Meaning"],
@@ -445,7 +440,7 @@ vapor mission list` },
         id: "why",
         heading: "Why isolate agent browsing",
         paragraphs: [
-          "Agents inspect staging previews, read cloud dashboards, and test UI flows. Attaching to your personal Chrome exposes mail, banking, and production cookies.",
+          "Use a named browser profile when an agent needs to inspect a staging site behind a sign-in. You can complete the sign-in yourself and let the agent continue in that profile.",
           "Per-agent Chromium folders force repeat sign-ins and lock to one process. Vapor Browser shares named profiles (backed by macOS WebKit) across all your agents.",
         ],
         diagram: {
@@ -464,6 +459,7 @@ vapor mission list` },
           title: "Apple silicon, macOS 14+",
           commands: [
             INSTALL.browser,
+            LOCAL_BIN_PATH,
             "vapor-browser service install   # run daemon on 127.0.0.1:7846",
             "vapor-browser health",
           ],
@@ -598,113 +594,38 @@ vapor-browser run tab_1 check-staging`,
     eyebrow: "Pricing & quota reference",
     title: "Claude Code, Codex, and Antigravity pricing, plans, and quota limits",
     description:
-      "Compare Claude Code, Codex CLI, and Antigravity $20, $100, and $200 subscriptions against cache-tier API pricing and 5-hour or weekly limits.",
+      "Estimate what your coding sessions would cost at API rates. Compare the result with your subscription and check which quota stops work.",
     sections: [
       {
         id: "plans-compared",
-        heading: "Flat-rate subscriptions versus API billing",
-        paragraphs: [
-          "Claude Code, OpenAI Codex CLI, and Google Antigravity each run on either flat-rate monthly subscriptions ($20 to $200/month) or pay-as-you-go API keys.",
-          "Because agentic coding re-sends 80,000 to 180,000 tokens of repository context on every turn, flat-rate subscriptions subsidize heavy terminal loops by 12x to 58x compared with raw API list rates, while enforcing rolling 5-hour and weekly quota bars.",
-        ],
+        heading: "What did the subscription cover?",
+        paragraphs: [],
+        markdown: "Compare a month of work with the fee you paid. Use the same dates, payer, and models on both sides. A subscription buys access within the provider’s limits. The cost of the same tokens at API rates is an estimate.\n\nThe December 3, 2026 [SemiAnalysis study](https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x) modeled a full month at the limits it measured for coding work. The [Vapor Trail benchmark](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/benchmarks.json) lists a separate scenario for each model. The Fable case includes a 50% weekly share cap. Read one row at a time. You cannot add the two results for the same plan.",
         table: {
-          headers: [
-            "Plan",
-            "Monthly fee",
-            "Supported CLI",
-            "Measured API ceiling",
-            "Quota window behavior",
-          ],
-          rows: [
-            [
-              "Claude Pro",
-              "$20/mo",
-              "claude",
-              "~$240/mo",
-              "Rolling 5-hour bar + weekly cap shared with Claude web and desktop",
-            ],
-            [
-              "Claude Max (5x)",
-              "$100/mo",
-              "claude",
-              "~$2,900/mo",
-              "5x Pro 5-hour capacity + separate model-weighted weekly cap",
-            ],
-            [
-              "Claude Max (20x) / Ultra",
-              "$200/mo",
-              "claude",
-              "$11,726 Opus 5.5 / $2,460 Fable 5.2",
-              "Separate weekly sub-cap on high-throughput Fable/Sonnet tiers",
-            ],
-            [
-              "ChatGPT Plus",
-              "$20/mo",
-              "codex",
-              "~$260/mo",
-              "Shared 5-hour and weekly bar across web, mobile, and Codex CLI",
-            ],
-            [
-              "ChatGPT Pro 200",
-              "$200/mo",
-              "codex",
-              "$4,484 Sol / $3,538 Astra",
-              "Supports banked quota reset claims over codex app-server JSON-RPC",
-            ],
-            [
-              "Google AI Pro",
-              "$20/mo",
-              "agy / gemini",
-              "~$310/mo",
-              "Rolling request and token allowance across Gemini CLI and IDE",
-            ],
-            [
-              "Google AI Ultra 20x",
-              "$200/mo",
-              "agy / gemini",
-              "$10,436 Neon / $3,477 Carbon",
-              "Independent quota lanes across fast Neon and frontier Carbon tiers",
-            ],
-          ],
+          headers: ["Plan in study", "Model", "Monthly fee (USD)", "API equivalent for that month (USD)"],
+          rows: TRAIL_BENCHMARKS.map(({ plan, model, fee, api }) => [
+            plan, AGENT_RATE_MODELS.find((row) => row.id === model)?.label ?? model,
+            `$${fee}`, `$${api.toLocaleString("en-US")}`,
+          ]),
         },
-        callout:
-          "Model your exact daily turns, context window, and prompt-cache hit rate interactively at vapor.town/tools/agent-cost-calculator.",
+        callout: "Two people on the same plan can hit different limits. Check the active model, the reset time, and whether you reached a short window or a weekly cap before changing plans.",
       },
       {
         id: "four-cache-tiers",
-        heading: "Why prompt cache tiers control real API cost",
-        paragraphs: [
-          "Summing raw input plus output tokens overstates coding-agent API bills by up to 10x. Frontier APIs price four disjoint token buckets: fresh uncached input, 5-minute or 1-hour cache writes (1.25x to 2x fresh rate), cache reads (0.10x fresh rate), and output tokens.",
-          "In warm terminal sessions, 95% to 99% of input tokens hit the prefix cache. A 110,000-token coding step (100K read + 10K output) costs $0.11 on GPT-6.2 Sol or $0.22 on Claude Opus 5.5, whereas seeding that 100K prefix cold costs $0.35 to $1.40.",
-        ],
-        bullets: [
-          "Crossing the single-request long-context threshold (200K tokens on Claude and Gemini, 272K on Codex) doubles input and cache-read rates for that call.",
-          "Trimming unused global MCP servers keeps requests below the 200K cliff and preserves 5-hour subscription headroom.",
-          "Compacting or restarting a session forces a fresh cache-write turn before subsequent turns return to 0.10x cache reads.",
-        ],
+        heading: "Count each token once",
+        paragraphs: [],
+        markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [reference rates](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) change above 272,000 input tokens for GPT-6.2 Sol and Astra. A rate change and a model’s maximum context length are separate limits.",
       },
       {
         id: "local-audit-and-pooling",
-        heading: "Auditing local spend and pooling multiple subscriptions",
-        paragraphs: [
-          "When one $200 subscription hits a 5-hour quota stop mid-refactor, enrolling a second $100 or $200 subscription in Vapor is typically 10x cheaper than falling back to unsubsidized API overage billing.",
-          "The default sync leaves out prompt text. Vapor Trail uses reference API rates to estimate the value of metered tokens (1 fuel = $0.01). The report shows how many calls it could price. Compare that estimate with your subscription fee.",
-        ],
+        heading: "Compare one payer’s usage with the monthly fee",
+        paragraphs: [],
+        markdown: "Use the Vapor Trail companion bundled with the [Vapor CLI](/download). The default sync indexes usage metadata without saving prompt text. One unit of fuel represents one US cent at reference API rates.\n\nCheck the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
         codeBlocks: [
           {
-            title: "Audit monthly API value and enroll a backup subscription",
+            title: "Estimate November usage for one subscription",
             lang: "bash",
-            code: `# Index local usage metadata and price this UTC month.
-vapor trail sync
-${TRAIL_MONTH}
-
-# 2. Enroll a second subscription in its own native config directory
-CLAUDE_CONFIG_DIR=~/.config/vapor/profiles/claude/backup claude
-vapor harness add --id claude:backup --provider claude --label backup \\
-  --config-dir ~/.config/vapor/profiles/claude/backup
-
-# 3. Launch with automatic in-place pane rotation at 5-hour limits
-vapor claude`,
+            code: TRAIL_FEE_EXAMPLE,
           },
         ],
       },
@@ -796,7 +717,7 @@ vapor claude`,
         id: "rex-relationship",
         heading: "Vapor and Rex",
         paragraphs: [
-          "Rex is a programmable terminal multiplexer that persists sessions and exposes pane layout controls. Vapor uses Rex for menu dispatch and `vapor dispatch`.",
+          "Rex keeps terminal panes on a host so you can reconnect to a running session. Use it for managed dispatch. To start a session in your current shell, run `vapor claude` or `vapor codex` directly.",
           "All other commands (`vapor claude`, `vapor codex`, vapor agy, TUI, and pool commands) run in any terminal.",
         ],
         terminal: {
@@ -814,7 +735,7 @@ vapor claude`,
           "Project: checks `--project` or `--cwd` first, then a leading @name token, then known repositories and Rex sessions, falling back to scratch.",
           "Window: routes test, build, lint, and release prompts to ci; interface work to ui; auth work to auth; and general prompts to main.",
           "Pane: tiles up to four panes per window in a 2×2 grid (`max_panes_per_window = 4`), reuses exited panes, and opens main-2 on the fifth task.",
-          "Lifecycle: tracks launching, working, waiting, idle, exited, and failed states. Rename sessions via `vapor tasks rename <id> <name>` (or `--auto`).",
+          "Lifecycle: tracks launching, working, waiting, idle, exited, and failed states. Rename sessions via `vapor sessions rename <id> <name>` (or `--auto`).",
         ],
         codeBlocks: [
           {
@@ -824,8 +745,8 @@ vapor claude`,
 vapor dispatch "@api audit the websocket backoff"
 vapor dispatch --provider codex --cwd ~/src/web "polish the settings page"
 vapor tasks
-vapor tasks rename task-4f9a "websocket backoff audit"
-vapor tasks rename task-4f9a --auto`,
+vapor sessions rename session-4f9a "websocket backoff audit"
+vapor sessions rename session-4f9a --auto`,
           },
         ],
       },
@@ -882,7 +803,7 @@ max_panes_per_window = 1`,
         id: "why-worktrees",
         heading: "Why parallel agents need separate working trees",
         paragraphs: [
-          "Running two coding agents inside the same checkout causes race conditions on .git/index, half-written TypeScript or Rust files, and conflicting test fixtures.",
+          "Give each agent a separate checkout when two changes need to run in parallel. A Git worktree gives each branch its own working files while sharing the repository’s history.",
           "`git worktree` creates additional working directories attached to the same local .git object store in milliseconds, giving each Claude Code, Codex CLI, or Antigravity session its own branch and filesystem without recloning the repository.",
         ],
         table: {
@@ -984,7 +905,7 @@ git worktree prune`,
         id: "one-source-of-truth",
         heading: "Preventing CLAUDE.md and AGENTS.md drift",
         paragraphs: [
-          "Maintaining separate instruction files for Claude Code (`CLAUDE.md`), OpenAI Codex CLI (`AGENTS.md`), and Google Antigravity (AGENTS.md and rule files) guarantees that one file falls behind whenever test commands or architecture rules change.",
+          "Keep commands that every contributor needs in one file. Point each agent to that file, then add instructions specific to its client only where the behavior differs.",
           "Put your canonical repository instructions inside `AGENTS.md` at the repository root, then create a one-line `CLAUDE.md` containing @AGENTS.md so Claude Code expands the exact same bytes natively.",
         ],
         table: {
@@ -1056,7 +977,7 @@ printf '@AGENTS.md\\n' > CLAUDE.md`,
         id: "skip-permissions-risk",
         heading: "Why bare --dangerously-skip-permissions fails in real repositories",
         paragraphs: [
-          "Running `claude --dangerously-skip-permissions` or `codex --dangerously-bypass-approvals-and-sandbox` removes every approval prompt, but also exposes ~/.ssh, ~/.aws, ~/.config/gh, .env secrets, and your main Git branch to any prompt-injection string hidden in third-party test logs, issue descriptions, or fetched web pages.",
+          "Decide which directories the agent may edit and which commands need your approval before starting an unattended run. A permission prompt and an operating system sandbox protect different things.",
           "High-throughput autonomous coding does not require giving up isolation. Combining OS kernel sandboxes, scoped repository allow/deny policies, isolated Git worktrees, and separate browser cookie stores eliminates 95% of permission nagging while keeping credentials unreachable.",
         ],
       },
@@ -1133,7 +1054,7 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
         id: "the-two-x-cliff",
         heading: "Why sessions slow down and burn 2x quota past 200K and 272K tokens",
         paragraphs: [
-          "Frontier coding models enforce a step-function pricing cliff on large single requests: Claude Opus 5.5, Claude Fable 5.2, and Gemini 4 double their input and cache-read rates above 200,000 input tokens, while GPT-6.2 Astra and Sol double rates above 272,000 input tokens.",
+          "A long conversation can spend much of its context on earlier tool output. Before a large refactor, preserve the decisions and test commands that another session would need to continue.",
           "At the same time, reasoning quality degrades when stale grep dumps, superseded stack traces, and five unused MCP tool schemas crowd out the active diff.",
         ],
       },
@@ -1190,7 +1111,7 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
         id: "what-auto-mode-changes",
         heading: "How Claude Code Auto Mode differs from skip-permissions",
         paragraphs: [
-          "Before Auto Mode, developers tired of approving routine test and lint prompts frequently launched claude --dangerously-skip-permissions, granting unrestricted shell and network access on their primary checkout.",
+          "Use Auto Mode to delegate routine permission decisions in Claude Code. Review the project’s allowed commands and paths before relying on it for unattended work.",
           "Claude Code Auto Mode sits between manual per-command prompts and unrestricted execution: routine repository reads, edits, and local test runs proceed automatically, while a model-backed safety classifier and hard deny rules pause or block destructive mutations, credential exfiltration paths, and unapproved external pushes.",
         ],
         table: {
@@ -1271,7 +1192,7 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
         id: "what-a-reset-is",
         heading: "How vendor quota resets work",
         paragraphs: [
-          "Both Anthropic and OpenAI occasionally grant eligible subscriptions a free quota reset.",
+          "Check which subscription has a reset available before changing where a session runs. Redeeming a reset restores capacity on that subscription and can spare you a handoff.",
           "Codex exposes banked resets through its local app server, whereas Claude places its Reset for free button inside claude.ai web settings.",
         ],
       },
@@ -1284,7 +1205,7 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
         ],
         terminal: {
           title: "Redeem on demand",
-          commands: ["vapor pool claim-reset codex:team"],
+          commands: ["vapor harness claim-reset codex:team"],
         },
       },
       {
@@ -1313,7 +1234,7 @@ vapor plugin ls
 vapor-plugin-claude-reset login claude:work
 
 # 3. Redeem when eligible
-vapor pool claim-reset claude:work`,
+vapor harness claim-reset claude:work`,
           },
         ],
         bullets: [
@@ -1347,7 +1268,7 @@ vapor pool claim-reset claude:work`,
         id: "pool-topology",
         heading: "The vapord background service",
         paragraphs: [
-          "`vapord` is Vapor's local background service. It tracks remaining quota across your accounts, claims resets, supervises sessions, and watches `~/.config/vapor/plugins/`.",
+          "The local daemon, `vapord`, tracks quota and chooses a subscription for a new session. Rex determines where a managed session opens. Check the pool and the destination separately.",
           "Both Vapor.app and the vapor CLI talk to vapord on 127.0.0.1:7845, keeping meters and active tasks synchronized.",
         ],
         terminal: {
@@ -1373,15 +1294,15 @@ vapor pool claim-reset claude:work`,
         table: {
           headers: ["Command", "Behavior"],
           rows: [
-            ["vapor pool import", "Import existing Claude Code, Codex, and Antigravity sign-ins on this machine"],
-            ["vapor pool add --id … --provider … --label … --config-dir …", "Register an isolated subscription directory"],
-            ["vapor pool ls", "List accounts, readiness state, and configuration paths"],
+            ["vapor harness import", "Import existing Claude Code, Codex, and Antigravity sign-ins on this machine"],
+            ["vapor harness add --id … --provider … --label … --config-dir …", "Register an isolated subscription directory"],
+            ["vapor harness ls", "List harnesses, readiness, and configuration paths"],
             ["vapor", "Open the full-screen TUI with 5-hour and weekly meters and reset timers"],
-            ["vapor pool status", "Print summary counts of accounts and active sessions"],
-            ["vapor pool hold <id> --reason …", "Pause routing to an account"],
-            ["vapor pool unhold <id>", "Resume routing to a paused account"],
-            ["vapor pool rm <id>", "Remove an account entry from Vapor without deleting vendor files"],
-            ["vapor pool claim-reset <id>", "Redeem a banked Codex reset or invoke the Claude reset helper"],
+            ["vapor harness status", "Count configured harnesses and active sessions"],
+            ["vapor harness hold <id> --reason …", "Pause routing to a harness"],
+            ["vapor harness unhold <id>", "Resume routing to a paused harness"],
+            ["vapor harness rm <id>", "Remove a harness from Vapor and keep the original client files"],
+            ["vapor harness claim-reset <id>", "Redeem a banked Codex reset or invoke the Claude reset helper"],
           ],
         },
       },
@@ -1412,7 +1333,7 @@ vapor pool claim-reset claude:work`,
           commands: [
             "ssh -fN -L 17845:127.0.0.1:7845 user@primary-host",
             "export VAPOR_DAEMON_URL=http://127.0.0.1:17845",
-            "vapor pool status",
+            "vapor harness status",
           ],
         },
         callout:
@@ -1442,7 +1363,7 @@ vapor pool claim-reset claude:work`,
         id: "manifest-format",
         heading: "Plugin directory and manifest",
         paragraphs: [
-          "Each plugin lives in `~/.config/vapor/plugins/<name>/plugin.toml` (or `plugin.json`) and points to an executable in any language.",
+          "Start with the event your plugin needs to observe. A plugin can react when a session ends or help choose where new work runs. Its manifest declares what it can access.",
           "vapord watches the directory and reloads added or modified manifests within 1 to 2 seconds without restarting the daemon.",
         ],
         codeBlocks: [
@@ -1530,13 +1451,13 @@ command = ["/usr/local/bin/notify-slack"]`,
     eyebrow: "Multi-host Cloud Relay",
     title: "Multi-machine Cloud Relay and Vapor for iOS",
     description:
-      "Link Macs, Linux hosts, and iPhone over Cloud Relay to monitor pools, unblock sessions, and sync state across devices.",
+      "Pair a Mac or Linux host through Vapor Pro Cloud Relay. With access to the iOS companion, you can check a session and reply from your phone.",
     sections: [
       {
         id: "what-it-is",
         heading: "What Vapor Pro adds",
         paragraphs: [
-          "Single-machine Vapor is free. Vapor Pro links Macs, Linux servers, and Vapor for iOS through vapor.town. See vapor.town/pricing for the current monthly and yearly prices.",
+          "Use Vapor on one machine without a paid plan. Vapor Pro connects hosts through Cloud Relay so a paired device can inspect work running elsewhere.",
           "Inspect every machine's subscription pools, unblock waiting sessions, and dispatch tasks remotely without opening firewall ports.",
         ],
         bullets: [
@@ -1549,12 +1470,8 @@ command = ["/usr/local/bin/notify-slack"]`,
       {
         id: "link",
         heading: "Pair Macs, Linux hosts, and iPhone",
-        paragraphs: [
-          "Subscribe at vapor.town/pricing, then run `vapor login` on each workstation or tap Sign in with vapor.town in Vapor for iOS.",
-          `Vapor for iOS is free and requires a vapor.town account with Vapor Pro. For the United States App Store storefront, Settings can open vapor.town${PORTAL_PATH} in a browser to subscribe when Vapor enables the link.`,
-          "Approve each 8-character device code at vapor.town/device.",
-          "On a new host, pair the account first, then enable Relay using the command for its operating system. If your host is already online in the companion, you can use it immediately.",
-        ],
+        paragraphs: [],
+        markdown: "Run `vapor login` on each workstation. If you have the iOS companion, tap Sign in with vapor.town.\n\nCloud Relay requires an active Vapor Pro subscription. [Check the plan](/pricing) before pairing another device.\n\nApprove each 8-character device code at vapor.town/device.\n\nOn a new host, pair the account first, then enable Relay using the command for its operating system. If your host is already online in the companion, you can use it immediately.",
         codeBlocks: [
           {
             title: "Pair a new workstation",
@@ -1661,7 +1578,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         id: "three-remote-patterns",
         heading: "Three ways to control coding agents away from your desk",
         paragraphs: [
-          "Long test suites, database migrations, and multi-agent refactors routinely pause on a single permission prompt, 2FA login, or 5-hour quota boundary minutes after you step away from your workstation.",
+          "Leave the coding agent on a workstation that can keep running when you disconnect. A paired phone can show its progress and let you answer questions while you’re away.",
           "Use SSH and a persistent terminal session for full keyboard access. With Vapor Pro, you can also pair Vapor for iOS with your host to review a blocked session or a Forum question.",
         ],
         table: {
@@ -1710,7 +1627,7 @@ vapord --relay --state ~/.config/vapor/pool.json`,
             lang: "bash",
             code: `# On your remote Linux server or Mac workstation:
 tmux new -s agents
-vapor pool import
+vapor harness import
 vapor claude
 
 # Reattach later from any laptop or mobile SSH client (Blink, Termius, Mosh):
@@ -1754,7 +1671,7 @@ vapor cloud status`,
         id: "skills-vs-mcp",
         heading: "Progressive SKILL.md CLI skills versus raw MCP servers",
         paragraphs: [
-          "Coding agents extend their reach through two mechanisms: progressive-disclosure SKILL.md files paired with command-line binaries, and persistent Model Context Protocol (MCP) servers over stdio or Streamable HTTP.",
+          "A skill gives an agent instructions for a recurring job. A Model Context Protocol server exposes tools the agent can call. Choose based on whether the missing piece is guidance or an operation.",
           "Active MCP servers inject their full JSON-Schema tool definitions into every turn of a conversation (often 4,000 to 9,000 tokens per server), whereas a SKILL.md entry costs roughly 60 tokens of frontmatter until the agent opens the skill for a matching task.",
         ],
         table: {
@@ -1887,7 +1804,7 @@ vapor-browser capabilities tab_1`,
         id: "two-hook-layers",
         heading: "In-harness tool hooks versus supervisor lifecycle plugins",
         paragraphs: [
-          "Claude Code hooks (`.claude/settings.json`) intercept individual tool calls inside a single Claude session, such as running a formatter on PostToolUse or blocking a dangerous shell flag on PreToolUse.",
+          "Use a client hook to respond to a tool call inside one agent. Use a Vapor plugin when the event you care about spans sessions, such as a subscription reaching its limit.",
           "Vapor plugins (~/.config/vapor/plugins/) operate one layer higher inside vapord: they fire across Claude Code, OpenAI Codex CLI, and Google Antigravity whenever tasks dispatch, sessions block, quotas hit 100%, accounts rotate, or resets become claimable.",
         ],
         table: {
@@ -1971,7 +1888,7 @@ vapor plugin test quota-alert`,
         id: "limit-taxonomy",
         heading: "Identifying which limit stopped your coding agent",
         paragraphs: [
-          "Terminal coding agents pause for four distinct reasons that often look similar in a TUI banner: rolling 5-hour subscription exhaustion, weekly model-tier sub-caps, single-turn tool-call caps, and upstream HTTP 429/529 capacity bursts.",
+          "Read the last message in the terminal before retrying. A quota reset time, a sign-in request, and a request for permission each call for a different response.",
         ],
         table: {
           headers: [
@@ -1983,7 +1900,7 @@ vapor plugin test quota-alert`,
             [
               "5-hour usage limit reached / session limit reset timer",
               "Rolling 5-hour subscription window hit 100%",
-              "Vapor rotates in place to your next ready account (~1.65s)",
+              "Vapor can switch to a ready subscription in the same pane.",
             ],
             [
               "Weekly limit reached while overall bar looks below 100%",
@@ -2003,7 +1920,7 @@ vapor plugin test quota-alert`,
             [
               "Codex quota stop with banked reset available",
               "Weekly or 5-hour bar exhausted while account holds an earned reset",
-              "vapord redeems automatically, or run vapor pool claim-reset <account>",
+              "vapord redeems automatically, or run vapor harness claim-reset <id>",
             ],
           ],
         },
@@ -2043,7 +1960,7 @@ vapor trail forecast --account work-claude --fuel 150`,
         id: "profile-architecture",
         heading: "One persistent WebKit profile per environment, shared across every agent",
         paragraphs: [
-          "Traditional Playwright scripts start from an empty cookie jar on every run or tempt developers into attaching remote debugging to their personal Default Chrome profile. Vapor Browser solves both problems on macOS by assigning each named profile (for example, staging, preview, or docs-review) its own persistent WKWebsiteDataStore.",
+          "When an agent reaches a sign-in page, take control of the named browser profile and complete the challenge yourself. Return the page to the agent once you can see the expected site.",
           "Sign in once inside a named profile and Claude Code, Codex CLI, and Antigravity can all reuse that authenticated session through the local daemon on 127.0.0.1:7846 without ever seeing your personal browser cookies or Keychain autofill.",
         ],
       },
@@ -2076,7 +1993,7 @@ vapor-browser close tab_1`,
         heading: "Human handoff for passwords, SSO, passkeys, and verification gates",
         paragraphs: [
           "Coding agents should never type user passwords, card numbers, or attempt to bypass anti-bot verification gates. Whenever a workflow hits an expired SSO cookie or 2FA challenge, the agent calls `vapor-browser login` or `vapor-browser show --wait` with a clear one-sentence explanation.",
-          "Vapor Browser brings forward a native 120 Hz macOS window displaying the profile name, active host, and the agent's message above a Return to agent (⌘↩) bar. While held by the human, the tab is marked protected so background LRU limits or memory-pressure reapers never close it mid-login.",
+          "Vapor Browser brings the profile window to the front. Check the profile name, site, and agent’s message before signing in. Select Return to agent (⌘↩) when you finish.",
         ],
         codeBlocks: [
           {
@@ -2113,7 +2030,7 @@ vapor-browser snapshot tab_1`,
         id: "portable-skill-anatomy",
         heading: "Writing portable SKILL.md workflows that work in every harness and on skills.sh",
         paragraphs: [
-          "Prompt frameworks that inject thousands of lines of role-play instructions on every turn burn quota and fight modern reasoning models. Portable Agent Skills store concise YAML frontmatter (single-line scalar name and description) plus focused procedures under skills/<name>/SKILL.md or .agents/skills/<name>/SKILL.md.",
+          "Give a skill one repeatable procedure and a way to tell whether it worked. For a bug fix, start with a test that reproduces the failure and run it again after the edit.",
           "Agents load only ~60 tokens of skill discovery metadata on idle turns and read the full SKILL.md body only when a task matches.",
         ],
         codeBlocks: [
@@ -2158,7 +2075,7 @@ description: Run strict typecheck, fast-check property tests, and vlint browser 
         id: "triage-stop-cause",
         heading: "1. Distinguish an upstream 529/503 outage from a local quota or OAuth stop",
         paragraphs: [
-          "When Claude Code or Codex CLI stops mid-refactor, check three signals before retrying blind loops that waste remaining tokens:",
+          "Check whether the interruption affects one subscription, one provider, or the host’s network. Switching subscriptions helps with a quota limit but won’t repair a disconnected host.",
         ],
         table: {
           headers: ["Symptom", "Root cause", "Immediate fix in Vapor"],
@@ -2176,7 +2093,7 @@ description: Run strict typecheck, fast-check property tests, and vlint browser 
             [
               "HTTP 401 / OAuth token expired on one seat",
               "Stale local Keychain or session credential",
-              "Re-authenticate that isolated config dir and run vapor pool status",
+              "Re-authenticate that isolated config dir and run vapor harness status",
             ],
           ],
         },
@@ -2218,7 +2135,7 @@ vapor agy`,
         id: "why-mac-mini",
         heading: "Why engineers use an Apple silicon Mac mini for 24/7 agents",
         paragraphs: [
-          "An M-series Mac mini draws under 7 watts at idle, compiles Rust, Swift, and Xcode targets locally, runs native macOS WKWebView browsers with hardware GPU compositing, and stays awake while your laptop travels.",
+          "A Mac mini can keep coding sessions running after you close your laptop. Verify that the host stays awake and that the service can reach your coding agents before leaving it unattended.",
           "Unlike ephemeral Linux cloud sandboxes, a dedicated Mac mini can hold isolated per-account Keychain sign-ins for Claude Code, OpenAI Codex CLI, and Google Antigravity alongside dedicated bot web profiles in Vapor Browser.",
         ],
       },
@@ -2267,7 +2184,7 @@ ${TRAIL_CHECK}`,
         id: "why-clawhub-browser-isolation-matters",
         heading: "Why always-on skill agents need isolated WebKit profiles",
         paragraphs: [
-          "OpenClaw skills and portable SKILL.md workflows routinely inspect dashboards, documentation portals, staging previews, and issue trackers. Driving personal Chrome via remote debugging exposes personal cookies to prompt injection and hits SingletonLock errors as soon as two agents browse concurrently.",
+          "A skill that opens a signed-in site can act with your permissions there. Read the instructions and choose a browser profile with access limited to the work you intend.",
           "Vapor Browser runs a local WebKit service on 127.0.0.1:7846. Each named profile has its own website data store. Open tabs with `--profile staging` in OpenClaw, Claude Code, Codex, or Antigravity to share one sign-in.",
         ],
       },
@@ -2297,7 +2214,7 @@ npx skills add vaportown/vlint`,
         table: {
           headers: ["Skill package", "ClawHub slug", "skills.sh repository", "Primary capability"],
           rows: [
-            ["Vapor Browser", "vapor-browser", "vaportown/vapor-browser", "UUIDv5 macOS WebKit profiles, --epoch snapshots, 120 Hz 2FA handoff"],
+            ["Vapor Browser", "vapor-browser", "vaportown/vapor-browser", "Named WebKit profiles on macOS, --epoch snapshots, and interactive sign-in"],
             ["Vapor CLI & Missions", "vapor", "vaportown/vaportown", "Subscription pooling, live pane rotation, Missions, and Forum"],
             ["Vapor Trail", "vapor-trail", "vaportown/vapor-trail", "4-bucket cache pricing in cents and P10-P90 quota runway"],
             ["vlint UI journeys", "ra-ui", "vaportown/vlint", "Deterministic user-journey replay and WCAG contrast verification"],
@@ -2321,7 +2238,7 @@ npx skills add vaportown/vlint`,
         id: "how-channels-work",
         heading: "What Claude Code Channels solves",
         paragraphs: [
-          "Claude Code Channels uses MCP server plugins to push external events (Telegram or Discord DMs, CI build failures, or webhook payloads) directly into an open local Claude Code session, allowing two-way replies while you are away from your keyboard.",
+          "Claude Code Channels can deliver an event from an external service to a running conversation. Decide which senders may reach it and which events need a reply.",
           "Channels works well for nudging a single open terminal session, provided the host stays awake, Anthropic's API is healthy, and that single Claude account still has headroom in its 5-hour quota window.",
         ],
       },
@@ -2359,7 +2276,7 @@ npx skills add vaportown/vlint`,
         id: "diagnose-shadowed-installs",
         heading: "1. Remove shadowed global npm binaries before switching installers",
         paragraphs: [
-          "The most common cause of stale harness versions or broken OAuth callbacks is a legacy npm global binary (/usr/local/bin/claude or ~/.nvm/.../bin/claude) shadowing the native auto-updating binary in ~/.local/bin. Inspect every binary on PATH before deleting state folders:",
+          "Check which executable your shell starts before removing a coding agent. Uninstalling a package leaves other installations and sign-in data to review separately.",
         ],
         codeBlocks: [
           {
@@ -2420,7 +2337,7 @@ rm -rf ~/.config/vapor`,
         id: "install-codex-cli",
         heading: "Installing and updating native OpenAI Codex CLI",
         paragraphs: [
-          "OpenAI Codex CLI ships as a Rust binary distributed via Homebrew Cask on macOS and npm (@openai/codex) across macOS and Linux. Always install user-writable packages rather than invoking sudo npm.",
+          "Install Codex on the machine where your code lives. Confirm that it can start a session on its own before asking Vapor to choose among subscriptions.",
           "Sign in with ChatGPT Plus ($20/month), ChatGPT Pro ($200/month), or ChatGPT Team/Business OAuth so interactive coding turns draw from your flat-rate plan before touching pay-as-you-go API credits.",
         ],
         codeBlocks: [
@@ -2466,8 +2383,8 @@ network_access = false`,
           {
             title: "vapor-codex-pool.sh",
             lang: "bash",
-            code: `vapor pool add codex --label pro-primary
-vapor pool add codex --label pro-backup
+            code: `vapor harness import
+vapor harness status
 vapor codex`,
           },
         ],
@@ -2491,7 +2408,7 @@ vapor codex`,
         id: "when-to-pair-opencode-with-native-clis",
         heading: "Combining OpenCode provider flexibility with subsidized vendor CLIs",
         paragraphs: [
-          "OpenCode and community presets like oh-my-opencode offer a fast terminal UI across OpenRouter, local Ollama/vLLM weights, DeepSeek, and direct Anthropic or OpenAI API keys.",
+          "OpenCode chooses a model through its provider settings. You can give it Vapor Browser tools while using Vapor separately to launch Claude Code, Codex, or Antigravity.",
           "Because per-token API keys bill every turn at list rates ($850 to $1,900/month for full-time frontier workloads), many engineers keep OpenCode for custom open-weight or air-gapped endpoints while running heavy repository implementation through pooled Claude Max, ChatGPT Pro, and Google AI Ultra subscriptions in Vapor.",
         ],
       },

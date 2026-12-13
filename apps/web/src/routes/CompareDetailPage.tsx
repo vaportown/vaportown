@@ -42,6 +42,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
           <div className="section-head">
             <h1 className="section-title">{page.title}</h1>
             <p className="section-lead"><ShortcutText text={page.summary} /></p>
+            {page.source && <a className="sl-link" href={page.source.href}>{page.source.label}</a>}
           </div>
           <div className="cta-row">
             <Link to="/compare" className="btn">

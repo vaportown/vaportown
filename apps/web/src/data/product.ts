@@ -13,9 +13,17 @@ export const INSTALL = {
     "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-plugin-claude-reset/main/scripts/install.sh | sh",
 } as const;
 
+export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
+
+export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
+# On macOS or Linux with a systemd user session
+vapor daemon install
+vapor harness import
+vapor harness status`;
+
 // claim[mac.install]
 export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
-export PATH="$HOME/.local/bin:$PATH"
+${LOCAL_BIN_PATH}
 vapor daemon status
 vapor harness import
 vapor harness status`;
@@ -61,6 +69,27 @@ export const ROTATION_CHECK = "Vapor checks that the replacement is ready before
 
 export const HOME = {
   title: "Run your coding agents on your own hardware",
-  summary: "Pool Claude Code, Codex, and Antigravity subscriptions. When Claude Code or Codex hits a usage limit, Vapor can continue work in the same terminal pane. Schedule Missions overnight and follow their progress from your phone.",
+  summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a usage limit, Vapor can start a fresh session in the same terminal pane.",
   terms: "Free on macOS 14+ (Apple silicon) and Linux · Source available under FSL-1.1-MIT",
 } as const;
+
+export const CLI = {
+  title: "Keep working in the same terminal pane",
+  summary: "Vapor starts Claude Code, Codex, or Antigravity on an eligible subscription. At a Claude Code or Codex limit, a replacement session can pick up the work in your terminal.",
+} as const;
+
+export const BROWSER = {
+  title: "Share a staging sign-in across coding agents",
+  summary: "Sign in to a named WebKit profile on your Mac. Agents can share that sign-in across tabs, and you can take over for two-factor authentication.",
+} as const;
+
+export const DOWNLOAD = {
+  title: "Install Vapor and import your sign-ins",
+  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. The CLI includes Vapor Trail for measuring session usage.",
+} as const;
+
+// claim[trail.commands]
+export const TRAIL_FEE_EXAMPLE = `${TRAIL_CHECK}
+vapor trail accounts
+# Replace work-claude, the UTC month, and the monthly fee in US dollars.
+vapor trail fuel --account work-claude --month 2026-11 --fee 200`;

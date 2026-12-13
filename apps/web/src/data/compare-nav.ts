@@ -35,21 +35,21 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Codex CLI vs. Claude Code",
     "Coding harnesses",
     "Codex CLI vs. Claude Code for terminal engineering",
-    "Compare OpenAI Codex CLI and Claude Code across sandboxing, cache-tier token costs, $200 subscription limits, and live multi-account pooling.",
+    "Compare Codex CLI and Claude Code on the same repository change. Check approvals, file access, and how you review the diff.",
   ),
   compareItem(
     "claude-code-vs-cursor",
     "Claude Code vs. Cursor",
     "IDE vs. terminal",
     "Claude Code vs. Cursor for multi-repo agent workflows",
-    "Compare Claude Code in a GPU terminal with Cursor Composer across multi-worktree execution, prompt cache quotas, and inline diff review.",
+    "Choose between Claude Code and Cursor by following an edit from the first prompt through the terminal, editor, and final diff.",
   ),
   compareItem(
     "antigravity-vs-claude-code",
     "Antigravity vs. Claude Code",
     "Coding harnesses",
     "Google Antigravity vs. Claude Code and Cursor",
-    "Compare Google Antigravity, Claude Code, and Cursor across subagent artifacts, CLI sandboxes, AI Ultra 20x ceilings, and pooled sessions.",
+    "Compare Antigravity, Claude Code, and Cursor by where you start a change, review the work, and run another agent.",
   ),
   compareItem(
     "opencode-vs-claude-code",
@@ -98,7 +98,7 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Claude Max vs. ChatGPT Pro vs. AI Ultra",
     "Token economics",
     "Claude Max vs. ChatGPT Pro vs. Google AI Ultra for coding",
-    "Compare Claude Pro and Max ($20, $100, $200), ChatGPT Plus and Pro ($20, $200), and Google AI Ultra ($250) across 5-hour limits and API value.",
+    "Compare Claude, ChatGPT, and Google AI subscriptions by the limit that interrupts your work. Use a month of local usage to estimate API costs.",
   ),
   compareItem(
     "local-subscription-routing-vs-api-gateways",
@@ -203,7 +203,7 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Gemini CLI vs. Claude Code & Codex",
     "Coding harnesses",
     "Google Gemini CLI and Antigravity vs. Claude Code and Codex",
-    "Compare open-source Gemini CLI, Google Antigravity, Claude Code, and Codex CLI across 1M context, free tiers, AI Ultra ceilings, and Vapor pools.",
+    "Compare Gemini CLI with Antigravity, Claude Code, and Codex. Check which Google sign-in you can use and which agents Vapor launches.",
   ),
   compareItem(
     "forgejo-vs-gitea",

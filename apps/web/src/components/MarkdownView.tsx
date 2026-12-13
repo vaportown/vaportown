@@ -12,6 +12,7 @@ import { classifyProseColumns } from "../lib/table-columns";
 export interface MarkdownViewProps {
   readonly markdown: string;
   readonly className?: string;
+  readonly headingIds?: ReadonlyMap<string, string> | undefined;
 }
 
 function slugifyHeading(text: string): string {
@@ -84,7 +85,7 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
   });
 }
 
-function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
+function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: ReadonlyMap<string, string>): ReactNode {
   return tokens.map((token, idx) => {
     const key = `${keyPrefix}-${idx}`;
     switch (token.type) {
@@ -93,7 +94,7 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
 
       case "heading": {
         const t = token as Tokens.Heading;
-        const id = slugifyHeading(t.text);
+        const id = headingIds?.get(t.text) ?? slugifyHeading(t.text);
         const content = renderInline(t.tokens, key);
         if (t.depth === 1) return <h1 key={key} id={id}>{content}</h1>;
         if (t.depth === 2) return <h2 key={key} id={id}>{content}</h2>;
@@ -225,11 +226,11 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string): ReactNode {
   });
 }
 
-export function MarkdownView({ markdown, className }: MarkdownViewProps) {
+export function MarkdownView({ markdown, className, headingIds }: MarkdownViewProps) {
   const tokens = marked.lexer(markdown, { gfm: true, breaks: false });
   return (
     <div className={className ? `md-prose ${className}` : "md-prose"}>
-      {renderBlocks(tokens, "md")}
+      {renderBlocks(tokens, "md", headingIds)}
     </div>
   );
 }

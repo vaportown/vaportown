@@ -23,7 +23,7 @@ interface ArchitectureNode {
   readonly w: number;
   readonly stroke: string;
   readonly toolsLabel: string;
-  readonly failureMode: string;
+  readonly setup: string;
   readonly fill: string;
   readonly shortTitle: string;
   readonly strengths: string;
@@ -40,7 +40,7 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     id: "vapor-browser",
     chipLabel: "Vapor Browser (v0.6.0)",
     shortTitle: "vapor-browser v0.6.0",
-    toolsLabel: "WKWebView · UUIDv5 · CAS",
+    toolsLabel: "WebKit · named profiles",
     categoryNumber: "Target architecture",
     x: 662,
     y: 56,
@@ -50,9 +50,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     fill: "var(--vb-tint-teal)",
     ink: "var(--vb-teal-ink)",
     strengths:
-      "Concurrent sign-in sharing across Claude Code, Codex, and Antigravity; stamps data-vapor-ref on DOM nodes and enforces --epoch CAS; zero personal Chrome cookies in process.",
-    failureMode:
-      "Apple silicon macOS 14+ WebKit only; cannot load Chrome extensions, Blink DevTools CPU flamecharts, or Google OAuth flows that reject embedded web views.",
+      "Share a staging sign-in across tabs in one named WebKit profile. Ask a person to finish signing in, then return the tab to the agent.",
+    setup:
+      "Use an Apple silicon Mac with macOS 14 or later. Check a Chrome-specific issue in Chrome.",
     schemaTax: "0 tok (CLI) / ~1.4K (MCP)",
     stepTokens: "200 to 800 tok",
     actionLatency: "35 to 110 ms",
@@ -60,8 +60,8 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
   },
   {
     id: "cli-cdp",
-    chipLabel: "1. CLI + CDP refs",
-    shortTitle: "1. CLI + CDP @eN",
+    chipLabel: "1. Browser CLI",
+    shortTitle: "1. Browser CLI",
     toolsLabel: "vercel-labs/agent-browser",
     categoryNumber: "Category 1",
     x: 552,
@@ -72,9 +72,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     fill: "var(--vb-tint-slate)",
     ink: "var(--vb-slate-ink)",
     strengths:
-      "Demonstrated that a shell CLI with short @eN references cuts context burn by an order of magnitude versus unpruned MCP accessibility dumps, and runs natively on Linux.",
-    failureMode:
-      "No --epoch Compare-And-Swap fence across interleaved snapshots or navigations, ~450 to 730 MB Chromium install, leaked .sock files on timeouts, and no native handoff window.",
+      "Run a browser from a shell on Linux. A snapshot gives the agent short references for controls on the page.",
+    setup:
+      "Give each parallel check its own --session. Take a new snapshot after a navigation or page change before using references again.",
     schemaTax: "0 tok (CLI)",
     stepTokens: "300 to 950 tok",
     actionLatency: "120 to 320 ms",
@@ -82,8 +82,8 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
   },
   {
     id: "nested-llm",
-    chipLabel: "2. Nested LLM loops",
-    shortTitle: "2. Nested LLM loops",
+    chipLabel: "2. Browser agents",
+    shortTitle: "2. Browser agents",
     toolsLabel: "browser-use · Stagehand",
     categoryNumber: "Category 2",
     x: 432,
@@ -94,9 +94,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     fill: "var(--vb-tint-neutral)",
     ink: "var(--vb-ink)",
     strengths:
-      "Practical inside standalone Python or Node backend workers where no outer coding agent exists to plan browser actions.",
-    failureMode:
-      "Two models compete when called by Claude Code or Codex, burning 5,000 to 25,000+ tokens and 1.5 to 5 s of inner latency per step.",
+      "Give a browser agent a goal, such as finding the deployed version, and let it choose the next step.",
+    setup:
+      "If another coding agent directs the work, include both models when you measure cost. Decide which agent can approve a change.",
     schemaTax: "0 to 1.2K tok",
     stepTokens: "5,000 to 25,000+ tok",
     actionLatency: "1,500 to 5,000 ms",
@@ -104,8 +104,8 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
   },
   {
     id: "cloud-fleet",
-    chipLabel: "3. Cloud fleets",
-    shortTitle: "3. Cloud fleets",
+    chipLabel: "3. Remote browsers",
+    shortTitle: "3. Remote browsers",
     toolsLabel: "Browserbase · Steel · Anchor",
     categoryNumber: "Category 3",
     x: 194,
@@ -116,9 +116,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     fill: "var(--vb-tint-slate)",
     ink: "var(--vb-slate-ink)",
     strengths:
-      "Built for 100 to 1,000+ parallel headless scraping or QA sessions in serverless production backends without managing host machines.",
-    failureMode:
-      "Adds 2.5 to 3.6 s cold starts plus WAN RTT and datacenter bot walls ($8 to $10/GB proxies). Misses localhost:3000 without tunnels and stores cookies off-device.",
+      "Run browsers on remote machines when the development host has too little capacity for the test suite.",
+    setup:
+      "Check that the remote browser can reach staging. Decide where to keep sign-in data and when the session should end.",
     schemaTax: "0 to 3.5K tok",
     stepTokens: "1,200 to 25,000 tok",
     actionLatency: "1,800 to 5,200 ms",
@@ -126,8 +126,8 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
   },
   {
     id: "mcp-protocol",
-    chipLabel: "4. MCP protocol",
-    shortTitle: "4. MCP protocol drivers",
+    chipLabel: "4. MCP servers",
+    shortTitle: "4. MCP servers",
     toolsLabel: "Playwright · DevTools MCP",
     categoryNumber: "Category 4",
     x: 426,
@@ -138,9 +138,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     fill: "var(--vb-tint-rust)",
     ink: "var(--vb-rust-ink)",
     strengths:
-      "Purpose-built for Chrome DevTools CPU and heap flamecharts, browser extension debugging, and cross-browser Playwright CI test generation.",
-    failureMode:
-      "Spends 3,000 to 8,000+ turn-1 schema tokens and up to 100,000+ ARIA tokens per page. Chrome profiles either expose personal cookies or lock to one process.",
+      "Use Playwright MCP to drive a browser from a coding agent or Chrome DevTools MCP to collect a performance trace.",
+    setup:
+      "Decide whether each Playwright client needs its own profile. For the signed-out check, start an isolated browser without saved state.",
     schemaTax: "3,000 to 8,000+ tok",
     stepTokens: "3,800 to 100,000+ tok",
     actionLatency: "180 to 450 ms",
@@ -148,8 +148,8 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
   },
   {
     id: "pixel-cua",
-    chipLabel: "5. CUA VLMs & ext",
-    shortTitle: "5. CUA VLMs & extensions",
+    chipLabel: "5. Screen controls",
+    shortTitle: "5. Screen controls",
     toolsLabel: "Operator · Claude ext · Skyvern",
     categoryNumber: "Category 5",
     x: 204,
@@ -160,9 +160,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     fill: "var(--vb-tint-neutral)",
     ink: "var(--vb-ink)",
     strengths:
-      "Pixel CUA loops drive canvas-only apps and OS dialogs, while Skyvern pairs Playwright DOM inspection with Set-of-Mark VLM reasoning.",
-    failureMode:
-      "VLM round-trips add 3 to 15 s per step, and pixel CUA drifts on scroll while missing HTTP 502 logs. Claude in Chrome shares personal cookies and locks to Anthropic.",
+      "Drive an interface by what appears on the screen. This can reach controls painted on a canvas.",
+    setup:
+      "Check that the target is visible and has stayed in place before acting. A scroll can put a different control at the same coordinates.",
     schemaTax: "1,500 to 4,000 tok",
     stepTokens: "3,000 to 12,000 tok",
     actionLatency: "3,000 to 15,000 ms",
@@ -171,7 +171,7 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
   {
     id: "light-engine",
     chipLabel: "6. Stateless light",
-    shortTitle: "6. Light DOM engines",
+    shortTitle: "6. Headless engines",
     toolsLabel: "Lightpanda (Zig + V8)",
     categoryNumber: "Category 6",
     x: 662,
@@ -182,9 +182,9 @@ const ARCHITECTURES: readonly ArchitectureNode[] = [
     fill: "var(--vb-tint-slate)",
     ink: "var(--vb-slate-ink)",
     strengths:
-      "30 to 50 MB memory footprint and sub-100 ms startup for stateless text extraction pipelines on memory-constrained Linux servers.",
-    failureMode:
-      "Omits the GPU paint pipeline (no CSS layout geometry, <canvas>, or WebGL) with partial Web API coverage. Cannot open a window for you to complete 2FA or SSO.",
+      "Use a headless engine to extract page text from a script. Test it on a sample of the pages you need to read.",
+    setup:
+      "For layout checks, use the browser your visitors use. Finding the version string in the document does not tell you whether a banner hides it.",
     schemaTax: "Depends on client",
     stepTokens: "400 to 4,000 tok",
     actionLatency: "40 to 160 ms",
@@ -229,15 +229,15 @@ export function AgentBrowserMarketMapFigure() {
         <div className="vb-fig-head-main">
           <div className="vb-fig-kicker">Figure 1 · 2026 architecture map</div>
           <h3 className="vb-fig-title">
-            Session residency versus control-plane state safety across six browser categories
+            Where does the browser run and how does the agent find a button?
           </h3>
           <p className="vb-fig-sub">
-            Select a category chip or click any plotted node to inspect its strengths, failure mode under concurrent coding agents, and per-step cost profile.
+            Select a tool to inspect its approach. The token counts and timing ranges are assumptions for the staging example.
           </p>
         </div>
         <div className="vb-fig-reading">
           <strong>200 to 800</strong>
-          <span>tokens per @eN snapshot</span>
+          <span>assumed tokens per snapshot</span>
         </div>
       </div>
 
@@ -361,7 +361,7 @@ export function AgentBrowserMarketMapFigure() {
               fontWeight={700}
               fill="var(--vb-muted)"
             >
-              Personal Chrome / locked clone
+              Local browser profile
             </text>
             <text
               x={767}
@@ -372,7 +372,7 @@ export function AgentBrowserMarketMapFigure() {
               fontWeight={700}
               fill="var(--vb-teal-ink)"
             >
-              Local multi-agent daemon
+              Local browser service
             </text>
 
             {/* Row labels (Y axis zones) */}
@@ -385,7 +385,7 @@ export function AgentBrowserMarketMapFigure() {
               fontWeight={700}
               fill="var(--vb-teal-ink)"
             >
-              Epoch-guarded CLI
+              Snapshot version
             </text>
             <text
               x={170}
@@ -417,7 +417,7 @@ export function AgentBrowserMarketMapFigure() {
               fontWeight={700}
               fill="var(--vb-ink)"
             >
-              Unguarded ARIA
+              Page snapshot
             </text>
             <text
               x={170}
@@ -427,7 +427,7 @@ export function AgentBrowserMarketMapFigure() {
               fontSize={10}
               fill="var(--vb-muted)"
             >
-              or ref protocol
+              and references
             </text>
             <text
               x={170}
@@ -437,7 +437,7 @@ export function AgentBrowserMarketMapFigure() {
               fontSize={9.5}
               fill="var(--vb-muted)"
             >
-              (no DOM epoch CAS)
+              (read after changes)
             </text>
 
             <text
@@ -449,7 +449,7 @@ export function AgentBrowserMarketMapFigure() {
               fontWeight={700}
               fill="var(--vb-ink)"
             >
-              VLM / pixel loop
+              Screen or agent
             </text>
             <text
               x={170}
@@ -459,7 +459,7 @@ export function AgentBrowserMarketMapFigure() {
               fontSize={10}
               fill="var(--vb-muted)"
             >
-              or nested inner LLM
+              chooses the action
             </text>
             <text
               x={170}
@@ -480,7 +480,7 @@ export function AgentBrowserMarketMapFigure() {
               fontSize={9}
               fill="var(--vb-muted)"
             >
-              Datacenter IP + WAN RTT + no localhost
+              Check access to the staging site
             </text>
             <text
               x={426}
@@ -489,7 +489,7 @@ export function AgentBrowserMarketMapFigure() {
               fontSize={9}
               fill="var(--vb-muted)"
             >
-              Cookie exposure vs 1-process lock
+              Choose which tabs share cookies
             </text>
             <text
               x={660}
@@ -498,7 +498,7 @@ export function AgentBrowserMarketMapFigure() {
               fontSize={9}
               fill="var(--vb-muted)"
             >
-              Residential IP + direct localhost:3000
+              Can open a local test server
             </text>
 
             {/* Plotted architecture boxes (WCAG >= 4.5:1 even when unselected) */}
@@ -618,15 +618,15 @@ export function AgentBrowserMarketMapFigure() {
           >
             <div>
               <div style={{ fontWeight: 700, color: "var(--vb-teal-ink)", marginBottom: "2px" }}>
-                Where it excels
+                When to use it
               </div>
               <div style={{ color: "var(--vb-ink)" }}>{inspected.strengths}</div>
             </div>
             <div>
               <div style={{ fontWeight: 700, color: "var(--vb-rust-ink)", marginBottom: "2px" }}>
-                Multi-agent failure mode
+                What to check
               </div>
-              <div style={{ color: "var(--vb-ink)" }}>{inspected.failureMode}</div>
+              <div style={{ color: "var(--vb-ink)" }}>{inspected.setup}</div>
             </div>
           </div>
           <div style={METRIC_STRIP_STYLE}>
@@ -661,7 +661,7 @@ export function AgentBrowserMarketMapFigure() {
       </div>
 
       <figcaption className="vb-fig-cap">
-        Positions reflect architectural mechanics across session residency (horizontal) and DOM action safety (vertical). Token, tool-call wall time, and footprint intervals correspond to local developer loops driving authenticated web apps in December 2026.
+        Read left to right for the location of the browser session. Read bottom to top for the checks an action can make against a page. Positions are qualitative.
       </figcaption>
     </figure>
   );
@@ -678,7 +678,6 @@ interface BenchmarkRow {
   readonly footprintLabel: string;
   readonly tokensLabel: string;
   readonly footprintRangeMb: readonly [number, number];
-  readonly swapSafe: boolean;
   readonly name: string;
   readonly sublabel: string;
   readonly tokensRangeK: readonly [number, number];
@@ -687,7 +686,6 @@ interface BenchmarkRow {
   readonly id: string;
   readonly swapSurvival: string;
   readonly latencyRangeMs: readonly [number, number];
-  readonly staleSafe: boolean;
 }
 
 const BENCHMARK_ROWS: readonly BenchmarkRow[] = [
@@ -701,10 +699,8 @@ const BENCHMARK_ROWS: readonly BenchmarkRow[] = [
     latencyLabel: "180 to 450 ms",
     footprintRangeMb: [450, 730],
     footprintLabel: "~450 to 730 MB",
-    staleGuard: "Unchecked ref",
-    staleSafe: false,
-    swapSurvival: "1-process lock",
-    swapSafe: false,
+    staleGuard: "Read snapshot",
+    swapSurvival: "Check profile",
   },
   {
     id: "agent-browser",
@@ -716,10 +712,8 @@ const BENCHMARK_ROWS: readonly BenchmarkRow[] = [
     latencyLabel: "120 to 320 ms",
     footprintRangeMb: [450, 730],
     footprintLabel: "~450 to 730 MB",
-    staleGuard: "No --epoch CAS",
-    staleSafe: false,
-    swapSurvival: "No handoff UI",
-    swapSafe: false,
+    staleGuard: "Refresh refs",
+    swapSurvival: "Pick session",
   },
   {
     id: "browserbase-stagehand",
@@ -731,10 +725,8 @@ const BENCHMARK_ROWS: readonly BenchmarkRow[] = [
     latencyLabel: "1,800 to 5,200 ms",
     footprintRangeMb: [65, 65],
     footprintLabel: "~65 MB + cloud VM",
-    staleGuard: "Inner LLM retry",
-    staleSafe: false,
-    swapSurvival: "Tunnel + vault",
-    swapSafe: false,
+    staleGuard: "Read page",
+    swapSurvival: "Check access",
   },
   {
     id: "claude-chrome-cua",
@@ -746,10 +738,8 @@ const BENCHMARK_ROWS: readonly BenchmarkRow[] = [
     latencyLabel: "3,000 to 15,000 ms",
     footprintRangeMb: [450, 450],
     footprintLabel: "~450 MB host app",
-    staleGuard: "Unchecked (x, y)",
-    staleSafe: false,
-    swapSurvival: "Vendor-locked",
-    swapSafe: false,
+    staleGuard: "Find target",
+    swapSurvival: "Check window",
   },
   {
     id: "vapor-browser",
@@ -761,29 +751,26 @@ const BENCHMARK_ROWS: readonly BenchmarkRow[] = [
     latencyLabel: "35 to 110 ms",
     footprintRangeMb: [7.3, 7.3],
     footprintLabel: "7.3 MB .app",
-    staleGuard: "DOM ref + CAS",
-    staleSafe: true,
-    swapSurvival: "UUIDv5 + ⌘↩",
-    swapSafe: true,
+    staleGuard: "Check epoch",
+    swapSurvival: "Show tab",
     isVapor: true,
   },
 ];
 
 function linearPx(value: number, axisMax: number, trackWidth: number): number {
-  const raw = (Math.min(value, axisMax) / axisMax) * trackWidth;
-  return Math.max(2, Math.round(raw));
+  return (Math.min(value, axisMax) / axisMax) * trackWidth;
 }
 
 const FOCUS_DESCRIPTIONS: Readonly<Record<BenchmarkFocus, string>> = {
-  all: "Analytical 10-step staging budget: 1 SSO/2FA sign-in, 3 navigations, 3 input fills, and 4 clicks (1 banner shift and 1 epoch bump). Steps 9 and 10 check an HTTP 502 log and swap the session from Claude Code to Codex.",
+  all: "The example begins after sign-in. Compare three navigations, three field edits, and four clicks. One banner moves and one page refreshes.",
   tokens:
-    "Context tokens sum documented turn-1 MCP schemas or CLI skill text plus 10 page observations. Unpruned ARIA dumps (playwright-mcp issue #889) and nested Stagehand inner-LLM prompts consume 8x to 25x more context than compact @eN CLI snapshots.",
+    "Count the setup instructions once and a page observation for each of the ten steps. The result depends on which controls the agent needs to inspect.",
   latency:
-    "Tool-call wall time measures round-trip time from tool call to returned result on loopback or staging, excluding page loads and outer-model thinking. Cloud stacks add 2.5 to 3.6 s cold starts plus inner-LLM calls, and VLM loops add 3 to 15 s per step.",
+    "Use these times as sample inputs. Measure the interval between the tool call and its result separately from navigation and model time on your own site.",
   footprint:
-    "Local disk footprint measures binaries installed on the developer Mac. Vapor Browser v0.6.0 ships a 7.3 MB .app (2.7 MB .zip) linking macOS WebKit.framework instead of bundling 450 to 730 MB of Chromium.",
+    "The December 6 Mac archive of Vapor Browser contained 7.3 MB of files. The other sizes are planning assumptions. Count browser dependencies separately when the system supplies the engine.",
   safety:
-    "vapor-browser stamps data-vapor-ref onto live DOM nodes so 48 px banner shifts do not misclick neighboring buttons. BrowserSessionLedger also checks --epoch Compare-And-Swap across snapshots, while UUIDv5 stores survive vendor swaps.",
+    "After a refresh, check the page again. If a sign-in expires, ask the person who controls the staging profile to finish signing in. The last two columns give steps to try for each setup.",
 };
 
 export function StagingVerificationBenchmarkFigure() {
@@ -796,17 +783,17 @@ export function StagingVerificationBenchmarkFigure() {
     <figure className="vb-figure" id="fig-staging-verification-benchmark">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <div className="vb-fig-kicker">Figure 2 · Small-multiples workload model</div>
+          <div className="vb-fig-kicker">Figure 2 · Illustrative workload</div>
           <h3 className="vb-fig-title">
-            Ten-step staging verification budget across five browser stacks
+            What would ten actions cost?
           </h3>
           <p className="vb-fig-sub">
-            Linearly scaled comparison of cumulative context tokens, tool-call wall time, local binary footprint, DOM shift and epoch safety, and 2FA survival across a subscription swap.
+            The token counts and timings are examples. Use a consistent starting page when measuring your own workflow.
           </p>
         </div>
         <div className="vb-fig-reading">
           <strong>35 to 110 ms</strong>
-          <span>loopback tool wall time</span>
+          <span>sample time per local call</span>
         </div>
       </div>
 
@@ -853,7 +840,7 @@ export function StagingVerificationBenchmarkFigure() {
           aria-pressed={focus === "safety"}
           onClick={() => setFocus("safety")}
         >
-          DOM race &amp; 2FA swap
+          Refresh and sign-in
         </button>
       </div>
 
@@ -987,7 +974,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontWeight={700}
                 fill={isColActive("safety") ? "var(--vb-ink)" : "var(--vb-muted)"}
               >
-                Stale-DOM guard
+                After a change
               </text>
               <text
                 x={690}
@@ -996,7 +983,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontSize={9.5}
                 fill={isColActive("safety") ? "var(--vb-muted)" : "var(--vb-muted)"}
               >
-                DOM shift / epoch
+                Before clicking
               </text>
 
               <text
@@ -1007,7 +994,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontWeight={700}
                 fill={isColActive("safety") ? "var(--vb-ink)" : "var(--vb-muted)"}
               >
-                2FA swap survival
+                Sign-in
               </text>
               <text
                 x={818}
@@ -1016,7 +1003,7 @@ export function StagingVerificationBenchmarkFigure() {
                 fontSize={9.5}
                 fill={isColActive("safety") ? "var(--vb-muted)" : "var(--vb-muted)"}
               >
-                Claude -&gt; Codex
+                What to check
               </text>
             </g>
 
@@ -1226,16 +1213,12 @@ export function StagingVerificationBenchmarkFigure() {
                       fill={
                         !isColActive("safety")
                           ? "var(--vb-tint-neutral)"
-                          : row.staleSafe
-                            ? "var(--vb-tint-teal)"
-                            : "var(--vb-tint-rust)"
+                          : "var(--vb-tint-teal)"
                       }
                       stroke={
                         !isColActive("safety")
                           ? "var(--vb-muted)"
-                          : row.staleSafe
-                            ? "var(--vb-teal-ink)"
-                            : "var(--vb-rust-ink)"
+                          : "var(--vb-teal-ink)"
                       }
                       strokeWidth={1.1}
                     />
@@ -1249,9 +1232,7 @@ export function StagingVerificationBenchmarkFigure() {
                       fill={
                         !isColActive("safety")
                           ? "var(--vb-muted)"
-                          : row.staleSafe
-                            ? "var(--vb-teal-ink)"
-                            : "var(--vb-rust-ink)"
+                          : "var(--vb-teal-ink)"
                       }
                     >
                       {row.staleGuard}
@@ -1266,16 +1247,12 @@ export function StagingVerificationBenchmarkFigure() {
                       fill={
                         !isColActive("safety")
                           ? "var(--vb-tint-neutral)"
-                          : row.swapSafe
-                            ? "var(--vb-tint-teal)"
-                            : "var(--vb-tint-neutral)"
+                          : "var(--vb-tint-teal)"
                       }
                       stroke={
                         !isColActive("safety")
                           ? "var(--vb-muted)"
-                          : row.swapSafe
-                            ? "var(--vb-teal-ink)"
-                            : "var(--vb-muted)"
+                          : "var(--vb-teal-ink)"
                       }
                       strokeWidth={1.1}
                     />
@@ -1289,9 +1266,7 @@ export function StagingVerificationBenchmarkFigure() {
                       fill={
                         !isColActive("safety")
                           ? "var(--vb-muted)"
-                          : row.swapSafe
-                            ? "var(--vb-teal-ink)"
-                            : "var(--vb-muted)"
+                          : "var(--vb-teal-ink)"
                       }
                     >
                       {row.swapSurvival}
@@ -1311,7 +1286,7 @@ export function StagingVerificationBenchmarkFigure() {
       </div>
 
       <figcaption className="vb-fig-cap">
-        All bars use linear zero-origin scales (0 to 180K tokens, 0 to 15,000 ms tool wall time, and 0 to 730 MB disk size). Sub-2% values render a 2 px minimum hairline; dark fill marks the lower bound and lighter tint marks the upper bound.
+        The axes start at zero. Each column uses one scale across tools, up to 180,000 tokens, 15,000 milliseconds per call, or 730 MB on disk. Read the labels for small values.
       </figcaption>
     </figure>
   );
@@ -1329,37 +1304,37 @@ interface MatrixColumn {
 const MATRIX_COLUMNS: readonly MatrixColumn[] = [
   {
     id: "cli-cdp",
-    header: "CLI + CDP refs",
+    header: "Browser CLI",
     subheader: "agent-browser",
     group: "local",
   },
   {
     id: "nested-llm",
-    header: "Nested LLM loops",
+    header: "Browser agents",
     subheader: "browser-use, Stagehand",
     group: "cloud-vision",
   },
   {
     id: "cloud-fleet",
-    header: "Cloud fleets",
+    header: "Remote browsers",
     subheader: "Browserbase, Steel, Anchor",
     group: "cloud-vision",
   },
   {
     id: "mcp-protocol",
-    header: "MCP protocol",
+    header: "MCP servers",
     subheader: "Playwright & DevTools MCP",
     group: "local",
   },
   {
     id: "pixel-cua",
-    header: "CUA VLMs & ext",
-    subheader: "Operator, Claude ext, Skyvern",
+    header: "Screen controls",
+    subheader: "Computer use, Skyvern",
     group: "cloud-vision",
   },
   {
     id: "light-engine",
-    header: "Light DOM engines",
+    header: "Headless engines",
     subheader: "Lightpanda (Zig + V8)",
     group: "local",
   },
@@ -1379,15 +1354,15 @@ interface MatrixRow {
 
 const MATRIX_ROWS: readonly MatrixRow[] = [
   {
-    dimension: "Browser engine and host residency",
+    dimension: "Where the example runs",
     cells: {
-      "cli-cdp": "Local chrome-for-testing (Blink) via Node + Playwright daemon",
-      "nested-llm": "Local or remote Chromium driven by Python or Node agent loop",
-      "cloud-fleet": "Remote containerized Chromium VM in third-party datacenter",
-      "mcp-protocol": "Local Chrome or Playwright Chromium over stdio/HTTP MCP",
-      "pixel-cua": "Cloud desktop VM (Operator), DOM+SoM Playwright (Skyvern), or Chrome ext",
-      "light-engine": "Local Zig DOM + V8 + libcurl process (no pixel paint)",
-      "vapor-browser": "Local macOS WKWebView daemon (127.0.0.1:7846) + desktop app",
+      "cli-cdp": "Chromium on Linux",
+      "nested-llm": "An agent running a browser on its host",
+      "cloud-fleet": "A browser on a remote machine",
+      "mcp-protocol": "A browser connected to a local MCP server",
+      "pixel-cua": "The desktop shown to the agent",
+      "light-engine": "A headless process on Linux",
+      "vapor-browser": "WebKit on an Apple silicon Mac",
     },
   },
   {
@@ -1403,7 +1378,7 @@ const MATRIX_ROWS: readonly MatrixRow[] = [
     },
   },
   {
-    dimension: "Turn-1 tool schema tax",
+    dimension: "Tool definitions at startup",
     cells: {
       "cli-cdp": "0 tokens (concise shell skill file)",
       "nested-llm": "0 to 1,200 tokens (SDK wrapper call)",
@@ -1439,100 +1414,64 @@ const MATRIX_ROWS: readonly MatrixRow[] = [
     },
   },
   {
-    dimension: "Stale-DOM and epoch safety",
+    dimension: "After the release list refreshes",
     cells: {
-      "cli-cdp": "No --epoch CAS; stale refs misclick across interleaved snapshots",
-      "nested-llm": "Non-deterministic; inner LLM guesses recovery on next turn",
-      "cloud-fleet": "None at protocol layer; relies on Playwright selector timeouts",
-      "mcp-protocol": "None; accessibility ref lacks monotonic epoch Compare-And-Swap",
-      "pixel-cua": "Pixel CUA drifts on scroll/Retina; Skyvern re-runs SoM VLM",
-      "light-engine": "None; raw CDP node IDs invalidate without CAS fencing",
-      "vapor-browser": "Live data-vapor-ref DOM attribute + TLA+-verified --epoch <N> CAS",
+      "cli-cdp": "Take a new snapshot before using a reference",
+      "nested-llm": "Ask the agent to check the new build number",
+      "cloud-fleet": "Read the list again in the same remote session",
+      "mcp-protocol": "Locate the target again and check its label",
+      "pixel-cua": "Find the target in a new image",
+      "light-engine": "Fetch the updated document",
+      "vapor-browser": "Use the reference and epoch from a new snapshot",
     },
   },
   {
-    dimension: "Concurrent multi-agent sharing",
+    dimension: "Separate the visitor from the signed-in user",
     cells: {
-      "cli-cdp": "Collides on shared default session; leaks .sock on Ctrl-C",
-      "nested-llm": "Single-process Chromium profile lock per agent process",
-      "cloud-fleet": "Parallel cloud VMs (billed hourly per session + proxy GB)",
-      "mcp-protocol": "Chrome --user-data-dir locks to 1 browser process at a time",
-      "pixel-cua": "Local extensions contend for active Chrome tab focus",
-      "light-engine": "Stateless per-connection contexts; no persistent profile",
-      "vapor-browser": "Concurrent tabs share named UUIDv5 WKWebsiteDataStore live",
+      "cli-cdp": "Give the visitor a separate --session",
+      "nested-llm": "Start a fresh browser context for the visitor",
+      "cloud-fleet": "Start a session without saved cookies",
+      "mcp-protocol": "Start Playwright MCP with --isolated and no saved state",
+      "pixel-cua": "Use a separate browser profile on the desktop",
+      "light-engine": "Start with a fresh cookie store",
+      "vapor-browser": "Choose a new named profile for the visitor",
     },
   },
   {
-    dimension: "Personal cookie and vault isolation",
+    dimension: "When sign-in needs a person",
     cells: {
-      "cli-cdp": "Isolated if fresh profile; wiped on daemon restart unless configured",
-      "nested-llm": "Isolated if fresh profile; often pointed at exported cookie JSON",
-      "cloud-fleet": "Requires uploading session cookies or vaults to third-party cloud",
-      "mcp-protocol": "DevTools MCP --autoConnect (Chrome 144 prompt) exposes personal cookies",
-      "pixel-cua": "Claude in Chrome shares personal Chrome cookies; cloud CUA is remote",
-      "light-engine": "Isolated ephemeral memory; no persistent keychain access",
-      "vapor-browser": "Zero personal Safari or Chrome data; desktop store is separate too",
+      "cli-cdp": "Open the test browser in headed mode",
+      "nested-llm": "Provide a point where the agent waits for a person",
+      "cloud-fleet": "Check whether a person can connect to the running browser",
+      "mcp-protocol": "Pause the test and bring the browser window forward",
+      "pixel-cua": "Pause the agent before someone uses the keyboard",
+      "light-engine": "Use an interactive browser for this step",
+      "vapor-browser": "Show the tab and wait for Return to agent",
     },
   },
   {
-    dimension: "Human SSO, 2FA, and CAPTCHA handoff",
+    dimension: "What to save after the run",
     cells: {
-      "cli-cdp": "No native handoff UI; requires manual headed relaunch",
-      "nested-llm": "Manual terminal pause or headless failure",
-      "cloud-fleet": "Remote WebRTC live-view iframe with input latency",
-      "mcp-protocol": "Opens in Chrome without structured return-to-agent signal",
-      "pixel-cua": "You type in shared Chrome tab or remote VNC stream",
-      "light-engine": "Impossible; engine has no window server or pixel renderer",
-      "vapor-browser": "Offscreen by default; 120 Hz AppKit footer (Return to agent ⌘↩)",
+      "cli-cdp": "The final URL and snapshot",
+      "nested-llm": "The answer and the observation that supports it",
+      "cloud-fleet": "The session reference and the result",
+      "mcp-protocol": "A trace of the failing step",
+      "pixel-cua": "An image of the failing screen",
+      "light-engine": "The response text",
+      "vapor-browser": "The release number and the result from the visitor profile",
     },
   },
   {
-    dimension: "Survives Claude-to-Codex swap",
-    cells: {
-      "cli-cdp": "Only if next agent attaches to identical socket path",
-      "nested-llm": "Tied to Python/Node process lifecycle",
-      "cloud-fleet": "Requires re-hydrating cloud context ID and API credentials",
-      "mcp-protocol": "Blocked while first agent holds --user-data-dir lock",
-      "pixel-cua": "Claude in Chrome is locked to Anthropic; Codex cannot drive it",
-      "light-engine": "Stateless; no authenticated profile to preserve",
-      "vapor-browser": "Yes; profile belongs to town.vapor.browser, not any AI vendor",
-    },
-  },
-  {
-    dimension: "Anti-bot and network posture",
-    cells: {
-      "cli-cdp": "CDP Runtime.enable + chrome-for-testing flags trip bot walls",
-      "nested-llm": "Playwright/CDP automation signals exposed by default",
-      "cloud-fleet": "Datacenter ASN blocked; needs $8 to $10/GB residential proxies",
-      "mcp-protocol": "CDP attachment + automation flags visible to anti-bot scripts",
-      "pixel-cua": "Residential IP in personal Chrome; cloud CUA/Skyvern hit datacenter blocks",
-      "light-engine": "libcurl TLS + partial Web API coverage fails modern bot checks",
-      "vapor-browser": "navigator.webdriver=false, zero CDP, residential macOS TLS/HTTP3",
-    },
-  },
-  {
-    dimension: "Direct localhost:3000 + console/5xx logs",
-    cells: {
-      "cli-cdp": "Direct localhost; console logs require explicit subcommands",
-      "nested-llm": "Direct localhost locally; inner LLM summarizes away stack traces",
-      "cloud-fleet": "Requires reverse tunnel (ngrok/Cloudflare) to reach localhost",
-      "mcp-protocol": "Direct localhost; full DevTools network and console inspection",
-      "pixel-cua": "Pixel CUA is blind to HTTP 502/console; Skyvern/Chrome ext can inspect",
-      "light-engine": "Direct localhost; no layout or paint error telemetry",
-      "vapor-browser": "Direct localhost + passive 100-entry ring buffer + dialog auto-dismiss",
-    },
-  },
-  {
-    dimension: "Better than Vapor Browser at",
+    dimension: "Better than Vapor at",
     isBuyerGuideRow: true,
     cells: {
-      "cli-cdp": "Running locally on Linux workstations and reproducing Blink-only layout bugs",
-      "nested-llm": "Standalone Python or Node automations where no outer coding agent exists",
-      "cloud-fleet": "100 to 1,000+ parallel serverless scraping or QA jobs in cloud backends",
-      "mcp-protocol": "Chrome DevTools CPU/heap flamecharts, extensions, and cross-browser E2E suites",
-      "pixel-cua": "Canvas-only legacy web apps without DOM nodes, or full desktop OS GUI control",
-      "light-engine": "High-throughput stateless text scraping on Linux servers under 50 MB RAM",
-      "vapor-browser": "Baseline limits: Apple silicon macOS 14+ only; no Chrome extensions or Google OAuth WebViews",
+      "cli-cdp": "Running a browser CLI on Linux",
+      "nested-llm": "Planning a browsing job without an outer coding agent",
+      "cloud-fleet": "Running tests away from the developer’s computer",
+      "mcp-protocol": "Collecting Chrome traces or testing across browser engines",
+      "pixel-cua": "Interacting with a canvas through visible controls",
+      "light-engine": "Extracting text on a Linux server",
+      "vapor-browser": "Choose Vapor Browser to share a named WebKit profile on a Mac",
     },
   },
 ];
@@ -1579,10 +1518,10 @@ export function AgentBrowserComparisonMatrixFigure() {
       ? MATRIX_ROWS.filter(
           (row) =>
             row.isBuyerGuideRow ||
-            row.dimension === "Browser engine and host residency" ||
-            row.dimension === "Stale-DOM and epoch safety" ||
-            row.dimension === "Concurrent multi-agent sharing" ||
-            row.dimension === "Human SSO, 2FA, and CAPTCHA handoff",
+            row.dimension === "Where the example runs" ||
+            row.dimension === "After the release list refreshes" ||
+            row.dimension === "Separate the visitor from the signed-in user" ||
+            row.dimension === "When sign-in needs a person",
         )
       : MATRIX_ROWS;
 
@@ -1590,17 +1529,17 @@ export function AgentBrowserComparisonMatrixFigure() {
     <figure className="vb-figure" id="fig-agent-browser-comparison-matrix">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <div className="vb-fig-kicker">Figure 3 · Reference buyer&apos;s matrix</div>
+          <div className="vb-fig-kicker">Figure 3 · Choosing a browser</div>
           <h3 className="vb-fig-title">
-            Seven-column architectural comparison across 2026 agent browsers
+            Which parts of the workflow need a different tool?
           </h3>
           <p className="vb-fig-sub">
-            Filter columns by deployment model or isolate the counter-indication rows showing where Playwright, Chrome DevTools MCP, cloud fleets, CUA, or Lightpanda are the stronger engineering choice.
+            Choose where the browser runs or focus on the cases where another tool fits better. Sizes, timings, and token counts are assumptions for the staging example unless a release is cited.
           </p>
         </div>
         <div className="vb-fig-reading">
-          <strong>7 architectures</strong>
-          <span>13 evaluation dimensions</span>
+          <strong>{visibleColumns.length} approaches</strong>
+          <span>{visibleRows.length} questions</span>
         </div>
       </div>
 
@@ -1655,7 +1594,7 @@ export function AgentBrowserComparisonMatrixFigure() {
             <thead>
               <tr>
                 <th scope="col" style={{ ...TH_STYLE, width: "170px" }}>
-                  Evaluation dimension
+                  What to check
                 </th>
                 {visibleColumns.map((col) => {
                   const isVapor = col.id === "vapor-browser";
@@ -1742,7 +1681,7 @@ export function AgentBrowserComparisonMatrixFigure() {
       </div>
 
       <figcaption className="vb-fig-cap">
-        Architectural matrix compiled against December 2026 releases, including Chrome 136/144 remote-debugging policy changes, Playwright MCP accessibility snapshots, and Vapor Browser v0.6.0. The bottom row names the workloads where another tool outperforms Vapor Browser.
+        Each column shows one way to set up the same test. A tool may support several configurations. Repeat the test in the browser your visitors use.
       </figcaption>
     </figure>
   );
