@@ -11,6 +11,16 @@ export interface BlogNavItem {
   readonly title: string;
 }
 
+export const SUBSCRIPTION_YIELDS_ARTICLE: BlogNavItem = {
+  slug: "subscription-yield-measured-locally",
+  title: "Claude Code vs. Codex vs. Antigravity usage limits measured locally",
+  dek: "Compare Claude Ultra, ChatGPT Pro, and Google AI Ultra usage limits against 1.90 million local coding calls and SemiAnalysis ceilings.",
+  category: "Token economics",
+  publishedAt: "2026-12-13",
+  readingMinutes: 6,
+  indexable: true,
+};
+
 export const ABOVE_ARTICLE: BlogNavItem = {
   slug: "above-the-harness",
   title: "Above the harness",
@@ -222,6 +232,7 @@ export const ELECTRONIC_MUSIC_SYNTHESIS_ARTICLE: BlogNavItem = {
 };
 
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
+  SUBSCRIPTION_YIELDS_ARTICLE,
   ABOVE_ARTICLE,
   PLATFORMS_ARTICLE,
   SPECS_ARTICLE,
