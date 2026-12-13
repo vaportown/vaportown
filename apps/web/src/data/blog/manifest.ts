@@ -13,7 +13,7 @@ export interface BlogNavItem {
 
 export const SUBSCRIPTION_YIELDS_ARTICLE: BlogNavItem = {
   slug: "subscription-yield-measured-locally",
-  title: "Claude Code vs. Codex vs. Antigravity: measured usage limits",
+  title: "Claude Code vs. Codex vs. Antigravity usage limits measured locally",
   dek: "Compare Claude Ultra, ChatGPT Pro, and Google AI Ultra usage limits against 1.90 million local coding calls and SemiAnalysis ceilings.",
   category: "Token economics",
   publishedAt: "2026-12-13",
