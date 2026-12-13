@@ -125,6 +125,33 @@ export function verifyCommandPassage(document, line, text) {
     location + ": cli.harness needs --id, --provider, and --label");
 }
 
+// Sharing a renderer can put the same mistake in both formats. Compare the
+// published columns to the six study inputs checked against Trail below.
+export const studyPages = new Map([
+  ["docs/coding-agent-pricing-and-quotas", ["Plan in study", "Model", "Monthly fee (USD)", "API equivalent for that month (USD)"]],
+  ["tools/agent-cost-calculator", ["Plan", "Model", "Monthly fee in study", "Estimated monthly API value"]],
+  ["blog/subscription-yield-measured-locally", ["Plan", "Model", "Monthly API estimate", "Times the fee"]],
+]);
+
+export function verifyStudyRows(page, rows) {
+  const header = studyPages.get(page);
+  if (!header) return;
+  const expected = TRAIL_BENCHMARKS.map(({ plan, model, fee, api }) => {
+    const name = page.startsWith("tools/") ? model : AGENT_RATE_MODELS.find(rate => rate.id === model)?.label;
+    const estimate = "$" + api.toLocaleString("en-US");
+    return page.startsWith("blog/")
+      ? [plan, name, estimate, (api / fee).toFixed(1) + "×"]
+      : [plan, name, "$" + fee, estimate];
+  });
+  const starts = rows.flatMap((row, i) => row.length === header.length && row.every((cell, j) => cell === header[j]) ? [i] : []);
+  const message = page + ": expected one December 3 benchmark with the published units and values";
+  assert.equal(starts.length, 1, message);
+  const start = starts[0] + 1;
+  assert.deepEqual(rows.slice(start, start + expected.length), expected, message);
+  const plans = new Set(expected.map(([plan]) => plan));
+  assert.equal(rows.filter(([plan]) => plans.has(plan)).length, expected.length, message);
+}
+
 // Compare the complete published table with the same Trail source tree that
 // supplies the CLI checks. Never run shell text extracted from the website.
 export function verifyTrailExamples(build, source) {
@@ -323,7 +350,11 @@ export function verifyExamples(build, source, binary = "cumulus") {
   const evidence = "Sample platforms.json lists macOS and Linux.";
   const record = "cumulus record cli.platforms supported \\\n  --evidence '" + evidence + "' \\\n  > review.next.json";
   const output = run(build, "demo").trimEnd();
-  for (const code of [install, output, registry, readme, guide, platforms, row, record,
+  const sentence = ["Download the Linux build.", "Download the Linux build on x86-64 only."];
+  const heading = ["# Install", "# Download"];
+  const probeCode = ([before, after]) =>
+    "cumulus probe install.md \\\n  --before '" + before + "' \\\n  --after '" + after + "'";
+  for (const code of [install, output, registry, readme, guide, platforms, row, record, probeCode(sentence), probeCode(heading),
     "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
     "cumulus check --require-reviews\ncumulus chunks cli.platforms", "cumulus affected --since origin/main --changes-only",
     "cumulus check --since origin/main --summary", clone + "\ncd cumulus\n./cumulus demo"]) {
@@ -340,6 +371,15 @@ export function verifyExamples(build, source, binary = "cumulus") {
     "README.md": readme, "install.md": guide, "platforms.json": platforms, "cumulus.json": registry,
   }, run);
   withExampleRepository({ registry, readme, guide, platforms }, (dir) => {
+    const probe = ([before, after]) => run(dir, "probe", "install.md", "--before", before, "--after", after).trimEnd();
+    const result = probe(sentence);
+    assert.equal(result, "document  cli.platforms");
+    const quiet = "No claim would reopen for this edit.";
+    assert.throws(() => probe(heading), (e) => e.status === 1 && e.stdout.trimEnd() === quiet);
+    for (const message of [result, quiet]) {
+      assert.ok(html.includes(message) && markdown.includes(message), "Missing probe result: " + message);
+    }
+    assert.equal(readFileSync(join(dir, "install.md"), "utf8"), guide);
     const initial = JSON.parse(platforms);
     const change = (delta) => writeFileSync(join(dir, "platforms.json"), JSON.stringify({ ...initial, ...delta }));
     const affected = () => run(dir, "affected", "--since", "origin/main", "--changes-only").trimEnd();
@@ -448,15 +488,23 @@ function verifyVendorNotice(build, html, markdown, blocks, run) {
   const url = resource + "#linux";
   const dir = mkdtempSync(join(tmpdir(), "cumulus-notice-"));
   try {
-    for (const name of names) writeFileSync(join(dir, name), bundle[prefix + name]);
+    const rows = (...args) => JSON.parse(run(dir, "references", ...args, "--json"));
+    const preview = "cumulus references " + resource + " --registry-only";
+    writeFileSync(join(dir, "cumulus.json"), bundle[prefix + "cumulus.json"]);
+    const plan = rows(resource, "--registry-only");
+    const text = run(dir, "references", resource, "--registry-only");
+    assert.equal(text.match(/passages=unscanned/g)?.length, 2);
+    assert.throws(() => rows(resource), (error) =>
+      error.status === 2 && error.stdout === "" && error.stderr.includes("document missing"));
+    for (const name of names) if (name !== "cumulus.json") writeFileSync(join(dir, name), bundle[prefix + name]);
     const registry = readFileSync(join(dir, "cumulus.json"), "utf8").trimEnd();
     const command = "cumulus references " + resource + " --summary";
     const summary = run(dir, "references", resource, "--summary").trimEnd();
-    for (const code of [command, summary, registry]) {
+    for (const code of [command, summary, preview, registry]) {
       assert.ok(blocks.includes(code) && markdown.includes("\n" + code + "\n"), "Vendor example differs from " + code);
     }
-    const rows = (...args) => JSON.parse(run(dir, "references", ...args, "--json"));
     const report = rows(resource);
+    assert.deepEqual(plan, report.map((row) => ({ ...row, occurrences: null })));
     assert.deepEqual(report.map(({ id, via, direct, occurrences }) =>
       [id, via, direct, occurrences]), [
       ["release.targets", [], [{ index: 0, url, path: "platforms.json" }],

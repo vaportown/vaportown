@@ -4,7 +4,7 @@
 import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
-import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, DOWNLOAD, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, DOWNLOAD, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
 import { CLI_SETUP_STEPS } from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
@@ -54,12 +54,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
       target: "cargo",
       title: "Build from source",
       cmd: INSTALL.cargo,
-      body: (
-        <>
-          Build <code>vapor</code> and <code>vapord</code> from main with stable
-          Rust.
-        </>
-      ),
+      body: <>{CARGO_NOTE}</>,
     },
   ] as const;
 

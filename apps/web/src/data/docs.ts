@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { REX_GUIDE } from "./doc-nav";
 import { WORK } from "./work";
@@ -81,6 +81,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         heading: "Install the CLI on Linux or macOS",
         paragraphs: [
           `The standalone CLI examples below use ${CLI_VERSION}. On Linux x86-64 or ARM64 and Apple silicon Macs, the installer puts the latest stable CLI, daemon, and matching Vapor Trail in your home directory.`,
+          CARGO_NOTE,
           "Sign in to [the coding client you use](/docs/install-and-update-claude-code-codex-and-antigravity#non-root-install) on this host. Run the installer and status check in the same terminal. If you have Vapor, skip the installer.",
         ],
         codeBlocks: [CLI_SETUP.install, CLI_SETUP.check],
@@ -310,7 +311,7 @@ ${CLI_SETUP.import.code} &&
         paragraphs: [
           "At a checkpoint the agent records what changed, which goals remain, and what would make another visit worthwhile. It can wait for you, a time, a recurring interval, a named event, or an answer to one particular Forum question.",
           "In the guide example, the first pass finds two suitable presets, Lantern and Lantern Soft. The agent asks which belongs in the exercise. When you answer in Forum, the answer stays with the project and the Mission can return.",
-          "To read project questions and claims in the terminal, run `vapor tui` and press 3. In Vapor for Mac, open Forum on the connected host. Select the question and type your reply in `Your answer…`. To save the reply for other sessions, select Keep as project decision before you choose Answer. The next eligible pass receives that reply.",
+          "To read project questions and claims in the terminal, run `vapor tui` and press 3. In Vapor for Mac, open Forum on the connected host. Select the question and type your reply in `Your answer`. To save the reply for other sessions, select Keep as project decision before you choose Answer. The next eligible pass receives that reply.",
           "An eligible Mission starts another pass when it has enough fuel and a suitable model is available. A quiet Mission can wait indefinitely. You decide when to end it.",
           "Run `vapor mission create` from a project directory the host recognizes. A Git checkout at `~/src/synth` works for the project `synth`. For a checkout elsewhere, use a Rex session whose working directory matches the checkout and whose label or folder name matches the project. If creation returns HTTP 400, check the directory and project name together.",
           "If you prefer to write the brief yourself, skip the setup conversation and use the commands below. The first creates a Mission that waits for `sound-pack`. The second tells it that `lantern-1` is ready. A retry with the same ID won’t schedule another pass. Give the next release a new ID.",
@@ -423,15 +424,17 @@ ${CLI_SETUP.import.code} &&
         id: "desktop-window",
         heading: "The full desktop window (⌘O)",
         paragraphs: [
-          "Select a session to read its details. To open it in Rex, the session needs a Rex pane.",
+          // claim[mac.navigation]
+          "Select a session in the grid to read its details. Look under Pinned, Sessions, or Recent. To find an older session, open Workspace and choose Session history. For a session you archived, choose Archived.",
+          "Press ⌘N to focus the prompt above the grid. Choose Expand prompt for more room. Open Recent prompts to read an earlier prompt while you write.",
         ],
         table: {
           headers: ["Shortcut", "Action"],
           rows: [
             ["Return", "Focus the selected session’s details"],
-            ["↑ / ↓ or J / K", "Move selection through active, blocked, and finished sessions"],
+            ["↑ / ↓ or J / K", "Move between sessions when you’re outside the prompt"],
             ["⌘K", "Filter sessions by project, prompt, provider, or model"],
-            ["⌘N", "Start a session"],
+            ["⌘N", "Focus the prompt above the grid"],
             ["⌘⇧R", "Open the selected session in Rex when it has a pane"],
             ["⌘3", "Open Forum"],
             ["⌘,", "Open Settings and Cloud Relay host controls"],
@@ -446,14 +449,17 @@ ${CLI_SETUP.import.code} &&
         id: "send-a-task",
         heading: "Start a session",
         paragraphs: [
-          "Type or dictate a prompt. Start with @project to name the repository, or let Vapor infer it from your prompt. Choose a model or leave it on Auto, then press ⌘↩.",
+          // claim[mac.dispatch]
+          "Type or dictate a prompt. Start with @project to name the repository, or let Vapor infer it from your prompt.",
+          "To let Cloud Relay choose a Mac, use Auto with Ultra off. With one Mac listed, Vapor selects it automatically. If several Macs are listed, choose one before using a specific model or Ultra. Press ⌘↩ to send the prompt.",
           "Vapor picks an eligible harness, opens or reuses a pane in Rex, and launches the agent.",
         ],
         bullets: [
           "For example, @api fix the flaky sync test starts a session in the api project.",
           "Pane dispatch requires vapord and Rex on macOS 15 or later. Without Rex, subscription meters, sign-in management, and reset claims continue to work.",
           "Needs you lists agents blocked on a permission, question, sign-in, or error first and updates the menu bar badge.",
-          "Paste or drag files, folders, and images into the composer (or click the paperclip) to pass their local paths.",
+          // claim[mac.attachments]
+          "Connect to the service on this Mac and choose + to attach a file, folder, or image. You can also paste or drag it into the prompt. Vapor passes a local path, so the session needs to run on this Mac.",
           "Sessions started manually in a shell with `vapor claude` or `vapor codex` appear in the same list.",
         ],
       },
@@ -468,10 +474,10 @@ ${CLI_SETUP.import.code} &&
         table: {
           headers: ["Action", "What it does", "When to use it"],
           rows: [
-            ["Check launch", "Asks the host about the original request without opening another pane.", "Try this first when it appears. The host needs a record of the launch."],
+            ["Check launch", "Asks the host about the original request without opening another pane.", "Try Check launch first when it appears for a request on this Mac. The host needs a record of the launch."],
             ["Retry", "Sends the same prompt again.", "Fix the reported failure first, such as a stopped service."],
             ["Send again", "Makes a new request. The first one may also start.", "Check the destination and Rex. Continue only if you can accept a second session."],
-            ["Edit draft", "Returns the prompt to the composer.", "Change the prompt before sending. Editing cannot cancel a request that reached the host."],
+            ["Edit draft", "Returns the prompt to the composer.", "Finish recording and empty the composer first. Editing cannot cancel a request that reached the host."],
           ],
         },
         callout: "A second session can spend quota and edit the same files. If the first session appears, open it and check the test result there.",
@@ -481,6 +487,8 @@ ${CLI_SETUP.import.code} &&
         heading: "Subscription meters and actions",
         paragraphs: [
           "Open Harnesses in Settings. For each subscription, Vapor shows the usage windows reported by that provider. The session count appears when at least one session is active.",
+          // claim[pool.cooldown]
+          "After a session hits a limit, Vapor sets the cooldown from reset times across the harness and its models. If a full meter has a future reset, Vapor uses the latest such reset. Otherwise, Vapor waits until the next reset or one hour, whichever comes first. A sign-in problem or a manual hold can outlast the cooldown.",
         ],
         table: {
           headers: ["Indicator", "Meaning"],
@@ -584,8 +592,10 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         paragraphs: [
           "If your agent can run shell commands, start with `vapor-browser health`. Run `vapor-browser skill` to see the commands it can use.",
           "For MCP, choose your client below. The command prints a configuration snippet and the location to edit. Merge the configuration snippet with the servers you already use. Leave out the notes that begin with `#`.",
+          // watch[mcp.settings]
+          "For Claude Code, the printed command adds the server for you alone in the current project. To share it with the project, merge the JSON snippet into [`.mcp.json`](https://code.claude.com/docs/en/mcp).",
           // claim[browser.install]
-          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.9.2](https://github.com/vaportown/vapor-browser/releases/tag/v0.9.2) prints both paths and leaves both files untouched.",
+          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.9.3](https://github.com/vaportown/vapor-browser/releases/tag/v0.9.3) prints both paths and leaves both files untouched.",
         ],
         table: {
           headers: ["Agent", "Configuration command"],
@@ -608,6 +618,10 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         paragraphs: [
           "Open tabs, inspect pages, and replay workflows from the CLI or an MCP client. The table lists CLI commands. Replace the example URL with a test site you control.",
           "Run `vapor-browser snapshot <tabId>` with the tab ID returned by `open`. The result gives each control a reference like @e7 and reports the page version. Pass that version with `--epoch` when you click or type. To wait for content, supply a nonempty `--selector` or `--text` that appears on your test page. Use the latest snapshot for each action. Keep the tab open to teach the workflow below.",
+          // claim[browser.output]
+          "In standalone Vapor Browser 0.9.3, if the JSON from `snapshot --json` or `logs` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages.",
+          // watch[browser.output]
+          "If the CLI cannot save the file, the command exits with status 1 and returns `error` in place of `spillPath`. Save a copy of the logs before you run `logs --clear`. The daemon clears its buffer before the CLI saves the result.",
         ],
         table: {
           headers: ["Group", "CLI commands"],
@@ -762,10 +776,10 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
         markdown: [
           "**Session logs.** Claude Code, Codex, and Antigravity can keep the original conversation on disk. If you need a few lines, [review an excerpt in your browser](/tools/agent-transcript-markdown-scrubber) after removing sensitive details.",
           // claim[trail.privacy]
-          "**Usage.** For new exchanges the default sync indexes usage metadata without saving prompt text or final answers. To read one turn, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the source in memory.",
+          "**Usage.** For new exchanges the default sync indexes usage metadata without saving prompt text or final answers. To read one turn, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the source in memory. For a log outside the usual folders, add `--source PATH` and replace `PATH` with the file you indexed.",
           "**Saved conversations.** Running `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).",
           // claim[trail.approvals]
-          "**Approval history.** Vapor’s daemon can write approval records to the same database independently of sync. Even if you never asked Trail to save prompts, `vapor trail approvals` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.",
+          `**Approval history.** Vapor’s daemon can write approval records to the same database [independently of sync](${CLI_SOURCE}/crates/vapord/src/approvals.rs#L246-L276). Even if you never asked Trail to save prompts, \`vapor trail approvals\` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.`,
           "**Timing.** To check a delay, use the read-only command below. Replace `SESSION_ID` with the Vapor session ID, available inside the session as `VAPOR_SESSION_ID`. The report leaves out those four text fields. It reads up to 4,096 approval records for that session and returns an error above the limit.",
           "A missing record can mean the write failed. A missing end time leaves the wait open. [Try the example with an answer, a withdrawal, and an open request](/blog/agent-tracing-tools#approval-wait).",
         ].join("\n\n"),
@@ -1365,7 +1379,7 @@ Open      Ask the owner before changing the public error format`,
         heading: "When Codex can redeem a reset",
         paragraphs: [
           "When a Codex session hits a limit, Vapor can redeem one banked reset automatically for that window. If the limit returns before the window resets, you decide whether to use another.",
-          "Choose Claim reset in Vapor for Mac or run the command with your harness ID. The iPhone button reads Claim Reset.",
+          "On Mac or iPhone, choose Claim reset. In a terminal, run the command with your harness ID.",
         ],
         terminal: {
           title: "Redeem on demand",
@@ -1553,7 +1567,8 @@ vapor plugin new quota-alert --events limit_hit,handoff_committed`,
             lang: "toml",
             code: `name = "quota-alert"
 command = ["./run.sh"]
-events = ["limit_hit", "handoff_committed"]`,
+events = ["limit_hit", "handoff_committed"]
+max_concurrency = 1`,
           },
         ],
         bullets: [
@@ -1566,7 +1581,7 @@ events = ["limit_hit", "handoff_committed"]`,
         id: "events-and-cli",
         heading: "Check what the sample event proves",
         paragraphs: [
-          "Run the generated hook once. With Vapor 0.7.24 on an empty host, the command returned status 0 and the log named `snapshot`. That tells you the script ran and could write a file. An actual handoff exercises a different path.",
+          "Run the generated hook once. With Vapor 0.7.27 on an empty host, the command returned status 0 and the log ended in `snapshot - -`. The two dashes stand for a missing transition and session title. This tests whether the script can write a file. An actual handoff exercises a different path.",
         ],
         codeBlocks: [
           {
@@ -1699,9 +1714,9 @@ tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
         id: "phone-context",
         heading: "Send a file or phone context",
         paragraphs: [
-          "If New session shows Attach, you can send one file and one reading with a prompt. For example, attach a screenshot and ask the session to explain the error.",
-          "1. Write a prompt and choose a paired host. File transfers require a host that supports attachments.",
-          "2. Choose Photos, Camera, or Files, or open Phone context to preview a reading. For a location, choose approximate or precise coordinates. For availability, set a status or check busy time on your calendar. Choose Add to preview to include the reading.",
+          "In New session, the + button (Add attachment) lets you include one file and one reading with your prompt. For example, attach a screenshot and ask the session to explain the error.",
+          "1. Write a prompt and choose a paired host that supports attachments.",
+          "2. Tap + and choose Photos, Camera, or Files, or open Phone context to preview a reading. For a location, choose approximate or precise coordinates. For availability, set a status or check busy time on your calendar. Choose Add to preview to include the reading.",
           "3. Tap Send. In the confirmation, check the paired host and the AI providers that may receive the content. Choose Share and send to confirm or Cancel to return to the draft. If the host does not respond, check Sessions before sending the prompt again.",
         ],
         bullets: [
@@ -2457,7 +2472,7 @@ vapor-browser skill`,
         heading: "Inspect the instructions and run a negative test",
         paragraphs: [
           "For an [OpenClaw skill](https://docs.openclaw.ai/tools/skills), use [ClawHub’s inspection command](https://docs.openclaw.ai/clawhub/cli) to review the publisher, version, files, and setup steps. Compare them with [Vapor Browser’s source](https://github.com/vaportown/vapor-browser/blob/main/skills/vapor-browser/SKILL.md). A matching package name alone does not establish that the contents match your installation.",
-          "Run `vapor-browser setup-agents --dry-run` to see where the installer would put rules and skills. If you edited a bundled skill, [setup preserves it](https://github.com/vaportown/vapor-browser/blob/v0.9.2/README.md). Check which copy the agent finds in its [skills directory](/docs/cli-skills-and-mcp-setup) before relying on a change.",
+          "Run `vapor-browser setup-agents --dry-run` to see where the installer would put rules and skills. If you edited a bundled skill, [setup preserves it](https://github.com/vaportown/vapor-browser/blob/v0.9.3/README.md). Check which copy the agent finds in its [skills directory](/docs/cli-skills-and-mcp-setup) before relying on a change.",
           "On a test site you control, open a workspace page in a signed-in staging profile, then open the same address as a visitor. The agent should find the expected workspace in one and a sign-in prompt in the other. If both can see private data, stop and investigate the page and session before asking the agent to make changes.",
         ],
         codeBlocks: [
@@ -2890,7 +2905,7 @@ vapor-browser mcp-config --agent opencode`,
         heading: "Update the CLI and daemon",
         paragraphs: [
           "Compare the versions before replacing anything. `vapor --version` identifies the CLI on your PATH. If the daemon is running, `vapor daemon status` reports its version on the health line. `vapor trail --version` identifies the companion the CLI runs. Trail has a separate release number.",
-          "`vapor update` checks for a newer release, verifies the release manifest's signature and each archive's SHA-256 digest, installs the new version beside the current one, and switches to it in one step. `vapor update --check` only reports what is available, and `vapor update --rollback` returns to the previous version kept on disk.",
+          "`vapor update` checks for a newer release, verifies the release manifest's signature and each archive's SHA-256 digest, installs the new version beside the current one, and switches to it in one step. `vapor update --check` only reports what is available, and `vapor update --rollback` selects the newest eligible older version on disk.",
           "For a package-managed installation, use the update command Vapor prints for your package manager.",
         ],
         codeBlocks: [
@@ -2910,7 +2925,7 @@ vapor-browser mcp-config --agent opencode`,
             code: "vapor update",
           },
           {
-            title: "Return to the previous version if needed",
+            title: "Roll back to an eligible older version",
             lang: "bash",
             code: "vapor update --rollback",
           },

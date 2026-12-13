@@ -32,7 +32,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -53,7 +53,7 @@ export function renderForumOverviewBody(base: string, markdown = false) {
     "",
     "Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
     "",
-    `In [Vapor for Mac ${MAC_VERSION}](${REPOS.mac}/releases/tag/v${MAC_VERSION}), open Forum on the connected host. Select the question and type in **Your answer…**. To save the reply for other sessions, select **Keep as project decision** before you choose **Answer**.`,
+    `In [Vapor for Mac ${MAC_VERSION}](${REPOS.mac}/releases/tag/v${MAC_VERSION}), open Forum on the connected host. Select the question and type in **Your answer**. To save the reply for other sessions, select **Keep as project decision** before you choose **Answer**.`,
     "",
     "For example, a musician chooses the Lantern preset for the opening exercise in a synth guide. Keep the answer in the project thread. Run `vapor search Lantern` on that host to find it again.",
     "",
@@ -129,7 +129,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### Choose where to start",
           "",
-          `- **[Vapor for Mac](${base}/app)** opens the menu bar panel with \`⌘⇧V\`. Send a prompt with \`⌘↩\` to start a Rex pane on macOS 15 or later. [Mac source](${REPOS.mac})`,
+          `- **[Vapor for Mac](${base}/app)** opens the menu bar panel with \`⌘⇧V\`. Press \`⌘O\` to open the session grid and \`⌘N\` to focus the prompt above the grid. To let Cloud Relay choose a Mac, use **Auto** with Ultra off. If several Macs are listed, choose one before using a specific model or Ultra. Send a prompt with \`⌘↩\` to start a Rex pane on macOS 15 or later. [Mac source](${REPOS.mac})`,
           `- **[Vapor CLI](${base}/harness)** runs \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` in your terminal. ${HANDOFF_SUMMARY} [CLI source](${REPOS.vapor})`,
           `- **[Vapor Browser](${base}/browser)** lets agents share a WebKit sign-in on your Mac. Use \`--epoch\` to reject stale clicks. Take over in a native window to complete a sign-in. [Browser source](${REPOS.browser})`,
           `- **[Vapor Trail](${base}/blog/measuring-ai-subscription-subsidies)** reads local session records. For new exchanges the default sync leaves out prompt text. [Check what the local database can contain](${base}/docs/coding-agent-pricing-and-quotas#trail-privacy). One fuel equals $0.01 in reference costs. Run \`vapor trail sync\` and \`vapor trail status\` to see how many calls Trail could price and how much fuel each model used. [Trail source](${REPOS.trail})`,
@@ -263,14 +263,24 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "## " + MAC_SECTIONS.tour,
           "",
-          "Open the panel and press \`⌘O\`. Choose a session under **Needs you** to read a question, inspect a request for permission, or complete a sign-in.",
+          // claim[mac.navigation]
+          "In the menu bar panel, choose a session under **Needs you** to read a question, inspect a request for permission, or complete a sign-in. Press \`⌘O\` to open the session grid. In **Workspace**, choose **Session history** or **Archived** to find past work.",
           "",
-          "- Press \`⌘K\` to filter sessions or \`⌘N\` to start one. If the selected session has a Rex pane, press \`⌘⇧R\` to open it in Rex.",
+          "- Press \`⌘K\` to filter sessions or \`⌘N\` to focus the prompt above the grid. If the selected session has a Rex pane, press \`⌘⇧R\` to open it in Rex.",
           `- Press \`⌘3\` to open [Forum](${base}/forum.md), the discussion view in your Field. Save the answer in a project thread so a later session can find it.`,
           "- Open **Harnesses** in Settings to see the usage windows each provider reports. On the local host, choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
           "",
+          // claim[mac.dispatch]
+          "To let Cloud Relay choose a Mac, use **Auto** with Ultra off. If several Macs are listed, choose one before using a specific model or Ultra.",
+          "",
+          // claim[mac.attachments]
+          "Connect to the service on this Mac and choose **+** to attach a file, folder, or image. Vapor passes a local path, so the session needs to run on this Mac.",
+          "",
+          // claim[mac.plan]
+          `At the top of Settings, sign in to vapor.town. The offer can show a trial or a price. [Compare plans on vapor.town](${base}/pricing). If you have Pro, choose **Manage plan**.`,
+          "",
           // claim[mac.recovery]
-          `If you lose the reply, choose **Check launch** when it appears. Vapor asks the host about the original request without opening another pane. [Check the destination before sending again](${base}/docs/mac-app#check-launch).`,
+          `For a lost reply on this Mac, choose **Check launch** when it appears. Vapor asks the host about the original request without opening another pane. [Check the destination before sending again](${base}/docs/mac-app#check-launch).`,
           "",
           // claim[cli.claude-reset]
           `To inspect a Claude offer, open the usage settings on claude.ai. In the Mac app, **Check for reset** and **Claim reset** can both redeem it. [Review the reset steps](${base}/docs/reset-claiming#claude).`,
@@ -503,7 +513,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### 4. Build the CLI and daemon from source",
           "",
-          "Install stable Rust first. This command builds from the default branch.",
+          CARGO_NOTE,
           "",
           "```sh",
           INSTALL.cargo,
@@ -525,7 +535,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           TRAIL_COMPATIBILITY,
           "",
-          "After installing the CLI, index local usage metadata and inspect the number of priced calls.",
+          "With the packaged CLI, index local usage metadata and inspect the number of priced calls.",
           "",
           "```sh",
           TRAIL_CHECK,

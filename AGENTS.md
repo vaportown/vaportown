@@ -36,6 +36,10 @@ Read [WRITING.md](WRITING.md) and [STYLE.md](STYLE.md) before changing copy, inc
 
 Use fresh Ahrefs research for each content or marketing brief and Search Console for pages with search history or competing URLs. Keep research in private GTM notes. Record unavailable evidence and the fallback used. Ask a different agent to review the pushed revision for technical accuracy and first-read comprehension before publication.
 
+For an upstream release, run `npm run content:review -- references --in vapor --registry-only` before the build. Use the repository alias in `scripts/content-pins.mjs`. Compare the releases with `npm run content:upstream -- --in vapor` after the build.
+
+Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply a JSON object with `before` and `after` strings. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit).
+
 For a provider notice, run `npm run content:review -- references URL --summary`. After building, use `npm run content:links -- --url URL` to check for links outside the registry. Follow the [affected passages](docs/engineering/content-review.md#start-with-an-external-change) before changing a review.
 
 ## Before pushing

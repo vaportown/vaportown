@@ -74,7 +74,7 @@ export const FORGE_COVERAGE = [
     prs: "Track a pull request by URL.",
     auth: "AWS CLI (aws)",
     host: "Vapor passes the region when the repository includes it.",
-    land: "Evaluate approval rules. Request a squash, three-way, or fast-forward merge.",
+    land: "Evaluate approval rules. Check build results in your CI service. Request a squash, three-way, or fast-forward merge.",
   },
 ] as const;
 

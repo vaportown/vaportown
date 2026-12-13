@@ -130,13 +130,13 @@ it("checks the archived helper at an exact source commit without treating it as 
 
 it("includes downstream claims and their prerequisites while excluding unrelated products", () => {
   assert.deepEqual(Object.keys(pins).sort(), Object.keys(sourceRepos).sort());
-  for (const alias of Object.keys(sourceRepos)) assert.ok(Object.keys(relatedClaims(registry, alias)).length);
+  const plan = [{ id: "direct" }, { id: "child" }, { id: "leaf" }];
   const claims = {
     leaf: { dependsOn: ["child", "parent"] }, other: { dependsOn: ["parent"] },
     child: { dependsOn: ["direct"] }, parent: { sources: [{ repository: "mac" }] },
     direct: { sources: [{ repository: "trail" }] },
   };
-  assert.deepEqual(Object.keys(relatedClaims({ claims }, "trail")), ["leaf", "child", "parent", "direct"]);
+  assert.deepEqual(Object.keys(relatedClaims({ claims }, plan)), ["leaf", "child", "parent", "direct"]);
 });
 
 it("finds old install commands without mistaking another product for the reviewed release", () => {

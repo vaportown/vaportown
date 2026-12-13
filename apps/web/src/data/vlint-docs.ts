@@ -303,7 +303,7 @@ If the server fetches the order before it sends HTML, a browser reply arrives to
 
 The report lists up to four distinct request failures and counts the rest. It filters aborted requests, requests blocked by the client, and script refusals Chromium labels as a policy violation with scripts disabled. It groups repeated console errors and skips “Failed to load resource” messages that duplicate network errors.
 
-A run saves screenshots too. Use them to decide whether a reader can distinguish a subtotal from a total. The width of a box cannot tell you that.`,
+vlint captures the viewport and outline after the text checks and assertions. If an assertion fails, the screenshot can show the failure. If the assertion times out, vlint skips that capture.`,
       },
       {
         id: "limits",

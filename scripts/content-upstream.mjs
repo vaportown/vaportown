@@ -4,14 +4,14 @@
 // Manual release discovery. CI verifies the reviewed pins without calling this endpoint.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { citedLines, compareCitations } from "./content-citations.mjs";
 import { routeOf, scopeOf } from "./content-leads.mjs";
 import { previewRows, stagePublished } from "./content-review.mjs";
-import { checkout, pins, registry, releaseTag, sourceRepos } from "./content-pins.mjs";
+import { checkout, pins, releaseTag, sourceRepos } from "./content-pins.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -114,24 +114,20 @@ export function passagesFor(alias, tag, rows, affected) {
   };
 }
 
-// Follow dependencies in both directions. A child needs every parent for
-// evaluation, but only changes in the selected repository can trigger a diff.
-export function relatedClaims(config, alias) {
-  const entries = Object.entries(config.claims);
-  const ids = new Set(entries.filter(([, claim]) =>
-    claim.sources?.some((s) => s.repository === alias)).map(([id]) => id));
-  assert.ok(ids.size, "No registered sources for " + alias);
-  for (const parent of ids) {
-    for (const [id, claim] of entries) if (claim.dependsOn?.includes(parent)) ids.add(id);
-  }
+// Cumulus follows sources to dependent claims. For a comparison we also
+// need their other parents, without following those parents to siblings.
+export function relatedClaims(config, plan) {
+  const ids = new Set(plan.map(({ id }) => id));
   for (const id of ids) for (const parent of config.claims[id].dependsOn ?? []) ids.add(parent);
-  return Object.fromEntries(entries.filter(([id]) => ids.has(id)));
+  return Object.fromEntries(Object.entries(config.claims).filter(([id]) => ids.has(id)));
 }
 
 export async function compare(alias, pin, candidate, {
-  build = join(root, "apps/web/dist/client"), open = checkout, config = registry, routes = required,
+  build = join(root, "apps/web/dist/client"), open = checkout,
+  registryFile = join(root, "cumulus.json"), routes = required,
 } = {}) {
-  assert.ok(existsSync(join(build, "sitemap.xml")), "Run npm run build to compare published passages");
+  assert.ok(existsSync(join(build, "sitemap.xml")), "Run npm run build to compare published passages. " +
+    "Before building, run npm run content:review -- references --in " + alias + " --registry-only");
   const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
   const dir = mkdtempSync(join(tmpdir(), "vapor-upstream-"));
   try {
@@ -140,7 +136,18 @@ export async function compare(alias, pin, candidate, {
       cwd, encoding: "utf8", timeout: 45_000, maxBuffer: 64 * 1024 * 1024, stdio: "pipe",
     });
     assert.equal(run(dir, "--version").trim(), pins.cumulus.tag.slice(1), "Install the reviewed Cumulus version");
-    const claims = relatedClaims(config, alias);
+    // Preserve duplicate keys until the native reader has validated the exact
+    // input. No checkout or generated document belongs in the plan.
+    const raw = readFileSync(registryFile);
+    writeFileSync(join(dir, "cumulus.json"), raw);
+    let plan;
+    try {
+      plan = JSON.parse(run(dir, "references", "--in", alias, "--registry-only", "--json"));
+    } catch (error) {
+      if (error.status === 1) throw new Error("No registered sources for " + alias);
+      throw error;
+    }
+    const claims = relatedClaims(JSON.parse(raw.toString("utf8")), plan);
     const { path, select } = await open(dir, alias, pin, claims);
     const bindings = ["--repo", alias + "=" + path, "--repo", "site=" + root];
     const others = new Set(Object.values(claims).flatMap((c) => (c.sources ?? []).map((s) => s.repository)));

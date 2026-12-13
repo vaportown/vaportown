@@ -1152,7 +1152,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/cumulus",
         heading: CUMULUS_TITLE,
-        mustInclude: ["./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4"],
+        mustInclude: ["./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4", "passages=unscanned", "--registry-only"],
       },
       {
         route: "/harness",

@@ -181,7 +181,7 @@ export function HomePage() {
                     label: "Cargo",
                     content: (
                       <TerminalFrame
-                        title="From source (stable Rust)"
+                        title="Stable Rust · CLI without Trail"
                         copyEventTarget="cargo"
                         commands={[INSTALL.cargo, "vapor harness import", "vapor"]}
                       />
@@ -268,8 +268,10 @@ export function HomePage() {
           >
             <p>
               Start with <code>@project</code> to name the repository, or let
-              Vapor infer it from your prompt. Choose a model or leave it on{" "}
-              <strong>Auto</strong>. Vapor picks an eligible harness, tiles up
+              Vapor infer it from your prompt. To let Cloud Relay choose a Mac, use{" "}
+              <strong>Auto</strong> with Ultra off. If several Macs are listed, choose one before
+              using a specific model or Ultra.
+              Vapor picks an eligible harness, tiles up
               to four panes per tab in{" "}
               <a
                 href="https://www.superlogical.com/rex"
@@ -290,7 +292,7 @@ export function HomePage() {
               <li>
                 From the menu bar panel, press <Kbd keys="cmd+o" platform="mac" /> to
                 open the full window. Press <Kbd keys="cmd+k" platform="mac" /> to filter
-                sessions or <Kbd keys="cmd+n" platform="mac" /> to start a new one.
+                sessions or <Kbd keys="cmd+n" platform="mac" /> to focus the prompt above the grid.
               </li>
               <li>
                 Click a session in the menu bar panel to open it in Vapor.

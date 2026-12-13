@@ -11,12 +11,12 @@ import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
-import { verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
+import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.
 const argv = process.argv.slice(2);
-const lookup = import.meta.main && argv.find((word) => !word.startsWith("--")) === "references";
+const lookup = import.meta.main && ["references", "probe"].includes(argv.find((word) => !word.startsWith("--")));
 
 const root = resolve(import.meta.dirname, "..");
 const blocks = new Set("title main nav div section article aside footer header p li dt dd h1 h2 h3 h4 h5 h6 pre td th br button blockquote figcaption".split(" "));
@@ -27,7 +27,7 @@ const signals = {
   license: /open[ -]source|source[ -]available|FSL-1.1|MIT license/i,
   compatibility: /\b(?:macOS|Linux|Windows|iOS|Apple silicon|ARM64|x86_64)\b/i,
   version: /\bv?\d+\.\d+\.\d+\b/,
-  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:test|check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates|references)\b|trail (?:sync|fuel|status|runway)\b)/,
+  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:test|check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates|references|probe)\b|trail (?:sync|fuel|status|runway)\b)/,
   contract: /^(?:Exit [0-3]\b|"journeys"\s*:)|\bvlint\.journeys\.json\b/i,
   time: /\b(?:latest|currently|today|yesterday|newest|recently)\b/i,
   absolute: /\b(?:never|always|guarantees?|every|only)\b/i,
@@ -222,8 +222,11 @@ function markdownCell(cell) {
 
 export function verifyCatalogRows(files) {
   const pages = new Set();
+  for (const page of studyPages.keys()) {
+    if (files.has(page + ".md.txt") || files.has(page + "/index.html.txt")) pages.add(page);
+  }
   for (const file of files.keys()) {
-    const match = /^(models\/[^/]+|docs\/cli-skills-and-mcp-setup|tools\/(?:subscription-pool-planner|agent-cost-calculator|mcp-vs-cli-token-estimator))(?:\/index\.html|\.md)\.txt$/.exec(file);
+    const match = /^(models\/[^/]+|docs\/cli-skills-and-mcp-setup|tools\/(?:subscription-pool-planner|mcp-vs-cli-token-estimator))(?:\/index\.html|\.md)\.txt$/.exec(file);
     if (match) pages.add(match[1]);
   }
   function table(file, markdown) {
@@ -238,7 +241,9 @@ export function verifyCatalogRows(files) {
     return rows;
   }
   for (const page of pages) {
-    assert.deepEqual(table(page + "/index.html", false), table(page + ".md", true), page + ": catalog tables differ");
+    const rows = table(page + "/index.html", false);
+    assert.deepEqual(rows, table(page + ".md", true), page + ": catalog tables differ");
+    verifyStudyRows(page, rows);
   }
 }
 
@@ -319,7 +324,23 @@ export function verifyWatchScope(rows) {
   }
 }
 
-function requireLocations(files, required) {
+// Use each page's declared alternate. Several entry points can share a guide.
+// Keep the original Markdown (including URLs) in the review fingerprint. Only
+// use the visible text to pair passages, never to transfer a watch.
+function verifyTwinWatches(files, alternates) {
+  for (const [page, guide] of alternates) {
+    const html = new Map(files.get(reviewPath(page)).map((row) => [row.text, row]));
+    for (const row of files.get(reviewPath(guide))) {
+      const match = html.get(markdownCell(row.text));
+      if (!match) continue;
+      assert.deepEqual(match.watches.toSorted(), row.watches.toSorted(),
+        "watch mismatch on " + page + ":" + match.extractedLine + " and " + guide + ":" + row.extractedLine);
+    }
+  }
+}
+
+function requireLocations(files, alternates, required) {
+  verifyTwinWatches(files, alternates);
   for (const rows of files.values()) verifyWatchScope(rows);
   for (const [id, paths] of Object.entries(required ?? {})) {
     for (const path of paths) {
@@ -328,7 +349,7 @@ function requireLocations(files, required) {
   }
 }
 
-export function previewRows({ files, registry }, claims, required) {
+export function previewRows({ files, registry, alternates }, claims, required) {
   assert.deepEqual(claims.map(({ id }) => id).sort(), Object.keys(registry.claims).sort());
   const pending = [];
   for (const claim of claims) {
@@ -336,7 +357,7 @@ export function previewRows({ files, registry }, claims, required) {
     else assert.equal(claim.status, "ok", claim.id + " " + claim.reasons.join(", "));
   }
   assignLocations(files, claims);
-  requireLocations(files, required);
+  requireLocations(files, alternates, required);
   return { rows: [...files.values()].flat(), pending };
 }
 
@@ -373,7 +394,7 @@ export function inventory(build, out, config, scan, required, options = {}) {
   const claims = scan(out);
   assert.deepEqual(claims.map(({ id }) => id).sort(), Object.keys(registry.claims).sort());
   attachWatches(files, claims);
-  requireLocations(files, required);
+  requireLocations(files, alternates, required);
   const rows = [...files.values()].flat();
   writeFileSync(join(out, "passages.jsonl"), rows.map((row) => JSON.stringify(row)).join("\n") + "\n");
   const report = {
@@ -452,20 +473,36 @@ export function parseQuery(argv) {
   const command = args[0];
   if (published || command !== undefined) {
     assert.ok((!published && command === "test") ||
-      ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "references", "record", "prepare", "record-batch"].includes(command),
+      ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "references", "probe", "record", "prepare", "record-batch"].includes(command),
       "Choose a Cumulus query.");
   }
   const references = command === "references";
-  if (references) {
-    assert.ok(!args.some((arg) => /^--repo(?:=|$)/.test(arg)), "Omit --repo for an offline reference lookup.");
+  const probe = command === "probe";
+  let probeAlias;
+  if (references || probe) {
+    const end = args.indexOf("--");
+    const options = end < 0 ? args : args.slice(0, end);
+    assert.ok(!options.some((arg) => /^--repo(?:=|$)/.test(arg)), "Omit --repo. The review command supplies repository paths.");
+    if (probe) {
+      for (const [i, option] of options.entries()) {
+        if (!/^--in(?:=|$)/.test(option)) continue;
+        assert.equal(probeAlias, undefined, "Choose one probe repository.");
+        probeAlias = option === "--in" ? options[i + 1] : option.slice("--in=".length);
+        assert.ok(probeAlias && !probeAlias.startsWith("-"), "Expected a repository after --in.");
+        assert.ok(published || probeAlias !== "site", "Use --in site with --candidate or --published.");
+      }
+    }
+    assert.ok(!published || !options.includes("--registry-only"),
+      "Use --registry-only with the source registry. Omit --candidate and --published.");
   }
   const candidate = flags.has("--candidate") || (published && ["record", "prepare", "record-batch"].includes(command));
   if (command === "check" && !args.includes("--require-reviews")) args.push("--require-reviews");
-  return { args, pinned, published, candidate, references };
+  return { args, pinned, published, candidate, references, probeAlias };
 }
 
-function query(binary, repos, { args, published, candidate, references }) {
+function query(binary, repos, { args, published, candidate, references, probeAlias }) {
   if (!args.length) return review(binary, repos);
+  const inspectOnly = references || args[0] === "probe";
   const dist = join(root, "apps/web/dist");
   // An overdue review cannot rebuild the index. Use the latest site build
   // without replacing the last successful inventory or its evidence.
@@ -474,24 +511,25 @@ function query(binary, repos, { args, published, candidate, references }) {
     const cwd = temp ?? (published ? join(dist, "cumulus") : root);
     if (published) {
       const registryPath = join(root, "cumulus.json");
-      const config = references ? readReferenceConfig(binary, registryPath) : JSON.parse(readFileSync(registryPath, "utf8"));
+      const config = inspectOnly ? readReferenceConfig(binary, registryPath) : JSON.parse(readFileSync(registryPath, "utf8"));
       if (temp) {
-        const stage = references ? stagePublicText : stagePublished;
+        const stage = inspectOnly ? stagePublicText : stagePublished;
         stage(join(dist, "client"), temp, config, JSON.parse(readFileSync(join(root, "config/public-claims.json"), "utf8")));
       } else {
         const generated = JSON.parse(readFileSync(join(cwd, "cumulus.json"), "utf8"));
         verifyPublishedRegistry(generated, config);
-        if (!references) {
+        if (!inspectOnly) {
           assert.equal(readFileSync(join(cwd, "cumulus.reviews.json"), "utf8"), reviewFile(),
             "Published reviews changed. Rebuild the index or use --candidate.");
         }
       }
     }
-    const sources = published && !references ? { ...repos, site: root } : repos;
+    const needsSite = !inspectOnly || probeAlias === "site";
+    const sources = published && needsSite ? { ...repos, site: root } : repos;
     const bindings = Object.entries(sources).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
     const result = spawnSync(binary, [...args, ...bindings], { cwd, stdio: "inherit" });
     if (result.error) throw result.error;
-    process.exitCode = result.status ?? (references ? 2 : 1);
+    process.exitCode = result.status ?? (inspectOnly ? 2 : 1);
   } finally {
     if (temp) rmSync(temp, { recursive: true, force: true });
   }
@@ -503,13 +541,17 @@ Run without a command to check source and built pages and save the passage index
 Use --pinned to fetch the exact source revisions. Otherwise use sibling checkouts.
 The references command reads citations offline and ignores review decisions.
 For this command, --pinned checks only the installed Cumulus version.
-An unmatched URL exits 1. A lookup error exits 2.
+Use --in NAME for a repository. Add --registry-only to plan before a build.
+Use probe to preview one literal edit. Add --in NAME for another repository.
+An unmatched citation or a probe with no affected claims exits 1. Errors exit 2.
 Queries read the source files by default. --published reads the last verified index.
 --candidate reads the latest build without replacing the index. Published reviews
 use the candidate for prepare, record, and record-batch.
 
 npm run content:review -- --pinned test
+npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json
 npm run content:review -- references https://vapor.town/api/billing/plans --summary
+npm run content:review -- references --in vapor --registry-only
 npm run --silent content:review -- --published references --graph --json
 npm run content:review -- --pinned --candidate check --summary
 npm run content:review -- --pinned --candidate explain cli.search
@@ -523,19 +565,23 @@ if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(p
   try {
     const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
     const options = parseQuery(argv);
-    if (options.references) {
+    const { probeAlias } = options;
+    const localProbe = options.args[0] === "probe" && (!probeAlias || probeAlias === "site");
+    if (options.references || localProbe) {
       if (options.pinned) {
         await verifyPinnedBinary(binary);
       }
       await query(binary, {}, options);
     } else if (options.pinned) {
       const { withPinnedSources } = await import("./content-pins.mjs");
-      await withPinnedSources(binary, (repos) => query(binary, repos, options));
+      await withPinnedSources(binary, (repos) => query(binary, repos, options), probeAlias);
     } else {
-      await query(binary, await localSources(), options);
+      const repos = await localSources();
+      if (probeAlias) assert.ok(Object.hasOwn(repos, probeAlias), "Unknown source repository");
+      await query(binary, probeAlias ? { [probeAlias]: repos[probeAlias] } : repos, options);
     }
   } catch (error) {
-    // Keep exit 1 for a valid lookup that found no matching URL.
+    // Keep exit 1 for an unmatched citation or a proposed edit with no affected claims.
     if (!lookup) throw error;
     console.error(error.message);
     process.exitCode = 2;
