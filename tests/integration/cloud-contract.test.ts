@@ -56,7 +56,15 @@ it("serves the cross-runtime cloud contract through actual HTTP handlers and Rus
     const hostToken = "fixture-host-token";
     const tokenHash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(hostToken))).toString("hex");
     await store.insertDevice({ id: "host-fixture", accountId: signedBody.user.id, name: "Mac Studio", kind: "mac", hostId: "mac-studio", tokenHash, apnsToken: null, apnsEnvironment: null, lastSeenAtMs: now, createdAtMs: now, revokedAtMs: null });
-    const hostResponse = await request("/api/relay/agent/ws?hostId=mac-studio&hostName=Mac%20Studio", { headers: { upgrade: "websocket", authorization: `Bearer ${hostToken}` } });
+    const openHost = (query: string) => request(`/api/relay/agent/ws?${query}`, { headers: { upgrade: "websocket", authorization: `Bearer ${hostToken}` } });
+    for (const query of [
+      "host_id=mac-studio&hostId=other", "hostId=mac-studio&hostId=other",
+      "host_id=mac-studio&host_id=mac-studio", "hostId=mac-studio&host_id=",
+    ]) {
+      assert.equal((await openHost(query)).status, 403);
+    }
+    assert.equal(sockets.length, 0);
+    const hostResponse = await openHost("hostId=mac-studio&hostName=Mac%20Studio");
     assert.equal(hostResponse.status, 200);
     const rust = JSON.parse(readFileSync("tests/fixtures/relay-v1.json", "utf8"));
     sockets[0]!.send(JSON.stringify(rust.host_hello)); await Promise.all(pending);
@@ -71,6 +79,7 @@ it("serves the cross-runtime cloud contract through actual HTTP handlers and Rus
     const file = "tests/fixtures/cloud-contract-v1.json";
     if (process.env.UPDATE_CLOUD_CONTRACT === "1") writeFileSync(file, JSON.stringify(actual, null, 2) + "\n");
     assert.deepEqual(actual, JSON.parse(readFileSync(file, "utf8")));
+    assert.equal((await openHost("host_id=mac-studio")).status, 200);
     assert.equal((await request("/api/device/current", { method: "DELETE", headers: bearer })).status, 200);
     assert.equal(sockets[1]!.closed, true);
     assert.equal((await request("/api/device/current", { headers: bearer })).status, 401);
