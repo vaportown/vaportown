@@ -68,7 +68,7 @@ Even in separate checkouts, both agents could point at the same test database. [
 
 [Paseo](https://github.com/getpaseo/paseo) overlaps with Vapor on remote control and coordination. Its daemon can let one agent create a worktree, launch another agent, and talk to it. For managed conversations, Paseo uses [Codex’s app-server interface](https://paseo.sh/docs/supported-providers/codex) and [the Claude CLI and Agent SDK](https://paseo.sh/docs/supported-providers/claude-code). You can also run a CLI in its terminal.
 
-Vapor’s [terminal wrapper](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs) takes a different route into the same clients. It runs the vendor CLI in a pseudoterminal, a terminal that another program can read and write. That lets Vapor change the process connected to your pane. You can run the wrapper directly in a shell. Dispatching a managed pane or starting a Mission pass also requires Rex.
+Vapor’s [terminal wrapper](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/swap.rs) takes a different route into the same clients. It runs the vendor CLI in a pseudoterminal, a terminal that another program can read and write. That lets Vapor change the process connected to your pane. You can run the wrapper directly in a shell. Dispatching a managed pane or starting a Mission pass also requires Rex.
 
 Pick the interaction you want to preserve. For a conversation the reviewers can pass between agents, try T3 Code. To have one agent start and direct the other, try Paseo. If the review is already running in a terminal and a subscription runs out, look at how Vapor handles the process.`,
   },

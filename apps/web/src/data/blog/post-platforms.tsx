@@ -19,25 +19,25 @@ vapor harness status
 vapor claude
 \`\`\`
 
-For this [Vapor 0.7.25](https://github.com/vaportown/vapor/tree/v0.7.25) example, assume two healthy, idle subscriptions and no scheduled Mission work. Both weekly meters reset in three and a half days.
+For this [Vapor 0.7.27](https://github.com/vaportown/vapor/tree/v0.7.27) example, assume two healthy, idle subscriptions and no scheduled Mission work. Both weekly meters reset in three and a half days.
 
 | Subscription | Five-hour allowance used | Weekly allowance used |
 | --- | ---: | ---: |
 | A | 90% | 10% |
 | B | 20% | 60% |
 
-**Which subscription gets the session?** Vapor picks B. At 90% use of the five-hour allowance, the [ranking function](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L63-L154) moves A behind B. Change A’s reading to 89% and Vapor picks A. Both are below the short-term threshold. A has 90% of its weekly allowance left to cover half a week, and B has 40%.
+**Which subscription gets the session?** Vapor picks B. At 90% use of the five-hour allowance, the [ranking function](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-core/src/ranking.rs#L63-L154) moves A behind B. Change A’s reading to 89% and Vapor picks A. Both are below the short-term threshold. A has 90% of its weekly allowance left to cover half a week, and B has 40%.
 
-There’s a second decision. The terminal [requests the Frontier tier](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs#L637-L668). The host can lower that request to Standard to conserve fuel. Then it [takes the first subscription eligible for the selected tier](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/lease.rs#L451-L502). Once a subscription reaches [80% weekly use](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L297-L309), it can take a Standard session but can’t take a new Frontier session.
+There’s a second decision. The terminal [requests the Frontier tier](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor/src/swap.rs#L722-L753). The host can lower that request to Standard to conserve fuel. Then it [takes the first subscription eligible for the selected tier](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-core/src/lease.rs#L451-L502). Once a subscription reaches [80% weekly use](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-core/src/ranking.rs#L304-L316), it can take a Standard session but can’t take a new Frontier session.
 
-Set A’s five-hour reading back to 90%. Give B [the readings from the ranking test](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/ranking.rs#L538-L563), 20% for five hours and 80% for the week. **B ranks first in both runs below.** Change only how much fuel the host holds in reserve.
+Set A’s five-hour reading back to 90%. Give B [the readings from the ranking test](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-core/src/ranking.rs#L548-L573), 20% for five hours and 80% for the week. **B ranks first in both runs below.** Change only how much fuel the host holds in reserve.
 
 | Reserve | Tier after the fuel check | Subscription selected |
 | --- | --- | --- |
 | 25 fuel (default) | Standard | B |
 | 10 fuel | Frontier | A |
 
-You can work this out from [the fuel estimate](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/fuel_governor.rs#L16-L265). The smaller remaining allowance on each subscription sets its contribution. A has 10% left in the five-hour window and B has 20% left for the week. At 100 fuel per full window that adds up to 30 fuel. With the default reserve plus a 15 fuel margin, the host conserves fuel at 40 or less. Lower the reserve to 10 and that threshold drops to 25. The host can keep Frontier, which rules out B.
+You can work this out from [the fuel estimate](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-core/src/fuel_governor.rs#L16-L265). The smaller remaining allowance on each subscription sets its contribution. A has 10% left in the five-hour window and B has 20% left for the week. At 100 fuel per full window that adds up to 30 fuel. With the default reserve plus a 15 fuel margin, the host conserves fuel at 40 or less. Lower the reserve to 10 and that threshold drops to 25. The host can keep Frontier, which rules out B.
 
 A Mac sorting two progress bars would miss that change. The Linux daemon knows the reserve, checks the tier, and records which subscription it chose. The Mac can show that choice without reproducing the host’s policy.
 
@@ -55,18 +55,18 @@ To check the session from the Mac, pair the two workstations through [Vapor Pro 
 
 On Linux the terminal asks the system login service to inhibit idle sleep. On Windows the corresponding code requests system power. A screen can go dark in either case. Neither request keeps a remote computer awake.
 
-Vapor groups these calls behind [host interfaces](https://github.com/vaportown/vapor/tree/v0.7.25/crates/vapor-os/src). If a service is missing or refuses a request, the caller can report that the control is unavailable. A test that flips a switch in memory wouldn’t catch that distinction.
+Vapor groups these calls behind [host interfaces](https://github.com/vaportown/vapor/tree/v0.7.27/crates/vapor-os/src). If a service is missing or refuses a request, the caller can report that the control is unavailable. A test that flips a switch in memory wouldn’t catch that distinction.
 
-The same split applies to starting the daemon. On macOS, installation registers a LaunchAgent. On Linux, it installs a systemd user service. If that service stops at logout, a session that worked during setup may disappear overnight. Check the host’s [service configuration](https://github.com/vaportown/vapor/blob/v0.7.25/README.md) before leaving it unattended.`,
+The same split applies to starting the daemon. On macOS, installation registers a LaunchAgent. On Linux, it installs a systemd user service. If that service stops at logout, a session that worked during setup may disappear overnight. Check the host’s [service configuration](https://github.com/vaportown/vapor/blob/v0.7.27/README.md) before leaving it unattended.`,
   },
   {
     id: "clients",
     label: "Share session data with native clients",
     body: `A terminal might show a session in one row. A phone might open a separate screen for the same session. Both need to agree on which conversation you selected and whether it needs a reply.
 
-The terminal calls Rust directly. [UniFFI](https://mozilla.github.io/uniffi-rs/latest/) generates code Swift and Kotlin can use to call the same library. Look closely at the [interface](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-app-core/src/bindings.rs#L9-L67). The client can pass a display width to \`sessions\` and get JSON back. The update method below accepts JSON and can return a typed error. Generating the interface catches the wrong argument type. It won’t tell you whether the text contains a list.
+The terminal calls Rust directly. [UniFFI](https://mozilla.github.io/uniffi-rs/latest/) generates code Swift and Kotlin can use to call the same library. Look closely at the [interface](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapor-app-core/src/bindings.rs#L9-L67). The client can pass a display width to \`sessions\` and get JSON back. The update method below accepts JSON and can return a typed error. Generating the interface catches the wrong argument type. It won’t tell you whether the text contains a list.
 
-Try that distinction with stable Rust in a checkout of [Vapor 0.7.25](https://github.com/vaportown/vapor/tree/v0.7.25). Save this example in \`crates/vapor-app-core/examples/surface_input.rs\`, creating the examples directory if necessary. Passing \`None\` gives it an in-memory store.
+Try that distinction with stable Rust in a checkout of [Vapor 0.7.27](https://github.com/vaportown/vapor/tree/v0.7.27). Save this example in \`crates/vapor-app-core/examples/surface_input.rs\`, creating the examples directory if necessary. Passing \`None\` gives it an in-memory store.
 
 \`\`\`rust
 use vapor_app_core::bindings::{SurfaceCore, SurfaceError};
@@ -97,7 +97,7 @@ That run exercises the Rust side. The next test for a port sends the same pair t
   {
     id: "evidence",
     label: "Read platform support one feature at a time",
-    body: `The [platform inventory](https://github.com/vaportown/vapor-spec/blob/main/platforms.json) separates build results, runtime tests, and releases. Here’s how to interpret four examples alongside the [CLI release files](https://github.com/vaportown/vapor/releases/tag/v0.7.25).
+    body: `The [platform inventory](https://github.com/vaportown/vapor-spec/blob/main/platforms.json) separates build results, runtime tests, and releases. Here’s how to interpret four examples alongside the [CLI release files](https://github.com/vaportown/vapor/releases/tag/v0.7.27).
 
 | Target | What you can verify | What to check separately |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ That run exercises the Rust side. The next test for a port sends the same pair t
 
 You can run a vendor CLI in your own terminal without Rex. Managed dispatch and Mission passes need a working Rex connection on the host. On Linux you can test that connection with a released Vapor CLI. On Windows, the next test is whether Vapor can launch a process in a Rex pane.
 
-The launcher is a good example of what remains to port. [Rex on Windows](https://www.superlogical.com/rex/docs/windows/installation) installs \`rex.exe\`. The [Vapor CLI release](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/rex_client.rs#L1249-L1273) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/rex_client.rs#L1360-L1390) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
+The launcher is a good example of what remains to port. [Rex on Windows](https://www.superlogical.com/rex/docs/windows/installation) installs \`rex.exe\`. The [Vapor CLI release](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1249-L1273) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1360-L1390) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
 
 If you need a machine to run agents today, start with the [host downloads](/download). If you’re porting a client, pick one operation and test it through the client, across the language interface, and against a host that can refuse it.`,
   },

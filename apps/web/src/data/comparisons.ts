@@ -1621,7 +1621,7 @@ npx vlint look http://127.0.0.1:4183/report.html --at desktop,phone`,
         references: [
           ["Forgejo Actions compatibility", "https://forgejo.org/docs/latest/user/actions/github-actions/"],
           ["Gitea Actions differences", "https://docs.gitea.com/usage/actions/comparison/"],
-          ["The expected head in Vapor’s adapter", `${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2703-L2717`],
+          ["The expected head in Vapor’s adapter", `${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L2927-L2941`],
         ],
       },
     ],
