@@ -211,7 +211,7 @@ export function parseHarnessAction(action: HarnessAction, params: URLSearchParam
         !(action === "hold" && (key === "reason" || key === "until_secs")))) return null;
     if (body["reason"] != null && typeof body["reason"] !== "string") return null;
     const until = body["until_secs"];
-    if (until != null && (typeof until !== "number" || !Number.isSafeInteger(until) || until < 0)) return null;
+    if (until != null && (typeof until !== "number" || until < 0 || Object.is(until, -0) || !exactWireIntegers(text))) return null;
     // The object contains only scalar fields. Count separators outside JSON strings
     // to reject repeated keys, including escaped spellings that JSON.parse merges.
     const separators = text.replace(/"(?:[^"\\]|\\.)*"/g, "").split(":").length - 1;
@@ -230,7 +230,8 @@ export function parseHarnessAction(action: HarnessAction, params: URLSearchParam
   }
   if (hosts.length > 1 || params.getAll("force").length > 1) return null;
   const host = hosts[0];
-  if (hosts.length && (typeof host !== "string" || !/^[A-Za-z0-9_.:-]{1,200}$/.test(host))) return null;
+  if (hosts.length && (typeof host !== "string" || !host || host.length > 256 ||
+      host.trim() !== host || /\p{Cc}/u.test(host))) return null;
   return { host: typeof host === "string" ? host : null, force: params.get("force") === "true", body };
 }
 
@@ -1315,6 +1316,7 @@ export class UserPoolDO {
 
   private async dispatchToAuthorizedHost(
     accountId: string, hostId: string, method: string, path: string, body: unknown,
+    inferredHarness?: string,
   ): Promise<Response> {
     const host = this.hosts.get(hostId);
     if (!host) return jsonResponse({ error: "Selected host is offline" }, 503);
@@ -1322,6 +1324,11 @@ export class UserPoolDO {
       this.resolveStore()?.getDeviceById(host.deviceId), this.syncAuthorized(accountId),
     ]);
     if (!active) return jsonResponse({ error: { code: "SUBSCRIPTION_REQUIRED" } }, 402);
+    // A second Mac can advertise the same local ID while authorization is pending.
+    if (this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
+    if (inferredHarness !== undefined && this.selectTargetHost({ accountId: inferredHarness }) !== host) {
+      return jsonResponse({ error: "Select the Mac that owns this harness" }, 503);
+    }
     if (this.isDemoHost(host)) {
       if (path === "/v2/dispatch" || path === "/v2/meta") {
         return jsonResponse({ error: "Select a paired host for model selection." }, 503);
@@ -1329,8 +1336,9 @@ export class UserPoolDO {
       if (path.startsWith("/v1/forum/posts/")) return jsonResponse({ error: "A paired Forum host is required" }, 503);
       return this.dispatchRpcToHost(host, method, path, body);
     }
-    if (!device || device.accountId !== accountId || device.hostId !== hostId || !isDeviceTokenLive(device, this.nowMs()) ||
-        this.hosts.get(hostId) !== host) return jsonResponse({ error: "Selected host is offline" }, 503);
+    if (!device || device.accountId !== accountId || device.hostId !== hostId || !isDeviceTokenLive(device, this.nowMs())) {
+      return jsonResponse({ error: "Selected host is offline" }, 503);
+    }
     if (path.startsWith("/v1/fuel-pools/") && !supportsCompletePoolWeights(host.version)) {
       return jsonResponse({ error: {
         code: "HOST_UPDATE_REQUIRED",
@@ -2480,7 +2488,8 @@ export class UserPoolDO {
       );
       // Only removal forwards a flag. A paired client cannot elevate a reset to a local person's request.
       const path = selection.force ? relaySubPath + "?force=true" : relaySubPath;
-      return this.dispatchToAuthorizedHost(this.accountId, host.hostId, method, path, selection.body);
+      return this.dispatchToAuthorizedHost(this.accountId, host.hostId, method, path, selection.body,
+        selection.host === null ? id : undefined);
     }
 
     const rpcPath = url.searchParams.get("force") === "true" ? `${relaySubPath}?force=true` : relaySubPath;

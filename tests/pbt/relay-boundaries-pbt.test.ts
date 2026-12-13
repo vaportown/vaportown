@@ -34,7 +34,7 @@ it("routes harness actions only when the host appears once across query and body
   fc.assert(fc.property(
     fc.constantFrom("hostId", "host_id"),
     fc.constantFrom("hold" as const, "unhold" as const, "claim-reset" as const, "remove" as const),
-    fc.stringMatching(/^[a-zA-Z0-9_.:-]{1,200}$/),
+    fc.stringMatching(/^[a-zA-Z0-9_.:+-]{1,200}$/),
     fc.string(),
     (key, action, host, other) => {
       const empty = new URLSearchParams();
@@ -49,7 +49,7 @@ it("routes harness actions only when the host appears once across query and body
         assert.equal(parseHarnessAction(action, repeated, ""), null);
         assert.equal(parseHarnessAction(action, params, JSON.stringify({ [alias]: other })), null);
       }
-      for (const invalid of ["", " " + host, host + "\n", host + "/", host.padEnd(201, "a")]) {
+      for (const invalid of ["", " " + host, host + "\n", host + "\0", host.padEnd(257, "a")]) {
         assert.equal(parseHarnessAction(action, empty, JSON.stringify({ [key]: invalid })), null);
         assert.equal(parseHarnessAction(action, new URLSearchParams({ [key]: invalid }), ""), null);
       }
