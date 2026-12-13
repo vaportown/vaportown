@@ -133,12 +133,10 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
   },
   {
     id: "spaces",
-    heading: "App files and shared spaces",
+    heading: "App files and browser backups",
     paragraphs: [
-      "Browser collections, private labels, favorites, app edits, and signing keys stay in your browser profile. Anyone using that profile can open its local collections. Clearing site data removes them and your signing keys.",
-      "The Spaces editor runs without the site analytics script. Sharing a signed app includes its definition, version, reuse terms, public key, digest, and signature. An app link carries the whole file after the # and can stay in browser history. Anyone with the link can read the file. Check the labels and any edits for private text before sharing.",
-      "Where shared spaces are enabled, Vapor stores membership, invitations, posts, and app offers. Vapor and members can read the space. People who join later can read earlier posts. A contact code lets someone address an invitation to you. Invitations expire after seven days.",
-      "Leaving a space or deleting your sign-in removes your membership. Your posts, chosen name, and app offers remain available to the other members. The last departure deletes the space. People can keep copies they saved separately.",
+      "Anyone using this browser profile can download its saved items at vapor.town/spaces/. Keep the backup private. It includes your items, favorites, app designs, and saved app files. Signing keys stay in the browser. Clearing site data removes your saved items and keys.",
+      "An app link contains the signed file after the #. Anyone with the link can read the design and public key. The link can stay in browser history. The recovery page runs without analytics. Your files and items stay on your device.",
     ],
   },
   {

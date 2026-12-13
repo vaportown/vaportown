@@ -8,8 +8,6 @@ import {
   allowPasskeyRequest,
   allowReviewCodeRequest,
   checkSameOriginJson,
-  clientRateKey,
-  createFixedWindowLimiter,
   requiresSameOriginJson,
   type RateLimitBinding,
 } from "./server/request-guards";
@@ -127,7 +125,6 @@ import {
 } from "./server/app-review";
 import { handleAgentsBadgeRequest } from "./server/agents-badge";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
-import { handleSpaces } from "./server/spaces";
 import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
 import { serveByteRangeAsset } from "./server/byte-range";
 import {
@@ -139,8 +136,6 @@ import {
 
 export { UserPoolDO };
 
-const spacesTraffic = createFixedWindowLimiter(180, 60_000);
-
 export interface AssetsBinding {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
@@ -148,8 +143,6 @@ export interface AssetsBinding {
 export interface WorkerEnv extends TelemetryRoutesEnv, EnterpriseEnv {
   /** Optional Workers rate limiting binding for the passkey routes (per client IP). */
   readonly PASSKEY_RATE_LIMITER?: RateLimitBinding;
-  /** Hosted spaces require explicit activation. The browser editor works without this switch. */
-  readonly SPACES_ENABLED?: string;
   readonly ASSETS?: AssetsBinding;
   readonly USER_BLOBS?: R2BucketLike;
   readonly USER_POOL_DO?: DurableObjectNamespaceLike;
@@ -632,8 +625,9 @@ export default {
     const { pathname } = url;
     const method = request.method.toUpperCase();
     const isRead = method === "GET" || method === "HEAD";
+    // Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.
+    if (pathname === "/api/spaces") return jsonResponse({ ok: false, error: "disabled" }, 404);
     if (isRead) {
-      // Separate document so private views never initialize the site's analytics or link trackers.
       if (pathname === "/spaces" || pathname === "/spaces/index.html") {
         return Response.redirect(new URL("/spaces/", url), 308);
       }
@@ -644,7 +638,7 @@ export default {
         headers.set("cache-control", "no-store");
         headers.set("referrer-policy", "no-referrer");
         headers.set("x-content-type-options", "nosniff");
-        headers.set("content-security-policy", "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+        headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         return new Response(page.body, { headers });
       }
       if (pathname === "/install.sh") {
@@ -1296,31 +1290,6 @@ export default {
           403,
         );
       }
-    }
-
-    // spec[impl shared-space.membership]
-    // A paired device or a link cannot act as a person in a space.
-    if (pathname === "/api/spaces") {
-      const runtime = resolveRuntimeConfig(env, url);
-      const local = runtime.authMode === "dev" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-      const enabled = runtime.authMode === "live" && env.SPACES_ENABLED === "1" && runtime.appOrigin === url.origin;
-      if (!local && !enabled) return jsonResponse({ ok: false, error: "disabled" }, 404);
-      if (method !== "GET" && method !== "POST") return jsonResponse({ ok: false, error: "invalid" }, 405);
-      if (request.headers.has("authorization") || (method === "POST" && request.headers.get("origin") !== url.origin)) {
-        return jsonResponse({ ok: false, error: "invalid" }, 403);
-      }
-      if (!env.DB) return jsonResponse({ ok: false, error: "retry" }, 503);
-      const { getSessionUser, unauthorized, clock } = await createApiContext();
-      const ip = request.headers.get("cf-connecting-ip");
-      if (ip && !spacesTraffic.allow(clientRateKey(ip), clock.nowMs())) {
-        return jsonResponse({ ok: false, error: "limit" }, 429);
-      }
-      const user = await getSessionUser();
-      if (!user) return unauthorized();
-      return handleSpaces(request, env.DB, user.id, async () => {
-        if (method === "POST" && (await getSessionUser())?.id !== user.id) return null;
-        return clock.nowMs();
-      });
     }
 
     const updateBooking = async (user: UserRecord, action: EnterpriseAction): Promise<Response> => {

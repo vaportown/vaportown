@@ -21,20 +21,20 @@ Run the visual check after changing shared UI, navigation, or layout. To check t
 
 `@vaportown/vlint` is pinned to the immutable v0.9.3 release (SHA-256 `40425ee91df3ca9529a0593b97d9203f3a2bc199204b105579e80931a80198b7`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome.
 
-## Share an app and revisit a post
+## Recover browser files
 
-Run the Spaces journey to exchange two versions of an app, try a conflicting edit, and open a post as three different people.
+Check an old app link and download saved items from a temporary browser profile.
 
 ```sh
 npm run build
 npm run test:spaces
 ```
 
-The journey uses the built page at `/spaces/`, an isolated Worker fixture, temporary SQLite storage, and a simulated clipboard. It needs no live sign-ins. Open `.vlint/walks/spaces/app-link.png` to inspect a signed link on a narrow screen. Check that the recipient sees sample posts before choosing a collection. The fragment after `#app/` contains the signed file, including its labels and public key. A record link carries IDs and an optional revision. Only members can open the record.
+The replay opens the built recovery page at `/spaces/` with synthetic data. Inspect `app-file.png`, `empty.png`, and `private-backup.png` under `.vlint/walks/spaces/`. A link with a valid signature offers its original file. Damaged links and empty profiles offer no downloads.
 
-The browser editor and file exchange work with the hosted API disabled. The journey also tests missing access, an interrupted reply, an audience change before publishing, and removal. Check `review-again.png` for the updated list of members and the original draft. A second review must send no post. The D1 migration and membership tests run in `npm run test:integration`, including sign-out and preview expiry during an upload. To check the sequence of reads, writes, and retries, run `node specs/protocols/spaces.mjs`.
+The page reads browser storage only on request. It exports local items, app designs, edit history, favorites, and saved releases as private JSON. It skips sign-in profiles and the separate signing database. A saved release also gets its own download if its signature verifies.
 
-Use synthetic sign-ins for the hosted pilot. Keep `SPACES_ENABLED` unset in production. The service can read hosted posts. New members can read the history. The service keeps a receipt for each accepted request until the person deletes their Vapor sign-in so a late retry cannot recreate a closed space. Before accepting live posts, set a storage budget for those receipts and decide who can join, how members can export or withdraw their work, and how to handle abuse. The hourly write limit alone does not bound retained storage.
+The Worker returns HTTP 404 for `/api/spaces` before looking up a session. The additive D1 migration and protocol tests run against temporary databases in `npm run test:integration`.
 
 ## Billing and device pairing
 

@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { SPACE_LIMITS as limits, appReleasePayload, decodeAppRelease, type SpaceReceipt } from "@vaportown/contracts";
+import { handleSpaces } from "../../apps/web/src/server/spaces.ts";
 import { sha256Text, verifyAppRelease } from "../../apps/web/src/lib/portable-app.ts";
 import { personId, migration, release, sample, spaceFixture, value } from "../support/spaces.ts";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
@@ -27,6 +28,32 @@ it("replays the additive migration and rolls back an interrupted application wit
     assert.deepEqual(snapshot(), before);
     assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
   } finally { db.close(); }
+});
+
+// spec[verify shared-space.access]
+// spec[verify shared-space.post.preview]
+it("rechecks permission and preview time after the final request byte arrives", async t => {
+  const f = await spaceFixture();
+  t.after(() => f.db.close());
+  const id = await f.create();
+  let signedIn = true;
+  async function postDuring(change: () => void) {
+    const raw = JSON.stringify(await f.change("a", id, { action: "add", fields: sample }));
+    const stream = new ReadableStream({
+      pull(controller) {
+        change();
+        controller.enqueue(new TextEncoder().encode(raw));
+        controller.close();
+      },
+    }, { highWaterMark: 0 });
+    const init = { headers: { "content-type": "application/json" }, method: "POST", body: stream, duplex: "half" };
+    return handleSpaces(new Request("https://spaces.test/api/spaces", init),
+      f.d1, personId("a"), async () => signedIn ? f.clock.now : null);
+  }
+  assert.equal((await postDuring(() => { f.clock.now += limits.reviewMs; })).status, 409);
+  assert.equal((await postDuring(() => { signedIn = false; })).status, 401);
+  assert.equal(f.db.prepare("SELECT count(*) AS n FROM space_items").get()!.n, 0);
+  assert.equal(f.db.prepare("SELECT count(*) AS n FROM space_requests").get()!.n, 1);
 });
 
 // spec[verify shared-space.membership]

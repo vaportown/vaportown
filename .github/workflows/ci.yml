@@ -156,7 +156,7 @@ jobs:
           else
             npx --no-install playwright-core install --with-deps chromium
           fi
-      - name: Verify browser signing, private collections, and invitations
+      - name: Verify app downloads and private collection recovery
         if: matrix.label == 'spaces'
         env:
           VLINT_WALK_DIR: ${{ runner.temp }}/navigation-journey-spaces
