@@ -24,7 +24,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         heading: "Install and launch",
         paragraphs: [
           "On an Apple silicon Mac running macOS 14 or later, use the menu bar to check meters and open the session window to answer questions. To start a local session from the menu bar, install Rex on macOS 15 or later.",
-          "The command below installs Vapor.app in /Applications and the matching CLI and daemon in ~/.local/bin. On a new host, `--start-new-host` starts the service. If a package manager owns the service, use it for updates.",
+          "Sign in to Claude Code, Codex, or Antigravity on this Mac before running the setup commands. The installer puts Vapor.app in /Applications and the matching CLI and daemon in ~/.local/bin. On a new host, `--start-new-host` starts the service. If a package manager owns the service, use it for updates.",
         ],
         terminal: {
           title: "Apple silicon, macOS 14+",
@@ -35,7 +35,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
           "In the panel footer, choose Open App or press ⌘O to open the full desktop window. You can also Option-click the menu bar icon.",
           "If the local service is stopped, choose Start Service in setup. If it’s missing, choose Install in Terminal and follow the instructions.",
           "On macOS 15 or later, choose Install Rex in the menu bar checklist to launch sessions from the panel. Once the service and Rex are ready, choose Find on this Mac if the harness list is empty. The welcome window can show this action earlier.",
-          "On macOS 14, use the import and status commands above, then start a session in Terminal with `vapor claude`, `vapor codex`, or `vapor agy`. You can follow the session from the Mac app.",
+          "On macOS 14, use the import and status commands below. Then start a session in Terminal with `vapor claude`, `vapor codex`, or `vapor agy`. You can follow the session from the Mac app.",
         ],
       },
       {

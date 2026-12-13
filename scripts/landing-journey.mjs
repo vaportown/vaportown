@@ -368,6 +368,19 @@ try {
   assert.match(await page.locator("main").innerText(), /vapor sessions\b/);
   assert.doesNotMatch(await page.locator("main").innerText(), /vapor tasks|vapor sessions rename/);
 
+  // A callout in the live app must keep the same action as the reading view.
+  await page.goto(origin + "/docs/mac-app#recent-prompts");
+  const prompts = page.locator("#recent-prompts.doc-section");
+  await prompts.waitFor();
+  assert.doesNotMatch(await prompts.innerText(), /\*\*|\]\(\//);
+  assert.ok((await prompts.locator("strong").allTextContents()).includes("Use a copy"));
+  const lookup = prompts.locator(".doc-callout a");
+  assert.equal(await lookup.getAttribute("href"), "/docs/mac-app#check-launch");
+  assert.equal(await lookup.evaluate(link => getComputedStyle(link).textDecorationLine), "underline");
+  await lookup.click();
+  await page.waitForURL("**/docs/mac-app#check-launch");
+  await page.locator("#check-launch.doc-section").waitFor();
+
   // Recovery: an unknown address leads back to the index.
   const missing = await page.goto(`${origin}/no-such-coordinate`);
   assert.equal(missing.status(), 404);

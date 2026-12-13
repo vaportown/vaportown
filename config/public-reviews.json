@@ -80,8 +80,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.27 binaries reported the expected version after the PATH change. Confirmed tui, doctor, and daemon options. Under an empty temporary host each of claude, codex, and agy named its intended provider and refused to open a session. The doctor fixture counted one ready, one held, one signed out, and one limited. A failed plugin request gave a warning, and the offline host gave an error.",
-    "fingerprint": "0c01eaea68f626b326214c3d93fa42bbc4b2cb80507d6e5fd016583a1ae3571d"
+    "evidence": "The 0.7.27 binaries reported the expected version after the PATH change. Confirmed tui, doctor, and daemon options. Under an empty temporary host each of claude, codex, and agy named its intended provider and refused to open a session. The doctor fixture counted one ready, one held, one signed out, and one limited. A failed plugin request gave a warning, and the offline host gave an error. Compared the Mac guide with the setup block. A macOS 14 reader can import after signing in, check status, and use any of the three terminal commands without Rex.",
+    "fingerprint": "f60d08811859cd8788b25c005955f39ec2dd7e5e2b43f9a1ca4994204bbe2c3f"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -470,8 +470,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Matched the 0.14.33 installer with 7d4c866, verified both release archive digests and the application signature, and checked the DMG redirect and links. Replayed the published command in a disposable home. The signed ZIP and 0.7.27 were requested on first install. The service fixture recorded one install, skipped the matching pair, and rejected the incomplete one. The native installer also pins 0.7.27. Checked Find on this Mac in both setup views. The menu requires the service and Rex, the welcome window can offer discovery earlier, and sign-ins may be imported automatically.",
-    "fingerprint": "1d63ece1b90eaf888002be67a4680549a1be85466bcd50b3622fecc5f86d3263"
+    "evidence": "Matched the 0.14.33 installer with 7d4c866, verified both release archive digests and the application signature, and checked the DMG redirect and links. Replayed the published command in a disposable home. The signed ZIP and 0.7.27 were requested on first install. The service fixture recorded one install, skipped the matching pair, and rejected the incomplete one. The native installer also pins 0.7.27. Checked Find on this Mac in both setup views. The menu requires the service and Rex, the welcome window can offer discovery earlier, and sign-ins may be imported automatically. Compared the Mac guide in both formats. It asks readers to sign in to a client before running the installer, import, and status commands that follow.",
+    "fingerprint": "6193369087a7f71152d6b5adf67c69b996e51367bf8fb3c1b6e7d6a6402bb0d0"
   },
   "mac.launcher": {
     "assessment": "supported",
