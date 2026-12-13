@@ -454,6 +454,8 @@ interface CuratedMoodSpec {
   readonly fogDensity: number;
 }
 
+const DEFAULT_SEASIDE_MOOD_ID: SeasideMoodId = "gold";
+
 const SEASIDE_MOODS: readonly CuratedMoodSpec[] = [
   {
     id: "dawn",
@@ -563,7 +565,7 @@ function buildCuratedSeasideScene(
   readonly sunDir: readonly [number, number, number];
   readonly moonDir: readonly [number, number, number];
 } {
-  const mood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[3]!;
+  const mood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
   const cloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
   const seaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Breezy";
 
@@ -610,14 +612,14 @@ function buildCuratedSeasideScene(
 export function LaptopByTheSeaStage() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const controlsGroupRef = useRef<HTMLDivElement | null>(null);
-  const moodRef = useRef<SeasideMoodId>("sunset");
+  const moodRef = useRef<SeasideMoodId>(DEFAULT_SEASIDE_MOOD_ID);
   const cloudRef = useRef<SeasideCloudPreset>("cumulus");
   const seaRef = useRef<SeasideSeaStateOverride>("breezy");
   const overrideRevisionRef = useRef(0);
   const [webglFallback, setWebglFallback] = useState(false);
   const [stageReady, setStageReady] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
-  const [moodId, setMoodId] = useState<SeasideMoodId>("sunset");
+  const [moodId, setMoodId] = useState<SeasideMoodId>(DEFAULT_SEASIDE_MOOD_ID);
   const [cloudPreset, setCloudPreset] = useState<SeasideCloudPreset>("cumulus");
   const [seaState, setSeaState] = useState<SeasideSeaStateOverride>("breezy");
 
@@ -1840,7 +1842,7 @@ export function LaptopByTheSeaStage() {
     cursor: "pointer",
   });
 
-  const activeMood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[3]!;
+  const activeMood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
   const activeCloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
   const activeSeaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Calm";
 
