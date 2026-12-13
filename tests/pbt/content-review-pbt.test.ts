@@ -203,7 +203,7 @@ it("uses the candidate for published decisions, even before the first successful
 
 it("recognizes review and retrieval commands in passages without a watch", () => {
   for (const command of ["chunks cli.license", "prepare", "record-batch < answers.json"]) {
-    assert.ok(passages("docs/index.html", "<p>cumulus " + command.replace("<", "&lt;") + "</p>")[0].signals.includes("procedure"));
+    assert.ok(passages("docs/index.html", "<p>cumulus " + escapeXml(command) + "</p>")[0].signals.includes("procedure"));
   }
 });
 
