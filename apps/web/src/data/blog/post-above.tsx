@@ -68,7 +68,7 @@ Even in separate checkouts, both agents could point at the same test database. [
 
 [Paseo](https://github.com/getpaseo/paseo) overlaps with Vapor on remote control and coordination. Its daemon can let one agent create a worktree, launch another agent, and talk to it. For managed conversations, Paseo uses [Codex’s app-server interface](https://paseo.sh/docs/supported-providers/codex) and [the Claude CLI and Agent SDK](https://paseo.sh/docs/supported-providers/claude-code). You can also run a CLI in its terminal.
 
-Vapor’s [terminal wrapper](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/src/swap.rs) takes a different route into the same clients. It runs the vendor CLI in a pseudoterminal, a terminal that another program can read and write. That lets Vapor change the process connected to your pane. You can run the wrapper directly in a shell. Dispatching a managed pane or starting a Mission pass also requires Rex.
+Vapor’s [terminal wrapper](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor/src/swap.rs) takes a different route into the same clients. It runs the vendor CLI in a pseudoterminal, a terminal that another program can read and write. That lets Vapor change the process connected to your pane. You can run the wrapper directly in a shell. Dispatching a managed pane or starting a Mission pass also requires Rex.
 
 Pick the interaction you want to preserve. For a conversation the reviewers can pass between agents, try T3 Code. To have one agent start and direct the other, try Paseo. If the review is already running in a terminal and a subscription runs out, look at how Vapor handles the process.`,
   },
@@ -99,7 +99,7 @@ vapor claude
 
 When Claude Code or Codex reaches a usage limit, Vapor checks for another eligible subscription from the same provider first. In this Claude Code session, it starts a replacement in the background and checks the original again. If the first client has resumed work, Vapor can withdraw the switch. If the stop holds and the replacement is ready, Vapor connects the new process to the same pane.
 
-The replacement starts a **fresh session** in the same directory. A local JSON handoff can include up to 20 recent messages from you and the agent combined, plus up to 80 lines of terminal output. Vapor can also stage a copy of the Claude transcript. Codex logs can be copied for another Codex session. Treat those files as private.
+The replacement starts a **fresh session** in the same directory. A local JSON handoff can include up to 20 recent messages from you and the agent combined, plus up to 80 lines of terminal output. Vapor can also stage a copy of the Claude transcript. Vapor copies a Codex log only for another Codex session, and only when it can identify the active conversation. Treat those files as private.
 
 For Codex, a successful banked reset can keep the original session running. If no subscription from the same provider is ready, policy can allow a switch between Claude Code and Codex. With no eligible replacement, the original stays visible. Vapor selects Antigravity at launch. The [handoff guide](/docs/in-place-rotation) lists what each case preserves.`,
   },
@@ -127,13 +127,15 @@ What if the customer clicks once, the server saves the order, and the response g
 python3 test_double_submit.py
 \`\`\`
 
-| Orders saved | Two clicks for A | One click for A and a retry | One click each for A and B |
+Each number is the count of orders the server saved. A and B are different order IDs.
+
+| Implementation | Two clicks for A | One click for A and a retry | One click each for A and B |
 | --- | ---: | ---: | ---: |
 | Original | 2 | 2 | 2 |
 | Disable the button | 1 | 2 | 2 |
 | Remember the order ID | 1 | 1 | 2 |
 
-The third column of results matters too. A server that dropped every order after the first would pass the first two tests. In a live system you also have to test simultaneous requests and server restarts. The example processes each request in turn.`,
+The last test makes sure the server accepts a different order. A server that dropped everything after the first order would pass the other two tests. In a live system you also have to test simultaneous requests and server restarts. The example processes each request in turn.`,
   },
   {
     id: "choice",

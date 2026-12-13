@@ -368,7 +368,7 @@
       "review": "After building the site, run npm run content:plans. Compare the amount, interval, and currency with the public billing API. If the plan changed, update the snapshot, watch phrases, and affected passages together."
     },
     "cli.landing": {
-      "statement": "Check command examples against the supported syntax for vapor land.",
+      "statement": "Vapor can watch a review without permission to merge. An explicit --merge enables a running watch to merge. The requested method, the server action, and cancellation depend on the forge.",
       "sources": [
         {
           "repository": "vapor",
@@ -377,12 +377,36 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/landings.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/landing.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/landing.rs"
         }
       ],
       "mentions": [
-        "vapor land"
+        "vapor land",
+        "--no-merge",
+        "--method rebase",
+        "merge method",
+        "squash request",
+        "fast-forward merge",
+        "--match-head-commit",
+        "includes the expected head",
+        "GITLAB_TOKEN",
+        "SRHT_TOKEN",
+        "AZURE_DEVOPS_EXT_PAT",
+        "BITBUCKET_TOKEN",
+        "squash, merge, or rebase"
       ],
-      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+      "review": "Compare land --help and land --forges --json with the parser, registrations, merge requests, and recall behavior. Check a fresh registration, a second session joining, and an explicit upgrade. Trace authentication separately for reads, statuses, and writes. Check host restrictions and each CLI fallback. Compare GitHub fallbacks, method mappings, branch deletion, and watch-only services with the implementation and provider documentation."
     },
     "cli.tracking": {
       "statement": "Check command examples against the supported syntax for vapor prs.",
@@ -452,6 +476,16 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/model_dispatch.rs",
+          "line": "|| req.host_id.as_ref() != Some(state.host_id()))"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/guide.md",
+          "contains": "A missing receipt leaves the outcome unknown."
         }
       ],
       "mentions": [
@@ -467,9 +501,12 @@
         "vapor ask",
         "vapor login",
         "Pool Claude Code, Codex, and Antigravity subscriptions.",
-        "vapor harness"
+        "vapor harness",
+        "--check-receipt",
+        "launch receipt",
+        "provider receipt"
       ],
-      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
+      "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples. Test a local launch with an interrupted reply and a lookup with the same provider, host, ID, and prompt."
     },
     "browser.install": {
       "statement": "Vapor Browser installs on Apple silicon Macs with macOS 14 or later.",
@@ -958,8 +995,8 @@
       ]
     },
     "cli.handoff": {
-      "statement": "The private JSON handoff can include up to 20 user and assistant messages, up to 80 lines of terminal output, and local paths. A Codex log copy requires a Codex destination. Claude can stage a transcript across providers.",
-      "review": "Compare both providers with short, missing, and long logs. Inspect the serialized handoff, including the original path in its watermark. Check copied transcript files separately. Verify the home and CLI pages after JavaScript loads, the guide, and the diagram. Preserve dated measurements.",
+      "statement": "The private JSON handoff can include up to 20 user and assistant messages, up to 80 lines of terminal output, and local paths. A Codex session needs an identified log for messages and a Codex destination for a copy. The copy can include records over 2 MiB. Claude can stage a transcript across providers.",
+      "review": "Try both providers with short, missing, and long logs. Test two Codex sessions in a folder, a missing match, and records around 2 MiB. Compare copied bytes with the JSON. Inspect the source path with and without a managed profile. Verify the home and CLI pages after JavaScript loads, the guide, and the diagram. Preserve dated measurements.",
       "sources": [
         {
           "repository": "vapor",
@@ -969,7 +1006,42 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "line": "recent_turns = extract_public_turns(&raw, MAX_RECENT_TURNS);"
+          "line": "recent_turns = read_public_turns(src_rollout)"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/codex.rs",
+          "line": "if turns.len() == MAX_RECENT_TURNS {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/codex.rs",
+          "line": "const RECORD_LIMIT: u64 = 2 * 1024 * 1024;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/codex.rs",
+          "line": "if line.len() as u64 > RECORD_LIMIT {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/codex.rs",
+          "line": "if !source_is_managed {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/codex.rs",
+          "line": "let resolved_rollout = explicit_rollout;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/codex.rs",
+          "line": "stage_file_atomic(src_rollout, &staged_dst)"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "codex::build_handoff_with_rollout("
         },
         {
           "repository": "vapor",
@@ -1072,7 +1144,12 @@
         "last 20 turns",
         "full conversation transcript",
         "20-turn handoff",
-        "handoff file"
+        "handoff file",
+        "Codex reader",
+        "copies a Codex log",
+        "Codex log only",
+        "20 messages in the JSON",
+        "separate copy of the log"
       ],
       "maxAgeDays": 180
     },
@@ -1084,6 +1161,26 @@
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
           "line": "RotationEffect::StageAndSpawnReplacement { lease, .. } => {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "let transcript_limit = if active.provider == ProviderKind::Codex"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "Some(rep) => rep.ready_for_swap()?,"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "&& router.input_generation() == evidence.input_at_detection"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "&& pending_pty.as_ref().is_some_and(LivePty::output_current);"
         },
         {
           "repository": "vapor",

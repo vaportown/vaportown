@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt layout exercise</title>
+<style>
+  body { margin: 16px; color: #171614; background: white; font: 16px/1.5 system-ui; }
+  .receipt { box-sizing: border-box; width: 340px; padding: 16px; border: 1px solid; }
+  .receipt:target { max-width: 100%; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  summary { padding: 8px 0; cursor: pointer; }
+  p { display: flex; justify-content: space-between; margin: 0; }
+</style>
+<main id="fit" class="receipt">
+  <h1>Order receipt</h1>
+  <p>Two notebooks <strong>$18.00</strong></p>
+  <details>
+    <summary>Shipping · $4.00</summary>
+    <p>Standard delivery, 3 to 5 days</p>
+  </details>
+  <p>Total <strong>$22.00</strong></p>
+</main>
+</html>

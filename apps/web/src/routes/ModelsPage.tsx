@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
 import { MODEL_NAV_ITEMS } from "../data/model-nav";
-import { VERIFIED_DATE, MODEL_PAGES, getModelPageBySlug, type ModelPageSpec } from "../data/models";
+import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
 import "../styles/tools.css";
 
@@ -313,31 +313,21 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
               </li>
             ))}
           </ul>
-          <div style={{ overflowX: "auto", marginBottom: 20 }}>
-            <table className="compare-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+          <div className="doc-table-wrap" style={{ marginBottom: 20 }}>
+            <table className="doc-table cmp-table">
               <thead>
                 <tr>
-                  <th>Plan or model</th>
-                  <th>Fee or conditions</th>
-                  <th>Fresh input</th>
-                  <th>Cache write</th>
-                  <th>Cache read</th>
-                  <th>Output</th>
-                  <th>Notes</th>
+                  {MODEL_RATE_COLUMNS.map(([key, label]) => <th key={key} scope="col">{label}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {page.rateTable.map((row) => (
                   <tr key={row.label + row.contextWindow}>
-                    <td>
-                      <strong>{row.label}</strong>
-                    </td>
-                    <td>{row.contextWindow}</td>
-                    <td>{row.uncachedInputPerM}</td>
-                    <td>{row.cacheWritePerM}</td>
-                    <td>{row.cacheReadPerM}</td>
-                    <td>{row.outputPerM}</td>
-                    <td>{row.planBenchmark}</td>
+                    {MODEL_RATE_COLUMNS.map(([key, label]) => (
+                      <td key={key} data-label={label}>
+                        {key === "label" ? <strong>{row[key]}</strong> : row[key]}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

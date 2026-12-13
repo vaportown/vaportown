@@ -26,6 +26,9 @@ export const PRERENDERED_LANDING_ROUTES = new Set([
   "/download",
   "/browser",
   "/pricing",
+  "/app",
+  "/studio",
+  "/vlint",
 ]);
 
 function esc(value) {
@@ -162,7 +165,7 @@ function renderHome() {
   ].join("");
 }
 
-function renderHarness(REPOS) {
+function renderHarness(REPOS, ForgeTable) {
   return [
     `<main data-prerendered-route="/harness">`,
     `<section class="panel t-dark hero-panel"><div class="panel-inner"><div class="hero-grid" style="margin-top:8px">`,
@@ -205,6 +208,8 @@ function renderHarness(REPOS) {
         cta: "Install Vapor CLI",
       },
     ]),
+    `<h2 class="section-title" id="forges">Check support across 10 Git forge families</h2>`,
+    renderToStaticMarkup(createElement(ForgeTable)),
     renderLinksNav("CLI links", [
       ["Download Vapor", "/download"],
       ["Getting Started", "/docs/getting-started"],
@@ -350,7 +355,12 @@ function renderPricing(REPOS) {
 
 export function renderLandingRouteHtml(routePath, bundle) {
   const { INSTALL, REPOS } = bundle;
-  if (routePath === "/directory" || /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) || /^\/docs\/[^/]+$/.test(routePath)) {
+  if (
+    ["/directory", "/app", "/studio", "/vlint"].includes(routePath) ||
+    /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) ||
+    /^\/docs\/[^/]+$/.test(routePath) ||
+    /^\/vlint\/docs(?:\/[^/]+)?$/.test(routePath)
+  ) {
     return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS }));
   }
   switch (routePath) {
@@ -362,7 +372,7 @@ export function renderLandingRouteHtml(routePath, bundle) {
       return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(Page)));
     }
     case "/harness":
-      return renderHarness(REPOS);
+      return renderHarness(REPOS, bundle.ForgeTable);
     case "/download":
       return renderDownload(INSTALL, REPOS);
     case "/browser":

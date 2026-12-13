@@ -27,7 +27,7 @@ export const pins = {
   mac: { tag: "v0.14.27", commit: "cec22339307e8e813d9998b41db75731bd2a181c" },
   trail: { tag: "v0.6.6", commit: "fc4ddb0f4bf7f9703383621896dad55494f7a9b8" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "1bf2c6c977fd0bef3361d3b562a1041c59898740" },
-  vapor: { tag: "v0.7.24", commit: "e2aba4d416eb5489d80436eb987b9c0382b6d16e" },
+  vapor: { tag: "v0.7.25", commit: "d63828efe319155aba84067c7980eb61b1ca7a77" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 

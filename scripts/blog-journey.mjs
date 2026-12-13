@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
-import { assertSyntaxHighlighting } from "./navigation-assertions.mjs";
+import { assertNoOverflow, assertSyntaxHighlighting } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
@@ -33,14 +33,6 @@ async function checkpoint(page, name, continuation) {
     const image = await page.screenshot({ path: join(output, file), fullPage: true, clip, scale: "css" });
     assert.equal(image.readUInt32BE(20), clip.height, `Unexpected PNG height for ${file}.`);
   }
-}
-
-async function assertNoOverflow(page, label) {
-  await page.evaluate(() => document.fonts.ready);
-  const ok = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-  );
-  assert.ok(ok, `${label} overflowed horizontally.`);
 }
 
 async function assertDesktopMarginNotes(page, label) {
@@ -320,6 +312,13 @@ try {
     .waitFor();
   const forge = page.getByRole("navigation", { name: "Continue reading" });
   await forge.locator('a[href="/compare/forgejo-vs-gitea"]').waitFor();
+  const methods = page.locator("main table").filter({ hasText: "noFastForward" });
+  await methods.waitFor();
+  assert.equal(await methods.locator("tbody tr").count(), 6);
+  assert.match(await methods.innerText(), /fast_forward/);
+  const article = await page.locator("main").innerText();
+  assert.match(article, /cannot upgrade a watch/);
+  assert.match(article, /leaves a pull request in the merge queue/);
   await assertDesktopMarginNotes(page, "Multi-forge PR shepherd");
   await assertNoOverflow(page, "Multi-forge PR shepherd desktop");
 
@@ -464,6 +463,7 @@ try {
   }
   for (const path of [
     "/blog/measuring-ai-subscription-subsidies",
+    "/blog/multi-forge-pr-shepherd-and-btw-messaging",
     "/blog/formal-verification-and-testing",
     "/blog/rex-and-the-layer-above-the-harness",
     "/blog/agent-browsers-and-vapor-browser",
@@ -479,13 +479,14 @@ try {
   await page.getByRole("heading", { level: 1 }).waitFor();
   await checkpoint(page, "06-blog-phone.png", "06-blog-phone-end.png");
 
-  // The reading page must fit its parent even when a wide table scrolls.
+  // The reading page must fit its parent including every comparison column.
   const reader = await owned.browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 780 } });
   try {
     const article = await reader.newPage();
     await article.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await article.goto(origin + "/blog/above-the-harness");
     await article.getByRole("heading", { level: 1, name: "Above the harness" }).waitFor();
+    await assertNoOverflow(article, "Above the harness without JavaScript");
     const box = await article.locator(".reading-page").boundingBox();
     assert.ok(box && box.x >= 0 && box.x + box.width <= 320, "The panel clips the article without JavaScript.");
     await article.locator('.reading-page a[href="/docs/in-place-rotation"]').first().click();

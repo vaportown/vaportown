@@ -20,10 +20,10 @@ export const POST_MULTI_FORGE_PR_SHEPHERD = essay(MULTI_FORGE_PR_SHEPHERD_ARTICL
     label: "Give the change a stable identity",
     note: {
       term: "Head",
-      text: "The head is the commit at the tip of the proposed branch. A new push can move that tip without changing the review number.",
+      text: "The head is the commit at the tip of the proposed branch. A push can move that tip without changing the review number.",
       anchor: "A pull request number is useful for finding the discussion again. To decide whether the code passed, the watcher also needs the revision.",
     },
-    body: `The [URL parser](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/forge.rs) separates the service, host, repository, and review number. For example, in this GitLab URL, everything between the host and the separator belongs to the project path.
+    body: `The [URL parser](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/forge.rs) separates the service, host, repository, and review number. For example, in this GitLab URL, everything between the host and the separator belongs to the project path.
 
 \`\`\`text
 https://gitlab.example.org/team/platform/api/-/merge_requests/42
@@ -45,7 +45,7 @@ Vapor keeps the review identity for the lifetime of the watch. When the head cha
 | 3 | A teammate pushes | Head moves to B |
 | 4 | Read the pull request again | Open, head B |
 
-The [daemon](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/landing.rs#L1486-L1540) discards that observation. If a check failed, the failure already rules out a merge, so it can skip the second read. When a later poll sees B, the [decision code](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/landing.rs#L622-L654) forgets A’s required check names, failures, and merge attempts.
+The [daemon](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/landing.rs#L1558-L1612) discards that observation. If a check failed, the failure already rules out a merge, so it can skip the second read. When a later poll sees B, the [decision code](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/landing.rs#L626-L658) forgets A’s required check names, failures, and merge attempts.
 
 Move the push one step later, after the second read. Both reads say A. The client can’t tell that the branch moved. The strongest protection is a condition the server evaluates as part of the write. The [GitHub CLI](https://cli.github.com/manual/gh_pr_merge) calls it \`--match-head-commit\`. On services without that condition, enforce the review policy on the forge and treat a local recheck as a way to narrow the race.`,
   },
@@ -57,29 +57,29 @@ Move the push one step later, after the second read. Both reads say A. The clien
       text: "GitHub, GitLab, and Gerrit have discovery queries. For the other rows, supply the review URL explicitly.",
       anchor: "A service may let you read a review by URL without offering the same search by author.",
     },
-    body: `The table follows the [Vapor 0.7.24 adapters](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs) and [landing guide](https://github.com/vaportown/vapor/blob/v0.7.24/docs/landing.md). It describes requests Vapor makes. The links in the first column lead to the API or the adapter code. Test against your server version and repository rules before enabling writes.
+    body: `The table follows the [Vapor 0.7.25 adapters](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs) and [landing guide](https://github.com/vaportown/vapor/blob/v0.7.25/docs/landing.md). It describes requests Vapor makes. The links in the first column lead to the API or the adapter code. Test against your server version and repository rules before enabling writes.
 
 | Forge family | Evidence for the review | Action after checks |
 | --- | --- | --- |
-| [GitHub and Enterprise](https://cli.github.com/manual/gh_pr_merge) | The GitHub CLI reads pull request checks. Actions can supply a failed job log. | Request auto-merge. Vapor can ask GitHub to disable it while pending. |
-| [GitLab](https://docs.gitlab.com/api/merge_requests/) | Read the merge request’s head pipeline and its jobs, including projects in nested groups. | Pass the head SHA and request a squash when the pipeline succeeds. A pending request can be withdrawn. |
+| [GitHub and Enterprise](https://cli.github.com/manual/gh_pr_merge) | The GitHub CLI reads pull request checks. Actions can supply a failed job log. | Request auto-merge with the expected head. On certain refusals Vapor can try a direct merge of the same revision. |
+| [GitLab](https://docs.gitlab.com/api/merge_requests/) | Read the merge request’s head pipeline and its jobs, including projects in nested groups. | Pass the head SHA. Ask GitLab to merge when the pipeline succeeds. Vapor can withdraw the auto-merge request. |
 | [Bitbucket](https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pullrequests/) | Read pull request statuses on Cloud or commit build statuses on Data Center. | Read the head again before sending the merge request. A push can race that last read. |
-| [Forgejo, Gitea, and Codeberg](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2666-L2692) | Look up the combined status of the head commit. | Send the expected head in \`head_commit_id\` with the squash request. |
+| [Forgejo, Gitea, and Codeberg](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L2703-L2729) | Look up the combined status of the head commit. | Send the expected head in \`head_commit_id\` with the chosen method. |
 | [Azure Repos](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/update?view=azure-devops-rest-7.1) | Read pull request statuses under the organization, project, and repository. | Set auto-complete. Clear it to recall a pending request. |
 | [Gerrit](https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html) | Read checks on the current revision and the Verified label. | Submit the named revision. The project decides how to integrate it. |
-| [AWS CodeCommit](https://docs.aws.amazon.com/cli/latest/reference/codecommit/merge-pull-request-by-squash.html) | Evaluate approval rules for the pull request revision. Passing that evaluation alone says nothing about unit tests. | Request a squash through the AWS CLI with the source commit ID. |
-| [SourceHut](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L1425-L1505) | Track the emailed patch set. The landing adapter returns no build checks because it can’t associate arbitrary builds with those patches. | Leave application of the patch to the maintainer. |
-| [Phabricator and Phorge](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2516-L2529) | Look up Harbormaster builds for the diff attached to a Differential revision. | Watch only. The developer can land locally with \`arc land\`. |
-| [Tangled](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2118-L2141) | Read Spindle checks from the pull request data. | Watch only. The maintainer merges on the forge. |`,
+| [AWS CodeCommit](https://docs.aws.amazon.com/cli/latest/reference/codecommit/merge-pull-request-by-squash.html) | Evaluate approval rules for the pull request revision. Passing that evaluation alone says nothing about unit tests. | Give the AWS CLI the pull request number, repository, and source commit ID. |
+| [SourceHut](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L1425-L1505) | Track the emailed patch set. The landing adapter returns no build checks because it can’t associate arbitrary builds with those patches. | Leave application of the patch to the maintainer. |
+| [Phabricator and Phorge](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L2516-L2529) | Look up Harbormaster builds for the diff attached to a Differential revision. | Watch only. The developer can land locally with \`arc land\`. |
+| [Tangled](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L2118-L2141) | Read Spindle checks from the pull request data. | Watch only. The maintainer merges on the forge. |`,
   },
   {
     id: "late-checks",
     label: "When the build list grows between polls",
     body: `A forge can return one successful job while it’s registering a second. How long should the watcher wait?
 
-In this release the [GitHub adapter](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/landing.rs#L283-L300) can supply required check names. A missing required result holds the change. A skipped result can satisfy a named check, so be careful which workflows your repository permits to skip. The other adapters return no required names to the decision code, even when the server has a policy of its own.
+In this release the [GitHub adapter](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/landing.rs#L285-L302) can supply required check names. A missing required result holds the change. A skipped result can satisfy a named check, so be careful which workflows your repository permits to skip. The other adapters return no required names to the decision code, even when the server has a policy of its own.
 
-Without that list, Vapor considers workflow checks that haven’t been skipped. If there are none, it considers other checks that haven’t been skipped. It needs the same nonempty set of names to finish successfully twice in a row. Here’s the sequence from a [test of the fallback](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/landing.rs#L1414-L1450) on one revision.
+Without that list, Vapor considers workflow checks that haven’t been skipped. If there are none, it considers other checks that haven’t been skipped. It needs the same nonempty set of names to finish successfully twice in a row. Here’s the sequence from a [test of the fallback](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-core/src/landing.rs#L1418-L1454) on one revision.
 
 | Poll | Build | Test | Decision |
 | --- | --- | --- | --- |
@@ -91,39 +91,91 @@ Without that list, Vapor considers workflow checks that haven’t been skipped. 
 
 Two polls can miss a job that appears on the sixth. Set required checks on the server when a particular job must run. An approval rule in CodeCommit and a compiler result in GitLab can both appear as a passing check, but they answer different questions.
 
-To replay the decision tests without contacting a forge, use stable Rust in the [0.7.24 source tree](https://github.com/vaportown/vapor/tree/v0.7.24).
+To replay the decision tests without contacting a forge, use stable Rust in the [0.7.25 source tree](https://github.com/vaportown/vapor/tree/v0.7.25).
 
 \`\`\`sh
 cargo test --locked -p vapor-core --lib landing::tests
 cargo test --locked -p vapor-core --lib forge::tests
 \`\`\`
 
-The first command ran 29 tests and the second ran four. These cover decisions and URL handling. Live credentials, permissions, and installed server versions need separate integration tests.`,
+The first command ran 29 tests and the second ran four. These cover decisions and URL handling. To exercise the adapters, run \`cargo test --locked -p vapord --lib non_github_merge_method_mappings_cover_all_three_strategies\`. This test compares request fields. Only a test repository on your server can tell you whether the policies there allow the write.`,
+  },
+  {
+    id: "merge-methods",
+    label: "What does rebase mean on each forge?",
+    note: {
+      term: "Fast-forward",
+      text: "Git can move a branch pointer to a descendant commit without creating a commit. That requires the old tip to be an ancestor of the new one.",
+      anchor: "A method name can travel across services more readily than the operation it describes.",
+    },
+    body: `Imagine that the proposed change ends at B. While the review is open, another pull request lands on the target branch at C.
+
+\`\`\`text
+       B  proposed change
+      /
+A ----
+      \\
+       C  target
+\`\`\`
+
+A [rebase](https://git-scm.com/docs/git-rebase) can replay the change made by B on top of C, producing a new commit. A [fast-forward](https://git-scm.com/docs/git-merge#_fast_forward_merge) from C to B is impossible. Moving the target directly to B would lose C from that branch’s history.
+
+That distinction matters if you select \`--method rebase\`. On [Bitbucket Cloud](https://support.atlassian.com/bitbucket-cloud/docs/merge-a-pull-request/) and [CodeCommit](https://docs.aws.amazon.com/cli/latest/reference/codecommit/merge-pull-request-by-fast-forward.html), Vapor asks for a fast-forward. In the example above, bring the proposed branch up to date and run checks on the resulting head before trying again.
+
+The [GitHub arguments](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/landing.rs#L657-L703) and [other adapters](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L2586-L2690) translate the three options as follows. The column headings are Vapor’s method names.
+
+| Destination | \`squash\` (default) | \`merge\` | \`rebase\` |
+| --- | --- | --- | --- |
+| GitHub CLI | \`--squash\` | \`--merge\` | \`--rebase\` |
+| GitLab | \`squash: true\` | \`squash: false\` | \`squash: false\` |
+| Bitbucket Cloud | \`squash\` | \`merge_commit\` | \`fast_forward\` |
+| Forgejo, Gitea, and Codeberg | \`squash\` | \`merge\` | \`rebase\` |
+| Azure Repos | \`squash\` | \`noFastForward\` | \`rebase\` |
+| CodeCommit | Squash | [Three-way merge](https://docs.aws.amazon.com/cli/latest/reference/codecommit/merge-pull-request-by-three-way.html) | Fast-forward |
+
+On GitLab, choosing \`rebase\` turns off the squash request. It sends no instruction to replay commits. On Bitbucket Data Center the adapter sends a version field without a strategy. Gerrit uses its project’s submit policy. The three watch-only families receive no merge request.
+
+Check what will happen to the source branch too. The requests to Bitbucket Cloud, Forgejo and its relatives, and Azure Repos ask the service to close or delete the branch after merging. If you need to keep the branch, check the repository settings and merge manually.`,
   },
   {
     id: "multi-forge-vapor-land",
     label: "Separate a merge request from its outcome",
     note: {
       term: "Recall",
-      text: "A pending request to merge can be withdrawn on GitHub, GitLab, and Azure Repos. Undoing a completed merge requires a separate change.",
+      text: "Vapor can ask GitHub, GitLab, or Azure Repos to withdraw automation it requested. Removing a pull request from a GitHub merge queue takes a separate action.",
       anchor: "When a server accepts a request to merge later, the next useful observation is whether it queued the request or merged the code.",
     },
-    body: `A [GitHub merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) can test a proposed change together with changes ahead of it. Asking for auto-merge doesn’t create such a queue. The repository configures that policy.
+    body: `On GitHub, Vapor first requests auto-merge. If the repository has disabled auto-merge or the CLI reports that the pull request is ready to merge directly, [Vapor can try a direct merge](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/landing.rs#L779-L803) with the same method and expected head. A branch protection failure or a stale head doesn’t qualify for that fallback. If someone else enabled auto-merge, Vapor can observe it without taking ownership of it.
 
-An adapter also has a version boundary. The [GitLab request in 0.7.24](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L2596-L2610) includes \`sha\` and \`merge_when_pipeline_succeeds\`. [GitLab deprecated the latter in 17.11](https://docs.gitlab.com/api/merge_requests/#merge-a-merge-request) in favor of \`auto_merge\`. When writing a new adapter, use the option your server documents and test what happens with a merge train enabled.
+A [GitHub merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) can test a proposed change together with changes ahead of it. Asking for auto-merge doesn’t create such a queue. The repository configures that policy. In a required queue, [the GitHub CLI doesn’t require a strategy](https://cli.github.com/manual/gh_pr_merge).
 
-For a self-managed installation, check [which host the adapter accepts](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapord/src/forge_client.rs#L343-L389) before diagnosing an authentication error. For example, a GitLab project URL can parse correctly while its host differs from \`GITLAB_HOST\`. Vapor restricts where it sends credentials supplied by the environment.
+An adapter also has a version boundary. The [GitLab request in 0.7.25](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L2633-L2647) includes \`sha\` and \`merge_when_pipeline_succeeds\`. [GitLab deprecated the latter in 17.11](https://docs.gitlab.com/api/merge_requests/#merge-a-merge-request) in favor of \`auto_merge\`. When writing a new adapter, use the option your server documents and test what happens with a merge train enabled.
 
-To watch without authorizing a merge, run these commands in a Vapor session on a pushed GitHub branch with an open pull request and an authenticated GitHub CLI.
+A successful read can hide a missing permission. Vapor can [read a GitLab review through \`glab\`](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L702-L717), but its merge call goes directly to the API. The host service needs \`GITLAB_TOKEN\` or \`GL_TOKEN\` for that call. On Azure, [\`az repos pr show\` can supply the review](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L1306-L1325) while [the statuses request](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L2461-L2483) uses \`AZURE_DEVOPS_EXT_PAT\` or \`AZDO_PAT\`. Check the [host settings for each service](/harness#forges).
+
+For a self-managed installation, check [which host the adapter accepts](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapord/src/forge_client.rs#L343-L389) before diagnosing an authentication error. For example, a GitLab project URL can parse correctly while its host differs from \`GITLAB_HOST\`. Vapor restricts where it sends credentials supplied by the environment.
+
+To try a watch, start with a pushed GitHub branch, an open pull request, and an authenticated GitHub CLI. In a Vapor session on that branch, run the following commands. The first registers the review without permission to merge it. The second shows the host’s registrations.
 
 \`\`\`sh
 vapor land --no-merge
 vapor land --list
 \`\`\`
 
-If a check fails, the daemon tells the session where to look. Push a fix to the same branch and it follows the new head. To cancel a watch, use \`vapor land --cancel\` in the session with one active landing.
+If a check fails, the daemon tells the session where to look. Push a fix to the same branch and it follows the new head. When the forge reports a draft or a \`hold\` label, Vapor waits before asking for a merge.
 
-When a merge was authorized, cancellation can race the forge. Vapor reads the remote state after requesting withdrawal. If the change already merged, stopping the watch can’t undo it.`,
+For a session with one active watch, \`vapor land --cancel\` stops it. If Vapor asked the forge to merge later, it requests withdrawal where supported and reads the remote state again. Check the forge before walking away. A cancellation can arrive after the merge. And on GitHub, [disabling auto-merge](https://github.com/vaportown/vapor/blob/v0.7.25/docs/landing.md#what-a-cancel-does-to-a-queued-merge) leaves a pull request in the merge queue. Remove it on GitHub if you need it out of the queue.`,
+  },
+  {
+    id: "authorizing-a-merge",
+    label: "Who gave permission to merge?",
+    body: `Suppose the author starts a watch with \`--no-merge\`. A reviewer in a second session runs \`vapor land\` on the same pull request. Both sessions follow one [registration on the host](https://github.com/vaportown/vapor/blob/v0.7.25/crates/vapor-store/src/landings.rs#L299-L342). It stays in watch mode.
+
+A **new** registration behaves differently. Running \`vapor land\` by itself can authorize a merge as soon as the conditions pass. Use \`--no-merge\` each time you want to observe.
+
+Once you have approval to merge, \`vapor land --merge --method squash\` lets the running watch proceed in place. The first flag grants permission. The second chooses the method. Choosing a method alone cannot upgrade a watch. A request with \`--no-merge\` and \`--method\` together is invalid.
+
+Keep two decisions separate in a review tool. An operator can grant permission to merge a pull request that follows future pushes. A reviewer may have approved only a particular revision. If a new push should invalidate an approval, configure the forge to enforce that rule.`,
   },
   {
     id: "durable-pr-shepherd",
@@ -145,7 +197,7 @@ The daemon saves pending follow-ups in SQLite. If the initiating session is gone
       text: "A side conversation lets an agent answer a short question outside its main turn. The coding client has to support it.",
       anchor: "Once a review needs attention, the host must decide when it can deliver a message.",
     },
-    body: `A live session may be busy or someone may be typing. Vapor can deliver a short question through \`/btw\` when the agent supports side conversations. Otherwise it waits for an idle prompt. The [messaging guide](https://github.com/vaportown/vapor/blob/v0.7.24/docs/session-messaging-and-pr-shepherd.md) describes delivery and replies.
+    body: `A live session may be busy or someone may be typing. Vapor can deliver a short question through \`/btw\` when the agent supports side conversations. Otherwise it waits for an idle prompt. The [messaging guide](https://github.com/vaportown/vapor/blob/v0.7.25/docs/session-messaging-and-pr-shepherd.md) describes delivery and replies.
 
 For a failed build, send a pointer to the job. Let the receiving session inspect the log as external data. Copying a whole log into an agent’s prompt can turn test output into unintended instructions.`,
   },

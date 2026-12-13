@@ -2,13 +2,13 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Tested all four Claude and Codex source and target pairs with missing, two-message, and 27-message logs. Private JSON held 0, 2, or 20 messages. The watermark retained the source path when a log existed. Claude copied across providers. Codex copied only to Codex. The terminal requests 80 lines.",
-    "fingerprint": "1ed89394ccca9e1c899918026a47f2e72106db5f7d8aa8d9446958306cfb1a6f"
+    "evidence": "Vapor v0.7.25 (d63828e). Twelve Claude and Codex handoffs produced 0, 2, or 20 messages from missing, short, and 27-message histories. Verified 0600 JSON, an unidentified log, two sessions in one folder, the 2 MiB Codex boundary, managed profile path omission, and the separate byte-for-byte copy. Only a Codex target received a Codex file.",
+    "fingerprint": "834a7839b54d3e985b44fd9c0a6feba6b3410ab15c9bb200a72edcf77cf408e2"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Compared routing and native resume restrictions with swap.rs. Seven rotation tests cover readiness, progress, retry, and no available harness. Two PTY cases preserved new input at a limit. Removing the progress guard from the model let TLC stop an advancing original in state six.",
-    "fingerprint": "7fd3fb3f111837f7f3e37782c7d108869c0c4eb7eb68ad3de51b756008e91e42"
+    "evidence": "Vapor v0.7.25 (d63828e). Verified the signed Mac release. Compared launch routing and provider restrictions with command.rs and swap.rs. Seven rotation tests and six late-event tests covered readiness, fresh log evidence, progress, and no eligible replacement. Both limit menu timings preserved input.",
+    "fingerprint": "ea00e82362d3e8c3ec05fbe1ce4461b503df9717507a2b7ca8c6dc8e2480c653"
   }
 }

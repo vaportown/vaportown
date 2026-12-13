@@ -103,9 +103,9 @@ export function DownloadPage() {
               <p>
                 Sign in to an agent first. On Linux without a systemd user session,
                 run <code>vapord --state ~/.config/vapor/pool.json</code> in another
-                terminal in place of the service install. Menu dispatch opens a pane in{" "}
+                terminal in place of the service install. Launching a pane from the Mac menu bar requires macOS 15 or later and{" "}
                 <a
-                  href="https://www.superlogical.com/rex"
+                  href="https://www.superlogical.com/rex/docs/installation"
                   target="_blank"
                   rel="noreferrer"
                   className="sl-link"

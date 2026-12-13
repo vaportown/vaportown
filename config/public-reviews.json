@@ -2,13 +2,13 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Read both terminal articles, CLI and home pages, Markdown, guide, and diagram. Verified the 20-message ceiling and separate transcript copy and watermark behavior against 12 handoffs across Claude and Codex. The desktop and phone journeys passed.",
-    "fingerprint": "f0dc1ef171e3f12816133d91d356b850d57c36aa2e6d3d2682c46723ab23a4cf"
+    "evidence": "Vapor v0.7.25 (d63828e). Inspected the guide, diagram, CLI, home page, both terminal essays, and their Markdown. Twelve fixture handoffs and the Codex log boundary test distinguished the recent messages, terminal output, paths, and full file copy. Verified the phone layout and desktop journey.",
+    "fingerprint": "e60bbd9e724561c19bb2ab6ef840ecae977722be6de991b2e2707a3179f320fb"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Reviewed the desktop and phone home and CLI journeys, guide, terminal articles, Markdown, and diagram. The original can cancel a switch before commit. Checked replacement readiness and unavailable choices in rotation tests and the Antigravity launch distinction in the guide.",
-    "fingerprint": "bd514383e238285856fdbb53f0d5f4059cdd461bc2f9a6af7d1b5f8a29d75e78"
+    "evidence": "Vapor v0.7.25 (d63828e). Compared the guide, CLI, home page, terminal articles, Markdown, and diagram with the release. Six tests exercised a late question, a change to the original, and stale quota evidence. Replayed the desktop and 320px phone journeys and verified the Antigravity launch distinction.",
+    "fingerprint": "6df3d148ddd4090cd4fc0a282b08d0d3a6bc2ca92142f9e90bbcdc6c01b2f565"
   }
 }

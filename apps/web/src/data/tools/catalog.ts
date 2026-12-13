@@ -715,7 +715,7 @@ interface DispatchRule {
 }
 
 // Keep the literal prompt matchers and their order identical in the file and
-// preview. Vapor 0.7.24 matches any ASCII-case-insensitive substring, in file
+// preview. Vapor 0.7.25 matches any ASCII-case-insensitive substring, in file
 // order. See vapor-core/src/routing_config.rs, RoutingRule::matches.
 export const DISPATCH_RULES: readonly DispatchRule[] = [
   { id: "planning", tag: "[plan]", window: "plan", provider: "claude" },
@@ -1664,7 +1664,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
     faqs: [
       {
         question: "Does a rule apply to a session I open with vapor codex?",
-        answer: "These rules apply to vapor dispatch. Starting a client directly in your terminal skips Rex placement. A rule can replace even an explicit provider on a dispatch.",
+        answer: "Starting a client directly in your terminal skips Rex placement. A rule can replace the provider on an ordinary dispatch with a prompt argument. A local dispatch that uses a provider receipt pins the initial client.",
       },
       {
         question: "Why did my review prompt go to the planning window?",

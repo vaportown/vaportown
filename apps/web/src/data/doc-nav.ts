@@ -78,7 +78,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Vapor for Mac",
     "Overview",
     "Vapor for Mac",
-    "Dispatch coding agents with ⌘⇧V, manage active panes in the ⌘O desktop window, monitor 5-hour and weekly subscription meters, and claim resets.",
+    "Open the menu bar panel with ⌘⇧V, send a prompt with ⌘↩, and find sessions waiting for an answer. Check the Mac and Rex requirements before installing.",
   ),
   item(
     "vapor-browser",
@@ -225,7 +225,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Mac mini agent host",
     "Operations",
     "Running an always-on Mac mini coding agent host with Vapor",
-    "Configure an Apple silicon Mac mini as a headless 24/7 host for Vapor Missions, OpenClaw, Claude Code, and Codex with LaunchAgents, WebKit, and Cloud Relay.",
+    "Keep a coding session running on a Mac mini after you disconnect. Test the login, power settings, Rex connection, and recovery after a restart.",
   ),
   item(
     "clawhub-and-agent-skills-browser-automation",

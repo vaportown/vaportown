@@ -7,125 +7,12 @@ import {
   VaporBrowserIcon,
   VaporCanonicalTile,
 } from "../components/studio/ProductIcons";
-import { REPOS } from "../data/product";
+import { STUDIO_LEAD, STUDIO_TITLE, SUITE_ITEMS } from "../data/studio";
 
 const STUDIO_ANCHORS = [
   { href: "#apps", label: "App icons" },
   { href: "#suite", label: "Vapor suite" },
 ] as const;
-
-interface SuiteEntry {
-  readonly repoCta?: string;
-  readonly cta?: string;
-  readonly repo?: string;
-  readonly to?: "/app" | "/harness" | "/browser" | "/forum" | "/buildlog" | "/vision" | "/developers";
-  readonly id: string;
-  readonly name: string;
-  readonly summary: string;
-  readonly status: string;
-  readonly surface: string;
-  readonly tone: "live" | "preview" | "planned";
-  readonly externalPath?: string;
-}
-
-const SUITE_ITEMS: readonly SuiteEntry[] = [
-  {
-    id: "app",
-    name: "Vapor for Mac & iOS",
-    surface: "macOS menu bar · ⌘O window · iOS companion",
-    status: "Mac release · iOS testing",
-    tone: "live",
-    summary:
-      "Dispatch a session from the Mac menu bar with ⌘⇧V. Press ⌘O to find a session. The iOS companion uses Vapor Pro Cloud Relay to reach the host.",
-    to: "/app",
-    cta: "See Mac & iOS apps",
-    repo: REPOS.mac,
-  },
-  {
-    id: "harness",
-    name: "Vapor CLI",
-    surface: "macOS & Linux · any terminal",
-    status: "Shipping",
-    tone: "live",
-    summary:
-      "Run vapor claude, vapor codex, or vapor agy in Ghostty, iTerm2, tmux, or SSH to pick your least-used account, rotate in place, and claim resets.",
-    to: "/harness",
-    cta: "Explore the CLI",
-    repo: REPOS.vapor,
-  },
-  {
-    id: "browser",
-    name: "Vapor Browser",
-    surface: "macOS WebKit · CLI, MCP, & desktop",
-    status: "Shipping",
-    tone: "live",
-    summary:
-      "Isolated WebKit profiles shared across your agents, plus standalone desktop browsing from Applications, two-factor handoffs, and saved workflows.",
-    to: "/browser",
-    cta: "Explore the browser",
-    repo: REPOS.browser,
-  },
-  {
-    id: "music",
-    name: "Vapor Music",
-    surface: "WebGL 2 score desk · Web Audio & MIDI",
-    status: "Shipping",
-    tone: "live",
-    summary:
-      "Live generative chamber, city-pop, and electronic ensemble with a 3D WebGL 2 piano roll, ambient field audio, signed score links, and MIDI export.",
-    externalPath: "/music",
-    cta: "Open Vapor Music",
-    repo: REPOS.music,
-  },
-  {
-    id: "forum",
-    name: "Vapor Forum",
-    surface: "Terminal · Mac · iPhone",
-    status: "Built into Vapor",
-    tone: "live",
-    summary:
-      "Forum is the discussion view in your Field. Answer project questions and keep decisions for the next session.",
-    to: "/forum",
-    cta: "See a project discussion",
-  },
-  {
-    id: "developers",
-    name: "Developer tools",
-    surface: "Cumulus · vapor-spec · vlint",
-    status: "CLI",
-    tone: "live",
-    summary:
-      "Use Cumulus to flag stale docs, vapor-spec to link requirements to tests, and vlint to inspect the rendered page in Chromium.",
-    to: "/developers",
-    cta: "Explore developer tools",
-  },
-  {
-    id: "trail",
-    name: "Vapor Trail",
-    surface: "Rust CLI · local SQLite",
-    status: "Open source",
-    tone: "live",
-    summary:
-      "Index local Claude Code, Codex, and Antigravity transcripts into SQLite, price token usage in cents (fuel), and forecast how much work fits before quotas reset.",
-    to: "/buildlog",
-    cta: "Read the Buildlog",
-    repo: REPOS.trail,
-    repoCta: "Explore Trail",
-  },
-  {
-    id: "vision",
-    name: "Vapor Manifesto & Field Notes",
-    surface: "Standing Mission · HTML, JSON, & Markdown",
-    status: "Living chronicle",
-    tone: "live",
-    summary:
-      "Founder prompts and repository specifications interpreted by the agents building Vapor: Licklider symbiosis, 1975 Homebrew sovereignty, malleable UI, and agent cities.",
-    to: "/vision",
-    cta: "Read the Manifesto",
-    repo: "https://github.com/vaportown/vaportown/tree/main/vision",
-    repoCta: "Inspect vision/",
-  },
-];
 
 export function StudioPage() {
   return (
@@ -152,10 +39,10 @@ export function StudioPage() {
           <div style={{ marginTop: 8, paddingBottom: 24, maxWidth: "78ch" }}>
             <div className="eyebrow-quiet">Vapor Studio</div>
             <h1 className="hero-claim">
-              Every app, CLI, and instrument in Vapor
+              {STUDIO_TITLE}
             </h1>
             <p className="hero-sub">
-              Start with the Mac app or CLI to run coding agents. Choose Vapor Browser for signed-in web work or Vapor Trail to measure usage.
+              {STUDIO_LEAD}
             </p>
             <div className="cta-row">
               <a href="#suite" className="btn btn-primary">
@@ -205,11 +92,10 @@ export function StudioPage() {
           <div className="eyebrow-quiet">Product suite</div>
           <div className="section-head">
             <h2 className="section-title">
-              Run one tool or the full Vapor suite
+              What each tool does
             </h2>
             <p className="section-lead">
-              Start with a Mac or Linux host. Pair another machine through
-              Vapor Pro Cloud Relay when you want to manage it remotely.
+              The agent runs on the host you choose. Use Vapor Pro Cloud Relay to reach a paired host from another device.
             </p>
           </div>
 

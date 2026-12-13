@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "journeys": {
+    "delivery": {
+      "title": "Read the delivery estimate on a narrow receipt",
+      "start": "Open the fitted receipt at 320px with shipping details closed.",
+      "steps": [
+        { "action": "Read the total.", "expect": "The receipt fits and shows $22.00.", "image": "receipt.png" },
+        { "action": "Select Shipping.", "expect": "The estimate says 3 to 5 days. The total stays $22.00.", "image": "delivery.png" },
+        { "action": "Press Enter on Shipping.", "expect": "The estimate closes and the total stays visible.", "image": "closed.png" }
+      ],
+      "run": ["node", "receipt.walk.mjs"],
+      "sources": ["receipt.walk.mjs", "fixture/receipt.html"]
+    }
+  }
+}

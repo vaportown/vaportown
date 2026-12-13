@@ -211,3 +211,31 @@ export async function assertSyntaxHighlighting(page, label = "page") {
   );
   return report;
 }
+
+export async function assertNoOverflow(page, label) {
+  await page.evaluate(() => document.fonts.ready);
+  const ok = await page.evaluate(
+    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+  );
+  assert.ok(ok, `${label} overflowed horizontally.`);
+  // A scrollable wrapper can hide the deciding column without widening the page.
+  const gaps = await page.locator("main table.cmp-table").evaluateAll((tables) => {
+    const failures = [];
+    for (const table of tables) {
+      if (!table.offsetWidth) continue;
+      const wrap = table.parentElement;
+      const headings = [...table.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+      if (wrap.scrollWidth > wrap.clientWidth + 1) failures.push(headings.join(" / "));
+      if (!matchMedia("(max-width: 720px)").matches) continue;
+      for (const cell of table.querySelectorAll("tbody td")) {
+        if (cell.dataset.label !== headings[cell.cellIndex] ||
+            getComputedStyle(cell, "::before").content === "none") {
+          failures.push("Missing mobile label for " + headings[cell.cellIndex]);
+          break;
+        }
+      }
+    }
+    return failures;
+  });
+  assert.deepEqual(gaps, [], label + " has an unreadable table.");
+}
