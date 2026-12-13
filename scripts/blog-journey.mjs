@@ -445,6 +445,22 @@ try {
   assert.match(rssText, /<rss version="2\.0"/);
   assert.ok(rssText.includes("measuring-ai-subscription-subsidies"));
 
+  // A feed reader cannot resolve a fragment or site path against the article.
+  const reportMd = await page.request.get(origin + fieldReport + ".md");
+  assert.equal(reportMd.status(), 200);
+  const exported = await reportMd.text();
+  const destinations = ["/examples/subscription-usage.json"];
+  for (const id of ["claude-ultra-and-fable-cap", "codex-cache-multiplier", "antigravity-dual-buckets"]) {
+    assert.equal(await page.locator("#" + id).count(), 1, id);
+    destinations.push(fieldReport + "#" + id);
+  }
+  for (const path of destinations) assert.ok(exported.includes("](" + origin + path + ")"), path);
+  for (const feed of ["rss", "feed", "atom"]) {
+    const xml = feed === "rss" ? rssText : await (await page.request.get(origin + "/blog/" + feed + ".xml")).text();
+    for (const path of destinations) assert.ok(xml.includes('href="https://vapor.town' + path + '"'), feed + path);
+    assert.doesNotMatch(xml, /href="[#/]/);
+  }
+
   const llmsRes = await page.request.get(`${origin}/llms.txt`);
   assert.equal(llmsRes.status(), 200);
   const llmsText = await llmsRes.text();
@@ -480,7 +496,7 @@ try {
     const response = await page.request.get(origin + path + ".md");
     assert.equal(response.status(), 200);
     const text = await response.text();
-    assert.ok(text.includes(`# ${title}`) && text.includes(`](${link})`), path);
+    assert.ok(text.includes(`# ${title}`) && text.includes(`](${origin}${link})`), path);
     const next = page.getByRole("navigation", { name: "Continue reading" }).getByRole("link");
     assert.equal(await next.count(), 2);
     for (const card of await next.all()) {

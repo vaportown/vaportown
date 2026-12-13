@@ -1052,14 +1052,14 @@
   "trail.tiers": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback.",
-    "fingerprint": "8d828a381b41f39e0ca33f149505c42b33ee6e643dbaf03842ee6c74e8645a1e"
+    "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback. The first edition gives the share of API dollars attributable to surcharges in the later individual Pro 200 windows. Both exports retain that denominator.",
+    "fingerprint": "ad6d81df533af9bd070546419c78959a8e4cf2376a9583154813243abfd7aac0"
   },
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Recomputed the published aggregates in 9506aaa. One Claude reading also contributes to the $5,309 group. Ten Codex windows cover twelve subscription cycles. The two partial Google readings project to $8,576.87 and $8,465.31 over 30 days. Changing the second interval to 8.40 points and $124.44 gives $6,348.98. The browser drops the estimate for a reset or missing cost. Checked the six December 3 model rows against baseline. The JSON and both reading formats distinguish aggregate observations, outside estimates, and unpriced calls. The wider index of 1.90 million calls gives no matched count. Replayed both Markdown commands with two signed readers and ab87c86. Astra gave 8,608,000 microfuel and the tier boundary control gave 221,600,000 then null. Only ab87c86 priced Neon-xhigh.",
-    "fingerprint": "adf7dc6865f82795c8c387ee3f59d9884341ce3497028f53fb9fbc52a03c2d92"
+    "evidence": "Recomputed the aggregates from 9506aaa. The $2,076 Claude reading contributes to the $5,309 group. Ten Codex windows cover twelve subscription cycles. The $1,822 high on Pro Lite exceeds the $1,742 low on Pro 200. Only the benchmark specifies Ultra 20x. The 26,377 Antigravity calls cover the wider capture. The partial readings project to $8,576.87 and $8,465.31. At 8.40 points and $124.44 the latter falls to $6,348.98. A reset or missing price clears the result. Verified the six December 3 rows, the public JSON, three section links, and all three feeds. Replayed the receipts on both signed readers and ab87c86. Astra gave 8,608,000 microfuel. At the boundary it gave 221,600,000 then null. Only ab87c86 priced Neon-xhigh.",
+    "fingerprint": "540d7099620eb48a16922238adcdc477c2512718e26b31f2834ce50be756841c"
   },
   "vocab.methods": {
     "assessment": "supported",

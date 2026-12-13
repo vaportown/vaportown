@@ -105,7 +105,9 @@ ${codex.windows.map(row => `| ${row.plan}, ${row.dates} | ${row.solo} individual
 
 The main model was GPT-6.2 Astra for the first three rows. We measured one GPT-6.3 Astra window, on December 12. The original report calls the $100 plan Pro Lite. [OpenAI lists the $100 tier as Pro 100](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers). The study has no Pro 500 observations.
 
-For GPT-6.2 Astra, our lowest Pro Lite reading was $1,418 per cycle at API prices. The lowest on Pro 200 after November 26 was $1,742. The cheaper plan covered less work per cycle, yet the projected multiple was higher (60.8× versus 37.3×). If you need to finish a long review before the reset, the larger allowance may matter more than the multiple.
+Which plan gave us more for each dollar? Take the low end of each GPT-6.2 Astra range. Pro Lite’s $1,418 projects to 60.8 times its $100 fee. For Pro 200 after November 26, $1,742 projects to 37.3 times its $200 fee.
+
+The ranges overlap. Our highest Pro Lite reading ($1,822) exceeded the low end for Pro 200 ($1,742). We can compare those prices, but we didn’t measure how many reviews each plan could finish before a reset.
 
 **Why did the Pro 200 range fall?** We can’t isolate a cause. November 26 separates two groups of observations. We didn’t run identical jobs on either side of that date. [OpenAI describes a gradual rollout of shared ChatGPT and Codex usage](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits). A local transcript can miss other work that drew on the same allowance.`,
     },
@@ -140,7 +142,7 @@ Look for \`"microfuel":8608000\`. One million microfuel equals one fuel, or one 
 
 **Try a boundary case.** With zero cache reads, change the input to 272000 and then 272001. The first receipt gives 221,600,000 microfuel ($2.216). The second gives \`"microfuel":null\`. The helper accepts totals that may cover several calls. It can’t tell whether a single call crossed the price threshold. For [one request](/tools/agent-cost-calculator) with 272,001 fresh input tokens and 1,000 output tokens, Astra costs $4.412016.
 
-Cache reads made up 99.1% to 99.4% of input tokens in our Codex sessions. The later Pro 200 group reported 99.2%. The $100 group reported 99.4% for GPT-6.2 and 99.2% for GPT-6.3. In the later individual Pro 200 windows, charges above the 272,000-token threshold contributed up to 2.7% of API dollars.
+Cache reads made up 99.1% to 99.4% of input tokens in our Codex sessions. The later Pro 200 group reported 99.2%. The $100 group reported 99.4% for GPT-6.2 and 99.2% for GPT-6.3. In the later individual Pro 200 windows, surcharges for requests above 272,000 input tokens accounted for 0% to 2.7% of API dollars.
 
 One category is missing from the totals. Calls labeled \`codex-auto-review\` made up 10% to 17% of the calls we counted. We had no list price for them.
 
@@ -151,7 +153,9 @@ The example shows why cache reads lower the API price for a fixed number of toke
       label: "How far can we extrapolate from an Antigravity quota reading?",
       body: `In Antigravity CLI, run [\`/usage\`](https://antigravity.google/docs/cli/commands/usage/) to see the quota left for each model group. Models in a group share a five-hour limit and a weekly limit. Below we use the percentage **consumed** on the weekly meter.
 
-From November 15 to December 13, our [Google AI Ultra 20x](https://support.google.com/googleone/answer/16286513?hl=en) sessions recorded ${google.calls.toLocaleString("en-US")} Neon and Carbon calls worth ${usd(google.apiUsd)} at API rates. Cache reads accounted for ${google.cachePct}% of input. We could match these three shorter intervals to meter readings.
+From November 15 to December 13, we recorded ${google.calls.toLocaleString("en-US")} Antigravity calls worth ${usd(google.apiUsd)} at API rates. Cache reads accounted for ${google.cachePct}% of input.
+
+We could match three shorter intervals to weekly meter readings. The sessions used ${google.intervalModels} on [${google.plan}](https://support.google.com/googleone/answer/16286513?hl=en). The published readings give a monthly fee of ${usd(google.primary[0].feeUsd)} and leave the Ultra variant unspecified.
 
 | Weekly group | Start to end | API total | Dollars per point |
 | --- | --- | ---: | ---: |

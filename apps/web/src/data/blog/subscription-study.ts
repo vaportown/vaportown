@@ -34,7 +34,7 @@ export const usageStudy = {
     range: "API amounts per subscription for a full weekly meter. Each endpoint of a range is an observation or a group average. Individual readings within the shared window are unavailable.",
     unpriced: "codex-auto-review, 10% to 17% of calls",
     cachePctRange: [99.1, 99.4],
-    priceTier: "Requests above 272,000 input tokens added 0% to 2.7% in surcharges in the later individual Pro 200 windows.",
+    priceTier: "Surcharges for requests above 272,000 input tokens accounted for 0% to 2.7% of API dollars in the later individual Pro 200 windows.",
     windows: [
       { plan: "Pro 200", dates: "before Nov 26", model: "GPT-6.2 Astra", feeUsd: 200,
         solo: 2, shared: [], apiUsd: [2253, 2882], cachePct: null },
@@ -47,7 +47,8 @@ export const usageStudy = {
     ],
   },
   google: {
-    plan: "Google AI Ultra 20x", models: "Gemini 4 Neon and Carbon",
+    plan: "Google AI Ultra", variant: null, intervalModels: "Gemini 4 Neon and Carbon",
+    scope: "Calls, API dollars, and cache share cover all Antigravity activity in the sample. The three intervals cover part of it. The published readings leave the Ultra variant unspecified.",
     dates: "November 15 to December 13", calls: 26377, apiUsd: 2259, cachePct: 95.5,
     primary: [
       { label: "Dec 9 to 11", start: 84.64, end: 99.61, apiUsd: 299.59, feeUsd: 200 },

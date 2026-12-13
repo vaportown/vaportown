@@ -81,7 +81,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.26 binary reports the release, lists tui and doctor --json, and accepts claude, codex, and agy. With an empty test home each named the requested client before refusing a launch with no eligible harness. Compared registration and pass-through flags with the getting-started page and the commands copied from the app page. The workflow adds read-only public checks. It keeps the CLI and a configured host as separate requirements for inspecting the briefs.",
-    "fingerprint": "9796ad78c149aec4ab28685e348d69be891ff34377ce2a67b5c479a9d7c0ef36"
+    "fingerprint": "11f00bc4bd75566edd70fff1dfca0bfbba5eca60feee70219f792b4b3e9ba6d5"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -123,7 +123,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.26 listing marks recall for GitHub, GitLab, and Azure DevOps. SourceHut and Tangled support watching. Ten forge selections match 0.7.25. Forgejo supplies head_commit_id. Rebase maps to fast-forward on Bitbucket Cloud and CodeCommit, and disables squash on GitLab. A CLI read can succeed without write access. No live change request was submitted.",
-    "fingerprint": "e95ea5a4771636a4da445b6d65e3fa1c8441d8033d50908c27df74cc9c60a675"
+    "fingerprint": "1a6738585d44a59d5a04a60fc8bab14ce43e939bfe892c8de35a5bffefeefa75"
   },
   "cli.forges": {
     "assessment": "supported",
@@ -135,13 +135,13 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.26 terminal opens the read-only Forum view on 3. Mac 0.14.30 and the phone source separate a reply from selecting and submitting an answer. Ran the Mac Forum tests. In two stores, db/ overlapped db/rollback.sql and excluded db-old. Both writers could edit the file. Only the holder on the issuing host extended the claim. Renewal after five seconds moved the deadline by five seconds. A shorter request was refused.",
-    "fingerprint": "d151d72d7b34eab1bdf46259c4f69f59eca9bc1dee0de7fa7a878c6b8f1358f6"
+    "fingerprint": "830519e3ea4fd8e71cf1b6da0e99bd6e8cf530e8bd606ba230c062b93793dc7c"
   },
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.7.26 reader tests cover a missing or mismatched conversation, workers, and the record size limit. The two-session example follows the source conversation. The wrapper requests 80 terminal lines. The private handoff can include 20 public turns and a source path. A Codex log copy requires a Codex destination. Compared the rendered pages with the guide and followed the moved swap.rs link to lines 3817 to 3838.",
-    "fingerprint": "8e1d3fa81b11cb7dc11495b7dd019e667938e1bbb3ec4f57e0cf4c121a2f9b1b"
+    "fingerprint": "6e7ba279f9b3d484243bae55f5bbdfa13e28c9b68277ad0337a43b6413e0d0ec"
   },
   "cli.harness": {
     "assessment": "supported",
@@ -183,7 +183,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Compared both creation examples with the 0.7.26 parser and the template fields. Both use class taste, daily 120 and capacity 240, with estimates 40 and 45. The release supports event, list, show, signal, edit --brief-stdin, and checkpoint --json-stdin. With a simulated empty host, status printed both IDs as unregistered. Setup writes both briefs. The tutorial’s version, spare-quota examples, and interview steps did not change. The active agent sends checkpoint JSON to the daemon during a local Mission pass. An isolated substitute for the host received both four-stage briefs with the verification before each command. The archive example asks for an interpretation only when the sources leave a dispute.",
-    "fingerprint": "c5c273b2c589201076f3a82e777565cd0c98c0c4471567b68b3191c69255613f"
+    "fingerprint": "5ed9cd7be3dd19a2a0d7b6a14397cfa73baeb05af4754a6779add8226fe1815c"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -213,7 +213,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Compared six files at e2aba4d (0.7.24), d63828e (0.7.25), and 09db94e (0.7.26). All bytes match. Offline Cargo metadata confirms the three library targets. Source inspection confirmed both local handshake cases, 32- and 1,216-byte keys, the 2,048-byte limit, and simulated box contents. The release list has one Ed25519 key. The manifest fixture tests two trusted families. The plugin fixture is in vapor-store, outside the displayed command. The two Swift excerpts match cec2233 and 7b31ad6. Both article and guide refer to local evidence.",
-    "fingerprint": "986df76c2831cc4c58dee4a42844b33213a48887938cf323aac175f51206b109"
+    "fingerprint": "eb684ca671bc371733b697da40556f6c049e74abc0f525bb9eb06ba38eef51b6"
   },
   "cli.quick-install": {
     "assessment": "supported",
@@ -237,7 +237,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Compared the 0.7.26 provider and limit checks with the guide. The terminal suite recognized a root Codex usage limit even with an unfamiliar screen, kept the original after renewed activity, and exercised the draft and replacement checks. A provider flag pins the initial client. The policy can constrain later choices.",
-    "fingerprint": "6355a3dd50638423f2e22799f55c09839c9f84528b3f27b7c924e9fac9ffca6d"
+    "fingerprint": "450bbd2ab6403d825c35ff5011180a1af5f3ce4a166fa4dc8532fb80027ddfdb"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -459,7 +459,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "GitHub’s verified release attestation binds Mac 0.14.30 to a45d387 and its DMG and ZIP digests. The app and shell installer select Vapor 0.7.26. Eleven offline installer tests passed, including fresh, running, matching, and mismatched hosts. The Swift installer fixture confirmed the bundled helper passes the pinned tag. The setup window offers Find on this Mac and Add harness when no harnesses are enrolled.",
-    "fingerprint": "51d8b445ba8530ff96760fbe968fb013ab4ea6fbc699592dfca0a3959e1559bb"
+    "fingerprint": "21444473a9120ef0b08c576ec0174f1f59a2ee5e81b435266dc9ea90e8309c23"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -837,7 +837,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Read WCAG 2.1 and 2.2 criteria 1.4.3 and 1.4.6 including the large text limits and exceptions. The two teal ratios were 4.55067 and 4.49905. The gray and black pair gave 5.924 in either order and signed scores of −38.6 and +41.0 Lc. The alpha input failed. The theme and export tests changed the rust pair from 4.94 to 5.16 and the passing count from 109 to 110. Inverting the APCA sign, rounding across a cutoff, or changing the red coefficient in relative luminance triggered the review.",
-    "fingerprint": "ca1c63cf00fd2fa7f3a99469c12705e80108a74941d88c28c2fe510d6211bbf0"
+    "fingerprint": "77e1d6ba34fd7baa1086bd0786fc1c71e599f512ab34cffa54b0e847c4330460"
   },
   "tools.crawler.agents": {
     "assessment": "supported",
@@ -861,7 +861,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Cumulus 0.8.0 demo --json returned cli.platforms after a change to platforms.json at /os. The README line 2 and install guide line 4 match the landing page and Markdown. An unrelated color edit returned no affected passages. On 0.8.0 both downloaded examples passed four cases each. The manifesto describes how instructions depend on sources. The release demo found both Linux instructions at README.md line 2 and install.md line 4. The vendor lookup found release.targets and then guide.download through its dependency. The color-only edit left the selected operating systems intact.",
-    "fingerprint": "7353fe82728cb3acfa85eab35cce1b703306c23e65151cd6e2f508c05a4f9c34"
+    "fingerprint": "7460015d86efc63d800216029e99630c01056aca380f986541dfb912ec8f1fb5"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -873,19 +873,19 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Read the five files in the article ZIP against HTML and Markdown. The 0.8.0 release passed all four cases. Dropping the pointer flagged a color change. Dropping the marker in install.md hid the qualification edit and left the two source cases passing. Each omission gave three of four passes in the full set.",
-    "fingerprint": "67c1f8ea135f1ed09fbd79974392e41520e8f91b256f7a1473915eddabc1980d"
+    "fingerprint": "89d5b10aa0cbb35d7ac1f3237996e5d6502551a5087af2e091ac055f71daddd2"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Ran the 0.7.1 article example against a temporary Git base. The color control produced no change. Dropping Linux affected two passages. The summary exited 1. A neighboring first review appeared in the full listing and check, while changes-only kept the two affected passages. The upstream fixture treats missing inputs as errors.",
-    "fingerprint": "3996fdbb800cf1ef59b30575adcaadfb9972f57d82c07e5e28a51290c823dbf5"
+    "fingerprint": "df6a79738353765ebffd8a510ce0cb7199a0e4b061e7344548d0d49c140fa7ad"
   },
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Verified the signed release and checksums of all four 0.8.0 binaries. Matched the three Homebrew targets to their published digests. The installer action at 1449786 pins tag object 1a30691 and commit 4f82099. Cargo.toml requires Rust 1.90. The installed demo matches both site formats.",
-    "fingerprint": "7c9abbcdacb391c7a95e366539821ea4b39700a01bce7209547fc1f4b72f8df1"
+    "fingerprint": "bca9e1bc60377c7c22097a91b734ec3a8414daedeb5ec4014df67ac26a429ac1"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
@@ -963,7 +963,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "vlint 0.9.2 on Chromium 159 measured the same gaps before and after scrolling at 1440×900 and 390×844. The four variants gave 3, 2, 2, and 1 findings. Removing the margin made both gaps 10px. Removing body padding eliminated the strip. Footer x=0 versus article x=10 left band-alignment. A scoped look omitted edge-sliver. An 80px footer triggered at gaps 2 and 32, with no finding at 1 or 33 or for a 79px footer.",
-    "fingerprint": "64f4b733a5e183b62c3cbf7963837aae9fe1459fb3eed7c9375446361e28a279"
+    "fingerprint": "5d62a83562d76c328d13116849e0bfce8cfe5121c652d1fb78fd455b102d1660"
   },
   "tools.vlint.images": {
     "assessment": "supported",
@@ -993,7 +993,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Ran the guide’s labels.html with vlint 0.9.2 on Chromium 159. Only Third build triggered on desktop and phone. Computed ratios were 4.550670, 4.499047, and 4.397806 on white. The latter two fall below 4.5, and only the third falls below the 4.45 reporting threshold in src/contrast.ts.",
-    "fingerprint": "39070e7b0c8bb622540506d53e6b14c26404c9e0c4035827ed2f95f8d42f4203"
+    "fingerprint": "342793f2ae28cd19f84aa0fd5933228ed1b0a2c28bbf505cf99d2115b6399e50"
   },
   "tools.vlint.receipt": {
     "assessment": "supported",
@@ -1011,31 +1011,31 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Tested the Vapor 0.7.26 companion and standalone Trail 0.6.7 in temporary homes. Verified the seven-day default, dates, baseline, forecast, sync, and the monthly payer command. The retry fixture indexed once. The second sync added no calls. A listed payer could show zero calls before assignment. With one payer the running totals were 1.96 and 3.92 fuel. The monthly example in all six Markdown and HTML guides uses the same payer, fee, and UTC month.",
-    "fingerprint": "cf6d031e805e5202038a3750cb082accaea81c46c83f2a909e86ee03c0e8498e"
+    "fingerprint": "b64ff244c581a25b269f8cdd9146726ee9e4c6df5687add7b4712de1381fe13a"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Both signed readers gave unknown for a missing payer. At six intervals with three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Delaying validation by one interval left all three unknown. A monthly fee comparison, a Mission admission estimate, and a linear projection of partial meter use answer different questions. None supplies those forecast inputs.",
-    "fingerprint": "c3c9f67b0227e78f2ecb7097bc1fa94b5ad81c05f4073b0cf43f61cb679f6a82"
+    "fingerprint": "2c54754116fcac3e1d4e6fdf19fb117b5becc1cfcd708443bb21de7876277c9a"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "At 100,000 fresh input tokens and 1,000 output tokens, Astra returned 84,000,000 microfuel. Reading 99,200 from cache gave 8,608,000. One dollar equals 100,000,000 microfuel. Both signed readers left Neon-xhigh and Carbon-tiered-high unpriced. Source ab87c86 priced them at 450,000 and 600,000 with the example inputs. Unknown suffixes stayed unpriced. The separate 51-chapter archive counts 954 turns, 120,496 observed calls, and 116,667 priced calls. Its tests cover zero, missing, and mixed costs.",
-    "fingerprint": "9fd35ea174448a875e55c5b1933a701099df8d2cef6de388dedb0c3e35f489fc"
+    "fingerprint": "db8336aba3190f4de48900651eb6a63056e12f09b0220e42a9e47ed10d73d973"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Verified the signed Vapor 0.7.26 archive, bundled Trail 0.6.6, and standalone 0.6.7 at a21248a (MIT, parser revision 5). Both readers resumed the same temporary index, including returning to 0.6.6. A simulated newer parser revision left the index intact. Installing the Mac app alone leaves the host separate. The December 13 build at ab87c86 reports 0.6.7 like the standalone release. Only the December 13 build priced the two new effort suffixes.",
-    "fingerprint": "073309afc238526303896c4266cae1d811d2b5224af4d02f6bc98bca670846c5"
+    "fingerprint": "41768f3b26bf698adff8a3cd714552ee162c57df17c72ec18e5be6fd941d3a31"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Ran the UTC cutoff fixture under Honolulu time with both signed readers. The report split the calls one and seven. Four unpriced calls left the amount unchanged. A $0.01 fee gave a 3.92 multiple. Verified the missing payer and mixed filters. The shorter example subtracts the two payer totals and divides the difference of 1.96 fuel by 100. The buildlog uses the first commit’s offset, while the monthly command takes a UTC month. The 30-day study repeats a weekly allowance.",
-    "fingerprint": "74a467b82034dcb12f356e0fe5d23c3a385ea6aa92f233d58454829e2861f0b0"
+    "fingerprint": "473ed0f59b6d134c12fc480c0526f33ecb8fe7eaf229893713acec81516de469"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1047,19 +1047,19 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Both readers indexed two exchanges with four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens. The retry added 1.96 fuel to the first 1.96. Repricing half the cache hits as fresh gave 10.76 fuel. All fresh gave 17.60. The public fixture, weekly study, and buildlog have different populations. A missing price remains distinct from zero in both reading formats.",
-    "fingerprint": "8ed34e324c0a365fcd94651d8e9f72df8fa85723f873180d8c7ca5355b8907e8"
+    "fingerprint": "58ff1c83513246ced897a250ca8897ced3837e44d1ad51ae4b7b5a0def546a16"
   },
   "trail.tiers": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback.",
-    "fingerprint": "0d649985d3656cc5a18349eba95d8ff308fa2deda579c8281589a0cb73711957"
+    "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback. The first edition gives the share of API dollars attributable to surcharges in the later individual Pro 200 windows. Both exports retain that denominator.",
+    "fingerprint": "e047cb4d6d54a9cc439a4afb51dd3fb9816b88671512373541a7163322697493"
   },
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Recomputed the published aggregates in 9506aaa. One Claude reading also contributes to the $5,309 group. Ten Codex windows cover twelve subscription cycles. The two partial Google readings project to $8,576.87 and $8,465.31 over 30 days. Changing the second interval to 8.40 points and $124.44 gives $6,348.98. The browser drops the estimate for a reset or missing cost. Checked the six December 3 model rows against baseline. The JSON and both reading formats distinguish aggregate observations, outside estimates, and unpriced calls. The wider index of 1.90 million calls gives no matched count. Replayed both Markdown commands with two signed readers and ab87c86. Astra gave 8,608,000 microfuel and the tier boundary control gave 221,600,000 then null. Only ab87c86 priced Neon-xhigh.",
-    "fingerprint": "883ad92a6cc3d8b772d9603c6f4c33a723974af1b6ffa5636a29cbab626d5f76"
+    "evidence": "Recomputed the aggregates from 9506aaa. The $2,076 Claude reading contributes to the $5,309 group. Ten Codex windows cover twelve subscription cycles. The $1,822 high on Pro Lite exceeds the $1,742 low on Pro 200. Only the benchmark specifies Ultra 20x. The 26,377 Antigravity calls cover the wider capture. The partial readings project to $8,576.87 and $8,465.31. At 8.40 points and $124.44 the latter falls to $6,348.98. A reset or missing price clears the result. Verified the six December 3 rows, the public JSON, three section links, and all three feeds. Replayed the receipts on both signed readers and ab87c86. Astra gave 8,608,000 microfuel. At the boundary it gave 221,600,000 then null. Only ab87c86 priced Neon-xhigh.",
+    "fingerprint": "35242a5c9bf6d7d6dc712f230064ea631f0e0f70764c288c734175b663831356"
   },
   "vocab.methods": {
     "assessment": "supported",
