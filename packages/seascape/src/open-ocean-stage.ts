@@ -147,9 +147,16 @@ export function mountOpenOceanStage(
   container.appendChild(mountEl);
 
   let weatherPayload: LocalWeatherPayload | null = null;
-  let overrideTimeHours: number | null = options.initialTimeHours ?? 19.65;
-  let overrideWeather: SeasideWeatherOverride | null = options.initialWeather ?? "cumulus";
-  let overrideSeaState: SeasideSeaStateOverride | null = options.initialSeaState ?? "breezy";
+  const defaultTimeHours: number | null = options.initialTimeHours ?? 19.65;
+  const defaultWeather: SeasideWeatherOverride | null = options.initialWeather ?? "cumulus";
+  const defaultSeaState: SeasideSeaStateOverride | null = options.initialSeaState ?? "breezy";
+  let overrideTimeHours: number | null = defaultTimeHours;
+  let overrideWeather: SeasideWeatherOverride | null = defaultWeather;
+  let overrideSeaState: SeasideSeaStateOverride | null = defaultSeaState;
+  const isUserCustomized = (): boolean =>
+    overrideTimeHours !== defaultTimeHours ||
+    overrideWeather !== defaultWeather ||
+    overrideSeaState !== defaultSeaState;
   let overrideRev = 0;
   let controlsOpen = false;
   let locBusy = false;
@@ -191,7 +198,8 @@ export function mountOpenOceanStage(
 
     if (!showControls || !pillBtn || !pillDot || !pillText || !pillCaret || !resetBtn) return;
 
-    pillDot.dataset.state = latestSummary.isCustom
+    const customized = isUserCustomized();
+    pillDot.dataset.state = customized
       ? "custom"
       : latestSummary.weatherMatched
         ? "matched"
@@ -201,7 +209,7 @@ export function mountOpenOceanStage(
     pillText.textContent = `${latestSummary.locationLabel} · ${solar.clockLabel} · ${latestSummary.weatherLabel}${tempPart}`;
     pillCaret.textContent = controlsOpen ? "▴" : "▾";
     pillBtn.setAttribute("aria-expanded", controlsOpen ? "true" : "false");
-    resetBtn.classList.toggle("vt-ocean-hidden", !latestSummary.isCustom);
+    resetBtn.classList.toggle("vt-ocean-hidden", !customized);
 
     if (controlsOpen) {
       renderPanel(solar.clockLabel);
@@ -1112,9 +1120,9 @@ export function mountOpenOceanStage(
       syncHud();
     },
     resetToLive() {
-      overrideTimeHours = null;
-      overrideWeather = null;
-      overrideSeaState = null;
+      overrideTimeHours = defaultTimeHours;
+      overrideWeather = defaultWeather;
+      overrideSeaState = defaultSeaState;
       overrideRev += 1;
       syncHud();
     },
