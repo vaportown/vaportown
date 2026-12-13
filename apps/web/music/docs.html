@@ -4,17 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#232323" />
-    <meta name="description" content="Edit a Vapor Music score, weave three synths into a hook, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track." />
+    <meta name="description" content="Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change." />
     <title>Vapor Music guide · Scores, synth hooks, and the agent skill</title>
     <link rel="stylesheet" href="/styles/vapor-foundation.css" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
     <link rel="canonical" href="https://vapor.town/music/docs" />
-    <link rel="alternate" type="text/markdown" title="Vapor Music Agent Skill (Markdown)" href="/music/skill.md" />
+    <link rel="alternate" type="text/markdown" title="Vapor Music agent skill (Markdown)" href="/music/skill.md" />
     <meta property="og:site_name" content="Vapor" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="Vapor Music guide · Scores, synth hooks, and the agent skill" />
-    <meta property="og:description" content="Edit a Vapor Music score, weave three synths into a hook, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track." />
+    <meta property="og:description" content="Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change." />
     <meta property="og:url" content="https://vapor.town/music/docs" />
     <meta property="og:image" content="https://vapor.town/og/vapor-music.png" />
     <meta property="og:image:width" content="1200" />
@@ -27,16 +27,16 @@
     <meta property="og:video:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Vapor Music guide · Scores, synth hooks, and the agent skill" />
-    <meta name="twitter:description" content="Edit a Vapor Music score, weave three synths into a hook, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track." />
+    <meta name="twitter:description" content="Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change." />
     <meta name="twitter:image" content="https://vapor.town/og/vapor-music.png" />
     <meta name="twitter:image:alt" content="Vapor Music score language documentation and AI agent composition guide" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vapor Music guide · Scores, synth hooks, and the agent skill","description":"Edit a Vapor Music score, weave three synths into a hook, and cut a drum break in your browser. Export stems or give an agent the skill to write your next track.","url":"https://vapor.town/music/docs","image":"https://vapor.town/og/vapor-music.png"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Vapor Music guide · Scores, synth hooks, and the agent skill","description":"Play a four-bar score, learn the notes in a chord, write a synth hook, and export the parts. Give a coding agent a score it can change.","url":"https://vapor.town/music/docs","image":"https://vapor.town/og/vapor-music.png"}</script>
     <link rel="stylesheet" href="__MUSIC_BASE__/open/docs.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/editor.css" />
   </head>
   <body>
-    <nav class="product-bar" aria-label="Vapor Town">
-      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor Town</a>
+    <nav class="product-bar" aria-label="Vapor">
+      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor</a>
       <a href="/music">Music</a>
       <span aria-current="page">Docs</span>
       <a class="source" href="https://github.com/vaportown/vapor-music">Source</a>
@@ -46,7 +46,8 @@
       <article id="doc">
         <header class="lede">
           <h1>Music as a link</h1>
-          <p>Write a score, play it here, and share it as a link. The text after <code>vapor.town/music/</code> holds every part and scene.</p>
+          <p>The text after <code>vapor.town/music/</code> holds the parts and sections of a score. Change <code>tempo=118</code> to <code>tempo=90</code> in the example. Press Play, then open the result in the player to share your version.</p>
+          <noscript><p>Enable JavaScript to hear the examples. The exercises below include the notes and the starting scores.</p></noscript>
           <div class="try">
             <p class="try-caption">Edit the example and press Play. Ctrl-Space completes names.</p>
             <div class="score-source"><textarea id="try-text" aria-label="Example score" spellcheck="false" autocapitalize="off" rows="7"></textarea></div>
@@ -59,6 +60,19 @@
             <p id="try-status" role="status" hidden></p>
           </div>
         </header>
+        <section id="lessons">
+          <h2>Listening exercises</h2>
+          <p>Choose an exercise and press <strong>Play</strong>. Open <strong>Lesson</strong> for the notes and an edit to try. To start over, follow the exercise link again.</p>
+          <h3>What moved?</h3>
+          <p>Start with <a href="/music/piano-chords">two piano chords</a>. Move one finger from E to E flat. Try the same kind of change in <a href="/music/piano-scales">three scales on C</a> or <a href="/music/dorian-scale">Dorian and natural minor</a>. To hear how the key changes, <a href="/music/circle-of-fifths">choose two neighbors on the circle of fifths</a>.</p>
+          <h3>What can five notes do?</h3>
+          <p>Play <a href="/music/a-minor-pentatonic-scale">A minor pentatonic</a> using white keys. Compare it with <a href="/music/e-minor-pentatonic-scale">E minor pentatonic</a>. Count the gaps to move the <a href="/music/minor-pentatonic-scale">minor</a> or <a href="/music/major-pentatonic-scale">major pentatonic scale</a> to another key.</p>
+          <h3>Where does the progression lead?</h3>
+          <p><a href="/music/common-chord-progressions">Start a four-chord loop halfway through</a>, then compare the endings in <a href="/music/sad-chord-progressions">two minor-key phrases</a>. Follow a single note through the <a href="/music/royal-road-chord-progression">Royal Road progression</a> or a <a href="/music/jazz-chord-progressions">jazz ii–V–I</a>. Use the <a href="/music/chord-generator">chord generator</a> to try another order.</p>
+          <h3>What changes when the notes stay put?</h3>
+          <p><a href="/music/tap-tempo">Tap a tempo</a> and <a href="/music/808-drum-machine">move a kick drum</a>. Change when four notes start on a <a href="/music/piano-roll">piano roll</a> or change the <a href="/music/synth">synthesizer sound</a> on a single A. To arrange the notes in another program, <a href="/music/midi-editor">save a MIDI file</a>.</p>
+          <p>Building a sequencer? Read how Vapor Music <a href="/blog/music-sequencer-in-a-url">encodes a score</a>, <a href="/blog/web-audio-sequencer">schedules each beat</a>, and <a href="/blog/electronic-music-synthesis">synthesizes a note</a>.</p>
+        </section>
         <section id="avatars">
           <h2>Watch the instruments</h2>
           <p>Open <a href="/music?view=avatars">Avatars</a> and press <strong>Play</strong>. Switch between <strong>Score</strong>, <strong>3D roll</strong>, and <strong>Avatars</strong> at any point in the piece. Each part has a matching five-row mark. Pick a part to bring it forward. Pick it again to follow the group.</p>
@@ -92,8 +106,8 @@
           <p>For a single file, use <strong>Save WAV</strong> or <strong>Save MIDI</strong>. For longer arrangements or a different sample rate, <a href="#stems">export from the command line</a>.</p>
         </section>
         <section id="agents">
-          <h2>For AI agents</h2>
-          <p>Give a coding agent the score language and a prompt. Ask for a link you can play and edit.</p>
+          <h2>Write music with a coding agent</h2>
+          <p>Give your agent a tempo, a key, and one musical instruction you can check by ear. Ask for a link you can play and edit.</p>
           <pre><code>Read https://vapor.town/music/skill.md and write a hyperpop track at 168 bpm in F minor.
 Split an arpeggio between two plucks and let a saw answer in the second bar.
 Return a playable link.</code></pre>
@@ -120,7 +134,8 @@ await vaporMusic.submit({version: 1, sessionId: context.sessionId,
   requestId: "take-7", score: nextScore})</code></pre>
           <p><a href="__MUSIC_BASE__/docs/dj.md">Protocol reference</a> · <a href="__MUSIC_BASE__/track/dj-v1.schema.json">DJ request and context schema</a></p>
         </section>
-        <div id="pages"><p role="status">Loading the guide…</p></div>
+        <div id="pages"><p role="status">Loading the score reference…</p></div>
+        <noscript><p><a href="__MUSIC_BASE__/docs/language.md">Read the score language in Markdown</a> or <a href="__MUSIC_BASE__/docs/reference.md">look up an instrument or effect</a>.</p></noscript>
       </article>
     </main>
     <script type="module" src="__MUSIC_BASE__/open/docs.mjs" data-base="__MUSIC_BASE__"></script>

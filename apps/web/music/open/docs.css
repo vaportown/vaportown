@@ -69,3 +69,4 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, select:focus-visi
   #contents { display: none; }
   h1 { font-size: 27px; }
 }
+@media (scripting: none) { .try, #pages, #copy-skill { display: none; } }

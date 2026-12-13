@@ -7,6 +7,7 @@ import {mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
+import {lessonHtml} from './lesson.mjs';
 
 const source = path.dirname(fileURLToPath(import.meta.url));
 const publicRoot = path.resolve(source, '../public');
@@ -64,7 +65,7 @@ function pickMusicOgSceneVideoUrl(title) {
   return `${CANONICAL_ORIGIN}/og/scene-${sceneId}.mp4`;
 }
 
-function buildStudioPageHtml(playerTemplate, studio) {
+function buildStudioPageHtml(playerTemplate, studio, catalog) {
   const canonicalUrl = `${CANONICAL_ORIGIN}${studio.path}`;
   const imageUrl = `${CANONICAL_ORIGIN}${studio.ogImage}`;
   const videoUrl = pickMusicOgSceneVideoUrl(studio.title.replace(/ · Vapor Music$/, ''));
@@ -83,24 +84,20 @@ function buildStudioPageHtml(playerTemplate, studio) {
         '@type': 'WebApplication',
         name: studio.title.replace(/ · Vapor Music$/, ''),
         applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'All',
+        browserRequirements: 'Web Audio for playback and WebGL 2 for the 3D roll',
         url: canonicalUrl,
         image: imageUrl,
         description: studio.description,
         offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
       },
-      ...(studio.theoryFormula
-        ? [
-            {
-              '@type': 'LearningResource',
-              name: studio.h1,
-              description: studio.summary,
-              learningResourceType: 'Interactive music theory studio',
-              educationalUse: 'Composition and ear training',
-              url: canonicalUrl,
-            },
-          ]
-        : []),
+      {
+        '@type': 'LearningResource',
+        name: studio.h1,
+        description: studio.summary,
+        learningResourceType: 'Listening exercise',
+        educationalUse: 'Composition and ear training',
+        url: canonicalUrl,
+      },
       {
         '@type': 'FAQPage',
         mainEntity: studio.faqs.map(faq => ({
@@ -126,15 +123,15 @@ function buildStudioPageHtml(playerTemplate, studio) {
     `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`,
   );
   html = html.replace(
-    '<link rel="alternate" type="text/markdown" title="Vapor Music Agent Skill (Markdown)" href="/music/skill.md" />',
+    '<link rel="alternate" type="text/markdown" title="Vapor Music agent skill (Markdown)" href="/music/skill.md" />',
     `<link rel="alternate" type="text/markdown" title="${escapeXml(studio.title)} (Markdown)" href="${escapeXml(studio.mdPath)}" />\n    <link rel="alternate" type="application/atom+xml" title="Vapor Engineering Blog (Atom)" href="/blog/atom.xml" />`,
   );
   html = html.replaceAll(
-    'content="Vapor Music · Browser synth, chord progressions, and URL scores"',
+    'content="Vapor Music · Write, play, and share a score"',
     `content="${escapeXml(studio.title)}"`,
   );
   html = html.replaceAll(
-    'content="Generate chord progressions and multi-part arrangements in a browser WebAudio synthesizer, edit live text scores in the URL, and export MIDI or WAV."',
+    'content="Change a beat, edit a chord, and play the result in your browser. Share a link that contains the score, or export MIDI, WAV, and separate tracks."',
     `content="${escapeXml(studio.description)}"`,
   );
   html = html.replace(
@@ -150,38 +147,50 @@ function buildStudioPageHtml(playerTemplate, studio) {
     `content="${escapeXml(videoUrl)}"`,
   );
   html = html.replaceAll(
-    'content="Vapor Music browser WebAudio synthesizer, chord progression generator, and 3D WebGL 2 piano roll"',
+    'content="Vapor Music, a sequencer you can share in a link"',
     `content="${escapeXml(studio.ogAlt)}"`,
   );
   html = html.replace(
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
     `<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>`,
   );
+  const lesson = lessonHtml(studio, catalog, escapeXml);
+  const isTapper = studio.slug === 'tap-tempo';
   html = html.replace(
-    '<span aria-current="page">Music</span>',
-    `<a href="/music">Music</a><span aria-current="page">${escapeXml(studio.navLabel)}</span>`,
+    '<span aria-current="page">Music</span>\n      <a class="lessons" href="/music/docs#lessons">Lessons</a>',
+    `<a href="/music">Music</a><span aria-current="page">${escapeXml(studio.navLabel)}</span>
+      <button type="button" id="lesson-open" aria-haspopup="dialog" aria-controls="lesson">Lesson</button>`,
   );
-  const promptAttr = studio.initialPrompt ? ` data-studio-prompt="${escapeXml(studio.initialPrompt)}"` : '';
   html = html.replace(
     '<main aria-label="Vapor Music">',
-    `<main aria-label="${escapeXml(studio.navLabel)}" data-studio-mode="${escapeXml(studio.slug)}"${promptAttr}>`,
+    `<main aria-label="${escapeXml(studio.navLabel)}" data-studio-mode="${studio.slug}" data-studio-score="${escapeXml(studio.initialScore)}">`,
   );
   html = html.replace(
     '<h1 id="title">Vapor Music</h1>',
     `<h1 id="title">${escapeXml(studio.h1)}</h1>`,
   );
-  const noscriptSummary = [
-    `<noscript><section aria-label="${escapeXml(studio.h1)} overview">`,
-    `<h2>${escapeXml(studio.h1)}</h2>`,
-    `<p>${escapeXml(studio.summary)}</p>`,
-    ...(studio.theoryFormula ? [`<p><strong>Formula:</strong> ${escapeXml(studio.theoryFormula)}</p>`] : []),
-    `<ul>${studio.highlights.map(h => `<li>${escapeXml(h)}</li>`).join('')}</ul>`,
-    '<p>Enable JavaScript and WebGL 2 to play the synthesizer, edit scores, and export MIDI or WAV.</p>',
-    '</section></noscript>',
-  ].join('');
+  html = html.replace(
+    '<span id="meta"></span>',
+    '<span id="meta"></span>' + (isTapper
+      ? '<span id="tap-reading" role="status">Tap once per beat</span>'
+      : `<span id="lesson-pattern">${escapeXml(studio.pattern)}</span>`),
+  );
+  if (isTapper) {
+    html = html.replace('<div class="actions">',
+      '<div class="actions"><button id="tap-bpm-btn" type="button" class="primary" aria-keyshortcuts="t">Tap BPM (T)</button>');
+  }
   html = html.replace(
     '<noscript><p>This instrument needs JavaScript. Enable it and reload to play.</p></noscript>',
-    noscriptSummary,
+    `<dialog id="lesson" class="library-dialog" aria-labelledby="lesson-title">
+      <header><h2 id="lesson-title">${escapeXml(studio.h1)}</h2>
+        <form method="dialog"><button type="submit" autofocus>Close</button></form></header>
+      <div class="lesson-content">${lesson}</div>
+    </dialog>
+    <noscript><article class="lesson-content">
+      <h1>${escapeXml(studio.h1)}</h1>
+      <p>Enable JavaScript to play and edit the score. You can follow the exercise below without audio.</p>
+      ${lesson}
+    </article></noscript>`,
   );
   return html;
 }
@@ -328,13 +337,13 @@ export async function prepareMusic() {
     await writeFile(path.join(directory, 'index.html'), replaceTokens(template));
   }
 
-  // Mode-specific zero-login studio landing routes (/music/piano-roll, /music/midi-editor, /music/synth, /music/chord-generator).
-  const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = await loadMusicRoutesModule();
+  const catalog = await loadMusicRoutesModule();
+  const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = catalog;
   const playerTemplate = replaceTokens(await readFile(path.join(source, 'player.html'), 'utf8'));
   for (const studio of MUSIC_STUDIO_CATALOG) {
     const directory = path.join(publicRoot, 'music', studio.slug);
     await mkdir(directory, {recursive: true});
-    await writeFile(path.join(directory, 'index.html'), buildStudioPageHtml(playerTemplate, studio), 'utf8');
+    await writeFile(path.join(directory, 'index.html'), buildStudioPageHtml(playerTemplate, studio, catalog), 'utf8');
     await writeFile(path.join(publicRoot, 'music', `${studio.slug}.md`), renderMusicStudioMarkdown(studio, CANONICAL_ORIGIN), 'utf8');
   }
 

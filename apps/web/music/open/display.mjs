@@ -22,11 +22,12 @@ const scoreKey = [
   ['Lanes', [['s motif', 'a melodic idea; A′ returns transposed'], ['s rows', 'lighter rows are in the key, tinted rows in the chord'], ['s curve', 'filter and level sweeps']]],
 ];
 
-function initialView() {
+function initialView(studio) {
   const asked = new URLSearchParams(location.search).get('view');
   if (asked === '3d') return 'roll';
   if (asked === 'visualizer') return 'avatars';
   if (Object.hasOwn(labels, asked)) return asked;
+  if (studio === 'piano-roll') return 'roll';
   try { return localStorage.getItem(remembered); } catch { return 'score'; }
 }
 
@@ -148,7 +149,7 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
   keybox?.append(avatarKey);
   const motion = () => views.avatars?.motion(reduced.matches);
   reduced.addEventListener('change', motion);
-  void select(initialView(), false);
+  void select(initialView(main.dataset.studioMode), false);
 
   return {
     show(performance, options) {

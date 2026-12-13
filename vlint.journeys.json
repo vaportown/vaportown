@@ -267,6 +267,26 @@
           "action": "Choose Add and play at 320 px.",
           "expect": "Scene B opens with the edited hook, the score includes the Warp value, and the master produces audio.",
           "image": "synth-score-320.png"
+        },
+        {
+          "action": "Play the Dorian example on a phone and open Lesson.",
+          "expect": "The two keyboards show the move from B flat to B. Escape returns to the lesson button and the starting score stays in place.",
+          "image": "dorian-lesson-320.png"
+        },
+        {
+          "action": "Choose G on the circle of fifths.",
+          "expect": "All twelve links work by touch. The new tab opens the G and D major scales.",
+          "image": "fifths-320.png"
+        },
+        {
+          "action": "Tap at 100, 120, and 240 beats per minute with a pause between readings.",
+          "expect": "The score follows the first two tempos, then stops at 200 BPM. The measured value remains 240 BPM.",
+          "image": "tapped-tempo-320.png"
+        },
+        {
+          "action": "Read the MIDI exercise at 320 px with JavaScript off.",
+          "expect": "The instructions explain the text input and MIDI export. The inactive player controls stay hidden.",
+          "image": "midi-instructions-320.png"
         }
       ],
       "run": [
@@ -282,6 +302,9 @@
         "apps/web/music/docs.html",
         "apps/web/music/open/docs.mjs",
         "apps/web/music/build.mjs",
+        "apps/web/music/lesson.mjs",
+        "apps/web/music/open/tempo.mjs",
+        "apps/web/src/music-studio-catalog.ts",
         "apps/web/src/music-route.ts",
         "apps/web/src/worker.ts",
         "apps/web/public/music-loader.mjs",

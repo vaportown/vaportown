@@ -16,6 +16,7 @@ import {createLibrary} from './library.mjs';
 import {createHookEditor} from './hook-editor.mjs';
 import {createLiveScore} from './live.mjs';
 import {scoreFromAddress, asLines, asScore} from './text.mjs';
+import {measureTaps, withTempo} from './tempo.mjs';
 import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartOffered, modelCached} from './smart.mjs';
 
 const $ = id => document.getElementById(id), canvas = $('field');
@@ -54,29 +55,29 @@ const pathName = {smart: 'Smart composer', nano: 'Browser model', words: 'Word l
 const ideas = ['hyperpop, interlocking arpeggios and sliding synths', 'industrial techno, fast drums and distorted bass', 'rainy Tokyo night, Rhodes and brushes', 'euphoric deep house sunrise', 'sad piano ballad', 'jazz trio, late and smoky', 'ambient ocean, slow'];
 const mainEl = document.querySelector('main');
 const studioMode = mainEl?.dataset.studioMode || '';
-const studioPrompt = mainEl?.dataset.studioPrompt || '';
+const studioScore = mainEl?.dataset.studioScore || '';
+$('lesson-open')?.addEventListener('click', () => {
+  $('lesson').showModal();
+  $('lesson').scrollTop = 0;
+});
 const tapTimes = [];
 function registerTempoTap() {
-  const now = performance.now();
-  if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2500) tapTimes.length = 0;
-  tapTimes.push(now);
+  tapTimes.push(performance.now());
   if (tapTimes.length > 9) tapTimes.shift();
-  if (tapTimes.length < 2) {
-    say('Tap T (or Tap BPM) steadily on the beat to measure BPM');
+  const sample = measureTaps(tapTimes);
+  const reading = $('tap-reading');
+  if (!sample) {
+    reading.textContent = 'Tap again on the next beat';
     return;
   }
-  const intervals = [];
-  for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
-  const meanMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-  const exactBpm = 60000 / meanMs;
-  const clamped = Math.max(52, Math.min(200, Math.round(exactBpm)));
-  const tapBtn = $('tap-bpm-btn');
-  if (tapBtn) tapBtn.textContent = `Tap BPM · ${clamped}`;
-  if (text && /tempo=\d+/.test(text)) {
-    const updated = text.replace(/tempo=\d+/, `tempo=${clamped}`);
-    if (updated !== text) open(updated, {play: playback.playing, recipe: mix, editing: true});
+  const {bpm, tempo} = sample;
+  const measured = `Measured ${bpm.toFixed(1)} BPM`;
+  if ($('text').value !== asLines(text)) {
+    reading.textContent = measured + ' · apply your edits before changing tempo';
+    return;
   }
-  say(`Tapped ${exactBpm.toFixed(1)} BPM (${Math.round(meanMs)} ms/beat) · score locked to ${clamped} BPM`);
+  if (track.tempo !== tempo) open(withTempo(text, tempo), {play: playback.playing, recipe: mix});
+  reading.textContent = `${measured} · score ${track.tempo} BPM`;
 }
 let preserveLandingUrl = Boolean(studioMode);
 function releaseLandingUrl(push = false) {
@@ -212,10 +213,15 @@ function address(next, push = false) {
   const url = scoreUrl(next);
   if (location.href !== url.href) history[push ? 'pushState' : 'replaceState'](null, '', url.href);
 }
+function describeTempo(section) {
+  const key = performance_.parts.some(p => p.kind === 'pitched') ? section?.keyLabel : '';
+  $('meta').textContent = [Math.round(section?.tempo ?? track.tempo) + ' bpm', key, track.by && 'by ' + track.by].filter(Boolean).join(' · ');
+}
 function showTitle() {
   const title = track.title || 'Untitled';
   if (!preserveLandingUrl) document.title = title + ' · Vapor Music';
   $('title').textContent = title;
+  if ($('lesson-pattern')) $('lesson-pattern').hidden = text !== studioScore;
 }
 
 /** Load a score: read it, draw it, hand it to the audio. Returns false (and says why) if it is not a score. */
@@ -249,7 +255,8 @@ function open(next, {push = false, play = false, recipe = '', syncControls = tru
   showTitle();
   const first = performance_.sections[0];
   const buses = describeBuses(track);
-  $('meta').textContent = [Math.round(track.tempo) + ' bpm', first?.keyLabel, track.by && 'by ' + track.by].filter(Boolean).join(' · ');
+  describeTempo(first);
+  if ($('tap-reading')) $('tap-reading').textContent = 'Tap once per beat';
   // The key to the roll names this piece's own room and echo.
   $('key-rev').textContent = 'reverb smoke: ' + (buses.space?.type ?? 'hall');
   $('key-echo').textContent = 'echo repeats: ' + ({'4': 'quarter', '8': 'eighth', '8d': 'dotted eighth', '16': 'sixteenth', '4d': 'dotted quarter', '8t': 'eighth triplet', '4t': 'quarter triplet', '2': 'half'}[buses.echo?.time] ?? buses.echo?.time ?? 'eighth');
@@ -552,8 +559,9 @@ function frame() {
   const sec = sections[i], chord = sec.chords.find(c => now < c.end) ?? sec.chords.at(-1);
   if (i !== shownSection || chord?.name !== shownChord) {
     shownSection = i; shownChord = chord?.name;
-    $('now').textContent = sec.name + (chord ? ' · ' + chord.name : '');
-    $('meta').textContent = [Math.round(sec.tempo) + ' bpm', sec.keyLabel, track.by && 'by ' + track.by].filter(Boolean).join(' · ');
+    const pitched = performance_.parts.some(p => p.kind === 'pitched');
+    $('now').textContent = sec.name + (pitched && chord ? ' · ' + chord.name : '');
+    describeTempo(sec);
     describeParts(i, sounding[i]);
     for (const cell of $('timeline').querySelectorAll('button')) cell.classList.toggle('current', Number(cell.dataset.index) === i);
     canvas.dataset.scene = sec.name;
@@ -618,7 +626,7 @@ async function playOwned(prepareFrom = null) {
   }
 }
 async function toggle() {
-  releaseLandingUrl(false);
+  if (text !== studioScore && studioMode !== 'tap-tempo') releaseLandingUrl(false);
   clearTimeout(restartTimer);
   if (silent) { editor(true); say('Nothing plays yet. The notes below say why'); return; }
   if (playback.playing) {
@@ -841,7 +849,7 @@ function relabel() {
 async function copy() {
   const target = text ? scoreUrl(text).href : location.href;
   try { await navigator.clipboard.writeText(target); say('Link copied'); }
-  catch { say('Copy the address from the address bar'); }
+  catch { releaseLandingUrl(false); say('Copy the address from the address bar'); }
 }
 function save(name, bytes, type) {
   const blob = bytes instanceof Blob ? bytes : new Blob([bytes], {type});
@@ -1101,36 +1109,17 @@ function start() {
   for (const element of [document.body, document.querySelector('.hud.top'), document.querySelector('.hud.bottom')]) resize.observe(element);
   const given = scoreFromAddress(location.pathname, location.hash);
   const addressMix = () => readMix(new URLSearchParams(location.search).get('mix'));
-  takePromptFromAddress();
-  if (!given && !wanted.intent && studioPrompt) {
-    wanted = {prompt: studioPrompt, intent: interpret(studioPrompt), label: studioPrompt};
-    $('prompt').value = studioPrompt;
-  }
-  if (!(given && open(given, {recipe: addressMix()}))) fresh({initial: true});
+  const hasPrompt = takePromptFromAddress();
+  // An explicit composition request takes precedence over a lesson's starting score.
+  const initial = given || (!hasPrompt && studioScore);
+  if (!initial || !open(initial, {recipe: given ? addressMix() : ''})) fresh({initial: true});
   if (studioMode === 'midi-editor') {
     editor(true);
   } else if (studioMode === 'piano-roll') {
     $('keybox').hidden = false;
     $('key').setAttribute('aria-expanded', 'true');
-  } else if (studioMode === 'chord-generator') {
-    say('Describe a mood or style below, or open Styles by hand, and press Compose (N) for a new chord progression');
-  } else if (studioMode === 'synth') {
-    say('Press Play (Space) to hear the WebAudio synthesizer, or click any voice on the left to focus its effects');
   } else if (studioMode === 'tap-tempo') {
-    const playBtn = $('play');
-    if (playBtn && !$('tap-bpm-btn')) {
-      const tapBtn = Object.assign(document.createElement('button'), {
-        type: 'button',
-        id: 'tap-bpm-btn',
-        className: playBtn.className,
-        textContent: 'Tap BPM (T)',
-      });
-      tapBtn.onclick = registerTempoTap;
-      playBtn.after(tapBtn);
-    }
-    say('Press T repeatedly (or click Tap BPM) to measure exact song tempo and lock the groove');
-  } else if (studioPrompt) {
-    say('Press Play (Space) to audition ' + studioPrompt + ', or Edit score (E) to save MIDI');
+    $('tap-bpm-btn').onclick = registerTempoTap;
   }
   $('loading-score')?.remove();
   canvas.dataset.graphics = 'ready';
@@ -1182,7 +1171,7 @@ function start() {
     else if (event.key === 'a') { setAuto(!$('autoplay').checked); }
     else if (event.key === 'e') { editor($('editor').hidden); event.preventDefault(); }
     else if (event.key === 'h' || event.key === 'v') { $('hook-open').click(); event.preventDefault(); }
-    else if (event.key === 't' && studioMode === 'tap-tempo') { registerTempoTap(); event.preventDefault(); }
+    else if (event.key === 't' && studioMode === 'tap-tempo') { if (!event.repeat) registerTempoTap(); event.preventDefault(); }
     else if (event.key === 'Escape' && $('by-hand').open) {
       $('by-hand').open = false;
       $('by-hand').querySelector('summary').focus();
