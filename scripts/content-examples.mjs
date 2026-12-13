@@ -32,6 +32,17 @@ export function verifyTrailPassage(document, line, text) {
     location + ": trail.commands needs the released CLI syntax");
 }
 
+// Check only the product descriptions. Measurements in the original articles
+// and mixed feeds retain the conditions of the run that produced them.
+export function verifyHandoffPassage(document, line, text) {
+  if (!/^(?:index|(?:harness|docs\/(?:getting-started|in-place-rotation)|models\/claude-pro-vs-max-5x-20x)(?:\/index)?)\.(?:md|html)$/.test(document)) return;
+  const fixedCount = /\blast 20 (?:conversation )?(?:turns|messages)\b|\b20-turn handoff file\b/i;
+  const fullCopy = /\b(?:copy of the full transcript|full (?:conversation )?transcript saved on disk|handoff file is standard Markdown|handoff summary of the active Git worktree)\b/i;
+  const reversed = /\b(?:stalled process exited and launches|once the stalled child process exits)\b/i;
+  assert.ok(![fixedCount, fullCopy, reversed].some((pattern) => pattern.test(text)),
+    document + ":" + line + ": cli.handoff needs a conditional message count, provider-specific staging, and a readiness check");
+}
+
 function samples(html) {
   const results = [];
   function content(node) {

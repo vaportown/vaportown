@@ -199,10 +199,14 @@ try {
   assert.match(await bootstrap.innerText(), /vapor trail --version/);
   await linuxBtn.click();
   assert.equal(await linuxBtn.getAttribute("aria-pressed"), "true");
+  // CodeBlock renders the selected script in an effect after the button updates.
+  await bootstrap.getByText(/Fresh host: linux-x64/).first().waitFor();
   assert.doesNotMatch(await bootstrap.innerText(), /vapor-browser/);
   await indexUsage.uncheck();
+  await bootstrap.getByText(/vapor trail sync/).first().waitFor({ state: "hidden" });
   assert.doesNotMatch(await bootstrap.innerText(), /vapor trail sync/);
   await indexUsage.check();
+  await bootstrap.getByText(/vapor trail sync/).first().waitFor();
   assert.match(await bootstrap.innerText(), /vapor trail sync/);
   await assertNoOverflow(page, "/tools/coding-agent-workstation-bootstrap desktop");
   await assertReadableOverlay(page.locator("main"));

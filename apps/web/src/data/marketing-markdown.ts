@@ -10,7 +10,7 @@ import { formatDirectoryMarkdown } from "./directory-markdown";
 import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { formatModelsIndexMarkdown } from "./models";
-import { HOME, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
+import { HANDOFF_SUMMARY, HOME, INSTALL, MAC_HOST_SETUP, REPOS, ROTATION_CHECK, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_MONTH } from "./product";
 import {
   VLINT_COMPARISON_ROWS,
   VLINT_DOC_PAGES,
@@ -74,7 +74,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "### Core products in the Vapor suite",
           "",
           `- **Vapor for Mac** (${base}/app, ${REPOS.mac}): macOS menu bar task dispatch (\`⌘⇧V\`), full desktop session window (\`⌘O\`), 2×2 Superlogical Rex pane tiling, and live quota meters.`,
-          `- **Vapor CLI** (${base}/harness, ${REPOS.vapor}): Run \`vapor claude\` (or the codex and agy equivalents) in Ghostty, Rex, iTerm2, Kitty, tmux, or Linux SSH with zero HTTP proxying and credentials kept in native vendor directories.`,
+          `- **Vapor CLI** (${base}/harness, ${REPOS.vapor}): Run \`vapor claude\`, \`vapor codex\`, or \`vapor agy\` in your terminal. ${HANDOFF_SUMMARY}`,
           `- **Vapor Browser** (${base}/browser, ${REPOS.browser}): Share a signed-in WebKit profile across coding agents on macOS. Use \`--epoch\` to reject stale clicks and open a native window for sign-in.`,
           `- **Vapor Trail** (${base}/blog/measuring-ai-subscription-subsidies, ${REPOS.trail}): Self-contained CLI (\`trail\`, one binary for macOS and Linux) that indexes local Claude Code, Codex, and Antigravity JSONL transcripts into SQLite with zero prompt bytes stored on disk by default, prices 4 cache classes in cents (1 fuel = $0.01), and calibrates quota runway.`,
           `- **Vapor Music** (${base}/music, ${REPOS.music}): Live WebGL 2 generative score desk and URL-encoded synthesizer scores.`,
@@ -126,7 +126,11 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           "## Rotate rate-limited agents live in the same terminal pane",
           "",
-          "Run `vapor claude` (or the codex and agy equivalents) inside Ghostty, Superlogical Rex, iTerm2, Kitty, Alacritty, tmux, or Linux SSH. Vapor selects your least-used enrolled account at launch and swaps stalled Claude Code and Codex sessions in place when a 5-hour or weekly quota limit hits.",
+          "Run `vapor claude` or `vapor codex` in your terminal. When the client reaches a usage limit, Vapor can switch harnesses in the same pane.",
+          "",
+          ROTATION_CHECK,
+          "",
+          `${HANDOFF_SUMMARY} [Read what carries over between providers](${base}/docs/in-place-rotation.md).`,
           "",
           "### Key commands",
           "",

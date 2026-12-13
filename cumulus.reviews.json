@@ -1,0 +1,14 @@
+{
+  "cli.handoff": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d). Both provider exporters cap available messages at 20. Codex stages a transcript copy only for another Codex harness. stage.rs writes JSON, and swap.rs takes up to 80 terminal lines. Compared the landing page, CLI page, guides, model answer, and Markdown copies.",
+    "fingerprint": "3635bcf342787707c486e93aa86fb7e2275fb7780cd9c7a6de23383ffbe8ed48"
+  },
+  "cli.rotation": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d). swap.rs recognizes Claude Code and Codex quota stops. rotation.rs rechecks the original before stopping it and withdraws on progress or recovery. ranking.rs and command.rs restrict fallback. Compared the CLI page, guide, both diagram themes, and Markdown copies.",
+    "fingerprint": "8dbba3e766b25135e3af179de59827255ecbf0bf9308c6e6c190ce21733584ec"
+  }
+}

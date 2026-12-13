@@ -10,6 +10,41 @@ import { join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
 import { compare } from "../scripts/content-upstream.mjs";
+import { inventory } from "../scripts/content-review.mjs";
+
+it("binds a review to the whole published passage while ignoring unrelated metadata", () => {
+  const root = mkdtempSync(join(tmpdir(), "published-reviews-"));
+  try {
+    const write = (file: string, text: string) => writeFileSync(join(root, file), text);
+    write("sitemap.xml", "<urlset><loc>https://vapor.town/</loc></urlset>");
+    write("index.html", "<p>Vapor can switch harnesses.</p>");
+    write("index.md", "Vapor can switch harnesses.");
+    const config = { claims: { rotation: {
+      statement: "Switching is conditional", review: "Check readiness",
+      mentions: ["can switch harnesses"], maxAgeDays: 180,
+    } } };
+    let reviews = "{}";
+    const scan = (cwd: string) => {
+      const run = (...args: string[]) => execFileSync("cumulus", args, { cwd, encoding: "utf8" });
+      writeFileSync(join(cwd, "cumulus.reviews.json"), reviews);
+      const result = JSON.parse(run("scan", "--json"));
+      if (reviews === "{}") reviews = run("record", "rotation", "supported", "--evidence", "Both copies say can switch.");
+      return result;
+    };
+    const verify = () => inventory(root, join(root, "index"), config, scan);
+    assert.throws(verify, /first review due/);
+    assert.equal(verify().watched, 2);
+    write("index.html", "<title>Another heading</title><p>Vapor can switch harnesses.</p>");
+    assert.equal(verify().watched, 2);
+    write("index.html", "<p>Vapor can switch harnesses every time.</p>");
+    assert.throws(verify, /evidence inputs changed/);
+    write("index.html", "<p>Vapor can switch harnesses.</p>");
+    write("index.md", "Vapor can switch harnesses every time.");
+    assert.throws(verify, /evidence inputs changed/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 it("keeps version leads for unrelated edits and follows a changed selector to published passages", async () => {
   const root = mkdtempSync(join(tmpdir(), "upstream-replay-"));
