@@ -31,7 +31,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -293,6 +293,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `Rex shows each window as a tab. By default, a tab holds up to four panes. Vapor fills open slots in a matching tab, then looks for a reusable exited pane before opening another tab. Set a rule in \`~/.config/vapor/routing.toml\` to direct test work to a tab. See [Rex dispatch](${base}/docs/rex-task-dispatch).`,
           "",
           "## " + MAC_SECTIONS.install,
+          "",
+          MAC_INSTALL_NOTE,
           "",
           "```sh",
           MAC_HOST_SETUP,

@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -29,7 +29,8 @@ test("the hook example blocks its probe, reports invalid JSON, and lets the seco
     assert.ok(markdown.includes("\n" + block + "\n" + "```"));
   }
 
-  const dir = mkdtempSync(join(tmpdir(), "vapor hook "));
+  // Resolve macOS's /var symlink before restricting Node to the two fixture files.
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), "vapor hook "));
   try {
     mkdirSync(join(dir, ".claude"));
     const script = join(dir, ".claude/check.mjs");

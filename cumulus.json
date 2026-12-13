@@ -1538,8 +1538,8 @@
       ]
     },
     "mac.install": {
-      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The Mac installer uses its pinned CLI version by default with --with-vapor. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets.",
+      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. The Mac installer uses its pinned CLI version by default with --with-vapor. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets.",
       "sources": [
         {
           "repository": "mac",
@@ -1574,7 +1574,17 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.25\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.26\""
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "line": "VERSION=\"$2\""
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "line": "TAG=\"v${VERSION#v}\""
         },
         {
           "repository": "mac",
@@ -1606,11 +1616,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.25\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.26\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.28\";"
+          "line": "export const MAC_VERSION = \"0.14.30\";"
         },
         {
           "repository": "mac",
@@ -1633,7 +1643,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "public static let pinnedRelease = \"v0.7.25\""
+          "line": "public static let pinnedRelease = \"v0.7.26\""
         },
         {
           "repository": "mac",
@@ -1680,7 +1690,7 @@
       "targets": [
         {
           "path": "apps/web/src/data/product.ts",
-          "quote": "vapor-mac/main/scripts/install.sh"
+          "quote": "vapor-mac/v${MAC_VERSION}/scripts/install.sh"
         },
         {
           "path": "apps/web/src/routes/AppPage.tsx",
@@ -1705,6 +1715,7 @@
       ],
       "mentions": [
         "vapor-mac/main/scripts/install.sh",
+        "vapor-mac/v${MAC_VERSION}/scripts/install.sh",
         "--with-vapor",
         "Vapor.app runs on Apple silicon",
         "Vapor.app (Apple silicon",
@@ -1721,7 +1732,7 @@
         "a new Apple silicon Mac with macOS 14",
         "For the Mac app and CLI on Apple silicon",
         "macOS 14 or later, sign in to Claude Code",
-        "With --with-vapor",
+        "for both when you pass --with-vapor",
         "MAC_HOST_SETUP.split",
         "macOS 14+ for meters",
         "Apple silicon Mac, macOS 14+.",
@@ -3867,6 +3878,14 @@
           "pointer": "/version"
         },
         {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_VERSION = \"0.14.30\";"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_BROWSER_VERSION = \"0.9.2\";"
+        },
+        {
           "repository": "mac",
           "path": "Resources/Builtins/browser-release.json",
           "pointer": "/sourceCommit"
@@ -3903,7 +3922,7 @@
         "with the Vapor Browser bundled inside it",
         "ships inside Vapor.app",
         "Bundles Vapor Browser so concurrent agents",
-        "0.14.28 includes Browser 0.9.1",
+        "includes Vapor Browser",
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled"
@@ -5112,7 +5131,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.28\";"
+          "line": "export const MAC_VERSION = \"0.14.30\";"
         }
       ],
       "terms": [

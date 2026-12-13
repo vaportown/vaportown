@@ -339,6 +339,14 @@ try {
   await fits(page);
   await checkpoint(page, "02-mac-app.png");
 
+  const macSetup = await copyTerminal(page, page.locator("#install .term-frame"));
+  const macScript = `https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh`;
+  assert.ok(macSetup.startsWith(`curl -fsSL ${macScript} | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host\n`));
+  assert.ok(macSetup.endsWith("vapor harness status\nopen -a Vapor"));
+  const appMarkdown = await context.request.get(origin + "/app.md");
+  assert.equal(appMarkdown.status(), 200);
+  assert.ok((await appMarkdown.text()).includes("\n" + macSetup + "\n"), "The copy button and Mac guide must give the same setup commands.");
+
   await page.getByRole("link", { name: "Read dispatch guide", exact: true }).click();
   await page.waitForURL("**/docs/rex-task-dispatch");
   await page.getByRole("heading", { name: /^Routing rules and capability hooks/ }).waitFor();

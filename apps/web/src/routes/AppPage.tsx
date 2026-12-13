@@ -8,8 +8,8 @@ import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { PORTAL_PATH } from "../data/enterprise";
-import { MAC_TITLE } from "../data/studio";
-import { INSTALL, REPOS } from "../data/product";
+import { MAC_SECTIONS, MAC_TITLE } from "../data/studio";
+import { MAC_HOST_SETUP, MAC_INSTALL_NOTE, REPOS } from "../data/product";
 import { PAIRING_ACCESS } from "../data/plan-features";
 
 const NEEDS = [
@@ -485,19 +485,15 @@ export function AppPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Requirements and install</div>
           <div className="section-head">
-            <h2 className="section-title">Install Vapor for Mac in one command</h2>
-            <p className="section-lead">
-              One installer sets up Vapor.app (with Vapor Browser bundled
-              inside), the <code>vapor</code> CLI, and the local{" "}
-              <code>vapord</code> service.
-            </p>
+            <h2 className="section-title">{MAC_SECTIONS.install}</h2>
+            <p className="section-lead">{MAC_INSTALL_NOTE}</p>
           </div>
 
           <div className="sl-cli-layout" style={{ alignItems: "center" }}>
             <div>
               <TerminalFrame
                 title="Apple silicon, macOS 14+"
-                commands={[INSTALL.mac, "open -a Vapor"]}
+                commands={[...MAC_HOST_SETUP.split("\n"), "open -a Vapor"]}
               />
               <div className="ps-copy" style={{ marginTop: 22 }}>
                 <ul>
