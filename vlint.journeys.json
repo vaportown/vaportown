@@ -629,6 +629,11 @@
           "action": "Request a new copy.",
           "expect": "Only the recorded delivery attempt is retried. The page confirms delivery.",
           "image": "07-recovered.png"
+        },
+        {
+          "action": "Sign out during a refresh. Finish the previous session and delivery reads after sign-out in separate runs.",
+          "expect": "The sign-in form stays visible. The previous email, Pro status, and booking details stay hidden.",
+          "image": "08-signed-out.png"
         }
       ],
       "run": [

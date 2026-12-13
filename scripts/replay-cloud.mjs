@@ -42,6 +42,7 @@ try {
     const respond = (json, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(json) });
     switch (url.pathname) {
       case '/api/auth/session': return respond({ authenticated, authMode: 'live', user: authenticated ? user : null, session: null, passkeys: [] });
+      case '/api/auth/logout': authenticated = false; return respond({ ok: true });
       case '/api/auth/magic-link':
         intent = route.request().postDataJSON().intent;
         return respond({ ok: true, message: 'Check your inbox for your sign-in link.' });
@@ -293,6 +294,42 @@ try {
     assert.deepEqual(actions, [{ action: 'request', accountId: user.id },
       { action: 'resend', accountId: user.id, attemptedAtMs: 1765000120000 }]);
     await shot('07-recovered.png');
+    // Let each response finish reading its bytes before logout. Even a late
+    // JSON result from a completed request must respect the current account.
+    for (const endpoint of ['/api/auth/session', '/api/account/enterprise']) {
+      authenticated = true;
+      await page.goto(`${base}/account?checkout=success`);
+      await activated();
+      const refresh = delivery.getByRole('button', { name: 'Refresh status' });
+      await refresh.waitFor();
+      await page.evaluate((path) => {
+        const decode = Response.prototype.json;
+        Response.prototype.json = async function () {
+          const value = await decode.call(this);
+          if (new URL(this.url).pathname === path) {
+            Response.prototype.json = decode;
+            await new Promise((resume) => { window.finishAccountRead = resume; });
+          }
+          return value;
+        };
+      }, endpoint);
+      await refresh.click();
+      await page.waitForFunction(() => typeof window.finishAccountRead === 'function');
+      await button('Sign out').click();
+      await page.locator('#account-email').waitFor();
+      await page.evaluate(async () => {
+        window.finishAccountRead();
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      assert.equal(await page.locator('#account-email').isVisible(), true, endpoint);
+      assert.equal(await page.getByText(user.email, { exact: true }).count(), 0, endpoint);
+      assert.equal(await button('Sign out').count(), 0, endpoint);
+      assert.equal(await page.getByText(/Vapor Pro is active/).count(), 0, endpoint);
+      assert.equal(await delivery.count(), 0, endpoint);
+    }
+    assert.equal(checkoutCalls, 1);
+    assert.equal(actions.length, 2);
+    await shot('08-signed-out.png');
   } else if (goal === 'device-recovery') {
     await page.goto(`${base}/device?code=ABCD-EFGH`);
     const code = page.getByLabel('Pairing Code (XXXX-XXXX)'); await code.waitFor(); assert.equal(await code.inputValue(), 'ABCD-EFGH');
