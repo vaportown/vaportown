@@ -10,7 +10,9 @@ export function overlayTextProblems(root) {
   const rgba = value => {
     const parts = value.match(/[\d.]+/g)?.map(Number);
     if (!parts || parts.length < 3) throw new Error(`Unsupported CSS color: ${value}`);
-    return [parts[0], parts[1], parts[2], parts[3] ?? 1];
+    // Chromium serializes color-mix(in srgb, ...) channels on a 0 to 1 scale.
+    const scale = value.startsWith("color(srgb ") ? 255 : 1;
+    return [parts[0] * scale, parts[1] * scale, parts[2] * scale, parts[3] ?? 1];
   };
   const over = (ink, paper) => [
     ...ink.slice(0, 3).map((value, index) => value * ink[3] + paper[index] * (1 - ink[3])),
@@ -212,6 +214,50 @@ export async function assertSyntaxHighlighting(page, label = "page") {
   return report;
 }
 
+// Check actual line fragments. A perfectly contained table can split
+// "Monthly", "$2,076", or "99.4%" across two lines in the same cell.
+export function tableFailures(tables) {
+  const failures = [];
+  for (const table of tables) {
+    if (!table.offsetWidth) continue;
+    const wrap = table.parentElement;
+    const headings = [...table.querySelectorAll("thead th")].map(h => h.textContent.trim());
+    const reason = (message) => failures.push({ headings, message });
+    if (wrap.scrollWidth > wrap.clientWidth + 1) reason("Hidden columns or horizontal overflow");
+    const stacked = getComputedStyle(table).display !== "table";
+    if (!stacked && table.tHead?.offsetHeight > 102) reason("Column headings exceed five lines");
+    for (const cell of table.querySelectorAll("th,td")) {
+      if (stacked && cell.closest("thead")) continue;
+      if (stacked && cell.matches("td") && (cell.dataset.label !== headings[cell.cellIndex] ||
+          getComputedStyle(cell, "::before").content === "none")) {
+        reason("Missing label for " + headings[cell.cellIndex]);
+        break;
+      }
+      if (!cell.offsetWidth) continue;
+      if (cell.scrollWidth > cell.clientWidth + 1) reason("Overflow in " + headings[cell.cellIndex]);
+      const nodes = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+      const range = new Range();
+      for (let text = nodes.nextNode(); text; text = nodes.nextNode()) {
+        if (text.parentElement.closest("code,pre,kbd,svg")) continue;
+        range.selectNodeContents(text);
+        if (range.getClientRects().length < 2) continue;
+        for (const m of text.data.matchAll(/\$?\d[\d,]*(?:\.\d+)?[%×x]?|\p{L}{2,}/gu)) {
+          // Long identifiers may break when the whole phone is too narrow.
+          if (m[0].length > 24 && !m[0].includes("$")) continue;
+          range.setStart(text, m.index);
+          range.setEnd(text, m.index + m[0].length);
+          const rects = range.getClientRects();
+          if (rects.length > 1 && rects[rects.length - 1].top - rects[0].top > 2) {
+            reason("Split " + m[0] + " in " + headings[cell.cellIndex]);
+            break;
+          }
+        }
+      }
+    }
+  }
+  return failures;
+}
+
 export async function assertNoOverflow(page, label) {
   await page.evaluate(() => document.fonts.ready);
   const ok = await page.evaluate(
@@ -219,23 +265,53 @@ export async function assertNoOverflow(page, label) {
   );
   assert.ok(ok, `${label} overflowed horizontally.`);
   // A scrollable wrapper can hide the deciding column without widening the page.
-  const gaps = await page.locator("main table.cmp-table").evaluateAll((tables) => {
-    const failures = [];
-    for (const table of tables) {
-      if (!table.offsetWidth) continue;
-      const wrap = table.parentElement;
-      const headings = [...table.querySelectorAll("thead th")].map((h) => h.textContent.trim());
-      if (wrap.scrollWidth > wrap.clientWidth + 1) failures.push(headings.join(" / "));
-      if (!matchMedia("(max-width: 720px)").matches) continue;
-      for (const cell of table.querySelectorAll("tbody td")) {
-        if (cell.dataset.label !== headings[cell.cellIndex] ||
-            getComputedStyle(cell, "::before").content === "none") {
-          failures.push("Missing mobile label for " + headings[cell.cellIndex]);
-          break;
-        }
-      }
-    }
-    return failures;
-  });
+  const gaps = await page.locator("main table.cmp-table").evaluateAll(tableFailures);
   assert.deepEqual(gaps, [], label + " has an unreadable table.");
+}
+
+// A wide viewport can contain a narrow table. Keep the reader’s original
+// seven headings in this fixture even if the article uses smaller tables.
+export async function assertDenseTable(page) {
+  await page.evaluate(() => {
+    const headings = ["Plan and workload", "Monthly fee", "Measured weekly API value",
+      "30-day API equivalent", "Measured multiple", "SemiAnalysis model", "Cache hit rate"];
+    const values = ["Claude Ultra (Opus 5.5 + Fable 5.2 mix)", "$200", "$2,076 to $2,124",
+      "$8,898 to $9,101", "44.5x to 45.5x", "$11,726 (58.6x, Opus 5.5)", "96.7%"];
+    const root = document.createElement("div");
+    root.className = "md-prose";
+    root.style.cssText = "position: fixed; top: 110vh; left: 0; max-width: none";
+    root.innerHTML = '<div class="md-table-wrap"><table class="cmp-table">' +
+      '<thead><tr>' + headings.map(h => `<th scope="col">${h}</th>`).join("") + '</tr></thead>' +
+      '<tbody><tr>' + values.map((v, i) => `<td data-label="${headings[i]}">${v}</td>`).join("") +
+      '</tr></tbody></table></div>';
+    document.body.append(root);
+    root.id = "dense-table-test";
+  });
+  const host = page.locator("#dense-table-test");
+  try {
+    const target = host.locator("table");
+    for (const width of [256, 320, 640, 672, 824, 927, 928, 1048]) {
+      await host.evaluate((el, px) => { el.style.width = px + "px"; }, width);
+      const layout = await target.evaluate(t => ({
+        display: getComputedStyle(t).display,
+        visible: [...t.querySelectorAll("td")].filter(cell => cell.offsetWidth > 0).length,
+      }));
+      assert.deepEqual(layout, { display: width < 928 ? "block" : "table", visible: 7 }, "Width " + width);
+      assert.deepEqual(await target.evaluateAll(tableFailures), []);
+    }
+    // A split word or price can leave the document width unchanged.
+    await target.evaluate(t => {
+      for (const node of [t.tHead.rows[0].cells[1], t.tBodies[0].rows[0].cells[2]]) {
+        const span = document.createElement("span");
+        span.style.cssText = "display:block;width:3ch;overflow-wrap:anywhere";
+        span.textContent = node.textContent;
+        node.replaceChildren(span);
+      }
+    });
+    const broken = await target.evaluateAll(tableFailures);
+    assert.ok(broken.some(issue => issue.message.startsWith("Split Monthly")));
+    assert.ok(broken.some(issue => issue.message.startsWith("Split $2,076")));
+  } finally {
+    await host.evaluate(root => root.remove());
+  }
 }

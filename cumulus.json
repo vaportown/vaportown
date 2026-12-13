@@ -2078,6 +2078,7 @@
         "One fuel represents",
         "1,000,000 microfuel",
         "trail fuel",
+        "${TRAIL_PAYER_TOTAL}",
         "150 fuel is",
         "Priced locally in cents via Vapor Trail",
         "one cent of",
@@ -2395,6 +2396,7 @@
         "trail turns",
         "trail accounts",
         "trail fuel",
+        "${TRAIL_PAYER_TOTAL}",
         "trail list"
       ],
       "review": "Use a temporary home with the bundled Trail. Check sync, the default status window, baseline, forecast with a payer, and the syntax in the templates. Keep dated reports as observations. Inspect the coverage count before treating a forecast as available. Compare the dated status query with a default status query on either side of the seven-day cutoff.",
@@ -13292,6 +13294,113 @@
         "via release.targets"
       ],
       "maxAgeDays": 180
+    },
+    "pricing.weekly-limits": {
+      "statement": "Fable has a weekly share on eligible Claude plans. ChatGPT and Codex can draw on a shared allowance. Antigravity groups models by limit.",
+      "review": "Read each provider’s terms. Check the Fable share and model eligibility, Pro plan names and rollout dates, and how Antigravity displays remaining quota and reset times. Keep historical labels with their measured dates. Distinguish the allowance from the API value.",
+      "maxAgeDays": 30,
+      "sources": [
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+          "url": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+          "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits",
+          "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://antigravity.google/docs/cli/commands/usage/",
+          "url": "https://antigravity.google/docs/cli/commands/usage/"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://support.google.com/googleone/answer/16286513?hl=en",
+          "url": "https://support.google.com/googleone/answer/16286513?hl=en"
+        }
+      ],
+      "mentions": [
+        "Anthropic’s Fable terms",
+        "OpenAI lists the $100 tier",
+        "shared ChatGPT and Codex usage",
+        "Models in a group share",
+        "weekly meter for all models",
+        "We have no separate result for GPT-6.2 Sol",
+        "The original report calls the $100 plan"
+      ]
+    },
+    "trail.weekly-study": {
+      "statement": "The December 13 field report uses completed Claude and Codex meters, partial Google readings, and separate December 3 model estimates. Both receipt examples name their rate snapshots.",
+      "review": "Compare the JSON download with the first edition. Count the shared reset once. Run the meter tests, replay both receipts with the bundled reader and dated source build, and test an interruption and a missing price. Compare the article with the six benchmark rows. Retain the rate date alongside the binary version. Treat the raw call count matched to weekly windows as unknown unless a new aggregate records it.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/blog/subscription-study.ts",
+          "url": "https://github.com/vaportown/vaportown/blob/9506aaa66e99d825ac7466f0fce758b1eb33f020/apps/web/src/data/blog/post-subscription-yields.tsx"
+        },
+        {
+          "path": "apps/web/src/data/blog/weekly-meter.ts"
+        },
+        {
+          "path": "apps/web/src/components/blog/SubscriptionMeter.tsx"
+        },
+        {
+          "path": "apps/web/src/data/blog/subscription-study.ts",
+          "contains": "ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/data/rates.json",
+          "url": "https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/data/rates.json"
+        },
+        {
+          "path": "apps/web/src/data/blog/subscription-study.ts",
+          "contains": "SemiAnalysis_/status/",
+          "url": "https://x.com/SemiAnalysis_/status/2128294227326926985"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "developers.openai.com/api/docs/models/gpt-6.2-astra",
+          "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra"
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "line": "\"Price one model worker result from standard input without saving it\","
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs",
+          "url": "https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs"
+        }
+      ],
+      "mentions": [
+        "The file contains the published totals",
+        "ten windows covering twelve subscription cycles",
+        "We divided that total by three",
+        "The shared window contributes one average",
+        "The projections differ by only",
+        "aggregate readings (JSON)",
+        "Weekly usage calculator",
+        "helper-receipt",
+        "8608000",
+        "gemini-4-neon-xhigh",
+        "The December 9 to 11 interval",
+        "We counted each Claude message ID once",
+        "Why is the GPT-6.2 Astra projection",
+        "We separated the Antigravity projections",
+        "December 13 standard text prices",
+        "A complete window means",
+        "The first subscription had room for more coding",
+        "The second request costs $0.00640",
+        "The last two added $0.0196",
+        "December 13 build",
+        "the same allowance every week for 30 days",
+        "We paired usage readings",
+        "The mixed Claude subscription projects"
+      ]
     }
   }
 }

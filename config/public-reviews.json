@@ -689,6 +689,12 @@
     "evidence": "Trail v0.6.6 rates dated December 6, 2026. Tested six models at five input sizes. Neon and Carbon have no listed write fee. The calculator priced writes as fresh input. Neon uses $3, $0.15, and $15 per million for fresh input, reads, and output. Fable 5.2 uses $8, $0.20, $10, and $40 for input, reads, writes, and output. The Opus FAQ costs $0.420 fresh or $0.083 blended. Compared the rate selection and unit conversions with the calculator output.",
     "fingerprint": "57b3be0025c0d8167034cb7384d2e8bd2170f0baa4c88f310f9529df25322e8c"
   },
+  "pricing.weekly-limits": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Read Anthropic’s Fable plan terms on December 13 and compared the half-allowance rule with the 51% overall reading. OpenAI lists Pro 100, 200, and 500 and describes a gradual transition to shared usage. The $100 observations keep their historical Pro Lite label. November 26 separates two samples, with no claim about a change on that date. Google’s /usage reports quota remaining by model group. The table and calculator use the percentage consumed on the weekly meter.",
+    "fingerprint": "119d97fb3213c3ae9f008aa916c15d6ee5200af8fcc8cc482b4d9ebd6fa4a67d"
+  },
   "pro.call-retention": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -980,32 +986,32 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the companion in Vapor 0.7.26 with a temporary home. Trail 0.6.6 indexed search-retry.jsonl once and read zero new bytes on a second sync. Tested the default and dated status, baseline, payer, month, and forecast examples. Insufficient coverage yielded an unknown fit. Compared both release commands with the setup pages. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "ba330e045cb79b401d74e9649b2b452942025255f56af403e6e6550c1a2ecf3a"
+    "evidence": "Tested the Vapor 0.7.26 companion and standalone Trail 0.6.7 in temporary homes. Verified the seven-day default, dates, baseline, forecast, sync, and the monthly payer command. The retry fixture indexed once. The second sync added no calls. A listed payer could show zero calls before assignment. With one payer the running totals were 1.96 and 3.92 fuel. The monthly example in all six Markdown and HTML guides uses the same payer, fee, and UTC month.",
+    "fingerprint": "cf6d031e805e5202038a3750cb082accaea81c46c83f2a909e86ee03c0e8498e"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7. The editorial estimate is a Mission admission parameter. The archive makes no forecast from the historical daily totals.",
-    "fingerprint": "93314b744fa6b311260b21bde7172d200933f743e6edf5395658acd4f2c8a12b"
+    "evidence": "Both signed readers gave unknown for a missing payer. At six intervals with three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Delaying validation by one interval left all three unknown. A monthly fee comparison, a Mission admission estimate, and a linear projection of partial meter use answer different questions. None supplies those forecast inputs.",
+    "fingerprint": "c3c9f67b0227e78f2ecb7097bc1fa94b5ad81c05f4073b0cf43f61cb679f6a82"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 51 chapters include 954 turns, 120,496 observed calls, and 116,667 priced calls. The code sums integer microfuel and converts by 1,000,000 per fuel or 100,000,000 per dollar. The hourly and daily tests distinguish missing prices from zero and cover mixed records. The synthetic browser recovery shows no priced calls. HTML and Markdown explain reference API prices. The historical subscription article has different dates and counts.",
-    "fingerprint": "63efbc8a0cfbae012717cb4b28e0f9b972cc90d589e62a30f119ac1d9aba730a"
+    "evidence": "At 100,000 fresh input tokens and 1,000 output tokens, Astra returned 84,000,000 microfuel. Reading 99,200 from cache gave 8,608,000. One dollar equals 100,000,000 microfuel. Both signed readers left Neon-xhigh and Carbon-tiered-high unpriced. Source ab87c86 priced them at 450,000 and 600,000 with the example inputs. Unknown suffixes stayed unpriced. The separate 51-chapter archive counts 954 turns, 120,496 observed calls, and 116,667 priced calls. Its tests cover zero, missing, and mixed costs.",
+    "fingerprint": "9fd35ea174448a875e55c5b1933a701099df8d2cef6de388dedb0c3e35f489fc"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the signed 0.7.26 archive and its bundled Trail 0.6.6. The standalone 0.6.7 archive passed its digest and attestation checks. Both readers use parser revision 5. Opened the disposable index with 0.6.6, then 0.6.7, then 0.6.6. The Mac setup uses --with-vapor to add the host. Installing the app alone does not select standalone Trail. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7. The archive uses matching local records and labels their rate basis separately from the CLI bundle. The two signed readers kept their distinct parser versions.",
-    "fingerprint": "fc6a157205a1e3b83d530c8cd82630ed1543c57abaad36a03ee0d86b44e9a5fe"
+    "evidence": "Verified the signed Vapor 0.7.26 archive, bundled Trail 0.6.6, and standalone 0.6.7 at a21248a (MIT, parser revision 5). Both readers resumed the same temporary index, including returning to 0.6.6. A simulated newer parser revision left the index intact. Installing the Mac app alone leaves the host separate. The December 13 build at ab87c86 reports 0.6.7 like the standalone release. Only the December 13 build priced the two new effort suffixes.",
+    "fingerprint": "073309afc238526303896c4266cae1d811d2b5224af4d02f6bc98bca670846c5"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7. The buildlog uses the first commit’s UTC offset for its charts. It does not substitute for filtering the monthly payer report by UTC month.",
-    "fingerprint": "0afde7d0c6e69766f1b7587dbf8e2f59023f16c564d237f69090e80c04a54980"
+    "evidence": "Ran the UTC cutoff fixture under Honolulu time with both signed readers. The report split the calls one and seven. Four unpriced calls left the amount unchanged. A $0.01 fee gave a 3.92 multiple. Verified the missing payer and mixed filters. The shorter example subtracts the two payer totals and divides the difference of 1.96 fuel by 100. The buildlog uses the first commit’s offset, while the monthly command takes a UTC month. The 30-day study repeats a weekly allowance.",
+    "fingerprint": "74a467b82034dcb12f356e0fe5d23c3a385ea6aa92f233d58454829e2861f0b0"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1016,14 +1022,20 @@
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7. The public test input and its two receipts are distinct from the aggregate buildlog. The daily table and Markdown now preserve a missing price in both views.",
-    "fingerprint": "113ee51243edd52ee724467b515ac41792872fbd2030a7cae794d293aee49a04"
+    "evidence": "Both readers indexed two exchanges with four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens. The retry added 1.96 fuel to the first 1.96. Repricing half the cache hits as fresh gave 10.76 fuel. All fresh gave 17.60. The public fixture, weekly study, and buildlog have different populations. A missing price remains distinct from zero in both reading formats.",
+    "fingerprint": "8ed34e324c0a365fcd94651d8e9f72df8fa85723f873180d8c7ca5355b8907e8"
   },
   "trail.tiers": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately. In Chromium at 320 and 1440 pixels, the per-turn result at 272001 input and 1000 output was $1.103004 for Sol and $4.412016 for Astra. Opus gave $1.108004 without a tier change. The range and numeric inputs stayed in sync. Blank, fractional, and out-of-range values kept the last valid estimate. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
-    "fingerprint": "2a0615978230c3cbd6303228be45ae5864947492280338d24d629ab6c116fd1a"
+    "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback.",
+    "fingerprint": "0d649985d3656cc5a18349eba95d8ff308fa2deda579c8281589a0cb73711957"
+  },
+  "trail.weekly-study": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Recomputed the published aggregates in 9506aaa. One Claude reading also contributes to the $5,309 group. Ten Codex windows cover twelve subscription cycles. The two partial Google readings project to $8,576.87 and $8,465.31 over 30 days. Changing the second interval to 8.40 points and $124.44 gives $6,348.98. The browser drops the estimate for a reset or missing cost. Checked the six December 3 model rows against baseline. The JSON and both reading formats distinguish aggregate observations, outside estimates, and unpriced calls. The wider index of 1.90 million calls gives no matched count. Replayed both Markdown commands with two signed readers and ab87c86. Astra gave 8,608,000 microfuel and the tier boundary control gave 221,600,000 then null. Only ab87c86 priced Neon-xhigh.",
+    "fingerprint": "2da44ad0e210e7f1c086e8de8e53519c0ad4240e11fd10e6c89bd77ad413f932"
   },
   "vocab.methods": {
     "assessment": "supported",

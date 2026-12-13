@@ -24,6 +24,7 @@ import {
   renderVlintDocMarkdown,
 } from "../data/vlint-docs";
 import { SITE_META } from "../data/docs";
+import "../styles/studio.css";
 
 const VLINT_DOC_GROUPS = ["Overview", "Guides", "Reference"] as const;
 

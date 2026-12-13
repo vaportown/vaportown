@@ -244,7 +244,9 @@
     "studio.md",
     "studio/index.html",
     "buildlog.md",
-    "buildlog/index.html"
+    "buildlog/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
   ],
   "trail.privacy": [
     "docs/coding-agent-pricing-and-quotas.md",
@@ -280,7 +282,9 @@
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "blog/agent-tracing-tools.md",
     "blog/always-on-agent-harnesses-market-map.md",
-    "compare/antigravity-vs-cursor/index.html"
+    "compare/antigravity-vs-cursor/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
   ],
   "music.smart": [
     "music/index.html",
@@ -1255,7 +1259,9 @@
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html",
     "tools/agent-cost-calculator.md",
-    "tools/agent-cost-calculator/index.html"
+    "tools/agent-cost-calculator/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
   ],
   "cli.plugin-test": [
     "docs/plugins.md",
@@ -1400,5 +1406,13 @@
   "tools.cumulus.references": [
     "cumulus.md",
     "cumulus/index.html"
+  ],
+  "pricing.weekly-limits": [
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
+  ],
+  "trail.weekly-study": [
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html"
   ]
 }

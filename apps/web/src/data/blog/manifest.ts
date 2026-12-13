@@ -13,11 +13,11 @@ export interface BlogNavItem {
 
 export const SUBSCRIPTION_YIELDS_ARTICLE: BlogNavItem = {
   slug: "subscription-yield-measured-locally",
-  title: "Claude Code vs. Codex vs. Antigravity usage limits measured locally",
-  dek: "Compare Claude Ultra, ChatGPT Pro, and Google AI Ultra usage limits against 1.90 million local coding calls and SemiAnalysis ceilings.",
+  title: "Measuring Claude Code, Codex, and Antigravity usage limits",
+  dek: "Two $200 plans showed 100% used. Their tokens would cost $514 and $2,076 at API rates. Compare our readings with SemiAnalysis.",
   category: "Token economics",
   publishedAt: "2026-12-13",
-  readingMinutes: 6,
+  readingMinutes: 10,
   indexable: true,
 };
 

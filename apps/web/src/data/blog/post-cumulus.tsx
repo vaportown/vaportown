@@ -236,6 +236,8 @@ base=$(git merge-base origin/main HEAD) && cumulus affected --since "$base"
 
 Put the two passages beside the diff so the reviewer can decide whether to fix the release or edit the guides. The report exits with status 0 when it lists the two matches. For a check that can stop the build, use \`cumulus check --since "$base" --summary\`. On the unreviewed sample change it exits 1. Restoring Linux resolves the discrepancy. If you meant to drop Linux, update the two guides, the claim, and the tests before you [record the review](/cumulus#example).
 
+A vendor can also remove a build without changing your repository. [Look up the vendor’s release page](/cumulus#vendor-notice) to find the two guides that depend on it, then compare the upstream downloads with your saved list.
+
 At release time, follow the download instructions yourself. A missing upload can break the promise to Linux users even when every line of configuration agrees with the README.`,
   },
 ]);

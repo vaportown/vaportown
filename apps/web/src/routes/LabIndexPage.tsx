@@ -10,6 +10,7 @@ import {
 } from "../components/studio/ProductIcons";
 import { CARRIED_FORWARD_ICON_REFS } from "../lib/studio-icons";
 import "../styles/lab.css";
+import "../styles/studio.css";
 
 function LeonidaSunsetPreview() {
   return (

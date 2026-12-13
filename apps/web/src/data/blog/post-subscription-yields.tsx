@@ -1,128 +1,228 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SubscriptionMeter } from "../../components/blog/SubscriptionMeter";
+import { TRAIL_FEE_EXAMPLE, TRAIL_PAYERS, TRAIL_PAYER_TOTAL } from "../product";
+import { AGENT_RATE_MODELS } from "../tools/rates";
 import { essay } from "./essay";
 import { SUBSCRIPTION_YIELDS_ARTICLE } from "./manifest";
+import { usageStudy } from "./subscription-study";
 import type { BlogFaqItem, BlogPostDocument } from "./types";
+import { thirtyDays, usd, weeklyProjection } from "./weekly-meter";
 
-const opening = `A $200 coding subscription buys thousands of dollars of tokens at standard API prices. How close do production coding sessions get to the published ceiling?
+const { claude, codex, google, benchmark } = usageStudy;
+const mixed = weeklyProjection(claude.mixed);
+const fable = weeklyProjection(claude.fable);
+const byFee = claude.pool.apiUsd * claude.mixed.feeUsd / claude.pool.feeUsd;
+const first = weeklyProjection(google.primary[0]);
+const second = weeklyProjection(google.primary[1]);
+function benchmarkAmount(model: string) {
+  const row = benchmark.rows.find(entry => entry.model === model);
+  if (!row) throw new Error(`Missing December 3 benchmark for ${model}`);
+  return row.api;
+}
+const astra = benchmarkAmount("gpt-6.2-astra");
+const [low, high] = codex.windows[1].apiUsd;
 
-On December 3, 2026, [SemiAnalysis](https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x) published modeled monthly ceilings for Claude Ultra, Google AI Ultra, and ChatGPT Pro 200 ([thread](https://x.com/SemiAnalysis_/status/2128294227326926985)). We tested those figures against 1.90 million local model calls across Claude Code, Codex, and Antigravity. Those sessions built Vapor itself, the same workload tracked in the [Vapor Buildlog](/buildlog).
+// Keep the opening, tables, and downloadable inputs on the same rounding rule.
+const multiple = (api: number, fee: number) => (api / fee).toFixed(1) + "×";
+const range = (values: readonly number[], format: (v: number) => string) => values.map(v => format(v)).join(" to ");
 
-This page is a living field record. We update the tables as we complete full weekly quota cycles on new models, plan tiers, and provider limit changes. Every figure below uses standard API text rates from [Vapor Trail](https://github.com/vaportown/vapor-trail) (one fuel equals one US cent). Fresh input, cache reads, cache writes, output, and context-length pricing tiers are priced separately.`;
+const opening = `Claude Code showed **100% used** on two of our $200 Claude Ultra subscriptions. At API rates, the tokens we recorded would have cost **${usd(claude.fable.apiUsd)}** for one subscription and **${usd(claude.mixed.apiUsd)}** for the other.
+
+On the first subscription, we’d used up our allowance for Fable 5.2. The weekly meter for all models read **51% used**. We could switch to Opus and keep working. On the second, we’d used a mix of Opus and Fable, and the overall meter had reached **100%**.
+
+If you’re deciding whether to pay for a larger plan, start with the warning that interrupted your work. **Which limit did you reach?** We paired usage readings with local token counts from Claude Code, Codex, and Antigravity to see what each allowance covered.`;
 
 const faqs: readonly BlogFaqItem[] = [
   {
-    question: "Is Claude Ultra or ChatGPT Pro worth $200 a month for coding?",
+    question: "Is a $200 Claude Ultra or ChatGPT Pro subscription worth it for coding?",
     answer:
-      "When you hit weekly limits regularly, both plans delivered $7,400 to $9,100 per month in API-equivalent tokens in our local logs, or 37x to 46x the $200 fee. ChatGPT Pro Lite ($100) delivered 48x to 78x on Astra models.",
+      "Compare a month of the calls you would buy through the API with the fee you pay. For example, eight $15 reviews add up to $120. You would need another $80 of work or other benefits to cover a $200 fee. Also check whether the plan lets you finish those reviews on the days you need them.",
   },
   {
-    question: "How is the 30-day API equivalent calculated from a weekly quota cycle?",
+    question: "Can a Claude Code weekly limit leave half the plan unused?",
     answer:
-      "We price every deduplicated model call inside a completed 0% to 100% weekly quota window at standard API list rates, then multiply the 7-day total by 30/7. No extra-usage billing or synthetic load generation is included.",
+      "Yes. Our Fable meter reached 100% with 51% used on the overall weekly meter. Another included model could use the remaining allowance. Check which model the warning names before buying credits.",
   },
   {
-    question: "Why can two developers on the same $200 plan measure different API multiples?",
+    question: "How many tokens does a Codex usage limit buy?",
     answer:
-      "Prompt cache hit rates, model mix, and turn lengths change API list totals faster than they change provider quota meters. A session with 99% cache reads produces a different dollar total than a session that rewrites its prefix every turn.",
+      "There is no fixed token count in these results. The model, other work on the same subscription, and the kinds of tokens in a request all matter. Two calls with the same total token count can have different API prices.",
   },
   {
-    question: "How often is this field record updated?",
+    question: "Why leave Antigravity out of a ranking?",
     answer:
-      "We refresh the tables whenever a provider changes weekly limits, ships a new flagship coding model, or completes additional 0% to 100% cycles in our local Trail ledger.",
+      "Our two observations on the primary weekly meter cover 14.97 and 4.20 percentage points. Neither covers the whole meter. A change of model or a different quota group could change the cost of the next point.",
   },
 ];
 
 export const POST_SUBSCRIPTION_YIELDS: BlogPostDocument = {
-  ...essay(SUBSCRIPTION_YIELDS_ARTICLE, "2026-12-13", opening, [
+  ...essay(SUBSCRIPTION_YIELDS_ARTICLE, usageStudy.asOf, opening, [
     {
       id: "benchmark-vs-production",
-      label: "Measured yields against the SemiAnalysis ceiling",
-      note: {
-        term: "Living log",
-        anchor:
-          "Each row pairs a completed or metered weekly quota cycle from production coding sessions with the December 3, 2026 SemiAnalysis ceiling for the closest plan and model.",
-        text: "Current edition: December 13, 2026, priced with Vapor Trail’s December 13 standard-text rate table.",
-      },
-      body: `Between November 5 and December 13, 2026, our local [Vapor Trail](https://github.com/vaportown/vapor-trail) ledger indexed 1.90 million calls across nine active repositories. That work produced 1,145 commits in the current [Vapor Buildlog](/buildlog) window. Pairing those transcripts with each provider’s live weekly quota meter shows what one subscription delivers under daily engineering traffic.
+      label: "What we could measure",
+      body: `From November 5 to December 13, 2026, [Vapor Trail](https://github.com/vaportown/vapor-trail) indexed about 1.90 million model calls across nine repositories where we build Vapor. Only some of those calls fall inside the windows below. A complete window means we saw the same weekly meter move from 0% to 100%. That can take less than seven days.
 
-| Plan and workload | Monthly fee | Measured weekly API value | 30-day API equivalent | Measured multiple | SemiAnalysis model | Cache hit rate |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Claude Ultra (Opus 5.5 + Fable 5.2 mix) | $200 | $2,076 to $2,124 | $8,898 to $9,101 | 44.5x to 45.5x | $11,726 (58.6x, Opus 5.5) | 96.7% |
-| Claude Ultra (Fable 5.2 only, 50% cap) | $200 | $514 | $2,203 | 11.0x | $2,460 (12.3x) | 97.4% |
-| ChatGPT Pro 200 (GPT-6.2 Astra, post-Nov 26) | $200 | $1,742 to $2,073 | $7,465 to $8,885 | 37.3x to 44.4x | $3,538 (17.7x) | 99.2% |
-| ChatGPT Pro Lite (GPT-6.2 Astra) | $100 | $1,418 to $1,822 | $6,078 to $7,807 | 60.8x to 78.1x | n/a | 99.4% |
-| ChatGPT Pro Lite (GPT-6.3 Astra) | $100 | $1,118 | $4,791 | 47.9x | n/a | 99.2% |
-| Google AI Ultra via Antigravity (Neon + Carbon) | $200 | $1,975 to $2,001 | $8,465 to $8,577 | 42.3x to 42.9x | $10,436 (52.2x, Neon) | 95.5% |
+| Client | What we matched | What we can report |
+| --- | --- | --- |
+| [Claude Code](#claude-ultra-and-fable-cap) | Four subscriptions from 0% to 100% | Two individual totals and a group that includes one of them |
+| [Codex](#codex-cache-multiplier) | 10 of 16 completed windows had known subscription counts | Ranges per subscription, including one group average |
+| [Antigravity](#antigravity-dual-buckets) | Parts of two weekly meters | Dollars per percentage point |
 
-Three patterns stand out immediately. Claude Ultra tracks the SemiAnalysis numbers closely on both the mixed frontier workload and the Fable cap. Google AI Ultra lands in the same $8,500/month band on its primary quota group. ChatGPT Pro 200 and Pro Lite deliver roughly double the modeled Astra multiplier in long-horizon coding sessions.`,
+We applied [December 13 standard text prices](${usageStudy.rates}) to fresh input, cache reads, cache writes, and output, including higher rates for long requests where applicable. We call the result the **API equivalent**. You can compare it with your subscription fee. To estimate savings, count only the calls you would have paid for individually.
+
+[Download the aggregate readings (JSON)](/examples/subscription-usage.json) to repeat the calculations. The file contains the published totals, without transcripts or individual calls. We don’t have a count of calls matched to these windows. The [Vapor buildlog](/buildlog) covers a separate selection of conversations and code changes.`,
     },
     {
       id: "claude-ultra-and-fable-cap",
-      label: "Claude Code usage limits and the Fable cap",
-      note: {
-        term: "Deduplication",
-        anchor:
-          "When Vapor moves a Claude Code session to another harness at a usage limit, Claude can copy prior turns into the replacement profile.",
-        text: "Each message ID is counted once under its owning cycle so copied history never inflates a harness’s weekly total.",
-      },
-      body: `We monitored four Claude Code harnesses from 0% to 100% between December 7 and December 10, 2026: three Ultra harnesses ($200/month each) and one Max 5x harness ($100/month). Two distinct ceilings appeared in the meters.
+      label: "Which Claude Code usage limit did we hit?",
+      body: `From December 7 to 10, three Ultra subscriptions and one Max 5x subscription filled a weekly meter. Start with the two Ultra subscriptions we can describe individually.
 
-Three of those harnesses (two Ultra and one Max 5x, totaling $500/month or 2.5 Ultra equivalents) ran a mix of Opus 5.5 and Fable 5.2. Deduplicated spend across that group reached $5,309/week, or **$2,124/week per Ultra equivalent** ($9,101/month annualized, 45.5x). Within that group, the Ultra harness without cross-harness handoff overlap recorded **$2,076/week** ($8,898/month, 44.5x) at a 96.7% cache hit rate. Because roughly 15% of that spend went to Fable 5.2, the mixed yield sits right below SemiAnalysis’s $11,726 pure-Opus ceiling.
+| Work on one $200 subscription | Meter at 100% | API equivalent | Input read from cache |
+| --- | --- | ---: | ---: |
+| Fable 5.2 alone | Fable | ${usd(claude.fable.apiUsd)} | ${claude.fable.cachePct}% |
+| Opus 5.5 and Fable 5.2 | All models | ${usd(claude.mixed.apiUsd)} | ${claude.mixed.cachePct}% |
 
-The third Ultra harness ran Fable 5.2 exclusively. Its dedicated Fable weekly meter hit 100% at the exact point its overall weekly meter reached 51%. Total spend for that cycle was **$514/week** (**$2,203/month**, 11.0x) at a 97.4% cache hit rate. That confirms the 50% Fable weekly share cap modeled by SemiAnalysis ($2,460/month, 12.3x).`,
+[Anthropic’s Fable terms](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan) let Max and Ultra users spend up to half their weekly allowance on Fable. The first subscription had room for more coding with Opus. Doubling the $514 to estimate a full week of Fable would assume we could keep using Fable on the remaining allowance.
+
+Fable accounted for about 15% of the mixed subscription’s API equivalent. Its message history was unique to that subscription. In other sessions, switching subscriptions could copy earlier messages into the next profile. We counted each Claude message ID once, even if it appeared in both logs.
+
+**How do we compare a group with a single plan?** We added up the mixed subscription, a second Ultra, and the $100 Max 5x. The three used ${usd(claude.pool.apiUsd)} at API prices for $500 in monthly fees. Scaling by the fees gives ${usd(claude.pool.apiUsd)} × $200 ÷ $500 = **${usd(byFee, 2)} per $200 of fees**. At full use for 30 days that projects to ${usd(thirtyDays(byFee))} per $200. The group includes the ${usd(claude.mixed.apiUsd)} above. It cannot tell us how much the Max subscription delivered on its own.`,
     },
     {
       id: "codex-cache-multiplier",
-      label: "Codex usage limits and the cache multiplier",
-      note: {
-        term: "Cache dominance",
-        anchor:
-          "Production Codex sessions in our ledger reuse 99.1% to 99.4% of input tokens from prompt cache.",
-        text: "Context-over-272k tier surcharges accounted for 0.0% to 2.7% of API dollars on single-harness post-November 26 cycles.",
-      },
-      body: `Codex supplies the longest continuous meter series in our ledger: 16 completed 0% to 100% weekly windows between November 19 and December 13, 2026. The table below isolates the 10 cycles with exact harness counts (9 single-harness cycles plus 1 December 10 reset window shared by 3 Pro 200 harnesses, or 12 harness-weeks total).
+      label: "Codex usage limits across ten weekly windows",
+      body: `We saw 16 weekly windows go from 0% to 100% between November 19 and December 13. We set six aside because we couldn’t tell how many subscriptions contributed. Nine of the remaining windows covered one subscription each. On December 10, three Pro 200 subscriptions shared a reset window. We divided that total by three.
 
-| Codex plan and window | Isolated cycles | Weekly API per harness | 30-day equivalent | Primary model |
-| --- | ---: | ---: | ---: | --- |
-| ChatGPT Pro 200 (pre-Nov 26) | 2 single-harness | $2,253 to $2,882 | $9,657 to $12,351 | GPT-6.2 Astra |
-| ChatGPT Pro 200 (post-Nov 26) | 3 single + 1 three-harness | $1,742 to $2,073 | $7,465 to $8,885 | GPT-6.2 Astra |
-| ChatGPT Pro Lite (Dec 6 to Dec 11) | 3 single-harness | $1,418 to $1,822 | $6,078 to $7,807 | GPT-6.2 Astra |
-| ChatGPT Pro Lite (Dec 12) | 1 single-harness | $1,118 | $4,791 | GPT-6.3 Astra |
+That gives us **ten windows covering twelve subscription cycles**. The shared window contributes one average. We can’t tell from the published range whether that average set the high or low value.
 
-Two findings stand out in the weekly series. First, OpenAI’s late-November quota tightening appears directly in the transcripts. Single-harness Pro 200 yields dropped from $2,253 to $2,882/week before November 26 to $1,742 to $2,073/week afterward, a reduction of roughly 23% to 28%.
+To compare a weekly meter with a monthly fee, suppose you use the same allowance every week for 30 days. Multiply the weekly API amount by **30 ÷ 7**. For the ${usd(claude.fable.apiUsd)} Fable example, that gives ${usd(fable.monthUsd)}, or ${multiple(fable.monthUsd, claude.fable.feeUsd)} the subscription fee. It assumes you keep using only Fable.
 
-Second, after that reduction, Pro 200 delivers **$7,465 to $8,885/month** (37.3x to 44.4x) on GPT-6.2 Astra. That is more than double SemiAnalysis’s $3,538/month (17.7x) estimate. Calls above OpenAI’s 272,000-token context tier accounted for under 3% of spend on single-harness cycles, so the gap is not a tier-pricing artifact. Instead, long repository sessions hold **99.1% to 99.4% prompt cache hit rates** across thousands of tool turns. Internal \`codex-auto-review\` calls (10% to 17% of call volume, with no published API list rate) sit on top of those totals. On December 12, the first full Pro Lite cycle on \`gpt-6.3-astra\` yielded **$1,118/week** ($4,791/month, 47.9x) at the same list rates.`,
+| Plan and dates | Weekly windows | API per subscription | Projected over 30 days |
+| --- | --- | ---: | ---: |
+${codex.windows.map(row => `| ${row.plan}, ${row.dates} | ${row.solo} individual${row.shared.length ? " and 1 shared" : ""} | ${range(row.apiUsd, usd)} | ${range(row.apiUsd, api => usd(thirtyDays(api)))} (${range(row.apiUsd, api => multiple(thirtyDays(api), row.feeUsd))}) |`).join("\n")}
+
+The main model was GPT-6.2 Astra for the first three rows. We measured one GPT-6.3 Astra window, on December 12. The original report calls the $100 plan Pro Lite. [OpenAI lists the $100 tier as Pro 100](https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers). The study has no Pro 500 observations.
+
+For GPT-6.2 Astra, our lowest Pro Lite reading was $1,418 per cycle at API prices. The lowest on Pro 200 after November 26 was $1,742. The cheaper plan covered less work per cycle, yet the projected multiple was higher (60.8× versus 37.3×). If you need to finish a long review before the reset, the larger allowance may matter more than the multiple.
+
+**Why did the Pro 200 range fall?** We can’t isolate a cause. November 26 separates two groups of observations. We didn’t run identical jobs on either side of that date. [OpenAI describes a gradual rollout of shared ChatGPT and Codex usage](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits). A local transcript can miss other work that drew on the same allowance.`,
+    },
+    {
+      id: "cache-example",
+      label: "What 99.2% cached input does to a token bill",
+      body: `Try one synthetic GPT-6.2 Astra request. Keep 100,000 input tokens and 1,000 output tokens in both cases. Change how much of the input the model reads from cache.
+
+| Fresh input | Cache reads | Output | API equivalent |
+| ---: | ---: | ---: | ---: |
+| 100,000 | 0 | 1,000 | $0.84000 |
+| 800 | 99,200 | 1,000 | $0.08608 |
+
+The [standard short-context rates](https://developers.openai.com/api/docs/models/gpt-6.2-astra) are $8 per million fresh input tokens, $0.40 per million cache reads, and $40 per million output tokens. The second request costs $0.00640 for fresh input, $0.03968 for reads, and $0.04000 for output. Both examples have zero cache writes.
+
+With the [Vapor CLI](/download), you can price the second request without opening any session logs.
+
+\`\`\`sh Astra with 99.2% cached input
+vapor trail helper-receipt <<'JSON'
+{
+  "provider": "openai",
+  "model": "gpt-6.2-astra",
+  "input": 800,
+  "cache_read": 99200,
+  "cache_write": 0,
+  "output": 1000
+}
+JSON
+\`\`\`
+
+Look for \`"microfuel":8608000\`. One million microfuel equals one fuel, or one US cent. To price the first row, set \`input\` to 100000 and \`cache_read\` to 0. The result is 84,000,000 microfuel.
+
+**Try a boundary case.** With zero cache reads, change the input to 272000 and then 272001. The first receipt gives 221,600,000 microfuel ($2.216). The second gives \`"microfuel":null\`. The helper accepts totals that may cover several calls. It can’t tell whether a single call crossed the price threshold. For [one request](/tools/agent-cost-calculator) with 272,001 fresh input tokens and 1,000 output tokens, Astra costs $4.412016.
+
+Cache reads made up 99.1% to 99.4% of input tokens in our Codex sessions. The later Pro 200 group reported 99.2%. The $100 group reported 99.4% for GPT-6.2 and 99.2% for GPT-6.3. In the later individual Pro 200 windows, charges above the 272,000-token threshold contributed up to 2.7% of API dollars.
+
+One category is missing from the totals. Calls labeled \`codex-auto-review\` made up 10% to 17% of the calls we counted. We had no list price for them.
+
+The example shows why cache reads lower the API price for a fixed number of tokens. It can’t tell us how much OpenAI debited from the weekly meter for either request.`,
     },
     {
       id: "antigravity-dual-buckets",
-      label: "Antigravity and split quota groups",
-      body: `Antigravity (\`agy\`) logged 26,377 calls ($2,259 API equivalent at a 95.5% cache hit rate) between November 15 and December 13, 2026. Basis-point weekly meter readings from Vapor’s daemon show two separate quota groups resetting on independent clocks.
+      label: "How far can we extrapolate from an Antigravity quota reading?",
+      body: `In Antigravity CLI, run [\`/usage\`](https://antigravity.google/docs/cli/commands/usage/) to see the quota left for each model group. Models in a group share a five-hour limit and a weekly limit. Below we use the percentage **consumed** on the weekly meter.
 
-On the primary weekly group, two consecutive windows produced nearly identical full-week slopes:
-- **December 9 to December 11 (84.64% to 99.61%, +14.97%):** $299.59 API equivalent, implying **$2,001/week** (**$8,577/month**, 42.9x).
-- **December 12 to December 13 (0.08% to 4.28%, +4.20%):** $82.96 API equivalent, implying **$1,975/week** (**$8,465/month**, 42.3x).
+From November 15 to December 13, our [Google AI Ultra 20x](https://support.google.com/googleone/answer/16286513?hl=en) sessions recorded ${google.calls.toLocaleString("en-US")} Neon and Carbon calls worth ${usd(google.apiUsd)} at API rates. Cache reads accounted for ${google.cachePct}% of input. We could match these three shorter intervals to meter readings.
 
-When the primary group reached 99.61% on December 11, work shifted to the second quota group. That second bucket moved from 25.46% to 100.00% (+74.54%) across $250.31 of mixed Neon and Carbon calls. We will add full 0% to 100% Antigravity cycles to the headline table as they complete.`,
+| Weekly group | Start to end | API total | Dollars per point |
+| --- | --- | ---: | ---: |
+${[...google.primary, google.other].map((row, i) => `| ${i === 2 ? "Second" : "Primary"}, ${row.label} | ${row.start.toFixed(2)}% to ${row.end.toFixed(2)}% | ${usd(row.apiUsd, 2)} | ${usd(weeklyProjection(row).perPoint, 2)} |`).join("\n")}
+
+Work shifted to the second group on December 11. Its meter advanced ${weeklyProjection(google.other).points.toFixed(2)} percentage points for ${usd(google.other.apiUsd, 2)}. A point there represented about a sixth of the API cost of a point on the primary meter. Keep the groups separate.
+
+Look at the short December 12 to 13 interval. Divide **${usd(google.primary[1].apiUsd, 2)} by ${second.points.toFixed(2)} points** to get about ${usd(second.perPoint, 2)} per point. If all 100 points cost the same on average, that would mean ${usd(second.fullUsd)} for a full meter. Repeating that every week for 30 days gives ${usd(second.monthUsd)}. The December 9 to 11 interval gives ${usd(first.fullUsd)} for a full meter and ${usd(first.monthUsd)} over 30 days.
+
+The projections differ by only ${usd(first.monthUsd - second.monthUsd)}. Yet the shorter one requires multiplying the observed amount by **${second.factor.toFixed(2)}** to fill the meter. Imagine the next 4.20 points cost half as much. Change the end to 8.48% and the total to $124.44. The 30-day projection falls by a quarter, to $6,349.`,
+      figure: SubscriptionMeter,
+    },
+    {
+      id: "semianalysis",
+      label: "How the results compare with SemiAnalysis",
+      body: `[SemiAnalysis](${benchmark.source}) reported these six monthly estimates on December 3, 2026. The study assumes full use of each $200 plan with its [mix of coding requests](https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x). Read each model as a separate scenario. You can read the [saved table](${benchmark.snapshot}) or run \`vapor trail baseline\`.
+
+| Plan | Model | Monthly API estimate | Times the fee |
+| --- | --- | ---: | ---: |
+${benchmark.rows.map(row => `| ${row.plan} | ${AGENT_RATE_MODELS.find(rate => rate.id === row.model)?.label ?? row.model} | ${usd(row.api)} | ${multiple(row.api, row.fee)} |`).join("\n")}
+
+The **Fable-only** case gives us the closest match. Both measurements use one model and its weekly allowance. We project ${usd(fable.monthUsd)} against the study’s ${usd(benchmarkAmount("claude-fable-5-2"))}. The mixed Claude subscription projects to ${usd(mixed.monthUsd)}. The Opus row assumes one model, while we used two. Our mix of Neon and Carbon has the same limitation.
+
+**Why is the GPT-6.2 Astra projection more than twice the study’s estimate?** At full use, the later Pro 200 observations project to ${usd(thirtyDays(low))} to ${usd(thirtyDays(high))} over 30 days. That’s ${(thirtyDays(low) / astra).toFixed(1)} to ${(thirtyDays(high) / astra).toFixed(1)} times the ${usd(astra)} estimate. We can’t explain the gap from a cache percentage alone. We’d need to compare the two workloads request by request and see how each affected the meter.
+
+The study has no corresponding row for the $100 Codex tier. We have no separate result for GPT-6.2 Sol or either Gemini model on its own.`,
     },
     {
       id: "measure-your-own",
-      label: "Measure your own subscriptions locally",
-      body: `Synthetic benchmarks establish a useful baseline, while your repository size, cache lifetime, and model mix decide what a $100 or $200 plan buys you. The [Vapor CLI](/download) bundles [Vapor Trail](https://github.com/vaportown/vapor-trail) so you can measure your own sessions without proxies or cloud uploads:
+      label: "Measure usage for one subscription",
+      body: `Start with the decision you need to make. For a bill, use the billing period. For a [plan comparison](/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra), write down the provider, subscription, quota group, reset time, and percentage used before starting work.
 
-\`\`\`sh
-vapor trail sync
-vapor trail status
-vapor trail fuel
-vapor trail baseline
+[Vapor Trail](/blog/measuring-ai-subscription-subsidies) reads the logs on the machine that ran the sessions. The default sync indexes metadata for new exchanges. Text you opted to save earlier can remain in the index. Run the first four commands on that machine. For the last line, substitute the payer alias, a completed UTC month, and the actual monthly fee in dollars.
+
+\`\`\`sh One UTC month for one payer
+${TRAIL_FEE_EXAMPLE}
 \`\`\`
 
-To see how cache hit rates and context-length cliffs shift a single turn’s API equivalent before you switch plans, try the [agent cost calculator](/tools/agent-cost-calculator). To see the engineering output produced by these sessions, inspect the [Vapor Buildlog](/buildlog).`,
+**To measure a shorter interval**, run \`vapor trail sync\` and \`${TRAIL_PAYER_TOTAL}\` at both ends, using your alias. Without a month filter, the second command totals the payer’s indexed calls. Subtract the earlier \`priced_fuel\` from the later one and divide by 100 for dollars. Record the change in \`calls\` and \`priced_calls\` too.
+
+In our [four-call example](/blog/agent-tracing-tools), two calls cost 1.96 fuel and all four cost 3.92 fuel. The last two added $0.0196. If you see the payer in \`${TRAIL_PAYERS}\` but the report shows zero calls, check that Trail could assign the work to that payer.
+
+Discard a comparison if the meter reset or you changed quota groups. Importing older calls between readings can increase the local total. Activity on another machine can move the meter without appearing in these logs. For the next run, keep one payer, one group, and the same rate table throughout.`,
+    },
+    {
+      id: "rate-check",
+      label: "Check the rate date when a model goes unpriced",
+      body: `Try this synthetic Antigravity request with 1,000 input tokens and 100 output tokens.
+
+\`\`\`sh Neon with an effort suffix
+vapor trail helper-receipt <<'JSON'
+{
+  "provider": "google",
+  "model": "gemini-4-neon-xhigh",
+  "input": 1000,
+  "cache_read": 0,
+  "cache_write": 0,
+  "output": 100
+}
+JSON
+\`\`\`
+
+Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) and the standalone [Trail 0.6.7 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) returned \`"microfuel":null\` for that name. Both used December 6 rates.
+
+The [December 13 build](https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs) recognizes the effort suffix. It returned 450,000 microfuel, or **$0.0045**, the same as \`gemini-4-neon\`. Both the standalone release and the December 13 build reported version 0.6.7. Check \`basis\` in \`vapor trail status --json\` and keep the source revision when you build from source.
+
+**Calculation note.** We separated the Antigravity projections from completed windows and recalculated each 30-day projection from the published amounts. Rounding at the end changes some totals by a dollar or two from the [first edition](${usageStudy.observations}).`,
     },
     {
       id: "faq",
-      label: "Questions about subscription yields",
+      label: "Questions about coding subscription limits",
       body: faqs.map(({ question, answer }) => `**${question}**\n\n${answer}`).join("\n\n"),
     },
   ]),

@@ -13,6 +13,7 @@ import {
   type CandidateLetter,
 } from "../lib/studio-icons";
 import "../styles/lab.css";
+import "../styles/studio.css";
 
 const LazyVaporIconLab = lazy(() =>
   import("../components/VaporIconLab").then((m) => ({

@@ -10286,6 +10286,68 @@
         "cli.update-data"
       ],
       "kind": "document"
+    },
+    "weekly.fable-terms": {
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan",
+      "after": "https://support.claude.com/en/",
+      "expect": [
+        "pricing.weekly-limits"
+      ],
+      "expectBroken": [
+        "pricing.weekly-limits"
+      ]
+    },
+    "weekly.fable-share": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "spend up to half their weekly allowance on Fable",
+      "after": "spend the entire weekly allowance on Fable",
+      "expect": [
+        "pricing.weekly-limits",
+        "trail.weekly-study"
+      ]
+    },
+    "weekly.pro-policy": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "a gradual rollout of shared ChatGPT and Codex usage",
+      "after": "a simultaneous rollout of shared ChatGPT and Codex usage",
+      "expect": [
+        "pricing.weekly-limits"
+      ]
+    },
+    "weekly.share": {
+      "path": "apps/web/src/data/blog/subscription-study.ts",
+      "before": "end: 4.28, apiUsd: 82.96",
+      "after": "end: 4.29, apiUsd: 82.96",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "weekly.scale": {
+      "path": "apps/web/src/data/blog/weekly-meter.ts",
+      "before": "return weeklyUsd * 30 / 7;",
+      "after": "return weeklyUsd * 31 / 7;",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "weekly.partial": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "ten windows covering twelve subscription cycles",
+      "after": "ten windows covering thirteen subscription cycles",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "weekly.unrelated": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "What we could measure",
+      "after": "What the sample covers",
+      "expect": []
     }
   }
 }

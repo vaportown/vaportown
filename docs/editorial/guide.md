@@ -71,6 +71,24 @@ Start from a question a reader can answer at the end. A title such as “Above t
 - Parse a downloadable example with the reader’s file format, then try the application that consumes it. Include a malformed copy as a control. A skill appearing in a menu tells you that the client found the file. Test its instructions separately.
 - Read each paragraph aloud. Replace category labels with the actor and verb. Cut any opening that could introduce six unrelated products. Check that the last paragraph helps the reader do something specific.
 
+### Publish measurements a reader can repeat
+
+Describe the decision before the method. Someone whose coding session stopped needs to identify the limit that stopped it. A price per million tokens can wait until they know which meter ran out.
+
+- Give the dates, sample, units, and inclusion rule beside the first result. Count what you matched. Say when that count is unknown. A million calls in the index tells us little about a study of ten weekly windows.
+- Explain how you counted overlapping groups, duplicate calls, shared resets, and missing prices. An average of three subscriptions is one observation. An unpriced request has an unknown cost.
+- Put readings, projections, and outside benchmarks in separate groups. Name the unit of comparison, work one calculation from the original inputs, and round once at the end. Show what happens when an assumption changes. A difference across two dates alone cannot establish the cause.
+- Publish the smallest inputs that let someone repeat the arithmetic. Leave out transcripts, machine identifiers, and billing details. Cite the rate date, source revision, and version you ran. Record any difference between that build and the public download. Keep the calculation and inputs available without JavaScript.
+- In the [weekly usage study](../../apps/web/src/data/blog/post-subscription-yields.tsx), change the cost of the next few percentage points. The result should change. A reset between readings should remove the estimate. Document corrections where a reader would use the affected number.
+
+### Design tables for the space they have
+
+Write the question a table answers. If one column asks how much a plan costs and six more ask what you measured, what a month might cost, and how a benchmark compares, split the table. Start each row with the thing being compared. Put units in a short heading and align numbers by place value. Move a condition shared by every row into the sentence above.
+
+Open the built page at phone, tablet, and desktop sizes. Check the width of the column inside the page, including sidebars and margin notes. Read a row aloud from the narrowest view. Each value needs its own heading when the row stacks. Keep words, prices, signs, and percentages intact. Never shrink the type or hide a column to make it fit.
+
+Run the [reading journeys](../engineering/journeys.md#buildlog-articles-and-tools) and inspect the captures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
+
 ## Review the complete reading path
 
 - Open primary sources. Check current releases, vendor documentation, eligibility, and dates. Inspect the implementation where a capability table hides a limit. Cite evidence beside the claim. Give each alternative a reason someone might prefer it. Treat a missing source as unknown.
