@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -231,7 +232,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(llmsFullText.includes("Complete LLM Reference (llms-full.txt)"));
       assert.ok(llmsFullText.includes("Atuin Threads"));
       assert.ok(llmsFullText.includes("Letta Trajectory"));
-      assert.ok(llmsFullText.includes("Agents see a warning when claimed paths overlap"));
+      assert.ok(llmsFullText.includes("Only the issuing host can change a timed claim"));
+      assert.ok(llmsFullText.includes("the claim receipt can flag the overlap"));
+      assert.ok(llmsFullText.includes(`Vapor for Mac ${MAC_VERSION}`));
+      assert.ok(llmsFullText.includes("Keep as project decision"));
       assert.ok(llmsFullText.includes("shared pool membership over Cloud Relay, the selected host must run a stable Vapor 0.7.2"));
 
       const sitemapRes = await worker.fetch(new Request("https://vapor.town/sitemap.xml"), env);
@@ -392,9 +396,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(guide.includes("# Running a Mission") && guide.includes("36 hours"));
       assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.0"));
       assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.4"));
-      assert.ok(guide.includes("/v0.7.4/scripts/install.sh | VAPOR_VERSION=v0.7.4 sh"));
+      assert.ok(guide.includes(`/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh`));
+      assert.ok(guide.includes(`https://github.com/vaportown/vapor/releases/tag/v${CLI_VERSION}`));
       assert.ok(guide.includes("The Mission commands are available from Vapor 0.7.0"));
-      assert.ok(guide.includes("https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3"));
+      assert.ok(guide.includes("vapor trail --version"));
+      assert.ok(guide.includes("Keep as project decision"));
 
       const docMdRes = await worker.fetch(new Request("https://vapor.town/docs/rex-task-dispatch.md"), env);
       assert.equal(docMdRes.status, 200);
@@ -438,10 +444,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
         ["/", "Run your swarm.", WORK.mission, WORK.session, WORK.field, WORK.workflow, "`vapor search Lantern`"],
-        ["/forum", WORK.field, "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
+        ["/forum", WORK.field, "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision", "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
         ["/studio", "[Forum](https://vapor.town/forum.md)", "discussion view in your Field"],
         ["/harness", "`vapor sessions`"],
-        ["/download", "Linux on x86-64 or ARM64", "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status"],
+        ["/download", "Linux on x86-64 or ARM64", "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status", "Vapor Trail version bundled with your host", "check the parser revision"],
         ["/docs/mac-app", "Check launch", "Edit draft", "Send again", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later"],
         ["/docs/getting-started", WORK.field, "Add harness", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Claim reset", "Check reset via", "Claim reset via"],
@@ -459,15 +465,19 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
         ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic coding vs. vibe coding in an app builder"],
         ["/compare/local-subscription-routing-vs-api-gateways", "# Claude Code Router, LiteLLM, and Vapor subscription routing"],
-        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "Each task on a host has one active holder at a time. Overlapping paths trigger a warning."],
+        ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "Each work item on a host has one active holder at a time.", "`db/rollback.sql`", "the second receipt can report an overlap", "Either process can write to the file."],
         ["/compare/claude-agent-teams-and-cowork-vs-vapor", "Read questions in vapor tui. Answer in Vapor for Mac.", "pair the host through Vapor Pro and use the iOS test build"],
-        ["/docs/missions", WORK.mission, WORK.session, WORK.workflow, WORK.field,
-          "keep your installed version and service and go straight to project setup",
-          "macOS: start a new host with a LaunchAgent",
+        ["/docs/coding-agent-pricing-and-quotas", "$0.554", "$1.103004", "leaves that amount unpriced", "vapor trail show ID --include-text", "vapor trail sync --include-text", "even with `--rebuild`"],
+        ["/docs/in-place-rotation", "development.current.switches.failure.percent", "left in the editor", "vapor health --json", "3 continued, 1 failed, 2 exhausted | 25%", "2 unconfirmed | `null`", "clears this history"],
+        ["/docs/hooks-and-cross-agent-lifecycle", "Vapor switched harnesses", "Check the replacement", "vapor ask --no-wait", "snapshot - -", "vapor trigger test answer-log --event 7", "vapor trigger test answer-log --event 9", "`no_match`"],
+        ["/docs/missions", "vapor mission setup", "vapor mission create synth-guide", "vapor trail --version", "`~/src/synth`", "check the directory and project name together", WORK.mission, WORK.session, WORK.workflow, WORK.field,
+          "If Vapor is running, keep the service you have", "skip to project setup",
+          "Start the service on macOS", "vapor daemon install", "Start the service in the foreground on Linux",
           "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest)",
           '~/.local/bin/vapord --state ~/.config/vapor/pool.json', 'export PATH="$HOME/.local/bin:$PATH"'],
         ["/docs/install-and-update-claude-code-codex-and-antigravity", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", "[latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest)"],
         ["/docs/getting-started", "# Getting started with Vapor"],
+        ["/blog/agent-tracing-tools", "Trail 0.6.6 from", "standalone Trail 0.6.7", "Both readers priced the retry at 1.96 fuel"],
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],

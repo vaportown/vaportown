@@ -97,7 +97,9 @@
     "blog/claude-code-worktree-rust-disk-space.md",
     "blog/claude-code-worktree-rust-disk-space/index.html",
     "pricing.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "forum.md",
+    "docs/missions/index.html"
   ],
   "cli.updates": [
     "docs/updates.md"
@@ -146,6 +148,7 @@
     "studio/index.html"
   ],
   "mac.install": [
+    "index.html",
     "app.md",
     "download.md",
     "docs/mac-app.md",
@@ -368,7 +371,8 @@
     "pricing/index.html",
     "docs/plugins/index.html",
     "docs/cloud-relay.md",
-    "docs/cloud-relay/index.html"
+    "docs/cloud-relay/index.html",
+    "docs/hooks-and-cross-agent-lifecycle/index.html"
   ],
   "cli.files": [
     "privacy.md",
@@ -482,6 +486,8 @@
     "tools/context-window-and-compaction-simulator/index.html"
   ],
   "cli.forum": [
+    "compare/coding-agent-memory-and-coordination.md",
+    "compare/coding-agent-memory-and-coordination/index.html",
     "blog/always-on-agent-harnesses-market-map.md",
     "blog/always-on-agent-harnesses-market-map/index.html",
     "forum.md",
@@ -489,7 +495,9 @@
     "pricing.md",
     "pricing/index.html",
     "compare/openclaw-vs-claude-code.md",
-    "compare/openclaw-vs-claude-code/index.html"
+    "compare/openclaw-vs-claude-code/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html"
   ],
   "mac.transport": [
     "docs/post-quantum-security.md",
@@ -740,6 +748,8 @@
     "docs/plugins/index.html"
   ],
   "rex.placement": [
+    "docs/missions.md",
+    "docs/missions/index.html",
     "download.md",
     "download/index.html",
     "app.md",
@@ -1109,5 +1119,15 @@
     "blog/atom.xml",
     "blog/rss.xml",
     "blog/feed.xml"
+  ],
+  "cli.switch-report": [
+    "docs/hooks-and-cross-agent-lifecycle.md",
+    "docs/hooks-and-cross-agent-lifecycle/index.html",
+    "docs/in-place-rotation.md",
+    "docs/in-place-rotation/index.html"
+  ],
+  "cli.trigger-test": [
+    "docs/hooks-and-cross-agent-lifecycle.md",
+    "docs/hooks-and-cross-agent-lifecycle/index.html"
   ]
 }
