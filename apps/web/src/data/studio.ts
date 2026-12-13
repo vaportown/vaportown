@@ -73,7 +73,7 @@ export const SUITE_ITEMS: readonly SuiteEntry[] = [
     status: "Available",
     tone: "live",
     summary:
-      "Edit a melody or a drum pattern in the browser. Hear the change, send a link that contains the score, or take the notes into a sequencer as MIDI.",
+      "Play a melody or a beat in your browser. Save the notes as MIDI or share a link that contains the score. Check the link for your prompt before sharing.",
     externalPath: "/music",
     cta: "Open Vapor Music",
     repo: REPOS.music,

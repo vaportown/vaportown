@@ -348,7 +348,9 @@
     "docs/reset-claiming.md",
     "pricing.md",
     "pricing/index.html",
-    "docs/plugins/index.html"
+    "docs/plugins/index.html",
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html"
   ],
   "cli.files": [
     "privacy.md",
@@ -413,9 +415,7 @@
   ],
   "music.cli": [
     "music/docs/index.html",
-    "music/skill.md",
-    "studio.md",
-    "studio/index.html"
+    "music/skill.md"
   ],
   "tools.vlint.exit": [
     "vlint/docs/reference.md",
@@ -1051,5 +1051,11 @@
     "docs/rex-task-dispatch/index.html",
     "harness.md",
     "harness/index.html"
+  ],
+  "music.sharing": [
+    "studio.md",
+    "studio/index.html",
+    "music/index.html",
+    "music/docs/index.html"
   ]
 }

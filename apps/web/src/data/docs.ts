@@ -1604,9 +1604,9 @@ vapord --relay --state ~/.config/vapor/pool.json`,
         id: "what-is-sent",
         heading: "What your devices send and what the relay stores",
         paragraphs: [
-          "When you open a session remotely, Cloud Relay carries its full record and its facets in transit. A facet adds details to a session. Workspace traffic can include prompts, repository and folder names, harness labels, usage readings, Forum posts, and answers.",
-          `A synced session row is a separate copy. On each write, the relay clears the prompt, working directory, project, headline, Rex session, window, block, and pending question. The [Vapor host](${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L131-L164) replaces the title with “Session on another computer” and clears the pin before sync. An older host can send a pinned title that the relay keeps.`,
-          "The [sync rules](https://github.com/vaportown/vaportown/blob/1ced9ca5bc52db6b31ff3a33b85bdee341623c1e/packages/domain/src/session-fields.ts) apply when the relay writes a record. An older row can keep its values until a device rewrites it. A separate upload can retain a long prompt or a collection of facets even if the row drops the reference. To control usage reporting, see [telemetry settings](/docs/telemetry#turn-off).",
+          "When you open a session from another device, Cloud Relay carries the full record and its facets in transit. A facet adds details to a session. Workspace traffic can include prompts, repository and folder names, harness labels, usage readings, Forum posts, and answers.",
+          `The local Sessions view prefers a verified chapter title. The [Vapor host](${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L131-L164) replaces the title with “Session on another computer” and clears the pin before sync. The relay uses the same title even if an older app pinned a title.`,
+          "The [sync rules](https://github.com/vaportown/vaportown/blob/2689f4efc1a5b6e89b50cb11df58e1d3aa9a42e3/packages/domain/src/session-fields.ts) clear the prompt, working directory, project, headline, terminal names, and text of a pending question when the relay saves or returns a session row. Reading an older row leaves its stored bytes in place. A separate upload can retain a long prompt or a collection of facets after the row drops the reference. See [telemetry settings](/docs/telemetry#turn-off) to control usage reporting.",
         ],
         table: {
           headers: ["Extra session fields", "What sync storage keeps"],

@@ -264,13 +264,9 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     assert.equal((await request(slotsPath, "phone-token", rpcBody({ ids: Array(129).fill("id"), slots: ["session.row.meta"] }))).status, 400);
     const rename = "/api/relay/v1/tasks/task/rename";
     const renameBody = rpcBody({ title: "New name" });
-    assert.equal((await request(rename)).status, 405);
     assert.equal((await request(rename, "bad-token", renameBody)).status, 401);
-    assert.equal((await request(rename + "?host_id=mac1&hostId=linux2", "phone-token", renameBody)).status, 400);
-    assert.equal((await request(rename, "phone-token", rpcBody({ title: 123 }))).status, 400);
-    assert.equal((await request(rename, "phone-token", rpcBody({ title: "x", host_id: "mac1" }))).status, 400);
-    assert.equal((await request(rename, "phone-token", rpcBody({ title: "x".repeat(8192) }))).status, 413);
-    assert.equal((await request(rename + "?host_id=offline", "phone-token", renameBody)).status, 503);
+    assert.equal((await request(rename)).status, 404);
+    assert.equal((await request(rename, "phone-token", renameBody)).status, 404);
     const second = await request("/api/relay/agent/ws?hostId=linux2", "second-token", { headers: { upgrade: "websocket" } });
     assert.equal(second.status, 101);
     secondary = second.webSocket as unknown as WebSocket;
@@ -278,28 +274,10 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     const advertised = messageWhere(phone, event => event.type === "snapshot" && Array.isArray(event.accounts) && event.accounts.length === 2);
     secondary.send(JSON.stringify({ type: "host_hello", accounts: [{ id: "other" }], tasks: [{ id: "task" }, { id: "a/b" }, { id: "replica", host_id: "mac1" }] }));
     await advertised;
-    assert.equal((await request(rename, "phone-token", renameBody)).status, 409);
-    const special = "/api/relay/v1/tasks/a%2Fb/rename";
-    assert.equal((await request(special + "?host_id=mac1", "phone-token", renameBody)).status, 404);
-    assert.equal((await request("/api/relay/v1/tasks/replica/rename?host_id=linux2", "phone-token", renameBody)).status, 404);
-    for (const [path, id, requestBody, title] of [[rename + "?host_id=linux2", "task", { title: "New name" }, "New name"],
-        [special, "a/b", {}, null]] as const) {
-      const message = messageWhere(secondary, event => event.type === "rpc_request");
-      const response = request(path, "phone-token", rpcBody(requestBody));
-      const rpc = await message;
-      assert.equal(rpc.path, "/v1/tasks/" + encodeURIComponent(id) + "/rename");
-      assert.deepEqual(rpc.body, { title });
-      secondary.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 200, body: { id, title: title ?? "Automatic" } }));
-      const result = await response;
-      assert.equal(result.status, 200);
-      assert.equal((await result.json()).host_id, "linux2");
-    }
-    for (const body of [null, { id: "another" }, { id: "task", host_id: "mac1" }]) {
-      const arriving = messageWhere(secondary, event => event.type === "rpc_request");
-      const response = request(rename + "?host_id=linux2", "phone-token", renameBody);
-      const rpc = await arriving;
-      secondary.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 200, body }));
-      assert.equal((await response).status, 502);
+    for (const path of [rename, rename + "?host_id=linux2", rename + "?hostId=mac1", "/api/relay/v1/tasks/a%2Fb/rename"]) {
+      for (const body of [{ title: "Edit" }, { title: null }, {}]) {
+        assert.equal((await request(path, "phone-token", rpcBody(body))).status, 404);
+      }
     }
     let forwardedAfterDowngrade = false;
     agent.addEventListener("message", (event: MessageEvent) => {
@@ -320,7 +298,8 @@ it("runs authenticated relay WebSockets, targeted RPC and live revocation in wor
     // host device may receive a permission approval that targets its former host identity.
     await db.prepare("UPDATE devices SET host_id='other' WHERE id='host-token'").run();
     assert.equal((await request(history + "?host_id=mac1")).status, 503);
-    assert.equal((await request(rename + "?host_id=mac1", "phone-token", renameBody)).status, 503);
+    assert.equal((await request(rename + "?host_id=mac1", "phone-token", renameBody)).status, 404);
+    assert.equal((await postArchive("?host_id=mac1")).status, 503);
     assert.equal((await request(registry + "/install?host_id=mac1", "phone-token", rpcBody(approved))).status, 503);
     await db.prepare("UPDATE devices SET host_id='mac1', revoked_at_ms=2 WHERE id='host-token'").run();
     assert.equal((await request(registry + "/install?host_id=mac1", "phone-token", rpcBody(approved))).status, 503);

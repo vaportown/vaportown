@@ -4,8 +4,14 @@
 import { INSTALL, TRAIL_CHECK, TRAIL_FEE_EXAMPLE } from "../product";
 import { TOOL_NAV_ITEMS, type ToolNavItem } from "../tool-nav";
 import {
+  COLOR_PAIR_PRESETS,
   THEME_CONTRAST_PRESETS,
+  apcaContrastLc,
+  formatLc,
+  parseSwatch,
+  wcagContrastRatio,
   evaluateThemeContrast,
+  formatWcagRatio,
   generateContrastNodeTest,
 } from "../../lib/theme-contrast";
 
@@ -1892,12 +1898,22 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[11]!,
     eyebrow: "Visual linting",
-    lead: "Test text and background colors in light and dark mode. Compare WCAG 2.2 ratios with a separate APCA target, inspect literal colors in an SVG, and export a Node test.",
+    lead: "Does your button label meet the WCAG contrast minimum? Pick two colors for a preview and a contrast ratio. To check a whole theme, paste your CSS below and export a Node test.",
     faqs: [
+      {
+        question: "Why does 4.499:1 fall short?",
+        answer:
+          "WCAG compares the ratio before rounding. On white, #01819b gives about 4.55:1. Change the green channel from 129 to 130 to get #01829b. That gives about 4.499:1. Both colors meet the AA minimum for large text. Only the first meets it for normal text.",
+      },
       {
         question: "Which WCAG ratio applies to my text?",
         answer:
-          "WCAG 2.1 and 2.2 set AA minimums of 4.5:1 for ordinary text and 3:1 for large text, with exceptions such as logotypes. At AAA, the minimums are 7:1 and 4.5:1 respectively. Large means at least 18 points, or 14 points in bold. Compare the unrounded value with the threshold in each theme.",
+          "WCAG 2.1 and 2.2 set AA minimums of 4.5:1 for normal text and 3:1 for large text under criterion 1.4.3, with exceptions such as logotypes. At AAA, criterion 1.4.6 sets the minimums at 7:1 and 4.5:1 respectively. Large means at least 18 points, or 14 points in bold. Compare the unrounded value with the threshold in each theme.",
+      },
+      {
+        question: "Why does the five-palette sample report a failure?",
+        answer:
+          "In Paper’s dark mode, the rust text on its tint reaches 4.94:1 but scores −44.3 Lc. Its magnitude falls short of the additional 45 Lc target. In the sample CSS, change #f2784b to #f77c50. The pair reaches 5.16:1 and −46.4 Lc. All 110 pairs meet the default targets after that edit.",
       },
       {
         question: "Why do the WCAG and APCA results differ?",
@@ -2262,6 +2278,8 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
     );
   } else if (tool.slug === "theme-contrast-checker") {
+    const gray = COLOR_PAIR_PRESETS[2];
+    const samples = [...COLOR_PAIR_PRESETS, { text: gray.background, background: gray.text }];
     const vaporPreset = THEME_CONTRAST_PRESETS[0]!;
     const audit = evaluateThemeContrast({
       css: vaporPreset.css,
@@ -2278,7 +2296,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
         const minWcagRow = subset.reduce((a, b) => (b.wcagRatio < a.wcagRatio ? b : a));
         const minApcaRow = subset.reduce((a, b) => (b.apcaAbs < a.apcaAbs ? b : a));
         modeSummaryLines.push(
-          `| **${palette}/${polarity}** | ${subset.length} | ${minWcagRow.wcagRatio.toFixed(2)}:1 (${minWcagRow.label}) | ${minApcaRow.apcaLc.toFixed(1)} Lc (${minApcaRow.label}) |`,
+          `| **${palette}/${polarity}** | ${subset.length} | ${formatWcagRatio(minWcagRow.wcagRatio)}:1 (${minWcagRow.label}) | ${minApcaRow.apcaLc.toFixed(1)} Lc (${minApcaRow.label}) |`,
         );
       }
     }
@@ -2289,15 +2307,33 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       minApca: 45,
     });
     header.push(
+      "## Check two colors",
+      "",
+      "Try these pairs in the [color contrast checker](" + base + tool.path + "). The ratio uses relative luminance. APCA assigns a sign according to which color belongs to the text.",
+      "",
+      "| Text | Background | WCAG ratio | AA normal text | APCA |",
+      "| --- | --- | ---: | --- | ---: |",
+      ...samples.map(({ text, background }) => {
+        const fg = parseSwatch(text)!;
+        const bg = parseSwatch(background)!;
+        const ratio = wcagContrastRatio(fg, bg);
+        const grade = ratio >= 4.5 ? "Pass" : "Fail";
+        return `| ${text} | ${background} | ${formatWcagRatio(ratio)}:1 | ${grade} | ${formatLc(apcaContrastLc(fg, bg))} |`;
+      }),
+      "",
+      "Use [WCAG 2.2 AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) for the minimum, or [AAA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) for the higher target of 7:1 for normal text and 4.5:1 for large text. With translucent text or a changing background, inspect the [colors the browser paints](" + base + "/blog/dark-mode-contrast-linting).",
+      "",
       "## Example ratios for five palettes in light and dark mode",
       "",
-      "| Theme mode | Evaluated pairs | Tightest WCAG 2.1 ratio | Tightest APCA W3 0.0.98G-4g Lc |",
+      "| Theme mode | Evaluated pairs | Lowest WCAG 2.2 ratio | APCA score closest to zero |",
       "| --- | ---: | --- | --- |",
       ...modeSummaryLines,
       "",
       "## Repeat this calculation in Node",
       "",
-      "Save this sample as `tokens.css` and the program below as `theme-contrast.test.mjs`. Run `node --test theme-contrast.test.mjs` in the same directory. The test stops at the first pair below either selected threshold. A failure against the optional APCA target can occur even when all the pairs meet the selected WCAG ratio.",
+      "Save this sample as `tokens.css` and the program below as `theme-contrast.test.mjs`. Run `node --test theme-contrast.test.mjs` in the same directory. The test stops at the first pair below either selected threshold.",
+      "",
+      "Expect a failure for `paper/dark`. The rust accent on its tint reaches 4.94:1. Its APCA score of −44.3 Lc falls short of the additional target of 45 in absolute value. Replace `#f2784b` with `#f77c50` in `tokens.css` and run the same test. All 110 pairs should pass.",
       "",
       "```css",
       vaporPreset.css,

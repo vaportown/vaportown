@@ -3934,8 +3934,7 @@
         "npx -y __MUSIC_PACKAGE__",
         "vaportown/vapor-music/releases/download/",
         "inspect - < piece.txt",
-        "submit - --context brief.json",
-        "link that contains the score"
+        "submit - --context brief.json"
       ],
       "review": "Compare the package URL and skill with the release source. Check the emitted commands using the installed package and a local example brief. Inspect the link without opening it.",
       "maxAgeDays": 180
@@ -5226,7 +5225,7 @@
       "maxAgeDays": 60
     },
     "tools.contrast": {
-      "statement": "WCAG 2.1 and 2.2 distinguish ordinary and large text at levels AA and AAA. The checker reports a symmetric WCAG ratio and a separate signed APCA score.",
+      "statement": "WCAG 2.1 and 2.2 distinguish normal and large text at levels AA and AAA. The checker compares unrounded ratios and reports a separate signed APCA score. Its five-palette example has one pair below the default target.",
       "sources": [
         {
           "path": "apps/web/src/lib/theme-contrast.ts",
@@ -5247,6 +5246,27 @@
           "path": "apps/web/src/data/tools/catalog.ts",
           "line": "question: \"Which WCAG ratio applies to my text?\",",
           "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html"
+        },
+        {
+          "path": "apps/web/src/lib/theme-contrast.ts",
+          "range": {
+            "start": "export function parseSwatch(value: string): Rgb | null {",
+            "end": "export function compositeOver(fg: Rgba, bg: Rgb): Rgb {"
+          }
+        },
+        {
+          "path": "apps/web/src/lib/theme-contrast.ts",
+          "range": {
+            "start": "export const VAPOR_DEFAULT_PAIRS: readonly TokenPairSpec[] = [",
+            "end": "const BROKEN_DARK_SVG_CSS = `:root[data-theme] {"
+          }
+        },
+        {
+          "path": "apps/web/src/lib/theme-contrast.ts",
+          "range": {
+            "start": "export function evaluateThemeContrast(input: {",
+            "end": "function inferTokenPairs(blocks: readonly ParsedCssBlock[]): readonly TokenPairSpec[] {"
+          }
         }
       ],
       "mentions": [
@@ -5256,9 +5276,17 @@
         "APCA gives the two directions",
         "5.92:1",
         "WCAG AA contrast (4.5:1",
-        "use the Node test to check color pairs"
+        "use the Node test to check color pairs",
+        "4.499:1",
+        "#01819b",
+        "#01829b",
+        "All 110 pairs",
+        "#f77c50",
+        "before rounding",
+        "Swapping the two colors",
+        "The calculator reads a subset"
       ],
-      "review": "Read criteria 1.4.3 and 1.4.6, including exceptions and large-text thresholds. Run the theme contrast tests. Check both scores for #888888 on black and reverse the colors to confirm polarity.",
+      "review": "Read criteria 1.4.3 and 1.4.6, including exceptions and large-text thresholds. Run the theme contrast tests. Check both scores for #888888 on black and reverse the colors to confirm polarity. Test the two teal presets on white, try a translucent swatch, and change the dark accent in the five-palette example. Check the before and after values for the rust pair and all 110 results.",
       "maxAgeDays": 180
     },
     "clients.install": {
@@ -6436,7 +6464,7 @@
       "maxAgeDays": 30
     },
     "relay.storage": {
-      "statement": "The host replaces session titles before sync. The relay filters new session rows but can retain a pinned title from an older sender. Live traffic, older rows, and uploads can carry additional fields.",
+      "statement": "The host replaces titles before sync. The relay filters session rows on writes and on reads, including titles pinned by older clients. Live traffic, stored bytes in older rows, and uploads can carry additional fields.",
       "sources": [
         {
           "path": "packages/domain/src/session-fields.ts"
@@ -6469,20 +6497,29 @@
             "start": "pub const UNKNOWN_HOST_TITLE: &str = \"Session on another computer\";",
             "end": "blank_session_facets(facets);"
           }
+        },
+        {
+          "path": "apps/web/src/server/user-pool-do.ts",
+          "range": {
+            "start": "const changes = sinceSeq >= quotaRow.headSeq ? [] :",
+            "end": "if (pathname === \"/api/relay/v1/sync/quota\" && method === \"GET\") {"
+          }
         }
       ],
       "mentions": [
         "Cloud Relay traffic.",
         "Cloud Relay carries the workspace",
-        "A synced session row",
-        "An older row",
         "A facet adds details",
-        "Other namespaces keep",
         "a long prompt",
-        "a pinned title",
         "full record and its facets",
         "the title with “Session on another computer”",
-        "An older host can send"
+        "Reading an older row",
+        "a synced session row",
+        "older app pinned a title",
+        "Other facet namespaces",
+        "a pending question when the relay",
+        "the relay saves or returns",
+        "The namespace with an empty object"
       ],
       "terms": [
         "session row",
@@ -6492,7 +6529,7 @@
         "never leave",
         "stored files"
       ],
-      "review": "Use the sync session field fixtures to compare a live response, a new synced row, an older row, and an uploaded object. Read back the object after filtering the reference. Verify pinned titles, allowed namespaces, and unknown keys. Compare with the privacy page and guide.",
+      "review": "Compare a live response, a new synced row, older rows on both pull paths, and an uploaded object. Read the object back after filtering its reference. Confirm that read filtering leaves the row in storage unchanged. Verify pinned titles, allowed namespaces, and unknown keys against the privacy page and guide.",
       "maxAgeDays": 60
     },
     "relay.alerts": {
@@ -8751,6 +8788,78 @@
         "doctor --json"
       ],
       "maxAgeDays": 90
+    },
+    "music.sharing": {
+      "statement": "Copy link shares the active score and can include a composition prompt. Save MIDI exports the current editor text, including unapplied edits.",
+      "review": "Apply a short score. Edit its title without playing it. Compare the downloaded MIDI name and file signature with the copied address and reopen it. Compose from words and check the copied prompt and path with synthetic text.",
+      "sources": [
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "contains": "const root = '/music/',"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "function scoreUrl(next = text) {",
+            "end": "function describeTempo(section) {"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "async function copy() {",
+            "end": "// Keep one export in flight. Capture both the title and the score at the"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "function downloadScore(kind) {",
+            "end": "const worker = new Worker(new URL('./export-worker.mjs', import.meta.url), {type: 'module'});"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "$('share').onclick = copy; $('copytext').onclick = copy;",
+            "end": "for (const kind of ['wav', 'midi', 'stems']) $(kind).onclick = () => downloadScore(kind);"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "const given = scoreFromAddress(location.pathname, location.hash);"
+        },
+        {
+          "path": "apps/web/music/open/text.mjs"
+        },
+        {
+          "repository": "music",
+          "path": "track/midi.mjs"
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "export function scoreStart(text) {",
+            "end": "export function isOpenScore(input) {"
+          }
+        }
+      ],
+      "mentions": [
+        "link that contains the score",
+        "holds the parts and sections",
+        "shares the active score",
+        "A link can include the prompt",
+        "Check the link for your prompt",
+        "Save MIDI",
+        "as MIDI or share"
+      ],
+      "terms": [
+        "share your score",
+        "the score URL",
+        "share a performance"
+      ],
+      "maxAgeDays": 120
     }
   }
 }

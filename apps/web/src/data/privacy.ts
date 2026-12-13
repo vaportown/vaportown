@@ -87,7 +87,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
       "Your passkeys' public keys, if you add passkeys.",
       "Your paired devices and their names. `vapor login` uses the machine's host name, Vapor for Mac uses the computer's name, and Vapor for iOS uses the iPhone's name. Each device also keeps its last-seen time, and an iPhone keeps its push notification token.",
       "Your Vapor Pro subscription. Stripe holds your card and billing details; vapor.town keeps the Stripe customer and subscription ids, the plan, its status, and its dates.",
-      "Cloud Relay traffic. With Vapor Pro, Cloud Relay carries the workspace information you open or send between your devices, including prompts, session states, repository names, directory labels, and Forum answers. The Cloud Relay guide at `/docs/cloud-relay` describes the fields cleared on each write to a synced session row. Older rows and separately uploaded files can retain content that a new row omits.",
+      "Cloud Relay traffic. With Vapor Pro, Cloud Relay carries the workspace information you open or send between your devices, including prompts, session states, repository names, directory labels, and Forum answers. The Cloud Relay guide at `/docs/cloud-relay` lists the fields the relay clears when it writes or returns a synced session row. Reading an older row leaves its stored bytes in place. Separately uploaded files can retain content that a new row omits.",
     ],
   },
   {

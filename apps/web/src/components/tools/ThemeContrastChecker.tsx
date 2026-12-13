@@ -6,8 +6,15 @@ import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../CodeBlock";
 import { NerdGlyph } from "../NerdGlyph";
 import {
+  COLOR_PAIR_PRESETS,
   THEME_CONTRAST_PRESETS,
+  apcaContrastLc,
   evaluateThemeContrast,
+  formatLc,
+  formatWcagRatio,
+  parseSwatch,
+  rgbToHex,
+  wcagContrastRatio,
   generateContrastNodeTest,
   type ThemePolarity,
   type TokenPairSpec,
@@ -19,9 +26,9 @@ type ApcaThresholdId = "body" | "large" | "preferred";
 type FilterMode = "all" | "failing" | "traps";
 
 const WCAG_THRESHOLDS: Record<WcagThresholdId, { readonly min: number; readonly label: string }> = {
-  aa: { min: 4.5, label: "4.5:1 (WCAG 2.1 / 2.2 AA normal text)" },
-  "aa-large": { min: 3.0, label: "3.0:1 (WCAG 2.1 / 2.2 AA large text)" },
-  aaa: { min: 7.0, label: "7.0:1 (WCAG 2.1 / 2.2 AAA)" },
+  aa: { min: 4.5, label: "4.5:1 (AA normal or AAA large text)" },
+  "aa-large": { min: 3.0, label: "3:1 (AA large text)" },
+  aaa: { min: 7.0, label: "7:1 (AAA normal text)" },
 };
 
 const APCA_THRESHOLDS: Record<ApcaThresholdId, { readonly min: number; readonly label: string }> = {
@@ -30,10 +37,106 @@ const APCA_THRESHOLDS: Record<ApcaThresholdId, { readonly min: number; readonly 
   preferred: { min: 75, label: "75 Lc (body copy)" },
 };
 
-function formatLc(lc: number): string {
-  if (Math.abs(lc) < 0.05) return "0.0 Lc";
-  const sign = lc > 0 ? "+" : "-";
-  return `${sign}${Math.abs(lc).toFixed(1)} Lc`;
+function ColorField({ name, value, update }: {
+  readonly name: "Text" | "Background";
+  readonly value: string;
+  readonly update: (value: string) => void;
+}) {
+  const color = parseSwatch(value);
+  const id = `tc-${name.toLowerCase()}`;
+  return (
+    <div>
+      <label htmlFor={id}>{name}</label>
+      <div className="vt-swatch">
+        <input
+          type="color"
+          aria-label={`Pick a ${name.toLowerCase()} color`}
+          value={color ? rgbToHex(color) : "#000000"}
+          onChange={(event) => update(event.target.value)}
+        />
+        <input
+          id={id}
+          className="vt-select"
+          type="text"
+          spellCheck={false}
+          autoComplete="off"
+          aria-invalid={!color}
+          aria-describedby={color ? "tc-hex-help" : "tc-result"}
+          value={value}
+          onChange={(event) => update(event.target.value)}
+        />
+      </div>
+    </div>
+  );
+}
+
+function ColorPair() {
+  const [text, setText] = useState<string>(COLOR_PAIR_PRESETS[0].text);
+  const [background, setBackground] = useState<string>(COLOR_PAIR_PRESETS[0].background);
+  const fg = parseSwatch(text);
+  const bg = parseSwatch(background);
+  const ratio = fg && bg ? wcagContrastRatio(fg, bg) : null;
+  const invalid = fg ? "background color" : bg ? "text color" : "text and background colors";
+  return (
+    <section className="vt-pair vt-card" aria-labelledby="tc-pair">
+      <div className="vt-pair-fields">
+        <h2 id="tc-pair">Check two colors</h2>
+        <p id="tc-hex-help">Choose colors or type hex values like #fff or #01819b.</p>
+        <div className="vt-pair-inputs">
+          <ColorField name="Text" value={text} update={setText} />
+          <ColorField name="Background" value={background} update={setBackground} />
+          <button type="button" className="btn" onClick={() => {
+            setText(background);
+            setBackground(text);
+          }}>Swap colors</button>
+        </div>
+      </div>
+      <div className="vt-pair-feedback">
+        {fg && bg && (
+          <div className="vt-pair-preview" aria-hidden="true" style={{ color: rgbToHex(fg), background: rgbToHex(bg) }}>
+            <strong>Build 42</strong>
+            Release notes
+          </div>
+        )}
+        <div id="tc-result" role="status" aria-atomic="true">
+          {fg && bg && ratio !== null ? (
+            <>
+              <div className="vt-pair-metrics">
+                <strong>{formatWcagRatio(ratio)}:1</strong> WCAG 2.2
+                <span>APCA {formatLc(apcaContrastLc(fg, bg))}</span>
+              </div>
+              <dl>
+                <div><dt>AA large text · 3:1</dt><dd>{ratio >= 3 ? "Pass" : "Fail"}</dd></div>
+                <div><dt>AA normal text · 4.5:1</dt><dd>{ratio >= 4.5 ? "Pass" : "Fail"}</dd></div>
+                <div><dt>AAA large text · 4.5:1</dt><dd>{ratio >= 4.5 ? "Pass" : "Fail"}</dd></div>
+                <div><dt>AAA normal text · 7:1</dt><dd>{ratio >= 7 ? "Pass" : "Fail"}</dd></div>
+              </dl>
+            </>
+          ) : (
+            <p>Enter three or six hex digits for the {invalid}. For translucent text, first sample its color over the background.</p>
+          )}
+        </div>
+      </div>
+      <div className="vt-pair-examples">
+        <div className="vt-preset-row" role="group" aria-label="Color examples">
+          {COLOR_PAIR_PRESETS.map((sample) => (
+            <button
+              key={sample.name}
+              className="vt-chip"
+              type="button"
+              aria-pressed={!!fg && !!bg && rgbToHex(fg) === sample.text && rgbToHex(bg) === sample.background}
+              onClick={() => {
+                setText(sample.text);
+                setBackground(sample.background);
+              }}
+            >{sample.name}</button>
+          ))}
+        </div>
+        <p>Try <strong>One step lighter</strong>. One extra unit of green takes teal below 4.5:1 on white.
+          The checker compares the full ratio and shows extra digits near a cutoff.</p>
+      </div>
+    </section>
+  );
 }
 
 export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec }) {
@@ -44,7 +147,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
   const [activePairs, setActivePairs] = useState<readonly TokenPairSpec[]>(defaultPreset.pairs);
   const [wcagLevel, setWcagLevel] = useState<WcagThresholdId>("aa");
   const [apcaLevel, setApcaLevel] = useState<ApcaThresholdId>("large");
-  const [filterMode, setFilterMode] = useState<FilterMode>("all");
+  const [filterMode, setFilterMode] = useState<FilterMode>("failing");
   const [paletteFilter, setPaletteFilter] = useState<string>("all");
   const [polarityFilter, setPolarityFilter] = useState<"all" | ThemePolarity>("all");
 
@@ -102,7 +205,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
     setActivePairs(found.pairs);
     setPaletteFilter("all");
     setPolarityFilter("all");
-    setFilterMode("all");
+    setFilterMode("failing");
   }
 
   return (
@@ -114,6 +217,14 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
             <h1 className="section-title">{tool.title}</h1>
             <p className="section-lead">{tool.lead}</p>
           </div>
+          <ColorPair />
+          <p className="vt-pair-note">
+            <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG AA</a>{" "}
+            and <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html">AAA</a>{" "}
+            use the same definition of large text. It starts at 18 points, or 14 points in bold.
+            Select <strong>Gray on black</strong> and swap the colors. The ratio stays the same.
+            The separate APCA score changes sign.
+          </p>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
               <span>All calculators</span>
@@ -126,23 +237,41 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               params={{ slug: "dark-mode-contrast-linting" }}
               className="btn"
             >
-              <span>Read the engineering essay</span>
+              <span>Why a label disappears in dark mode</span>
             </Link>
             <Link to="/vlint" className="btn">
               <span>vlint visual linter</span>
             </Link>
           </div>
 
+          <h2 className="section-title vt-theme-heading" id="tc-themes">Test a stylesheet in light and dark mode</h2>
+          <p className="section-lead">
+            Choose a sample to try its color pairs. To test your own stylesheet, paste it into CSS tokens
+            and select <strong>Infer pairs from CSS</strong>. Check the list of pairs before using the result.
+          </p>
           <div className="vt-tool-grid">
             <div className="vt-card">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · CSS tokens and component snippet
+                1 · Choose the colors and thresholds
               </div>
               <div
                 className="vt-preset-row"
                 role="group"
                 aria-label="Theme contrast presets"
               >
+                <button
+                  type="button"
+                  className="vt-chip"
+                  aria-pressed={presetId === "custom"}
+                  onClick={() => {
+                    setPresetId("custom");
+                    setPaletteFilter("all");
+                    setPolarityFilter("all");
+                    setFilterMode("all");
+                  }}
+                >
+                  Infer pairs from CSS
+                </button>
                 {THEME_CONTRAST_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
@@ -156,6 +285,13 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 ))}
               </div>
 
+              {presetId === "custom" && (
+                <p className="vt-infer">
+                  Try <code>--ink</code> and <code>--paper</code>. The checker looks for names
+                  like ink and text, then pairs up to eight candidates with the first background it recognizes.
+                  Vapor’s sample variables have their own pair list. Review the names in the table below.
+                </p>
+              )}
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="tc-css-input">
                   <span>
@@ -174,6 +310,8 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                   value={cssInput}
                   onChange={(e) => {
                     setCssInput(e.target.value);
+                    setPaletteFilter("all");
+                    setPolarityFilter("all");
                   }}
                 />
               </div>
@@ -233,25 +371,27 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
+            <div className="vt-card">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Live WCAG 2.2 and APCA contrast readout
+                2 · Inspect each theme
               </div>
-              <div className="vt-stat-grid">
+              <div className="vt-stat-grid" role="status" aria-atomic="true">
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Passing checks</div>
+                  <div className="vt-stat-label">Pairs meeting both targets</div>
                   <div className="vt-stat-num">
                     {audit.passingChecks} / {audit.totalChecks}
                   </div>
                   <div className="vt-stat-sub">
-                    {audit.wcagFailures} WCAG fail · {audit.apcaFailures} APCA fail
+                    {audit.parseErrors.length > 0 ? "Resolve the CSS errors below." : (
+                      <>{audit.wcagFailures} below WCAG · {audit.apcaFailures} below APCA</>
+                    )}
                   </div>
                 </div>
 
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Worst WCAG ratio</div>
                   <div className="vt-stat-num">
-                    {audit.worstWcag ? `${audit.worstWcag.wcagRatio.toFixed(2)}:1` : "n/a"}
+                    {audit.worstWcag ? `${formatWcagRatio(audit.worstWcag.wcagRatio)}:1` : "n/a"}
                   </div>
                   <div className="vt-stat-sub">
                     {audit.worstWcag
@@ -315,20 +455,19 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 </ul>
               ) : (
                 <div className="vt-diag-item" style={{ marginBottom: 18 }}>
-                  The scanner found no matching color literals in the snippet.
+                  The scanner found no matching color literals in the CSS or snippet.
                 </div>
               )}
 
-              <p className="vt-stat-sub">
-                Save the CSS as <code>tokens.css</code> and the test as <code>theme-contrast.test.mjs</code>.
-                Run <code>node --test theme-contrast.test.mjs</code> from their directory.
-                The test stops on the first pair below either target. It skips the component scan.
-              </p>
-              <CodeBlock
-                title="Test these color pairs in Node"
-                lang="js"
-                code={generatedNodeTest}
-              />
+              <details className="vt-node-test">
+                <summary>Export a Node test</summary>
+                <p>
+                  Save the CSS as <code>tokens.css</code> and the test as <code>theme-contrast.test.mjs</code>.
+                  Run <code>node --test theme-contrast.test.mjs</code> from their directory.
+                  The test stops on the first pair below either target. It skips the component scan.
+                </p>
+                <CodeBlock title="theme-contrast.test.mjs" lang="js" code={generatedNodeTest} />
+              </details>
             </div>
           </div>
         </div>
@@ -336,10 +475,10 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
 
       <section className="panel t-light" id="contrast-matrix">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Dark mode color palette matrix</div>
+          <div className="eyebrow-quiet">Light and dark mode</div>
           <div className="section-head">
             <h2 className="section-title">
-              Every token pair evaluated across light and dark polarities
+              Which color pairs need attention?
             </h2>
             <p className="section-lead">
               The checker resolves <code>light-dark()</code> and <code>color-mix(in srgb, ...)</code>{" "}
@@ -376,7 +515,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               aria-pressed={filterMode === "traps"}
               onClick={() => setFilterMode("traps")}
             >
-              Delta &lt; 12 traps ({audit.invisibleTrapCount})
+              RGB distance below 12 ({audit.invisibleTrapCount})
             </button>
             {audit.palettes.length > 1 && (
               <select
@@ -426,8 +565,9 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 {visibleRows.length === 0 ? (
                   <tr>
                     <td colSpan={7}>
-                      No token pairs match the selected filter. Switch to All pairs
-                      to inspect every resolved mode.
+                      {filterMode === "failing" && audit.failingChecks === 0
+                        ? "Every pair meets both targets. Choose All pairs to see the ratios."
+                        : "No pairs match these filters. Check the palette, the mode, and the result you selected."}
                     </td>
                   </tr>
                 ) : (
@@ -447,34 +587,40 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                           <code>{row.fgToken}</code> on <code>{row.bgToken}</code>
                         </span>
                       </td>
-                      <td data-label="Preview">
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 6,
-                            padding: "3px 9px",
-                            borderRadius: 6,
-                            border: "1px solid var(--rule-on-light)",
-                            backgroundColor: row.bgHex,
-                            color: row.fgHex,
-                            fontWeight: 700,
-                            fontSize: 12,
-                          }}
-                        >
-                          Aa {row.fgHex}
-                        </span>
-                      </td>
-                      <td data-label="WCAG ratio">
-                        <strong>{row.wcagRatio.toFixed(2)}:1</strong> ({row.wcagGrade})
-                      </td>
-                      <td data-label="APCA Lc">
-                        <strong>{formatLc(row.apcaLc)}</strong> ({row.apcaPolarity})
-                      </td>
-                      <td data-label="RGB delta">
-                        {row.deltaRgb.toFixed(1)}
-                        {row.invisibleDeltaTrap ? " (close match)" : ""}
-                      </td>
+                      {row.error ? (
+                        <td colSpan={4} data-label="Measurement">Unavailable</td>
+                      ) : (
+                        <>
+                          <td data-label="Preview">
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 6,
+                                padding: "3px 9px",
+                                borderRadius: 6,
+                                border: "1px solid var(--rule-on-light)",
+                                backgroundColor: row.bgHex,
+                                color: row.fgHex,
+                                fontWeight: 700,
+                                fontSize: 12,
+                              }}
+                            >
+                              Aa {row.fgHex}
+                            </span>
+                          </td>
+                          <td data-label="WCAG ratio">
+                            <strong>{formatWcagRatio(row.wcagRatio)}:1</strong> ({row.wcagGrade})
+                          </td>
+                          <td data-label="APCA Lc">
+                            <strong>{formatLc(row.apcaLc)}</strong>
+                          </td>
+                          <td data-label="RGB delta">
+                            {row.deltaRgb.toFixed(1)}
+                            {row.invisibleDeltaTrap ? " (close match)" : ""}
+                          </td>
+                        </>
+                      )}
                       <td data-label="Status">
                         {row.error
                           ? `Error: ${row.error}`
@@ -524,7 +670,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               params={{ slug: "dark-mode-contrast-linting" }}
               className="btn btn-primary"
             >
-              <span>Read why contrast checkers miss black-on-black text</span>
+              <span>Find an unreadable SVG label</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
             <Link to="/vlint" className="btn">

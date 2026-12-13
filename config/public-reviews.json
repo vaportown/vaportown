@@ -14,8 +14,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Browser 0.9.2 exposes profile and ephemeral tabs, snapshots, handoffs, and workflow replay over the CLI and MCP. Its ledger rejects a stale reference epoch, as in the earlier navigation fixture. The guide separates profile passkeys from phone approval. The fixture did not exercise WebKit. The architecture diagram and its source agree on the tab and handoff paths. The new tab, inspect, and handoff examples each have their own command. Their phone and desktop views passed the browser journey.",
-    "fingerprint": "5f6b7d175c7009d07fb266ffab79b2ec73591740fe6d63b1a3a28026691269b3"
+    "evidence": "Browser 0.9.2 exposes profile and ephemeral tabs, snapshots, handoffs, and workflow replay over the CLI and MCP. Its ledger rejects a stale reference epoch, as in the earlier navigation fixture. The guide separates profile passkeys from phone approval. The fixture did not exercise WebKit. The architecture diagram and its source agree on the tab and handoff paths. The new tab, inspect, and handoff examples each have their own command. Their phone and desktop views passed the browser journey. The short profile example lets the person finish a sign-in in the native view before returning the tab.",
+    "fingerprint": "d952543e5212f7eb1bfbfd5204c94d564aa87759a37dc476112f034ba809822e"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -80,8 +80,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 binary prints its version and lists claude, codex, agy, tui, and doctor --json. The launch tests start with the named provider. Ranking tests cover the short-window penalty and the effect of active load on spare quota per hour. The CLI landing page separates the version check, service status, and first session. The browser journey inspected those examples on desktop and phone.",
-    "fingerprint": "4313e2c728cd19c3754925e402c0a879950318aadb827913f0882028cbe7dd2c"
+    "evidence": "The signed 0.7.25 binary prints its version and lists claude, codex, agy, tui, and doctor --json. The launch tests start with the named provider. Ranking tests cover the short-window penalty and the effect of active load on spare quota per hour. The CLI landing page separates the version check, service status, and first session. The browser journey inspected those examples on desktop and phone. The service report distinguishes host snapshot counts from client login checks. The isolated offline run exited zero.",
+    "fingerprint": "976fa54c888cc7f26c14f6817546a44e418a2fd7855989847f03add32c8b66c3"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -98,14 +98,20 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 daemon parser accepts install, status, restart, and uninstall. A manual restart can encounter active sessions. The Mac LaunchAgent carries through DO_NOT_TRACK and VAPOR_TELEMETRY_DISABLED. The Linux service uses systemd. Removing the adjacent rename parser left these commands intact. The Linux systemd module and README distinguish the installed service from running vapord --state in the foreground. Both setup guides include the foreground option.",
-    "fingerprint": "9d24b2e8faf1c369702a596a4ae71a430f7a0ca37ad5df3b646c6dd73160b519"
+    "evidence": "The 0.7.25 daemon parser accepts install, status, restart, and uninstall. A manual restart can encounter active sessions. The Mac LaunchAgent carries through DO_NOT_TRACK and VAPOR_TELEMETRY_DISABLED. The Linux service uses systemd. Removing the adjacent rename parser left these commands intact. The Linux systemd module and README distinguish the installed service from running vapord --state in the foreground. Both setup guides include the foreground option. The signed CLI against an isolated host showed an online daemon with a working snapshot. With the snapshot unavailable, the list fell back to local state. With the listener closed, status switched to local standalone.",
+    "fingerprint": "fcb95b0b164413bdb537096407a4a0e4f5cecba1e804b1048259478a3b005dec"
   },
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.25, command.rs passes --provider to the daemon. The lookup in state.rs keeps it through route_dispatch and the final selection. Loopback requests confirmed the pin despite conflicting TOML and plugin choices. Without the flag the rules can choose a provider. The worktree example sets --cwd. Changing provider handling in the parser, request, and routing steps separately reached the dispatch claim.",
-    "fingerprint": "953fa690cbf0019f48e5a3a5d3c64d5516f534e1ec19ac14378cbdac98ebb22c"
+    "evidence": "In Vapor 0.7.25, command.rs passes --provider to the daemon. The lookup in state.rs keeps it through route_dispatch and the final selection. Loopback requests confirmed the pin despite conflicting TOML and plugin choices. Without the flag the rules can choose a provider. The worktree example sets --cwd. Changing provider handling in the parser, request, and routing steps separately reached the dispatch claim. A lost response in the receipt walkthrough led to a lookup with the original bytes and flags. The fixture recorded one start. The examples keep host selection and working directories explicit.",
+    "fingerprint": "cf8af304a387f6b6025fd658539e799057915dd5971855e8234e7e29ef15df05"
+  },
+  "cli.doctor": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Ran the signed Vapor 0.7.25 doctor --json in an empty home. The healthy, interrupted, and offline fixtures returned ok, warn, and error respectively. Each exited zero. Ready, limited, held, and signed-out counts came from the simulated host snapshot. The six doctor tests passed. The guide directs scripts to the service status and people to the client for a login check.",
+    "fingerprint": "b104a4b79772dcfff9a18191f44f6c47a3a6273d7a97666d0b8123f8b3c318b2"
   },
   "cli.files": {
     "assessment": "supported",
@@ -116,32 +122,32 @@
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 lists recall for GitHub, GitLab, and Azure DevOps. Forgejo sends head_commit_id for squash. SourceHut and Tangled support watching. The GitHub tests exercised the passing head, a refusal to auto-merge, and the direct fallback without submitting a live request.",
-    "fingerprint": "623e87ef4bfe184e94728bafaced276915705ee318c09cf6e8e6de95835b6c36"
+    "evidence": "Vapor 0.7.25 lists recall for GitHub, GitLab, and Azure DevOps. Forgejo sends head_commit_id for squash. SourceHut and Tangled support watching. The GitHub tests exercised the passing head, a refusal to auto-merge, and the direct fallback without submitting a live request. Read the method mappings and credential paths in forge_client.rs. Bitbucket Cloud and CodeCommit map rebase to fast-forward. GitLab sets squash false. The glab read fallback and the Azure CLI review lookup do not establish write access. The guide and comparison name those limits.",
+    "fingerprint": "1cd1eb906f6b72880381f14725d5114a427899bbc9ff07b8281eb044e49ac71e"
   },
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 CLI returned byte-identical tables for vapor land --forges and vapor prs forges. Their JSON also matched byte for byte with ten entries. Forgejo, Gitea, and Codeberg share one entry.",
-    "fingerprint": "0145941767e8b86b0fb2c49025ddc62ca2e92198faae4d013e8da514e5c77ef8"
+    "evidence": "The signed 0.7.25 CLI returned byte-identical tables for vapor land --forges and vapor prs forges. Their JSON also matched byte for byte with ten entries. Forgejo, Gitea, and Codeberg share one entry. The heading counts forge families. The example uses --no-merge for watch-only registration.",
+    "fingerprint": "dc700c133a30a85e151465c9e433070abb5b805081e620377f07043a1355e946"
   },
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 maps 3 to SwitchTab.Forum. The retired rename shortcut was a different entry. The panel reads the host feed. The Mac and iOS sources provide reply and answer actions, and the store fixtures detect overlapping claims on a host.",
-    "fingerprint": "537b42c876c2b220d1d2b6ab218282e27a8f2b7e33cfa410951a3f288e22fd0f"
+    "evidence": "Vapor 0.7.25 maps 3 to SwitchTab.Forum. The retired rename shortcut was a different entry. The panel reads the host feed. The Mac and iOS sources provide reply and answer actions, and the store fixtures detect overlapping claims on a host. In the example a reader opens the terminal feed with 3 and answers on the Mac. The terminal action alone opens the feed.",
+    "fingerprint": "bb7fe2dc87beebccdb94c5a6f892736dad948778ac7fc5cb5b17a5fa08aa752f"
   },
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 Codex tests excluded side chats, workers, and other folders, skipped an oversized record, and limited a log copy to a Codex destination. The Claude fixture staged a transcript. The wrapper asks for 80 terminal lines. Up to 20 messages and a local path can enter the private file.",
-    "fingerprint": "3b721f5dcaca2e1e1c8e263f60ffa63debda40ffb41f110c0a09cb7aa716de8e"
+    "evidence": "The 0.7.25 Codex tests excluded side chats, workers, and other folders, skipped an oversized record, and limited a log copy to a Codex destination. The Claude fixture staged a transcript. The wrapper asks for 80 terminal lines. Up to 20 messages and a local path can enter the private file. The two-pane example compares the source conversation with the newest file in the directory. The guide names the prompt, local paths, and terminal excerpt that can cross providers.",
+    "fingerprint": "356e103f4a162604603da02e475173a69eb08ccb95544b912117dc8fa1c6720b"
   },
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 parser accepts harness and pool. The add examples supply --id, --provider, and --label. The signed CLI read a synthetic list via harness status. A failed list request can display local rows even after a successful remote health check.",
-    "fingerprint": "d0cf2dec0b4ab88715be42b9f3d049ba75ca517aea68f20c67f7008a069f3367"
+    "evidence": "The 0.7.25 parser accepts harness and pool. The add examples supply --id, --provider, and --label. The signed CLI read a synthetic list via harness status. A failed list request can display local rows even after a successful remote health check. The service restart instructions check both daemon and harness status before starting another session.",
+    "fingerprint": "8c3144d659d7f9c685a9954b7638fa594fe228b73e0cef658dc961447bbd2b3a"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -158,8 +164,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 CLI lists branch, number, and URL forms. An active watch stayed watch-only until explicit authorization in the landing tests. --merge can change it in place. --method selects squash, merge, or rebase. The default is squash. The host caps the wait at 24 hours. The guide separates a watch after pushing from the later choice to authorize a merge. The CLI and host versions are explicit.",
-    "fingerprint": "5a6cf1ca9fd4c140e754d617c68e20ce66d8b6446d996dd7fd0b39c21e185777"
+    "evidence": "The signed 0.7.25 CLI lists branch, number, and URL forms. An active watch stayed watch-only until explicit authorization in the landing tests. --merge can change it in place. --method selects squash, merge, or rebase. The default is squash. The host caps the wait at 24 hours. The guide separates a watch after pushing from the later choice to authorize a merge. The CLI and host versions are explicit. The command summary groups listing and cancellation separately from registration. Bitbucket Cloud and CodeCommit use fast-forward for the rebase option. GitLab sends the squash flag separately.",
+    "fingerprint": "d79a5803a08279844d0738c6775d347c95780cf152d21efd47c0e412bfc0d49a"
   },
   "cli.license": {
     "assessment": "supported",
@@ -170,26 +176,26 @@
   "cli.messaging": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.24 at e2aba4d, msg_cli.rs accepts a destination and message with --mode btw and --expect-reply. The reply form takes the correlation ID and text. The examples give those arguments in their proper roles. The release comparison found no change to msg_cli.rs in 0.7.25.",
-    "fingerprint": "cf132f8486e3bb57e81b0c6a27afbf3fab85ca039e0b4eb2d1e3f067edfe5568"
+    "evidence": "In Vapor 0.7.24 at e2aba4d, msg_cli.rs accepts a destination and message with --mode btw and --expect-reply. The reply form takes the correlation ID and text. The examples give those arguments in their proper roles. The release comparison found no change to msg_cli.rs in 0.7.25. The 0.7.25 msg_cli.rs matches 0.7.24. The agent instructions keep the correlation ID for the reply.",
+    "fingerprint": "413364c85015e4556a5ba40c37c97e7b803c402d91731ff8870552bec5ffd3d8"
   },
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 opens a setup conversation. The examples wait for a saved Mission before looking up its ID. The ledger accepts dotted event keys and deduplicates signals by ID. The hourly example supplies both spare flags in 0.7.4 and 0.7.24. A pass can exceed its estimate, and the next admission tests fuel again.",
-    "fingerprint": "e0219619db64d3f49d44252266da983e9346c9b4df7bbf634a1c4cf799e53ea5"
+    "evidence": "Vapor 0.7.24 opens a setup conversation. The examples wait for a saved Mission before looking up its ID. The ledger accepts dotted event keys and deduplicates signals by ID. The hourly example supplies both spare flags in 0.7.4 and 0.7.24. A pass can exceed its estimate, and the next admission tests fuel again. The 0.7.25 examples distinguish initial setup, the release used by the walkthrough, and shared fuel controls on paired devices. They keep the installed service when the host meets the stated minimum.",
+    "fingerprint": "cdcab4d734d7d82c05f3094df18842b5ec768c569736bd6907970401c547b8e8"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 scripts/install.sh selects Apple silicon on macOS and x86-64 or arm64 on Linux. The Windows uninstall steps cover Claude Code. The Mission walkthrough pins Vapor 0.7.4. The app and optional reset helper have separate installers.",
-    "fingerprint": "d3b309a58db0ab36e562392901865dea28f69cb051595ffd6aa9c399a10fce53"
+    "evidence": "Vapor 0.7.25 scripts/install.sh selects Apple silicon on macOS and x86-64 or arm64 on Linux. The Windows uninstall steps cover Claude Code. The Mission walkthrough pins Vapor 0.7.4. The app and optional reset helper have separate installers. The homepage names all three clients for launch and limits the quoted handoff to Claude Code and Codex.",
+    "fingerprint": "3949078be19776f2d3a75efbf3783c8c86332058b2f9f07fd04bc028b959f3ea"
   },
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 binary created the quota-alert event plugin and a session naming plugin in an empty home directory. The ejected namer matched the built-in in its fixture. The launch parser accepts ls, test, reload, and eject. The routing deadline includes waiting for a plugin slot. Native execution follows the supplied sandbox policy when present. The event path ignores standard output while actions and tests consume it. The host passes its deadline to the naming action.",
-    "fingerprint": "0d3045b32fd30688e3ada6c80f93fb45788436b8b508f53067979b1d84465462"
+    "evidence": "The 0.7.25 binary created the quota-alert event plugin and a session naming plugin in an empty home directory. The ejected namer matched the built-in in its fixture. The launch parser accepts ls, test, reload, and eject. The routing deadline includes waiting for a plugin slot. Native execution follows the supplied sandbox policy when present. The event path ignores standard output while actions and tests consume it. The host passes its deadline to the naming action. The local Sessions view prefers the verified chapter title. The Cloud Relay guide separates this display choice from the neutral title in a synced row.",
+    "fingerprint": "55a4778af022910b44a7ad309f15aee7b31a2ff433c6045e47ba3f339f5b3e11"
   },
   "cli.probe": {
     "assessment": "supported",
@@ -197,11 +203,17 @@
     "evidence": "The 0.7.25 probe can use cached data on a miss. The state update can also clear a reading, including for a managed harness. The guide describes an older reading as one possible outcome.",
     "fingerprint": "2e0e8cca2e899f7189975da4da2c2f1ed6c5ff56039b0369a79289289bd3995f"
   },
+  "cli.receipt": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Ran the published shell examples against an isolated Vapor 0.7.25 endpoint. A lost reply and a successful lookup produced one start. The ID, original provider, host, and prompt bytes matched. The JSON returned the session ID. Noclobber prevented a second start. Missing and mismatched receipts failed, and an in-session lookup sent no request. Seventeen release tests passed, including the mock Rex fixtures.",
+    "fingerprint": "8bb5c70f6a86dc9f6d7627bfc9e02b00f02130369e45e8f3e17efe3ba1d0885c"
+  },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "In Vapor 0.7.25 a terminal fixture recognized a current Codex usage limit from the log despite an unfamiliar screen. Another cancelled the switch when the original made progress. A direct launch pinned only the initial client. The routing policy can restrict fallback. The CLI example distinguishes the client that starts from the one that can take over later.",
-    "fingerprint": "07433ea65cba58f44a4032adb594ba68b8de0f4a8f1033535638d5bbfcbe3195"
+    "fingerprint": "78ec919c2cefb163e9fe28a20a7c4900372e9ea2aa765b3277f285c293f57d3d"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -212,14 +224,14 @@
   "cli.search": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 sends a query and optional project to /v1/forum/search. In memory, Lantern returned two posts across projects, one in each named project, and none in the empty project. The host fixture matched with a fresh and an updated index. Search also ranks session records and media.",
-    "fingerprint": "afab9b0a0319098d005768e7d08ec772d484883ea1541580435b2365fde08ef5"
+    "evidence": "Vapor 0.7.24 sends a query and optional project to /v1/forum/search. In memory, Lantern returned two posts across projects, one in each named project, and none in the empty project. The host fixture matched with a fresh and an updated index. Search also ranks session records and media. The agent guide asks for a project when looking up a project thread. The example limits results to the selected host.",
+    "fingerprint": "e0fa18b172f8abc7fbab7801dc690e3ca5677b639435d77abdd076b5537d3d5d"
   },
   "cli.sessions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 binary rejected sessions rename with a title and with --auto. The parser accepts the session list alias, view, and resume. The host test also rejected manual titles, and the terminal tests exercised search and recovery without a title editor.",
-    "fingerprint": "7d4e29549a4ffe9023fdb5542d6a36d4fffe09545e60490e5118714829a8f327"
+    "evidence": "The signed 0.7.25 binary rejected sessions rename with a title and with --auto. The parser accepts the session list alias, view, and resume. The host test also rejected manual titles, and the terminal tests exercised search and recovery without a title editor. The signed receipt fixture returned the session identifier. The guide compares this field to the session list before any further launch.",
+    "fingerprint": "0b62a8ccd1812633ce3f294e03d676d91e2f0893b4bf12f42de2031e9c9fff43"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -231,7 +243,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Vapor 0.7.24 prs_cli.rs accepts track with a review URL, --external, and follow-up options. List, sweep, revivals, and ack have separate parser branches. The URL and follow-up tests passed. Tracking a review leaves merging to a separate action. The release comparison found no change to prs_cli.rs in 0.7.25.",
-    "fingerprint": "0e339ef10554fa00ee3fd7f6164e525abc96466f58692f8c304c71e6229a7a23"
+    "fingerprint": "57e9bad3704d2ffe7f867eab4f73295601257a42858909489d826ed516bf2417"
   },
   "cli.update-restart": {
     "assessment": "supported",
@@ -248,8 +260,8 @@
   "cli.worktrees": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 CLI starts the named provider in the working directory. The terminal test allowed a later switch after a limit. The Rex parser accepts the checkout path via --cwd. The examples create the checkout with Git and leave its removal separate. The checkout example ran with a disposable repository. Dispatched work and a local checkout are separate steps.",
-    "fingerprint": "51f8ca7c85a7edd4a9cf273b6e9a2c0b45e53fb9d07bc1b2a11696a6c41b39b1"
+    "evidence": "The 0.7.25 CLI starts the named provider in the working directory. The terminal test allowed a later switch after a limit. The Rex parser accepts the checkout path via --cwd. The examples create the checkout with Git and leave its removal separate. The checkout example ran with a disposable repository. Dispatched work and a local checkout are separate steps. The rendered example quotes the shell working directory after --cwd. The 0.7.25 dispatch parser takes a directory as the next argument.",
+    "fingerprint": "c91c6f492ccdb0dbd3883f1d390f9dc8bfe87202409ecb20aefa3b796f98f0c9"
   },
   "clients.codex-review": {
     "assessment": "supported",
@@ -350,8 +362,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Mac 0.14.27 release script selects internal TestFlight groups. The iPhone app saves the paired device token before refreshing billing. The Worker requires Pro for the host connection. The revised guide and export distinguish build access from Cloud Relay. Sessions uses the shared Needs you heading.",
-    "fingerprint": "2801f72c8a993b59261cb18c6eff900b1eb80bf3590c69dee985cf529fb25dc5"
+    "evidence": "The Mac 0.14.27 release script selects internal TestFlight groups. The iPhone app saves the paired device token before refreshing billing. The Worker requires Pro for the host connection. The revised guide and export distinguish build access from Cloud Relay. Sessions uses the shared Needs you heading. The app page and its Markdown copy require a test build, code approval at vapor.town/device, and a Pro connection.",
+    "fingerprint": "34fe96948b0b0d007bb38d1f9d340064aa9bb3896ce5defd5a72de4cee80b1bd"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -369,19 +381,19 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The 0.14.27 release manifest pins Browser 0.4.4 build 10 at a31ed70, matching the earlier arm64 helper inspection. The panel routes Command-Shift-B and the View menu to the same open action. The guide identifies the standalone release separately.",
-    "fingerprint": "d02b7da56d9f0b5cd1f0183e3dcf073256aebbf39f83c4030cfd8923de03c1ad"
+    "fingerprint": "af47bd67fed7fed4b8532798e8a308e07ed5dd09dd91ec51724c7bcdf39c4e48"
   },
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 specifies macOS 14 and Apple silicon, consistent with the prior signed bundle inspection. The installer places the app in /Applications. With --with-vapor it defaults to CLI and daemon 0.7.24. The --start-new-host path starts a fresh service after ownership checks. The version test compared the site value with the pinned release in install.sh. It rejected duplicate declarations and overrides in place of a literal. A host installation calls install_host only with the host option.",
-    "fingerprint": "8e1d8ae05ade5c103215067c2e166820c20dea2a5ddf59324c95733b9df0533e"
+    "evidence": "Mac 0.14.27 specifies macOS 14 and Apple silicon, consistent with the prior signed bundle inspection. The installer places the app in /Applications. With --with-vapor it defaults to CLI and daemon 0.7.24. The --start-new-host path starts a fresh service after ownership checks. The version test compared the site value with the pinned release in install.sh. It rejected duplicate declarations and overrides in place of a literal. A host installation calls install_host only with the host option. The overview labels the higher macOS requirement for Rex separately from the meters.",
+    "fingerprint": "a787908d7c39c31c65312c13072a0e86942298e95dcb20348a3b0d96f55cc43a"
   },
   "mac.launcher": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.27 defaults the global panel shortcut to Command-Shift-V. AppDelegate connects the configured shortcut to the panel and honors changes or disabling it in Settings. The guide and exports distinguish the panel from the Command-O desktop window.",
-    "fingerprint": "3d72a88124e3cd4e4e72b89130ae632e8046371c5c366647418c3a585d687327"
+    "evidence": "Mac 0.14.27 defaults the global panel shortcut to Command-Shift-V. AppDelegate connects the configured shortcut to the panel and honors changes or disabling it in Settings. The guide and exports distinguish the panel from the Command-O desktop window. The app page includes the default panel and session shortcuts in both formats. The routing section directs pane launch through the local service and Rex.",
+    "fingerprint": "e655bd0d8af2f7e1958732acf6faed6deb556097e04aedb1ab49e19dae6492f9"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -442,6 +454,12 @@
     "date": "2026-12-13",
     "evidence": "All 18 HTML and Markdown pairs matched on the starting scores and exercise fields. Vapor Music 2.9.0 rendered all 18 scores and the 12 circle links to non-silent stereo and valid MIDI. The phone replay opened the Dorian lesson, followed the G and D pair, and honored a prompt override.",
     "fingerprint": "dcb17730f454baee5910a40b665c1e0eb4d0250acc04865df05a8182f1a56267"
+  },
+  "music.sharing": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The 2.9.0 browser journey copied a named score and reopened the same notes. A synthetic composition retained its prompt in the copied URL. Save MIDI downloaded an MThd file named for an unplayed title while Copy link retained the active score. The guide separates Play this, Copy link, and Save MIDI.",
+    "fingerprint": "20b7b1e181225344cbb6d57feac39252ad788955e8fd67e99281c674f82cf170"
   },
   "music.smart": {
     "assessment": "supported",
@@ -590,8 +608,8 @@
   "relay.pairing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.25 login tests against a mock service preserved the installation ID and rejected approval for a different installation. The relay fixture exercised the host greeting, pool events, and RPC. Host provider sign-ins stay separate from the device token and the session data sent through the relay.",
-    "fingerprint": "bacd579757eaadc68ff362389a5bcc7319852b2536782c304b89563459e89f47"
+    "evidence": "The 0.7.25 login tests against a mock service preserved the installation ID and rejected approval for a different installation. The relay fixture exercised the host greeting, pool events, and RPC. Host provider sign-ins stay separate from the device token and the session data sent through the relay. The app guide and its Markdown copy both direct a person with access to the test build to approve the pairing code before opening a host.",
+    "fingerprint": "8039f515e8db70df522c3f5c5de4ebc1545e247ecf25bd16109274f5308b33bc"
   },
   "relay.sessions": {
     "assessment": "supported",
@@ -602,20 +620,20 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.25 sent_text_tests kept titles on the originating host, ignored manual titles from older hosts, and removed private text from new and queued writes. The relay fixture preserved an older pinned title and seven allowed facet namespaces. The guide separates stored rows, uploads, and live traffic.",
-    "fingerprint": "d749d3e0bb95a4ebd31866e982857467352c578fc36fb670c85b545fd02dc997"
+    "evidence": "The 0.7.25 host scrubber substitutes Session on another computer and clears the pin. Local relay tests blanked old titles in an ordinary pull and catch-up without advancing clocks. Writes removed readable fields and preserved allowed facets. The earlier upload fixture read back the separate object after the row lost its reference. The guide and privacy page distinguish live traffic, returned fields, and retained bytes.",
+    "fingerprint": "231fe380af22101028183b44e989c03d3a6ee032d71edc4bec16e32638d660aa"
   },
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Mac 0.14.27 README requires macOS 15 for Rex. Four Vapor 0.7.24 routing cases confirmed that open slots precede reusable exited panes. A full four-pane tab without a reusable pane led to main-2. A cap of two moved the third pane to another tab. The current Mac guide keeps the macOS 14 meter minimum separate from the Rex requirement.",
-    "fingerprint": "9f26c3c59fc70d3afcdbd6ae5c124b960e9c6d49c9a334fe079d903e946f4b11"
+    "evidence": "The Mac 0.14.27 README requires macOS 15 for Rex. Four Vapor 0.7.24 routing cases confirmed that open slots precede reusable exited panes. A full four-pane tab without a reusable pane led to main-2. A cap of two moved the third pane to another tab. The current Mac guide keeps the macOS 14 meter minimum separate from the Rex requirement. The Mac guide and CLI walkthrough ask the reader to check Rex on the selected host. The mock Rex tests cover a lost response and lookup without opening another pane.",
+    "fingerprint": "993cfd116a0ae5c4b90b94984fa664e82182381324a0489d68c1e433864fa24a"
   },
   "rex.rules": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The guide and simulator cover routing without a pinned provider. The earlier twelve examples included a custom bucket and overlapping tags. In 0.7.25 a daemon test kept the explicit provider despite a routing suggestion. The host gives routing 1.5 seconds and selection one second. TOML takes precedence over JSON.",
-    "fingerprint": "70190413b08c7d74dbbab6f4d8b7c62ad3ad20f4e383469817b45c22a5b7a2bf"
+    "evidence": "The guide and simulator cover routing without a pinned provider. The earlier twelve examples included a custom bucket and overlapping tags. In 0.7.25 a daemon test kept the explicit provider despite a routing suggestion. The host gives routing 1.5 seconds and selection one second. TOML takes precedence over JSON. The revised walkthrough puts an open slot before a reusable exited pane and checks both before adding another tab.",
+    "fingerprint": "1d558b78fbd618face78e5e040bc076cc6d5cd46e2766c1a10e15c8fd14cf94b"
   },
   "site.discovery": {
     "assessment": "supported",
@@ -644,8 +662,8 @@
   "skills.discovery": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The client references agree on the Claude Code, Codex, Antigravity, and OpenCode project directories. Claude Code 2.1.345 validated four example skills in a temporary project. A link resolved to the intended source. gh pr checks read two numbered pull requests. No user skill was installed.",
-    "fingerprint": "89a629edaf51cbc8c05686a0c118b117a4f1273a8c891ab4adcc99ff94026248"
+    "evidence": "The client references agree on the Claude Code, Codex, Antigravity, and OpenCode project directories. Claude Code 2.1.345 validated four example skills in a temporary project. A link resolved to the intended source. gh pr checks read two numbered pull requests. No user skill was installed. The pinned vlint tarball places the skill under skills/vlint. The guide copies that directory into the project skill folder.",
+    "fingerprint": "b737083f1cf57334e52e2853f43ae17b49e22dd356f09002d1f6541001a7312c"
   },
   "templates.cargo": {
     "assessment": "supported",
@@ -656,14 +674,14 @@
   "tools.contrast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "WCAG 1.4.3 and 1.4.6 give AA and AAA thresholds of 4.5 and 7 for ordinary text, 3 and 4.5 for large text. The checker gave 5.92 in both directions, with −38.6 Lc for #888888 on black and +41.0 Lc in reverse.",
-    "fingerprint": "62d4ff31e38357ad22088584935655c9cec5cb8c43d5bdb53fbad5a791e7f8a9"
+    "evidence": "WCAG 2.1 and 2.2 criteria 1.4.3 and 1.4.6 specify the quoted AA and AAA thresholds, with exceptions. The two-color tests rejected alpha and kept readouts on the measured side of each threshold. The two teals on white gave 4.55 and 4.499. Reversing gray and black preserved the ratio and reversed the APCA sign. In the five-palette test the rust pair moved from 4.94 and -44.3 Lc to 5.16 and -46.4 Lc. The exported test and checker agreed on 109 then 110 passes.",
+    "fingerprint": "53f1bbb7086f732e87d4902ceaa827921727ea9b4ef7c348b3b30a3158a672e5"
   },
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.5.0 demo matched the article and tool page in HTML and Markdown. Removing Linux flagged README.md line 2 and install.md line 4. A color edit left both alone.",
-    "fingerprint": "3e3d328693db0e5340d1dd4809f8ed2352716dff2f620b83ab656981c3ae938b"
+    "evidence": "The signed 0.5.0 demo matched the article and tool page in HTML and Markdown. Removing Linux flagged README.md line 2 and install.md line 4. A color edit left both alone. The Studio and developer directory distinguish the review list from the separate spec lookup and browser measurements.",
+    "fingerprint": "997a819f497bdbb13a87ca162dcf180f2598f90fbfc60c0844004a4798d7e99b"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -693,7 +711,7 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "In a scratch Git repository, /os ignored a color change and reported both passages after Linux disappeared. The unmarked Ubuntu instruction appeared at install.md line 6. A structural check passed until a mistyped claim made it exit 2. The sample repository uses isolated Git settings and an empty template directory.",
-    "fingerprint": "9367658f895fd643e6bc6e5df360c19e79ec3de157a04c7d27b053f08e8cea2d"
+    "fingerprint": "ea977a55a64fc78a2e0913850798a1117fd4fa65296e462bafa85692ac1147db"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -704,8 +722,8 @@
   "tools.playwright.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The lockfile resolves playwright-core 1.65.1 to cli.js. Its install chromium dry run listed Chrome for Testing and the headless shell. The vlint skill gives the project npm and Bun commands. The six required routes include this step in both formats.",
-    "fingerprint": "e623a040727050f301ab50a48ba6207d44fe245b973404398106237d308cc96f"
+    "evidence": "The lockfile resolves playwright-core 1.65.1 to cli.js. Its install chromium dry run listed Chrome for Testing and the headless shell. The vlint skill gives the project npm and Bun commands. The six required routes include this step in both formats. The receipt example used Playwright 1.65.1 and its pinned Chromium 159.0.8154.6.",
+    "fingerprint": "9b89c413b26c17b0f6c6d548840b93ea8740333214da68be8d710b6aa849d6b0"
   },
   "tools.scrubber": {
     "assessment": "supported",
@@ -723,19 +741,19 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "At d424214 the published lookup returned trail.identity.one-per-session at behaviour/trail.md line 9. It requires exactly one trail per session and one session per trail. The guide distinguishes implementation and verification markers.",
-    "fingerprint": "3c02bfbc88d542ed09b74bb6494d6926546c95a9cc05895eb75ad6c07ca6ddfa"
+    "fingerprint": "4e02739c619ab655497e587cb844b99fd73f77d91c172dc4a5016815fbb3c392"
   },
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.0 reader accepted the published configuration and named state. With no states, check, snap, and diff each exited 2. The linked release’s prior Chromium run covered a loopback URL with look and all three commands with named states.",
-    "fingerprint": "b0ca54a0a882814cfd8c60af3cc0beb7744ab412efbb5e91c90ea0f6f880825e"
+    "evidence": "The 0.9.0 reader accepted the published configuration and named state. With no states, check, snap, and diff each exited 2. The linked release’s prior Chromium run covered a loopback URL with look and all three commands with named states. The revised quickstart uses the released CLI to render the receipt. In Chromium 159.0.8154.6 the 320 px page overflowed by 36 px.",
+    "fingerprint": "dda57b15e38f21d4feaf14999cf22819918d5d487e076c8e8850f56d15216b30"
   },
   "tools.vlint.exit": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In the 0.9.0 contrast fixture, look exited 0 with findings and check exited 1. The CLI returns 3 for startup failures. A fresh invalid flag returned 2, and a failing replay or absent checkpoint returned 1.",
-    "fingerprint": "87439444d23716acf7a62f873fb1a9f2f30c5b31a8528c862703f6253684b2a7"
+    "evidence": "In the 0.9.0 contrast fixture, look exited 0 with findings and check exited 1. The CLI returns 3 for startup failures. A fresh invalid flag returned 2, and a failing replay or absent checkpoint returned 1. The published receipt check returned 1. Its fitted counterpart returned 0.",
+    "fingerprint": "46a647f4576143372840aa8b3ef2ec60e783b0ef25a780ab3d43c37e1af618d5"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
@@ -747,61 +765,67 @@
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Ran vlint 0.9.0 in Chromium on 13 image fixtures. For a square source at height 100, widths 92 and 108 passed and 91 and 109 failed. Tested 24 and 25 on each axis, cover, contain, an SVG data URL, and a broken load. Compared the guide with all four vocabulary pages.",
-    "fingerprint": "91d1616b5b33356b58fc317b610c682a6736c87547a0d41a1b2197abe3469ff5"
+    "fingerprint": "c5b61d0a3868afefa26334ea4ea4ce503a7f8f7f88d2738cb5d059e9a520dc9f"
   },
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The installed 0.9.0 package matches the tagged MIT license, Node minimum of 22.18, and playwright-core peer minimum of 1.58. The CLI printed help. The article pairs the release with the site’s playwright-core 1.65.1. The release provides the skill under skills/vlint. The installation article distinguishes it from the Playwright browser download.",
-    "fingerprint": "7ff36ad70bbc3c55ad2ba48ee2ee3e2d8520e7386779d9e3ad5ecede1c3f1643"
+    "evidence": "The installed 0.9.0 package matches the tagged MIT license, Node minimum of 22.18, and playwright-core peer minimum of 1.58. The CLI printed help. The article pairs the release with the site’s playwright-core 1.65.1. The release provides the skill under skills/vlint. The installation article distinguishes it from the Playwright browser download. The receipt checks ran with the local 0.9.0 CLI. The copied installation examples select that release and Playwright 1.65.1.",
+    "fingerprint": "a3c57753db1d509b9d57d18d5f0bfe425600ef3139fc79debc55f7a1a3091e86"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The published recipe matched in HTML and Markdown. The 0.9.0 map reported one journey, three steps, three sources, and three images. A missing source failed. A separate fixture grouped matching commands by directory and rejected missing or empty checkpoints.",
-    "fingerprint": "9b06af9d1293432c47bb19741d29f8a1f37b72257558b97954828f53d011a415"
+    "evidence": "The 0.9.0 map for delivery read the sources and listed the three images. Its replay showed the delivery amount and keyboard focus. The estimate recipe uses assertions without a screenshot. The example tests read each configuration as data and reject missing or changed commands. A separate fixture grouped commands by working directory and rejected empty checkpoints.",
+    "fingerprint": "8dacbdf68488ce91aeb2a4d9698a261145d6aafa52651ee75ff71f8b21d0b762"
   },
   "tools.vlint.limits": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.0 fixture rendered 12,474 pixels of page height and captured 12,000. The JSON report kept 12 contrast findings. Text output displayed ten matching instances and a count of two more. The lower label stayed outside coverage.",
-    "fingerprint": "73b1d2707ce772391b2a17937878632e752f137a55c57b8a546b6e81b8cf0d0a"
+    "evidence": "The 0.9.0 fixture rendered 12,474 pixels of page height and captured 12,000. The JSON report kept 12 contrast findings. Text output displayed ten matching instances and a count of two more. The lower label stayed outside coverage. The guide keeps the height cap separate from the grouping limit. A fresh site run printed a note for each page over the height cap.",
+    "fingerprint": "a8a7502299d3337d0ae325abb99de9d9ff1567b27ba83bba87a4188b972b6fa9"
+  },
+  "tools.vlint.receipt": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Ran the published receipt files in vlint 0.9.0 and pinned Chromium 159.0.8154.6. At 320 px the page ran over by 36 px and the heading by 19 px. The 390 px view fit. Checks returned 1 for receipt and 0 for fitted. The shipping and paper views passed. The three delivery images showed the keyboard flow and $22.00 total. Substituting $21.00 failed the replay and restoring $22.00 passed.",
+    "fingerprint": "abc2c4644080e6a3064eb26e2f9c2096a707edddf1ab94055629302d12530b53"
   },
   "tools.vlint.requests": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.9.0 request judge passed 32 combinations of origin, deployment, reply, block, and allow. A local reply won over a block. A deployment ignored same-app replies and honored blocks. The observer handles browser redirects separately.",
-    "fingerprint": "9ddc9544fb7a2d61752b615de514ca8ec9f436a318841ac81d2b9039cb7027e5"
+    "evidence": "The 0.9.0 request judge passed 32 combinations of origin, deployment, reply, block, and allow. A local reply won over a block. A deployment ignored same-app replies and honored blocks. The observer handles browser redirects separately. The revised guide distinguishes a redirect that got through from a direct request. It treats the starting address separately from the final host.",
+    "fingerprint": "a2d19d213856875be09a798acf068974b455dae40fb687f6bc469b594c81e80a"
   },
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "Trail 0.6.6 replayed the retry sample in a temporary home. Sync, dated status, list, and fuel by exchange found two exchanges, four priced calls, and one tool failure. Baseline, monthly fuel, and forecast with a payer and 150 fuel ran locally. The prior host replay covers default status.",
-    "fingerprint": "2d50224b9a2dd58d5f693e6b305f68fbb9f71f82b92f9ef9b5face2177093497"
+    "fingerprint": "fa5e79b98d3cdfd69dd426f1a3bd847cd614f1cb75304414a52164fec786a5f4"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The public script and sample ran with Trail 0.6.6 in an empty home. Without a payer the fit was unknown. At six intervals the range was 60.11 to 62.72 fuel. Requests for 60, 61, and 64 returned yes, unknown, and no. The added jump lowered the range to 26.13 to 54.88.",
-    "fingerprint": "3e2ca4c47ddc4ed50baeff2ef5dc9ae4b497e136600f86cba60ffbf557ea133e"
+    "fingerprint": "59ecf6d75ca2336687cfc035f6fa05bf9065e803de69520098dd71024ca10964"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The December 6 rates and six benchmark rows matched Trail 0.6.6. The retry sample returned 1.96 fuel for the last exchange and 3.92 for both. Adding four calls to an unknown model left the priced total unchanged. The four token classes use one million microfuel per US cent.",
-    "fingerprint": "356e7d532126656217de2efe9f7e72e8c4ffa72e3ee53f6b1c23a572ec609a92"
+    "evidence": "The December 6 rates and six benchmark rows matched Trail 0.6.6. The retry sample returned 1.96 fuel for the last exchange and 3.92 for both. Adding four calls to an unknown model left the priced total unchanged. The four token classes use one million microfuel per US cent. The new summary distinguishes API-rate estimates from the subscription charge and remaining quota.",
+    "fingerprint": "b1a017657450275a51d8e2625c71495325df4d21cce9f2a83e911a2a75fd58a6"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
     "evidence": "The Trail 0.6.6 executable matched the Apple silicon digest in Vapor 0.7.24 and the standalone release. Its manifest specifies MIT. The earlier host replay resolved the matching companion. The parser rejects newer cursors. The sample indexed once, then reported one unchanged file and zero bytes processed. The Mac bundle contains a host installer. Selecting host setup installs the CLI with Trail. The 0.7.25 installer copies the Trail companion. The standalone Mac app can run without that host.",
-    "fingerprint": "4645087267197fe95d33370a4cf316800813bcc8eb55e1a121fca13cffa3c3c5"
+    "fingerprint": "6a1304dc13b06a77f51afeeb568c05803cee6bc68d52ddeb2697704b696b167a"
   },
   "trail.privacy": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Two synthetic Claude files yielded four exchanges in a fresh Trail 0.6.6 index. SQLite stored zero prompts or final answers by default. Syncing one file with --include-text retained its two prompts and answers only. Later default syncs kept those values.",
-    "fingerprint": "e6a28982faa0c63850ae664b1cd94c18e867b6aba1a7331ce78ef7425d85519d"
+    "evidence": "Two synthetic Claude files yielded four exchanges in a fresh Trail 0.6.6 index. SQLite stored zero prompts or final answers by default. Syncing one file with --include-text retained its two prompts and answers only. Later default syncs kept those values. The summary limits the omission of prompts to the default local index.",
+    "fingerprint": "170d7ff77354f425ecd968029d3a33102360bb20f5e52c5c5babc088cbdd9ee5"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -812,8 +836,8 @@
   "work.field": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor Spec d424214 puts Forum discussions in the Field. Decision 1310 separates project records from reusable definitions. The Lantern example searches a host for the project discussion. It makes no promise of publishing those records.",
-    "fingerprint": "de1f48bbafbb03b2d18ea5516d2eb90b92578f6bd72ee6c9050341e6507d197d"
+    "evidence": "Vapor Spec d424214 puts Forum discussions in the Field. Decision 1310 separates project records from reusable definitions. The Lantern example searches a host for the project discussion. It makes no promise of publishing those records. The Mac shortcut opens Forum. The example preserves a project answer so a later session can look it up.",
+    "fingerprint": "dce23c96e1d32aa03c1a2b175e96f94c35e579424dad65a8847c3592906b6a12"
   },
   "work.missions": {
     "assessment": "supported",

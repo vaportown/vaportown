@@ -78,7 +78,9 @@ A fourth test can fail for a subtler reason. Some pixel comparisons ignore small
     },
     body: `[WCAG 2.2 criterion 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) calls for at least 4.5:1 for ordinary text and 3:1 for large text, with exceptions such as logotypes. The label conveys the build result. The ordinary text threshold applies here.
 
-The ratio compares the relative luminance of the lighter and darker colors. Swap the text and background and the ratio stays the same. The [Accessible Perceptual Contrast Algorithm](https://github.com/Myndex/SAPC-APCA), or APCA, also considers which color belongs to the text. Here are two calculations from the site’s [contrast checker](/tools/theme-contrast-checker).
+In the [color contrast checker](/tools/theme-contrast-checker), select **Teal on white**. The text color \`#01819b\` gives 4.55:1. Select **One step lighter**. The green channel goes from 129 to 130, and the ratio drops to 4.499:1. Rounding to two decimal places would hide the failure.
+
+The ratio compares the relative luminance of the lighter and darker colors. Swap the text and background and the ratio stays the same. The [Accessible Perceptual Contrast Algorithm](https://github.com/Myndex/SAPC-APCA), or APCA, also considers which color belongs to the text. Choose **Gray on black**, then **Swap colors**.
 
 | Text | Background | WCAG ratio | APCA lightness contrast |
 | --- | --- | ---: | ---: |
@@ -107,7 +109,7 @@ A negative sign means the text is lighter than its background. Both pairs meet t
 
 The checker gets 4.44:1 with 13% green. Reduce the green to 10% and the surface gets lighter. The ratio rises to 4.63:1. The text color stayed fixed. Run the other theme as well. A darker surface may move toward its foreground when you make the same change.
 
-To repeat the checks outside the browser, save the preset CSS as \`tokens.css\` and the generated test as \`theme-contrast.test.mjs\` in one directory.
+To repeat the checks outside the browser, open **Export a Node test**. Save the preset CSS as \`tokens.css\` and the generated test as \`theme-contrast.test.mjs\` in one directory.
 
 \`\`\`sh
 node --test theme-contrast.test.mjs

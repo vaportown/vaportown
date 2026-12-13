@@ -12,7 +12,7 @@ import { isValidSha256Hex } from "@vaportown/contracts";
 
 export const SESSION_RECORD_NAMESPACE = "core";
 export const SESSION_RECORD_TABLE = "core_tasks";
-/** The title stored for every session whose title the person did not pin. */
+/** The title stored for every synced session. */
 export const SESSION_NEUTRAL_TITLE = "Session on another computer";
 
 /** Fields stored as `""` (or the blank of the JSON type the client sent). */
@@ -49,12 +49,6 @@ function blankOf(value: unknown): unknown {
   return value;
 }
 
-function blankTitle(value: unknown, pinned: boolean): unknown {
-  if (pinned) return value;
-  if (typeof value === "string" || isSyncBlobReference(value)) return SESSION_NEUTRAL_TITLE;
-  return blankOf(value);
-}
-
 function blankAttention(value: unknown): unknown {
   // A blob reference hides kind and message alike; absent attention is `null` to released decoders.
   if (isSyncBlobReference(value)) return null;
@@ -69,13 +63,12 @@ function blankAttention(value: unknown): unknown {
  * kept, a key absent stays absent, and only the named fields change: prompt, cwd, project,
  * headline and rex_session become blank, rex_window and rex_block become null, attention keeps
  * its kind and since_secs with a blank message, and a title is stored as
- * "Session on another computer" unless the envelope's own `title_pinned` is `true`, and the facets
- * bag goes through `blankSessionFacets`. Every other
- * field is the same value. Never adds or changes a stamp: `_col_hlcs` and every other key pass
- * through. A pure function of the envelope.
+ * "Session on another computer". Older clients omit `title_pinned` for automatic titles.
+ * When present, the flag becomes false. The facets bag goes through `blankSessionFacets`.
+ * Every other field, including `_col_hlcs`, keeps its value.
  */
+// spec[impl sync.compat.released-apps+2]
 export function blankSessionEnvelope(envelope: Readonly<Record<string, unknown>>): Record<string, unknown> {
-  const pinned = Object.prototype.hasOwnProperty.call(envelope, "title_pinned") && envelope["title_pinned"] === true;
   return Object.fromEntries(Object.entries(envelope).map(([key, value]): [string, unknown] => {
     switch (key) {
       case "prompt":
@@ -90,7 +83,9 @@ export function blankSessionEnvelope(envelope: Readonly<Record<string, unknown>>
       case "attention":
         return [key, blankAttention(value)];
       case "title":
-        return [key, blankTitle(value, pinned)];
+        return [key, SESSION_NEUTRAL_TITLE];
+      case "title_pinned":
+        return [key, false];
       case "facets":
         return [key, blankSessionFacets(value)];
       default:

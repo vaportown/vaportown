@@ -671,6 +671,11 @@ async function run() {
     await page.waitForURL(url => url.searchParams.get('prompt') === 'rainy night, rhodes and brushes', {timeout: 25000});
     await page.waitForFunction(() => /drums:brushes/.test(decodeURI(location.pathname)) && /epiano/.test(decodeURI(location.pathname)), null, {timeout: 25000});
     assert.match(await page.locator('#ingredients').textContent(), /heard rainy → lofi/);
+    await tap(page, 'share');
+    await page.waitForFunction(() => document.getElementById('status').textContent === 'Link copied');
+    const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    assert.equal(shared.searchParams.get('prompt'), 'rainy night, rhodes and brushes');
+    assert.equal(shared.pathname, new URL(page.url()).pathname);
     assert.equal(await page.locator('#newscore').textContent(), 'New take');
     assert.equal(await page.locator('#style').inputValue(), '', 'Words clear the hand-picked styles');
     // Random rhythm still honors an explicit harmony source.
@@ -851,10 +856,18 @@ async function run() {
     await page.waitForSelector('#field[data-playing="true"]');
     assert.match(await page.locator('#meta').textContent(), /96 bpm/);
     assert.match(await page.locator('.live-write').textContent(), /Your edit[\s\S]*tempo=96/);
+    // A link opens the active score. The file uses the editor draft.
+    const applied = await text.inputValue();
+    assert.match(applied, /^v19\.Short-Walk/);
+    await source.fill(applied.replace('Short-Walk', 'Unplayed-Take'));
+    await page.waitForFunction(() => document.getElementById('text').value.includes('Unplayed-Take'));
     const download = page.waitForEvent('download');
     await tap(page, 'midi');
-    const midi = await fs.readFile(await (await download).path());
+    const file = await download;
+    assert.equal(file.suggestedFilename(), 'unplayed-take.mid');
+    const midi = await fs.readFile(await file.path());
     assert.equal(midi.toString('ascii', 0, 4), 'MThd');
+    assert.ok(new URL(page.url()).pathname.startsWith('/music/v19.Short-Walk/'));
     await tap(page, 'copytext');
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Link copied');
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.evaluate(() => location.href));

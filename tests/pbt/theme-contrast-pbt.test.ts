@@ -12,6 +12,10 @@ import {
   apcaContrastLc,
   evaluateThemeContrast,
   generateContrastNodeTest,
+  formatApcaMagnitude,
+  formatWcagRatio,
+  parseSwatch,
+  rgbToHex,
   rgbEuclideanDelta,
   wcagContrastRatio,
 } from "../../apps/web/src/lib/theme-contrast.ts";
@@ -634,4 +638,47 @@ it("diagram metadata and status labels meet AA on cards and subcards", () => {
       }
     }
   }
+});
+
+describe("Two-color contrast", () => {
+  it("accepts only three or six hex digits and preserves opaque sRGB values", () => {
+    const byte = fc.integer({ min: 0, max: 255 });
+    fc.assert(fc.property(fc.tuple(byte, byte, byte), fc.string(), (rgb, arbitrary) => {
+      const hex = rgbToHex(rgb);
+      assert.deepEqual(parseSwatch(" " + hex.toUpperCase() + " "), rgb);
+      assert.deepEqual(parseSwatch(hex.slice(1)), rgb);
+      for (const suffix of ["00", "ff", "8", " " + hex]) {
+        assert.equal(parseSwatch(hex + suffix), null);
+      }
+      const short = hex.slice(1, 4);
+      assert.deepEqual(parseSwatch(short), parseSwatch("#" + short.replace(/./g, "$&$&")));
+      assert.equal(parseSwatch(arbitrary) !== null, /^#?(?:[0-9a-f]{3}){1,2}$/i.test(arbitrary.trim()));
+    }));
+    for (const invalid of ["", "#", "#00", "#abcd", "##012", "##123456", "#fff000ff", "white", "transparent", "rgb(1,2,3)"]) {
+      assert.equal(parseSwatch(invalid), null);
+    }
+  });
+
+  it("keeps the readout and the unrounded comparison in agreement at every cutoff", () => {
+    const ratio = wcagContrastRatio([1, 130, 155], [255, 255, 255]);
+    assert.equal(ratio.toFixed(2), "4.50");
+    assert.equal(formatWcagRatio(ratio), "4.499");
+    fc.assert(fc.property(
+      fc.double({ min: -1, max: 1, noNaN: true }),
+      fc.integer({ min: 0, max: 16 }),
+      (offset, exponent) => {
+        const step = offset * 10 ** -exponent;
+        for (const cutoff of [3, 4.5, 7]) {
+          const value = cutoff + step;
+          assert.equal(Number(formatWcagRatio(value)) >= cutoff, value >= cutoff);
+        }
+        for (const cutoff of [45, 60, 75]) {
+          const value = cutoff + step;
+          for (const lc of [value, -value]) {
+            assert.equal(Number(formatApcaMagnitude(lc)) >= cutoff, value >= cutoff);
+          }
+        }
+      },
+    ));
+  });
 });

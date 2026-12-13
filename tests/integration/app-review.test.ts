@@ -338,9 +338,15 @@ describe("App Review demo account", () => {
       assert.equal(task["state"], "working");
       assert.equal(task["project"], "weather-app");
       assert.equal(task["host_id"], "demo-mac");
+      assert.equal(task["title"], "add-a-dark-mode");
+      const rename = await h.request(`/api/relay/v1/tasks/${task["id"]}/rename?host_id=demo-mac`, {
+        method: "POST", headers: json, body: JSON.stringify({ title: "Manual" }),
+      });
+      assert.equal(rename.status, 404);
       await h.settle();
       const tasks = (await h.getJson("/api/relay/v1/tasks", bearer)).body as Json[];
       assert.equal(tasks.length, 6);
+      assert.equal(tasks.find(t => t["id"] === task["id"])?.["title"], task["title"]);
       assert.ok(tasks.some((t) => t["id"] === task["id"] && t["state"] === "working"));
 
       const hold = await h.request(`/api/relay/v1/accounts/${encodeURIComponent("claude:work")}/hold?host_id=demo-mac`, { method: "POST", headers: json, body: JSON.stringify({ reason: "Held from Vapor iOS" }) });

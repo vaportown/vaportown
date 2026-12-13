@@ -33,6 +33,32 @@ async function relayHarness(extra: Partial<UserPoolEnv> = {}) {
   return { store, sockets, relay, request, flush };
 }
 
+// spec[verify session.title.automatic]
+it("rejects legacy session edits before reading the request body or contacting an older host", async () => {
+  const { relay, sockets, flush } = await relayHarness();
+  const host = sockets[0]!;
+  const sent: unknown[] = [];
+  host.addEventListener("message", event => {
+    const rpc = JSON.parse(String(event.data));
+    if (rpc.type !== "rpc_request") return;
+    sent.push(rpc.path);
+    host.send(JSON.stringify({ type: "rpc_response", request_id: rpc.request_id, status: 200, body: { id: "a/b" } }));
+  });
+  host.send(JSON.stringify({ type: "host_hello", version: "0.7.24", tasks: [{ id: "a/b", title: "Automatic" }] }));
+  await flush();
+  const headers = { "x-vapor-account-id": "user", "x-vapor-device-id": "phone" };
+  for (const query of ["", "?host_id=mac1", "?hostId=mac1", "?host_id=offline"]) {
+    for (const body of ['{"title":"Private edit"}', '{"title":null}', "{}", "{"]) {
+      const req = new Request("https://vapor.town/api/relay/v1/tasks/a%2Fb/rename" + query, { method: "POST", headers, body });
+      const response = await relay.fetch(req);
+      assert.equal(response.status, 404);
+      assert.equal(req.bodyUsed, false);
+      assert.equal((await response.text()).includes("Private edit"), false);
+    }
+  }
+  assert.deepEqual(sent, []);
+});
+
 it("keeps registered host sockets intact when an upgrade lacks a matching host", async () => {
   const { request, sockets } = await relayHarness();
   assert.equal(sockets.length, 2);
