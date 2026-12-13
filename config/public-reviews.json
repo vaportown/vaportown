@@ -914,32 +914,32 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Ran the companion in Vapor 0.7.26 with a temporary home. Trail 0.6.6 indexed search-retry.jsonl once and read zero new bytes on a second sync. Tested the default and dated status, baseline, payer, month, and forecast examples. Insufficient coverage yielded an unknown fit. Compared both release commands with the setup pages.",
-    "fingerprint": "a56db2dcc4823afbf9d725a0e37d50810bab49798aaf87c2b103660c2728a9a2"
+    "evidence": "Ran the companion in Vapor 0.7.26 with a temporary home. Trail 0.6.6 indexed search-retry.jsonl once and read zero new bytes on a second sync. Tested the default and dated status, baseline, payer, month, and forecast examples. Insufficient coverage yielded an unknown fit. Compared both release commands with the setup pages. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
+    "fingerprint": "ba330e045cb79b401d74e9649b2b452942025255f56af403e6e6550c1a2ecf3a"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh.",
-    "fingerprint": "0e4eee95055923d8f975e98382960045a2107ae7a59269f738423056c0f2d32b"
+    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks. The forecast inputs match the previous sample after the buildlog refresh. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
+    "fingerprint": "f11f229ca9db6631ac6cef26cc69c0058cc9a0c536987d8824fa4d04ee31c085"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Through Chapter 51 the buildlog totals 954 receipts with 120,496 records and 116,667 priced. Wave 51 alone includes five turns and 1,302 priced records. The HTML and Markdown retain the same unit. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format.",
-    "fingerprint": "8331a326b1c0ed946837bc3dea7f3706154810c0e23fd01fa78cb44b2d1a4258"
+    "evidence": "Both Trail 0.6.6 and 0.6.7 priced the four calls at 3,920,000 microfuel, or 3.92 cents. Four unknown calls left the price unchanged. The buildlog divides microfuel by one million. Through Chapter 51 the buildlog totals 954 receipts with 120,496 records and 116,667 priced. Wave 51 alone includes five turns and 1,302 priced records. The HTML and Markdown retain the same unit. Varying totals and rate dates in 64 HTML and Markdown edits left the unit alone. Changing the unit reopened all four related claims in each format. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
+    "fingerprint": "b6a12f09abd7b28ad46f59a95a4b2426273d3912fcdd481157be2a7b11c00ae1"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the signed 0.7.26 archive and its bundled Trail 0.6.6. The standalone 0.6.7 archive passed its digest and attestation checks. Both readers use parser revision 5. Opened the disposable index with 0.6.6, then 0.6.7, then 0.6.6. The Mac setup uses --with-vapor to add the host. Installing the app alone does not select standalone Trail.",
-    "fingerprint": "e47eab3d0bfe073e347b2c9ea8baa97952e94b025ea789a268f703ea4b008c92"
+    "evidence": "Verified the signed 0.7.26 archive and its bundled Trail 0.6.6. The standalone 0.6.7 archive passed its digest and attestation checks. Both readers use parser revision 5. Opened the disposable index with 0.6.6, then 0.6.7, then 0.6.6. The Mac setup uses --with-vapor to add the host. Installing the app alone does not select standalone Trail. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
+    "fingerprint": "596a892c6545bdb3f7b2be7c191c73a345943225daf71177ec8225c25db22f29"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim.",
-    "fingerprint": "65f3674dd7e80d4490cdec739a6d9eb079418b142c51531046b58d25215e46e1"
+    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs. The calculator uses the same microfuel conversion as the buildlog. Changing the divisor reopened this claim. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
+    "fingerprint": "dfc27536415173c29ce45cbe7a6c7e2d7af46d8b95c2df469bec2f84684abc25"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -950,14 +950,14 @@
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh.",
-    "fingerprint": "f791dd0ed8e74542c8f73d493bdd9d14853e1754e50893303f44e130c2e7129e"
+    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel. The fixed sample and its four call receipts match the version before the buildlog refresh. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
+    "fingerprint": "5e2da324bff53bdb9ef5ced879a17e863f29aa6fda32b76aac4d779695c615ff"
   },
   "trail.tiers": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately. In Chromium at 320 and 1440 pixels, the per-turn result at 272001 input and 1000 output was $1.103004 for Sol and $4.412016 for Astra. Opus gave $1.108004 without a tier change. The range and numeric inputs stayed in sync. Blank, fractional, and out-of-range values kept the last valid estimate.",
-    "fingerprint": "d248bf444f1e0eb69aaafb85910dc9756bed9a723be270e8150b596636f499d1"
+    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately. In Chromium at 320 and 1440 pixels, the per-turn result at 272001 input and 1000 output was $1.103004 for Sol and $4.412016 for Astra. Opus gave $1.108004 without a tier change. The range and numeric inputs stayed in sync. Blank, fractional, and out-of-range values kept the last valid estimate. Verified published pages for /blog/subscription-yield-measured-locally match bundled Trail 0.6.6 and standalone 0.6.7.",
+    "fingerprint": "2a0615978230c3cbd6303228be45ae5864947492280338d24d629ab6c116fd1a"
   },
   "vocab.methods": {
     "assessment": "supported",
