@@ -51,16 +51,19 @@ import {
 
 import { PairedSessionViews, pairedResponse } from "./paired-session-views";
 import {
+  blankSessionEnvelope,
   blankStoredSessionEnvelope,
   computeWatermarkSeq,
   containsBlobSecret,
   evaluateBlobPutQuota,
   evaluateSyncPushQuota,
   formatQuotaPeriodYm,
+  isSessionRecord,
   mergeEntityEnvelope,
   referencedBlobHashes,
   rollQuotaPeriod,
   sameStoredSyncState,
+  SESSION_NEUTRAL_TITLE,
   stepNamespaceTokenBucket,
   toUserSyncQuota,
   validatePluginTableSpec,
@@ -198,6 +201,25 @@ export function agentHostId(params: URLSearchParams, assigned: string | null): s
   if (!assigned || assigned.trim() !== assigned) return null;
   const ids = params.getAll("hostId").concat(params.getAll("host_id"));
   return ids.length === 1 && ids[0] === assigned ? assigned : null;
+}
+
+const inlineLimit = 8192;
+
+function withinInlineLimit(op: SyncOp, merged: EntitySyncState): boolean {
+  const fits = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length <= inlineLimit;
+  if (fits(merged.envelope)) return true;
+  if (merged.deleted || op.op !== "upsert" || !isSessionRecord(op)
+    || merged.envelope["title"] !== SESSION_NEUTRAL_TITLE) return false;
+
+  // A released host can retry an 8 KiB record with a one-letter title. The stored
+  // sync title can win an equal-stamp tie, adding bytes the host never sent.
+  // Count the original title only at the same stamp. Both the incoming row and
+  // the rest of the merged row must fit. The stored value stays neutral.
+  const incoming = mergeEntityEnvelope(null, op).state;
+  const title = incoming.envelope["title"];
+  return typeof title === "string" && incoming.colHlcs["title"] !== undefined
+    && incoming.colHlcs["title"] === merged.colHlcs["title"] && fits(incoming.envelope)
+    && fits({ ...merged.envelope, title });
 }
 
 // A missing host lets the relay find one owner. An invalid host must never do that.
@@ -746,7 +768,7 @@ export class UserPoolDO {
           }
           continue;
         }
-        if (new TextEncoder().encode(JSON.stringify(merged.state.envelope)).length > 8192) {
+        if (!withinInlineLimit(op, merged.state)) {
           return { status: 413, body: { ok: false, error: { code: "USE_BLOB_STORAGE" } } };
         }
         // A live session record or session facet row is stored with its readable fields blank,
@@ -1974,7 +1996,11 @@ export class UserPoolDO {
             }
           }
           return jsonResponse({
-            changes,
+            // Both the changelog and catch-up rows can predate automatic titles.
+            // Apply the write policy without changing stamps or issuing another write.
+            changes: changes.map(change => change.op === "upsert" && isSessionRecord(change)
+              ? { ...change, envelope: blankSessionEnvelope(change.envelope) }
+              : change),
             watermarkSeq,
             headSeq: quotaRow.headSeq,
           });
@@ -2167,40 +2193,10 @@ export class UserPoolDO {
       }
       return jsonResponse({ outcome });
     }
-    const rename = /^\/v1\/tasks\/([^/]+)\/rename$/.exec(relaySubPath);
-    if (rename) {
-      if (method !== "POST") return jsonResponse({ error: "Task rename requires POST" }, 405);
-      if (!this.accountId) return jsonResponse({ error: "Missing account" }, 403);
-      let id: string;
-      try { id = decodeURIComponent(rename[1]!); } catch { return jsonResponse({ error: "Invalid task ID" }, 400); }
-      const hosts = [...url.searchParams.values()];
-      const encoder = new TextEncoder();
-      if ([...url.searchParams.keys()].some(key => key !== "host_id" && key !== "hostId") || hosts.length > 1 ||
-          (hosts.length && (!hosts[0]!.trim() || encoder.encode(hosts[0]!).length > 256 || /\p{Cc}/u.test(hosts[0]!))) ||
-          encoder.encode(id).length > 2048 || /\p{Cc}/u.test(id) || id === "." || id === "..") {
-        return jsonResponse({ error: "Invalid task or host" }, 400);
-      }
-      const bytes = await readLimitedBody(request, 8192);
-      if (!bytes) return jsonResponse({ error: "Rename exceeds 8 KiB" }, 413);
-      let input: Record<string, unknown> | null;
-      try { input = asObj(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes))); } catch { input = null; }
-      if (!input || Object.keys(input).some(key => key !== "title") ||
-          (input["title"] != null && typeof input["title"] !== "string")) return jsonResponse({ error: "Invalid task title" }, 400);
-      const selected = hosts[0];
-      if (selected && !this.hosts.has(selected)) return jsonResponse({ error: "Selected host is offline" }, 503);
-      const owners = [...this.hosts.values()].filter(host => (!selected || selected === host.hostId) &&
-        host.tasks.some(task => (task["id"] ?? task["task_id"]) === id && (task["host_id"] == null || task["host_id"] === host.hostId)));
-      if (owners.length > 1) return jsonResponse({ error: "Select the host that owns this task" }, 409);
-      const host = owners[0];
-      if (!host) return jsonResponse({ error: "Task is not advertised by the selected host" }, 404);
-      const response = await this.dispatchToAuthorizedHost(this.accountId, host.hostId, method,
-        "/v1/tasks/" + encodeURIComponent(id) + "/rename", { title: input["title"] ?? null });
-      if (!response.ok) return response;
-      const row = asObj(await response.json().catch(() => null));
-      if (!row || row["id"] !== id || (row["host_id"] != null && row["host_id"] !== host.hostId)) {
-        return jsonResponse({ error: "Host returned a different task" }, 502);
-      }
-      return jsonResponse(normalizeTaskWireRecord(row, { hostId: host.hostId, hostName: host.hostName }));
+    // spec[impl session.title.automatic]
+    // Reject old clients before the generic request parser can read a private title.
+    if (/^\/v1\/tasks\/[^/]+\/rename$/.test(relaySubPath)) {
+      return jsonResponse({ ok: false, error: { code: "NOT_FOUND", message: "Session titles are automatic." } }, 404);
     }
     if (relaySubPath === "/v1/history/tasks") {
       if (method !== "GET") return jsonResponse({ error: "Task history requires GET" }, 405);
