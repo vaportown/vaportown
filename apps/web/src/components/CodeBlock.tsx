@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useMemo, useState } from "react";
-import { trackEvent } from "../lib/analytics";
+import { CodeCopyButton } from "./CodeCopyButton";
 import {
   cleanLangTag,
   escapeFallbackHtml,
@@ -38,8 +38,6 @@ export function CodeBlock({
   className,
   copyEventTarget,
 }: CodeBlockProps) {
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
-
   const trimmed = code.replace(/\n$/, "");
   const requestedLang = cleanLangTag(lang) || "text";
   const resolvedLang = normalizeLang(lang);
@@ -49,54 +47,43 @@ export function CodeBlock({
       ? "unsupported"
       : "loading";
 
-  const fallbackHtml = useMemo(() => escapeFallbackHtml(trimmed), [trimmed]);
-  const [html, setHtml] = useState<string>(fallbackHtml);
-  const [highlightState, setHighlightState] = useState<HighlightState>(initialState);
+  // On the render that changes a command, show the new text immediately.
+  // A highlighter can resolve after the options change.
+  const source = useMemo(() => ({
+    text: trimmed, lang, fallback: escapeFallbackHtml(trimmed),
+  }), [trimmed, lang]);
+  const [highlight, setHighlight] = useState<{
+    source: typeof source;
+    state: "ready" | "error";
+    html: string;
+  }>();
+  const current = highlight?.source === source ? highlight : undefined;
+  const html = current?.html ?? source.fallback;
+  const highlightState = current?.state ?? initialState;
   const lineCount = trimmed.split("\n").length;
   const showLines =
     lineNumbers ?? (lineCount >= 10 && !SHELL_LIKE.has(resolvedLang));
 
   useEffect(() => {
-    setHtml(fallbackHtml);
-    setHighlightState(initialState);
     if (initialState !== "loading") return;
 
     let cancelled = false;
-    void highlightToHtmlAsync(trimmed, lang).then(
+    void highlightToHtmlAsync(source.text, source.lang).then(
       (highlighted) => {
         if (!cancelled) {
-          setHtml(highlighted);
-          setHighlightState("ready");
+          setHighlight({ source, state: "ready", html: highlighted });
         }
       },
       () => {
         if (!cancelled) {
-          setHighlightState("error");
+          setHighlight({ source, state: "error", html: source.fallback });
         }
       },
     );
     return () => {
       cancelled = true;
     };
-  }, [trimmed, lang, fallbackHtml, initialState]);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(trimmed);
-      setCopyState("copied");
-      if (copyEventTarget) {
-        void trackEvent("install_command_copied", {
-          install_target: copyEventTarget,
-          lang: resolvedLang,
-        });
-      }
-    } catch {
-      // Clipboard access can be refused (permissions, insecure context); say
-      // so, and the reader can still select the text by hand.
-      setCopyState("failed");
-    }
-    window.setTimeout(() => setCopyState("idle"), 1800);
-  }
+  }, [source, initialState]);
 
   const classes = ["code-frame", title ? "has-caption" : "", className ?? ""]
     .filter(Boolean)
@@ -114,15 +101,7 @@ export function CodeBlock({
         className={showLines ? "code-body has-line-numbers" : "code-body"}
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      <button
-        type="button"
-        className="code-copy"
-        data-copied={copyState === "copied" || undefined}
-        data-failed={copyState === "failed" || undefined}
-        onClick={handleCopy}
-      >
-        {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy"}
-      </button>
+      <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />
     </figure>
   );
 }

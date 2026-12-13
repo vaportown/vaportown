@@ -759,7 +759,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
             includeVaporBrowser,
             includeVaporTrail,
           });
-          assert.equal(boot.totalConfiguredSeats, harnesses.length * seatsPerHarness);
+          const separateLogins = harnesses.filter((provider) => provider !== "agy").length * seatsPerHarness;
+          assert.equal(boot.totalConfiguredSeats, separateLogins + Number(harnesses.includes("agy")));
+          assert.equal(boot.installScript.includes("one Antigravity login per host"), harnesses.includes("agy"));
           if (platform !== "macos-arm64") {
             assert.equal(boot.browserIncluded, false);
           }
@@ -942,7 +944,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/",
         heading: "Run your coding agents on your own hardware",
-        mustInclude: [INSTALL.mac, 'href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"'],
+        mustInclude: [INSTALL.mac, 'href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"',
+          'id="mission-introduction"', 'id="field"', "vapor search Lantern", 'href="/forum"'],
       },
       {
         route: "/developers",
@@ -957,17 +960,17 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/harness",
         heading: "Keep working in the same terminal pane",
-        mustInclude: [INSTALL.cli, "vapor prs", "vapor land", "vapor msg", 'href="/download"'],
+        mustInclude: [INSTALL.cli, "vapor sessions", "vapor prs", "vapor land", "vapor msg", 'href="/download"'],
       },
       {
         route: "/download",
         heading: "Install Vapor and import your sign-ins",
-        mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "vapor harness import"],
+        mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "--with-vapor --start-new-host", "vapor daemon install", "vapor harness import"],
       },
       {
         route: "/browser",
         heading: "Share a staging sign-in across coding agents",
-        mustInclude: [INSTALL.browser, BROWSER_COMMANDS, "WKWebsiteDataStore", "--epoch", 'href="/docs/vapor-browser"'],
+        mustInclude: [INSTALL.browser, "--no-agent-rules", "vapor-browser health", BROWSER_COMMANDS, "WKWebsiteDataStore", "--epoch", "Return to agent", "Cancel", 'href="/docs/vapor-browser"'],
       },
       {
         route: "/pricing",

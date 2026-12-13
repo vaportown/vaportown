@@ -18,15 +18,15 @@ export const registry = read("cumulus.json");
 // Both commands start from the same reviewed commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "fcc44b50f76f0bd34d43aa5589ba52b391fcae7a" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "b5d42bece6814d78d8a27a5bd8bf361de0d25443" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
-    commit: "5f44b2a2bb5d91317e5407e933c0b6dfb1f69067",
+    commit: "903cde35266eac4725d6fb8d434a6c270b5b391c",
   },
   mac: { tag: "v0.14.27", commit: "cec22339307e8e813d9998b41db75731bd2a181c" },
   trail: { tag: "v0.6.6", commit: "fc4ddb0f4bf7f9703383621896dad55494f7a9b8" },
-  vlint: { tag: "v" + VLINT_VERSION, commit: "0f3e1d187129e704e69fe6ac7cc86bc7c1b534d5" },
+  vlint: { tag: "v" + VLINT_VERSION, commit: "1bf2c6c977fd0bef3361d3b562a1041c59898740" },
   vapor: { tag: "v0.7.24", commit: "e2aba4d416eb5489d80436eb987b9c0382b6d16e" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;

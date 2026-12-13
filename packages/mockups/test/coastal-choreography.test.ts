@@ -131,7 +131,7 @@ describe("COASTAL_STEPS navigation & landing journey contracts", () => {
     assert.match(byId.handoff!.phone, /iPhone notification asking you to sign in/);
     assert.match(byId.verify!.phone, /sign-in is waiting/);
     assert.match(byId.resume!.phone, /showing the staging smoke checks in progress/);
-    assert.match(byId.teach!.phone, /running staging task details/);
+    assert.match(byId.teach!.phone, /running staging session/);
     assert.match(byId.done!.phone, /showing the staging smoke checks finished/);
   });
 });
@@ -262,6 +262,26 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
     assert.equal(desktopRec.getShadowBlurWrites(), 0);
   });
 
+  it("keeps one Session visible through sign-in, review, and completion without fetching screenshots", () => {
+    for (const [time, expected] of [[11020, /sign in/i], [16300, /dashboard/i], [22600, /demonstration/i], [26100, /checks passed/i]] as const) {
+      const rec = createRecordingCanvas();
+      paintCoastalPhone(rec.canvas, coastalStepAt(time), 0, undefined, time);
+      for (const label of ["Session", "Staging smoke checks", "Copy session info", "Make this a Mission", "Archive session"]) {
+        assert.ok(rec.texts.includes(label), `Missing ${label} at ${time} ms`);
+      }
+      assert.match(rec.texts.join(" "), expected);
+      assert.equal(rec.canvas.dataset.phoneScreen, "ready");
+      assert.equal(rec.getShadowBlurWrites(), 0);
+    }
+    const desktop = createRecordingCanvas(1920, 1160);
+    const scenario = getScenarioById(COASTAL_SCENARIO_ID);
+    renderSceneToCanvas(desktop.canvas, scenario.evaluate(5450), getThemeById("tokyo-night"));
+    for (const label of ["Send", "HARNESSES", "Keep awake", "Open App"]) {
+      assert.ok(desktop.texts.includes(label), label);
+    }
+    assert.ok(!desktop.texts.some(text => ["ACCOUNTS", "Open Vapor", "Activity"].includes(text)));
+  });
+
   it("repaints a paused frame on artwork arrival and detaches failed or obsolete image listeners", t => {
     const assets = new Map<string, DeferredImage>();
     class DeferredImage extends EventTarget {
@@ -310,12 +330,16 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
     }
 
     const verify = COASTAL_STEPS[2];
+    const background = assets.get("ios-wallpaper.webp")!;
+    background.complete = false;
+    background.naturalWidth = 0;
     const releaseSwitch = paintCoastalPhone(rec.canvas, verify, 0, onPaint, 11500);
-    const verifyScreen = assets.get("ios-verify.webp")!;
+    assert.ok(![...assets.keys()].some(name => /^ios-(?:verify|resume|teach|done)\.webp$/.test(name)));
+
     const wordmark = assets.get("authenticator-wordmark.webp")!;
     const authIcon = assets.get("authenticator-icon.webp")!;
     const initial = paints;
-    verifyScreen.settle(false);
+    background.settle(false);
     assert.equal(paints, initial, "A failed bitmap already has a drawn fallback");
     // A different visible image can load after the error, while the failed one
     // keeps the frame's fallback status.

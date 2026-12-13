@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { FACETS, matchingWorkflows, WORKFLOWS, workflowPath } from "./system-nav";
+import { WORK } from "./work";
 
 // Only checked-in labels enter the page. A GET form works with or without JavaScript.
 export function workflowCatalogHtml(query: URLSearchParams): string {
@@ -22,7 +23,7 @@ export function applyWorkflowFilters(html: string, query: URLSearchParams): stri
   return html.replace(/<!--workflow-catalog-->[\s\S]*?<!--\/workflow-catalog-->/, () => workflowCatalogHtml(query));
 }
 
-export const workflowIntro = "# Workflows\n\nBrowse repeatable jobs for your agents. Open a workflow to inspect its steps, prerequisites and recorded evidence.";
+export const workflowIntro = `# Workflows\n\n${WORK.workflow} Open a Workflow to inspect its steps, prerequisites, and recorded evidence.`;
 
 export function workflowCatalogMarkdown(query: URLSearchParams): string {
   const matches = matchingWorkflows(query);

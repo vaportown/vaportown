@@ -4,7 +4,7 @@
 import { Link } from "@tanstack/react-router";
 import { Kbd, NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
-import { DOWNLOAD, HOST_FIRST_RUN, INSTALL } from "../data/product";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, DOWNLOAD, INSTALL, MAC_HOST_SETUP } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 import "../styles/download.css";
 
@@ -14,7 +14,7 @@ const OPTIONS = [
   {
     target: "mac",
     title: "Mac app and CLI",
-    cmd: INSTALL.mac,
+    cmd: MAC_HOST_SETUP,
     body: (
       <>
         Vapor.app (with its <Kbd keys="cmd+o" platform="mac" /> window and Vapor Browser), <code>vapor</code>{" "}
@@ -35,29 +35,29 @@ const OPTIONS = [
   {
     target: "cli",
     title: "CLI only",
-    cmd: INSTALL.cli,
+    cmd: CLI_HOST_SETUP,
     body: (
       <>
         <code>vapor</code> and <code>vapord</code> in ~/.local/bin, for Apple
-        silicon Macs and Linux on x86_64 or ARM64.
+        silicon Macs and Linux on x86_64 or ARM64. The Linux service requires a systemd user session.
       </>
     ),
   },
   {
     target: "browser",
     title: "Vapor Browser",
-    cmd: INSTALL.browser,
+    cmd: BROWSER_SETUP,
     body: (
       <>
-        The agent browser on its own, for Apple silicon Macs on macOS 14 or
-        later. Vapor.app includes it. Install it separately to launch
-        it from Applications or connect to it over the CLI and MCP.
+        Vapor.app includes Vapor Browser. These commands install the standalone
+        app and start its background service on Apple silicon Macs with macOS 14
+        or later. {BROWSER_INSTALL_NOTE}
       </>
     ),
   },
   {
     target: "cargo",
-    title: "From source",
+    title: "Build from source",
     cmd: INSTALL.cargo,
     body: (
       <>
@@ -95,11 +95,11 @@ export function DownloadPage() {
           ))}
         </div>
 
-        <h2 className="install-subhead">Then</h2>
+        <h2 className="install-subhead">After installation</h2>
         <div className="install-list">
           <article className="install-row">
             <div className="install-copy">
-              <h3>Start Vapor and import sign-ins</h3>
+              <h3>Check your setup</h3>
               <p>
                 Sign in to an agent first. On Linux without a systemd user session,
                 run <code>vapord --state ~/.config/vapor/pool.json</code> in another
@@ -116,7 +116,7 @@ export function DownloadPage() {
               </p>
             </div>
             <CodeBlock
-              code={HOST_FIRST_RUN}
+              code="vapor doctor"
               lang="bash"
               className="install-cmd"
               copyEventTarget="start"

@@ -66,11 +66,11 @@ export function MissionPreview() {
       <div className="panel-inner">
         <div className="eyebrow-quiet">Missions</div>
         <div className="section-head">
-          <h2 id="mission-intro" className="section-title">Give a project continuing attention</h2>
+          <h2 id="mission-intro" className="section-title">Keep a guide in step with each sound pack</h2>
           <p className="section-lead">
-            Write a brief and give it a fuel allowance. Each time the agent works,
-            it leaves a result and a reason to return. You can change the brief,
-            pause the work, or end the Mission.
+            One session tests the exercise. A question in Forum brings the musician’s
+            answer into the next session. Try the example to see when the Mission can
+            continue. It uses sample fuel.
           </p>
         </div>
         <div className="mission-example" role="region" aria-label="Mission example">
@@ -98,14 +98,14 @@ export function MissionPreview() {
             </div>
             <div className="mission-actions">
               <button className="btn" type="button" ref={primary} onClick={() => setStep(pass.advanceTo)}>
-                {pass.action} <span aria-hidden="true">→</span>
+                {pass.action}
               </button>
               {step === "waiting" && (
                 <button className="btn mission-grant" type="button" onClick={() => {
                   primary.current?.focus();
                   setStep("granted");
                 }}>
-                  Grant 300 fuel now
+                  Grant 300 fuel
                 </button>
               )}
             </div>

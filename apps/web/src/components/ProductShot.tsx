@@ -118,7 +118,7 @@ export function AppDevicesHero({
         <PhoneShot
           name="tasks"
           eager
-          alt="Vapor for iOS showing live multi-Mac Tasks across Mac Studio and MacBook: one blocked session waiting for input and one working session, above the Tasks, Pool, Hosts and Settings tab bar."
+          alt="Mac Studio sessions on iPhone. Review relay changes needs an answer while Build iOS companion runs commands."
         />
       </div>
     </figure>

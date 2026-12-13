@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { BrowserShot, FeatureRow, PanelShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { BROWSER, BROWSER_COMMANDS, INSTALL, LOCAL_BIN_PATH, REPOS } from "../data/product";
+import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, REPOS } from "../data/product";
 import { trackEvent } from "../lib/analytics";
 
 const BrowserHandoffDemo = lazy(() => import("../components/BrowserHandoffDemo"));
@@ -114,7 +114,7 @@ export function BrowserPage() {
                         copyEventTarget="browser_signin"
                         commands={[
                           "vapor-browser login work https://console.example.com --message \"Sign in to the work console\"",
-                          "# a window opens; sign in; click Return to agent",
+                          "# Sign in and choose Return to agent.",
                         ]}
                       />
                     ),
@@ -160,7 +160,7 @@ export function BrowserPage() {
               <BrowserHandoffDemo />
             </Suspense>
             <p className="ps-note">
-              Step through a sample sign-in on Fernhill, enter the verification
+              Step through a sample sign-in on Fernhill, verify the example
               code, and return control to the agent.{" "}
               <a href="#teach">Record and replay a workflow below.</a>
             </p>
@@ -173,14 +173,14 @@ export function BrowserPage() {
           <div className="eyebrow-quiet">Workflow teaching</div>
           <div className="section-head">
             <h2 className="section-title">
-              Demonstrate a workflow once and replay it anywhere
+              Record a workflow and review its replay
             </h2>
             <p className="section-lead">
               Run <code>vapor-browser teach &lt;tabId&gt; --as &lt;name&gt;</code>{" "}
-              to record a console sequence as a verified capability. Agents
-              inspect saved workflows via <code>capabilities &lt;tabId&gt;</code>{" "}
-              and execute them with <code>run &lt;tabId&gt; &lt;name&gt;</code>.
-              Try recording Staging deployment #184 below.
+              in a persistent profile. Choose <strong>Start teaching</strong> and
+              open deployment #184 in Staging. Choose <strong>Return to agent</strong>{" "}
+              to save or <strong>Cancel</strong> to discard. On replay, review each
+              step and click the indicated control.
             </p>
           </div>
           <Suspense fallback={<p>Loading the example workspace…</p>}><WorkflowDemo /></Suspense>
@@ -232,10 +232,9 @@ export function BrowserPage() {
               Persist named profiles and browse standalone
             </h2>
             <p className="section-lead">
-              Sign in once per named profile so concurrent agents share cookies
-              without profile-lock errors, while opening Vapor Browser from
-              Applications gives you a separate desktop browser in its own
-              isolated macOS data store (WKWebsiteDataStore).
+              Open Vapor Browser from Applications to see your browsing history.
+              Choose a request under <strong>Needs you</strong> to finish a step
+              in the agent’s tab. Your desktop browser has separate site storage.
             </p>
           </div>
 
@@ -276,16 +275,17 @@ export function BrowserPage() {
             }
           >
             <p>
-              Agents never handle your passwords, one-time codes, or CAPTCHAs.
-              Running <code>show --wait</code> brings the tab forward with a
-              one-line status banner. Complete the prompt and click{" "}
-              <strong>Return to agent</strong> or <strong>Cancel</strong> to
-              return a structured status.{" "}
+              Run <code>vapor-browser show tab_1 --wait</code> with your tab ID.
+              Complete the step and choose <strong>Return to agent</strong>.
+              Choose <strong>Cancel</strong> to hide the window and tell the agent
+              you stopped.{" "}
               <a href="/product/browser-two-factor.webp">View the native two-factor handoff.</a>
             </p>
             <p>
-              The tab remains open after you return control so you can watch
-              subsequent agent actions live.
+              If the site sends you a sign-in link, choose <strong>Open link</strong>{" "}
+              to paste it in the same profile. If a security key or passkey fails,
+              you may see <strong>Open externally</strong>. It opens the page in
+              another browser with a separate sign-in.
             </p>
           </FeatureRow>
 
@@ -299,9 +299,8 @@ export function BrowserPage() {
             }
           >
             <p>
-              Agent profiles hold only the staging apps and dashboards you sign
-              in to there, keeping personal mail, banking, and password managers
-              out of reach.
+              Agents using one profile share its sign-ins. Give separate profiles
+              to agents that need access to different sites or accounts.
             </p>
             <ul>
               <li>
@@ -314,8 +313,8 @@ export function BrowserPage() {
                 Origin, Sec-Fetch-Site, and Host header checks.
               </li>
               <li>
-                Inspect or close active tabs from Vapor.app; idle tabs close
-                automatically after 30 minutes.
+                Inspect or close tabs from Vapor for Mac. Hidden tabs expire
+                after 30 idle minutes by default. Tabs waiting for you stay open.
               </li>
             </ul>
           </FeatureRow>
@@ -362,11 +361,11 @@ export function BrowserPage() {
             </table>
           </div>
           <p className="ps-note">
-            Known engine limits: Vapor Browser uses macOS WebKit (WKWebView), so Chromium-only sites, Chrome extensions,
-            physical USB/NFC security keys (WebAuthn) on sites without a
-            six-digit code fallback, and Google sign-ins that block embedded web
-            views are unsupported. Linux hosts can connect to a Mac daemon over
-            an SSH tunnel with <code>--auth-token-file</code>.
+            Agent tabs can use a passkey saved to their profile or a passkey on your
+            phone. They cannot use iCloud Keychain or a hardware security key directly.{" "}
+            <Link to="/docs/$slug" params={{ slug: "vapor-browser" }} hash="limits" className="sl-link">
+              Check how passkeys work before saving one.
+            </Link>
           </p>
         </div>
       </section>
@@ -461,23 +460,22 @@ export function BrowserPage() {
               Run bundled inside Vapor.app or install standalone
             </h2>
             <p className="section-lead">
-              Vapor for Mac includes Vapor Browser out of the box. Install it
-              standalone to launch it from Applications or connect any CLI or
-              MCP client directly.
+              Vapor for Mac includes Vapor Browser. These commands install the
+              standalone app in <code>~/Applications</code>, start its background
+              service, and check its status. {BROWSER_INSTALL_NOTE}
             </p>
           </div>
 
           <TerminalFrame
             title="Apple silicon, macOS 14+"
             copyEventTarget="browser"
-            commands={[
-              INSTALL.browser,
-              LOCAL_BIN_PATH,
-              "vapor-browser service install   # run daemon in the background",
-              "vapor-browser login work https://your-site.example",
-            ]}
+            commands={BROWSER_SETUP.split("\n")}
           />
 
+          <p className="section-lead" style={{ marginTop: 24 }}>
+            Run the command for your client and add the printed MCP snippet
+            to the configuration file it names.
+          </p>
           <div className="doc-table-wrap" style={{ marginTop: 24 }}>
             <table className="doc-table cmp-table">
               <thead>

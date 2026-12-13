@@ -11,7 +11,8 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { HANDOFF_SUMMARY, INSTALL, HOME, ROTATION_CHECK, LOCAL_BIN_PATH } from "../data/product";
+import { CLI_HOST_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_HOST_SETUP, ROTATION_CHECK } from "../data/product";
+import { WORK } from "../data/work";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
@@ -71,7 +72,7 @@ const PIECES = [
   },
   {
     name: "Vapor Studio",
-    what: "Trace usage with Trail, play a score in Vapor Music, or find the decisions you kept in Forum.",
+    what: "Trace usage with Trail, play a score in Vapor Music, or explore a sample Forum thread.",
     needs: "Tools for music, usage, and shared project work",
     to: "/studio" as const,
     cta: "Open Vapor Studio",
@@ -126,48 +127,20 @@ export function HomePage() {
                     label: "Mac app + CLI",
                     content: (
                       <TerminalFrame
-                        title="Apple silicon, macOS 14+"
+                        title="New host on Apple silicon, macOS 14+"
                         copyEventTarget="mac"
-                        commands={[
-                          INSTALL.mac,
-                          LOCAL_BIN_PATH,
-                          "vapor daemon install",
-                          "vapor harness import",
-                        ]}
+                        commands={MAC_HOST_SETUP.split("\n")}
                       />
                     ),
                   },
                   {
-                    id: "cli-macos",
-                    label: "CLI (macOS)",
+                    id: "cli",
+                    label: "CLI only",
                     content: (
                       <TerminalFrame
-                        title="macOS (Apple silicon)"
-                        copyEventTarget="cli-macos"
-                        commands={[
-                          INSTALL.cli,
-                          LOCAL_BIN_PATH,
-                          "vapor daemon install",
-                          "vapor harness import",
-                          "vapor claude",
-                        ]}
-                      />
-                    ),
-                  },
-                  {
-                    id: "cli-linux",
-                    label: "CLI (Linux)",
-                    content: (
-                      <TerminalFrame
-                        title="Linux x86_64 and ARM64"
-                        copyEventTarget="cli-linux"
-                        commands={[
-                          INSTALL.cli,
-                          LOCAL_BIN_PATH,
-                          "nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &",
-                          "vapor harness import",
-                          "vapor claude",
-                        ]}
+                        title="New host on macOS or Linux with systemd"
+                        copyEventTarget="cli"
+                        commands={CLI_HOST_SETUP.split("\n")}
                       />
                     ),
                   },
@@ -200,49 +173,36 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="panel t-paper" id="field">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">The Field</div>
-          <div className="section-head">
-            <h2 className="section-title">One body of work for you and your agents</h2>
-            <p className="section-lead">
-              We think the computer of the future is the union of human and
-              machine intelligence, and we call that union &ldquo;vapor&rdquo;. You and the
-              agents that work for you share what you know and what you do, and
-              both of you should be able to browse all of it. That body of
-              knowledge and work is your Field. Today Vapor keeps each session
-              it dispatches, each Mission, and each Forum thread with its
-              questions and kept decisions. You read them in Vapor for Mac and{" "}
-              <code>vapor tui</code>. Your agents list sessions and Missions with
-              the <code>vapor</code> command and search sessions and Forum
-              threads with <code>vapor search</code>. That loop carries
-              J. C. R. Licklider&rsquo;s 1960 partnership and Vannevar
-              Bush&rsquo;s associative trails onto personal hardware you own.
-            </p>
-          </div>
-          <div className="cta-row">
-            <Link to="/vision" className="btn btn-primary">
-              <span>Read the manifesto</span>
-              <NerdGlyph name="arrowRight" size="sm" />
-            </Link>
-            <Link to="/buildlog" className="btn">
-              <span>Inspect the velocity buildlog</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <section className="panel t-light" id="mission-introduction">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Missions</div>
           <div className="section-head">
-            <h2 className="section-title">Some projects need a second visit</h2>
+            <h2 className="section-title">Start with one prompt</h2>
             <p className="section-lead">
-              A Mission keeps a brief across sessions. Give it an allowance and a reason to come back.
-              A new sound pack can change a musician’s guide. A single answer can unblock its next revision.
+              {WORK.mission} Ask an agent to check the first exercise in a synth guide.
+              Give it a reason to come back when the next sound pack arrives.
             </p>
           </div>
           <Link to="/app" hash="missions" className="btn">Walk through a Mission →</Link>
+        </div>
+      </section>
+
+      <section className="panel t-paper" id="field">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">The Field</div>
+          <div className="section-head">
+            <h2 className="section-title">Find the decision behind the work</h2>
+            <p className="section-lead">
+              {WORK.field} When the musician chooses Lantern, keep the answer in the
+              project thread. Find it in Forum on your Mac or run{" "}
+              <code>vapor search Lantern</code> on the host.
+            </p>
+          </div>
+          <div className="cta-row">
+            <Link to="/forum" className="btn btn-primary">See a project discussion</Link>
+            <Link to="/vision" className="sl-link">Read the manifesto</Link>
+            <Link to="/buildlog" className="sl-link">Inspect the velocity buildlog</Link>
+          </div>
         </div>
       </section>
 
@@ -296,15 +256,13 @@ export function HomePage() {
                 bar and Dock badge counts.
               </li>
               <li>
-                Press <Kbd keys="cmd+o" platform="mac" /> (or Option-click the menu bar icon) for
-                the full Vapor window with <Kbd>J</Kbd>/<Kbd>K</Kbd> list navigation,{" "}
-                <Kbd keys="cmd+k" platform="mac" /> filtering,{" "}
-                <Kbd keys="cmd+r" platform="mac" /> inline renaming, and{" "}
-                <Kbd keys="cmd+n" platform="mac" /> task creation.
+                From the menu bar panel, press <Kbd keys="cmd+o" platform="mac" /> to
+                open the full window. Press <Kbd keys="cmd+k" platform="mac" /> to filter
+                sessions or <Kbd keys="cmd+n" platform="mac" /> to start a new one.
               </li>
               <li>
-                Paste or drop files and images to attach their paths, or click
-                any session to focus its Rex pane.
+                Click a session in the menu bar panel to open it in Vapor.
+                If the session has a Rex pane, Option-click to open it in Rex.
               </li>
               <li>
                 Run the same dispatch from a shell:{" "}
@@ -324,10 +282,9 @@ export function HomePage() {
             }
           >
             <p>
-              Every row shows 5-hour and weekly usage, remaining reset
-              countdowns when a harness reaches its limit, and active session counts.
-              The local <code>vapord</code> service queries Claude Code, Codex,
-              and Antigravity directly instead of guessing from prompt length.
+              Each harness shows the usage windows its provider reports, active
+              sessions, and a countdown when it reaches a limit. The local{" "}
+              <code>vapord</code> service checks Claude Code, Codex, and Antigravity.
             </p>
             <ul>
               <li>
@@ -407,7 +364,7 @@ export function HomePage() {
           <div className="eyebrow-quiet">Earned resets</div>
           <div className="section-head">
             <h2 className="section-title">
-              Claim banked quota resets before switching accounts
+              Claim a quota reset before switching harnesses
             </h2>
             <p className="section-lead">
               Vapor claims banked Codex resets automatically and redeems
@@ -433,18 +390,17 @@ export function HomePage() {
             <article className="col-card">
               <h3>Codex: automatic redemption</h3>
               <p>
-                When a Codex account hits its quota with a reset banked, Vapor
-                redeems it immediately so the active session continues on the
-                same account.
+                When a Codex session hits a limit, Vapor can redeem one banked
+                reset automatically for that window. The session can continue
+                on the same harness.
               </p>
             </article>
             <article className="col-card">
               <h3>Claude: one-click helper</h3>
               <p>
-                Claude&apos;s reset button lives on claude.ai. At 98% weekly
-                usage with over 24h left, Vapor shows{" "}
-                <strong>Claim Reset</strong> and clicks the button inside a
-                dedicated sign-in window kept apart from your personal browser.
+                With the optional Claude reset helper, sign in to claude.ai from
+                the harness menu. When a reset is available, choose{" "}
+                <strong>Claim Reset</strong> to redeem it.
               </p>
             </article>
             <article className="col-card">

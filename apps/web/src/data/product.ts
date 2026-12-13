@@ -28,6 +28,17 @@ vapor daemon status
 vapor harness import
 vapor harness status`;
 
+// claim[cli.commands]
+export const CLI_HOST_SETUP = `${INSTALL.cli}
+${HOST_FIRST_RUN}`;
+
+// claim[browser.install]
+export const BROWSER_SETUP = `${INSTALL.browser}
+${LOCAL_BIN_PATH}
+vapor-browser service install
+vapor-browser health`;
+export const BROWSER_INSTALL_NOTE = "The installer adds rules for the coding agents it finds. To skip those changes, end the first command with | sh -s -- --no-agent-rules.";
+
 // claim[trail.commands]
 export const TRAIL_CHECK = `vapor trail --version
 vapor trail sync
@@ -53,12 +64,12 @@ export const REPOS = {
 // claim[browser.commands]
 export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page, hand a sign-in back to the person, and replay a workflow by name.";
 
-export const CUMULUS_VERSION = "0.2.0";
+export const CUMULUS_VERSION = "0.3.0";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]
 export const CUMULUS_RELEASE = `${REPOS.cumulus}/releases/tag/v${CUMULUS_VERSION}`;
-export const VLINT_VERSION = "0.8.0";
+export const VLINT_VERSION = "0.9.0";
 export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}/vaportown-vlint-${VLINT_VERSION}.tgz`;
 
 export const HANDOFF_DESCRIPTION = "See what happens at a Claude Code or Codex usage limit, which messages can reach the next session, and when Vapor stays on the original harness.";
@@ -85,7 +96,7 @@ export const BROWSER = {
 
 export const DOWNLOAD = {
   title: "Install Vapor and import your sign-ins",
-  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. The CLI includes Vapor Trail for measuring session usage.",
+  summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. Both include Vapor Trail for measuring session usage. If Vapor is installed, keep its service and update through your original installer.",
 } as const;
 
 // claim[trail.commands]

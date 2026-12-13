@@ -243,7 +243,7 @@ export function suiteLlmsSection(origin: string): string {
     `- [Vapor Suite Overview](${base}/index.md): Choose a subscription for each session and hand off Claude Code or Codex work when a limit interrupts it.`,
     `- [Vapor CLI](${base}/harness.md): Run coding agents in your terminal. Track reviews across 10 forge families and check which ones support automatic merging.`,
     `- [Vapor for Mac and iOS](${base}/app.md): Dispatch work to Rex from the Mac menu bar. With the iOS companion and Vapor Pro, answer questions from your paired phone.`,
-    `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
+    `- [Vapor Forum](${base}/forum.md): Read project threads in your Field, answer a question on Mac, and keep a decision for the next session.`,
     `- [Vapor Browser](${base}/browser.md): Use a named WebKit profile on macOS. Take over the tab to sign in and return it to your agent.`,
     `- [Developer tools](${base}/developers.md): Check documentation, requirements, and web UI changes.`,
     `- [Cumulus](${base}/cumulus.md): Trace source changes to passages in your documentation.`,

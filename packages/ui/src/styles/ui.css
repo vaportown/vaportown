@@ -735,11 +735,31 @@
   color: var(--ink-light);
   border-left: 1px solid var(--rule-on-dark);
   font-family: var(--font-mono);
-  overflow-y: auto;
+  overflow: hidden;
   outline: none;
 }
 
+/* Keep Close reachable while the destinations scroll behind the filter. */
+.ui-drawer-dialog {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ui-drawer-dialog > .ui-shortcuts-head {
+  padding-block: 7px;
+}
+
+.ui-drawer-dialog .ui-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .ui-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   display: flex;
   flex-direction: column;

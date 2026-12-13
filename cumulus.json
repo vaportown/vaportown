@@ -11,6 +11,82 @@
     "README.md"
   ],
   "claims": {
+    "work.missions": {
+      "statement": "A Mission can start with one prompt. Sessions carry its conversations, a trail records one session, and a Workflow describes a reusable procedure.",
+      "review": "Compare the Mission example, getting started page, Markdown guide, and static homepage with the glossary. Keep the one-session path available. Preserve the setup commands for the named release.",
+      "sources": [
+        {
+          "repository": "spec",
+          "path": "glossary.md",
+          "contains": "A unit of work with one or more sessions."
+        },
+        {
+          "repository": "spec",
+          "path": "glossary.md",
+          "contains": "A reusable procedure a mission can follow."
+        },
+        {
+          "repository": "spec",
+          "path": "glossary.md",
+          "contains": "One conversation with a harness."
+        },
+        {
+          "repository": "spec",
+          "path": "glossary.md",
+          "contains": "The portable record of a session, independent of any harness."
+        },
+        {
+          "repository": "spec",
+          "path": "behaviour/missions-and-sessions.md",
+          "contains": "spec[mission.ephemeral.looks-like-session]"
+        }
+      ],
+      "mentions": [
+        "A Mission is a unit of work",
+        "A Workflow is a reusable procedure",
+        "A session is one conversation",
+        "portable record of that conversation",
+        "standing brief",
+        "one prompt and continue",
+        "each new sound pack"
+      ],
+      "terms": [
+        "A Mission is a unit of work",
+        "A Workflow is a reusable procedure"
+      ]
+    },
+    "work.field": {
+      "statement": "Forum presents project discussions in the Field. Reusing a view or procedure and sharing the records it reads are separate decisions.",
+      "review": "Check which records and actions the released host supports. Separate project answers from published examples. Identify designs for future sharing as proposals.",
+      "sources": [
+        {
+          "repository": "spec",
+          "path": "glossary.md",
+          "contains": "The knowledge and work that a person and the agents that work for them share"
+        },
+        {
+          "repository": "spec",
+          "path": "glossary.md",
+          "contains": "A reusable interface to the Field."
+        },
+        {
+          "repository": "spec",
+          "path": "decisions/1310-work-views-and-reusable-definitions.md"
+        }
+      ],
+      "mentions": [
+        "discussion view in your Field",
+        "knowledge you share with your agents",
+        "A Field view",
+        "project thread",
+        "An app is a reusable interface",
+        "sharing apps and Workflows"
+      ],
+      "terms": [
+        "discussion view in your Field",
+        "A Field view"
+      ]
+    },
     "tools.cumulus": {
       "statement": "Cumulus finds passages affected by a source change.",
       "review": "Run cumulus demo and compare both guides with the rendered example. Edit the color alone to confirm that the /os selector ignores it.",
@@ -233,7 +309,7 @@
           "quote": "macOS (Apple silicon) and Linux (x86_64, ARM64)"
         },
         {
-          "path": "apps/web/src/routes/HomePage.tsx",
+          "path": "apps/web/src/routes/HarnessPage.tsx",
           "quote": "Linux x86_64 and ARM64"
         },
         {
@@ -449,7 +525,7 @@
         {
           "path": "apps/web/src/data/browser-archive.json",
           "pointer": "/unpackedBytes",
-          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.9.0/VaporBrowser-0.9.0-macos.zip"
+          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.9.1/VaporBrowser-0.9.1-macos.zip"
         },
         {
           "repository": "browser",

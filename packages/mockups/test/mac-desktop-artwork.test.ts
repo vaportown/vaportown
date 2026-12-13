@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasMacArtwork, macArtworkRevision, paintMacDesktop, paintPanelStrip, preloadMacArtwork } from "../src/webgl/mac-desktop-artwork.ts";
+import { hasMacArtwork, macArtworkRevision, paintMacDesktop, preloadMacArtwork } from "../src/webgl/mac-desktop-artwork.ts";
 
 test("a paused desktop can refresh its exact appearance when shared artwork loads", async t => {
   const images = new Map<string, FixtureImage>();
@@ -30,11 +30,9 @@ test("a paused desktop can refresh its exact appearance when shared artwork load
   wallpaper.onload!();
   assert.equal(macArtworkRevision("dark"), 1);
   images.get("dock-icons.webp")!.onload!();
-  assert.equal(hasMacArtwork("dark", false), true);
-  assert.equal(hasMacArtwork("dark", true), false);
-  images.get("vapor-panel-controls.webp")!.onload!();
+  assert.equal(images.has("vapor-panel-controls.webp"), false, "The animated prompt and controls share one renderer.");
   await Promise.all([first, second]);
-  assert.equal(hasMacArtwork("dark", true), true);
+  assert.equal(hasMacArtwork("dark"), true);
 
   const draws: Array<Parameters<CanvasRenderingContext2D["drawImage"]>> = [];
   const ctx = new Proxy({}, {
@@ -43,12 +41,10 @@ test("a paused desktop can refresh its exact appearance when shared artwork load
   paintMacDesktop(ctx, 320, 320, "dark");
   assert.deepEqual(draws[0], [wallpaper, 285, 0, 870, 870, 0, 0, 320, 320], "Square surface crops the wallpaper center");
   assert.deepEqual(draws.slice(1).map(args => args[1]), [0, 96, 192, 288, 384, 480, 576, 672, 768]);
-  assert.equal(paintPanelStrip(ctx, "footer", 0, 20, 216), true);
-  assert.deepEqual(draws.at(-1)?.slice(1), [0, 54, 432, 54, 0, 6.5, 216, 27]);
 
   const light = preloadMacArtwork("light");
   images.get("tahoe-light.webp")!.onerror!();
   await light;
-  assert.equal(hasMacArtwork("light", false), false, "A failed wallpaper leaves that appearance in fallback");
-  assert.equal(hasMacArtwork("dark", true), true);
+  assert.equal(hasMacArtwork("light"), false, "A failed wallpaper leaves that appearance in fallback");
+  assert.equal(hasMacArtwork("dark"), true);
 });
