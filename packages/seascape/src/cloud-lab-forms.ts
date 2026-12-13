@@ -30,13 +30,13 @@ export const CLOUD_LAB_PRESETS: Record<CloudLabPresetId, CloudLabFormSpec> = {
   cumulus: {
     kind: 0,
     label: "Cumulus",
-    span: [11.6, 7.5, 11.6],
-    center: 2.0,
-    extinction: 34,
-    erosion: 1.44,
-    density: 1.0,
-    eyeY: 0.52,
-    eyeZ: -10.4,
+    span: [22.0, 8.2, 16.0],
+    center: 2.35,
+    extinction: 13.5,
+    erosion: 1.48,
+    density: 0.92,
+    eyeY: 0.62,
+    eyeZ: -12.8,
     shear: 0.36,
     lift: 0.55,
     swirl: 0.32,
@@ -44,11 +44,11 @@ export const CLOUD_LAB_PRESETS: Record<CloudLabPresetId, CloudLabFormSpec> = {
   stratocumulus: {
     kind: 5,
     label: "Marine Deck",
-    span: [21.0, 6.0, 21.0],
-    center: 3.0,
-    extinction: 22,
-    erosion: 1.36,
-    density: 0.98,
+    span: [22.0, 6.4, 22.0],
+    center: 3.1,
+    extinction: 10.5,
+    erosion: 1.42,
+    density: 0.9,
     eyeY: 0.35,
     eyeZ: 0.0,
     shear: 0.42,
@@ -104,31 +104,46 @@ export function buildCloudScaffold(
   let blanket = false;
 
   if (preset === "cumulus") {
-    blend = 0.71;
-    // Sculptural towering cumulus with central dry-air entrained clefts for god rays
-    add(0.05, 1.35, -0.05, 3.1, 1.35, 2.35);
-    add(-1.75, 1.12, 0.28, 2.15, 1.05, 1.82);
-    add(1.95, 1.05, -0.15, 2.25, 1.0, 1.85);
-    add(-3.15, 0.85, 0.42, 1.48, 0.72, 1.25);
-    add(3.35, 0.82, 0.12, 1.55, 0.68, 1.22);
-    add(-0.62, 2.68, 0.14, 1.92, 1.65, 1.68);
-    add(0.95, 2.45, -0.22, 1.72, 1.48, 1.52);
-    add(-0.18, 3.68, 0.05, 1.42, 1.35, 1.28);
-    add(1.42, 3.05, -0.08, 1.15, 1.08, 1.02);
-    add(-1.95, 2.02, 0.35, 1.28, 1.02, 1.18);
-    add(2.45, 1.78, -0.25, 1.25, 0.92, 1.12);
-    for (let i = 0; i < 16; i++) {
+    blend = 0.68;
+    // Multi-cloud coastal skyscape:
+    // 1. Left-center hero cumulus (tucked in front of the setting sun with open glowing clefts)
+    add(-0.65, 1.75, 0.15, 2.65, 1.18, 1.95);
+    add(-2.15, 1.48, 0.45, 1.85, 0.92, 1.55);
+    add(1.15, 1.52, -0.25, 1.95, 0.88, 1.6);
+    add(-1.15, 2.88, 0.2, 1.58, 1.28, 1.38);
+    add(0.42, 2.65, -0.18, 1.42, 1.18, 1.25);
+    add(-0.35, 3.62, 0.08, 1.12, 1.02, 1.02);
+
+    // 2. Far-left coastal trade cumulus flanking the horizon
+    add(-6.8, 1.35, 1.8, 2.35, 0.95, 1.85);
+    add(-7.6, 2.18, 1.6, 1.45, 0.92, 1.25);
+    add(-5.2, 1.12, 2.1, 1.42, 0.65, 1.2);
+
+    // 3. Right-horizon cumulus cluster balancing the open ocean sky (warm golden sidelight)
+    add(6.6, 1.55, 1.2, 2.75, 1.1, 2.05);
+    add(5.3, 2.42, 1.0, 1.65, 1.12, 1.42);
+    add(7.9, 2.15, 1.4, 1.55, 0.98, 1.35);
+    add(4.1, 1.22, 1.55, 1.38, 0.64, 1.18);
+
+    // 4. High airy trade-wind puffs & wispy cloudlets bridging across the sky
+    add(2.85, 3.25, -1.6, 1.35, 0.58, 1.15);
+    add(-3.95, 3.05, -1.2, 1.42, 0.62, 1.18);
+    add(8.8, 3.1, -0.6, 1.32, 0.62, 1.1);
+    for (let i = 0; i < 14; i++) {
+      const cluster = i % 3;
+      const baseX = cluster === 0 ? -0.4 : cluster === 1 ? 6.5 : -6.6;
+      const baseZ = cluster === 0 ? 0.0 : 1.4;
       const a = rand() * Math.PI * 2;
-      const rad = 0.6 + rand() * 2.55;
-      const h = 0.85 + rand() * 2.45 * Math.max(0.25, 1 - rad / 3.8);
-      const r = 0.68 + rand() * 0.85;
+      const rad = 0.5 + rand() * 2.4;
+      const h = 1.05 + rand() * 2.15 * Math.max(0.3, 1 - rad / 3.6);
+      const r = 0.58 + rand() * 0.72;
       add(
-        Math.cos(a) * rad,
+        baseX + Math.cos(a) * rad,
         h,
-        Math.sin(a) * rad * 0.72,
-        r * (1.05 + rand() * 0.35),
-        r * (0.78 + rand() * 0.36),
-        r * (0.95 + rand() * 0.3),
+        baseZ + Math.sin(a) * rad * 0.68,
+        r * (1.1 + rand() * 0.35),
+        r * (0.68 + rand() * 0.32),
+        r * (0.95 + rand() * 0.28),
       );
     }
   } else {

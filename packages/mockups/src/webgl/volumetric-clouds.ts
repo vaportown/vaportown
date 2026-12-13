@@ -58,13 +58,13 @@ export const CLOUD_PRESETS: Record<CloudPresetId, CloudFormSpec> = {
   cumulus: {
     kind: 0,
     label: "Cumulus",
-    span: [11.6, 7.5, 11.6],
-    center: 2.0,
-    extinction: 34,
-    erosion: 1.44,
-    density: 1.0,
-    eyeY: 0.58,
-    eyeZ: -9.8,
+    span: [22.0, 8.2, 16.0],
+    center: 2.35,
+    extinction: 13.5,
+    erosion: 1.48,
+    density: 0.92,
+    eyeY: 0.62,
+    eyeZ: -12.8,
     shear: 0.36,
     lift: 0.55,
     swirl: 0.32,
@@ -72,11 +72,11 @@ export const CLOUD_PRESETS: Record<CloudPresetId, CloudFormSpec> = {
   stratocumulus: {
     kind: 5,
     label: "Marine Deck",
-    span: [21.0, 6.0, 21.0],
-    center: 3.0,
-    extinction: 22,
-    erosion: 1.36,
-    density: 0.98,
+    span: [22.0, 6.4, 22.0],
+    center: 3.1,
+    extinction: 10.5,
+    erosion: 1.42,
+    density: 0.9,
     eyeY: 0.35,
     eyeZ: 0.0,
     shear: 0.42,
@@ -223,6 +223,16 @@ export function buildCloudScaffold(
       [1.51, 1.5, -0.44, 1.06, 1.11, 0.96, 17],
       [2.3, 1.0, 0.3, 0.88, 0.89, 0.72, 14],
       [3.1, 0.6, 0.25, 0.62, 0.48, 0.57, 8],
+      // Far-left coastal trade cumulus flanking the horizon
+      [-6.8, 1.35, 1.8, 1.85, 0.92, 1.45, 12],
+      [-7.6, 2.15, 1.6, 1.25, 0.88, 1.15, 10],
+      // Right-horizon cumulus cluster balancing the open ocean sky
+      [6.4, 1.55, 1.2, 2.15, 1.05, 1.65, 14],
+      [5.2, 2.38, 1.0, 1.42, 1.08, 1.25, 12],
+      [7.8, 2.05, 1.4, 1.35, 0.92, 1.18, 10],
+      // High airy cloudlets bridging across the sky
+      [3.2, 3.15, -1.4, 1.15, 0.55, 0.98, 7],
+      [-4.1, 2.95, -1.1, 1.22, 0.58, 1.02, 7],
     ];
     for (const [x, y, z, r, h, d, n] of towers) {
       const s = 1 + jitter(0.135);
@@ -384,7 +394,7 @@ float sat(float v) { return clamp(v, 0.0, 1.0); }
 vec4 noise3(vec3 p) { return textureLod(cells, p + offset, 0.0); }
 vec3 coord(vec3 p) { return (p - origin) / span + 0.5; }
 vec3 world(vec3 uv) { return (uv - 0.5) * span + origin; }
-float mask(float d) { return smoothstep(-0.018, 0.181, d); }
+float mask(float d) { return smoothstep(-0.045, 0.25, d); }
 float cell(vec4 a) { return dot(a.gba, vec3(0.64, 0.265, 0.095)) - 0.485; }
 float macro(vec3 p) { return (textureLod(form, coord(p), 0.0).x - 0.5) * 1.68; }
 
