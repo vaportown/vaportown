@@ -970,12 +970,38 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
           type: "pool_event",
           event: {
             type: "task_updated",
-            task: { id: "task-1", title: "Build iOS", status: "waiting" },
+            task: { id: "task-1", status: "waiting", title: "Private title", prompt: "Private request",
+              message: "Private reply", attention: { kind: "question", message: "Private choice" },
+              host_id: "spoof", host_name: "spoof", showAgentText: true },
           },
         }),
       );
       await flushWaitUntil();
       assert.equal(apnsCalls.length, 2);
+
+      // spec[verify notification.push.no-agent-text]
+      const waiting = apnsCalls[1]!.body;
+      const aps = waiting["aps"] as Record<string, unknown>;
+      assert.doesNotMatch(JSON.stringify(waiting), /Private|spoof/);
+      assert.deepEqual(aps["alert"], {
+        title: "Session needs you", subtitle: "Mac Studio", body: "Open Sessions to answer a question.",
+      });
+      assert.equal(aps["category"], "VAPOR_TASK");
+      assert.deepEqual(waiting["vapor"], {
+        eventType: "task_updated", hostId: "mac-studio", taskId: "task-1", status: "waiting",
+      });
+
+      host2Ws.send(JSON.stringify({ type: "pool_event", event: {
+        type: "task_updated", id: "task-1", state: "waiting", prompt: "Private instructions",
+      } }));
+      await flushWaitUntil();
+      assert.equal(apnsCalls.length, 3);
+      const secondMac = apnsCalls[2]!.body;
+      const otherAps = secondMac["aps"] as Record<string, unknown>;
+      assert.notEqual(aps["thread-id"], otherAps["thread-id"], "A session ID is local to one Mac.");
+      assert.doesNotMatch(JSON.stringify(secondMac), /Private|Mac Studio/);
+      assert.equal((otherAps["alert"] as Record<string, unknown>)["subtitle"], "MacBook Air");
+      assert.equal((secondMac["vapor"] as Record<string, unknown>)["hostId"], "macbook");
 
       // Open host sockets count as use: their last_seen is refreshed at most hourly.
       const lastSeen = (id: string) => (db.prepare("SELECT last_seen_at_ms AS v FROM devices WHERE id = ?").get(id) as { v: number }).v;
@@ -989,19 +1015,70 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       db.prepare("UPDATE devices SET last_seen_at_ms = ? WHERE id IN ('dev_ios_1', 'dev_host_2')").run(ninetyOneDaysAgo);
       host1Ws.send(JSON.stringify({ type: "pool_event", event: { type: "task_updated", task: { id: "task-2", title: "Ship", status: "waiting" } } }));
       await flushWaitUntil();
-      assert.equal(apnsCalls.length, 2, "no push to an expired device token");
+      assert.equal(apnsCalls.length, 3, "no push to an expired device token");
       assert.equal(host2Ws.closed, true, "expired host token loses its relay socket");
       assert.equal(host1Ws.closed, false);
+
+      // A revoked phone receives nothing even if it has a fresh token.
+      db.prepare("UPDATE devices SET last_seen_at_ms = ?, revoked_at_ms = ? WHERE id = 'dev_ios_1'").run(nowMsRef.value, nowMsRef.value);
+      host1Ws.send(JSON.stringify({ type: "pool_event", event: { type: "task_updated", id: "task-4", state: "failed" } }));
+      await flushWaitUntil();
+      assert.equal(apnsCalls.length, 3, "no push to a revoked phone");
+      db.prepare("UPDATE devices SET revoked_at_ms = NULL WHERE id = 'dev_ios_1'").run();
 
       // Without Vapor Pro, alerts stop even for live devices.
       db.prepare("UPDATE devices SET last_seen_at_ms = ? WHERE id = 'dev_ios_1'").run(nowMsRef.value);
       db.prepare("UPDATE subscriptions SET status = 'canceled', plan = 'free' WHERE account_id = ?").run(accountId);
       host1Ws.send(JSON.stringify({ type: "pool_event", event: { type: "task_updated", task: { id: "task-3", title: "Ship", status: "waiting" } } }));
       await flushWaitUntil();
-      assert.equal(apnsCalls.length, 2, "no push without entitlement");
+      assert.equal(apnsCalls.length, 3, "no push without entitlement");
     } finally {
       db.close();
     }
+  });
+
+  // spec[verify notification.push.no-agent-text] spec[verify notification.browser.private]
+  it("uses session state and known reasons without exposing the conversation", () => {
+    const base = { id: "one", state: "waiting", title: "Private title", name: "Private alias",
+      prompt: "Private prompt", headline: "Private headline", message: "Private message", project: "Private project" };
+    const push = (task: Record<string, unknown>) => buildPushForPoolEvent({ type: "task_updated", task }, "one", "Studio");
+    for (const [state, title] of [["waiting", "Session needs you"], ["failed", "Session failed"], ["exited", "Session ended"]]) {
+      const event = push({ ...base, state });
+      assert.ok(event);
+      assert.equal(event.notification.title, title);
+      assert.doesNotMatch(JSON.stringify(event.notification), /Private|Task /);
+    }
+    for (const kind of ["question", "auth", "permission", "limit", "error", "Private reason", "__proto__"]) {
+      const event = push({ ...base, attention: { kind, message: "Private message" } });
+      assert.ok(event);
+      assert.match(event.notification.body, /^Open Sessions/);
+      assert.doesNotMatch(JSON.stringify(event.notification), /Private|__proto__/);
+    }
+    assert.equal(push({ ...base, state: "working" }), null);
+    assert.equal(push({ ...base, state: "idle" }), null);
+    const anonymous = push({ state: "waiting", message: "Private" });
+    assert.ok(anonymous);
+    assert.equal(anonymous.notification.vapor?.["taskId"], undefined, "Do not invent a session destination.");
+    for (const id of ["s".repeat(257), "Private prompt", "s\nx"]) {
+      assert.equal(push({ ...base, id })?.notification.vapor?.["taskId"], undefined);
+    }
+    const pair = (host: string, id: string) => buildPushForPoolEvent({ type: "task_updated", id, state: "waiting" }, host, "Studio")!;
+    assert.notEqual(pair("one:two", "three").dedupeKey, pair("one", "two:three").dedupeKey);
+    assert.notEqual(pair("one-two", "three").notification.threadId, pair("one", "two-three").notification.threadId);
+  });
+
+  // spec[verify notification.push.no-agent-text]
+  it("keeps event labels out of Pool alerts and preserves provider and host context", () => {
+    for (const type of ["handoff_committed", "limit_hit", "reset_eligible"]) {
+      const event = buildPushForPoolEvent({ type, provider: "Private provider", account_id: "Private label",
+        from_account: "Private source", to_account: "Private destination", reason: "Private reason" }, "mac", "Studio");
+      assert.ok(event);
+      assert.equal(event.notification.subtitle, "Studio");
+      assert.equal(event.notification.vapor?.["hostId"], "mac");
+      assert.doesNotMatch(JSON.stringify(event.notification), /Private/);
+    }
+    const event = buildPushForPoolEvent({ type: "limit_hit", provider: "claude", account_id: "Private" }, "mac", "Studio");
+    assert.match(event!.notification.title, /Claude Code/);
   });
 
   it("caches APNs ES256 JWT for 50 minutes and selects sandbox vs production endpoint", async () => {
@@ -1021,14 +1098,19 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
     const jwt3 = await getApnsJwt(config, 1_750_000_000 + 3001, cacheHolder);
     assert.notEqual(jwt1, jwt3, "JWT should refresh after 50 minutes");
 
+    const taskId = "s".repeat(256);
+    const ended = buildPushForPoolEvent({ type: "task_updated", id: taskId, state: "exited" }, "mac", "Mac");
+    assert.ok(ended);
     let calledUrl = "";
     const res = await sendApnsPush(
       config,
       { apnsToken: "c".repeat(64), environment: "sandbox" },
-      { title: "Test", body: "Sandbox alert" },
+      ended.notification,
       {
-        fetchImpl: async (input) => {
+        fetchImpl: async (input, init) => {
           calledUrl = String(input);
+          const payload = JSON.parse(String(init?.body)) as { vapor: { taskId: string } };
+          assert.equal(payload.vapor.taskId, taskId, "The session ID must reach the phone intact.");
           return new Response("", { status: 200 });
         },
         nowSecs: 1_750_000_000,
