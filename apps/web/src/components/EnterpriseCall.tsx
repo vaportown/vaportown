@@ -70,7 +70,7 @@ export function EnterpriseCall({ call, active, confirming, email, busy, onUpdate
         </>
       ) : (
         <>
-          <p role="alert">Booking email is unavailable. Try again later.</p>
+          <p role="alert">{call ? "Booking email is unavailable. Try again later." : "Could not load your call status."}</p>
           <button type="button" className="btn" disabled={busy} onClick={onRefresh}>Refresh status</button>
         </>
       )}

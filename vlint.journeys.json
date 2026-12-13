@@ -616,6 +616,11 @@
           "image": "05-booking-sent.png"
         },
         {
+          "action": "Return with Pro active while the call status is unavailable. Refresh, then retry with one failed read.",
+          "expect": "The page keeps billing available, offers Refresh status, and recovers without another checkout or email.",
+          "image": "05a-booking-status.png"
+        },
+        {
           "action": "Open billing, return as a subscriber, and request a call after a simulated email failure.",
           "expect": "The page offers a retry and skips checkout.",
           "image": "06-delivery-recovery.png"
@@ -624,6 +629,11 @@
           "action": "Request a new copy.",
           "expect": "Only the recorded delivery attempt is retried. The page confirms delivery.",
           "image": "07-recovered.png"
+        },
+        {
+          "action": "Sign out during a refresh. Finish the previous session and delivery reads after sign-out in separate runs.",
+          "expect": "The sign-in form stays visible. The previous email, Pro status, and booking details stay hidden.",
+          "image": "08-signed-out.png"
         }
       ],
       "run": [

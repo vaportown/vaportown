@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -123,16 +123,24 @@ export function AccountPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  // A manual refresh can overlap sign-out, including while JSON is decoding.
+  // Publish the session and its details together, only for the latest read.
+  const refresh = useRef<AbortController | null>(null);
   async function refreshAll() {
+    refresh.current?.abort();
+    const controller = new AbortController();
+    refresh.current = controller;
+    const { signal } = controller;
     setLoading(true);
-    const current = await readAccount<SessionResponse>("/api/auth/session");
-    setSession(current);
+    const current = await readAccount<SessionResponse>("/api/auth/session", signal);
+    if (signal.aborted) return;
     if (current?.authenticated) {
       const [plan, pairs, request] = await Promise.all([
-        readAccount<BillingStatusResponse>("/api/billing/status"),
-        readAccount<{ devices: PublicDevice[] }>("/api/devices"),
-        readAccount<EnterpriseStatus>("/api/account/enterprise"),
+        readAccount<BillingStatusResponse>("/api/billing/status", signal),
+        readAccount<{ devices: PublicDevice[] }>("/api/devices", signal),
+        readAccount<EnterpriseStatus>("/api/account/enterprise", signal),
       ]);
+      if (signal.aborted) return;
       setBilling(plan);
       setDevices(pairs?.devices ?? []);
       setCall(request);
@@ -142,14 +150,21 @@ export function AccountPage() {
       setDevices([]);
       setCall(null);
     }
+    setSession(current);
     setLoading(false);
   }
 
-  useEffect(() => { void refreshAll(); }, []);
+  useEffect(() => {
+    void refreshAll();
+    return () => refresh.current?.abort();
+  }, []);
 
   // A return from Stripe is a reason to check. Only the server can establish Pro.
   const awaitingPro = Boolean(checkoutSuccess && billing && !billing.active);
-  const awaitingMail = call?.state === "sending" || (billing?.active && call?.state === "waiting");
+  // A failed status read after checkout says nothing about delivery. Keep billing
+  // visible and retry the read without asking for another booking email.
+  const missingCallStatus = checkoutSuccess && billing?.active === true && call === null;
+  const awaitingMail = missingCallStatus || call?.state === "sending" || (billing?.active && call?.state === "waiting");
   useEffect(() => {
     if (loading || busy || !session?.user || (!awaitingPro && !awaitingMail)) return;
     const controller = new AbortController();
@@ -158,7 +173,7 @@ export function AccountPage() {
     async function check() {
       const { signal } = controller;
       const [plan, request] = await Promise.all([
-        readAccount<BillingStatusResponse>("/api/billing/status", signal),
+        missingCallStatus ? null : readAccount<BillingStatusResponse>("/api/billing/status", signal),
         readAccount<EnterpriseStatus>("/api/account/enterprise", signal),
       ]);
       if (signal.aborted) return;
@@ -168,7 +183,7 @@ export function AccountPage() {
     }
     timer = window.setTimeout(check, 2000);
     return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [loading, busy, session?.user, awaitingPro, awaitingMail]);
+  }, [loading, busy, session?.user, awaitingPro, awaitingMail, missingCallStatus]);
 
   async function updateCall(action: EnterpriseAction) {
     setBusy(true);
@@ -340,7 +355,10 @@ export function AccountPage() {
   }
 
   async function handleLogout() {
+    refresh.current?.abort();
+    setLoading(true);
     setBusy(true);
+    setErrorMsg(null);
     try {
       const result = await fetch("/api/auth/logout", {
         method: "POST",
@@ -350,10 +368,17 @@ export function AccountPage() {
       });
       if (!result.ok) throw new Error();
       refreshAnalyticsIdentity("signed-out");
+      setSession(null);
+      setBilling(null);
+      setDevices([]);
+      setCall(null);
+      setDeleteOpen(false);
+      setDeleteConfirm("");
       setEmail("");
       setStatusMsg("Signed out.");
       await refreshAll();
     } catch {
+      setLoading(false);
       setErrorMsg("Could not sign out. Try again.");
     } finally {
       setBusy(false);
@@ -374,7 +399,7 @@ export function AccountPage() {
 
   const callFirst = bookingPage || (call && !["idle", "unavailable"].includes(call.state));
   const pendingRequest = bookingPage && (!call || call.state === "idle" || call.state === "unavailable");
-  const enterprise = session?.user && (callFirst || call?.state === "idle") && (
+  const enterprise = session?.user && (callFirst || call?.state === "idle" || missingCallStatus) && (
     <EnterpriseCall call={call} email={session.user.email} active={Boolean(billing?.active)} confirming={awaitingPro}
       busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll()} />
   );
