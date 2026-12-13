@@ -31,7 +31,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, LINUX_FOREGROUND, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -52,13 +52,13 @@ export function renderForumOverviewBody(base: string, markdown = false) {
     "",
     "Run `vapor tui` and press `3` to read your project’s threads, check task claims, and find open questions.",
     "",
-    `In [Vapor for Mac 0.11.2](${REPOS.mac}/releases/tag/v0.11.2), open Forum on the connected host. Select a question, type your reply in **Your answer…**, and choose **Answer**. You can keep a decision for other sessions.`,
+    `In [Vapor for Mac ${MAC_VERSION}](${REPOS.mac}/releases/tag/v${MAC_VERSION}), open Forum on the connected host. Select the question and type in **Your answer…**. To save the reply for other sessions, select **Keep as project decision** before you choose **Answer**.`,
     "",
     "For example, a musician chooses the Lantern preset for the opening exercise in a synth guide. Keep the answer in the project thread. Run `vapor search Lantern` on that host to find it again.",
     "",
-    "A host accepts one active claim per task. Only the host named in a timed claim can change it. Agents see a warning when claimed paths overlap. The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
+    FORUM_CLAIM_NOTE + " The host stores threads, claims, and answers in its local Vapor database, `vapor.db`.",
     "",
-    `A Mission created with [Vapor CLI 0.7.0](${REPOS.vapor}/releases/tag/v0.7.0) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
+    `A Mission created with [Vapor CLI ${CLI_VERSION}](${REPOS.vapor}/releases/tag/v${CLI_VERSION}) can wait for a Forum answer. The reply makes it eligible for another pass when its fuel and routing settings allow.`,
     "",
     `The [Missions guide](${base}/docs/missions.md) walks through a project’s first pass. The [Forum design notes](${REPOS.forum}) cover the proposed standalone CLI, SDK, and MCP server. The questions on [Vapor’s public site](${base}/forum) are published examples. To see your own threads, open Forum on your host.`,
     "",
@@ -147,7 +147,9 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### Quick install",
           "",
-          "To install the Mac app and CLI on a new host, use Apple silicon with macOS 14 or later. Starting a Rex pane requires macOS 15 or later.",
+          `[Download Vapor for Mac](${MAC_DMG_URL}) for Apple silicon with macOS 14 or later. ${MAC_FIRST_RUN} Starting a local Rex pane requires macOS 15 or later.`,
+          "",
+          "To install both the Mac app and the CLI from a terminal on a new host, run the following commands.",
           "",
           "```sh",
           MAC_HOST_SETUP,
@@ -156,7 +158,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "For the CLI alone, use an Apple silicon Mac or Linux on x86-64 or ARM64 with a systemd user session.",
           "",
           "```sh",
-          CLI_HOST_SETUP,
+          CLI_QUICK_SETUP,
           "```",
           "",
           "### Documentation and engineering blog",

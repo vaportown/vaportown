@@ -26,8 +26,8 @@
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "All eight published examples matched the handoff fixtures. Across 538 shell runs using synthetic replies, 23 continued and 515 stopped. Login and show required done, and teach required learned. Cancellation, malformed tab IDs, and extra lines stopped the examples. No live sign-in was attempted. The released show command returns done or cancelled. The sign-in example requires done before taking a new snapshot. The page and Markdown show how to cancel.",
-    "fingerprint": "296b8c51c150758070e978cf25e46b14361fbcfd12dd38b85a44800b719444e0"
+    "evidence": "All eight published examples matched the handoff fixtures. Across 538 shell runs using synthetic replies, 23 continued and 515 stopped. Login and show required done, and teach required learned. Cancellation, malformed tab IDs, and extra lines stopped the examples. No live sign-in was attempted. The released show command returns done or cancelled. The sign-in example requires done before taking a new snapshot. The page and Markdown show how to cancel. The recording path waits for completion before installation. Removing that decision reopened the claim.",
+    "fingerprint": "1669c372a6bb483442c6b78636c403986162ac12c4a9bde922ed7ccd4da02ab3"
   },
   "browser.install": {
     "assessment": "supported",
@@ -44,8 +44,8 @@
   "browser.utilities": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Read the 0.9.2 serve, health, profiles, and skill handlers and compared the diagnostic example with the help. The listener defaults to 127.0.0.1 port 7846. Profiles report openTabs. The limits default to 16 tabs and 30 minutes. The reaper skips visible, minimized, busy, and handoff tabs.",
-    "fingerprint": "24460da4ba4d91fff56b9f91352f4998b5c005f2cc06a514e1f509dde373b5d9"
+    "evidence": "Read the 0.9.2 serve, health, profiles, and skill handlers and compared the diagnostic example with the help. The listener defaults to 127.0.0.1 port 7846. Profiles report openTabs. The limits default to 16 tabs and 30 minutes. The reaper skips visible, minimized, busy, and handoff tabs. In both serve and service settings, the configured tab cap precedes the idle lifetime. Substituting a different limit in either branch triggered a review.",
+    "fingerprint": "eb3e6828409bab950616d02dc3f1ee6cdb1677336f2dd4aea9e5766be3d434d5"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -56,14 +56,14 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 (09db94e). The extracted release functions passed 216 launch parser combinations and default and explicit modes for all three clients. Only Codex added the nested Git root, and it excluded a home ancestor. Review records a recommendation and Off suppresses judgments. A session switch invalidated outstanding answers in all 512 eight-step toggle histories.",
-    "fingerprint": "3616db93025a136a341a86b064bc41f42ac18ea09c32700a42f451f3edd5d107"
+    "evidence": "Vapor 0.7.26 (09db94e). The extracted release functions passed 216 launch parser combinations and default and explicit modes for all three clients. Only Codex added the nested Git root, and it excluded a home ancestor. Review records a recommendation and Off suppresses judgments. A session switch invalidated outstanding answers in all 512 eight-step toggle histories. Compared the pinned parser ranges with the startup examples after the guide update. The two moved approval links resolve to the same code in the release.",
+    "fingerprint": "1e0b38714d64a0e695d8f2096eefad18c7dc5e10017ef78fe4a13474c1e57467"
   },
   "cli.ask": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.24 at e2aba4d, notification_cli.rs requires a question with --forum and routes that branch to mission_checkpoint::ask during a Mission run. The excerpts distinguish naming the command from issuing a complete request.",
-    "fingerprint": "6504264ce3e05689420ed9066fa6f3a08f9a59b422b8a0b5f62fde520e3bcdb2"
+    "evidence": "Vapor 0.7.26 rejects a blank question. The parser accepts a question with --forum alone and passes it to the Mission checkpoint. With --no-wait in the terminal example it returns a notification ID instead. Used that ID in the acknowledgement and answer on a disposable host.",
+    "fingerprint": "127fea096e7f04ca8fdc3012c564e87c1a2f2747dd98243c1c4e87652731ec0f"
   },
   "cli.claude-reset": {
     "assessment": "supported",
@@ -80,14 +80,14 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed Apple silicon CLI printed 0.7.26 and listed claude, codex, agy, tui, and doctor --json. The four parser selections match 0.7.25. Direct launches pass the client arguments to the named provider.",
-    "fingerprint": "488387ab95749397c986d23747cb340c617e62d2d86396a12af649dc5859da93"
+    "evidence": "The signed Apple silicon CLI printed 0.7.26 and listed claude, codex, agy, tui, and doctor --json. The four parser selections match 0.7.25. Direct launches pass the client arguments to the named provider. The homepage, Download, and getting started examples put the default installation directory on PATH before invoking Vapor. Import precedes the status check.",
+    "fingerprint": "8078f7537d75ac7aec9ca30189422cacc66875e0a7f853832c0de876a5121a95"
   },
   "cli.continuation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 (09db94e). The extracted policy waited 15 seconds, doubled up to 30 minutes, and refused usage limits, typed input, repeat attempts, failures aged six hours, and a thirteenth failure. The wrapper requires an idle editor, the matching draft before Enter, and a current enabled policy at send time. Disabling and re-enabling rejected stale writes across 512 toggle histories.",
-    "fingerprint": "bb62ce5f74efcbca2717bc0805dbe4326920697cdfd2c7a79e22c0bb3898391f"
+    "evidence": "Vapor 0.7.26 (09db94e). The extracted policy waited 15 seconds, doubled up to 30 minutes, and refused usage limits, typed input, repeat attempts, failures aged six hours, and a thirteenth failure. The wrapper requires an idle editor, the matching draft before Enter, and a current enabled policy at send time. Disabling and re-enabling rejected stale writes across 512 toggle histories. The frame loop observes the draft before taking its next action.",
+    "fingerprint": "505d86099825ca6d8f2d44fd5557bf9afefcc3580fbc3f3efb2eddd38919e2ac"
   },
   "cli.crash": {
     "assessment": "supported",
@@ -98,20 +98,20 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified apps/web/src/data/product.ts CLI_QUICK_SETUP and apps/web/src/routes/HomePage.tsx CLI only tab: keeps vapor daemon install alongside short https://vapor.town/install.sh redirect to vaportown/vapor/main/scripts/install.sh (tested in tests/integration/worker-http.test.ts).",
-    "fingerprint": "c396b5c98ab967637c40d7151258fd40a00728d968e8cd57aa506aedd34f9558"
+    "evidence": "Verified apps/web/src/data/product.ts CLI_QUICK_SETUP and apps/web/src/routes/HomePage.tsx CLI only tab: keeps vapor daemon install alongside short https://vapor.town/install.sh redirect to vaportown/vapor/main/scripts/install.sh (tested in tests/integration/worker-http.test.ts). The short URL returns 302 to the installer. The clipboard includes the PATH export before service installation, import, and status. The Linux foreground example starts vapord in a separate terminal.",
+    "fingerprint": "f928c3f79eec91158b5e6e676ac5fde058662996c96679b6fd324336c9a0a8c1"
   },
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.25, command.rs passes --provider to the daemon. The lookup in state.rs keeps it through route_dispatch and the final selection. Loopback requests confirmed the pin despite conflicting TOML and plugin choices. Without the flag the rules can choose a provider. The worktree example sets --cwd. Changing provider handling in the parser, request, and routing steps separately reached the dispatch claim. A lost response in the receipt walkthrough led to a lookup with the original bytes and flags. The fixture recorded one start. The examples keep host selection and working directories explicit. The guide links to state.rs in the released source for first-client selection and distinguishes a later quota switch.",
-    "fingerprint": "733ae189553ed722400f79131da838e35bfc031ccb1d1d81b46a5555c7a1d657"
+    "evidence": "In the 0.7.26 daemon tests a conflicting route_dispatch hook left the explicit provider in place through selection. Without a pin the hook could choose a provider. Matched dispatch to the project and keyword rules in the preview. The isolated launch named Codex despite a different provider on the earlier request.",
+    "fingerprint": "f0ad2e052957843749b05a1615286b4cf94a27c4748f2a69dde9f43e16356be7"
   },
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 accepted --json before rejecting an unknown doctor flag. The five selected source blocks match 0.7.25. The prior simulated reports showed ok, warn, and error with exit zero. The report counts ready, limited, held, and signed-out harnesses from the host snapshot. The command returns zero after printing the report.",
-    "fingerprint": "b5251864614a49f987073544b0b8c00f33f283d18d4572aa92bff99d3a257114"
+    "evidence": "Vapor 0.7.26 accepted --json before rejecting an unknown doctor flag. The five selected source blocks match 0.7.25. The prior simulated reports showed ok, warn, and error with exit zero. The report counts ready, limited, held, and signed-out harnesses from the host snapshot. The command returns zero after printing the report. The Mission instructions repeat the PATH export in the second shell before status and diagnostics.",
+    "fingerprint": "4e781c0c96bc36be86e1abceb10b3343b9fc12c3ac9c01b82f3b88721c7fd900"
   },
   "cli.files": {
     "assessment": "supported",
@@ -128,14 +128,14 @@
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The two forge tables and their JSON from the signed 0.7.25 CLI matched byte for byte. Eleven URLs and three shorthand targets resolved to ten families. Forgejo, Gitea, and Codeberg share one family. Seven adapters can request a merge. GitHub, GitLab, and Azure Repos support withdrawal.",
-    "fingerprint": "f18361a24040ef2ee63ccd1b904257eae8c5d9372f0db9119b2b703158667878"
+    "evidence": "Both land --forges and prs forges in Vapor 0.7.26 printed byte-identical tables and JSON with ten entries. Forgejo, Gitea, and Codeberg share a row. The three selected source files match 0.7.25. Both flag handlers and both text loops read the release matrix. Dropping the first row or removing a flag reopened the review.",
+    "fingerprint": "876973ce1e0eeda61ea94b246f02e3db3d5ab1c7cc0d8af78e8650f0a2c7881a"
   },
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 at 09db94e maps 3 to Forum, loads the selected project, and clears the thread and cursors on project changes. The read-forum walk passed 51 session journey and 14 rendering tests. Mac and iOS expose reply and answer actions. The release’s host and transition functions rejected a foreign host and a second holder before expiry. A takeover at expiry succeeded. The overlap query matched parent and child paths in one project, excluded expired claims, and retained claims without deadlines.",
-    "fingerprint": "9d147bb2cec23c5b2f5eb920e1b59f88161338f273b399adf93d2d6564447ad9"
+    "evidence": "The 0.7.26 terminal maps 3 to a read-only Forum view. In the Mac 0.14.28 and phone sources, replying and answering take separate paths. The Mac decision choice precedes Answer. In two stores a second work item for db/rollback.sql reported the first item for db/ but db-old did not. Both writers could edit the file. Only the holder on the issuing host could extend the claim. Renewal after five seconds extended the deadline by five seconds. A shorter request was refused. In the session replay the terminal loaded the selected project. Checked the shared note in both renderings and the receipt after expiry.",
+    "fingerprint": "ebba713245d2444f5a1bd38210335f1e2ade559473572a17f9cabc7f2595715c"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -146,8 +146,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both harness add and pool add on 0.7.26 rejected each missing flag in six runs. With --id, --provider, and --label, a synthetic Codex harness appeared in both status reports. The four parser and alias selections match 0.7.25. The status count describes the fixture, independent of client sign-in.",
-    "fingerprint": "e2449d7ca0d5b4d849c706fe37082486726057ec8c5afb8d956a9fbb29de9a59"
+    "evidence": "Both harness add and pool add on 0.7.26 rejected each missing flag in six runs. With --id, --provider, and --label, a synthetic Codex harness appeared in both status reports. The four parser and alias selections match 0.7.25. The status count describes the fixture, independent of client sign-in. The host setup examples finish by listing harness status. The recovery guide checks eligibility separately from the receipt.",
+    "fingerprint": "1415c4a8c473d5460ffc96e59ea7568b3990175896744298fcc1424d40f20dde"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -164,7 +164,7 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At 09db94e the CLI supports a branch lookup, number, or URL. A new registration can authorize a merge. A flagless join preserves the current mode. The store turns off future requests for all sessions with --no-merge, and --merge enables them. Tested each transition. The default is squash. Checked GitLab allow_failure, the shared host key, branch lookup, named required checks, and the two matching complete fallback sets. The cap is 24 hours.",
+    "evidence": "The 0.7.26 registration fixture joined two reviews with the same path and number on different forges in one in-memory watch. An explicit upgrade enabled merging. Against a simulated host the CLI kept the GitLab URL when given, and sent the GitHub branch target when omitted. Traced cancellation lookup, required checks and repeated polls against the release code and tests. Verified both HTML paths and Markdown retain the reviewed URL and explain overlapping paths. At 0.7.26, forge_client.rs requests the first page of GitLab pipeline jobs with per_page=100 and passes that reply to the parser. Neither the HTTP nor glab path requests later pages. Compared with the GitLab Jobs API and glab api pagination documentation.",
     "fingerprint": "950bb30a187f95778bc23fb928f8edaf2682a5474c8f2f41d04dbdce41d67d0f"
   },
   "cli.license": {
@@ -182,26 +182,26 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 at 09db94e lists setup, list, pool, and share in mission --help. The interview precedes the saved ID. The hourly example supplies both --spare-reserve and --within-reset. In an isolated test of the release settlement and admission code, spending 300 against a reservation of 200 left a balance of −100. Adding 299 left the next pass short. Adding one more met the 200 estimate. The Mac client recognizes Mission support from 0.7.0 and the tutorial keeps its 0.7.4 example.",
-    "fingerprint": "237a03d7fb03b41345ba0a86b4acd4bb5afd9c3b85e93f9e7cc6acb1dda15239"
+    "evidence": "Vapor 0.7.26 at 09db94e lists setup, list, pool, and share in mission --help. The interview precedes the saved ID. The hourly example supplies both --spare-reserve and --within-reset. In an isolated test of the release settlement and admission code, spending 300 against a reservation of 200 left a balance of −100. Adding 299 left the next pass short. Adding one more met the 200 estimate. The Mac client recognizes Mission support from 0.7.0 and the tutorial keeps its 0.7.4 example. The signed CLI refused an unknown folder. In a checkout, sending lantern-1 twice left 200 of 400 fuel and the same revision. The hourly example refused reserve alone. The release fixtures distinguish Mission availability from shared budget editing.",
+    "fingerprint": "c9ef8fad4cf46e059684feff67653e5b0889f9f644311d71942c6d9cd70c0fc3"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "All four Vapor 0.7.26 archive digests matched the signed release list. The installer matches 0.7.25 and selects Apple silicon macOS, Linux x86-64 with GNU or musl, or Linux ARM64 with musl. It has no native Windows target.",
-    "fingerprint": "26fcded55acf495a8cf1955e7062059d7d90b025b52cdce6b7792da0f022f4bd"
+    "evidence": "All four Vapor 0.7.26 archive digests matched the signed release list. The installer matches 0.7.25 and selects Apple silicon macOS, Linux x86-64 with GNU or musl, or Linux ARM64 with musl. It has no native Windows target. The desktop service uses a LaunchAgent. The Linux guidance distinguishes a systemd user session from running the foreground daemon.",
+    "fingerprint": "f74f02019158499e3bf83e3f5dad7e536f962cf6af38b14f546df0f114ec9188"
   },
   "cli.plugin-test": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the plugin test path at Vapor 0.7.24 (e2aba4d) and 0.7.26 (09db94e). Seven Rust excerpts and the generated quota-alert files matched. The test selects the hook by name and sends a snapshot. In isolation, the hook body logged snapshot and exited 0. Changing VAPOR_EVENT changed the log with identical input. A directory at the log path caused exit 1. The dated example describes a sample, separate from a handoff. Compared the Markdown and HTML.",
-    "fingerprint": "832500ceab812b79bf881bddb90640987dcdc9540e866525d9efdb5e4d7fa32a"
+    "evidence": "Compared the plugin test path at Vapor 0.7.24 (e2aba4d) and 0.7.26 (09db94e). Seven Rust excerpts and the generated quota-alert files matched. The test selects the hook by name and sends a snapshot. In isolation, the hook body logged snapshot and exited 0. Changing VAPOR_EVENT changed the log with identical input. A directory at the log path caused exit 1. The dated example describes a sample, separate from a handoff. Compared the Markdown and HTML. The guide shows the last line of events.log after testing the hook. The two separate shell invocations exercise the named events.",
+    "fingerprint": "69137f84beea022e345f82254acc7bb7889d0eba98832214bec25feb8c8b969e"
   },
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "In an isolated home, Vapor 0.7.26 created quota-alert and a naming hook. The ejected namer handled four sample titles. The 15 selections match 0.7.25. The local Sessions view prefers the chapter title. The shorter hook deadline includes slot wait. Native execution uses the supplied sandbox policy when present. Events ignore standard output, while actions and tests read it.",
-    "fingerprint": "8e07d04197df5a04bdda1215b565fe58940d77b9586b8462e4a38a7d356c68ca"
+    "evidence": "With 0.7.26 in a temporary home, eject created name.sh and replaced the built-in namer. Replayed both quota event examples through reload and test. The snapshot printed the two empty fields. A duplicate name was refused. Ran the generated script with disposable limit_hit and handoff_committed events. Compared the sandbox paths, slot and action deadlines, the session naming action’s output, chapter precedence, and the handling of stdout in events, tests, and actions. The registered test path dispatches a snapshot and passes its name into the environment. Replacing either input affected both plugin instructions.",
+    "fingerprint": "e1d341e2b6175026e70c9a63a6bfee8cc0d59a6890db10fef798e6ac8b7a0e96"
   },
   "cli.probe": {
     "assessment": "supported",
@@ -218,14 +218,14 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Worker returned 302 from /install.sh. The destination returned 200 and matched scripts/install.sh at 09db94e. With a temporary home and default PATH, sh, Bash, and Zsh could not find the signed 0.7.26 binary until the bin directory was added. Verified the order in the static page, interactive terminal, and clipboard. No service was installed.",
-    "fingerprint": "16675faaa320b14fdacd3c2516ee75f1abd5add2afdd957ec7255a0f2e41d56b"
+    "evidence": "The Worker redirected /install.sh to the Vapor main branch. The script matched 09db94e. In a temporary home, sh, Bash, and zsh needed the PATH export to find the signed CLI. The short and long clipboard examples ran against stand-ins in interactive zsh without a comment error. The installer line precedes PATH, daemon install, harness import, and harness status. No service was installed by that test.",
+    "fingerprint": "8237e30e0ae9c793eeeea58cd20a3d9974fb30fa28bb10a82f48d57a21afe3b6"
   },
   "cli.receipt": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 (09db94e). Fifteen isolated loopback checks exercised the published shell examples against the macOS arm64 CLI. After a lost reply, lookup preserved the host, request ID, original provider, and prompt bytes and returned the original identifier. A wrapped lookup and malformed IDs made no request. A mismatched ID, host, or prompt, missing launch evidence, and a missing receipt failed. In vapord, only Start can reserve a missing key and spawn a pane.",
-    "fingerprint": "3a8bb1339e197162b98f7349c6a3aa6a07e2aa4ee0412dfe7f16b44a2b8e4f49"
+    "evidence": "The signed 0.7.26 CLI sent the same checkout, host, provider, prompt bytes, and ID on lookup after a lost reply. A second start failed before sending. A mismatched receipt, host, or prompt failed. On the isolated Rex run an empty pool left the original ID in the failed state. The session list displays its ID and state separately from launch acceptance.",
+    "fingerprint": "282a735bcdcee85bbca58cb08f6d2c827a95f1b89e67870dc9e464ab5ec98487"
   },
   "cli.rotation": {
     "assessment": "supported",
@@ -254,8 +254,14 @@
   "cli.sessions": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 at 09db94e printed identical help for sessions and its list alias. The release binary rejected rename with a title, rename with --auto, and resume --all with an ID, each with exit code 2. The parser accepts view and resume and routes the list to the selected client. The output puts the session ID first and state second, matching the receipt lookup guide.",
-    "fingerprint": "5e6bca7c2c1e8e432b68d6d65cc1706af33b10cd407bc1048565387f6b989c16"
+    "evidence": "Vapor 0.7.26 at 09db94e printed identical help for sessions and its list alias. The release binary rejected rename with a title, rename with --auto, and resume --all with an ID, each with exit code 2. The parser accepts view and resume and routes the list to the selected client. The output puts the session ID first and state second, matching the receipt lookup guide. The sessions list prints the ID first and state second. The guide matches the lookup reply to the original row before checking eligibility.",
+    "fingerprint": "d1416a879dfc655d79d0fb17332b5caf5243f39938917d88e2887a8a369910b9"
+  },
+  "cli.switch-report": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "The signed 0.7.26 CLI defaulted to capture off. A disposable store with synthetic observations gave 25% for one failure and three continuations, 0% for two continuations, and null for an empty denominator. Expired and future samples were excluded. The limits were 604800 seconds and 8192 rows. Turning capture off cleared the samples. The pinned report lines 409 to 416 and switch observer separate unconfirmed, withdrawn, and exhausted attempts.",
+    "fingerprint": "e6ec220d45f140c8006b988d9dba78f21942eb423a6e37302e5b4436376ebf5c"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -268,6 +274,12 @@
     "date": "2026-12-13",
     "evidence": "The 0.7.25 prs parser accepts a tracked change URL and distinguishes --external, follow-up text, sweep, revivals, and acknowledgement. The tracking tests and release examples confirm that prs follows a review across sessions. Authorizing a merge uses a separate landing command.",
     "fingerprint": "150fc5afdab3e4857484e011ab340eab45a6670d224f14e3fa711ee1b740dff6"
+  },
+  "cli.trigger-test": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "In a disposable 0.7.26 home, acknowledging the question left one item needing a person. Answering left zero. A disabled trigger returned no_match for the acknowledgement and fire for the reply. Neither testing nor enabling added a firing. One new reply produced one firing. Removed the rule after verifying the event.",
+    "fingerprint": "bafed6f9c153c250b74493115eba0ea48263cf9d96c5905f4e85a31e63ae3695"
   },
   "cli.update-restart": {
     "assessment": "supported",
@@ -308,8 +320,8 @@
   "clients.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Anthropic and Google list the shell installers used in the guides. OpenAI lists @openai/codex and Homebrew lists the codex cask. The isolated Antigravity 1.5.30 help includes agy login. Shell syntax checks installed no client.",
-    "fingerprint": "8e89ff51a2fa1c20a0bbe3f8ab87dda661b088cc3a053c74b567828744724408"
+    "evidence": "Anthropic and Google list the shell installers used in the guides. OpenAI lists @openai/codex and Homebrew lists the codex cask. The isolated Antigravity 1.5.30 help includes agy login. Shell syntax checks installed no client. The workstation builder branches on the selected clients. The Antigravity installer and its separate handling appeared only for that selection.",
+    "fingerprint": "87634dfaacaedc13d2cecf6c31da639fd0714bf8b91d88b4138d041986d430b8"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -326,8 +338,8 @@
   "clients.remove": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The guide separates inventory, sign-out, backup, package removal, and billing. Each removal command names one package or one installer path. The npm, Homebrew, WinGet, and client references and help agree with the examples. No profile or installation was removed.",
-    "fingerprint": "299867620fe4b4030abefa8b03eae3f5db1a7eb053f938d35bc3f7b8233af335"
+    "evidence": "The guide separates inventory, sign-out, backup, package removal, and billing. Each removal command names one package or one installer path. The npm, Homebrew, WinGet, and client references and help agree with the examples. No profile or installation was removed. Compared the local npm prefix in the inventory and the separate Codex and Antigravity logout commands with the shell examples.",
+    "fingerprint": "fb9f95010c7947755e6ccb4f6a4fcd8f80a0c105317ba7484b3d77b5039b7d26"
   },
   "codex.sandbox": {
     "assessment": "supported",
@@ -338,8 +350,8 @@
   "device.idle": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The device flow and billing properties passed. An unused device token worked one millisecond before 90 days and expired at the boundary. Revocation took effect immediately, and rejected requests did not renew access.",
-    "fingerprint": "d0ee22b08428a5787b75c6f707e619a54e569adb0fb037c56d6077f414340d64"
+    "evidence": "The Cloud Relay guide and llms-full.txt describe a 90-day idle limit and immediate revocation. The device flow and expiry checks matched both passages in each document. The store refreshes last-seen at or after one hour. The refresh condition and the longer idle deadline use different intervals.",
+    "fingerprint": "aa27c92b6f2ed18d5f2edb143adc21521e0616d6c91c15a426bfd0bdd7d1e6a4"
   },
   "forge.codecommit": {
     "assessment": "supported",
@@ -362,8 +374,8 @@
   "forge.migration": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The Forgejo 15 guide identifies Gitea through 1.22.x and Forgejo 10.0.x as the intermediate upgrade path. The page advises checking the source and target versions and makes no claim that newer Gitea releases can use this path.",
-    "fingerprint": "6f4984f1fd7b2657df1314ac829be21e219226ffd8952983b05e4362058981ce"
+    "evidence": "The Forgejo 15 guide identifies Gitea through 1.22.x and Forgejo 10.0.x as the intermediate upgrade path. The page advises checking the source and target versions and makes no claim that newer Gitea releases can use this path. The rehearsal and the versioned guide target appear together. Edits to the guard and the target both reached this review.",
+    "fingerprint": "838968deb79dd87a7d95a77ba398b2eeac7a6c607961c6d5f288abe58281b77d"
   },
   "forge.review-models": {
     "assessment": "supported",
@@ -410,8 +422,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Checked the signed 0.14.28 ZIP, bundle minimum of macOS 14, DMG redirect, and Apple silicon download card. With --with-vapor the installer uses its own v0.7.25 default unless the caller selects a release. The independent CLI link targets 0.7.26. The start option applies only to a new host. The browser journey followed the Mac and CLI choices at both widths.",
-    "fingerprint": "72f5c2bc339449a2c87925105982e57c02c7eee43a314c94ad124b4c334a765b"
+    "evidence": "Checked the signed 0.14.28 ZIP, bundle minimum of macOS 14, DMG redirect, and Apple silicon download card. With --with-vapor the installer uses its own v0.7.25 default unless the caller selects a release. The independent CLI link targets 0.7.26. The start option applies only to a new host. The browser journey followed the Mac and CLI choices at both widths. An installed local service offers Start Service. A missing one offers Install in Terminal. The first local snapshot can trigger import. Once connected, setup shows Find on this Mac for zero enrolled harnesses. It can offer Open Harnesses for a review. Both zero-count guards and the automatic import reopened this review. The neighboring Rex download label stayed quiet.",
+    "fingerprint": "cb017277e90645e086673e4bbce52be7159918b4265d7af700d6acdc506da7b8"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -458,8 +470,8 @@
   "mcp.stdio": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The MCP 2025-11-25 stdio transport reserves stdout for newline-delimited JSON-RPC. A fixture parsed the messages with diagnostics on stderr. Moving a banner to stdout broke parsing.",
-    "fingerprint": "9624d58147f6bc51eb5a77ccdf0587c4128a5f79e5df0a2bb9a86b9ddeab53d4"
+    "evidence": "The MCP 2025-11-25 stdio transport reserves stdout for newline-delimited JSON-RPC. A fixture parsed the messages with diagnostics on stderr. Moving a banner to stdout broke parsing. Changing console.error to console.log or changing the transport link triggered the source check.",
+    "fingerprint": "6399c68f1f3244396bb3dd26d4833296e17718dae084ce41d0292095142e4de1"
   },
   "music.audio": {
     "assessment": "supported",
@@ -500,8 +512,8 @@
   "music.smart": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The site selects Qwen3-1.7B-q4f16_1-MLC. Its ten smart composer tests passed, including default-off, ?smart=1, and adapters with and without shader-f16. The control starts hidden, and automatic reload requires a saved preference and cached weights. About 1 GB is an estimate.",
-    "fingerprint": "981d934d14b82b9953e70a92774408a8bd7dfe2c5ee305b24c258ac7d02dae11"
+    "evidence": "All 19 generated player pages contain the tooltip, both responsive size labels, and the download progress label. The labels estimate about 1 GB for the preview. The feature gate and tests cover ?smart=1 and half-precision WebGPU support. The button becomes visible after the offer and WebGPU checks. A cached model can resume without a fresh request. Hiding the button reopened the review.",
+    "fingerprint": "7663c009af15b116811e548149c40456e166f784864b4054995c2b28a16198da"
   },
   "music.tempo": {
     "assessment": "supported",
@@ -548,8 +560,8 @@
   "pricing.claude.cache": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Claude API prices, 2026-12-13 UTC. Fresh input, five-minute writes, one-hour writes, reads, and output in USD per million are 4/5/8/0.20/20 for Opus 5.5 and 2/2.50/4/0.10/10 for Sonnet 5.5. Opus input costs $0.40, $0.50, or $0.02. The smaller call costs $0.060 or $0.030. The synthetic 101,000-token Opus call cost $0.083 blended and $0.420 at fresh rates. For the 90,000-token prefix the three request counts gave $0.360, $0.720, and $1.080 fresh, $0.450, $0.468, and $0.486 with a short write, and $0.720, $0.738, and $0.756 with an hour write.",
-    "fingerprint": "20f7e7a123260d8e5f4ff60a8f4c5462450e90db6b447492553b6f0dca0005d3"
+    "evidence": "Claude API prices, 2026-12-13 UTC. Fresh input, five-minute writes, one-hour writes, reads, and output in USD per million are 4/5/8/0.20/20 for Opus 5.5 and 2/2.50/4/0.10/10 for Sonnet 5.5. Opus input costs $0.40, $0.50, or $0.02. The smaller call costs $0.060 or $0.030. The synthetic 101,000-token Opus call cost $0.083 blended and $0.420 at fresh rates. For the 90,000-token prefix the three request counts gave $0.360, $0.720, and $1.080 fresh, $0.450, $0.468, and $0.486 with a short write, and $0.720, $0.738, and $0.756 with an hour write. The cache example looks up claude-opus-5-5.",
+    "fingerprint": "419cccc8500e9e620041621d63f7115ac32d08772f25fafa3f878be37af284a3"
   },
   "pricing.claude.personal": {
     "assessment": "supported",
@@ -572,8 +584,8 @@
   "pricing.example.opus": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Trail v0.6.6 dated December 6, 2026. For 22 days at 180 turns, each call used 110,000 input and 4,500 output tokens. At 96% reads, 2% writes, and 2% fresh input, the example cost $518.4432. With all input fresh it cost $2,098.80.",
-    "fingerprint": "ffd81633b2a1ad350eabe81fb25c5e0eb1c3dfa72e2ecfa3e71caef666cd79b9"
+    "evidence": "Trail v0.6.6 dated December 6, 2026. For 22 days at 180 turns, each call used 110,000 input and 4,500 output tokens. At 96% reads, 2% writes, and 2% fresh input, the example cost $518.4432. With all input fresh it cost $2,098.80. The second preset supplies the calculator inputs. The fresh, read, write, and output rates are 4, 0.2, 5, and 20 dollars per million.",
+    "fingerprint": "8ccabceb950552c4e1c5059ee322b7ab56341b5069dae7c633c73a6f18aa9e12"
   },
   "pricing.example.stops": {
     "assessment": "supported",
@@ -584,8 +596,8 @@
   "pricing.google.carbon": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Google AI Studio pricing, 2026-12-13 UTC. Carbon supports implicit caching only. The $4, $0.20, and $20 rates per million agree with Trail v0.6.6. The example costs $0.24 before tool fees.",
-    "fingerprint": "47cd40c9b2ec8217c90aa32c4251a63f3ddc0c1283f732e84f9c5857a1804440"
+    "evidence": "Google AI Studio pricing, 2026-12-13 UTC. Carbon supports implicit caching only. The $4, $0.20, and $20 rates per million agree with Trail v0.6.6. The example costs $0.24 before tool fees. The Carbon lookup selects gemini-4-carbon. Substituting Neon reopened its review.",
+    "fingerprint": "726328264195b0f773eba8baab92284ee47eb926c5b4451b2395fcdb8a0c5626"
   },
   "pricing.grok.legacy": {
     "assessment": "supported",
@@ -596,8 +608,8 @@
   "pricing.openai": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "OpenAI help, GPT-6.2 cards, and prompt caching, 2026-12-13 UTC. Pro 100, 200, and 500 cost $100, $200, and $500 monthly. Standard fresh input, 30-minute writes, reads, and output per million cost 2/2.50/0.10/10 for Sol and 8/10/0.40/40 for Astra in USD. Short 12-hour writes cost $5 and $20. At 272,001 inputs the calculator doubled input and cache rates and multiplied output by 1.5 across the call. At 272,000 it used base prices.",
-    "fingerprint": "cac6095b16af35e257005910f562adc5bd44362eaf4037e603283cf115d70466"
+    "evidence": "OpenAI help, GPT-6.2 cards, and prompt caching, 2026-12-13 UTC. Pro 100, 200, and 500 cost $100, $200, and $500 monthly. Standard fresh input, 30-minute writes, reads, and output per million cost 2/2.50/0.10/10 for Sol and 8/10/0.40/40 for Astra in USD. Short 12-hour writes cost $5 and $20. At 272,001 inputs the calculator doubled input and cache rates and multiplied output by 1.5 across the call. At 272,000 it used base prices. The Sol and Astra lookups select the two GPT-6.2 rows. The calculator selects rates using context size.",
+    "fingerprint": "c3984a4d159bab6c0ae79dd50c1f22ca96ceaff4f40ad8109b10d792c31ec338"
   },
   "pricing.personal-tiers": {
     "assessment": "supported",
@@ -608,14 +620,14 @@
   "pricing.planner": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The three monthly fees total $599.99 and display as $600. Three panes at ten turns per hour need 150 turns in five hours. Two sample budgets of 60 cover 80%. Eight hours over 22 days gives 5,280 turns. Multiplying by 1.96 cents gives $103.49 rounded. Varying the API inputs left the subscription fee independent.",
-    "fingerprint": "cf61fad42e90a856db54d5d30607dfb6cb84f00892249f666647df5e4d741e5f"
+    "evidence": "The three monthly fees total $599.99 and display as $600. Three panes at ten turns per hour need 150 turns in five hours. Two sample budgets of 60 cover 80%. Eight hours over 22 days gives 5,280 turns. Multiplying by 1.96 cents gives $103.49 rounded. Varying the API inputs left the subscription fee independent. Changing the pane limit to two reopened the three-pane example.",
+    "fingerprint": "49a8f9c2d06b6b236376dca970c9e15ec2c95b223903f1f299bd3e760ad5efed"
   },
   "pricing.reference": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Trail v0.6.6 rates dated December 6, 2026. Tested six models at five input sizes. Neon and Carbon have no listed write fee. The calculator priced writes as fresh input. Neon uses $3, $0.15, and $15 per million for fresh input, reads, and output. Fable 5.2 uses $8, $0.20, $10, and $40 for input, reads, writes, and output. The Opus FAQ costs $0.420 fresh or $0.083 blended.",
-    "fingerprint": "fea45afc16af7c11789fba889e5f83f81b35c026077c2b00b34c0274300de38e"
+    "evidence": "Trail v0.6.6 rates dated December 6, 2026. Tested six models at five input sizes. Neon and Carbon have no listed write fee. The calculator priced writes as fresh input. Neon uses $3, $0.15, and $15 per million for fresh input, reads, and output. Fable 5.2 uses $8, $0.20, $10, and $40 for input, reads, writes, and output. The Opus FAQ costs $0.420 fresh or $0.083 blended. Compared the rate selection and unit conversions with the calculator output.",
+    "fingerprint": "af83b47a517643862398c7f0a3db3183decdea38cd1fe0cdd0c6d73ea99703bd"
   },
   "pro.cancellation": {
     "assessment": "supported",
@@ -656,8 +668,8 @@
   "relay.alerts": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Across 18 synthetic session notifications, waiting, failed, and ended alerts used the host label and fixed text. Routing data retained host and session IDs. Prompt, title, and harness labels stayed out. Two pool alerts named the provider. No push was sent.",
-    "fingerprint": "b01ca64704052e968434ac11aa3bb79ee8a1af074ddaf6db1268a53b384c9446"
+    "evidence": "Across 18 synthetic session notifications, waiting, failed, and ended alerts used the host label and fixed text. Routing data retained host and session IDs. Prompt, title, and harness labels stayed out. Two pool alerts named the provider. No push was sent. The alert fields and the routing payload remain separate through the request boundary.",
+    "fingerprint": "27431c2b4e23839abf06011e4213a857ed3112616c87bb0e9ac45449ff9c7a89"
   },
   "relay.pairing": {
     "assessment": "supported",
@@ -680,8 +692,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.14.28 setup separates direct sessions on macOS 14 from Rex dispatch on macOS 15. The placement suite and 200 seeded runs covered a free slot, reuse of an exited pane, and a fifth prompt spilling into a new tab at the default cap of four. Lowering the cap to two sent the third to another tab. Compared the app, CLI, and guide examples.",
-    "fingerprint": "78a67481a4da6f5d030d0d7829802586784bcf720e25f390e9950da2967752f0"
+    "evidence": "The 0.14.28 setup separates direct sessions on macOS 14 from Rex dispatch on macOS 15. The placement suite and 200 seeded runs covered a free slot, reuse of an exited pane, and a fifth prompt spilling into a new tab at the default cap of four. Lowering the cap to two sent the third to another tab. Compared the app, CLI, and guide examples. The Mission setup on Mac gives the same minimum for local dispatch. Changing the cap to six or allowing a fifth pane reopened the rule.",
+    "fingerprint": "2873b1c43bcbb8e55e8d5fe1534bf4065c5cc71b464aadf9e8348143530f8dea"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -692,8 +704,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the built llms.txt and llms-full.txt with the Worker responses. GET returned the assets and HEAD sent no body. The mirror retained canonical links and the preview used its own origin. The integration suite checked Markdown negotiation, alternates, and the paired sitemap entries, including privacy and the glossary. Unknown pages returned 404 and missing index assets produced 503.",
-    "fingerprint": "2e9de402435e687b01c70076c0c2c65779166721329bc9071125dfe01b147ccc"
+    "evidence": "Compared the built llms.txt and llms-full.txt with the Worker responses. GET returned the assets and HEAD sent no body. The mirror retained canonical links and the preview used its own origin. The integration suite checked Markdown negotiation, alternates, and the paired sitemap entries, including privacy and the glossary. Unknown pages returned 404 and missing index assets produced 503. The sitemap handler loads the matching asset before rendering. Selecting another asset reopened its review.",
+    "fingerprint": "fff25e929e33374b318a5742deb0b65266100c91e03acd566d1c6b3f17c3f924"
   },
   "site.identity": {
     "assessment": "supported",
@@ -710,8 +722,8 @@
   "site.weather": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The weather fixtures rounded both browser and request locations to 0.25 degrees and shared a cache entry. The property test compared the browser and server cells. The Worker used a stub forecast. Both scene paths report time and weather match without the coordinates.",
-    "fingerprint": "0ff1ea0d79d41a082c006cd53f1aea0cc1e5c5b0fd27c396cc2494a1e265bb90"
+    "evidence": "The weather fixtures rounded both browser and request locations to 0.25 degrees and shared a cache entry. The property test compared the browser and server cells. The Worker used a stub forecast. Both scene paths report time and weather match without the coordinates. Appending a coordinate after the local hour in either scene event reopened the review.",
+    "fingerprint": "49d8307b04becd87e4215c2618554fcbc837f8d4863bc764055777b1194a7818"
   },
   "skills.discovery": {
     "assessment": "supported",
@@ -728,8 +740,8 @@
   "tools.contrast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "WCAG criteria 1.4.3 and 1.4.6 specify 4.5 and 7 for ordinary text, 3 and 4.5 for large text, with exceptions. The checker and tests gave 4.55 and 4.499 for the two teals and rejected alpha. Gray #888888 on black gave 5.92 and −38.6 Lc. Reversing it gave 5.92 and +41.0 Lc. The downloaded script and checker agreed on the rust accent change from 4.94 and −44.3 Lc to 5.16 and −46.4 Lc. Passing pairs rose from 109 to 110 of 110.",
-    "fingerprint": "a3c5b1c35c8c0ae290345b09cc7dfc39bd07ce65a0e00db3f103ca4321cb3929"
+    "evidence": "Read WCAG 2.1 and 2.2 criteria 1.4.3 and 1.4.6 including the large text limits and exceptions. The two teal ratios were 4.55067 and 4.49905. The gray and black pair gave 5.924 in either order and signed scores of −38.6 and +41.0 Lc. The alpha input failed. The theme and export tests changed the rust pair from 4.94 to 5.16 and the passing count from 109 to 110. Inverting the APCA sign, rounding across a cutoff, or changing the red coefficient in relative luminance triggered the review.",
+    "fingerprint": "46447eea9a5647b5d9c0e305d7087c55262590dddebeb0102969adda785b066e"
   },
   "tools.cumulus": {
     "assessment": "supported",
@@ -740,8 +752,8 @@
   "tools.cumulus.batch": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Replayed the prepare and record-batch instructions in both formats with 0.7.1. An inconclusive decision preserved the prepared fingerprint. Changing Linux to Linux ARM between preparation and recording gave status 2, empty stdout, and an unchanged review file.",
-    "fingerprint": "3a2589bd98af1e8f3ca89d883897125deb323338ba6b13f3fbc739bf430d824e"
+    "evidence": "Replayed the prepare and record-batch instructions in both formats with 0.7.1. An inconclusive decision preserved the prepared fingerprint. Changing Linux to Linux ARM between preparation and recording gave status 2, empty stdout, and an unchanged review file. Skipping a pending parent or accepting a blocked assessment reopened the review. The changed-only filter in the adjacent rule left this claim alone.",
+    "fingerprint": "2229dd15a5276288b94d8199e7cc7192610ee8f65cc77b214ab6b4fc63e678cf"
   },
   "tools.cumulus.cases": {
     "assessment": "supported",
@@ -764,8 +776,8 @@
   "tools.cumulus.passages": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "With the published line target, changing the next bullet preserved both keys and the approved review. Adding On Linux only outside the quote changed the README key, preserved the install key, and put both passages in review. The strict check exited 1 with 0.7.1.",
-    "fingerprint": "4268be9db5cdbb4ef02c5aa676e952862618182c070ecc47fed65ac823338e7a"
+    "evidence": "With the published line target, changing the next bullet preserved both keys and the approved review. Adding On Linux only outside the quote changed the README key, preserved the install key, and put both passages in review. The strict check exited 1 with 0.7.1. Replacing passage context with the file path triggered a review. Filtering the changes list did not.",
+    "fingerprint": "52ab9ae82792dce257e8769991e50c1c37f5b60a16dd363919aee43fb72051c0"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
@@ -878,50 +890,50 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor 0.7.26 with Trail 0.6.6 and standalone 0.6.7 each indexed search-retry.jsonl once, then read zero bytes. The default window was seven days. The dated result counted two exchanges, four priced calls, and one failed tool call. The six baseline rows and retry value agreed.",
-    "fingerprint": "78619a955a2b9c3c91e8bd01b5e4663ecb4cbdc3dec2fc851ef8e67d0c589539"
+    "evidence": "Vapor 0.7.26 with Trail 0.6.6 and standalone 0.6.7 each indexed search-retry.jsonl once, then read zero bytes. The default window was seven days. The dated result counted two exchanges, four priced calls, and one failed tool call. The six baseline rows and retry value agreed. The guide distinguishes the initial metadata sync, a single show with text, and opting a source into local retention.",
+    "fingerprint": "aee7dfebe089bc067db04f24ba37289dcef930f92acc7a291cc77e8dbd1a8ec2"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown.",
-    "fingerprint": "7e66957971abfba6bf52f06c2a3622756607e5f4e2885beb66597966d0c631e8"
+    "evidence": "The public Node script and its jump variant gave identical output on bundled 0.6.6 and standalone 0.6.7. With no payer the result was unknown. At six intervals and three later predictions, 60.11 to 62.72 fuel gave yes, unknown, and no for 60, 61, and 64. The jump gave 26.13 to 54.88 and no for 60. Starting validation one interval later in an isolated build dropped all three decisions to unknown. The guide links to the same sample. Its usage calculation and the payer’s billing dates are separate checks.",
+    "fingerprint": "d1a03d9ae4f5e1b42cf9c3151216add5622dee0101e331c6a4daaa8a0da7ef85"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "On both 0.6.6 and 0.6.7 the sample priced 5,000 fresh, 36,000 cached, zero written, and 600 output tokens at 3.92 cents. The receipt gave 3,920,000 microfuel and the last exchange cost 1.96. Four unknown calls left the priced amount unchanged. A UTC month boundary split the fixture 1 and 7 under Honolulu local time. A one-cent fee gave a 3.92 ratio.",
-    "fingerprint": "72e68f07cc3bc7d8e66d355de6d85350384c6b747447ee2c03bfe8b2562e9501"
+    "evidence": "On both 0.6.6 and 0.6.7 the sample priced 5,000 fresh, 36,000 cached, zero written, and 600 output tokens at 3.92 cents. The receipt gave 3,920,000 microfuel and the last exchange cost 1.96. Four unknown calls left the priced amount unchanged. A UTC month boundary split the fixture 1 and 7 under Honolulu local time. A one-cent fee gave a 3.92 ratio. One fuel corresponds to one US cent at the reference API rates in the guide.",
+    "fingerprint": "766928abe6084200adbedf620411a69325abd47b00cd1dc9a663a94f1903f31b"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The signed 0.7.26 archive selects Trail 0.6.6. The separate 0.6.7 release at a21248a uses the MIT license and parser revision 5. Verified the digests and ran the signed binaries against disposable data. Each resumed the other’s cursor without a rebuild. A newer simulated revision was refused and left intact.",
-    "fingerprint": "e5735fdd0d7a0eb9725cc7350d024ddc9b433ea32dc526b4a46a901e61969f60"
+    "evidence": "The signed 0.7.26 archive selects Trail 0.6.6. The separate 0.6.7 release at a21248a uses the MIT license and parser revision 5. Verified the digests and ran the signed binaries against disposable data. Each resumed the other’s cursor without a rebuild. A newer simulated revision was refused and left intact. The Mac app installs the companion with the host. The guide names 0.6.6 and 0.6.7 separately for the sample retry.",
+    "fingerprint": "78b76977e1de8ab1226ecd8491a6fb112173905e8d2e579fd54082cde58d4bdd"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example.",
-    "fingerprint": "fb87bb526f48ac2ea700b241c1dfe6daf731f8d329bdd83c92adfa520de512d9"
+    "evidence": "Under Honolulu time the fixture crossed midnight UTC and split the records one and seven. Both released readers used the explicit payer and UTC month. Four unpriced calls left the total unchanged. A $0.01 fee gave a 3.92 multiple. Checked the missing payer and mixed inputs against the November example. A change to the UTC billing caveat picked out this claim alone after splitting the source paragraphs.",
+    "fingerprint": "fa38505e7c9cb16181823ffeefd186d6e60f9b83c88515ad4a52c816d7c29859"
   },
   "trail.privacy": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both releases left prompts and final answers empty on first sync and after show --include-text. Opting one synthetic source into retention saved two prompts and two answers. A metadata-only rebuild kept them. A second source retained no text.",
-    "fingerprint": "6acdb5df677f3513b87390d03dbd960d5df9cbeb90f1e8a2f841c606e1384b81"
+    "evidence": "Both releases left prompts and final answers empty on first sync and after show --include-text. Opting one synthetic source into retention saved two prompts and two answers. A metadata-only rebuild kept them. A second source retained no text. The release README and guide both distinguish new exchanges from previously retained text, including after a rebuild.",
+    "fingerprint": "e730fad56ec10b762c08885a79d707255d9dcdeac58b5836cffc1e98d1bbcf70"
   },
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76.",
-    "fingerprint": "dbd1b1677a1ca62f2b3ab24b21b7bb08a9aae8ca4c5b0d097785f30541c24794"
+    "evidence": "Both the 0.7.26 companion and the signed standalone Trail 0.6.7 indexed the fixture. Two exchanges, four priced calls, one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens gave 3.92 fuel. The retry cost 1.96. With all inputs fresh the value was 17.60 and with half the cached tokens fresh it was 10.76. The sample reports four priced calls and one tool failure. Both readers priced the retry at 1.96 fuel.",
+    "fingerprint": "808cc4e329548c6fb5cdb4a3b172eaf7fad0736632d21ba1c9e4527e632e062d"
   },
   "trail.tiers": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Both 0.6.6 and 0.6.7 matched all six calculator models at 10,000, 200,001, 271,999, 272,000, 272,001, and 300,000 input tokens. Only Sol and Astra switched rates at 272,001. The six dated baseline rows also matched.",
-    "fingerprint": "3eca5d32c84638f4fe253c3cc836e0e28b89eb588e7802adea8a5796ff659bea"
+    "evidence": "On Trail 0.6.6 and 0.6.7, checked six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens. The explicit tier overrides the context_over_200k fallback. Only Sol and Astra changed rates after 272,000. With 1,000 output tokens, Sol went from 0.554 to 1.103004 fuel. A total spanning the threshold without a per-call split could be unpriced. Confirmed the single-call and aggregate results separately. In Chromium at 320 and 1440 pixels, the per-turn result at 272001 input and 1000 output was $1.103004 for Sol and $4.412016 for Astra. Opus gave $1.108004 without a tier change. The range and numeric inputs stayed in sync. Blank, fractional, and out-of-range values kept the last valid estimate.",
+    "fingerprint": "08d9b6e1fb1a03a440b26a4fad8285ec7281acca28ed29e615f9f6269a239dd5"
   },
   "vocab.methods": {
     "assessment": "supported",

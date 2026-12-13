@@ -89,19 +89,12 @@ function verifyBrowserWait(text, location) {
 }
 
 // The CLI ships its own Trail reader. Mixing it with a standalone writer
-// can leave the host unable to resume its index. Only mask the named evidence
-// in the versioned Mission example, never the rest of the line or the whole guide.
+// can leave the host unable to resume its index. Check every setup guide.
 export function verifyCommandPassage(document, line, text) {
   if (/^(?:(?:docs|templates)\/|blog\/(?:claude-code-skills-and-skill-md(?:\.md|\/index\.html)|(?:rss|atom|feed)\.xml)$|llms-full\.txt$)/.test(document)) {
     verifyBrowserWait(text, document + ":" + line);
   }
   if (!/^(?:(?:docs|compare|models|tools|templates)\/|download(?:\.md|\/index\.html)$)/.test(document)) return;
-  if (document === "docs/missions.md" || document === "docs/missions/index.html") {
-    text = text
-      .replace("The download includes the CLI, daemon, and Trail 0.1.3.", "")
-      .replace("[Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)", "");
-  }
-  if (document === "docs/missions/index.html") text = text.replace("Trail 0.1.3 release", "");
   const location = document + ":" + line;
   const pin = /\btrail\s+(?:(?:zero-prompt )?usage ledger\s+|standalone\s+|binary\s+)?\(?v?\d+\.\d+|\bvapor-trail\/releases\/download\/v?\d+/i;
   const installer = /\bgh release (?:download|verify-asset)\b.*\bvaportown\/vapor-trail\b|\btap\/vapor-trail\b|vapor-mac\/releases\/latest\/download\/install\.sh/i;

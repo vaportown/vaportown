@@ -10,7 +10,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
-import { CLI_QUICK_SETUP, CUMULUS_VERSION, MAC_DMG_URL, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CUMULUS_VERSION, MAC_DMG_URL, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { verifyRelease } from "../../scripts/content-pins.mjs";
@@ -28,7 +28,13 @@ it("puts the default CLI in PATH before starting the service in a new shell", ()
     'export PATH="$HOME/.local/bin:$PATH"',
     "vapor daemon install",
     "vapor harness import",
+    "vapor harness status",
   ]);
+  // A fresh interactive zsh treats a pasted # as a command.
+  for (const script of [CLI_QUICK_SETUP, CLI_HOST_SETUP]) {
+    assert.doesNotMatch(script, /^\s*#/m);
+    assert.deepEqual(script.split("\n").slice(1), lines.slice(1));
+  }
   assert.equal(MAC_DMG_URL, "https://github.com/vaportown/vapor-mac/releases/download/v" +
     MAC_VERSION + "/Vapor-" + MAC_VERSION + "-macos.dmg");
 });
@@ -239,6 +245,19 @@ it("keeps literal upstream names out of review prose and model copy", () => {
   assert.doesNotMatch(routes, /\btasks?\b/i);
 });
 
+it("exercises a matching source change for every published claim", () => {
+  const { claims } = JSON.parse(readFileSync("cumulus.json", "utf8"));
+  const { cases } = JSON.parse(readFileSync("cumulus.tests.json", "utf8"));
+  type FileRef = { path: string; repository?: string };
+  type Edit = FileRef & { kind?: string; expect: string[] };
+  const edits: Edit[] = Object.values(cases);
+  const missing = Object.keys(claims).filter((id) => !edits.some((edit) =>
+    edit.kind !== "document" && edit.expect.includes(id) &&
+    claims[id].sources.some((source: FileRef) =>
+      source.path === edit.path && source.repository === edit.repository)));
+  assert.deepEqual(missing, [], "Add a source edit per claim to cumulus.tests.json");
+});
+
 it("keeps one route list per claim so a second key cannot discard coverage", () => {
   const file = readFileSync("config/public-claims.json", "utf8");
   const routes: Record<string, string[]> = JSON.parse(file);
@@ -356,7 +375,12 @@ it("flags Trail pins and legacy commands in current guides while keeping named m
   assert.throws(() => passages(calculator, basis), /trail\.install/);
   assert.throws(() => passages(calculator, basis + " Install Vapor Trail v0.2.0."), /trail\.install/);
   assert.throws(() => passages("docs/missions.md", "Install Trail 0.1.3"), /trail\.install/);
-  assert.doesNotThrow(() => passages("docs/missions.md", "The download includes the CLI, daemon, and Trail 0.1.3."));
+  for (const name of ["docs/missions.md", "docs/missions/index.html"]) {
+    for (const example of ["The download includes the CLI, daemon, and Trail 0.1.3.", "Trail 0.1.3 release"]) {
+      assert.throws(() => passages(name, example), /trail\.install/);
+    }
+    assert.doesNotThrow(() => passages(name, "vapor trail --version"));
+  }
   assert.doesNotThrow(() => passages(mac, "vapor trail badge --days 30\nvapor trail fuel --account work --month 2026-12 --fee 200"));
 });
 

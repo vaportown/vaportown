@@ -146,7 +146,10 @@ export function exercise(binary, repos, onDisk = false) {
       writeFileSync(file, original);
     }
     check([], "After restoring the passages");
-    console.log("Cumulus passage edits", { claims: Object.keys(required).length, watched: cases.length - 1, controls: 3 });
+    const controlEdits = cases.filter(({ expected }) => !expected.length).length;
+    console.log("Cumulus passage edits", {
+      claims: Object.keys(required).length, watched: cases.length - controlEdits, controlEdits, cleanScans: 2,
+    });
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

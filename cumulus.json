@@ -966,6 +966,31 @@
           "repository": "vapor",
           "path": "crates/vapor/src/mission.rs",
           "line": "let cmd = args.first().map(String::as_str).unwrap_or(\"list\");"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.26\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "line": "if [ -n \"${VAPOR_VERSION:-}\" ]; then"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "async fn dispatch_interview(client: &VaporClient, prompt: &str) -> Result<String, String> {",
+            "end": "response.task.id, response.task.rex_session"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "pub(crate) async fn mission_project_directory(",
+            "end": "Err(\"Select a project and its matching directory on this host.\".into())"
+          }
         }
       ],
       "mentions": [
@@ -982,13 +1007,21 @@
         "stable Vapor 0.7.2 or later",
         "runs Vapor 0.7.4 or later",
         "macOS arm64 replay for Vapor 0.7.12",
-        "A Mission created with [Vapor CLI 0.7.0]",
-        "A Mission created with Vapor CLI 0.7.0",
         "give a pass a read-only assignment",
         "the agent saves the Mission",
-        "the agent saves it, run vapor mission list"
+        "the agent saves it, run vapor mission list",
+        "A Mission created with",
+        "From the project directory",
+        "When the host and Rex are ready",
+        "uses Rex to open the setup conversation",
+        "On a new host, install Vapor",
+        "VAPOR_VERSION=v",
+        "Install on a fresh host",
+        "A retry with the same ID",
+        "Optional one-time grant to the guide",
+        "check the directory and project name together"
       ],
-      "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID.",
+      "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID. Verify a fresh Mission install on the standalone release. Run the paired Mission relay fixture with the original, waiting-for-fuel, and current CLI releases. Confirm there are separate paths for setup and manual creation. Try an unrecognized folder and a project checkout on a fresh host. Check the directory and project label tests on the Rex path.",
       "maxAgeDays": 180
     },
     "cli.updates": {
@@ -1456,8 +1489,8 @@
       ]
     },
     "mac.install": {
-      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The Mac installer uses its pinned CLI version by default with --with-vapor.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path.",
+      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The Mac installer uses its pinned CLI version by default with --with-vapor. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets.",
       "sources": [
         {
           "repository": "mac",
@@ -1534,6 +1567,65 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "contains": "if [ \"$WITH_VAPOR\" -eq 1 ]; then\n  install_host\nfi"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "func importLocalAccounts() async -> ImportAccountsResponse? {",
+            "end": "let response = try await targetClient.importLocalAccounts()"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "line": "LocalDaemonDiscovery.installScript(updating: expectedVersion != nil),"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/AccountHelpers.swift",
+          "line": "public static let pinnedRelease = \"v0.7.25\""
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/AccountHelpers.swift",
+          "line": "let command = hostInstallCommand(resourceDirectory: Bundle.main.resourceURL, startNewHost: !updating)"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "if case .connected(hasInitialSnapshot: true) = state.connection, connectionMode.isLocalLoopback,",
+            "end": "deliver(result.intents, confirmedSessions: result.confirmedTasks && sessionsLoaded,"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SetupSection.swift",
+          "range": {
+            "start": "if !store.usesManagedHostEndpoint {",
+            "end": "Button(\"Install in Terminal\") { store.installLocalDaemon() }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SetupSection.swift",
+          "range": {
+            "start": "if checklist.harnesses.needsReview {",
+            "end": "Task { await store.findSetupHarnesses() }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/OnboardingWindow.swift",
+          "range": {
+            "start": "if checklist.harnesses.needsReview {",
+            "end": "Task { await store.findSetupHarnesses() }"
+          }
         }
       ],
       "targets": [
@@ -1592,7 +1684,9 @@
         "Sign in to the agent on that machine first",
         "Apple silicon, macOS 14+ · v",
         "Open the app to install the CLI",
-        "MAC_DMG_URL"
+        "MAC_DMG_URL",
+        "choose Install in Terminal",
+        "choose Find on this Mac"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -1658,7 +1752,7 @@
     },
     "trail.install": {
       "statement": "The Vapor CLI ships a matching Vapor Trail companion. Standalone Trail is an MIT-licensed binary. A newer parser can write a cursor an older host cannot resume. The Mac app includes a host installer. Installing the host supplies Trail.",
-      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately. Trace the app-only path and the host installation step separately.",
+      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately. Trace the app-only path and the host installation step separately. Test a scratch index with the bundled reader, the named standalone release, then the bundled reader again. Compare parser revisions.",
       "sources": [
         {
           "repository": "vapor",
@@ -1772,7 +1866,8 @@
         "vapor trail sync",
         "To measure session usage with Vapor Trail",
         "Get Vapor Trail",
-        "Trail companion bundled"
+        "Trail companion bundled",
+        "Both readers priced the retry"
       ],
       "terms": [
         "vaportown/tap/vapor-trail",
@@ -1930,6 +2025,16 @@
           "repository": "trail",
           "path": "README.md",
           "contains": "By default, new exchanges have `NULL` prompt and final answer fields. Running a default sync after `--include-text` can preserve text you saved earlier."
+        },
+        {
+          "repository": "trail",
+          "path": "README.md",
+          "contains": "By default, `trail sync` stores only metadata for new exchanges."
+        },
+        {
+          "repository": "trail",
+          "path": "README.md",
+          "contains": "Later metadata-only runs can preserve those fields, even with `--rebuild`."
         }
       ],
       "mentions": [
@@ -2205,11 +2310,10 @@
         },
         {
           "path": "apps/web/music/open/app.mjs",
-          "line": "if (disposed || !smartOffered() || !await hasWebGPU()) return;"
-        },
-        {
-          "path": "apps/web/music/open/app.mjs",
-          "line": "if (store.smart && await modelCached()) startSmart(false);"
+          "range": {
+            "start": "if (disposed || !smartOffered() || !await hasWebGPU()) return;",
+            "end": "if (store.smart && await modelCached()) startSmart(false);"
+          }
         },
         {
           "path": "apps/web/music/open/app.mjs",
@@ -2634,6 +2738,26 @@
           "repository": "vapor",
           "path": "crates/vapor/src/land_cli.rs",
           "line": "serde_json::to_string_pretty(FORGE_COVERAGE_MATRIX)"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/prs_cli.rs",
+          "line": "for row in FORGE_COVERAGE_MATRIX {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/prs_cli.rs",
+          "line": "\"forges\" | \"matrix\" => {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/land_cli.rs",
+          "line": "for row in FORGE_COVERAGE_MATRIX {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/land_cli.rs",
+          "line": "\"--forges\" | \"forges\" => forges = true,"
         }
       ],
       "mentions": [
@@ -2927,14 +3051,26 @@
           "path": "crates/vapor/src/daemon.rs",
           "repository": "vapor",
           "line": "crate::systemd::install(&unit_path, &unit)?;"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === \"/install.sh\") {",
+            "end": "302,"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "cliShort: \"curl -fsSL https://vapor.town/install.sh | sh\","
         }
       ],
       "mentions": [
         "vapor daemon",
         "vapord --state ~/.config/vapor/pool.json",
-        "without a systemd user session"
+        "without a systemd user session",
+        "https://vapor.town/install.sh"
       ],
-      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option.",
+      "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command.",
       "maxAgeDays": 180
     },
     "cli.cloud": {
@@ -3277,6 +3413,19 @@
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
           "line": ".invoke_raw_action(\"name_task\", payload, env, Some(NAME_TASK_PLUGIN_TIMEOUT))"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "line": "let sample = PoolEvent::Snapshot(self.snapshot().await);"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/plugins.rs",
+          "range": {
+            "start": "pub async fn test_plugin(",
+            "end": "let stdout = output.stdout.trim();"
+          }
         }
       ],
       "mentions": [
@@ -3289,9 +3438,15 @@
         "verified chapter title",
         "The local Sessions view",
         "A native hook runs with your user permissions",
-        "Vapor ignores their standard output"
+        "Vapor ignores their standard output",
+        "snapshot - -",
+        "quota-alert/run.sh",
+        "It hasn’t seen a limit or a switch",
+        "Check the installed hook",
+        "The empty JSON object",
+        "session.switch.committed"
       ],
-      "review": "Read the name_task implementation, timeout, and local chapter precedence. Test the ejected namer in a disposable fixture. Compare event examples and placement rules in the plugin guide, hook examples, and CLI page. Compare a sandboxed hook with the default. Check the paths for events, actions, and plugin tests separately.",
+      "review": "Read the name_task implementation, timeout, and local chapter precedence. Test the ejected namer in a disposable fixture. Compare event examples and placement rules in the plugin guide, hook examples, and CLI page. Compare a sandboxed hook with the default. Check the paths for events, actions, and plugin tests separately. Run the generated script on a disposable host. Compare the snapshot the daemon sends with the two event names supplied to the script in an empty directory. Check the event log separately.",
       "maxAgeDays": 180
     },
     "cli.files": {
@@ -3456,6 +3611,18 @@
         {
           "path": "apps/web/src/worker.ts",
           "line": "message: \"This device has not been used for 90 days. Pair it again.\","
+        },
+        {
+          "path": "apps/web/src/server/billing-store.ts",
+          "line": "export const DEVICE_LAST_SEEN_REFRESH_MS = 60 * 60 * 1000;"
+        },
+        {
+          "path": "apps/web/src/server/billing-store.ts",
+          "line": "return nowMs - device.lastSeenAtMs >= DEVICE_LAST_SEEN_REFRESH_MS;"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "if (shouldRefreshLastSeen(device, nowMs)) {"
         }
       ],
       "targets": [
@@ -3508,12 +3675,10 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowser/main.swift",
-          "line": "if let rawMaxTabs = flagValue(\"--max-tabs\", in: args) {"
-        },
-        {
-          "repository": "browser",
-          "path": "Sources/VaporBrowser/main.swift",
-          "line": "let rawIdleTTL = flagValue(\"--idle-ttl\", in: args) ?? \"30m\""
+          "range": {
+            "start": "if let rawMaxTabs = flagValue(\"--max-tabs\", in: args) {",
+            "end": "let rawIdleTTL = flagValue(\"--idle-ttl\", in: args) ?? \"30m\""
+          }
         },
         {
           "repository": "browser",
@@ -3568,12 +3733,10 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowser/main.swift",
-          "line": "if let rawMaxTabs = flagValue(\"--max-tabs\", in: actionArgs) {"
-        },
-        {
-          "repository": "browser",
-          "path": "Sources/VaporBrowser/main.swift",
-          "line": "let idleTTL = flagValue(\"--idle-ttl\", in: actionArgs) ?? \"30m\""
+          "range": {
+            "start": "if let rawMaxTabs = flagValue(\"--max-tabs\", in: actionArgs) {",
+            "end": "let idleTTL = flagValue(\"--idle-ttl\", in: actionArgs) ?? \"30m\""
+          }
         },
         {
           "repository": "browser",
@@ -3843,7 +4006,11 @@
         },
         {
           "repository": "cumulus",
-          "path": "src/policy.rs"
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) fn search_key(word: &[u8], key_bytes: usize) -> &[u8] {",
+            "end": "pub(crate) enum EditImpact {"
+          }
         },
         {
           "repository": "cumulus",
@@ -3851,11 +4018,20 @@
         },
         {
           "repository": "cumulus",
-          "path": "src/lib.rs"
+          "path": "src/lib.rs",
+          "range": {
+            "start": "let occurrences = targets.remove(id).unwrap();",
+            "end": "let fingerprint = hash.finish();"
+          }
         },
         {
           "repository": "cumulus",
           "path": "src/literal.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/lib.rs",
+          "line": "let (docs, mut targets) = document::collect(&self.root, &registry, &mut budget)?;"
         }
       ],
       "mentions": [
@@ -3886,7 +4062,11 @@
         },
         {
           "repository": "cumulus",
-          "path": "src/policy.rs"
+          "path": "src/policy.rs",
+          "range": {
+            "start": "self.pending |= parent.status != Status::Ok;",
+            "end": "Admission::Accept"
+          }
         },
         {
           "repository": "cumulus",
@@ -4598,7 +4778,7 @@
     },
     "trail.tiers": {
       "statement": "The December 6 calculator uses a higher rate for GPT-6.2 Sol and Astra above 272,000 input tokens. The selected Opus and Fable rows have no such tier. A reference rate is separate from subscription quota.",
-      "review": "Compare the six rows with the pinned Trail data, including any context_over_200k fallback. Test amounts on both sides of 272,000 input tokens. Inspect guides for claims that a larger request doubles quota use or that all models use one tier.",
+      "review": "Compare the six rows with the pinned Trail data, including any context_over_200k fallback. Test amounts on both sides of 272,000 input tokens. Compare one call with an aggregate that crosses the same threshold. Inspect guides for claims that a larger request doubles quota use or that all models use one tier. Enter the exact two input counts in the calculator with no cache and 1,000 output tokens. Compare selected rates, the per-turn values, and keyboard edits on desktop and phone.",
       "maxAgeDays": 180,
       "sources": [
         {
@@ -4615,6 +4795,21 @@
         },
         {
           "path": "apps/web/src/data/tools/rates.ts"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "function formatUsd(value: number, decimals = 0, precision = decimals): string {",
+            "end": "function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "const rates = ratesFor(m, contextTokens);"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "{formatUsd(estimate.blendedTurnUsd, 3, 6)}"
         }
       ],
       "terms": [
@@ -4632,12 +4827,15 @@
         "2x long-context",
         "rate tier",
         "rates double above",
-        "2x quota"
+        "2x quota",
+        "Per turn at this mix",
+        "To reproduce the change in the calculator",
+        "The higher rate applies to the whole call"
       ]
     },
     "cli.forum": {
-      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host. Only the host named in a timed claim can change it. Active claims on overlapping paths in the same project produce a warning.",
-      "review": "Trace the Forum key from project selection through the read-only terminal panel. Check reply and answer actions in both apps. Compare the guide, template, and article. Try to change a timed claim on a second host. Check path warnings before and at expiry, across projects, and for claims without a deadline.",
+      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host. A timed claim changes only on its issuing host. The receipt can report overlapping paths.",
+      "review": "Trace the workspace key and Forum load in the terminal. Check the read-only panel and both reply and answer actions in the Mac and iOS clients. Compare the guide, template, and article. Test a timed claim on its issuing host and another device. Check whether the receipt can list the ID of a work item that covers a parent directory and whether a second edit remains possible. Check path warnings at expiry, across projects, and for claims without a deadline.",
       "maxAgeDays": 120,
       "sources": [
         {
@@ -4785,6 +4983,58 @@
             "start": "let now = clock();",
             "end": "let (overlapping_tasks, more_overlapping_tasks) = advisory_conflicts(db, &task, now)?;"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-app-core/src/workspace_keys.rs",
+          "range": {
+            "start": "fn normal_key(key: &str) -> KeyIntent {",
+            "end": "fn meta_key(key: &str) -> KeyIntent {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/app.rs",
+          "range": {
+            "start": "return match tab {",
+            "end": "Some(TuiAction::LoadForum)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporForumWorkspaceView.swift",
+          "range": {
+            "start": "TextField(\"Your answer…\", text: draftBinding)",
+            "end": "Button(\"Answer\") {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+          "range": {
+            "start": "fn advisory_conflicts(",
+            "end": "fn record_transition("
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+          "range": {
+            "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
+            "end": "fn require_pass(db: &SqliteConn, host: &str, run: &str, project: &str) -> Result<(), String> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/forum_claims.rs",
+          "range": {
+            "start": "for id in receipt.overlapping_tasks {",
+            "end": "receipt.overlapping_tasks = visible;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_VERSION = \"0.14.28\";"
         }
       ],
       "terms": [
@@ -4806,13 +5056,28 @@
         "reply in the terminal",
         "Forum on the connected host",
         "A project discussion or linked Mission question",
-        "Each task on a host has one active holder",
         "Open Forum on your host",
-        "active claim per task",
         "press `3` to read your project’s threads",
         "Open a project thread, check its claims",
         "Open a project",
-        "Only the host named in a timed claim"
+        "Each work item on a host has one active holder",
+        "active claim per work item",
+        "Only the issuing host can change a timed claim",
+        "Keep as project decision",
+        "the claim receipt can flag",
+        "Your answer…"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/marketing-markdown.ts",
+          "quote": "The host stores threads, claims, and answers in its local Vapor database",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/ForumPage.tsx",
+          "quote": "<h3>Claim the work</h3>",
+          "context": "line"
+        }
       ]
     },
     "mac.transport": {
@@ -5516,6 +5781,14 @@
           "path": "apps/web/src/data/models.ts",
           "line": "api(carbon, \"Standard text\", \"Implicit caching only. Tool fees may apply.\"),",
           "url": "https://aistudio.google.com/docs/pricing#gemini-4-carbon"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "const carbon = model(\"gemini-4-carbon\");"
+        },
+        {
+          "path": "apps/web/src/data/tools/rates.ts",
+          "line": "freshInputPerM: 4, cacheReadPerM: 0.2, cacheWritePerM: null, outputPerM: 20,"
         }
       ],
       "mentions": [
@@ -5559,6 +5832,13 @@
           "range": {
             "start": "export const SUBSCRIPTION_POOL_DEFAULTS = {",
             "end": "export const PLAN_FEE_NOTE ="
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const panes = Math.max(1, whole(input.parallelPanes));",
+            "end": "const days = Math.max(1, Math.min(31, whole(input.daysPerMonth)));"
           }
         }
       ],
@@ -5608,6 +5888,31 @@
           "range": {
             "start": "const warmTurnUsd = ctxM * readRate + outM * outRate;",
             "end": "const monthlyApiUncachedUsd = totalMonthlyTurns * coldTurnUsd;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/rates.ts",
+          "line": "freshInputPerM: 4, cacheReadPerM: 0.2, cacheWritePerM: 5, outputPerM: 20,"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const preset = COST_PRESETS[1]!;",
+            "end": "const writePct = sample.cacheWriteShare * 100;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const days = Math.max(1, Math.min(31, Math.round(input.activeDaysPerMonth)));",
+            "end": "const rates = ratesFor(model, ctxTokens);"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const freshRate = rates.freshInputPerM;",
+            "end": "const outM = outTokens / 1_000_000;"
           }
         }
       ],
@@ -5667,6 +5972,10 @@
           "path": "apps/web/src/data/tools/rates.ts",
           "line": "freshInputPerM: 4, cacheReadPerM: 0.2, cacheWritePerM: 5, outputPerM: 20,",
           "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "const opus = model(\"claude-opus-5-5\");"
         }
       ],
       "mentions": [
@@ -5775,6 +6084,18 @@
             "start": "id: \"gpt-6.2-sol\", label: \"GPT-6.2 Sol\", vendor: \"OpenAI\", harness: \"Codex CLI\",",
             "end": "tier: { above: 272000, freshInputPerM: 16, cacheReadPerM: 0.8, cacheWritePerM: 20, outputPerM: 60 },"
           }
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "const sol = model(\"gpt-6.2-sol\");"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "const astra = model(\"gpt-6.2-astra\");"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "const rates = ratesFor(model, ctxTokens);"
         }
       ],
       "mentions": [
@@ -5871,6 +6192,13 @@
           "range": {
             "start": "const maxSeed = rates.cacheWritePerM === null ? 0 : Math.max(0, 1 - hitShare);",
             "end": "const freshShare = Math.max(0, 1 - hitShare - seedShare);"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const freshRate = rates.freshInputPerM;",
+            "end": "const outM = outTokens / 1_000_000;"
           }
         }
       ],
@@ -5980,7 +6308,7 @@
         {
           "path": "apps/web/src/lib/theme-contrast.ts",
           "range": {
-            "start": "export function wcagContrastRatio(fg: Rgb, bg: Rgb): number {",
+            "start": "export function relativeLuminanceWcag(rgb: Rgb): number {",
             "end": "return \"Fail\";"
           },
           "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
@@ -6069,6 +6397,17 @@
             "end": "\"agy login\","
           },
           "url": "https://antigravity.google/docs/changelog/"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "if (activeHarnesses.includes(\"claude\")) {",
+            "end": "\"curl -fsSL https://antigravity.google/cli/install.sh | bash\","
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "if (provider === \"agy\") continue;"
         }
       ],
       "mentions": [
@@ -6092,12 +6431,18 @@
         },
         {
           "path": "apps/web/src/data/docs.ts",
-          "line": "title: \"Inspect installs on macOS or Linux\",",
+          "range": {
+            "start": "title: \"Inspect installs on macOS or Linux\",",
+            "end": "fi`,"
+          },
           "url": "https://docs.npmjs.com/cli/commands/npm-uninstall"
         },
         {
           "path": "apps/web/src/data/docs.ts",
-          "line": "id: \"preserve-or-scrub-state-and-keychain\",",
+          "range": {
+            "start": "id: \"preserve-or-scrub-state-and-keychain\",",
+            "end": "\"Remove a Claude installation\","
+          },
           "url": "https://developers.openai.com/codex/cli/reference/#codex-logout"
         },
         {
@@ -6365,6 +6710,17 @@
           "path": "apps/web/src/data/forum-threads.ts",
           "contains": "mcp-stdio-jsonrpc-stdout-corruption-and-schema-bloat",
           "url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports"
+        },
+        {
+          "path": "apps/web/src/data/forum-threads.ts",
+          "range": {
+            "start": "code: `dir=$(mktemp -d)",
+            "end": "reference: { title: \"MCP stdio transport\", url: \"https://modelcontextprotocol.io/specification/2025-11-25/basic/transports\" },"
+          }
+        },
+        {
+          "path": "apps/web/src/data/forum-threads.ts",
+          "contains": "send diagnostics to standard error"
         }
       ],
       "mentions": [
@@ -6809,7 +7165,8 @@
         "With Rex on macOS 15",
         "A Rex tab holds up to four panes",
         "Opening a pane from the menu bar also requires Rex",
-        "Opens a Rex pane from the Mac app"
+        "Opens a Rex pane from the Mac app",
+        "local Rex dispatch requires macOS 15"
       ],
       "terms": [
         "four panes",
@@ -6819,7 +7176,7 @@
         "exited pane",
         "Rex tab"
       ],
-      "review": "Compare Mac requirements with the two tagged READMEs. Check the default, a smaller cap, spare slots, an exited pane, and the fifth dispatch using vapor-core dispatch tests. Compare app and CLI examples with the placement code.",
+      "review": "Compare Mac requirements with the two tagged READMEs. Check the default, a smaller cap, spare slots, an exited pane, and the fifth dispatch using vapor-core dispatch tests. Compare app and CLI examples with the placement code. Check the setup host requirement in the Mission guide.",
       "maxAgeDays": 90
     },
     "rex.rules": {
@@ -7331,6 +7688,13 @@
             "start": "function providerName(provider: unknown): string | undefined {",
             "end": "vapor: { eventType: type, hostId, ...(taskId ? { taskId } : {}), status },"
           }
+        },
+        {
+          "path": "apps/web/src/server/apns.ts",
+          "range": {
+            "start": "const alert: Record<string, string> = {",
+            "end": "const res = await fetchImpl(url, {"
+          }
         }
       ],
       "mentions": [
@@ -7491,6 +7855,13 @@
           "range": {
             "start": "if (isRead && (pathname === \"/llms.txt\" || pathname === \"/llms-full.txt\")) {",
             "end": "if (pathname === \"/sitemap.xml\" && method === \"GET\") {"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === \"/sitemap.xml\" && method === \"GET\") {",
+            "end": "renderSitemapXml("
           }
         }
       ],
@@ -7793,6 +8164,13 @@
           "path": "apps/web/src/data/comparisons.ts",
           "contains": "Forgejo’s version 15 migration guide",
           "url": "https://forgejo.org/docs/v15.0/admin/upgrade/from-gitea/"
+        },
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "range": {
+            "start": "id: \"api-and-actions-parity\",",
+            "end": "[\"Versioned Gitea migration procedure\", \"https://forgejo.org/docs/v15.0/admin/upgrade/from-gitea/\"],"
+          }
         }
       ],
       "mentions": [
@@ -8057,6 +8435,14 @@
           "range": {
             "start": "export function checkBrowserHandoff(command: BrowserHandoff) {",
             "end": "awk 'END { exit (NR != 1 || $0 != \"${expected}\") }' || exit 1`;"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/WebKitWorkflows.swift",
+          "range": {
+            "start": "let outcome = await tab.waitForHandoff()",
+            "end": "let dir = try self.workflowLibrary.install(record)"
           }
         }
       ],
@@ -8630,6 +9016,14 @@
             "start": "pub fn set_enabled(&self, enabled: bool) {",
             "end": "(current.enabled && *current == observed).then(action)"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "let mut draft_shown = |text: &str| {",
+            "end": "match next_action {"
+          }
         }
       ],
       "mentions": [
@@ -8834,15 +9228,15 @@
         {
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
-            "start": "stage_type: \"laptop-by-sea\",",
-            "end": "hour_local: Number(p.timeOfDayHours.toFixed(1)),"
+            "start": "publishTelemetry(60, solar);",
+            "end": "renderFrame(16);"
           }
         },
         {
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
-            "start": "stage_type: \"laptop-by-sea-webgpu-metal\",",
-            "end": "hour_local: Number(liveSummary.params.timeOfDayHours.toFixed(1)),"
+            "start": "publishMetalTelemetry(60);",
+            "end": "renderMetalFrame(16);"
           }
         },
         {
@@ -9481,7 +9875,7 @@
       "maxAgeDays": 60
     },
     "cli.receipt": {
-      "statement": "On a local host with provider receipts, run both dispatch commands outside a Vapor session. Use a 32-digit lowercase hexadecimal request ID. Repeat the original host, ID, provider, options, and prompt with --check-receipt to confirm a launch without opening another pane. A missing receipt leaves the outcome unknown.",
+      "statement": "On a local host with provider receipts, run both commands outside a session. Use a 32-digit lowercase hexadecimal request ID. Repeat the original host, ID, initial provider, options, checkout path, and prompt with --check-receipt to look up the session without opening another pane. Read the session state. The wrapper can fail after Rex opens the pane. A missing receipt leaves the outcome unknown.",
       "sources": [
         {
           "repository": "vapor",
@@ -9678,15 +10072,19 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "A receipt can confirm",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/host_identity.rs#L11-L14"
+        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "A launch receipt lets you",
+        "Rex can open a pane before Vapor",
+        "the initial provider even if",
+        "If the reply goes missing",
+        "the path to the checkout where the agent should work"
       ],
       "terms": [
         "launch receipt",
         "check-receipt",
         "request ID"
       ],
-      "review": "Use a temporary home and mock Rex. Compare start and lookup after a lost reply. Keep the prompt bytes, host, ID, and initial provider. Check that a missing entry opens no pane. Try a different provider and a lookup inside a session. Inspect the session ID in the successful JSON output.",
+      "review": "Use a temporary home and mock Rex. Compare start and lookup after a lost reply. Keep the prompt bytes, host, ID, and initial provider. Check that a missing entry opens no pane. Try a different provider and a lookup inside a session. Inspect the session ID in the successful JSON output. In a disposable checkout, start a pane without an eligible harness. Match the ID and state in sessions and the lookup. Repeat with another checkout path. Confirm that neither lookup launches another session.",
       "maxAgeDays": 90,
       "targets": [
         {
@@ -11091,7 +11489,7 @@
       "review": "Parse the noscript links with scripting disabled. Check that both links use the installed version and the same asset directory. Compare both served files with the pinned sources."
     },
     "cli.quick-install": {
-      "statement": "The homepage installer redirects to the Vapor main branch. The example adds the default bin directory to the shell path before installing the service on macOS or Linux with a systemd user session.",
+      "statement": "The homepage installer redirects to the Vapor main branch. Both CLI examples add the default bin directory to the shell path, install the service, import logins, and show their status on macOS or Linux with a systemd user session.",
       "sources": [
         {
           "path": "apps/web/src/worker.ts",
@@ -11107,8 +11505,8 @@
         {
           "path": "apps/web/src/data/product.ts",
           "range": {
-            "start": "export const CLI_QUICK_SETUP = `${INSTALL.cliShort}",
-            "end": "vapor harness import`;"
+            "start": "export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}",
+            "end": "export const CLI_QUICK_HOSTS = \"macOS or Linux with a systemd user session\";"
           }
         },
         {
@@ -11134,7 +11532,7 @@
           "context": "line"
         }
       ],
-      "review": "Compare the Worker redirect with the published shortcut. Read the installer at the pinned commit. Test discovery from a new shell with a temporary home. Check the rendered and copied command order. Never run downloaded text from a page."
+      "review": "Compare the Worker redirect with the published shortcut. Read the installer at the pinned commit. Test discovery from a new shell with a temporary home. Check the rendered and copied command order in a stock interactive zsh. Never run downloaded text from a page."
     },
     "tools.vlint.findings": {
       "statement": "The vlint landing page and findings guide describe the same 27 finding kinds as the release reference.",
@@ -11230,6 +11628,222 @@
           }
         }
       ]
+    },
+    "cli.switch-report": {
+      "statement": "The local health report separates switch outcomes. Its failure fraction uses failures plus continuations as the denominator. Disabling development capture removes local observations. The committed event identifies the harness change. A blocked prompt can leave the switch failed or unconfirmed. Continuation needs evidence of work after delivery.",
+      "review": "Check an empty home. Read the default, enable capture, query again, then turn it off in the disposable home. Check the report calculation with three continuations and one failure, a withdrawal, exhaustion, and an empty denominator. Compare retention and removal with local store tests. Compare the limit, commit event, and first subsequent status with the terminal and health fixtures. Check a submitted prompt, an unsent draft, an idle editor, and a delayed working status. Verify the full JSON path.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "line": "\"health\" => crate::health::Request::parse(iter).map(Command::Health),"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/health.rs",
+          "range": {
+            "start": "pub(crate) fn run(self) -> Result<i32, String> {",
+            "end": "fn percent(value: &Fraction) -> String {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/mod.rs",
+          "range": {
+            "start": "const MAX_ROWS: u64 = 8192;",
+            "end": "pub struct Report {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "range": {
+            "start": "impl Fraction {",
+            "end": "pub struct Distribution {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "range": {
+            "start": "let s = &mut self.switches;",
+            "end": "s.attempts = Distribution::summarize(series.attempts);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/tests.rs",
+          "range": {
+            "start": "assert!(health.writer().unwrap().is_none());",
+            "end": "assert!(!writer.append(context(), &sample, None, \"1\", 125).unwrap());"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "docs/health.md",
+          "range": {
+            "start": "## Control local capture",
+            "end": "This stops capture, clears the measurement history, and invalidates pending writes from the previous capture period. It leaves your sessions and trails intact."
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.26\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "timing.delivery(delivery);",
+            "end": "self.emit_event(PoolEvent::HandoffCommitted(receipt.clone()));"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap/health.rs",
+          "range": {
+            "start": "fn delivery(&mut self, delivery: PromptDelivery) {",
+            "end": "self.interrupted.unwrap_or(SwitchOutcome::Unconfirmed),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap/health.rs",
+          "range": {
+            "start": "fn observe(&mut self, event: &PoolEvent, now: Instant) {",
+            "end": "self.activity(working.then(|| Activity::observed(detail.as_deref())), now);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-store/src/local_health/report.rs#L409-L416"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "range": {
+            "start": "let switches = &mut self.switches;",
+            "end": "SwitchOutcome::Unconfirmed => switches.unconfirmed += 1,"
+          }
+        }
+      ],
+      "mentions": [
+        "vapor health --json",
+        "vapor health development",
+        "development.enabled",
+        "development.current.switches",
+        "local health report",
+        "Reported switch failure rate",
+        "Four switches reached",
+        "Both completed switches",
+        "Neither switch has a confirmed",
+        "8,192 local observations",
+        "A switch can leave the replacement waiting",
+        "Vapor switched harnesses",
+        "Check the replacement session for a submitted prompt",
+        "read the local switch report",
+        "Vapor tries to deliver the handoff",
+        "After sending a prompt, Vapor looks for"
+      ],
+      "terms": [
+        "vapor health development",
+        "vapor health --json"
+      ],
+      "maxAgeDays": 90
+    },
+    "cli.trigger-test": {
+      "statement": "Testing a disabled trigger on a previous event returns a decision and creates no firing. Acknowledging a notification and answering it are distinct events.",
+      "review": "Open and acknowledge a disposable question, snooze, answer it, and inspect the counts and the ordered events. Run the disabled trigger against both positions. Inspect firings before and after enabling it, including a new answer. Remove the fixture rule. Run the sample question, acknowledgement, and text answer in a new disposable home. Use the event positions printed on that host.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/trigger_cli.rs",
+          "range": {
+            "start": "fn parse(args: &[String]) -> Result<Option<(String, Option<Value>)>, String> {",
+            "end": "fn json_object(text: &str, what: &str) -> Result<Value, String> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/triggers_v2.rs",
+          "range": {
+            "start": "fn test(state: &DaemonState, db: &VaporStore, id: &str, body: &Bytes) -> Result<Value, Refusal> {",
+            "end": "fn firings_limit(query: Option<&str>) -> Result<usize, Refusal> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-events/src/registry.rs",
+          "range": {
+            "start": "live(fact(\"notification.opened\")),",
+            "end": "live(fact(\"notification.resolved\")),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/notifications.rs",
+          "line": "const NEEDS_PERSON: &str = \"state <> 'resolved' AND kind = 'needs_you' AND urgency <> 'passive'\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "docs/triggers.md",
+          "range": {
+            "start": "## When a trigger fires",
+            "end": "## Commands"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.26\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/notification_cli.rs",
+          "range": {
+            "start": "fn notification(args: &[String]) -> Result<Plan, String> {",
+            "end": "fn ask(args: &[String]) -> Result<Plan, String> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/notification_cli.rs",
+          "range": {
+            "start": "let wait = match (value(&flags, \"--wait\"), value(&flags, \"--no-wait\")) {",
+            "end": "Ok(Plan::Ask(body, wait))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/notification_cli.rs",
+          "range": {
+            "start": "Plan::Ask(body, wait) => {",
+            "end": "let settled = await_answer(&client, id, wait).await?;"
+          }
+        }
+      ],
+      "mentions": [
+        "vapor trigger test",
+        "notification.answered",
+        "notification.acknowledged",
+        "vapor trigger add",
+        "Test a disabled trigger",
+        "answer-log",
+        "The answer would match",
+        "Testing left the history empty",
+        "vapor event ls --type notification.",
+        "A trigger responds to an event",
+        "Which preset?",
+        "vapor notification ack ID",
+        "vapor notification answer ID"
+      ],
+      "terms": [
+        "vapor trigger test",
+        "vapor trigger add",
+        "notification.answered"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { CLI_QUICK_HOSTS, CLI_QUICK_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
+import { CLI_QUICK_HOSTS, CLI_QUICK_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
 import { WORK } from "../data/work";
 import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
@@ -146,7 +146,7 @@ export function HomePage() {
                           </a>
                         </div>
                         <p className="ps-note" style={{ margin: 0 }}>
-                          Open the app to install the CLI, start the local service, and import your harnesses.
+                          {MAC_FIRST_RUN}
                         </p>
                         <div className="ps-note" style={{ margin: 0, display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center" }}>
                           <Link to="/download" hash="mac" className="sl-link" style={{ display: "inline-flex", alignItems: "center", minHeight: 28 }}>

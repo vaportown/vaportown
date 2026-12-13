@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { CLI_VERSION, MAC_VERSION } from "../apps/web/src/data/product.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
@@ -108,9 +109,15 @@ try {
   await macSessionKeys(page, "#menu", ["⌘O", "⌘K", "⌘N"]);
   const installer = page.getByRole("tabpanel", { name: "Mac app + CLI" });
   assert.match(await installer.innerText(), /Download Vapor for Mac/i);
+  assert.match(await installer.innerText(), /Install in Terminal/);
+  assert.match(await installer.innerText(), /If no harnesses appear after you connect, choose Find on this Mac/);
   assert.doesNotMatch(await installer.innerText(), /vapor daemon install/);
   await page.getByRole("tab", { name: "CLI only", exact: true }).click();
-  const cliSetup = await page.getByRole("tabpanel", { name: "CLI only" }).innerText();
+  const cliPanel = page.getByRole("tabpanel", { name: "CLI only" });
+  const cliSetup = await cliPanel.innerText();
+  const quickCopy = await copyTerminal(page, cliPanel.locator("figure"));
+  assert.doesNotMatch(quickCopy, /^\s*#/m);
+  assert.match(quickCopy, /vapor daemon install\nvapor harness import\nvapor harness status$/);
   assert.match(cliSetup, /https:\/\/vapor\.town\/install\.sh/);
   assert.match(cliSetup, /macOS or Linux with a systemd user session/);
   assert.ok(cliSetup.includes('export PATH="$HOME/.local/bin:$PATH"'));
@@ -189,9 +196,9 @@ try {
   await page.waitForURL("**/docs/missions");
   await page.getByRole("heading", { name: "Running a Mission", exact: true }).waitFor();
   await page.getByRole("heading", { name: /^Set the pace with fuel/ }).waitFor();
-  const hostDownload = page.getByRole("link", { name: "Download Vapor 0.7.4 for Apple silicon or Linux" });
+  const hostDownload = page.getByRole("link", { name: `Download Vapor ${CLI_VERSION} for Apple silicon or Linux` });
   await hostDownload.waitFor();
-  assert.equal(await hostDownload.getAttribute("href"), "https://github.com/vaportown/vapor/releases/tag/v0.7.4");
+  assert.equal(await hostDownload.getAttribute("href"), `https://github.com/vaportown/vapor/releases/tag/v${CLI_VERSION}`);
   const guide = await context.request.get(origin + "/docs/missions.md");
   assert.equal(guide.status(), 200);
   assert.match(guide.headers()["content-type"], /^text\/markdown; charset=utf-8/i);
@@ -204,6 +211,8 @@ try {
     assert.ok(text.includes("A session is one conversation with a harness."));
     assert.ok(text.includes("portable record of that conversation"));
     assert.match(text, /vapor mission setup/);
+    assert.ok(text.includes(`/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh`));
+    assert.ok(text.includes("Keep as project decision"));
   }
   await page.goBack();
   await page.waitForURL("**/app#missions");
@@ -231,6 +240,7 @@ try {
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   const startPanel = page.getByRole("tabpanel", { name: "Start an agent" });
   const installerCopy = await copyTerminal(page, startPanel.locator("figure").first());
+  assert.equal(installerCopy.split("\n").slice(1, -2).join("\n"), quickCopy.split("\n").slice(1).join("\n"));
   assert.match(installerCopy, /vapor --version\nvapor daemon status$/);
   assert.doesNotMatch(installerCopy, /vapor (claude|codex|agy)\b/);
   assert.equal(await copyTerminal(page, startPanel.locator("figure").last()),
@@ -335,6 +345,10 @@ try {
   const launch = await page.locator("main").innerText();
   assert.match(launch, /--request-id/);
   assert.match(launch, /--check-receipt/);
+  assert.equal(launch.split('--cwd "$HOME/src/api"').length - 1, 2, "Start and lookup name the same checkout");
+  assert.match(launch, /first column of vapor sessions/);
+  assert.match(launch, /state field beside id/);
+  assert.match(launch, /launching[^.]+failed/);
   assert.match(launch, /Without a receipt, the outcome is unknown/);
   assert.match(await page.locator("main").innerText(), /vapor sessions\b/);
   assert.doesNotMatch(await page.locator("main").innerText(), /vapor tasks|vapor sessions rename/);
@@ -447,9 +461,11 @@ try {
   assert.match((await openForum.innerText()).replace(/\s+/g, " "), /Run vapor tui and press 3\b/);
   assert.match(await openForum.innerText(), /Your answer….+Answer/s);
   assert.equal(await openForum.getByText("vapor search Lantern", { exact: true }).count(), 1);
-  assert.match(await openForum.innerText(), /A host accepts one active claim per task/);
-  assert.match(await openForum.innerText(), /warning when their file paths overlap/);
-  assert.ok((await openForum.getByRole("link", { name: "Vapor for Mac 0.11.2" }).getAttribute("href"))?.endsWith("/releases/tag/v0.11.2"));
+  assert.match(await openForum.innerText(), /A host accepts one active claim per work item/);
+  assert.match(await openForum.innerText(), /only the issuing host can change a timed claim/i);
+  assert.match(await openForum.innerText(), /receipt can flag the overlap/);
+  assert.match(await openForum.innerText(), /Keep as project decision/);
+  assert.ok((await openForum.getByRole("link", { name: `Vapor for Mac ${MAC_VERSION}` }).getAttribute("href"))?.endsWith(`/releases/tag/v${MAC_VERSION}`));
   await checkpoint(page, "studio-open-forum.png");
   await fits(page);
   await page.goto(`${origin}/compare`);
@@ -624,6 +640,8 @@ try {
       assert.match(await guide.innerText(), /skips lines over 2 MiB/);
       assert.match(await guide.innerText(), /separate copy of the log intact/);
       assert.match(await guide.innerText(), /no messages/);
+      assert.match(await guide.innerText(), /development\.current\.switches\.failure\.percent/);
+      assert.match(await guide.innerText(), /left in the editor/);
       const handoff = guide.locator(".doc-table-wrap").first();
       assert.equal(await handoff.evaluate(el => el.scrollWidth - el.clientWidth), 0);
       assert.equal(await handoff.locator("td").first().getAttribute("data-label"), "Source and destination");

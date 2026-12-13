@@ -70,12 +70,24 @@ export function literalSourcePath(file) {
     || /^\.github\/workflows\/\w[\w.-]*\.ya?ml$/.test(file));
 }
 
-export async function checkout(dir, alias, pin, claims = registry.claims) {
+export function sourceFiles(alias, claims) {
   const sources = Object.values(claims).flatMap((claim) => claim.sources ?? []);
   assert.ok(Object.hasOwn(sourceRepos, alias), "Unknown source repository");
   const files = [...new Set(sources.filter((s) => s.repository === alias).map((s) => s.path))];
-  assert.ok(files.length && files.length <= 100, "Expected registered source files");
-  for (const file of files) assert.ok(literalSourcePath(file), "Expected a literal source path");
+  assert.ok(files.length, "Expected registered source files");
+  // Reserve 64 bytes per path for the mode, type, object ID, and delimiters
+  // in ls-tree -z. This also covers the slash and NUL in each sparse pattern.
+  let bytes = 0;
+  for (const file of files) {
+    assert.ok(literalSourcePath(file), "Expected a literal source path");
+    bytes += Buffer.byteLength(file) + 64;
+    assert.ok(bytes <= 16 * 1024, alias + " exceeds the Git source path budget of 16 KiB");
+  }
+  return files;
+}
+
+export async function checkout(dir, alias, pin, claims = registry.claims) {
+  const files = sourceFiles(alias, claims);
   const path = join(dir, alias);
   await git(dir, "init", "--quiet", "--template=", path);
   await git(path, "remote", "add", "origin", "https://github.com/vaportown/" + sourceRepos[alias] + ".git");

@@ -50,7 +50,11 @@ Use the Trail companion bundled with the [Vapor CLI](/download). On macOS or Lin
 )
 \`\`\`
 
-The status report covers four priced calls and one reported tool failure. The last command selects the retry. Here’s the calculation for its two calls combined, using Trail’s [December 6 price table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) for Claude Opus 5.5.
+The status report covers four priced calls and one reported tool failure. The last command selects the retry.
+
+We ran the sample with Trail 0.6.6 from [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) and with [standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7). Both readers priced the retry at 1.96 fuel.
+
+To check that amount, combine the retry’s two calls and use Trail’s [December 6 price table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) for Claude Opus 5.5.
 
 | Token class | Tokens | USD per million | US cents |
 | --- | ---: | ---: | ---: |

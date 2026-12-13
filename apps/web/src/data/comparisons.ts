@@ -474,11 +474,13 @@ tmux list-panes -t review -F '#{pane_pid}'`,
         id: "how-vapor-forum-coordinates",
         heading: "Check a collision, then a handoff",
         paragraphs: [
-          "Give one session the migration and another the rollback test. In Forum, record their proposed paths. Each task on a host has one active holder at a time. Overlapping paths trigger a warning. The paths are advisory. A warning won’t prevent two processes from writing to disk.",
+          // claim[cli.forum]
+          "Give one session a database migration and another the rollback test. Each work item on a host has one active holder at a time. When the first claim names `db/` and the second names `db/rollback.sql`, the second receipt can report an overlap. The paths are advisory. Either process can write to the file.",
           "When the first session finishes, record the revision and a failing or passing command. Have the second session recover both without reading the first conversation. If it can do that, the handoff contains the information a reviewer needs.",
         ],
         references: [
           ["How Forum compares paths and updates claims", `${CLI_SOURCE}/crates/vapor-store/src/forum_claims.rs`],
+          ["Which host can change a timed claim", `${CLI_SOURCE}/crates/vapor-store/src/forum_claims/deadlines.rs`],
           ["How a Mission waits for a Forum reply", `${CLI_SOURCE}/docs/missions.md`],
         ],
       },

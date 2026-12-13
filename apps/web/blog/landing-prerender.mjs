@@ -12,7 +12,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI_QUICK_HOSTS, CLI_QUICK_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL, MAC_HOST_SETUP, MAC_VERSION, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI_QUICK_HOSTS, CLI_QUICK_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_VERSION, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../src/data/product.ts";
 import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE, LAND_MERGE, LAND_MERGE_COMMAND, LAND_TARGET_NOTE, LAND_WATCH } from "../src/data/terminal-examples.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
@@ -97,7 +97,7 @@ function renderHome() {
     `<div style="padding:16px 18px 18px;display:grid;gap:10px;border:1px solid var(--rule);border-radius:10px;background:var(--surface-sub)">`,
     `<div class="ps-note" style="margin:0">Apple silicon, macOS 14+ · v${esc(MAC_VERSION)}</div>`,
     `<div class="cta-row" style="margin:0"><a href="${esc(MAC_DMG_URL)}" class="btn btn-primary">Download Vapor for Mac</a></div>`,
-    `<p class="ps-note" style="margin:0">Open the app to install the CLI, start the local service, and import your harnesses.</p>`,
+    `<p class="ps-note" style="margin:0">${esc(MAC_FIRST_RUN)}</p>`,
     `</div>`,
     renderTerminal(CLI_QUICK_HOSTS, CLI_QUICK_SETUP.split("\n")),
     `</div>`,

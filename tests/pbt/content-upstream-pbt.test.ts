@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
 import { inspect, latest, latestSource, passagesFor, relatedClaims } from "../../scripts/content-upstream.mjs";
-import { checkout, literalSourcePath, musicTag, pins, registry, sourceRepos } from "../../scripts/content-pins.mjs";
+import { checkout, literalSourcePath, musicTag, pins, registry, sourceFiles, sourceRepos } from "../../scripts/content-pins.mjs";
 
 function release(tag: string) {
   return {
@@ -50,6 +50,25 @@ it("refuses cross-repository releases, mutable tags, and malformed refs before f
     await assert.rejects(checkout("unused", "trail", pins.trail, { test: { sources: [{ repository: "trail", path }] } }),
       /literal source path/);
   }
+});
+
+it("fits the registered paths and bounds Git arguments and tree output by bytes", () => {
+  for (const alias of Object.keys(pins)) assert.ok(sourceFiles(alias, registry.claims).length);
+  const select = (paths: string[]) => sourceFiles("vapor", {
+    guide: { sources: paths.map((path) => ({ repository: "vapor", path })) },
+    other: { sources: [{ repository: "mac", path: "unrelated.swift" }] },
+  });
+  assert.equal(select(Array.from({ length: 111 }, (_, i) => `crates/part/src/page-${i}.rs`)).length, 111);
+  assert.throws(() => select([]), /registered source/);
+  const exact = Array.from({ length: 128 }, (_, n) => String(n).padStart(64, "x"));
+  assert.deepEqual(select([...exact, ...exact]), exact);
+  assert.throws(() => select([exact[0]! + "x", ...exact.slice(1)]), /path budget/);
+  fc.assert(fc.property(fc.array(fc.integer({ min: 1, max: 240 }), { minLength: 1, maxLength: 180 }), (widths) => {
+    const paths = widths.map((width, i) => `src/${i}/${"a".repeat(width)}`);
+    const bytes = paths.reduce((n, path) => n + Buffer.byteLength(path) + 64, 0);
+    if (bytes <= 16 * 1024) assert.deepEqual(select([...paths, ...paths]), paths);
+    else assert.throws(() => select(paths), /path budget/);
+  }));
 });
 
 it("admits literal workflow files without opening up arbitrary hidden paths", () => {

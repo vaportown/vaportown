@@ -17,12 +17,6 @@ export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 // claim[cli.daemon]
 export const LINUX_FOREGROUND = "~/.local/bin/vapord --state ~/.config/vapor/pool.json";
 
-export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
-# On macOS or Linux with a systemd user session
-vapor daemon install
-vapor harness import
-vapor harness status`;
-
 // claim[mac.install]
 export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
 ${LOCAL_BIN_PATH}
@@ -30,15 +24,24 @@ vapor daemon status
 vapor harness import
 vapor harness status`;
 
+// claim[cli.quick-install]
+export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
+vapor daemon install
+vapor harness import
+vapor harness status`;
+
 // claim[cli.commands]
 export const CLI_HOST_SETUP = `${INSTALL.cli}
 ${HOST_FIRST_RUN}`;
 
-export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
+// claim[cli.daemon]
 export const CLI_QUICK_SETUP = `${INSTALL.cliShort}
-${LOCAL_BIN_PATH}
-vapor daemon install
-vapor harness import`;
+${HOST_FIRST_RUN}`;
+
+export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
+
+// claim[mac.install]
+export const MAC_FIRST_RUN = "On a new Mac, open Vapor and choose Install in Terminal to add the CLI and start the service. If no harnesses appear after you connect, choose Find on this Mac to import your logins.";
 
 // claim[browser.install]
 export const BROWSER_SETUP = `${INSTALL.browser}
@@ -53,7 +56,7 @@ vapor trail sync
 vapor trail status`;
 export const TRAIL_MONTH = 'vapor trail fuel --month "$(date -u +%Y-%m)"';
 // claim[trail.install]
-export const TRAIL_COMPATIBILITY = "Use the Vapor Trail version bundled with your host. Before you update a standalone Trail job, check every host that shares its index. An older host may be unable to resume sync after a newer parser writes to the index.";
+export const TRAIL_COMPATIBILITY = "Use the Vapor Trail version bundled with your host. Trail saves its place in each log so the next sync can pick up where it left off. Before updating a standalone Trail job, check the parser revision on every host that shares the index. An older parser may be unable to resume sync.";
 
 export const REPOS = {
   vapor: "https://github.com/vaportown/vapor",
@@ -70,6 +73,9 @@ export const REPOS = {
 
 // claim[browser.commands]
 export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page, hand a sign-in back to the person, and replay a workflow by name.";
+
+// claim[cli.forum]
+export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.26";

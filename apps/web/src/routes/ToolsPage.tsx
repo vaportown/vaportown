@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { TRAIL_FEE_EXAMPLE } from "../data/product";
-import { TRAIL_BENCHMARKS, rateTierLabel } from "../data/tools/rates";
+import { TRAIL_BENCHMARKS, rateTierLabel, ratesFor } from "../data/tools/rates";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -52,11 +52,76 @@ import {
 } from "../data/tools/catalog";
 import "../styles/tools.css";
 
-function formatUsd(value: number, decimals = 0): string {
+function formatUsd(value: number, decimals = 0, precision = decimals): string {
   return `$${value.toLocaleString("en-US", {
     minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
+    maximumFractionDigits: precision,
   })}`;
+}
+
+function TokenCountField({
+  id, label, count, min, max, setCount,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly count: number;
+  readonly min: number;
+  readonly max: number;
+  readonly setCount: (value: number) => void;
+}) {
+  // Keep partial input out of the price calculation until the field holds a valid count.
+  const [incomplete, setIncomplete] = useState<string | null>(null);
+  const exact = id + "-exact";
+  const hint = id + "-limits";
+  return (
+    <div className="vt-field">
+      <div className="vt-field-head">
+        <label htmlFor={exact}>{label}</label>
+        <input
+          className="vt-select vt-token-count"
+          type="number"
+          inputMode="numeric"
+          id={exact}
+          required
+          min={min}
+          max={max}
+          step={1}
+          value={incomplete ?? count}
+          aria-invalid={incomplete !== null}
+          aria-describedby={incomplete !== null ? hint : undefined}
+          onChange={({ currentTarget: field }) => {
+            if (!field.validity.valid) {
+              setIncomplete(field.value);
+              return;
+            }
+            setIncomplete(null);
+            setCount(field.valueAsNumber);
+          }}
+          onBlur={() => setIncomplete(null)}
+        />
+      </div>
+      {incomplete !== null && (
+        <span className="vt-stat-sub" id={hint} role="status">
+          Enter a whole number from {min.toLocaleString("en-US")} to {max.toLocaleString("en-US")}.
+          The estimate uses {count.toLocaleString("en-US")}.
+        </span>
+      )}
+      <input
+        id={id}
+        className="vt-range"
+        type="range"
+        aria-label={`Adjust ${label.toLowerCase()}`}
+        min={min}
+        max={max}
+        step={1}
+        value={count}
+        onChange={(e) => {
+          setIncomplete(null);
+          setCount(e.currentTarget.valueAsNumber);
+        }}
+      />
+    </div>
+  );
 }
 
 function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
@@ -144,7 +209,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="calc-model">
-                  <span>Model &amp; harness</span>
+                  <span>Model</span>
                   <span className="vt-field-val">{estimate.model.vendor}</span>
                 </label>
                 <select
@@ -153,12 +218,16 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   value={modelId}
                   onChange={(e) => setModelId(e.target.value)}
                 >
-                  {AGENT_RATE_MODELS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label} (${m.freshInputPerM}/${m.outputPerM} per M)
-                    </option>
-                  ))}
+                  {AGENT_RATE_MODELS.map((m) => {
+                    const rates = ratesFor(m, contextTokens);
+                    return (
+                      <option key={m.id} value={m.id}>
+                        {m.label} (${rates.freshInputPerM}/${rates.outputPerM} per M)
+                      </option>
+                    );
+                  })}
                 </select>
+                <span className="vt-stat-sub">Fresh input / output in USD per million tokens at the selected input size.</span>
               </div>
 
               <div className="vt-field">
@@ -201,50 +270,28 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 />
               </div>
 
-              <div className="vt-field">
-                <label className="vt-field-head" htmlFor="calc-ctx">
-                  <span>Average context window per turn</span>
-                  <span className="vt-field-val">
-                    {Math.round(contextTokens / 1000)}K tokens
-                    {estimate.isLongContext ? " (higher rate)" : ""}
-                  </span>
-                </label>
-                <input
-                  id="calc-ctx"
-                  className="vt-range"
-                  type="range"
-                  min={20_000}
-                  max={300_000}
-                  step={5_000}
-                  value={contextTokens}
-                  onChange={(e) => {
-                    setPresetId("custom");
-                    setContextTokens(Number(e.target.value));
-                  }}
-                />
-              </div>
-
-              <div className="vt-field">
-                <label className="vt-field-head" htmlFor="calc-out">
-                  <span>Average output &amp; reasoning tokens per turn</span>
-                  <span className="vt-field-val">
-                    {outputTokens.toLocaleString("en-US")} tokens
-                  </span>
-                </label>
-                <input
-                  id="calc-out"
-                  className="vt-range"
-                  type="range"
-                  min={500}
-                  max={20_000}
-                  step={500}
-                  value={outputTokens}
-                  onChange={(e) => {
-                    setPresetId("custom");
-                    setOutputTokens(Number(e.target.value));
-                  }}
-                />
-              </div>
+              <TokenCountField
+                id="calc-ctx"
+                label="Input tokens per turn"
+                count={contextTokens}
+                min={1_000}
+                max={1_000_000}
+                setCount={(value) => {
+                  setPresetId("custom");
+                  setContextTokens(value);
+                }}
+              />
+              <TokenCountField
+                id="calc-out"
+                label="Output and reasoning tokens per turn"
+                count={outputTokens}
+                min={100}
+                max={128_000}
+                setCount={(value) => {
+                  setPresetId("custom");
+                  setOutputTokens(value);
+                }}
+              />
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="calc-cache">
@@ -318,11 +365,11 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Per turn at this mix</div>
-                  <div className="vt-stat-num">
-                    {formatUsd(estimate.blendedTurnUsd, 3)}
+                  <div id="calc-turn-price" className="vt-stat-num">
+                    {formatUsd(estimate.blendedTurnUsd, 3, 6)}
                   </div>
                   <div className="vt-stat-sub">
-                    {formatUsd(estimate.warmTurnUsd, 3)} all reads · {formatUsd(estimate.coldTurnUsd, 3)} all fresh
+                    {formatUsd(estimate.warmTurnUsd, 3, 6)} all reads · {formatUsd(estimate.coldTurnUsd, 3, 6)} all fresh
                   </div>
                 </div>
                 <div className="vt-stat-box">
@@ -335,8 +382,14 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
 
               <p className="ps-note" style={{ marginTop: 0, marginBottom: 14 }}>
-                The estimate counts {estimate.totalInputTokensM.toFixed(1)}M input and{" "}
-                {estimate.totalOutputTokensM.toFixed(1)}M output tokens per month.
+                {estimate.model.tier && (
+                  <>
+                    {estimate.model.label} uses the {estimate.isLongContext ? "higher" : "base"} rate for this turn.
+                    The higher rate applies above {estimate.model.tier.above.toLocaleString("en-US")} input tokens.{" "}
+                  </>
+                )}
+                The estimate counts {(estimate.totalMonthlyTurns * contextTokens).toLocaleString("en-US")} input and{" "}
+                {(estimate.totalMonthlyTurns * outputTokens).toLocaleString("en-US")} output tokens per month.
                 {estimate.model.cacheWritePerM === null && " The reference lists no write price, so the estimate treats uncached input as fresh."}{" "}
                 A plan can run out of quota before you finish this work.{" "}
                 <a href="/blog/claude-code-pricing-and-real-session-costs">Check the calculation</a>.
