@@ -69,8 +69,11 @@ export default defineConfig({
   },
   states: routes({
     home: "/",
-    pricing: "/pricing",
-    "pricing-canceled": "/pricing?checkout=canceled",
+    pricing: { url: "/pricing", ready: ".plan-pro button.btn-primary:enabled" },
+    "pricing-canceled": {
+      url: "/pricing?checkout=canceled",
+      ready: '[role="status"] ~ .plan-grid .plan-pro button.btn-primary:enabled',
+    },
     account: { url: "/account", ready: "#account-email" },
     "enterprise-signup": { url: "/account?enterprise=1", ready: ".section-head .plan-price" },
     "enterprise-no-prices": {

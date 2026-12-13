@@ -13,6 +13,8 @@ test("each visual check waits for route content beyond the shared navigation and
   assert.equal(markers.get("download"), "main h1");
   assert.equal(markers.get("lab"), ".lab-index-grid .lab-exp-card");
   // These routes mount a heading before their asynchronous result is usable.
+  assert.equal(markers.get("pricing"), ".plan-pro button.btn-primary:enabled");
+  assert.equal(markers.get("pricing-canceled"), '[role="status"] ~ .plan-grid .plan-pro button.btn-primary:enabled');
   assert.equal(markers.get("account"), "#account-email");
   assert.equal(markers.get("enterprise-no-prices"), ".section-head button");
   assert.equal(markers.get("account-active"), ".status-ok");
