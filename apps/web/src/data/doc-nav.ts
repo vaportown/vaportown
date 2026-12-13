@@ -50,6 +50,14 @@ function item(
   };
 }
 
+export const REX_GUIDE = item(
+  "rex-task-dispatch",
+  "Send a prompt",
+  "Architecture",
+  "Send a prompt to Rex",
+  "Send a prompt to a Rex pane, choose a project and working directory, and recover a lost reply without starting the same job twice.",
+);
+
 /** Mirrors DOC_PAGES in ./docs.ts without its bodies, so the shell stays small. */
 export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
   item(
@@ -61,7 +69,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
   ),
   item(
     "install-and-update-claude-code-codex-and-antigravity",
-    "Install & update harnesses",
+    "Install and update clients",
     "Overview",
     "Installing and updating Claude Code, Codex CLI, and Antigravity",
     "Install Claude Code, Codex CLI, Antigravity CLI, and Vapor on macOS or Linux. Verify each version and update it through the original installer.",
@@ -101,13 +109,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "What happens at a 5-hour or weekly limit",
     HANDOFF_DESCRIPTION,
   ),
-  item(
-    "rex-task-dispatch",
-    "Send a prompt",
-    "Architecture",
-    "Send a prompt to Rex",
-    "Send a prompt to a project in Rex. Check which pane Vapor selects, how it reuses an exited pane, and when it opens a new tab.",
-  ),
+  REX_GUIDE,
   item(
     "git-worktrees-for-coding-agents",
     "Git worktrees",

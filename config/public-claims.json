@@ -367,6 +367,8 @@
     "index.html"
   ],
   "cli.daemon": [
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html",
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",
     "docs/getting-started.md",
@@ -378,7 +380,12 @@
     "docs/mac-mini-always-on-coding-agent-host/index.html",
     "docs/missions.md",
     "docs/missions/index.html",
+    "docs/pool-and-rex.md",
+    "docs/pool-and-rex/index.html",
+    "docs/updates.md",
+    "docs/updates/index.html",
     "download.md",
+    "download/index.html",
     "harness.md",
     "harness/index.html",
     "index.html",
@@ -1430,5 +1437,11 @@
   "trail.weekly-study": [
     "blog/subscription-yield-measured-locally.md",
     "blog/subscription-yield-measured-locally/index.html"
+  ],
+  "mac.power": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html"
   ]
 }

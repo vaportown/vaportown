@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
-import { CLI_FIRST_SESSION, HOST_STATUS_EXAMPLES } from "./terminal-examples";
+import { CLI_FIRST_SESSION, CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, CONTINUATION_NOTE, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
+import { REX_GUIDE } from "./doc-nav";
 import { WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { PAIRING_ACCESS, TRIAL_SUMMARY } from "./plan-features";
@@ -49,7 +50,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "quickstart",
         heading: "Install Vapor and open a session",
         paragraphs: [
-          "On a new Apple silicon Mac with macOS 14 or later, sign in to Claude Code first. Install Vapor and check which harnesses are ready. If Vapor already runs here, keep its service and skip the installer.",
+          "For a terminal on Linux or macOS, [install the CLI](/docs/getting-started#install). For the menu bar app, sign in to Claude Code on an Apple silicon Mac with macOS 14 or later. Install Vapor and check which harnesses are ready. If Vapor already runs here, keep its service and skip the installer.",
           `The Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION} when you pass \`--with-vapor\`. Run \`vapor --version\` after setup to confirm. The Claude Code command below lets you answer permission prompts yourself.`,
         ],
         codeBlocks: [
@@ -77,32 +78,57 @@ export const DOC_PAGES: readonly DocPage[] = [
       },
       {
         id: "install",
-        heading: "Linux, Cargo, and supervision flags",
+        heading: "Install the CLI on Linux or macOS",
         paragraphs: [
-          `The standalone CLI examples below use ${CLI_VERSION}. They work on Linux x86-64 and ARM64 hosts and on Apple silicon Macs. To run a host without the desktop app, install a LaunchAgent on macOS or use a systemd user service on Linux.`,
+          `The standalone CLI examples below use ${CLI_VERSION}. On Linux x86-64 or ARM64 and Apple silicon Macs, the installer puts the latest stable CLI, daemon, and matching Vapor Trail in your home directory.`,
+          "Sign in to [the coding client you use](/docs/install-and-update-claude-code-codex-and-antigravity#non-root-install) on this host. Run the installer and status check in the same terminal. If you have Vapor, skip the installer.",
         ],
-        codeBlocks: [
-          {
-            title: "New CLI host on macOS or Linux with systemd",
-            lang: "bash",
-            code: CLI_HOST_SETUP,
-          },
-          {
-            title: "Linux without a systemd user service",
-            lang: "bash",
-            code: `${INSTALL.cli}
-${LOCAL_BIN_PATH}
-# Leave this running. In another terminal, run ~/.local/bin/vapor harness import.
-${LINUX_FOREGROUND}`,
-          },
-          {
-            title: "install-cargo.sh",
-            lang: "bash",
-            code: `${INSTALL.cargo}
-vapor harness import`,
-          },
+        codeBlocks: [CLI_SETUP.install, CLI_SETUP.check],
+      },
+      {
+        id: "start-service",
+        heading: "Does this host need a service?",
+        paragraphs: [
+          "Read the `HTTP /v1/health` line first. In our Debian test, `vapor daemon status` showed `ok` alongside `systemd unit: not installed (inactive)`. The daemon was running in a second terminal.",
         ],
         bullets: [
+          "If health says `ok`, [import your sign-ins](/docs/getting-started#import-sign-ins). Leave the running process alone.",
+          "If health says `unreachable` and the service is installed but stopped, run `vapor daemon start` and check again.",
+          "If health says `unreachable` on a new host, choose one command below. The first installs a LaunchAgent on macOS or a systemd user service on Linux. On Linux without a systemd user session, run the foreground command in a second terminal. Leave it open while you work.",
+        ],
+        codeBlocks: [CLI_SETUP.managed, CLI_SETUP.foreground],
+      },
+      {
+        id: "import-sign-ins",
+        heading: "Check the service and import your sign-ins",
+        paragraphs: [
+          "Return to the first terminal. The import runs when the service answers.",
+          "Look for at least one ready harness. If the count is zero, open your coding client on this host, sign in, and repeat the import. [Check for a hold or quota limit](/docs/quota-errors-and-limit-troubleshooting) if a subscription appears but isn’t ready.",
+        ],
+        codeBlocks: [CLI_SETUP.import],
+      },
+      {
+        id: "linux-logout",
+        heading: "Will the Linux service run after logout?",
+        paragraphs: [
+          "A systemd user service starts with your user manager. With `Linger=no`, that manager can stop after the last session ends. A second SSH login can keep it alive during a test.",
+          "With `Linger=yes`, systemd starts the user manager at boot and keeps it after logout. If your host allows it, [loginctl](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html) can enable this for your user with `loginctl enable-linger \"$USER\"`. Lingering applies to the user’s services. It doesn’t keep a foreground shell open or prevent the computer from sleeping.",
+        ],
+        codeBlocks: [
+          { title: "Check the login policy on a systemd host", lang: "bash", code: 'loginctl show-user "$USER" -p Linger' },
+        ],
+      },
+      {
+        id: "launch-options",
+        heading: "Choose how to launch a client",
+        paragraphs: [
+          "To open Claude Code and answer its permission prompts yourself, run the command below from your project directory.",
+        ],
+        codeBlocks: [
+          { title: "Start Claude Code with manual approvals", lang: "bash", code: CLI_FIRST_SESSION },
+        ],
+        bullets: [
+          "For a source build, [install with Cargo](/download#cargo). Cargo puts the executables in `~/.cargo/bin` by default. Adjust the foreground command if you installed `vapord` there.",
           "With `vapord` stopped, `vapor claude` can use the subscriptions in `~/.config/vapor/pool.json`. Usage probes and plugins need the daemon.",
           `With CLI ${CLI_VERSION}, the default launch can enable automatic permission review in the client. Check [what the flags do](/docs/claude-code-auto-mode-and-permission-guardrails#layered-guardrails-in-vapor) before opening a repository you don’t trust.`,
           `On a direct launch, CLI ${CLI_VERSION} starts the client you chose. It can approve the startup folder prompt for that directory. Codex can also ask about the Git root. Use \`--no-auto-approve\` or set \`VAPOR_AUTO_APPROVE=0\` to answer for yourself.`,
@@ -113,19 +139,18 @@ vapor harness import`,
         id: "second-account",
         heading: "Add a second subscription",
         paragraphs: [
-          "A handoff needs another eligible subscription. For another Claude or Codex subscription, open Settings in Vapor for Mac, choose Harnesses, and select Add harness. From a terminal, sign in using a separate folder.",
+          "A handoff needs another eligible subscription. For another Claude or Codex subscription, open Settings in Vapor for Mac, choose Harnesses, and select Add harness. From a terminal, use a fresh profile directory. The command stops if the work profile directory exists.",
         ],
         codeBlocks: [
           {
-            title: "add-account.sh",
+            title: "Sign in to a second Claude subscription",
             lang: "bash",
-            code: `# Choose a fresh profile directory and sign in before registering it.
-mkdir -p ~/.config/vapor/profiles/claude &&
+            code: `mkdir -p ~/.config/vapor/profiles/claude &&
   mkdir -m 700 ~/.config/vapor/profiles/claude/work &&
   CLAUDE_CONFIG_DIR=~/.config/vapor/profiles/claude/work claude auth login &&
   vapor harness add --id claude:work --provider claude --label work \\
-    --config-dir ~/.config/vapor/profiles/claude/work
-vapor harness ls`,
+    --config-dir ~/.config/vapor/profiles/claude/work &&
+  vapor harness ls`,
           },
         ],
       },
@@ -153,7 +178,7 @@ vapor harness ls`,
     slug: "install-and-update-claude-code-codex-and-antigravity",
     path: "/docs/install-and-update-claude-code-codex-and-antigravity",
     mdPath: "/docs/install-and-update-claude-code-codex-and-antigravity.md",
-    navLabel: "Install & update harnesses",
+    navLabel: "Install and update clients",
     group: "Overview",
     eyebrow: "Workstation setup · macOS & Linux",
     title: "Installing and updating Claude Code, Codex CLI, and Antigravity",
@@ -164,61 +189,51 @@ vapor harness ls`,
         id: "non-root-install",
         heading: "1. Install the clients you use",
         paragraphs: [
-          "Install the clients you intend to use on this host. Check the [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://learn.chatgpt.com/docs/codex/cli), and [Antigravity](https://antigravity.google/docs/getting-started/?tab=cli) instructions for platform requirements. The Codex command uses npm with a user-owned prefix. Open each client and sign in before importing its profile into Vapor.",
+          "Run the first block once in your shell. Then choose the installer for each client you want. The Codex command requires npm and uses your home directory.",
+          "Check the platform requirements for [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://learn.chatgpt.com/docs/codex/cli), or [Antigravity](https://antigravity.google/docs/getting-started/?tab=cli). Open each client and sign in on this host.",
         ],
         codeBlocks: [
-          {
-            title: "Choose the relevant installers for macOS or Linux",
-            lang: "bash",
-            code: `mkdir -p ~/.local/bin
-export PATH="$HOME/.local/bin:$PATH"
-
-# Claude Code native standalone binary:
-curl -fsSL https://claude.ai/install.sh | bash
-
-# OpenAI Codex CLI under user-owned ~/.local prefix:
-npm install --prefix ~/.local -g @openai/codex
-
-# Antigravity CLI
-curl -fsSL https://antigravity.google/cli/install.sh | bash
-
-# Vapor CLI, daemon, and matching Vapor Trail companion
-${INSTALL.cli}
-
-# On macOS or Linux with a systemd user session, start the service.
-vapor daemon install`,
-          },
+          { title: "Put the local bin directory on this shell’s PATH", lang: "bash", code: `mkdir -p ~/.local/bin
+${LOCAL_BIN_PATH}` },
+          { title: "Claude Code", lang: "bash", code: "curl -fsSL https://claude.ai/install.sh | bash" },
+          { title: "OpenAI Codex CLI", lang: "bash", code: "npm install --prefix ~/.local -g @openai/codex" },
+          { title: "Antigravity CLI", lang: "bash", code: "curl -fsSL https://antigravity.google/cli/install.sh | bash" },
         ],
       },
       {
-        id: "multi-account-layout",
-        heading: "2. Set up multiple subscriptions without overwriting default logins",
+        id: "vapor-host",
+        heading: "2. Start Vapor on this host",
         paragraphs: [
-          `On Linux without a systemd user session, skip the service install and run \`${LINUX_FOREGROUND}\` in another terminal. Keep it running while you work.`,
-          "Use CLAUDE_CONFIG_DIR for Claude Code and CODEX_HOME for Codex. Sign in to each additional subscription in its own directory. Exit the client after signing in, then register that directory with Vapor.",
+          "Skip the installer if you have Vapor. Read the health line in the status report. If `vapor daemon status` reports `ok`, go to the import step. If an installed service has stopped, [start it again](/docs/getting-started#start-service).",
+          "On a new host, run one startup command. Use the managed service on macOS or Linux with systemd. On Linux without a systemd user session, start the foreground process in a second terminal and leave it open. Import your sign-ins in the first terminal.",
+        ],
+        codeBlocks: [CLI_SETUP.install, CLI_SETUP.check, CLI_SETUP.managed, CLI_SETUP.foreground, CLI_SETUP.import],
+      },
+      {
+        id: "multi-account-layout",
+        heading: "3. Add another subscription if you need one",
+        paragraphs: [
+          "Use `CLAUDE_CONFIG_DIR` for Claude Code and `CODEX_HOME` for Codex. Give each additional subscription its own directory. That keeps the next login from replacing the default one.",
+          "This example adds a second Claude subscription. The commands stop if the profile directory already exists. Choose a fresh directory and a matching harness ID for each subscription.",
         ],
         codeBlocks: [
           {
-            title: "Import existing logins and enroll a second seat",
+            title: "Sign in to a second Claude subscription",
             lang: "bash",
-            code: `# Sign in to your usual clients before importing their default profiles.
-vapor harness import
-
-# Sign in to a second Claude subscription in its own directory.
-mkdir -p ~/.claude-seats &&
+            code: `mkdir -p ~/.claude-seats &&
   mkdir -m 700 ~/.claude-seats/seat-2 &&
   CLAUDE_CONFIG_DIR=~/.claude-seats/seat-2 claude auth login &&
   vapor harness add --id claude:seat-2 --provider claude --label seat-2 \\
-    --config-dir ~/.claude-seats/seat-2
-vapor harness status`,
+    --config-dir ~/.claude-seats/seat-2 &&
+  vapor harness status`,
           },
         ],
       },
       {
         id: "updating-binaries",
-        heading: "3. Update through the original installer",
+        heading: "4. Update through the original installer",
         paragraphs: [
-          "Check which installer manages each client. Update a package-managed host through the same package manager.",
+          "Check which installer manages each client. Use that installer again. For Vapor, [compare the CLI, running service, and Trail versions](/docs/updates#update) before you update.",
           TRAIL_COMPATIBILITY,
         ],
         table: {
@@ -234,7 +249,7 @@ vapor harness status`,
         },
         markdown: "See the [latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest) for release notes and checksums.",
         callout:
-          "Use the workstation setup tool to preview install commands for your machine. Check the chosen clients and destination directories before running them.",
+          "The workstation setup tool generates scripts for a new Mac or for a Linux host with a systemd user session. Check the clients and profile directories before running the script.",
       },
     ],
   },
@@ -273,18 +288,18 @@ vapor harness status`,
         paragraphs: [
           "Ask the agent to check the guide with each new sound pack. Tell it where to find the guide, what to try, and which musical decisions need your ear.",
           `Run these commands on the machine that holds your project. Sign in to Claude Code, Codex, or Antigravity there. The local service uses [Rex](https://www.superlogical.com/rex/docs/installation) to open the setup conversation and run later passes. On a Mac, local Rex dispatch requires macOS 15 or later.`,
-          `If Vapor is running, keep the service you have. Check \`vapor --version\` and skip to project setup. On a new host, install Vapor ${CLI_VERSION} for Apple silicon or Linux. The archive includes the CLI, the service, and Vapor Trail. Choose one startup command below. Leave the Linux process running and open another terminal on that host.`,
-          "The Mission commands are available from Vapor 0.7.0. A host that runs Vapor 0.7.4 or later can show when a Mission has an answer and is waiting for fuel. For a shared pool on a paired device, check [host compatibility](#share).",
+          `If Vapor is running, keep the service you have. Check \`vapor --version\` and skip to project setup. On a new host, install Vapor ${CLI_VERSION} for Apple silicon or Linux. The archive includes the CLI, the service, and Vapor Trail. Check the service before starting it. On a fresh host, choose one startup command. If you run the foreground process on Linux, leave it in another terminal. Check [what happens at logout](/docs/getting-started#linux-logout) before scheduling work.`,
+          "The Mission commands are available from Vapor 0.7.0. A host that runs Vapor 0.7.4 or later can show when a Mission has an answer and is waiting for fuel. For a shared pool on a paired device, check [host compatibility](/docs/missions#share).",
         ],
         markdown: `[Download Vapor ${CLI_VERSION} for Apple silicon or Linux](${REPOS.vapor}/releases/tag/v${CLI_VERSION}) · [Vapor 0.7.0 release notes](${REPOS.vapor}/releases/tag/v0.7.0) · [Vapor 0.7.4 release notes](${REPOS.vapor}/releases/tag/v0.7.4)`,
         codeBlocks: [
           { title: "Install on a fresh host", lang: "sh", code: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh\n${LOCAL_BIN_PATH}\nvapor --version\nvapor trail --version` },
-          { title: "Start the service on macOS", lang: "sh", code: "vapor daemon install" },
-          { title: "Start the service in the foreground on Linux", lang: "sh", code: LINUX_FOREGROUND },
+          CLI_SETUP.check,
+          CLI_SETUP.managed,
+          CLI_SETUP.foreground,
           { title: "Check the host from the project directory", lang: "sh", code: `${LOCAL_BIN_PATH}
-vapor harness import
-vapor harness status
-vapor doctor` },
+${CLI_SETUP.import.code} &&
+  vapor doctor` },
           { title: "When the host and Rex are ready, open a setup conversation", lang: "sh", code: "vapor mission setup" },
           { title: "After the agent saves the Mission, find its ID", lang: "sh", code: "vapor mission list" },
         ],
@@ -392,6 +407,16 @@ vapor doctor` },
           "The default shortcut, ⌘⇧V, toggles the menu bar popover from any application. You can change it in Settings.",
           "In the panel footer, choose Open App or press ⌘O to open the full desktop window. You can also Option-click the menu bar icon.",
           "If the local service is stopped, choose Start Service in setup. If it’s missing, choose Install in Terminal and follow the instructions.",
+        ],
+      },
+      {
+        id: "keep-awake",
+        heading: "Keep a Mac working with the screen off",
+        paragraphs: [
+          // claim[mac.power]
+          "In the menu bar panel, turn on Keep awake and leave Keep unlocked off. Vapor asks macOS to prevent idle sleep while the app runs. The display can sleep, and you can lock the screen before walking away.",
+          "Keep unlocked appears only when Keep awake is on. It makes a separate request to keep the display on. The default is off. If macOS refuses either request, the panel shows Unavailable beside that control.",
+          "Check the computer that runs the session. A Mac showing a session from a Linux host can’t keep the Linux machine awake. For a [Mac mini](/docs/mac-mini-always-on-coding-agent-host#power-and-daemon-setup), test a disconnect with the screen locked before leaving work unattended.",
         ],
       },
       {
@@ -834,27 +859,22 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
     ],
   },
   {
-    slug: "rex-task-dispatch",
-    path: "/docs/rex-task-dispatch",
-    mdPath: "/docs/rex-task-dispatch.md",
-    navLabel: "Send a prompt",
-    group: "Architecture",
+    ...REX_GUIDE,
     eyebrow: "Rex dispatch",
-    title: "Send a prompt to Rex",
-    description:
-      "Send a prompt to a Rex pane, choose a project and working directory, and recover a lost reply without starting the same job twice.",
     sections: [
       {
         id: "rex-relationship",
         heading: "Vapor and Rex",
         paragraphs: [
           "Rex keeps terminal panes on a host so you can reconnect to a running session. Use it for managed dispatch. To start a session in your current shell, run `vapor claude` or `vapor codex` directly.",
-          "Check `vapor rex status` on the host where you want a pane. On a Mac, [Rex requires macOS 15 or later](https://www.superlogical.com/rex/docs/installation). On a Linux host, install the Rex server there and check it as the user who runs the agent.",
+          "On a Mac, [Rex requires macOS 15 or later](https://www.superlogical.com/rex/docs/installation). On Linux, [install the server](https://www.superlogical.com/rex/docs/linux/installation) on the host that runs the client. Use the same OS user for Rex and Vapor.",
+          "Run `rex version` to check the binary. Use `rex server status --autostart=false` to look for a server address without starting one. If the server has stopped, run `rex server start` and check again.",
+          "In the Vapor report, check the Rex path and read the service results. You can dispatch from a shell outside Rex. `Inside Rex: no` describes that shell.",
         ],
-        terminal: {
-          title: "Verify Rex connectivity",
-          commands: ["vapor rex status", "vapor doctor"],
-        },
+        codeBlocks: [
+          { title: "Check the Rex server", lang: "bash", code: "rex version\nrex server status --autostart=false" },
+          { title: "Check the connection from Vapor", lang: "bash", code: "vapor rex status\nvapor doctor" },
+        ],
       },
       {
         id: "deterministic-routing",
@@ -1395,7 +1415,7 @@ vapor harness ls`,
         bullets: [
           "Look for an online daemon and at least one ready harness. If there are none, check whether you signed in on this host, [imported the sign-in](/docs/getting-started), or put a harness on hold.",
           "If `vapor claude` cannot reach the service, it can use the local pool. This fallback uses saved readings and the sessions in this process.",
-          "For a new service, `vapor daemon install` registers a LaunchAgent on macOS or a systemd user service on Linux. See [setup without systemd](/docs/getting-started#install) for a foreground command.",
+          "If the health line says `ok`, keep that process. A foreground daemon can answer requests on Linux even if the service line says `not installed`. On a new host, [choose one startup method](/docs/getting-started#start-service).",
         ],
       },
       {
@@ -1589,7 +1609,7 @@ tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
           "Check a host’s pool, answer Forum questions, and start sessions remotely without opening firewall ports.",
         ],
         bullets: [
-          "Outbound-only WebSocket and HTTPS connections from each host with zero VPN setup.",
+          "Each host opens outbound WebSocket and HTTPS connections to the relay.",
           "On iPhone, open Sessions to see which sessions need you. Choose Pool to check quota or Forum to answer a project question.",
           "Paired devices sync supported workspace records. To reply to a Mission question on another machine, select the host where the Mission runs.",
           PAIRING_ACCESS,
@@ -1598,36 +1618,45 @@ tail -n 1 ~/.config/vapor/plugins/quota-alert/events.log`,
       {
         id: "link",
         heading: "Pair Macs, Linux hosts, and iPhone",
-        paragraphs: [],
-        markdown: "Run `vapor login` on each workstation. The iOS companion is in testing. If you have access, tap Sign in with vapor.town on your iPhone.\n\nCloud Relay requires an active Vapor Pro subscription. [Check the plan](/pricing) before pairing another device.\n\nApprove each 8-character device code at vapor.town/device.\n\nOn a new host, pair the account first, then enable Relay using the command for its operating system. If your host is already online in the companion, you can use it immediately.",
+        paragraphs: [
+          "Cloud Relay requires an active Vapor Pro subscription. [Check your plan](/pricing) before pairing another device.",
+          "Run `vapor login` on each workstation you want to pair. The iOS companion is in testing. If you have access, tap Sign in with vapor.town on your iPhone.",
+          "At [vapor.town/device](/device), compare the two groups of four characters with the code on the device you’re pairing. Approve the code for that device.",
+          "On the workstation, run `vapor cloud status`. Find the device under `Devices`. A device can be paired while the service that runs your sessions is offline.",
+          "To disconnect a paired device immediately, [revoke it in your account](/account). A paired device that has not connected for 90 days needs a new sign-in. On a workstation, run `vapor login` again. On iPhone, tap Sign in with vapor.town.",
+        ],
         codeBlocks: [
-          {
-            title: "Pair a new workstation",
-            lang: "bash",
-            code: `vapor login
-vapor cloud status`,
-          },
-          {
-            title: "macOS: enable Relay in the LaunchAgent after pairing",
-            lang: "bash",
-            code: `# Keep any custom --listen and --state options from your installation.
-vapor daemon install`,
-          },
-          {
-            title: "Linux: start a new host with Relay",
-            lang: "bash",
-            code: `# For an existing service, add --relay to its existing vapord command
-# and restart that service when current work allows. Keep its state path.
-vapord --relay --state ~/.config/vapor/pool.json`,
-          },
+          { title: "Pair a workstation", lang: "bash", code: "vapor login" },
+          { title: "Check the device list after approval", lang: "bash", code: "vapor cloud status" },
+        ],
+      },
+      {
+        id: "start-relay",
+        heading: "Connect the host that runs your sessions",
+        paragraphs: [
+          "If the host appears online in the companion, [check the session list](/docs/cloud-relay#check-relay). Otherwise, choose one way to start `vapord` on that host.",
+          "With the default settings, `vapor daemon install` writes a LaunchAgent on macOS or a systemd user service on Linux. After pairing, both include `--relay`. Installing again replaces the service definition and restarts `vapord`. Wait for work to finish first.",
+          "If you manage the service yourself, add `--relay` to your own startup command and restart the service when work allows. Keep your `--listen` and `--state` settings.",
+          "On Linux without a systemd user session, run the foreground command in a second terminal and leave it open. If a foreground process is running, wait for work to finish and stop it before starting another.",
+        ],
+        codeBlocks: [
+          { title: "Start a managed service after pairing", lang: "bash", code: CLI_SETUP.managed.code },
+          { title: "Start a paired Linux host in the foreground", lang: "bash", code: "vapord --relay --state ~/.config/vapor/pool.json" },
+        ],
+      },
+      {
+        id: "check-relay",
+        heading: "Check the session list from another device",
+        paragraphs: [
+          "Leave a session open on the host. On a paired iPhone, choose the host and open Sessions. From another paired workstation, run the command below. The relay address applies to this command only.",
+          "Look for the session you left open. If the host is offline, run `vapor daemon status` on that host. A healthy local service can answer while the relay is disconnected. Check that the service started with `--relay` and that the host is awake.",
+        ],
+        codeBlocks: [
           {
             title: "Read the session list through Cloud Relay after pairing",
             lang: "bash",
             code: "VAPOR_DAEMON_URL=https://vapor.town/api/relay vapor sessions",
           },
-        ],
-        bullets: [
-          "Revoke any paired Mac, Linux host, or iPhone immediately from vapor.town/account.",
         ],
       },
       {
@@ -1640,7 +1669,6 @@ vapord --relay --state ~/.config/vapor/pool.json`,
           "If a renewal payment fails, Vapor Pro stays on for 7 more days while Stripe retries. Update your card in that time to keep Cloud Relay connected.",
         ],
         bullets: [
-          "A paired device that has not connected for 90 days is signed out. Run `vapor login` again to pair it.",
           "Push alerts on iPhone require Vapor Pro. Session alerts on iPhone can show the host name and whether a session needs you, failed, or ended. They omit the prompt, session title, and harness label. Pool alerts can name a provider. Open Sessions to read the question.",
           "Deleting your vapor.town account starts cancellation of Vapor Pro, signs out paired devices, and removes synced data. If a checkout finishes during deletion, [check how refunds work](/privacy#retention). Local sessions can continue. Run `vapor logout` on each paired machine to clear its sign-in.",
         ],
@@ -2199,9 +2227,12 @@ ${checkBrowserHandoff('vapor-browser show tab_1 --wait --message "Complete the s
           {
             title: "Or create a request you can check later",
             lang: "bash",
-            code: `vapor-browser handoff request tab_1 --message "Confirm the staging account."
-# Use the request ID printed above.
-vapor-browser handoff status REQUEST_ID`,
+            code: `vapor-browser handoff request tab_1 --message "Confirm the staging account."`,
+          },
+          {
+            title: "Replace REQUEST_ID with the ID in the previous reply",
+            lang: "bash",
+            code: "vapor-browser handoff status REQUEST_ID",
           },
         ],
         bullets: [
@@ -2338,22 +2369,14 @@ vapor codex --no-auto-continue --no-auto-approve --approvals off --sandbox read-
         heading: "Prevent sleep and register vapord as a user LaunchAgent",
         paragraphs: [
           "Use a dedicated macOS login for Claude Code or Codex on your Mac mini. In [Energy settings](https://support.apple.com/guide/mac-help/mchle41a6ccd/mac), prevent system sleep on AC power and let the display sleep. Sign in to your clients under that login, then run the commands below on a fresh host.",
-          "The installer adds Vapor for Mac and its matching CLI, then starts the new host as a user LaunchAgent. Keep that user logged in. On a Mac that already runs Vapor, keep its service and start at vapor daemon status.",
+          "The installer adds Vapor for Mac and its matching CLI, then starts the new host as a user LaunchAgent. Keep that user logged in. On a Mac that runs Vapor, skip the installer and check the running service. In the menu bar panel, [leave Keep unlocked off](/docs/mac-app#keep-awake) so the display can sleep.",
           TRAIL_COMPATIBILITY,
         ],
         codeBlocks: [
-          {
-            title: "mac-mini-bootstrap.sh",
-            lang: "bash",
-            code: `# Inspect the power settings without changing them.
-pmset -g custom
-
-# Set up a fresh host and import the signed-in clients.
-${MAC_HOST_SETUP}
-
-# Index local usage with the copy of Vapor Trail that ships with the CLI.
-${TRAIL_CHECK}`,
-          },
+          { title: "Read the power settings", lang: "bash", code: "pmset -g custom" },
+          { title: "Install on a new Mac only", lang: "bash", code: MAC_HOST_SETUP },
+          CLI_SETUP.check,
+          { title: "Check local usage with the bundled Trail", lang: "bash", code: TRAIL_CHECK },
         ],
         bullets: [
           "Use a separate config directory for each additional subscription. Follow [the second subscription example](/docs/getting-started#second-account) to register it with `vapor harness add` and `--config-dir`.",
@@ -2828,10 +2851,16 @@ vapor-browser mcp-config --agent opencode`,
         id: "update",
         heading: "Update the CLI and daemon",
         paragraphs: [
+          "Compare the versions before replacing anything. `vapor --version` identifies the CLI on your PATH. If the daemon is running, `vapor daemon status` reports its version on the health line. `vapor trail --version` identifies the companion the CLI runs. Trail has a separate release number.",
           "`vapor update` checks for a newer release, verifies the release manifest's signature and each archive's SHA-256 digest, installs the new version beside the current one, and switches to it in one step. `vapor update --check` only reports what is available, and `vapor update --rollback` returns to the previous version kept on disk.",
           "For a package-managed installation, use the update command Vapor prints for your package manager.",
         ],
         codeBlocks: [
+          {
+            title: "Compare the CLI, running service, and Trail versions",
+            lang: "bash",
+            code: "vapor --version\nvapor daemon status\nvapor trail --version",
+          },
           {
             title: "Check for updates without installing",
             lang: "bash",
@@ -2863,7 +2892,7 @@ vapor-browser mcp-config --agent opencode`,
         id: "daemon",
         heading: "When vapord restarts",
         paragraphs: [
-          "To apply a pending update, `vapord` waits for 60 seconds without a live session or a running job. To restart it yourself, run `vapor daemon restart`.",
+          "To apply a pending update, `vapord` waits for 60 seconds without a live session or a running job. If the health line shows an older version, let that work finish and check again. To request a restart yourself, run `vapor daemon restart`.",
         ],
       },
       {

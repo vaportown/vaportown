@@ -318,8 +318,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.31\";",
-      "after": "export const MAC_VERSION = \"0.14.30\";",
+      "before": "export const MAC_VERSION = \"0.14.32\";",
+      "after": "export const MAC_VERSION = \"0.14.31\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -8825,7 +8825,7 @@
     },
     "daemon-setup.foreground": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/terminal-examples.ts",
       "before": "Start the service in the foreground on Linux",
       "after": "Start the service in the background on Linux",
       "expect": [
@@ -8835,8 +8835,8 @@
     "daemon-setup.paired-mac": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "enable Relay in the LaunchAgent after pairing",
-      "after": "enable Relay in the LaunchAgent before pairing",
+      "before": "Start a managed service after pairing",
+      "after": "Start a managed service before pairing",
       "expect": [
         "cli.daemon"
       ]
@@ -11284,6 +11284,164 @@
       "after": "AccountReadiness::SignedOut => \"signed out\",",
       "expect": [
         "cli.harness"
+      ]
+    },
+    "daemon-setup.health": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/daemon.rs",
+      "before": "return if health.is_some() { Ok(0) } else { Ok(1) };",
+      "after": "return if installed { Ok(0) } else { Ok(1) };",
+      "expect": [
+        "cli.daemon"
+      ],
+      "expectBroken": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.start": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/systemd.rs",
+      "before": "systemctl_ok(&[\"start\", UNIT])?;",
+      "after": "systemctl_ok(&[\"restart\", UNIT])?;",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.logout": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "With `Linger=no`, that manager can stop",
+      "after": "With `Linger=no`, that manager always runs",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "mac.display-default": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/KeepAwakeController.swift",
+      "before": "keepUnlockedPreferenceKey) as? Bool ?? false",
+      "after": "keepUnlockedPreferenceKey) as? Bool ?? true",
+      "expect": [
+        "mac.power"
+      ],
+      "expectBroken": [
+        "mac.power"
+      ]
+    },
+    "mac.display-control": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolView.swift",
+      "before": "Text(\"Keep unlocked\")",
+      "after": "Text(\"Display\")",
+      "expect": [
+        "mac.power"
+      ]
+    },
+    "mac.display-guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Keep unlocked appears only when Keep awake is on",
+      "after": "Keep unlocked appears when Keep awake is off",
+      "expect": [
+        "mac.power"
+      ]
+    },
+    "clients.guide-claude": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "{ title: \"Claude Code\", lang: \"bash\", code: \"curl -fsSL https://claude.ai/install.sh | bash\" },",
+      "after": "{ title: \"Claude Code\", lang: \"bash\", code: \"curl -fsSL https://claude.ai/setup.sh | bash\" },",
+      "expect": [
+        "clients.install"
+      ],
+      "expectBroken": [
+        "clients.install"
+      ]
+    },
+    "clients.guide-codex": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "{ title: \"OpenAI Codex CLI\", lang: \"bash\", code: \"npm install --prefix ~/.local -g @openai/codex\" },",
+      "after": "{ title: \"OpenAI Codex CLI\", lang: \"bash\", code: \"npm install --prefix ~/.local -g codex-cli\" },",
+      "expect": [
+        "clients.install"
+      ],
+      "expectBroken": [
+        "clients.install"
+      ]
+    },
+    "clients.guide-antigravity": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "{ title: \"Antigravity CLI\", lang: \"bash\", code: \"curl -fsSL https://antigravity.google/cli/install.sh | bash\" },",
+      "after": "{ title: \"Antigravity CLI\", lang: \"bash\", code: \"curl -fsSL https://antigravity.google/cli/setup.sh | bash\" },",
+      "expect": [
+        "clients.install"
+      ],
+      "expectBroken": [
+        "clients.install"
+      ]
+    },
+    "daemon-setup.paired-linux": {
+      "path": "crates/vapor/src/systemd.rs",
+      "before": "exec.push(\"--relay\".into());",
+      "after": "exec.push(\"--local\".into());",
+      "expect": [
+        "cli.daemon"
+      ],
+      "repository": "vapor",
+      "expectBroken": [
+        "cli.daemon"
+      ]
+    },
+    "daemon-setup.paired-linux-unit": {
+      "path": "crates/vapor/src/daemon.rs",
+      "before": "path_env: cfg.path_env.clone(),\n            relay,",
+      "after": "path_env: cfg.path_env.clone(),\n            relay: false,",
+      "expect": [
+        "cli.daemon"
+      ],
+      "repository": "vapor"
+    },
+    "daemon-setup.service-restart": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "replaces the service definition and restarts",
+      "after": "keeps the service definition and never restarts",
+      "expect": [
+        "cli.daemon"
+      ],
+      "kind": "document"
+    },
+    "cli-cloud.pairing-format": {
+      "path": "apps/web/src/worker.ts",
+      "before": "raw += USER_CODE_ALPHABET[bytes[i]! % USER_CODE_ALPHABET.length]!;",
+      "after": "raw += \"A\";",
+      "expect": [
+        "cli.cloud"
+      ]
+    },
+    "cli-cloud.device-list": {
+      "path": "crates/vapor/src/cloud.rs",
+      "before": "match devices_res {\n        Ok(resp) if (200..300).contains(&resp.status) => {",
+      "after": "match devices_res {\n        Ok(resp) if false => {",
+      "expect": [
+        "cli.cloud"
+      ],
+      "repository": "vapor"
+    },
+    "cli-cloud.code-in-guide": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "two groups of four characters",
+      "after": "two groups of six characters",
+      "expect": [
+        "cli.cloud"
+      ],
+      "kind": "document"
+    },
+    "cli-platforms.released-targets": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "CLI archives for macOS, x86-64 Linux, and ARM64 Linux",
+      "after": "CLI archives for macOS, x86-64 Linux, and ARM64 Linux, and Windows",
+      "expect": [
+        "cli.platforms"
       ]
     }
   }

@@ -1159,7 +1159,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/download",
         heading: "Install Vapor and import your sign-ins",
-        mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "--with-vapor --start-new-host", "vapor daemon install", "vapor harness import"],
+        mustInclude: [INSTALL.mac, INSTALL.cliShort, INSTALL.browser, INSTALL.cargo, "--with-vapor --start-new-host", "vapor daemon install", "vapor harness import"],
       },
       {
         route: "/browser",

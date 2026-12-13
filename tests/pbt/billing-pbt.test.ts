@@ -46,6 +46,15 @@ it("one trial per account: only accounts with no trial and no earlier subscripti
   assert.equal(isTrialEligible(null), true);
 });
 
+it("expires an idle device at 90 days and a revoked device immediately", () => {
+  const device = { lastSeenAtMs: 1_700_000_000_000, revokedAtMs: null };
+  const deadline = device.lastSeenAtMs + 90 * 24 * 60 * 60 * 1000;
+  assert.equal(isDeviceTokenLive(device, deadline - 1), true);
+  assert.equal(isDeviceTokenLive(device, deadline), false);
+  assert.equal(isDeviceTokenLive({ ...device, lastSeenAtMs: deadline }, deadline), true);
+  assert.equal(isDeviceTokenLive({ ...device, revokedAtMs: deadline - 2 }, deadline - 2), false);
+});
+
 it("device tokens expire after 90 idle days and on revocation", () => {
   fc.assert(fc.property(fc.integer({ min: 0, max: 2e12 }), fc.integer({ min: 0, max: 2e10 }), fc.option(fc.nat(), { nil: null }), (lastSeenAtMs, idle, revokedAtMs) => {
     assert.equal(isDeviceTokenLive({ lastSeenAtMs, revokedAtMs }, lastSeenAtMs + idle), revokedAtMs === null && idle < DEVICE_TOKEN_IDLE_TTL_MS);

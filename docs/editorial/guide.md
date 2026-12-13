@@ -46,6 +46,8 @@ Suppose a release drops its Linux build. The install guide sends Linux users to 
 
 Put prerequisites before steps and expected output after them. Keep output out of copy controls. Give a read-only inspection command before any example that changes state. Check placeholders, shell quoting, permissions, and what happens on the second run.
 
+Give each choice its own Copy button. If a reader needs a second terminal, a returned ID, or a different installer, stop the block there. Run each block in the shell the reader is likely to have, including interactive zsh on a Mac. Compare the clipboard with the displayed lines and the Markdown. On a [new CLI host](../../apps/web/src/data/terminal-examples.ts), copying a foreground command must leave the service manager alone. Check the narrowest view with Copy visible. Give flags and paths room to wrap at spaces. If a project offers a shorter installer address, follow its redirects and compare the bytes with the released script.
+
 ## Test the argument
 
 Start from a question a reader can answer at the end. A title such as “Above the harness” earns its place when a developer can tell which process owns their session and what happens when it stops. Follow the same example long enough to show the consequence. A list of product descriptions or a diagram of component names leaves that work to the reader.
@@ -91,6 +93,8 @@ Write the question a table answers. If one column asks how much a plan costs and
 Open the built page at phone, tablet, and desktop sizes. Check the width of the column inside the page, including sidebars and margin notes. Read a row aloud from the narrowest view. Each value needs its own heading when the row stacks. Keep words, prices, signs, and percentages intact. Never shrink the type or hide a column to make it fit.
 
 Run the [reading journeys](../engineering/journeys.md#buildlog-articles-and-tools) and inspect the captures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
+
+Apply the same test to any instruction that depends on what someone sees. Open a control, start playback, or trigger the error before resizing. Rotate the phone with the control open. Check what the panel covers and whether the reader can reach the next action.
 
 ## Review the complete reading path
 
