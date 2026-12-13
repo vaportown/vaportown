@@ -13,7 +13,7 @@ import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
 import { CLI_QUICK_HOSTS, CLI_QUICK_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
 import { WORK } from "../data/work";
-import { BOOKING_PATH, ENTERPRISE_PRICE } from "../data/enterprise";
+import { BOOKING_PATH, BOOKING_REQUIREMENT, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
 import { StageErrorBoundary, lazyWithRetry } from "../lib/resilient-lazy";
 
@@ -620,37 +620,28 @@ export function HomePage() {
               <h3>Vapor Pro</h3>
               <p>
                 Check a session on another machine, answer a project question,
-                or pause a Mission from a paired device.{" "}
-                <Link to="/pricing" className="sl-link">
-                  See pricing
-                </Link>
-                .
+                or pause a Mission from a paired device.
               </p>
+              <Link to="/pricing" className="sl-link">See pricing</Link>
             </article>
             <article className="col-card">
               <h3>Vapor Enterprise</h3>
               <p>
                 {ENTERPRISE_PRICE}. Work with Vapor creator Ben Guo on adoption
-                and managing agent swarms.{" "}
-                <a className="sl-link" href={BOOKING_PATH}>Book a call</a>.
+                and managing agent swarms. {BOOKING_REQUIREMENT}
               </p>
+              <a className="sl-link" href={BOOKING_PATH}>Book a call</a>
             </article>
             <article className="col-card">
               <h3>Credentials stay local</h3>
               <p>
                 Each account signs in through its vendor CLI and keeps tokens in
                 its own folder or Keychain. Model requests go directly to the
-                provider. Vapor’s source is{" "}
-                <a
-                  href={SITE_META.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="sl-link"
-                >
-                  FSL-1.1-MIT on GitHub
-                </a>
-                .
+                provider.
               </p>
+              <a href={SITE_META.repoUrl} target="_blank" rel="noreferrer" className="sl-link">
+                FSL-1.1-MIT on GitHub
+              </a>
             </article>
           </div>
         </div>

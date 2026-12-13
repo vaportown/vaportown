@@ -159,6 +159,19 @@ try {
     assert.equal(checkoutCalls, 4);
     assert.equal(active, true);
   } else if (booking) {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(base);
+    const homeOffer = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Vapor Enterprise', exact: true }) });
+    const homeCall = homeOffer.getByRole('link', { name: 'Book a call', exact: true });
+    await homeCall.waitFor();
+    assert.match(await homeOffer.innerText(), /Booking requires Vapor Pro/);
+    assert.equal(await homeCall.getAttribute('href'), '/account?enterprise=1');
+    await page.evaluate(() => document.fonts.ready);
+    await homeCall.focus();
+    const box = await homeCall.boundingBox();
+    assert.equal(await homeCall.evaluate(link => link.getClientRects().length), 1, 'Keep the booking link in one focus ring.');
+    assert.ok(box && box.height >= 24, 'Give the call link a full tap target.');
+    await homeOffer.screenshot({ path: join(output, '00-home.png'), animations: 'disabled' });
     await page.goto(`${base}/account`);
     await page.getByText('$10/month or $96/year', { exact: true }).waitFor();
     await page.getByRole('link', { name: 'Book an Enterprise call' }).waitFor();
