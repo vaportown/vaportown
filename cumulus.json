@@ -536,7 +536,10 @@
         "Linux on x86_64 or ARM64",
         "Linux x86-64 and ARM64",
         "Linux on x86-64 or ARM64",
-        "Start Claude Code, Codex, or Antigravity in a terminal"
+        "Start Claude Code, Codex, or Antigravity in a terminal",
+        "has no native Windows installer",
+        "On Linux you can test that connection",
+        "Install Vapor on the machine that will run"
       ],
       "maxAgeDays": 180
     },
@@ -1064,8 +1067,8 @@
           "quote": "Apple silicon Mac, macOS 14+ · Bundled or standalone"
         },
         {
-          "path": "apps/web/src/routes/DownloadPage.tsx",
-          "quote": "app and start its background service on Apple silicon Macs with macOS 14"
+          "path": "apps/web/src/data/product.ts",
+          "quote": "Use these commands to install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later."
         }
       ],
       "mentions": [
@@ -1088,7 +1091,7 @@
         "Launching Vapor Browser from",
         "--no-agent-rules",
         "The installer adds rules for the coding agents",
-        "These commands install the standalone",
+        "Use these commands to install the standalone app",
         "To skip those changes, end the first command"
       ],
       "terms": [
@@ -1361,7 +1364,7 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.24\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.25\""
         },
         {
           "repository": "mac",
@@ -1393,11 +1396,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.24\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.25\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.27\";"
+          "line": "export const MAC_VERSION = \"0.14.28\";"
         },
         {
           "repository": "mac",
@@ -1428,7 +1431,7 @@
         },
         {
           "path": "apps/web/src/routes/DownloadPage.tsx",
-          "quote": "and <code>vapord</code> for Apple silicon Macs on macOS 14 or later."
+          "quote": "For Apple silicon Macs on macOS 14 or later."
         }
       ],
       "mentions": [
@@ -1456,7 +1459,9 @@
         "macOS 14 or later. With Rex",
         "install the local host through the Mac app",
         "installer defaults to CLI",
-        "Press ⌘⇧V for the menu bar panel"
+        "Press ⌘⇧V for the menu bar panel",
+        "On a new host, this command installs the app",
+        "Sign in to the agent on that machine first"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -3458,17 +3463,22 @@
             "start": "if modifiers == [.command, .shift], event.charactersIgnoringModifiers?.lowercased() == \"b\" {",
             "end": "Task { await self.store.openVaporBrowser() }"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowController.swift",
+          "contains": "view.addItem(withTitle: \"Open VaporBrowser\""
         }
       ],
       "mentions": [
         "⌘⇧B",
         "Bundled in Vapor.app or standalone",
         "bundled in Vapor.app or standalone",
-        "Vapor.app (with Vapor Browser)",
+        "Vapor for Mac includes Vapor Browser",
         "with the Vapor Browser bundled inside it",
         "ships inside Vapor.app",
         "Bundles Vapor Browser so concurrent agents",
-        "0.14.27 includes Browser 0.4.4",
+        "0.14.28 includes Browser 0.9.1",
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled"
@@ -4526,8 +4536,8 @@
       "maxAgeDays": 30
     },
     "cli.claude-reset": {
-      "statement": "At 98% weekly use with more than 24 hours left, Vapor can check for an eligible Claude offer in the background. On Mac, Check for reset and Claim Reset can both submit a request. The optional helper compares email addresses when it has both. Sign-in renewal has a separate setting and can use Vapor Browser.",
-      "review": "Check the background probe, Mac menu actions, and reset request against Vapor and Mac. Trace both email inputs, missing values, journal writes, and follow-up usage checks in the optional helper diagram. Compare the helper source with the version its installer selects. Do not sign in or redeem a reset to verify the copy. Check which setting enables each path.",
+      "statement": "At 98% weekly use with more than 24 hours left, Vapor can check for an eligible Claude offer in the background. On Mac, Check for reset and Claim reset can both submit a request. A menu action that names another Mac sends the request to that host for the same Claude harness. The optional helper compares email addresses when it has both. Sign-in renewal has a separate setting and can use Vapor Browser.",
+      "review": "Check the background probe, Mac menu actions, and reset request against Vapor and Mac. Trace both email inputs, missing values, journal writes, and follow-up usage checks in the optional helper diagram. Compare the helper source with the version its installer selects. Do not sign in or redeem a reset to verify the copy. Check which setting enables each path. Check the named host, local profile, and remote selection against the Mac host safety tests.",
       "sources": [
         {
           "repository": "vapor",
@@ -4586,7 +4596,7 @@
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
             "start": "} else if account.usage?.earnedResetAvailable == true {",
-            "end": "Task { await store.claimReset(accountId: account.id, hostId: account.hostId ?? account.pinnedHost) }"
+            "end": "Button(\"Claim reset\") {"
           }
         },
         {
@@ -4594,7 +4604,7 @@
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
             "start": "if store.localBrowserPath != nil && store.offersBrowserSetup(for: account) && (!detailed || openBrowserSettings == nil) {",
-            "end": "action: { store.openBrowserSignIn(for: account) }"
+            "end": "if isWeeklyExhausted && account.usage?.earnedResetAvailable != true {"
           }
         },
         {
@@ -4618,14 +4628,14 @@
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
             "start": "title: \"Check for reset\",",
-            "end": "Task { await store.claimReset(accountId: account.id, hostId: accountHostId) }"
+            "end": "if let (sibling, host) = store.state.resetSibling(for: account) {"
           }
         },
         {
           "repository": "mac",
           "path": "Sources/VaporApp/PoolStore.swift",
           "range": {
-            "start": "func claimReset(accountId: String, hostId: String? = nil) async {",
+            "start": "func claimReset(_ target: AccountActionTarget, via peer: AccountActionTarget? = nil) async {",
             "end": "var resp = try await targetClient.claimReset(accountId: accountId, hostId: targetHostId, requester: .person)"
           }
         },
@@ -4688,10 +4698,38 @@
           "path": "docs/harness-sign-in.md",
           "repository": "vapor",
           "line": "| `VAPOR_AUTO_RENEW_SIGN_IN=0` | Turns automatic renewal off. Vapor opens the notification within 3 days of expiry instead, and `vapor harness renew` still works. |"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "range": {
+            "start": "Button(\"Claim reset\") {",
+            "end": "} else if detailed, hasUsage {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "range": {
+            "start": "func resetSibling(for account: AccountRecord) -> (account: AccountRecord, host: HostSummary)? {",
+            "end": "return fallback"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "range": {
+            "start": "if let (sibling, host) = store.state.resetSibling(for: account) {",
+            "end": "Task { await store.claimReset(target, via: peer) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporAppTests/ClaimResetHostSafetyTests.swift"
         }
       ],
       "mentions": [
-        "Claim Reset",
+        "Claim reset",
         "Connect Reset Browser",
         "Sign in to claude.ai",
         "never touch claude.ai",
@@ -4718,7 +4756,14 @@
         "Vapor treats at least",
         "helper opens a separate WebKit profile",
         "Ask the helper to claim an offered reset",
-        "has a separate setting and can use Vapor Browser"
+        "has a separate setting and can use Vapor Browser",
+        "Claim reset via",
+        "Check reset via",
+        "background check also leaves",
+        "Both send the request to Studio",
+        "Claude reset helper (optional)",
+        "can redeem an offer on claude.ai",
+        "The Claude reset helper is an"
       ],
       "terms": [
         "Claude reset",
@@ -6156,7 +6201,9 @@
         "pane dispatch uses Rex",
         "Rex pane on macOS 15",
         "Starting a Rex pane requires",
-        "With Rex on macOS 15"
+        "With Rex on macOS 15",
+        "A Rex tab holds up to four panes",
+        "Opening a pane from the menu bar also requires Rex"
       ],
       "terms": [
         "four panes",
@@ -6291,7 +6338,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporIOS/IOSTasksView.swift",
-          "contains": "Text(\"Share and dispatch\")"
+          "contains": "Text(\"Share and send\")"
         },
         {
           "repository": "mac",
@@ -6313,7 +6360,7 @@
         "a host that supports attachments",
         "Phone context",
         "Add to preview",
-        "Share and dispatch",
+        "Share and send",
         "AI providers that may receive",
         "original GPS tags",
         "Save to Vapor",
@@ -6322,11 +6369,12 @@
         "the copy sent to the host",
         "24 MiB",
         "256 KiB",
-        "Add to draft"
+        "Add to draft",
+        "Tap Send. In the confirmation"
       ],
       "terms": [
         "Phone context",
-        "Share and dispatch",
+        "Share and send",
         "Save to Vapor",
         "Add to draft",
         "256 KiB",
@@ -6558,7 +6606,9 @@
         "iOS test build",
         "access to the iOS",
         "iPhone with Vapor Pro",
-        "Reply from iPhone with Vapor Pro"
+        "Reply from iPhone with Vapor Pro",
+        "an internal TestFlight build",
+        "Reply from a paired iPhone"
       ],
       "terms": [
         "in testing",
@@ -8974,6 +9024,64 @@
         "share a performance"
       ],
       "maxAgeDays": 120
+    },
+    "mac.recovery": {
+      "statement": "Check launch asks the original host about a recorded request. Retry and Send again submit a prompt. Sending a second time after a timeout can open another session.",
+      "review": "Compare the four labels with the tagged Mac app. Verify how a saved launch ID, a refusal, and an unanswered launch select different actions. Run the pending dispatch, recovery, and timeout fixtures for the same host and after a connection change.",
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/PendingDispatch.swift",
+          "range": {
+            "start": "public enum Recovery: String, Sendable {",
+            "end": "public let connection: String?"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "func retryDispatch(_ row: PendingDispatch) async {",
+            "end": "private var composerIsIdle: Bool {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "receiptHost = try await destination.providerReceiptHost(hostId: target)",
+            "end": "receipt = .check(id)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/PendingDispatchDetailView.swift"
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporAppTests/DispatchTimeoutTests.swift"
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporMacCoreTests/PendingDispatchTests.swift"
+        }
+      ],
+      "terms": [
+        "Check launch",
+        "Send again",
+        "Edit draft"
+      ],
+      "mentions": [
+        "Check launch",
+        "Send again",
+        "Edit draft",
+        "A second session can spend quota",
+        "The agent may have started",
+        "Open the failed prompt",
+        "Fix the reported failure",
+        "How to check whether a session started"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

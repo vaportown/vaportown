@@ -177,6 +177,28 @@ test("public downloads render a reading view with the same vocabulary examples a
   }
 });
 
+test("the download page offers every platform and command before JavaScript loads", async () => {
+  const bundle = await loadBlogBundle();
+  const html = renderLandingRouteHtml("/download", bundle);
+  const md = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/download");
+  assert.ok(html && md);
+  const page = parseFragment(html);
+  const source = parseFragment(marked.parse(md.content, { async: false }));
+  for (const view of [page, source]) {
+    for (const phrase of ["no native Windows installer", "iOS test build", "Vapor Pro", "Rex on macOS 15", "without a systemd user session", "vapor trail status"]) {
+      assert.ok(text(view).includes(phrase), phrase);
+    }
+  }
+  const commands = (view: Node) => elements(view, "pre").map(node => text(node).trim());
+  assert.equal(commands(source).length, 8);
+  assert.deepEqual(commands(page), commands(source));
+  const targets = elements(page, "article").flatMap(el => el.attrs.filter(a => a.name === "id").map(a => "#" + a.value));
+  const choices = elements(page, "nav").flatMap(nav => elements(nav, "a").map(link => link.attrs.find(a => a.name === "href")?.value));
+  assert.deepEqual(choices, ["#mac", "#cli", "#windows", "#iphone", "#browser", "#trail"]);
+  for (const id of choices) assert.equal(targets.filter(href => href === id).length, 1);
+  assert.equal(elements(page, "button").length, 0, "Copy requires JavaScript");
+});
+
 test("the pricing reading view and download carry the same plan limits and features", async () => {
   const bundle = await loadBlogBundle();
   const html = renderLandingRouteHtml("/pricing", bundle);

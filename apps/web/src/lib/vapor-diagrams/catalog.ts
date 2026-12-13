@@ -363,7 +363,7 @@ export const CLAUDE_RESET_DIAGRAM_SPEC: DiagramSpec = {
               title: "Both can redeem",
               lines: [
                 "Check for reset",
-                "Claim Reset",
+                "Claim reset",
               ],
             },
           ],

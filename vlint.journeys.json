@@ -529,6 +529,11 @@
           "action": "Apply the CSS maximum, try both ends of the slider, and switch the guide to Markdown and back.",
           "expect": "The receipt shrinks to 288px on a narrow phone and stays 340px wide at 390px. The guide shows the check command in both formats.",
           "image": "receipt-fit-320.png"
+        },
+        {
+          "action": "Follow all six download links on a 320px phone, then open the Windows port details.",
+          "expect": "The platform choices lead to the right sections. Windows offers SSH. The article opens at the support table with its heading visible below the header.",
+          "image": "download-320.png"
         }
       ],
       "run": [
@@ -549,6 +554,7 @@
         "apps/web/src/routes/BrowserPage.tsx",
         "apps/web/src/routes/ComparePage.tsx",
         "apps/web/src/routes/DownloadPage.tsx",
+        "apps/web/public/styles/download.css",
         "apps/web/src/components/ProductShot.tsx",
         "apps/web/src/components/TerminalFrame.tsx",
         "apps/web/src/components/CodeBlock.tsx",

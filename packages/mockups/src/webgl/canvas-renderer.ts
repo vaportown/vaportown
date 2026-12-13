@@ -915,7 +915,7 @@ function drawVaporMenubarPopover(
       strokeRoundRect(ctx, btnX + 0.5, rowY - btnH / 2 + 0.5, btnW - 1, btnH - 1, 4.5, "rgba(217, 119, 87, 0.72)", 1);
       ctx.font = monoFont(8.5, 600);
       ctx.fillStyle = "#f59e7a";
-      ctx.fillText("Claim Reset", btnX + 10, rowY + 0.5);
+      ctx.fillText("Claim reset", btnX + 10, rowY + 0.5);
     } else if (acc.used5hPct !== undefined) {
       const rightEdge = innerX + innerW - 16;
       const has7d = acc.used7dPct !== undefined;

@@ -49,12 +49,7 @@ const INSTALL_CMD =
   "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh";
 
 function AppShellInner({ children }: { readonly children: ReactNode }) {
-  const { pathname, hash } = useRouterState({
-    select: (s) => ({
-      pathname: s.location.pathname,
-      hash: s.location.hash,
-    }),
-  });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const toast = useToast();
   const footerContent = useRef<HTMLDivElement>(null);
@@ -215,53 +210,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       cancelled = true;
     };
   }, [pathname]);
-
-  // Site-wide anchor autoscroll convention:
-  // Handles initial load with #hash, cross-route /page#hash navigation, and hashchange.
-  useEffect(() => {
-    const scrollToTarget = (rawHash: string) => {
-      const cleanId = decodeURIComponent(rawHash.replace(/^#/, ""));
-      if (!cleanId) return false;
-      const el = document.getElementById(cleanId);
-      if (!el) return false;
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      el.scrollIntoView({
-        behavior: reduced ? "auto" : "smooth",
-        block: "start",
-      });
-      return true;
-    };
-
-    const activeHash = hash || window.location.hash;
-    let rafId = 0;
-    let timerId = 0;
-
-    if (activeHash) {
-      rafId = window.requestAnimationFrame(() => {
-        if (!scrollToTarget(activeHash)) {
-          timerId = window.setTimeout(() => {
-            scrollToTarget(activeHash);
-          }, 120);
-        }
-      });
-    } else {
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    }
-
-    const onHashChange = () => {
-      if (window.location.hash) {
-        scrollToTarget(window.location.hash);
-      }
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(timerId);
-      window.removeEventListener("hashchange", onHashChange);
-    };
-  }, [pathname, hash]);
 
   function go(href: string) {
     if (

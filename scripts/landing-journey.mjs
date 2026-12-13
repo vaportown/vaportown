@@ -561,6 +561,35 @@ try {
     await page.goto(`${origin}${path}`);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
+    if (path === "/download") {
+      const choices = page.getByRole("navigation", { name: "Choose a platform or download" });
+      for (const [name, id] of [
+        ["Mac app", "mac"], ["Linux or Mac CLI", "cli"], ["Windows", "windows"],
+        ["iPhone", "iphone"], ["Browser", "browser"], ["Trail", "trail"],
+      ]) {
+        const link = choices.getByRole("link", { name, exact: true });
+        assert.equal(await link.getAttribute("href"), `#${id}`);
+        await link.click();
+        await page.waitForURL(`**/download#${id}`);
+        await page.locator(`article#${id} h3`).waitFor();
+        await fits(page);
+      }
+      assert.match(await page.locator("#trail").innerText(), /vapor trail status/);
+      const windows = page.locator("#windows");
+      assert.match(await windows.innerText(), /no native Windows installer/);
+      assert.equal(await windows.getByRole("button").count(), 0);
+      await page.locator('#iphone a[href="/docs/cloud-relay#link"]').waitFor();
+      await checkpoint(page, "download-320.png");
+      await windows.locator('a[href="/blog/cross-platform-rust#evidence"]').click();
+      await page.waitForURL("**/blog/cross-platform-rust#evidence");
+      await page.waitForFunction(() => {
+        const target = document.querySelector("main:not([data-prerendered-route]) #evidence");
+        const rect = target?.getBoundingClientRect();
+        const header = document.querySelector(".ui-sticky-header")?.getBoundingClientRect();
+        return rect && rect.top >= (header?.bottom ?? 0) && rect.bottom <= innerHeight;
+      });
+      await fits(page);
+    }
     if (path === "/forum") {
       await page.getByRole("link", { name: "How to open Forum", exact: true }).click();
       await page.waitForURL("**/forum#open-forum");

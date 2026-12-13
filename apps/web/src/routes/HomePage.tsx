@@ -277,7 +277,7 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim Reset button."
+                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim reset button."
               />
             }
           >
@@ -388,7 +388,7 @@ export function HomePage() {
 
           <div className="cols-3" style={{ marginTop: 28 }}>
             <article className="col-card">
-              <h3>Codex: automatic redemption</h3>
+              <h3>Use a banked Codex reset</h3>
               <p>
                 When a Codex session hits a limit, Vapor can redeem one banked
                 reset automatically for that window. The session can continue
@@ -396,11 +396,11 @@ export function HomePage() {
               </p>
             </article>
             <article className="col-card">
-              <h3>Claude: one-click helper</h3>
+              <h3>Review a Claude offer</h3>
               <p>
-                With the optional Claude reset helper, sign in to claude.ai from
-                the harness menu. When a reset is available, choose{" "}
-                <strong>Claim Reset</strong> to redeem it.
+                Check the usage settings on claude.ai to see an offer. In Vapor
+                for Mac, both <strong>Check for reset</strong> and{" "}
+                <strong>Claim reset</strong> can redeem it.
               </p>
             </article>
             <article className="col-card">
