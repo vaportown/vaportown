@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { TRAIL_CHECK, TRAIL_MONTH } from "../data/product";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { ThemeContrastCheckerBody } from "../components/tools/ThemeContrastChecker";
@@ -318,11 +319,9 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </p>
 
               <CodeBlock
-                title="After installing Vapor Trail, price your local JSONL transcripts (0 prompt bytes stored)"
+                title="Estimate local token costs for this UTC month with the Vapor CLI"
                 lang="bash"
-                code={`trail sync
-trail fuel --month 2026-12 --fee 200
-trail badge --markdown --fee 200`}
+                code={`${TRAIL_CHECK}\n${TRAIL_MONTH}`}
               />
 
               <div
@@ -876,8 +875,8 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
               <CodeBlock
                 title="Pool logins in Vapor"
                 lang="bash"
-                code={`vapor login import --all
-vapor pool status
+                code={`vapor harness import
+vapor harness status
 vapor claude`}
               />
             </div>
@@ -1727,7 +1726,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                     onChange={(e) => setIncludeBrowser(e.target.checked)}
                   />
                   <span>
-                    <strong>Include Vapor Browser WebKit skill sync (macOS)</strong>
+                    <strong>Install Vapor Browser and its service (macOS)</strong>
                   </span>
                 </label>
                 <label className="vt-check-row">
@@ -1737,7 +1736,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                     onChange={(e) => setIncludeTrail(e.target.checked)}
                   />
                   <span>
-                    <strong>Include Vapor Trail zero-prompt usage ledger</strong>
+                    <strong>Index local usage with Vapor Trail</strong>
                   </span>
                 </label>
               </div>
@@ -2021,7 +2020,7 @@ function ContextCompactionSimulatorBody({
 /compact Keep branch plan and failing tests.
 
 # Measure long-context turns with Trail:
-trail sync && trail status`}
+vapor trail sync && vapor trail status`}
               />
             </div>
           </div>

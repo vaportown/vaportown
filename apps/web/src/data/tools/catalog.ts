@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { INSTALL, TRAIL_CHECK, TRAIL_MONTH } from "../product";
 import { TOOL_NAV_ITEMS, type ToolNavItem } from "../tool-nav";
 import {
   THEME_CONTRAST_PRESETS,
@@ -1266,15 +1267,11 @@ export function buildWorkstationBootstrap(
   const seats = Math.max(1, Math.min(4, Math.round(input.seatsPerHarness)));
   const isMac = input.platform === "macos-arm64";
   const browserIncluded = isMac && input.includeVaporBrowser;
-  const trailTarget = isMac
-    ? "aarch64-apple-darwin"
-    : input.platform === "linux-arm64"
-      ? "aarch64-unknown-linux-musl"
-      : "x86_64-unknown-linux-gnu";
 
   const lines: string[] = [
-    `# Target: ${input.platform} · ${seats} seat(s) per harness`,
+    `# Fresh host: ${input.platform} · ${seats} seat(s) per harness`,
     "mkdir -p ~/.local/bin",
+    'export PATH="$HOME/.local/bin:$PATH"',
     "",
   ];
 
@@ -1317,32 +1314,29 @@ export function buildWorkstationBootstrap(
   }
 
   lines.push(
-    "# 4. Vapor CLI & local pool service (v0.7.4)",
-    "curl -fsSL \\",
-    "  https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh \\",
-    "  | VAPOR_VERSION=v0.7.4 sh",
-    "vapor login import --all",
-    "vapor pool status",
+    "# 4. Install Vapor with its matching Trail companion.",
+    INSTALL.cli,
+    isMac ? "# Start the user LaunchAgent." : "# Use a Linux host with a systemd user session.",
+    "vapor daemon install",
+    "# Sign in to your clients before importing their default profiles.",
+    "vapor harness import",
+    "vapor harness status",
   );
 
   if (browserIncluded) {
     lines.push(
       "",
-      "# 5. Vapor Browser WebKit daemon (macOS 14+)",
-      "vapor-browser setup-agents --agent all",
+      "# 5. Install Vapor Browser and start the user service.",
+      INSTALL.browser,
+      "vapor-browser service install",
     );
   }
 
   if (input.includeVaporTrail) {
     lines.push(
       "",
-      "# 6. Vapor Trail zero-prompt usage ledger (v0.2.0)",
-      `target=${trailTarget}`,
-      'gh release download v0.2.0 --repo vaportown/vapor-trail --pattern "trail-$target" --pattern SHA256SUMS',
-      'gh release verify-asset v0.2.0 "trail-$target" --repo vaportown/vapor-trail',
-      'chmod 755 "trail-$target"',
-      `"./trail-$target" install --sha256 "$(awk -v f="trail-$target" '$2 == f {print $1}' SHA256SUMS)" --background`,
-      "trail sync",
+      "# 6. Index local usage metadata with the bundled Vapor Trail.",
+      TRAIL_CHECK,
     );
   }
 
@@ -1351,7 +1345,7 @@ export function buildWorkstationBootstrap(
   if (activeHarnesses.includes("codex")) {
     updateLines.push("npm install --prefix ~/.local -g @openai/codex@latest");
   }
-  updateLines.push("vapor self update || vapor --version");
+  updateLines.push("vapor update");
 
   return {
     totalConfiguredSeats: activeHarnesses.length * seats,
@@ -2115,7 +2109,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How can I measure my actual local Claude Code, Codex, and Antigravity token spend?",
         answer:
-          "Install Vapor Trail (vaportown/vapor-trail, MIT, one self-contained binary for macOS and Linux) and run trail sync && trail status. Trail deduplicates subagent forks, prices all four cache buckets in cents against models.dev, and stores zero bytes of prompt text on disk by default.",
+          "With the Vapor CLI installed, run vapor trail sync, then vapor trail status. Trail reports how many metered calls it priced and leaves out prompt text by default.",
       },
     ],
   },
@@ -2232,7 +2226,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[6]!,
     eyebrow: "Setup & operations · Interactive workstation bootstrapper",
-    lead: "Pick your operating system, coding agent harnesses, and seat count per provider to generate a non-root shell install and update script with isolated CLAUDE_CONFIG_DIR and CODEX_HOME directories ready for Vapor pooling.",
+    lead: "Generate setup commands for a fresh Mac or a Linux host with a systemd user session. Choose your clients and the number of sign-ins per provider. Review each step before running it.",
     faqs: [
       {
         question: "How do I install Claude Code and Codex CLI without sudo npm EACCES errors?",
@@ -2242,12 +2236,12 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How do I update Claude Code, Codex CLI, and Vapor to the latest release?",
         answer:
-          "Run claude update for native Claude Code builds, npm install --prefix ~/.local -g @openai/codex@latest for Codex CLI, and re-run the pinned Vapor release installer or Sparkle check for Updates inside Vapor.app on macOS.",
+          "Run claude update for native Claude Code, npm install --prefix ~/.local -g @openai/codex@latest for Codex CLI, and vapor update for the script-installed CLI. Vapor updates its matching Trail companion with the host.",
       },
       {
         question: "How do I sign in to multiple Claude or OpenAI accounts on one workstation?",
         answer:
-          "Create separate config directories (for example, ~/.claude-seats/seat-1 and ~/.claude-seats/seat-2 via CLAUDE_CONFIG_DIR, or separate CODEX_HOME folders), sign in once per folder, and run vapor login import --all so Vapor pools them automatically.",
+          "Give each additional sign-in its own directory with CLAUDE_CONFIG_DIR or CODEX_HOME. Sign in once per directory, then use vapor harness add with --config-dir to register each one. Use vapor harness import for your default sign-ins.",
       },
     ],
   },
@@ -2441,12 +2435,11 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
       "## Measure your own machine locally with Vapor Trail",
       "",
-      "After a one-time install from the [Vapor Trail v0.2.0 release](https://github.com/vaportown/vapor-trail#install):",
+      "The [Vapor CLI](/download) includes Vapor Trail. Compare this UTC month’s estimate with your subscription fee after reviewing the number of priced calls.",
       "",
       "```sh",
-      "trail sync",
-      "trail status",
-      "trail fuel --month 2026-12 --fee 200",
+      TRAIL_CHECK,
+      TRAIL_MONTH,
       "```",
       "",
     );

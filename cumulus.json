@@ -305,16 +305,25 @@
       "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
     },
     "cli.missions": {
-      "statement": "Check command examples against the supported syntax for vapor mission.",
+      "statement": "The Mission CLI configures fuel allowances. Vapor can let an active pass finish over its estimate and wait for fuel before starting another.",
       "sources": [
         {
           "repository": "vapor",
           "path": "crates/vapor/src/mission.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "README.md",
+          "contains": "If a pass spends more than estimated, it can finish. Future passes wait until the allowance covers their estimate."
         }
       ],
       "mentions": [
         "vapor mission",
-        "Schedule Missions overnight"
+        "Schedule Missions overnight",
+        "daily fuel allowance",
+        "finish over its estimate",
+        "waits to start the next pass",
+        "Mission fuel caps"
       ],
       "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
     },
@@ -364,7 +373,8 @@
         "vapor daemon",
         "vapor ask",
         "vapor login",
-        "Pool Claude Code, Codex, and Antigravity subscriptions."
+        "Pool Claude Code, Codex, and Antigravity subscriptions.",
+        "vapor harness"
       ],
       "review": "Compare the documented arguments, defaults, and prerequisites with CLI help and the parser for the referenced release. Preserve historical examples."
     },
@@ -520,6 +530,11 @@
           "repository": "mac",
           "path": "README.md",
           "contains": "macOS 14+, Apple silicon"
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "line": "--start-new-host)"
         }
       ],
       "targets": [
@@ -533,7 +548,8 @@
         "--with-vapor",
         "Vapor.app runs on Apple silicon",
         "Vapor.app (Apple silicon",
-        "Vapor for Mac, Vapor Browser, and vapor-plugin-claude-reset"
+        "Vapor for Mac, Vapor Browser, and vapor-plugin-claude-reset",
+        "--start-new-host"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -565,8 +581,8 @@
       ]
     },
     "trail.install": {
-      "statement": "Vapor Trail ships a standalone trail executable under the MIT license.",
-      "review": "Check the binary name and license against Cargo.toml, then match the documented targets, checksums, and tap formula with the release.",
+      "statement": "The Vapor CLI ships a matching Vapor Trail companion. Standalone Trail is an MIT-licensed binary. A newer parser can write a cursor an older host cannot resume.",
+      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately.",
       "sources": [
         {
           "repository": "trail",
@@ -579,9 +595,24 @@
           "contains": "license = \"MIT\""
         },
         {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "contains": "release archive missing the versioned Vapor Trail companion"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "contains": "vapor trail [ARGS...]"
+        },
+        {
           "repository": "trail",
-          "path": "README.md",
-          "contains": "brew install vaportown/tap/vapor-trail"
+          "path": "src/index.rs",
+          "contains": "A newer Trail parser created this source cursor"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "pub const PARSER_REVISION: i64 = 5;"
         }
       ],
       "mentions": [
@@ -591,7 +622,23 @@
         "Vapor Trail (MIT",
         "vaportown/vapor-trail, MIT",
         "Vapor Trail token & quota ledger",
-        "Self-contained `trail` binary"
+        "Self-contained `trail` binary",
+        "vapor trail --version",
+        "bundled Vapor Trail",
+        "Vapor Trail version bundled",
+        "standalone Trail job",
+        "matching Trail companion",
+        "Trail v0.",
+        "Trail 0.",
+        "vaportown/vapor-trail --pattern",
+        "trail v0."
+      ],
+      "terms": [
+        "vaportown/tap/vapor-trail",
+        "vapor trail --version",
+        "vapor-trail/releases/",
+        "Trail v0.",
+        "Trail 0."
       ]
     },
     "trail.fuel": {
@@ -656,7 +703,9 @@
         "without storing prompt",
         "does not store prompt",
         "never writes prompt",
-        "no prompt text"
+        "no prompt text",
+        "leaves out prompt text",
+        "indexes usage metadata by default"
       ],
       "terms": [
         "prompt bytes stored",
@@ -745,14 +794,21 @@
           "repository": "trail",
           "path": "src/cli.rs",
           "contains": "sub(\"forecast\","
+        },
+        {
+          "repository": "trail",
+          "path": "src/cli.rs",
+          "contains": "sub(\"baseline\","
         }
       ],
       "mentions": [
         "trail sync",
         "trail status",
-        "trail forecast"
+        "trail forecast",
+        "trail baseline",
+        "trail turns"
       ],
-      "review": "Run trail sync --help, trail status --help, and trail forecast --help on the named release. Check available flags and prerequisites for choosing a harness, and keep dated examples with their own version.",
+      "review": "Test vapor trail sync and vapor trail status against a temporary home. Check supported flags for status, fuel, baseline, and forecast. Keep payer-specific examples explicit about the account and month.",
       "terms": [
         "trail sync",
         "trail status",

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
-import { INSTALL } from "./product";
+import { INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY, TRAIL_MONTH } from "./product";
 import { PORTAL_PATH } from "./enterprise";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
@@ -165,9 +165,11 @@ curl -fsSL https://claude.ai/install.sh | bash
 # OpenAI Codex CLI under user-owned ~/.local prefix:
 npm install --prefix ~/.local -g @openai/codex
 
-# Vapor CLI & local pool service (v0.7.4):
-curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/install.sh \\
-  | VAPOR_VERSION=v0.7.4 sh`,
+# Vapor CLI, daemon, and matching Vapor Trail companion:
+${INSTALL.cli}
+
+# On macOS or Linux with a systemd user session, start the service.
+vapor daemon install`,
           },
         ],
       },
@@ -175,20 +177,22 @@ curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v0.7.4/scripts/inst
         id: "multi-account-layout",
         heading: "2. Set up multiple subscriptions without overwriting default logins",
         paragraphs: [
-          "Each vendor CLI supports an explicit state directory: `CLAUDE_CONFIG_DIR` for Claude Code and `CODEX_HOME` for Codex CLI. Enrolling secondary accounts in dedicated directories lets Vapor pool 5-hour and weekly allowances and swap stalled panes in place.",
+          "On Linux without a systemd user session, skip the service install and run vapord --state ~/.config/vapor/pool.json in another terminal. Keep it running while you work.",
+          "Use CLAUDE_CONFIG_DIR for Claude Code and CODEX_HOME for Codex. Sign in to each additional subscription in its own directory. Exit the client after signing in, then register that directory with Vapor.",
         ],
         codeBlocks: [
           {
             title: "Import existing logins and enroll a second seat",
             lang: "bash",
-            code: `# Import your primary Claude Code, Codex, and Antigravity logins:
-vapor login import --all
+            code: `# Sign in to your usual clients before importing their default profiles.
+vapor harness import
 
-# Enroll an additional Claude Max or ChatGPT Pro seat in its own folder:
+# Sign in to a second Claude subscription in its own directory.
 mkdir -p ~/.claude-seats/seat-2
-CLAUDE_CONFIG_DIR=~/.claude-seats/seat-2 claude login
-vapor login import --all
-vapor pool status`,
+CLAUDE_CONFIG_DIR=~/.claude-seats/seat-2 claude
+vapor harness add --id claude:seat-2 --provider claude --label seat-2 \\
+  --config-dir ~/.claude-seats/seat-2
+vapor harness status`,
           },
         ],
       },
@@ -196,7 +200,8 @@ vapor pool status`,
         id: "updating-binaries",
         heading: "3. Keep all harnesses and Vapor components current",
         paragraphs: [
-          "Vendor CLIs ship frequent cache-protocol and model-ID updates. Run a single non-root update check weekly so prompt caching, banked reset RPCs, and model catalogs stay aligned:",
+          "Check which installer manages each client. Update a package-managed host through the same package manager.",
+          TRAIL_COMPATIBILITY,
         ],
         table: {
           headers: ["Tool", "Update command", "Verify version"],
@@ -204,12 +209,12 @@ vapor pool status`,
             ["Claude Code", "claude update", "claude --version"],
             ["OpenAI Codex CLI", "npm install --prefix ~/.local -g @openai/codex@latest", "codex --version"],
             ["Google Antigravity", "agy update (or IDE/CLI auto-updater)", "agy --version"],
-            ["Vapor CLI", "Install the tag shown on the latest stable release", "vapor --version"],
+            ["Vapor CLI", "vapor update --check, then vapor update", "vapor --version"],
             ["Vapor for Mac", "Choose Check for Updates… in the Vapor menu", "About Vapor"],
-            ["Vapor Trail", "gh release download v0.2.0 --repo vaportown/vapor-trail --pattern \"trail-$target\" --pattern SHA256SUMS, then ./trail-$target install --sha256 DIGEST", "trail --version"],
+            ["Vapor Trail", "Update the Vapor host to get its matching companion", "vapor trail --version"],
           ],
         },
-        markdown: "For a CLI upgrade, open the [latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest). Use that release’s tag in both the install script URL and VAPOR_VERSION. The example above installs its named version each time.",
+        markdown: "See the [latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest) for release notes and checksums.",
         callout:
           "Generate a tailored macOS or Linux setup script for your exact seat count at vapor.town/tools/coding-agent-workstation-bootstrap.",
       },
@@ -683,19 +688,19 @@ vapor-browser run tab_1 check-staging`,
         heading: "Auditing local spend and pooling multiple subscriptions",
         paragraphs: [
           "When one $200 subscription hits a 5-hour quota stop mid-refactor, enrolling a second $100 or $200 subscription in Vapor is typically 10x cheaper than falling back to unsubsidized API overage billing.",
-          "Pair Vapor with Vapor Trail (MIT, one self-contained binary for macOS and Linux) to price your local JSONL transcripts in cents (1 fuel = $0.01) and calibrate 0 to 100% percentage bars into remaining hours of work.",
+          "The default sync leaves out prompt text. Vapor Trail uses reference API rates to estimate the value of metered tokens (1 fuel = $0.01). The report shows how many calls it could price. Compare that estimate with your subscription fee.",
         ],
         codeBlocks: [
           {
             title: "Audit monthly API value and enroll a backup subscription",
             lang: "bash",
-            code: `# 1. Price local Claude, Codex, and Antigravity logs (0 prompt bytes stored)
-trail sync
-trail fuel --month 2026-12 --fee 200
+            code: `# Index local usage metadata and price this UTC month.
+vapor trail sync
+${TRAIL_MONTH}
 
 # 2. Enroll a second subscription in its own native config directory
 CLAUDE_CONFIG_DIR=~/.config/vapor/profiles/claude/backup claude
-vapor pool add --id claude:backup --provider claude --label backup \\
+vapor harness add --id claude:backup --provider claude --label backup \\
   --config-dir ~/.config/vapor/profiles/claude/backup
 
 # 3. Launch with automatic in-place pane rotation at 5-hour limits
@@ -1182,7 +1187,7 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
     eyebrow: "Autonomy & permission guardrails",
     title: "Claude Code Auto Mode, safety classifiers, and Vapor guardrails",
     description:
-      "Configure Claude Code Auto Mode alongside scoped settings.json rules, Git worktrees, and Vapor Mission fuel caps without running skip-permissions.",
+      "Configure Claude Code Auto Mode alongside scoped settings.json rules, Git worktrees, and Vapor Mission fuel allowances.",
     sections: [
       {
         id: "what-auto-mode-changes",
@@ -1225,7 +1230,7 @@ open https://vapor.town/tools/agent-sandbox-policy-builder`,
           "Explicit settings.json deny rules: keep secrets (.env*, ~/.ssh, ~/.aws, cloud credentials) in deterministic deny globs that execute before any classifier.",
           "Isolated Git worktrees: run each autonomous branch inside its own git worktree so parallel edits and git reset commands never touch your primary checkout.",
           "Isolated WebKit profiles: route browser verification through Vapor Browser (--profile staging) so web pages cannot touch personal Chrome cookies.",
-          "Cent-denominated Mission fuel caps: run unattended passes under vapor mission setup so Vapor Trail 0.2.0 halts runaway loops when a pass reaches its fuel allowance.",
+          "Run vapor mission setup to set a daily fuel allowance and estimate each pass. A pass can finish over its estimate. Vapor waits to start the next one until enough fuel accrues.",
         ],
         codeBlocks: [
           {
@@ -2010,21 +2015,17 @@ vapor plugin test quota-alert`,
         id: "preventive-commands",
         heading: "Checking live quota runway before starting a large refactor",
         paragraphs: [
-          "Before kicking off a multi-repository migration, check empirically calibrated P10 to P90 runway hours across your enrolled accounts so you route heavy runs onto accounts whose reset arrives before exhaustion.",
+          "Run vapor harness status to see subscription headroom. For a forecast, choose a payer alias with usage history in Vapor Trail and substitute it for work-claude below.",
         ],
         codeBlocks: [
           {
-            title: "Inspect account headroom, claim resets, and forecast runway",
+            title: "Check subscription usage and forecast runway",
             lang: "bash",
-            code: `# View live 5-hour and weekly meters across all enrolled accounts:
-vapor pool ls
+            code: `vapor harness status
+vapor trail sync
 
-# Redeem an available banked reset on demand:
-vapor pool claim-reset codex:work
-
-# Forecast whether a 150-fuel ($1.50 API-equivalent) task fits before reset:
-trail sync
-trail forecast --account work-claude --model claude-opus-5-5 --fuel 150`,
+# Replace work-claude with your payer alias. 150 fuel is $1.50 at reference rates.
+vapor trail forecast --account work-claude --fuel 150`,
           },
         ],
       },
@@ -2228,30 +2229,26 @@ vapor agy`,
         id: "power-and-daemon-setup",
         heading: "Prevent sleep and register vapord as a user LaunchAgent",
         paragraphs: [
-          "Create a dedicated macOS user account on the Mac mini (never reuse an iCloud account synced with personal Safari passwords or Messages), disable idle system sleep while keeping display sleep enabled, and install Vapor, Vapor Browser, and Vapor Trail 0.2.0:",
+          "Use a dedicated macOS login for Claude Code or Codex on your Mac mini. In Energy settings, prevent system sleep on AC power and let the display sleep. Sign in to your clients under that login, then run the commands below on a fresh host.",
+          "The installer adds Vapor for Mac and its matching CLI, then starts the new host as a user LaunchAgent. Keep that user logged in. On a Mac that already runs Vapor, keep its service and start at vapor daemon status.",
+          TRAIL_COMPATIBILITY,
         ],
         codeBlocks: [
           {
             title: "mac-mini-bootstrap.sh",
             lang: "bash",
-            code: `# 1. Keep compute & network awake on AC power while allowing display sleep
-sudo pmset -c sleep 0 disksleep 0 displaysleep 10 womp 1 autorestart 1
+            code: `# Inspect the power settings without changing them.
+pmset -g custom
 
-# 2. Install Vapor.app, Vapor Browser, vapor CLI, and vapord LaunchAgent
-curl -fsSL https://github.com/vaportown/vapor-mac/releases/latest/download/install.sh | sh
-vapor daemon install
-vapor pool import
+# Set up a fresh host and import the signed-in clients.
+${MAC_HOST_SETUP}
 
-# 3. Install Vapor Trail 0.2.1 standalone Rust binary for cent-level fuel accounting
-brew install vaportown/tap/vapor-trail
-# or download directly:
-# gh release download v0.2.1 --repo vaportown/vapor-trail --pattern trail-aarch64-apple-darwin
-# chmod +x trail-aarch64-apple-darwin && ./trail-aarch64-apple-darwin install
-trail sync && trail status`,
+# Index local usage with the copy of Vapor Trail that ships with the CLI.
+${TRAIL_CHECK}`,
           },
         ],
         bullets: [
-          "Store extra subscriptions in isolated folders (~/.config/vapor/profiles/claude/pool-2) and register them with vapor pool add.",
+          "Use a separate config directory for each additional subscription. Register it with vapor harness add and the --config-dir option.",
           "If you also run OpenClaw or Nous Hermes Agent on the same Mac mini, install the vapor-browser ClawHub skill so chat agents use isolated WebKit profiles rather than Chrome.",
           "Pair the host with Vapor Pro (prices at vapor.town/pricing) to check Mission fuel balances and answer Vapor Forum questions from your laptop or iPhone over outbound-only Cloud Relay without opening inbound router ports.",
         ],
@@ -2343,7 +2340,7 @@ npx skills add vaportown/vlint`,
           rows: [
             ["Trigger source", "Telegram, Discord, or custom MCP webhook", "Standing brief + timer, spare quota headroom, or Forum reply"],
             ["Vendor resilience", "Single Claude session & single login", "Rotates across pooled Claude, Codex CLI, and Antigravity logins"],
-            ["Spend guardrail", "Runs until 5-hour or weekly bar hits 100%", "Per-pass fuel budget in cents enforced by Vapor Trail 0.2.0"],
+            ["Spend guardrail", "Uses the subscription until a quota limit", "A Mission waits for enough fuel to start a pass. The pass can finish over its estimate."],
             ["Parallel task safety", "Manual session separation", "SQLite Forum task claims warn on overlapping file paths"],
           ],
         },
@@ -2387,14 +2384,14 @@ brew uninstall --cask codex antigravity 2>/dev/null || true`,
         id: "preserve-or-scrub-state-and-keychain",
         heading: "2. Archive transcripts first, then scrub OAuth state and Keychain items",
         paragraphs: [
-          "Deleting ~/.claude, ~/.codex, or ~/.gemini/antigravity-cli wipes your local JSONL usage history alongside cached auth tokens. Run trail sync first if you want Vapor Trail's SQLite ledger (~/.local/share/vapor-trail/trail.sqlite) to retain your historical token-cost receipts with zero prompt bytes stored.",
+          "Deleting client state removes local transcripts and sign-ins. Back up anything you need before resetting a profile. Vapor Trail indexes usage metadata by default and cannot restore the original conversations.",
         ],
         codeBlocks: [
           {
             title: "clean-reset-harness-state.sh",
             lang: "bash",
-            code: `# Optional: preserve token cost receipts in Vapor Trail before wiping raw logs
-trail sync
+            code: `# Optional: index usage before removing any logs.
+vapor trail sync
 
 # Reset default vendor state directories (signs out default profiles)
 rm -rf ~/.claude ~/.claude.json
@@ -2478,7 +2475,7 @@ vapor codex`,
           },
         ],
         callout:
-          "Run trail sync && trail status from Vapor Trail (brew install vaportown/tap/vapor-trail) to audit your four-bucket ~/.codex/sessions/ cache hit rate and API-equivalent subsidy multiple.",
+          "Run vapor trail sync, then vapor trail status. Compare priced calls with total metered calls before using the fuel estimate for a subscription decision.",
       },
     ],
   },

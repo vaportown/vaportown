@@ -9,6 +9,29 @@ import { join } from "node:path";
 import { parse } from "parse5";
 import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS } from "../apps/web/src/data/product.ts";
 
+// The CLI ships its own Trail reader. Mixing it with a standalone writer
+// can leave the host unable to resume its index. Only mask the named evidence
+// in two versioned examples, never the rest of the line or the whole guide.
+export function verifyTrailPassage(document, line, text) {
+  if (!/^(?:(?:docs|compare|models|tools)\/|download(?:\.md|\/index\.html)$)/.test(document)) return;
+  if (document === "docs/missions.md") {
+    text = text
+      .replace("The download includes the CLI, daemon, and Trail 0.1.3.", "")
+      .replace("[Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)", "");
+  } else if (document === "tools/agent-cost-calculator.md") {
+    text = text.replace("Basis: models.dev 2026-12-06 standard-text-v1 snapshot bundled in [Vapor Trail v0.2.0](https://github.com/vaportown/vapor-trail).", "");
+  }
+  const location = document + ":" + line;
+  const pin = /\btrail\s+(?:(?:zero-prompt )?usage ledger\s+|standalone\s+|binary\s+)?\(?v?\d+\.\d+|\bvapor-trail\/releases\/download\/v?\d+/i;
+  const installer = /\bgh release (?:download|verify-asset)\b.*\bvaportown\/vapor-trail\b|\btap\/vapor-trail\b|vapor-mac\/releases\/latest\/download\/install\.sh/i;
+  assert.ok(!pin.test(text) && !installer.test(text), location + ": trail.install requires the companion shipped with Vapor");
+  const obsolete = /\btrail (?:turns\b|status\b[^;|&]*--(?:days|provider)\b)/;
+  const missingAccount = /\btrail fuel\b(?![^;|&]*--account\b)[^;|&]*--fee\b/;
+  const missingPath = /\btrail sync\s+--(?:agy|claude|codex)(?:$|[;|&]|\s+--)/;
+  assert.ok(![obsolete, missingAccount, missingPath].some((pattern) => pattern.test(text)),
+    location + ": trail.commands needs the released CLI syntax");
+}
+
 function samples(html) {
   const results = [];
   function content(node) {
