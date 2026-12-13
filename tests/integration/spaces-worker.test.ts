@@ -42,6 +42,42 @@ it("requires a browser session, activation, and exact origin before touching sha
   assert.equal((await call(get)).status, 401);
 });
 
+// spec[verify shared-space.access]
+// spec[verify shared-space.post.preview]
+it("rechecks sign-in and preview time after the final request byte arrives", async t => {
+  const { db, env, signIn } = spacesWorker();
+  t.after(() => db.close());
+  signIn("brook");
+  const cookie = "vt_session=" + session("brook");
+  let now = env.__clock!.nowMs();
+  const call = (init: RequestInit) => worker.fetch(new Request(origin + "/api/spaces", init),
+    { ...env, __clock: { nowMs: () => now } });
+  const headers = { cookie, origin, "content-type": "application/json" };
+  const { code } = await (await call({ headers })).json() as { code: string };
+  const body = (fields: object) => JSON.stringify({ code, requestId: crypto.randomUUID(), ...fields });
+  const created = await call({ method: "POST", headers, body: body({ action: "create", name: "Notes", label: "B" }) });
+  const { spaceId } = await created.json() as { spaceId: string };
+  const page = await call({ headers: { cookie, "X-Vapor-Space": spaceId, "X-Vapor-Space-Reader": code } });
+  const { generation, audience } = await page.json() as { generation: string; audience: number };
+  function postDuring(change: () => void) {
+    const raw = body({ action: "add", spaceId, generation, audience, reviewedAtMs: now,
+      fields: { title: "Draft", note: "", url: "", date: "", tag: "" } });
+    const stream = new ReadableStream({
+      pull(controller) {
+        change();
+        controller.enqueue(new TextEncoder().encode(raw));
+        controller.close();
+      },
+    }, { highWaterMark: 0 });
+    const init = { headers, method: "POST", body: stream, duplex: "half" };
+    return call(init);
+  }
+  assert.equal((await postDuring(() => { now += 11 * 60_000; })).status, 409);
+  assert.equal((await postDuring(() => db.exec("UPDATE sessions SET revoked_at_ms = 1"))).status, 401);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM space_items").get()!.n, 0);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM space_requests").get()!.n, 1);
+});
+
 // spec[verify shared-space.separate]
 it("serves an isolated no-referrer document and never sends record addresses to analytics", async () => {
   for (const path of ["/spaces", "/spaces/index.html"]) {

@@ -27,7 +27,7 @@ export async function spaceFixture() {
   const clock = { now: 1_765_000_000_000 };
   const codes: Record<string, string> = {};
   function call(person: string, init: RequestInit, store: D1DatabaseLike = d1) {
-    return handleSpaces(new Request("https://vapor.town/api/spaces", init), store, personId(person), clock.now);
+    return handleSpaces(new Request("https://vapor.town/api/spaces", init), store, personId(person), async () => clock.now);
   }
   const index = (p: string) => value<SpacesIndex>(call(p, {}));
   async function signIn(p: string) {

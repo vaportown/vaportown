@@ -149,9 +149,18 @@ export function parseAppDefinition(raw: string): AppDefinition {
   const definition = validateAppDefinition(read(raw));
   // The definition has one object and one integer. Count every key, including escaped
   // duplicates that JSON.parse collapses. Reject a fractional or rounded version token.
-  const syntax = raw.replace(/"(?:[^"\\]|\\.)*"/g, "");
-  requireValue(syntax.split(":").length === definitionKeys.length + 1 &&
-    syntax.replace(/[{}\[\]:,\s]/g, "") === String(definition.version), "Ambiguous app source.");
+  let quoted = false;
+  let keys = 0;
+  const number: string[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i]!;
+    if (quoted && c === "\\") i++; // JSON.parse already verified the escape.
+    else if (c === '"') quoted = !quoted;
+    else if (!quoted && c === ":") keys++;
+    else if (!quoted && !"{}[], \n\r\t".includes(c)) number.push(c);
+  }
+  requireValue(keys === definitionKeys.length && number.join("") === String(definition.version),
+    "Ambiguous app source.");
   return definition;
 }
 

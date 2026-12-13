@@ -32,7 +32,9 @@ npm run test:spaces
 
 The journey uses the built page at `/spaces/`, an isolated Worker fixture, temporary SQLite storage, and a simulated clipboard. It needs no live sign-ins. Open `.vlint/walks/spaces/app-link.png` to inspect a signed link on a narrow screen. Check that the recipient sees sample posts before choosing a collection. The fragment after `#app/` contains the signed file, including its labels and public key. A record link carries IDs and an optional revision. Only members can open the record.
 
-The browser editor and file exchange work with the hosted API disabled. The journey also tests missing access, an interrupted reply, an audience change before publishing, and removal. The D1 migration and membership tests run in `npm run test:integration`. To check the sequence of reads, writes, and retries, run `node specs/protocols/spaces.mjs`.
+The browser editor and file exchange work with the hosted API disabled. The journey also tests missing access, an interrupted reply, an audience change before publishing, and removal. Check `review-again.png` for the updated list of members and the original draft. A second review must send no post. The D1 migration and membership tests run in `npm run test:integration`, including sign-out and preview expiry during an upload. To check the sequence of reads, writes, and retries, run `node specs/protocols/spaces.mjs`.
+
+Use synthetic sign-ins for the hosted pilot. Keep `SPACES_ENABLED` unset in production. The service can read hosted posts. New members can read the history. The service keeps a receipt for each accepted request until the person deletes their Vapor sign-in so a late retry cannot recreate a closed space. Before accepting live posts, set a storage budget for those receipts and decide who can join, how members can export or withdraw their work, and how to handle abuse. The hourly write limit alone does not bound retained storage.
 
 ## Billing and device pairing
 

@@ -1317,7 +1317,10 @@ export default {
       }
       const user = await getSessionUser();
       if (!user) return unauthorized();
-      return handleSpaces(request, env.DB, user.id, clock.nowMs());
+      return handleSpaces(request, env.DB, user.id, async () => {
+        if (method === "POST" && (await getSessionUser())?.id !== user.id) return null;
+        return clock.nowMs();
+      });
     }
 
     const updateBooking = async (user: UserRecord, action: EnterpriseAction): Promise<Response> => {

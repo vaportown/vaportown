@@ -38,6 +38,16 @@ it("round trips edited source and refuses every extra property and repeated key"
   }), options);
 });
 
+it("counts escaped keys once and requires the exact integer token outside string literals", () => {
+  const def = { ...base, version: 1, name: '"\\":{},[]' };
+  const source = JSON.stringify(def).replace('"version"', '"\\u0076ersion"');
+  assert.deepEqual(parseAppDefinition("\r\n\t" + source + " ".repeat(7000)), def);
+  assert.throws(() => parseAppDefinition('{"version":1,' + source.slice(1)), /Ambiguous/);
+  for (const token of ["1.0", "1e0", "1.000000000000000001"]) {
+    assert.throws(() => parseAppDefinition(source.replace('ersion":1', 'ersion":' + token)), /Ambiguous/);
+  }
+});
+
 // spec[verify app.revision.proposal]
 it("projects only the requested edits and reapplying all differences reconstructs the edited source", () => {
   fc.assert(fc.property(edit, fc.subarray([...APP_PROPERTIES]), (edits, keys) => {

@@ -57,14 +57,19 @@ async function readCommand(request: Request) {
 // The caller checks the session cookie, activation, origin, and request rate.
 // The contact code is a mailbox address. A person must share it to receive an
 // invitation. The API never looks up an address in the sign-in directory.
-export async function handleSpaces(request: Request, db: D1DatabaseLike, accountId: string, nowMs: number): Promise<Response> {
+export async function handleSpaces(
+  request: Request, db: D1DatabaseLike, accountId: string, authorizedTime: () => Promise<number | null>,
+): Promise<Response> {
   try {
-    if (new URL(request.url).search || !accountId || !Number.isSafeInteger(nowMs) || nowMs <= 0) return result("invalid");
+    if (new URL(request.url).search || !accountId) return result("invalid");
     const code = "vps_" + (await sha256Text("vapor-space-recipient-v1\n" + accountId)).slice(0, 32);
-    const store = d1Spaces(db, { id: accountId, code }, nowMs);
+    const expired = () => response({ ok: false, error: "unavailable" }, 401);
     const target = request.headers.get("x-vapor-space");
     const reader = request.headers.get("x-vapor-space-reader");
     if (request.method === "GET") {
+      const nowMs = await authorizedTime();
+      if (nowMs === null || !Number.isSafeInteger(nowMs) || nowMs <= 0) return expired();
+      const store = d1Spaces(db, { id: accountId, code }, nowMs);
       if (target === null && reader === null) {
         const index = await store.index();
         return index ? response(index) : result("unavailable");
@@ -86,9 +91,6 @@ export async function handleSpaces(request: Request, db: D1DatabaseLike, account
     if (!parsed) return result("invalid");
     const { command, digest } = parsed;
     if (command.code !== code) return result("unavailable");
-    const prior = await store.receipt(command, digest);
-    if (prior) return result(prior);
-
     let release: AppRelease | null = null;
     if (command.action === "offer") {
       release = await verifyAppRelease(command.package).catch(() => null);
@@ -97,6 +99,12 @@ export async function handleSpaces(request: Request, db: D1DatabaseLike, account
     // A concurrent unrelated item edit can change the store version while
     // preserving the reviewed audience and contribution. Recheck every rule.
     for (let i = 0; i < 3; i++) {
+      // Read the clock and session after the body and any signature verification.
+      const nowMs = await authorizedTime();
+      if (nowMs === null || !Number.isSafeInteger(nowMs) || nowMs <= 0) return expired();
+      const store = d1Spaces(db, { id: accountId, code }, nowMs);
+      const prior = await store.receipt(command, digest);
+      if (prior) return result(prior);
       const authority = await store.authority(command, release);
       const refusal = spaceRefusal(command, authority, nowMs);
       if (refusal) return result(await store.receipt(command, digest) ?? refusal);

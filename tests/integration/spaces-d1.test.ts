@@ -31,7 +31,7 @@ it("preserves another person's work in D1 until the final member leaves", async 
   }
   await db.prepare("INSERT INTO users VALUES ('a','a@example.test',1,1),('b','b@example.test',1,1)").run();
   const call = (actor: string, init: RequestInit = {}) =>
-    handleSpaces(new Request("https://vapor.town/api/spaces", init), db, actor, 1_765_000_000_000);
+    handleSpaces(new Request("https://vapor.town/api/spaces", init), db, actor, async () => 1_765_000_000_000);
   const a = await value<SpacesIndex>(call("a")), b = await value<SpacesIndex>(call("b"));
   const write = (actor: string, fields: object, requestId = crypto.randomUUID()) => value<SpaceReceipt>(call(actor, {
     method: "POST", headers: { "Content-Type": "application/json" },

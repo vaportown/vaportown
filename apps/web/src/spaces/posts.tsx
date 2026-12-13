@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import {
   APP_FIELDS, validSpaceFields, type AppDefinition, type SpaceDetail, type SpaceFields, type SpaceItem,
 } from "@vaportown/contracts";
-import { address, review, type Address } from "./connection";
+import { address, currentAudience, review, type Address } from "./connection";
 import { Audience, Copy, useTools, type Desk } from "./controls";
 import { loadLibrary } from "./library";
 
@@ -85,15 +85,7 @@ export function ReviewCopy({ desk, source }: { desk: Desk; source: SpaceItem }) 
     if (!value) return;
     setPending(true);
     try {
-      const reply = await fetch("/api/spaces", {
-        cache: "no-store", redirect: "error", mode: "same-origin",
-        headers: { "X-Vapor-Space": value, "X-Vapor-Space-Reader": person.index.code },
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!reply.ok) throw new Error();
-      const detail: SpaceDetail = await reply.json();
-      if (detail.id !== value || detail.archived) throw new Error();
-      setTarget(detail);
+      setTarget(await currentAudience(value, person.index.code));
     } catch {
       setError("Could not check the audience. Pick a destination again.");
     } finally { setPending(false); }
@@ -116,6 +108,7 @@ export function ReviewCopy({ desk, source }: { desk: Desk; source: SpaceItem }) 
       <Audience detail={target} />
       <h3>Post as {target.members.find(m => m.id === target.me)?.label}</h3>
       <PostBody item={fields} />
+      <button onClick={() => run(() => choose(id))}>Review audience again</button>
       <button className="primary" onClick={() => run(async () => {
         const current = (await loadLibrary("local")).books.find(b => b.id === desk.book.id);
         if (!current || current.generation !== desk.book.generation ||
@@ -133,17 +126,24 @@ export function Composer({ desk, edit }: { desk: Desk; edit?: SpaceItem }) {
   const { detail, book, online, name } = desk;
   const { run, save, send } = useTools();
   const [draft, update] = useState(edit ? contents(edit) : empty);
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState<SpaceDetail | null>(null);
   const [error, setError] = useState("");
   function input(field: keyof SpaceFields) {
     return { value: draft[field], onChange: (e: { target: { value: string } }) => update({ ...draft, [field]: e.target.value }) };
   }
-  async function commit(fields: SpaceFields) {
-    if (detail) {
-      return send(online!, edit
-        ? { ...review(detail), action: "edit", fields, itemId: edit.id, revision: edit.revision }
-        : { ...review(detail), action: "add", fields });
+  async function prepare() {
+    if (!detail || !online) return;
+    setPreview(null);
+    const latest = await currentAudience(detail.id, online.index.code);
+    if (latest.me !== detail.me || latest.generation !== detail.generation) {
+      throw new Error("Access changed. Reopen the space before posting.");
     }
+    if (edit && !latest.items.some(i => i.id === edit.id && i.revision === edit.revision)) {
+      throw new Error("The post changed. Copy your draft and reopen the post to review the latest version.");
+    }
+    setPreview(latest);
+  }
+  async function saveLocal(fields: SpaceFields) {
     const updatedAtMs = Date.now();
     const items = edit ? book.items.map(item => item.id === edit.id
       ? { ...item, ...fields, revision: item.revision + 1, updatedAtMs } : item)
@@ -152,14 +152,17 @@ export function Composer({ desk, edit }: { desk: Desk; edit?: SpaceItem }) {
     return save({ ...book, items });
   }
 
-  if (preview && detail) return <>
-    <Audience detail={detail} />
-    <h3>{edit ? "Publish correction" : "Post"} as {detail.members.find(m => m.id === detail.me)?.label}</h3>
+  if (preview && online) return <>
+    <Audience detail={preview} />
+    <h3>{edit ? "Publish correction" : "Post"} as {preview.members.find(m => m.id === preview.me)?.label}</h3>
     <PostBody item={draft} />
     <small>Your post and chosen name can remain after you leave or delete your Vapor sign-in.</small>
     <div className="actions">
-      <button onClick={() => setPreview(false)}>Back to edit</button>
-      <button className="primary" onClick={() => run(() => commit(draft))}>{edit ? "Publish correction" : "Publish post"}</button>
+      <button onClick={() => run(async () => setPreview(null))}>Back to edit</button>
+      <button onClick={() => run(prepare)}>Review audience again</button>
+      <button className="primary" onClick={() => run(() => send(online, edit
+        ? { ...review(preview), action: "edit", fields: draft, itemId: edit.id, revision: edit.revision }
+        : { ...review(preview), action: "add", fields: draft }))}>{edit ? "Publish correction" : "Publish post"}</button>
     </div>
   </>;
   return <form onSubmit={e => {
@@ -169,9 +172,10 @@ export function Composer({ desk, edit }: { desk: Desk; edit?: SpaceItem }) {
       setError("Give the post a title. Use a complete HTTPS link without a password. Remove any control characters.");
       return;
     }
+    setError("");
     update(next);
-    if (detail) setPreview(true);
-    else run(() => commit(next));
+    if (detail) run(prepare);
+    else run(() => saveLocal(next));
   }}>
     <p className="muted">{name} · {detail ? "Review the audience before posting" : "Only in this browser"}</p>
     <label>Title<input data-first required maxLength={120} {...input("title")} /></label>
