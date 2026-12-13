@@ -159,9 +159,10 @@ async function movie(score, opts, dir) {
     '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', width + 'x' + height, '-framerate', String(fps), '-i', 'pipe:0',
     '-ss', start.toFixed(9), '-t', length.toFixed(9), '-f', 'wav', '-i', audio,
     '-map', '0:v', '-map', '1:a', '-map_metadata', '-1',
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-pix_fmt', 'yuv420p',
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,setsar=1', '-pix_fmt', 'yuv420p',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-c:v', 'libx264', '-crf', '16', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', file],
+    '-c:v', 'libx264', '-profile:v', 'high', '-crf', '16', '-g', String(fps * 2), '-flags:v', '+cgop',
+    '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', file],
     {stdio: ['pipe', 'ignore', 'inherit']});
   let failure, next = 0;
   const fail = error => { failure ??= error; };

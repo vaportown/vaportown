@@ -20,6 +20,17 @@ export function mouth(patch, duration, age, level) {
 // the silver bridge. The approach is measured in played quarter notes.
 export const reach = 6;
 export const keyEdge = .723;
+
+// A beam must land on its own slice of a shared note, including in the
+// middle of a bend. Both the note mesh and the light use this projection.
+export function deckMark(stage, note, pitch, pad) {
+  const {deck, slots} = stage;
+  const slot = slots.get(note);
+  const lane = pad >= 0 ? .095*(.58+.39*note.level) : Math.min(.045, deck.width*.63);
+  const centre = pad >= 0 ? deck.pads[pad] : deck.at(pitch);
+  const shift = slot ? lane*slot.offset*1.38 : 0;
+  return {centre: centre+shift, shift, size: slot ? lane*slot.width*1.26 : lane};
+}
 const black = [false, true, false, true, false, false, true, false, true, false, true, false];
 const degree = [0, .5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6];
 const natural = pitch => Math.floor(pitch / 12) * 7 + degree[(pitch % 12 + 12) % 12];
@@ -178,6 +189,40 @@ export function wallParts(places) {
   return [lead, second].filter(Boolean).map(p => p.player.voice.index);
 }
 
+// Each instrument carries a short section of its own roll. The middle
+// of the strip is the very same beat as the strike line below. A held
+// note extends across it, including one held from the previous scene.
+export function measures(stage, song, frame, places, aspect, motion) {
+  if (!motion || frame.tail > 0) return [];
+  const main = places.filter(p => p.primary);
+  const seats = Math.max(1, places.filter(p => !p.primary && !p.counter && !p.trailing).length);
+  const result = new Map();
+  for (const p of places) {
+    if (p.visibility <= .012) continue;
+    const {voice} = p.player, {primary, counter} = p;
+    const span = primary ? 4 : 2;
+    const width = primary ? Math.min(.54, aspect*.79/main.length, p.size*2.33)
+      : counter ? Math.min(.244, aspect*.23)
+      : p.trailing ? p.size*1.73 : Math.min(.152, aspect*.77/seats);
+    const w = Math.min(width, Math.max(.001, .972*aspect - 2*Math.abs(p.u)));
+    const h = primary ? Math.min(.079, w*.225) : counter ? w*.211 : Math.min(.028,w*.5);
+    const y = primary ? Math.min(.265, p.y + .706*p.size + h*.58) : p.y+.68*p.size+h*.65;
+    result.set(voice.index, {place:p, span, w, h, y, marks:[]});
+  }
+  for (const row of song.window(frame,2,2)) {
+    const {voice, note, pitch, start, end} = row;
+    const strip = result.get(voice.index);
+    if (!strip) continue;
+    const {span} = strip;
+    const x0 = Math.max(-.5,start/span), x1 = Math.min(.5,end/span);
+    if (x0 >= x1) continue;
+    const ruler = stage.forPart(voice.index);
+    const y = note.lane ? ruler.pads[drum(note.lane)] : ruler.at(pitch);
+    strip.marks.push({x0,x1,y,note,active:start<=0 && end>0});
+  }
+  return [...result.values()].filter(s => !s.place.trailing || s.marks.some(mark => mark.active));
+}
+
 export function phrases(song, frame, motion) {
   if (!motion) return [];
   const delay = Math.max(.001, Math.min(2.9, frame.buses.echo.beats * frame.spb));
@@ -187,7 +232,7 @@ export function phrases(song, frame, motion) {
   for (const row of rows) {
     const {note, voice, index, start, end, pitch, fx} = row;
     const kit = voice.part.kind === 'kit', patch = voice.patches[note.section];
-    const level = clamp((note.vel ?? .7) ** (1 - fx.compression * .44) * fx.volume);
+    const level = note.level;
     const target = note.pitch ?? 60;
     const bar = {voice, note, index, fx, start: kit ? start - .083 : start, end: kit ? start + .083 : end, pitch, target, level,
       pad: kit ? drum(note.lane) : -1, ring: !!note.ring, wave: timbre(patch), patch};

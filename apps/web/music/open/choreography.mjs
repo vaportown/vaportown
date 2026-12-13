@@ -54,11 +54,20 @@ function hocket([left, right]) {
   return changes >= 3;
 }
 
-// Score the cast once per passage. A run moving across the stereo field gets
-// a wide shot. A sustained melody takes the close-up even over a busy kit.
+// Count independent attacks. Four notes in a chord, or a stationary roll,
+// do not have the same contour as a four-note run.
+function interest(stats, beats) {
+  if (stats.pitches.size < 4 || stats.steps < Math.max(6, beats*.86)) return 0;
+  const rate = stats.steps/beats;
+  return rate * (1 + Math.min(.7, stats.pitches.size/22) + .32*stats.turns/stats.steps);
+}
+
+// Score the cast once per passage. Prefer fast moving lines, but keep a
+// canon, vocal double or stereo crossing together for the whole gesture.
 export function direct(song) {
   const cast = song.voices.map(v => ({...v, icon: avatar(v.part), passages: song.sections.map(() => ({
     count: 0, high: 0, slides: 0, kicks: 0, snares: 0, finale: 0, duration: 0, head: [], pitches: new Set(), first: Infinity, last: 0,
+    steps: 0, turns: 0, sign: 0, previous: null,
   }))}));
   for (const v of cast) if (v.icon.drum) v.icon.drumType = drumType(v.notes);
   for (const v of cast) for (const e of v.notes) {
@@ -66,6 +75,15 @@ export function direct(song) {
     const sec = song.sections[e.section];
     if (e.t >= sec.end - sec.beatsPerBar * 60 / sec.tempo) p.finale++;
     p.count++;
+    if (!v.icon.drum && (!p.previous || e.t-p.previous.t > .018)) {
+      if (p.previous && p.previous.pitch !== e.pitch) {
+        const sign = Math.sign(e.pitch-p.previous.pitch);
+        if (p.sign === -sign) p.turns++;
+        p.sign = sign;
+        p.steps++;
+      }
+      p.previous = e;
+    }
     if (!v.icon.drum && p.head.length < 16) p.head.push(e);
     if (e.pitch >= 72) p.high++;
     p.slides += Number(e.glideFrom != null);
@@ -89,7 +107,7 @@ export function direct(song) {
       const rank = stats.count ? role + Math.min(3, stats.slides * 6 / beats) + Math.min(1.5, stats.pitches.size / 5)
         + Math.min(1, stats.duration / length) + (level + finish) / 10 : -100;
       const ring = table.get('ring')?.ramp[0]?.[0] ?? 0;
-      return {v, stats, rank, from, sweep: Math.abs(to - from) > 60,
+      return {v, stats, rank, from, detail: interest(stats, beats), sweep: Math.abs(to - from) > 60,
         split: ring >= 75 && v.part.inst === 'sine',
         ornament: !v.icon.drum && stats.high >= beats && (v.part.family === 'mallets' || v.icon.strings || v.part.inst === 'harpsi')};
     });
@@ -101,13 +119,15 @@ export function direct(song) {
     const stereo = active.filter(p => p.sweep).sort((a, b) => a.from - b.from);
     const leads = active.filter(p => p.v.icon.lead && p.stats.slides > 0);
     const plucks = active.filter(p => p.v.part.role === 'arp');
+    const runs = active.filter(p => p.detail > 0).sort((a,b) => b.detail-a.detail);
     const quiet = kicks === 0 && intensity < .42;
-    const build = sec.into?.includes('rise');
+    const build = !!sec.into?.includes('rise');
     const halfTime = kicks && snares && snares <= sec.bars;
     const fast = !halfTime && kicks >= beats;
     const crossing = stereo.length >= 2;
     const take = quiet ? breath++ : rush++;
-    const pair = active.filter(p => p.ornament).sort((a,b) => a.from - b.from).slice(0, 2);
+    const pair = active.filter(p => p.ornament).sort((a,b) => b.detail-a.detail)
+      .slice(0, 2).sort((a,b) => a.from-b.from);
     const partials = active.filter(p => p.split).sort((a,b) => count(a)-count(b) || a.stats.first-b.stats.first);
     // Shoot the slower phrases on two physical sets. Give the camera
     // to the players splitting the pitch, or to the pair trading a run.
@@ -132,10 +152,14 @@ export function direct(song) {
       : ['tunnel', 'tunnel', 'iris', 'city', 'tunnel', 'tide', 'iris', 'tide', 'city', 'eclipse'][take % 10];
     const bass = active.filter(p => p.v.icon.bass).sort((a, b) => count(a) - count(b));
     const rhythm = active.filter(p => p.v.icon.drum && (p.stats.snares || p.stats.kicks));
+    const intricate = runs[0]?.detail >= 2.35 && !crossing && !singers.length && !macro && !recital && !trade;
+    const fastHands = intricate ? runs.filter(p => p.detail >= runs[0].detail*.49)
+      .slice(0, 1 + (take + Number(build)) % 3).sort((a,b) => a.from-b.from) : [];
     const foreground = crossing ? stereo.slice(0, 2)
       : singers.length ? [...singers, ...entries.slice(0,1).filter(p => !singers.includes(p))]
       : recital ? entries
       : macro ? partials.slice(0, 1)
+      : intricate ? fastHands
       : duet ? pair
       : !quiet && !build && !fast && bass.length ? (world === 'city' ? bass.slice(0, 2) : [bass[0]])
       : !quiet && !build && snares > beats && rhythm.length && take % 4 === 0 ? rhythm.slice(0, 2)
@@ -146,23 +170,33 @@ export function direct(song) {
     if (foreground.length === 3 && !recital) foreground.sort((a, b) => a.from - b.from);
     // An absent voice may have a delay return or a release in this scene.
     const order = [...foreground, ...support, ...players.filter(p => !p.stats.count)];
-    // Cut to the answer on a bar line. Leave the quieter passages and
-    // pan crossings in a single continuous take.
+    // Cut to the answer on a bar line. A sustained voice can take over
+    // a tune when the beat drops out. In a build, show the rhythm first.
     const reply = build ? active.filter(p => p.v.icon.drum) : foreground.length === 2 && foreground[0].v.icon.drum ? leads
       : take % 3 === 0 ? active.filter(p => p.v.icon.pad) : bass;
     const change = !trade && !quiet && !crossing && (fast || build) && sec.bars >= 4 && foreground.length < 3 && (!singers.length || fast);
-    const answer = change ? reply.sort((a, b) => count(a) - count(b)).find(p => !foreground.includes(p) &&
-      (build ? p.stats.first < sec.start + length * .45 : p.stats.last > sec.start + length * .55)) : null;
+    const run = intricate && sec.bars >= 3 && !build && foreground.length < 3 &&
+      runs.find(p => !foreground.includes(p) && p.stats.last > sec.start + length*.78 && p.stats.first < sec.start + length*.57);
+    const sustained = quiet && !crossing && !recital && !singers.length && !macro && sec.bars >= 4 &&
+      support.find(p => p.v.icon.pad && p.stats.steps >= beats*.5 && p.stats.duration > length*.65 &&
+        p.stats.last > sec.end-length*.12);
+    const pickup = build && intricate && foreground.length === 1 && sec.bars >= 4 && rhythm.find(p =>
+      p.stats.first < sec.start + length/sec.bars*.6 && p.stats.kicks > 0);
+    const answer = sustained || pickup || run || (change && !intricate ? reply.sort((a, b) => count(a) - count(b)).find(p => !foreground.includes(p) &&
+      (build ? p.stats.first < sec.start + length * .45 : p.stats.last > sec.start + length * .55)) : null);
     // Let a fill earn a one-bar close-up, even when two other parts have
     // the main hook. Only do this once per instrument across the song.
-    const fill = !answer && !recital && !trade && !quiet && !crossing && !build && sec.bars >= 4 && support
+    const fill = !answer && !intricate && !recital && !trade && !quiet && !crossing && !build && sec.bars >= 4 && support
       .filter(p => !count(p) && p.stats.finale >= 2 && (p.v.icon.drumType === 3 || p.v.part.role === 'arp'))
       .sort((a, b) => b.stats.finale - a.stats.finale)[0];
     const cut = fill || answer;
-    const cutAt = (fill ? sec.bars - 1 : Math.floor(sec.bars / 2)) / sec.bars;
+    const cutAt = (fill ? sec.bars - 1 : pickup ? 1 : Math.floor(sec.bars / 2)) / sec.bars;
+    // Keep the other moving lines in the wings during a close-up. In a
+    // stereo crossing, pan the front pair between those two fixed hands.
+    const flanks = runs.length ? [...runs, ...bass.filter(p => p.stats.steps >= beats*.5 && !runs.includes(p))] : [];
     for (const player of foreground) featured.set(player.v.index, count(player) + 1);
     if (cut) featured.set(cut.v.index, count(cut) + 1);
-    return {sec, order, featured: Math.max(1, foreground.length), crossing, pass, cut, cutAt, recital, visit,
+    return {sec, order, flanks, featured: Math.max(1, foreground.length), crossing, pass, cut, cutAt, recital, visit,
       build, world, location, take, quiet, trade, intensity, direction: i % 2 ? -1 : 1};
   });
 }
@@ -214,14 +248,22 @@ export function positions(shot, frame, aspect, focus, reduced) {
   const sweep = shot.crossing && !solo && !reduced;
   const people = new Map(frame.players.map(p => [p.voice.index, p]));
   const players = order.filter(p => reduced || p.stats.count || p === solo || people.get(p.v.index).strikes.length || people.get(p.v.index).energy > .01);
-  const support = players.slice(featured).sort((a, b) => a.v.index - b.v.index);
-  const scale = Math.min(1, aspect / (featured === 1 ? 1.02 : 1.51));
+  const behind = players.slice(featured);
+  const flanks = !reduced && !solo && (sweep || featured === 1 && (reverse || !shot.quiet))
+    ? shot.flanks.filter(p => behind.includes(p)).slice(0, 2).sort((a,b) => a.from-b.from) : [];
+  // Releases live at the ends of the gallery. Letting them vanish from
+  // its middle would move every other part in the middle of a phrase.
+  const support = behind.filter(p => (reduced || p.stats.count) && !flanks.includes(p))
+    .sort((a, b) => a.v.index - b.v.index);
+  const releases = order.filter(p => !p.stats.count);
+  const scale = Math.min(1, aspect / (featured === 1 ? 1.02 : featured === 2 ? 1.14 : 1.35));
   const lift = flow * .018 * Math.cos(phaseOfShot * Math.PI * 2);
   const places = [];
   for (const [rank, p] of players.entries()) {
     const {v} = p, player = people.get(v.index), {icon} = v;
     const {energy, height, fx, bounce, body} = player;
     const primary = rank < featured, trailing = !reduced && !p.stats.count && p !== solo;
+    const counter = flanks.includes(p);
     const phase = icon.phase;
     const floating = Math.sin(.31 * beat + phase), dance = Math.sin(.5 * Math.PI * beat + phase);
     let u, y, size, depth;
@@ -229,54 +271,65 @@ export function positions(shot, frame, aspect, focus, reduced) {
       const shift = (phaseOfShot - .5) * direction * flow;
       const stagger = (rank ? -1 : 1) * Math.sin(turn * Math.PI);
       const space = rank - (featured - 1) / 2;
-      const centre = camera.x * .62;
+      const centre = camera.x * .39;
       const close = solo || shot.quiet || reverse;
-      size = (featured === 1 ? reduced ? .284 : (close ? .338 : .301) + shift * .08 :
-        featured === 2 ? .234 + .027 * stagger : .173 + .019 * stagger) * scale;
-      u = centre + space * (featured === 2 ? .354 : .267) * scale;
-      y = .146 + camera.y * .43 + lift + (featured === 2 ? space * .12 * direction : rank === 1 ? .046 : 0);
+      size = (featured === 1 ? reduced ? .284 : (close ? .293 : .266) + shift * .055 :
+        featured === 2 ? .218 + .016 * stagger : .171 + .01 * stagger) * scale;
+      u = centre + space * (featured === 2 ? .465 : .338) * scale;
+      y = .087 + camera.y * .28 + lift + (featured === 2 ? space * .086 * direction : rank === 1 ? .046 : 0);
       if (camera.macro) {
-        size *= featured === 1 ? 1.22 : 1.06;
+        size *= featured === 1 ? 1.08 : 1.03;
         y += .013;
       }
       if (!reduced && !solo && (shot.location === 'desk' || shot.location === 'pool')) {
         size *= .76;
-        y -= .048;
+        y -= .022;
       }
       if (shot.recital && !reduced && !solo && !reverse) {
         const entrance = n => n >= featured ? 0 : smooth(-.144, .185, t - order[n].stats.first);
         const second = entrance(1), third = entrance(2);
         // Make room for the answer before its downbeat. Once all three
         // hands are in, follow each in turn through the same triangle.
-        const w = Math.min(1,aspect/1.56), all = rank === 0 ? 1 : entrance(rank);
+        const w = Math.min(1,aspect/1.32), all = rank === 0 ? 1 : entrance(rank);
         const drift = Math.sin(phaseOfShot*5.3 + shot.visit*1.28 + rank*2.094);
         const side = (rank === 1 ? 1 : -1) * (shot.visit%2 ? -1 : 1);
-        const family = rank === 2 ? 0 : side*(.241*second+.115*third);
+        const family = rank === 2 ? 0 : side*(.235*second+.1*third);
         const feature = smooth(.54,1,drift)*smooth(.09,.23,phaseOfShot);
         const zoom = 1 + .125 * Math.sin(phaseOfShot*Math.PI*2);
         size = w*all*(.241 - .057*second - .014*third + .03*feature)*zoom;
         size = Math.max(size,.0002);
-        u = centre*.75 + (family + .074*third*drift + side*.24*(1-all))*w;
+        u = centre*.75 + (family + .036*third*drift + side*.24*(1-all))*w;
         y = .073 + .032*drift + third*(rank === 2 ? -.065 : .025) + (1-all)*.123;
         if (rank === 2) y += feature*.079;
       }
       if (sweep) {
         const crossing = Math.sin(x * Math.PI);
         size *= 1 - .29 * crossing;
-        u = .27 * centre + fx.pan * .326 * scale;
-        y = .113 + (rank ? 1 : -1) * (.043 + .097 * crossing) * scale;
+        u = .27 * centre + fx.pan * (flanks.length ? .263 : .355) * scale;
+        y = .056 + (rank ? 1 : -1) * (.047 + .102 * crossing) * scale;
       }
       if (shot.location === 'paper' && !solo && !reduced) y = Math.min(.14, y - .025);
       depth = 2.19 - .22 * stagger;
+    } else if (counter) {
+      const hand = flanks.length === 1 ? -direction : flanks.indexOf(p) ? 1 : -1;
+      u = hand * Math.min(aspect * .351, .537);
+      size = .129 * Math.min(1, aspect / 1.159);
+      y = sweep ? -.042 + hand*.039*direction
+        : .084 + hand * (.041 * direction + .029 * Math.sin(Math.PI*phaseOfShot));
+      depth = 1.84;
+    } else if (trailing) {
+      const index = releases.indexOf(p);
+      u = (index%2 ? 1 : -1)*.444*aspect;
+      size = Math.min(.046, aspect*.061, .81/releases.length);
+      y = .361 - Math.floor(index/2)*size*1.42;
+      depth = 1.57;
     } else {
       const i = support.indexOf(p), n = support.length;
-      const row = Math.floor(i/2), slot = (row+.5)/Math.ceil(n/2);
-      const side = i%2 ? 1 : -1;
-      const gap = (camera.macro ? .203 : featured === 1 ? .151 : .077)*Math.min(1.8,aspect);
-      const span = Math.min(aspect*.369-gap, Math.ceil(n/2)*.098);
-      u = side*(gap+slot*span)+camera.x*(camera.macro ? .27 : .09);
-      y = .384 - .059 * slot**2 - (camera.macro ? .026 : 0);
-      size = Math.min(.064, .63*span / Math.ceil(n/2));
+      const slot = 2*(i+.5)/n-1;
+      const span = Math.min(aspect*.81, n*.179);
+      u = slot*span*.5;
+      y = .378 - .047*slot*slot;
+      size = Math.min(.074, .58*span/n);
       depth = 1.57;
     }
     const bob = icon.drum ? -bounce * .065 : height * .153 + floating * .044 + body * .032;
@@ -291,8 +344,9 @@ export function positions(shot, frame, aspect, focus, reduced) {
       : trailing ? smooth(.001, .21, Math.max(energy, player.room, player.echo)) : 1;
     if (trailing) size *= .01 + .99 * fade;
     const emphasis = primary ? (shot.trade && !solo && !reduced ? .62+.38*energy : 1)
-      : solo ? .11 : .21 + .54 * energy;
-    places.push({player, icon, primary, rank, trailing, u, y, depth, size, yaw, tilt, roll,
+      : counter ? .78+.22*energy
+      : solo ? .11 : .47 + .53 * energy;
+    places.push({player, icon, primary, counter, rank, trailing, u, y, depth, size, yaw, tilt, roll,
       visibility: fade * emphasis * (1 - smooth(.45, 3.15, tail))});
   }
   return places;

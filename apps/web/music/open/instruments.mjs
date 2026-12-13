@@ -5,6 +5,7 @@ import * as T from '../runtime/three.mjs';
 import {batch, unit} from './stage.mjs';
 import {clamp, smooth, tau} from './motion.mjs';
 import {timbre} from './score-stage.mjs';
+import {stringEnd} from './articulation.mjs';
 
 // All attachments share the pose of the 5 × 5 mark. Model the rim and skin
 // as a surface of revolution so they also read from the side and in the floor.
@@ -246,7 +247,7 @@ export function instruments(scene, uniforms, software) {
     const fade = 1 - motion * smooth(.01, .85, f.tail);
     if (visibility < .001 || fade < .001) return;
     const t = motion * f.t;
-    const hue = voice.colour.map(c => c ** 2.7);
+    const hue = voice.ink;
     const light = visibility * (.68 + .49 * energy) * fade;
     function body(rows, x, y0, z, width, height, type, angle, phase, excitation, age) {
       rows.push(u*depth, y*depth, -1.45*depth, size*depth/5,
@@ -285,8 +286,9 @@ export function instruments(scene, uniforms, software) {
         const age = s?.age ?? 0;
         const tone = s ? clamp(s.vel * fx.level * (s.held*.63 + Math.exp(-age*6.4))) : 0;
         const phase = age * tau * (8 + i * .565);
-        const length = 2.28 - .82*((i-5)/5)**2;
-        body(wires, (i-5)*.349, -.602-length*.5, 1.923, 1, length, 0, 0, motion*phase, tone, 1-motion*clamp(age*6.8));
+        const [x, y] = stringEnd(i-5);
+        const length = -.602-y;
+        body(wires, x, -.602-length*.5, 1.923, 1, length, 0, 0, motion*phase, tone, 1-motion*clamp(age*6.8));
       }
     }
   }

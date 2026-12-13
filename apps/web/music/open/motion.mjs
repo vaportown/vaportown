@@ -221,6 +221,7 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
   }
   const cast = parts.map((part, index) => ({
     part, index, colour: colours[index], tables: tables[index], notes: [], until: [],
+    ink: pigment(colours[index]),
     patches: sections.map(sec => {
       const patch = shapePatch(part.inst, [...part.params, ...Object.entries(sec.params[part.id] ?? {})]);
       return {...engines[patch?.engine]?.defaults, ...patch};
@@ -247,13 +248,30 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
     const fx = fixed.get(table) ?? controls(table, time);
     const gain = fx.level * (e.vel ?? .7) ** (1 - .44 * fx.compression);
     notes.push({voice: v, index: v.notes.length, t: time.beat, end: beatAt(e.t + e.d), fx});
-    v.notes.push({...e, delay: gain * fx.delay, room: gain * fx.room, pan: fx.pan, cloud: fx.cloud});
+    const level = clamp((e.vel ?? .7) ** (1 - fx.compression * .44) * fx.volume);
+    v.notes.push({...e, level, delay: gain * fx.delay, room: gain * fx.room, pan: fx.pan, cloud: fx.cloud});
     const echoSpan = 4 * Math.min(2.9, buses.echo.beats * time.spb);
     const patch = v.patches[e.section];
     const span = Math.max(.65, Math.min(9, buses.space.decay / 10), echoSpan, patch.aenv?.r ?? patch.env?.r ?? patch.release ?? 0);
     v.until.push(Math.max(v.until.at(-1) ?? 0, e.t + e.d + span));
   }
   const voices = cast.filter(v => !v.part.hidden);
+  // A chord opens the figure once. Give each hand until its next attack
+  // to put the pieces back, even when it plays faster than the beat.
+  for (const {notes} of voices) {
+    let previous = -Infinity;
+    for (let i = 0, end; i < notes.length; i = end) {
+      const t = notes[i].t;
+      end = i + 1;
+      while (end < notes.length && notes[end].t - t < .006) end++;
+      const next = notes[end]?.t ?? Infinity;
+      for (let j = i; j < end; j++) {
+        notes[j].gap = next - t;
+        notes[j].rest = t - previous;
+      }
+      previous = t;
+    }
+  }
   function at(now) {
     if (!sections.length) return null;
     const sec = sceneAt(now);
@@ -279,4 +297,12 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
     return frame;
   }
   return {at, beatAt, timeAt, window: noteWindow(notes), voices, colours, sections, seconds, buses};
+}
+
+// Compensate for desaturation in the bloom pass. Leave the silver
+// percussion neutral and retain the hue of the mark on the desk.
+function pigment(rgb) {
+  const min = Math.min(...rgb), max = Math.max(...rgb);
+  const floor = max-min < .08 ? 0 : .75*min;
+  return rgb.map(c => ((c-floor)/(max-floor))**2.7);
 }

@@ -8,7 +8,7 @@ import {createScoreView} from './score-view.mjs';
 
 const remembered = 'vapor-music-view';
 const labels = {
-  avatars: 'Instrument avatars. Notes approach the keyboard and drum pads. The walls magnify individual parts. Pick a part to bring its player forward.',
+  avatars: 'Instrument avatars. Beams connect players to keys and drum pads. The arcs above the players show their notes. Pick a part to bring its player forward.',
   score: 'Score view. Time runs left to right through a fixed playhead. Chords, scenes and each part are drawn in their own lanes, with the effects on each part above it.',
   roll: 'Piano roll. Pitch runs across, time runs toward you, and a note sounds as it crosses the bright line. Each part has a colour; its effects are drawn on its notes.',
 };
@@ -135,7 +135,8 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
   avatarKey.className = 'avatar-key';
   for (const [name, action] of [
     ['Stage', 'Pick a part to bring its player and notes forward. Pick it again to see the group.'],
-    ['Notes', 'Pitch rises from left to right. A note sounds at the bright line. Each wall magnifies one part.'],
+    ['Notes', 'Pitch rises from left to right across the keys. A beam joins each player to its key or drum pad.'],
+    ['Arcs', 'Read from left to right. Notes sound at the centre. Higher notes sit above lower ones.'],
     ['Instruments', 'Kicks send out rings. Plucks shake strings. Leads draw their wave, and bass moves the speakers.'],
     ['Effects', 'Echo draws outlines on pitched notes. Drive heats the edges. Tremolo ripples, stutter cuts gaps, and reverb leaves a glow.'],
     ['Edits', 'Chops split the picture. A tape brake stretches the lights. Turn on reduced motion on your device to hold the picture in place.'],

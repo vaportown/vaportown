@@ -4,7 +4,7 @@
 import * as T from '../runtime/three.mjs';
 import {batch, unit} from './stage.mjs';
 import {clamp} from './motion.mjs';
-import {keyEdge, phrases, reach, wallParts, wallPitches, wallTraces} from './score-stage.mjs';
+import {deckMark, keyEdge, phrases, reach, wallParts, wallPitches, wallTraces} from './score-stage.mjs';
 import {drum} from './part-art.mjs';
 import {oscillator} from './instruments.mjs';
 
@@ -214,13 +214,13 @@ export function keys(scene, uniforms) {
             for (const tone of side ? wallPitches(voice, pitch, fx) : [pitch]) {
               if (tone == null) continue;
               const i = voice.part.kind === 'kit' ? -1 - drum(lane) : Math.round(tone) + 128;
-              if (!hits.has(i) || hits.get(i).on < on) hits.set(i, {on, rgb: voice.colour});
+              if (!hits.has(i) || hits.get(i).on < on) hits.set(i, {on, rgb: voice.ink});
             }
           }
         }
         function key(x, width, kind, code, i) {
           const {on, rgb} = hits.get(i) ?? {on: 0, rgb: [0, 0, 0]};
-          keys.push(x, width, side, kind, ...rgb.map(c => c ** 2.6), on, on*motion, code, x*.5+.5, Math.abs(side));
+          keys.push(x, width, side, kind, ...rgb, on, on*motion, code, x*.5+.5, Math.abs(side));
         }
         for (const {pitch, sharp, x, width} of sheet.keys) key(x, width, Number(sharp), Number(pitch % 12 === 0), pitch + 128);
         sheet.pads?.forEach((x, i) => key(x, side ? .5 : (1 - keyEdge) / 2, 2, i, -1 - i));
@@ -236,14 +236,13 @@ export function keys(scene, uniforms) {
           const begin = bar.from ?? Math.max(0, start), stop = Math.min(reach, end);
           if (begin >= stop) continue;
           const isEcho = echo != null;
-          const slot = !side && !isEcho ? stage.slots.get(bar.note) : null;
-          const lane = pad >= 0 ? (side ? .33 : .095) * (.58 + .39 * level) : isEcho ? width*.79 : width;
-          const size = slot ? lane*slot.width*1.26 : lane;
-          const spread = slot ? lane*slot.offset*1.38 : isEcho ? echo*size*1.16 : 0;
+          const mark = !side && !isEcho ? deckMark(stage, bar.note, pitch, pad) : null;
+          const size = mark?.size ?? (pad >= 0 ? .33*(.58+.39*level) : isEcho ? width*.79 : width);
+          const spread = mark?.shift ?? (isEcho ? echo*size*1.16 : 0);
           const alpha = light(voice.index) * (isEcho ? Math.min(.63, .15 + level * .96) : 1);
-          const colour = voice.colour.map(c => c ** (bar.band ? 1.7 : 3.1));
+          const colour = bar.band ? voice.colour.map(c => c ** 1.7) : voice.ink;
           const steps = bar.curve?.length ?? 1;
-          let t = begin, x = spread + (pad >= 0 ? sheet.pads[pad] : sheet.at(pitch));
+          let t = begin, x = mark?.centre ?? (spread + (pad >= 0 ? sheet.pads[pad] : sheet.at(pitch)));
           const trace = side && pad < 0 && !isEcho && voice.part.role !== 'chords';
           if (trace && previous && begin === Math.max(0, start) && begin - previous.t > .014 && begin - previous.t < 1.1) {
             notes.push(previous.x, x, previous.t, begin, width, side, -2, alpha*.63,

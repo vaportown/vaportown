@@ -145,7 +145,7 @@ export function resonance(scene, uniforms) {
         const gain = clamp(.54*body + room + echo)*blend;
         if (gain > .006) rings.push(cx,cy,3.74,r,
           theta,repeats,.47*t+icon.phase,flower ? .19+.27*open : .04+.18*open,
-          ...hue,gain,(flower ? .0081 : .0058)*smooth(.0,.39,gain), flower ? .83 : .51, .34+fx.width*.099,1.29);
+          ...hue,gain*.82,(flower ? .0045 : .0041)*smooth(.0,.39,gain), flower ? .83 : .51, .34+fx.width*.099,1.29);
       }
       if (!(sky || quiet || world === 'iris')) continue;
       for (const strike of strikes) {

@@ -37,6 +37,7 @@ precision highp float;
 uniform sampler2D source, nearGlow, midGlow, farGlow, haze;
 uniform vec4 grade;
 uniform vec2 resolution;
+uniform vec3 players[4];
 in vec2 uv;
 out vec4 pixelColour;
 ` + optics + `
@@ -45,6 +46,10 @@ vec3 film(vec3 x){
   return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14),0.,1.);
 }
 ` + print + `
+float silhouette(vec2 p,vec3 origin){
+  float r=length((p-origin.xy)*vec2(.92,1.));
+  return 1.-smoothstep(.46,1.17,r/max(.0001,origin.z));
+}
 void main() {
   vec2 p = uv - .5;
   float r = dot(p,p);
@@ -53,16 +58,27 @@ void main() {
   vec2 ray=cameraRay(q,upper);
   bool tape=setLight.x>.5&&setLight.x<2.5;
   if(tape)ray=handheld(ray);
-  vec2 split=tear(ray,glitch.x*upper);
+  // Reserve the band and the note filaments before cutting the picture
+  // into strips. A hot background may break up without losing the attack.
+  vec2 original=fold(ray/frame.zw+frame.xy);
+  vec4 subject=texture(source,original);
+  float coverage=0.;
+  for(int i=0;i<4;i++)coverage=max(coverage,silhouette(ray,players[i]));
+  float protect=smoothstep(.55,.96,subject.a);
+  float row=1.-.93*smoothstep(.16,.238,q.y);
+  float stable=max(coverage,1.-row);
+  vec2 split=tear(ray,glitch.x*upper*row)*(1.-protect)*(1.-stable*.93);
   vec2 st=fold((ray+split)/frame.zw+frame.xy);
   vec2 d = p * (.0015 + grade.z * .007) * r;
   d+=upper*(.34*split+.024*glitch.y*glitch.y*ray+.0042*glitch.x*vec2(1.,0.));
   vec4 centre=texture(source,st);
+  d*=row*(1.-.93*max(protect,stable));
   vec3 rgb=vec3(texture(source,fold(st+d)).r,centre.g,texture(source,fold(st-d)).b);
-  rgb=drag(st,q,rgb,glitch.z*upper);
+  rgb=mix(drag(st,q,rgb,glitch.z*upper*row),subject.rgb,.91*max(protect,stable));
   vec3 glow = .18 * texture(nearGlow,st).rgb + .23 * texture(midGlow,st).rgb
             + .31 * texture(farGlow,st).rgb + .28 * texture(haze,st).rgb;
-  vec3 col = rgb + glow * grade.y;
+  float shade=stable*(1.-protect);
+  vec3 col = rgb*(1.-.86*shade) + glow*grade.y*(1.-.48*stable);
   col *= 1. - smoothstep(.05,.58,r) * .62;
   col = pow(film(col * grade.x),vec3(.45455));
   if(plate.y>.0){
@@ -72,7 +88,7 @@ void main() {
     float edge=smoothstep(.028,.47,length(vec2(lightness(dx),lightness(dy))));
     vec3 printed=printColour(q,col,smoothstep(.11,.83,centre.a),edge);
     float mixIn=plate.y*max(.15,upper)*(.84+.16*plate.w)*smoothstep(.02,.46,grade.x);
-    col=mix(col,printed,mixIn);
+    col=mix(col,printed,mixIn*(1.-.82*max(protect,stable)));
   }
   if(tape)col=mix(col,camcorder(q,st,col,glow),smoothstep(.015,.39,grade.x));
   if(setLight.x>2.5&&q.y>-.31)
@@ -107,7 +123,9 @@ export function lens(renderer, uniforms, software) {
     vertexShader: screenVertex, fragmentShader, uniforms, depthTest: false, depthWrite: false,
   });
   const blur = pass(filter, {source: {value: null}, pixel: {value: new T.Vector2()}});
+  const players = Array.from({length: 4}, () => new T.Vector3());
   const finish = pass(grade, {
+    players: {value: players},
     source: {value: full.texture}, nearGlow: {value: mips[0].texture}, midGlow: {value: mips[1].texture},
     farGlow: {value: mips[3].texture}, haze: {value: mips[4].texture},
     grade: {value: new T.Vector4()}, resolution: {value: new T.Vector2()},
@@ -119,7 +137,13 @@ export function lens(renderer, uniforms, software) {
   scene.add(quad);
   return {
     resize: fit,
-    draw(stage, eye, exposure, bloom, fringe, grain, edit) {
+    draw(stage, eye, exposure, bloom, fringe, grain, edit, places) {
+      const front = places.filter(p => p.primary || p.counter);
+      players.forEach((target, i) => {
+        const p = front[i];
+        if (p) target.set(p.u, p.y, p.size * p.visibility);
+        else target.set(0, -2, 0);
+      });
       // The mirror sees only the actors. A second reflection across X
       // preserves triangle winding. Undo that flip when sampling the floor.
       renderer.setRenderTarget(mirrored);

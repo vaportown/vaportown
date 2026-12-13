@@ -8,6 +8,7 @@ import {bounce} from './hall.mjs';
 import {instruments} from './instruments.mjs';
 import {wings} from './wings.mjs';
 import {mouth, timbre} from './score-stage.mjs';
+import {articulation, stringEnd} from './articulation.mjs';
 
 const vertex = `
 precision highp float;
@@ -198,7 +199,7 @@ export function performers(scene, uniforms, software) {
     const {beat, tail} = frame;
     const t = frame.t * motion, phase = icon.phase;
     const amp = bounce * motion;
-    const hue = voice.colour.map(c => c ** 3.16);
+    const hue = voice.ink;
     const light = visibility * (.56 + energy * .52 + player.room * .54 + .45 * player.echo);
     const unit = size * depth / 5;
     const pulse = motion * (body - .45);
@@ -211,15 +212,17 @@ export function performers(scene, uniforms, software) {
     const grain = timbre(patch) / 5;
     const disperse = motion * fx.dispersion * Math.sin(t * 4 - phase + fx.frequency / 230);
     const fade = motion * smooth(.14, 2.88, tail);
+    const gesture = articulation(place, frame, motion);
     const angle = place.yaw + turn * 2.4, pitch = place.tilt + tilt * 2.2;
     const wide = 1 + .125 * pulse + .21 * (side - 1) + .06 * fx.bass * motion;
     const squash = 1 + .14 * pulse - (icon.drum || icon.bass ? .19 : .06) * amp;
+    let spread = 0, spin = 0;
     function cell(x, y0, z, w, h, d, type, glow, lit = 1, rotate = 0) {
-      const close = 1 - fade * .88;
+      const close = (1 - fade * .88) * (1 - .38 * spread);
       rows.push(u * depth, y * depth, -1.45 * depth, unit,
         x * wide, y0 * squash, z, type,
-        w * close, h * close, d * close, glow,
-        pitch + fade * y0, angle + rotate + fade * x, place.roll, light * lit,
+        w * close, h * close, d * close, glow + spread*.67,
+        pitch + fade * y0 + .15*spin, angle + rotate + fade * x + spin, place.roll, light * lit,
         ...hue, energy,
         fx.lowPass, distort, fx.highPass, t * 3 + phase,
         tone, 2 * y0 + x + .12 * (patch.detune ?? 0), resonance, grain);
@@ -228,11 +231,24 @@ export function performers(scene, uniforms, software) {
       const sign = Math.sign(x), arm = Math.abs(x) === 2, tip = row === 2, foot = row === -2;
       const sideBeat = Math.sin(.5 * tau * beat + phase + sign * Math.PI / 2);
       const wing = arm ? motion * ((icon.pad ? .43 : .17) * Math.sin(t * 2.5 + phase + row * .52) + .21 * amp) : 0;
-      const dx = x + sign * (wing + (arm ? .16 * side : 0) + fade * (2 + row * row)) + motion * fx.crush * .23 * Math.round(Math.sin(t * 13 + row * 4));
-      const dy = row + (tip ? lift : foot ? sideBeat * motion * .24 : arm ? lift * .45 : 0) +
+      let dx = x + sign * (wing + (arm ? .16 * side : 0) + fade * (2 + row * row)) + motion * fx.crush * .23 * Math.round(Math.sin(t * 13 + row * 4));
+      let dy = row + (tip ? lift : foot ? sideBeat * motion * .24 : arm ? lift * .45 : 0) +
         fade * (row * 2 + Math.sin(phase + x + z)) + (icon.keys && foot ? amp * Math.cos(phase + x * x) * .4 : 0);
-      const dz = z + (tip ? -.08 : 0) + (arm ? .15 * disperse + offset * Math.sin(beat * Math.PI + row + phase) : 0)
+      let dz = z + (tip ? -.08 : 0) + (arm ? .15 * disperse + offset * Math.sin(beat * Math.PI + row + phase) : 0)
         + (foot ? motion * .21 * sideBeat : 0) + .6 * fade * (z + row);
+      if (gesture) {
+        const {kick, open, column, age} = gesture;
+        const rank = Math.abs(column - x);
+        const ripple = .5 + .5*Math.cos(7*age - 1.63*rank - row*.61);
+        const rake = icon.strings || icon.keys;
+        const travel = open*(rake ? .58+.37*ripple+.28/(1+rank) : .91+.12*ripple);
+        spread = Math.min(1, travel);
+        spin = (front ? .16 : -.27)*travel*sign;
+        dx += travel*(x*(icon.bass ? .77 : kick ? .66 : .46) + sign*(arm ? .26 : .12));
+        dy += travel*(row*(icon.bass ? .18 : icon.pad ? .49 : kick ? .65 : .39)
+          + (rake && row > 0 ? .68*ripple : 0));
+        dz += travel*(z*(kick || icon.bass ? 1.15 : .89) + (front ? .22 : -.29));
+      }
       const glow = tip ? .13 + .58 * energy : front && arm ? .24 * energy : .014 * pulse;
       const breadth = arm && icon.bass ? 1.04 : tip && icon.lead ? .73 : icon.keys && foot ? .82 : .954;
       const height = tip ? icon.pad ? .58 : icon.lead ? 1.17 : .88 : foot ? icon.keys ? 1.18 : .8 : .944;
@@ -261,6 +277,7 @@ export function performers(scene, uniforms, software) {
         cell(dx, dy + .57 + mast, dz, .16, .16, .16, 2, 1.9 + 6 * energy);
       }
     }
+    spread = spin = 0;
     // Keep the frames rigid. Only the keys, hammers and strings move.
     const mount = (x, y, z, w, h, d, type = 0, glow = .04) => cell(x/wide, y/squash, z, w, h, d, type, glow);
     if (icon.bell) {
@@ -274,9 +291,9 @@ export function performers(scene, uniforms, software) {
       }
       mount(0,-.602,1.74,4.17,.16,.32);
       for (let i=-5; i<=5; i++) {
-        const y = -2.882 + .82*(i/5)**2;
-        mount(.349*i,y,1.799,.412,.196,.365);
-        if (primary) for (const end of [-.6,y]) mount(.349*i,end,1.993,.104,.105,.099,2,.81+energy);
+        const [x, y, z] = stringEnd(i);
+        mount(x,y,1.799,.412,.196,.365);
+        if (primary) for (const end of [-.6,y]) mount(x,end,z,.104,.105,.099,2,.81+energy);
       }
     } else if (voice.part.family === 'winds') {
       // A rack of graduated pipes, each stopped at its own pitch.

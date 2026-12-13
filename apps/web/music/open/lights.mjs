@@ -3,7 +3,8 @@
 
 import {batch, unit} from './stage.mjs';
 import {tau, clamp, mix, smooth} from './motion.mjs';
-import {wallParts, wallPitches} from './score-stage.mjs';
+import {deckMark, wallParts, wallPitches} from './score-stage.mjs';
+import {attachment, projectPeg} from './articulation.mjs';
 import {drum} from './part-art.mjs';
 
 // Point lights and trails are projected at their own depths. A light can
@@ -99,6 +100,41 @@ void main(){
   gl_FragColor=vec4(light.rgb,light.a*density);
 }`;
 
+// A coloured filament with a travelling white centre. Keep the ends
+// pinned and route the backing parts behind the foreground instruments.
+const beamVertex = common + `
+attribute vec4 a3;
+varying vec3 ray;
+vec2 route(float u) {
+  float bow=4.*u*(1.-u);
+  vec2 p=mix(a0.xy,a1.xy,u);
+  p.x+=bow*(a3.x+a3.y*sin(a3.z+u*18.));
+  return p;
+}
+void main(){
+  float u=position.x;
+  vec2 d=route(u+.003)-route(u-.003);
+  vec2 norm=vec2(-d.y,d.x)/max(length(d),.00001);
+  float spark=exp(-abs(a1.z-u)*27.);
+  float z=mix(a0.z,.835,u)+a3.w*4.*u*(1.-u);
+  float w=a0.w*(.89+.24*u+1.55*spark);
+  gl_Position=project(route(u)+norm*position.y*w,z);
+  ray=vec3(position.y,spark,a1.w);
+  light=a2;
+}`;
+const beamFragment = `
+precision highp float;
+varying vec4 light;
+varying vec3 ray;
+void main(){
+  float r=abs(ray.x), bead=ray.y;
+  float core=1.-smoothstep(.063,.217,r);
+  float hot=1.-smoothstep(.14,.51,r);
+  vec3 colour=light.rgb*(1.32*hot+core)+vec3(.37+1.63*bead)*core;
+  float alpha=light.a*(1.-smoothstep(.27,.99,r));
+  gl_FragColor=vec4(colour*(.63+.84*ray.z),alpha);
+}`;
+
 function strip() {
   const vertices = [], indices = [];
   for (let i = 0; i <= 64; i++) {
@@ -118,7 +154,8 @@ function seed(n) {
 export function lights(scene, uniforms) {
   const points = batch(scene, 3, spriteVertex, spriteFragment, uniforms, 8, true, {...unit, depth: true});
   const ribbons = batch(scene, 5, ribbonVertex, ribbonFragment, uniforms, 7, true, strip());
-  const sparks = [], lines = [];
+  const beams = batch(scene, 4, beamVertex, beamFragment, uniforms, 6, false, strip());
+  const sparks = [], lines = [], rays = [], foreground = [];
   // Bound the decoration even if a score stacks thousands of attacks in
   // one frame. Every note contributes to the part's light and motion.
   const sparkLimit = 16384 * 12, ribbonLimit = 1024 * 20;
@@ -149,16 +186,16 @@ export function lights(scene, uniforms) {
       dot(x, y, z, blur + streak, blur, angle, b > .48 ? key : fill, light * (near > .1 ? .27 : .86), near > .1 ? 4 : 1);
     }
   }
-  function illuminate(p, f, motion, stage, walls, focus) {
+  function illuminate(p, f, motion, stage, walls, focus, turn, tilt) {
     const {u, y, depth, size, player, icon, visibility, primary} = p;
     const {fx, energy, echo, room, strikes, voice} = player;
     const bright = visibility * (1 - fx.lowPass * .6);
     const solo = focus == null || primary ? 1 : .11;
-    const c = voice.colour.map(v => v ** 2.6 * 3.);
+    const c = voice.ink.map(v => v*2.31);
     const white = c.map(v => v + .64);
     const phase = icon.phase, t = f.t * motion, span = size * .5;
     const power = clamp(.12 + .65 * energy + room + echo);
-    dot(u, y, depth * 1.25, size, size*.86, p.roll, c, bright * power * .091);
+    dot(u, y, depth * 1.25, size, size*.86, p.roll, c, bright * power * .061);
     if (!motion) return;
     const {x: ox, y: oy, z: width, w: height} = uniforms.hall.value;
     const keyY = oy - .6*height;
@@ -184,33 +221,37 @@ export function lights(scene, uniforms) {
       }
     }
     for (const s of strikes) {
-      if (sparks.length >= sparkLimit || lines.length >= ribbonLimit) break;
       const percussion = voice.part.kind === 'kit';
       const lane = percussion ? drum(s.lane) : -1;
       const kick = lane === 0, snare = lane === 2;
-      const x = ox + width*(percussion ? stage.deck.pads[lane] : stage.deck.at(s.pitch));
+      const note = voice.notes[s.index];
+      const x = ox + width*deckMark(stage, note, s.pitch, lane).centre;
       const hit = s.vel * Math.max(s.held*.37, s.hit) * fx.level * solo;
       const charge = hit * (primary ? 1 : .69) * (1 - fx.lowPass*.64);
       const age = clamp(s.age / .46), ease = 1 - (1 - age) ** 3;
       const flash = s.vel*(1-age)**2 * solo;
-      // A key transfers light to the instrument playing it. Stereo delay
-      // and unison make displaced copies with their own detuned strings.
-      if (primary && !percussion && s.age < s.held + .33) {
-        const anchor = u + (icon.strings ? (Math.round(s.pitch)%11 - 5)*.0698*size : .04 * size * fx.pan);
-        const peg = y - size*(icon.strings ? .576-.164*((Math.round(s.pitch)%11 - 5)/5)**2 : .31);
-        const theta = Math.atan2(keyY - peg, x - anchor);
-        const count = 1 + Number(fx.chorus > .05 || (player.patch.unison ?? 1) > 1);
-        const amplitude = (icon.strings ? .046 : .012)*s.vel*(s.held*.52+flash);
-        const level = bright*clamp(charge+flash*.63);
-        for (let i=0; i<count; i++) {
-          const curl = i ? (.046+.16*fx.chorus) : fx.pan*.029;
-          const phase = (icon.strings ? s.age*67 : t*5)+i*1.31+fx.frequency*.007;
-          lines.push(anchor, peg, depth*1.14, i ? .0037 : .0052,
-            x, keyY, phase, theta, ...c, level*(i ? .28 : .94),
-            curl, amplitude, 5+s.pitch*.11+fx.fold*9, 1-ease, 0, 0, fx.ring+.24, 1);
-        }
+      // Light belongs to the sounding note. A short attack hands the
+      // beam to its successor. A sustained chord keeps all its filaments.
+      const life = Math.min(percussion ? .15 : .215, Math.max(.074, note.gap*.96));
+      const flashTime = clamp(s.age/life), release = smooth(1, .32, flashTime);
+      const sustain = percussion ? 0 : s.held * (primary ? .56 : .23);
+      const beam = Math.max(sustain, release) * Math.sqrt(clamp(s.vel*fx.level)) * solo;
+      if (beam > .012 && rays.length + foreground.length < 1024*16 && visibility > .005) {
+        const [px,py,pz] = projectPeg(p, attachment(p,s), turn, tilt);
+        const heat = beam * Math.sqrt(visibility) * (primary ? 1.56 : p.counter ? 1.23 : .89);
+        const bend = (primary ? .026*fx.pan : .094*Math.sign(u)) + .017*(x-px);
+        const width = (primary ? .0084 : p.counter ? .0064 : .0041) * (.65 + .48*beam);
+        const wave = primary && icon.strings ? .008*release : .003*fx.chorus;
+        const bead = clamp(s.age / Math.min(.082,life*.72));
+        const group = primary ? foreground : rays;
+        group.push(px,py,pz*.987,width, x,keyY,bead,release,
+          ...voice.ink,clamp(heat), bend,wave,s.age*67+s.pitch,primary ? 0 : 1.81);
+        const tip = (primary ? .02 : .011) * (.68 + .42*beam);
+        dot(px,py,pz*.97,tip*1.85,tip*1.44,p.roll,c,heat*.38);
+        dot(px,py,pz*.96,tip,tip*1.24,p.roll,white,heat,5);
       }
-      const gleam = .48*flash+.69*charge;
+      if (sparks.length >= sparkLimit && lines.length >= ribbonLimit) continue;
+      const gleam = .29*flash+.61*charge;
       const scale = (percussion ? .099 : .053) * (.38 + .71*clamp(gleam));
       dot(x,keyY,.8,scale,scale*.91,0,c,charge*.92);
       dot(x,keyY,.78,scale*1.8,scale*.09,0,c,charge*.63);
@@ -236,6 +277,7 @@ export function lights(scene, uniforms) {
       } else if (primary && (snare || icon.bass)) {
         arc(u,y,depth*1.18,span*(.78+ease*.82),.89,.0041,flash,p.roll,fx.dispersion);
       }
+      if (sparks.length >= sparkLimit) continue;
       const cloud = f.buses.cloud;
       const n = (kick || snare ? 28 : percussion ? 4 : primary ? 22 : 8) + Math.floor(s.cloud*(13 + cloud.dens*.3));
       for (let j=0; j<n; j++) {
@@ -282,15 +324,18 @@ export function lights(scene, uniforms) {
     }
   }
   return {
-    draw(places, frame, shot, aspect, motion, stage, focus) {
-      sparks.length = lines.length = 0;
+    draw(places, frame, shot, aspect, motion, stage, focus, turn, tilt) {
+      sparks.length = lines.length = rays.length = foreground.length = 0;
       air(frame, shot, aspect, motion);
       const walls = wallParts(places);
-      for (const p of places) illuminate(p, frame, motion, stage, walls, focus);
+      for (const p of places) illuminate(p, frame, motion, stage, walls, focus, turn, tilt);
       if (motion) relay(places, frame);
       if (lines.length > ribbonLimit) lines.length = ribbonLimit;
-      points.set(sparks); ribbons.set(lines);
+      // Translucent lines share a draw call. Paint the soloists over
+      // the backing beams so an intersection preserves the melody.
+      for (const value of foreground) rays.push(value);
+      points.set(sparks); ribbons.set(lines); beams.set(rays);
     },
-    dispose() { points.dispose(); ribbons.dispose(); },
+    dispose() { points.dispose(); ribbons.dispose(); beams.dispose(); },
   };
 }

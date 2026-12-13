@@ -13,6 +13,7 @@ import {lens} from './lens.mjs';
 import {bakeHall} from './irradiance.mjs';
 import {scoreStage} from './score-stage.mjs';
 import {keys} from './keys.mjs';
+import {staves} from './staves.mjs';
 import {direction} from './edits.mjs';
 import {resonance} from './resonance.mjs';
 import {playbackRatio, softwarePlayback} from './quality.mjs';
@@ -39,6 +40,7 @@ export function createVisualizer(canvas, {stage, reducedMotion = false, exportin
   const film = lens(surface.renderer, uniforms, software);
   const trails = lights(scene, uniforms), keyboard = keys(scene, uniforms);
   const hallSound = resonance(scene, uniforms);
+  const parts = staves(scene, uniforms);
   let width = 1, height = 1, aspect = 1, focus = null, turn = 0, tilt = 0, cx = .5, cy = .5;
   let edges = {}, song = null, shots = [], score, lastTime;
   function frame() {
@@ -87,11 +89,12 @@ export function createVisualizer(canvas, {stage, reducedMotion = false, exportin
       cast.draw(places, f, motion, turn, tilt, aspect);
       hallSound.draw(f, shot, places, motion, focus);
       keyboard.draw(score, song, f, places, motion, focus);
-      trails.draw(places, f, shot, aspect, motion, score, focus);
+      parts.draw(score, song, f, places, aspect, motion);
+      trails.draw(places, f, shot, aspect, motion, score, focus, turn, tilt);
       const exposure = (1 - smooth(1, 3.78, f.tail)) * (motion ? .16 + .84 * f.fade : 1);
       film.draw(scene, eye, exposure, .288 + f.rise * .24 * motion,
         motion * (f.kick * .5 + f.brake + f.rise), motion * (Math.floor(f.t * 24) % 137) * .413,
-        direction(shot, f, places, motion, focus));
+        direction(shot, f, places, motion, focus), places);
       lastTime = now;
     },
     resize,
@@ -105,7 +108,7 @@ export function createVisualizer(canvas, {stage, reducedMotion = false, exportin
     },
     home() { turn = tilt = 0; lastTime = undefined; },
     dispose() {
-      world.dispose(); cast.dispose(); trails.dispose(); film.dispose(); keyboard.dispose(); hallSound.dispose(); probe.dispose();
+      world.dispose(); cast.dispose(); trails.dispose(); film.dispose(); keyboard.dispose(); parts.dispose(); hallSound.dispose(); probe.dispose();
       if (!stage) surface.dispose();
     },
   };

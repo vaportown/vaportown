@@ -146,7 +146,7 @@ export function wings(scene, uniforms) {
         const activity = clamp(.18*energy + .64*bounce + onset*.61);
         const width = Math.min(1-.37*company, Math.max(.29, (aspect*.435 - Math.abs(u)) / (size*2.34)));
         const span = Math.min(1-.21*company, Math.max(.38, (.323-y)/(size*1.62)));
-        const ink = voice.colour.map(c => c**2.7);
+        const ink = voice.ink;
         for (const rear of [1, 0]) for (const side of [-1, 1]) {
           const inside = Math.max(0,Math.min(1,-side*u*5));
           const strength = .99 - .42*company*inside;

@@ -85,7 +85,11 @@ vec2 cameraRay(vec2 q,float upper) {
   float distortion=dot(p,p);
   live*=(1.+min(.74,distortion)*camera.x*.51)/(1.+camera.x);
   live.x+=camera.z*(.71+p.y);
-  return mix(p,live,upper)+vec2(0.,.136);
+  // Bend the moving centre of the lens back toward the unwarped edges.
+  // A tight camera move must leave both players at the sides in shot.
+  float margin=smoothstep(.109,.375,abs(q.x)/frame.z);
+  float pan=upper*(1.-.92*margin)*(1.-.93*smoothstep(.19,.33,q.y));
+  return mix(p,live,pan)+vec2(0.,.136);
 }
 vec2 tear(vec2 p, float amount) {
   vec2 id=vec2(phase.y+glitch.w*7.,plate.z*3.);
