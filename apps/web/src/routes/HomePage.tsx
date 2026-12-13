@@ -131,7 +131,7 @@ export function HomePage() {
                         commands={[
                           INSTALL.mac,
                           "vapor daemon install",
-                          "vapor pool import",
+                          "vapor harness import",
                         ]}
                       />
                     ),
@@ -146,7 +146,7 @@ export function HomePage() {
                         commands={[
                           INSTALL.cli,
                           "vapor daemon install",
-                          "vapor pool import",
+                          "vapor harness import",
                           "vapor claude",
                         ]}
                       />
@@ -162,7 +162,7 @@ export function HomePage() {
                         commands={[
                           INSTALL.cli,
                           "nohup vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &",
-                          "vapor pool import",
+                          "vapor harness import",
                           "vapor claude",
                         ]}
                       />
@@ -175,7 +175,7 @@ export function HomePage() {
                       <TerminalFrame
                         title="From source (stable Rust)"
                         copyEventTarget="cargo"
-                        commands={[INSTALL.cargo, "vapor pool import", "vapor"]}
+                        commands={[INSTALL.cargo, "vapor harness import", "vapor"]}
                       />
                     ),
                   },
@@ -357,9 +357,9 @@ export function HomePage() {
               Rotate subscriptions in place without closing your pane
             </h2>
             <p className="section-lead">
-              When Claude Code or Codex hits a 5-hour or weekly limit, Vapor
-              catches the stop in your terminal and switches to your next ready
-              account in the same pane.
+              When Claude Code or Codex reaches a five-hour or weekly limit,
+              Vapor looks for a way to continue. A banked Codex reset can keep
+              the current session running.
             </p>
           </div>
 
@@ -379,27 +379,25 @@ export function HomePage() {
 
           <div className="cols-3" style={{ marginTop: 28 }}>
             <article className="col-card">
-              <h3>Same pane, next account</h3>
+              <h3>Keep the pane</h3>
               <p>
-                When Claude Code or Codex prints a quota stop, Vapor confirms
-                the stalled process exited and launches the next ready account
-                in the same pane.
+                Vapor prepares a replacement on an eligible subscription in the
+                background. If the original session recovers, Vapor can call
+                off the switch.
               </p>
             </article>
             <article className="col-card">
-              <h3>20-turn handoff file</h3>
+              <h3>Pass on the context</h3>
               <p>
-                Reads a handoff file containing the last 20 turns and full
-                transcript path on disk. Any partial turn interrupted mid-stream
-                stops at the quota boundary.
+                The new session gets up to 20 recent turns and a path to the
+                transcript. Your files stay in the same working directory.
               </p>
             </article>
             <article className="col-card">
-              <h3>Cross-provider fallback</h3>
+              <h3>Choose who can take over</h3>
               <p>
-                When every account for one vendor is depleted, Vapor continues
-                in another signed-in CLI such as Codex. Antigravity emits no
-                quota signal, so its sessions stay put.
+                Routing rules can allow a handoff between Claude Code and Codex.
+                Vapor selects an Antigravity subscription at launch.
               </p>
             </article>
           </div>
@@ -455,7 +453,7 @@ export function HomePage() {
             <article className="col-card">
               <h3>Claim a reset from the terminal</h3>
               <p>
-                Run <code>vapor pool claim-reset &lt;account&gt;</code> from any
+                Run <code>vapor harness claim-reset &lt;id&gt;</code> from any
                 terminal to redeem a reset on demand.{" "}
                 <Link
                   to="/docs/$slug"

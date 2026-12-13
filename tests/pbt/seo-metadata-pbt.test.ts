@@ -504,6 +504,27 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     );
   });
 
+  it("serves the public reading pages with a title and body before the app loads", () => {
+    if (!existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) return;
+    const get = (route: string) => readFileSync(path.join(DIST_CLIENT_DIR, route, "index.html"), "utf8");
+    const index = get("blog");
+    for (const post of BLOG_NAV_ITEMS) {
+      if (post.indexable) assert.ok(index.includes(`href="/blog/${post.slug}"`));
+    }
+    for (const route of [
+      ...BLOG_NAV_ITEMS.map((item) => "/blog/" + item.slug),
+      ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS].map((item) => item.path),
+    ]) {
+      const page = get(route);
+      assert.ok(page.includes(`data-prerendered-route="${route}"`), route);
+      assert.equal(page.match(/<h1\b/g)?.length, 1, route);
+      assert.ok(page.includes("<h2") && page.includes('href="' + route + '.md"'), route);
+    }
+    assert.ok(get("blog/documentation-drift").includes("platforms.json"));
+    assert.ok(get("docs/coding-agent-pricing-and-quotas").includes('id="plans-compared"'));
+    assert.ok(get("blog/claude-code-pricing-and-real-session-costs").includes('id="workload-cost-anatomy"'));
+  });
+
   it("maintains cache-tier pricing and MCP context-reduction invariants across arbitrary workloads", () => {
     fc.assert(
       fc.property(
@@ -526,7 +547,16 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           assert.ok(est.warmTurnUsd > 0 && Number.isFinite(est.warmTurnUsd));
           assert.ok(est.warmTurnUsd <= est.coldTurnUsd + 1e-9);
           assert.ok(est.coldTurnUsd <= est.seedTurnUsd + 1e-9);
-          assert.ok(est.monthlyApiCachedUsd <= est.monthlyApiUncachedUsd + 1e-6);
+          // Writing a prefix before the first hit can cost more than fresh input.
+          // The monthly estimate is the weighted sum of these three cases.
+          const reads = cacheHitPct / 100;
+          const writes = est.model.cacheWritePerM === null ? 0 : Math.min(0.02, 1 - reads);
+          const expected = days * turns * (
+            reads * est.warmTurnUsd + writes * est.seedTurnUsd + (1 - reads - writes) * est.coldTurnUsd
+          );
+          assert.ok(Math.abs(est.monthlyApiCachedUsd - expected) < 1e-6);
+          if (reads === 0 && writes > 0) assert.ok(est.monthlyApiCachedUsd > est.monthlyApiUncachedUsd);
+          else assert.ok(est.monthlyApiCachedUsd <= est.monthlyApiUncachedUsd + 1e-6);
           assert.ok(Math.abs(est.monthlyFuel - est.monthlyApiCachedUsd * 100) < 1e-4);
 
           const moreTurns = computeAgentCostEstimate({
@@ -918,7 +948,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/download",
         heading: "Install Vapor and import your sign-ins",
-        mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "vapor pool import"],
+        mustInclude: [INSTALL.mac, INSTALL.cli, INSTALL.browser, INSTALL.cargo, "vapor harness import"],
       },
       {
         route: "/browser",

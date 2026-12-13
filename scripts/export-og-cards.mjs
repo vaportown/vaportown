@@ -212,7 +212,7 @@ const CARDS = [
     eyebrow: "Token economics directory",
     title: "Coding model prompt-cache rates and plan break-even",
     subtitle:
-      "Four-bucket input, cache-write, cache-read, and output pricing across Opus, GPT-6.2 Sol, and Gemini 3.1 Pro.",
+      "Compare subscriptions with API rates for Claude, Codex, Gemini, and DeepSeek.",
     pathLabel: "vapor.town/models",
     footerRight: "Interactive simulators + Raw .md",
   },
@@ -317,7 +317,7 @@ const CARDS = [
     title: model.title,
     subtitle: model.description,
     pathLabel: `vapor.town${model.path}`,
-    footerRight: "4-bucket cache rates · Raw .md",
+    footerRight: "Rates and examples · Raw .md",
   })),
   ...TEMPLATE_NAV_ITEMS.map((tmpl) => ({
     file: `template-${tmpl.slug}.png`,
@@ -337,11 +337,11 @@ const CARDS = [
   })),
 ];
 
-const filename = process.argv[2];
-const cards = filename
-  ? CARDS.filter((card) => card.file === filename)
-  : CARDS.filter((card) => !BESPOKE_REMOTION_CARDS.has(card.file));
-if (!cards.length) throw new Error(`Unknown share card: ${filename}`);
+const names = new Set(process.argv.slice(2));
+for (const name of names) {
+  if (!CARDS.some((card) => card.file === name)) throw new Error("Unknown share card: " + name);
+}
+const cards = CARDS.filter((card) => names.size ? names.has(card.file) : !BESPOKE_REMOTION_CARDS.has(card.file));
 for (const card of cards) {
   const sceneId = pickOgSceneId(card.title);
   const backdropPath = resolve(backdropDir, `backdrop-${sceneId}.png`);

@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 /**
- * Build-time semantic HTML pre-renderer for the top 5 landing routes:
- * `/`, `/harness`, `/download`, `/browser`, and `/pricing`.
+ * Build-time HTML for public product pages, essays, docs, comparisons, and tools.
  *
  * Emits clean, accessible markup styled with the existing `vapor.css`
  * classes inside `<div id="root">` so non-JS crawlers (GPTBot, ClaudeBot,
@@ -92,7 +91,7 @@ function renderHome(INSTALL) {
     renderTerminal("Apple silicon, macOS 14+", [
       INSTALL.mac,
       "vapor daemon install",
-      "vapor pool import",
+      "vapor harness import",
     ]),
     `</div>`,
     `</div></div></section>`,
@@ -175,7 +174,7 @@ function renderHarness(INSTALL, REPOS) {
     renderTerminal("macOS and Linux", [
       INSTALL.cli,
       "vapor daemon install",
-      "vapor pool import",
+      "vapor harness import",
       "vapor claude",
     ]),
     `</div>`,
@@ -231,7 +230,7 @@ function renderDownload(INSTALL, REPOS) {
     `<article class="col-card"><h2>Mac app and CLI</h2><p>Vapor.app (with Vapor Browser), vapor, and vapord for Apple silicon Macs on macOS 14 or later. Developer ID signed, Apple notarized, and updated via Sparkle 2. <a href="${esc(REPOS.mac)}/releases" class="sl-link">Releases</a></p>${renderTerminal("Apple silicon, macOS 14+", [INSTALL.mac])}</article>`,
     `<article class="col-card"><h2>CLI only</h2><p>vapor and vapord in ~/.local/bin for Apple silicon Macs and Linux on x86_64 or ARM64.</p>${renderTerminal("macOS and Linux", [INSTALL.cli])}</article>`,
     `<article class="col-card"><h2>Vapor Browser</h2><p>Standalone native macOS WebKit agent browser for Apple silicon Macs on macOS 14 or later.</p>${renderTerminal("Standalone Vapor Browser", [INSTALL.browser])}</article>`,
-    `<article class="col-card"><h2>From source and first run</h2><p>Build with stable Rust or start the local daemon and import your existing Claude Code, Codex, and Antigravity logins.</p>${renderTerminal("Start Vapor", ["vapor daemon install", "vapor pool import", INSTALL.cargo])}</article>`,
+    `<article class="col-card"><h2>From source and first run</h2><p>Build with stable Rust or start the local daemon and import your existing Claude Code, Codex, and Antigravity logins.</p>${renderTerminal("Start Vapor", ["vapor daemon install", "vapor harness import", INSTALL.cargo])}</article>`,
     `</div>`,
     `<p class="ps-note" style="margin-top:20px">Source code is published on GitHub under FSL-1.1-MIT. Optional Claude reset helper: <code>${esc(INSTALL.claudeReset)}</code></p>`,
     `<div class="cta-row" style="margin-top:20px">`,
@@ -351,6 +350,9 @@ function renderPricing(REPOS) {
 
 export function renderLandingRouteHtml(routePath, bundle) {
   const { INSTALL, REPOS } = bundle;
+  if (routePath === "/blog" || /^\/(blog|docs|compare|tools|models)\/[^/]+$/.test(routePath)) {
+    return renderToStaticMarkup(createElement(bundle.ReadingPage, { path: routePath, posts: bundle.BLOG_POSTS }));
+  }
   switch (routePath) {
     case "/":
       return renderHome(INSTALL);

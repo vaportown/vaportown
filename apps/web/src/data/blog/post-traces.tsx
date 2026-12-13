@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { TRAIL_CHECK } from "../product";
 import { essay } from "./essay";
 import { TRACES_ARTICLE } from "./manifest";
 
@@ -26,13 +27,12 @@ Before sharing an HTML transcript or a checkpoint, inspect the contents. A usefu
   },
   {
     id: "pricing",
-    label: "Account for one retry in Vapor Trail",
-    body: `Vapor Trail reads local Claude Code, Codex, and Antigravity histories. Use it to compare priced exchanges and tool timings against subscription capacity. With [Trail installed](https://github.com/vaportown/vapor-trail#install), index local histories and find the exchange you want to investigate.
+    label: "Measure one retry in Vapor Trail",
+    body: `Vapor Trail reads local Claude Code, Codex, and Antigravity histories. Use it to compare priced exchanges and tool timings against subscription capacity. Use the Trail companion bundled with the [Vapor CLI](/download) to find the exchange you want to investigate.
 
 \`\`\`sh
-trail sync
-trail status
-trail list --limit 5
+${TRAIL_CHECK}
+vapor trail list --limit 5
 \`\`\`
 
 An exchange groups a request with the work that answered it. The default SQLite index keeps usage and timing metadata and leaves prompt and answer text in the source files. Opting into text indexing changes what stays on disk.

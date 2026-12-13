@@ -26,31 +26,31 @@ const COMMANDS = [
     "Open the full-screen terminal UI showing 5-hour and weekly usage, reset timers, and active sessions.",
   ],
   [
-    "vapor pool import",
-    "Discover Claude Code, Codex, and Antigravity accounts already signed in on this machine.",
+    "vapor harness import",
+    "Find local sign-ins for Claude Code, Codex, and Antigravity.",
   ],
   [
-    "vapor pool add … --config-dir <dir>",
+    "vapor harness add … --config-dir <dir>",
     "Register an additional subscription stored in its own CLI configuration folder.",
   ],
   [
-    "vapor pool ls · status",
+    "vapor harness ls · status",
     "List configured accounts, routing states, and active session counts.",
   ],
   [
-    "vapor pool hold · unhold",
+    "vapor harness hold · unhold",
     "Pause routing to an account, then return it to the rotation pool.",
   ],
   [
-    "vapor pool claim-reset <account>",
+    "vapor harness claim-reset <id>",
     "Redeem a banked Codex reset or trigger the Claude reset helper.",
   ],
   [
     "vapor dispatch",
-    "Place a task into a dedicated Rex pane using deterministic rules or plugins.",
+    "Start a session in a Rex pane using routing rules or a plugin.",
   ],
   [
-    "vapor tasks · vapor tasks rename <id> <name>",
+    "vapor sessions · vapor sessions rename <id> <name>",
     "List dispatched and manual sessions, or rename a session (pass --auto to generate a title from its transcript).",
   ],
   [
@@ -158,7 +158,7 @@ export function HarnessPage() {
                         commands={[
                           INSTALL.cli,
                           '[ "$(uname -s)" = "Darwin" ] && vapor daemon install || (vapord --state ~/.config/vapor/pool.json >/tmp/vapord.log 2>&1 &)',
-                          "vapor pool import",
+                          "vapor harness import",
                           "vapor claude   # or vapor codex, vapor agy",
                         ]}
                       />
@@ -166,16 +166,16 @@ export function HarnessPage() {
                   },
                   {
                     id: "accounts",
-                    label: "Your accounts",
+                    label: "Your sign-ins",
                     content: (
                       <TerminalFrame
                         title="Inspect, add, pause, or claim a reset"
                         copyEventTarget="harness_pool"
                         commands={[
                           "vapor   # full-screen TUI: usage and resets per account",
-                          "vapor pool add --id claude:work --provider claude --label work --config-dir ~/.config/vapor/profiles/claude/work",
-                          "vapor pool hold claude:personal --reason \"saving it for tonight\"",
-                          "vapor pool claim-reset codex:team",
+                          "vapor harness add --id claude:work --provider claude --label work --config-dir ~/.config/vapor/profiles/claude/work",
+                          "vapor harness hold claude:personal --reason \"saving it for tonight\"",
+                          "vapor harness claim-reset codex:team",
                         ]}
                       />
                     ),
@@ -191,7 +191,7 @@ export function HarnessPage() {
                           "# Replace pool-host with the machine running vapord",
                           "ssh -fN -L 17845:127.0.0.1:7845 user@pool-host",
                           "export VAPOR_DAEMON_URL=http://127.0.0.1:17845",
-                          "vapor pool status",
+                          "vapor harness status",
                         ]}
                       />
                     ),
@@ -209,7 +209,7 @@ export function HarnessPage() {
           <div className="eyebrow-quiet">In-place rotation</div>
           <div className="section-head">
             <h2 className="section-title">
-              How Vapor rotates accounts when a quota runs out
+              What happens when a session reaches a limit
             </h2>
             <p className="section-lead">
               When Claude Code or Codex hits a 5-hour or weekly quota, Vapor
@@ -240,37 +240,36 @@ export function HarnessPage() {
             <article className="col-card">
               <h3>1. Detect the limit</h3>
               <p>
-                Watches live terminal output and catches 5-hour or weekly quota
-                stops the moment Claude Code or Codex prints them.
+                Vapor reads the terminal screen for a five-hour or weekly
+                limit in Claude Code or Codex.
               </p>
             </article>
             <article className="col-card">
-              <h3>2. Redeem a reset</h3>
+              <h3>2. Try a reset</h3>
               <p>
-                When a Codex account has a free reset banked, Vapor redeems it
-                first so the active session stays on the same account.
+                If Codex has a free reset available, Vapor tries it first. A
+                successful reset keeps the session running.
               </p>
             </article>
             <article className="col-card">
-              <h3>3. Pick the next account</h3>
+              <h3>3. Prepare a replacement</h3>
               <p>
-                Selects the ready account with the highest remaining 5h/7d
-                window, or falls back to another signed-in provider if needed.
+                Vapor checks both quota windows and starts a fresh session on a
+                ready subscription in the background.
               </p>
             </article>
             <article className="col-card">
-              <h3>4. Hand off context</h3>
+              <h3>4. Check before switching</h3>
               <p>
-                Confirms the stalled process exited, starts the replacement in
-                the same pane, and passes the last 20 turns plus transcript
-                path.
+                If the original session recovers, Vapor can call off the handoff.
+                Otherwise it connects the replacement to the same pane with up to
+                20 recent turns and the transcript path.
               </p>
             </article>
           </div>
           <p className="ps-note">
-            Antigravity does not print a machine-readable quota stop, so{" "}
-            <code>vapor agy</code> selects your least-used account at launch and
-            stays on it.
+            <code>vapor agy</code> selects an Antigravity subscription at launch.
+            Automatic handoffs apply to Claude Code and Codex.
           </p>
 
           <div className="section-head" style={{ marginTop: 44 }}>
@@ -303,7 +302,7 @@ export function HarnessPage() {
               <h3>Blocked-session status</h3>
               <p>
                 Marks sessions waiting on a permission, question, or sign-in in
-                any terminal. Run <code>vapor tasks</code> to inspect states or
+                any terminal. Run <code>vapor sessions</code> to inspect states or
                 view them in Vapor.app.
               </p>
             </article>
@@ -394,7 +393,7 @@ export function HarnessPage() {
           <div className="eyebrow-quiet">CLI reference</div>
           <div className="section-head">
             <h2 className="section-title">
-              Automate every pool and task action from the shell
+              Manage subscriptions and sessions from the shell
             </h2>
             <p className="section-lead">
               The Mac app and CLI read session information from the

@@ -191,21 +191,26 @@ try {
   await assertNoOverflow(page, "Post #1 desktop");
   await checkpoint(page, "03-post-verification.png");
 
-  // 4. Open Post #2 (Rex & in-place handoff), exercise market-map layer filter chips & margin rail.
+  // 4. Open Post #2 (Rex & in-place handoff), exercise decisions, diagrams, and margin notes.
   await page.goto(`${origin}/blog/rex-and-the-layer-above-the-harness`);
   await page
     .getByRole("heading", {
       level: 1,
-      name: /Swapping rate-limited coding agents live in the same terminal pane/,
+      name: /How Vapor changes subscriptions in one terminal pane/,
     })
     .waitFor();
   const rexMap = page.locator("#fig-ecosystem-map");
   await rexMap.waitFor();
   const rexChips = rexMap.locator(".vb-chip");
-  if ((await rexChips.count()) > 1) {
-    await rexChips.nth(1).click();
-    assert.equal(await rexChips.nth(1).getAttribute("aria-pressed"), "true");
+  for (const [index, name] of ["Rex", "OpenCode", "T3 Code", "Paseo", "Vapor"].entries()) {
+    await rexChips.nth(index).click();
+    assert.equal(await rexChips.nth(index).getAttribute("aria-pressed"), "true");
+    assert.equal(await rexMap.locator("h4").innerText(), name);
   }
+  await page.locator("#fig-hourglass-stack").getByRole("button", { name: "Managed pane" }).click();
+  await page.locator("#fig-swap-timeline").getByRole("button", { name: /Recheck/ }).click();
+  assert.match(await page.locator("#fig-swap-timeline h4").innerText(), /Check for new work/);
+  await page.locator("#fig-ecosystem-map").scrollIntoViewIfNeeded();
   await assertDesktopMarginNotes(page, "Post #2 (Rex & Vapor)");
   await assertSyntaxHighlighting(page, "Post #2 (Rex & Vapor)");
   await assertNoOverflow(page, "Post #2 desktop");
@@ -281,7 +286,7 @@ try {
     ],
     [
       "rex-and-the-layer-above-the-harness",
-      "# Swapping rate-limited coding agents live in the same terminal pane",
+      "# How Vapor changes subscriptions in one terminal pane",
     ],
     [
       "agent-browsers-and-vapor-browser",
@@ -397,6 +402,22 @@ try {
   await page.goto(`${origin}/blog/measuring-ai-subscription-subsidies`);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await checkpoint(page, "06-blog-phone.png");
+
+  // The reading page must fit its parent even when a wide table scrolls.
+  const reader = await owned.browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 780 } });
+  try {
+    const article = await reader.newPage();
+    await article.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await article.goto(origin + "/blog/above-the-harness");
+    await article.getByRole("heading", { level: 1, name: "Above the harness" }).waitFor();
+    const box = await article.locator(".reading-page").boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= 320, "The panel clips the article without JavaScript.");
+    await article.locator('.reading-page a[href="/docs/in-place-rotation"]').first().click();
+    await article.waitForURL("**/docs/in-place-rotation");
+    await article.locator(".reading-page pre").first().waitFor({ state: "attached" });
+  } finally {
+    await reader.close();
+  }
 
   assert.deepEqual(errors, [], "Uncaught page errors on /blog.");
   console.log(

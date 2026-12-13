@@ -91,6 +91,46 @@ export const MULTI_FORGE_PR_SHEPHERD_ARTICLE: BlogNavItem = {
   indexable: true,
 };
 
+export const REX_ARTICLE: BlogNavItem = {
+  slug: "rex-and-the-layer-above-the-harness",
+  title: "How Vapor changes subscriptions in one terminal pane",
+  dek: "Follow a Claude Code or Codex handoff from the first quota message to a fresh session. See what happens to the terminal and the transcript.",
+  category: "Systems",
+  publishedAt: "2026-12-06",
+  readingMinutes: 7,
+  indexable: true,
+};
+
+export const PRICING_ARTICLE: BlogNavItem = {
+  slug: "claude-code-pricing-and-real-session-costs",
+  title: "Claude Code pricing and session costs measured locally",
+  dek: "Claude Code subscriptions and API billing count usage differently. Price a sample session with fresh input, cache reads, and output.",
+  category: "Token economics",
+  publishedAt: "2026-12-11",
+  readingMinutes: 4,
+  indexable: true,
+};
+
+export const BROWSER_ARTICLE: BlogNavItem = {
+  slug: "agent-browsers-and-vapor-browser",
+  title: "How three coding agents can share a browser sign-in",
+  dek: "Two agents need a staging sign-in. A third needs to test a public link. See when to share a WebKit profile and when to start fresh.",
+  category: "Browser internals",
+  publishedAt: "2026-12-06",
+  readingMinutes: 6,
+  indexable: true,
+};
+
+export const ALWAYS_ARTICLE: BlogNavItem = {
+  slug: "always-on-agent-harnesses-market-map",
+  title: "Always-on agent harnesses, from OpenClaw and Hermes to Vapor",
+  dek: "A remote agent can keep running after you disconnect. Compare how OpenClaw, Hermes Agent, Claude Code Channels, and Vapor Missions get your reply.",
+  category: "Agent architecture",
+  publishedAt: "2026-12-07",
+  readingMinutes: 5,
+  indexable: true,
+};
+
 export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   ABOVE_ARTICLE,
   PLATFORMS_ARTICLE,
@@ -99,15 +139,7 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
   SCORE_ARTICLE,
   AUDIO_ARTICLE,
   CUMULUS_ARTICLE,
-  {
-    slug: "claude-code-pricing-and-real-session-costs",
-    title: "Claude Code pricing and session costs measured locally",
-    dek: "Claude Code subscriptions and API billing count usage differently. Price a sample session with fresh input, cache reads, and output.",
-    category: "Token economics",
-    publishedAt: "2026-12-11",
-    readingMinutes: 14,
-    indexable: true,
-  },
+  PRICING_ARTICLE,
   {
     slug: "claude-code-skills-and-skill-md",
     title: "Claude Code skills and SKILL.md: progressive context",
@@ -163,33 +195,9 @@ export const BLOG_NAV_ITEMS: readonly BlogNavItem[] = [
     readingMinutes: 18,
     indexable: true,
   },
-  {
-    slug: "rex-and-the-layer-above-the-harness",
-    title: "Swapping rate-limited coding agents live in the same terminal pane",
-    dek: "Follow a Claude Code or Codex handoff from the first quota message to a fresh session. See what happens to the terminal and the transcript.",
-    category: "Systems",
-    publishedAt: "2026-12-06",
-    readingMinutes: 16,
-    indexable: true,
-  },
-  {
-    slug: "agent-browsers-and-vapor-browser",
-    title: "How three coding agents can share a browser sign-in",
-    dek: "Three agents need a staging sign-in, a local test server, and a public page. Compare how different browser tools separate their work.",
-    category: "Browser internals",
-    publishedAt: "2026-12-06",
-    readingMinutes: 16,
-    indexable: true,
-  },
-  {
-    slug: "always-on-agent-harnesses-market-map",
-    title: "Always-on agent harnesses, from OpenClaw and Hermes to Vapor",
-    dek: "A remote agent can keep running after you disconnect. Compare how OpenClaw, Hermes Agent, Claude Code Channels, and Vapor Missions get your reply.",
-    category: "Agent architecture",
-    publishedAt: "2026-12-07",
-    readingMinutes: 15,
-    indexable: true,
-  },
+  REX_ARTICLE,
+  BROWSER_ARTICLE,
+  ALWAYS_ARTICLE,
   {
     slug: "visual-linting-without-screenshots",
     title: "Visual linting without screenshots: catching CSS bugs in Chromium",
@@ -230,13 +238,13 @@ function trimTrailingSlashes(value: string): string {
 export function suiteLlmsSection(origin: string): string {
   const base = trimTrailingSlashes(origin);
   return [
-    "## Products and Comparisons",
+    "## Products and comparisons",
     "",
     `- [Vapor Suite Overview](${base}/index.md): Choose a subscription for each session and hand off Claude Code or Codex work when a limit interrupts it.`,
     `- [Vapor CLI](${base}/harness.md): Run coding agents in your terminal. Track reviews across 10 forge families and check which ones support automatic merging.`,
-    `- [Vapor for Mac and iOS](${base}/app.md): Dispatch tasks with ⌘⇧V, manage 2×2 Rex panes in the ⌘O window, monitor quota meters, and answer project questions from a paired iPhone.`,
+    `- [Vapor for Mac and iOS](${base}/app.md): Dispatch work to Rex from the Mac menu bar. With the iOS companion and Vapor Pro, answer questions from your paired phone.`,
     `- [Vapor Forum](${base}/forum.md): Read project threads and task claims in the terminal, answer a question on Mac, and keep a decision for the next session.`,
-    `- [Vapor Browser](${base}/browser.md): Share named macOS WebKit sign-ins across concurrent coding agents with --epoch DOM safety and 120 Hz 2FA handoff.`,
+    `- [Vapor Browser](${base}/browser.md): Use a named WebKit profile on macOS. Take over the tab to sign in and return it to your agent.`,
     `- [Developer tools](${base}/developers.md): Check documentation, requirements, and web UI changes.`,
     `- [Cumulus](${base}/cumulus.md): Trace source changes to passages in your documentation.`,
     `- [vapor-spec](https://github.com/vaportown/vapor-spec): Trace Vapor requirements to code and tests.`,

@@ -6,21 +6,21 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
 import { parse } from "parse5";
-import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS } from "../apps/web/src/data/product.ts";
+import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE } from "../apps/web/src/data/product.ts";
 
 // The CLI ships its own Trail reader. Mixing it with a standalone writer
 // can leave the host unable to resume its index. Only mask the named evidence
-// in two versioned examples, never the rest of the line or the whole guide.
+// in the versioned Mission example, never the rest of the line or the whole guide.
 export function verifyTrailPassage(document, line, text) {
   if (!/^(?:(?:docs|compare|models|tools)\/|download(?:\.md|\/index\.html)$)/.test(document)) return;
-  if (document === "docs/missions.md") {
+  if (document === "docs/missions.md" || document === "docs/missions/index.html") {
     text = text
       .replace("The download includes the CLI, daemon, and Trail 0.1.3.", "")
       .replace("[Trail 0.1.3 release](https://github.com/vaportown/vapor-trail/releases/tag/v0.1.3)", "");
-  } else if (document === "tools/agent-cost-calculator.md") {
-    text = text.replace("Basis: models.dev 2026-12-06 standard-text-v1 snapshot bundled in [Vapor Trail v0.2.0](https://github.com/vaportown/vapor-trail).", "");
   }
+  if (document === "docs/missions/index.html") text = text.replace("Trail 0.1.3 release", "");
   const location = document + ":" + line;
   const pin = /\btrail\s+(?:(?:zero-prompt )?usage ledger\s+|standalone\s+|binary\s+)?\(?v?\d+\.\d+|\bvapor-trail\/releases\/download\/v?\d+/i;
   const installer = /\bgh release (?:download|verify-asset)\b.*\bvaportown\/vapor-trail\b|\btap\/vapor-trail\b|vapor-mac\/releases\/latest\/download\/install\.sh/i;
@@ -30,6 +30,43 @@ export function verifyTrailPassage(document, line, text) {
   const missingPath = /\btrail sync\s+--(?:agy|claude|codex)(?:$|[;|&]|\s+--)/;
   assert.ok(![obsolete, missingAccount, missingPath].some((pattern) => pattern.test(text)),
     location + ": trail.commands needs the released CLI syntax");
+}
+
+// Compare the complete published table with the same Trail source tree that
+// supplies the CLI checks. Never run shell text extracted from the website.
+export function verifyTrailExamples(build, source) {
+  const load = (name) => JSON.parse(readFileSync(join(source, "data", name + ".json"), "utf8"));
+  const prices = load("rates");
+  const study = load("benchmarks");
+  const rates = (entry) => ({
+    freshInputPerM: entry.input,
+    cacheReadPerM: entry.cache_read,
+    cacheWritePerM: entry.cache_write ?? null,
+    outputPerM: entry.output,
+  });
+  assert.equal(prices.date, "2026-12-06");
+  assert.equal(study.date, "2026-12-03");
+  for (const { id, vendor, label, harness, tier, ...base } of AGENT_RATE_MODELS) {
+    const row = prices.providers[vendor.toLowerCase()][id];
+    assert.deepEqual(base, rates(row), id);
+    assert.deepEqual(tier ? [tier] : [], (row.tiers ?? []).map((step) => {
+      assert.equal(step.tier.type, "context");
+      return { above: step.tier.size, ...rates(step) };
+    }), id);
+  }
+  assert.deepEqual(TRAIL_BENCHMARKS, study.rows.map(({ plan, model, fee_usd, monthly_api_usd }) =>
+    ({ plan, model, fee: fee_usd, api: monthly_api_usd })));
+  for (const path of [
+    "blog/claude-code-pricing-and-real-session-costs",
+    "docs/coding-agent-pricing-and-quotas",
+    "tools/agent-cost-calculator",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra",
+  ]) {
+    const md = readFileSync(join(build, path + ".md"), "utf8");
+    const html = readFileSync(join(build, path, "index.html"), "utf8");
+    assert.ok(md.includes(TRAIL_FEE_EXAMPLE), path + " needs the complete monthly example in Markdown");
+    assert.ok(samples(html).some((block) => block.includes(TRAIL_FEE_EXAMPLE)), path + " needs the same commands in HTML");
+  }
 }
 
 function samples(html) {

@@ -13,7 +13,7 @@ Help someone make a decision or finish a piece of work. A reader arriving from s
 node scripts/search-lift.mjs --days=28 --pages --queries --json
 ```
 
-5. Keep the dated brief in private GTM research. Record market, source, query, estimated volume, difficulty when available, intent, competing URLs, choice, rejected alternatives, and how to judge the result. Keep account data and exports out of public files. If an API fails, try the signed-in interface. Label older evidence and unmeasured hypotheses.
+5. Keep the dated brief in private GTM research. Record market, source, query, estimated volume, difficulty when available, intent, competing URLs, choice, rejected alternatives, and how to judge the result. Keep private metrics and exports out of public files. If an API fails, try the signed-in interface. Label older evidence and unmeasured hypotheses.
 6. Choose the smallest set of pages that answers distinct questions. A search estimate can guide language. It cannot prove that a feature ships or that a reader wants it.
 
 | Reader’s next action | Destination | Example |
@@ -32,7 +32,7 @@ Lead with a developer running Claude Code, Codex, or Antigravity on a Mac or Lin
 
 Use “above the harness” as an essay title about responsibility. In industry discussion an agent harness can mean software around a model. In Vapor a harness is one subscription configured on a machine. Define the intended sense before moving between them.
 
-Compare products on decisions a user can observe. OpenCode runs an agent. T3 Code provides a workspace for multiple agents. Paseo manages agents through a daemon with remote clients. Vapor overlaps with both workspaces. Show what changes at a quota limit and what persists afterward. Never imply that Vapor controls another workspace, that a competitor lacks a feature, or that a local process runs a model locally without verifying it.
+Compare products on decisions a user can observe. OpenCode runs an agent. T3 Code provides a workspace for multiple agents. Paseo manages agents through a daemon with remote clients. Vapor overlaps with both workspaces. Compare how each connects to an agent. For example, Paseo talks to Codex through its [app-server interface](https://paseo.sh/docs/supported-providers/codex). The Vapor terminal wrapper runs Codex in a pseudoterminal and can replace the child process. Show what changes at a quota limit and what persists afterward. Never imply that Vapor controls another workspace, that a competitor lacks a feature, or that a local process runs a model locally without verifying it.
 
 For platform claims, separate the machine running the process from the device showing its state. Distinguish a library build, a simulator run, an internal beta, and a public download. Check Rex server and client availability independently. For forge claims, distinguish tracking, reading checks, requesting a merge, withdrawing it, and confirming the outcome.
 

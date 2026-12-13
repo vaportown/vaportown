@@ -19,14 +19,14 @@ In Vapor, a **harness** is one AI subscription configured on a machine. A sessio
   {
     id: "workspace",
     label: "Where the work lives",
-    body: `Consider the same review in [T3 Code](https://github.com/pingdotgg/t3code). A thread can have its own Git worktree, a separate checkout where the agent edits files. You can inspect the diff there, switch agents in the thread, or approve a step from your phone.
+    body: `Consider the same review in [T3 Code](https://github.com/pingdotgg/t3code). A thread can have its own Git worktree, a separate checkout where the agent edits files. You can inspect the diff there, switch agents in the thread, or approve a step from your phone. T3 Code can [connect to agents](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-acp.md) through the Agent Client Protocol (ACP).
 
-[Paseo](https://github.com/getpaseo/paseo) also runs a daemon on the machine doing the work. Its clients connect to that daemon. An agent can create worktrees, launch other agents, and talk to them. That makes Paseo a close comparison for anyone who wants to run several agents on a workstation and follow them remotely.
+[Paseo](https://github.com/getpaseo/paseo) also runs a daemon on the machine doing the work. From a phone, you can direct agents in separate worktrees. The daemon talks to [Codex through its app-server interface](https://paseo.sh/docs/supported-providers/codex) and uses [the Claude CLI and Agent SDK](https://paseo.sh/docs/supported-providers/claude-code) for Claude Code. You can also open a terminal in Paseo and run the CLI yourself.
 
-Vapor also keeps a daemon on the host. One way to use it is to stay in the terminal you picked and put Vapor in charge of which subscription starts the next process. With Vapor installed and your sign-ins imported, inspect the pool before starting a review.
+Vapor also runs a daemon on the host. For this review, you can stay in your own terminal. The [Vapor wrapper](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor/src/swap.rs) runs the vendor’s CLI in a pseudoterminal. It can replace the process behind the pane when a subscription runs out. With Vapor installed and your sign-ins imported, inspect the pool and start Claude Code.
 
 \`\`\`sh
-vapor pool status
+vapor harness status
 vapor claude
 \`\`\``,
   },
@@ -35,18 +35,20 @@ vapor claude
     label: "What survives a quota limit",
     body: `Suppose both Claude subscriptions are ready at launch. Vapor considers their quota windows when choosing where to start. During the review, Claude edits a test and hits a limit before running it.
 
-When another eligible Claude subscription is available, Vapor stops the stalled process and confirms it has exited. The replacement starts a **fresh session** in the same pane. A handoff file supplies up to 20 recent turns and the path to the transcript. The test edit remains in the working directory.
+Vapor starts a **fresh session** on another eligible Claude subscription in the background. Before switching, it checks the original terminal and transcript again. If the original session has made progress, Vapor can call off the switch.
+
+Suppose the limit holds. Vapor stops the original process and connects the replacement to the same pane. A handoff file supplies up to 20 recent turns and the path to the transcript. The test edit remains in the working directory.
 
 The next agent can inspect the diff and run the test. It shouldn’t assume the previous process finished a command, or that a summary preserved every instruction. If the review depends on a decision from much earlier, put that decision in the project’s [Forum](/forum) where another session can find it.
 
-This [automatic handoff](/docs/in-place-rotation) starts with a Claude Code or Codex limit. If the provider has no eligible subscription left, routing policy can allow a switch between them. Vapor can select an Antigravity subscription at launch. Connecting Vapor Browser to OpenCode gives it browser tools, a separate capability from subscription routing.`,
+A Codex session with a banked reset may continue on the same subscription. If a switch is needed, the [automatic handoff](/docs/in-place-rotation) starts with a Claude Code or Codex limit. If the provider has no eligible subscription left, routing policy can allow a switch between them. Vapor can select an Antigravity subscription at launch. Connecting Vapor Browser to OpenCode gives it browser tools, a separate capability from subscription routing.`,
   },
   {
     id: "choice",
     label: "Choose by the decision you need to make",
     body: `These products overlap. The table compares the entry point for one code review. It doesn’t assume one product runs inside another.
 
-| Tool | Decision it helps you make | Better than Vapor at |
+| Tool | Decision it helps you make | When to pick it |
 | --- | --- | --- |
 | OpenCode | Which model provider should run this agent? | Using one coding client with your choice of model endpoints |
 | T3 Code | Which agent should take the next turn on this diff? | Reviewing work in a thread that can switch between agents, including OpenCode |

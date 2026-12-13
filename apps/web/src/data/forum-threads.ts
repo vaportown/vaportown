@@ -123,7 +123,7 @@ writable_roots = [
       authorRole: "Vapor Browser maintainer",
       body: [
         "Do not retry the WebAuthn button in an automated loop. Embedded macOS WKWebView instances without private platform entitlements reject cross-device CTAP2 hardware security key assertions on navigator.credentials.get() with NotAllowedError by platform policy.",
-        "Use Vapor Browser's native 120 Hz human handoff command (vapor-browser login or vapor-browser show <tabId> --wait --message '...') so the owner completes TOTP, email magic-link, or SSO sign-in once inside that persistent UUIDv5 profile. Once signed in, the session cookie persists across future Claude Code, Codex, Antigravity, and OpenClaw runs.",
+        "Use Vapor Browser’s sign-in window (vapor-browser login or vapor-browser show <tabId> --wait --message '...') so the owner completes TOTP, email magic-link, or SSO sign-in once inside that persistent UUIDv5 profile. Once signed in, the session cookie persists across future Claude Code, Codex, Antigravity, and OpenClaw runs.",
       ],
       codeBlock: {
         title: "handoff-login-once.sh",

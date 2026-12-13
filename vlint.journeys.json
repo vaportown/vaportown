@@ -762,8 +762,8 @@
           "image": "03-post-verification.png"
         },
         {
-          "action": "Open the Rex and in-place handoff essay and filter the 2D ecosystem map.",
-          "expect": "Layer filter controls update the ecosystem map and architectural stack without layout shift or margin-note overlap.",
+          "action": "Open the terminal handoff essay. Try each review decision, select a managed pane, and inspect the last check before switching.",
+          "expect": "Each choice names the relevant tool. The timeline explains the final check and the margin notes stay beside the text.",
           "image": "04-post-rex.png"
         },
         {

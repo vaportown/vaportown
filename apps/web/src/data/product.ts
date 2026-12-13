@@ -55,7 +55,7 @@ export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}
 
 export const HOME = {
   title: "Run your coding agents on your own hardware",
-  summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a limit, Vapor can start a fresh session in the same pane with the last 20 turns.",
+  summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a limit, Vapor can start a fresh session in the same pane with up to 20 recent turns.",
   terms: "Free on macOS 14+ (Apple silicon) and Linux · Source available under FSL-1.1-MIT",
 } as const;
 
@@ -73,3 +73,9 @@ export const DOWNLOAD = {
   title: "Install Vapor and import your sign-ins",
   summary: "Choose the app for an Apple silicon Mac or the CLI for macOS and Linux. The CLI includes Vapor Trail for measuring session usage.",
 } as const;
+
+// claim[trail.commands]
+export const TRAIL_FEE_EXAMPLE = `${TRAIL_CHECK}
+vapor trail accounts
+# Replace work-claude, the UTC month, and the monthly fee in US dollars.
+vapor trail fuel --account work-claude --month 2026-11 --fee 200`;

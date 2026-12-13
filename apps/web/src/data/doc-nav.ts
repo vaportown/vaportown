@@ -168,7 +168,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Cloud Relay & iOS (Pro)",
     "Operations",
     "Multi-machine Cloud Relay and Vapor for iOS",
-    "Link Macs, Linux hosts, and iPhone over Cloud Relay to monitor pools, unblock sessions, and sync state across devices.",
+    "Pair a Mac or Linux host through Vapor Pro Cloud Relay. With access to the iOS companion, you can check a session and reply from your phone.",
   ),
   item(
     "remote-and-mobile-coding-agents",

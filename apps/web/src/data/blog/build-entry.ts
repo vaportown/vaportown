@@ -23,6 +23,7 @@ import {
 import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
 import { modelsSitemapPaths } from "../model-nav";
+export { ReadingPage } from "./ReadingPage";
 export { CumulusPage, DeveloperPage } from "../../routes/DeveloperPages";
 import { vlintSitemapPaths } from "../vlint-nav";
 import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";

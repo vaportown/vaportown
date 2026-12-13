@@ -15,7 +15,7 @@ export const POST_PLATFORMS = essay(PLATFORMS_ARTICLE, opening, [
     body: `On a host with Vapor installed, the daemon running, and Codex subscriptions configured, start with the terminal.
 
 \`\`\`sh
-vapor pool status
+vapor harness status
 vapor codex
 \`\`\`
 

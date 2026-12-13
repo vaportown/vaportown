@@ -451,7 +451,7 @@
         }
       ],
       "mentions": [
-        " MB unpacked)",
+        " MB unpacked",
         "7.3 MB"
       ],
       "terms": [
@@ -654,7 +654,7 @@
     },
     "trail.fuel": {
       "statement": "Vapor Trail prices one fuel at one US cent using its reference rates.",
-      "review": "Check the token classes, denomination, and fuel options against the pricing module and trail fuel --help. Preserve the prices used in dated examples.",
+      "review": "Check the token classes, denomination, and fuel options against the pricing module and trail fuel --help. Preserve the prices used in dated examples. Compare the calculator, fees, and model tiers with the rates and benchmark files from that release.",
       "sources": [
         {
           "repository": "trail",
@@ -670,6 +670,14 @@
           "repository": "trail",
           "path": "src/cli.rs",
           "contains": "sub(\"fuel\","
+        },
+        {
+          "repository": "trail",
+          "path": "data/rates.json"
+        },
+        {
+          "repository": "trail",
+          "path": "data/benchmarks.json"
         }
       ],
       "mentions": [
@@ -680,7 +688,9 @@
         "one cent of",
         "fuel at pinned",
         "fuel is one",
-        "1 FUEL ="
+        "1 FUEL =",
+        "Trail benchmark",
+        "rate table"
       ],
       "terms": [
         "1 fuel =",
@@ -712,6 +722,7 @@
         "0 B prompt",
         "never stores prompt",
         "without storing prompt",
+        "without saving prompt text",
         "does not store prompt",
         "never writes prompt",
         "no prompt text",
@@ -817,7 +828,10 @@
         "trail status",
         "trail forecast",
         "trail baseline",
-        "trail turns"
+        "trail turns",
+        "trail accounts",
+        "trail fuel",
+        "trail list"
       ],
       "review": "Test vapor trail sync and vapor trail status against a temporary home. Check supported flags for status, fuel, baseline, and forecast. Keep payer-specific examples explicit about the account and month.",
       "terms": [
@@ -850,6 +864,45 @@
       "terms": [
         "downloads about 1 GB",
         "smart composer download"
+      ]
+    },
+    "cli.rotation": {
+      "statement": "Claude Code and Codex can switch to an eligible subscription. Vapor prepares a replacement and checks the original session before connecting the new process to the pane.",
+      "review": "Compare the release runner with the rotation state machine. Check prompt admission, recovery, a successful switch, a failed delivery, and the Codex reset path. Compare the guide, home and CLI pages, and technical articles.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "contains": "RotationEffect::CheckOriginalBeforeStop"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/rotation.rs",
+          "contains": "RotationEffect::StageAndSpawnReplacement"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/stage.rs"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/tests/e2e_pty_rotation.rs"
+        }
+      ],
+      "mentions": [
+        "banked reset",
+        "banked Codex reset",
+        "automatic handoff",
+        "five-hour or weekly limit",
+        "20 recent turns",
+        "20-turn handoff",
+        "20 turns",
+        "switch the pane",
+        "prepares a replacement",
+        "in-place rotation",
+        "in-place-rotation",
+        "original session recovers",
+        "rotation.rs"
       ]
     }
   }

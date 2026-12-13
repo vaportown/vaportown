@@ -229,15 +229,15 @@ export function AgentBrowserMarketMapFigure() {
         <div className="vb-fig-head-main">
           <div className="vb-fig-kicker">Figure 1 · 2026 architecture map</div>
           <h3 className="vb-fig-title">
-            Session residency versus control-plane state safety across six browser categories
+            Where does the browser run and how does the agent find a button?
           </h3>
           <p className="vb-fig-sub">
-            Select a category chip or click any plotted node to inspect its strengths, failure mode under concurrent coding agents, and per-step cost profile.
+            Select a tool to inspect its approach. The token counts and timing ranges are assumptions for the staging example.
           </p>
         </div>
         <div className="vb-fig-reading">
           <strong>200 to 800</strong>
-          <span>tokens per @eN snapshot</span>
+          <span>assumed tokens per snapshot</span>
         </div>
       </div>
 
@@ -661,7 +661,7 @@ export function AgentBrowserMarketMapFigure() {
       </div>
 
       <figcaption className="vb-fig-cap">
-        Positions reflect architectural mechanics across session residency (horizontal) and DOM action safety (vertical). Token, tool-call wall time, and footprint intervals correspond to local developer loops driving authenticated web apps in December 2026.
+        Read left to right for the location of the browser session. Read bottom to top for the checks an action can make against a page. Positions are qualitative.
       </figcaption>
     </figure>
   );
@@ -775,13 +775,13 @@ function linearPx(value: number, axisMax: number, trackWidth: number): number {
 }
 
 const FOCUS_DESCRIPTIONS: Readonly<Record<BenchmarkFocus, string>> = {
-  all: "Analytical 10-step staging budget: 1 SSO/2FA sign-in, 3 navigations, 3 input fills, and 4 clicks (1 banner shift and 1 epoch bump). Steps 9 and 10 check an HTTP 502 log and swap the session from Claude Code to Codex.",
+  all: "The example begins after sign-in. Compare three navigations, three field edits, and four clicks. One banner moves and one page refreshes.",
   tokens:
-    "Context tokens sum documented turn-1 MCP schemas or CLI skill text plus 10 page observations. Unpruned ARIA dumps (playwright-mcp issue #889) and nested Stagehand inner-LLM prompts consume 8x to 25x more context than compact @eN CLI snapshots.",
+    "Count the setup instructions once and a page observation for each of the ten steps. The result depends on which controls the agent needs to inspect.",
   latency:
-    "Tool-call wall time measures round-trip time from tool call to returned result on loopback or staging, excluding page loads and outer-model thinking. Cloud stacks add 2.5 to 3.6 s cold starts plus inner-LLM calls, and VLM loops add 3 to 15 s per step.",
+    "Use these times as sample inputs. Measure the interval between the tool call and its result separately from navigation and model time on your own site.",
   footprint:
-    "Local disk footprint measures binaries installed on the developer Mac. Vapor Browser v0.6.0 ships a 7.3 MB .app (2.7 MB .zip) linking macOS WebKit.framework instead of bundling 450 to 730 MB of Chromium.",
+    "The December 6 Mac archive of Vapor Browser contained 7.3 MB of files. The other sizes are planning assumptions. Count browser dependencies separately when the system supplies the engine.",
   safety:
     "vapor-browser stamps data-vapor-ref onto live DOM nodes so 48 px banner shifts do not misclick neighboring buttons. BrowserSessionLedger also checks --epoch Compare-And-Swap across snapshots, while UUIDv5 stores survive vendor swaps.",
 };
@@ -796,17 +796,17 @@ export function StagingVerificationBenchmarkFigure() {
     <figure className="vb-figure" id="fig-staging-verification-benchmark">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <div className="vb-fig-kicker">Figure 2 · Small-multiples workload model</div>
+          <div className="vb-fig-kicker">Figure 2 · Illustrative workload</div>
           <h3 className="vb-fig-title">
-            Ten-step staging verification budget across five browser stacks
+            What would ten actions cost?
           </h3>
           <p className="vb-fig-sub">
-            Linearly scaled comparison of cumulative context tokens, tool-call wall time, local binary footprint, DOM shift and epoch safety, and 2FA survival across a subscription swap.
+            The token counts and timings are examples. Use a consistent starting page when measuring your own workflow.
           </p>
         </div>
         <div className="vb-fig-reading">
           <strong>35 to 110 ms</strong>
-          <span>loopback tool wall time</span>
+          <span>sample time per local call</span>
         </div>
       </div>
 
@@ -1311,7 +1311,7 @@ export function StagingVerificationBenchmarkFigure() {
       </div>
 
       <figcaption className="vb-fig-cap">
-        All bars use linear zero-origin scales (0 to 180K tokens, 0 to 15,000 ms tool wall time, and 0 to 730 MB disk size). Sub-2% values render a 2 px minimum hairline; dark fill marks the lower bound and lighter tint marks the upper bound.
+        The axes start at zero. Each column uses one scale across tools, up to 180,000 tokens, 15,000 milliseconds per call, or 730 MB on disk. Read the labels for small values.
       </figcaption>
     </figure>
   );
@@ -1590,12 +1590,12 @@ export function AgentBrowserComparisonMatrixFigure() {
     <figure className="vb-figure" id="fig-agent-browser-comparison-matrix">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <div className="vb-fig-kicker">Figure 3 · Reference buyer&apos;s matrix</div>
+          <div className="vb-fig-kicker">Figure 3 · Choosing a browser</div>
           <h3 className="vb-fig-title">
-            Seven-column architectural comparison across 2026 agent browsers
+            Which parts of the workflow need a different tool?
           </h3>
           <p className="vb-fig-sub">
-            Filter columns by deployment model or isolate the counter-indication rows showing where Playwright, Chrome DevTools MCP, cloud fleets, CUA, or Lightpanda are the stronger engineering choice.
+            Choose where the browser runs or focus on the cases where another tool fits better. The timing and token rows use the example above.
           </p>
         </div>
         <div className="vb-fig-reading">
@@ -1742,7 +1742,7 @@ export function AgentBrowserComparisonMatrixFigure() {
       </div>
 
       <figcaption className="vb-fig-cap">
-        Architectural matrix compiled against December 2026 releases, including Chrome 136/144 remote-debugging policy changes, Playwright MCP accessibility snapshots, and Vapor Browser v0.6.0. The bottom row names the workloads where another tool outperforms Vapor Browser.
+        The matrix describes the December 6 example. Check the linked projects for changes before you choose a tool. For a change to your own site, repeat the test on the browser your visitors use.
       </figcaption>
     </figure>
   );

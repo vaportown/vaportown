@@ -149,8 +149,8 @@ try {
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   await start.focus();
   await page.keyboard.press("ArrowRight");
-  assert.equal(await page.getByRole("tab", { name: "Your accounts", exact: true }).getAttribute("aria-selected"), "true");
-  assert.match(await page.getByRole("tabpanel").innerText(), /vapor pool claim-reset codex:team/);
+  assert.equal(await page.getByRole("tab", { name: "Your sign-ins", exact: true }).getAttribute("aria-selected"), "true");
+  assert.match(await page.getByRole("tabpanel").innerText(), /vapor harness claim-reset codex:team/);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.getByRole("tab", { name: "Two machines", exact: true }).getAttribute("aria-selected"), "true");
   assert.match(await page.getByRole("tabpanel").innerText(), /ssh -fN -L 17845/);

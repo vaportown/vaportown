@@ -129,7 +129,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/models",
     title: "Coding Model Pricing & Token Cache Directory · Vapor",
     description:
-      "Compare four-bucket prompt-cache API rates, 200K context cliffs, and $20 to $250 subscription break-even thresholds across frontier coding models.",
+      "Compare coding subscriptions and API rates for Claude, Codex, Gemini, and DeepSeek. Estimate the cost of a request from token counts.",
     ogImage: "/og/vapor-models.png",
     ogVideo: "/og/vapor-models.mp4",
     ogAlt: "Vapor model token pricing and prompt-cache economics directory card",
