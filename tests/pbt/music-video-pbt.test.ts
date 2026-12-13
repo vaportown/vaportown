@@ -61,13 +61,17 @@ test('the offline player serves both bundled and source modules as bytes to its 
   const origin = 'https://music.invalid';
   const request = (url: string, method = 'GET') => ({url: () => url, method: () => method});
   fc.assert(fc.property(fc.uint8Array(), bytes => {
-    const files = new Map([['runtime/three.mjs', bytes], ['index.mjs', Buffer.from(bytes)], ['other.wav', bytes]]);
+    const files = new Map([['runtime/three.mjs', bytes], ['index.mjs', Buffer.from(bytes)], ['other.wav', bytes],
+      ['open/desk.webp', bytes], ['open/pool.webp', bytes], ['other.webp', bytes]]);
     for (const path of ['/runtime/three.mjs', '/index.mjs']) {
       const {contentType, body} = assetResponse(files, origin, request(origin + path));
       assert.equal(contentType, 'text/javascript');
       assert.deepEqual(body, Buffer.from(bytes));
     }
-    for (const req of [request(origin + '/missing.mjs'), request(origin + '/other.wav'),
+    for (const path of ['/open/desk.webp', '/open/pool.webp']) {
+      assert.deepEqual(assetResponse(files, origin, request(origin + path)), {contentType: 'image/webp', body: Buffer.from(bytes)});
+    }
+    for (const req of [request(origin + '/missing.mjs'), request(origin + '/other.wav'), request(origin + '/other.webp'),
       request(origin + '/index.mjs', 'POST'), request('https://other.invalid/index.mjs')]) {
       assert.equal(assetResponse(files, origin, req), null);
     }

@@ -77,10 +77,11 @@ export function assetResponse(assets, origin, request) {
   if (url.origin !== origin || request.method() !== 'GET') return null;
   if (url.pathname === '/') return {
     contentType: 'text/html', body: '<!doctype html><canvas></canvas>',
-    headers: {'Content-Security-Policy': "default-src 'none'; script-src 'self'; connect-src 'self'"},
+    headers: {'Content-Security-Policy': "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'"},
   };
-  const body = url.pathname.endsWith('.mjs') && assets.get(url.pathname.slice(1));
-  return body ? {contentType: 'text/javascript', body: Buffer.from(body)} : null;
+  const photo = /^\/open\/(desk|pool)\.webp$/.test(url.pathname);
+  const body = (photo || url.pathname.endsWith('.mjs')) && assets.get(url.pathname.slice(1));
+  return body ? {contentType: photo ? 'image/webp' : 'text/javascript', body: Buffer.from(body)} : null;
 }
 
 async function withVisualizer(score, opts, origin, draw) {
@@ -105,7 +106,7 @@ async function withVisualizer(score, opts, origin, draw) {
       const {performance} = check(score);
       if (!performance.events.length) throw Error('Add notes to the score before rendering.');
       const canvas = document.querySelector('canvas');
-      const scene = createVisualizer(canvas, {reducedMotion: false});
+      const scene = createVisualizer(canvas, {exporting: true});
       scene.show(performance);
       scene.resize(width, height, scale);
       // A camera cut falls on a bar line. Close the shutter for its
@@ -158,9 +159,10 @@ async function movie(score, opts, dir) {
     '-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', width + 'x' + height, '-framerate', String(fps), '-i', 'pipe:0',
     '-ss', start.toFixed(9), '-t', length.toFixed(9), '-f', 'wav', '-i', audio,
     '-map', '0:v', '-map', '1:a', '-map_metadata', '-1',
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-pix_fmt', 'yuv420p',
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,setsar=1', '-pix_fmt', 'yuv420p',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-c:v', 'libx264', '-crf', '16', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', file],
+    '-c:v', 'libx264', '-profile:v', 'high', '-crf', '16', '-g', String(fps * 2), '-flags:v', '+cgop',
+    '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', file],
     {stdio: ['pipe', 'ignore', 'inherit']});
   let failure, next = 0;
   const fail = error => { failure ??= error; };

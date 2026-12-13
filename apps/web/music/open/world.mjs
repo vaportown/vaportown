@@ -3,6 +3,9 @@
 
 import * as T from '../runtime/three.mjs';
 import {screenVertex} from './lens.mjs';
+import {gallery, simpleHall} from './hall.mjs';
+import {locationShader, sets} from './sets.mjs';
+import {clamp, smooth} from './motion.mjs';
 
 // All the backdrops use the same lens centre as the perspective camera.
 // In a narrow viewport, the sun and the vanishing point stay behind the cast.
@@ -244,8 +247,13 @@ vec3 iris(vec2 p,float t){
   col += fillLight*.07*exp(-abs(r-.22)*8.);
   return col;
 }
+` + gallery + locationShader + `
 void main(){
   vec2 q = (uv - frame.xy) * frame.zw;
+  if(setLight.x>.5){
+    pixelColour=vec4(setLight.x>2.5 ? sketch(q) : locationLight(q),0.);
+    return;
+  }
   vec2 p = turn(optics.z)*(q-optics.xy);
   float t=travel.y;
   vec3 col;
@@ -254,41 +262,73 @@ void main(){
   else if(world<2.5) col=tide(p,t);
   else if(world<3.5) col=iris(p,t);
   else col=city(p,t);
-  pixelColour=vec4(max(vec3(0.),col),1.);
+  pixelColour=vec4(max(vec3(0.),room(q,col)),0.);
 }`;
 
 const settings = ['eclipse', 'tunnel', 'tide', 'iris', 'city'];
 // Pairs of stage lights in linear RGB. The parts keep the same colours
 // across scene changes, even when the light swings from sodium to ice.
 const palettes = [
-  [[1,.147,.054], [.066,.18,.48]], [[1,.052,.04], [.046,.24,.51]],
-  [[.13,.63,1], [.4,.06,.41]], [[1,.41,.115], [.26,.041,.25]],
-  [[.96,.105,.31], [.018,.34,.54]], [[.067,.83,.79], [.136,.084,.45]],
+  [[1,.027,.37], [.081,.21,1]], [[1,.012,.082], [.015,.64,1]],
+  [[.013,.62,1], [.53,.014,.78]], [[.65,1,.016], [.29,.007,1]],
+  [[1,.018,.54], [.01,.68,.84]], [[.022,1,.78], [.63,.04,.37]],
 ];
 
-export function createWorld(scene, uniforms) {
-  const material = new T.RawShaderMaterial({glslVersion: T.GLSL3,vertexShader: screenVertex, fragmentShader: sky, uniforms,
+export function createWorld(scene, uniforms, software) {
+  const locations = sets(uniforms);
+  const material = new T.RawShaderMaterial({glslVersion: T.GLSL3, vertexShader: screenVertex, fragmentShader: software ? simpleHall : sky, uniforms,
     depthTest: false, depthWrite: false});
   const mesh = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   mesh.frustumCulled = false;
   mesh.renderOrder = -10;
   scene.add(mesh);
   return {
-    set(shot, f, aspect, movement, turn, tilt) {
+    set(shot, f, aspect, movement, turn, tilt, places) {
       const index = shot.sec.index, dir = shot.direction;
       const style = !movement ? 'eclipse' : shot.world;
-      const [key, fill] = palettes[!movement ? 0 : shot.quiet ? [0, 5, 2, 3][shot.take % 4] : (1 + Math.floor(shot.take * .75)) % palettes.length];
+      const studio = locations.select(shot, movement, places);
+      const [key, fill] = studio === 1 ? [[.89,.45,.16],[.41,.55,.94]]
+        : studio === 2 ? [[.67,.93,.33],[.18,.48,.71]]
+        : studio === 3 ? [[.99,.088,.044],[.072,.23,.81]]
+        : palettes[!movement ? 0 : shot.quiet ? [0, 5, 2, 3][shot.take % 4] : (1 + Math.floor(shot.take * .75)) % palettes.length];
       uniforms.keyLight.value.fromArray(key);
       uniforms.fillLight.value.fromArray(fill);
       uniforms.world.value = settings.indexOf(style);
       const shift = movement * (f.x - .5), t = f.t * movement;
       const roll = movement * dir * (.15 * Math.sin(f.x * Math.PI) + (style === 'tunnel' ? shift * .61 : shift * .12));
-      const x = -turn + movement * dir * Math.min(aspect, 2) * (.055 + (style === 'eclipse' ? .26 : .11) * shift);
-      const y = tilt + movement * Math.sin(f.x * 4 + index) * .055;
-      uniforms.optics.value.set(x, y, roll, .32 + .11 * shift + movement * .067 * Math.sin(index));
+      const x = aspect * (.022 * dir * shift - turn * .078);
+      const y = .134 + tilt * .11 + movement * (.011 * Math.sin(f.x * 4 + index) + .005 * f.thump);
+      const skew = uniforms.skew.value;
+      const panorama = style === 'city' || style === 'tide';
+      uniforms.optics.value.set(x*2.1+skew.x*(panorama ? .31 : .69), y + skew.y*(panorama ? .17 : .57),
+        roll, .25 + .06 * shift + movement * .029 * Math.sin(index));
+      uniforms.hall.value.set(x, y, aspect * .401, .756);
+      uniforms.clock.value.set(f.beat * movement, t, movement, aspect);
+      let bass = 0, top = 0, room = 0, echo = 0;
+      const left = uniforms.leftLamp.value.fromArray(fill), right = uniforms.rightLamp.value.fromArray(key);
+      const foot = uniforms.footLight.value.set(.14, .17, .25);
+      for (const {voice, fx, energy, body, room: wet, echo: tap} of f.players) {
+        if (voice.part.family === 'bass') bass = Math.max(body, bass);
+        if (voice.part.kind !== 'kit') top = Math.max(energy, top);
+        room = Math.max(room, wet); echo = Math.max(echo, tap);
+        const rgb = voice.colour;
+        const level = movement * (energy + wet + tap) * .087;
+        for (let i = 0; i < 3; i++) {
+          const c = level * rgb[i] ** 3;
+          left.setComponent(i, left.getComponent(i) + c * (1 - fx.pan));
+          right.setComponent(i, right.getComponent(i) + c * (1 + fx.pan));
+          foot.setComponent(i, foot.getComponent(i) + c * 1.6);
+        }
+      }
+      const rise = clamp(f.rise + room + echo);
+      uniforms.sound.value.set(bass, top, f.thump, rise).multiplyScalar(movement);
+      uniforms.wave.value.set(Math.min(5, f.sinceKick * 7.5), movement * (1 - smooth(.08, .5, f.sinceKick)), 0, 0);
+      const side = .68 + movement * (.37 * f.snare + .18 * f.hat + .37 * top - .32 * f.pump);
+      left.multiplyScalar(side); right.multiplyScalar(side);
+      foot.multiplyScalar(.64 + movement * (bass * .61 + f.kick * .43));
       const road = movement * (f.beat * (1.12 + shot.intensity) + f.thump * .053 + 1.3 * f.rise);
       uniforms.travel.value.set(road, t, roll * 2, 1.06 + dir * shift * 1.4 + movement * index * .75);
     },
-    dispose() { mesh.geometry.dispose(); material.dispose(); },
+    dispose() { locations.dispose(); mesh.geometry.dispose(); material.dispose(); },
   };
 }

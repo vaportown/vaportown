@@ -20,7 +20,7 @@ export function createStage(canvas) {
 
 export const unit = {vertices: [-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], indices: [0, 1, 2, 0, 2, 3]};
 export function batch(scene, count, vertexShader, fragmentShader, uniforms, order, additive = false, shape = unit) {
-  const material = new T.RawShaderMaterial({vertexShader, fragmentShader, uniforms, transparent: !shape.solid, depthTest: !!shape.depth, depthWrite: !!shape.solid,
+  const material = new T.RawShaderMaterial({glslVersion: shape.glslVersion ?? null, vertexShader, fragmentShader, uniforms, transparent: !shape.solid, depthTest: !!shape.depth, depthWrite: !!shape.solid,
     side: shape.solid ? T.FrontSide : T.DoubleSide, blending: additive ? T.AdditiveBlending : T.NormalBlending});
   // A geometry is made for a fixed number of instances: the renderer remembers that number, so more room means a new geometry.
   const room = capacity => {
