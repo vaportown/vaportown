@@ -57,8 +57,8 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
           <VaporSuiteCta
             compact
             kicker="Vapor suite"
-            title="Run parallel coding agents and Vapor Missions on your own machines"
-            body="Download Vapor for pooled Claude Code, Codex, and Antigravity sessions, scheduled Missions, and isolated WebKit browser profiles."
+            title="Give a recurring check to a Mission"
+            body="Start with one repository. Tell the agent what to inspect, what it may change, and when to ask you for a decision."
           />
         </div>
       </div>

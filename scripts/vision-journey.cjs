@@ -124,13 +124,19 @@ async function run() {
       recoveryState,
     );
     const recoveryPage = await recoveryCtx.newPage();
-    await recoveryPage.goto(`${base}/vision`);
+    await recoveryPage.goto(`${base}/vision#thesis-03-malleable`);
     await recoveryPage.getByRole("alert").waitFor();
     await recoveryPage.getByRole("link", { name: "Read the Markdown edition", exact: true }).waitFor();
     await screenshot(recoveryPage, "05-recovery-alert.png");
     await recoveryPage.getByRole("button", { name: "Retry loading archive", exact: true }).click();
     await recoveryPage.locator(".vv-thesis-card").first().waitFor();
     assert.equal(await recoveryPage.locator(".vv-thesis-card").count(), 6);
+    // The Browser page links to this thesis. Retry must preserve a deep link
+    // even when the target did not exist at the time the router mounted.
+    await recoveryPage.waitForFunction(() => {
+      const y = document.getElementById("thesis-03-malleable")?.getBoundingClientRect().y;
+      return y >= 0 && y < window.innerHeight / 2;
+    });
     console.log("inspect-vision OK (desktop, lineage, prompt search recovery, 320px dark phone, malformed-capture retry).");
   } finally {
     await Promise.allSettled(contexts.map((c) => c.close()));

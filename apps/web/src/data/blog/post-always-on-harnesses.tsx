@@ -9,20 +9,29 @@ const opening = `A release build takes an hour. Ten minutes after you leave, the
 
 “Always on” can describe a service that listens for messages, a terminal session that survives a disconnect, or an agent that starts another pass when a test finishes. Each solves a different part of the release problem.`;
 
-export const POST_ALWAYS_ON_HARNESSES = essay(ALWAYS_ARTICLE, opening, [
+export const POST_ALWAYS_ON_HARNESSES = essay(ALWAYS_ARTICLE, "2026-12-13", opening, [
   {
     id: "six-categories",
     label: "Follow the question back to the build",
-    body: `Start with the information the next person or agent will need. For this build, write down the revision, failing test, command that reproduced it, and the decision you want. Then decide where to keep that information.
+    body: `Imagine getting this question on a phone.
+
+> Build 184 failed on revision 6ed5b51. The upgrade worked. Rolling it back left a column missing in the test database. I reproduced it with \`npm run test:rollback\`. I’ve left the release on hold. Should I prepare a fix on this revision?
+
+You can answer without opening a terminal. The hard part is getting the answer to the right piece of work, especially if build 185 has started. Pick the smallest arrangement that can do that.
 
 | Approach | Where to look for the work | Better than Vapor at |
 | --- | --- | --- |
 | [OpenClaw](https://docs.openclaw.ai/concepts/architecture) | A gateway connected to messaging channels | Reaching an assistant from several chat services |
 | [Hermes Agent](https://hermes-agent.nousresearch.com/docs/) | A named agent with its memory and skills | Turning a repeated procedure into a reusable skill |
 | [Claude Code Channels](https://code.claude.com/docs/en/channels) | A running Claude Code session | Delivering an event directly to the conversation that needs it |
+| [Claude Code scheduled tasks](https://code.claude.com/docs/en/routines) | A saved configuration on Anthropic’s infrastructure | Scheduling work without keeping a personal workstation on |
+| [Codex scheduled tasks](https://developers.openai.com/codex/app/automations/) | A task in the local project or a separate worktree | Scheduling an isolated pass from the Codex app |
+| [Warp scheduled agents](https://docs.warp.dev/platform/triggers/scheduled-agents/) | A cloud run on a cron schedule | Running a recurring check in a configured cloud environment |
+| [Grok Build Automations](https://docs.grok.com/build/agents-window/cloud-agent/automations) | A cloud agent launched by an integration | Reacting directly to a Slack, Linear, or forge event |
 | [GitHub Actions](https://docs.github.com/en/actions) | A workflow run, logs, and artifacts | Repeating a build on a runner at a specific revision |
 | [tmux](https://github.com/tmux/tmux) | A terminal on a host you control | Reconnecting to an arbitrary command over SSH |
-| Vapor Missions | A project brief, a record of each pass, and decisions in Forum | Choose this when the next pass needs the project’s decision and a budget. |
+
+A **Vapor Mission** keeps a project brief, a budget, and a record of each pass. A pass is one session on the project’s host. Pick a Mission when a later session needs to start from a saved decision and work within the same allowance.
 
 These approaches can work together. Let CI run the build. Give an agent a separate brief to investigate the failure and bring the question to the person responsible for the release.`,
   },
@@ -36,11 +45,26 @@ A message such as “skip it” means very little outside the thread. Include th
 Claude Code Channels approaches the problem from the other end. An event can reach a running conversation through a channel plugin. If the work needs to resume after the conversation ends, decide where to save the result before relying on that path.`,
   },
   {
+    id: "waiting-for-a-reply",
+    label: "What happens to yesterday’s answer?",
+    body: `At 8 a.m. the owner replies “yes” to the question about 184. At 8:05 the next pass finds build 185. The rollback test passes on the new revision. Applying yesterday’s fix to 185 could reintroduce the failure.
+
+Keep the decision with the revision. A reply can authorize preparing a patch for 184 without authorizing a release of either build. When 185 supersedes 184, record the new result and close or revisit the earlier request. An answer attached to a project is useful only if the next pass reads its scope.
+
+If you’re building this into a service, the service may be the best place to wait. A [Temporal Signal](https://docs.temporal.io/encyclopedia/workflow-message-passing) can deliver an answer to a running workflow. A [LangGraph interrupt](https://docs.langchain.com/oss/python/langgraph/interrupts) lets a graph pause for input and resume from a checkpoint. [Inngest](https://www.inngest.com/docs/durable-execution/primitives/step-waitforevent) lets a step wait for a matching event with a timeout. Use the workflow’s identity and the build ID together. Before repeating a side effect such as filing an issue, look for an earlier attempt that succeeded.`,
+  },
+  {
     id: "hermes-loops",
     label: "When the procedure should survive the conversation",
     body: `Suppose the failure happens every time a new release adds a database migration. The useful part to remember may be the procedure for testing both upgrade and rollback.
 
-Hermes Agent supports persistent memory, skills, and scheduled runs. A skill could describe how to create the test database, run both directions, and report the first mismatch. The choice to ship a specific revision belongs with that release. You would want the next run to reuse the test procedure and ask again about any new failure.`,
+In Hermes Agent, a skill could describe how to create the test database, run both directions, and report the first mismatch. A [goal](https://hermesagent.com/docs/user-guide/features/goals) can keep an individual investigation going. With the goal active in the Hermes CLI, add the rollback test as a condition for finishing.
+
+\`\`\`text
+/goal gate add npm run test:rollback
+\`\`\`
+
+A passing command can establish that the rollback test passed on this checkout. It can’t grant permission to ship. Save the procedure for build 185 and leave the decision about 184 with the release owner.`,
   },
   {
     id: "subsidized-repo-clis",
@@ -70,14 +94,22 @@ vapor mission setup
 vapor mission list
 \`\`\`
 
-Set the return condition and fuel allowance during setup. Use the identifier from the list in place of \`release-review\` below.
+Set the return condition and fuel allowance during setup. For this example choose an event called \`build.finished\`. Use the Mission identifier from the list in place of \`release-review\` below.
 
 \`\`\`sh
 vapor mission show release-review
 vapor mission passes release-review
 \`\`\`
 
-Open \`vapor tui\` and press **3** for Forum. A reply there can stay with the project when a different session handles the next pass. If the decision applies only to a single revision, put that revision in the answer. [Running a Mission](/docs/missions) shows how an event or a reply can bring the work back.`,
+An event name alone won’t connect the build system to the host. A script on the host has to send the [signal](https://github.com/vaportown/vapor/blob/v0.7.24/docs/missions.md#decide-when-to-return). To try one pass on a test project, give the build a distinct ID. This can start work and consume fuel.
+
+\`\`\`sh
+vapor mission signal release-review build.finished build-184
+\`\`\`
+
+If delivery is uncertain, inspect the passes and retry with the same ID. Vapor remembers it. Several new signals during one pass can share a later pass with the latest ID. That suits a check of the newest candidate. If every build must get its own report, keep a queue of build IDs or let CI record a result for each build.
+
+Open \`vapor tui\` and press **3** for Forum. For the agent to resume on your answer, have it ask a Forum question and save the question ID in its checkpoint. A comment on an unrelated thread won’t answer that question. If the decision applies only to a single revision, put that revision in the answer. [Running a Mission](/docs/missions) shows how an event or a reply can bring the work back.`,
   },
   {
     id: "mac-mini-architecture",

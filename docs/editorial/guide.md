@@ -24,6 +24,8 @@ node scripts/search-lift.mjs --days=28 --pages --queries --json
 | Get a result for their own input | Working tool with an example | Link to the cost calculator where the reader needs to vary the cache share. |
 | Perform one job and understand a second | Linked pages with independent examples | Let a musician edit a score and a programmer inspect the audio clock. |
 
+For each essay, set an action and a related article in `apps/web/src/data/blog/read-next.ts`. Choose the next useful experiment, command, or decision for that reader. Check these links in the live page and its Markdown edition.
+
 Keep an established URL when the reader’s goal stays the same. Split a series only if each installment delivers a useful result on its own. Link from the point where the next question arises. Avoid pages that swap vendor names in a template.
 
 ## Explain Vapor through a decision
@@ -44,10 +46,31 @@ For example, “The parser changed at line 179” leaves a reader guessing. “A
 
 Put prerequisites before steps and expected output after them. Keep output out of copy controls. Give a read-only inspection command before any example that changes state. Check placeholders, shell quoting, permissions, and what happens on the second run.
 
+## Test the argument
+
+Start from a question a reader can answer at the end. A title such as “Above the harness” earns its place when a developer can tell which process owns their session and what happens when it stops. Follow the same example long enough to show the consequence. A list of product descriptions or a diagram of component names leaves that work to the reader.
+
+### Find the strongest alternatives
+
+1. List the steps from the reader’s starting state to the desired outcome. Search by problem, mechanism, and competing product. Include what a reader could do by hand, what the provider ships, and the closest direct alternatives. Treat names in the request as starting points.
+2. Read the alternatives’ own documentation, including updates, renamed products, and platform restrictions. Look for evidence that would change the recommendation. Investigate the most similar feature before describing a difference. Use a release or a dated page to bound a claim about availability.
+3. Keep a private inclusion log with the sources, test date, roles, and reasons for omissions. Explain the public scope in one or two sentences. Cover each distinct way to solve the problem. Add a product when it changes a decision or tests an important premise. Never claim to cover every product in a moving category.
+4. Hold the example and criteria fixed. If two tools answer different questions, explain how they can work together. In a table, give the reader a reason to prefer each option. Distinguish a documented capability, a hands-on result, and an inference. A price requires a currency, unit, billing interval, scope, and date. An unknown belongs in the text when it changes the choice.
+5. Make room for the case where Vapor adds no value. State the condition that would change your recommendation. Link to the more appropriate tool or manual procedure.
+
+### Make the mechanism visible
+
+- For a tutorial, provide a small input, a prediction, a command or control, and the observed result. Change one input. Explain the difference and how to recover from a plausible failure. Give the reader a way to repeat the exercise without sharing private data.
+- For architecture, trace one request across boundaries. Name the process that owns each operation, the data it receives, the error it can report, and what survives a restart. Show the trade-off that forced the design, including the simpler design when it works.
+- For a measurement, publish the units, denominator, sample, version, rounding, and exclusions needed to reproduce the conclusion. Label synthetic inputs at first use. Use the same signal and units in a diagram and its example. Test a known result and a control that should give a different result.
+- For a guide, verify the whole sequence in a fresh environment, then try it a second time. For a reference page, check each row independently against the version it claims to cover.
+- Read each paragraph aloud. Replace category labels with the actor and verb. Cut any opening that could introduce six unrelated products. Check that the last paragraph helps the reader do something specific.
+
 ## Review the complete reading path
 
 - Open primary sources. Check current releases, vendor documentation, eligibility, and dates. Inspect the implementation where a capability table hides a limit. Cite evidence beside the claim. Give each alternative a reason someone might prefer it. Treat a missing source as unknown.
 - Read the opening without links. Ask a reviewer to explain the problem, predict the example’s result, and name a case where the advice fails. Rewrite any answer they had to infer.
 - Compare the headline, search result, sharing card, navigation, rendered page, Markdown, feeds, and related pages. Share a source for repeated text. Preserve URLs and useful anchors. Inspect mobile tables, copy buttons, and links in the built site.
+- Regenerate link previews with `node --import tsx scripts/export-og-cards.mjs`. That command skips the cards listed in `BESPOKE_REMOTION_CARDS`. For those, edit the [preview sources](https://github.com/vaportown/vapor-content/blob/main/scripts/render-og.mjs), render and inspect the stills, then render the clips. Copy both formats to `apps/web/public/og/`. Check the headline, alt text, displayed path, reading time, and any claim visible after the animation starts.
 - Run the Cumulus and published passage checks in AGENTS.md. Connect recurring claims to their sources and specify what a reviewer must compare. Record the independent reviewer and the scope of the review accurately.
 - After enough data accumulates, compare two complete 28-day periods for each intended query and URL. Check whether people reach the example, guide, or tool. Investigate overlap before adding another page.

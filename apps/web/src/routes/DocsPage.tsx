@@ -25,22 +25,18 @@ export interface DocsPageProps {
 }
 
 
-/** Render `backtick` spans as inline code and keyboard shortcuts as keycaps;
- *  the same strings feed the Markdown mirror, where backticks already mean code. */
+// Author links and code once in the same text as the Markdown edition. Keep
+// code spans opaque, including link examples inside a code span.
 function withInlineCode(text: string): ReactNode {
-  const parts = text.split(/`([^`]+)`/);
-  if (parts.length === 1) return <ShortcutText text={text} />;
-  return parts.map((part, idx) => {
-    if (idx % 2 === 1) {
-      const kbdTokens = matchWholeShortcut(part);
-      if (kbdTokens) return <Kbd key={idx} tokens={kbdTokens} />;
-      return <code key={idx}>{part}</code>;
+  return text.split(/(`[^`]+`|\[[^\]\n]+\]\((?:https:\/\/|\/(?!\/))[^\s()]+\))/).map((part, idx) => {
+    if (idx % 2 === 0) return <Fragment key={idx}><ShortcutText text={part} /></Fragment>;
+    if (part.startsWith("`")) {
+      const literal = part.slice(1, -1);
+      const kbdTokens = matchWholeShortcut(literal);
+      return kbdTokens ? <Kbd key={idx} tokens={kbdTokens} /> : <code key={idx}>{literal}</code>;
     }
-    return (
-      <Fragment key={idx}>
-        <ShortcutText text={part} />
-      </Fragment>
-    );
+    const split = part.indexOf("](");
+    return <a key={idx} href={part.slice(split + 2, -1)}>{part.slice(1, split)}</a>;
   });
 }
 
@@ -235,8 +231,8 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
             <VaporSuiteCta
               compact
               kicker="Start with Vapor"
-              title="Install Vapor CLI, Vapor.app, and Vapor Browser"
-              body="Local account switching and Vapor Missions are free on macOS and Linux. Vapor Pro ($10/mo) connects paired hosts and iPhone over Cloud Relay."
+              title="Start a session on macOS or Linux"
+              body="Use your own coding subscription. Local routing and Missions are free. Vapor Pro connects hosts through Cloud Relay for $10 a month."
             />
 
             <nav className="docs-pager" aria-label="Adjacent documentation">

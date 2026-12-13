@@ -3,6 +3,11 @@
 
 // Build-only. The app replaces this reading view when the router loads.
 import { renderDocMarkdown } from "@vaportown/domain";
+import { CompareTable } from "../../components/CompareTable";
+import { COMPARISON_GROUPS } from "../compare-groups";
+import { formatDirectoryMarkdown } from "../directory-markdown";
+import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
+import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../templates";
 import { MarkdownView } from "../../components/MarkdownView";
 import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
 import { DOC_PAGES, SITE_META } from "../docs";
@@ -25,6 +30,25 @@ function afterHeader(markdown: string, delimiter: string) {
 }
 
 function article(path: string, posts: readonly BlogPostDocument[]) {
+  if (path === "/directory") return {
+    title: "Vapor site directory",
+    description: "Find a guide, a comparison, or a tool. Each entry links to the page and its Markdown version.",
+    body: afterHeader(formatDirectoryMarkdown(""), "\n---\n"),
+  };
+  const thread = FORUM_THREADS.find((item) => item.path === path);
+  if (thread) return {
+    title: thread.title,
+    description: thread.description,
+    date: thread.publishedAt,
+    body: afterHeader(renderForumThreadMarkdown(thread, SITE_META.url), "\n---\n"),
+  };
+  const template = TEMPLATE_PAGES.find((item) => item.path === path);
+  if (template) return {
+    title: template.title,
+    description: template.description,
+    date: template.reviewedAt,
+    body: afterHeader(formatTemplatePageMarkdown(template, SITE_META.url), "\n---\n"),
+  };
   const post = posts.find((item) => "/blog/" + item.slug === path);
   if (post) return {
     title: post.title,
@@ -68,11 +92,15 @@ function listing(path: string, posts: readonly BlogPostDocument[]) {
   switch (path) {
     case "/blog":
       return {
-        title: "Systems engineering behind coding agents",
+        title: "How Vapor works",
         items: posts.filter((post) => post.indexable).map((post) => ({
           path: "/blog/" + post.slug, title: post.title, description: post.dek,
         })),
       };
+    case "/templates":
+      return { title: "AGENTS.md, CLAUDE.md, and SKILL.md templates", items: TEMPLATE_PAGES };
+    case "/forum":
+      return { title: "Keep project decisions where agents can find them", items: FORUM_THREADS };
     case "/compare":
       return { title: "Where Vapor fits in your coding agent stack", items: COMPARE_PAGES };
     case "/tools":
@@ -112,6 +140,21 @@ export function ReadingPage({ path, posts }: ReadingPageProps) {
           <>
             <h1>{index.title}</h1>
             {path === "/blog" && <a href="/blog/rss.xml">RSS feed</a>}
+            {path === "/compare" && <>
+              {COMPARISON_GROUPS.map((group) => (
+                <section key={group.id} id={group.id}>
+                  <h2>{group.title}</h2>
+                  <p>{group.scope}</p>
+                  <CompareTable {...group} />
+                  <a href={group.article[0]}>{group.article[1]}</a>
+                </section>
+              ))}
+              <h2 id="deep-dives">All comparisons</h2>
+            </>}
+            {path === "/forum" && <>
+              <p id="open-forum">Open Forum on your host in Vapor for Mac, or press 3 in <code>vapor tui</code> to read project threads. The questions below are examples.</p>
+              <h2 id="published-threads">Troubleshooting examples</h2>
+            </>}
             {index.items.map((item) => (
               <section key={item.path}>
                 <h2><a href={item.path}>{item.title}</a></h2>

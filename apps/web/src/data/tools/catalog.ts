@@ -166,7 +166,7 @@ export interface McpServerProfile {
 export const MCP_SERVER_PROFILES: readonly McpServerProfile[] = [
   {
     id: "browser-mcp",
-    name: "Browser automation MCP (Playwright / Chrome DevTools MCP)",
+    name: "Browser controls",
     toolCount: 24,
     mcpSchemaTokens: 5_200,
     avgMcpResultTokensPerTurn: 3_400,
@@ -176,7 +176,7 @@ export const MCP_SERVER_PROFILES: readonly McpServerProfile[] = [
   },
   {
     id: "github-mcp",
-    name: "Source control & PR MCP (GitHub / GitLab full toolset)",
+    name: "Source control and reviews",
     toolCount: 36,
     mcpSchemaTokens: 8_900,
     avgMcpResultTokensPerTurn: 1_800,
@@ -186,7 +186,7 @@ export const MCP_SERVER_PROFILES: readonly McpServerProfile[] = [
   },
   {
     id: "database-mcp",
-    name: "Database & SQL schema MCP (Postgres / Supabase / D1)",
+    name: "Database queries",
     toolCount: 18,
     mcpSchemaTokens: 4_100,
     avgMcpResultTokensPerTurn: 1_500,
@@ -196,7 +196,7 @@ export const MCP_SERVER_PROFILES: readonly McpServerProfile[] = [
   },
   {
     id: "observability-mcp",
-    name: "Observability & error tracking MCP (Sentry / Grafana / Datadog)",
+    name: "Error reports",
     toolCount: 22,
     mcpSchemaTokens: 5_400,
     avgMcpResultTokensPerTurn: 2_100,
@@ -206,7 +206,7 @@ export const MCP_SERVER_PROFILES: readonly McpServerProfile[] = [
   },
   {
     id: "issue-tracker-mcp",
-    name: "Issue tracker & docs MCP (Linear / Notion / Slack)",
+    name: "Issue tracking",
     toolCount: 28,
     mcpSchemaTokens: 6_600,
     avgMcpResultTokensPerTurn: 1_600,
@@ -217,6 +217,7 @@ export const MCP_SERVER_PROFILES: readonly McpServerProfile[] = [
 ];
 
 export interface McpEstimatorInput {
+  readonly schemaPct?: number;
   readonly modelId: string;
   readonly toolUseTurnRatioPct: number;
   readonly turnsPerDay: number;
@@ -234,9 +235,7 @@ export interface McpEstimatorResult {
   readonly contextPctOf200kWindow: number;
   readonly cliFixedFrontmatterTokensPerTurn: number;
   readonly cliMonthlyUsd: number;
-  readonly savedMonthlyUsd: number;
-  readonly reductionMultiple: number;
-  readonly savedMonthlyTokensM: number;
+  readonly differenceUsd: number;
   readonly mcpMonthlyTokensM: number;
 }
 
@@ -254,37 +253,31 @@ export function computeMcpVsCliEstimate(input: McpEstimatorInput): McpEstimatorR
     hitShare * model.cacheReadPerM + (1 - hitShare) * model.freshInputPerM;
 
   const totalMcpTools = enabledServers.reduce((acc, s) => acc + s.toolCount, 0);
-  const mcpFixedSchemaTokensPerTurn = enabledServers.reduce(
+  const schemaFraction = Math.max(0, Math.min(100, input.schemaPct ?? 100)) / 100;
+  const mcpFixedSchemaTokensPerTurn = Math.round(schemaFraction * enabledServers.reduce(
     (acc, s) => acc + s.mcpSchemaTokens,
     0,
-  );
+  ));
   const cliFixedFrontmatterTokensPerTurn = enabledServers.reduce(
     (acc, s) => acc + s.skillFrontmatterTokens,
     0,
   );
 
-  const mcpDynamicPerTurn =
-    activeRatio *
-    enabledServers.reduce((acc, s) => acc + s.avgMcpResultTokensPerTurn, 0);
-  // When a CLI skill is invoked, its SKILL.md body (~850 tokens) loads once into active turns alongside compact stdout.
-  const cliSkillBodyLoad = enabledServers.length > 0 ? 850 : 0;
-  const cliDynamicPerTurn =
-    activeRatio *
-    (cliSkillBodyLoad +
-      enabledServers.reduce((acc, s) => acc + s.avgCliOutputTokensPerTurn, 0));
+  // One tool per active turn, with a uniform mix across selected categories.
+  const count = enabledServers.length;
+  const mcpDynamicPerTurn = count === 0 ? 0 : activeRatio *
+    enabledServers.reduce((acc, s) => acc + s.avgMcpResultTokensPerTurn, 0) / count;
+  const cliDynamicPerTurn = count === 0 ? 0 : activeRatio *
+    (850 + enabledServers.reduce((acc, s) => acc + s.avgCliOutputTokensPerTurn, 0) / count);
 
   const mcpTokensPerTurn = mcpFixedSchemaTokensPerTurn + mcpDynamicPerTurn;
   const cliTokensPerTurn = cliFixedFrontmatterTokensPerTurn + cliDynamicPerTurn;
 
   const mcpMonthlyTokensM = (turns * mcpTokensPerTurn) / 1_000_000;
   const cliMonthlyTokensM = (turns * cliTokensPerTurn) / 1_000_000;
-  const savedMonthlyTokensM = Math.max(0, mcpMonthlyTokensM - cliMonthlyTokensM);
-  const reductionMultiple =
-    cliMonthlyTokensM > 0 ? mcpMonthlyTokensM / cliMonthlyTokensM : 1;
-
   const mcpMonthlyUsd = mcpMonthlyTokensM * blendedInputPerM;
   const cliMonthlyUsd = cliMonthlyTokensM * blendedInputPerM;
-  const savedMonthlyUsd = Math.max(0, mcpMonthlyUsd - cliMonthlyUsd);
+  const differenceUsd = mcpMonthlyUsd - cliMonthlyUsd;
   const contextPctOf200kWindow = (mcpFixedSchemaTokensPerTurn / 200_000) * 100;
 
   return {
@@ -295,11 +288,9 @@ export function computeMcpVsCliEstimate(input: McpEstimatorInput): McpEstimatorR
     contextPctOf200kWindow,
     mcpMonthlyTokensM,
     cliMonthlyTokensM,
-    savedMonthlyTokensM,
-    reductionMultiple,
     mcpMonthlyUsd,
     cliMonthlyUsd,
-    savedMonthlyUsd,
+    differenceUsd,
   };
 }
 
@@ -312,7 +303,7 @@ export interface AgentsMdPreset {
 export const AGENTS_MD_PRESETS: readonly AgentsMdPreset[] = [
   {
     id: "lean-portable",
-    label: "Lean portable AGENTS.md (~180 tok)",
+    label: "Short AGENTS.md",
     content: `# AGENTS.md
 
 ## Architecture boundaries
@@ -331,7 +322,7 @@ export const AGENTS_MD_PRESETS: readonly AgentsMdPreset[] = [
   },
   {
     id: "bloated-monolith",
-    label: "Bloated kitchen-sink CLAUDE.md (~1,150 tok)",
+    label: "Long CLAUDE.md with a local path",
     content: `# CLAUDE.md - Project Rules (Only for Claude)
 
 Always read this entire file carefully on every turn before answering any prompt.
@@ -372,7 +363,7 @@ Never use arbitrary hex codes anywhere in stylesheets. Primary buttons must have
 ## Historical Migration Notes (2024-2025)
 - Legacy v0 endpoints under /api/legacy/* were deprecated after the multi-tenant org migration and should not be copied into new controllers.
 - Old Redux slices under client/legacy-store/ are frozen while screens move to server queries and local URL state.
-- The legacy PDF worker still expects ISO-8601 UTC timestamps without fractional microseconds.
+- The legacy PDF worker expects ISO-8601 UTC timestamps without fractional microseconds.
 
 ## General Coding Guidelines
 Always write clean, thoughtful, maintainable, well-documented code and never break existing production workflows. Think step by step before modifying shared modules, keep functions cohesive, handle edge cases gracefully, and make sure all tests pass before finishing your work.`,
@@ -397,7 +388,6 @@ export interface AgentsMdAuditInput {
 export interface AgentsMdAuditResult {
   readonly codeBlockCount: number;
   readonly budgetTier: "lean" | "moderate" | "heavy";
-  readonly extractableSkillTokens: number;
   readonly monthlyTokensM: number;
   readonly lineCount: number;
   readonly monthlyUncachedUsd: number;
@@ -447,34 +437,15 @@ export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditRes
   const monthlyTokensM = (totalTurns * estimatedTokens) / 1_000_000;
   const monthlyCachedUsd = monthlyTokensM * blendedPerM;
   const monthlyUncachedUsd = monthlyTokensM * model.freshInputPerM;
-  const extractableSkillTokens =
-    estimatedTokens > 600 ? Math.round((estimatedTokens - 450) * 0.75) : 0;
-
   const findings: AgentsMdFinding[] = [];
-
-  if (budgetTier === "lean") {
-    findings.push({
-      id: "token-budget",
-      severity: "ok",
-      title: `Lean always-on footprint (${estimatedTokens.toLocaleString("en-US")} tokens/turn)`,
-      detail:
-        "Stays well below 800 tokens so every turn preserves room for source files, diffs, and test logs.",
-    });
-  } else if (budgetTier === "moderate") {
-    findings.push({
-      id: "token-budget",
-      severity: "warn",
-      title: `Moderate root preamble (${estimatedTokens.toLocaleString("en-US")} tokens/turn)`,
-      detail: `Move rare deployment, schema, or UI playbooks into progressive SKILL.md files to save ~${extractableSkillTokens.toLocaleString("en-US")} tokens on unrelated turns.`,
-    });
-  } else {
-    findings.push({
-      id: "token-budget",
-      severity: "action",
-      title: `Heavy root instruction tax (${estimatedTokens.toLocaleString("en-US")} tokens/turn)`,
-      detail: `Root instructions load on every turn and every subagent fork. Extract domain runbooks into SKILL.md files to cut ~${extractableSkillTokens.toLocaleString("en-US")} tokens/turn.`,
-    });
-  }
+  findings.push({
+    id: "token-budget",
+    severity: budgetTier === "lean" ? "ok" : "warn",
+    title: `About ${estimatedTokens.toLocaleString("en-US")} tokens in this draft`,
+    detail: budgetTier === "lean"
+      ? "Check one fresh session. Can the agent find the test command and the directory it runs in?"
+      : "Try moving one occasional procedure into a skill. Compare the two drafts and test whether the agent can find the procedure when it needs it.",
+  });
 
   const hasExecCommands =
     /`(npm|pnpm|yarn|bun|cargo|pytest|python3|go|make|just|gradle|bazel)\s+[^`]+`/.test(
@@ -486,7 +457,7 @@ export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditRes
       severity: "ok",
       title: "Executable verification commands detected",
       detail:
-        "Concrete build and test commands let Claude Code, Codex, and Antigravity self-verify before opening a PR.",
+        "Run the detected command yourself in the intended directory. This check recognizes patterns in the text. It does not run the command.",
     });
   } else {
     findings.push({
@@ -517,9 +488,9 @@ export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditRes
     findings.push({
       id: "hygiene",
       severity: "ok",
-      title: "Portable paths and clean secret scan",
+      title: "No matching private path or key pattern",
       detail:
-        "No machine-specific home paths or credential prefixes detected.",
+        "This check covers a few common patterns. Check the content separately before sharing it.",
     });
   }
 
@@ -530,17 +501,17 @@ export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditRes
     findings.push({
       id: "portability",
       severity: "warn",
-      title: "Single-vendor instruction file risks cross-harness drift",
+      title: "Check how the client loads this file",
       detail:
-        "Keep canonical rules in AGENTS.md (read natively by Codex CLI and Antigravity) and point CLAUDE.md at @AGENTS.md so parallel agents share one contract.",
+        "Codex and Antigravity can read AGENTS.md. Claude Code can also load it directly under supported settings. Check /memory before adding an import.",
     });
   } else {
     findings.push({
       id: "portability",
       severity: "ok",
-      title: "Cross-harness AGENTS.md compatible",
+      title: "Check the file in each client",
       detail:
-        "Works uniformly across Codex CLI, Antigravity, and Claude Code (via @AGENTS.md import or symlink).",
+        "The text contains no matching client-specific markers. Ask a new session for the test command and confirm it found the right file.",
     });
   }
 
@@ -555,179 +526,63 @@ export function auditAgentsMarkdown(input: AgentsMdAuditInput): AgentsMdAuditRes
     monthlyTokensM,
     monthlyCachedUsd,
     monthlyUncachedUsd,
-    extractableSkillTokens,
     findings,
   };
 }
 
-export interface SubscriptionPoolPortfolio {
-  readonly monthlyFeeUsd: number;
-  readonly monthlyApiCeilingUsd: number;
-  readonly fiveHourBurstTurns: number;
-  readonly summary: string;
-  readonly seatCount: number;
-  readonly harnesses: string;
-  readonly vendorCount: 1 | 2 | 3;
+// Names select a set of clients. No provider has a fixed conversion from quota to turns.
+interface PlanExample {
   readonly id: string;
   readonly label: string;
-  readonly resetClaimSeats: number;
+  readonly clients: readonly string[];
+  readonly exampleFeeUsd: number;
 }
 
-export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly SubscriptionPoolPortfolio[] = [
-  {
-    id: "claude-pro-20",
-    label: "Claude Pro ($20)",
-    monthlyFeeUsd: 20,
-    seatCount: 1,
-    vendorCount: 1,
-    harnesses: "Claude Code",
-    fiveHourBurstTurns: 45,
-    monthlyApiCeilingUsd: 260,
-    resetClaimSeats: 0,
-    summary: "Example for one developer working in a single pane.",
-  },
-  {
-    id: "claude-max-100",
-    label: "Claude Max ($100)",
-    monthlyFeeUsd: 100,
-    seatCount: 1,
-    vendorCount: 1,
-    harnesses: "Claude Code",
-    fiveHourBurstTurns: 210,
-    monthlyApiCeilingUsd: 1_230,
-    resetClaimSeats: 1,
-    summary: "One subscription shared across the panes you open.",
-  },
-  {
-    id: "claude-max-200",
-    label: "Claude Ultra ($200)",
-    monthlyFeeUsd: 200,
-    seatCount: 1,
-    vendorCount: 1,
-    harnesses: "Claude Code",
-    fiveHourBurstTurns: 780,
-    monthlyApiCeilingUsd: 4_800,
-    resetClaimSeats: 1,
-    summary: "One subscription with a larger assumed allowance.",
-  },
-  {
-    id: "chatgpt-pro-200",
-    label: "ChatGPT Pro 200 ($200)",
-    monthlyFeeUsd: 200,
-    seatCount: 1,
-    vendorCount: 1,
-    harnesses: "Codex CLI",
-    fiveHourBurstTurns: 820,
-    monthlyApiCeilingUsd: 4_010,
-    resetClaimSeats: 0,
-    summary: "A Codex session uses the subscription you sign in with.",
-  },
-  {
-    id: "dual-max-100-pool",
-    label: "Two Claude Max subscriptions ($200)",
-    monthlyFeeUsd: 200,
-    seatCount: 2,
-    vendorCount: 1,
-    harnesses: "Claude Code (two subscriptions)",
-    fiveHourBurstTurns: 420,
-    monthlyApiCeilingUsd: 2_460,
-    resetClaimSeats: 2,
-    summary: "This case assumes two separate subscriptions with unused capacity.",
-  },
-  {
-    id: "dual-200-cross-vendor",
-    label: "Claude Ultra + ChatGPT Pro ($400)",
-    monthlyFeeUsd: 400,
-    seatCount: 2,
-    vendorCount: 2,
-    harnesses: "Claude Code + Codex CLI",
-    fiveHourBurstTurns: 1_600,
-    monthlyApiCeilingUsd: 8_810,
-    resetClaimSeats: 1,
-    summary: "The work has to be suitable for both clients to use the combined capacity.",
-  },
-  {
-    id: "tri-vendor-flagship",
-    label: "Claude Ultra + ChatGPT Pro + AI Ultra ($650)",
-    monthlyFeeUsd: 650,
-    seatCount: 3,
-    vendorCount: 3,
-    harnesses: "Claude Code + Codex CLI + Antigravity",
-    fiveHourBurstTurns: 2_450,
-    monthlyApiCeilingUsd: 15_760,
-    resetClaimSeats: 1,
-    summary: "Each provider has separate limits. Check the model you need before dispatch.",
-  },
+export const SUBSCRIPTION_POOL_PORTFOLIOS: readonly PlanExample[] = [
+  { id: "claude-pro-20", label: "Claude Pro", clients: ["Claude Code"], exampleFeeUsd: 20 },
+  { id: "claude-max-100", label: "Claude Max", clients: ["Claude Code"], exampleFeeUsd: 100 },
+  { id: "claude-max-200", label: "Claude Ultra", clients: ["Claude Code"], exampleFeeUsd: 200 },
+  { id: "chatgpt-pro-200", label: "ChatGPT Pro 200", clients: ["Codex"], exampleFeeUsd: 200 },
+  { id: "dual-max-100-pool", label: "Two Claude Max subscriptions", clients: ["Claude Code A", "Claude Code B"], exampleFeeUsd: 200 },
+  { id: "dual-200-cross-vendor", label: "Claude Ultra + ChatGPT Pro 200", clients: ["Claude Code", "Codex"], exampleFeeUsd: 400 },
+  { id: "tri-vendor-flagship", label: "Claude Ultra + ChatGPT Pro + AI Ultra", clients: ["Claude Code", "Codex", "Antigravity"], exampleFeeUsd: 600 },
 ];
 
 export interface SubscriptionPoolInput {
   readonly activeHoursPerDay: number;
   readonly turnsPerPaneHour: number;
-  readonly claimBankedResets: boolean;
-  readonly portfolioId: string;
   readonly parallelPanes: number;
+  readonly availableTurns: readonly number[];
+  readonly extraTurns: number;
+  readonly monthlyFeeUsd: number;
+  readonly centsPerTurn: number;
+  readonly daysPerMonth: number;
 }
 
-export interface SubscriptionPoolEstimate {
-  readonly peakFiveHourTurnDemand: number;
-  readonly realizedSubsidyMultiple: number;
-  readonly monthlyTurnDemand: number;
-  readonly portfolio: SubscriptionPoolPortfolio;
-  readonly estimatedMonthlyApiDemandUsd: number;
-  readonly fiveHourCoveragePct: number;
-  readonly effectiveMonthlyCeilingUsd: number;
-  readonly resilienceLabel: string;
-  readonly fitsFiveHourBurst: boolean;
-  readonly effectiveFiveHourCapacity: number;
-}
+const positive = (value: number) => Number.isFinite(value) ? Math.max(0, value) : 0;
+const whole = (value: number) => Math.floor(positive(value));
 
-export function computeSubscriptionPoolEstimate(
-  input: SubscriptionPoolInput,
-): SubscriptionPoolEstimate {
-  const portfolio =
-    SUBSCRIPTION_POOL_PORTFOLIOS.find((p) => p.id === input.portfolioId) ??
-    SUBSCRIPTION_POOL_PORTFOLIOS[2]!;
-  const panes = Math.max(1, Math.min(12, Math.round(input.parallelPanes)));
-  const hours = Math.max(1, Math.min(16, Math.round(input.activeHoursPerDay)));
-  const turnsPerHour = Math.max(5, Math.min(60, Math.round(input.turnsPerPaneHour)));
-
-  const burstWindowHours = Math.min(5, hours);
-  const peakFiveHourTurnDemand = panes * burstWindowHours * turnsPerHour;
-  const monthlyTurnDemand = panes * hours * turnsPerHour * 22;
-
-  const resetTurnBonus = input.claimBankedResets ? portfolio.resetClaimSeats * 140 : 0;
-  const resetUsdBonus = input.claimBankedResets ? portfolio.resetClaimSeats * 310 : 0;
-
-  const effectiveFiveHourCapacity = portfolio.fiveHourBurstTurns + resetTurnBonus;
-  const fiveHourCoveragePct = Math.round(
-    (effectiveFiveHourCapacity / Math.max(1, peakFiveHourTurnDemand)) * 100,
-  );
-  const estimatedMonthlyApiDemandUsd = monthlyTurnDemand * 0.24;
-  const effectiveMonthlyCeilingUsd = portfolio.monthlyApiCeilingUsd + resetUsdBonus;
-  const realizedSubsidyMultiple =
-    Math.min(estimatedMonthlyApiDemandUsd, effectiveMonthlyCeilingUsd) /
-    Math.max(1, portfolio.monthlyFeeUsd);
-
-  const resilienceLabel =
-    portfolio.vendorCount === 1
-      ? portfolio.seatCount > 1
-        ? "Several subscriptions with one provider"
-        : "One subscription with one provider"
-      : portfolio.vendorCount === 2
-        ? "Two providers"
-        : "Three providers";
-
+export function computeSubscriptionPoolEstimate(input: SubscriptionPoolInput) {
+  const panes = Math.max(1, whole(input.parallelPanes));
+  const hours = Math.max(1, Math.min(24, whole(input.activeHoursPerDay)));
+  const turnsPerHour = Math.max(1, whole(input.turnsPerPaneHour));
+  const days = Math.max(1, Math.min(31, whole(input.daysPerMonth)));
+  const peakTurns = panes * Math.min(5, hours) * turnsPerHour;
+  const monthlyTurns = panes * hours * turnsPerHour * days;
+  const suppliedTurns = input.availableTurns.reduce((sum, n) => sum + whole(n), 0) + whole(input.extraTurns);
+  const shortfall = Math.max(0, peakTurns - suppliedTurns);
+  const apiValueUsd = monthlyTurns * positive(input.centsPerTurn) / 100;
+  const fee = positive(input.monthlyFeeUsd);
   return {
-    portfolio,
-    peakFiveHourTurnDemand,
-    monthlyTurnDemand,
-    effectiveFiveHourCapacity,
-    fiveHourCoveragePct,
-    estimatedMonthlyApiDemandUsd,
-    effectiveMonthlyCeilingUsd,
-    realizedSubsidyMultiple,
-    resilienceLabel,
-    fitsFiveHourBurst: effectiveFiveHourCapacity >= peakFiveHourTurnDemand,
+    peakTurns,
+    monthlyTurns,
+    suppliedTurns,
+    shortfall,
+    spare: Math.max(0, suppliedTurns - peakTurns),
+    // Keep a shortfall of one visible even when a rounded percentage would read 100%.
+    coveragePct: Math.floor(Math.min(peakTurns, suppliedTurns) * 100 / peakTurns),
+    apiValueUsd,
+    valuePerFee: fee > 0 ? apiValueUsd / fee : null,
   };
 }
 
@@ -740,54 +595,34 @@ export interface SandboxCapabilityOption {
 
 export const SANDBOX_CAPABILITIES: readonly SandboxCapabilityOption[] = [
   {
-    id: "run-tests",
-    label: "Run workspace typecheck, unit, and PBT suites",
-    detail: "Allows npm, pnpm, cargo test, and pytest inside the repository root.",
-    claudeAllowRules: [
-      "Bash(npm run *)",
-      "Bash(pnpm *)",
-      "Bash(cargo test*)",
-      "Bash(pytest*)",
-    ],
+    id: "git-local",
+    label: "Inspect the working tree",
+    detail: "Allow git status and git diff with the arguments shown. Review the repository’s Git configuration first.",
+    claudeAllowRules: ["Bash(git status --short)", "Bash(git diff --stat)"],
   },
   {
-    id: "git-local",
-    label: "Create local branches, commits, and diffs",
-    detail: "Allows local git status, diff, checkout, and commit without remote push.",
-    claudeAllowRules: [
-      "Bash(git status*)",
-      "Bash(git diff*)",
-      "Bash(git add *)",
-      "Bash(git commit *)",
-    ],
+    id: "run-tests",
+    label: "Run project tests",
+    detail: "Test scripts execute project code. Select this only for projects you trust.",
+    claudeAllowRules: ["Bash(npm test)", "Bash(cargo test)", "Bash(pytest)"],
   },
   {
     id: "loopback-server",
-    label: "Bind 127.0.0.1 loopback servers for local UI verification",
-    detail: "Permits local build servers and vlint walk visual journey runners.",
-    claudeAllowRules: ["Bash(npx --no-install vlint *)", "Bash(node scripts/*)"],
+    label: "Start the npm development server",
+    detail: "Review the dev script and its bind address. This rule can’t force the server to use loopback.",
+    claudeAllowRules: ["Bash(npm run dev)"],
   },
   {
     id: "git-push-pr",
-    label: "Push task branches and open GitHub pull requests",
-    detail: "Grants controlled git push and gh pr create or checks commands.",
-    claudeAllowRules: [
-      "Bash(git push -u origin *)",
-      "Bash(gh pr create *)",
-      "Bash(gh pr checks *)",
-    ],
+    label: "Check pull request results",
+    detail: "The gh client uses the host’s account and network. Publishing a branch or merging needs a separate decision.",
+    claudeAllowRules: ["Bash(gh pr checks)"],
   },
   {
     id: "vapor-browser",
-    label: "Drive authenticated web apps via isolated Vapor Browser",
-    detail: "Uses a dedicated WKWebView cookie store instead of personal Chrome.",
-    claudeAllowRules: ["Bash(vapor-browser *)"],
-  },
-  {
-    id: "host-secrets",
-    label: "Permit reading ~/.ssh, ~/.aws, and .env* credentials (high risk)",
-    detail: "Disables secret-path deny rules; avoid during unattended agent sessions.",
-    claudeAllowRules: [],
+    label: "Check the local browser service",
+    detail: "Allow the health command. Opening tabs and acting on a signed-in site are separate operations.",
+    claudeAllowRules: ["Bash(vapor-browser health)"],
   },
 ];
 
@@ -809,104 +644,53 @@ export interface SandboxPolicyResult {
 
 export function buildAgentSandboxPolicy(input: SandboxPolicyInput): SandboxPolicyResult {
   const enabled = new Set(input.enabledCapabilityIds);
-  const allowRules: string[] = ["Read(**)", "Edit(**)"];
-  for (const cap of SANDBOX_CAPABILITIES) {
-    if (enabled.has(cap.id)) {
-      allowRules.push(...cap.claudeAllowRules);
-    }
-  }
-
-  const denyRules: string[] = [
-    "Bash(rm -rf /*)",
-    "Bash(sudo *)",
-    "Bash(curl * | sh*)",
-    "Bash(wget * | sh*)",
+  const allowRules = SANDBOX_CAPABILITIES
+    .filter((cap) => enabled.has(cap.id))
+    .flatMap((cap) => cap.claudeAllowRules);
+  const denyRules = [
+    "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.config/gh/**)",
+    "Read(./.env)", "Read(./.env.*)", "Read(./**/.env)", "Read(./**/.env.*)",
+    "Bash(git push)", "Bash(git push *)", "Bash(gh pr merge)", "Bash(gh pr merge *)",
   ];
-  if (!enabled.has("host-secrets")) {
-    denyRules.push(
-      "Read(~/.ssh/**)",
-      "Read(~/.aws/**)",
-      "Read(~/.config/gh/**)",
-      "Read(**/.env)",
-      "Read(**/.env.*)",
-    );
-  }
-  if (!enabled.has("git-push-pr")) {
-    denyRules.push("Bash(git push*)", "Bash(gh pr merge*)");
-  }
+  const runsCode = enabled.has("run-tests") || enabled.has("loopback-server");
+  const riskTier = input.unattendedMission
+    ? "elevated"
+    : runsCode || enabled.has("git-push-pr") ? "moderate" : "low";
 
-  const exposesSecrets = enabled.has("host-secrets");
-  const missingWorktreeOnMission = input.unattendedMission && !input.useGitWorktree;
-  const riskTier: "low" | "moderate" | "elevated" =
-    exposesSecrets || missingWorktreeOnMission
-      ? "elevated"
-      : enabled.has("git-push-pr")
-        ? "moderate"
-        : "low";
-
-  const claudeSettingsJson = JSON.stringify(
-    {
-      permissions: {
-        allow: allowRules,
-        deny: denyRules,
-      },
-    },
-    null,
-    2,
-  );
-
-  const codexSandboxFlag =
-    enabled.size === 0 ? "read-only" : "workspace-write";
+  const claudeSettingsJson = JSON.stringify({
+    permissions: { defaultMode: "default", allow: allowRules, deny: denyRules },
+  }, null, 2);
+  const codexSandboxFlag = runsCode ? "workspace-write" : "read-only";
   const codexApprovalFlag = input.unattendedMission ? "never" : "on-request";
-  const codexCommand = `vapor codex --sandbox ${codexSandboxFlag} \\\n  --ask-for-approval ${codexApprovalFlag}`;
-
-  const worktreeLines: string[] = [];
-  if (input.useGitWorktree) {
-    worktreeLines.push(
-      "git worktree add ../repo-agent-task \\",
-      "  -b feat/agent-task origin/main",
-      "cd ../repo-agent-task",
-    );
-  }
-  worktreeLines.push("vapor claude");
-  if (enabled.has("vapor-browser")) {
-    worktreeLines.push(
-      "vapor-browser open https://staging.example.com \\",
-      "  --profile staging",
-    );
-  }
-  const worktreeSnippet = worktreeLines.join("\n");
-
+  const codexCommand = `vapor codex --no-auto-approve --approvals off --sandbox ${codexSandboxFlag} --ask-for-approval ${codexApprovalFlag}`;
+  const worktreeSnippet = input.useGitWorktree
+    ? "git worktree add -b feat/agent-task ../repo-agent-task HEAD && cd ../repo-agent-task"
+    : "git status --short --branch";
   const findings: AgentsMdFinding[] = [
     {
       id: "skip-permissions-replacement",
-      severity: exposesSecrets ? "action" : "ok",
-      title: exposesSecrets
-        ? "Host credential paths exposed to tool reads"
-        : "Scoped settings.json replaces bare dangerously-skip-permissions",
-      detail: exposesSecrets
-        ? "Turn off ~/.ssh, ~/.aws, and .env access before running unattended prompts against external web content or third-party packages."
-        : `Grants ${allowRules.length} explicit workspace capabilities while enforcing ${denyRules.length} hard deny rules on credentials and destructive shell pipes.`,
+      severity: "warn",
+      title: "Review the effective Claude Code rules",
+      detail: "Merge these entries into your settings. Read restrictions cover file tools. A shell script can access other paths with the permissions of its process. Keep secrets out of the environment.",
     },
     {
       id: "worktree-isolation",
-      severity: input.useGitWorktree ? "ok" : missingWorktreeOnMission ? "action" : "warn",
-      title: input.useGitWorktree
-        ? "Isolated git worktree protects uncommitted main-tree edits"
-        : "Shared working tree risks branch and index collisions",
+      severity: input.useGitWorktree ? "ok" : "warn",
+      title: input.useGitWorktree ? "Separate checkout" : "Shared checkout",
       detail: input.useGitWorktree
-        ? "Each agent runs inside its own checkout directory so builds, git resets, and test artifacts stay isolated."
-        : "Run git worktree add before launching unattended Missions or parallel panes.",
+        ? "Check that the new branch opened and the intended settings are present. A worktree shares host permissions and Git history."
+        : "Check for another writer and save unfinished work before you start.",
     },
     {
-      id: "browser-isolation",
-      severity: "ok",
-      title: enabled.has("vapor-browser")
-        ? "Dedicated Vapor Browser WKWebView cookie boundary active"
-        : "No ambient browser cookie access granted",
-      detail: enabled.has("vapor-browser")
-        ? "Keeps staging or SaaS sessions in a named profile separate from personal Chrome and password autofill."
-        : "Enable the Vapor Browser capability when an agent needs authenticated UI verification or human 2FA handoff.",
+      id: "codex-approvals",
+      severity: input.unattendedMission || runsCode ? "warn" : "ok",
+      title: `Codex starts with ${codexSandboxFlag}`,
+      detail: (runsCode
+        ? "Tests and development servers often need to write build output. This mode can also allow other writes in the workspace."
+        : "Try read-only first. Even a status command may need a cache or network connection.") +
+        (input.unattendedMission
+          ? " With approvals set to never, a command that needs more access can fail."
+          : " With on-request, Codex can ask to go beyond its sandbox."),
     },
   ];
 
@@ -923,119 +707,57 @@ export function buildAgentSandboxPolicy(input: SandboxPolicyInput): SandboxPolic
 
 export type HarnessId = "claude" | "codex" | "agy";
 
-export interface RoutingTaskLane {
+interface DispatchRule {
   readonly id: string;
-  readonly label: string;
-  readonly defaultPrimary: HarnessId;
-  readonly taskSharePct: number;
-  readonly defaultFallback: HarnessId;
+  readonly tag: string;
+  readonly window: string;
+  readonly provider: HarnessId;
 }
 
-export const ROUTING_TASK_LANES: readonly RoutingTaskLane[] = [
-  {
-    id: "planning",
-    label: "Architecture & long-context planning",
-    taskSharePct: 20,
-    defaultPrimary: "claude",
-    defaultFallback: "agy",
-  },
-  {
-    id: "implementation",
-    label: "Multi-file implementation & refactors",
-    taskSharePct: 45,
-    defaultPrimary: "codex",
-    defaultFallback: "claude",
-  },
-  {
-    id: "review",
-    label: "Adversarial PR & security review",
-    taskSharePct: 20,
-    defaultPrimary: "claude",
-    defaultFallback: "codex",
-  },
-  {
-    id: "browser_ui",
-    label: "UI journeys & browser verification",
-    taskSharePct: 15,
-    defaultPrimary: "agy",
-    defaultFallback: "claude",
-  },
+// Keep the literal prompt matchers and their order identical in the file and
+// preview. Vapor 0.7.24 matches any ASCII-case-insensitive substring, in file
+// order. See vapor-core/src/routing_config.rs, RoutingRule::matches.
+export const DISPATCH_RULES: readonly DispatchRule[] = [
+  { id: "planning", tag: "[plan]", window: "plan", provider: "claude" },
+  { id: "implementation", tag: "[implement]", window: "code", provider: "codex" },
+  { id: "review", tag: "[review]", window: "review", provider: "claude" },
+  { id: "browser_ui", tag: "[browser]", window: "browser", provider: "agy" },
 ];
 
-export interface LaneAssignment {
-  readonly primary: HarnessId;
-  readonly fallback: HarnessId;
+export const DISPATCH_EXAMPLE = "[review] Check the CSV import for duplicate keys";
+
+interface RoutingSimInput {
+  readonly assignments: Readonly<Record<string, HarnessId>>;
+  readonly defaultProvider: HarnessId;
+  readonly maxPanes: number;
+  readonly prompt: string;
 }
 
-export interface RoutingSimInput {
-  readonly assignments: Readonly<Record<string, LaneAssignment>>;
-  readonly rotateAtQuotaPct: number;
-  readonly enforceCrossVendorReview: boolean;
-}
-
-export interface RoutingSimResult {
-  readonly shareByHarness: Readonly<Record<HarnessId, number>>;
-  readonly activeVendorCount: number;
-  readonly routingToml: string;
-  readonly crossVendorReviewActive: boolean;
-}
-
-export function simulateRoutingConfig(input: RoutingSimInput): RoutingSimResult {
-  const shares: Record<HarnessId, number> = { claude: 0, codex: 0, agy: 0 };
-  const activeVendors = new Set<HarnessId>();
-
-  for (const lane of ROUTING_TASK_LANES) {
-    const picked = input.assignments[lane.id] ?? {
-      primary: lane.defaultPrimary,
-      fallback: lane.defaultFallback,
-    };
-    shares[picked.primary] += lane.taskSharePct;
-    activeVendors.add(picked.primary);
-    activeVendors.add(picked.fallback);
-  }
-
-  const implPrimary =
-    input.assignments.implementation?.primary ??
-    ROUTING_TASK_LANES[1]!.defaultPrimary;
-  const reviewPrimary =
-    input.assignments.review?.primary ?? ROUTING_TASK_LANES[2]!.defaultPrimary;
-  const crossVendorReviewActive =
-    input.enforceCrossVendorReview || implPrimary !== reviewPrimary;
-
-  const rotatePct = Math.max(60, Math.min(98, Math.round(input.rotateAtQuotaPct)));
-
-  const tomlLines: string[] = [
-    "# ~/.config/vapor/routing.toml",
-    "# Native CLI routing over official OAuth logins",
-    "",
-    "[pool]",
-    `rotate_at_five_hour_pct = ${rotatePct}`,
-    "claim_banked_resets = true",
-    "in_place_pane_handoff = true",
-    "",
-    "[review]",
-    `require_distinct_vendor = ${input.enforceCrossVendorReview ? "true" : "false"}`,
-    "",
-  ];
-
-  for (const lane of ROUTING_TASK_LANES) {
-    const picked = input.assignments[lane.id] ?? {
-      primary: lane.defaultPrimary,
-      fallback: lane.defaultFallback,
-    };
-    tomlLines.push(
-      `[routes.${lane.id}]`,
-      `primary = "${picked.primary}"`,
-      `fallback = "${picked.fallback}"`,
+export function simulateRoutingConfig(input: RoutingSimInput) {
+  const rules = DISPATCH_RULES.map((rule) => ({
+    ...rule,
+    provider: input.assignments[rule.id] ?? rule.provider,
+  }));
+  const prompt = input.prompt.replace(/[A-Z]/g, (c) => c.toLowerCase());
+  const match = rules.find((rule) => prompt.includes(rule.tag));
+  // The CLI accepts "agy" but the routing.toml parser expects "antigravity".
+  const name = (id: HarnessId) => id === "agy" ? "antigravity" : id;
+  const routingToml = [
+    `max_panes_per_window = ${Math.max(1, Math.min(4, whole(input.maxPanes)))}`,
+    `default_provider = "${name(input.defaultProvider)}"`,
+    ...rules.flatMap((rule) => [
       "",
-    );
-  }
-
+      "[[rules]]",
+      `prompt_contains = ["${rule.tag}"]`,
+      `set_window = "${rule.window}"`,
+      `set_provider = "${name(rule.provider)}"`,
+    ]),
+  ].join("\n");
   return {
-    shareByHarness: shares,
-    activeVendorCount: activeVendors.size,
-    crossVendorReviewActive,
-    routingToml: tomlLines.join("\n").trimEnd(),
+    routingToml,
+    tag: match?.tag ?? null,
+    window: match?.window ?? null,
+    provider: match?.provider ?? input.defaultProvider,
   };
 }
 
@@ -1067,6 +789,7 @@ export function buildWorkstationBootstrap(
 
   const lines: string[] = [
     `# Fresh host: ${input.platform}`,
+    "# Run these commands in order. Stop if a step fails.",
     "mkdir -p ~/.local/bin",
     'export PATH="$HOME/.local/bin:$PATH"',
     "",
@@ -1074,65 +797,74 @@ export function buildWorkstationBootstrap(
 
   if (activeHarnesses.includes("claude")) {
     lines.push(
-      "# 1. Native Claude Code binary (no sudo npm)",
+      "# Install Claude Code, then sign in through the browser.",
       "curl -fsSL https://claude.ai/install.sh | bash",
+      "claude auth login",
+      "",
     );
-    if (seats > 1) {
-      const dirs = Array.from(
-        { length: seats },
-        (_, idx) => `~/.claude-seats/seat-${idx + 1}`,
-      ).join(" ");
-      lines.push(`mkdir -p ${dirs}`);
-    }
-    lines.push("");
   }
 
   if (activeHarnesses.includes("codex")) {
     lines.push(
-      "# 2. OpenAI Codex CLI",
+      "# Codex needs npm for this install method.",
       "npm install --prefix ~/.local -g @openai/codex",
+      "codex login",
+      "",
     );
-    if (seats > 1) {
-      const dirs = Array.from(
-        { length: seats },
-        (_, idx) => `~/.codex-seats/seat-${idx + 1}`,
-      ).join(" ");
-      lines.push(`mkdir -p ${dirs}`);
-    }
-    lines.push("");
   }
 
   if (activeHarnesses.includes("agy")) {
     lines.push(
-      "# 3. Use one Antigravity login per host. Signing in again replaces it.",
-      "agy --version || echo 'Install agy CLI'",
+      "# Use one Antigravity login per host. Signing in again replaces it.",
+      "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+      "agy login",
       "",
     );
   }
 
   lines.push(
-    "# 4. Install Vapor with its matching Trail companion.",
+    "# Install Vapor and the matching Trail companion.",
     INSTALL.cli,
     isMac ? "# Start the user LaunchAgent." : "# Use a Linux host with a systemd user session.",
     "vapor daemon install",
-    "# Sign in to your clients before importing their default profiles.",
+    "# Import default profiles after you finish signing in.",
     "vapor harness import",
     "vapor harness status",
   );
 
+  for (const provider of activeHarnesses) {
+    if (provider === "agy") continue;
+    const variable = provider === "claude" ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME";
+    const login = provider === "claude" ? "claude auth login" : "codex login";
+    for (let n = 2; n <= seats; n++) {
+      const dir = `~/.${provider}-seats/seat-${n}`;
+      lines.push(
+        "",
+        `# Use a fresh folder and an authorized ${provider} subscription for seat ${n}.`,
+        `mkdir -p -m 700 ${dir}`,
+        `${variable}=${dir} ${login} &&`,
+        `  vapor harness add --id ${provider}:seat-${n} --provider ${provider} --label seat-${n} --config-dir ${dir}`,
+      );
+    }
+  }
+  if (seats > 1 && activeHarnesses.some((id) => id !== "agy")) {
+    lines.push("vapor harness status");
+  }
+
   if (browserIncluded) {
     lines.push(
       "",
-      "# 5. Install Vapor Browser and start the user service.",
-      INSTALL.browser,
+      "# Install Vapor Browser without changing your agent instructions.",
+      INSTALL.browser + " -s -- --no-agent-rules",
       "vapor-browser service install",
+      "vapor-browser health",
     );
   }
 
   if (input.includeVaporTrail) {
     lines.push(
       "",
-      "# 6. Index local usage metadata with the bundled Vapor Trail.",
+      "# Index local usage metadata with the bundled Vapor Trail.",
       TRAIL_CHECK,
     );
   }
@@ -1142,6 +874,7 @@ export function buildWorkstationBootstrap(
   if (activeHarnesses.includes("codex")) {
     updateLines.push("npm install --prefix ~/.local -g @openai/codex@latest");
   }
+  if (activeHarnesses.includes("agy")) updateLines.push("agy update");
   updateLines.push("vapor update");
 
   return {
@@ -1160,10 +893,10 @@ export const THINKING_EFFORT_LEVELS: readonly {
   readonly label: string;
   readonly outputMultiplier: number;
 }[] = [
-  { id: "standard", label: "Standard (1.0x output)", outputMultiplier: 1.0 },
-  { id: "medium", label: "Medium thinking (1.8x output)", outputMultiplier: 1.8 },
-  { id: "high", label: "High extended thinking (3.2x output)", outputMultiplier: 3.2 },
-  { id: "max", label: "Max deep reasoning (5.5x output)", outputMultiplier: 5.5 },
+  { id: "standard", label: "Baseline (1× output)", outputMultiplier: 1.0 },
+  { id: "medium", label: "1.8× the output", outputMultiplier: 1.8 },
+  { id: "high", label: "3.2× the output", outputMultiplier: 3.2 },
+  { id: "max", label: "5.5× the output", outputMultiplier: 5.5 },
 ];
 
 export const COMPACTION_STRATEGIES: readonly {
@@ -1298,15 +1031,9 @@ export function simulateContextCompaction(
     input.strategy,
   );
 
-  const savingsPct =
-    unbounded.totalUsd > 0
-      ? Math.max(
-          0,
-          Math.round(
-            ((unbounded.totalUsd - chosen.totalUsd) / unbounded.totalUsd) * 100,
-          ),
-        )
-      : 0;
+  const savingsPct = unbounded.totalUsd > 0
+    ? Math.round(100 * (1 - chosen.totalUsd / unbounded.totalUsd))
+    : 0;
 
   return {
     model,
@@ -1442,20 +1169,26 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
       body = line;
     }
 
-    const { cleaned, credentialHits, pathHits } = redactSensitiveText(body);
-    redactedCredentials += credentialHits;
-    redactedPaths += pathHits;
+    const entry = redactSensitiveText(body);
+    const actor = redactSensitiveText(role);
+    const engine = redactSensitiveText(model);
+    for (const field of [entry, actor, engine]) {
+      redactedCredentials += field.credentialHits;
+      redactedPaths += field.pathHits;
+    }
     turnCount += 1;
-    const headingRole = role.charAt(0).toUpperCase() + role.slice(1);
-    const modelSuffix = model ? ` (\`${model}\`)` : "";
-    mdTurns.push(`### ${headingRole}${modelSuffix}\n\n${cleaned}`);
+    // Keep transcript text literal, including HTML, links, and Markdown fences.
+    const label = (value: string) => /^[\w.: -]{1,80}$/.test(value) ? value : "";
+    const speaker = label(actor.cleaned) || "record";
+    const name = label(engine.cleaned);
+    const heading = speaker.charAt(0).toUpperCase() + speaker.slice(1);
+    const literal = entry.cleaned.split(/\r\n?|\n/).map((line) => "    " + line).join("\n");
+    mdTurns.push(`### ${heading}${name ? " (" + name + ")" : ""}\n\n${literal}`);
   }
 
   const headerLines = [
-    "## Scrubbed Agent Session Summary",
-    "",
-    `- **Turns:** ${turnCount}\n- **Redacted:** ${redactedCredentials} cred · ${redactedPaths} path(s)\n- **Cache read / out:** ${cacheReadTokens.toLocaleString("en-US")} / ${outputTokens.toLocaleString("en-US")} tok`,
-    "",
+    "## Transcript excerpt",
+    `- Records processed · ${turnCount}\n- Patterns masked · ${redactedCredentials} credential matches and ${redactedPaths} home paths\n- Cache reads · ${cacheReadTokens.toLocaleString("en-US")} tokens\n- Output · ${outputTokens.toLocaleString("en-US")} tokens`,
     ...mdTurns,
   ];
 
@@ -1471,7 +1204,7 @@ export function scrubTranscriptToMarkdown(rawInput: string): TranscriptScrubResu
   };
 }
 
-export type AiCrawlerRole = "training" | "search" | "user-agent";
+export type AiCrawlerRole = "training" | "search" | "user-agent" | "product";
 
 export interface AiCrawlerAgentSpec {
   readonly role: AiCrawlerRole;
@@ -1480,54 +1213,63 @@ export interface AiCrawlerAgentSpec {
   readonly summary: string;
 }
 
+export const CRAWLER_SOURCES = [
+  ["Anthropic’s crawlers", "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"],
+  ["OpenAI’s crawlers", "https://developers.openai.com/api/docs/bots"],
+  ["Google-Extended", "https://developers.google.com/crawling/docs/google-extended"],
+  ["Perplexity’s crawlers", "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"],
+  ["Content Signals", "https://contentsignals.org/"],
+  ["Publish Markdown alongside HTML", "/docs/llms-txt-guide"],
+] as const;
+
 export const AI_CRAWLER_AGENTS: readonly AiCrawlerAgentSpec[] = [
   {
     userAgent: "ClaudeBot",
     vendor: "Anthropic",
     role: "training",
-    summary: "Anthropic background web crawler for foundation model training corpora.",
+    summary: "Collects material for model development.",
   },
   {
     userAgent: "Claude-SearchBot",
     vendor: "Anthropic",
     role: "search",
-    summary: "Anthropic search indexer powering citations inside Claude web search.",
+    summary: "Finds pages for Claude web search.",
   },
   {
     userAgent: "Claude-User",
     vendor: "Anthropic",
     role: "user-agent",
-    summary: "Live on-demand page fetcher triggered when a Claude user pastes or opens a URL.",
+    summary: "Fetches a page at a Claude user’s request.",
   },
   {
     userAgent: "GPTBot",
     vendor: "OpenAI",
     role: "training",
-    summary: "OpenAI background crawler for pretraining datasets (separate from ChatGPT search).",
+    summary: "Collects material for model training.",
   },
   {
     userAgent: "OAI-SearchBot",
     vendor: "OpenAI",
     role: "search",
-    summary: "OpenAI search crawler indexing pages for cited answers in ChatGPT Search.",
+    summary: "Finds pages for ChatGPT search.",
   },
   {
     userAgent: "ChatGPT-User",
     vendor: "OpenAI",
     role: "user-agent",
-    summary: "On-demand fetcher used when ChatGPT or Codex browses a live URL for a user.",
+    summary: "Fetches a page at a user’s request. OpenAI says robots.txt rules may not apply.",
   },
   {
     userAgent: "PerplexityBot",
     vendor: "Perplexity",
     role: "search",
-    summary: "Perplexity search indexer for real-time answer citations.",
+    summary: "Finds pages for Perplexity search.",
   },
   {
     userAgent: "Google-Extended",
     vendor: "Google",
-    role: "training",
-    summary: "Google opt-out token controlling Gemini pretraining without dropping Google Search rankings.",
+    role: "product",
+    summary: "Controls certain uses of crawled pages for training and grounding outside Google Search.",
   },
 ];
 
@@ -1539,6 +1281,8 @@ export interface AiCrawlerPolicyInput {
   readonly docsPaths: readonly string[];
   readonly allowTrainingBots: boolean;
   readonly allowUserFetchBots: boolean;
+  readonly allowGoogleExtended: boolean;
+  readonly allowModelInput: boolean;
   readonly privateDisallowPaths: readonly string[];
 }
 
@@ -1567,7 +1311,8 @@ export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPoli
     const allowed =
       (bot.role === "training" && input.allowTrainingBots) ||
       (bot.role === "search" && input.allowSearchBots) ||
-      (bot.role === "user-agent" && input.allowUserFetchBots);
+      (bot.role === "user-agent" && input.allowUserFetchBots) ||
+      (bot.role === "product" && input.allowGoogleExtended);
     lines.push(`User-agent: ${bot.userAgent}`);
     if (allowed) {
       allowedBotCount += 1;
@@ -1584,24 +1329,20 @@ export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPoli
 
   lines.push(`Sitemap: ${origin}/sitemap.xml`);
 
-  const contentSignalHeader = `Content-Signal: search=${input.allowSearchBots ? "yes" : "no"}, ai-input=${input.allowUserFetchBots ? "yes" : "no"}, ai-train=${input.allowTrainingBots ? "yes" : "no"}`;
+  const contentSignalHeader = `Content-Signal: search=${input.allowSearchBots ? "yes" : "no"}, ai-input=${input.allowModelInput ? "yes" : "no"}, ai-train=${input.allowTrainingBots ? "yes" : "no"}`;
 
   const docs = input.docsPaths.length > 0 ? input.docsPaths : ["/docs/getting-started.md", "/pricing.md"];
   const llmsLines: string[] = [
-    `# ${input.siteName.trim() || "Developer Documentation"}`,
+    `# ${input.siteName.trim() || "Developer documentation"}`,
     "",
-    `> ${input.siteSummary.trim() || "Machine-readable documentation and canonical Markdown twins for coding agents and AI search crawlers."}`,
+    `> ${input.siteSummary.trim() || "Use these guides to get started."}`,
     "",
-    "## Canonical Documentation",
+    "## Guides",
     "",
     ...docs.map((p) => {
       const clean = p.trim().startsWith("/") ? p.trim() : `/${p.trim()}`;
       return `- [${clean}](${origin}${clean})`;
     }),
-    "",
-    "## Full Corpus",
-    "",
-    `- [Complete Markdown corpus](${origin}/llms-full.txt): Single-file export for local coding harnesses.`,
   ];
 
   return {
@@ -1615,24 +1356,23 @@ export function buildAiCrawlerPolicy(input: AiCrawlerPolicyInput): AiCrawlerPoli
 
 export interface RobotsAuditResult {
   readonly warnings: readonly string[];
+  readonly blockedUserFetches: readonly string[];
+  readonly googleExtendedDisallowed: boolean;
   readonly blockedTrainingBots: readonly string[];
   readonly blockedSearchBots: readonly string[];
+  readonly patternedSearchBots: readonly string[];
   readonly hasSitemap: boolean;
 }
 
 export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {
   const lines = rawRobotsTxt.split(/\r?\n/).map((l) => l.split("#")[0]?.trim() ?? "");
   let currentAgents: string[] = [];
-  const rulesByAgent = new Map<string, { allowRoot: boolean; disallowRoot: boolean }>();
+  const rulesByAgent = new Map<string, { allowRoot: boolean; disallowRoot: boolean; pattern: boolean }>();
   let hasSitemap = false;
   let lastWasUa = false;
 
   for (const line of lines) {
-    if (!line) {
-      currentAgents = [];
-      lastWasUa = false;
-      continue;
-    }
+    if (!line) continue;
     const colon = line.indexOf(":");
     if (colon === -1) continue;
     const key = line.slice(0, colon).trim().toLowerCase();
@@ -1647,9 +1387,11 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
       lastWasUa = true;
       continue;
     }
+    if (key !== "allow" && key !== "disallow") continue;
     lastWasUa = false;
     for (const ua of currentAgents) {
-      const rec = rulesByAgent.get(ua) ?? { allowRoot: false, disallowRoot: false };
+      const rec = rulesByAgent.get(ua) ?? { allowRoot: false, disallowRoot: false, pattern: false };
+      if (val.includes("*") || val.endsWith("$")) rec.pattern = true;
       if (key === "disallow" && val === "/") rec.disallowRoot = true;
       if (key === "allow" && val === "/") rec.allowRoot = true;
       rulesByAgent.set(ua, rec);
@@ -1657,31 +1399,52 @@ export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResu
   }
 
   const wildcard = rulesByAgent.get("*");
+  const blockedUserFetches: string[] = [];
+  let googleExtendedDisallowed = false;
   const blockedSearchBots: string[] = [];
+  const patternedSearchBots: string[] = [];
   const blockedTrainingBots: string[] = [];
 
   for (const bot of AI_CRAWLER_AGENTS) {
     const specific = rulesByAgent.get(bot.userAgent.toLowerCase());
     const effective = specific ?? wildcard;
+    if (effective?.pattern) {
+      if (bot.role === "search") patternedSearchBots.push(bot.userAgent);
+      continue;
+    }
     const isBlocked = Boolean(effective && effective.disallowRoot && !effective.allowRoot);
     if (isBlocked) {
       if (bot.role === "training") blockedTrainingBots.push(bot.userAgent);
-      else blockedSearchBots.push(bot.userAgent);
+      else if (bot.role === "search") blockedSearchBots.push(bot.userAgent);
+      else if (bot.role === "user-agent") blockedUserFetches.push(bot.userAgent);
+      else googleExtendedDisallowed = true;
     }
   }
 
   const warnings: string[] = [];
+  if (patternedSearchBots.length) {
+    warnings.push(`The audit skips patterns such as /* and /$. Check the rules for ${patternedSearchBots.join(", ")} against the exact URL.`);
+  }
   if (blockedSearchBots.length > 0) {
     warnings.push(
-      `Search/citation crawlers blocked (${blockedSearchBots.join(", ")}). Blocking Claude-SearchBot or OAI-SearchBot removes your docs from live AI search citations.`,
+      `Search crawlers with a rule against fetching / include ${blockedSearchBots.join(", ")}. Look for an exception that covers your guide.`,
     );
   }
+  if (blockedUserFetches.length) {
+    warnings.push(`User requests have a separate rule for ${blockedUserFetches.join(", ")}. Providers handle these requests differently.`);
+  }
+  if (googleExtendedDisallowed) {
+    warnings.push("Google-Extended restricts some uses of crawled content. Google Search indexing has separate controls.");
+  }
   if (!hasSitemap) {
-    warnings.push("Missing Sitemap: directive in robots.txt.");
+    warnings.push("No sitemap URL found. You can add one to help crawlers find public pages.");
   }
 
   return {
     blockedSearchBots,
+    patternedSearchBots,
+    blockedUserFetches,
+    googleExtendedDisallowed,
     blockedTrainingBots,
     hasSitemap,
     warnings,
@@ -1699,100 +1462,23 @@ export interface ToolPageSpec extends ToolNavItem {
   readonly faqs: readonly ToolFaqItem[];
 }
 
-export interface PqcAlgorithmSpec {
-  readonly id: string;
-  readonly name: string;
-  readonly standard: string;
-  readonly family: "kem" | "signature" | "symmetric";
-  readonly publicKeyBytes: number;
-  readonly ciphertextOrSigBytes: number;
-  readonly pqSecurityLevel: string;
-  readonly hndlPriority: "P0: Act now" | "P1: Agile now" | "P2: Safe today";
-  readonly notes: string;
-}
+const hybrid = { client: 1184 + 32, server: 1088 + 32 };
+const ed = { key: 32, signature: 64 };
+const ml = { key: 1952, signature: 3309 };
 
-export const PQC_ALGORITHM_SPECS: readonly PqcAlgorithmSpec[] = [
-  {
-    id: "x25519",
-    name: "X25519 (classical baseline)",
-    standard: "RFC 7748",
-    family: "kem",
-    publicKeyBytes: 32,
-    ciphertextOrSigBytes: 32,
-    pqSecurityLevel: "Broken by Shor",
-    hndlPriority: "P0: Act now",
-    notes: "Replace with hybrid X25519MLKEM768 (TLS) or X-Wing (E2EE boxes).",
-  },
-  {
-    id: "x25519mlkem768",
-    name: "X25519MLKEM768 (TLS 1.3 hybrid)",
-    standard: "FIPS 203 + draft-ietf-tls-ecdhe-mlkem (0x11EC)",
-    family: "kem",
-    publicKeyBytes: 1216,
-    ciphertextOrSigBytes: 1120,
-    pqSecurityLevel: "NIST Level 3 (hybrid)",
-    hndlPriority: "P0: Act now",
-    notes: "ML-KEM-768 share first (1184 B EK / 1088 B CT) || X25519 (32 B); default on Cloudflare, Apple OS 26, and vapor-tls.",
-  },
-  {
-    id: "x-wing",
-    name: "X-Wing (application E2EE hybrid)",
-    standard: "FIPS 203 + X25519 + SHA3-256 combiner",
-    family: "kem",
-    publicKeyBytes: 1216,
-    ciphertextOrSigBytes: 1120,
-    pqSecurityLevel: "NIST Level 3 (hybrid)",
-    hndlPriority: "P0: Act now",
-    notes: "Native in Apple CryptoKit (macOS/iOS 26) and pure-Rust; sealed 32 B key box needs ~1,180 B (budget >= 2,048 B).",
-  },
-  {
-    id: "ed25519",
-    name: "Ed25519 (classical signature)",
-    standard: "RFC 8032",
-    family: "signature",
-    publicKeyBytes: 32,
-    ciphertextOrSigBytes: 64,
-    pqSecurityLevel: "Broken by Shor",
-    hndlPriority: "P1: Agile now",
-    notes: "No retroactive HNDL leak, but pair with ML-DSA-65 before long-lived key rings freeze.",
-  },
-  {
-    id: "ml-dsa-65",
-    name: "ML-DSA-65 (FIPS 204 signature)",
-    standard: "NIST FIPS 204",
-    family: "signature",
-    publicKeyBytes: 1952,
-    ciphertextOrSigBytes: 3309,
-    pqSecurityLevel: "NIST Level 3",
-    hndlPriority: "P1: Agile now",
-    notes: "Primary post-quantum signature standard; verify with explicit domain context.",
-  },
-  {
-    id: "hybrid-ed25519-mldsa65",
-    name: "Ed25519 + ML-DSA-65 (hybrid manifest)",
-    standard: "RFC 8032 + NIST FIPS 204",
-    family: "signature",
-    publicKeyBytes: 1984,
-    ciphertextOrSigBytes: 3373,
-    pqSecurityLevel: "NIST Level 3 (hybrid)",
-    hndlPriority: "P1: Agile now",
-    notes: "Fail-closed dual verification used by vapor-update and vapor-store.",
-  },
-  {
-    id: "aes-256-gcm",
-    name: "AES-256-GCM + HKDF-SHA-256",
-    standard: "NIST SP 800-38D / RFC 5869",
-    family: "symmetric",
-    publicKeyBytes: 32,
-    ciphertextOrSigBytes: 28,
-    pqSecurityLevel: ">=128-bit PQ (Grover)",
-    hndlPriority: "P2: Safe today",
-    notes: "Already quantum-resistant for at-rest sealing; do not rewrite.",
-  },
-];
+// These numbers describe distinct fields. TLS and X-Wing have different protocols.
+export const PQC_ALGORITHM_SPECS = [
+  { name: "X25519", standard: "RFC 7748", left: 32, right: 32, notes: "Two public keys" },
+  { name: "X25519MLKEM768", standard: "RFC 10024", left: hybrid.client, right: hybrid.server, notes: "Client and server key shares" },
+  { name: "X-Wing", standard: "CFRG draft", left: 1216, right: 1120, notes: "Encapsulation key and ciphertext" },
+  { name: "Ed25519", standard: "RFC 8032", left: ed.key, right: ed.signature, notes: "Public key and signature" },
+  { name: "ML-DSA-65", standard: "FIPS 204", left: ml.key, right: ml.signature, notes: "Public key and signature" },
+  { name: "Ed25519 and ML-DSA-65", standard: "Two independent signatures", left: ed.key + ml.key, right: ed.signature + ml.signature, notes: "Sum of keys and sum of signatures" },
+] as const;
 
 export type PqcStackProfile = "rust-rustls" | "apple-swift" | "cloudflare-web" | "multi-surface";
 export type DataHorizon = "ephemeral" | "multi-year" | "long-lived";
+export type FieldEncoding = "binary" | "base64" | "hex";
 
 export interface PqcReadinessInput {
   readonly stack: PqcStackProfile;
@@ -1801,85 +1487,50 @@ export interface PqcReadinessInput {
   readonly hasE2eeBoxes: boolean;
   readonly hasSignedUpdates: boolean;
   readonly hasPasskeys: boolean;
+  readonly boxes: number;
+  readonly encoding: FieldEncoding;
 }
 
-export interface PqcReadinessPlan {
-  readonly urgencyLabel: string;
-  readonly clientHelloBytes: number;
-  readonly tcpPacketsEstimate: number;
-  readonly recommendedBoxCapBytes: number;
-  readonly signatureOverheadBytes: number;
-  readonly actions: readonly string[];
-  readonly verifySnippet: string;
-}
-
-export function buildPqcReadinessPlan(input: PqcReadinessInput): PqcReadinessPlan {
-  const clientHelloBytes = input.hasRemoteTls ? 1580 : 0;
-  const tcpPacketsEstimate = input.hasRemoteTls ? 2 : 0;
-  const recommendedBoxCapBytes = input.hasE2eeBoxes ? 2048 : 0;
-  const signatureOverheadBytes = input.hasSignedUpdates ? 3309 : 0;
-
-  const urgencyLabel =
-    (input.hasRemoteTls || input.hasE2eeBoxes) && input.horizon !== "ephemeral"
-      ? "P0: Close HNDL key exchange now"
-      : input.hasSignedUpdates
-        ? "P1: Make signing schemas algorithm-agile now"
-        : "P2: Audit CBOM & keep 256-bit symmetric baselines";
-
+export function buildPqcReadinessPlan(input: PqcReadinessInput) {
+  const count = Number.isFinite(input.boxes) ? Math.max(1, Math.min(66, Math.trunc(input.boxes))) : 1;
+  const encoded = (size: number) => input.encoding === "hex" ? size * 2
+    : input.encoding === "base64" ? 4 * Math.ceil(size / 3) : size;
   const actions: string[] = [];
+  if (input.hasRemoteTls || input.hasE2eeBoxes) {
+    actions.push(input.horizon === "ephemeral"
+      ? "Check how long copies remain in logs and backups before assuming the data expires quickly."
+      : input.horizon === "long-lived"
+        ? "Identify the longest-lived secrets and who can migrate old readers, including offline recovery clients."
+        : "Compare the expected lifetime of the data with the time needed to update every reader.");
+  }
   if (input.hasRemoteTls) {
     if (input.stack === "rust-rustls" || input.stack === "multi-surface") {
-      actions.push(
-        "Rust TLS: rustls with ring alone negotiates classical X25519. Prepend a pure-Rust X25519MLKEM768 SupportedKxGroup (fips203) over ring, or switch to aws-lc-rs with prefer-post-quantum if static binary size budgets allow.",
-      );
+      actions.push("For Rust, check the configured key exchange groups. Test one peer that supports the hybrid group and another that offers only X25519.");
     }
     if (input.stack === "apple-swift" || input.stack === "multi-surface") {
-      actions.push(
-        "Apple URLSession / WKWebView: set tlsMinimumSupportedProtocolVersion = .TLSv13 for non-loopback endpoints so macOS 26 / iOS 26 X25519MLKEM768 cannot downgrade to TLS 1.2.",
-      );
+      actions.push("For an Apple client, record the OS version and negotiated group. A TLS 1.3 minimum leaves several groups available.");
     }
     if (input.stack === "cloudflare-web" || input.stack === "multi-surface") {
-      actions.push(
-        "Edge TLS: verify TLS 1.3 + X25519MLKEM768 key agreement on every public origin and emit Strict-Transport-Security: max-age=31536000; includeSubDomains.",
-      );
+      actions.push("For Cloudflare, check the client connection and any separate connection to an origin independently.");
     }
   }
   if (input.hasE2eeBoxes) {
-    actions.push(
-      "E2EE key boxes: size encapsulation keys for 1,216 B hybrid X-Wing (ML-KEM-768 || X25519) and set sealed box caps >= 2,048 B (hex JSON string limit >= 4,160 chars) before wire formats freeze.",
-    );
+    actions.push("The sample box uses 1,120 bytes of ciphertext, a 32-byte wrapped key, a 16-byte tag, and 12 bytes of framing. Include recovery boxes in the count. Measure the full encoded record separately.");
   }
   if (input.hasSignedUpdates) {
-    actions.push(
-      "Signed releases & packages: prefix keys and signatures by algorithm (ed25519:, mldsa65:) and enforce fail-closed hybrid verification when both families are pinned (+3,309 B per ML-DSA-65 signature).",
-    );
+    actions.push("Test readers with both keys configured. Confirm what happens when either signature is missing. Count labels and separators in the final manifest.");
   }
   if (input.hasPasskeys) {
-    actions.push(
-      "WebAuthn passkeys: persist the explicit COSE algorithm ID (-7 ES256, -8 EdDSA, future PQ COSE codes) alongside every credential so upstream FIDO2 PQC upgrades need no schema migration.",
-    );
+    actions.push("List the passkey algorithms your authenticators and service support. Credential registration and authentication have separate formats from release signing.");
   }
-  actions.push(
-    "At-rest symmetric crypto: keep AES-256-GCM, HKDF-SHA-256, HMAC-SHA-256, and SHA-256 untouched; they already hold strong post-quantum security margins.",
-  );
-
-  const verifySnippet = [
-    "# 1. Check live TLS 1.3 + X25519MLKEM768 negotiation (OpenSSL 3.5+)",
-    "openssl s_client -connect vapor.town:443 -servername vapor.town -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 \\",
-    '  | grep -E "Protocol|Peer Temp Key|Server Temp Key"',
-    "",
-    "# 2. Check HSTS header",
-    "curl -fsSI https://vapor.town/ | grep -i strict-transport-security",
-  ].join("\n");
-
+  if (!actions.length) actions.push("Select a connection, record, or credential to see what to check.");
   return {
-    urgencyLabel,
-    clientHelloBytes,
-    tcpPacketsEstimate,
-    recommendedBoxCapBytes,
-    signatureOverheadBytes,
     actions,
-    verifySnippet,
+    clientBytes: input.hasRemoteTls ? hybrid.client : 0,
+    serverBytes: input.hasRemoteTls ? hybrid.server : 0,
+    boxBytes: input.hasE2eeBoxes ? count * encoded(1120 + 32 + 16 + 12) : 0,
+    signatureBytes: input.hasSignedUpdates ? encoded(ed.signature) + encoded(ml.signature) : 0,
+    addedBytes: input.hasSignedUpdates ? encoded(ml.signature) : 0,
   };
 }
 
@@ -1914,7 +1565,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   {
     ...TOOL_NAV_ITEMS[1]!,
     eyebrow: "Context engineering · Interactive estimator",
-    lead: "Estimate the space that tool definitions take up in a request. Compare sending the selected schemas every turn with loading a short skill when you need it.",
+    lead: "How much input would the same request need with a tool server or a CLI skill? Vary the share of schemas the client sends. The starting values illustrate a workload. They are independent of any particular server or release.",
     faqs: [
       {
         question: "Do all MCP clients send every schema on every request?",
@@ -1924,24 +1575,24 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "When should I use a SKILL.md CLI skill instead of an MCP server?",
         answer:
-          "Prefer SKILL.md CLI skills for stateless or local-daemon developer tools such as git, gh, vapor-browser, database queries, and test runners. The agent carries ~60 tokens of skill metadata per turn and loads the full command reference only when the task matches. Keep MCP servers for IDE clients without shell access or remote OAuth tools that cannot run as a local CLI.",
+          "Try a CLI when your client has a shell and you can return the result in a few lines. An MCP server can be a better fit when the client discovers tools on demand or lacks shell access. Compare the same operation both ways.",
       },
       {
         question: "How do I scope MCP servers per repository in Codex CLI and Claude Code?",
         answer:
-          "Place project-specific MCP definitions in .mcp.json at the repository root for Claude Code, or inside a project-scoped .codex/config.toml under [mcp_servers.<name>] for OpenAI Codex CLI, keeping global ~/.claude.json and ~/.codex/config.toml free of unused tool schemas.",
+          "Claude Code supports a project .mcp.json. Codex can load .codex/config.toml from a trusted project. Check which servers are active and which tool definitions actually reach the model.",
       },
     ],
   },
   {
     ...TOOL_NAV_ITEMS[2]!,
     eyebrow: "Context engineering · Local browser-only auditor",
-    lead: "Estimate the size of your project instructions and find references that depend on one client or machine. The text stays in this tab.",
+    lead: "Compare the estimated size of two drafts and look for commands, local paths, and client-specific instructions. This calculation runs in your browser. Use a sample without secrets.",
     faqs: [
       {
         question: "What is the difference between CLAUDE.md and AGENTS.md?",
         answer:
-          "Claude Code reads CLAUDE.md. Codex reads AGENTS.md. Check which files each client loads before assuming a shared rule will reach both. Put a short shared rule in one place and reference it from the other file.",
+          "Check the effective project settings. Codex looks for AGENTS.md and directory overrides. Claude Code can read AGENTS.md directly or import it from CLAUDE.md. Verify loaded files in /memory.",
       },
       {
         question: "How large should a root CLAUDE.md or AGENTS.md file be?",
@@ -1951,19 +1602,29 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "Does this auditor upload my private CLAUDE.md or AGENTS.md text?",
         answer:
-          "No. Token estimation and portability checks run inside your browser tab, and the text you paste is never sent anywhere. The site's page-view counts never include it.",
+          "The auditor checks the text locally in this tab. Keep personal information and credentials out of examples, screenshots, and clipboard history.",
       },
     ],
   },
   {
     ...TOOL_NAV_ITEMS[3]!,
-    eyebrow: "Token economics · Subscription portfolio planner",
-    lead: "Compare sample workloads across several plans. These scenarios assume 22 workdays and $0.24 per turn. The fees, five-hour turn counts, and monthly spending limits are examples. Providers do not promise these turn counts.",
+    eyebrow: "Subscription planning",
+    lead: "How much of your busiest five hours could your subscriptions cover? Enter the turns you expect to use on each subscription. The starting numbers illustrate a workload. Providers measure usage in different ways.",
     faqs: [
       {
-        question: "What does five-hour coverage mean?",
+        question: "What counts as a turn?",
         answer:
-          "The planner divides the example turn allowance by your busiest five hours of work. At 100%, the example has room for that many turns. Longer prompts or a weekly cap can change the result.",
+          "Count a request and its response as one turn, including the tool calls it takes to answer. Use the same definition for demand and capacity. Compare work of similar size on the same model.",
+      },
+      {
+        question: "Where do I get an estimate for each subscription?",
+        answer:
+          "Start with a recent stretch of similar work. Look at completed turns and the change in the provider’s meter. For example, if 10 comparable turns used a quarter of a window, half a window might cover 20. Check the weekly limit too. Enter zero for a subscription you can’t use for this work.",
+      },
+      {
+        question: "How should I count a reset?",
+        answer:
+          "Only add work a reset could cover before this busy period ends. Leave the extra turns at zero if the timing or eligibility is uncertain. The calculator doesn’t request a reset or contact a provider.",
       },
       {
         question: "Will two subscriptions cover twice as much work?",
@@ -1979,51 +1640,49 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   },
   {
     ...TOOL_NAV_ITEMS[4]!,
-    eyebrow: "Security & sandboxing · Local policy generator",
-    lead: "Select the exact repository capabilities your coding agent needs and generate a scoped Claude Code .claude/settings.json policy, matched Codex CLI Seatbelt or Landlock flags, and an isolated git worktree command instead of running bare --dangerously-skip-permissions.",
+    eyebrow: "Command permissions",
+    lead: "Draft Claude Code rules for specific commands. Compare them with a Codex launch that limits filesystem writes and sets an approval policy. Review the settings in each client before starting an agent.",
     faqs: [
       {
-        question: "What does claude --dangerously-skip-permissions do and why is it risky?",
-        answer:
-          "Passing --dangerously-skip-permissions disables all interactive tool and shell approval prompts in Claude Code. Running it directly in a home directory or primary checkout exposes ~/.ssh, ~/.aws, .env files, and remote git push credentials if untrusted test output, dependencies, or web pages contain prompt-injection payloads.",
+        question: "Can I paste the same policy into both clients?",
+        answer: "Each client enforces its own settings. The checkboxes add Claude Code command rules. The Codex example uses read-only or workspace-write depending on the expected file writes. It does not import the Claude Code rules.",
       },
       {
-        question: "What is the safest alternative to --dangerously-skip-permissions for autonomous coding?",
-        answer:
-          "Combine three boundaries: run each task in an isolated git worktree, check in a scoped .claude/settings.json with explicit Bash allow prefixes plus hard Read deny rules on ~/.ssh, ~/.aws, and .env*, and pair Codex CLI with OS-enforced --sandbox workspace-write (macOS Seatbelt and Linux Landlock).",
+        question: "Does a deny rule keep a credential out of every process?",
+        answer: "No. A file rule applies to the matching tool. A test runner, plugin, or shell can have other access. For unfamiliar projects use a disposable environment without valuable credentials.",
       },
       {
-        question: "How do I isolate authenticated browser sessions from prompt injection?",
-        answer:
-          "Never attach remote debugging or automation extensions to your personal Default Chrome profile. Use Vapor Browser named profiles (--profile staging) so cookies live in a dedicated macOS WKWebsiteDataStore, and handle logins or 2FA manually via vapor-browser show --wait.",
+        question: "How should I test a new policy?",
+        answer: "Start with a trusted sample checkout and a supervised session. Check the active settings, run one intended command, then inspect the output. If the command fails, identify the operation that was refused before broadening the policy.",
       },
     ],
   },
   {
     ...TOOL_NAV_ITEMS[5]!,
-    eyebrow: "Multi-agent routing · Interactive routing.toml builder",
-    lead: "Choose which client to use for planning, implementation, and review. Inspect the routing configuration and commands before applying them to your project.",
+    eyebrow: "Rex dispatch",
+    lead: "Try a prompt and see which client and Rex window the first matching rule selects. Change a provider, then copy the corresponding routing.toml. The preview runs in this browser.",
     faqs: [
       {
-        question: "How is Vapor routing different from claude-code-router, LiteLLM, or OpenRouter?",
-        answer:
-          "Vapor chooses an eligible subscription for a local coding client. An API gateway works with model requests. Check which credentials, billing model, and tool interface your workflow needs.",
+        question: "Does a rule apply to a session I open with vapor codex?",
+        answer: "These rules apply to vapor dispatch. Starting a client directly in your terminal skips Rex placement. A rule can replace even an explicit provider on a dispatch.",
       },
       {
-        question: "Why assign implementation and PR review to different coding agent vendors?",
-        answer:
-          "Models from the same family share blind spots on edge cases they authored. Routing implementation to Codex CLI and adversarial diff review to Claude Code (or vice versa) catches state-machine and boundary regressions before CI runs.",
+        question: "Why did my review prompt go to the planning window?",
+        answer: "Vapor tests rules in file order. If a prompt contains both [review] and [plan], the planning rule in this file wins, even when [review] appears first in the sentence. Put the higher priority rule first or use a single tag.",
       },
       {
-        question: "Where does routing.toml live on macOS and Linux?",
-        answer:
-          "Place your global policy at ~/.config/vapor/routing.toml (with optional per-repository overrides in .vapor/routing.toml). Both Vapor.app on macOS and the vapor CLI on macOS and Linux read the same file.",
+        question: "What if my host ignores the file?",
+        answer: "The daemon reads ~/.config/vapor/routing.toml on the host. Check the rule count with GET /v1/routing. An invalid policy falls back to defaults with a warning. A route_dispatch plugin can also change the result.",
+      },
+      {
+        question: "Can I switch plans at 90% usage or require an independent reviewer here?",
+        answer: "This file controls dispatch placement. Subscription selection and quota handoffs follow separate rules. Enforce required reviews in your repository settings.",
       },
     ],
   },
   {
     ...TOOL_NAV_ITEMS[6]!,
-    eyebrow: "Setup & operations · Interactive workstation bootstrapper",
+    eyebrow: "Client setup",
     lead: "Generate setup commands for a fresh Mac or a Linux host with a systemd user session. Choose your clients and plan separate sign-ins. Review each step before running it.",
     faqs: [
       {
@@ -2045,7 +1704,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   },
   {
     ...TOOL_NAV_ITEMS[7]!,
-    eyebrow: "Context engineering · Cliff & thinking simulator",
+    eyebrow: "Context size and price tiers",
     lead: "Model how instructions, tool schemas, and file reads change the size of a request. Compare a growing conversation with periodic summaries. The estimate covers the main conversation only.",
     faqs: [
       {
@@ -2067,89 +1726,96 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
   },
   {
     ...TOOL_NAV_ITEMS[8]!,
-    eyebrow: "Transcripts & privacy · Zero-upload browser scrubber",
-    lead: "Paste raw Claude Code, Codex CLI, or Antigravity JSONL transcript lines to redact Bearer/API tokens and local /Users home paths, sum four-bucket prompt-cache usage, and export clean Markdown for pull requests or postmortems. Runs 100% locally in your browser.",
+    eyebrow: "Transcript privacy",
+    lead: "Turn a short JSONL excerpt into Markdown in your browser. Try the sample first. The tool masks some credential and home directory patterns. Remove sensitive information before pasting and review every line before sharing.",
     faqs: [
       {
-        question: "Where do Claude Code, Codex CLI, and Antigravity store local JSONL transcripts?",
+        question: "What does the tool count?",
         answer:
-          "Claude Code writes per-project JSONL logs under ~/.claude/projects/, OpenAI Codex CLI writes session logs under ~/.codex/sessions/, and Google Antigravity writes conversation logs under ~/.gemini/antigravity-cli/brain/.",
+          "Each nonempty line counts as one record. The parser looks for content and usage at the top level or under message. It reads text parts and a few common input, output, and cache fields. A missing count can mean an unfamiliar format. Repeated events can count the same call twice.",
       },
       {
-        question: "Does this JSONL transcript scrubber upload any session text to a server?",
+        question: "Does the tool send a transcript to Vapor?",
         answer:
-          "No. Parsing, token summation, and regex redaction execute entirely inside your browser tab's JavaScript runtime with zero network requests. For automated machine-wide indexing with zero prompt text written to disk, run Vapor Trail (vaportown/vapor-trail) locally.",
+          "The parser works in this tab. It doesn’t submit the excerpt. If a colleague only needs a token count, share that number and leave the conversation on your machine.",
       },
       {
-        question: "Why do raw JSONL files contain sensitive paths and tokens even when .env is gitignored?",
+        question: "Which details might survive the filter?",
         answer:
-          "Tool outputs, stack traces, curl commands, and environment dumps printed to stdout during debugging are recorded verbatim inside local session JSONL files. Always scrub credentials and workstation paths before attaching session excerpts to public issues or PRs.",
+          "Customer data, project names, signed links, and credentials in unfamiliar formats can survive. For example, replacing the home directory in ~/work/customer/orders.ts leaves the customer name in the path. Replace it with a made-up example or omit the line.",
       },
     ],
   },
   {
     ...TOOL_NAV_ITEMS[9]!,
-    eyebrow: "GEO & AI discovery · robots.txt + llms.txt builder",
-    lead: "Separate pretraining crawlers (ClaudeBot, GPTBot, Google-Extended) from live citation and retrieval bots (Claude-SearchBot, OAI-SearchBot, PerplexityBot, Claude-User, ChatGPT-User), emit matching HTTP Content-Signal headers and llms.txt indexes, or paste an existing robots.txt to spot accidental AI search blocks.",
+    eyebrow: "Search and documentation",
+    lead: "A public guide can appear in search even if its publisher declines model training. Set each rule below, then paste a robots.txt file to check for literal rules at the root of the site. The audit reads pasted text only.",
     faqs: [
       {
-        question: "What is ClaudeBot and should I block it in robots.txt?",
+        question: "Can I allow Claude search and decline model training?",
         answer:
-          "ClaudeBot is Anthropic's background web crawler used to gather public text for foundation model training, separate from Claude-SearchBot (live search citations) and Claude-User (on-demand link fetching when a user pastes a URL). If you want developer docs cited in Claude answers while opting out of pretraining, disallow ClaudeBot while explicitly allowing Claude-SearchBot and Claude-User.",
+          "To let Claude find public guides in search, allow Claude-SearchBot. To decline collection for training, disallow ClaudeBot. A third agent, Claude-User, fetches pages at a reader’s request. Review all three groups when changing a rule.",
       },
       {
-        question: "What is the difference between GPTBot, OAI-SearchBot, and ChatGPT-User?",
+        question: "What changes if I disallow ChatGPT-User?",
         answer:
-          "OpenAI splits crawling across three distinct user-agents: GPTBot collects pretraining data, OAI-SearchBot indexes public pages for cited links in ChatGPT Search, and ChatGPT-User fetches live URLs during interactive user or Codex sessions. Blocking all three hides your product documentation from developer answers in ChatGPT.",
+          "OpenAI says robots.txt rules may not apply to requests initiated by a person. OAI-SearchBot controls automatic crawling for ChatGPT search. GPTBot covers training. A search rule cannot guarantee a citation. Require a sign-in for private pages.",
       },
       {
-        question: "How do llms.txt and .md twins reduce token waste for coding agents?",
+        question: "Why does Google-Extended have its own switch?",
         answer:
-          "Serving a root /llms.txt index alongside clean /docs/<slug>.md twins lets Claude Code, Codex CLI, Antigravity, and AI search fetchers read structured Markdown directly instead of parsing bloated DOM hydration scripts, cutting retrieval payload size by 5x to 10x.",
+          "It is a product token. Google uses it to control some training and grounding outside Search. Grounding lets a model refer to a page when it answers a question. This setting leaves Google Search indexing and ranking unchanged.",
+      },
+      {
+        question: "What can this audit tell me about a guide under /docs/?",
+        answer:
+          "It checks literal slash rules in each named group, falling back to the wildcard group. A longer rule such as Allow: /docs/ can change the result for the guide. Check that URL separately, including any pattern rules and redirects.",
+      },
+      {
+        question: "How much smaller is a Markdown guide?",
+        answer:
+          "Count the bytes in both responses with curl and wc -c. For example, a 24,000-byte HTML response and a 6,000-byte Markdown response differ by 18,000 bytes, or 75% of the HTML size. That measures body bytes before compression. Token counts depend on the text the client keeps and the tokenizer it uses.",
       },
     ],
   },
   {
     ...TOOL_NAV_ITEMS[10]!,
-    eyebrow: "Security & sandboxing · NIST FIPS 203 & 204 calculator",
-    lead: "Size your TLS 1.3 ClientHello (X25519MLKEM768), hybrid X-Wing E2EE key boxes, and ML-DSA-65 release signatures before wire formats freeze, and get a stack-specific migration checklist without unnecessary symmetric rewrites.",
+    eyebrow: "Cryptography",
+    lead: "Count the bytes in a hybrid TLS key share, a set of sample device boxes, or a pair of release signatures. Compare binary fields with padded Base64 and hex.",
     faqs: [
       {
-        question: "Do I need to replace AES-256-GCM or SHA-256 for post-quantum readiness?",
-        answer:
-          "No. Grover's algorithm provides at most a quadratic speedup against symmetric ciphers and hashes, leaving AES-256-GCM with at least 128 bits of post-quantum security. Focus first on asymmetric key exchange (TLS 1.3 and E2EE key wrapping) exposed to harvest-now-decrypt-later collection.",
+        question: "Does a 1,216-byte key share determine the size of a TLS handshake?",
+        answer: "It gives the size of one field. The complete ClientHello also carries other fields and extensions. Packet counts depend on the connection and transport.",
       },
       {
-        question: "Why is X25519MLKEM768 client key_share 1,216 bytes and why does that matter?",
-        answer:
-          "X25519MLKEM768 (draft-ietf-tls-ecdhe-mlkem, 0x11EC) concatenates a 1,184-byte ML-KEM-768 encapsulation key with a 32-byte X25519 public key (1,216 bytes). Together with extensions, the TLS ClientHello spans ~1,580 bytes (two standard 1,500-byte Ethernet frames), so legacy middleboxes or tiny custom record buffers must handle multi-packet ClientHellos cleanly.",
+        question: "Why does encoding each box separately matter?",
+        answer: "Base64 writes four characters for every three bytes, rounding up for each field. Four separately encoded 1,180-byte boxes use 6,304 characters. Encoding a single combined block of 4,720 bytes uses 6,296.",
       },
       {
-        question: "Does rustls with the ring crypto provider negotiate post-quantum TLS?",
-        answer:
-          "No. ring does not implement ML-KEM. To negotiate X25519MLKEM768 in Rust, either switch rustls to aws-lc-rs with prefer-post-quantum or prepend a pure-Rust FIPS 203 ML-KEM-768 SupportedKxGroup alongside ring's X25519 (the approach Vapor uses in vapor-tls to stay inside Linux musl binary size budgets).",
+        question: "What does the calculator leave out?",
+        answer: "It omits labels, separators, certificates, recipient identifiers, and other record fields outside the stated example. It cannot determine which keys a client trusts or what a deployed connection negotiated.",
       },
     ],
   },
   {
     ...TOOL_NAV_ITEMS[11]!,
-    eyebrow: "Visual linting · WCAG 2.2 + APCA contrast checker",
-    lead: "Audit any dark mode color palette written with CSS light-dark() and color-mix(in srgb, ...). Evaluate WCAG 2.1 and 2.2 contrast ratios (4.5:1 normal text, 3:1 large text) alongside APCA W3 0.0.98G-4g contrast, scan dark mode SVG snippets for hardcoded literals, and copy a 2 ms zero-browser node --test CI gate.",
+    eyebrow: "Visual linting",
+    lead: "Test text and background colors in light and dark mode. Compare WCAG 2.2 ratios with a separate APCA target, inspect literal colors in an SVG, and export a Node test.",
     faqs: [
       {
-        question: "What is the minimum WCAG 2.1 and 2.2 contrast ratio for normal text in dark mode?",
+        question: "Which WCAG ratio applies to my text?",
         answer:
-          "WCAG 2.1 and WCAG 2.2 Success Criterion 1.4.3 require at least 4.5:1 contrast for normal body text and 3:1 for large text (18 pt regular or 14 pt bold) in both light and dark modes, with AAA at 7:1. Because WCAG uses a symmetric luminance formula that over-scores dim dark-mode pairs, pair the 4.5:1 floor with APCA Lc (60 Lc for content text, 45 Lc for large or bold UI).",
+          "WCAG 2.2 criterion 1.4.3 sets a minimum of 4.5:1 for ordinary text and 3:1 for large text, with exceptions such as logotypes. Large means at least 18 points, or 14 points in bold. Compare the unrounded value with the threshold in each theme.",
       },
       {
-        question: "How does APCA contrast compare to WCAG 2.1 and 2.2 in a color palette contrast checker?",
+        question: "Why do the WCAG and APCA results differ?",
         answer:
-          "APCA (Accessible Perceptual Contrast Algorithm, W3 0.0.98G-4g, authored by Andrew Somers for the W3C WCAG 3 working draft) models polarity by scoring dark text on light grounds as positive +Lc and light text on dark grounds as negative -Lc. For #888888 on #000000, WCAG 2.1 and 2.2 report a passing 5.92:1 while APCA reports -38.6 Lc, flagging poor dark-mode legibility.",
+          "Swapping the two colors leaves the WCAG ratio unchanged. The APCA score depends on which color is the text. Light text on a dark background gives a negative score. The tool compares the absolute value with the target you select. That extra target is a project choice, separate from WCAG conformance.",
       },
       {
-        question: "How does this checker complement Playwright accessibility testing and axe-core?",
+        question: "What should I check in the browser?",
         answer:
-          "DOM-only axe-core rules inside Playwright accessibility testing often mark SVG text fills and layered color-mix() backgrounds as incomplete, and Playwright visual regression testing locks broken dark-mode SVGs into initial baselines. Running this 2 ms zero-browser Node token gate covers every palette and polarity before Chromium boots, while vlint verifies final painted pixels, SVG fills, and layout geometry in Chromium.",
+          "Inspect the computed fill of an SVG label, the surface behind it, and any opacity or overlay. The calculator reads a subset of CSS variables and color expressions. It can’t reproduce a page’s full cascade, photos, gradients, or stacking order.",
       },
     ],
   },
@@ -2162,7 +1828,7 @@ export function getToolBySlug(slug: string): ToolPageSpec | undefined {
 export function renderToolsIndexMarkdown(origin: string): string {
   const base = origin.replace(/\/+$/, "");
   return [
-    "# Interactive Agent Calculators and Tools",
+    "# Calculators for coding agent token costs, quotas, and context",
     "",
     "> Estimate the cost of a coding session, check which tools fill its context window, and compare ways to run it.",
     "",
@@ -2172,7 +1838,7 @@ export function renderToolsIndexMarkdown(origin: string): string {
     "",
     "---",
     "",
-    "## Available engineering calculators",
+    "## Choose a tool",
     "",
     ...TOOL_PAGES.map(
       (t) =>
@@ -2250,20 +1916,22 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       cacheHitPct: 95,
     });
     header.push(
-      "## Typical MCP tool-schema overhead vs. progressive SKILL.md CLI skills",
+      "## Sample inputs for MCP and CLI skills",
       "",
-      "| Category | Raw MCP tools | MCP schema tokens / turn | CLI skill alternative | SKILL.md idle tokens / turn |",
-      "| --- | ---: | ---: | --- | ---: |",
+      "These inputs illustrate a workload. Each active request uses one tool from a uniformly chosen category. The example sends all schemas, calls a tool on 35% of requests, and loads 850 tokens of instructions on each skill invocation. Change these assumptions for your client.",
+      "",
+      "| Category | Raw MCP tools | MCP schema tokens / turn | CLI example | Skill metadata tokens | MCP result tokens | CLI output tokens |",
+      "| --- | ---: | ---: | --- | ---: | ---: | ---: |",
       ...MCP_SERVER_PROFILES.map(
         (s) =>
-          `| ${s.name} | ${s.toolCount} | ${s.mcpSchemaTokens.toLocaleString("en-US")} tok | \`${s.cliAlternativeName}\` | ${s.skillFrontmatterTokens} tok |`,
+          `| ${s.name} | ${s.toolCount} | ${s.mcpSchemaTokens.toLocaleString("en-US")} tok | \`${s.cliAlternativeName}\` | ${s.skillFrontmatterTokens} | ${s.avgMcpResultTokensPerTurn} | ${s.avgCliOutputTokensPerTurn} |`,
       ),
       "",
-      "## Sample 5-server stack (120 turns/day across 22 workdays)",
+      "## Example with five servers and 120 daily requests over 22 workdays",
       "",
       `- **Fixed MCP schema preamble on every turn:** ${sampleMcp.mcpFixedSchemaTokensPerTurn.toLocaleString("en-US")} tokens (${sampleMcp.contextPctOf200kWindow.toFixed(1)}% of a 200K context window) across ${sampleMcp.totalMcpTools} tool schemas`,
       `- **SKILL.md idle frontmatter preamble:** ${sampleMcp.cliFixedFrontmatterTokensPerTurn} tokens/turn`,
-      `- **Monthly tool context volume:** ${sampleMcp.mcpMonthlyTokensM.toFixed(1)}M tokens (MCP) vs. ${sampleMcp.cliMonthlyTokensM.toFixed(1)}M tokens (CLI skills), a **${sampleMcp.reductionMultiple.toFixed(1)}x reduction**`,
+      `- **Monthly tool context volume:** ${sampleMcp.mcpMonthlyTokensM.toFixed(1)}M tokens (MCP) vs. ${sampleMcp.cliMonthlyTokensM.toFixed(1)}M tokens (CLI skills), a difference of ${(sampleMcp.mcpMonthlyTokensM - sampleMcp.cliMonthlyTokensM).toFixed(1)}M tokens`,
       "",
     );
   } else if (tool.slug === "agents-md-token-auditor") {
@@ -2282,54 +1950,51 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       cacheHitPct: 95,
     });
     header.push(
-      "## Recommended root instruction budgets",
+      "## Compare two sample files",
       "",
-      "| Tier | Token range / turn | Best contents | Move out to `SKILL.md` |",
-      "| --- | --- | --- | --- |",
-      "| **Lean** | 150 to 800 tok | Architecture boundaries, build/test commands, PR gates | Specialized deploy, SQL, & browser runbooks |",
-      "| **Moderate** | 801 to 2,200 tok | Monorepo package map + shared style rules | Full API schemas & historical postmortems |",
-      "| **Heavy** | > 2,200 tok | Causes unnecessary prompt tax across parent & subagent forks | Split into `.agents/skills/<topic>/SKILL.md` |",
+      "This example estimates size from characters, words, and code symbols. It assumes the client includes the file on each of 180 daily turns for 22 workdays. Check actual usage before projecting costs.",
       "",
-      "## Sample comparison (180 turns/day across 22 workdays)",
+      `- Short AGENTS.md example, about ${leanAudit.estimatedTokens} tokens per turn (${leanAudit.monthlyTokensM.toFixed(2)}M per month).`,
+      `- Longer CLAUDE.md example, about ${bloatedAudit.estimatedTokens} tokens per turn (${bloatedAudit.monthlyTokensM.toFixed(2)}M per month).`,
       "",
-      `- **Lean portable AGENTS.md:** ~${leanAudit.estimatedTokens} tokens/turn (${leanAudit.monthlyTokensM.toFixed(2)}M monthly tokens)`,
-      `- **Kitchen-sink CLAUDE.md:** ~${bloatedAudit.estimatedTokens} tokens/turn (${bloatedAudit.monthlyTokensM.toFixed(2)}M monthly tokens)`,
+      "## Check which files loaded",
       "",
-      "## Zero-drift cross-harness bridge",
-      "",
-      "```sh",
-      "# Keep canonical instructions in AGENTS.md (read by Codex CLI & Antigravity)",
-      "# Reference it in one line from CLAUDE.md (expanded natively by Claude Code):",
-      "printf '@AGENTS.md\\n' > CLAUDE.md",
-      "```",
+      `In Claude Code, inspect \`/memory\` before [adding an import](${base}/docs/portable-agents-md-and-claude-md). If the project needs it, add \`@AGENTS.md\` to the CLAUDE.md file next to AGENTS.md, preserving any client-specific rules.`,
       "",
     );
   } else if (tool.slug === "subscription-pool-planner") {
+    const example = computeSubscriptionPoolEstimate({
+      availableTurns: [60, 60], extraTurns: 0, parallelPanes: 3, activeHoursPerDay: 8,
+      turnsPerPaneHour: 10, monthlyFeeUsd: 400, centsPerTurn: 1.96, daysPerMonth: 22,
+    });
     header.push(
-      "## Subscription scenarios",
+      "## Workload example",
       "",
-      "| Portfolio | Monthly fee | Harnesses | Example turns in five hours | Assumed monthly API value | Providers |",
-      "| --- | ---: | --- | ---: | ---: | ---: |",
-      ...SUBSCRIPTION_POOL_PORTFOLIOS.map(
-        (p) =>
-          `| **${p.label}** | $${p.monthlyFeeUsd}/mo | ${p.harnesses} | ~${p.fiveHourBurstTurns.toLocaleString("en-US")} turns | ~$${p.monthlyApiCeilingUsd.toLocaleString("en-US")}/mo | ${p.vendorCount} |`,
-      ),
+      `Three panes at ten turns per hour need ${example.peakTurns} turns in five hours. Two subscriptions with 60 usable turns each cover ${example.coveragePct}% of that demand. The remaining ${example.shortfall} turns need to wait or move. These inputs describe a sample workload, independent of any plan limit.`,
+      "",
+      `At eight hours a day for 22 days, the same pace implies ${example.monthlyTurns.toLocaleString("en-US")} turns. At the [sample retry’s](${base}/blog/agent-tracing-tools) 1.96 cents per turn, completing all that work at API rates would cost $${example.apiValueUsd.toFixed(2)}. Compare it with your total monthly fee. This calculation assumes every planned turn runs.`,
+      "",
+      "## Try another month",
+      "",
+      "- Count a subscription once across all its panes. Include only work that could use that subscription.",
+      "- Multiply panes by turns per hour and the smaller of five or your active hours. Subtract the usable turns on each subscription and any extra turns available before the period ends.",
+      "- For monthly API value, multiply panes by turns per hour, hours per day, workdays, and cents per turn. Divide by 100 to get dollars.",
       "",
     );
   } else if (tool.slug === "agent-sandbox-policy-builder") {
     const samplePolicy = buildAgentSandboxPolicy({
-      enabledCapabilityIds: ["run-tests", "git-local", "loopback-server", "vapor-browser"],
+      enabledCapabilityIds: ["git-local"],
       useGitWorktree: true,
       unattendedMission: false,
     });
     header.push(
-      "## Recommended scoped `.claude/settings.json` baseline",
+      "## Example rules to merge into `.claude/settings.json`",
       "",
       "```json",
       samplePolicy.claudeSettingsJson,
       "```",
       "",
-      "## Matched Codex CLI Seatbelt / Landlock invocation",
+      "## Separate Codex example for supervised reads",
       "",
       "```sh",
       samplePolicy.codexCommand,
@@ -2338,12 +2003,14 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     );
   } else if (tool.slug === "routing-toml-simulator") {
     const sampleRoute = simulateRoutingConfig({
-      assignments: {},
-      rotateAtQuotaPct: 88,
-      enforceCrossVendorReview: true,
+      assignments: {}, defaultProvider: "claude", maxPanes: 4, prompt: DISPATCH_EXAMPLE,
     });
     header.push(
-      "## Reference `~/.config/vapor/routing.toml`",
+      "## Try a tagged prompt",
+      "",
+      `For the prompt “${DISPATCH_EXAMPLE}”, the first matching rule selects the ${sampleRoute.window} window and Claude Code. Add [plan] anywhere and the planning rule wins. [Check the file on the host](${base}/docs/rex-task-dispatch#programmable-routing) after saving.`,
+      "",
+      "## Example for `~/.config/vapor/routing.toml`",
       "",
       "```toml",
       sampleRoute.routingToml,
@@ -2359,7 +2026,9 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       includeVaporTrail: true,
     });
     header.push(
-      "## Reference macOS Apple silicon multi-account bootstrap",
+      "## Two Claude sign-ins, two Codex sign-ins, and one Antigravity login on a Mac",
+      "",
+      "Start on a new Apple silicon Mac with npm installed. Review the installers and run the steps individually. Complete each login and check the result before continuing. Use a new directory for each additional sign-in.",
       "",
       "```sh",
       sampleBoot.installScript,
@@ -2378,10 +2047,12 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       sessionTurns: 30,
     });
     header.push(
-      "## Sample 30-turn Opus 5.5 session (high thinking, 12K MCP schemas)",
+      "## Example with 30 turns of Opus 5.5",
+      "",
+      "Start with 900 instruction tokens, 12,000 schema tokens, and 4,000 tokens of history. Price 7,040 output tokens per request (3.2 × 2,200). Assume 9,500 tokens of new context per turn, or 42% of that growth with separate searches. The estimate excludes the cost of the searches and of generating summaries.",
       "",
       `- **First higher price tier in an unbounded thread:** ${sampleSim.cliffTurnUnbounded ?? "none"} ($${sampleSim.unboundedSessionUsd.toFixed(2)} session cost)`,
-      `- **With subagent forks + /compact:** Peak ${sampleSim.peakContextTokens.toLocaleString("en-US")} tokens, $${sampleSim.sessionUsd.toFixed(2)} session cost (${sampleSim.savingsPct}% saved)`,
+      `- **With separate searches** the main conversation peaks at ${sampleSim.peakContextTokens.toLocaleString("en-US")} tokens. It needs ${sampleSim.compactCount} summaries and costs an estimated $${sampleSim.sessionUsd.toFixed(2)}.`,
       "",
     );
   } else if (tool.slug === "agent-transcript-markdown-scrubber") {
@@ -2397,34 +2068,46 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
   } else if (tool.slug === "llms-txt-and-ai-crawler-validator") {
     const samplePolicy = buildAiCrawlerPolicy({
       siteOrigin: "https://vapor.town",
-      siteName: "VAPOR.TOWN",
+      siteName: "Vapor",
       siteSummary:
-        "Pool AI subscriptions, rotate stalled coding agents in place, and share isolated WebKit sign-ins.",
-      allowTrainingBots: true,
+        "Run coding agents on macOS and Linux.",
+      allowTrainingBots: false,
+      allowGoogleExtended: false,
+      allowModelInput: true,
       allowSearchBots: true,
       allowUserFetchBots: true,
       privateDisallowPaths: ["/api/", "/auth/"],
       docsPaths: ["/docs/getting-started.md", "/models.md", "/templates.md"],
     });
     header.push(
-      "## AI crawler user-agent reference matrix",
+      "## What each rule controls",
       "",
-      "| User-Agent | Vendor | Role | Purpose |",
+      "| Token | Provider | Role | Purpose |",
       "| --- | --- | --- | --- |",
       ...AI_CRAWLER_AGENTS.map(
         (b) => `| \`${b.userAgent}\` | ${b.vendor} | ${b.role} | ${b.summary} |`,
       ),
       "",
-      "## Sample search-ready `robots.txt` & `Content-Signal` header",
+      "## Example rules for public documentation",
       "",
       "```txt",
-      `# HTTP Header: ${samplePolicy.contentSignalHeader}`,
+      `# Example response header: ${samplePolicy.contentSignalHeader}`,
       samplePolicy.robotsTxt,
       "```",
+      "",
+      "## Example llms.txt",
+      "",
+      "```md",
+      samplePolicy.llmsTxt,
+      "```",
+      "",
+      ...CRAWLER_SOURCES.map(([label, url]) => `- [${label}](${url})`),
       "",
     );
   } else if (tool.slug === "post-quantum-readiness-calculator") {
     const samplePlan = buildPqcReadinessPlan({
+      boxes: 4,
+      encoding: "base64",
       stack: "multi-surface",
       horizon: "multi-year",
       hasRemoteTls: true,
@@ -2433,16 +2116,20 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       hasPasskeys: true,
     });
     header.push(
-      "## NIST FIPS 203 & 204 wire-size reference",
+      "## Binary field sizes before encoding",
       "",
-      "| Algorithm | Standard | Public Key | Ciphertext / Sig | Priority |",
+      "| Algorithm | Reference | First field | Second field | What the two numbers measure |",
       "| --- | --- | --- | --- | --- |",
       ...PQC_ALGORITHM_SPECS.map(
         (a) =>
-          `| ${a.name} | ${a.standard} | ${a.publicKeyBytes} B | ${a.ciphertextOrSigBytes} B | ${a.hndlPriority} |`,
+          `| ${a.name} | ${a.standard} | ${a.left} B | ${a.right} B | ${a.notes} |`,
       ),
       "",
-      "## Multi-surface migration checklist",
+      "For the [implementation and sources](/blog/post-quantum-readiness), see the article on Rust, Swift, and Cloudflare.",
+      "",
+      "## Four device boxes and two signatures",
+      "",
+      `Encoding each field separately with padded Base64 gives ${samplePlan.boxBytes} bytes for four sample boxes and ${samplePlan.signatureBytes} bytes for the two signatures. TLS sends binary shares regardless of the application encoding.`,
       "",
       ...samplePlan.actions.map((act) => `- ${act}`),
       "",
@@ -2470,18 +2157,24 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     }
     const sampleTest = generateContrastNodeTest({
       palettes: audit.palettes,
-      pairs: vaporPreset.pairs.slice(0, 6),
+      pairs: vaporPreset.pairs,
       minWcag: 4.5,
       minApca: 45,
     });
     header.push(
-      "## Vapor 5-palette x 2-polarity contrast matrix",
+      "## Example ratios for five palettes in light and dark mode",
       "",
       "| Theme mode | Evaluated pairs | Tightest WCAG 2.1 ratio | Tightest APCA W3 0.0.98G-4g Lc |",
       "| --- | ---: | --- | --- |",
       ...modeSummaryLines,
       "",
-      "## Drop-in zero-browser `node --test` CI gate",
+      "## Repeat this calculation in Node",
+      "",
+      "Save this sample as `tokens.css` and the program below as `theme-contrast.test.mjs`. Run `node --test theme-contrast.test.mjs` in the same directory. The test stops at the first pair below either selected threshold. A failure against the optional APCA target can occur even when all the pairs meet the selected WCAG ratio.",
+      "",
+      "```css",
+      vaporPreset.css,
+      "```",
       "",
       "```js",
       sampleTest,

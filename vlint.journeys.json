@@ -6,8 +6,8 @@
       "start": "Serve a fresh loopback build and set VAPOR_URL. Uses the project's pinned Playwright Chromium to verify desktop filtering, lineage node selection, prompt search and empty recovery, 320 px dark phone layout, and malformed-capture retry.",
       "steps": [
         {
-          "action": "Open /vision on desktop, verify the seven theses and Homebrew broadsheet readings, filter theses to Malleable UI, then restore all seven theses.",
-          "expect": "All seven theses, Tufte margin notes, and linked prompt/spec badges render cleanly, and theme filtering isolates matching theses without layout shift.",
+          "action": "Open /vision on desktop, filter the six theses to Malleable UI, then restore the full list.",
+          "expect": "The page shows six theses and their linked sources. Selecting one theme leaves the matching thesis.",
           "image": "01-desktop-manifesto.png"
         },
         {
@@ -26,8 +26,8 @@
           "image": "04-phone-dark-320.png"
         },
         {
-          "action": "Load /vision with a malformed JSON capture, verify the Markdown fallback link, and click Retry loading archive.",
-          "expect": "An accessible alert offers /vision.md, and retrying loads the seven-thesis manifesto cleanly.",
+          "action": "Open /vision#thesis-03-malleable with a malformed archive, check the Markdown fallback, and select Retry loading archive.",
+          "expect": "An alert offers /vision.md. After retry, the page scrolls to the linked thesis.",
           "image": "05-recovery-alert.png"
         }
       ],
@@ -937,17 +937,17 @@
       "steps": [
         {
           "action": "Open /blog on desktop and inspect the published engineering essays.",
-          "expect": "The index lists published essays with categories, reading times, key findings, Raw .md links, and RSS.",
+          "expect": "The index lists articles with their categories, reading times, summaries, Markdown links, and RSS.",
           "image": "01-blog-index.png"
         },
         {
-          "action": "Open the Vapor Trail transcript and quota essay, filter the 2D transcript market map, and inspect desktop right-rail margin notes.",
-          "expect": "Interactive controls update state, margin notes sit in the right rail without vertical overlap, and the page fits without overflow.",
+          "action": "Try two quota readings, confirm the payer, change the cache hit rate, and compare three job sizes.",
+          "expect": "With the same evidence, 60 fuel fits, 61 is unknown, and 64 falls short. Margin notes fit beside the article.",
           "image": "02-post-trail.png"
         },
         {
-          "action": "Open the formal verification essay and step through the 5-layer funnel controls.",
-          "expect": "Interactive controls update aria-pressed state, provenance disclosure and takeaway card are visible, and margin notes align cleanly.",
+          "action": "Split a character across two reads. Test the handoff with new work before and after removing the guard.",
+          "expect": "Only the streaming decoder preserves the square across both splits. The guard stops a switch after new work arrives.",
           "image": "03-post-verification.png"
         },
         {
@@ -961,8 +961,8 @@
           "image": "04-post-rex.png"
         },
         {
-          "action": "Open the agent browser essay, exercise the architecture map, and fetch /blog/<slug>.md, /blog/rss.xml, and /llms.txt.",
-          "expect": "The browser essay shows its figures. The Cumulus article links to the product and includes its example marker in Markdown. RSS and /llms.txt list the article.",
+          "action": "Compare a public build with leaked notes. Change two layout gaps and switch an SVG from a fixed fill to inherited color. Open the article downloads, RSS, and /llms.txt.",
+          "expect": "A fresh profile sees the disclosure. The rendered gaps match the captions. Inherited color restores contrast. The Cumulus page link and example marker work in their respective formats.",
           "image": "05-post-browsers.png"
         },
         {
@@ -991,6 +991,9 @@
         "apps/web/src/data/blog/post-rex-and-vapor.tsx",
         "apps/web/src/data/blog/post-agent-browsers.tsx",
         "apps/web/src/components/blog/TuftePrimitives.tsx",
+        "apps/web/src/components/blog/EvidenceSwitch.tsx",
+        "apps/web/src/components/blog/DarkModeContrastFigures.tsx",
+        "apps/web/src/components/blog/GutterExperiment.tsx",
         "apps/web/src/components/blog/TrailFigures.tsx",
         "apps/web/src/components/blog/VerificationFigures.tsx",
         "apps/web/src/components/blog/RexFigures.tsx",
@@ -1006,7 +1009,7 @@
       "steps": [
         {
           "action": "Open /tools on desktop and inspect the interactive engineering calculators.",
-          "expect": "The index lists all nine calculators, planners, builders, and scrubbers with direct links and Raw .md mirrors.",
+          "expect": "The index links to the tools and their Markdown references.",
           "image": "01-tools-index.png"
         },
         {
@@ -1015,18 +1018,18 @@
           "image": "02-cost-calculator.png"
         },
         {
-          "action": "Open the MCP vs. CLI token estimator and toggle active MCP servers.",
-          "expect": "Per-turn schema token counts and monthly overhead update live.",
+          "action": "Change the active servers and loaded schemas. On the next page, change the number of encrypted boxes and their encoding.",
+          "expect": "Loading fewer schemas can change which option costs less. Encoding the boxes changes their total size while the TLS key share stays fixed.",
           "image": "03-mcp-estimator.png"
         },
         {
-          "action": "Open the CLAUDE.md and AGENTS.md token auditor and select the bloated kitchen-sink sample.",
-          "expect": "Live token cost and portability diagnostics flag machine-specific paths and moderate preamble weight.",
+          "action": "Choose the long CLAUDE.md example with a local path.",
+          "expect": "The audit flags the local path and estimates how many tokens the instructions use.",
           "image": "03b-agents-md-auditor.png"
         },
         {
-          "action": "Open the subscription pool planner and select the three-vendor flagship portfolio.",
-          "expect": "5-hour burst coverage, realized subsidy multiples, and vendor resilience diagnostics update live.",
+          "action": "Choose three providers, reduce one allowance, and add a unit of extra usage.",
+          "expect": "The sample covers 80%, 100%, 99%, and 100% of the same demand as the inputs change.",
           "image": "03c-pool-planner.png"
         },
         {
@@ -1046,7 +1049,7 @@
         },
         {
           "action": "Open the context window cliff and compaction simulator.",
-          "expect": "Peak context, 200K cliff turn, and session savings render cleanly.",
+          "expect": "The context estimates and compression controls fit the page.",
           "image": "03g-compaction-simulator.png"
         },
         {
@@ -1065,8 +1068,8 @@
           "image": "04-compare-codex-claude.png"
         },
         {
-          "action": "Open a published troubleshooting thread from /forum, inspect its kept decision, and recover from /forum/no-such-thread.",
-          "expect": "The Forum thread renders its exact error symptom, accepted configuration answer, and kept decision, and unknown thread slugs recover cleanly to /forum.",
+          "action": "Open a troubleshooting example from /forum, read its decision, and recover from /forum/no-such-thread.",
+          "expect": "The example shows the symptom, checks, and decision. A missing thread links back to /forum.",
           "image": "04b-forum-thread.png"
         },
         {
@@ -1076,7 +1079,7 @@
         },
         {
           "action": "Read the TypeScript stack template and open an unknown template.",
-          "expect": "The template fits the viewport. All stack blueprints returns to /templates.",
+          "expect": "The template fits the viewport. All templates returns to /templates.",
           "image": "04d-template.png"
         },
         {

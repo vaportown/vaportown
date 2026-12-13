@@ -3,168 +3,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { render as renderVaporScore, spectrogram as vaporSpectrogram } from "vapor-music";
-
-const RATE = 44100;
-const TAU = Math.PI * 2;
-
-function clamp(n: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, n));
-}
-
-function midiHz(pitch: number): number {
-  return 440 * 2 ** ((pitch - 69) / 12);
-}
-
-// PolyBLEP band-limited oscillators matching vapor-music/audio/dsp.mjs
-function blep(phase: number, step: number): number {
-  if (phase < step) {
-    const t = phase / step;
-    return t + t - t * t - 1;
-  }
-  if (phase > 1 - step) {
-    const t = (phase - 1) / step;
-    return t * t + t + t + 1;
-  }
-  return 0;
-}
-
-function sawWave(phase: number, step: number): number {
-  return 2 * phase - 1 - blep(phase, step);
-}
-
-function pulseWave(phase: number, step: number, width: number): number {
-  let second = phase + 1 - width;
-  if (second >= 1) second -= 1;
-  return (phase < width ? 1 : -1) + blep(phase, step) - blep(second, step) + 1 - 2 * width;
-}
-
-function triWave(phase: number): number {
-  return 4 * Math.abs(phase - 0.5) - 1;
-}
-
-function createSvf(rate: number) {
-  let g = 0, k = 1, a1 = 0, a2 = 0, a3 = 0, ic1 = 0, ic2 = 0;
-  const f = {
-    low: 0,
-    band: 0,
-    high: 0,
-    set(hz: number, resonance = 0) {
-      g = Math.tan((Math.PI * clamp(hz, 12, rate * 0.45)) / rate);
-      k = 2 - 1.96 * clamp(resonance, 0, 1);
-      a1 = 1 / (1 + g * (g + k));
-      a2 = g * a1;
-      a3 = g * a2;
-    },
-    run(x: number) {
-      const v3 = x - ic2;
-      const v1 = a1 * ic1 + a2 * v3;
-      const v2 = ic2 + a2 * ic1 + a3 * v3;
-      ic1 = 2 * v1 - ic1;
-      ic2 = 2 * v2 - ic2;
-      f.low = v2;
-      f.band = v1;
-      f.high = x - k * v1 - v2;
-      return v2;
-    },
-  };
-  f.set(1000, 0);
-  return f;
-}
-
-function makeAdsr(a: number, d: number, s: number, r: number, held: number) {
-  const peakAt = Math.max(1e-4, a);
-  const invPeak = 1 / peakAt;
-  const invDecay = -1 / Math.max(1e-4, d / 3);
-  const span = 1 - s;
-  const atRel = held <= peakAt ? held * invPeak : s + span * Math.exp((held - peakAt) * invDecay);
-  const invRel = -1 / Math.max(1e-4, r / 4.6);
-  return (t: number) => {
-    if (t < held) return t <= peakAt ? t * invPeak : s + span * Math.exp((t - peakAt) * invDecay);
-    const x = (t - held) * invRel;
-    return x < -14 ? 0 : atRel * Math.exp(x);
-  };
-}
-
-function fft(re: Float32Array, im: Float32Array) {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) {
-      const tr = re[i]!; re[i] = re[j]!; re[j] = tr;
-      const ti = im[i]!; im[i] = im[j]!; im[j] = ti;
-    }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const angle = -TAU / len;
-    const wr = Math.cos(angle);
-    const wi = Math.sin(angle);
-    for (let i = 0; i < n; i += len) {
-      let cr = 1, ci = 0;
-      for (let k = 0; k < len / 2; k++) {
-        const a = i + k, b = a + len / 2;
-        const xr = re[b]! * cr - im[b]! * ci;
-        const xi = re[b]! * ci + im[b]! * cr;
-        re[b] = re[a]! - xr;
-        im[b] = im[a]! - xi;
-        re[a] = re[a]! + xr;
-        im[a] = im[a]! + xi;
-        const next = cr * wr - ci * wi;
-        ci = cr * wi + ci * wr;
-        cr = next;
-      }
-    }
-  }
-}
-
-function computeHarmonics(samples: Float32Array, fundamentalHz: number, count = 12) {
-  const n = 4096;
-  const re = new Float32Array(n);
-  const im = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const w = 0.5 - 0.5 * Math.cos((TAU * i) / n);
-    re[i] = (samples[i] ?? 0) * w;
-  }
-  fft(re, im);
-  const raw: { harmonic: number; hz: number; mag: number }[] = [];
-  let maxMag = 1e-12;
-  for (let h = 1; h <= count; h++) {
-    const hz = fundamentalHz * h;
-    const center = Math.round((hz * n) / RATE);
-    let best = 0;
-    for (let k = Math.max(1, center - 2); k <= Math.min(n / 2 - 1, center + 2); k++) {
-      best = Math.max(best, Math.hypot(re[k]!, im[k]!));
-    }
-    if (best > maxMag) maxMag = best;
-    raw.push({ harmonic: h, hz, mag: best });
-  }
-  return raw.map((r) => ({
-    harmonic: r.harmonic,
-    hz: r.hz,
-    amplitude: r.mag / maxMag,
-    db: 20 * Math.log10(Math.max(1e-6, r.mag / maxMag)),
-  }));
-}
-
-function triggerScope(samples: Float32Array, fundamentalHz: number, cycles = 2, count = 160) {
-  const span = Math.max(8, Math.round((cycles / Math.max(30, fundamentalHz)) * RATE));
-  let start = 0;
-  for (let i = 0; i < Math.min(samples.length - span - 2, Math.ceil((RATE / fundamentalHz) * 1.5)); i++) {
-    if (samples[i]! <= 0 && samples[i + 1]! > 0) {
-      start = i;
-      break;
-    }
-  }
-  const out = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    const pos = start + (i / (count - 1)) * (span - 1);
-    const idx = Math.floor(pos);
-    const frac = pos - idx;
-    out[i] = (samples[idx] ?? 0) * (1 - frac) + (samples[idx + 1] ?? 0) * frac;
-  }
-  return out;
-}
+import { adsr, clamp, midiHz, pulseWave, sawWave, svf as createSvf, tau as TAU, triWave } from "vapor-music/dsp";
+import { harmonics, oscilloscope, svfResponse } from "vapor-music/analyze";
+import { bellPreview, LAB_RATE as RATE } from "../../lib/synthesis";
 
 // Shared lazy Web Audio playback helper (only allocates AudioContext on user gesture)
 let sharedAudioCtx: AudioContext | null = null;
@@ -292,8 +133,8 @@ export function OscillatorHarmonicsLab() {
       if (ph >= 1) ph -= 1;
     }
     return {
-      scope: triggerScope(buf, hz, 2.2, 160),
-      partials: computeHarmonics(buf, hz, 12),
+      scope: oscilloscope(buf, RATE, { fundamentalHz: hz, cycles: 2.2, count: 160 }).samples,
+      partials: harmonics(buf, RATE, hz).partials,
     };
   }, [wave, pulseWidth, hz]);
 
@@ -304,7 +145,7 @@ export function OscillatorHarmonicsLab() {
     const n = Math.round(dur * RATE);
     const out = new Float32Array(n);
     const step = f / RATE;
-    const env = makeAdsr(0.008, 0.16, 0.65, 0.2, 0.45);
+    const env = adsr({ a: 0.008, d: 0.16, s: 0.65, r: 0.2 }, 0.45);
     let ph = 0;
     for (let i = 0; i < n; i++) {
       const s =
@@ -340,10 +181,10 @@ export function OscillatorHarmonicsLab() {
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color, fontWeight: 700, letterSpacing: "0.06em" }}>
-            INTERACTIVE LAB 01 · OSCILLATORS &amp; FOURIER HARMONICS
+            Oscillators and harmonics
           </div>
           <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
-            {wave.toUpperCase()} @ {hz.toFixed(1)} Hz (PolyBLEP anti-aliased)
+            {wave === "saw" ? "Sawtooth" : wave === "square" ? "Pulse" : wave === "sine" ? "Sine" : "Triangle"} at {hz.toFixed(1)} Hz
           </div>
         </div>
         <button
@@ -359,11 +200,12 @@ export function OscillatorHarmonicsLab() {
         {(["sine", "triangle", "square", "saw"] as const).map((k) => (
           <button
             key={k}
+            aria-pressed={wave === k}
             type="button"
             style={pillBtnStyle(wave === k, color)}
             onClick={() => setWave(k)}
           >
-            {k === "saw" ? "Sawtooth" : k === "square" ? "Pulse / Square" : k[0]!.toUpperCase() + k.slice(1)}
+            {k === "saw" ? "Sawtooth" : k === "square" ? "Pulse or square" : k[0]!.toUpperCase() + k.slice(1)}
           </button>
         ))}
 
@@ -385,23 +227,23 @@ export function OscillatorHarmonicsLab() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
           gap: 16,
           marginBottom: 14,
         }}
       >
         <svg viewBox="0 0 380 172" style={{ width: "100%", height: "auto", background: "#0d0d0f", borderRadius: 10 }}>
           <line x1={12} y1={86} x2={368} y2={86} stroke="rgba(242,242,240,0.12)" strokeDasharray="4 5" />
-          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>OSCILLOSCOPE (2.2 CYCLES)</text>
+          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>Waveform over 2.2 cycles</text>
           <path d={scopePts} fill="none" stroke={color} strokeWidth={3} strokeLinejoin="round" />
         </svg>
 
         <svg viewBox="0 0 380 172" style={{ width: "100%", height: "auto", background: "#0d0d0f", borderRadius: 10 }}>
-          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>HARMONIC PARTIALS (1f .. 12f)</text>
+          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>Harmonics relative to the strongest</text>
           {partials.map((p, idx) => {
             const bw = 20;
             const x = 14 + idx * 30;
-            const bh = Math.max(4, p.amplitude * 108);
+            const bh = p.amplitude * 108;
             return (
               <g key={p.harmonic}>
                 <rect
@@ -422,7 +264,7 @@ export function OscillatorHarmonicsLab() {
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-        <span style={{ fontSize: 12, color: "rgba(242,242,240,0.6)", marginRight: 4 }}>Audition pitch:</span>
+        <span style={{ fontSize: 12, color: "rgba(242,242,240,0.6)", marginRight: 4 }}>Pitch</span>
         {PIANO_NOTES.map((n) => (
           <button
             key={n.midi}
@@ -451,21 +293,13 @@ export function SubtractiveFilterLab() {
   const { bodePts, scope, partials } = useMemo(() => {
     const fc = clamp(cutoff, 40, 14000);
     const res = clamp(resonance, 0, 0.96);
-    const g = Math.tan((Math.PI * fc) / RATE);
-    const k = 2 - 1.96 * res;
-    const pts: string[] = [];
-    for (let i = 0; i < 110; i++) {
-      const f = 40 * (16000 / 40) ** (i / 109);
-      const u = Math.tan((Math.PI * f) / RATE) / g;
-      const denom = Math.hypot(1 - u * u, k * u);
-      const num = mode === "high" ? u * u : mode === "band" ? u : 1;
-      const db = 20 * Math.log10(Math.max(1e-6, num / Math.max(1e-9, denom)));
-      const x = 32 + (i / 109) * 388;
+    const curve = svfResponse(fc, res, RATE, { mode, points: 110, low: 40, high: 16000 });
+    const pts = Array.from(curve.magnitudesDb, (db, i) => {
+      const x = 32 + (i / (curve.magnitudesDb.length - 1)) * 388;
       const y = 24 + ((18 - clamp(db, -42, 18)) / 60) * 140;
-      pts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
-    }
+      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+    });
 
-    // Run real PolyBLEP sawtooth through vapor-music TPT SVF
     const n = 8192;
     const buf = new Float32Array(n);
     const filt = createSvf(RATE);
@@ -481,8 +315,8 @@ export function SubtractiveFilterLab() {
 
     return {
       bodePts: pts.join(" "),
-      scope: triggerScope(buf, hz, 2.2, 150),
-      partials: computeHarmonics(buf, hz, 12),
+      scope: oscilloscope(buf, RATE, { fundamentalHz: hz, cycles: 2.2, count: 150 }).samples,
+      partials: harmonics(buf, RATE, hz).partials,
     };
   }, [cutoff, resonance, mode]);
 
@@ -491,7 +325,7 @@ export function SubtractiveFilterLab() {
     const n = Math.round(dur * RATE);
     const out = new Float32Array(n);
     const filt = createSvf(RATE);
-    const env = makeAdsr(0.01, 0.25, 0.7, 0.22, dur - 0.24);
+    const env = adsr({ a: 0.01, d: 0.25, s: 0.7, r: 0.22 }, dur - 0.24);
     const notes = [146.83, 220, 293.66];
     const phs = [0, 0.21, 0.57];
     for (let i = 0; i < n; i++) {
@@ -525,25 +359,25 @@ export function SubtractiveFilterLab() {
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color: "#d49b27", fontWeight: 700, letterSpacing: "0.06em" }}>
-            INTERACTIVE LAB 02 · ZERO-DELAY STATE-VARIABLE FILTER (TPT SVF)
+            Subtractive synthesis
           </div>
           <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
             Cutoff {cutoff} Hz · Resonance {resonance.toFixed(2)} · {mode.toUpperCase()}PASS
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <button type="button" style={pillBtnStyle(true, "#d49b27")} onClick={() => playSweep(false)}>
-            Play Chord
+            Play chord
           </button>
           <button type="button" style={pillBtnStyle(false, "#e85d2a")} onClick={() => playSweep(true)}>
-            Play Filter Sweep
+            Play filter sweep
           </button>
         </div>
       </div>
 
       <div style={CONTROL_ROW_STYLE}>
         {(["low", "band", "high"] as const).map((m) => (
-          <button key={m} type="button" style={pillBtnStyle(mode === m, "#d49b27")} onClick={() => setMode(m)}>
+          <button key={m} aria-pressed={mode === m} type="button" style={pillBtnStyle(mode === m, "#d49b27")} onClick={() => setMode(m)}>
             {m[0]!.toUpperCase() + m.slice(1)}pass
           </button>
         ))}
@@ -554,7 +388,7 @@ export function SubtractiveFilterLab() {
             type="range"
             min={80}
             max={9000}
-            step={20}
+            step={10}
             value={cutoff}
             onChange={(e) => setCutoff(Number(e.target.value))}
           />
@@ -573,7 +407,7 @@ export function SubtractiveFilterLab() {
         </label>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 16 }}>
         <svg viewBox="0 0 436 188" style={{ width: "100%", height: "auto", background: "#0d0d0f", borderRadius: 10 }}>
           <line x1={32} y1={yForDb(0)} x2={420} y2={yForDb(0)} stroke="rgba(242,242,240,0.18)" strokeDasharray="4 4" />
           <text x={6} y={yForDb(0) + 4} fill="rgba(242,242,240,0.5)" fontSize={10}>0dB</text>
@@ -600,7 +434,7 @@ export function SubtractiveFilterLab() {
         </svg>
 
         <svg viewBox="0 0 300 188" style={{ width: "100%", height: "auto", background: "#0d0d0f", borderRadius: 10 }}>
-          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>FILTERED SAWTOOTH</text>
+          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>Filtered sawtooth at 146.83 Hz</text>
           <line x1={14} y1={94} x2={286} y2={94} stroke="rgba(242,242,240,0.12)" strokeDasharray="4 5" />
           <path d={scopePts} fill="none" stroke="#38bdf8" strokeWidth={3} strokeLinejoin="round" />
         </svg>
@@ -615,48 +449,14 @@ export function FmAndEnvelopeLab() {
   const [beta, setBeta] = useState(2.4);
   const [decay, setDecay] = useState(0.55);
 
-  const hz = 220;
-  const { scope, partials, envPts } = useMemo(() => {
-    const n = 8192;
-    const buf = new Float32Array(n);
-    const step = hz / RATE;
-    let ph = 0;
-    for (let i = 0; i < n; i++) {
-      buf[i] = Math.sin(TAU * ph + beta * Math.sin(TAU * ph * ratio));
-      ph += step;
-      if (ph >= 1) ph -= 1;
-    }
-    const envFn = makeAdsr(0.008, decay, 0.25, 0.28, 0.65);
-    const ePts: string[] = [];
-    for (let i = 0; i < 80; i++) {
-      const t = (i / 79) * 1.1;
-      const x = 14 + (i / 79) * 352;
-      const y = 148 - envFn(t) * 112;
-      ePts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
-    }
-    return {
-      scope: triggerScope(buf, hz, 2.2, 160),
-      partials: computeHarmonics(buf, hz, 12),
-      envPts: ePts.join(" "),
-    };
-  }, [ratio, beta, decay]);
-
-  function playFm() {
-    const dur = 1.4;
-    const n = Math.round(dur * RATE);
-    const out = new Float32Array(n);
-    const env = makeAdsr(0.006, decay, 0.22, 0.35, 0.68);
-    const modEnv = makeAdsr(0.004, decay * 0.7, 0.1, 0.25, 0.65);
-    let cp = 0, mp = 0;
-    for (let i = 0; i < n; i++) {
-      const t = i / RATE;
-      const idx = beta * modEnv(t);
-      out[i] = Math.sin(TAU * cp + idx * Math.sin(TAU * mp)) * env(t) * 0.65;
-      cp = (cp + hz / RATE) % 1;
-      mp = (mp + (hz * ratio) / RATE) % 1;
-    }
-    playPcmStereo(out);
-  }
+  const { sound, bins, level } = useMemo(() => bellPreview(ratio, beta, decay), [ratio, beta, decay]);
+  const scope = oscilloscope(sound, RATE, { startSec: 0.012, fundamentalHz: 220, cycles: 2.2, count: 160 }).samples;
+  const envPts = Array.from({ length: 180 }, (_, i) => {
+    const t = (i / 179) * 1.4;
+    return `${i === 0 ? "M" : "L"}${(14 + i / 179 * 352).toFixed(1)},${(148 - level(t) * 112).toFixed(1)}`;
+  }).join(" ");
+  const spectrum = bins.map(({ hz, amplitude }, i) =>
+    `${i === 0 ? "M" : "L"}${(14 + hz / 3000 * 352).toFixed(1)},${(144 - amplitude * 160).toFixed(1)}`).join(" ");
 
   const accent = Math.abs(ratio - Math.round(ratio)) > 0.05 ? "#d49b27" : "#a78bfa";
   const scopePts = Array.from(scope)
@@ -668,26 +468,27 @@ export function FmAndEnvelopeLab() {
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color: accent, fontWeight: 700, letterSpacing: "0.06em" }}>
-            INTERACTIVE LAB 03 · FM SIDEBANDS &amp; ADSR MODULATION
+            Modulation and envelope
           </div>
           <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
             Ratio 1 : {ratio.toFixed(2)} · Index β = {beta.toFixed(2)} · Decay {Math.round(decay * 1000)} ms
           </div>
         </div>
-        <button type="button" style={pillBtnStyle(true, accent)} onClick={playFm}>
-          Play FM Tone
+        <button type="button" style={pillBtnStyle(true, accent)} onClick={() => playPcmStereo(sound)}>
+          Play FM tone
         </button>
       </div>
 
       <div style={CONTROL_ROW_STYLE}>
         {[
           { label: "1:1 Brass", r: 1.0 },
-          { label: "1:2 E-Piano", r: 2.0 },
+          { label: "1:2 Electric piano", r: 2.0 },
           { label: "1:3 Hollow", r: 3.0 },
-          { label: "1:2.76 Bronze Bell", r: 2.76 },
+          { label: "1:2.76 Bronze bell", r: 2.76 },
         ].map((preset) => (
           <button
             key={preset.label}
+            aria-pressed={ratio === preset.r}
             type="button"
             style={pillBtnStyle(Math.abs(ratio - preset.r) < 0.01, accent)}
             onClick={() => setRatio(preset.r)}
@@ -702,38 +503,30 @@ export function FmAndEnvelopeLab() {
         </label>
 
         <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-          <span>Decay: {Math.round(decay * 1000)}ms</span>
-          <input type="range" min={0.08} max={1.1} step={0.04} value={decay} onChange={(e) => setDecay(Number(e.target.value))} />
+          <span>Decay: {Math.round(decay * 1000)} ms</span>
+          <input type="range" min={0.08} max={1.1} step={0.01} value={decay} onChange={(e) => setDecay(Number(e.target.value))} />
         </label>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 14 }}>
         <svg viewBox="0 0 380 172" style={{ width: "100%", height: "auto", background: "#0d0d0f", borderRadius: 10 }}>
-          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>PHASE-MODULATED WAVE</text>
+          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>Waveform near the start of the note</text>
           <path d={scopePts} fill="none" stroke={accent} strokeWidth={3} strokeLinejoin="round" />
         </svg>
 
         <svg viewBox="0 0 380 172" style={{ width: "100%", height: "auto", background: "#0d0d0f", borderRadius: 10 }}>
-          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>BESSEL SIDEBANDS</text>
-          {partials.map((p, idx) => {
-            const x = 14 + idx * 30;
-            const bh = Math.max(4, p.amplitude * 108);
-            return (
-              <rect
-                key={p.harmonic}
-                x={x}
-                y={144 - bh}
-                width={20}
-                height={bh}
-                rx={3}
-                fill={p.amplitude > 0.06 ? accent : "rgba(242,242,240,0.14)"}
-              />
-            );
-          })}
+          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>Amplitude in the first 93 ms</text>
+          <path d={spectrum} fill="none" stroke={accent} strokeWidth={2} />
+          {[0, 1, 2, 3].map(k => (
+            <text key={k} x={14 + k / 3 * 352} y={163} fill="currentColor" fontSize={11}
+              textAnchor={k === 0 ? "start" : k === 3 ? "end" : "middle"}>
+              {k === 0 ? "0 Hz" : `${k} kHz`}
+            </text>
+          ))}
         </svg>
 
         <svg viewBox="0 0 380 172" style={{ width: "100%", height: "auto", background: "#0d0d0f", borderRadius: 10 }}>
-          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>ADSR ENVELOPE</text>
+          <text x={14} y={20} fill="rgba(242,242,240,0.6)" fontSize={12}>Amplitude envelope over 1.4 s</text>
           <path d={`${envPts} L366,148 L14,148 Z`} fill={accent} opacity={0.14} />
           <path d={envPts} fill="none" stroke={accent} strokeWidth={3} />
         </svg>
@@ -763,10 +556,17 @@ const SCORE_PRESETS = [
 
 export function VaporMusicScoreLab() {
   const [presetIdx, setPresetIdx] = useState(0);
-  const [status, setStatus] = useState<string>("Click Synthesize & Play to render stereo PCM live in your browser.");
+  const [status, setStatus] = useState("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const preset = SCORE_PRESETS[presetIdx]!;
+
+  function chooseScore(next: number) {
+    if (next === presetIdx) return;
+    stopAudio();
+    setPresetIdx(next);
+    setStatus("");
+  }
 
   function runAndPlay(scoreText: string) {
     try {
@@ -808,7 +608,7 @@ export function VaporMusicScoreLab() {
 
       playPcmStereo(mix.left, mix.right, mix.rate);
       const durSec = (mix.left.length / mix.rate).toFixed(1);
-      setStatus(`Synthesized ${durSec}s stereo PCM in ${elapsed} ms via vapor-music.render()`);
+      setStatus(`Rendered ${durSec} s of stereo audio in ${elapsed} ms in this browser.`);
     } catch (err) {
       setStatus(`Render error: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -819,19 +619,19 @@ export function VaporMusicScoreLab() {
   }, []);
 
   return (
-    <div style={LAB_FRAME_STYLE} role="region" aria-label="Interactive vapor-music score synthesizer">
+    <div style={LAB_FRAME_STYLE} role="region" aria-label="Vapor Music score synthesizer">
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color: "#2fa36b", fontWeight: 700, letterSpacing: "0.06em" }}>
-            INTERACTIVE LAB 04 · LIVE VAPOR-MUSIC ENGINE (IN-BROWSER PCM)
+            Vapor Music score
           </div>
           <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
             {preset.name}
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <button type="button" style={pillBtnStyle(true, "#2fa36b")} onClick={() => runAndPlay(preset.score)}>
-            Synthesize &amp; Play
+            Synthesize and play
           </button>
           <button type="button" style={pillBtnStyle(false)} onClick={stopAudio}>
             Stop
@@ -845,7 +645,8 @@ export function VaporMusicScoreLab() {
             key={p.name}
             type="button"
             style={pillBtnStyle(presetIdx === idx, "#2fa36b")}
-            onClick={() => setPresetIdx(idx)}
+            aria-pressed={presetIdx === idx}
+            onClick={() => chooseScore(idx)}
           >
             {p.name}
           </button>
@@ -869,7 +670,9 @@ export function VaporMusicScoreLab() {
       </div>
 
       <canvas
+        key={presetIdx}
         ref={canvasRef}
+        aria-label="Score spectrogram, with time from left to right and high frequencies at the top"
         width={760}
         height={180}
         style={{
@@ -881,7 +684,9 @@ export function VaporMusicScoreLab() {
           marginBottom: 10,
         }}
       />
-      <div style={{ fontSize: 13, color: "rgba(242,242,240,0.72)" }}>{status}</div>
+      <div role="status" style={{ fontSize: 13, color: "rgba(242,242,240,0.72)" }}>
+        {status || `Select Synthesize and play to hear ${preset.name} and see its spectrogram.`}
+      </div>
     </div>
   );
 }

@@ -1,12 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { createElement } from "react";
-import {
-  AgentBrowserComparisonMatrixFigure,
-  AgentBrowserMarketMapFigure,
-  StagingVerificationBenchmarkFigure,
-} from "../../components/blog/BrowserFigures";
+import { ProfileExperiment } from "../../components/blog/BrowserFigures";
 import { INSTALL, LOCAL_BIN_PATH } from "../product";
 import archive from "../browser-archive.json";
 import { essay } from "./essay";
@@ -19,7 +14,7 @@ const opening = `Three agents are checking a change to your staging site. One op
 
 Give the first two agents separate tabs in a profile signed in to staging. Give the third a fresh profile. If you put all three in the first profile, the shared link might work only because the visitor was already signed in. That would hide the bug you wanted to catch.`;
 
-export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, opening, [
+export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, "2026-12-13", opening, [
   {
     id: "the-multi-agent-browser-dilemma",
     label: "Choose who shares a sign-in",
@@ -28,7 +23,7 @@ export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, opening, [
       anchor: "A tab holds the page you’re looking at. A profile holds website data that several tabs can use.",
       text: "On a Mac, Vapor Browser uses named WebKit data stores. A session can move to another subscription and use the same profile on that host.",
     },
-    body: `On an Apple silicon Mac running macOS 14 or later, [install Vapor Browser](/browser) or use the copy in the Mac app. Replace the example origin with your staging site. Use a test identity and pick a new name for the visitor profile on each run.
+    body: `On an Apple silicon Mac running macOS 14 or later, [install Vapor Browser](/browser) or use the copy in the Mac app. Replace the example origin with your staging site. Use a test identity in the staging profile. Open the visitor tab with \`--ephemeral\` to start with a temporary data store.
 
 \`\`\`sh
 ${INSTALL.browser}
@@ -41,12 +36,15 @@ Check the profile name and the address in the window. Sign in, complete any seco
 \`\`\`sh
 vapor-browser open https://staging.example.com/releases --profile staging
 vapor-browser open https://staging.example.com/settings --profile staging
-vapor-browser open https://staging.example.com/shared/demo --profile visitor-01
+vapor-browser open https://staging.example.com/shared/demo --ephemeral
 \`\`\`
 
 Ask each agent to report the URL and whether it sees a sign-in prompt. If one signs out of staging, the other tab can lose access. If two agents edit the same setting, tabs alone cannot prevent one edit from overwriting the other.
 
-A profile separates website data. An agent that can control the browser may be able to select another profile. Only give the tool to a process you trust with that access.`,
+A profile separates website data. An agent that can control the browser may be able to select another profile. Only give the tool to a process you trust with that access.
+
+Suppose the shared link should show a visitor the build number and keep the release notes private. Change the policy below. Which result could you trust if all three agents used the staging profile?`,
+    figure: ProfileExperiment,
   },
   {
     id: "six-agent-browser-architectures",
@@ -58,40 +56,54 @@ A profile separates website data. An agent that can control the browser may be a
     },
     body: `For a broken popup, the agent might also need a screenshot or the network request that failed.
 
-Here are six approaches to that decision. Each has a place where we would choose it over Vapor Browser.
+Choose a tool by the observation you need. You can find a bug in a shared browser, preserve it in a scripted test, and reproduce it on a separate machine.
 
 | Approach | Example | Better than Vapor at |
 | --- | --- | --- |
 | Isolated test contexts | [Playwright](https://playwright.dev/docs/browser-contexts) | Running the same signed-out test across browser engines in CI |
+| Browser tools for a coding client | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Giving the client a choice of browser engines and an isolated session |
+| Test isolation | [Cypress](https://docs.cypress.io/app/core-concepts/test-isolation) | Resetting browser state between end-to-end tests in a Cypress suite |
+| Remote WebDriver | [Selenium Grid](https://www.selenium.dev/documentation/grid/) | Distributing an established WebDriver suite across machines and browsers |
 | Command-line browser | [agent-browser](https://github.com/vercel-labs/agent-browser) | Running a browser automation CLI on a Linux host |
 | Debugging protocol | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Investigating a Chrome performance trace |
 | Browser agent | [Browser Use](https://github.com/browser-use/browser-use) | Giving a separate agent the whole browsing job |
+| A script with one ambiguous step | [Stagehand](https://docs.stagehand.dev/) | Describing a changing control in words inside a browser program |
 | Remote browsers | [Browserbase](https://www.browserbase.com/) | Provisioning browser sessions away from the developer’s machine |
 | Screen interaction | [Computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool) | Working with controls that have no accessible DOM element |
 
 For the three checks in our example, the first two benefit from a shared local sign-in. For the third, we would also write a Playwright test with a fresh context so every future change runs the signed-out case.
 
-If the check only needs text, you could also try a headless engine such as [Lightpanda](https://github.com/lightpanda-io/browser). To reproduce a layout bug, run the check in the browser your visitors use.
-
-The interactive map groups tools by where the browser runs and how an action finds its target. Its positions illustrate design choices. Relative distances have no units.`,
-    figure: createElement(AgentBrowserMarketMapFigure),
+If the check only needs text, you could also try a headless engine such as [Lightpanda](https://github.com/lightpanda-io/browser). To reproduce a layout bug, run the check in the browser your visitors use.`,
   },
   {
     id: "benchmarking-a-staging-verification-loop",
-    label: "Measure the same work",
+    label: "Reproduce the failure with two browser contexts",
     note: {
       term: "Starting state",
       anchor: "Before timing anything, write down the state each run must start in.",
       text: "If one run starts signed in and another starts at the login page, only the second includes time spent signing in.",
     },
-    body: `Comparing a tab you already used with a new browser can also give one run the benefit of cached assets.
+    body: `A browser context in Playwright can hold a separate set of cookies. The [sample program](/examples/browser-profiles.mjs) creates two contexts in Chromium. Two tabs share a synthetic membership cookie. A third opens the same link without it. The program supplies the responses itself, so you can run it without a staging server.
 
-For example, start after sign-in and count three navigations, three field edits, and four clicks. Record the bytes returned to the model after each action. Time browser calls separately from page loads and the model’s replies. Count retries. A tool that returns less text per call may need more calls to confirm the result.
+Inspect the file and save it as \`browser-profiles.mjs\` in an empty directory. With Node.js and npm installed, run the following.
 
-The chart uses illustrative token and timing ranges for that ten-step exercise. To compare tools on your own site, replace those assumptions with observations from the same machine and page.
+\`\`\`sh
+npm install --save-exact playwright-core@1.65.1
+npx playwright-core install chromium
+node browser-profiles.mjs
+\`\`\`
 
-The download size is one number we can check separately. The [December 6 archive](https://github.com/vaportown/vapor-browser/releases/tag/v0.6.0) used in the figures contained 7,337,197 bytes unpacked. The [${archive.version} archive](https://github.com/vaportown/vapor-browser/releases/tag/v${archive.version}) contains ${unpacked} MB unpacked, counting one million bytes per MB. Both rely on WebKit installed with macOS. Disk space says little about the memory used by three open tabs.`,
-    figure: createElement(StagingVerificationBenchmarkFigure),
+Each row shows the site policy, the signed-in response, and the visitor response.
+
+\`\`\`text
+restricted | Build 42, private notes | Sign in
+preview | Build 42, private notes | Build 42
+leak | Build 42, private notes | Build 42, private notes
+\`\`\`
+
+The middle column never changes. Even a perfect check of the signed-in page would miss both bugs. Checking for the words “Build 42” in the last column catches the first bug and misses the third row. The example asserts the full visitor response. It then clears the shared cookie and checks that both team tabs lose access on their next request.
+
+You can also compare setup costs. Measure a cold install separately from the time to navigate three tabs in a running browser. The [${archive.version} archive](https://github.com/vaportown/vapor-browser/releases/tag/v${archive.version}) contains ${unpacked} MB unpacked, counting one million bytes per MB. It uses the WebKit engine installed with macOS. That figure measures files on disk. It tells you little about memory use or the number of tokens sent to an agent.`,
   },
   {
     id: "inside-vapor-browser",
@@ -108,11 +120,11 @@ vapor-browser snapshot tab_1
 vapor-browser click tab_1 @e7 --epoch 1
 \`\`\`
 
-If another snapshot advanced the tab to epoch 2, the [session code](https://github.com/vaportown/vapor-browser/blob/v0.9.0/Sources/VaporBrowserCore/SessionState.swift) can refuse the older reference. Read the page again. Locate the intended build and use the reference and epoch from that result. Changing only the number would assume the button kept its meaning.
+If another snapshot advanced the tab to epoch 2, the [session code](https://github.com/vaportown/vapor-browser/blob/v${archive.version}/Sources/VaporBrowserCore/SessionState.swift) can refuse the older reference. Read the page again. Locate the intended build and use the reference and epoch from that result. Changing only the number would assume the button kept its meaning.
 
 A version check catches a stale reference. It cannot tell whether the build belongs to the right customer or whether you intended to publish it. Leave decisions like publishing with the person responsible for the release.
 
-For a second sign-in prompt, ask the person to take over the tab. The [handoff commands](https://github.com/vaportown/vapor-browser/blob/v0.9.0/README.md) also let a session request help and check the response later.
+For a second sign-in prompt, ask the person to take over the tab. The [handoff commands](https://github.com/vaportown/vapor-browser/blob/v${archive.version}/README.md) also let a session request help and check the response later.
 
 \`\`\`sh
 vapor-browser show tab_1 --wait --message "Sign in to staging, then choose Return to agent"
@@ -131,7 +143,8 @@ vapor-browser snapshot tab_1
 
 For the original change, keep two results. Save the version the signed-in user could see. Then save a test that starts without cookies, opens the shared link, and checks exactly what a visitor can see. The second result is the one that catches a private page accidentally exposed by the next change.
 
-Use the [Vapor Browser and Playwright comparison](/compare/vapor-browser-vs-playwright-mcp) to decide which checks to automate. The matrix below records the choices behind the example, including the older archive used for its size estimate.`,
-    figure: createElement(AgentBrowserComparisonMatrixFigure),
+Add a negative assertion for the notes to the check for the build number. On a live site, inspect the response as well as the rendered text. A server that sends the notes and hides them with CSS has already given them to the visitor.
+
+For the trade-offs between a reusable local profile and a test setup you can run in CI, see [Vapor Browser and Playwright MCP](/compare/vapor-browser-vs-playwright-mcp).`,
   },
 ]);

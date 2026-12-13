@@ -16,30 +16,30 @@ const SUITE_ITEMS = [
   {
     to: "/harness" as const,
     name: "Vapor CLI",
-    detail: "Pool Claude Code, Codex, and Antigravity logins and swap rate-limited panes in place.",
+    detail: "Choose a subscription at launch. See what a Claude Code or Codex handoff keeps in the same pane.",
   },
   {
     to: "/app" as const,
     hash: "missions",
-    name: "Vapor Missions & App",
-    detail: "Run scheduled agent passes on Mac, dispatch 2x2 Rex panes, and answer questions from iPhone.",
+    name: "Missions on Mac",
+    detail: "Set a schedule and fuel allowance for a Mission. Review each pass from the Mac menu bar.",
   },
   {
     to: "/browser" as const,
     name: "Vapor Browser",
-    detail: "Share named macOS WebKit sign-ins across concurrent agents with 120 Hz two-factor handoff.",
+    detail: "On an Apple silicon Mac, sign in to a test site once and let agents share that browser profile.",
   },
   {
     to: "/pricing" as const,
-    name: "Free local + Vapor Pro",
-    detail: "Local Missions and account switching are free. Vapor Pro ($10/mo) links hosts over Cloud Relay.",
+    name: "Plans and pricing",
+    detail: "Run locally for free. Vapor Pro connects your hosts through Cloud Relay for $10 a month.",
   },
 ] as const;
 
 export function VaporSuiteCta({
-  kicker = "Vapor suite",
-  title = "Run parallel coding agents without babysitting accounts or disk hygiene",
-  body = "Vapor pools Claude Code, Codex, and Antigravity accounts on macOS and Linux, runs scheduled Vapor Missions on spare quota, and isolates shared WebKit browser profiles.",
+  kicker = "Vapor",
+  title = "Start a coding session on your own machine",
+  body = "Use your Claude Code, Codex, or Antigravity subscription from a terminal on macOS or Linux.",
   primaryLabel = "Download Vapor",
   compact = false,
 }: VaporSuiteCtaProps) {

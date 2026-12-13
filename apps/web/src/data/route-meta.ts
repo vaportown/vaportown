@@ -19,7 +19,7 @@ export const MAC_SHARE_CARD = {
 
 export const MAC_SHARE_CARD_ALT = `${MAC_SHARE_CARD.title}. ${MAC_SHARE_CARD.subtitle}`;
 export const DEFAULT_SHARE_CARD_ALT =
-  "Vapor runs Claude Code, Codex, and Antigravity on your Mac.";
+  "Vapor for Claude Code, Codex, and Antigravity on Mac and Linux.";
 
 export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   "/": {
@@ -39,14 +39,14 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
       "Run coding agents on macOS or Linux. Vapor can hand off Claude Code and Codex sessions at quota limits and track reviews across 10 Git forge families.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
-    ogAlt: "Vapor CLI card showing multi-account pooling and live terminal pane rotation across macOS and Linux",
+    ogAlt: "Vapor CLI can hand work to a fresh Claude Code or Codex session in the same terminal pane.",
     markdownHref: "/harness.md",
   },
   "/app": {
     path: "/app",
     title: "Vapor for Mac · Missions and menu bar dispatch",
     description:
-      "Start agents from the Mac menu bar, check how much fuel a Mission has used, and answer a project’s Forum questions from a paired iPhone.",
+      "Start agents from the Mac menu bar and check a Mission’s fuel. Reply from iPhone with Vapor Pro and access to the iOS test build.",
     ogImage: "/og/vapor-app.png",
     ogVideo: "/og/vapor-app.mp4",
     ogAlt: MAC_SHARE_CARD_ALT,
@@ -59,7 +59,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
       "Sign in once per named WebKit profile on macOS. Claude Code, Codex, and Antigravity reuse that session, hand off 2FA in a native window, and skip Chrome.",
     ogImage: "/og/vapor-browser.png",
     ogVideo: "/og/vapor-browser.mp4",
-    ogAlt: "Vapor Browser card showing isolated macOS WebKit profiles, --epoch snapshots, and 120 Hz 2FA handoff",
+    ogAlt: "Vapor Browser shares a staging sign-in across coding agents in a named WebKit profile.",
     markdownHref: "/browser.md",
   },
   "/cumulus": {
@@ -109,50 +109,50 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/compare",
     title: "Compare Vapor · Agent routers, browsers, and usage tools",
     description:
-      "Compare Vapor, Vapor Browser, and Vapor Trail against claude-swap, Conductor, T3 Code, Playwright MCP, ccusage, Atuin Threads, Letta Trajectory, and Entire.",
+      "Compare coding tools by how they switch accounts, route requests, run agents in parallel, handle remote work, and record a session.",
     ogImage: "/og/vapor-compare.png",
     ogVideo: "/og/vapor-compare.mp4",
-    ogAlt: "Vapor stack comparison matrix across subscription switchers, worktree GUIs, agent browsers, and transcript tools",
+    ogAlt: "Where Vapor fits in your coding agent stack. Compare what survives an interruption.",
     markdownHref: "/compare.md",
   },
   "/tools": {
     path: "/tools",
-    title: "Interactive Agent Calculators and Tools · Vapor",
+    title: "Coding agent cost calculators and tools · Vapor",
     description:
-      "Estimate Claude Code, Codex, and Antigravity token costs across prompt cache tiers, compare $200 plan ceilings, and measure MCP schema overhead.",
+      "Estimate API costs from token counts, plan a busy afternoon across subscriptions, and compare MCP tool schemas with CLI skills.",
     ogImage: "/og/vapor-tools.png",
     ogVideo: "/og/vapor-tools.mp4",
-    ogAlt: "Vapor interactive tools card for coding agent token pricing, subscription ceilings, and MCP context overhead",
+    ogAlt: "Vapor calculators for coding session costs, token mixes, and usage limits.",
     markdownHref: "/tools.md",
   },
   "/models": {
     path: "/models",
-    title: "Coding Model Pricing & Token Cache Directory · Vapor",
+    title: "Model prices and prompt caching costs · Vapor",
     description:
       "Compare coding subscriptions and API rates for Claude, Codex, Gemini, and DeepSeek. Estimate the cost of a request from token counts.",
     ogImage: "/og/vapor-models.png",
     ogVideo: "/og/vapor-models.mp4",
-    ogAlt: "Vapor model token pricing and prompt-cache economics directory card",
+    ogAlt: "Compare the price of one request across Claude, GPT, Gemini, and DeepSeek.",
     markdownHref: "/models.md",
   },
   "/templates": {
     path: "/templates",
-    title: "Portable AGENTS.md, CLAUDE.md & SKILL.md Templates · Vapor",
+    title: "AGENTS.md, CLAUDE.md, and SKILL.md templates · Vapor",
     description:
-      "Copy-pasteable repository instruction templates under 800 tokens, hook recipes, and CLI skills for Claude Code, Codex CLI, Antigravity, and Cursor.",
+      "Adapt AGENTS.md examples, a Claude Code hook, and test skills to your project. Compare commands for TypeScript, Rust, Swift, Python, and Workers.",
     ogImage: "/og/vapor-templates.png",
     ogVideo: "/og/vapor-templates.mp4",
-    ogAlt: "Vapor portable AGENTS.md, CLAUDE.md, and SKILL.md stack blueprints card",
+    ogAlt: "Vapor templates for project instructions and agent skills",
     markdownHref: "/templates.md",
   },
   "/directory": {
     path: "/directory",
-    title: "Site Directory & Complete Technical Index · Vapor",
+    title: "Site directory · Vapor guides, comparisons, and tools",
     description:
-      "Browse every Vapor app page, token calculator, model pricing guide, AGENTS.md blueprint, comparison, Forum Q&A thread, and WebAudio music studio.",
+      "Find product guides, token calculators, model pricing, project templates, coding tool comparisons, and Vapor Music studios.",
     ogImage: "/og/vapor-directory.png",
     ogVideo: "/og/vapor-directory.mp4",
-    ogAlt: "Vapor complete technical directory and Markdown resource index card",
+    ogAlt: "Find a product guide, comparison, or tool in HTML and Markdown.",
     markdownHref: "/directory.md",
   },
   "/pricing": {
@@ -203,12 +203,12 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/buildlog": {
     path: "/buildlog",
-    title: "Building Vapor · Daily engineering velocity and 24-hour activity",
+    title: "Building Vapor · Engineering activity by day and project",
     description:
-      "Track daily engineering velocity across Vapor repositories: tokens, changed lines, merged PRs, and human prompts overlaid by day, project, and hour.",
+      "Compare token counts, changed lines, and merged pull requests across Vapor projects. Inspect daily totals and the distribution of work by hour.",
     ogImage: "/og/vapor-buildlog.png",
     ogVideo: "/og/vapor-buildlog.mp4",
-    ogAlt: "Vapor Buildlog card showing daily tokens, changed lines, per-project PR traffic, and 24-hour activity overlays",
+    ogAlt: "How we measure the work behind Vapor. Compare token counts, code changes, and pull requests.",
     markdownHref: "/buildlog.md",
   },
   "/vision": {
@@ -222,12 +222,12 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/blog": {
     path: "/blog",
-    title: "Engineering Blog · Vapor",
+    title: "Engineering blog · Vapor",
     description:
       "Read Vapor engineering articles on coding agent handoffs, cross-platform Rust, and code review, or try a Web Audio example in your browser.",
     ogImage: "/og/vapor-blog.png",
     ogVideo: "/og/vapor-blog.mp4",
-    ogAlt: "Vapor Engineering Blog index card covering verification, terminal handoffs, agent browsers, and token economics",
+    ogAlt: "Ways to try a handoff, trace a test, or change a synthesizer in the Vapor engineering blog.",
     markdownHref: "/blog.md",
   },
   "/auth": {
@@ -252,7 +252,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/account",
     title: "Account and devices · Vapor",
     description:
-      "Start Vapor Pro, manage billing in Stripe, request an Enterprise call, or pair your Mac, Linux host, and iPhone.",
+      "Start Vapor Pro, manage billing, request an Enterprise call, or connect a Mac or Linux host through Cloud Relay.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor account and paired device management card",
     noindex: true,
@@ -261,7 +261,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/device",
     title: "Approve device pairing · Vapor",
     description:
-      "Verify an 8-character pairing code to connect Vapor for Mac, Vapor for iOS, or the Vapor CLI to your Cloud Relay account.",
+      "Enter the eight characters shown by the Vapor CLI, Vapor for Mac, or the iOS test build to pair your device with Cloud Relay.",
     ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor device pairing approval card",
     noindex: true,

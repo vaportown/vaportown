@@ -541,9 +541,9 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
 
         <VaporSuiteCta
           compact
-          kicker="Built with the Vapor suite"
-          title="Ship at this velocity on your own Mac or Linux host"
-          body="Vapor runs the subscription pools, live terminal handoffs, Vapor Missions, and Vapor Browser sessions behind every wave in this log."
+          kicker="Run a Mission"
+          title="Schedule a review on your own machine"
+          body="Give an agent a project, a schedule, and a fuel allowance. Use the result of its first pass to decide whether to keep the schedule."
         />
 
         <footer className="be-colophon">

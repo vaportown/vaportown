@@ -19,6 +19,8 @@ All marketing surfaces, documentation (`docs.ts`), READMEs, UI microcopy, and `/
 
 Read [the editorial guide](docs/editorial/guide.md) before drafting or revising public copy. Run fresh Ahrefs Keywords Explorer research for every content or marketing brief. Check Search Console for pages with search history and for competing URLs. Keep the evidence in private GTM research. If access fails, record the gap and the fallback used. Never invent a volume, ranking, or review.
 
+Treat names in a brief as examples. Search for other ways to get the same result, including a built-in command, a manual procedure, and competitors that match Vapor’s strongest claim. Verify the alternatives in primary sources. Explain the scope to readers, give each option a reason to choose it, and record the reasons for exclusions in the private brief. In technical articles, run a control alongside the example and explain where the result stops applying. Follow the [article review procedure](docs/editorial/guide.md#test-the-argument) for the whole article, including diagrams and downloads.
+
 Choose between improving a page, writing a comparison, adding a guide, and building a tool before choosing a title. Give each distinct reader need one destination. Verify claims against releases, run the example, and check every published format. Ask a different agent to review the pushed revision for technical accuracy and first-read comprehension before publication.
 
 ## Verification Policy (The 5% Rule & No Disconnected Specs)

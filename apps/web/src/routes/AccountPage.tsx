@@ -401,7 +401,7 @@ export function AccountPage() {
               {session && <PublicProTerms />}
             </div>
           ) : (
-            <p className="section-lead">Start Vapor Pro, manage your Stripe billing, or connect your Mac, Linux host, and iPhone.</p>
+            <p className="section-lead">Manage billing, start Vapor Pro, or connect a Mac or Linux host.</p>
           )}
         </div>
 
@@ -472,7 +472,7 @@ export function AccountPage() {
               ) : (
                 <>
                   <h2>Connect your devices with Vapor Pro</h2>
-                  <p>Start a session on your Mac or Linux host. Check progress, send a task, or answer a Forum question from your iPhone over Cloud Relay.</p>
+                  <p>Connect a Mac or Linux host through Cloud Relay. To check progress or answer Forum questions from an iPhone, you also need separate access to the iOS test build.</p>
                   <PublicProTerms />
                   <p>Choose your plan after sign-in.</p>
                   <div className="cta-row">
@@ -557,7 +557,7 @@ export function AccountPage() {
               {devices.length === 0 ? (
                 <div className="status-banner status-banner-icon">
                   <NerdGlyph name="info" className="glyph-accent" />
-                  <span>No paired Macs or iOS devices yet.</span>
+                  <span>No devices paired.</span>
                 </div>
               ) : (
                 <div style={{ display: "grid", gap: 10 }}>
@@ -627,9 +627,9 @@ export function AccountPage() {
                   </div>
                 </div>
                 <div className="kv-item">
-                  <div className="kv-key">2. Pair Vapor for iOS</div>
+                  <div className="kv-key">2. Pair an iPhone with the iOS test build</div>
                   <div className="kv-key" style={{ marginTop: 6 }}>
-                    Open Vapor on your iPhone, tap{" "}
+                    If you have test access, open Vapor on your iPhone, tap{" "}
                     <strong>Sign in with vapor.town</strong>, and approve the
                     code on{" "}
                     <Link to="/device" style={{ textDecoration: "underline" }}>

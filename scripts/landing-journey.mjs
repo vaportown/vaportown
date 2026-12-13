@@ -124,7 +124,7 @@ try {
   await forumHeading.waitFor();
   const forumIntro = page.locator("section", { has: forumHeading }).locator(".hero-sub");
   assert.ok((await forumIntro.innerText()).replace(/\s+/g, " ").includes(forum));
-  await page.getByRole("link", { name: "Troubleshooting Q&A" }).press("Enter");
+  await page.getByRole("link", { name: "Troubleshooting examples" }).press("Enter");
   assert.match(await page.locator("#published-threads").innerText(), /published examples.*on your host/s);
   await page.goto(origin);
   await page.locator("#mission-introduction").waitFor();

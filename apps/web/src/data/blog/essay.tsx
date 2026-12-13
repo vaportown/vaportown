@@ -1,9 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ComponentType } from "react";
 import { MarkdownView } from "../../components/MarkdownView";
 import { MarginNote, ProseWithNote, SectionHeading } from "../../components/blog/TuftePrimitives";
+import { readNext } from "./read-next";
 import type { BlogNavItem } from "./manifest";
 import type { BlogPostDocument } from "./types";
 
@@ -11,26 +12,35 @@ interface Section {
   id: string;
   label: string;
   body: string;
-  figure?: ReactNode;
+  figure?: ComponentType;
   details?: { id: string; label: string; text: string }[];
   note?: { term: string; text: string; anchor: string };
 }
 
 // Keep article headings, note text, and links identical in the reader and feed.
-export function essay(meta: BlogNavItem, opening: string, sections: Section[]): BlogPostDocument {
+export function essay(
+  meta: BlogNavItem,
+  sourceCheckedAt: string,
+  opening: string,
+  sections: Section[],
+): BlogPostDocument {
+  const next = readNext(meta.slug);
   return {
     ...meta,
-    ...(meta.publishedAt < "2026-12-12" ? { updatedAt: "2026-12-12" } : {}),
+    ...(meta.publishedAt < sourceCheckedAt ? { updatedAt: sourceCheckedAt } : {}),
     headings: sections.map(({ id, label }) => ({ id, label })),
     highlights: sections.slice(0, 3).map(({ label }) => label),
     review: {
       author: "Vapor engineering",
       reviewer: "Codex (GPT-6)",
       reviewerType: "AI editorial review",
-      sourceCheckedAt: "2026-12-12",
+      sourceCheckedAt,
     },
     markdownBody: [
       opening,
+      ...(sections.some(({ figure }) => figure)
+        ? [`[Open the article](https://vapor.town/blog/${meta.slug}) with JavaScript enabled to use the interactive figures.`]
+        : []),
       ...sections.map(({ label, note, body, details }) =>
         [
           `## ${label}`,
@@ -39,11 +49,13 @@ export function essay(meta: BlogNavItem, opening: string, sections: Section[]): 
           ...(details ?? []).flatMap((part) => [`### ${part.label}`, part.text]),
         ].join("\n\n"),
       ),
+      `**Try it** [${next.title}](https://vapor.town${next.href}). ${next.description}`,
+      `**Related article** [${next.article.title}](https://vapor.town/blog/${next.article.slug})`,
     ].join("\n\n"),
     renderBody: () => (
       <>
         <MarkdownView markdown={opening} />
-        {sections.map(({ id, label, note, body, details, figure }) => (
+        {sections.map(({ id, label, note, body, details, figure: Figure }) => (
           <Fragment key={id}>
             <SectionHeading id={id}>{label}</SectionHeading>
             {note && (
@@ -58,7 +70,7 @@ export function essay(meta: BlogNavItem, opening: string, sections: Section[]): 
                 <MarkdownView markdown={part.text} />
               </Fragment>
             ))}
-            {figure}
+            {Figure && <Figure />}
           </Fragment>
         ))}
       </>

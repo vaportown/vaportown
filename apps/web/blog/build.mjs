@@ -685,8 +685,6 @@ function buildComparisonJsonLd(cmp, imageUrl) {
 
 function buildForumThreadJsonLd(thread, imageUrl) {
   const fullUrl = `${CANONICAL_ORIGIN}${thread.path}`;
-  const answerText = thread.acceptedAnswer.body.join(" ");
-  const questionText = `${thread.errorSignature}. ${thread.questionBody.join(" ")}`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -697,56 +695,21 @@ function buildForumThreadJsonLd(thread, imageUrl) {
         { name: thread.title, url: fullUrl },
       ]),
       {
-        "@type": "DiscussionForumPosting",
+        "@type": "TechArticle",
         headline: thread.title,
         description: thread.description,
         articleSection: thread.category,
         datePublished: thread.publishedAt,
+        dateModified: "2026-12-13",
         url: fullUrl,
         image: imageUrl,
-        author: {
-          "@type": "Organization",
-          name: "Vapor Engineering",
-          url: CANONICAL_ORIGIN,
-        },
+        author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
         publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-        text: questionText,
-        commentCount: 1,
-        comment: [
-          {
-            "@type": "Comment",
-            author: {
-              "@type": "Organization",
-              name: thread.acceptedAnswer.authorRole,
-            },
-            datePublished: thread.publishedAt,
-            text: answerText,
-          },
-        ],
-      },
-      {
-        "@type": "QAPage",
-        mainEntity: {
-          "@type": "Question",
-          name: thread.questionHeading,
-          text: questionText,
-          answerCount: 1,
-          dateCreated: thread.publishedAt,
-          author: {
-            "@type": "Organization",
-            name: thread.askedBy,
-          },
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: answerText,
-            dateCreated: thread.publishedAt,
-            url: `${fullUrl}#accepted-answer`,
-            author: {
-              "@type": "Organization",
-              name: thread.acceptedAnswer.authorRole,
-            },
-          },
-        },
+        citation: thread.reference.url,
+        articleBody: [
+          thread.questionHeading, thread.symptom, thread.example, ...thread.steps,
+          thread.codeBlock.code, thread.keptDecision,
+        ].join("\n\n"),
       },
     ],
   };
@@ -808,16 +771,16 @@ function buildTemplatePageJsonLd(tmpl, imageUrl) {
     buildOrgPublisher(),
     buildBreadcrumbs([
       { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
-      { name: "AGENTS.md Blueprints", url: `${CANONICAL_ORIGIN}/templates` },
+      { name: "Project templates", url: `${CANONICAL_ORIGIN}/templates` },
       { name: tmpl.title, url: fullUrl },
     ]),
     {
       "@type": "SoftwareSourceCode",
       name: tmpl.title,
       description: tmpl.description,
-      programmingLanguage: tmpl.category,
+      programmingLanguage: [...new Set(tmpl.files.map((file) => file.lang))],
       url: fullUrl,
-      codeSampleType: "full solution",
+      codeSampleType: "snippet",
       author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
     },
     {
@@ -825,7 +788,8 @@ function buildTemplatePageJsonLd(tmpl, imageUrl) {
       headline: tmpl.title,
       description: tmpl.description,
       articleSection: tmpl.category,
-      dateModified: tmpl.verifiedAt,
+      dateModified: tmpl.reviewedAt,
+      citation: tmpl.reference.url,
       url: fullUrl,
       image: imageUrl,
       author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
@@ -1450,7 +1414,7 @@ export function emitStaticBlogHtmlPlugin() {
           publishedAt: thread.publishedAt,
           imageUrl: forumImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(thread.title)}`,
-          imageAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
+          imageAlt: `${thread.title} Example discussion in Vapor Forum`,
           noindex: false,
           jsonLd: buildForumThreadJsonLd(thread, forumImg),
         });
@@ -1552,7 +1516,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           imageUrl: tmplImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(tmpl.title)}`,
-          imageAlt: `${tmpl.title} blueprint card on Vapor`,
+          imageAlt: `${tmpl.title} project template on Vapor`,
           noindex: false,
           jsonLd: buildTemplatePageJsonLd(tmpl, tmplImg),
         });

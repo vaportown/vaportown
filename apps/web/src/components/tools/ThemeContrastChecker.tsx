@@ -216,7 +216,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="tc-apca-floor">
-                  <span>APCA W3 0.0.98G-4g minimum |Lc|</span>
+                  <span>Additional APCA target in |Lc|</span>
                 </label>
                 <select
                   id="tc-apca-floor"
@@ -249,7 +249,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 </div>
 
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Worst WCAG 2.1 ratio</div>
+                  <div className="vt-stat-label">Worst WCAG ratio</div>
                   <div className="vt-stat-num">
                     {audit.worstWcag ? `${audit.worstWcag.wcagRatio.toFixed(2)}:1` : "n/a"}
                   </div>
@@ -273,13 +273,13 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 </div>
 
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Blind-spot hazards</div>
+                  <div className="vt-stat-label">Values to inspect</div>
                   <div className="vt-stat-num">
                     {audit.literalFindings.length + audit.invisibleTrapCount}
                   </div>
                   <div className="vt-stat-sub">
-                    {audit.invisibleTrapCount} delta &lt; 12 traps ·{" "}
-                    {audit.literalFindings.length} hardcoded literals
+                    {audit.invisibleTrapCount} RGB distances below 12 ·{" "}
+                    {audit.literalFindings.length} literal colors
                   </div>
                 </div>
               </div>
@@ -296,7 +296,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               )}
 
               {audit.literalFindings.length > 0 ? (
-                <ul className="vt-diag-list" aria-label="Hardcoded color literals">
+                <ul className="vt-diag-list" aria-label="Literal colors in the example">
                   {audit.literalFindings.map((item) => (
                     <li
                       className="vt-diag-item"
@@ -315,14 +315,17 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 </ul>
               ) : (
                 <div className="vt-diag-item" style={{ marginBottom: 18 }}>
-                  <span className="vt-diag-badge">Clean scan</span>
-                  Zero hardcoded light-mode hex or dark-rgba literals found in the
-                  component snippet.
+                  The scanner found no matching color literals in the snippet.
                 </div>
               )}
 
+              <p className="vt-stat-sub">
+                Save the CSS as <code>tokens.css</code> and the test as <code>theme-contrast.test.mjs</code>.
+                Run <code>node --test theme-contrast.test.mjs</code> from their directory.
+                The test stops on the first pair below either target. It skips the component scan.
+              </p>
               <CodeBlock
-                title="Drop-in zero-browser CI gate (run with: node --test tests/theme-contrast.test.mjs)"
+                title="Test these color pairs in Node"
                 lang="js"
                 code={generatedNodeTest}
               />
@@ -339,11 +342,9 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               Every token pair evaluated across light and dark polarities
             </h2>
             <p className="section-lead">
-              Each row resolves CSS <code>light-dark()</code> and{" "}
-              <code>color-mix(in srgb, ...)</code> over the palette&apos;s{" "}
-              <code>--paper</code> ground, scores WCAG 2.1 and 2.2 (4.5:1 normal
-              text) alongside APCA W3 0.0.98G-4g contrast, and flags pairs whose
-              Euclidean RGB distance drops below 12.
+              The checker resolves <code>light-dark()</code> and <code>color-mix(in srgb, ...)</code>{" "}
+              against the palette’s background. A pair passes here when it meets both selected targets.
+              An RGB distance below 12 flags similar colors for inspection. WCAG uses the contrast ratio.
             </p>
           </div>
 
@@ -415,7 +416,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                   <th>Mode</th>
                   <th>Pair</th>
                   <th>Preview</th>
-                  <th>WCAG 2.1</th>
+                  <th>WCAG ratio</th>
                   <th>APCA Lc</th>
                   <th>RGB delta</th>
                   <th>Status</th>
@@ -464,7 +465,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                           Aa {row.fgHex}
                         </span>
                       </td>
-                      <td data-label="WCAG 2.1">
+                      <td data-label="WCAG ratio">
                         <strong>{row.wcagRatio.toFixed(2)}:1</strong> ({row.wcagGrade})
                       </td>
                       <td data-label="APCA Lc">
@@ -472,7 +473,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                       </td>
                       <td data-label="RGB delta">
                         {row.deltaRgb.toFixed(1)}
-                        {row.invisibleDeltaTrap ? " (skip trap)" : ""}
+                        {row.invisibleDeltaTrap ? " (close match)" : ""}
                       </td>
                       <td data-label="Status">
                         {row.error
@@ -499,12 +500,12 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
           <div className="eyebrow-quiet">Reference and common questions</div>
           <div className="section-head">
             <h2 className="section-title">
-              Pairing WCAG 2.2, APCA contrast, and zero-browser token tests
+              How to read the results
             </h2>
             <p className="section-lead">
-              Static token evaluation runs in 2 milliseconds per PR and tests
-              every dark mode color palette before Chromium boots, complementing{" "}
-              <Link to="/vlint">vlint</Link> and Playwright accessibility testing.
+              Use the <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG text contrast criterion</a>{" "}
+              for the minimum ratio. Use <a href="https://github.com/Myndex/SAPC-APCA">APCA</a> to compare light and dark text.
+              Confirm the result on the rendered page with <Link to="/vlint">vlint</Link>.
             </p>
           </div>
 

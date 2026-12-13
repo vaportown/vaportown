@@ -2,13 +2,13 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Claude and Codex extract at most 20 user or assistant messages. Short or missing logs yield fewer. swap.rs requests 80 lines. stage.rs writes private JSON. Claude can stage across providers. Codex copies only for Codex. The source path remains in the watermark.",
-    "fingerprint": "a83c01e89ebd6a5f50750794b93f4864749e166875f9555c40627d3aa8a3d817"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Tested all four Claude and Codex source and target pairs with missing, two-message, and 27-message logs. Private JSON held 0, 2, or 20 messages. The watermark retained the source path when a log existed. Claude copied across providers. Codex copied only to Codex. The terminal requests 80 lines.",
+    "fingerprint": "1ed89394ccca9e1c899918026a47f2e72106db5f7d8aa8d9446958306cfb1a6f"
   },
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d). Followed quota detection in swap.rs and stage, readiness, and recheck in rotation.rs. Progress, recovery, or renewed quota withdraws the switch. Ranking restricts cross-provider fallback. The CLI reports unavailable alternatives. A native Claude resume stays on Claude.",
-    "fingerprint": "a44c463fca7f012bf1d10f133ce2392eb7c9801909d9111a3c3023333b04f717"
+    "evidence": "Vapor v0.7.24 (e2aba4d). Compared routing and native resume restrictions with swap.rs. Seven rotation tests cover readiness, progress, retry, and no available harness. Two PTY cases preserved new input at a limit. Removing the progress guard from the model let TLC stop an advancing original in state six.",
+    "fingerprint": "7fd3fb3f111837f7f3e37782c7d108869c0c4eb7eb68ad3de51b756008e91e42"
   }
 }

@@ -81,7 +81,7 @@ jobs:
         run: npm run build
       - name: Install the verified Cumulus release
         id: cumulus
-        uses: vaportown/cumulus@d2958a3aeb61740d8a1495e13345d165a1285c2d # v0.3.0
+        uses: vaportown/cumulus@976016d2a4e077631045d45ed462c9e6f0dbf567 # v0.5.0
       - name: Check source and rendered claims
         env:
           CUMULUS_COMMIT: ${{ steps.cumulus.outputs.commit }}

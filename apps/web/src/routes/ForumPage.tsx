@@ -29,7 +29,7 @@ export function ForumPage() {
               </p>
               <div className="cta-row">
                 <a href="#open-forum" className="btn btn-primary">How to open Forum</a>
-                <a href="#published-threads" className="btn">Troubleshooting Q&amp;A</a>
+                <a href="#published-threads" className="btn">Troubleshooting examples</a>
                 <Link to="/app" hash="missions" className="btn">See how Missions use Forum</Link>
               </div>
             </div>
@@ -71,12 +71,11 @@ export function ForumPage() {
       </section>
       <section className="panel t-light" id="published-threads">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Reference Q&amp;A · Engineering &amp; exact errors</div>
+          <div className="eyebrow-quiet">Troubleshooting</div>
           <div className="section-head">
-            <h2 className="section-title">Published troubleshooting and architecture threads</h2>
+            <h2 className="section-title">Examples of decisions to keep in Forum</h2>
             <p className="section-lead">
-              These are published examples. Answering a question on your host keeps the reply in your project.
-              Browse answers and decisions for recurring Claude Code, OpenAI Codex CLI, Antigravity, macOS WebKit, MCP stdio, and Git worktree failure modes. Each thread is available as HTML and raw Markdown.
+              These published examples show a symptom, a way to test it, and a note to keep for the next session. When you answer a question on your host, the reply stays in your project.
             </p>
           </div>
           <div className="cols-3">
@@ -135,7 +134,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
       description: thread.description,
       canonicalPath: thread.path,
       ogImage: `/og/forum-${thread.slug}.png`,
-      ogAlt: `${thread.title} troubleshooting thread on Vapor Forum`,
+      ogAlt: `${thread.title} Example discussion in Vapor Forum`,
       ogType: "article",
       markdownHref: thread.mdPath,
     });
@@ -147,7 +146,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <h1 className="docs-title">Forum thread not found.</h1>
           <p className="docs-desc">
-            Return to Vapor Forum to browse published troubleshooting and architecture decisions.
+            Return to Vapor Forum to browse troubleshooting examples.
           </p>
           <Link to="/forum" className="btn btn-primary">
             Back to Vapor Forum
@@ -166,14 +165,14 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
     <>
       <section className="panel t-dark">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Vapor Forum · {thread.category}</div>
+          <div className="eyebrow-quiet">Forum example · {thread.category}</div>
           <div className="section-head">
             <h1 className="section-title">{thread.title}</h1>
             <p className="section-lead">{thread.description}</p>
           </div>
           <div className="cta-row">
             <Link to="/forum" className="btn">
-              <span>All Forum threads</span>
+              <span>All examples</span>
             </Link>
             <a href={thread.mdPath} className="btn">
               <span>Raw .md</span>
@@ -183,7 +182,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
               params={{ slug: thread.relatedDocSlug }}
               className="btn"
             >
-              <span>Related documentation guide</span>
+              <span>Related guide</span>
             </Link>
           </div>
         </div>
@@ -191,39 +190,27 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
 
       <section className="panel t-paper" id="question">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Question · {thread.askedBy}</div>
+          <div className="eyebrow-quiet">Worked example</div>
           <div className="section-head" style={{ marginBottom: 14 }}>
             <h2 className="section-title">{thread.questionHeading}</h2>
           </div>
           <p style={{ maxWidth: "74ch", marginBottom: 14 }}>
-            <strong>Observed symptom:</strong>{" "}
-            <code>{thread.errorSignature}</code>
+            <strong>Example symptom</strong>{" "}
+            <code>{thread.symptom}</code>
           </p>
-          {thread.questionBody.map((p, pIdx) => (
-            <p
-              key={pIdx}
-              style={{
-                maxWidth: "74ch",
-                fontSize: 15,
-                lineHeight: 1.7,
-                marginBottom: 14,
-              }}
-            >
-              {p}
-            </p>
-          ))}
+          <p style={{ maxWidth: "74ch", fontSize: 15, lineHeight: 1.7 }}>{thread.example}</p>
         </div>
       </section>
 
       <section className="panel t-light" id="accepted-answer">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            Accepted answer · {thread.acceptedAnswer.authorRole}
+            Troubleshooting
           </div>
           <div className="section-head" style={{ marginBottom: 14 }}>
-            <h2 className="section-title">Resolution and configuration</h2>
+            <h2 className="section-title">What to check</h2>
           </div>
-          {thread.acceptedAnswer.body.map((p, pIdx) => (
+          {thread.steps.map((p, pIdx) => (
             <p
               key={pIdx}
               style={{
@@ -236,15 +223,12 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
               {p}
             </p>
           ))}
-          {thread.acceptedAnswer.codeBlock && (
-            <div style={{ maxWidth: "78ch", marginTop: 16 }}>
-              <CodeBlock
-                title={thread.acceptedAnswer.codeBlock.title}
-                lang={thread.acceptedAnswer.codeBlock.lang}
-                code={thread.acceptedAnswer.codeBlock.code}
-              />
-            </div>
-          )}
+          <div style={{ maxWidth: "78ch", marginTop: 16 }}>
+            <CodeBlock {...thread.codeBlock} />
+          </div>
+          <p style={{ marginTop: 16 }}>
+            <a className="sl-link" href={thread.reference.url}>{thread.reference.title}</a>
+          </p>
         </div>
       </section>
 
@@ -252,10 +236,10 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
         <div className="panel-inner">
           <article
             className="forum-thread"
-            aria-label="Kept Forum decision"
+            aria-label="Example decision"
             style={{ maxWidth: "74ch" }}
           >
-            <div className="forum-caption">Kept project decision</div>
+            <div className="forum-caption">A decision to keep in Forum</div>
             <div className="forum-kept">{thread.keptDecision}</div>
           </article>
 
@@ -265,7 +249,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
               params={{ slug: thread.relatedToolSlug }}
               className="btn btn-primary"
             >
-              <span>Open interactive calculator</span>
+              <span>Open related tool</span>
               <NerdGlyph name="arrowRight" size="sm" />
             </Link>
             <Link

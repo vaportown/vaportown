@@ -4,5 +4,5 @@
 import type { BlogReviewRecord } from "./types";
 
 export function reviewNote(review: BlogReviewRecord) {
-  return `Drafted with AI from the source code and reviewed by ${review.reviewer} (${review.reviewerType}). Sources verified ${review.sourceCheckedAt}.`;
+  return `Vapor engineering used AI to draft this article. ${review.reviewerType} by ${review.reviewer}. Sources reviewed on ${review.sourceCheckedAt}.`;
 }
