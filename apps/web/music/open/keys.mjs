@@ -233,7 +233,7 @@ export function keys(scene, uniforms) {
           const p = players.get(voice.index);
           const fx = start <= 0 ? p.fx : bar.fx;
           const len = end - start;
-          const begin = Math.max(0, start), stop = Math.min(reach, end);
+          const begin = bar.from ?? Math.max(0, start), stop = Math.min(reach, end);
           if (begin >= stop) continue;
           const isEcho = echo != null;
           const slot = !side && !isEcho ? stage.slots.get(bar.note) : null;
@@ -245,7 +245,7 @@ export function keys(scene, uniforms) {
           const steps = bar.curve?.length ?? 1;
           let t = begin, x = spread + (pad >= 0 ? sheet.pads[pad] : sheet.at(pitch));
           const trace = side && pad < 0 && !isEcho && voice.part.role !== 'chords';
-          if (trace && previous && begin - previous.t > .014 && begin - previous.t < 1.1) {
+          if (trace && previous && begin === Math.max(0, start) && begin - previous.t > .014 && begin - previous.t < 1.1) {
             notes.push(previous.x, x, previous.t, begin, width, side, -2, alpha*.63,
               ...colour, level, 0,0,0,0, 0,0,0,0, 0,0,0,0, previous.t,begin-previous.t,0,0, 0,0,0,0);
           }
@@ -259,7 +259,7 @@ export function keys(scene, uniforms) {
               start, len, Number(ring), fx.cloud, fx.resonance + fx.lift, fx.ring, fx.dispersion, wave/4);
             t = next; x = y;
           }
-          if (trace) last[bar.band ?? 0] = {x, t};
+          if (trace) last[bar.band ?? 0] = t < stop - .000001 ? null : {x, t};
         }
       }
       draw(stage.deck, 0);

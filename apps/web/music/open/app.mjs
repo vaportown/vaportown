@@ -3,7 +3,7 @@
 
 // The player. The address is the score: it is read from the URL, played, drawn,
 // and mixed into the next score ahead of time when Auto-DJ is on.
-import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges} from '../index.mjs';
+import {check, generate, surprise, evolve, styles, styleNames, interpret, mergeIntent, intentSchema, intentInstructions, formatTrack, trackMidi, describeSound, describeBuses, sceneChanges, lanes} from '../index.mjs';
 import {createPlayback} from '../audio/play.mjs';
 import {enhanceSelect} from './search-select.mjs';
 import {avatar, cssColour, partLabel} from './part-art.mjs';
@@ -300,7 +300,7 @@ function drawParts() {
     mark.append(face);
     button.firstChild.append(mark);
     button.children[1].textContent = part.id; button.title = part.name;
-    button.children[3].textContent = partLabel(part, drums[part.index]);
+    button.children[3].textContent = partLabel(part, drums[part.index], lanes);
     button.onclick = () => {
       focus = focus === part.index ? null : part.index;
       roll.focus(focus);

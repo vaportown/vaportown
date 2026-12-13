@@ -137,7 +137,7 @@ export function createDisplay(canvas, {onSeek, onView, onError} = {}) {
     ['Stage', 'Pick a part to bring its player and notes forward. Pick it again to see the group.'],
     ['Notes', 'Pitch rises from left to right. A note sounds at the bright line. Each wall magnifies one part.'],
     ['Instruments', 'Kicks send out rings. Plucks shake strings. Leads draw their wave, and bass moves the speakers.'],
-    ['Effects', 'Echo draws outlines. Drive heats the edges. Tremolo ripples, stutter cuts gaps, and reverb leaves a glow.'],
+    ['Effects', 'Echo draws outlines on pitched notes. Drive heats the edges. Tremolo ripples, stutter cuts gaps, and reverb leaves a glow.'],
     ['Edits', 'Chops split the picture. A tape brake stretches the lights. Turn on reduced motion on your device to hold the picture in place.'],
     ['Camera', 'Drag to turn the view. Double-click or press Home to reset it.'],
   ]) {

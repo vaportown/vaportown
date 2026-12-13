@@ -52,9 +52,22 @@ const defaultRange = [48, 72];
 // A wet sine multiplied by a second sine yields a pair of sidebands.
 // Keep the original pitch underfoot. The wall plots the frequencies
 // you hear, including their fractional positions between the keys.
+const frequency = pitch => 440 * 2 ** ((pitch - 69) / 12);
+const semitone = hz => 69 + 12 * Math.log2(Math.abs(hz) / 440);
+const floorHz = 16, ceilingHz = 20000;
 export function sidebands(pitch, hz) {
-  const f = 440 * 2 ** ((pitch - 69) / 12);
-  return [Math.abs(f - hz), f + hz].map(n => n >= 16 && n <= 20000 ? 69 + 12 * Math.log2(n / 440) : null);
+  const f = frequency(pitch);
+  return [Math.abs(f - hz), f + hz].map(n => n >= floorHz && n <= ceilingHz ? semitone(n) : null);
+}
+
+// Clip the signed difference before taking its absolute value. A single
+// segment can cross both edges of the gap around zero between two samples.
+function audible(a, b, emit) {
+  for (const sign of a < b ? [-1, 1] : [1, -1]) {
+    const low = Math.max(Math.min(a, b), sign < 0 ? -ceilingHz : floorHz);
+    const high = Math.min(Math.max(a, b), sign < 0 ? -floorHz : ceilingHz);
+    if (low <= high) emit(a < b ? low : high, a < b ? high : low);
+  }
 }
 
 export function wallPitches(voice, pitch, fx) {
@@ -64,10 +77,28 @@ export function wallPitches(voice, pitch, fx) {
 export function wallTraces(bar, fx) {
   const pitches = wallPitches(bar.voice, bar.pitch, fx);
   if (pitches.length === 1) return [bar];
-  return pitches.flatMap((pitch, band) => pitch == null ? [] : [{...bar, pitch, band,
-    curve: bar.curve?.map(point => ({offset: point.offset,
-      pitch: sidebands(point.pitch, point.ringHz ?? fx.ringHz)[band] ?? pitch})),
-  }]);
+  if (!bar.curve?.length) return pitches.flatMap((pitch, band) => pitch == null ? [] : [{...bar, pitch, band}]);
+  const traces = [];
+  for (const [band, sign] of [-1, 1].entries()) {
+    let t = Math.max(0, bar.start), a = frequency(bar.pitch) + sign * fx.ringHz, trace;
+    for (const point of bar.curve) {
+      const b = frequency(point.pitch) + sign * (point.ringHz ?? fx.ringHz);
+      audible(a, b, (first, last) => {
+        if (first === last && a !== b) return;
+        const from = first === a ? t : mix(t, point.offset, (first-a)/(b-a));
+        const to = last === b ? point.offset : mix(t, point.offset, (last-a)/(b-a));
+        if (to <= from) return;
+        if (trace?.curve.at(-1).offset !== from) {
+          trace = {...bar, band, from, pitch: semitone(first), curve: []};
+          traces.push(trace);
+        }
+        trace.curve.push({offset: to, pitch: semitone(last)});
+      });
+      a = b;
+      t = point.offset;
+    }
+  }
+  return traces;
 }
 
 // Split a chord's unisons at their original onset. A neighbouring part
@@ -93,7 +124,7 @@ function unisons(voices) {
 // silently remapping a pitch. Walls magnify one instrument at a time.
 export function scoreStage(song) {
   const bounds = new Map(), ranges = [];
-  for (const {index, notes, part, tables} of song.voices) {
+  for (const {index, notes, part, tables, patches} of song.voices) {
     if (part.kind === 'kit' || !notes.length) continue;
     let lo = Infinity, hi = -Infinity, bottom = Infinity, top = -Infinity;
     for (const note of notes) {
@@ -102,13 +133,19 @@ export function scoreStage(song) {
       if (part.inst === 'sine') {
         const ring = tables[note.section].get('ring')?.ramp;
         if (ring?.[0]?.some(v => v >= 75)) {
-          for (const hz of ring[1] ?? [317]) {
-            for (const pitch of sidebands(note.pitch, Math.min(12000, Math.max(0,hz)))) {
-              if (pitch == null) continue;
-              bottom = Math.min(bottom, pitch);
-              top = Math.max(top, pitch);
-            }
-          }
+          const patch = patches[note.section];
+          const glide = patch.glide ? note.glideFrom ?? note.pitch : note.pitch;
+          const vib = Math.abs(patch.vib ?? 0)*.01, bend = patch.bend ?? 0;
+          const low = frequency(Math.min(note.pitch, glide) + Math.min(0, bend) - vib);
+          const high = frequency(Math.max(note.pitch, glide) + Math.max(0, bend) + vib);
+          const carrier = (ring[1] ?? [317]).map(hz => Math.min(12000, Math.max(0, hz)));
+          const min = Math.min(...carrier), max = Math.max(...carrier);
+          const include = (a, b) => {
+            bottom = Math.min(bottom, semitone(a), semitone(b));
+            top = Math.max(top, semitone(a), semitone(b));
+          };
+          audible(low - max, high - min, include);
+          audible(low + min, high + max, include);
         }
       }
     }

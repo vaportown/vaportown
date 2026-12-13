@@ -285,7 +285,7 @@ main[data-view=avatars] #parts button b { width: 20px; height: 20px; background:
 main[data-view=avatars] #parts button b svg { display: block; fill: var(--part); shape-rendering: crispEdges; }
 main[data-view=avatars] #parts button em {
   display: block; grid-column: 2; grid-row: 2; color: var(--ink-light-muted);
-  font-size: 10px; font-style: normal; line-height: 1.3;
+  font-size: 10px; font-style: normal; line-height: 1.3; overflow-wrap: anywhere;
 }
 main[data-view=avatars] #parts button small { display: none; }
 .avatar-key { margin: 0; font-size: 12px; }
@@ -297,6 +297,7 @@ main[data-view=avatars] #parts button small { display: none; }
   #parts button { grid-template-columns: 10px minmax(0, 1fr); }
   #parts button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #parts button:focus-visible { outline-offset: -2px; }
+  main[data-view=avatars] .legend:has(#parts li:nth-child(10)) { width: 218px; }
   main[data-view=avatars] #parts:has(li:nth-child(10)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   main[data-view=avatars] #parts:has(li:nth-child(10)) button { padding: 4px 5px; column-gap: 6px; }
   main[data-view=avatars] #parts li:has([aria-pressed=true]) { grid-column: 1 / -1; }

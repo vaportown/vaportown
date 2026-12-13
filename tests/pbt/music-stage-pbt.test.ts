@@ -64,6 +64,50 @@ test('a wet sine has two moving pitches on the wall and one written note on the 
   near(hz(sidebands(69, 660)[0]), 220);
 });
 
+test('a carrier crossing leaves a gap in the lower trace and keeps both sides in range', () => {
+  for (const [from, to] of [[110,660], [660,110], [440,660], [110,440], [441,442], [0,11760]]) {
+    const song = play(`tempo=120/p:sine.vib0.gate100.dly0/A=chords:C;p:A4;p.ring:100_${from}~${to}`);
+    const board = scoreStage(song).forPart(0);
+    const bar = phrases(song, song.at(0), 1)[0];
+    const traces = wallTraces(bar, bar.fx);
+    const low = traces.filter(t => t.band === 0);
+    assert.equal(low.length, Number(Math.min(from, to) <= 424) + Number(Math.max(from, to) >= 456));
+    if (low.length === 2) assert.ok(low[0].curve.at(-1).offset < low[1].from);
+    for (const trace of traces) {
+      const points = [{pitch: trace.pitch, offset: trace.from}, ...trace.curve];
+      for (const [i, point] of points.entries()) {
+        const carrier = from + (to-from)*point.offset/4;
+        const hz = Math.abs(440+(trace.band ? carrier : -carrier));
+        assert.ok(hz >= 16-1e-8);
+        near(440 * 2 ** ((point.pitch-69)/12), hz);
+        assert.ok(Math.abs(board.at(point.pitch)) < 1);
+        if (i) assert.ok(points[i-1].offset < point.offset);
+      }
+    }
+  }
+});
+
+test('moving sidebands only cover the audible part of each segment in either direction', () => {
+  const carrier = fc.integer({min: 0, max: 12000});
+  const sweep = (pitch: number, a: number, b: number, u: number) => {
+    const voice = {part: {inst: 'sine'}};
+    const bar = {voice, start: -.5, pitch, curve: [{offset: 1, pitch, ringHz: b}]};
+    const traces = wallTraces(bar, {ring: 1, ringHz: a});
+    for (const [band, sign] of [-1, 1].entries()) {
+      const hz = Math.abs(440 * 2 ** ((pitch-69)/12) + sign*(a + u*(b-a)));
+      const matches = traces.filter(t => t.band === band && t.from <= u && u <= t.curve.at(-1).offset);
+      if (Math.abs(hz-16) > 1e-8 && Math.abs(hz-20000) > 1e-8) {
+        assert.equal(matches.length, Number(hz > 16 && hz < 20000));
+      }
+      for (const t of matches) assert.ok(t.from < t.curve.at(-1).offset);
+    }
+  };
+  for (const [pitch, a, b] of [[69,424,424], [69,424,456], [69,456,424], [127,0,12000], [127,12000,0]]) {
+    for (const u of [0, .1, .5, .9, 1]) sweep(pitch, a, b, u);
+  }
+  fc.assert(fc.property(fc.integer({min: 0, max: 127}), carrier, carrier, fraction, sweep));
+});
+
 test('both keyboards place sharps between natural keys and interpolate bends across the octave', () => {
   fc.assert(fc.property(fc.integer({min: 0, max: 115}), fraction, (pitch, u) => {
     const notes = [{pitch}, {pitch: pitch + 12}];
@@ -82,17 +126,24 @@ test('both keyboards place sharps between natural keys and interpolate bends acr
   }));
 });
 
-test('the labels and pads agree on drum families and mixed kits keep their own label', () => {
+test('percussion labels name the instrument even when several lanes share a pad', () => {
   const kit = {kind: 'kit'};
-  for (const [pad, lanes] of ['k', 'lt mt ht', 's sn r c', 'h o p sh cr rd rb tb'].entries()) {
+  const label = (notes: {lane: string}[]) => partLabel(kit, notes, music.lanes);
+  for (const [lane, {name}] of Object.entries(music.lanes)) {
+    const song = play(`tempo=120/kit:k909/A=chords:C;kit.${lane}:x...`);
+    assert.equal(label(song.voices[0].notes), name, lane);
+  }
+  for (const [pad, lanes] of ['k', 'lt mt ht', 's sn r c cl', 'h o p sh cr rd rb tb'].entries()) {
     const notes = lanes.split(' ').map(lane => ({lane}));
-    assert.equal(partLabel(kit, notes), ['Kick', 'Kit', 'Snare', 'Hats'][pad]);
+    assert.equal(label(notes), pad === 0 ? 'Kick' : 'Kit');
     for (const note of notes) assert.equal(drum(note.lane), pad, note.lane);
   }
+  assert.equal(label([{lane: 'h'}, {lane: 'o'}]), 'Hats');
+  assert.equal(label([]), 'Kit');
   const mix = (kicks: number) => Array.from({length: 20}, (_, i) => ({lane: i < kicks ? 'k' : 's'}));
-  assert.equal(partLabel(kit, mix(13)), 'Kit');
-  assert.equal(partLabel(kit, mix(14)), 'Kick');
-  assert.equal(partLabel({family: 'plucked'}, []), 'String');
+  assert.equal(label(mix(13)), 'Kit');
+  assert.equal(label(mix(14)), 'Kick');
+  assert.equal(partLabel({family: 'plucked'}, [], music.lanes), 'String');
 });
 
 test('oscillator shapes select distinct textures and effects drive separate glitch channels', () => {

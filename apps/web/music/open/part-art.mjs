@@ -57,10 +57,19 @@ export function drumType(notes) {
 }
 const families = {bass: 'Bass', pluck: 'Pluck', plucked: 'String', bowed: 'Bowed', keys: 'Keys', mallets: 'Mallet',
   pad: 'Pad', lead: 'Lead', brass: 'Brass', winds: 'Wind', voice: 'Voice', field: 'Field'};
-export function partLabel(part, notes) {
+export function partLabel(part, notes, lanes) {
   if (part.inst === 'bell') return 'FM bell';
   if (part.kind !== 'kit') return families[part.family] ?? part.name;
-  return ['Kick', 'Kit', 'Snare', 'Hats'][drumType(notes)];
+  // Several distinct sounds share each pad. Name a kit by the actual
+  // lane it plays, falling back to the group when the hats alternate.
+  const hits = new Map();
+  let hats = 0;
+  for (const {lane} of notes) {
+    hits.set(lane, (hits.get(lane) ?? 0) + 1);
+    if (lanes[lane]?.choke === 'hat') hats++;
+  }
+  for (const [lane, count] of hits) if (count > notes.length*.65) return lanes[lane]?.name ?? 'Kit';
+  return hats > notes.length*.65 ? 'Hats' : 'Kit';
 }
 
 // As in Vapor's session marks, each row stores three bits. Read the first
