@@ -16,7 +16,7 @@ import { MUSIC_STUDIO_SLUGS, musicDocument, type MusicStudioMode } from "../../a
 const bySlug = new Map(MUSIC_STUDIO_CATALOG.map((s) => [s.slug, s]));
 const exercise = (slug: MusicStudioMode) => bySlug.get(slug)!.initialScore;
 
-interface Note { pitch: number; beat: number; section: number; lane?: string }
+interface Note { d: number; pitch: number; beat: number; section: number; lane?: string }
 function notes(score: string): Note[] {
   const result = check(score);
   assert.deepEqual(result.warnings, [], score);
@@ -136,6 +136,14 @@ test("the edits in the lessons produce the changes a listener should hear", () =
     const changed = score.replace(before, after);
     assert.deepEqual(check(changed).warnings, []);
     return changed;
+  }
+  const roll = notes(exercise("piano-roll"));
+  const short = notes(change("piano-roll", "C4+E4+G4+C5", "C4+E4+G4+C5..."));
+  assert.deepEqual(roll.map(e => e.beat), [0, 1, 2, 3, 4, 4, 4, 4]);
+  assert.deepEqual(short.map(e => [e.pitch, e.beat]), roll.map(e => [e.pitch, e.beat]));
+  for (const [i, event] of roll.entries()) {
+    assert.ok(event.d > 0);
+    assert.ok(Math.abs(event.d - short[i]!.d * (i < 4 ? 1 : 4)) < 1e-9);
   }
   const pairs = change("piano-roll", "C4+E4+G4+C5", "C4+E4G4+C5");
   assert.deepEqual(notes(pairs).slice(-4).map(e => e.beat), [4, 4, 6, 6]);

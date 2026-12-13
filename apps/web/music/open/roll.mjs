@@ -323,15 +323,19 @@ export function createRoll(canvas, stage3d) {
         layer.append(element); shown.set(label, element);
       }
       const halfCentre = (label.text.length * 8 + 16) * scale * .5;
-      const maxRight = width - Math.max(label.sub ? Math.max(label.text.length, label.sub.length) * 10 : label.text.length * 10, 44) * scale - 8;
+      // The mono scene names use 19 px on phones and 24 px elsewhere. Allow
+      // a full column for each character without measuring DOM nodes per frame.
+      const scene = label.kind.startsWith('scene');
+      const columns = Math.max(label.text.length + (label.kind === 'scene written' ? 2 : 0), label.sub?.length ?? 0);
+      const columnWidth = scene ? (width <= 720 ? 12 : 15) : 10;
+      const maxRight = width - Math.max(columns * columnWidth, 44) * scale - 8;
       const x = label.fixed ? rawX : label.centre ? Math.max(halfCentre + 6, Math.min(rawX, width - halfCentre - 6)) : Math.max(8, Math.min(rawX, maxRight));
       const fade = label.kind === 'change' ? 1 : rawFade;
       element.style.opacity = fade.toFixed(2);
       element.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${scale.toFixed(3)}) ` + (label.fixed ? 'rotate(-90deg) translate(-50%,-50%)' : label.centre ? 'translate(-50%,-100%)' : 'translate(0,-100%)');
       if (reserved) {
         // Bound the mono text in screen pixels without forcing layout on every animation frame.
-        const scene = label.kind.startsWith('scene'), chars = Math.max(label.text.length, label.sub?.length ?? 0);
-        const w = ((scene ? 16 : 10) * chars + (label.kind === 'scene written' ? 32 : 14)) * scale;
+        const w = ((scene ? 16 : 10) * columns + 14) * scale;
         const left = label.centre ? x - w / 2 : x;
         reserved.push(label.fixed ? {left: x - 7, right: x + 7, top: y - w / 2, bottom: y + w / 2}
           : {left, right: left + w, top: y - (scene ? 50 : 21) * scale, bottom: y});

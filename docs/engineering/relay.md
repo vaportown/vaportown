@@ -16,6 +16,20 @@ Replay using `node --import tsx --test tests/integration/sync-d1-r2.test.ts` for
 
 Run `node --import tsx scripts/test-released-mission-relay.mjs 0.7.0 /path/to/extracted-0.7.0 0.7.4 /path/to/extracted-0.7.4` with the release archives for your platform. The real CLI and daemon exchange Mission commands with a loopback Worker using disposable paired devices. The journey retries a grant, checks every shared fuel allocation, and verifies that an older host keeps its saved shares after a refused remote edit. CI runs the 0.7.3 and 0.7.4 archives on Ubuntu 24.04. It also runs the immutable 0.7.0 and 0.7.2 archives, which require glibc 2.43, on Ubuntu 26.04. On each supported host from 0.7.2 onward, nine synthetic CLI profiles return slowly enough to exercise the longer routing preview timeout. Both checks exercise the built Worker.
 
+## Reviewed Sessions on paired iOS devices
+
+Pairing and permission to read a session are separate. The owner creates a grant on the host for a particular receiving device. A signed-in iOS client opens the locator the host issues. The Worker authenticates the phone and routes its request to the relay for that sign-in. The relay sends a typed query to the selected host. The host checks the grant before returning any rows.
+
+| Request | Credential | Result |
+| --- | --- | --- |
+| `GET /api/relay/v2/session-views/recipient?device_id=…` | Issuing host | Confirms the recipient. The returned authority binds the issuing identity, host connection, and receiving device. |
+| `POST /api/relay/v2/queries/read` | Phone’s device bearer | Requests one page with a time limit. |
+| `GET /api/relay/v2/subscriptions?host_id=…` | Phone’s device bearer | Upgrades to a WebSocket for changes. |
+
+Check the host’s read and subscription capabilities separately. A socket can track up to eight interests. Each second, the relay reauthorizes the socket and sends the host one cursor check for the interests with a previous result. A host event can bring the check forward. A slow socket drops pending pages. Before sending another, the relay checks authorization again.
+
+Each row contains an approved label, project, status, live or saved mode, opaque ID, and revision. The relay holds a reply only while serving the request. Grant membership, local reader credentials, and reviewed labels stay out of cloud sync.
+
 ## Storage report
 
 `scripts/storage-report.mjs` measures the bytes and rows each tenant holds in its D1 database and in blob storage, against the sync caps, and reads sizes and counts only. It runs from the operator's machine with the operator's own Cloudflare credentials and prints only a rounded aggregate; per-tenant working pages stay outside any git work tree. Start with `node --import tsx scripts/storage-report.mjs --dry-run` or `--print-plan`. [`docs/storage-report.md`](../storage-report.md) gives the steps, what it reads and never reads, what a run costs, and the first production run. `tests/fixtures/storage-report-statements.sql` holds every statement it sends; change it only with a review (`UPDATE_STORAGE_STATEMENTS=1 node --import tsx --test tests/integration/storage-report.test.ts`).

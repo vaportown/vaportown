@@ -56,8 +56,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified the first Claude example passes --no-auto-approve, --approvals off, and --permission-mode default. The 0.7.26 parser accepts these together. The underlying 09db94e review covered 216 parser combinations across the three clients. Only Codex added the nested Git root and excluded a home ancestor. Review records a recommendation. Off suppresses judgments. The directory check and the permission policy have separate controls. Replayed the Mac 0.14.30 session approval tests.",
-    "fingerprint": "730c8b04801ad157f5ab0ac15f5b4355f535cd87a87b4be5c43dcce1076283a6"
+    "evidence": "Verified the first Claude example passes --no-auto-approve, --approvals off, and --permission-mode default. The 0.7.26 parser accepts these together. The underlying 09db94e review covered 216 parser combinations across the three clients. Only Codex added the nested Git root and excluded a home ancestor. Review records a recommendation. Off suppresses judgments. The directory check and the permission policy have separate controls. Replayed the Mac 0.14.30 session approval tests. The skill uses the supervised commands from the guide. All three reached the empty-pool response on signed 0.7.26 and 0.7.27. No provider was launched.",
+    "fingerprint": "0ef219afea2702b5ee566fb244ea18a6dec40f64be7cf41a5be1f13f79a57d8d"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Mac 0.14.30 at a45d387 captures the selected harness and peer, sends a person-initiated claim to that host, and checks that the selection and connection generation match before applying the reply. Both menu actions can submit a claim. No reset was requested. The archive distinguishes a usage handoff from a reset. In CLI 0.7.26 the probe looks for at least 98% weekly use with more than 24 hours remaining. The local and peer menus can submit the claim after selection. The daemon prefers a runnable plugin. The change covers the archive and retains the separately reviewed setup wording.",
-    "fingerprint": "0100fdb37a68c6a75221bbd759072925d512cc199ac72b831f5fafb1983a67c8"
+    "evidence": "Mac 0.14.30 at a45d387 captures the selected harness and peer, sends a person-initiated claim to that host, and checks that the selection and connection generation match before applying the reply. Both menu actions can submit a claim. No reset was requested. The archive distinguishes a usage handoff from a reset. In CLI 0.7.26 the probe looks for at least 98% weekly use with more than 24 hours remaining. The local and peer menus can submit the claim after selection. The daemon prefers a runnable plugin. The change covers the archive and retains the separately reviewed setup wording. The skill distinguishes reading the timer from requesting a reset. It defers provider-specific steps to the reset guide and asks for the ID and authorization. The signed CLI rejects a request without an ID before it spends a reset.",
+    "fingerprint": "6742f86a0d287bda61ea6e487e6e9ba91b432c5bde12332e8621bad4d7cc3bce"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -140,14 +140,14 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.26 reader tests cover a missing or mismatched conversation, workers, and the record size limit. The two-session example follows the source conversation. The wrapper requests 80 terminal lines. The private handoff can include 20 public turns and a source path. A Codex log copy requires a Codex destination. Compared the rendered pages with the guide and followed the moved swap.rs link to lines 3817 to 3838.",
-    "fingerprint": "6e7ba279f9b3d484243bae55f5bbdfa13e28c9b68277ad0337a43b6413e0d0ec"
+    "evidence": "The 0.7.26 reader tests cover a missing or mismatched conversation, workers, and the record size limit. The two-session example follows the source conversation. The wrapper requests 80 terminal lines. The private handoff can include 20 public turns and a source path. A Codex log copy requires a Codex destination. Compared the rendered pages with the guide and followed the moved swap.rs link to lines 3817 to 3838. The README and GitHub skill use conditional wording for recent messages and terminal output. Both link to the limits of the handoff. Neither promises a complete session.",
+    "fingerprint": "88f134a2de9bd7b0cc68fb7ae9ba93b5024b82f45f7d4ea43141a6ecd59ef658"
   },
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 0.7.26 parser accepts harness import, status, ls, add, hold, unhold, rm, and claim-reset. Verified --provider, --id, --label, --email, and --browser-profile. In a temporary home, harness status agreed with the pool alias. The import follows the service check on the Mac, and the multiple-login examples give each login its own configuration directory. The comparison between a provider selection and a managed pane keeps enrollment separate. The registration and claim examples are unchanged.",
-    "fingerprint": "035be05e32b4e6d831004310d8359cbf840352a42844cd588ea709ed87c63471"
+    "evidence": "The 0.7.26 parser accepts harness import, status, ls, add, hold, unhold, rm, and claim-reset. Verified --provider, --id, --label, --email, and --browser-profile. In a temporary home, harness status agreed with the pool alias. The import follows the service check on the Mac, and the multiple-login examples give each login its own configuration directory. The comparison between a provider selection and a managed pane keeps enrollment separate. The registration and claim examples are unchanged. Tested the skill against signed 0.7.26 and 0.7.27. Two imports found no local sign-ins. Registering a synthetic Codex profile changed zero ready to one. Its ID appeared in ls and health reported admission. Readiness alone does not prove a working sign-in.",
+    "fingerprint": "8076d8f104f8512e5a9dab1b3a7de2b2d05e877f5dba817efa297ad7a73aa2f7"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -236,8 +236,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Compared the 0.7.26 provider and limit checks with the guide. The terminal suite recognized a root Codex usage limit even with an unfamiliar screen, kept the original after renewed activity, and exercised the draft and replacement checks. A provider flag pins the initial client. The policy can constrain later choices.",
-    "fingerprint": "450bbd2ab6403d825c35ff5011180a1af5f3ce4a166fa4dc8532fb80027ddfdb"
+    "evidence": "Compared the 0.7.26 provider and limit checks with the guide. The terminal suite recognized a root Codex usage limit even with an unfamiliar screen, kept the original after renewed activity, and exercised the draft and replacement checks. A provider flag pins the initial client. The policy can constrain later choices. The README and skill restrict switching to supported Claude Code and Codex limits with an eligible replacement. The three empty-pool cases stopped before launch. Antigravity guidance covers selection at launch.",
+    "fingerprint": "915f6f2fd1c0b45fbe4090248c0fadeeb45ccf0313151794c016237dd8e10d21"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -542,14 +542,14 @@
   "music.lessons": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 2.9.1 audit compared the 18 lesson pages, starting scores, dialog fields, and Markdown. Checked the 12 circle links. All 30 scores produced stereo signal and MIDI, with 474 events across 10,590,722 frames. The phone journey opened the Dorian lesson, followed the G and D pair, and exercised a prompt override.",
-    "fingerprint": "39fc466c00ae868039a04204e96ee680a925bdfa94c4a6980d4f1f3fcd501852"
+    "evidence": "The 2.9.1 audit compared the 18 lesson pages, starting scores, dialog fields, and Markdown. Checked the 12 circle links. All 30 scores produced stereo signal and MIDI, with 474 events across 10,590,722 frames. The phone journey opened the Dorian lesson, followed the G and D pair, and exercised a prompt override. Read all 18 guide links and compared the built page and Markdown starting scores. In the mobile journey the guide’s three rests produced audio and left the roll visible after closing the editor. The score test preserved all eight pitches and start beats and shortened only the four chord notes to a quarter. The separate two-pair edit starts at beats four and six, counted from zero. The 320 px scene extended 1.8 px offscreen before the fix. Replayed the same score at seven widths from 320 to 1440 px with no clipped labels.",
+    "fingerprint": "7a794cab90e302078b0397f7027a9538b53513588a0e535d8e021f22f2ad75bf"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Verified noscript links in built music/docs/index.html point to /music-assets/2.9.1-<hash>/docs/language.md and reference.md in the same versioned asset directory matching the pinned vapor-music 2.9.1 release.",
-    "fingerprint": "260fa7b3e10e0316fa5190862d265e2c3f5e8941e32be2f6a3ae3230effc646e"
+    "evidence": "The built Music guide links to the language guide and reference in the same versioned 2.9.1 asset folder. Both files exist at those paths.",
+    "fingerprint": "1077611f0329c663f06c2fc0bb834e641d15d8af3c9fe96ecd1ebda7bfd941bc"
   },
   "music.sharing": {
     "assessment": "supported",
@@ -566,8 +566,8 @@
   "music.tempo": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The integer oracle matched all 89,972 combinations of interval count and elapsed whole milliseconds. A 2,500 ms gap counted and 2,501 restarted. The browser set 120 after 100, rounded the keyboard’s 112.5 to 113, and showed 240.0 with a score of 200. The pending-edit guard leaves the draft in place.",
-    "fingerprint": "db89e67bafe093fcd83f934b112effdd0106608647d902df38b715bd4a7b7aff"
+    "evidence": "The integer oracle matched all 89,972 combinations of interval count and elapsed whole milliseconds. A 2,500 ms gap counted and 2,501 restarted. The browser set 120 after 100, rounded the keyboard’s 112.5 to 113, and showed 240.0 with a score of 200. The pending-edit guard leaves the draft in place. The guide keeps the tempo control among the 18 exercises. The updated phone replay exercises the button and keyboard, including the 112.5 and 240 BPM cases.",
+    "fingerprint": "01574ef0083faf98ddcb3460519d965c183a2dff9f319637dd05983fa48de0ac"
   },
   "native.crash-fields": {
     "assessment": "supported",
@@ -926,8 +926,8 @@
   "tools.skills": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The five skill files name vapor, vapor-browser, vapor-trail, vlint, and maintain-content. Saved ClawHub responses confirm the first three slugs at 0.1.0 under one publisher. The vlint and Cumulus commands select their GitHub repositories.",
-    "fingerprint": "91c76b8254b2f59e8776e254f45e1e692c0c1afb21bd064c0523e9ea04a51baf"
+    "evidence": "Checked the five skill names against the repositories and the publisher and versions of all three ClawHub records. The registry’s Vapor 0.1.0 file differs from this GitHub copy. With skills 1.10.1, listed the local source and installed vapor twice for Claude Code and Codex in an empty project. Both files matched this revision. A mistyped skill failed. The signed CLI 0.7.26 and 0.7.27 accepted the status and import steps, rejected two obsolete commands, and reported no eligible harness at each supervised launch. No sign-ins or live resets were used.",
+    "fingerprint": "2c94d146a97056618965cc016e59d0fd692dacf9b8d5042e1852cd10cc0ee373"
   },
   "tools.spec": {
     "assessment": "supported",

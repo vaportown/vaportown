@@ -2396,20 +2396,27 @@ vapor-browser open https://staging.example.com/workspace --ephemeral`,
         id: "choose-a-skill",
         heading: "Choose a skill for the job",
         paragraphs: [
-          "If the agent already finds the bundled skill, skip installation. Otherwise, inspect the listing you need and choose one source. A skill supplies instructions. Install its tool on the machine that runs the command.",
+          "If the agent already finds the instructions it needs, skip installation. Otherwise, inspect one source and choose the skill for your client. Install the executable on the machine that runs the command.",
+          "Use the [GitHub skill](https://github.com/vaportown/vaportown/blob/main/skills/vapor/SKILL.md) for the Vapor CLI and Missions. The ClawHub copy can differ. Run the list command below and look for `vapor` before adding it.",
+          "After installation, ask your agent to run `vapor harness status`. If the service is online and reports zero harnesses, check the [sign-ins on that host](/docs/getting-started).",
           "Use [vlint](/vlint) to replay a browser check or [Cumulus](/cumulus) to find guide passages that a source change could affect. Both skills are available from GitHub.",
         ],
         table: {
           headers: ["Skill", "ClawHub slug", "GitHub install command"],
           rows: [
             ["Vapor Browser", "vapor-browser", "`npx skills add vaportown/vapor-browser`"],
-            ["Vapor CLI and Missions", "vapor", "`npx skills add vaportown/vaportown`"],
+            ["Vapor CLI and Missions", "Use GitHub", "`npx skills add vaportown/vaportown --skill vapor`"],
             ["Vapor Trail", "vapor-trail", "`npx skills add vaportown/vapor-trail`"],
             ["vlint", "Use GitHub", "`npx skills add vaportown/vlint`"],
             ["Cumulus", "Use GitHub", "`npx skills add vaportown/cumulus --skill maintain-content`"],
           ],
         },
         codeBlocks: [
+          {
+            title: "List the skills in the Vapor site repository",
+            lang: "bash",
+            code: "npx skills add vaportown/vaportown --list",
+          },
           {
             title: "Install the browser skill after inspecting it in ClawHub",
             lang: "bash",

@@ -7,6 +7,7 @@
     "apps/web/music/player.html",
     "apps/web/src/lib/vapor-diagrams/catalog.ts",
     "README.md",
+    "skills/vapor/SKILL.md",
     "vision/manifesto.json",
     "vision/prompts.json",
     "vision/lineage.json",
@@ -549,7 +550,7 @@
         },
         {
           "path": "README.md",
-          "quote": "user journeys (`vlint`) vs. pixel-diff"
+          "quote": "a vlint journey and a screenshot comparison"
         },
         {
           "path": "vision/manifesto.json",
@@ -2658,7 +2659,8 @@
         "when selecting messages",
         "terminal output and no messages",
         "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/swap.rs#L3817-L3838",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/codex.rs#L157-L189"
+        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor-providers/src/codex.rs#L157-L189",
+        "can include recent messages and terminal output"
       ],
       "maxAgeDays": 180
     },
@@ -2847,7 +2849,10 @@
         "For an idle Codex session",
         "the client you chose",
         "a recent, unresolved usage limit",
-        "the client you name starts first"
+        "the client you name starts first",
+        "At a supported Claude Code or Codex limit",
+        "Antigravity uses subscription selection at launch",
+        "Antigravity supports subscription selection at launch"
       ],
       "maxAgeDays": 180
     },
@@ -3130,7 +3135,9 @@
       ],
       "mentions": [
         "vapor harness",
-        "vapor pool"
+        "vapor pool",
+        "A harness is one subscription configured on this host",
+        "A ready count alone"
       ],
       "review": "Compare import, status, ls, add, hold, unhold, rm, and claim-reset with the parser. Verify the legacy alias and each required add flag. Use a separate signed-in configuration directory per login.",
       "maxAgeDays": 180
@@ -4510,7 +4517,7 @@
       "maxAgeDays": 120
     },
     "tools.skills": {
-      "statement": "Vapor, Vapor Browser, and Vapor Trail have named ClawHub entries. The vlint and Cumulus install examples select GitHub skills from the corresponding repositories.",
+      "statement": "The setup guide points to ClawHub entries for Vapor Browser and Vapor Trail. It selects GitHub for the Vapor CLI and Missions, vlint, and Cumulus. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
       "sources": [
         {
           "repository": "vlint",
@@ -4543,6 +4550,13 @@
           "path": "apps/web/src/data/docs.ts",
           "line": "[\"[Claude Code](https://code.claude.com/docs/en/skills)\", \"`.claude/skills/`\"],",
           "url": "https://code.claude.com/docs/en/skills"
+        },
+        {
+          "path": "skills/vapor/SKILL.md",
+          "range": {
+            "start": "# Run a coding session through Vapor",
+            "end": "## Find a subscription"
+          }
         }
       ],
       "mentions": [
@@ -4562,14 +4576,17 @@
         "npx skills add <org>",
         "npx clawhub@latest install <slug>",
         "vapor-browser skill from ClawHub",
-        "Store project skills in .claude/skills/"
+        "Store project skills in .claude/skills/",
+        "The ClawHub copy can differ",
+        "Use the [GitHub skill]",
+        "Vapor CLI and Missions"
       ],
       "terms": [
         "ra-ui",
         "ClawHub slug",
         "maintain-content"
       ],
-      "review": "Check the five skill names in their repositories. Read each registry record, confirm the returned slug and publisher, and compare the install examples. Only list registry names that resolve.",
+      "review": "Check the five skill names in their repositories. Read each registry record, confirm the returned slug and publisher, and compare the install examples. Only list registry names that resolve. Compare each recommended installation with the corresponding file. Install the Vapor skill in an empty project, verify the first commands against the signed CLI, and try an empty pool and a missing Mission ID. A registry listing and a branch can differ.",
       "maxAgeDays": 30
     },
     "music.cli": {
@@ -5833,7 +5850,8 @@
         "Review a Claude offer",
         "claude.ai to see an offer",
         "A runnable reset plugin",
-        "takes precedence over the built-in"
+        "takes precedence over the built-in",
+        "A reset request can spend an earned reset"
       ],
       "terms": [
         "Claude reset",
@@ -8674,7 +8692,9 @@
         "Start Claude Code with manual approvals",
         "client you name starts first",
         "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/approvals.rs#L77-L183",
-        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/command.rs#L1109-L1177"
+        "https://github.com/vaportown/vapor/blob/v0.7.26/crates/vapor/src/command.rs#L1109-L1177",
+        "For a supervised session",
+        "A default launch can approve a folder"
       ],
       "terms": [
         "startup folder",
@@ -8969,7 +8989,7 @@
     },
     "music.lessons": {
       "statement": "Each of the 18 listening exercises has a distinct starting score. You can open the notes in Lesson and follow the same score in Markdown.",
-      "review": "Compare the guide links with the lesson routes. Check the score on each default page, in the Lesson dialog, and in Markdown. Run the Music lesson properties and compare the 12 pairs on the circle of fifths. A prompt in the URL can override the starting score.",
+      "review": "Compare the guide links with the lesson routes. Check the score on each default page, in the Lesson dialog, and in Markdown. Run the Music lesson properties and compare the 12 pairs on the circle of fifths. A prompt in the URL can override the starting score. In the piano roll, append three periods to the block chord. Confirm that every pitch and start stays in place and only the last four durations fall to one quarter. Confirm that the scene names fit at phone and tablet widths while playing.",
       "sources": [
         {
           "path": "apps/web/music/lesson.mjs"
@@ -9020,6 +9040,20 @@
         {
           "repository": "music",
           "path": "track/perform.mjs"
+        },
+        {
+          "path": "apps/web/music/open/display.mjs",
+          "range": {
+            "start": "const labels = {",
+            "end": "const scoreKey = ["
+          }
+        },
+        {
+          "path": "apps/web/music/open/roll.mjs",
+          "range": {
+            "start": "const scene = label.kind.startsWith('scene');",
+            "end": "const fade = label.kind === 'change' ? 1 : rawFade;"
+          }
         }
       ],
       "mentions": [
@@ -9034,7 +9068,15 @@
         "/human=0/auto=off/keys:piano/",
         "/human=0/auto=off/drums:k808/",
         "/human=0/auto=off/round:sine/",
-        "human=0 auto=off"
+        "human=0 auto=off",
+        "keys:C4+E4+G4+C5...",
+        "The four blocks reach the line",
+        "make the chord shorter",
+        "the same four notes start together",
+        "the same four notes as an arpeggio",
+        "/music/piano-roll",
+        "C4+E4G4+C5",
+        "supplies the score language"
       ],
       "terms": [
         "Listening exercises",

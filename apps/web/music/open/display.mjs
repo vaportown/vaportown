@@ -8,8 +8,8 @@ import {createScoreView} from './score-view.mjs';
 
 const remembered = 'vapor-music-view';
 const labels = {
-  score: 'Score view. Time runs left to right through a fixed playhead. Chords, scenes and each part are drawn in their own lanes, with the effects on each part above it.',
-  roll: 'Piano roll. Pitch runs across, time runs toward you, and a note sounds as it crosses the bright line. Each part has a colour; its effects are drawn on its notes.',
+  score: 'Score view. Read from left to right. The playhead stays in place as the score moves past it. Chords, scenes, and parts have separate lanes. Each part’s effects appear above it.',
+  roll: 'Piano roll. In the starting view, pitch rises to the right. Notes move toward you and sound as they cross the bright line. Each part has its own color. Effects appear on the notes.',
 };
 
 // The key to the score view, in the vocabulary it draws.
