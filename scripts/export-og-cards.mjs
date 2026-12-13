@@ -145,6 +145,22 @@ function buildCardOverlaySvg({ eyebrow, title, subtitle, pathLabel, footerRight,
 
 const CARDS = [
   {
+    file: "vapor-vocab.png",
+    eyebrow: "Vapor · UI design",
+    title: "UI design glossary",
+    subtitle: "Compare two controls or diagnose a layout problem. Try the example and test the result.",
+    pathLabel: "vapor.town/vocab",
+    footerRight: "Examples · Comparisons",
+  },
+  {
+    file: "vapor-vocab-skill.png",
+    eyebrow: "Vapor · UI design",
+    title: "UI design vocabulary for coding agents",
+    subtitle: "Specify the control, the behavior to preserve, and a test to run.",
+    pathLabel: "vapor.town/vocab/skill",
+    footerRight: "Coding agent skill · SKILL.md",
+  },
+  {
     file: "vapor-default.png",
     eyebrow: "Mac, iOS, Linux CLI, & WebKit browser",
     title: "Run your coding agents on your own hardware",

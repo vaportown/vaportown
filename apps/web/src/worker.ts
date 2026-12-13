@@ -35,6 +35,7 @@ import {
   createAuthService,
   enterpriseStatus,
   renderLlmsTxt,
+  vocabLlmsSection,
   renderSitemapXml,
 } from "@vaportown/domain";
 import {
@@ -850,11 +851,7 @@ export default {
         "",
         vlintLlmsSection(siteForOrigin.url).trimEnd(),
         "",
-        "## Engineering Vocabulary",
-        "",
-        `- [Vocabulary](${siteForOrigin.url}/vocab.md)`,
-        `- [Vocabulary index](${siteForOrigin.url}/vocab/llms.txt)`,
-        `- [Vocabulary skill](${siteForOrigin.url}/vocab/skill.md)`,
+        vocabLlmsSection(siteForOrigin.url).trimEnd(),
         "",
         toolsLlmsSection(siteForOrigin.url).trimEnd(),
         "",

@@ -12,12 +12,13 @@ import {
   renderVocabLlmsTxt,
   renderVocabSkillMarkdown,
   renderVocabTermMarkdown,
+  vocabLlmsSection,
+  vocabSources,
 } from "@vaportown/domain";
 import {
   VOCAB_COMPARISONS,
   VOCAB_TERMS,
   VOCAB_TERM_MAP,
-  vocabLlmsSection,
   vocabSitemapPaths,
 } from "../vocab";
 import { compareSitemapPaths } from "../compare-nav";
@@ -161,6 +162,8 @@ export {
   renderVocabLlmsTxt,
   renderVocabSkillMarkdown,
   renderVocabTermMarkdown,
+  vocabLlmsSection,
+  vocabSources,
   suiteLlmsSection,
   SYSTEM_PATHS,
   WORKFLOWS,
@@ -171,6 +174,5 @@ export {
   templatesSitemapPaths,
   toolsLlmsSection,
   toolsSitemapPaths,
-  vocabLlmsSection,
   vocabSitemapPaths,
 };

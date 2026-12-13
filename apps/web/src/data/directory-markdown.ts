@@ -59,6 +59,18 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     summary: "Find uneven spacing, clipped controls, and hard-to-read text in a running page.",
   },
   {
+    path: "/vocab",
+    mdPath: "/vocab.md",
+    label: "UI design glossary",
+    summary: "Compare controls, diagnose layout problems, and test a change by hand.",
+  },
+  {
+    path: "/vocab/skill",
+    mdPath: "/vocab/skill.md",
+    label: "UI design vocabulary for coding agents",
+    summary: "Give an agent a behavior to preserve and a way to test it.",
+  },
+  {
     path: "/studio",
     mdPath: "/studio.md",
     label: "Vapor Studio",

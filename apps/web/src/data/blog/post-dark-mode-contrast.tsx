@@ -128,7 +128,9 @@ Use the [local server setup](/blog/visual-linting-without-screenshots#two-real-b
 npx vlint look http://127.0.0.1:4183/label.html --at desktop,phone
 \`\`\`
 
-The command rounds this low ratio to 1:1. The useful output is the element name, the two colors, and the failed threshold. For a page with a theme switch, also change it while the page is open. A fresh load in dark mode can miss a chart that only chooses its colors on first render.`,
+The command rounds this low ratio to 1:1. The useful output is the element name, the two colors, and the failed threshold. The distinction matters close to the cutoff. In a [three-label test](/vlint/docs/findings#contrast), vlint flagged the label at 4.40:1 and left the one at 4.499:1 unflagged. Its pixel check allows a small margin. Both fall short of 4.5:1.
+
+For a page with a theme switch, also change it while the page is open. A fresh load in dark mode can miss a chart that only chooses its colors on first render.`,
   },
   {
     id: "faq",

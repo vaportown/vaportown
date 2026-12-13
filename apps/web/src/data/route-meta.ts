@@ -89,20 +89,20 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/vocab": {
     path: "/vocab",
-    title: "Design Engineering Vocabulary for Humans and Coding Agents · Vapor",
+    title: "UI design glossary with examples and tests · Vapor",
     description:
-      "Browse design engineering terms with live @vaportown/ui examples, prompts for coding agents, and vlint checks for layout and contrast.",
-    ogImage: "/og/vapor-vlint.png",
-    ogAlt: "Vapor Engineering Vocabulary index with live UI specimens, agent prompts, and vlint visual lint rules",
+      "Look up a UI pattern, compare two controls, or diagnose a layout problem. Try the example and give a coding agent a test for the change.",
+    ogImage: "/og/vapor-vocab.png",
+    ogAlt: "UI design glossary with examples of controls and layout problems",
     markdownHref: "/vocab.md",
   },
   "/vocab/skill": {
     path: "/vocab/skill",
-    title: "Installable Design Engineering Vocabulary Skill (SKILL.md) · Vapor",
+    title: "UI design vocabulary for coding agents · Vapor",
     description:
-      "Drop-in SKILL.md teaching Claude Code, Codex CLI, Antigravity, and Cursor exact UI vocabulary, @vaportown/ui primitives, and vlint visual verification commands.",
-    ogImage: "/og/vapor-vlint.png",
-    ogAlt: "Vapor Design Engineering Vocabulary installable coding agent skill card",
+      "Download a SKILL.md for UI work. Give a coding agent a control to build, a behavior to preserve, and a keyboard or layout test to run.",
+    ogImage: "/og/vapor-vocab-skill.png",
+    ogAlt: "A coding agent skill for specifying how UI controls should work",
     markdownHref: "/vocab/skill.md",
   },
   "/compare": {

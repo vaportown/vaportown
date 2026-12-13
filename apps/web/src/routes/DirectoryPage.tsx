@@ -67,42 +67,6 @@ export function DirectoryPage() {
                     </a>
                   </li>
                 ))}
-                <li style={{ marginTop: 6 }}>
-                  <Link to="/vocab" className="sl-link">
-                    Vocabulary
-                  </Link>{" "}
-                  <a
-                    href="/vocab.md"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      minHeight: 24,
-                      padding: "0 4px",
-                      fontSize: 12,
-                      opacity: 0.72,
-                    }}
-                  >
-                    [.md]
-                  </a>
-                </li>
-                <li style={{ marginTop: 6 }}>
-                  <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">
-                    Vocabulary skill
-                  </Link>{" "}
-                  <a
-                    href="/vocab/skill.md"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      minHeight: 24,
-                      padding: "0 4px",
-                      fontSize: 12,
-                      opacity: 0.72,
-                    }}
-                  >
-                    [.md]
-                  </a>
-                </li>
               </ul>
             </div>
             <div className="col-card">

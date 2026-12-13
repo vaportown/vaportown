@@ -186,8 +186,8 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     },
     {
       id: "cmd-vocab",
-      label: "Design engineering vocabulary (/vocab)",
-      description: "120 UI and layout terms, 22 X vs. Y disambiguations, live @vaportown/ui specimens, and vlint lint rules",
+      label: "UI design glossary (/vocab)",
+      description: "Find a control, compare two patterns, or diagnose a layout defect",
       group: "Pages",
       keywords: ["vocab", "vocabulary", "glossary", "components", "design", "ui", "vlint", "prompts"],
       onSelect: () => go("/vocab"),

@@ -1049,6 +1049,82 @@
         "scripts/blog-journey.mjs"
       ]
     },
+    "explore-ui-glossary": {
+      "title": "Choose and test a UI pattern in the design glossary",
+      "start": "Build with npm run build, start node scripts/serve-cloud-journeys.mjs, and set VAPOR_URL to its local address. Use the pinned Playwright Chromium.",
+      "steps": [
+        {
+          "action": "Reset an empty search, type combobox, and select Comparisons.",
+          "expect": "The only result compares a dropdown menu with a combobox. Its page opens two examples.",
+          "image": "01-search.png"
+        },
+        {
+          "action": "Highlight Portland and compare Escape with Enter. Filter the cities, reopen Commands, leave the tabs, and correct an invalid date.",
+          "expect": "Escape keeps OPO and Enter commits PDX. Reopening the palette focuses search. Tab reaches the selected panel. A corrected date shows the leap day.",
+          "image": "02-airport.png"
+        },
+        {
+          "action": "Cancel an edit, rename a file that changes position, and accept two star requests in reverse order. Reject the next change and retry.",
+          "expect": "Focus follows the renamed file. The late reply leaves the star off. Retry saves the star.",
+          "image": "03-star.png"
+        },
+        {
+          "action": "Scroll the code sample in both layouts. Measure gaps at three widths, resize the sidebar, scroll a month heading, and swap the contrast pairs.",
+          "expect": "The chapter links move 100px only in the variation. The gaps are 12px, 24px, and 32px. The sidebar changes columns. The heading stays visible. The second contrast ratio falls short of 4.5 in either direction.",
+          "image": "04-contrast.png"
+        },
+        {
+          "action": "Pause two animations halfway, reverse the layout, and cancel the running transform. Reverse the album list with reduced motion enabled.",
+          "expect": "The markers reach 60px and 82px. Button A moves 120px after cancellation. Focus returns to South.",
+          "image": "05-flip.png"
+        },
+        {
+          "action": "Compare contain, cover, and fill. Inspect square images around each length and ratio limit, then test an SVG and a failed load.",
+          "expect": "Fill stretches the diagram. At a height of 100px, the square PNG passes at 92px and 108px and fails at 91px and 109px. A failed load gets its own message.",
+          "image": "06-stretch.png"
+        },
+        {
+          "action": "Return a delayed search result and compare the two counts. Read the popover and tooltip comparison at 320px.",
+          "expect": "The working example keeps the latest result. The variation displays the earlier count. Every value in the narrow comparison keeps its column label.",
+          "image": "07-narrow.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/vocab-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/routes/VocabPages.tsx",
+        "apps/web/src/styles/vocab.css",
+        "apps/web/src/components/vocab/ControlExamples.tsx",
+        "apps/web/src/components/vocab/DefectExamples.tsx",
+        "apps/web/src/components/vocab/Example.tsx",
+        "apps/web/src/components/vocab/FileExamples.tsx",
+        "apps/web/src/components/vocab/InteractionExamples.tsx",
+        "apps/web/src/components/vocab/LayoutExamples.tsx",
+        "apps/web/src/components/vocab/MotionExamples.tsx",
+        "apps/web/src/components/vocab/OverlayExamples.tsx",
+        "apps/web/src/components/vocab/SurfaceExamples.tsx",
+        "apps/web/src/components/vocab/VocabCardGlyph.tsx",
+        "apps/web/src/components/vocab/VocabSpecimenLab.tsx",
+        "apps/web/src/components/vocab/example.css",
+        "apps/web/src/components/vocab/examples-index.tsx",
+        "apps/web/src/components/vocab/variations.ts",
+        "apps/web/src/data/vocab/design-comparisons.ts",
+        "apps/web/src/data/vocab/design-components.ts",
+        "apps/web/src/data/vocab/design-defects.ts",
+        "apps/web/src/data/vocab/design-interaction.ts",
+        "apps/web/src/data/vocab/design-layout.ts",
+        "apps/web/src/data/vocab/design-motion.ts",
+        "apps/web/src/data/vocab/design-surface.ts",
+        "apps/web/src/data/vocab/index.ts",
+        "apps/web/src/data/vocab/references.ts",
+        "packages/contracts/src/vocab.ts",
+        "packages/domain/src/vocab-render.ts",
+        "scripts/vocab-journey.mjs",
+        "scripts/vocab-vlint-verify.mjs"
+      ]
+    },
     "explore-vapor-tools-and-comparisons": {
       "title": "Estimate coding agent token costs and MCP overhead, read head-to-head comparisons, and recover unknown slugs",
       "start": "Build first with npm run build, then start node scripts/serve-cloud-journeys.mjs and pass its loopback address as VAPOR_URL. Run with the pinned Playwright Chromium.",

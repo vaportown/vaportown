@@ -7,7 +7,7 @@ import fc from "fast-check";
 import { marked } from "marked";
 import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
 import { vocabComparisonPath, vocabTermPath } from "@vaportown/contracts";
-import { renderVocabComparisonMarkdown, renderVocabIndexMarkdown, renderVocabSkillMarkdown, renderVocabTermMarkdown } from "@vaportown/domain";
+import { renderVocabComparisonMarkdown, renderVocabIndexMarkdown, renderVocabSkillMarkdown, renderVocabTermMarkdown, VOCAB_LOOK_COMMAND, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import { VOCAB_COMPARISONS, VOCAB_TERMS, VOCAB_TERM_MAP } from "../../apps/web/src/data/vocab/index.ts";
 import { DIAGRAM_CATALOG } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { loadBlogBundle } from "../../apps/web/blog/build.mjs";
@@ -140,23 +140,34 @@ test("public downloads render a reading view with the same vocabulary examples a
   const routes = new Set(elements(index, "a").map((a) => a.attrs.find((p) => p.name === "href")?.value));
   const skill = read("/vocab/skill", renderVocabSkillMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, origin));
   assert.ok(!text(skill).includes("name: vapor-design-vocab"));
-  assert.ok(text(skill).includes("Core operating rules"));
+  assert.ok(text(skill).includes("Test the result"));
+  for (const setup of VOCAB_SKILL_SETUP) assert.ok(text(skill).includes(setup.path));
   for (const term of VOCAB_TERMS) {
     const route = vocabTermPath(term);
     assert.ok(routes.has(route), route);
-    const md = renderVocabTermMarkdown(term, origin, VOCAB_TERM_MAP);
+    const md = renderVocabTermMarkdown(term, origin, VOCAB_TERM_MAP, VOCAB_COMPARISONS);
     const html = read(route, md);
-    assert.ok(text(html).includes(term.agentPrompts.verifyCmd), route);
-    const rules = elements(html, "tr").map((row) => elements(row, "td").map(text));
+    const copy = text(html).replaceAll("⇧Tab", "Shift+Tab");
+    assert.ok(copy.includes(term.manualCheck), route);
+    assert.equal(copy.includes(VOCAB_LOOK_COMMAND), term.raRules.length > 0, route);
+    const code = elements(html, "code").map(text);
     for (const rule of term.raRules) {
-      assert.ok(rules.some(([kind, status]) => kind === rule.finding && status === rule.status), route + " " + rule.finding);
+      assert.ok(code.includes(rule.finding) && copy.includes(rule.expectedSignal), route + " " + rule.finding);
+    }
+    const hrefs = elements(html, "a").flatMap((a) => a.attrs.filter((p) => p.name === "href").map((p) => p.value));
+    assert.ok(hrefs.includes("/vocab") && hrefs.includes("/vocab/skill"), route);
+    for (const cmp of VOCAB_COMPARISONS.filter(({ leftSlug, rightSlug }) => [leftSlug, rightSlug].includes(term.slug))) {
+      assert.ok(hrefs.includes(vocabComparisonPath(cmp.slug)), cmp.slug);
     }
   }
   for (const comparison of VOCAB_COMPARISONS) {
     const route = vocabComparisonPath(comparison.slug);
     assert.ok(routes.has(route), route);
     const md = renderVocabComparisonMarkdown(comparison, origin, VOCAB_TERM_MAP);
-    assert.ok(text(read(route, md)).includes("Decision rule"), route);
+    const copy = text(read(route, md)).replaceAll("⇧Tab", "Shift+Tab");
+    assert.ok(copy.includes("How to choose") && copy.includes(comparison.decisionRule), route);
+    assert.ok(copy.includes(comparison.tryExamples) && copy.includes("How to test the requested change"), route);
+    assert.ok(copy.includes(comparison.manualCheck), route);
   }
   assert.throws(() => renderLandingRouteHtml("/vocab/example", bundle, "No title"), /title/i);
   for (const stream of [bundle.DOC_PAGES, bundle.VLINT_DOC_PAGES]) {
