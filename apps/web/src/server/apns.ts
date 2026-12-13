@@ -168,7 +168,11 @@ export async function sendApnsPush(
 
   const body: Record<string, unknown> = { aps };
   if (notification.vapor) {
-    body["vapor"] = Object.fromEntries(Object.entries(notification.vapor).map(([key, value]) => [key, typeof value === "string" ? value.slice(0, 128) : value]));
+    body["vapor"] = Object.fromEntries(Object.entries(notification.vapor).map(([key, value]) => {
+      // A shortened routing ID can select a different session.
+      const limit = key === "taskId" ? 256 : 128;
+      return [key, typeof value === "string" ? value.slice(0, limit) : value];
+    }));
   }
 
   const res = await fetchImpl(url, {
@@ -228,121 +232,95 @@ function asStr(val: unknown): string | null {
   return typeof val === "string" && val.trim().length > 0 ? val.trim() : null;
 }
 
-/**
- * Translates notable Vapor `PoolEvent`s into APNs push notifications.
- * Returns null for non-notifiable events.
- */
+function providerName(provider: unknown): string | undefined {
+  switch (provider) {
+    case "claude": return "Claude Code";
+    case "codex": return "Codex";
+    case "agy": case "antigravity": return "Antigravity";
+  }
+}
+
+function waitingBody(kind: unknown): string {
+  switch (kind) {
+    case "permission": return "Open Sessions to review a permission request.";
+    case "question": return "Open Sessions to answer a question.";
+    case "auth": return "Open Sessions to check the sign-in request.";
+    case "limit": return "Open Sessions to check the usage limit.";
+    case "error": return "Open Sessions to review an error.";
+    default: return "Open Sessions to see what needs your attention.";
+  }
+}
+
+// spec[impl notification.push.no-agent-text] spec[impl notification.browser.private]
+// Registering for an alert grants no permission to put a conversation on the
+// lock screen. Only the host label, fixed state descriptions, and the IDs
+// the phone needs to open the right session belong in the payload.
 export function buildPushForPoolEvent(
   event: Record<string, unknown>,
   hostId: string,
   hostName: string,
 ): PoolEventNotification | null {
   const type = asStr(event["type"]);
-  if (!type) return null;
+  if (!type || !hostId || hostId.length > 128) return null;
+  const subtitle = hostName.replace(/[\p{Cc}\p{Cf}]+/gu, " ").trim() || hostId;
 
   switch (type) {
-    case "limit_hit": {
-      const accountId =
-        asStr(event["account_id"]) ??
-        asStr(event["accountId"]) ??
-        asStr(event["account"]) ??
-        "account";
-      const provider = asStr(event["provider"]);
-      const label = provider ? `${provider} (${accountId})` : accountId;
-      return {
-        dedupeKey: `limit_hit:${hostId}:${accountId}`,
-        notification: {
-          title: "Rate limit hit",
-          subtitle: hostName,
-          body: `${label} hit its usage limit on ${hostName}.`,
-          threadId: `vapor-host-${hostId}`,
-          category: "VAPOR_LIMIT",
-          vapor: { eventType: type, hostId, hostName, accountId },
-        },
-      };
-    }
-
+    case "limit_hit":
     case "reset_eligible": {
-      const accountId =
-        asStr(event["account_id"]) ??
-        asStr(event["accountId"]) ??
-        asStr(event["account"]) ??
-        "account";
+      const accountId = asStr(event["account_id"]) ?? asStr(event["accountId"]) ?? asStr(event["account"]);
+      const provider = providerName(event["provider"]);
+      const limited = type === "limit_hit";
       return {
-        dedupeKey: `reset_eligible:${hostId}:${accountId}`,
+        dedupeKey: JSON.stringify([type, hostId, accountId]),
         notification: {
-          title: "Account reset ready",
-          subtitle: hostName,
-          body: `${accountId} is eligible for reset on ${hostName}.`,
+          title: limited ? (provider ? `${provider} usage limit reached` : "Usage limit reached")
+            : (provider ? `${provider} reset available` : "Harness reset available"),
+          subtitle,
+          body: limited ? "Open Pool to check available harnesses." : "Open Pool to review the reset.",
           threadId: `vapor-host-${hostId}`,
-          category: "VAPOR_RESET",
-          vapor: { eventType: type, hostId, hostName, accountId },
+          category: limited ? "VAPOR_LIMIT" : "VAPOR_RESET",
+          vapor: { eventType: type, hostId },
         },
       };
     }
 
     case "handoff_committed": {
-      const fromAccount =
-        asStr(event["from_account_id"]) ??
-        asStr(event["from_account"]) ??
-        asStr(event["from"]) ??
-        "previous account";
-      const toAccount =
-        asStr(event["to_account_id"]) ??
-        asStr(event["to_account"]) ??
-        asStr(event["to"]) ??
-        "next account";
+      const fromAccount = asStr(event["from_account_id"]) ?? asStr(event["from_account"]) ?? asStr(event["from"]);
+      const toAccount = asStr(event["to_account_id"]) ?? asStr(event["to_account"]) ?? asStr(event["to"]);
+      const provider = providerName(event["to_provider"]);
       return {
-        dedupeKey: `handoff_committed:${hostId}:${fromAccount}:${toAccount}`,
+        dedupeKey: JSON.stringify([type, hostId, fromAccount, toAccount]),
         notification: {
-          title: "Handoff committed",
-          subtitle: hostName,
-          body: `Rotated from ${fromAccount} to ${toAccount} on ${hostName}.`,
+          title: "Vapor switched harnesses",
+          subtitle,
+          body: provider ? `Open Pool to see the new ${provider} harness.` : "Open Pool to see the new harness.",
           threadId: `vapor-host-${hostId}`,
           category: "VAPOR_HANDOFF",
-          vapor: { eventType: type, hostId, hostName, fromAccount, toAccount },
+          vapor: { eventType: type, hostId },
         },
       };
     }
 
     case "task_updated": {
       const task = asObj(event["task"]) ?? event;
-      const rawStatus = (
-        asStr(task["status"]) ??
-        asStr(task["state"]) ??
-        ""
-      ).toLowerCase();
-      if (
-        rawStatus !== "waiting" &&
-        rawStatus !== "exited" &&
-        rawStatus !== "failed"
-      ) {
-        return null;
-      }
+      const status = (asStr(task["status"]) ?? asStr(task["state"]))?.toLowerCase();
+      if (status !== "waiting" && status !== "failed" && status !== "exited") return null;
 
-      const taskId = asStr(task["id"]) ?? asStr(task["task_id"]) ?? "task";
-      const taskTitle =
-        asStr(task["title"]) ??
-        asStr(task["name"]) ??
-        asStr(task["prompt"]) ??
-        taskId;
-
-      const title =
-        rawStatus === "waiting"
-          ? "Task waiting for input"
-          : rawStatus === "failed"
-            ? "Task failed"
-            : "Task exited";
+      const id = task["id"] ?? task["task_id"];
+      const taskId = typeof id === "string" && /^[A-Za-z0-9_.:@-]{1,256}$/.test(id) ? id : undefined;
+      const title = status === "waiting" ? "Session needs you" : status === "failed" ? "Session failed" : "Session ended";
+      const body = status === "waiting" ? waitingBody(asObj(task["attention"])?.["kind"])
+        : status === "failed" ? "Open Sessions to check what went wrong." : "Open Sessions to review the result.";
 
       return {
-        dedupeKey: `task_updated:${hostId}:${taskId}:${rawStatus}`,
+        dedupeKey: JSON.stringify([type, hostId, taskId, status]),
         notification: {
           title,
-          subtitle: hostName,
-          body: `${taskTitle} is ${rawStatus} on ${hostName}.`,
-          threadId: `vapor-task-${taskId}`,
+          subtitle,
+          body,
+          threadId: `vapor-session-${JSON.stringify([hostId, taskId])}`,
           category: "VAPOR_TASK",
-          vapor: { eventType: type, hostId, hostName, taskId, status: rawStatus },
+          vapor: { eventType: type, hostId, ...(taskId ? { taskId } : {}), status },
         },
       };
     }

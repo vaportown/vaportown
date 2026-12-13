@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
+import { buildPushForPoolEvent } from "../../apps/web/src/server/apns.ts";
 import { validAuthReturn } from "../../apps/web/src/lib/auth-return.ts";
 import { redactRelayValue } from "../../apps/web/src/server/user-pool-do.ts";
 import { isSubscriptionActive, toPublicDeviceView } from "../../apps/web/src/server/billing-store.ts";
@@ -61,4 +62,26 @@ it("auth return destinations cannot become external or arbitrary routes", () => 
   }
   for (const path of ["/account?enterprise=1", "/device?code=ABCD-EFGH&client=ios"]) assert.equal(validAuthReturn(path), path);
   for (const bad of ["//evil.test", "https://evil.test", "/admin", "/device?code=ABCD-EFGH&next=//evil.test", "/pricing?checkout=resume&plan=trial", "/account?enterprise=1&next=/admin"]) assert.equal(validAuthReturn(bad), null);
+});
+
+// spec[verify notification.push.no-agent-text]
+it("changing private fields cannot change a session alert or its destination", () => {
+  fc.assert(fc.property(
+    fc.constantFrom("waiting", "exited", "failed"),
+    fc.constantFrom("question", "auth", "permission", "limit", "error", "unknown"),
+    fc.string(), fc.boolean(),
+    (state, kind, text, nested) => {
+      const render = (extra: Record<string, unknown>) => {
+        const task = { id: "s", state, attention: { kind }, ...extra };
+        return buildPushForPoolEvent({ type: "task_updated", ...(nested ? { task } : task) }, "h", "Office");
+      };
+      const original = render({});
+      assert.ok(original);
+      assert.deepEqual(render({
+        title: text, name: text, prompt: text, message: text, headline: text, summary: text, cwd: text,
+        host_name: text, host_id: text, attention: { kind, message: text }, approval: { rationale: text },
+        showAgentText: true, includePreview: true, private: true,
+      }), original);
+    },
+  ), { numRuns: 100 });
 });
