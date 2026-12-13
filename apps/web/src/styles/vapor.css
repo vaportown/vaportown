@@ -661,6 +661,15 @@ a code:not(pre code) {
   overflow-wrap: anywhere;
 }
 
+.col-card > .sl-link {
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 13.5px;
+}
+
 .col-meta {
   margin-top: auto;
   padding-top: 12px;

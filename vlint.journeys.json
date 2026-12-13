@@ -596,6 +596,11 @@
       "start": "Serve the built site with scripts/serve-cloud-journeys.mjs and pass VAPOR_JOURNEY_URL. The browser uses synthetic sign-in, Stripe, and delivery responses.",
       "steps": [
         {
+          "action": "Focus Book a call on the 320 px home page.",
+          "expect": "The link has one focus ring. The offer names the Pro requirement before the link.",
+          "image": "00-home.png"
+        },
+        {
           "action": "Open Pricing on desktop.",
           "expect": "The team offer lists the starting price, Ben Guo, and a booking action.",
           "image": "01-offer.png"
@@ -658,6 +663,7 @@
       ],
       "sources": [
         "scripts/replay-cloud.mjs",
+        "apps/web/src/routes/HomePage.tsx",
         "apps/web/src/routes/PricingPage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
         "apps/web/src/components/EnterpriseCall.tsx",

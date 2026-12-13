@@ -170,8 +170,8 @@
   "cli.license": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Checked the signed Vapor 0.7.26 license, lines 1–5 and 88–93. Each version under FSL-1.1-MIT gets the future MIT grant on its own second anniversary. The lending example has a separate SPDX notice. The manifesto names the CLI and does not assign this license to every project. The site README scopes the MIT grant to each release two years after publication, as in the site license, lines 87–93.",
-    "fingerprint": "f3be863c03204612348a064c1d7a2663f120dc3c56addb42c5fa7b0f43f94473"
+    "evidence": "The license at Vapor 0.7.27 lines 1 to 5 and 87 to 92 names FSL-1.1-MIT and dates each future MIT grant from that release. Home links the license name to the Vapor repository. The CLI passages and manifesto describe the same grant.",
+    "fingerprint": "e3e8e87814b524424f5803f915bea27c288194aba818df90df1704d7e962af76"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -710,8 +710,8 @@
   "pro.enterprise": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The pricing page, Markdown copy, and llms-full.txt give the small-team starting price of $5,000 per month and require Pro for booking. The simulated booking flow sent no link for an unconfirmed checkout.",
-    "fingerprint": "7cdb4a00b5760dc00b94afdaddab0a8b9c154ef47be732f7ffcdb3ddd53a3191"
+    "evidence": "Home lists the Pro requirement before Book a call at 320, 390, and 1280 pixels. Pricing, pricing.md, and llms-full.txt give the $5,000 monthly starting price for small teams and the Pro booking steps. The billing simulation withheld the calendar link until verification and Pro eligibility.",
+    "fingerprint": "d9249b93097a2c3efd3e4dab200f1bebb6e30a2cba27a1f839ce7cd7455497fd"
   },
   "pro.grace": {
     "assessment": "supported",
