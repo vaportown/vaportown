@@ -6,10 +6,10 @@ The first indexed commit belongs to the terminal router on December 4. Over the 
 
 - **Canonical URL**: https://vapor.town/buildlog
 - **JSON Feed**: https://vapor.town/buildlog.json
-- **Commits**: 1118 across 9 repositories (5.3 commits/hr)
-- **Chapters**: 50 strategic waves (1118/1118 commits covered)
-- **Diff Volume**: +2,425,583 / -324,045 across 16,395 file changes
-- **Updated**: 2026-12-13T13:30:00Z
+- **Commits**: 1145 across 9 repositories (5.3 commits/hr)
+- **Chapters**: 51 strategic waves (1145/1145 commits covered)
+- **Diff Volume**: +2,658,940 / -509,555 across 16,636 file changes
+- **Updated**: 2026-12-13T15:42:00Z
 
 ## How the work is steered
 
@@ -59,18 +59,18 @@ Multi-slice velocity across 9 repositories over 10 local calendar days. Verifica
 | Day 6 (2026-12-09) | 149 | 149 | 243,466 (+217,270 / -26,196) | 222 | 1,189,425,949 | $477.88 | 23/24 |
 | Day 7 (2026-12-10) | 151 | 151 | 220,981 (+188,633 / -32,348) | 121 | 1,645,440,465 | $640.37 | 20/24 |
 | Day 8 (2026-12-11) | 143 | 143 | 259,874 (+210,662 / -49,212) | 65 | 1,046,725,142 | $485.91 | 22/24 |
-| Day 9 (2026-12-12) | 92 | 92 | 148,941 (+114,345 / -34,596) | 119 | 8,177,840,820 | $4261.02 | 18/24 |
-| Day 10 (2026-12-13) | 71 | 71 | 128,183 (+86,173 / -42,010) | 15 | 94,046,180 | $45.76 | 11/24 |
+| Day 9 (2026-12-12) | 92 | 92 | 148,941 (+114,345 / -34,596) | 119 | 8,392,773,874 | $4375.65 | 18/24 |
+| Day 10 (2026-12-13) | 98 | 98 | 547,050 (+319,530 / -227,520) | 28 | 246,149,733 | $117.55 | 12/24 |
 
 ## Traffic by Project and Day
 
 | Project | 2026-12-04 | 2026-12-05 | 2026-12-06 | 2026-12-07 | 2026-12-08 | 2026-12-09 | 2026-12-10 | 2026-12-11 | 2026-12-12 | 2026-12-13 | Total lines | Total PRs |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| vapor-mac | 18,846 (20c / 19 PR) | 26,260 (15c / 15 PR) | 717,578 (7c / 7 PR) | 20,641 (23c / 23 PR) | 34,644 (25c / 25 PR) | 40,510 (35c / 35 PR) | 49,958 (58c / 58 PR) | 12,176 (42c / 42 PR) | 21,989 (21c / 21 PR) | 16,907 (22c / 22 PR) | 959,509 | 267 |
-| vaportown | 156,597 (60c / 58 PR) | 74,145 (25c / 25 PR) | 82,654 (30c / 30 PR) | 134,967 (33c / 33 PR) | 14,799 (15c / 15 PR) | 86,430 (31c / 31 PR) | 29,906 (14c / 14 PR) | 188,644 (34c / 34 PR) | 55,853 (24c / 24 PR) | 77,299 (15c / 15 PR) | 901,294 | 279 |
-| vapor | 49,818 (38c / 32 PR) | 23,477 (6c / 6 PR) | 58,407 (29c / 29 PR) | 17,901 (21c / 21 PR) | 89,462 (31c / 31 PR) | 95,866 (66c / 66 PR) | 104,114 (62c / 62 PR) | 54,878 (46c / 46 PR) | 32,756 (36c / 36 PR) | 24,486 (26c / 26 PR) | 551,165 | 355 |
-| vapor-browser | 14,078 (22c / 21 PR) | 92,205 (10c / 10 PR) | 7,081 (7c / 7 PR) | 11,604 (2c / 2 PR) | 4,252 (4c / 4 PR) | 19,869 (10c / 10 PR) | 4,773 (3c / 3 PR) | 29 (1c / 1 PR) | 33,192 (4c / 4 PR) | 2,655 (2c / 2 PR) | 189,738 | 64 |
-| vapor-trail | 0 | 0 | 7,050 (6c / 5 PR) | 26,069 (5c / 5 PR) | 2,956 (6c / 6 PR) | 149 (4c / 4 PR) | 31,555 (11c / 11 PR) | 2,639 (14c / 14 PR) | 364 (2c / 2 PR) | 2,770 (2c / 2 PR) | 73,552 | 49 |
+| vaportown | 156,597 (60c / 58 PR) | 74,145 (25c / 25 PR) | 82,654 (30c / 30 PR) | 134,967 (33c / 33 PR) | 14,799 (15c / 15 PR) | 86,430 (31c / 31 PR) | 29,906 (14c / 14 PR) | 188,644 (34c / 34 PR) | 55,853 (24c / 24 PR) | 484,956 (23c / 23 PR) | 1,308,951 | 287 |
+| vapor-mac | 18,846 (20c / 19 PR) | 26,260 (15c / 15 PR) | 717,578 (7c / 7 PR) | 20,641 (23c / 23 PR) | 34,644 (25c / 25 PR) | 40,510 (35c / 35 PR) | 49,958 (58c / 58 PR) | 12,176 (42c / 42 PR) | 21,989 (21c / 21 PR) | 21,198 (30c / 30 PR) | 963,800 | 275 |
+| vapor | 49,818 (38c / 32 PR) | 23,477 (6c / 6 PR) | 58,407 (29c / 29 PR) | 17,901 (21c / 21 PR) | 89,462 (31c / 31 PR) | 95,866 (66c / 66 PR) | 104,114 (62c / 62 PR) | 54,878 (46c / 46 PR) | 32,756 (36c / 36 PR) | 30,065 (33c / 33 PR) | 556,744 | 362 |
+| vapor-browser | 14,078 (22c / 21 PR) | 92,205 (10c / 10 PR) | 7,081 (7c / 7 PR) | 11,604 (2c / 2 PR) | 4,252 (4c / 4 PR) | 19,869 (10c / 10 PR) | 4,773 (3c / 3 PR) | 29 (1c / 1 PR) | 33,192 (4c / 4 PR) | 3,228 (5c / 5 PR) | 190,311 | 67 |
+| vapor-trail | 0 | 0 | 7,050 (6c / 5 PR) | 26,069 (5c / 5 PR) | 2,956 (6c / 6 PR) | 149 (4c / 4 PR) | 31,555 (11c / 11 PR) | 2,639 (14c / 14 PR) | 364 (2c / 2 PR) | 3,537 (3c / 3 PR) | 74,319 | 50 |
 | vapor-music | 15,229 (3c / 2 PR) | 11,514 (7c / 7 PR) | 4,992 (6c / 6 PR) | 0 | 7,162 (8c / 8 PR) | 608 (1c / 1 PR) | 0 | 1,467 (3c / 3 PR) | 4,354 (3c / 3 PR) | 318 (1c / 1 PR) | 45,644 | 31 |
 | vapor-forum | 0 | 1,028 (4c / 3 PR) | 1,105 (5c / 5 PR) | 11,112 (3c / 3 PR) | 6 (1c / 1 PR) | 5 (1c / 1 PR) | 0 | 37 (2c / 2 PR) | 339 (1c / 1 PR) | 843 (2c / 2 PR) | 14,475 | 18 |
 | vapor-diagrams | 3,830 (9c / 8 PR) | 205 (2c / 2 PR) | 579 (3c / 3 PR) | 0 | 0 | 29 (1c / 1 PR) | 675 (3c / 3 PR) | 4 (1c / 1 PR) | 94 (1c / 1 PR) | 2,905 (1c / 1 PR) | 8,321 | 20 |
@@ -277,10 +277,10 @@ Multi-slice velocity across 9 repositories over 10 local calendar days. Verifica
 | 13:00 | 1 | 1 | 348 | 10 | 126,979,093 |
 | 14:00 | 10 | 10 | 4,687 | 4 | 76,938,218 |
 | 15:00 | 2 | 2 | 2,589 | 0 | 0 |
-| 18:00 | 1 | 1 | 2,874 | 8 | 3,724,919,763 |
+| 18:00 | 1 | 1 | 2,874 | 8 | 3,882,766,131 |
 | 19:00 | 5 | 5 | 7,719 | 9 | 285,620,830 |
 | 20:00 | 8 | 8 | 35,026 | 2 | 97,672,080 |
-| 21:00 | 6 | 6 | 12,163 | 5 | 744,025,432 |
+| 21:00 | 6 | 6 | 12,163 | 5 | 801,112,118 |
 | 22:00 | 7 | 7 | 9,955 | 4 | 956,601,488 |
 | 23:00 | 5 | 5 | 38,686 | 0 | 0 |
 
@@ -297,8 +297,9 @@ Multi-slice velocity across 9 repositories over 10 local calendar days. Verifica
 | 06:00 | 8 | 8 | 31,331 | 0 | 0 |
 | 07:00 | 11 | 11 | 13,511 | 0 | 0 |
 | 08:00 | 10 | 10 | 5,068 | 0 | 0 |
-| 09:00 | 3 | 3 | 375 | 7 | 47,154,137 |
-| 10:00 | 0 | 0 | 0 | 8 | 46,892,043 |
+| 09:00 | 7 | 7 | 266,550 | 7 | 47,154,137 |
+| 10:00 | 14 | 14 | 142,452 | 16 | 189,551,591 |
+| 11:00 | 9 | 9 | 10,240 | 5 | 9,444,005 |
 
 ## 01. Start with a session that survives a swap
 
@@ -2374,26 +2375,72 @@ The latest wave added automated claim tests across vapor-browser, vapor-mac, vap
 - `2026-12-13T09:20:21-04:00` **vapor-mac** [`3ba3799`](https://github.com/vaportown/vapor-mac/commit/3ba3799f97144a3ff7faa3c215e0799518413edf) — Warn before sending a launch again after the connection stops (#286) ([PR #286](https://github.com/vaportown/vapor-mac/pull/286))
 - `2026-12-13T09:22:19-04:00` **vapor-mac** [`ef1b113`](https://github.com/vaportown/vapor-mac/commit/ef1b1138014912e9de47994bac8a2c71b9607972) — Keep Cloud Relay access notices after an interrupted send (#287) ([PR #287](https://github.com/vaportown/vapor-mac/pull/287))
 
+## 51. Add loop detection, in-app Mac sign-in, and ship Mac 0.14.29
+
+**Strategy:** Loop detection, 256 KiB browser output caps, in-app harness sign-in, and refreshed Trail pricing stopped runaway tool loops and removed Terminal detours.
+
+_Window: 2026-12-13T09:35:43-04:00 → 2026-12-13T11:30:54-04:00 · 27 commits across vapor, vapor-mac, vaportown, vapor-browser, vapor-trail_
+
+Mid-morning on Sunday added a sliding-window loop detector, a 4-way stream timeout taxonomy, Mission checkpoint reminders, and bash, zsh, and fish completions to vapor. Vapor for Mac shipped 0.14.29 with in-app harness sign-in, per-session Vapor Approve toggles, connection-checked controls, and Fuel-point review before disclosure. Vapor Browser capped snapshot and log output at 256 KiB with disk spill, while Vapor Trail refreshed reference rates to 2026-12-13 with an auto-refresh cache. On the web, vaportown filtered Vapor Approve judge sessions from Buildlog Fuel, defaulted daily logs to newest first, and shipped Cloud Lab volumetric clouds.
+
+### Key Inflection Points
+
+- **Loop detection and 4-way stream timeouts** ([vapor#407](https://github.com/vaportown/vapor/pull/407)): Adds a sliding-window loop detector and four stream timeout classes in vapor-core.
+- **In-app harness sign-in on Mac** ([vapor-mac#289](https://github.com/vaportown/vapor-mac/pull/289)): Authenticates harnesses inside Vapor.app without opening Terminal and ships in Vapor 0.14.29.
+- **256 KiB output caps with disk spill** ([vapor-browser#76](https://github.com/vaportown/vapor-browser/pull/76)): Caps Vapor Browser snapshot and log payloads at 256 KiB and spills larger responses to disk.
+- **Refreshed 2026-12-13 Trail pricing table** ([vapor-trail#51](https://github.com/vaportown/vapor-trail/pull/51)): Updates models.dev reference rates to 2026-12-13 and adds an auto-refresh cache for Fuel estimates.
+- **Judge-session filtering and repriced Buildlog Fuel** ([vaportown#310](https://github.com/vaportown/vaportown/pull/310)): Excludes Vapor Approve judge sessions from prompt telemetry and reprices December 12 and 13 Fuel.
+
+### Commits
+
+- `2026-12-13T09:35:43-04:00` **vapor** [`3b2c027`](https://github.com/vaportown/vapor/commit/3b2c027015725f6edee41a0930354853bc90b3fd) — Explain host setup, session handoff, and review limits on ten forges (#391) ([PR #391](https://github.com/vaportown/vapor/pull/391))
+- `2026-12-13T09:46:40-04:00` **vapor-mac** [`c21463e`](https://github.com/vaportown/vapor-mac/commit/c21463e1319fed5cfddd31bd5f268884cfee5fd9) — Use Vapor 0.7.26 on Mac and iPhone and bundle Browser 0.9.2 (#288) ([PR #288](https://github.com/vaportown/vapor-mac/pull/288))
+- `2026-12-13T09:47:50-04:00` **vaportown** [`551dfc5`](https://github.com/vaportown/vaportown/commit/551dfc5295bec4b8f1e965ca719d89191c490db6) — Update buildlog through Dec 13, restore hero headline, and simplify install box (#304) ([PR #304](https://github.com/vaportown/vaportown/pull/304))
+- `2026-12-13T09:52:25-04:00` **vaportown** [`df5b0b5`](https://github.com/vaportown/vaportown/commit/df5b0b576741ea5dab928eea2e8b31530a9ce3d4) — Give hero Mac card links a 28px minimum tap target for vlint (#305) ([PR #305](https://github.com/vaportown/vaportown/pull/305))
+- `2026-12-13T10:01:22-04:00` **vapor-browser** [`9501838`](https://github.com/vaportown/vapor-browser/commit/9501838af6b53fe1e032de7a19cfa602550c6500) — Pin vlint 0.9.2 and fix the order of history fixtures (#73) ([PR #73](https://github.com/vaportown/vapor-browser/pull/73))
+- `2026-12-13T10:01:43-04:00` **vapor** [`22ddea6`](https://github.com/vaportown/vapor/commit/22ddea6923812f1544e9843454eaac0b21ce5077) — Keep the Health sampling test independent of process query timing (#394) ([PR #394](https://github.com/vaportown/vapor/pull/394))
+- `2026-12-13T10:02:02-04:00` **vaportown** [`9c5e32a`](https://github.com/vaportown/vaportown/commit/9c5e32a6b5829a6125a1539af9424741f1cdee0a) — Update SEO targets for vlint/cumulus and prefer vapor trail in buildlog (#306) ([PR #306](https://github.com/vaportown/vaportown/pull/306))
+- `2026-12-13T10:21:53-04:00` **vapor** [`3e70c6a`](https://github.com/vaportown/vapor/commit/3e70c6a305dbdb43d020c7024366f4c1b0516c71) — Remind an active Mission pass about its outstanding checkpoint (#334) ([PR #334](https://github.com/vaportown/vapor/pull/334))
+- `2026-12-13T10:31:15-04:00` **vapor-mac** [`a1168d5`](https://github.com/vaportown/vapor-mac/commit/a1168d50c5ffd448be34fd2b27669ab43f9fffbe) — Control Vapor Approve from the selected session (#239) ([PR #239](https://github.com/vaportown/vapor-mac/pull/239))
+- `2026-12-13T10:35:06-04:00` **vapor-mac** [`f571824`](https://github.com/vaportown/vapor-mac/commit/f57182470ae5b76be6671e923a7720d5b9bc51b1) — Keep pending approvals and host actions tied to the current connection (#285) ([PR #285](https://github.com/vaportown/vapor-mac/pull/285))
+- `2026-12-13T10:39:40-04:00` **vaportown** [`5e6aa2e`](https://github.com/vaportown/vaportown/commit/5e6aa2e0d5858355ae89969a29bb660920eceec8) — Show how to recover a dispatch, verify usage, and set up a new host (#307) ([PR #307](https://github.com/vaportown/vaportown/pull/307))
+- `2026-12-13T10:39:48-04:00` **vapor-mac** [`67bdda5`](https://github.com/vaportown/vapor-mac/commit/67bdda5dca65626dc3706417f87d9c338997e757) — Sign in to harnesses in-app without opening Terminal (#289) ([PR #289](https://github.com/vaportown/vapor-mac/pull/289))
+- `2026-12-13T10:41:09-04:00` **vapor** [`2eea30f`](https://github.com/vaportown/vapor/commit/2eea30fcffd7d327c4919f2aa2e9bfbbbc9e44bb) — Explain why no harness is eligible on CLI launch (#395) ([PR #395](https://github.com/vaportown/vapor/pull/395))
+- `2026-12-13T10:52:42-04:00` **vapor-trail** [`9502c65`](https://github.com/vaportown/vapor-trail/commit/9502c6527a3460f973d13bda5f53e8a76de71267) — feat: refresh models.dev rates to 2026-12-13 and add auto-refresh cache (#51) ([PR #51](https://github.com/vaportown/vapor-trail/pull/51))
+- `2026-12-13T10:53:10-04:00` **vapor** [`9518e40`](https://github.com/vaportown/vapor/commit/9518e40b543ee9801a677fd3537f013d82dace7b) — Verify the terminal journeys with vlint 0.9.2 (#405) ([PR #405](https://github.com/vaportown/vapor/pull/405))
+- `2026-12-13T10:53:17-04:00` **vapor-mac** [`f933860`](https://github.com/vaportown/vapor-mac/commit/f93386058a9cd4902394c2fe0cb5e12068fa89aa) — Release Vapor 0.14.29 (72) (#290) ([PR #290](https://github.com/vaportown/vapor-mac/pull/290))
+- `2026-12-13T10:58:23-04:00` **vaportown** [`f18d5e2`](https://github.com/vaportown/vaportown/commit/f18d5e2bb1e580ebbd5e5cf4308a7befef1b9a3e) — Filter Vapor Approve sessions and re-price Dec 12–13 buildlog Fuel (#310) ([PR #310](https://github.com/vaportown/vaportown/pull/310))
+- `2026-12-13T10:58:33-04:00` **vapor-browser** [`4ebe8b7`](https://github.com/vaportown/vapor-browser/commit/4ebe8b739caf0b39a98f0758ac94831ad75f7882) — Share the Vapor project brief on a fresh Browser checkout (#75) ([PR #75](https://github.com/vaportown/vapor-browser/pull/75))
+- `2026-12-13T11:02:50-04:00` **vapor** [`c69754f`](https://github.com/vaportown/vapor/commit/c69754f59fb4cfde7f7137dc1a96f9c683f76f8d) — feat(vapor-core): add sliding-window loop detector and 4-way stream timeout taxonomy (#407) ([PR #407](https://github.com/vaportown/vapor/pull/407))
+- `2026-12-13T11:08:07-04:00` **vapor** [`2948a07`](https://github.com/vaportown/vapor/commit/2948a073c6bdf27dc9391e8636199af7b46b08ae) — feat(vapor): add shell completion generation for bash, zsh, and fish (#406) ([PR #406](https://github.com/vaportown/vapor/pull/406))
+- `2026-12-13T11:08:35-04:00` **vaportown** [`9ba6821`](https://github.com/vaportown/vaportown/commit/9ba6821b04f925864333b17813c43c6a4a544bf0) — feat(seascape): Cloud Lab volumetric clouds and 5 MECE moods (#311) ([PR #311](https://github.com/vaportown/vaportown/pull/311))
+- `2026-12-13T11:12:15-04:00` **vaportown** [`bd29a1e`](https://github.com/vaportown/vaportown/commit/bd29a1edc2edf93e4db12f94b2993dec619036bf) — chore(cumulus): update published site.weather review fingerprint (#312) ([PR #312](https://github.com/vaportown/vaportown/pull/312))
+- `2026-12-13T11:14:42-04:00` **vapor-browser** [`e3d9845`](https://github.com/vaportown/vapor-browser/commit/e3d9845f268fb1145829db61cc296765f32a096e) — Cap snapshot and log outputs at 256 KiB with disk spill (#76) ([PR #76](https://github.com/vaportown/vapor-browser/pull/76))
+- `2026-12-13T11:17:34-04:00` **vaportown** [`b69eeb0`](https://github.com/vaportown/vaportown/commit/b69eeb053c74e5f656c22cfc46041365638e00f7) — Default /buildlog daily log and summary table to newest first (#313) ([PR #313](https://github.com/vaportown/vaportown/pull/313))
+- `2026-12-13T11:28:39-04:00` **vapor-mac** [`e22b5bb`](https://github.com/vaportown/vapor-mac/commit/e22b5bb080bd053fb2794922042e91e977191de3) — Wait for the current Mac before enabling session controls (#291) ([PR #291](https://github.com/vaportown/vapor-mac/pull/291))
+- `2026-12-13T11:29:50-04:00` **vapor-mac** [`758b1f2`](https://github.com/vaportown/vapor-mac/commit/758b1f233b66fe24fccffcbb10f764f945634838) — Review a Fuel point before sending it to a model session on Mac (#293) ([PR #293](https://github.com/vaportown/vapor-mac/pull/293))
+- `2026-12-13T11:30:54-04:00` **vapor-mac** [`bf1c6b8`](https://github.com/vaportown/vapor-mac/commit/bf1c6b89d1d6369c6e6be919e5efa3efc993aa44) — Verify an empty Health history after Stop and erase (#292) ([PR #292](https://github.com/vaportown/vapor-mac/pull/292))
+
 ## Repositories
 
-- [**vaportown/vapor**](https://github.com/vaportown/vapor) — Self-organizing Rex task dispatcher, in-place PTY subscription router, and vapord pool daemon (Rust) (361 commits, +508889/-42276)
-- [**vaportown/vaportown**](https://github.com/vaportown/vaportown) — vapor.town website, documentation, accessible UI primitives, and 2D/WebGL mockup studio (281 commits, +679147/-222147)
+- [**vaportown/vapor**](https://github.com/vaportown/vapor) — Self-organizing Rex task dispatcher, in-place PTY subscription router, and vapord pool daemon (Rust) (368 commits, +513771/-42973)
+- [**vaportown/vaportown**](https://github.com/vaportown/vaportown) — vapor.town website, documentation, accessible UI primitives, and 2D/WebGL mockup studio (289 commits, +902465/-406486)
 - [**vaportown/vapor-plugin-claude-reset**](https://github.com/vaportown/vapor-plugin-claude-reset) — Isolated macOS WebKit lifecycle plugin for redeeming earned Claude quota resets (Swift) (21 commits, +5066/-864)
-- [**vaportown/vapor-browser**](https://github.com/vaportown/vapor-browser) — Standalone macOS WKWebView browser daemon, CLI, and MCP server for coding agents (Swift) (65 commits, +180882/-8856)
+- [**vaportown/vapor-browser**](https://github.com/vaportown/vapor-browser) — Standalone macOS WKWebView browser daemon, CLI, and MCP server for coding agents (Swift) (68 commits, +181434/-8877)
 - [**vaportown/vapor-diagrams**](https://github.com/vaportown/vapor-diagrams) — Zero-dependency TypeScript inline SVG diagram engine with OpenMono Nerd glyphs (21 commits, +7459/-862)
-- [**vaportown/vapor-mac**](https://github.com/vaportown/vapor-mac) — Native macOS 14+ menu bar and session window companion (Vapor.app) with live pool/task reducers and Sparkle 2 updates (Swift) (268 commits, +924241/-35268)
+- [**vaportown/vapor-mac**](https://github.com/vaportown/vapor-mac) — Native macOS 14+ menu bar and session window companion (Vapor.app) with live pool/task reducers and Sparkle 2 updates (Swift) (276 commits, +928175/-35625)
 - [**vaportown/vapor-music**](https://github.com/vaportown/vapor-music) — Zero-dependency ESM generative score, URL-text notation, and Web Audio synthesis engine (32 commits, +43034/-2610)
 - [**vaportown/vapor-forum**](https://github.com/vaportown/vapor-forum) — Local SQLite and Cloudflare D1 coordination forum for coding agents and humans (19 commits, +13987/-488)
-- [**vaportown/vapor-trail**](https://github.com/vaportown/vapor-trail) — Local agent transcript index, reference fuel accounting, and quota forecasts (50 commits, +62878/-10674)
+- [**vaportown/vapor-trail**](https://github.com/vaportown/vapor-trail) — Local agent transcript index, reference fuel accounting, and quota forecasts (51 commits, +63549/-10770)
 
 ## Delivery & Prompt Metrics
 
-- **Prompt to merged PR, median**: 27.3 min (middle 50% 11.63 min–87.06 min; p90 311.33 min)
-- **Attribution coverage**: 416/1102 verified merged PRs linked to one human turn; 12 ambiguous; 674 unlinked
-- **Lines changed per linked prompt, median**: 1,696 across 206 linked prompts; additions plus deletions, summed once per prompt
-- **Prompt length**: 67.8 words on average; 25 median; 941 human prompts across 166 scoped parent sessions
-- **Observed session span, average**: 380.63 min; includes idle gaps and CI waits
-- **Observed turn span, median**: 6.29 min across 916 observed turns
+- **Prompt to merged PR, median**: 27.06 min (middle 50% 11.3 min–87.06 min; p90 328.11 min)
+- **Attribution coverage**: 428/1129 verified merged PRs linked to one human turn; 12 ambiguous; 689 unlinked
+- **Lines changed per linked prompt, median**: 1,681 across 211 linked prompts; additions plus deletions, summed once per prompt
+- **Prompt length**: 67.5 words on average; 25 median; 954 human prompts across 167 scoped parent sessions
+- **Observed session span, average**: 380.61 min; includes idle gaps and CI waits
+- **Observed turn span, median**: 6.17 min across 929 observed turns
 
 Delivery times use GitHub mergedAt and an exact indexed merge commit, with a delivery report in the same observed human turn. Ambiguous or historical mentions are excluded. Session and turn spans are elapsed observations, including waits. Diff volume includes generated and vendored text. Percentiles use linear interpolation.
 
@@ -2401,22 +2448,22 @@ Delivery times use GitHub mergedAt and an exact indexed merge commit, with a del
 
 | Recorded interval | Sample | Median | 90th percentile |
 | :--- | ---: | ---: | ---: |
-| Request → PR opened | 347 PRs | 15.92 min | 263.75 min |
-| PR opened → merged | 347 PRs | 6.02 min | 49 min |
-| Merge → first assistant report | 347 PRs | 1.58 min | 16.81 min |
-| Request → first assistant report | 347 PRs | 35.57 min | 332.53 min |
-| Last linked report → next captured request | 165 turns | 9.5 min | 193.64 min |
-| Request → next captured request after feedback | 165 turns | 45.01 min | 331.22 min |
+| Request → PR opened | 352 PRs | 16.36 min | 271.72 min |
+| PR opened → merged | 352 PRs | 6.06 min | 49.38 min |
+| Merge → first assistant report | 352 PRs | 1.58 min | 16.68 min |
+| Request → first assistant report | 352 PRs | 35.57 min | 361.89 min |
+| Last linked report → next captured request | 167 turns | 9 min | 192.44 min |
+| Request → next captured request after feedback | 167 turns | 44.84 min | 330.67 min |
 
-Across 347 PRs opened during their linked turns, the longest interval was before opening for 253, open to merge for 56, and merge to report for 38. The remaining counts are 0 tied, 69 already open and 0 incomplete.
+Across 352 PRs opened during their linked turns, the longest interval was before opening for 257, open to merge for 56, and merge to report for 39. The remaining counts are 0 tied, 76 already open and 0 incomplete.
 
-Of 206 linked turns, 165 had a subsequent captured request in the same conversation after all linked PRs were reported. 41 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
+Of 211 linked turns, 167 had a subsequent captured request in the same conversation after all linked PRs were reported. 44 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
 
 ### Captured Sources
 
 | Source | Human prompts | Sessions | Capture state |
 | :--- | ---: | ---: | :--- |
-| Antigravity | 360 | 59 | Captured |
+| Antigravity | 373 | 60 | Captured |
 | Codex | 288 | 50 | Captured |
 | Claude | 293 | 57 | Captured |
 
@@ -2426,8 +2473,8 @@ Empty sources have no estimated delivery or change-size measurements. Source pop
 
 | Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Antigravity | 2,702,040,621 | 2,595,552,433 | 10,228,797 | 356 | 58 |
-| Codex | 9,551,000,696 | 9,482,821,632 | 17,946,808 | 274 | 42 |
+| Antigravity | 2,730,062,783 | 2,623,141,013 | 10,293,172 | 369 | 59 |
+| Codex | 9,812,248,311 | 9,741,747,584 | 18,381,011 | 274 | 42 |
 | Claude | 2,223,381,239 | 2,191,398,627 | 9,053,018 | 274 | 55 |
 
 Parent counts follow measured human turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.
@@ -2436,19 +2483,19 @@ Parent counts follow measured human turns. Identified Codex responses can arrive
 
 | Source | Input (including cache) | Cached input subset | Reported output | Measured / discovered workers |
 | :--- | ---: | ---: | ---: | ---: |
-| Antigravity | 497,057,345 | 463,297,603 | 7,003,976 | 234 / 235 |
-| Codex | 15,019,851,761 | 14,884,581,760 | 30,200,174 | 259 / 259 |
+| Antigravity | 523,850,098 | 488,023,281 | 7,305,269 | 250 / 251 |
+| Codex | 15,342,502,034 | 15,203,542,016 | 30,854,234 | 268 / 268 |
 | Claude | 7,581,678,255 | 7,315,309,063 | 38,310,918 | 493 / 493 |
 
 Worker usage follows Antigravity launch receipts, Codex response IDs, and Claude sidechain transcripts rooted in a measured parent turn. A worker can finish after its parent replies. The cutoff is the last observation in the capture. Independent projects, approval reviewers and system compaction fall outside the measurement.
 
 ### Fuel for captured work
 
-Trail matched 941 of 941 reviewed turns. The matched receipts contain 117914 model usage records and 114173 have a reference price. One fuel equals one cent of standard API token usage. Price basis: `models.dev/2026-12-13/standard-text-v1`.
+Trail matched 954 of 954 reviewed turns. The matched receipts contain 120496 model usage records and 116667 have a reference price. One fuel equals one cent of standard API token usage. Price basis: `models.dev/2026-12-13/standard-text-v1`.
 
 | Work | Matched turns | Priced / observed records | Reference fuel | Timed tool calls |
 | :--- | ---: | ---: | ---: | ---: |
-| All captured work | 941 | 114173 / 117914 | 919,973.23 | 67909 / 85665 |
+| All captured work | 954 | 116667 / 120496 | 938,614.32 | 69647 / 87562 |
 | Wave 01 · Start with a session that survives a swap | 2 | 36 / 36 | 218.21 | 0 / 55 |
 | Wave 02 · Give the browser its own home | 9 | 204 / 204 | 1,444.45 | 0 / 353 |
 | Wave 03 · Make the native tools installable | 13 | 261 / 261 | 1,899 | 0 / 368 |
@@ -2492,13 +2539,14 @@ Trail matched 941 of 941 reviewed turns. The matched receipts contain 117914 mod
 | Wave 46 · Harden Codex rotation, synthesize sample-free hooks, and publish Cumulus | 8 | 6233 / 6380 | 49,105.41 | 2016 / 2049 |
 | Wave 47 · Verify documentation claims across eight repos and ship Browser 0.9.1 | 3 | 1696 / 1696 | 12,826.77 | 1625 / 1625 |
 | Wave 48 · Add automatic chapter titles, host-fenced Forum claims, and Vapor 0.7.25 | 1 | 490 / 490 | 4,276.5 | 485 / 485 |
-| Other captured work | 752 | 87779 / 90592 | 691,392.2 | 53744 / 61565 |
+| Wave 51 · Add loop detection, in-app Mac sign-in, and ship Mac 0.14.29 | 5 | 1302 / 1302 | 9,568.8 | 1147 / 1218 |
+| Other captured work | 760 | 88971 / 91872 | 700,464.49 | 54335 / 62244 |
 
 Each turn enters one wave when its verified deliveries belong to that wave. Other measured turns appear in Other captured work. Tool time sums paired parent tool calls and can overlap. Unpriced usage remains outside the fuel sum.
 
 ### Reading the Capture
 
-The median linked return reaches a merged PR in 27.3 min. The middle half spans 11.63 min to 87.06 min, and the 90th percentile reaches 311.33 min. The distribution preserves those differences alongside its sample size.
+The median linked return reaches a merged PR in 27.06 min. The middle half spans 11.3 min to 87.06 min, and the 90th percentile reaches 328.11 min. The distribution preserves those differences alongside its sample size.
 
 The visual edition charts daily tokens, lines of code, and merged PRs alongside a project-by-day traffic matrix and a 24-hour grid for every day from the beginning through the latest capture. Generated text remains part of the diff and can make up a large share of an individual return.
 

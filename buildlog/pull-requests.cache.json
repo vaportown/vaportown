@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-13T13:25:53.458Z",
+  "updatedAt": "2026-12-13T15:35:14.824Z",
   "pullRequests": [
     {
       "repo": "vapor",
@@ -3337,6 +3337,17 @@
     },
     {
       "repo": "vapor",
+      "number": 334,
+      "url": "https://github.com/vaportown/vapor/pull/334",
+      "createdAt": "2026-12-12T00:18:45Z",
+      "mergedAt": "2026-12-13T14:21:54Z",
+      "mergeCommitSha": "3e70c6a305dbdb43d020c7024366f4c1b0516c71",
+      "insertions": 46438,
+      "deletions": 4854,
+      "filesChanged": 295
+    },
+    {
+      "repo": "vapor",
       "number": 336,
       "url": "https://github.com/vaportown/vapor/pull/336",
       "createdAt": "2026-12-12T00:39:48Z",
@@ -3898,6 +3909,17 @@
     },
     {
       "repo": "vapor",
+      "number": 391,
+      "url": "https://github.com/vaportown/vapor/pull/391",
+      "createdAt": "2026-12-13T12:10:28Z",
+      "mergedAt": "2026-12-13T13:35:44Z",
+      "mergeCommitSha": "3b2c027015725f6edee41a0930354853bc90b3fd",
+      "insertions": 1223,
+      "deletions": 597,
+      "filesChanged": 18
+    },
+    {
+      "repo": "vapor",
       "number": 392,
       "url": "https://github.com/vaportown/vapor/pull/392",
       "createdAt": "2026-12-13T12:24:59Z",
@@ -3906,6 +3928,61 @@
       "insertions": 69,
       "deletions": 1,
       "filesChanged": 2
+    },
+    {
+      "repo": "vapor",
+      "number": 394,
+      "url": "https://github.com/vaportown/vapor/pull/394",
+      "createdAt": "2026-12-13T13:36:29Z",
+      "mergedAt": "2026-12-13T14:01:43Z",
+      "mergeCommitSha": "22ddea6923812f1544e9843454eaac0b21ce5077",
+      "insertions": 45,
+      "deletions": 5,
+      "filesChanged": 1
+    },
+    {
+      "repo": "vapor",
+      "number": 395,
+      "url": "https://github.com/vaportown/vapor/pull/395",
+      "createdAt": "2026-12-13T14:05:56Z",
+      "mergedAt": "2026-12-13T14:41:10Z",
+      "mergeCommitSha": "2eea30fcffd7d327c4919f2aa2e9bfbbbc9e44bb",
+      "insertions": 135,
+      "deletions": 4,
+      "filesChanged": 1
+    },
+    {
+      "repo": "vapor",
+      "number": 405,
+      "url": "https://github.com/vaportown/vapor/pull/405",
+      "createdAt": "2026-12-13T14:44:37Z",
+      "mergedAt": "2026-12-13T14:53:10Z",
+      "mergeCommitSha": "9518e40b543ee9801a677fd3537f013d82dace7b",
+      "insertions": 4,
+      "deletions": 4,
+      "filesChanged": 2
+    },
+    {
+      "repo": "vapor",
+      "number": 406,
+      "url": "https://github.com/vaportown/vapor/pull/406",
+      "createdAt": "2026-12-13T14:49:03Z",
+      "mergedAt": "2026-12-13T15:08:07Z",
+      "mergeCommitSha": "2948a073c6bdf27dc9391e8636199af7b46b08ae",
+      "insertions": 803,
+      "deletions": 0,
+      "filesChanged": 4
+    },
+    {
+      "repo": "vapor",
+      "number": 407,
+      "url": "https://github.com/vaportown/vapor/pull/407",
+      "createdAt": "2026-12-13T14:51:15Z",
+      "mergedAt": "2026-12-13T15:02:50Z",
+      "mergeCommitSha": "c69754f59fb4cfde7f7137dc1a96f9c683f76f8d",
+      "insertions": 1021,
+      "deletions": 0,
+      "filesChanged": 3
     },
     {
       "repo": "vapor-browser",
@@ -4610,6 +4687,39 @@
       "insertions": 1879,
       "deletions": 84,
       "filesChanged": 10
+    },
+    {
+      "repo": "vapor-browser",
+      "number": 73,
+      "url": "https://github.com/vaportown/vapor-browser/pull/73",
+      "createdAt": "2026-12-13T13:56:14Z",
+      "mergedAt": "2026-12-13T14:01:23Z",
+      "mergeCommitSha": "9501838af6b53fe1e032de7a19cfa602550c6500",
+      "insertions": 18,
+      "deletions": 10,
+      "filesChanged": 3
+    },
+    {
+      "repo": "vapor-browser",
+      "number": 75,
+      "url": "https://github.com/vaportown/vapor-browser/pull/75",
+      "createdAt": "2026-12-13T14:57:11Z",
+      "mergedAt": "2026-12-13T14:58:33Z",
+      "mergeCommitSha": "4ebe8b739caf0b39a98f0758ac94831ad75f7882",
+      "insertions": 11,
+      "deletions": 0,
+      "filesChanged": 2
+    },
+    {
+      "repo": "vapor-browser",
+      "number": 76,
+      "url": "https://github.com/vaportown/vapor-browser/pull/76",
+      "createdAt": "2026-12-13T15:05:11Z",
+      "mergedAt": "2026-12-13T15:14:42Z",
+      "mergeCommitSha": "e3d9845f268fb1145829db61cc296765f32a096e",
+      "insertions": 523,
+      "deletions": 11,
+      "filesChanged": 4
     },
     {
       "repo": "vapor-diagrams",
@@ -7451,6 +7561,17 @@
     },
     {
       "repo": "vapor-mac",
+      "number": 239,
+      "url": "https://github.com/vaportown/vapor-mac/pull/239",
+      "createdAt": "2026-12-11T23:26:42Z",
+      "mergedAt": "2026-12-13T14:31:15Z",
+      "mergeCommitSha": "a1168d50c5ffd448be34fd2b27669ab43f9fffbe",
+      "insertions": 802,
+      "deletions": 1,
+      "filesChanged": 5
+    },
+    {
+      "repo": "vapor-mac",
       "number": 240,
       "url": "https://github.com/vaportown/vapor-mac/pull/240",
       "createdAt": "2026-12-11T23:46:15Z",
@@ -7946,6 +8067,17 @@
     },
     {
       "repo": "vapor-mac",
+      "number": 285,
+      "url": "https://github.com/vaportown/vapor-mac/pull/285",
+      "createdAt": "2026-12-13T12:54:48Z",
+      "mergedAt": "2026-12-13T14:35:07Z",
+      "mergeCommitSha": "f57182470ae5b76be6671e923a7720d5b9bc51b1",
+      "insertions": 541,
+      "deletions": 98,
+      "filesChanged": 13
+    },
+    {
+      "repo": "vapor-mac",
       "number": 286,
       "url": "https://github.com/vaportown/vapor-mac/pull/286",
       "createdAt": "2026-12-13T13:12:42Z",
@@ -7965,6 +8097,72 @@
       "insertions": 62,
       "deletions": 4,
       "filesChanged": 4
+    },
+    {
+      "repo": "vapor-mac",
+      "number": 288,
+      "url": "https://github.com/vaportown/vapor-mac/pull/288",
+      "createdAt": "2026-12-13T13:36:24Z",
+      "mergedAt": "2026-12-13T13:46:41Z",
+      "mergeCommitSha": "c21463e1319fed5cfddd31bd5f268884cfee5fd9",
+      "insertions": 532,
+      "deletions": 49,
+      "filesChanged": 13
+    },
+    {
+      "repo": "vapor-mac",
+      "number": 289,
+      "url": "https://github.com/vaportown/vapor-mac/pull/289",
+      "createdAt": "2026-12-13T14:04:34Z",
+      "mergedAt": "2026-12-13T14:39:49Z",
+      "mergeCommitSha": "67bdda5dca65626dc3706417f87d9c338997e757",
+      "insertions": 1098,
+      "deletions": 159,
+      "filesChanged": 11
+    },
+    {
+      "repo": "vapor-mac",
+      "number": 290,
+      "url": "https://github.com/vaportown/vapor-mac/pull/290",
+      "createdAt": "2026-12-13T14:48:58Z",
+      "mergedAt": "2026-12-13T14:53:17Z",
+      "mergeCommitSha": "f93386058a9cd4902394c2fe0cb5e12068fa89aa",
+      "insertions": 32,
+      "deletions": 27,
+      "filesChanged": 17
+    },
+    {
+      "repo": "vapor-mac",
+      "number": 291,
+      "url": "https://github.com/vaportown/vapor-mac/pull/291",
+      "createdAt": "2026-12-13T15:17:37Z",
+      "mergedAt": "2026-12-13T15:28:39Z",
+      "mergeCommitSha": "e22b5bb080bd053fb2794922042e91e977191de3",
+      "insertions": 77,
+      "deletions": 2,
+      "filesChanged": 3
+    },
+    {
+      "repo": "vapor-mac",
+      "number": 292,
+      "url": "https://github.com/vaportown/vapor-mac/pull/292",
+      "createdAt": "2026-12-13T15:19:26Z",
+      "mergedAt": "2026-12-13T15:30:55Z",
+      "mergeCommitSha": "bf1c6b89d1d6369c6e6be919e5efa3efc993aa44",
+      "insertions": 89,
+      "deletions": 8,
+      "filesChanged": 4
+    },
+    {
+      "repo": "vapor-mac",
+      "number": 293,
+      "url": "https://github.com/vaportown/vapor-mac/pull/293",
+      "createdAt": "2026-12-13T15:20:14Z",
+      "mergedAt": "2026-12-13T15:29:50Z",
+      "mergeCommitSha": "758b1f233b66fe24fccffcbb10f764f945634838",
+      "insertions": 763,
+      "deletions": 13,
+      "filesChanged": 10
     },
     {
       "repo": "vapor-music",
@@ -9054,6 +9252,17 @@
       "insertions": 78,
       "deletions": 5,
       "filesChanged": 6
+    },
+    {
+      "repo": "vapor-trail",
+      "number": 51,
+      "url": "https://github.com/vaportown/vapor-trail/pull/51",
+      "createdAt": "2026-12-13T14:45:40Z",
+      "mergedAt": "2026-12-13T14:52:42Z",
+      "mergeCommitSha": "9502c6527a3460f973d13bda5f53e8a76de71267",
+      "insertions": 671,
+      "deletions": 96,
+      "filesChanged": 17
     },
     {
       "repo": "vaportown",
@@ -12123,6 +12332,94 @@
       "insertions": 227,
       "deletions": 48,
       "filesChanged": 15
+    },
+    {
+      "repo": "vaportown",
+      "number": 304,
+      "url": "https://github.com/vaportown/vaportown/pull/304",
+      "createdAt": "2026-12-13T13:40:38Z",
+      "mergedAt": "2026-12-13T13:47:50Z",
+      "mergeCommitSha": "551dfc5295bec4b8f1e965ca719d89191c490db6",
+      "insertions": 177327,
+      "deletions": 86439,
+      "filesChanged": 26
+    },
+    {
+      "repo": "vaportown",
+      "number": 305,
+      "url": "https://github.com/vaportown/vaportown/pull/305",
+      "createdAt": "2026-12-13T13:48:59Z",
+      "mergedAt": "2026-12-13T13:52:25Z",
+      "mergeCommitSha": "df5b0b576741ea5dab928eea2e8b31530a9ce3d4",
+      "insertions": 4,
+      "deletions": 4,
+      "filesChanged": 1
+    },
+    {
+      "repo": "vaportown",
+      "number": 306,
+      "url": "https://github.com/vaportown/vaportown/pull/306",
+      "createdAt": "2026-12-13T13:59:02Z",
+      "mergedAt": "2026-12-13T14:02:02Z",
+      "mergeCommitSha": "9c5e32a6b5829a6125a1539af9424741f1cdee0a",
+      "insertions": 60,
+      "deletions": 9,
+      "filesChanged": 4
+    },
+    {
+      "repo": "vaportown",
+      "number": 307,
+      "url": "https://github.com/vaportown/vaportown/pull/307",
+      "createdAt": "2026-12-13T14:20:31Z",
+      "mergedAt": "2026-12-13T14:39:41Z",
+      "mergeCommitSha": "5e6aa2e0d5858355ae89969a29bb660920eceec8",
+      "insertions": 989,
+      "deletions": 317,
+      "filesChanged": 23
+    },
+    {
+      "repo": "vaportown",
+      "number": 310,
+      "url": "https://github.com/vaportown/vaportown/pull/310",
+      "createdAt": "2026-12-13T14:49:35Z",
+      "mergedAt": "2026-12-13T14:58:24Z",
+      "mergeCommitSha": "f18d5e2bb1e580ebbd5e5cf4308a7befef1b9a3e",
+      "insertions": 42012,
+      "deletions": 93566,
+      "filesChanged": 9
+    },
+    {
+      "repo": "vaportown",
+      "number": 311,
+      "url": "https://github.com/vaportown/vaportown/pull/311",
+      "createdAt": "2026-12-13T14:59:42Z",
+      "mergedAt": "2026-12-13T15:08:36Z",
+      "mergeCommitSha": "9ba6821b04f925864333b17813c43c6a4a544bf0",
+      "insertions": 2912,
+      "deletions": 3993,
+      "filesChanged": 18
+    },
+    {
+      "repo": "vaportown",
+      "number": 312,
+      "url": "https://github.com/vaportown/vaportown/pull/312",
+      "createdAt": "2026-12-13T15:09:02Z",
+      "mergedAt": "2026-12-13T15:12:16Z",
+      "mergeCommitSha": "bd29a1edc2edf93e4db12f94b2993dec619036bf",
+      "insertions": 2,
+      "deletions": 2,
+      "filesChanged": 1
+    },
+    {
+      "repo": "vaportown",
+      "number": 313,
+      "url": "https://github.com/vaportown/vaportown/pull/313",
+      "createdAt": "2026-12-13T15:14:30Z",
+      "mergedAt": "2026-12-13T15:17:35Z",
+      "mergeCommitSha": "b69eeb053c74e5f656c22cfc46041365638e00f7",
+      "insertions": 12,
+      "deletions": 9,
+      "filesChanged": 3
     }
   ]
 }
