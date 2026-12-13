@@ -17,6 +17,7 @@
 import * as T from '../runtime/three.mjs';
 import {describeSound, describeBuses, sceneChanges, lanes as laneNames} from '../index.mjs';
 import {partColours, cssColour as css, closed, opened} from './part-art.mjs';
+import {changeLabel} from './text.mjs';
 import {batch} from './stage.mjs';
 import {lyricLines, lyricWindow, placeLyrics} from './live-lines.mjs';
 
@@ -455,7 +456,7 @@ export function createRoll(canvas, stage3d) {
       const changes = i ? sceneChanges(track, sections[i - 1].name, sec.name).filter(c => c.kind !== 'into' && c.kind !== 'harmony').slice(0, 6) : [];
       changes.forEach((change, n) => {
         const p = change.part ? parts.findIndex(part => part.id === change.part) : -1, x = p < 0 ? null : home[i][p] ?? home[i - 1][p];
-        labels.push({kind: 'change', text: change.text, t: sec.start, x: x ?? rail, centre: x != null, lift: -(n + 1) * .66, colour: css(p < 0 ? ink : colours[p]), min: .62});
+        labels.push({kind: 'change', text: changeLabel(change), t: sec.start, x: x ?? rail, centre: x != null, lift: -(n + 1) * .66, colour: css(p < 0 ? ink : colours[p]), min: .62});
       });
       let last = sec.chords[0]?.name;
       for (const chord of sec.chords) {

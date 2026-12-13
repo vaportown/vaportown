@@ -138,7 +138,7 @@ select { padding: 0 8px; border-radius: 8px; }
   .actions { justify-content: flex-start; gap: 5px; }
   .actions button, .actions .switch { padding: 0 10px; }
   /* On a phone the parts are a row of chips above the captions. */
-  .legend { top: auto; left: 0; right: 0; bottom: 104px; width: auto; }
+  .legend { width: auto; }
   #parts { display: flex; gap: 5px; overflow-x: auto; padding: 0 14px; scrollbar-width: none; }
   #parts li { flex: none; }
   #parts button { padding: 4px 9px 4px 7px; min-height: 28px; }
@@ -190,7 +190,12 @@ select { padding: 0 8px; border-radius: 8px; }
 .deck-dismiss { color: var(--ink-light-muted); }
 .transport-caption { display: flex; align-items: baseline; gap: 12px; min-height: 24px; }
 #now { flex: none; }
-#next { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+/* A lesson can change the key, chords, and pattern at the same boundary.
+   Limit custom scores to two lines so the transport stays on screen. */
+#next {
+  margin: 0; min-width: 0; overflow: hidden; overflow-wrap: break-word; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
 #reroll { position: relative; display: grid; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule-on-dark); }
 #reroll .recipe-field { display: grid; gap: 4px; min-width: 0; }
 #reroll label { color: var(--ink-light-muted); font-size: 11px; }
@@ -238,7 +243,6 @@ select { padding: 0 8px; border-radius: 8px; }
   .title-line h1 { font-size: 19px; }
   .actions { gap: 4px; }
   .actions button, .actions .switch { font-size: 11px; padding: 0 8px; }
-  .legend { bottom: calc(149px + env(safe-area-inset-bottom, 0px)); }
   .transport-caption { min-height: 23px; }
   #reroll :is(select, .ui-select-trigger) { width: 100%; min-width: 0; padding: 0 6px; gap: 4px; }
   #reroll label { font-size: 10px; }
@@ -248,10 +252,17 @@ select { padding: 0 8px; border-radius: 8px; }
   .deck-bar { padding: 4px 6px 4px 8px; gap: 6px; margin-bottom: 6px; }
   .deck-cue { display: none; }
   .deck-controls button { min-height: 24px; padding: 0 7px; font-size: 10.5px; }
-  main:has(#deck-bar:not([hidden])) .legend { bottom: calc(185px + env(safe-area-inset-bottom, 0px)); }
   #status { top: calc(var(--live-top, 114px) + 34px); bottom: auto; }
 }
 
+/* Keep the parts above the controls as captions wrap or a track comes on deck.
+   The score fills the stage behind both rows. */
+@media (max-width: 720px) and (height > 420px) {
+  main:not(.watching) { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  #field { grid-area: 1 / 1 / -1 / -1; }
+  main:not(.watching) .hud.legend { position: relative; inset: auto; grid-area: 2 / 1; }
+  main:not(.watching) .hud.bottom { position: relative; inset: auto; grid-area: 3 / 1; padding-top: 6px; }
+}
 
 /* The visible score already names each write. Its announcement still reaches screen readers. */
 main:has(.live-toggle[aria-expanded=true]) #status[data-on-score=true],
@@ -328,6 +339,8 @@ main.watching.hide-controls:has(#field[data-playing=true]) .roll-3d { cursor: no
   .view-switch button { min-height: 30px; padding: 0 7px; font-size: 10px; }
 }
 @media (max-height: 420px) {
+  /* The keys can reach the captions on a short screen. */
+  .hud.bottom { background: linear-gradient(transparent, var(--black) 18px); }
   main:not(.watching) .hud.legend { display: flex; inset: auto 12px var(--parts-bottom, 110px) auto; width: auto; }
   .hud.legend :is(#parts, #key, #keybox) { display: none; }
   .hud.legend .view-switch { margin: 0; }

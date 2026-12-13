@@ -6,7 +6,7 @@ import { test } from "node:test";
 import fc from "fast-check";
 // @ts-expect-error The engine's text-score entry is plain JavaScript.
 import { check, formatTrack, trackMidi } from "vapor-music";
-import { asLines, asScore, scoreFromAddress } from "../../apps/web/music/open/text.mjs";
+import { asLines, asScore, scoreFromAddress, changeLabel, nextCue } from "../../apps/web/music/open/text.mjs";
 import { measureTaps, withTempo } from "../../apps/web/music/open/tempo.mjs";
 import {
   FIFTH_PAIRS, MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown,
@@ -22,6 +22,16 @@ function notes(score: string): Note[] {
   assert.deepEqual(result.warnings, [], score);
   return result.performance.events;
 }
+
+test("the next cue names a scene once and distinguishes patterns from effects", () => {
+  assert.equal(nextCue("Next", ["key G major", "new chords"]), "Next · key G major · new chords");
+  const keys = changeLabel({ kind: "notes", text: "keys new pattern" });
+  assert.equal(nextCue("Together", [keys]), "Next · Together · new pattern on keys");
+  assert.equal(changeLabel({ kind: "notes", text: "kick new pattern" }), "new pattern on kick");
+  assert.equal(changeLabel({ kind: "notes", text: "keys ~A" }), "keys ~A");
+  assert.equal(changeLabel({ kind: "sound", text: "keys gain 90→60" }), "keys gain 90→60");
+  assert.equal(nextCue("Bridge", ["a", "b", "c", "d", "e"]), "Next · Bridge · a · b · c · d");
+});
 
 test("the tap counter can leave the default tempo after the formatter omits tempo=100", () => {
   const initial = exercise("tap-tempo");

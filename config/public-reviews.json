@@ -548,14 +548,14 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The built Music guide links to the language guide and reference in the same versioned 2.9.1 asset folder. Both files exist at those paths.",
-    "fingerprint": "1077611f0329c663f06c2fc0bb834e641d15d8af3c9fe96ecd1ebda7bfd941bc"
+    "evidence": "Opened the guide at 320 px with JavaScript disabled. Both fallback links used the versioned 2.9.1 directory. The 17,731-byte score language guide and the 30,107-byte instrument and effects reference each matched the installed package byte for byte.",
+    "fingerprint": "18493fcb5c4977451058070028815fb2eb15201939a7cf7699d73e4028f720dd"
   },
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Edited apps/web/music/open/app.mjs and docs.html to remove avatar view; verified built pages, Copy link, prompt query preservation, and Save MIDI export via vlint walk listen-to-vapor-music.",
-    "fingerprint": "86f35bcd15c86a19baadf81605a224345355fa401794fb82e80cff226073eb46"
+    "evidence": "Applied the Short Walk edits and changed its title to Unplayed Take without playing the draft. The editor exported unplayed-take.mid with the MThd header and 357 bytes. Copy link kept Short Walk. The browser journey reopened a shared score and verified the synthetic prompt, URL path, and share control. Played all 18 lessons and measured 32 scene captions at 320 px.",
+    "fingerprint": "64eff5cc44fd02f65b85738f9eedc0f4320918307ba3302f993817600667d14e"
   },
   "music.smart": {
     "assessment": "supported",
