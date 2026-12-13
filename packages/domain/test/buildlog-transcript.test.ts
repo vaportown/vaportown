@@ -88,6 +88,34 @@ describe("private transcript projection", () => {
     assert.deepEqual(parse(user("You are a subagent working on vapor"), model("Merged vapor#2", 300)), []);
   });
 
+  it("excludes automated Vapor Approve judge sessions completely", () => {
+    const judgePrompt =
+      "You decide whether Vapor approves a coding agent's request for permission on the person's behalf. The person is away.";
+    const session = raw(
+      user(judgePrompt, 0, 0),
+      model("allow", 5),
+      user("You did not call any tools. You should continue calling tools until you've completed your task. If you have completed your task call the finish tool.", 10, 1),
+      user("follow-up in vapor judge session", 20, 2),
+    );
+    assert.equal(hasVaporBuildlogFirstRequest(session), false);
+    assert.deepEqual(parseBuildlogTranscript(session, "judge", [repo], [commit], START), []);
+    assert.deepEqual(parseBuildlogTranscript(session, "judge", [repo], [commit], START, { initialScope: true }), []);
+  });
+
+  it("excludes Antigravity no-tool continuation nudges without breaking the active human turn", () => {
+    const events = parse(
+      user("work on vapor", 0, 0),
+      model("thinking without tools", 20),
+      user("You did not call any tools. You should continue calling tools until you've completed your task.", 30, 1),
+      model("", 45, "PLANNER_RESPONSE", [{ name: "run_command" }]),
+      user("You did not call any tools. You should continue calling tools until you've completed your task. If you have completed your task call the finish tool.", 50, 2),
+      model("done", 60),
+    );
+    assert.equal(events.length, 1);
+    assert.equal(events[0]!.toolCalls, 1);
+    assert.equal(events[0]!.turnDurationSec, 60);
+  });
+
   it("ignores unqualified PR numbers, planned merges, and unknown URLs", () => {
     const events = parse(user("work on vapor"), model("PR #2; https://github.com/other/vapor/pull/2", 300), model("Opened https://github.com/vaportown/vapor/pull/2", 310));
     assert.equal(events[0]!.reportedPullRequests, undefined);
