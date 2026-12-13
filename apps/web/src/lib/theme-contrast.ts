@@ -128,6 +128,43 @@ export function parseHexColor(hex: string): Rgba | null {
   return null;
 }
 
+/** A single swatch has no underlying surface on which to composite alpha. */
+export function parseSwatch(value: string): Rgb | null {
+  const hex = value.trim().replace(/^#/, "");
+  if (hex.length !== 3 && hex.length !== 6) return null;
+  const color = parseHexColor(value);
+  return color ? [color[0], color[1], color[2]] : null;
+}
+
+// A rounded result must stay on the same side of each cutoff as the measurement.
+function readout(value: number, digits: number, cutoffs: readonly number[]): string {
+  for (let n = digits; n <= 6; n++) {
+    const rounded = value.toFixed(n);
+    if (cutoffs.every((limit) => (Number(rounded) >= limit) === (value >= limit))) return rounded;
+  }
+  return String(value);
+}
+
+export function formatWcagRatio(ratio: number): string {
+  return readout(ratio, 2, [3, 4.5, 7]);
+}
+
+export function formatApcaMagnitude(lc: number): string {
+  return readout(Math.abs(lc), 1, [45, 60, 75]);
+}
+
+export function formatLc(lc: number): string {
+  if (Math.abs(lc) < 0.05) return "0.0 Lc";
+  const sign = lc > 0 ? "+" : "-";
+  return `${sign}${formatApcaMagnitude(lc)} Lc`;
+}
+
+export const COLOR_PAIR_PRESETS = [
+  { name: "Teal on white", text: "#01819b", background: "#ffffff" },
+  { name: "One step lighter", text: "#01829b", background: "#ffffff" },
+  { name: "Gray on black", text: "#888888", background: "#000000" },
+] as const;
+
 export function compositeOver(fg: Rgba, bg: Rgb): Rgb {
   const a = Math.max(0, Math.min(1, fg[3]));
   return [
@@ -719,7 +756,7 @@ const WCAG_APCA_POLARITY_CSS = `:root[data-theme] {
 export const THEME_CONTRAST_PRESETS: readonly ThemeContrastPreset[] = [
   {
     id: "vapor-10-modes",
-    label: "Vapor 5 palettes x 2 polarities",
+    label: "Five Vapor palettes in two modes",
     summary:
       "Sample colors for Paper, Catppuccin, Gruvbox, Rose Pine, and Tokyo Night, each in light and dark mode.",
     css: VAPOR_TEN_MODE_CSS,
@@ -751,14 +788,14 @@ export const THEME_CONTRAST_PRESETS: readonly ThemeContrastPreset[] = [
     summary:
       "On the light background, changing the tint from 13% to 10% raises the text contrast from 4.44:1 to 4.63:1.",
     css: CATPPUCCIN_BOUNDARY_CSS,
-    snippet: `/* Edit 13% to 10% in the CSS pane to watch Catppuccin light flip from Fail to Pass */
+    snippet: `/* Try 10% in place of 13% in the first teal tint and compare both modes. */
 .badge-teal {
   color: var(--vb-teal-ink);
   background: var(--vb-tint-teal-10);
 }`,
     pairs: [
-      { label: "Teal ink on 13% tint (fails light)", fg: "--vb-teal-ink", bg: "--vb-tint-teal-13" },
-      { label: "Teal ink on 10% tint (passes)", fg: "--vb-teal-ink", bg: "--vb-tint-teal-10" },
+      { label: "Teal ink on the first tint", fg: "--vb-teal-ink", bg: "--vb-tint-teal-13" },
+      { label: "Teal ink on the second tint", fg: "--vb-teal-ink", bg: "--vb-tint-teal-10" },
       { label: "Rust ink on 13% tint", fg: "--vb-rust-ink", bg: "--vb-tint-rust-13" },
       { label: "Rust ink on 10% tint", fg: "--vb-rust-ink", bg: "--vb-tint-rust-10" },
       { label: "Body ink on 10% teal tint", fg: "--vb-ink", bg: "--vb-tint-teal-10" },
@@ -766,7 +803,7 @@ export const THEME_CONTRAST_PRESETS: readonly ThemeContrastPreset[] = [
   },
   {
     id: "wcag-vs-apca-polarity",
-    label: "WCAG 2.1 vs APCA polarity split",
+    label: "Swap light and dark colors",
     summary:
       "The WCAG ratio for #888888 on black is 5.92:1. The APCA score is -38.6 Lc. Swap the colors to see which measure changes.",
     css: WCAG_APCA_POLARITY_CSS,
@@ -975,7 +1012,7 @@ export function generateContrastNodeTest(options: {
     )
     .join("\n");
 
-  return `// Use the CSS file below from your working directory.
+  return `// Save the stylesheet in the directory where you run the test.
 // Run with node --test theme-contrast.test.mjs
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -1107,7 +1144,7 @@ const apca = (txt, bg) => {
 };
 
 describe("Multi-theme token contrast gate", () => {
-  it("enforces WCAG 2.1 and APCA Lc across every palette and polarity", () => {
+  it("checks the selected WCAG ratio and APCA target in both modes of each palette", () => {
     assert.ok(PALETTES.length && PAIRS.length, "Select a palette and at least one color pair");
     for (const palette of PALETTES) {
       for (const polarity of ["light", "dark"]) {
@@ -1120,8 +1157,8 @@ describe("Multi-theme token contrast gate", () => {
           const fg = over(resolve(fgName), bg);
           const ratio = wcag(fg, bg);
           const lc = Math.abs(apca(fg, bg));
-          assert.ok(ratio >= minWcag, \`\${palette}/\${polarity} \${fgName} on \${bgName}: WCAG \${ratio.toFixed(2)}:1 < \${minWcag}:1\`);
-          assert.ok(lc >= minApca, \`\${palette}/\${polarity} \${fgName} on \${bgName}: APCA \${lc.toFixed(1)} Lc < \${minApca}\`);
+          assert.ok(ratio >= minWcag, \`\${palette}/\${polarity} \${fgName} on \${bgName}: WCAG \${ratio}:1 < \${minWcag}:1\`);
+          assert.ok(lc >= minApca, \`\${palette}/\${polarity} \${fgName} on \${bgName}: APCA \${lc} Lc < \${minApca}\`);
         }
       }
     }
