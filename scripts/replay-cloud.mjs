@@ -24,6 +24,7 @@ try {
   let authenticated = goal !== 'billing-signin' && !booking, active = false, checkoutCalls = 0;
   let intent, requestedPlan, portalCalls = 0;
   let call = { state: 'idle' };
+  let unavailableReads = 0;
   const actions = [];
   const plans = [
     { id: 'monthly', amountCents: 1000, interval: 'month', currency: 'usd' },
@@ -49,6 +50,10 @@ try {
         if (intent === 'enterprise') call = { state: 'waiting', requestedAtMs: 1765000120000, expiresAtMs: 1765604920000 };
         return respond({ ok: true, user, intent });
       case '/api/account/enterprise': {
+        if (route.request().method() === 'GET' && unavailableReads > 0) {
+          unavailableReads--;
+          return respond({ ok: false }, 503);
+        }
         if (route.request().method() === 'POST') {
           const action = route.request().postDataJSON();
           actions.push(action);
@@ -249,6 +254,28 @@ try {
     await page.getByText(/Booking link sent/).waitFor();
     assert.deepEqual(actions, []);
     await shot('05-booking-sent.png');
+    // Pro can be active before the separate delivery status is readable.
+    const delivery = page.getByRole('region', { name: 'Enterprise call' });
+    unavailableReads = 20;
+    await page.reload();
+    await activated();
+    await delivery.getByRole('alert').waitFor({ timeout: 5000 });
+    assert.equal(await button('Manage billing').isVisible(), true);
+    assert.deepEqual(await delivery.getByRole('button').allTextContents(), ['Refresh status']);
+    assert.equal(await page.getByText(/Booking link sent/).count(), 0);
+    assert.equal(await cta().count(), 0);
+    await shot('05a-booking-status.png');
+    unavailableReads = 0;
+    await delivery.getByRole('button', { name: 'Refresh status' }).click();
+    await page.getByText(/Booking link sent/).waitFor();
+    // A transient failure also recovers when the reader leaves the page open.
+    unavailableReads = 1;
+    await page.reload();
+    await activated();
+    await page.getByText(/Booking link sent/).waitFor({ timeout: 10000 });
+    assert.equal(unavailableReads, 0);
+    assert.equal(checkoutCalls, 1);
+    assert.deepEqual(actions, [], 'Reloading status must not send another booking email');
     await button('Manage billing').click();
     await page.waitForURL('**/account?portal=returned');
     assert.equal(portalCalls, 1);

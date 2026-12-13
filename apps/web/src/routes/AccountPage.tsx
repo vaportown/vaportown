@@ -149,7 +149,10 @@ export function AccountPage() {
 
   // A return from Stripe is a reason to check. Only the server can establish Pro.
   const awaitingPro = Boolean(checkoutSuccess && billing && !billing.active);
-  const awaitingMail = call?.state === "sending" || (billing?.active && call?.state === "waiting");
+  // A failed status read after checkout says nothing about delivery. Keep billing
+  // visible and retry the read without asking for another booking email.
+  const missingCallStatus = checkoutSuccess && billing?.active === true && call === null;
+  const awaitingMail = missingCallStatus || call?.state === "sending" || (billing?.active && call?.state === "waiting");
   useEffect(() => {
     if (loading || busy || !session?.user || (!awaitingPro && !awaitingMail)) return;
     const controller = new AbortController();
@@ -158,7 +161,7 @@ export function AccountPage() {
     async function check() {
       const { signal } = controller;
       const [plan, request] = await Promise.all([
-        readAccount<BillingStatusResponse>("/api/billing/status", signal),
+        missingCallStatus ? null : readAccount<BillingStatusResponse>("/api/billing/status", signal),
         readAccount<EnterpriseStatus>("/api/account/enterprise", signal),
       ]);
       if (signal.aborted) return;
@@ -168,7 +171,7 @@ export function AccountPage() {
     }
     timer = window.setTimeout(check, 2000);
     return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [loading, busy, session?.user, awaitingPro, awaitingMail]);
+  }, [loading, busy, session?.user, awaitingPro, awaitingMail, missingCallStatus]);
 
   async function updateCall(action: EnterpriseAction) {
     setBusy(true);
@@ -374,7 +377,7 @@ export function AccountPage() {
 
   const callFirst = bookingPage || (call && !["idle", "unavailable"].includes(call.state));
   const pendingRequest = bookingPage && (!call || call.state === "idle" || call.state === "unavailable");
-  const enterprise = session?.user && (callFirst || call?.state === "idle") && (
+  const enterprise = session?.user && (callFirst || call?.state === "idle" || missingCallStatus) && (
     <EnterpriseCall call={call} email={session.user.email} active={Boolean(billing?.active)} confirming={awaitingPro}
       busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll()} />
   );
