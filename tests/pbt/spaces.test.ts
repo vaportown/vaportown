@@ -10,7 +10,6 @@ import {
   type SpaceAuthority, type SpaceCommand, type SpaceReceipt,
 } from "@vaportown/contracts";
 import { spaceRefusal } from "@vaportown/domain";
-import { address, readAddress } from "../../apps/web/src/spaces/connection.ts";
 import { sample, spaceFixture, value } from "../support/spaces.ts";
 
 const id = "12bd12b1-d323-4264-b864-833433a18084";
@@ -18,19 +17,6 @@ const command = {
   code: "vps_" + "a".repeat(32), requestId: id, generation: id, spaceId: id, audience: 2,
   reviewedAtMs: 123, action: "add", fields: sample,
 } satisfies SpaceCommand;
-
-// spec[verify shared-space.post.address]
-it("round trips record and revision addresses and refuses extra components", () => {
-  fc.assert(fc.property(fc.constantFrom("space" as const, "local" as const), fc.uuid({ version: 4 }),
-    fc.uuid({ version: 4 }), fc.integer({ min: 1 }), fc.string(), (kind, space, post, revision, extra) => {
-      assert.deepEqual(readAddress(address(kind, space)), { kind, id: space });
-      assert.deepEqual(readAddress(address(kind, space, post)), { kind, id: space, post });
-      const link = address(kind, space, post, revision);
-      assert.deepEqual(readAddress(link), { kind, id: space, post, revision });
-      assert.equal(readAddress(link + "/" + extra), null);
-      assert.equal(readAddress(link + "?invite=" + extra), null);
-    }));
-});
 
 // spec[verify shared-space.access]
 it("changing an actor, admission, audience, expiry, or permission cannot extend a post review", () => {

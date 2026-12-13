@@ -416,7 +416,6 @@ export function AccountPage() {
           {session?.user ? (
             <div className="section-lead cta-row">
               <span>{session.user.email}</span>
-              {!bookingPage && <a className="btn" href="/spaces/">Open Spaces</a>}
               <button type="button" className="btn" onClick={() => void handleLogout()} disabled={busy}>
                 Sign out
               </button>
