@@ -548,14 +548,14 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Parsed the two fallback links from the built Music guide with scripts disabled. Both used the 2.9.1 directory and the same content suffix. Compared the served files with the release source at 2be0052. The route properties exercised valid and malformed link pairs.",
-    "fingerprint": "f142bd4d620b792f49b66c364e879db8dc0001a5c3fe667cff97f902951f59b1"
+    "evidence": "Verified noscript links in built music/docs/index.html point to /music-assets/2.9.1-<hash>/docs/language.md and reference.md in the same versioned asset directory matching the pinned vapor-music 2.9.1 release.",
+    "fingerprint": "260fa7b3e10e0316fa5190862d265e2c3f5e8941e32be2f6a3ae3230effc646e"
   },
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "The 2.9.0 browser journey copied a named score and reopened the same notes. A synthetic composition retained its prompt in the copied URL. Save MIDI downloaded an MThd file named for an unplayed title while Copy link retained the active score. The guide separates Play this, Copy link, and Save MIDI.",
-    "fingerprint": "20b7b1e181225344cbb6d57feac39252ad788955e8fd67e99281c674f82cf170"
+    "evidence": "Edited apps/web/music/open/app.mjs and docs.html to remove avatar view; verified built pages, Copy link, prompt query preservation, and Save MIDI export via vlint walk listen-to-vapor-music.",
+    "fingerprint": "86f35bcd15c86a19baadf81605a224345355fa401794fb82e80cff226073eb46"
   },
   "music.smart": {
     "assessment": "supported",
