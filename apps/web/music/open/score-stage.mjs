@@ -142,8 +142,12 @@ export function scoreStage(song) {
       lo = Math.min(lo, note.pitch);
       hi = Math.max(hi, note.pitch);
       if (part.inst === 'sine') {
-        const ring = tables[note.section].get('ring')?.ramp;
-        if (ring?.[0]?.some(v => v >= 75)) {
+        // A patch belongs to the written note. Inserts follow the playhead,
+        // including when lag carries the attack or sustain into a new scene.
+        const first = song.sceneAt(note.t).index, end = note.t + note.d;
+        for (let i = first; i < tables.length && song.sections[i].start < end; i++) {
+          const ring = tables[i].get('ring')?.ramp;
+          if (!ring?.[0]?.some(v => v >= 75)) continue;
           const patch = patches[note.section];
           const glide = patch.glide ? note.glideFrom ?? note.pitch : note.pitch;
           const vib = Math.abs(patch.vib ?? 0)*.01, bend = patch.bend ?? 0;
@@ -253,7 +257,8 @@ export function phrases(song, frame, motion) {
   for (const bar of bars) {
     const {patch, note, start, end} = bar;
     const glide = note.glideFrom != null && !!patch.glide;
-    const ring = bar.voice.part.inst === 'sine' && bar.voice.tables[note.section].get('ring');
+    const sec = bar.voice.part.inst === 'sine' && song.sceneAt(Math.max(frame.t, note.t));
+    const ring = sec && bar.voice.tables[sec.index].get('ring');
     const sweep = ring && ring.ramp[1]?.length > 1;
     if (bar.pad >= 0 || !(glide || patch.bend || patch.vib || sweep)) continue;
     const lo = Math.max(0, start), hi = Math.min(reach, end);
@@ -264,7 +269,7 @@ export function phrases(song, frame, motion) {
       const age = song.timeAt(frame.beat + offset) - note.t;
       const point = {offset, pitch: pitchAt(note, patch, Math.max(0,age))};
       if (sweep) {
-        const sec = song.sections[note.section], t = note.t + age;
+        const t = note.t + age;
         const u = ring.scope === 'scene' ? (t - sec.start) / (sec.end - sec.start) : t / song.seconds;
         point.ringHz = Math.min(12000, Math.max(0, mix(...ring.ramp[1], clamp(u))));
       }

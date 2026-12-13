@@ -296,7 +296,7 @@ export function arrange(performance, {effectTables, describeBuses, shapePatch, e
     frame.players = voices.map(voice => voiceAt(voice, frame));
     return frame;
   }
-  return {at, beatAt, timeAt, window: noteWindow(notes), voices, colours, sections, seconds, buses};
+  return {at, beatAt, timeAt, sceneAt, window: noteWindow(notes), voices, colours, sections, seconds, buses};
 }
 
 // Compensate for desaturation in the bloom pass. Leave the silver

@@ -87,6 +87,32 @@ test('a carrier crossing leaves a gap in the lower trace and keeps both sides in
   }
 });
 
+test('a delayed or held sine uses the sweep in the scene where it sounds', () => {
+  fc.assert(fc.property(fc.integer({min: 6000, max: 11000}), hz => {
+    for (const [lag, times] of [[300, [1.75, 2.15]], [100, [2.025]]] as const) {
+      const song = play(`tempo=120/auto=off/p:sine.vib0.gate100.dly0/A=chords:C;p:.......A4;p.lag:${lag}/` +
+        `B=chords:C;p:....;p.ring:100_${hz}~${hz+1000}`);
+      const wall = scoreStage(song).forPart(0);
+      for (const t of times) {
+        const frame = song.at(t), [bar] = phrases(song, frame, 1);
+        assert.equal(bar.note.section, 0);
+        const traces = wallTraces(bar, bar.start > 0 ? bar.fx : frame.players[0].fx);
+        assert.equal(traces.length, 2);
+        for (const trace of traces) {
+          assert.ok(Math.abs(wall.at(trace.pitch)) < 1);
+          assert.ok(trace.curve?.length);
+          for (const point of trace.curve) {
+            const played = song.timeAt(frame.beat + point.offset);
+            const carrier = hz + 1000*(played-2)/2;
+            near(440 * 2 ** ((point.pitch-69)/12), carrier + (trace.band ? 440 : -440));
+            assert.ok(Math.abs(wall.at(point.pitch)) < 1);
+          }
+        }
+      }
+    }
+  }));
+});
+
 test('moving sidebands only cover the audible part of each segment in either direction', () => {
   const carrier = fc.integer({min: 0, max: 12000});
   const sweep = (pitch: number, a: number, b: number, u: number) => {
