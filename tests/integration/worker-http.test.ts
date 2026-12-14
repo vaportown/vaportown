@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { CARGO_NOTE, CLI_VERSION, INSTALL, MAC_BROWSER_VERSION, MAC_CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CARGO_NOTE, CLI_VERSION, INSTALL, MAC_HOST_SETUP, MAC_BROWSER_VERSION, MAC_CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { marked } from "marked";
 import { resolve, sep } from "node:path";
@@ -464,13 +464,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(macDmgRes.headers.get("location"),
         `https://github.com/vaportown/vapor-mac/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`);
 
-      const macSetup = [
-        `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host`,
-        'export PATH="$HOME/.local/bin:$PATH"',
-        "vapor daemon status",
-        "vapor harness import",
-        "vapor harness status",
-      ].join("\n");
+      const macSetup = MAC_HOST_SETUP;
       const checkedImport = "vapor daemon status &&\n  vapor harness import &&\n  vapor harness status";
 
       // HTTP Accept: text/markdown content negotiation for AI agents
@@ -483,7 +477,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/harness", "`vapor sessions`", "`vapor harness claim-reset <id>`", "Check your usage after submitting a request"],
         ["/download", macSetup, CARGO_NOTE, INSTALL.cargo,
           `[Download Vapor for Mac (.dmg)](${macDmgRes.headers.get("location")})`,
-          "choose Install in Terminal if the service is missing", "Install from Terminal", "`HTTP /v1/health`", "`vapor daemon start`", checkedImport,
+          "drag Vapor.app to Applications", "choose Install in Terminal if the service is missing", "Install from Terminal", "`HTTP /v1/health`", "`vapor daemon start`", checkedImport,
           "[Check the service and Linux logout settings](https://vapor.town/docs/getting-started#install)", "Linux on x86-64 or ARM64",
           "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset", "Vapor Trail version bundled with your host", "check the parser revision"],
         ["/docs/mac-app", macSetup, "Keep awake", "Keep unlocked", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later",

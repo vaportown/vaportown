@@ -72,6 +72,7 @@ export const DOC_PAGES: readonly DocPage[] = [
           },
         ],
         bullets: [
+          "If the installer finishes but the health check says `unreachable`, [start the service](/docs/getting-started#start-service) before you import sign-ins.",
           "Run `vapor` with no arguments to open the full-screen terminal UI showing 5-hour and weekly meters.",
           "By default, press ⌘⇧V for the menu bar panel. From there, press ⌘O to open the full window.",
           "Run `vapor doctor` to check `vapord`, Rex, and Vapor Browser. The harness counts come from the host’s latest snapshot. To confirm you can sign in, open the client.",

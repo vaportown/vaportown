@@ -13488,8 +13488,8 @@
     "bind.docs-mac-2": {
       "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
-      "before": "ands: [...MAC_HOST_SETUP.split(\"\\n",
-      "after": "ands: [...INSTALL.mac.split(\"\\n",
+      "before": "commands: [MAC_APP_SETUP],",
+      "after": "commands: [INSTALL.mac],",
       "expect": [
         "mac.install"
       ]
@@ -13558,8 +13558,8 @@
     "bind.marketing-markdown-mac-3": {
       "path": "apps/web/src/data/marketing-markdown.ts",
       "kind": "document",
-      "before": "     \"```sh\",\n          MAC_HOST_SETUP,\n          \"open -a Vap",
-      "after": "     \"```sh\",\n          INSTALL.mac,\n          \"open -a Vap",
+      "before": "          MAC_APP_SETUP,",
+      "after": "          INSTALL.mac,",
       "expect": [
         "mac.install"
       ]
@@ -13653,15 +13653,15 @@
     "bind.apppage-import": {
       "path": "apps/web/src/routes/AppPage.tsx",
       "kind": "document",
-      "before": "import { MAC_HOST_",
-      "after": "import { EMPTY, MAC_HOST_",
+      "before": "import { MAC_APP_",
+      "after": "import { EMPTY, MAC_APP_",
       "expect": []
     },
     "bind.apppage-mac": {
       "path": "apps/web/src/routes/AppPage.tsx",
       "kind": "document",
-      "before": "ands={[...MAC_HOST_SETUP.split(\"\\n",
-      "after": "ands={[...INSTALL.mac.split(\"\\n",
+      "before": "commands={[MAC_APP_SETUP]}",
+      "after": "commands={[INSTALL.mac]}",
       "expect": [
         "mac.install"
       ]
@@ -15743,6 +15743,75 @@
         "tools.spec"
       ],
       "repository": "spec"
+    },
+    "mac-setup.complete-download": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "test -n \"$installer\" &&",
+      "after": "true &&",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.service-check": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "vapor daemon status &&",
+      "after": "vapor daemon status",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.open-on-success": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "${MAC_HOST_SETUP} &&\n  open -a Vapor",
+      "after": "${MAC_HOST_SETUP}\n  open -a Vapor",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.install-location": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "drag Vapor.app to Applications",
+      "after": "run Vapor.app from there",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.dmg-copy": {
+      "repository": "mac",
+      "path": "README.md",
+      "before": "drag `Vapor.app` into `/Applications`",
+      "after": "launch it from the disk image",
+      "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.app-warning": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolView.swift",
+      "before": "Move Vapor.app to /Applications to enable updates",
+      "after": "Move Vapor.app to ~/Apps to enable updates",
+      "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.daemon-unreachable": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/daemon.rs",
+      "before": "\n    if health.is_some() { Ok(0) } else { Ok(1) }",
+      "after": "\n    if health.is_some() { Ok(0) } else { Ok(0) }",
+      "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.install"
+      ]
     },
     "mac-setup.order": {
       "repository": "mac",

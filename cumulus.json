@@ -1625,8 +1625,8 @@
       ]
     },
     "mac.install": {
-      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. On a new host, --with-vapor selects the pinned CLI and daemon by default. The script keeps a matching pair at the same or a newer stable version. A partial or mismatched pair stops host setup. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses. The menu checklist offers harness discovery after the service and Rex are ready. The welcome window can offer discovery earlier.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. Replay the command with a matching pair at that release and above it, a mismatch, and a missing daemon. Check which runs start the service. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex.",
+      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. On a new host, --with-vapor selects the pinned CLI and daemon by default. The script keeps a matching pair at the same or a newer stable version. A partial or mismatched pair stops host setup. The command imports sign-ins only after installation and a successful daemon status check. Open the app from Applications after copying it from the disk image. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses. The menu checklist offers harness discovery after the service and Rex are ready. The welcome window can offer discovery earlier.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. Replay the command with a matching pair at that release and above it, a mismatch, and a missing daemon. Check which runs start the service. Try a partial download, failed installation, and offline daemon with the complete command. Confirm import and launch stop. Check the disk image instructions against the app location warning. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex.",
       "sources": [
         {
           "repository": "mac",
@@ -1846,6 +1846,35 @@
             "start": "card(done: checklist.isDone(.harness), title: checklist.harnesses.title,",
             "end": "Button(store.accountSyncOperation == nil ? \"Find on this Mac\" : \"Looking…\") {"
           }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "mac: `(",
+            "end": ")`,"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "export const MAC_HOST_SETUP = `${INSTALL.mac} &&",
+            "end": "open -a Vapor`;"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "README.md",
+          "contains": "drag `Vapor.app` into `/Applications`"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolView.swift",
+          "line": "text: \"Move Vapor.app to /Applications to enable updates, built-in helpers, and Launch at Login.\","
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "line": "if health.is_some() { Ok(0) } else { Ok(1) }"
         }
       ],
       "targets": [
@@ -1894,7 +1923,6 @@
         "For the Mac app and CLI on Apple silicon",
         "macOS 14 or later, sign in to Claude Code",
         "for both when you pass --with-vapor",
-        "MAC_HOST_SETUP.split",
         "macOS 14+ for meters",
         "Apple silicon Mac, macOS 14+.",
         "macOS 14 or later. With Rex",
@@ -1919,14 +1947,22 @@
         "For the menu bar app, sign in to Claude Code",
         "Vapor for Mac requires Apple silicon and macOS",
         "Once the service and Rex are ready",
-        "On macOS 14, use the import",
+        "On macOS 14, use the",
         "If the CLI and daemon in",
         "installation is incomplete",
         "Download Vapor for Mac (.dmg)",
         "<p>{MAC_FIRST_RUN}</p>",
         "  MAC_FIRST_RUN,",
         "note: DOWNLOAD.mac,",
-        "  DOWNLOAD.mac,"
+        "  DOWNLOAD.mac,",
+        "[MAC_APP_SETUP]",
+        "  MAC_APP_SETUP,",
+        "drag Vapor.app to Applications",
+        "commands stop before import and launch",
+        "installer finishes but the health check",
+        "installer=$(curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/",
+        "test -n \"$installer\"",
+        "open -a Vapor"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",

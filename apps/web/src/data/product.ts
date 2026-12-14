@@ -7,7 +7,11 @@ export const MAC_VERSION = "0.14.34";
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
   cumulus: "brew install vaportown/tap/cumulus",
-  mac: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh | sh -s -- --version ${MAC_VERSION} --with-vapor`,
+  mac: `(
+  installer=$(curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh) &&
+  test -n "$installer" &&
+  printf '%s\\n' "$installer" | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host
+)`,
   cli: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh",
   cliShort: "curl -fsSL https://vapor.town/install.sh | sh",
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
@@ -21,11 +25,15 @@ export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 export const LINUX_FOREGROUND = "~/.local/bin/vapord --state ~/.config/vapor/pool.json";
 
 // claim[mac.install]
-export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
-${LOCAL_BIN_PATH}
-vapor daemon status
-vapor harness import
-vapor harness status`;
+export const MAC_HOST_SETUP = `${INSTALL.mac} &&
+${LOCAL_BIN_PATH} &&
+vapor daemon status &&
+  vapor harness import &&
+  vapor harness status`;
+
+// claim[mac.install]
+export const MAC_APP_SETUP = `${MAC_HOST_SETUP} &&
+  open -a Vapor`;
 
 // claim[cli.quick-install]
 export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
@@ -50,7 +58,7 @@ export const CARGO_NOTE = "With stable Rust, build the CLI and daemon from the d
 export const MAC_INSTALL_NOTE = "Sign in to your coding agent before you start. The commands below install the app and CLI, start the local service, and import your sign-ins. Vapor for Mac includes Vapor Browser.";
 
 // claim[mac.install]
-export const MAC_FIRST_RUN = "Open Vapor and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if your harness list is empty.";
+export const MAC_FIRST_RUN = "Open the disk image and drag Vapor.app to Applications. Open Vapor from there and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if your harness list is empty.";
 
 // claim[browser.install]
 export const BROWSER_SETUP = `${INSTALL.browser}

@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, MAC_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
+import { CLI_SOURCE, MAC_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_APP_SETUP, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
 import { PAIRING_ACCESS, TRIAL_SUMMARY } from "./plan-features";
 
 export const MAC_GUIDES: readonly DocPage[] = [
@@ -30,14 +30,15 @@ export const MAC_GUIDES: readonly DocPage[] = [
         ],
         terminal: {
           title: "Apple silicon, macOS 14+",
-          commands: [...MAC_HOST_SETUP.split("\n"), "open -a Vapor"],
+          commands: [MAC_APP_SETUP],
         },
         bullets: [
           "The default shortcut, ⌘⇧V, toggles the menu bar popover from any application. You can change it in Settings.",
           "In the panel footer, choose Open App or press ⌘O to open the full desktop window. You can also Option-click the menu bar icon.",
-          "If the local service is stopped, choose Start Service in setup. If it’s missing, choose Install in Terminal and follow the instructions.",
+          "If `vapor daemon status` reports `unreachable`, the commands stop before import and launch. [Start the service and import your sign-ins](/docs/getting-started#start-service), then open Vapor from Applications.",
+          "In the app, choose Start Service in setup if the service is stopped. If it’s missing, choose Install in Terminal and follow the instructions.",
           "On macOS 15 or later, choose Install Rex in the menu bar checklist to launch sessions from the panel. Once the service and Rex are ready, choose Find on this Mac if the harness list is empty. The welcome window can show this action earlier.",
-          "On macOS 14, use the import and status commands below. Then start a session in Terminal with `vapor claude`, `vapor codex`, or `vapor agy`. You can follow the session from the Mac app.",
+          "On macOS 14, use the [terminal commands to import sign-ins](/docs/getting-started#import-sign-ins). Start a session with `vapor claude`, `vapor codex`, or `vapor agy`. You can follow the session from the Mac app.",
         ],
       },
       {

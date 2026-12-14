@@ -92,8 +92,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.28 CLI and daemon reported their versions on a fresh PATH. Verified the client, tui, doctor and service arguments. With no signed-in harnesses, claude, codex, and agy each named the selected provider and refused the launch. The loopback doctor fixture counted a ready, a held, a signed-out, and a limited harness. Missing plugin data gave a warning. An unavailable host gave an error.",
-    "fingerprint": "2b4b26948ac71ed26c54704f7c60cb95723242d21136aeaa7f2193123f3d8d17"
+    "evidence": "Replayed all eight Mac setup blocks from the built guides. The two variants use the same version, service check, and import order. Inspected the released 0.7.28 parser, doctor and terminal entry points. A failed command in the setup chain stopped later steps in sh, bash, and zsh with simulated host tools.",
+    "fingerprint": "3acb7ac2ffdcb50fb201e3e50f7eba7c58ea5fb41fbf65f644809d4d13c14e05"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -110,8 +110,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 foreground host responded on a disposable socket. Compared daemon options and --state with the release parser. Verified the LaunchAgent with and without pairing and the Linux user service, including the relay flag and restart. A fake systemctl received daemon-reload, enable, and restart. The Linux guide distinguishes the foreground shell from a user service and describes when it ends at logout. The Mac 0.14.33 installer selects CLI 0.7.27. Checked the instruction to keep a running service and skip the installer in all three setup surfaces. Matched the 0.7.28 install and start options to the standalone path and checked the 0.7.27 default in the Mac path. Compared the Linux foreground health response with service installation. After unpairing, the foreground and custom startup commands omit --relay. A managed service uses its own restart. Reversing each instruction reopened the same review in source, HTML, and Markdown.",
-    "fingerprint": "01ccef2ff8a705964ee35bb1fbce718f8921d77c2be48fd267bc735286a29b61"
+    "evidence": "The 0.7.28 status handler returns a failure code when the health response is absent. Tested the offline response with the 0.14.34 installer and simulated service. The service check stopped import and launch. Only a new matching installation requested daemon install. The recovery instructions separate an installed service from a missing service and give the foreground Linux command.",
+    "fingerprint": "f2bf74a64b62895ee723805a7a6b82de4fbb448e9c4e6d9f0dd5a6ac4edc3ac0"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -157,9 +157,9 @@
   },
   "cli.harness": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide. An empty Debian home printed No local sign-ins found and status showed zero ready.",
-    "fingerprint": "95bf63eea2d2cfc88a55a51b3316994ac17af8f90109f1b51429eb17c785400d"
+    "date": "2026-12-14",
+    "evidence": "Checked harness import and status in the 0.7.28 parser and the guide commands in a temporary home. A simulated import failure stopped the status check. A simulated status failure stopped launch. Tested an unavailable service separately. Matched the readiness example to the four-state fixture. No personal sign-in was imported.",
+    "fingerprint": "d6aad43e7969d8beb168f98669e357b76a189e4f2bd06cda9fcde635658584a9"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -500,8 +500,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the 0.14.34 disk image and ZIP against SHA256SUMS, the extracted app signature, build 77, and minimum macOS 14. The script at 2f43f87 and Install in Terminal both select CLI and daemon 0.7.28. Replayed the site command with the signed ZIP and a simulated service. Only a fresh installation requested startup. Equal and newer pairs stayed in place. An incomplete or mismatched pair stopped host setup. Checked login discovery in the welcome window and the separate menu checklist. Four installer mutations missed by the prior ranges reopen this claim on 0.14.33 and 0.14.34.",
-    "fingerprint": "a9345ca7339d892f8dcec1af004409ea4ad85f692eef70c88e15d27d6a5992ac"
+    "evidence": "Verified the 0.14.34 disk image and ZIP against SHA256SUMS, the app signature, build 77, and macOS 14 minimum. The script and Install in Terminal select 0.7.28. The release instructions and PoolView warning both put Vapor.app in Applications. Checked welcome and menu discovery separately. Replayed ten cases using the signed ZIP, the tagged script, and simulated service and client tools. Only fresh setup requested startup. Matching versions stayed in place. Mismatched and missing binaries stopped host setup. Empty and failed transfers ran no shell code. Service and import failures stopped subsequent steps. No sign-ins were read.",
+    "fingerprint": "0d88d9d8ea8c77e4eadc765b8a17a32e19e518776503e59f9e21dd07036020d1"
   },
   "mac.launcher": {
     "assessment": "supported",

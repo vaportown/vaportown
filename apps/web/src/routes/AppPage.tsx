@@ -8,7 +8,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { MAC_SECTIONS, MAC_TITLE } from "../data/studio";
-import { MAC_HOST_SETUP, MAC_INSTALL_NOTE, REPOS } from "../data/product";
+import { MAC_APP_SETUP, MAC_INSTALL_NOTE, REPOS } from "../data/product";
 import { PAIRING_ACCESS } from "../data/plan-features";
 
 const NEEDS = [
@@ -493,7 +493,7 @@ export function AppPage() {
             <div>
               <TerminalFrame
                 title="Apple silicon, macOS 14+"
-                commands={[...MAC_HOST_SETUP.split("\n"), "open -a Vapor"]}
+                commands={[MAC_APP_SETUP]}
               />
               <div className="ps-copy" style={{ marginTop: 22 }}>
                 <ul>

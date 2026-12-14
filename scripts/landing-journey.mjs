@@ -380,8 +380,9 @@ try {
 
   const macSetup = await copyTerminal(page, page.locator("#install .term-frame"));
   const macScript = `https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh`;
-  assert.ok(macSetup.startsWith(`curl -fsSL ${macScript} | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host\n`));
-  assert.ok(macSetup.endsWith("vapor daemon status\nvapor harness import\nvapor harness status\nopen -a Vapor"));
+  assert.equal(macSetup, MAC_HOST_SETUP + " &&\n  open -a Vapor");
+  assert.ok(macSetup.includes(`installer=$(curl -fsSL ${macScript}) &&`));
+  assert.ok(macSetup.includes(`--version ${MAC_VERSION} --with-vapor --start-new-host`));
   const appMarkdown = await context.request.get(origin + "/app.md");
   assert.equal(appMarkdown.status(), 200);
   assert.ok((await appMarkdown.text()).includes("\n" + macSetup + "\n"), "The copy button and Mac guide must give the same setup commands.");
@@ -703,6 +704,7 @@ try {
       const mac = page.locator("article#mac");
       const diskImage = mac.getByRole("link", { name: "Download Vapor for Mac (.dmg)", exact: true });
       assert.equal(await diskImage.getAttribute("href"), MAC_DMG_URL);
+      assert.match(await mac.innerText(), /drag Vapor.app to Applications/);
       assert.match(await mac.innerText(), /choose Install in Terminal if the service is missing/);
       assert.equal(await mac.locator("pre").textContent(), MAC_HOST_SETUP);
       const choices = page.getByRole("navigation", { name: "Choose a platform or download" });

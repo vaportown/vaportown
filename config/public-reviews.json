@@ -3,7 +3,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The Mac and Browser package manifests each require macOS 14. The signed Mac 0.14.34 release includes an arm64 Browser helper even though the main executable includes two architectures. The installation pages specify Apple silicon and distinguish the macOS 15 requirement for Rex dispatch.",
-    "fingerprint": "295dc826a65e92501b3fcc9ac777861f6e51bebe6c4e5c4885c4c84286dbc54e"
+    "fingerprint": "eed285bc4ebfc2784b794d5c1b3cd0a143f46ecd77ea279277d04abddc94fadd"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -92,8 +92,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The CLI version in the Mac command examples matches the 0.7.28 host selected by 0.14.34. Compared the provider commands, doctor output, and terminal UI entry point with the released executable and parser. Checked the generated setup block and both versions of the download page.",
-    "fingerprint": "1f91352ca3b11e0d9132ae4cfd4792e13f1a79213cf8b52fab262ba53aedc719"
+    "evidence": "Replayed all eight Mac setup blocks from the built guides. The two variants use the same version, service check, and import order. Inspected the released 0.7.28 parser, doctor and terminal entry points. A failed command in the setup chain stopped later steps in sh, bash, and zsh with simulated host tools.",
+    "fingerprint": "763a4aed043b174982805c12869d4307524551a0b6553535bfd85ae032f3f9a3"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -110,8 +110,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The setup command requests --start-new-host. With a simulated host the 0.14.34 installer requested daemon install once across five runs. The setup and status examples use 0.7.28. Compared foreground, managed service, and relay instructions with the released parser and health checks. The guide tells users who have a running service to keep it.",
-    "fingerprint": "cff47094db955443950c9d73f2b64801dc9153a3293c30b2e384bdffbc56319d"
+    "evidence": "The 0.7.28 status handler returns a failure code when the health response is absent. Tested the offline response with the 0.14.34 installer and simulated service. The service check stopped import and launch. Only a new matching installation requested daemon install. The recovery instructions separate an installed service from a missing service and give the foreground Linux command.",
+    "fingerprint": "1b632a6cb8b80b79e17ebf837cedcbb07ed1ff2120b68b7ae3027b0290214a52"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The setup command runs harness import and harness status in order. Compared these flags, the pool alias, and registration requirements with 0.7.28. The disposable fixture reported one ready, one limited, one held, and one signed out. Checked the timed hold distinction in the release tests. No personal profile was imported.",
-    "fingerprint": "1fba64e65e88b60a7ed85a3f91be11a0703b9e9dee44840247f2eda9990361cd"
+    "evidence": "Checked harness import and status in the 0.7.28 parser and the guide commands in a temporary home. A simulated import failure stopped the status check. A simulated status failure stopped launch. Tested an unavailable service separately. Matched the readiness example to the four-state fixture. No personal sign-in was imported.",
+    "fingerprint": "37c3e8630adf8f1d4f463ba1345b074f35c7062cf603fc922ccc77aa73de99eb"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -500,8 +500,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The home page, Download, and Missions all point to the 0.14.34 disk image in HTML and Markdown. The redirect and the app selected by the setup command match it. Checked 13 routes at five widths with and without scripts. Replayed the guide command with the signed ZIP and a simulated host on fresh, matching, newer, mixed, and incomplete installations. Six edits in each edition reopened mac.install. Both heading controls in each edition stayed outside the claim.",
-    "fingerprint": "51911480ae829fd7a68b6bef47941d0ba3ba252f8d02b0ffe0c11197f3020ce9"
+    "evidence": "Compared all eight published Markdown recipes. The same command appears at eight HTML entry points, including /docs, which uses the getting started guide. The home page links to the disk image and the download instructions. Checked 13 routes at five widths with scripts both on and off. The 0.14.34 release, the script pin, the disk image, and the redirect match. Replayed ten installer cases with a signed ZIP and simulated host in sh, bash, and zsh. The download, service, and import failures stopped later steps. Confirmed the Applications instruction against PoolView. Ten risky edits in each format reopened a review, including a service check tracked by cli.daemon in Markdown. Both heading controls stayed outside the claim.",
+    "fingerprint": "594821e5d1e49141865d2d432f053294b2826b35d1640540ef916b634b331e61"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -1124,8 +1124,8 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed the transcript fixture with 0.7.28 and standalone Trail 0.6.7 in isolated directories. Verified sync, the unchanged second sync, default and dated status, baseline, a forecast for one payer, and 30 reference receipts per build. The guide keeps coverage separate from a forecast.",
-    "fingerprint": "e4a88ba21d717e6c041afc5b98fc3df3883623bdfc9999064c9f8139f725f7f5"
+    "evidence": "Replayed the transcript fixture with 0.7.28 and standalone Trail 0.6.7 in isolated directories. Verified sync, the unchanged second sync, default and dated status, baseline, a forecast for one payer, and 30 reference receipts per build. The guide keeps coverage separate from a forecast. The unattended host article separates Mac setup from sync. The copy button for installation stops at the harness check.",
+    "fingerprint": "6b30789487cf293cff025929ddba1f8d73b2da3e2c71410a02558bdaef5fb72c"
   },
   "trail.forecast": {
     "assessment": "supported",
@@ -1143,7 +1143,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The 0.14.34 installer selects 0.7.28. Its host archive includes vapor-trail-0.6.7. The CLI reported a missing companion when the executable was alone and identified 0.6.7 beside the matching file. The app download and the command to install the service are separate choices. Checked the parser revision warning.",
-    "fingerprint": "075d19cefcee76df42e443c351ac4f984f1056072b50439dcf522c4b4185d21c"
+    "fingerprint": "f500edc687de14c24ebcbf21f6e56c725ae2b2eac9bb79248c643c51756f2a4c"
   },
   "trail.month": {
     "assessment": "supported",
