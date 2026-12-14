@@ -333,6 +333,35 @@ describe("Vapor News ranking, anti-monoculture MMR, and STYLE.md compiler", () =
     assert.deepEqual(asymmetric[0]!.channels, ["tbpn", "x-feed"]);
     assert.equal(asymmetric[0]!.primaryUrl, "https://openai.com/index/gpt-6-astra");
 
+    // Verify hyphenated model release title ("DeepSeek-v4.1-Flash-1214") merges with space-separated X benchmark thread ("DeepSeek V4.1 Flash 1214")
+    const hyphenVsSpaced = clusterNewsCandidates(
+      [
+        {
+          id: "hn:ds",
+          channel: "hacker-news",
+          title: "DeepSeek-v4.1-Flash-1214",
+          summaryText: "DeepSeek-v4.1-Flash-1214",
+          url: "https://api-docs.deepseek.com/zh-cn/updates",
+          publishedAt: "2026-12-14T12:00:00Z",
+          metrics: { hnScore: 980, hnComments: 450 },
+        },
+        {
+          id: "x:ds",
+          channel: "x-feed",
+          title: "@builder: Tested DeepSeek V4.1 Flash 1214 across 2 repos and 105 replanted bugs",
+          summaryText: "Tested DeepSeek V4.1 Flash 1214 across 2 repos and 105 replanted bugs.",
+          url: "https://x.com/builder/status/123",
+          publishedAt: "2026-12-14T13:00:00Z",
+          metrics: { xLikes: 650, xBookmarks: 90, xReposts: 40, xViews: 24_000 },
+        },
+      ],
+      TEST_CONFIG.pillars,
+      nowMs,
+      TEST_CONFIG.diversity,
+    );
+    assert.equal(hyphenVsSpaced.length, 1, "Expected hyphenated HN release and space-separated X thread to merge");
+    assert.deepEqual(hyphenVsSpaced[0]!.channels, ["hacker-news", "x-feed"]);
+
     const shortlist = selectDiverseNewsShortlist(clusters, [], TEST_CONFIG.diversity, nowMs, 4);
     assert.equal(shortlist.length, 4);
     assert.ok(
@@ -342,6 +371,57 @@ describe("Vapor News ranking, anti-monoculture MMR, and STYLE.md compiler", () =
     // Max 1 Claude Code primary entity per batch enforced
     const claudeCount = shortlist.filter((s) => s.primaryEntity.toLowerCase() === "claude code").length;
     assert.ok(claudeCount <= 1, `Expected at most 1 Claude Code topic per batch, got ${claudeCount}`);
+
+    // Verify sourceUrls deduplication drops candidates whose primaryUrl is already published under a rewritten STYLE.md title,
+    // while keeping distinct topics that merely appeared on the same Transistor podcast episode URL.
+    const deduped = selectDiverseNewsShortlist(
+      [
+        ...asymmetric,
+        {
+          clusterId: "cluster-sibling-tbpn",
+          title: "Neros autonomous drone software race",
+          primaryUrl: "https://neros.tech/blog/autonomous-race",
+          pillar: "autonomous-business",
+          isSerendipitySlot: false,
+          primaryEntity: "Neros",
+          entities: ["Neros"],
+          channels: ["tbpn"],
+          authorHandles: [],
+          intrinsicScore: 60,
+          noveltyScore: 1,
+          mmrScore: 60,
+          selectionReason: "Corroborated across tbpn",
+          items: [
+            {
+              id: "tbpn:sibling",
+              channel: "tbpn",
+              title: "Neros autonomous drone software race",
+              summaryText: "Identical drone hardware benchmarked across software stacks.",
+              url: "https://neros.tech/blog/autonomous-race",
+              discussionUrl: "https://share.transistor.fm/s/f3a21916",
+              publishedAt: "2026-12-14T10:00:00Z",
+              metrics: { tbpnDurationSec: 420 },
+            },
+          ],
+        },
+      ],
+      [
+        {
+          slug: "gpt-6-3-astra-launch",
+          title: "OpenAI GPT-6.3 Astra update and GPT-6 Astra 3D benchmarks",
+          pillar: "generative-media-3d",
+          primaryEntity: "GPT-6.3 Astra",
+          entities: ["OpenAI", "GPT-6.3 Astra"],
+          sourceUrls: ["https://openai.com/index/gpt-6-astra", "https://share.transistor.fm/s/f3a21916"],
+          publishedAt: "2026-12-14",
+        },
+      ],
+      TEST_CONFIG.diversity,
+      nowMs,
+      4,
+    );
+    assert.equal(deduped.length, 1);
+    assert.equal(deduped[0]!.primaryUrl, "https://neros.tech/blog/autonomous-race");
   });
 
   it("rejects bad inputs violating STYLE.md, relative dates, aggregator links, or character budgets", () => {

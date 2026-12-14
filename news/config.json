@@ -23,6 +23,10 @@
         "claude code",
         "codex",
         "antigravity",
+        "antigravity cli",
+        "antigravity-cli",
+        "auto-compact",
+        "precompute compaction",
         "harness",
         "harnesses",
         "skill.md",
@@ -88,6 +92,9 @@
         "deepseek",
         "open weights",
         "open-weight",
+        "open-source models",
+        "model weights",
+        "weights are out",
         "unified memory",
         "small model",
         "bittorrent"
@@ -113,7 +120,10 @@
         "gemini 4",
         "openai/math",
         "conjecture",
-        "llm output"
+        "llm output",
+        "decisions api",
+        "rf-detr",
+        "object detection"
       ]
     },
     {

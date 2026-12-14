@@ -478,6 +478,7 @@ export function runRank(limit = 4) {
     primaryEntity: t.primaryEntity,
     entities: t.entities,
     authorHandles: t.authorHandles ?? [],
+    sourceUrls: (t.sources ?? []).map((s) => s.url),
     publishedAt: t.publishedAt,
   }));
 
@@ -612,6 +613,115 @@ async function fetchPrimarySourceEvidence(url) {
   if (/\.pdf(?:$|\?)/i.test(url)) {
     const extracted = await fetchPdfExtract(url, url, new URL(url).hostname);
     if (extracted) return extracted;
+  }
+
+  // Fetch raw Markdown model/dataset cards for Hugging Face Hub repositories
+  const hfMatch =
+    /^https?:\/\/huggingface\.co\/(datasets\/|spaces\/)?([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(url);
+  if (hfMatch) {
+    const kindPrefix = hfMatch[1] ?? "";
+    const owner = hfMatch[2];
+    const repo = hfMatch[3];
+    const canonicalHf = `https://huggingface.co/${kindPrefix}${owner}/${repo}`;
+    const apiKind = kindPrefix === "datasets/" ? "datasets" : kindPrefix === "spaces/" ? "spaces" : "models";
+    try {
+      const [metaRes, cardRes] = await Promise.all([
+        fetchBoundedText(`https://huggingface.co/api/${apiKind}/${owner}/${repo}`, {
+          timeoutMs: 8_000,
+          maxBytes: 150_000,
+          accept: "application/json",
+        }).catch(() => null),
+        fetchBoundedText(`${canonicalHf}/raw/main/README.md`, {
+          timeoutMs: 8_000,
+          maxBytes: 45_000,
+        }).catch(() => null),
+      ]);
+      const meta = metaRes ? JSON.parse(metaRes.text) : null;
+      const cardText = cardRes?.text?.slice(0, 10_500) ?? "";
+      if (meta || cardText.length >= 200) {
+        return {
+          url: canonicalHf,
+          title: `${owner}/${repo} on Hugging Face`,
+          publisher: "Hugging Face",
+          kind: apiKind === "datasets" ? "benchmark" : "release",
+          extract: [
+            `Hugging Face ${apiKind.slice(0, -1)}: ${owner}/${repo}`,
+            meta ? `Downloads: ${meta.downloads ?? "n/a"}, Likes: ${meta.likes ?? "n/a"}, Last modified: ${meta.lastModified ?? "n/a"}` : "",
+            meta?.tags?.length ? `Tags: ${meta.tags.slice(0, 16).join(", ")}` : "",
+            cardText ? `README card:\n${cardText}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        };
+      }
+    } catch {
+      // Fall through to generic HTML fetch.
+    }
+  }
+
+  // Prefer official .md documentation twin on code.claude.com/docs when available
+  if (/^https?:\/\/code\.claude\.com\/docs\/en\/[A-Za-z0-9/_-]+$/.test(url)) {
+    try {
+      const mdRes = await fetchBoundedText(`${url}.md`, { timeoutMs: 8_000, maxBytes: 90_000 });
+      if (mdRes.text.trim().length >= 350) {
+        const heading = /^#\s+(.+)$/m.exec(mdRes.text)?.[1]?.trim() ?? "Claude Code Docs";
+        return {
+          url,
+          title: `${heading} | Claude Code Docs`.slice(0, 160),
+          publisher: "Anthropic",
+          kind: "documentation",
+          extract: mdRes.text.slice(0, 11_000),
+        };
+      }
+    } catch {
+      // Fall through to generic HTML fetch.
+    }
+  }
+
+  // Fetch clean Markdown body + comments for GitHub Issue and Pull Request URLs
+  const ghIssueMatch =
+    /^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/(issues|pull)\/(\d+)\/?$/.exec(url);
+  if (ghIssueMatch) {
+    const [, owner, repo, kindPath, num] = ghIssueMatch;
+    const canonicalIssueUrl = `https://github.com/${owner}/${repo}/${kindPath}/${num}`;
+    try {
+      const [issueRes, commentsRes] = await Promise.all([
+        fetchBoundedText(`https://api.github.com/repos/${owner}/${repo}/issues/${num}`, {
+          timeoutMs: 8_000,
+          maxBytes: 150_000,
+          accept: "application/vnd.github+json",
+        }),
+        fetchBoundedText(`https://api.github.com/repos/${owner}/${repo}/issues/${num}/comments?per_page=8`, {
+          timeoutMs: 8_000,
+          maxBytes: 150_000,
+          accept: "application/vnd.github+json",
+        }).catch(() => null),
+      ]);
+      const issue = JSON.parse(issueRes.text);
+      const comments = commentsRes ? JSON.parse(commentsRes.text) : [];
+      const commentText = Array.isArray(comments)
+        ? comments
+            .slice(0, 6)
+            .map((c) => `Comment by @${c.user?.login ?? "user"} (${c.created_at ?? "n/a"}):\n${String(c.body ?? "").slice(0, 1200)}`)
+            .join("\n\n")
+        : "";
+      return {
+        url: canonicalIssueUrl,
+        title: `${issue.title ?? `${owner}/${repo}#${num}`} · Issue #${num} · ${owner}/${repo}`.slice(0, 160),
+        publisher: "GitHub",
+        kind: "repository",
+        extract: [
+          `Repository: ${owner}/${repo} (#${num}, state=${issue.state ?? "open"}, author=@${issue.user?.login ?? "unknown"}, created=${issue.created_at ?? "n/a"})`,
+          `Title: ${issue.title ?? ""}`,
+          `Body:\n${String(issue.body ?? "").slice(0, 7500)}`,
+          commentText ? `Comments:\n${commentText}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      };
+    } catch {
+      // Fall through to generic HTML fetch.
+    }
   }
 
   // Rewrite GitHub repo URLs to also fetch raw README excerpt when helpful
@@ -1144,6 +1254,19 @@ export async function runSynthesize(limit = 4) {
       "",
       "=== PRIMARY SOURCE EXTRACT ===",
       item.primaryEvidence.extract.slice(0, 8500),
+      ...(item.extraEvidences ?? []).map(
+        (ex) => `\n=== ADDITIONAL PRIMARY SOURCE (${ex.url}) ===\n${ex.extract.slice(0, 3500)}`,
+      ),
+      "\n=== DISCOVERY SIGNALS ===",
+      JSON.stringify(
+        item.candidate.items.map((ci) => ({
+          channel: ci.channel,
+          title: ci.title,
+          summaryText: ci.summaryText.slice(0, 1200),
+        })),
+        null,
+        2,
+      ),
     ].join("\n");
 
     const reviewVerdict = await invokeAgyStructured("gemini-4-carbon-medium", GEMINI_REVIEW_SCHEMA, reviewPrompt);
