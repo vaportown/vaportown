@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "diversity": {
+    "mmrLambda": 0.68,
+    "serendipityQuota": 0.25,
+    "rollingWindowDays": 14,
+    "authorCooldownDays": 4,
+    "maxSameEntityPerBatch": 1,
+    "maxPillarShareInWindow": 0.35,
+    "minXEngagementLikes": 25,
+    "minXEngagementBookmarks": 8,
+    "minHnScore": 35
+  },
+  "pillars": [
+    {
+      "id": "agents-and-harnesses",
+      "label": "Coding agents and harnesses",
+      "shortLabel": "Agents and harnesses",
+      "summary": "Terminal sessions, multi-subscription routing, skills, tool protocols, browser profiles, and background swarms.",
+      "keywords": [
+        "coding agent",
+        "ai agent",
+        "claude code",
+        "codex",
+        "antigravity",
+        "harness",
+        "harnesses",
+        "skill.md",
+        "written rules in skills",
+        "rules in skills",
+        "mcp",
+        "subagent",
+        "worktree",
+        "agentic",
+        "tool use",
+        "browser automation",
+        "swe-bench",
+        "opencode",
+        "cursor"
+      ]
+    },
+    {
+      "id": "generative-media-3d",
+      "label": "Generative audio, video, and 3D scenes",
+      "shortLabel": "Audio, video, and 3D",
+      "summary": "Procedural and neural synthesis across music, speech, video generation, WebGL shaders, and interactive 3D worlds.",
+      "keywords": [
+        "webgl",
+        "webgpu",
+        "three.js",
+        "shader",
+        "glsl",
+        "3d scene",
+        "3d game",
+        "open world",
+        "world model",
+        "gaussian splatting",
+        "video generation",
+        "generative video",
+        "visual model",
+        "audio synthesis",
+        "music generation",
+        "tts",
+        "speech synthesis",
+        "remotion",
+        "cinema 4d",
+        "houdini",
+        "animation"
+      ]
+    },
+    {
+      "id": "local-and-edge-models",
+      "label": "Local and on-device models",
+      "shortLabel": "Local models",
+      "summary": "On-device weights, Apple silicon MLX runtimes, quantization, peer-to-peer weight distribution, and compact specialist models.",
+      "keywords": [
+        "mlx",
+        "apple silicon",
+        "on-device",
+        "local model",
+        "llama.cpp",
+        "gguf",
+        "quantization",
+        "lora",
+        "qwen",
+        "llama",
+        "gemma",
+        "deepseek",
+        "open weights",
+        "open-weight",
+        "unified memory",
+        "small model",
+        "bittorrent"
+      ]
+    },
+    {
+      "id": "frontier-evals",
+      "label": "Frontier model evaluations and token economics",
+      "shortLabel": "Frontier evals",
+      "summary": "Reproducible capability proofs, mathematical reasoning, failure boundaries, prompt caching, and subscription economics.",
+      "keywords": [
+        "benchmark",
+        "evaluation",
+        "inference",
+        "token",
+        "prompt cache",
+        "usage limit",
+        "gpt-6",
+        "astra 6",
+        "claude opus",
+        "opus and sonnet",
+        "claude sonnet",
+        "gemini 4",
+        "openai/math",
+        "conjecture",
+        "llm output"
+      ]
+    },
+    {
+      "id": "autonomous-business",
+      "label": "Autonomous workflows and solo-builder operations",
+      "shortLabel": "Autonomous business",
+      "summary": "Software businesses, physical autonomy, research loops, and delivery pipelines operated by small teams and standing agents.",
+      "keywords": [
+        "autonomous-drone",
+        "autonomous business",
+        "solo founder",
+        "unit economics",
+        "affiliate fee",
+        "marketplace",
+        "reinforcement learning",
+        "robotics"
+      ]
+    },
+    {
+      "id": "systems-and-verification",
+      "label": "Systems, browsers, and formal verification",
+      "shortLabel": "Systems and proofs",
+      "summary": "Compile-time safety, deterministic simulation, formal proofs, GPU drivers, storage engines, and security protocols.",
+      "keywords": [
+        "tla+",
+        "lean 4",
+        "kani",
+        "formal verification",
+        "deterministic simulation",
+        "memory safe",
+        "checked at compile time",
+        "compile time",
+        "vulkan",
+        "m4 macs",
+        "m5 launch",
+        "rust",
+        "sqlite",
+        "webkit",
+        "post-quantum",
+        "webrtc",
+        "timing leak",
+        "hdcp",
+        "data center"
+      ]
+    },
+    {
+      "id": "serendipity",
+      "label": "Surprising artifacts and orthogonal discoveries",
+      "shortLabel": "Exploration",
+      "summary": "High-conviction engineering builds, scientific forensics, and unexpected technical artifacts outside routine AI feeds.",
+      "keywords": []
+    }
+  ]
+}

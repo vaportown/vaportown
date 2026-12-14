@@ -106,6 +106,12 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     label: "Project vision",
     summary: "Read the original requests behind Vapor and see which design decisions they shaped.",
   },
+  {
+    path: "/news",
+    mdPath: "/news.md",
+    label: "Vapor News",
+    summary: "Read primary-source technical briefs corroborated across TBPN, Hacker News, and builder X feeds.",
+  },
 ];
 
 export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {

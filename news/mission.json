@@ -1,0 +1,45 @@
+{
+  "missionId": "vaportown-news",
+  "targetRoute": "/news",
+  "title": "Synthesize multi-source technical briefs on vapor.town/news",
+  "workClass": "taste",
+  "wakeEventKey": "news.refresh",
+  "everySeconds": 14400,
+  "dailyFuel": 180,
+  "capacityFuel": 360,
+  "estimateFuel": 60,
+  "summary": "Captures new TBPN episodes (chapters and transcripts), Hacker News stories, and deep read-only X home-feed scans in Vapor Browser, selects diverse high-conviction topics via MMR with a 25% serendipity quota, substantiates target queries with Ahrefs and Search Console, drafts citation-locked briefs with Gemini 4 Neon, and verifies STYLE.md and primary-source gates.",
+  "stages": [
+    {
+      "step": "1. Multi-source capture (TBPN + Hacker News + X feed)",
+      "actor": "agent",
+      "command": "npm run news:sync && npm run news:scan-x",
+      "verification": "Advances TBPN Transistor episode watermarks, collects top and new Hacker News stories, and scrolls the x profile in Vapor Browser read-only without mutating recommendation weights."
+    },
+    {
+      "step": "2. Anti-monoculture MMR & serendipity ranking",
+      "actor": "checker",
+      "command": "npm run news:rank",
+      "verification": "Clusters cross-channel corroborations, applies 14-day entity and 4-day author cooldowns, and reserves 25% of shortlist slots for exploration."
+    },
+    {
+      "step": "3. Primary-source fetch & Ahrefs/GSC keyword brief",
+      "actor": "agent",
+      "command": "npm run news:research",
+      "verification": "Verifies primary HTTP(S) artifacts, checks vapor.town site inventory and Search Console queries, and queries Ahrefs Keywords Explorer (API with signed-in Vapor Browser fallback) into local private state."
+    },
+    {
+      "step": "4. Gemini 4 Neon synthesis & STYLE.md compiler gate",
+      "actor": "checker",
+      "command": "npm run news:synthesize && npm run news:build && npm run news:check",
+      "verification": "Drafts structured briefs via agy gemini-4-neon-high, rejects banned prose, aggregator links, and broken budgets, and compiles /news, /news/<slug>, .md twins, /news.json, and /news/rss.xml."
+    },
+    {
+      "step": "5. Forum escalation or isolated worktree PR landing",
+      "actor": "daemon",
+      "command": "vapor mission checkpoint --json-stdin",
+      "verification": "Asks in Vapor Forum if the X Browser profile session expired or a contested claim lacks primary evidence; otherwise opens a PR from the temporary worktree, lands via vapor land, and checkpoints."
+    }
+  ],
+  "forumEscalation": "When the Vapor Browser x or ahrefs profile session expires or a high-signal claim cannot be corroborated from a primary source, the pass posts a question in Vapor Forum (or requests a non-blocking Vapor Browser handoff) and checkpoints."
+}

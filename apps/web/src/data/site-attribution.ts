@@ -19,12 +19,12 @@ export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;
 const STATIC_SITE_PATHS = new Set([
   "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
   "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
-  "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
+  "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
   "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
-const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/vlint/docs/", "/templates/", "/tools/"];
+const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/"];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**

@@ -1023,7 +1023,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The built index, full text, sitemap, and directory link to the vapor-spec guide. GET served the generated indexes and HEAD returned no body. The mirror retained canonical links and the preview changed the origin. With no asset binding the short index initially linked to GitHub. The corrected fallback links to vapor-spec.md. The full index returned 503 without assets.",
-    "fingerprint": "d046ca9ed217f03ec155cc26a17a26477ff6128eee5fb9b05a297202edf450b5"
+    "fingerprint": "e27499ce966d06d6b883fb8f2c08bd37bdc557c3e17362187eb2acf13cae73a5"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1053,7 +1053,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "All 11 website event rows and 22 common fields on the privacy page matched the proxy rules. Browser and Mac setup retries reported the target and language without clipboard text. Denied copies sent no event. Both the client and proxy kept a missing docs slug, grouped unknown paths under /other, and replaced a score with /music/score.",
-    "fingerprint": "d9157d5af574c930c0a943d8778e4ab0ed0c24a31d052e3add36be1ccc6ccc70"
+    "fingerprint": "e6bc3362e92b3fed872b400ae204aa71b17f1a749b00ef4f0be06c973b10387f"
   },
   "site.weather": {
     "assessment": "supported",

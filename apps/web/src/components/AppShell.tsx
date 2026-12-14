@@ -91,7 +91,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         ogImage: routeMeta.ogImage,
         ogVideo: routeMeta.ogVideo,
         ogAlt: routeMeta.ogAlt,
-        ogType: cleanPath === "/buildlog" || cleanPath === "/vision" ? "article" : "website",
+        ogType: cleanPath === "/buildlog" || cleanPath === "/vision" || cleanPath === "/news" ? "article" : "website",
         markdownHref: routeMeta.markdownHref,
       });
     } else if (cleanPath.startsWith("/blog/")) {
@@ -201,6 +201,28 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           description: "Browse Vapor documentation and guides.",
         });
       }
+    } else if (cleanPath.startsWith("/news/")) {
+      const slug = cleanPath.slice("/news/".length);
+      void import("../data/news-nav").then(({ NEWS_NAV_ITEMS }) => {
+        const brief = NEWS_NAV_ITEMS.find((item) => item.slug === slug);
+        if (brief) {
+          commitMeta({
+            title: `${brief.title} · Vapor`,
+            description: brief.seoDescription,
+            canonicalPath: `/news/${brief.slug}`,
+            ogImage: "/og/vapor-blog.png",
+            ogAlt: `${brief.title} technical brief on Vapor News`.slice(0, 125),
+            ogType: "article",
+            markdownHref: `/news/${brief.slug}.md`,
+          });
+        } else {
+          commitMeta({
+            title: "Brief not found · Vapor",
+            description:
+              "Browse primary-source technical briefs across agents, harnesses, local models, and systems on Vapor.",
+          });
+        }
+      });
     }
 
     return () => {
@@ -525,6 +547,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["Developer tools", "/developers"],
                 ["Vocab", "/vocab"],
                 ["Blog", "/blog"],
+                ["News", "/news"],
                 ["Docs", "/docs/getting-started"],
                 ["Workflows", "/workflows"],
                 ["Tools", "/tools"],

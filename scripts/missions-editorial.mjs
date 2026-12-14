@@ -4,25 +4,30 @@
 
 /**
  * Provision, inspect, and signal the standing Vapor Missions that construct
- * and maintain vapor.town/buildlog and vapor.town/vision on vapord.
+ * and maintain vapor.town/buildlog, vapor.town/vision, and vapor.town/news on vapord.
  *
  * Usage:
  *   node scripts/missions-editorial.mjs status
- *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>]
- *   node scripts/missions-editorial.mjs signal <buildlog|vision> [event-id]
+ *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>] [--only <mission-id>]
+ *   node scripts/missions-editorial.mjs signal <buildlog|vision|news> [event-id]
  */
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MANIFESTO_PATH = resolve(ROOT, "vision/manifesto.json");
+const NEWS_MISSION_PATH = resolve(ROOT, "news/mission.json");
 
 function loadMissionSpecs() {
   const manifesto = JSON.parse(readFileSync(MANIFESTO_PATH, "utf8"));
-  return manifesto.missionSubstrate ?? [];
+  const specs = [...(manifesto.missionSubstrate ?? [])];
+  if (existsSync(NEWS_MISSION_PATH)) {
+    specs.push(JSON.parse(readFileSync(NEWS_MISSION_PATH, "utf8")));
+  }
+  return specs;
 }
 
 function runVapor(args, stdinText) {
@@ -43,14 +48,18 @@ function listExistingMissions() {
   return { host: parsed.host, byId };
 }
 
-function buildInstructions(spec) {
+function buildInstructions(spec, targetCwd) {
   const stageLines = spec.stages
     .map(({ step, verification, command }) => `${step}\n${verification}\n\`${command}\``)
     .join("\n\n");
+  const workspaceRule =
+    spec.missionId === "vaportown-news"
+      ? `Workspace rule: Never modify ${targetCwd} directly (it may hold another branch or uncommitted work). Start every pass by creating a clean temporary git worktree off origin/main (for example \`git fetch origin && git worktree add -b chore/news-$(date -u +%Y%m%d%H%M) /tmp/vaportown-news-$$ origin/main\`), run \`npm ci --ignore-scripts --prefer-offline\`, run the pipeline there, open a PR, land via \`vapor land\`, and remove the worktree when done. If nothing new qualifies for publication, checkpoint immediately without opening a PR.\n\n`
+      : "";
   return [
-    spec.summary,
+    `${workspaceRule}${spec.summary}`,
     "",
-    "Follow the editorial playbook in the repository (`buildlog/EDITORIAL.md` for `/buildlog`, `vision/EDITORIAL.md` for `/vision`).",
+    "Follow the editorial playbook in the repository (`buildlog/EDITORIAL.md` for `/buildlog`, `vision/EDITORIAL.md` for `/vision`, `news/EDITORIAL.md` for `/news`).",
     stageLines,
     "",
     `Forum rule: ${spec.forumEscalation}`,
@@ -77,7 +86,9 @@ function cmdStatus() {
       const wakeDesc =
         live.brief?.wake?.kind === "event"
           ? `event:${live.brief.wake.key}`
-          : live.brief?.wake?.kind ?? "manual";
+          : live.brief?.wake?.kind === "every"
+            ? `every:${live.brief.wake.seconds}s`
+            : live.brief?.wake?.kind ?? "manual";
       console.log(
         `  [${live.status}] ${spec.missionId} (${spec.targetRoute}) · rev=${live.revision} · class=${live.brief?.work_class} · balance=${balanceFuel} fuel · wake=${wakeDesc}`,
       );
@@ -104,12 +115,26 @@ function resolveCanonicalCwd(args) {
 
 function cmdSetup(args) {
   const targetCwd = resolveCanonicalCwd(args);
-  const specs = loadMissionSpecs();
+  const onlyIdx = args.indexOf("--only");
+  const onlyTarget = onlyIdx >= 0 ? args[onlyIdx + 1] : null;
+  const specs = loadMissionSpecs().filter(
+    (s) =>
+      !onlyTarget ||
+      s.missionId === onlyTarget ||
+      s.targetRoute === `/${onlyTarget}` ||
+      s.missionId === `vaportown-${onlyTarget}`,
+  );
   const { byId } = listExistingMissions();
 
   for (const spec of specs) {
-    const instructions = buildInstructions(spec);
+    const instructions = buildInstructions(spec, targetCwd);
     const existing = byId.get(spec.missionId);
+    const wakeArgs = spec.everySeconds
+      ? ["--every", String(spec.everySeconds)]
+      : ["--event", spec.wakeEventKey];
+    const wakeObj = spec.everySeconds
+      ? { kind: "every", seconds: spec.everySeconds }
+      : { kind: "event", key: spec.wakeEventKey };
     if (!existing) {
       runVapor([
         "mission",
@@ -130,8 +155,7 @@ function cmdSetup(args) {
         String(spec.capacityFuel),
         "--estimate",
         String(spec.estimateFuel),
-        "--event",
-        spec.wakeEventKey,
+        ...wakeArgs,
       ]);
       console.log(`  [created] ${spec.missionId} (${spec.targetRoute}) -> cwd=${targetCwd}`);
     } else {
@@ -146,10 +170,7 @@ function cmdSetup(args) {
         daily_microfuel: spec.dailyFuel * 1_000_000,
         capacity_microfuel: spec.capacityFuel * 1_000_000,
         estimate_microfuel: spec.estimateFuel * 1_000_000,
-        wake: {
-          kind: "event",
-          key: spec.wakeEventKey,
-        },
+        wake: wakeObj,
       };
       runVapor(["mission", "edit", spec.missionId, "--brief-stdin"], `${JSON.stringify(nextBrief)}\n`);
       console.log(`  [updated] ${spec.missionId} (${spec.targetRoute}) -> rev=${current.revision + 1}`);
@@ -166,11 +187,16 @@ function cmdSignal(args) {
     (s) => s.missionId === target || s.targetRoute === `/${target}` || s.missionId === `vaportown-${target}`,
   );
   if (!spec) {
-    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: buildlog | vision`);
+    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: buildlog | vision | news`);
     process.exit(1);
   }
-  runVapor(["mission", "signal", spec.missionId, spec.wakeEventKey, eventId]);
-  console.log(`Signaled ${spec.missionId} (${spec.wakeEventKey} = ${eventId}).`);
+  if (spec.everySeconds) {
+    runVapor(["mission", "wake", spec.missionId]);
+    console.log(`Woke periodic mission ${spec.missionId} (every ${spec.everySeconds}s).`);
+  } else {
+    runVapor(["mission", "signal", spec.missionId, spec.wakeEventKey, eventId]);
+    console.log(`Signaled ${spec.missionId} (${spec.wakeEventKey} = ${eventId}).`);
+  }
 }
 
 const [, , subcommand = "status", ...rest] = process.argv;
