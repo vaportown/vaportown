@@ -16,6 +16,7 @@ import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOS
 import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE, LAND_MERGE, LAND_MERGE_COMMAND, LAND_TARGET_NOTE, LAND_WATCH } from "../src/data/terminal-examples.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
+import { wrapShellOptions } from "../src/lib/shell-options.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -46,7 +47,8 @@ function renderTerminal(caption, commands) {
     .map((cmd) => {
       const isComment = cmd.trimStart().startsWith("#");
       const prompt = isComment ? " " : "$";
-      return `<div class="term-line"><span class="term-prompt" aria-hidden="true">${prompt}</span><code>${esc(cmd)}</code></div>`;
+      const code = wrapShellOptions(esc(cmd), option => `<span class="shell-option">${option}</span>`).join("");
+      return `<div class="term-line"><span class="term-prompt" aria-hidden="true">${prompt}</span><code>${code}</code></div>`;
     })
     .join("");
   return [

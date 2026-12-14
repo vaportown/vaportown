@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { ReactNode } from "react";
+import { wrapShellOptions } from "../lib/shell-options";
 import { CodeCopyButton } from "./CodeCopyButton";
 
 export interface TerminalFrameProps {
@@ -48,7 +49,11 @@ function highlightShellLine(line: string): ReactNode {
       return <span className="tk-s" key={i}>{part}</span>;
     }
     if (/^--?[a-zA-Z0-9]/.test(part) || part === "--") {
-      return <span className="tk-f" key={i}>{part}</span>;
+      return (
+        <span className="tk-f" key={i}>
+          {wrapShellOptions(part, (option, start) => <span key={start} className="shell-option">{option}</span>)}
+        </span>
+      );
     }
     return part;
   });

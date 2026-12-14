@@ -123,6 +123,11 @@ Open \`vapor tui\` and press **3** to read Forum. To reply in Vapor for Mac, ope
 
 \`\`\`sh
 ${MAC_HOST_SETUP}
+\`\`\`
+
+Check that \`vapor harness status\` lists the sign-in you want to use. Then sync the local session logs and check how many calls Trail could price.
+
+\`\`\`sh
 ${TRAIL_CHECK}
 \`\`\`
 

@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.33";
+export const MAC_VERSION = "0.14.35";
 
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
   cumulus: "brew install vaportown/tap/cumulus",
-  mac: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh | sh -s -- --version ${MAC_VERSION} --with-vapor`,
+  mac: `(
+  installer=$(curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh) &&
+  test -n "$installer" &&
+  printf '%s\\n' "$installer" | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host
+)`,
   cli: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh",
   cliShort: "curl -fsSL https://vapor.town/install.sh | sh",
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
@@ -21,11 +25,15 @@ export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 export const LINUX_FOREGROUND = "~/.local/bin/vapord --state ~/.config/vapor/pool.json";
 
 // claim[mac.install]
-export const MAC_HOST_SETUP = `${INSTALL.mac} --start-new-host
-${LOCAL_BIN_PATH}
-vapor daemon status
-vapor harness import
-vapor harness status`;
+export const MAC_HOST_SETUP = `${INSTALL.mac} &&
+${LOCAL_BIN_PATH} &&
+vapor daemon status &&
+  vapor harness import &&
+  vapor harness status`;
+
+// claim[mac.install]
+export const MAC_APP_SETUP = `${MAC_HOST_SETUP} &&
+  open -a Vapor`;
 
 // claim[cli.quick-install]
 export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
@@ -47,10 +55,10 @@ export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
 export const CARGO_NOTE = "With stable Rust, build the CLI and daemon from the default branch. Cargo skips Vapor Trail. Use the CLI installer if you want the matching Trail companion.";
 
 // claim[mac.install]
-export const MAC_INSTALL_NOTE = "Sign in to your coding agent before you start. The commands below install the app and CLI, start the local service, and import your sign-ins. Vapor for Mac includes Vapor Browser.";
+export const MAC_INSTALL_NOTE = "On a new Mac, sign in to your coding agent first. This command installs the app and CLI, starts the local service, imports your sign-ins, and opens Vapor. Vapor for Mac includes Vapor Browser.";
 
 // claim[mac.install]
-export const MAC_FIRST_RUN = "Open Vapor and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if your harness list is empty.";
+export const MAC_FIRST_RUN = "Open the disk image and drag Vapor.app to Applications. Open Vapor from there and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if your harness list is empty.";
 
 // claim[browser.install]
 export const BROWSER_SETUP = `${INSTALL.browser}
@@ -89,7 +97,7 @@ export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.29";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
-export const MAC_CLI_VERSION = "0.7.27";
+export const MAC_CLI_VERSION = "0.7.29";
 export const MAC_BROWSER_VERSION = "0.9.2";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.10.1";
@@ -140,7 +148,9 @@ export const DOWNLOAD = {
   // claim[mac.browser]
   browser: "Vapor for Mac includes Vapor Browser. Use these commands to install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later.",
   // claim[mac.install]
-  mac: "On a new host, this command installs the app, the CLI, and the local service. Opening a pane from the menu bar also requires Rex on macOS 15 or later.",
+  mac: "On a new host, this command installs the app and CLI, starts the local service, and imports your sign-ins.",
+  // claim[rex.placement]
+  macRex: "Opening a pane from the menu bar also requires Rex on macOS 15 or later.",
 } as const;
 
 // claim[trail.commands]

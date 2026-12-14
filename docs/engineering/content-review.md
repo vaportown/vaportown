@@ -28,7 +28,7 @@ With Cumulus 0.10 or later, test a proposed change before you edit the file. Thi
 
 ```sh
 npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json <<'JSON'
-{"before":"cmd: MAC_HOST_SETUP,","after":"cmd: INSTALL.mac,"}
+{"before":"code: MAC_HOST_SETUP,","after":"code: INSTALL.mac,"}
 JSON
 ```
 

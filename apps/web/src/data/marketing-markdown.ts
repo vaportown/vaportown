@@ -32,7 +32,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_APP_SETUP, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -308,8 +308,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           MAC_INSTALL_NOTE,
           "",
           "```sh",
-          MAC_HOST_SETUP,
-          "open -a Vapor",
+          MAC_APP_SETUP,
           "```",
           "",
         ].join("\n"),
@@ -479,9 +478,17 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### 1. Mac app and CLI (Apple silicon, macOS 14+)",
           "",
-          DOWNLOAD.mac,
+          DOWNLOAD.macRex,
+          "",
+          `[Download Vapor for Mac (.dmg)](${MAC_DMG_URL})`,
+          "",
+          MAC_FIRST_RUN,
           "",
           `[Mac setup](${base}/docs/mac-app#install-app) · [Mac releases](${REPOS.mac}/releases)`,
+          "",
+          "#### Install from Terminal",
+          "",
+          DOWNLOAD.mac,
           "",
           "```sh",
           MAC_HOST_SETUP,

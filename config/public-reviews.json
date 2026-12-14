@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The tagged Mac 0.14.33 setup guide and installer specify Apple silicon and macOS 14 or later. The signed bundle (76) and its arm64 Browser 0.9.2 (20) both declare a 14.0 minimum. The main executable has an Intel slice. The nested helper requires arm64. The macOS 15 minimum applies to Rex pane placement. The linked setup paragraph, the docs entry point, and the Mac mini guide all carry the minimum OS review.",
-    "fingerprint": "6375de887de200a91a86bcb3b9bf12b61bd4715b029f7e8d47377050a08dce08"
+    "evidence": "The Mac and Browser package manifests each require macOS 14. The signed Mac 0.14.35 release includes an arm64 Browser helper even though the main executable includes two architectures. The installation pages specify Apple silicon and distinguish the macOS 15 requirement for Rex dispatch.",
+    "fingerprint": "9785a918e1f6332bd11a9772dc22d51cbb88c7ec2e94f535d486587cde7be42f"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -62,8 +62,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the 0.7.27 examples with b9fcb28. The same argument rules appear at approvals.rs lines 78 to 184 and command.rs lines 1119 to 1187. Verified the changed terminal loop against 0.7.28 tests. Queued output delays an answer. A different Codex thread cannot receive the first verdict. Reviewed the deferred call and dispatch_review guard. Removing the output check or bypassing advance_checks reopened the claim. A recommendation and permission to act are separate decisions. At f65717e, dispatch waits for a visible frame and current output. The 0.7.29 tests covered an incomplete redraw, a second menu, a changed selection, and a queued frame before Enter. Editing either condition in dispatch or either pause in the pending review reopened this claim. The launch excerpts match both guides.",
-    "fingerprint": "ed4b801025be99912639d19919ffdb62528d465d183fc973911fc0f9609ddf9b"
+    "evidence": "The Mac installer selects the 0.7.29 host. Checked launch options and the Claude command against its parser. Ran two sessions with a simulated Claude client. Answering one gave a person_ms sample. A withdrawal after handoff gave a withdrawn_ms sample and an after_handoff count. Ran 87 approval tests and 37 health tests.",
+    "fingerprint": "58c9a6734abaa4961e56e32e74d20283ebc1ccf92f2206ce19ca01dfc2172321"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -92,8 +92,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.28 CLI and daemon reported their versions on a fresh PATH. Verified the client, tui, doctor and service arguments. With no signed-in harnesses, claude, codex, and agy each named the selected provider and refused the launch. The loopback doctor fixture counted a ready, a held, a signed-out, and a limited harness. Missing plugin data gave a warning. An unavailable host gave an error. The signed 0.7.29 binary lists the same three providers, tui, doctor --json, and dispatch options. Its parser and help snapshot tests passed. Verified the installer and version in both editions.",
-    "fingerprint": "53f19d64f25c3a114fec14582b3b945239cc52069aa3fc1c2a6648b6be62df80"
+    "evidence": "Checked the 0.7.29 CLI and daemon in a temporary home. Inspected the client, service, doctor, and terminal entry points. Both Mac command variants wait for a complete script. The status check on loopback returned zero for a healthy daemon and one when the endpoint was unreachable. Ran a simulated Claude client under the released CLI with manual approvals. Matched the release links and compared the two download instructions with the built home and app pages.",
+    "fingerprint": "621836984022cf93166b57c5a7dff0def3fe0d4517949305912ac45947296021"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -110,8 +110,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 foreground host responded on a disposable socket. Compared daemon options and --state with the release parser. Verified the LaunchAgent with and without pairing and the Linux user service, including the relay flag and restart. A fake systemctl received daemon-reload, enable, and restart. The Linux guide distinguishes the foreground shell from a user service and describes when it ends at logout. The Mac 0.14.33 installer selects CLI 0.7.27. Checked the instruction to keep a running service and skip the installer in all three setup surfaces. Matched the 0.7.28 install and start options to the standalone path and checked the 0.7.27 default in the Mac path. Compared the Linux foreground health response with service installation. After unpairing, the foreground and custom startup commands omit --relay. A managed service uses its own restart. Reversing each instruction reopened the same review in source, HTML, and Markdown. For 0.7.29 the installer and the registered service commands match the previous release. Ran the launch agent tests for arguments, environment, and updates. The standalone CLI version changed in the guide. The bundled Mac version did not change.",
-    "fingerprint": "c8decb19d8d6889c8978ae5fbae28e255a2fb595a87a2ac2b39eae1a2a8918ef"
+    "evidence": "The 0.7.29 daemon parser and install path match 0.7.28. Tried an unavailable endpoint and a healthy loopback host with one failing plugin route. Only the first failed daemon status. Checked that failure stops the Mac command before import and launch. Only a fresh installation requested service installation. Reviewed the LaunchAgent, systemd, relay, and foreground instructions against the pinned files. Followed the recovery link into the service and import steps in both formats.",
+    "fingerprint": "868a593bf86175cbf8b141be3dad71d29492e1f80f2f98dc4c5d2cacfc715fb2"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -146,8 +146,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the terminal guide on 0.7.27 with the 0.14.33 Mac source. The terminal view on 3 is read-only. A reply and an answer remain separate actions. The store tests cover overlapping paths, issuing host and holder checks, and renewal. A claim does not prevent another writer from modifying a file. The updated Mac model retains the reply and answer paths. Verified the issuing host and expiry rules independently of the displayed labels. Checked the shortcut with and without Markdown code spans. Tested the Command-3 Mac table row separately from the terminal shortcut. Both HTML and Markdown identified the Forum claim when the Mac shortcut changed. At f65717e the store tests exercised expiry, advisory overlap, and writes by a replica. The comparison links to the path check and the issuing host guard. Editing each label reopened this claim in source, HTML, and Markdown.",
-    "fingerprint": "82cd96bd9573520b097ddb61cb83e5722af69a780daeb01298db1f88738a3dba"
+    "evidence": "Compared the 0.7.29 key map and Forum store tests with Mac 0.14.35. The terminal opens the read-only Forum on 3. Reply and answer are separate actions in the Apple clients. Checked issuing host, project, holder, overlap, and expiry against the claim tests. The session history display change preserves Forum navigation. No paired iPhone was used. The app, workflow guides, and Forum page match the pinned release.",
+    "fingerprint": "82f21cbcadb90d7618f594ff6f961ea7ef95948d7ff62d3ccd66f33cde91bcd7"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide. An empty Debian home printed No local sign-ins found and status showed zero ready. Resolved the old links against the original page and compared the rendered downloads, including docs/openai-codex-cli-install-config-and-pooling.md. The destinations and text match. In both workstation editions, the default import precedes status. Each extra seat has a separate directory, login, and add command. The Antigravity login has no additional seat. On signed 0.7.29, top-level help sent no request. With an empty home and a loopback stub, both import and import followed by --help sent a POST to the import endpoint. Compared the parser, dispatch arm, HTTP method, and agent warning. No live profile was imported.",
-    "fingerprint": "22bd4257e4b1702c34d9d64ce60dbe0cfd5db9275ec0560fc9ea95a7a132b74a"
+    "evidence": "Checked the 0.7.29 parser, the four readiness states in the loopback fixture, and temporary registration of a synthetic Claude harness. The staged setup command calls import and then status only if the daemon responds. Simulated import and status failures prevented app launch. No personal sign-in was used. Compared the rendered order and Copy text with the eight Markdown blocks.",
+    "fingerprint": "e5c8e41448508e35f7721b9c9955d507120e67b5f2dbaf7ed30426530a63eaf5"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -476,8 +476,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the nested signature and Browser manifest in the 0.14.33 Mac ZIP. The built-in Browser is 0.9.2 (20). All 173 files and links matched the earlier verified helper. Checked the View menu and Command-Shift-B shortcut. The separate 0.9.3 installer and its CLI output rules have their own instructions.",
-    "fingerprint": "1a6424f90e410b2a413a8d58fbbd7f8ab969e59fd1c7d35a8ad51b1718164d87"
+    "evidence": "The Mac guide identifies Browser 0.9.2 in 0.14.35 in both formats. Compared the bundle and 173 helper files and links with 0.14.34. Checked the panel shortcut and View command. The separate Browser installation refers to the standalone release.",
+    "fingerprint": "2906173c3bfc1ed8a9f2c850eb36fe6b88943c9b9f7800d337f474243f150222"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -500,8 +500,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Matched the 0.14.33 installer with 7d4c866, verified both release archive digests and the application signature, and checked the DMG redirect and links. Replayed the published command in a disposable home. The signed ZIP and 0.7.27 were requested on first install. The service fixture recorded one install, skipped the matching pair, and rejected the incomplete one. The native installer also pins 0.7.27. Checked Find on this Mac in both setup views. The menu requires the service and Rex, the welcome window can offer discovery earlier, and sign-ins may be imported automatically. Compared the Mac guide in both formats. It asks readers to sign in to a client before running the installer, import, and status commands that follow. Verified the installer pin at 0.7.27 separately from the standalone 0.7.28 release. Compared the Mac minimum in all three setup pages with the 0.14.33 release. Changing the minimum to 16 reopened this claim. The installation link resolves to the same section from a downloaded copy. Its heading matches with scripts off and on. The new standalone guide selects 0.7.29. Verified that the 0.14.33 installer continues to select 0.7.27 and the two mentions stay separate in the rendered guide.",
-    "fingerprint": "8c29976ae123912d5d7d71fd2c575d020638a89711ff1925e2b0060815cccb9e"
+    "evidence": "Compared all eight published Markdown recipes. The same command appears at eight HTML entry points, including /docs, which uses the getting started guide. The home page links to the disk image and the download instructions. Checked 13 routes at five widths with scripts both on and off. The 0.14.35 release, the script pin, the disk image, and the redirect match. Replayed ten installer cases with a signed ZIP and simulated host in sh, bash, and zsh. The download, service, and import failures stopped later steps. Confirmed the Applications instruction against PoolView. Twelve risky edits in each format reopened a review, including a service check tracked by cli.daemon in Markdown. Both heading controls stayed outside the claim.",
+    "fingerprint": "d4c554db22cddb0dc8fa9b623510eaf4509d073e7c2cbc3263e06a6936dae51d"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -518,8 +518,8 @@
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Mac 0.14.33 bundles the app core at 9cbb130. Compared its prompt focus, filter, and grid bindings with the matching 0.7.28 selectors and Swift code. All seven rows in the shortcut table triggered the expected reviews in both formats. Moving Command-3 to Command-5 broke the Forum binding check. A change to the decorative Command-K keycap and a design-system buildlog edit each returned 1 with no affected claim.",
-    "fingerprint": "b6a9aeaac27ea0624b5a4cd345552fc2327b12af890ec51190dc34f0e39e9409"
+    "evidence": "Compared the Mac shortcut rows, session sections, and Workspace destinations in the two built guides with the Swift controls in 0.14.35 and its app core at b9fcb28. The prompt and filter actions remain separate. The updated Recent section and additional Apps item preserve the documented destinations.",
+    "fingerprint": "ec42818e1bbe41764ffd703330faace6be5ec3fee04eefeb5d5bf538467c5829"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -565,9 +565,9 @@
   },
   "mac.transport": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Matched the 0.14.33 app core manifest to Vapor 0.7.27 at 9cbb130. Swift sets a TLS 1.3 minimum for relay and catalog requests. Verified the native path filter, including the sync exclusion, the app core transport, and the host provider order. The first group is X25519MLKEM768 followed by X25519, P-256, and P-384. The text distinguishes the offer from a negotiated result.",
-    "fingerprint": "57a71f473a96942edb0555cdf1fb15f848ffaebebaa3013a17a28f920467bbb0"
+    "date": "2026-12-14",
+    "evidence": "Compared the transport descriptions with 0.14.35 and its 0.7.28 core. The relay and catalog use the Swift TLS 1.3 minimum. The native Rust provider offers X25519MLKEM768 first. The site describes a configured offer and leaves the negotiated result to the connection.",
+    "fingerprint": "7134573aba50c9daf46eeb62ff836db341d0e085a58111f205d64bbe37782c4f"
   },
   "mcp.context": {
     "assessment": "supported",
@@ -842,8 +842,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Mac 0.14.33 targets macOS 14 or later. Local pane dispatch needs Rex on macOS 15 or later. Verified the guide against the CLI 0.7.27 dispatch cases and 200 seeded placement runs. A free or exited pane could be used again. At the default cap of four the fifth request needed another tab. The worktree example passed on a dedicated local Rex socket. The Linux ARM64 check used the 1.0.1 server with no desktop application. The placement and Mission instructions keep the host requirement separate from the app minimum. The Mac mini guide distinguishes the app minimum from the Rex requirement on the same line in both formats. Compared the two Mac setup pages and the separate local dispatch requirement in the new host guide.",
-    "fingerprint": "7d999e6bc9611b1f04a3aafdd5079383d536820bdfdbe8d59ab74c2f093a1b40"
+    "evidence": "Download identifies macOS 15 for local Rex dispatch from the menu bar. The separate app requirements and direct terminal path remain visible. Checked the Mission instructions and the 0.7.29 dispatch cases for an available slot, a finished pane, a smaller cap, and a fifth launch.",
+    "fingerprint": "f2ef9205d517e5436aae72c086d8a17c162e2cb4ed10a1e31ff126889f659dcf"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -992,8 +992,8 @@
   "tools.cumulus.probe": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.10.1 commands in HTML and Markdown matched the download. In a fresh copy the x86-64 restriction named cli.platforms, the heading alone exited 1, and an ambiguous sentence exited 2. The first two preserved the file bytes. Removing the marker silenced the sentence probe. The site wrapper read the launch command replacement from stdin and returned mac.install. Followed the article link on mobile and desktop. A rewording from Download to Get and the x86-64 restriction both reopened the marked claim. The probe tests the link to the marker. Reviewers compare the actual release files.",
-    "fingerprint": "64f6413ee9fd3f24f3b9b9a5f9cb5aa2b3102f4b4e11e72b434b1ac37eea8012"
+    "evidence": "Replayed the site procedure with Cumulus 0.10.1 and checked the preview and its Markdown explanation. Changing the command binding opens mac.install. The installation headings in HTML and Markdown are controls. The interactive example keeps the x86-64 edit and the surrounding heading edit separate.",
+    "fingerprint": "15af2232f47a3aa33bc20b3f1fc8bd5dfc0bcbc0249a5a028771650f0422eaad"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
@@ -1124,8 +1124,8 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In separate temporary indexes the signed 0.7.28 bundle and standalone Trail 0.6.7 reported the December 6 basis. The retry transcript produced four calls on first import and no additions on repeat. Checked 1.96 fuel for the retry out of 3.92 total. Replayed the date filters, payer options, monthly, forecast, baseline, and approval examples. Rebuilding preserved an earlier text import. The separate approval database uses no transcript. Compared the setup script in HTML, Markdown, and llms-full.txt with the generated commands. The workstation runs vapor trail sync and vapor trail status after the version command. The Trail option removes both commands when disabled. The timing article keeps the wait and the observed answer separate.",
-    "fingerprint": "9f6a8e5c6d79621ab70e6d692c23db9a9cea7332b0b9484bee46873698c2f904"
+    "evidence": "Replayed the transcript fixture with 0.7.29 and standalone Trail 0.6.7 in isolated directories. Verified sync, the unchanged second sync, default and dated status, baseline, a forecast for one payer, and 30 reference receipts per build. The guide keeps coverage separate from a forecast. The unattended host article separates Mac setup from sync. The copy button for installation stops at the harness check.",
+    "fingerprint": "6b30789487cf293cff025929ddba1f8d73b2da3e2c71410a02558bdaef5fb72c"
   },
   "trail.forecast": {
     "assessment": "supported",
@@ -1142,8 +1142,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the 0.7.28 Ed25519 release manifest, SHA-256 digests for all four archives and the source commit b9fcb28. The Apple silicon bundle includes the same bytes as standalone Trail 0.6.7 and the 0.7.27 bundle. The Vapor for Mac 0.14.33 installer selects CLI 0.7.27 with --with-vapor. The readers report the December 6 rates. Replayed a local index and compared the parser revision with the earlier Trail 0.6.6. Matched the workstation example in HTML, Markdown, and llms-full.txt. It installs Vapor and the matching Trail together, then reads the bundled version. The update step uses vapor update for both. The retry example names the tested releases. Verified all four 0.7.29 archive layouts, the signed manifest, and the release attestation for f65717e. The Apple silicon bundle reports Trail 0.6.7. Its bytes match the prior companion. Recorded and read the checkout fixture in disposable stores.",
-    "fingerprint": "0ac1b336dbaa171e5b5a85e430c783baad91ba6f5668fb9d4b069078b745d557"
+    "evidence": "The 0.14.35 installer selects 0.7.29. Its host archive includes vapor-trail-0.6.7. The CLI reported a missing companion when the executable was alone and identified 0.6.7 beside the matching file. The app download and the command to install the service are separate choices. Checked the parser revision warning.",
+    "fingerprint": "df11db7bb1d213deef26575276fe85c24ed5b41c02dcdc4d3f0c8fe30a0f3ef4"
   },
   "trail.month": {
     "assessment": "supported",

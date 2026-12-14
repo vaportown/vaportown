@@ -4,7 +4,7 @@
 import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
-import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, DOWNLOAD, INSTALL, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, DOWNLOAD, INSTALL, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
 import { CLI_SETUP_STEPS } from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
@@ -15,20 +15,38 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
     {
       target: "mac",
       title: "Mac app and CLI",
-      cmd: MAC_HOST_SETUP,
+      steps: [{
+        title: "Install from Terminal",
+        note: DOWNLOAD.mac,
+        lang: "bash",
+        code: MAC_HOST_SETUP,
+      }],
       body: (
         <>
-          For Apple silicon Macs on macOS 14 or later. {DOWNLOAD.mac}{" "}
-          <a className="sl-link" href="/docs/mac-app#install-app">Mac setup</a> ·{" "}
+          <p>
+            For Apple silicon Macs on macOS 14 or later.{" "}
+            {DOWNLOAD.macRex}
+          </p>
           <a
-            href={RELEASES}
-            target="_blank"
-            rel="noreferrer"
-            className="sl-link"
-            onClick={() => void trackEvent("download_cta_clicked", { cta_location: "download_mac_option", cta_target: "mac_releases" })}
+            href={MAC_DMG_URL}
+            className="btn btn-primary"
+            onClick={() => void trackEvent("download_cta_clicked", { cta_location: "download_mac_option", cta_target: "mac_dmg" })}
           >
-            Releases
+            Download Vapor for Mac (.dmg)
           </a>
+          <p>{MAC_FIRST_RUN}</p>
+          <p>
+            <a className="sl-link" href="/docs/mac-app#install-app">Mac setup</a> ·{" "}
+            <a
+              href={RELEASES}
+              target="_blank"
+              rel="noreferrer"
+              className="sl-link"
+              onClick={() => void trackEvent("download_cta_clicked", { cta_location: "download_mac_option", cta_target: "mac_releases" })}
+            >
+              Releases
+            </a>
+          </p>
         </>
       ),
     },
@@ -37,24 +55,24 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
       title: "CLI on Linux or Mac",
       steps: CLI_SETUP_STEPS,
       body: (
-        <>
+        <p>
           For Linux on x86-64 or ARM64 and Apple silicon Macs. You can run your coding client
           in this terminal without Rex.{" "}
           <a className="sl-link" href="/docs/getting-started#install">Check the service and Linux logout settings</a>.
-        </>
+        </p>
       ),
     },
     {
       target: "browser",
       title: "Vapor Browser",
       cmd: BROWSER_SETUP,
-      body: <>{DOWNLOAD.browser} {BROWSER_INSTALL_NOTE}</>,
+      body: <p>{DOWNLOAD.browser} {BROWSER_INSTALL_NOTE}</p>,
     },
     {
       target: "cargo",
       title: "Build from source",
       cmd: INSTALL.cargo,
-      body: <>{CARGO_NOTE}</>,
+      body: <p>{CARGO_NOTE}</p>,
     },
   ] as const;
 
@@ -82,7 +100,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
             <article className="install-row" key={option.title} id={option.target}>
               <div className="install-copy">
                 <h3>{option.title}</h3>
-                <p>{option.body}</p>
+                {option.body}
               </div>
               {"steps" in option ? (
                 <div className="install-steps">

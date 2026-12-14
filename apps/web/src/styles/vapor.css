@@ -847,14 +847,14 @@ a code:not(pre code) {
 
 .term-line code {
   min-width: 0;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-@media (max-width: 639px) {
-  .term-line code {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+/* Leave room for PATH="$HOME/.local/bin:$PATH" beside a prompt at 320px. */
+@media (width < 360px) {
+  .term-body { padding-inline: 8px; }
+  .term-line { gap: 6px; }
 }
 
 /* Only indent a soft wrap. A newline starts the next command at the left edge. */
