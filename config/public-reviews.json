@@ -92,8 +92,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 binaries reported the expected version after the PATH change. Confirmed tui, doctor, and daemon options. Under an empty temporary host each of claude, codex, and agy named its intended provider and refused to open a session. The doctor fixture counted one ready, one held, one signed out, and one limited. A failed plugin request gave a warning, and the offline host gave an error. The 0.14.33 installer pins 0.7.27. The separate CLI reported 0.7.28 and Trail 0.6.7. With an empty home, all three launches named the provider and reported no eligible harness. Verified the daemon options and the two setup paths in both formats. Compared the copied Missions guide with the canonical download after trimming trailing whitespace. Both used the versioned install command.",
-    "fingerprint": "1a460cccbf6d03d9ecea65b14240f697eb88dd3ac9bf3962e6375259c32c047b"
+    "evidence": "The signed 0.7.28 CLI and daemon reported their versions on a fresh PATH. Verified the client, tui, doctor and service arguments. With no signed-in harnesses, claude, codex, and agy each named the selected provider and refused the launch. The loopback doctor fixture counted a ready, a held, a signed-out, and a limited harness. Missing plugin data gave a warning. An unavailable host gave an error.",
+    "fingerprint": "58da41f71319963ec03325704c9d0fc5861231d23f41b9c23c5267ac596d9c57"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -116,14 +116,14 @@
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 test fixtures preserved an explicit provider through the example routing hook and exercised selection without an explicit provider. Compared the preview, plugin priorities, and the project route with the launch command. A private Rex server received the requested checkout and the CLI identified the selected provider before reporting failure on an empty host. On Debian, a disposable Codex stand-in ran in a Rex 1.0.1 pane. A receipt lookup returned the same launch and pane without a second dispatch. In the policy example, changing the provider named after the window decision flagged dispatch and the route in both formats.",
-    "fingerprint": "4ee26cb0aa94f65c5e0ef271f893d318a94e52a57c561a9d3db3e1148e2562ed"
+    "evidence": "The 0.7.28 launch settings and routing tests distinguish explicit provider selection from a project rule and a routing hook. Verified CLI and daemon binary lookup in rex.rs and rex_client.rs. The signed 0.7.27 and 0.7.28 CLIs resolved the Rex.app helper if PATH lacked an executable and preferred the executable when present. Status read the shell context. Doctor ran session ls with --autostart=false. A stand-in that failed the request produced a warning in doctor and a dispatch error.",
+    "fingerprint": "d9b1455841c67d91a2508e2ce9c9d92d7b69c5a0511cbbe140ea9e5500576438"
   },
   "cli.doctor": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Ran the seven doctor tests at 0.7.27 and the signed binary in a fresh home. A loopback snapshot counted one ready, one held, one limited, and one signed-out harness. A plugin failure changed ok to warn and an unreachable service produced error. All three doctor reports exited zero. On Debian, daemon status returned 1 when the host did not answer.",
-    "fingerprint": "c7ae81645dbfa39b252075eaad995a546e8c511118b6adf828237ef2f21d151e"
+    "date": "2026-12-14",
+    "evidence": "With the 0.7.28 signed CLI, a loopback host showed one ready, one held, one limited, and one signed-out harness. A plugin failure gave a warning. With the service stopped, the host request failed. A Rex stand-in recorded the session list request with autostart off. A failing stand-in produced a warning and no live session count. Compared the status, text, and JSON commands with the release and the guide.",
+    "fingerprint": "512b70eab78a0ad884c7aefd801593d3a2ad2eacb4912d868a9420e0f7320c5b"
   },
   "cli.files": {
     "assessment": "supported",
@@ -278,8 +278,8 @@
   "cli.switch-report": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Matched the failure calculation at report.rs lines 471 to 478 to the prior seven-day report. One failed switch and three continuations give 25%. Exhausted and unconfirmed attempts stay outside the denominator. The signed CLI at 0.7.28 reported capture off, zero observations, and a null failure percentage for an empty home. Checked the new-session message and the interrupted switch test. All 35 local health store tests passed.",
-    "fingerprint": "8bce7ec540b5bb816dc9d3a6f230ddfbf731b1772248e13f8fb73955a87c7077"
+    "evidence": "In clean homes, 0.7.27 and 0.7.28 started with capture disabled and a null failure percentage. Enabled capture for new sessions and queried session, harness, model, client, and Mission filters. Stopping capture cleared the measurements. Compared the seven-day period and cap of 8,192 observations with the release and checked the denominator in report.rs lines 471 to 478. Three continuations and a failure give 25 percent. Exhausted, withdrawn, and unconfirmed attempts stay separate.",
+    "fingerprint": "58febbd03687ef429ee2dc56e796fcd04c52cc74e86d3634973f9218acf12635"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -962,8 +962,8 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Extracted the article ZIP in a temporary directory. Matched the files and the four results to both article formats with 0.10.1. Dropping /os made the color edit fail. Removing the install marker hid the qualification edit. Both omissions left three passing cases. The two source cases passed without the marker. The unmarked sentence appeared under uncovered until the search term changed. A missing before value stopped the test with exit 2.",
-    "fingerprint": "39ebe070bc30c5c05658ab6e09a9dcd25efc3299409287be4f2eebb2df3a64fc"
+    "evidence": "Unpacked the five files in the article ZIP and compared each with the HTML and Markdown. Cumulus 0.10.1 passed all four cases. Removing /os broke the color control. Without the guide marker only the two source cases passed together. The four-case run missed cli.platforms. Compared explain and the uncovered match. Changing Linux to Debian removed the search hit. Changing the source to remove Linux gave exit 2 and before is absent.",
+    "fingerprint": "a2f514cd06d0235105f8a64cc34c427746c219b85c12362ccd6aeddf7871a1b1"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -986,20 +986,20 @@
   "tools.cumulus.probe": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both page formats match the 0.10.1 results. Restricting the download returned document  cli.platforms and exit 0. Editing the heading alone returned 1. An ambiguous edit stopped with 2. Compared the guide bytes before and after. The site wrapper read standard input, fetched only the selected source, and reported mac.install for the download command. Tried the examples at 320 and 1440 px. The full set of article cases detects a removed marker.",
-    "fingerprint": "26aeabf71121861f722318d14d97115ae69df3891288f5efdf5707997472cc29"
+    "evidence": "The 0.10.1 commands in HTML and Markdown matched the download. In a fresh copy the x86-64 restriction named cli.platforms, the heading alone exited 1, and an ambiguous sentence exited 2. The first two preserved the file bytes. Removing the marker silenced the sentence probe. The site wrapper read the launch command replacement from stdin and returned mac.install. Followed the article link on mobile and desktop.",
+    "fingerprint": "0bd2f8b9209a17a2ff8977ada4cfc558ee0ed3bbc960f19ccdedac70d442d81e"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Tried only cumulus.json from the ZIP in a temporary directory. The plan returned null locations. A full scan needed the other files. After extraction, summary, graph, and full lookup agreed on release.targets and guide.download. An exact fragment mismatch and an unknown URL returned no results. Compared all nine aliases offline. Direct and dependent claims agreed across registry, source, and published scans. Matched individual native lookups to 316 resources on current pages and 78 registered resources across editions. A page match gives a reviewer a place to inspect.",
-    "fingerprint": "16af41bc53d02e6cc9af8e95ce68de20297bb0ac712b1deef743fd8851b270a9"
+    "evidence": "Using the vendor ZIP with only cumulus.json, Cumulus 0.10.1 reported two claims with null locations. Full lookup failed until the files were present. Verified the listed passages, indirect dependency, exact fragment, graph, missing URL, target, and color controls. From a fresh copy without a build, all nine repository names matched the source and built reports by claim and dependency. Vapor returned 62.",
+    "fingerprint": "bea03ce10c53aae0f9d8614b4ac8536fd6dd86ce1107f0e72e50ab69f5f7c17d"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.10.1 demo and article show the same two passages when Linux is removed. The color edit produced no output. The summary returned 1 with occurrences=2. The unmarked Ubuntu sentence appeared at install.md line 6. The unknown marker stopped the check with 2.",
-    "fingerprint": "46d12d277b79c96e8923b5172ce00d4c31e32f086aea02023fc39cd71731515d"
+    "evidence": "Compared the 0.10.1 demo with the CLI guide, article, download, and examples parsed from HTML and Markdown. The color edit left the check quiet. Dropping Linux returned status 1 with two occurrences in the summary and no prose. The unmarked install instruction appeared in candidates. Checked the unknown marker and the changed instruction in separate fixtures.",
+    "fingerprint": "66768f9e4d60d11dee23108cc3d94015793b30a75aae90d2f2f686f34ae03cfd"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -1106,14 +1106,14 @@
   "trail.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed the published example in temporary databases with CLI 0.7.27, CLI 0.7.26, and Trail 0.6.7. An answer, withdrawal, open request, and overlap gave 12, 7, null, and 12 seconds. An independent union of 1,321 shuffled rows across 221 sessions agreed. The report accepted 4,096 records and refused 4,097. Reads preserved database bytes and mtime. Compared four text fields in both modes with the daemon arguments and usage event schema. The daemon requests text independently of sync. Replayed 435 commands with the 0.7.28 bundle, the earlier 0.6.6 reader, and standalone Trail. Compared the daemon arguments and verified no partial writes on rejected batches.",
-    "fingerprint": "063a0ad235cc9f0772b6f234647a649756eb28493b7f94406af233686061e652"
+    "evidence": "The signed 0.7.26, 0.7.27, and 0.7.28 CLIs measured 12 seconds for the example, 7 for withdrawal and null for no closing event. A default writer omitted four text fields. The daemon passes --include-text and the second index retained them. Checked overlapping waits, the source bound and the event schema. In separate 0.7.28 terminal sessions the simulated client waited one second by Trail timestamps in both cases. The session health report recorded 1,228 ms in person_ms for the answer. It recorded 1,282 ms in withdrawn_ms with zero person_ms samples for the withdrawal. A different session ID returned neither observation. Compared the 0.7.27 review_ms field with the separate 0.7.28 judge_ms and withdrawn_ms series.",
+    "fingerprint": "b60cb0313270d3f03d756210f077d5cf41252d5237559f08686ea773b9c2f0fb"
   },
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In disposable homes, the 0.7.27 companion and standalone 0.6.7 both reported models.dev/2026-12-06/standard-text-v1. Verified the sample sync, date filters, payer and monthly options, and the baseline and forecast commands. The first scan indexed four calls and the next added none. The retry cost 1.96 fuel out of 3.92. Source ab87c86 reported the December 13 basis. Compared the commands in the HTML, Markdown, and feeds. Replayed the sync, status, fuel, and approval examples with fresh stores. The approval example uses its own TRAIL_DB and no provider transcript. The FAQ selects an exchange ID from list and reads fuel --exchange for that same turn. Verified the pricing count, default window, and dated examples against the release sources. Verified show with the indexed file outside standard roots and the missing, copied, and mismatched source controls. Replayed the approval fixture using the CLI at b9fcb28. Both reading formats preserved the wait counts.",
-    "fingerprint": "17d9a338c40300c28df2e135e0394b9e41cb422235f644d8e90b859591fb38b3"
+    "evidence": "In separate temporary indexes the signed 0.7.28 bundle and standalone Trail 0.6.7 reported the December 6 basis. The retry transcript produced four calls on first import and no additions on repeat. Checked 1.96 fuel for the retry out of 3.92 total. Replayed the date filters, payer options, monthly, forecast, baseline, and approval examples. Rebuilding preserved an earlier text import. The separate approval database uses no transcript.",
+    "fingerprint": "9d1013820199007b419d3cc5fc6b7362469e4f929d00b8b8ef2d4d6ff69955c2"
   },
   "trail.forecast": {
     "assessment": "supported",
@@ -1130,8 +1130,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the 0.7.27 signed release manifest and the bundled macOS Trail executable. It is byte-identical to the 0.6.7 standalone reader from a21248a. The Mac 0.14.33 installer selects CLI 0.7.27 and its Trail 0.6.7 companion. Trail 0.6.6 and 0.6.7 share parser revision 5 and the December 6 rate file (Git blob 73d9d16). Reused a synthetic index. Only source build ab87c86 priced both effort suffixes. Both the release and that source build print 0.6.7. The separate approval example runs under both CLI versions in isolated homes. Repeated the companion lookup without the executable, then restored the matching file. The Cargo example explains the missing companion. The 0.7.28 bundle also reported Trail 0.6.7 and matched the standalone executable byte for byte.",
-    "fingerprint": "c5bdd20e57c79a553ad2df309a650f88b07416c1ba19e13a578cf391cfd7bd0c"
+    "evidence": "Verified the 0.7.28 Ed25519 release manifest, SHA-256 digests for all four archives and the source commit b9fcb28. The Apple silicon bundle includes the same bytes as standalone Trail 0.6.7 and the 0.7.27 bundle. The Vapor for Mac 0.14.33 installer selects CLI 0.7.27 with --with-vapor. The readers report the December 6 rates. Replayed a local index and compared the parser revision with the earlier Trail 0.6.6.",
+    "fingerprint": "f1dd20c5b75348c30e7c8ff8cad94e4430b6cf87c9babb7ae05c6e5b80cecba6"
   },
   "trail.month": {
     "assessment": "supported",
@@ -1160,8 +1160,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Recomputed the public aggregates from 9506aaa. The $2,076 reading belongs to the $5,309 group. Ten Codex windows cover twelve subscription cycles. The 26,377 Antigravity calls span the wider capture. The two partial projections give $8,576.87 and $8,465.31. The six benchmark rows describe separate scenarios. Replayed the example in CLI 0.7.27, CLI 0.7.26, standalone Trail 0.6.7, and ab87c86. All priced base Neon at $0.0045. Only ab87c86 priced Neon-xhigh and Carbon-tiered-high at $0.0045 and $0.006. The other builds returned null. Verified the reset and missing-price cases, JSON, and feeds. Compared the published rows directly with benchmarks.json and the article. The wider capture cannot establish how many raw calls belong to the weekly windows.",
-    "fingerprint": "f43fba64f66c6ae39f0d4fee47347c6f16a18479755f4aeaba3cb81352087a79"
+    "evidence": "Compared the download with the first edition at 9506aaa. The $2,076 observation belongs to the $5,309 group. Ten Codex windows cover twelve subscription cycles. The 26,377 Antigravity calls span the wider capture. The projections give $8,576.87 and $8,465.31. Checked the six separate benchmark scenarios, interruptions and missing data. Vapor 0.7.26 through 0.7.28 and standalone Trail 0.6.7 priced base Neon at $0.0045 and left the two effort variants unpriced. Only ab87c86 with the December 13 table priced Neon-xhigh and Carbon-tiered-high at $0.0045 and $0.006.",
+    "fingerprint": "0a8f4060f57de5a6c6e01194ebce268e7100299a348064962efd3f20bd948b79"
   },
   "vocab.methods": {
     "assessment": "supported",

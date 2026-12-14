@@ -463,6 +463,13 @@ code:not(pre code) {
   overflow-wrap: break-word;
 }
 
+code .shell-option {
+  display: inline-block;
+  max-width: calc(100% - var(--shell-indent, 0px));
+  overflow-wrap: anywhere;
+  text-indent: 0;
+}
+
 a code:not(pre code) {
   color: inherit;
 }
@@ -850,7 +857,10 @@ a code:not(pre code) {
   }
 }
 
+/* Only indent a soft wrap. A newline starts the next command at the left edge. */
 .code-frame[data-code-resolved-lang="bash"] pre.shiki code {
+  --shell-indent: 2ch;
+  text-indent: var(--shell-indent) hanging each-line;
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

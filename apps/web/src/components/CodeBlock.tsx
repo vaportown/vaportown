@@ -53,7 +53,7 @@ export function CodeBlock({
   // On the render that changes a command, show the new text immediately.
   // A highlighter can resolve after the options change.
   const source = useMemo(() => ({
-    text: trimmed, lang, fallback: escapeFallbackHtml(trimmed),
+    text: trimmed, lang, fallback: escapeFallbackHtml(trimmed, lang),
   }), [trimmed, lang]);
   const [highlight, setHighlight] = useState<{
     source: typeof source;

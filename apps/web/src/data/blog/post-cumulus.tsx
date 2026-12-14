@@ -103,6 +103,8 @@ ${RELEASE_EXAMPLE["cumulus.json"]}
     // claim[tools.cumulus.cases]
     body: `Renaming “Install” to “Get the CLI” can wait for a copy review. Adding “for Arm only” to the download step changes who can follow the guide.
 
+You can [preview an x86-64 restriction](/cumulus#preview-edit) on the same download step. Cumulus shows which claim the edit would reopen and leaves the file untouched.
+
 The last file, \`cumulus.tests.json\`, tests both sides of the connection. Each pair has one change that should trigger review and one that should pass without it.
 
 | File | Ask for review | Leave it alone |

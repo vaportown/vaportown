@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { HighlighterCore, LanguageRegistration } from "shiki/core";
+import { shellOptions, wrapShellOptions } from "./shell-options";
 
 export const PLAIN_TEXT_LANGS: ReadonlySet<string> = new Set([
   "",
@@ -180,13 +181,19 @@ function escapeHtml(raw: string): string {
 }
 
 /**
- * Synchronous zero-cost fallback HTML rendered immediately while the Shiki
- * grammar chunk loads asynchronously on demand.
+ * Render escaped text while the Shiki grammar loads, or without scripts.
  */
-export function escapeFallbackHtml(code: string): string {
+export function escapeFallbackHtml(code: string, rawLang?: string): string {
+  const shell = normalizeLang(rawLang) === "bash";
   const lines = code.replace(/\n$/, "").split("\n");
   const inner = lines
-    .map((line) => `<span class="line">${escapeHtml(line)}</span>`)
+    .map((line) => {
+      const escaped = escapeHtml(line);
+      const body = shell
+        ? wrapShellOptions(escaped, option => `<span class="shell-option">${option}</span>`).join("")
+        : escaped;
+      return `<span class="line">${body}</span>`;
+    })
     .join("\n");
   return `<pre class="shiki vesper" style="background-color:#101010;color:#FFF" tabindex="0"><code>${inner}</code></pre>`;
 }
@@ -207,5 +214,8 @@ export async function highlightToHtmlAsync(
   return highlighter.codeToHtml(trimmed, {
     lang,
     theme: "vesper",
+    decorations: lang === "bash" ? shellOptions(trimmed).map(range => ({
+      ...range, properties: { class: "shell-option" },
+    })) : [],
   });
 }

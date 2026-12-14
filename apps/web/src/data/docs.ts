@@ -448,12 +448,19 @@ ${CLI_SETUP.import.code} &&
           `**Approval history.** Vapor’s daemon can write approval records to the same database [independently of sync](${CLI_SOURCE}/crates/vapord/src/approvals.rs#L246-L276). Even if you never asked Trail to save prompts, \`vapor trail approvals\` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.`,
           "**Timing.** To check a delay, use the read-only command below. Replace `SESSION_ID` with the Vapor session ID, available inside the session as `VAPOR_SESSION_ID`. The report leaves out those four text fields. It reads up to 4,096 approval records for that session and returns an error above the limit.",
           "A missing record can mean the write failed. A missing end time leaves the wait open. [Try the example with an answer, a withdrawal, and an open request](/blog/agent-tracing-tools#approval-wait).",
+          "**Review time.** Was the delay in automated review? If local measurements were on when the session started, run the second command on the host. In `development.current.approvals`, check the sample counts. In [Vapor 0.7.28](https://github.com/vaportown/vapor/blob/v0.7.28/docs/health.md#find-a-slow-approval), `judge_ms` measures the reviewer’s time, including fallback attempts. Vapor 0.7.27 gives the overall `review_ms` without a separate time for the reviewer.",
+          "**Time to answer.** `person_ms` measures the wait after handoff for requests you answered. A withdrawn request has its own clock in Vapor 0.7.28. [Compare two sessions with the same wait in Trail](/blog/agent-tracing-tools#approval-health).",
         ].join("\n\n"),
         codeBlocks: [
           {
             title: "Read approval timings for one session",
             lang: "bash",
             code: "vapor trail session-waits --session SESSION_ID",
+          },
+          {
+            title: "Check the health report for that session",
+            lang: "bash",
+            code: "vapor health --session SESSION_ID --json",
           },
         ],
       },
@@ -570,7 +577,8 @@ ${CLI_SETUP.import.code} &&
           "Rex keeps terminal panes on a host so you can reconnect to a running session. Use it for managed dispatch. To start a session in your current shell, run `vapor claude` or `vapor codex` directly.",
           "On a Mac, [Rex requires macOS 15 or later](https://www.superlogical.com/rex/docs/installation). On Linux, [install the server](https://www.superlogical.com/rex/docs/linux/installation) on the host that runs the client. Use the same OS user for Rex and Vapor.",
           "Run `rex version` to check the binary. Use `rex server status --autostart=false` to look for a server address without starting one. If the server has stopped, run `rex server start` and check again.",
-          "In the Vapor report, check the Rex path and read the service results. You can dispatch from a shell outside Rex. `Inside Rex: no` describes that shell.",
+          "If your shell can’t find `rex`, run `vapor rex status` and read `Rex binary`. On a Mac, Vapor looks for an executable on its `PATH` and then checks the helper in Rex.app. The daemon can have a different `PATH` from your shell.",
+          "`Inside Rex: no` describes the shell where you ran the check. You can dispatch from that shell. To see whether the server answers, run `vapor doctor`. It asks Rex to list sessions with autostart disabled.",
         ],
         codeBlocks: [
           { title: "Check the Rex server", lang: "bash", code: "rex version\nrex server status --autostart=false" },

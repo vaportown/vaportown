@@ -579,7 +579,7 @@ try {
     const bundle = notice.getByRole("link", { name: "Download the vendor example (ZIP)" });
     assert.equal(await bundle.getAttribute("href"), "/examples/vendor-notice.zip");
     assert.ok(await bundle.evaluate((el) => el.getBoundingClientRect().height >= 44));
-    const plan = notice.locator("details").filter({ hasText: "Plan a review before the guides build" });
+    const plan = notice.locator("details").filter({ hasText: "Find affected claims with the registry alone" });
     await plan.locator("summary").click();
     await plan.locator("pre").waitFor();
     assert.match(await plan.innerText(), /passages=unscanned/);

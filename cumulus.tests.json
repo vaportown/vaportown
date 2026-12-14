@@ -11810,7 +11810,7 @@
     },
     "notice.preview.heading": {
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "Plan a review before the guides build",
+      "before": "Find affected claims with the registry alone",
       "after": "See the current passages",
       "expect": [
         "tools.cumulus.references"
@@ -13879,7 +13879,8 @@
       "before": "example folder with Cumulus 0.10",
       "after": "example folder with Cumulus 0.9",
       "expect": [
-        "tools.cumulus.probe"
+        "tools.cumulus.probe",
+        "tools.cumulus.replay"
       ],
       "kind": "document"
     },
@@ -15990,6 +15991,269 @@
       ],
       "repository": "mac",
       "expectBroken": []
+    },
+    "weekly.bundle-current": {
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "https://github.com/vaportown/vapor/releases/tag/v0.7.28",
+      "after": "https://github.com/vaportown/vapor/releases/tag/v0.7.25",
+      "expect": [
+        "trail.weekly-study"
+      ],
+      "expectBroken": [
+        "trail.weekly-study"
+      ]
+    },
+    "trail.await-answer": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap/health.rs",
+      "before": ".filter(|_| state == ApprovalState::Answered)",
+      "after": ".filter(|_| state != ApprovalState::Reviewing)",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trail.withdrawal-clock": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap/health.rs",
+      "before": "(state == ApprovalState::Withdrawn).then_some(now),",
+      "after": "(state == ApprovalState::Answered).then_some(now),",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trail.withdrawal-total": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/local_health/report.rs",
+      "before": "a.withdrawn_ms = Distribution::summarize(series.withdrawn_ms);",
+      "after": "a.withdrawn_ms = Distribution::summarize(series.person);",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "trail.approvals"
+      ]
+    },
+    "dispatch.rex-cli": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/rex.rs",
+      "before": "if is_executable_file(fallback_app_binary) {",
+      "after": "if false {",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "dispatch.rex-daemon": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/rex_client.rs",
+      "before": "candidates.push(PathBuf::from(MACOS_REX_APP_BINARY));",
+      "after": "candidates.insert(0, PathBuf::from(MACOS_REX_APP_BINARY));",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "dispatch.rex-server": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/doctor.rs",
+      "before": "\"--autostart=false\",",
+      "after": "\"--autostart=true\",",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "trail.answer-clock": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "At 203 the automated reviewer escalates the decision to a person.",
+      "after": "At 202 the automated reviewer escalates the decision to a person.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "control.answer-clock": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "How long did the agent wait for approval?",
+      "after": "How long did approval take?",
+      "expect": []
+    },
+    "weekly.release-measurement": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "Count it as unpriced.",
+      "after": "Count it as free.",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "control.release-measurement": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "Check the rate date when a model goes unpriced",
+      "after": "Why was a model left unpriced?",
+      "expect": []
+    },
+    "trail.report-limit": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "It reads up to 4,096 approval records for that session",
+      "after": "It reads up to 8,192 approval records for that session",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "control.report-limit": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "What does Vapor Trail save on this machine?",
+      "after": "What does Vapor Trail keep locally?",
+      "expect": []
+    },
+    "rex.shell-status": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "`Inside Rex: no` describes the shell where you ran the check.",
+      "after": "`Inside Rex: no` means the server is off.",
+      "expect": [
+        "cli.commands",
+        "cli.dispatch",
+        "cli.doctor"
+      ]
+    },
+    "control.shell-status": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "heading: \"Vapor and Rex\"",
+      "after": "heading: \"Check Vapor and Rex\"",
+      "expect": []
+    },
+    "rex.path-order": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Vapor looks for an executable on its `PATH` and then checks the helper in Rex.app.",
+      "after": "Vapor checks the helper in Rex.app before `PATH`.",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "approval.wait-count": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "had zero samples.",
+      "after": "had one sample.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "approval.health-visibility": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "That command clears the local measurements.",
+      "after": "That command keeps the local measurements.",
+      "expect": [
+        "cli.switch-report",
+        "trail.approvals"
+      ]
+    },
+    "approval.judge-attribution": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "measures the reviewer’s time, including fallback attempts.",
+      "after": "measures the time you took to reply.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "control.approval-preview": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "A retry inside one exchange takes more care.",
+      "after": "Look closer at retries in one exchange.",
+      "expect": []
+    },
+    "cumulus.registry-location": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Both claims show passages=unscanned",
+      "after": "Both claims show passages=0",
+      "expect": [
+        "tools.cumulus.references"
+      ]
+    },
+    "control.notice-purpose": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Compare the saved list with the release page.",
+      "after": "Compare the saved release targets with the vendor’s page.",
+      "expect": []
+    },
+    "cumulus.preview-effect": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "leaves the file untouched.",
+      "after": "writes the change to disk.",
+      "expect": [
+        "tools.cumulus.probe",
+        "tools.cumulus.replay"
+      ]
+    },
+    "cumulus.preview-reference": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-cumulus.tsx",
+      "before": "/cumulus#preview-edit",
+      "after": "/cumulus#missing-preview",
+      "expect": [
+        "tools.cumulus.probe"
+      ]
+    },
+    "control.drift-edit": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-cumulus.tsx",
+      "before": "Test the setting and the sentences",
+      "after": "Test both kinds of change",
+      "expect": []
+    },
+    "approval.bundled-time": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "All three CLI releases returned 12.",
+      "after": "All three CLI releases returned 15.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "approval.measurement": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "The health report measures prompts as they happen.",
+      "after": "The health report also reads historical records.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "approval.withdrawal": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A withdrawn request has its own clock in Vapor 0.7.28.",
+      "after": "A withdrawal counts toward the time to answer.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "approval.command": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Read approval timings for one session",
+      "after": "Read all historical records",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "control.audit-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "What can an AI agent audit trail prove?",
+      "after": "Can the record prove what changed?",
+      "expect": []
     }
   }
 }

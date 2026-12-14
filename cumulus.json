@@ -296,7 +296,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "function samples(html) {",
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
             "end": "assert.equal(readFileSync(join(dir, \"cumulus.reviews.json\"), \"utf8\"), next);"
           }
         }
@@ -356,7 +356,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "function samples(html) {",
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
             "end": "assert.equal(readFileSync(join(dir, \"cumulus.reviews.json\"), \"utf8\"), next);"
           }
         },
@@ -2349,8 +2349,8 @@
       "maxAgeDays": 180
     },
     "trail.approvals": {
-      "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown.",
-      "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release. Compare the local fields with the daemon’s usage event types and properties.",
+      "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown. The local health report counts time after handoff in person_ms for answered requests. Withdrawals use a separate clock starting at recognition.",
+      "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release. Compare the local fields with the daemon’s usage event types and properties. On a disposable host, check capture before and after enabling it. Compare an answered menu with one the client withdrew. Filter by session, check both sample counts against Trail, and disable capture in the test home.",
       "sources": [
         {
           "path": "apps/web/public/examples/approval-wait.json"
@@ -2488,6 +2488,39 @@
             "end": "r.decided_at.map(|d| d as i64),"
           },
           "repository": "trail"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap/health.rs",
+          "range": {
+            "start": "fn timing(&self, state: ApprovalState, now: Instant) -> Option<ReviewTiming> {",
+            "end": "person_ms,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "range": {
+            "start": "a.withdrawn_ms = Distribution::summarize(series.withdrawn_ms);",
+            "end": "a.person_ms = Distribution::summarize(series.person);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "docs/health.md",
+          "range": {
+            "start": "## Find a slow approval",
+            "end": "## Compare builds"
+          },
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.28/docs/health.md#find-a-slow-approval"
+        },
+        {
+          "repository": "vapor",
+          "path": "docs/health.md",
+          "range": {
+            "start": "## Capture an example",
+            "end": "## Read the evidence"
+          }
         }
       ],
       "terms": [
@@ -2497,7 +2530,10 @@
         "person_wait_seconds_observed",
         "record-approvals",
         "approval records",
-        "command summary"
+        "command summary",
+        "withdrawn_ms",
+        "person_ms",
+        "judge_ms"
       ],
       "mentions": [
         "trail session-waits",
@@ -2524,7 +2560,25 @@
         "4,096 approval records",
         "A missing record can mean the write failed",
         "crates/vapord/src/approvals.rs#L246-L276",
-        "independently of sync"
+        "independently of sync",
+        "person_ms",
+        "withdrawn_ms",
+        "judge_ms",
+        "Why can Trail show a wait",
+        "The client withdrew the second",
+        "Local measurements are off by default",
+        "Save the figures you need",
+        "We turned off automatic approval",
+        "Was the delay in automated review?",
+        "That clock starts when Vapor recognizes",
+        "Importing the sample writes to Trail",
+        "development.current.approvals",
+        "shows what ended each wait",
+        "All three CLI releases returned 12",
+        "vapor health --session SESSION_ID --json",
+        "Check the health report for that session",
+        "The checkout sample ends with",
+        "A client can withdraw a prompt"
       ],
       "maxAgeDays": 90
     },
@@ -4011,7 +4065,7 @@
       "maxAgeDays": 180
     },
     "cli.dispatch": {
-      "statement": "vapor rex status checks Rex. vapor dispatch accepts a prompt, project, directory, and provider. An explicit provider takes precedence over a matching placement rule or route_dispatch plugin.",
+      "statement": "vapor rex status reports the shell context and binary. The default lookup checks PATH before Rex.app. The doctor probe requests the session list with autostart disabled. vapor dispatch accepts a prompt, project, directory, and provider. An explicit provider takes precedence over a matching placement rule or route_dispatch plugin.",
       "sources": [
         {
           "repository": "vapor",
@@ -4086,6 +4140,38 @@
             "start": "if req.provider.is_some() && mission.is_none() {",
             "end": "if let Some((run, work_class, _)) = mission {"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/rex.rs",
+          "range": {
+            "start": "pub fn find_rex_binary() -> Option<PathBuf> {",
+            "end": "/// Opens `url` using `rex open <url>` when running inside Rex."
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/rex.rs",
+          "range": {
+            "start": "pub fn format_rex_status_summary(rex_env: &RexEnv, binary: Option<&Path>) -> String {",
+            "end": "\"Rex binary:  {}\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/rex_client.rs",
+          "range": {
+            "start": "pub fn rex_binary_candidates(path_var: Option<&std::ffi::OsStr>) -> Vec<PathBuf> {",
+            "end": "pub(crate) fn is_executable_file(path: &Path) -> bool {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/doctor.rs",
+          "range": {
+            "start": "async fn probe_rex() -> RexReport {",
+            "end": "let output = match tokio::time::timeout(REX_CMD_TIMEOUT, cmd.output()).await {"
+          }
         }
       ],
       "mentions": [
@@ -4100,9 +4186,10 @@
         "REX_DISPATCH}",
         "A launch receipt lets",
         "original host, ID, options",
-        "the rule can choose the window"
+        "the rule can choose the window",
+        "describes the shell where you ran"
       ],
-      "review": "Compare an explicit and omitted --provider with a conflicting project rule and plugin in the local daemon fixtures. Check the provider at launch as well as the rule result. Read the routing preview and Rex guide together.",
+      "review": "Compare an explicit and omitted --provider with a conflicting project rule and plugin in the local daemon fixtures. Check the provider at launch as well as the rule result. Read the routing preview and Rex guide together. Compare the CLI and daemon search order. Run status with and without an executable on PATH. Substitute a failing server and verify the arguments and warning from doctor.",
       "maxAgeDays": 180
     },
     "cli.worktrees": {
@@ -14446,7 +14533,7 @@
         "Trace the dependency",
         "From the vendor-notice folder",
         "See how the claims connect",
-        "Plan a review before the guides build",
+        "Find affected claims with the registry alone",
         "Copy cumulus.json into an empty folder",
         "With only cumulus.json",
         "The install guide can point readers to a Linux build.",
@@ -14900,6 +14987,11 @@
             "start": "\"| Plan | Model | Monthly fee in study | Estimated monthly API value |\",",
             "end": "(p) => `| ${p.plan} | ${p.model} | $${p.fee} | $${p.api.toLocaleString(\"en-US\")} |`,"
           }
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.28",
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.28"
         }
       ],
       "mentions": [
@@ -15234,7 +15326,8 @@
         "--after '# Download'",
         "--before 'Download the Linux build.'",
         "--before '# Install'",
-        "Review this claim"
+        "Review this claim",
+        "preview an x86-64 restriction"
       ],
       "terms": [
         "cumulus probe",

@@ -96,6 +96,8 @@ Open the built page at phone, tablet, and desktop sizes. Check the width of the 
 
 Run the [reading journeys](../engineering/journeys.md#buildlog-articles-and-tools) and inspect the captures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
 
+Copy a command from the narrowest view and compare it with the one you ran. A wrapped line can look like a second command. Keep both hyphens with the option name. Use a shell code block for commands the reader will run.
+
 Apply the same test to any instruction that depends on what someone sees. Open a control, start playback, or trigger the error before resizing. Rotate the phone with the control open. Check what the panel covers and whether the reader can reach the next action.
 
 ## Review the complete reading path
@@ -106,4 +108,5 @@ Apply the same test to any instruction that depends on what someone sees. Open a
 - Download the Markdown and open it outside the site. Follow a link to a section and one to a file. Check the same links after copying the guide and in the full reference. Use absolute addresses in exported text. Leave example commands and sample Markdown intact. Check that each destination has the same heading before and after JavaScript loads.
 - Regenerate link previews with `node --import tsx scripts/export-og-cards.mjs`. That command skips the cards listed in `BESPOKE_REMOTION_CARDS`. For those, edit the [preview sources](https://github.com/vaportown/vapor-content/blob/main/scripts/render-og.mjs), render and inspect the stills, then render the clips. Copy both formats to `apps/web/public/og/`. Check the headline, alt text, displayed path, reading time, and any claim visible after the animation starts.
 - Run the [Cumulus and published passage checks](../engineering/content-review.md). Connect recurring claims to their sources and specify what a reviewer must compare. Record the independent reviewer and the scope of the review accurately.
+- When adding a phrase to a claim, look for a shorter phrase that already catches the same line. After combining entries, compare the matched passages for that claim in source, HTML, and Markdown. A matching total can hide a lost paragraph.
 - After enough data accumulates, compare two complete 28-day periods for each intended query and URL. Check whether people reach the example, guide, or tool. Investigate overlap before adding another page.
