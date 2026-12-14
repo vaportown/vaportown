@@ -10,6 +10,7 @@ export interface BuildlogRepo {
   readonly id: string;
   readonly color: string;
   readonly github: string;
+  readonly sinceSha?: string | undefined;
 }
 
 export interface BuildlogCommit {
@@ -205,6 +206,18 @@ export interface BuildlogOperatorStats {
   readonly avgSessionMinutes: number | null;
 }
 
+export interface BuildlogTrailHourBucket {
+  readonly hourMs: number;
+  readonly calls: number;
+  readonly workerCalls: number;
+  readonly pricedCalls: number;
+  readonly microfuel: number | null;
+  readonly tokenRecords: number;
+  readonly inputTokens: number;
+  readonly cachedInputTokens: number;
+  readonly outputTokens: number;
+}
+
 export interface BuildlogTrailReceipt {
   readonly promptId: string;
   readonly workerCalls: number;
@@ -218,12 +231,13 @@ export interface BuildlogTrailReceipt {
   readonly inputTokens: number;
   readonly timedTools: number;
   readonly toolCalls: number;
+  readonly hours?: readonly BuildlogTrailHourBucket[] | undefined;
 }
 
 export interface BuildlogTrailCapture {
   readonly receipts: readonly BuildlogTrailReceipt[];
   readonly basis: string;
-  readonly schema: "vapor-trail.buildlog.scoped.v1";
+  readonly schema: "vapor-trail.buildlog.scoped.v1" | "vapor-trail.buildlog.scoped.v2";
   readonly eventsSha256: string;
 }
 

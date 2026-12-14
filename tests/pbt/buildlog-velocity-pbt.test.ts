@@ -200,6 +200,47 @@ describe("buildlog velocity conservation properties", () => {
     assert.equal(model.totals.trailFuelDollars, 0.01);
   });
 
+  it("credits scoped.v2 hourly buckets across midnight to the actual call day and hour while conserving totals", () => {
+    const ev = promptAt("late", "2026-12-13T02:30:00Z"); // 2026-12-12 22:30 -04:00
+    const hPrev = Date.parse("2026-12-13T02:00:00Z"); // 2026-12-12 22:00 -04:00
+    const hNext = Date.parse("2026-12-13T05:00:00Z"); // 2026-12-13 01:00 -04:00
+    const receipt: BuildlogTrailReceipt = {
+      promptId: "late",
+      calls: 5,
+      workerCalls: 2,
+      pricedCalls: 5,
+      microfuel: 300_000_000,
+      toolCalls: 4,
+      timedTools: 4,
+      toolMs: 1200,
+      tokenRecords: 5,
+      inputTokens: 1_000_000,
+      cachedInputTokens: 800_000,
+      outputTokens: 50_000,
+      hours: [
+        { hourMs: hPrev, calls: 2, workerCalls: 0, pricedCalls: 2, microfuel: 100_000_000, tokenRecords: 2, inputTokens: 300_000, cachedInputTokens: 200_000, outputTokens: 10_000 },
+        { hourMs: hNext, calls: 3, workerCalls: 2, pricedCalls: 3, microfuel: 200_000_000, tokenRecords: 3, inputTokens: 700_000, cachedInputTokens: 600_000, outputTokens: 40_000 },
+      ],
+    };
+    const dataset = makeDataset([], [ev], [receipt]);
+    const model = buildBuildlogVelocityModel(dataset, { tzOffsetMinutes: -240 });
+    assert.deepEqual(model.dates, ["2026-12-12", "2026-12-13"]);
+    assert.equal(model.daily[0]!.prompts, 1);
+    assert.equal(model.daily[1]!.prompts, 0);
+    assert.equal(model.daily[0]!.trailTokens, 310_000);
+    assert.equal(model.daily[1]!.trailTokens, 740_000);
+    assert.equal(model.daily[0]!.trailFuelDollars, 1);
+    assert.equal(model.daily[1]!.trailFuelDollars, 2);
+    assert.equal(model.daily[1]!.activeHours, 1);
+    assert.equal(model.days[1]!.hours[1]!.trailTokens, 740_000);
+    assert.equal(model.totals.trailTokens, 1_050_000);
+    assert.equal(model.totals.trailFuelDollars, 3);
+
+    const filtered = buildBuildlogVelocityModel(dataset, { tzOffsetMinutes: -240, repo: "vapor" });
+    assert.equal(filtered.daily[1]!.activeHours, 0);
+    assert.equal(filtered.daily[1]!.busiestHour, null);
+  });
+
   it("conserves commits, lines, files, prompts, and Trail tokens across daily, project, filtered, and 24-hour slices", () => {
     const baseMs = Date.parse("2026-12-04T04:00:00Z"); // 2026-12-04 00:00 -04:00
     const commitArb = fc.record({

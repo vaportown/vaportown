@@ -163,3 +163,65 @@ it("reprojects changed cutoffs and restores previously admitted legacy and globa
     assert.equal(statSync(privatePath).mode & 0o777, 0o600);
   } finally { rmSync(fixture, { recursive: true, force: true }); }
 });
+
+it("admits workspace-matched and manual Antigravity sessions with initialScope while excluding subagents and mixed workspaces", async () => {
+  const { DatabaseSync } = (await import("node:module")).createRequire(import.meta.url)("node:sqlite");
+  const fixture = mkdtempSync(join(tmpdir(), "vapor-buildlog-agy-scope-"));
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const brain = join(fixture, "brain");
+  const vaporWorkspace = join(fixture, "vapor");
+  const otherWorkspace = join(fixture, "unrelated-repo");
+  const primerWorkspace = join(fixture, ".local/state/vapor/primer/abc123");
+  const publicPath = join(fixture, "buildlog/prompts.cache.json");
+  const privatePath = join(fixture, "buildlog/.transcripts.local.json");
+  const wsId = "111111aa-0000-4000-8000-000000000001";
+  const subId = "222222bb-0000-4000-8000-000000000002";
+  const mixedId = "333333cc-0000-4000-8000-000000000003";
+  const manualId = "444444dd-0000-4000-8000-000000000004";
+  const writeJson = (path: string, value: unknown) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(value)); };
+  const writeRows = (path: string, rows: unknown[]) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, rows.map(r => JSON.stringify(r)).join("\n")); };
+  const agyTurn = (text: string, iso = "2026-12-13T15:00:00Z") => ({
+    source: "USER_EXPLICIT", type: "USER_INPUT", step_index: 0, created_at: iso, content: `<USER_REQUEST>${text}</USER_REQUEST>`,
+  });
+  try {
+    writeJson(join(fixture, "package.json"), { type: "module" });
+    copyBuildlogCli(root, fixture);
+    writeJson(join(fixture, "buildlog/repos.json"), { repos: [{ id: "vapor", github: "vaportown/vapor", branch: "main" }] });
+    writeJson(join(fixture, "buildlog/commits.cache.json"), { updatedAt: "2026-12-13T18:00:00Z", commits: [] });
+    mkdirSync(vaporWorkspace, { recursive: true });
+    mkdirSync(otherWorkspace, { recursive: true });
+    mkdirSync(primerWorkspace, { recursive: true });
+    execFileSync("git", ["init", "--quiet", "--initial-branch=main", vaporWorkspace]);
+    execFileSync("git", ["-C", vaporWorkspace, "remote", "add", "origin", "https://github.com/vaportown/vapor.git"]);
+    execFileSync("git", ["init", "--quiet", "--initial-branch=main", otherWorkspace]);
+    execFileSync("git", ["-C", otherWorkspace, "remote", "add", "origin", "https://github.com/example/other.git"]);
+
+    const db = new DatabaseSync(join(fixture, "conversation_summaries.db"));
+    db.exec("CREATE TABLE conversation_summaries (conversation_id TEXT PRIMARY KEY, workspace_uris TEXT, parent_conversation_id TEXT)");
+    const ins = db.prepare("INSERT INTO conversation_summaries VALUES (?, ?, ?)");
+    ins.run(wsId, JSON.stringify([`file://${vaporWorkspace}`, `file://${primerWorkspace}`]), null);
+    ins.run(subId, JSON.stringify([`file://${vaporWorkspace}`]), wsId);
+    ins.run(mixedId, JSON.stringify([`file://${vaporWorkspace}`, `file://${otherWorkspace}`]), null);
+    db.close();
+
+    writeRows(join(brain, wsId, ".system_generated/logs/transcript.jsonl"), [agyTurn("investigate the fuel numbers private-agy-marker")]);
+    writeRows(join(brain, subId, ".system_generated/logs/transcript.jsonl"), [agyTurn("vapor subagent private-agy-marker", "2026-12-13T15:05:00Z")]);
+    writeRows(join(brain, mixedId, ".system_generated/logs/transcript.jsonl"), [agyTurn("fix the tests private-agy-marker", "2026-12-13T15:10:00Z")]);
+    writeRows(join(brain, manualId, ".system_generated/logs/transcript.jsonl"), [agyTurn("ship all of the above private-agy-marker", "2026-12-13T15:15:00Z")]);
+
+    const sync = (extra: string[] = []) => execFileSync(process.execPath, [
+      "--import", import.meta.resolve("tsx"), join(fixture, "scripts/buildlog.mjs"),
+      "sync-prompts", "--brain-dir", brain, "--codex-dir", join(fixture, "empty-codex"), "--claude-dir", join(fixture, "empty-claude"), ...extra,
+    ], { encoding: "utf8" });
+
+    sync();
+    let projection = JSON.parse(readFileSync(publicPath, "utf8"));
+    assert.deepEqual(projection.events.map((e: { sessionKey: string }) => e.sessionKey), ["111111"]);
+
+    sync(["--admit-antigravity", manualId]);
+    projection = JSON.parse(readFileSync(publicPath, "utf8"));
+    assert.deepEqual(projection.events.map((e: { sessionKey: string }) => e.sessionKey), ["111111", "444444"]);
+    assert.doesNotMatch(readFileSync(publicPath, "utf8"), /private-agy-marker|111111aa|444444dd|\/private\/|\/Users\//);
+    assert.doesNotMatch(readFileSync(privatePath, "utf8"), /private-agy-marker|111111aa|444444dd/);
+  } finally { rmSync(fixture, { recursive: true, force: true }); }
+});

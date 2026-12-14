@@ -3,7 +3,7 @@
 
 /** Frozen parent-token ledger. This command never refreshes prompt capture. */
 import { createHash } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
 import { inspectBuildlogProviderTranscript } from "../packages/domain/src/buildlog-providers.ts";
@@ -41,6 +41,24 @@ function profiles(family, child) {
   const root = resolve(homedir(), ".local/state/diocles", family);
   return existsSync(root) ? readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && /^[a-f0-9]{64}$/.test(entry.name))
     .map(entry => resolve(root, entry.name, child)).filter(path => existsSync(path)) : [];
+}
+function vaporProfiles(provider, children) {
+  let cur = homedir();
+  for (const part of [".config", "vapor", "profiles", provider]) {
+    cur = resolve(cur, part);
+    try { if (!lstatSync(cur).isDirectory()) return []; } catch { return []; }
+  }
+  const out = [];
+  for (const name of readdirSync(cur).sort()) {
+    if (name.startsWith(".")) continue;
+    const profile = resolve(cur, name);
+    try { if (!lstatSync(profile).isDirectory()) continue; } catch { continue; }
+    for (const child of children) {
+      const candidate = resolve(profile, child);
+      try { if (lstatSync(candidate).isDirectory()) out.push(candidate); } catch {}
+    }
+  }
+  return out;
 }
 function files(root) {
   if (!existsSync(root)) return [];
@@ -94,10 +112,19 @@ export function syncBuildlogTokens(root, args) {
   const brain = option(args, "--brain-dir") ?? process.env.AGY_BRAIN_DIR;
   const explicit = Boolean(brain || option(args, "--codex-dir") || option(args, "--claude-dir"));
   const brainRoot = resolve(brain ?? resolve(homedir(), ".gemini/antigravity-cli/brain"));
-  const codexRoots = option(args, "--codex-dir") ? [resolve(option(args, "--codex-dir"))] : explicit ? [] :
-    [resolve(homedir(), ".codex/sessions"), ...profiles("codex-profiles", "home/sessions"), ...profiles("codex-personal", "home/sessions")];
-  const claudeRoots = option(args, "--claude-dir") ? [resolve(option(args, "--claude-dir"))] : explicit ? [] :
-    [resolve(homedir(), ".claude/projects"), ...profiles("claude-profiles", "config/projects"), ...profiles("claude-personal", "config/projects")];
+  const codexRoots = option(args, "--codex-dir") ? [resolve(option(args, "--codex-dir"))] : explicit ? [] : [
+    resolve(homedir(), ".codex/sessions"),
+    resolve(homedir(), ".codex/archived_sessions"),
+    ...vaporProfiles("codex", ["sessions", "archived_sessions"]),
+    ...profiles("codex-profiles", "home/sessions"),
+    ...profiles("codex-personal", "home/sessions"),
+  ];
+  const claudeRoots = option(args, "--claude-dir") ? [resolve(option(args, "--claude-dir"))] : explicit ? [] : [
+    resolve(homedir(), ".claude/projects"),
+    ...vaporProfiles("claude", ["projects"]),
+    ...profiles("claude-profiles", "config/projects"),
+    ...profiles("claude-personal", "config/projects"),
+  ];
   const sources = new Map(), codexWorkers = new Map(), claudeWorkersByParent = new Map();
   for (const path of new Set(claudeRoots.flatMap(agentFiles))) {
     const meta = sidechainMeta(path);

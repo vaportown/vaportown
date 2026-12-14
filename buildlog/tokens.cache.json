@@ -1,63 +1,63 @@
 {
   "schemaVersion": 2,
   "scope": "captured-parent-turns",
-  "eventsSha256": "9104f267a043af5b999b9f200087b8727471e15b21a3b20c45af0bcc0d1e77e7",
+  "eventsSha256": "4393527f1a8ddce5afa4f8e1308942ec42a11d6a63e50733df5dc2d17185befb",
   "tokenUsage": [
     {
       "provider": "antigravity",
-      "inputTokens": 2730062783,
-      "cachedInputTokens": 2623141013,
-      "outputTokens": 10293172,
-      "coveredPrompts": 369,
-      "coveredSessions": 59,
-      "usageRecords": 11098
+      "inputTokens": 3365841437,
+      "cachedInputTokens": 3245319857,
+      "outputTokens": 12447618,
+      "coveredPrompts": 511,
+      "coveredSessions": 76,
+      "usageRecords": 13783
     },
     {
       "provider": "codex",
-      "inputTokens": 9812248311,
-      "cachedInputTokens": 9741747584,
-      "outputTokens": 18381011,
-      "coveredPrompts": 274,
-      "coveredSessions": 42,
-      "usageRecords": 63915
+      "inputTokens": 15727927587,
+      "cachedInputTokens": 15616779295,
+      "outputTokens": 28640378,
+      "coveredPrompts": 309,
+      "coveredSessions": 46,
+      "usageRecords": 104449
     },
     {
       "provider": "claude",
-      "inputTokens": 2223381239,
-      "cachedInputTokens": 2191398627,
-      "outputTokens": 9053018,
-      "coveredPrompts": 274,
-      "coveredSessions": 55,
-      "usageRecords": 10505
+      "inputTokens": 2210973224,
+      "cachedInputTokens": 2179298557,
+      "outputTokens": 8903120,
+      "coveredPrompts": 269,
+      "coveredSessions": 54,
+      "usageRecords": 10408
     }
   ],
   "workerTokenUsage": [
     {
       "provider": "antigravity",
-      "inputTokens": 523850098,
-      "cachedInputTokens": 488023281,
-      "outputTokens": 7305269,
-      "coveredSessions": 250,
-      "discoveredSessions": 251,
-      "usageRecords": 4896
+      "inputTokens": 1037838362,
+      "cachedInputTokens": 984692733,
+      "outputTokens": 10149474,
+      "coveredSessions": 313,
+      "discoveredSessions": 314,
+      "usageRecords": 7360
     },
     {
       "provider": "codex",
-      "inputTokens": 15342502034,
-      "cachedInputTokens": 15203542016,
-      "outputTokens": 30854234,
-      "coveredSessions": 268,
-      "discoveredSessions": 268,
-      "usageRecords": 99721
+      "inputTokens": 19959220550,
+      "cachedInputTokens": 19752793818,
+      "outputTokens": 40354856,
+      "coveredSessions": 412,
+      "discoveredSessions": 412,
+      "usageRecords": 130159
     },
     {
       "provider": "claude",
-      "inputTokens": 7581678255,
-      "cachedInputTokens": 7315309063,
-      "outputTokens": 38310918,
-      "coveredSessions": 493,
-      "discoveredSessions": 493,
-      "usageRecords": 42485
+      "inputTokens": 7496572996,
+      "cachedInputTokens": 7232975036,
+      "outputTokens": 37962629,
+      "coveredSessions": 483,
+      "discoveredSessions": 483,
+      "usageRecords": 41704
     }
   ]
 }

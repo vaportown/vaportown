@@ -50,6 +50,10 @@ describe("private transcript projection", () => {
 
   it("admits a new session only from its first explicit Vapor user request", () => {
     assert.equal(hasVaporBuildlogFirstRequest(raw(user("work on vapor.town"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("investigate buildlog fuel and vapor-trail"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("tighten cumulus and vapor-spec checks"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("audit rough.day news feed on vapor"))), false);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("Mission: m1 (vaportown-buildlog)\nOwner's instructions:\nRefresh buildlog"))), false);
     assert.equal(hasVaporBuildlogFirstRequest(raw(user("work on unrelated project"), model("vapor.town", 1))), false);
     assert.equal(hasVaporBuildlogFirstRequest(raw(model("vapor.town", 1))), false);
   });
@@ -161,6 +165,12 @@ describe("private transcript projection", () => {
   it("uses step identity to distinguish two prompts with the same timestamp", () => {
     const events = parse(user("work on vapor", 0, 0), user("keep going", 0, 1));
     assert.equal(new Set(events.map((e) => e.id)).size, 2);
+  });
+
+  it("excludes automated Mission prompts in linear time on adversarial inputs", () => {
+    assert.deepEqual(parse(user("Mission: vaportown-buildlog\nOwner's instructions:\nSync buildlog")), []);
+    const adversarial = "Mission: " + "!".repeat(50_000) + " vapor";
+    assert.equal(parse(user(adversarial)).length, 1);
   });
 });
 

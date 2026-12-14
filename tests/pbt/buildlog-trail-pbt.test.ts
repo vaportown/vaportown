@@ -57,4 +57,33 @@ describe("public Trail measurement boundary", () => {
       assert.equal(isBuildlogTrailCapture(value, events, "b".repeat(64)), false);
     }));
   });
+
+  it("validates scoped.v2 hourly bucket alignment and exact conservation against receipt totals", () => {
+    const events = [event("turn0")];
+    const h0 = 1_797_116_400_000;
+    const h1 = h0 + 3_600_000;
+    const validV2: BuildlogTrailCapture = {
+      schema: "vapor-trail.buildlog.scoped.v2",
+      basis: "models.dev/2026-12-13/standard-text-v1",
+      eventsSha256: digest,
+      receipts: [{
+        promptId: "turn0", calls: 3, workerCalls: 1, pricedCalls: 2, microfuel: 500,
+        toolCalls: 1, timedTools: 1, toolMs: 40, tokenRecords: 3, inputTokens: 300, cachedInputTokens: 100, outputTokens: 30,
+        hours: [
+          { hourMs: h0, calls: 1, workerCalls: 0, pricedCalls: 1, microfuel: 200, tokenRecords: 1, inputTokens: 100, cachedInputTokens: 40, outputTokens: 10 },
+          { hourMs: h1, calls: 2, workerCalls: 1, pricedCalls: 1, microfuel: 300, tokenRecords: 2, inputTokens: 200, cachedInputTokens: 60, outputTokens: 20 },
+        ],
+      }],
+    };
+    assert.equal(isBuildlogTrailCapture(validV2, events, digest), true);
+    const badAlignment = structuredClone(validV2);
+    (badAlignment.receipts[0]!.hours![0] as { hourMs: number }).hourMs = h0 + 60_000;
+    assert.equal(isBuildlogTrailCapture(badAlignment, events, digest), false);
+    const badOrder = structuredClone(validV2);
+    (badOrder.receipts[0] as { hours: unknown[] }).hours = [validV2.receipts[0]!.hours![1], validV2.receipts[0]!.hours![0]];
+    assert.equal(isBuildlogTrailCapture(badOrder, events, digest), false);
+    const badConservation = structuredClone(validV2);
+    (badConservation.receipts[0]!.hours![1] as { microfuel: number }).microfuel = 299;
+    assert.equal(isBuildlogTrailCapture(badConservation, events, digest), false);
+  });
 });

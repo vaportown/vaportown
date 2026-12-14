@@ -188,8 +188,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 seven tests distinguished watching, merge permission, and recall. The parser took the project and number from a URL. An omitted target uses the current branch. A new head discarded prior checks. Fallback required two matching complete sets.",
-    "fingerprint": "67bfd8f17cded28f18eff6d25bd374535b5136528472e50d397ed8bbd3a8a801"
+    "evidence": "At 2e781f6 seven tests distinguished watching, merge permission, and recall. The parser took the project and number from a URL. An omitted target uses the current branch. A new head discarded prior checks. Fallback required two matching complete sets. Checked the added Buildlog chapter summaries and PR citations for vapor land.",
+    "fingerprint": "2c6af39ba301e08d9df0a6b7a777aab417e5536589160fd425cf4cd15126f1ac"
   },
   "cli.license": {
     "assessment": "supported",
@@ -602,14 +602,14 @@
   "mac.power": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 3c7720f9, KeepAwakeController starts idle system protection on and display protection off. PoolView shows Keep unlocked under Keep awake. KeepAwakeTests passed for independent assertions, refusal, release, and application lifetime. The example applies to the Mac running Vapor.",
-    "fingerprint": "18500e4d3c7c0f904d2151343c01dee852188321405a9cd9509726d975f4166d"
+    "evidence": "At 3c7720f9, KeepAwakeController starts idle system protection on and display protection off. PoolView shows Keep unlocked under Keep awake. KeepAwakeTests passed for independent assertions, refusal, release, and application lifetime. The example applies to the Mac running Vapor. Verified the added Buildlog chapter citations for Keep awake and Keep unlocked in Mac 0.14.32.",
+    "fingerprint": "5a1203e50ad56944b938eb3d04066464b59135227b5842ecae61f62f45738154"
   },
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search.",
-    "fingerprint": "439eb038fe1e9d2268a5a11d61674560c1829a9f04518f57d9d8e943d3deaeb3"
+    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search. Verified the added Buildlog chapter citations for the Mac session grid composer and Recent prompts.",
+    "fingerprint": "31e0e4142595ec96d9e7216dcabb96581b3a0ea08f9dfff1219f812c2db5e08b"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -1286,8 +1286,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed vlint 0.9.4 asset matched both lockfile URLs, SHA-512 integrity, the journey guide’s SHA-256 starting b7bd40dd, and all 39 installed files. LICENSE and package.json at fe7540e0 agree on MIT. The manifest requires Node 22.18 or later and lists playwright-core 1.58 or later as an optional peer. The installed CLI printed 0.9.4 and help. The published receipt and delivery replay ran on Chromium 159.0.8154.6 with the project’s Playwright 1.65.1.",
-    "fingerprint": "12ec186303144b8ae34f9c4eb16c3807eea5cfbf34e50f7dad44a52796631fc1"
+    "evidence": "The signed vlint 0.9.4 asset matched both lockfile URLs, SHA-512 integrity, the journey guide’s SHA-256 starting b7bd40dd, and all 39 installed files. LICENSE and package.json at fe7540e0 agree on MIT. The manifest requires Node 22.18 or later and lists playwright-core 1.58 or later as an optional peer. The installed CLI printed 0.9.4 and help. The published receipt and delivery replay ran on Chromium 159.0.8154.6 with the project’s Playwright 1.65.1. Checked the added Buildlog chapter citations for vlint 0.9.x.",
+    "fingerprint": "5f0a393de3e8696fe4b49408f699ad39c5eb007ec981b61afee5bcb4002c3941"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -1358,8 +1358,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All four signed 0.7.33 archives include vapor-trail-0.6.7. The Apple silicon CLI printed vapor-trail 0.6.7 with an empty home and no active daemon. Compared the standalone Cargo instructions and the packaged command with the published steps.",
-    "fingerprint": "2da7c389f07d46e28ebf247fc6ab66e4e1b5cab23b8c3bdec595ef8b092444df"
+    "evidence": "All four signed 0.7.33 archives include vapor-trail-0.6.7. The Apple silicon CLI printed vapor-trail 0.6.7 with an empty home and no active daemon. Compared the standalone Cargo instructions and the packaged command with the published steps. Verified the added Buildlog chapter citations for Trail 0.6.8 and 0.6.9.",
+    "fingerprint": "597d9fc74c80cc8a4633d1df79cd875a1d37d5dd4d2fcd46709efb2d60cc4641"
   },
   "trail.month": {
     "assessment": "supported",

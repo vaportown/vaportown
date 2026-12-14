@@ -24,7 +24,8 @@
 import { admitBuildlogTrail, loadBuildlogTrail, resolveTrailCommand, syncBuildlogTrail, withTrailAdmissions, withTrailPublicationLock } from "./buildlog-trail.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +38,7 @@ import {
 } from "../packages/domain/src/buildlog.ts";
 import {
   BUILDLOG_TRANSCRIPT_PARSER_VERSION,
+  hasUnrelatedBuildlogFirstRequest,
   hasVaporBuildlogFirstRequest,
   mergeBuildlogPullRequests,
   parseBuildlogTranscript,
@@ -216,6 +218,8 @@ function cmdSync(args) {
     if (existingWatermark?.lastSeenSha && isAncestor(dir, existingWatermark.lastSeenSha, ref)) {
       range = `${existingWatermark.lastSeenSha}..${ref}`;
       mode = "incremental";
+    } else if (repo.sinceSha && isAncestor(dir, repo.sinceSha, ref)) {
+      range = `${repo.sinceSha}..${ref}`;
     }
 
     const raw = git(dir, [
@@ -337,6 +341,25 @@ function profileDirectories(family, child) {
     .filter(path => existsSync(path));
 }
 
+function vaporProfileDirectories(provider, children) {
+  let cur = homedir();
+  for (const part of [".config", "vapor", "profiles", provider]) {
+    cur = resolve(cur, part);
+    try { if (!lstatSync(cur).isDirectory()) return []; } catch { return []; }
+  }
+  const out = [];
+  for (const name of readdirSync(cur).sort()) {
+    if (name.startsWith(".")) continue;
+    const profile = resolve(cur, name);
+    try { if (!lstatSync(profile).isDirectory()) continue; } catch { continue; }
+    for (const child of children) {
+      const candidate = resolve(profile, child);
+      try { if (lstatSync(candidate).isDirectory()) out.push(candidate); } catch {}
+    }
+  }
+  return out;
+}
+
 function sourceFiles(root) {
   if (!existsSync(root)) return [];
   const files = [];
@@ -377,10 +400,17 @@ function cmdSyncPrompts(args) {
   // Explicit source roots are hermetic for replay fixtures and portable imports.
   const explicit = Boolean(brain || optionValue(args, "--codex-dir") || optionValue(args, "--claude-dir"));
   const codexRoots = optionValue(args, "--codex-dir") ? [resolve(optionValue(args, "--codex-dir"))] : explicit ? [] : [
-    resolve(homedir(), ".codex/sessions"), ...profileDirectories("codex-profiles", "home/sessions"), ...profileDirectories("codex-personal", "home/sessions"),
+    resolve(homedir(), ".codex/sessions"),
+    resolve(homedir(), ".codex/archived_sessions"),
+    ...vaporProfileDirectories("codex", ["sessions", "archived_sessions"]),
+    ...profileDirectories("codex-profiles", "home/sessions"),
+    ...profileDirectories("codex-personal", "home/sessions"),
   ];
   const claudeRoots = optionValue(args, "--claude-dir") ? [resolve(optionValue(args, "--claude-dir"))] : explicit ? [] : [
-    resolve(homedir(), ".claude/projects"), ...profileDirectories("claude-profiles", "config/projects"), ...profileDirectories("claude-personal", "config/projects"),
+    resolve(homedir(), ".claude/projects"),
+    ...vaporProfileDirectories("claude", ["projects"]),
+    ...profileDirectories("claude-profiles", "config/projects"),
+    ...profileDirectories("claude-personal", "config/projects"),
   ];
   const cache = loadPromptsCache();
   const { repos } = readJson(REPOS_PATH);
@@ -410,6 +440,11 @@ function cmdSyncPrompts(args) {
       admissions[providerKey(provider, nativeId)] = { throughTimestampMs: snapshotMs };
     }
   }
+  const agyAdmitId = optionValue(args, "--admit-antigravity");
+  if (agyAdmitId) {
+    if (!/^[a-f0-9]{6}(?:[a-f0-9-]{30})?$/i.test(agyAdmitId)) throw new Error("Invalid private source admission identifier.");
+    admissions[agyAdmitId.slice(0, 6).toLowerCase()] = { throughTimestampMs: snapshotMs };
+  }
   // Admission survives a narrower capture. It is authorization to inspect this
   // source, not a public claim that it has samples in the selected time range.
   const admitted = new Set([...(localCache.admittedSessions ?? []), ...cache.events.map(event => event.sessionKey)]);
@@ -437,7 +472,11 @@ function cmdSyncPrompts(args) {
   };
   if ((brain || !explicit) && existsSync(brainDir)) for (const id of readdirSync(brainDir).sort()) {
     const path = resolve(brainDir, id, ".system_generated/logs/transcript.jsonl");
-    if (existsSync(path)) add({ provider: "antigravity", nativeId: id, key: id.slice(0, 6), path, mtimeMs: statSync(path).mtimeMs });
+    if (!existsSync(path)) continue;
+    const key = id.slice(0, 6);
+    const mtimeMs = statSync(path).mtimeMs;
+    add({ provider: "antigravity", nativeId: id, key, path, actualMtimeMs: mtimeMs,
+      mtimeMs: admissions[key] ? admissions[key].throughTimestampMs : mtimeMs });
   }
   for (const [provider, roots] of [["codex", codexRoots], ["claude", claudeRoots]]) {
     for (const path of new Set(roots.flatMap(sourceFiles))) {
@@ -467,6 +506,31 @@ function cmdSyncPrompts(args) {
     }
     return workspaceCache.get(cwd);
   };
+  const agySummaries = new Map();
+  const agySummariesPath = (brain || !explicit) ? resolve(brainDir, "../conversation_summaries.db") : "";
+  if (agySummariesPath && existsSync(agySummariesPath)) {
+    const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
+    let db;
+    try {
+      db = new DatabaseSync(agySummariesPath, { readOnly: true });
+      for (const row of db.prepare("SELECT conversation_id, workspace_uris, parent_conversation_id FROM conversation_summaries").all()) {
+        if (typeof row.conversation_id !== "string") continue;
+        let uris = [];
+        try { uris = String(row.workspace_uris ?? "").startsWith("[") ? JSON.parse(row.workspace_uris) : [row.workspace_uris]; } catch {}
+        const workspacePaths = uris
+          .filter(u => typeof u === "string" && u.startsWith("file://"))
+          .map(u => decodeURIComponent(u.slice("file://".length)));
+        agySummaries.set(row.conversation_id, {
+          hasParent: Boolean(row.parent_conversation_id),
+          workspacePaths,
+        });
+      }
+    } catch {
+      // Optional local index; transcript-first admission continues when absent.
+    } finally {
+      db?.close();
+    }
+  }
   let scanned = 0, skippedCached = 0;
   for (const source of [...descriptors.values()].sort((a, b) => a.key.localeCompare(b.key))) {
     const reviewed = recovery.sessions[source.key];
@@ -479,9 +543,18 @@ function cmdSyncPrompts(args) {
     const raw = readFileSync(source.path, "utf8");
     let events = [];
     if (!recoveryOnly && source.provider === "antigravity") {
-      if (admitted.has(source.key) || hasVaporBuildlogFirstRequest(raw)) {
-        events = parseBuildlogTranscript(raw, source.key, repos, commitCache.commits, minimumTimestampMs,
-          Number.isFinite(effectiveMaxMs) ? { through: effectiveMaxMs } : {});
+      const agySummary = agySummaries.get(source.nativeId);
+      const agyManual = admissions[source.key];
+      const agyWorkspace = !agySummary?.hasParent &&
+        Boolean(agySummary?.workspacePaths.some(inWorkspace)) &&
+        Boolean(agySummary?.workspacePaths.every(p => /[\\/]\.local[\\/]state[\\/]vapor[\\/]primer(?:[\\/]|$)/.test(p) || inWorkspace(p)));
+      const agyInitialScope = Boolean(agyManual) || (agyWorkspace && !hasUnrelatedBuildlogFirstRequest(raw));
+      if (!agySummary?.hasParent && (admitted.has(source.key) || agyInitialScope || hasVaporBuildlogFirstRequest(raw))) {
+        const through = Math.min(effectiveMaxMs, agyManual ? agyManual.throughTimestampMs : Number.POSITIVE_INFINITY);
+        events = parseBuildlogTranscript(raw, source.key, repos, commitCache.commits, minimumTimestampMs, {
+          ...(agyInitialScope ? { initialScope: true } : {}),
+          ...(Number.isFinite(through) ? { through } : {}),
+        });
       }
     } else if (!recoveryOnly) {
       const info = inspectBuildlogProviderTranscript(raw, source.provider);
