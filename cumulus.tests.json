@@ -473,8 +473,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.40\";",
-      "after": "export const MAC_VERSION = \"0.14.39\";",
+      "before": "export const MAC_VERSION = \"0.14.41\";",
+      "after": "export const MAC_VERSION = \"0.14.40\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14680,8 +14680,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.40\"",
-      "after": "public static let current = \"0.14.39\"",
+      "before": "public static let current = \"0.14.41\"",
+      "after": "public static let current = \"0.14.40\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14696,8 +14696,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"83\"",
-      "after": "static let buildNumber = \"82\"",
+      "before": "static let buildNumber = \"84\"",
+      "after": "static let buildNumber = \"83\"",
       "expect": [],
       "expectBroken": []
     },

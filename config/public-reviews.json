@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.14.40 app and its Browser 0.9.2 helper both require macOS 14. The app includes arm64 and x86_64 slices. The helper has only arm64. The Mac and Browser guides specify Apple silicon. The Mac guide distinguishes the macOS 15 requirement for Rex.",
-    "fingerprint": "b57a5533dea943307e3a95f5211a3d7efc0c8e95d1d9a08b9c84d6a3b4782d53"
+    "evidence": "The signed 0.14.41 app and its Browser 0.9.2 helper both require macOS 14. The app includes arm64 and x86_64 slices. The helper has only arm64. The Mac and Browser guides specify Apple silicon. The Mac guide distinguishes the macOS 15 requirement for Rex.",
+    "fingerprint": "39c6de35c495e605419df281ff3c01f2fb679ae2c84765ae78220d41ac59735e"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The setup version changed to Mac 0.14.40. CLI 0.7.34 retains its approval options. In approvals.rs the three native defaults respect explicit client settings and Review leaves the choice to the person. In command.rs, --no-auto-approve sets approvals to Off. The queued output and changed prompt tests passed.",
-    "fingerprint": "5f1ed11374d708feb054a4ccf3b30358c7734f7408fefb405d1d9884db82e3fa"
+    "evidence": "The setup version changed to Mac 0.14.41. CLI 0.7.34 retains its approval options. In approvals.rs the three native defaults respect explicit client settings and Review leaves the choice to the person. In command.rs, --no-auto-approve sets approvals to Off. The queued output and changed prompt tests passed.",
+    "fingerprint": "30c31134c8cfd379df55704e0a1a4844c1e82ecb5bb763af4d8b41922b2c3e35"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.34 CLI reported its version and advertised claude, codex, agy, tui, and doctor. Its parser accepts doctor --json. The Mac 0.14.40 setup command and standalone guide both select CLI 0.7.34.",
-    "fingerprint": "a035bd37028f6c92458c3de9e360b10ad570394c61c86704e3a1111ef1f42e70"
+    "evidence": "The signed 0.7.34 CLI reported its version and advertised claude, codex, agy, tui, and doctor. Its parser accepts doctor --json. The Mac 0.14.41 setup command and standalone guide both select CLI 0.7.34.",
+    "fingerprint": "ddacac64fc1a317ef5a9a1f5df0024339702db4c314a59ea8dc2258f5989eaf2"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac 0.14.40 setup command sets PATH before the daemon check. Of 15 shell fixtures, the fresh host ran daemon install. Matching and newer pairs went to status. A failed status prevented import. The Linux foreground and service commands are unchanged.",
-    "fingerprint": "1d511a2c4b851097ac7364b59c544878fb7ff09f3cca6fccd4af1d78cf3d20d8"
+    "evidence": "The Mac 0.14.41 setup command sets PATH before the daemon check. Of 15 shell fixtures, the fresh host ran daemon install. Matching and newer pairs went to status. A failed status prevented import. The Linux foreground and service commands are unchanged.",
+    "fingerprint": "9f17cddf70edf032c1d5ccd342f73218b0d071df99e183863b1b330a22b6fb20"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.40 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
-    "fingerprint": "ccb6c1b0060b50b5efc569b9d86d9be54905cbf6afafdfd292779c84bddd3e29"
+    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.41 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
+    "fingerprint": "533bd71abc64dd4cfc7a3b28a87ea8de95fb67b1d2a0d6fbe7c8eea90441b2c1"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.34 parser keeps harness import separate from add with an ID, provider, and label. The Mac 0.14.40 setup command ran import only after daemon status succeeded. A failed import prevented harness status. The timed hold test preserved the prior readiness after restart.",
-    "fingerprint": "55b993c61e2316630cbc533152631000ad639de2bfa77f86ba4dc19c2b37410d"
+    "evidence": "The 0.7.34 parser keeps harness import separate from add with an ID, provider, and label. The Mac 0.14.41 setup command ran import only after daemon status succeeded. A failed import prevented harness status. The timed hold test preserved the prior readiness after restart.",
+    "fingerprint": "86f2840ce3b830b326e5e762b18edf6e53f8d3956f33eb49f45468e37b8d44e1"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Browser guide, Markdown, and combined reference name the 0.9.2 helper in Vapor for Mac 0.14.40. The signed ZIP contains build 20. Command-Shift-B opens the same helper as the View menu.",
-    "fingerprint": "514cb28d07051ae060dd7fbdd60023b56955f1d27a887f91b7d1449e065b1486"
+    "evidence": "The Browser guide, Markdown, and combined reference name the 0.9.2 helper in Vapor for Mac 0.14.41. The signed ZIP contains build 20. Command-Shift-B opens the same helper as the View menu.",
+    "fingerprint": "408c9e0fd20209468ef333d4f0967a15f1f1a2a629b6fec874504616563562f7"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "GET and HEAD for the Mac download point to the verified 0.14.40 disk image. Read the installer links to the script at that tag. All eight setup blocks agree across HTML, Markdown, and llms-full.txt. Transfer, checksum, and replacement failures stopped setup. The command leaves opening the app in Finder to the person.",
-    "fingerprint": "378f04d13285013fe31a5800bfd93515f9f2c7dc8179f9b72627444327319224"
+    "evidence": "GET and HEAD for the Mac download point to the verified 0.14.41 disk image. Read the installer links to the script at that tag. All eight setup blocks agree across HTML, Markdown, and llms-full.txt. Transfer, checksum, and replacement failures stopped setup. The command leaves opening the app in Finder to the person.",
+    "fingerprint": "3ec1dd3353b19a635781e85520b90e3dd2b762d4f9cdfd213820dfd76e9cfb6a"
   },
   "mac.launcher": {
     "assessment": "supported",
