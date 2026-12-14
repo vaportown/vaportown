@@ -921,6 +921,30 @@ it("indexes page twins and feeds without interpreting script text or unrelated X
   assert.deepEqual(passages("vocab.md", "Run vlint check")[0].signals, ["procedure"]);
 });
 
+it("tracks the release list across line breaks and keeps the adjacent color out of its review", () => {
+  const phrases: string[] = JSON.parse(readFileSync("cumulus.json", "utf8")).claims["tools.cumulus.replay"].mentions;
+  const covered = (s: string) => phrases.some((phrase) => s.includes(phrase));
+  const rows = (document: string, source: string) =>
+    passages(document, source).map((row: { text: string }) => row.text);
+  fc.assert(fc.property(
+    fc.uniqueArray(fc.constantFrom("Linux", "macOS", "FreeBSD", "Windows", "Solaris"), { minLength: 1 }),
+    fc.constantFrom("clay", "sand", "emerald"),
+    (os, color) => {
+      const sample = JSON.stringify({ os, color }, null, 2);
+      const flat = sample.replace(/\s+/g, " ");
+      const md = rows("cumulus.md", "Before\n" + sample + "\nAfter");
+      const html = rows("cumulus/index.html", "<p>Before</p><pre><code>" + sample + "</code></pre><p>After</p>");
+      assert.deepEqual(md, html);
+      assert.equal(md.join(" "), "Before " + flat + " After");
+      assert.deepEqual(md.filter(covered), ['{ "os": [ "' + os.join('", "') + '" ],']);
+      assert.deepEqual(md.slice(2), ['"color": "' + color + '" }', "After"]);
+    },
+  ), { seed: 130059 });
+  const other = ['{', '"os": [', '"Linux"', '],', '"nested": {}', '}'];
+  assert.deepEqual(rows("other.md", other.join("\n")), other);
+  assert.deepEqual(rows("other.md", other.slice(0, 3).join("\n")), other.slice(0, 3));
+});
+
 it("separates the phone attachment limits from the browser output limits", () => {
   const { claims } = JSON.parse(readFileSync("cumulus.json", "utf8"));
   const watches: string[] = claims["ios.context"].mentions;

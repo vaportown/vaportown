@@ -115,6 +115,8 @@ describe("telemetry proxy through the Worker", () => {
     }
   });
 
+  // spec[verify telemetry.proxy.filter]
+  // spec[verify telemetry.proxy.no-address]
   it("forwards only allowlisted data with the injected key, after answering", async () => {
     const up = recorder();
     const c = ctx();

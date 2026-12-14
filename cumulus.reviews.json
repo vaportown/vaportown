@@ -98,8 +98,8 @@
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.29 passed the parser and 14 cloud tests against simulated services. The pairing page and both setup guides call for eight characters. The Worker issued two groups of four, rejected seven and nine characters with INVALID_USER_CODE, then accepted the issued code. Compared the approval request and disabled state with both setup guides. Replayed expiry and retry alongside login, device listing, and revocation.",
-    "fingerprint": "48dd71411f7fb3bdbffbe2e23b6b46f1d8a80fd9cf449532114ac0639fc2c319"
+    "evidence": "Vapor 0.7.31 passed mock login, installation mismatch, status, and logout tests. The CLI fixture made separate billing and device requests. It retained the file after a 503, removed matching credentials after 200, 401, 404, or 410, and preserved a concurrent sign-in. The Worker tests exercised the eight-character pairing flow.",
+    "fingerprint": "5c03ab04eb444ff730f20a01e523920094c260288bff0176416d0c8a70b60617"
   },
   "cli.commands": {
     "assessment": "supported",
@@ -206,14 +206,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the standalone 0.7.31 command with the source release and the prior packaged Mission replay. HTML, Markdown, and llms-full.txt select v0.7.31 for both the script and the requested release. A different URL reopened all three. The checker rejected a hidden digit and a break in the version. An empty or interrupted request never reached the interpreter in the local fixture. The saved Mission and fuel examples retain their release checks.",
-    "fingerprint": "36008bac8dedb53b8b4b5122dc349fb94e074ef752572c50f0993f3f458e8271"
+    "evidence": "The Vapor 0.7.31 install block matched both version strings in the three published forms. The interrupted and empty download fixtures reached no interpreter. Hidden digits and an inserted break failed the HTML check. The released CLI, fuel, and setup instructions keep their prior evidence. The separate 0.7.12 fixture describes the historical replay.",
+    "fingerprint": "2d901a197db5a12bc0a6a6139ef4211e9ed878f49bf46f55431ed9a7384a94d9"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Matched the 0.7.29 installer target cases to the four release archives and their signed digests. The binary choices cover macOS arm64, Linux arm64, and the GNU and musl variants for Linux x86-64. Checked that the website keeps the native Windows qualification separate from the download choices.",
-    "fingerprint": "add7e0a71b30d422cbc3fc89f2f0180170495e37d5434b36590ebf129d29d6b5"
+    "evidence": "At 8e7bd441 the Vapor 0.7.31 installer matched the signed archives for Apple silicon, Linux ARM64 musl, and Linux x86_64 GNU and musl. The Apple binary ran locally. Both download formats distinguish the Windows port from a native installer. Both Windows links reached the named sections.",
+    "fingerprint": "64715feb811d7dc324b68cb7c07b523a377711875623df6944f8ae1f8971fd74"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -617,6 +617,12 @@
     "evidence": "The installed 2.10.1 package, pinned source bytes, and seven downloads matched. Followed the skill and stems guide links to their release files and anchors. The club example with seed 7 and lofi example with seed 29 passed check and inspect. Verified both score links and retried each submission without opening a tab.",
     "fingerprint": "e15ca996582959dc6fdaf05a669736981b8c309c9269cbe94ccb18b75f181e4a"
   },
+  "music.evolve": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "On Music 2.10.1 at ddb92c7, the Paper Lanterns link played six sections. Three CLI steps added three distinct scenes before the final fade. Repeats brought the total to eleven sections. Zero steps failed. Moving the fade or stopping after one step failed the test.",
+    "fingerprint": "b46817ee866f91fc43cef842ddcbb31610d969f61fc2c6d87b01691cf61a8eb6"
+  },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-14",
@@ -628,6 +634,12 @@
     "date": "2026-12-14",
     "evidence": "Rendered Glass Hours with 2.10.1. Its ten entries spanned 160 beats and ended at 78.689 seconds at 122 beats per minute or 80 seconds at 120. Sixteen four-bar scenes spanned 256 beats and 128 seconds. Compared the calculated ends with the score over 48 tempo and form variations.",
     "fingerprint": "6fcc708fae7538dcac876237ac067944cf65801d5a20aab41867be891ad78950"
+  },
+  "music.inheritance": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "On Music 2.10.1 at ddb92c7, 24 copies across tempos and endings kept A intact. The B edit played F, G, Am, Am on bass, silenced the keys, and cleared the ending. In the language guide, Break retained 42 key events with no bass or drums. Dropping the base or ignoring the dot failed the test.",
+    "fingerprint": "a6d39b0af57a0ec5a04b6bc0cde0718a8fe9731a8e040ff914943a669c975e87"
   },
   "music.lessons": {
     "assessment": "supported",
@@ -670,6 +682,12 @@
     "date": "2026-12-13",
     "evidence": "The integer oracle matched all 89,972 combinations of interval count and elapsed whole milliseconds. A 2,500 ms gap counted and 2,501 restarted. The browser set 120 after 100, rounded the keyboard’s 112.5 to 113, and showed 240.0 with a score of 200. The pending-edit guard leaves the draft in place. The guide keeps the tempo control among the 18 exercises. The updated phone replay exercises the button and keyboard, including the 112.5 and 240 BPM cases.",
     "fingerprint": "20db238387abd005ea6c61c90004072ffed25fbe9abd2fb243147d21580b6ff8"
+  },
+  "music.transitions": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "On Music 2.10.1 at ddb92c7, build2 started the roll at four seconds in an eight-second scene. At 12 kHz, chop6 repeated the first 1,000 frames of the final beat six times. Halfway through brake, the source had advanced 2,250 frames. Cut muted the piano and shared effects from frame 21,000 through the tail on both channels.",
+    "fingerprint": "aa80a2376ff709f04af2744782f8e70538f3216aead1189487fb78cc644531b9"
   },
   "native.crash-fields": {
     "assessment": "supported",
@@ -860,14 +878,14 @@
   "relay.pairing": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.29 passed the mock login, status, logout, installation mismatch, and host greeting tests. worker.ts exchanges an approved device code for a device token. cloud.rs verifies the installation. relay.rs and user-pool-do.ts carry harness labels, usage, sessions, and explicit requests. Provider sign-ins stay on the host. Live messages can include text a person sends.",
-    "fingerprint": "89034390dac991a20a8f49aa7ec2f73af25bf2f8ac3cc6458dbefd40ae14adb3"
+    "evidence": "The release at 8e7bd441 passed its mock login, host greeting, RPC, and rejection tests. A different installation could not save the pairing. The device flow issued a device credential. The greeting includes harness labels, usage, and sessions. The host keeps provider sign-ins. Explicit requests can carry user text.",
+    "fingerprint": "1a17ebf6fc71a3c91c08dce1f2fb6f6ee74fd2ae9c1fc1e6d45f2aa6a18ab616"
   },
   "relay.sessions": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The signed 0.7.25 binary made no HTTP request to an unpaired test relay. With a synthetic credential it made one authenticated GET for the session list. The Worker tests reflected a paired host update. The separate summary request targets the host. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
-    "fingerprint": "274debeefd40fa04ab7ade64c04602c7c90488249fe90744cd3ee55c8b82d681"
+    "date": "2026-12-14",
+    "evidence": "The signed Vapor 0.7.31 CLI sent no request to the unpaired test relay. A fixture credential authorized one session-list request through the relay. The next request used the local endpoint. The private history path targets the host. The tagged relay tests and the Worker pairing and snapshot tests passed.",
+    "fingerprint": "5a8fdbeecd2dc7f810c95041cef1bb3d87db874a98b5ed6fc270d22aadf00a98"
   },
   "relay.storage": {
     "assessment": "supported",
@@ -907,9 +925,9 @@
   },
   "site.event-forwarding": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The Worker integration test forwarded one allowed event to a mock endpoint and discarded an unknown event. Its headers omitted cookies and IP addresses. The proxy property tests enforced the allowlist. Synthetic usage and exception samples for each of five native apps dropped the IP and an extra property and disabled location lookup.",
-    "fingerprint": "e7035d0eff1bc1b0aa375ad4af49182a1026fd030a49af5744d45e2121ed10c8"
+    "date": "2026-12-14",
+    "evidence": "The Worker test sent a synthetic batch with an unknown event, extra properties, an address, and a cookie. The recorded request contained the allowed command, omitted the address and cookie, and disabled location lookup. The allowlist property ran 300 batches. Both tests cite the corresponding proposed web rules at 09617bd2.",
+    "fingerprint": "648c7352177c2890be5f93e05b6d6593f18aa8400a789a04879ec1194905973c"
   },
   "site.identity": {
     "assessment": "supported",
@@ -919,9 +937,9 @@
   },
   "site.negotiation": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The guide and tool tests ran GET and HEAD with the guide’s two curl preferences and with HTML at zero under a wider wildcard. Explicit Markdown matched the direct bytes. Both responses sent Vary with Accept. HTML linked to the alternate, and HEAD returned no body. The Worker tests compared weights in both orders, including ties, text wildcards, and explicit zero. The deployed guide and tool at the previous revision returned HTML for the zero case. RFC 9110 section 12.5.1 gives the narrower matching range precedence. A wildcard weight applies before the fallback for clients that advertise XHTML. Replayed both routes with a zero wildcard alongside XHTML. Edits to the asset fetch and to either HEAD body reopened this claim. Ran the README curl against the getting-started guide. The first 12 lines include the title, summary, canonical URL, and direct Markdown link. The skill uses the same Accept header.",
-    "fingerprint": "423260f2973dfce729619148153294704a757de466f35dc156205090aa374b34"
+    "date": "2026-12-14",
+    "evidence": "A local Worker served the guide and the crawler tool. Both example curl requests, direct byte comparisons, HTML alternate links, Vary headers, and GET and HEAD passed. Explicitly assigning zero to HTML selected Markdown despite a broader wildcard. The metadata and Worker suites passed.",
+    "fingerprint": "b27fddb702004bde2734dc0a8c47092f61c0c71751f326bed43fd91db9d457eb"
   },
   "site.pairing-event": {
     "assessment": "supported",
@@ -1004,44 +1022,50 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Ran the demo from the v0.11.1 checkout and the signed binary. The two results matched the README and install guide example in HTML and Markdown. Editing only color left the /os selection quiet. Removing Linux reopened both passages.",
-    "fingerprint": "2fe027484a586bbd1b5cdcdde9e80b49f38e3a892b865da3d18471cb22da0528"
+    "evidence": "Cumulus 0.13.0 at c702c1a1 printed the same two instructions as the guide and the article. Editing the sample color produced no affected claims. Removing Linux from /os reported README.md:2 and install.md:4.",
+    "fingerprint": "16bbba1a98f3e8a2438981f671986a20005a07ad869b39df28f6e803ea5dd336"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Replayed the prepare and record-batch instructions in both formats with 0.7.1. An inconclusive decision preserved the prepared fingerprint. Changing Linux to Linux ARM between preparation and recording gave status 2, empty stdout, and an unchanged review file. Skipping a pending parent or accepting a blocked assessment reopened the review. The changed-only filter in the adjacent rule left this claim alone.",
-    "fingerprint": "2229dd15a5276288b94d8199e7cc7192610ee8f65cc77b214ab6b4fc63e678cf"
+    "date": "2026-12-14",
+    "evidence": "The 0.13.0 workshop printed blank decisions. Submitting inconclusive preserved the prepared fingerprint. Changing the qualifier after preparing made record-batch exit 2 with no output and left the saved review unchanged. The packaged CLI tests also rejected changes to the stored review and dependencies.",
+    "fingerprint": "3359263a0c1c8ae70a680376026b4da8463bdddb9f5ec458a9c71b2f19f8c6f2"
   },
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the five ZIP files and displayed examples in HTML and Markdown. Cumulus 0.11.1 passed all four cases. Dropping /os failed the color control. Removing the install marker let the two source cases pass and made the full suite miss cli.platforms. The uncovered result disappeared without the search term. A source missing the original value returned 2. Restoring the marker restored the second explain location. Repeated the archive check after the code reader began passing full text to its selector.",
-    "fingerprint": "2743865476d8888fcd2ef124a74b8ab0c8bdf16bcf0f5eb32577a88ec52fd28c"
+    "evidence": "Both article formats matched the five files in the ZIP. Cumulus 0.13.0 passed 4/4. Removing the pointer failed the color control. With the pointer restored and the download marker removed, 2/2 source cases passed but only 3/4 full cases passed. Explain lost install.md and uncovered search found its sentence. Removing Linux from the fixture made the saved edit invalid.",
+    "fingerprint": "103d9d31fbd9f395d2911f717f2a0b33bad623efb5b32c2a893f49f5445e4c99"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the signed 0.10.1 and 0.11.1 releases against the site registry. Replayed the page and upstream fixtures with 0.11.1. A neighboring field left the delta empty while a separate deadline remained due. Removing settings kept the dependent locations and failed the source. Invalid baselines, duplicate keys, and unknown aliases stopped the comparison. The dependency tests covered the second parent and excluded siblings.",
-    "fingerprint": "cce51e74d53818f2842cfce3cf578d70be4196a9216780387710fa3168293c20"
+    "evidence": "Cumulus 0.13.0 listed the two affected passages and omitted an unrelated overdue claim with --changes-only. The full check included the deadline. The five upstream tests covered invalid plans, dependencies, version leads, and published passages. Replaying the previous site from 0.11.1 to 0.13.0 identified four claims across 30 documents.",
+    "fingerprint": "339030c5c6dfd44026e1debb700994237b984ea8bb65fdc9a7c7b0ff94b92b56"
+  },
+  "tools.cumulus.export": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "In an empty folder with the ZIP, Cumulus 0.13.0 passed all four cases. Strict export exited 1 with no stdout before review. After inspection and a supported decision it printed README.md:2 and install.md:4. The CPU qualifier changed one key and blocked both rows. A separate pending claim also blocked filtered export. Restoring the inputs reproduced both lines. Copied the commands at 320 and 1440 pixels.",
+    "fingerprint": "e5701b57df551e7d4a80df095ff4308bcdd808cc7aa0a5ffe45130990e82d289"
   },
   "tools.cumulus.field": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared HTML and Markdown commands with 0.11.1. In the ZIP, /os reported cli.platforms, /color returned 1, and an absent pointer returned 2. Setting /os to null reopened the claim without a type rule. Original bytes matched. In both site registries a contradicted sample verdict broke music.samples, a changed fingerprint reopened it, and the date alone stayed quiet. Verified both copied commands at 320 and 1440 pixels.",
-    "fingerprint": "dd8a1ab03e34934e00a0fcf09886d138832bb09fb7c34c89800ce4d18072cea7"
+    "evidence": "The signed 0.13.0 binary reopened cli.platforms for /os and exited 1 for /color without changing any file. An absent field exited 2. Replacing the array with a scalar requested review. In the Music receipt, changing only the date stayed quiet, a new fingerprint reopened music.samples, and a contradiction failed it. Both field links and clipboard values matched at 320 and 1440 pixels.",
+    "fingerprint": "1fde150914d0214bf8a2fbd84085c4b81a2927603bf131edce4d71d488326b7a"
   },
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the four v0.11.1 release binaries and checksums against signed release c6749e2. The tap installed, tested, and removed Cumulus on macOS and Linux. The manifest and CI agree on Rust 1.90. Built the tagged source and compared ./cumulus demo with the signed binary byte for byte.",
-    "fingerprint": "1de03a35879c1e5e2cc2f25b8dd10542215577fef95b3437f4ace52f303f8518"
+    "evidence": "The signed 0.13.0 release at c702c1a1 matched the four binaries and checksum file. Homebrew installed, tested, and removed the formula on macOS and Linux. The tag requires Rust 1.90. Running ./cumulus demo from a fresh clone gave the same bytes as the signed Apple binary.",
+    "fingerprint": "255a4eb553bc8e645522cce4efe686dc4db5b3689520c90de24aca5584271a90"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "With 0.11.1, the published line selector returned the approved bullet and guide. A neighboring edit preserved both keys and support. Adding a qualifier changed the README key alone and reopened both passages. The strict check returned 1. A later edit blocked the prepared decision and left the prior file untouched.",
-    "fingerprint": "d6220ad7080221404d61bd397ea074d0593eebc9dbcf0fd10626fac6e1048cd2"
+    "evidence": "The line target in the built example selected the README bullet at line 2. Changing the neighboring bullet preserved both keys and the supporting decision on 0.13.0. Appending a qualifier changed only the README key, marked both passages for review, and blocked a strict check.",
+    "fingerprint": "b3dca0ede90af44328dfcdcd7fb44bed7266acdae2815e6252aa448668031b5f"
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
@@ -1058,8 +1082,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Ran the 0.11.1 demo and reproduced its two passages in a temporary Git repository. Editing color alone left the comparison empty. Removing Linux made check --since exit 1 with two occurrences. A misspelled claim returned 2. The full report included an unrelated first review. Repeated the examples with the shared HTML selector receiving the whole block.",
-    "fingerprint": "221a19d268c7f64dbcd3255ed8e00df94d8ce694627d43d392d89e00cba9427b"
+    "evidence": "On Cumulus 0.13.0, changing the color left both the Git comparison and the check empty. Dropping Linux listed both instructions. The summary exited 1 with occurrences=2. Changing the OS in the rendered list triggered review in both guides and the feeds. The neighboring color stayed quiet.",
+    "fingerprint": "f509fd9c4c118791a0547bd018e5cffd0358e157cdb10e642dd53f42dba6530d"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -1087,9 +1111,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "In Vapor Spec at 09617bd, show trail.identity.one-per-session returned the rule for one trail per session, components trail and core, and behaviour/trail.md line 9. The cited d424214 has the same rule there. All ten Markers tests in test_product.py passed, including rejection of an unknown ID and stale and future versions.",
-    "fingerprint": "c6d118a873c1092b0ee97105888926a300205d3a70d093f84760babc37da959c"
+    "date": "2026-12-14",
+    "evidence": "The native lookup on the site at spec 09617bd2 returned the accepted trail rule, both components, and behaviour/trail.md line 9. The JSON entry matched the index, and the text matched the reference checker. Unknown and future-version citations each caused a separate error. Both developer page formats and the phone and desktop views contained the command.",
+    "fingerprint": "ca88b326928d08f809226e4fbe3ecdf2de4caea9e4f14ecc9889ce672dcb1949"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1264,5 +1288,11 @@
     "date": "2026-12-13",
     "evidence": "The two briefs are examples with distinct IDs and event keys. The workflow checks public files first. A deliberate edit to the generated manifesto caused vision:check to reject the Markdown. Rebuilding reproduced the original bytes. No provisioning or wake was needed. The glossary separates the Mission from its sessions and their trails.",
     "fingerprint": "7c8826aa36b2cb66fd20f2afd8ca95c4456db73815e0d9d6d13bf0188987cfe8"
+  },
+  "workflow.replay": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The signed Vapor 0.7.12 Apple archive at 35c266f5 matched SHA-256 8f1984775350e21ececdafab6a765bbd2e2116ace71164b2fc9edaec0d00e033 and all seven saved files. Job 149363757465 ran the archive test. The tagged fixture and saved log confirm restart, Forum answer, repeated signal with the same request ID, and overrun. It used the sample project, review.published, and stand-ins for both clients. The catalog and guide identify the host.",
+    "fingerprint": "4519e8b727487d41843da331e456a47514b85a3153a8ee3ee681209909c4afa3"
   }
 }

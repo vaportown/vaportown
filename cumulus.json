@@ -134,8 +134,57 @@
       "review": "Run cumulus demo and compare both guides with the rendered example. Edit the color alone to confirm that the /os selector ignores it.",
       "sources": [
         {
+          "path": "src/main.rs",
           "repository": "cumulus",
-          "path": "src/main.rs"
+          "line": "Demo,"
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "/// Check sources, passages, and evidence. Exit 1 for pending work.",
+            "end": "/// List every claim with its occurrences"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "fn report(out: &mut impl Write, rows: &[&Row], machine: bool, view: ReportView) -> Result<()> {",
+            "end": "fn run(cli: Cli, out: &mut impl Write, status: &mut u8) -> Result<()> {"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "if matches!(cli.command, Demo) {",
+            "end": "ReportView::default(),"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "let require_reviews = match &cli.command {",
+            "end": "let mut project = Project::open(\".\")?.require_reviews(require_reviews);"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "let mode = match &cli.command {",
+            "end": "let analysis = project.analyze(OffsetDateTime::now_utc().date(), mode)?;"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "Scan { view } => report(out, &analysis.rows().collect::<Vec<_>>(), cli.json, *view)?,",
+            "end": "report(out, &pending, cli.json, *view)?;"
+          }
         },
         {
           "repository": "cumulus",
@@ -233,7 +282,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"c6749e29b9fc4a807e7b35c53edb9b33d9964bd5\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"c702c1a18a8727fcd183e84accd6c2471e8471d9\" },"
         }
       ],
       "targets": [
@@ -275,8 +324,41 @@
           "path": "src/exercise.rs"
         },
         {
+          "path": "src/main.rs",
           "repository": "cumulus",
-          "path": "src/main.rs"
+          "line": "Test,"
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "/// Search registered documents, including unmarked lines",
+            "end": "Explain { id: String },"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "fn report(out: &mut impl Write, rows: &[&Row], machine: bool, view: ReportView) -> Result<()> {",
+            "end": "fn run(cli: Cli, out: &mut impl Write, status: &mut u8) -> Result<()> {"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "if matches!(cli.command, Test) {",
+            "end": "rows.len()"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "Find { .. } | Candidates { .. } => {",
+            "end": "out.write_all(&cumulus::review_json(&analysis.prepare(ids)?)?)?;"
+          }
         },
         {
           "repository": "cumulus",
@@ -297,7 +379,35 @@
           "path": "scripts/content-examples.mjs",
           "range": {
             "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
-            "end": "assert.equal(readFileSync(join(dir, \"cumulus.reviews.json\"), \"utf8\"), next);"
+            "end": "GIT_CONFIG_NOSYSTEM: \"1\", GIT_CONFIG_GLOBAL: devNull,"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function verifyDriftExample(build, article, expected, run) {",
+            "end": "assert.throws(test, (e) => e.status === 2 && /before is absent/.test(e.stderr));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExamples(build, source, binary = \"cumulus\") {",
+            "end": "const codeBlocks = (md) => marked.lexer(md).filter(token => token.type === \"code\").map(token => token.text);"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const article = read(\"blog/documentation-drift.md\");",
+            "end": "const guide = blocks.find((block) => block.startsWith(\"# Install\"));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "verifyDriftExample(build, article, {",
+            "end": "\"README.md\": readme, \"install.md\": guide, \"platforms.json\": platforms, \"cumulus.json\": registry,"
           }
         }
       ],
@@ -343,8 +453,57 @@
           "path": "src/source.rs"
         },
         {
+          "path": "src/main.rs",
           "repository": "cumulus",
-          "path": "src/main.rs"
+          "line": "Demo,"
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "/// Check sources, passages, and evidence. Exit 1 for pending work.",
+            "end": "/// List every claim with its occurrences"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "fn report(out: &mut impl Write, rows: &[&Row], machine: bool, view: ReportView) -> Result<()> {",
+            "end": "fn run(cli: Cli, out: &mut impl Write, status: &mut u8) -> Result<()> {"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "if matches!(cli.command, Demo) {",
+            "end": "ReportView::default(),"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "let require_reviews = match &cli.command {",
+            "end": "let mut project = Project::open(\".\")?.require_reviews(require_reviews);"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "let mode = match &cli.command {",
+            "end": "let analysis = project.analyze(OffsetDateTime::now_utc().date(), mode)?;"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "Scan { view } => report(out, &analysis.rows().collect::<Vec<_>>(), cli.json, *view)?,",
+            "end": "report(out, &pending, cli.json, *view)?;"
+          }
         },
         {
           "path": "apps/web/src/data/developer-tools.ts",
@@ -357,7 +516,43 @@
           "path": "scripts/content-examples.mjs",
           "range": {
             "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
-            "end": "assert.equal(readFileSync(join(dir, \"cumulus.reviews.json\"), \"utf8\"), next);"
+            "end": "git(\"update-ref\", \"refs/remotes/origin/main\", \"HEAD\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExamples(build, source, binary = \"cumulus\") {",
+            "end": "const codeBlocks = (md) => marked.lexer(md).filter(token => token.type === \"code\").map(token => token.text);"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const article = read(\"blog/documentation-drift.md\");",
+            "end": "const guide = blocks.find((block) => block.startsWith(\"# Install\"));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "const output = run(build, \"demo\").trimEnd();"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "for (const code of [install, output, registry, readme, guide, platforms, \"cumulus affected --since HEAD\",",
+            "end": "assert.ok(article.includes(\"\\n\" + code + \"\\n\"), \"Missing Cumulus example in the article: \" + code);"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "withExampleRepository({ registry, readme, guide, platforms }, (dir) => {"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const initial = JSON.parse(platforms);",
+            "end": "assert.throws(() => run(dir, \"check\"), (error) => error.status === 2 && /unknown claim cli\\.downloads/.test(error.stderr));"
           }
         },
         {
@@ -370,9 +565,25 @@
         },
         {
           "path": "apps/web/src/data/developer-tools.ts",
+          "line": "code: DEMO_MARKDOWN,"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "line": "code: JSON.stringify(DEMO_CONFIG, null, 2),"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "line": "code: JSON.stringify({ os: [\"macOS\", \"Linux\"], color: \"clay\" }, null, 2),"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "line": "code: \"cumulus check --since origin/main --summary\","
+        },
+        {
+          "path": "scripts/content-review.mjs",
           "range": {
-            "start": "export const DEMO_STEPS = [",
-            "end": "export function developerMarkdown(base: string) {"
+            "start": "function* releaseFields(lines) {",
+            "end": "i = end;"
           }
         }
       ],
@@ -394,13 +605,14 @@
         "The JSON pointer selects the list of operating systems",
         "The summary counts passages",
         "\"os\": [\"macOS\", \"Linux\"]",
-        "button: \"Remove Linux\""
+        "button: \"Remove Linux\"",
+        "{ \"os\": ["
       ],
       "maxAgeDays": 180
     },
     "tools.spec": {
-      "statement": "vapor-spec checks citations to requirements.",
-      "review": "Look up the trail rule. Compare its ID, wording, components, and source line. Cite an unknown ID and a mismatched version in a temporary checkout and verify that the checker rejects both.",
+      "statement": "Vapor links requirement IDs to code and tests. Cumulus can show the trail rule and the components it covers from a Vapor checkout.",
+      "review": "Run cumulus spec show trail.identity.one-per-session in a product checkout and compare the rule, status, components, and source line with its pinned specification. Cite an unknown ID and a mismatched version in a disposable checkout. Verify that the checker rejects both.",
       "sources": [
         {
           "repository": "spec",
@@ -437,10 +649,36 @@
             "start": "for m in state.scan.markers:",
             "end": "added = None"
           }
+        },
+        {
+          "path": "src/spec_cli.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "fn cmd_show(cwd: &Path, what: &str, machine: bool, out: &mut impl Write) -> SpecResult<()> {",
+            "end": "fn cmd_find("
+          }
+        },
+        {
+          "path": "src/spec_cli.rs",
+          "repository": "cumulus",
+          "line": "SpecCommand::Show { what } => cmd_show(cwd, what, machine, out),"
+        },
+        {
+          "path": "src/spec_cli.rs",
+          "repository": "cumulus",
+          "line": "let (_, index) = load_relative_index(root, INDEX_REL, INDEX_REL)?;"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const show = \"cumulus spec show trail.identity.one-per-session\";",
+            "end": "\"applies: trail, core\","
+          }
         }
       ],
       "terms": [
-        "vapor_spec show"
+        "vapor_spec show",
+        "cumulus spec show"
       ],
       "targets": [
         {
@@ -461,7 +699,9 @@
         "led to vapor-spec",
         "Cite it in code and tests",
         "Read the rule for how many trails",
-        "In the vapor-spec checkout"
+        "In the vapor-spec checkout",
+        "cumulus spec show trail.identity.one-per-session",
+        "In a Vapor checkout with Cumulus installed"
       ],
       "maxAgeDays": 180
     },
@@ -695,7 +935,9 @@
         "${INSTALL.cli} &&",
         "${INSTALL.cliShort} &&",
         "${PINNED_CLI_INSTALL}",
-        "const PINNED_CLI_INSTALL = "
+        "const PINNED_CLI_INSTALL = ",
+        "Connect from Windows",
+        "check the Windows port"
       ],
       "maxAgeDays": 180
     },
@@ -1144,7 +1386,6 @@
         "Vapor for Mac 0.12.0 or later",
         "stable Vapor 0.7.2 or later",
         "runs Vapor 0.7.4 or later",
-        "macOS arm64 replay for Vapor 0.7.12",
         "give a pass a read-only assignment",
         "the agent saves the Mission",
         "the agent saves it, run vapor mission list",
@@ -4652,7 +4893,8 @@
         "eight characters shown by",
         "Pairing code (XXXX-XXXX)",
         "Prints an 8-character pairing code",
-        "Approve devices with an 8-character code"
+        "Approve devices with an 8-character code",
+        "If you used this workstation only to connect"
       ],
       "review": "Compare the pairing and status commands with the parser. Run the device code and mock login tests. Compare the code format and device list with their labels. Keep sign-in and relay policy separate from command syntax. Exercise a rejected revocation, a device already revoked, and an independent sign-in before unlink. Match the pairing form and device description to the length accepted by the approval endpoint.",
       "maxAgeDays": 180
@@ -5723,6 +5965,13 @@
           "repository": "cumulus",
           "path": "src/lib.rs",
           "line": "let (docs, mut targets) = document::collect(&self.root, &registry, &mut budget)?;"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const config = JSON.parse(registry);",
+            "end": "assert.equal(after.find(({ path }) => path === \"install.md\").key, before.find(({ path }) => path === \"install.md\").key);"
+          }
         }
       ],
       "mentions": [
@@ -5768,6 +6017,13 @@
           "repository": "cumulus",
           "path": "src/lib.rs",
           "line": "batch.overlay(date, &mut reviews)?;"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const packet = JSON.parse(run(dir, \"prepare\"));",
+            "end": "assert.equal(readFileSync(join(dir, \"cumulus.reviews.json\"), \"utf8\"), next);"
+          }
         }
       ],
       "mentions": [
@@ -9830,7 +10086,8 @@
       ],
       "mentions": [
         "VAPOR_DAEMON_URL=https://vapor.town/api/relay",
-        "Read the session list through Cloud Relay"
+        "Read the session list through Cloud Relay",
+        "Leave a session open on the host."
       ],
       "terms": [
         "session summaries",
@@ -9863,6 +10120,20 @@
         },
         {
           "path": "scripts/content-upstream.mjs"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const initial = JSON.parse(platforms);",
+            "end": "const check = () => run(dir, \"check\", \"--since\", \"origin/main\", \"--summary\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const withDue = JSON.parse(registry);",
+            "end": "assert.throws(check, (error) => error.status === 1 && /color .*first review due/.test(error.stdout));"
+          }
         }
       ],
       "mentions": [
@@ -10451,7 +10722,8 @@
         "Each provider CLI keeps",
         "keeps credentials in its own folder",
         "connect to your host over Vapor Pro Cloud Relay",
-        "from a paired device requires"
+        "from a paired device requires",
+        "Pair Macs, Linux hosts, and iPhone"
       ],
       "terms": [
         "provider tokens",
@@ -15465,7 +15737,7 @@
     },
     "site.event-forwarding": {
       "statement": "The telemetry proxy accepts usage and crash events from the CLI, daemon, and apps. It filters events and properties, strips the caller’s IP address, and forwards the batch to PostHog with location lookup disabled.",
-      "review": "Send a synthetic batch with a valid event, an unknown event, an extra property, an IP address, and a cookie. Inspect the forwarded headers and body. Verify the accepted app names and the location lookup setting.",
+      "review": "Send a synthetic batch with a valid event, an unknown event, an extra property, an IP address, and a cookie. Inspect the forwarded headers and body. Verify the accepted app names and the location lookup setting. Compare the two telemetry proxy statements with the Worker and property tests, then run those tests.",
       "sources": [
         {
           "path": "apps/web/src/data/telemetry-events.ts",
@@ -15502,6 +15774,28 @@
           "range": {
             "start": "const ip = rateLimitKey(request.headers.get(\"cf-connecting-ip\"));",
             "end": "const forward = sendToPostHog(deps.fetch, token, events).catch(() => false);"
+          }
+        },
+        {
+          "path": "behaviour/telemetry.md",
+          "repository": "spec",
+          "range": {
+            "start": "spec[telemetry.proxy.filter]",
+            "end": "spec[telemetry.proxy.server-events]"
+          }
+        },
+        {
+          "path": "tests/integration/telemetry-update-routes.test.ts",
+          "range": {
+            "start": "it(\"forwards only allowlisted data with the injected key, after answering\", async () => {",
+            "end": "assert.ok(!JSON.stringify(sent).includes(\"203.0.113\"));"
+          }
+        },
+        {
+          "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+          "range": {
+            "start": "it(\"never forwards a property outside the event's allowlist, and never $ip\", () => {",
+            "end": "it(\"keeps only values that satisfy each property's rule, and is idempotent\", () => {"
           }
         }
       ],
@@ -15942,7 +16236,10 @@
         "Byte equality between",
         "Compare the two Markdown routes",
         "diff -u \"$dir/direct.md\"",
-        "page=https://vapor.town/docs/getting-started"
+        "page=https://vapor.town/docs/getting-started",
+        "curl -fsS https://vapor.town/llms.txt -o",
+        "grep -m 1 'getting-started.md'",
+        "curl -fsS \"$page.md\""
       ],
       "terms": [
         "content negotiation",
@@ -18349,6 +18646,420 @@
         "--value",
         "operating systems intact"
       ]
+    },
+    "music.inheritance": {
+      "statement": "A new Music scene can copy chords, parts, and the ending from another scene. In the skill, B changes the chords, silences the keys, and clears the inherited ending.",
+      "review": "Compare B=A with the printed B edit and repeat A afterward. Check chords, keys, bass, and endings in the performed sections. Vary the tempo and the ending.",
+      "sources": [
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "- **Inheritance** copies every field, including the ending. `B=A;chords:F,G,Am,Am;keys:.;into:.` changes chords, silences keys, and clears the ending."
+        },
+        {
+          "repository": "music",
+          "path": "docs/language.md",
+          "range": {
+            "start": "**Inheritance.** A scene can begin with the name of an earlier scene and then say only what differs:",
+            "end": "`B` is `A` with other chords and a lead on top. `Break` is `A` without drums and bass (a clip of `.` is silence). This is what keeps a long piece short to write."
+          }
+        },
+        {
+          "repository": "music",
+          "path": "docs/language.md",
+          "line": "Use `into:stop` to end the written notes a full beat early and let their effects ring. Use `into:.` to remove an inherited ending."
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "line": "if (index === 0 && sceneName.test(field)) scene.base = field;"
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "const chain = [], walked = new Set();",
+            "end": "fields = overlay(memo.kits, fields, chain[i], !looped);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "function overlay(kits, inherited, scene, copy) {",
+            "end": "fields.set(key, field);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "const fields = resolveScene(track, name);",
+            "end": "const word = w => { const value = fields.get(w)?.value; return value === '.' ? undefined : value; };"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "if (field.sub === null) seat.clip = field.value;"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "const chordBars = word('chords') ? readChords(word('chords')) : null;"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "startBar: barNumber, spans, clips, into: word('into') ?? null, energy: numberArg(word('energy'), null)});"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "let text = seat.clip;",
+            "end": "const clip = readClip(text, 'pitched', say), r = random(track.seed, s, part.id);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "line": "if (c === '.') { steps.push({rest: true}); i++; continue; }"
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "line": "const read = kind === 'drum' ? drumSteps : pitchedSteps;"
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "**Inheritance** copies",
+        "**Inheritance.** A scene",
+        "B=A;chords:Dm9,G13",
+        "Break=A;drums:.;bass:.",
+        "`B` is `A` with other chords",
+        "remove an inherited ending",
+        "[Vapor Music skill]("
+      ],
+      "terms": [
+        "B=A",
+        "silences keys",
+        "inherited ending"
+      ]
+    },
+    "music.evolve": {
+      "statement": "The Music CLI can extend Paper Lanterns with three new scenes. A scene can play more than once. The fade stays last.",
+      "review": "Run the skill’s evolve command on Paper Lanterns. Inspect the score before the ending, count distinct new scene names, and confirm the longer score keeps its final fade. Try zero steps.",
+      "sources": [
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "range": {
+            "start": "Lo-fi soul, written-out bass, keys, and two answering melodies:",
+            "end": "## Changing a score"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "To edit a link, modify only what was requested and keep the rest of the text unchanged. To continue a piece, add scenes that inherit from earlier ones and append their names to `form=`. Running `evolve \"<link>\" --steps 3` appends scenes automatically."
+        },
+        {
+          "repository": "music",
+          "path": "bin/vapor-music.mjs",
+          "line": "style: {type: 'string'}, with: {type: 'string'}, seed: {type: 'string'}, out: {type: 'string'}, steps: {type: 'string', default: '1'},"
+        },
+        {
+          "repository": "music",
+          "path": "bin/vapor-music.mjs",
+          "range": {
+            "start": "} else if (command === 'evolve') {",
+            "end": "console.log(site + text);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "compose/index.mjs",
+          "line": "export {evolve, moves} from './evolve.mjs';"
+        },
+        {
+          "repository": "music",
+          "path": "compose/evolve.mjs",
+          "range": {
+            "start": "const fades = name => (sceneFields(track, name).get('into') ?? '').split('.').includes('fade');",
+            "end": "const last = ending ? track.form.at(-2) : track.form.at(-1), lastFields = sceneFields(track, last);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "compose/evolve.mjs",
+          "range": {
+            "start": "while (track.scenes.some(scene => scene.name === chosen.move + number)) number++;",
+            "end": "const text = formatTrack(track), parsed = parseTrack(text);"
+          }
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "Running `evolve",
+        "v19.Paper-Lanterns/tempo=",
+        "[Vapor Music skill]("
+      ],
+      "terms": [
+        "--steps",
+        "Paper Lanterns",
+        "evolve"
+      ]
+    },
+    "music.transitions": {
+      "statement": "A build2 roll spans two bars. On the final beat, chop6 repeats its first sixth six times and brake slows the mix to a stop. Cut mutes the last half beat, including shared effects.",
+      "review": "Read the transition examples in the skill and language guide. Measure the snare roll. Compare both channels of a piano and its shared effects before and after each edit. Check the repeated samples, the brake timing, and the silence after the cut.",
+      "sources": [
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "4. Change something every four or eight bars. `into:build2` rolls across two bars. `into:chop6` repeats the first sixth of the last beat six times, `into:brake` slows the mix to a stop, and `into:cut` mutes the last half beat including tails."
+        },
+        {
+          "repository": "music",
+          "path": "docs/language.md",
+          "range": {
+            "start": "| `into:chop6` | Repeat the first sixth of the final beat six times. `chop` defaults to four slices and accepts 2–32. |",
+            "end": "| `into:cut` | Mute the final half beat, including the room and delay returns. |"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "startBar: barNumber, spans, clips, into: word('into') ?? null, energy: numberArg(word('energy'), null)});"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "const beat = 60 / sec.tempo, bar = sec.bq * beat, r = random(track.seed, s, 'into');"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "for (const word of sec.into.split('.')) {",
+            "end": "const match = /^([a-z]+)(\\d*)$/.exec(word), name = match ? match[1] : word, count = match?.[2] ? Number(match[2]) : 1;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "} else if (name === 'build') {",
+            "end": "hit(part, 'cr', sec.end, .85, 2);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "transitions(track, sections, parts, events, warn);"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "keyLabel: keyLabel(sec.key), into: sec.into,"
+        },
+        {
+          "repository": "music",
+          "path": "audio/edits.mjs",
+          "range": {
+            "start": "if (!sec.into) return null;",
+            "end": "return {begin, end, length, repeats: chop ? clamp(Number(chop[1] || 4), 2, 32) : 1, brake, cut};"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/edits.mjs",
+          "range": {
+            "start": "process(L, R, n, index, position) {",
+            "end": "L[i] *= gain; R[i] *= gain;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "import {mixEdits} from './edits.mjs';"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "range": {
+            "start": "const edits = mixEdits(sections, rate);",
+            "end": "({...stem, edits: edits && mixEdits(sections, rate)}));"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "range": {
+            "start": "function editBlock(L, R, n, edit, fadeFrom, fadeTo) {",
+            "end": "if (edit) edit.process(L, R, n, sectionIndex, position);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "range": {
+            "start": "// A repeat can replay a note even when the instrument has fallen silent.",
+            "end": "editBlock(mixL, mixR, n, edits, fadeFrom, fadeTo);"
+          }
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "`into:chop6` repeats",
+        "| `into:chop6` |",
+        "| `into:brake` |",
+        "| `into:cut` |",
+        "[Vapor Music skill]("
+      ],
+      "terms": [
+        "into:build2",
+        "into:chop6",
+        "into:brake",
+        "into:cut"
+      ]
+    },
+    "tools.cumulus.export": {
+      "statement": "The downloaded example passes four edit cases before review. A supported review admits both passages. A new qualifier in the README changes one passage key and withholds both passages from a strict export.",
+      "review": "Extract the example into an empty folder. Run the printed commands without Git. Inspect the proposed review before saving it. Compare path, line, key, status, and assessment before and after adding the CPU qualifier. Confirm a different pending claim also blocks filtered output. Restore the files and compare the complete export.",
+      "sources": [
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "Chunks { id, .. } => {",
+            "end": "Find { .. } | Candidates { .. } => {"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "line": "let mut project = Project::open(\".\")?.require_reviews(require_reviews);"
+        },
+        {
+          "path": "src/lib.rs",
+          "repository": "cumulus",
+          "line": "self.rows().filter(|row| row.status != Status::Ok)"
+        },
+        {
+          "path": "src/lib.rs",
+          "repository": "cumulus",
+          "line": ".or((self.require_reviews || batch.is_some()).then_some(30));"
+        },
+        {
+          "path": "src/policy.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "pub(crate) fn supported(self) -> bool {",
+            "end": "pub(crate) enum Admission {"
+          }
+        },
+        {
+          "path": "src/chunk.rs",
+          "repository": "cumulus"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const sampleEvidence = \"Sample platforms.json lists macOS and Linux.\";",
+            "end": "function verifyDriftExample(build, article, expected, run) {"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifyReviewedDemo(dir, files, run);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const strict = \"cumulus chunks cli.platforms --require-reviews --jsonl\";",
+            "end": "assert.equal(codes.filter(code => workshop.includes(code)).length, workshop.length, edition + \" duplicate workshop block\");"
+          }
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "range": {
+            "start": "const exercise = page.getByRole(\"link\", { name: \"Export reviewed passages\" });",
+            "end": "assert.match(await step(\"Find the passage that changed\").innerText(), /Only the README key changes/);"
+          }
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "line": "id: \"reviewed-passages\","
+        }
+      ],
+      "terms": [
+        "--require-reviews",
+        "cumulus chunks",
+        "review.next.json",
+        "passage key"
+      ],
+      "mentions": [
+        "Try exporting before review",
+        "Extract the ZIP into an empty folder",
+        "The export exits 1",
+        "cumulus chunks cli.platforms",
+        "cumulus record cli.platforms",
+        "Read platforms.json and check",
+        "Sample platforms.json lists macOS and Linux",
+        "review.next.json",
+        "The fingerprint ties that decision",
+        "Export both passages",
+        "In the fresh example, move the file",
+        "Wait for exit 0 before replacing",
+        "Linux requires x86-64.",
+        "All four tests pass again.",
+        "Run the commands separately. The check exits 1",
+        "Only the README key changes.",
+        "In the extracted folder",
+        "In the fresh example",
+        "Save the evidence",
+        "Before saving the review",
+        "Inspect the pending text",
+        "Export reviewed passages"
+      ],
+      "maxAgeDays": 90
+    },
+    "workflow.replay": {
+      "statement": "The guide links to an Apple silicon replay of Vapor 0.7.12. A fixture uses local Rex and Claude stand-ins to test restart, a Forum answer, a repeated event, and a fuel overrun.",
+      "review": "Verify the tagged archive and the replay script against both hashes. Check the Apple job, then trace the restart, answer, duplicate event with the same request ID, and negative balance. Keep the sample project and its event separate from the commands in the guide. Check that the catalog and both guide formats identify the host and the local stand-ins.",
+      "sources": [
+        {
+          "path": "config/workflow-replay.json",
+          "pointer": "/release",
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.12"
+        },
+        {
+          "path": "config/workflow-replay.json",
+          "pointer": "/test",
+          "url": "https://github.com/vaportown/vapor/actions/runs/48603213659/job/149363757465"
+        },
+        {
+          "path": "tests/pbt/workflow-preview-pbt.test.ts",
+          "range": {
+            "start": "test(\"the workflow names the released fixture host and distinguishes the sample from the guide\", () => {",
+            "end": "assert.equal(guide.includes(\"vapor mission signal \" + replay.project + \" \" + replay.event), false);"
+          },
+          "url": "https://github.com/vaportown/vapor/blob/35c266f5f6b604c68f6ef58ba058bd35f567330b/scripts/test-mission-lifecycle.py"
+        }
+      ],
+      "mentions": [
+        "Released host replay",
+        "replay for Vapor 0.7.12"
+      ],
+      "terms": [
+        "arm64 replay",
+        "Released host replay",
+        "local stand-ins for Rex"
+      ],
+      "maxAgeDays": 180
     }
   }
 }

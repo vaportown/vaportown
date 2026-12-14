@@ -18,6 +18,8 @@
     "shared-space.separate",
     "sync.facets.relay-same",
     "telemetry.identity.opaque-id-only",
+    "telemetry.proxy.filter",
+    "telemetry.proxy.no-address",
     "vapor-pro.active.grace",
     "vapor-pro.enforce.server",
     "vapor-pro.ios.us-link-switch",

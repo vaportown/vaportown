@@ -3,6 +3,11 @@
 
 import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS } from "./product";
 
+// watch[tools.cumulus.export]
+const REVIEWED_PASSAGES = "cumulus chunks cli.platforms --require-reviews --jsonl";
+// watch[tools.cumulus.export]
+const TEST_AND_EXPORT = "cumulus test\n" + REVIEWED_PASSAGES;
+
 // spec[ref spec.describe.only-shipped]
 export const DEVELOPER_TOOLS = [
   {
@@ -23,8 +28,10 @@ export const DEVELOPER_TOOLS = [
     summary: "Vapor gives each requirement an ID. Cite it in code and tests so the checker can find outdated references across projects.",
     href: "/blog/spec-driven-development-tools",
     source: REPOS.spec,
-    setup: "In the vapor-spec checkout",
-    command: "python3 tool/vapor_spec show trail.identity.one-per-session",
+    // watch[tools.spec]
+    setup: "In a Vapor checkout with Cumulus installed",
+    // watch[tools.spec]
+    command: "cumulus spec show trail.identity.one-per-session",
     result: "Read the rule for how many trails a session can have and which components it covers.",
   },
   {
@@ -194,40 +201,58 @@ export const DEMO_STEPS = [
     ],
   },
   {
-    title: "Review the change",
-    // claim[tools.cumulus.delta]
-    body: "Start a branch from origin/main with the four sample files in place. Remove Linux from the list. The two passages appear even if someone reviewed them. With --changes-only, an unrelated review deadline stays out of this report.",
-    filename: "From the project root",
+    id: "reviewed-passages",
+    title: "Try exporting before review",
+    // claim[tools.cumulus.export]
+    body: "Extract the ZIP into an empty folder. Run these commands there with Cumulus 0.12 or later. All four tests pass. The export exits 1 and prints no passages because nobody has reviewed the claim.",
+    filename: "In the extracted folder",
     language: "bash",
-    code: "cumulus affected --since origin/main --changes-only",
-  },
-  {
-    title: "Require review in CI",
-    body: "This example assumes origin/main is the branch point. Fetch it before running the check. It exits 1 if a source check fails or a change needs review. The summary counts passages without printing their text.",
-    filename: "In a pull request",
-    language: "bash",
-    code: "cumulus check --since origin/main --summary",
-  },
-  {
-    title: "Watch a single row",
-    // claim[tools.cumulus.passages]
-    body: "Remove the README comment. Turn the support statement into a bullet and add this targets field to cli.platforms in cumulus.json. A neighboring bullet can change independently. A qualifier on the same line reopens review. Keep the comment if another line can change the meaning.",
-    filename: "Inside cli.platforms",
-    language: "json",
-    code: JSON.stringify({ targets: [{ path: "README.md", quote: "The CLI runs on macOS and Linux.", context: "line" }] }, null, 2),
+    // watch[tools.cumulus.export]
+    code: TEST_AND_EXPORT,
   },
   {
     title: "Save the evidence",
-    body: "Restore Linux in the sample list. In your project, verify both passages and cite the release you tested. Inspect review.next.json before replacing cumulus.reviews.json. Redirecting straight to the review file erases its previous contents.",
+    // watch[tools.cumulus.export]
+    body: "Read platforms.json and check the README and the download step against it. The list includes both macOS and Linux. Save your decision to a separate file. For your own project, check the release and cite the build you tested.",
     filename: "After reviewing the sample",
     language: "bash",
+    // watch[tools.cumulus.export]
     code: "cumulus record cli.platforms supported \\\n  --evidence 'Sample platforms.json lists macOS and Linux.' \\\n  > review.next.json",
   },
   {
-    title: "Find the passage that changed",
-    body: "After saving the review, add “On Linux only” to the end of the README line. The check exits 1. The chunks command gives an agent the text, path, line number, and review state. It can reuse an embedding when the text key stays the same.",
-    filename: "Check the saved review",
+    title: "Inspect the decision",
+    // watch[tools.cumulus.export]
+    body: "Look for cli.platforms, the supported assessment, and the evidence you entered. The fingerprint ties that decision to both passages and their sources. Redirecting into the active review file would erase its contents.",
+    filename: "Before saving the review",
     language: "bash",
+    // watch[tools.cumulus.export]
+    code: "cat review.next.json",
+  },
+  {
+    title: "Export both passages",
+    // watch[tools.cumulus.export]
+    body: "In the fresh example, move the file into place. Expect two JSON lines, one for README.md:2 and one for install.md:4. Wait for exit 0 before replacing an index. Even a review due on another claim blocks a filtered export.",
+    filename: "Only in the fresh example",
+    language: "bash",
+    // watch[tools.cumulus.export]
+    code: "mv review.next.json cumulus.reviews.json\n" + REVIEWED_PASSAGES,
+  },
+  {
+    title: "Add a detail the list cannot prove",
+    // watch[tools.cumulus.export]
+    body: "At the end of README.md line 2, add a space and “Linux requires x86-64.” The list says nothing about processors. All four tests pass again. The export exits 1 and withholds both passages.",
+    filename: "After changing the README",
+    language: "bash",
+    // watch[tools.cumulus.export]
+    code: TEST_AND_EXPORT,
+  },
+  {
+    title: "Find the passage that changed",
+    // watch[tools.cumulus.export]
+    body: "Run the commands separately. The check exits 1. Without the review requirement, chunks shows both passages with status review. Only the README key changes. An agent can reuse the install guide’s embedding. It should wait for review before citing either passage.",
+    filename: "Inspect the pending text",
+    language: "bash",
+    // watch[tools.cumulus.export]
     code: "cumulus check --require-reviews\ncumulus chunks cli.platforms",
   },
   {
@@ -243,6 +268,31 @@ export const DEMO_STEPS = [
       language: "bash",
       code: "cumulus record-batch < decisions.json > review.next.json",
     }],
+  },
+  {
+    title: "Review the change",
+    // claim[tools.cumulus.delta]
+    body: "For this Git example, start a branch from origin/main with the five unmodified sample files already committed there. Remove Linux from the list in platforms.json. The two passages appear even if someone reviewed them. With --changes-only, an unrelated review deadline stays out of this report.",
+    filename: "From the project root",
+    language: "bash",
+    code: "cumulus affected --since origin/main --changes-only",
+  },
+  {
+    title: "Require review in CI",
+    // watch[tools.cumulus.replay]
+    body: "This example assumes origin/main is the branch point. Fetch it before running the check. It exits 1 if a source check fails or a change needs review. The summary counts passages without printing their text.",
+    filename: "In a pull request",
+    language: "bash",
+    // watch[tools.cumulus.replay]
+    code: "cumulus check --since origin/main --summary",
+  },
+  {
+    title: "Watch a single row",
+    // claim[tools.cumulus.passages]
+    body: "Start with a fresh copy of the example. Remove the README comment. Turn the support statement into a bullet and add this targets field to cli.platforms in cumulus.json. A neighboring bullet can change independently. A qualifier on the same line reopens review. Keep the comment if another line can change the meaning.",
+    filename: "Inside cli.platforms",
+    language: "json",
+    code: JSON.stringify({ targets: [{ path: "README.md", quote: "The CLI runs on macOS and Linux.", context: "line" }] }, null, 2),
   },
   {
     title: "Run the demo from source",
@@ -264,7 +314,7 @@ export function developerMarkdown(base: string) {
 export function cumulusMarkdown(base: string) {
   return [CUMULUS_TITLE, "", CUMULUS_LEAD, "", "## Try the example", "", DEMO_LEAD, "", `Homebrew · ${CUMULUS_PLATFORMS} · [Download binaries](${CUMULUS_RELEASE})`, "",
     "```bash", DEMO_COMMAND, "```", "", "```text", DEMO_OUTPUT, "```", "",
-    `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector)`, "",
+    `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector) · [Export reviewed passages](${base}/cumulus#reviewed-passages)`, "",
     ...DEMO_STEPS.flatMap((step) => [
       `## ${step.title}`, "", step.body, "",
       ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [

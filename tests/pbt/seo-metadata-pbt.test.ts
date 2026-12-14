@@ -1159,12 +1159,13 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/developers",
         heading: TOOLS_TITLE,
-        mustInclude: ['href="/vlint"', 'href="/cumulus"', REPOS.spec, "python3 tool/vapor_spec show"],
+        mustInclude: ['href="/vlint"', 'href="/cumulus"', REPOS.spec, "cumulus spec show trail.identity.one-per-session"],
       },
       {
         route: "/cumulus",
         heading: CUMULUS_TITLE,
-        mustInclude: ["./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4", "passages=unscanned", "--registry-only"],
+        mustInclude: ["./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4", "passages=unscanned", "--registry-only",
+          'href="#reviewed-passages"', 'id="reviewed-passages"', "mv review.next.json cumulus.reviews.json"],
       },
       {
         route: "/harness",

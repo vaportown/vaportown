@@ -26,14 +26,16 @@
     "cumulus.md"
   ],
   "tools.cumulus.replay": [
-    "blog/documentation-drift.md",
     "blog/atom.xml",
-    "blog/rss.xml",
+    "blog/documentation-drift.md",
+    "blog/documentation-drift/index.html",
     "blog/feed.xml",
-    "cumulus/index.html",
+    "blog/rss.xml",
     "cumulus.md",
+    "cumulus/index.html",
+    "developers.md",
     "developers/index.html",
-    "developers.md"
+    "llms-full.txt"
   ],
   "tools.spec": [
     "developers/index.html",
@@ -93,7 +95,8 @@
     "tools.md",
     "tools/coding-agent-workstation-bootstrap.md",
     "tools/coding-agent-workstation-bootstrap/index.html",
-    "tools/index.html"
+    "tools/index.html",
+    "llms-full.txt"
   ],
   "cli.license": [
     "index.html",
@@ -466,7 +469,9 @@
     "docs/cloud-relay.md",
     "docs/remote-and-mobile-coding-agents.md",
     "privacy.md",
-    "device/index.html"
+    "device/index.html",
+    "docs/cloud-relay/index.html",
+    "llms-full.txt"
   ],
   "cli.sessions": [
     "docs/cloud-relay.md",
@@ -958,7 +963,8 @@
   ],
   "relay.sessions": [
     "docs/cloud-relay.md",
-    "docs/cloud-relay/index.html"
+    "docs/cloud-relay/index.html",
+    "llms-full.txt"
   ],
   "tools.cumulus.delta": [
     "blog/documentation-drift/index.html",
@@ -1535,7 +1541,8 @@
   ],
   "site.negotiation": [
     "docs/llms-txt-guide.md",
-    "docs/llms-txt-guide/index.html"
+    "docs/llms-txt-guide/index.html",
+    "llms-full.txt"
   ],
   "pricing.weekly-limits": [
     "blog/subscription-yield-measured-locally.md",
@@ -1670,5 +1677,28 @@
   "tools.cumulus.field": [
     "cumulus/index.html",
     "cumulus.md"
+  ],
+  "music.inheritance": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "music.evolve": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "music.transitions": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "tools.cumulus.export": [
+    "cumulus/index.html",
+    "cumulus.md"
+  ],
+  "workflow.replay": [
+    "llms-full.txt",
+    "workflows/check-a-guide.md",
+    "workflows/check-a-guide/index.html",
+    "workflows.md",
+    "workflows/index.html"
   ]
 }
