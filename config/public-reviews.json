@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In 0.7.34, mission setup opens a conversation and mission create saves the accepted brief. Spare quota requires --spare-reserve and --within-reset. Spending 500 fuel from 400 leaves a deficit of 100. A Forum answer makes the Mission due. Reaching the next 200 takes 36 hours at 200 per day or a grant of 300. The installer URL and VAPOR_VERSION specify v0.7.34. The tutorial dates its replay to 0.7.12.",
-    "fingerprint": "eb082926c580d6e80d7822fb37430015a3f80f2d20ecd1b7441123eb84ab20d9"
+    "evidence": "In 0.7.34, mission setup opens a conversation and mission create saves the accepted brief. Spare quota requires --spare-reserve and --within-reset. Spending 500 fuel from 400 leaves a deficit of 100. A Forum answer makes the Mission due. Reaching the next 200 takes 36 hours at 200 per day or a grant of 300. The installer URL and VAPOR_VERSION specify v0.7.34. The tutorial dates its replay to 0.7.12. The HTML, Markdown, and combined reference matched the release script. Stubbed empty and partial downloads ran neither installation nor version checks. Hidden digits and stale versions failed the replay.",
+    "fingerprint": "537ccf6a5e9bb13d7d21538512ecf33eec75f6b74c4097e0a2e709e59e527d16"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -1238,8 +1238,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At Vapor 0.7.34, the comparison command returned the same trail rule as the site. The title example found revision 2. Both pages link to the guide in HTML and Markdown. At 320, 768, and 1440 pixels the comparison recovered from a denied copy, copied the exact command, and opened the guide. The dated article uses d424214. Both trusted checks rejected an altered index with a matching digest. The rollup selected 53 active critical web rules.",
-    "fingerprint": "d40606e6bcb747d1141967403aff0b6d97328570120b04fcfa32dffb5ee689dc"
+    "evidence": "At Vapor 0.7.34, the comparison command returned the same trail rule as the site. The title example found revision 2. Both pages link to the guide in HTML and Markdown. At 320, 768, and 1440 pixels the comparison recovered from a denied copy, copied the exact command, and opened the guide. The dated article uses d424214. Both trusted checks rejected an altered index with a matching digest. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay.",
+    "fingerprint": "6d5f5f43c56c01cc13ec90ba52f3c497e2c69ab30ab3ba18c9113a9b2ea1414f"
   },
   "tools.spec.citation": {
     "assessment": "supported",
@@ -1256,8 +1256,8 @@
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At tag v0.7.34 the title rule is revision 2. The marker search found digest.rs lines 57 and 230. The named boundary test ran once with --exact and passed, including rejection of a 13-word title. The length check cannot establish summary quality.",
-    "fingerprint": "8f4610e2072b6264f86781b1c3668e6e1c322d06c574666f31cffec520cdf28e"
+    "evidence": "At tag v0.7.34 the title rule is revision 2. The marker search found digest.rs lines 57 and 230. The named boundary test ran once with --exact and passed, including rejection of a 13-word title. The length check cannot establish summary quality. The HTML and Markdown links matched each label and destination. Removing, duplicating, or redirecting a citation failed the replay.",
+    "fingerprint": "afcacf1bc7e4f44bc1b2de2c55596a50073e07cfdf62b018be642bedd30e3d01"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1346,8 +1346,8 @@
   "tools.workstation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the default script in the prerendered tool, interactive tool, Markdown, and llms-full.txt. Changed platforms, clients, and options at 320 and 1440 pixels. The default plan has five sign-ins. One Antigravity login remains after removing the other two clients. Linux disables Browser. An earlier clipboard response cannot mark a changed script copied. The tool and Markdown both tell readers that an occupied folder stops setup. The generator makes each extra directory before invoking the login command.",
-    "fingerprint": "5c969acf0a32d2c8d707a1a79fff971cd7465e359f214242fa29583aa7f5810e"
+    "evidence": "Compared the default script in the prerendered tool, interactive tool, Markdown, and llms-full.txt. Changed platforms, clients, and options at 320 and 1440 pixels. The default plan has five sign-ins. One Antigravity login remains after removing the other two clients. Linux disables Browser. An earlier clipboard response cannot mark a changed script copied. The tool and Markdown both tell readers that an occupied folder stops setup. The generator makes each extra directory before invoking the login command. Across 384 configurations, 207 distinct shell scripts parsed. HTML, Markdown, and the combined reference matched the generated setup. A hidden command, a reordered install step, or an extra block failed the replay.",
+    "fingerprint": "cb8c7b0f1c86523b3237cacbd80937f56ee8fd1319183033131c08f4d3111c92"
   },
   "trail.approvals": {
     "assessment": "supported",

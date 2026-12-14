@@ -673,6 +673,31 @@
           "line": "let (_, index) = load_relative_index(root, INDEX_REL, INDEX_REL)?;"
         },
         {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
+            "end": "content(parse(html));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function verifySpecLinks(html, markdown, trail, actions = []) {",
+            "end": "verifySpecLinks(page, copy, [[\"Trace the session title rule to a test\", \"https://vapor.town/vapor-spec\"]]);"
+          }
+        },
+        {
           "path": "scripts/content-examples.mjs",
           "range": {
             "start": "const show = \"cumulus spec show session.title.generated\";",
@@ -1549,8 +1574,8 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "export function verifyInstallBlock(pre, expected, claim) {",
-            "end": "claim + \" HTML differs from the generated install script\");"
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
           }
         },
         {
@@ -18928,6 +18953,34 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "cli: installScript(\"https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh\"),"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function workstationScript(document, source) {",
+            "end": "document + \": tools.workstation needs one generated install script in order\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (node.tagName === \"pre\" && workstation) {",
+            "end": "if (workstation) assert.equal(matchedScripts, 1, \"tools.workstation needs one generated install script in order in HTML\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "const workstation = workstationScript(document, source);",
+            "end": "const lines = document.endsWith(\".html\") ? extractHtml(source, onMarkdown, workstation)"
+          }
         }
       ],
       "mentions": [
@@ -21044,6 +21097,13 @@
           "range": {
             "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
             "end": "content(parse(html));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
           }
         }
       ],

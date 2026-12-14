@@ -20823,15 +20823,50 @@
       "before": "node.attrs.every(attr => attr.name === \"class\")",
       "after": "true",
       "expect": [
-        "cli.missions"
+        "cli.missions",
+        "tools.spec",
+        "tools.spec.title",
+        "tools.workstation"
       ]
     },
     "new-host.install-ancestor": {
       "path": "scripts/content-examples.mjs",
-      "before": "assert.ok(!hidden(node), claim + \" setup script is hidden\");",
+      "before": "assert.ok(!hidden(node), claim + \" example is hidden\");",
       "after": "void node;",
       "expect": [
-        "cli.missions"
+        "cli.missions",
+        "tools.spec",
+        "tools.spec.title",
+        "tools.workstation"
+      ]
+    },
+    "workstation.check-markdown": {
+      "path": "scripts/content-examples.mjs",
+      "before": "scripts[0].text === installScript",
+      "after": "true",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "workstation.check-html": {
+      "path": "scripts/content-review.mjs",
+      "before": "verifyExampleText(node, workstation, \"tools.workstation\");",
+      "after": "",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "workstation.check-source": {
+      "path": "scripts/content-review.mjs",
+      "before": "const workstation = workstationScript(document, source);",
+      "after": "const workstation = undefined;",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
       ]
     },
     "new-host.install-html-text": {
@@ -20842,6 +20877,7 @@
         "cli.missions",
         "tools.cumulus.cases",
         "tools.cumulus.replay",
+        "tools.spec",
         "tools.spec.title"
       ],
       "expectBroken": [
@@ -24790,7 +24826,7 @@
     },
     "guide.spec.comparison-html": {
       "path": "scripts/content-examples.mjs",
-      "before": "assert.deepEqual(samples(page, node => node.tagName === \"pre\"), [lookup]);",
+      "before": "verifyLookup(page, lookup);",
       "after": "assert.ok(page.includes(\"cumulus\"));",
       "expect": [
         "tools.spec"
@@ -24799,10 +24835,69 @@
     },
     "guide.spec.comparison-copy": {
       "path": "scripts/content-examples.mjs",
-      "before": "assert.deepEqual(codeBlocks(copy), [lookup]);",
+      "before": "assert.deepEqual(commands.map(token => [token.lang, token.text]), [[\"sh\", lookup]]);",
       "after": "assert.ok(copy.includes(\"cumulus\"));",
       "expect": [
         "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-check": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifySpecComparison(page, copy, lookup);",
+      "after": "",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-render": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifyLookup(marked.parse(copy, { async: false }), lookup + \"\\n\");",
+      "after": "",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-target": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifySpecLinks(page, copy, [[\"Trace the session title rule to a test\", \"https://vapor.town/vapor-spec\"]]);",
+      "after": "",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.visible-link": {
+      "path": "scripts/content-examples.mjs",
+      "before": "if (evidence(link)) verifyExampleText(node, text, \"Spec guide link\");",
+      "after": "",
+      "expect": [
+        "tools.spec",
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.rendered-link": {
+      "path": "scripts/content-examples.mjs",
+      "before": "visibleLinks(marked.parse(markdown, { async: false })), trail",
+      "after": "trail, trail",
+      "expect": [
+        "tools.spec",
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.link-token": {
+      "path": "scripts/content-examples.mjs",
+      "before": "if (token.type === \"link\") links.push([token.text, token.href]);",
+      "after": "",
+      "expect": [
+        "tools.spec",
+        "tools.spec.title"
       ],
       "expectBroken": []
     },
@@ -25530,12 +25625,14 @@
       "after": "",
       "expect": [
         "tools.cumulus.coverage",
+        "tools.spec",
         "tools.spec.citation",
         "tools.spec.summary",
         "tools.spec.title"
       ],
       "expectBroken": [
         "tools.cumulus.coverage",
+        "tools.spec",
         "tools.spec.citation",
         "tools.spec.summary",
         "tools.spec.title"
@@ -25674,9 +25771,10 @@
     },
     "guide.link.text": {
       "path": "scripts/content-examples.mjs",
-      "before": "anchors.filter(evidence), expected",
+      "before": "visibleLinks(html), expected",
       "after": "expected, expected",
       "expect": [
+        "tools.spec",
         "tools.spec.title"
       ],
       "expectBroken": []
@@ -25689,6 +25787,7 @@
         "cli.missions",
         "tools.cumulus.cases",
         "tools.cumulus.replay",
+        "tools.spec",
         "tools.spec.title"
       ],
       "expectBroken": [

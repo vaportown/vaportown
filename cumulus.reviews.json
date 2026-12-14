@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In 0.7.34, mission setup opens a conversation and mission create saves the accepted brief. Spare quota requires --spare-reserve and --within-reset. Spending 500 fuel from 400 leaves a deficit of 100. A Forum answer makes the Mission due. Reaching the next 200 takes 36 hours at 200 per day or a grant of 300. The installer URL and VAPOR_VERSION specify v0.7.34. The tutorial dates its replay to 0.7.12.",
-    "fingerprint": "a5d91bfe38ee6b59174b9c1b028b9f35a5a163368027d080b0eeec85fc4e1124"
+    "evidence": "In 0.7.34, mission setup opens a conversation and mission create saves the accepted brief. Spare quota requires --spare-reserve and --within-reset. Spending 500 fuel from 400 leaves a deficit of 100. A Forum answer makes the Mission due. Reaching the next 200 takes 36 hours at 200 per day or a grant of 300. The installer URL and VAPOR_VERSION specify v0.7.34. The tutorial dates its replay to 0.7.12. The HTML, Markdown, and combined reference matched the release script. Stubbed empty and partial downloads ran neither installation nor version checks. Hidden digits and stale versions failed the replay.",
+    "fingerprint": "b917f80671740b007122ecbd8bb0b8008707e62c5a36bd3e34b4409199d50df1"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -1238,8 +1238,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules.",
-    "fingerprint": "8757c039d943a7f089bcd1b07cd3ae1dd8177a41e8c71ce86c87ec716d59caab"
+    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay.",
+    "fingerprint": "6ee3d50e877b0c45023ab3356abd47098e9cf929a5be5396ce7acfe927715276"
   },
   "tools.spec.citation": {
     "assessment": "supported",
@@ -1256,8 +1256,8 @@
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At tag v0.7.34 the title rule is revision 2. The marker search found digest.rs lines 57 and 230. The named boundary test ran once with --exact and passed, including rejection of a 13-word title. The length check cannot establish summary quality.",
-    "fingerprint": "c37ab9054498ab71332014574d86cbd0963d6c08db15216681976974777de57f"
+    "evidence": "At tag v0.7.34 the title rule is revision 2. The marker search found digest.rs lines 57 and 230. The named boundary test ran once with --exact and passed, including rejection of a 13-word title. The length check cannot establish summary quality. The HTML and Markdown links matched each label and destination. Removing, duplicating, or redirecting a citation failed the replay.",
+    "fingerprint": "68fc38b1786eb483ab56d271fb89f66da796667e0e821693f47be7d4240268f5"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1346,8 +1346,8 @@
   "tools.workstation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked 384 combinations of targets, clients, sign-in counts, and optional tools. Parsed 207 distinct scripts with sh -n. Replayed installation and update scripts with local stand-ins for each target. Only the Mac selection included Browser. Failure of the download, daemon status, import, or second login stopped later steps. The subshell confines the exit setting. Pre-created the extra Claude and Codex directories in separate runs. Directory creation failed before a second login or the corresponding registration. Earlier steps could finish.",
-    "fingerprint": "36c35548d4e8f230421cafae0485c37bc59938aafe0ee740c9bd82ac022face1"
+    "evidence": "Only the Mac plan included Browser. Both Linux plans required a systemd user session. The shell fixtures stopped on a failed download, failed status, failed import, occupied sign-in folder, or failed second login. Across 384 configurations, 207 distinct shell scripts parsed. HTML, Markdown, and the combined reference matched the generated setup. A hidden command, a reordered install step, or an extra block failed the replay.",
+    "fingerprint": "804828e0458fd4f868310984ef3f55a1e1e0d79453c6f8ed30e550bbda10909e"
   },
   "trail.approvals": {
     "assessment": "supported",
