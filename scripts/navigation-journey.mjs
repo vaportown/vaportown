@@ -6,6 +6,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
 import { assertReadableOverlay, assertSyntaxHighlighting, assertViewport } from "./navigation-assertions.mjs";
+import { verifyMusicTransfer } from "./music-transfer.mjs";
+import { verifyToolInputs } from "./tool-inputs.mjs";
 import { verifySiteTypography } from "./navigation-typography.mjs";
 
 const base = process.env.VAPOR_URL;
@@ -1172,6 +1174,7 @@ try {
       receipts.push({ state: activeState, routes: await verifySiteTypography(page, origin) });
     }
     if (runs("docs")) {
+      await verifyToolInputs(owned.browser);
       await desktopDocs(page, { width: 901, height: 640 });
       await desktopDocs(page, { width: 901, height: 420 });
     }
@@ -1184,7 +1187,12 @@ try {
       }
       if (runs("search")) await searchAndShortcuts(page, { width: 320, height: 640 });
     }
-    if (runs("recovery")) await recovery(page);
+    if (runs("recovery")) {
+      await recovery(page);
+      activeState = "music-transfer";
+      page = await freshPage();
+      await verifyMusicTransfer(page, origin);
+    }
     if (runs("coastal")) await coastalDemo(page);
     if (runs("appearance")) {
       for (const scheme of ["dark", "light"]) await panelReflections(await freshPage(), scheme);

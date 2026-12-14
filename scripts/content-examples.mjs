@@ -305,6 +305,40 @@ export function withExampleRepository({ registry, readme, guide, platforms }, re
   }
 }
 
+const splitCommand = "cumulus coverage --against ../documentation-drift";
+const splitResult = "install.md:6  4 words without a claim  cli.platforms at install.md:4";
+const splitGuide = "# Install\n\n<!-- claim[cli.platforms] -->\nChoose your platform.\n\nDownload the Linux build.";
+
+// A reader can compare two copies of the ZIP without initializing Git.
+function verifySplitExample(parent, files, run) {
+  const copy = join(parent, "preview");
+  mkdirSync(copy);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(copy, name), text);
+  const guide = join(copy, "install.md");
+  const compare = (...options) => run(copy, "coverage", "--against", "../documentation-drift", ...options);
+  const pass = () => {
+    assert.deepEqual(JSON.parse(compare("--json", "--fail-on-loss")).gaps, []);
+    assert.equal(run(copy, "test").trimEnd(), "4 of 4 cases passed");
+  };
+  pass();
+  writeFileSync(guide, splitGuide + "\n");
+  assert.equal(compare().split("\n")[0], splitResult);
+  assert.throws(() => compare("--fail-on-loss", "--json"), (error) => {
+    assert.equal(error.status, 1);
+    const { gaps, unregistered } = JSON.parse(error.stdout);
+    assert.deepEqual(unregistered, []);
+    assert.deepEqual(gaps, [{
+      previous: { path: "install.md", startLine: 4, endLine: 4 },
+      current: { path: "install.md", startLine: 6, endLine: 6 },
+      claims: ["cli.platforms"], words: 4, ambiguous: false,
+    }]);
+    return true;
+  });
+  assert.throws(() => run(copy, "test"), (e) => e.status === 1 && e.stdout.includes("missed cli.platforms"));
+  writeFileSync(guide, splitGuide.replace("platform.\n\n", "platform.\n") + "\n");
+  pass();
+}
+
 const sampleEvidence = "Sample platforms.json lists macOS and Linux.";
 
 // Replay the workshop before setting up Git. The edit cases can pass
@@ -438,6 +472,7 @@ function verifyDriftExample(build, article, expected, run) {
     for (const name of names) writeFileSync(join(extracted, prefix + name), bundle[prefix + name]);
     assert.throws(() => run(extracted, "test"), (e) => e.status === 2 && /cumulus\.json/.test(e.stderr));
     assert.equal(test(), pass);
+    verifySplitExample(extracted, files, run);
     verifyReviewedDemo(dir, files, run);
     assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), files["platforms.json"]);
     assert.match(explain(), /README\.md:2[\s\S]*install\.md:4/);
@@ -521,6 +556,7 @@ export function verifyExamples(build, source, binary = "cumulus") {
   const workshop = [
     readme, guide, platforms, registry,
     probeCode(sentence), "document  cli.platforms", probeCode(heading), remove, "source  cli.platforms", color,
+    splitCommand, splitResult, splitGuide,
     testAndExport, record, "cat review.next.json", "mv review.next.json cumulus.reviews.json\n" + strict, testAndExport,
     "cumulus check --require-reviews\ncumulus chunks cli.platforms",
     "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",

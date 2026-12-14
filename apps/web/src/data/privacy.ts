@@ -144,8 +144,8 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "spaces",
     heading: "App files and browser backups",
     paragraphs: [
-      "Anyone using this browser profile can download its saved items at vapor.town/spaces/. Keep the backup private. It includes your items, favorites, app designs, and saved app files. Signing keys stay in the browser. Clearing site data removes your saved items and keys.",
-      "An app link contains the signed file after the #. Anyone with the link can read the design and public key. The link can stay in browser history. The recovery page runs without analytics. Your files and items stay on your device.",
+      "Anyone using this browser profile can visit vapor.town/spaces/ to download items the original web app saved locally. Keep the backup private. It includes local items, favorites, app designs, and saved app files. It excludes signing keys and items saved under a sign-in. Clearing site data removes the local items and keys.",
+      "An app link contains the signed file after the #. Anyone with the link can read the design and public key. The link can stay in browser history. The recovery page runs without analytics. It does not upload your backup or saved items.",
     ],
   },
   {
@@ -236,7 +236,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
       "Usage events can outlast your vapor.town account. Vapor sends no separate deletion request for installation IDs you never linked to it.",
       "Delete your vapor.town account in settings on vapor.town or in Vapor for iOS. Both use `DELETE /api/account`. Vapor first marks the Stripe customer for deletion handling, closes the open checkout it has on file, and requests cancellation of the Vapor Pro subscriptions it finds. It then revokes paired devices, closes their relay connections, removes synced files and the sync database, and removes your sign-in and billing records from vapor.town. You can retry an interrupted deletion.",
       "Deleting your data on vapor.town cannot recall content sent to AI providers. Local drafts, shared items, session history, trails, and files on your devices can outlast deletion.",
-      "The selected host saves an imported attachment in Vapor files before starting the session. Other sessions there can read it, even if launch fails. On that host, use `vapor files ls` to find the copy and `vapor files rm <id>` to move it to the trash.",
+      "The selected host saves an imported attachment in Vapor files before starting the session. The copy can remain if launch fails. Vapor 0.7.32 grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. From your own shell on that host, use `vapor files ls` to find the copy and `vapor files rm <id>` to move it to the trash.",
       "When vapor.town rejects a paired machine’s current sign-in, `vapord` tries to clear queued events and replace the installation ID if it can identify the user. A rejection for an older sign-in leaves the new one alone.",
       "If a checkout starts a new Vapor Pro subscription during deletion, our policy is to cancel it and refund that charge. Vapor uses the deletion time on the Stripe customer to distinguish the new subscription from an earlier one. It requests a refund for the latest paid invoice when it can identify the payment. If you see a continuing subscription or a charge that has not been refunded, email security@vapor.town. Deleting your account does not refund earlier subscription periods.",
       "When PostHog deletion is configured, vapor.town looks up your profile by user ID and requests deletion of that profile and its events. With server analytics enabled, vapor.town can then send an `account_deleted` event under your user ID with person profiles turned off.",

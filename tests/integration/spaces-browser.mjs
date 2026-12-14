@@ -76,8 +76,17 @@ try {
   const filename = release.definition.id + "-v" + release.definition.version + ".vapor-app.json";
   assert.equal(await download(page, filename), signed);
   assert.equal(await page.locator("button:visible, input, textarea, form, a:not([download])").count(), 0);
+  assert.equal(await page.locator("script").count(), 1);
+  assert.equal(await page.locator('script[type="module"][src^="/assets/spaces-"]').count(), 1);
+  assert.ok((await page.getByRole("status").innerText()).includes(release.publisher));
   await capture(page, "app-file");
-  for (const invalid of [fragment(signed.replace(release.definition.name, "Tampered")), "#app/", "#app/" + "A".repeat(12000)]) {
+  // A fragment stays in history even though it never appears in the Worker request.
+  await page.goto(url + "#app/");
+  await page.getByText(/no verifiable app/).waitFor();
+  await page.goBack();
+  assert.equal(page.url(), url + fragment(signed));
+  assert.equal(await download(page, filename), signed);
+  for (const invalid of [fragment(signed.replace(release.definition.name, "Tampered")), "#app/" + "A".repeat(12000)]) {
     await page.goto(url + invalid);
     await page.getByText(/no verifiable app/).waitFor();
     assert.equal(await page.locator("a").count(), 0);
@@ -107,6 +116,16 @@ try {
     apps: [{ view: { ...release.definition, name: "Private edit" }, release, previous: [] }], active: null,
   };
   const damaged = { ...release, definition: { ...release.definition, name: "Damaged" } };
+  // A separate publisher database must stay unopened during recovery.
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const req = indexedDB.open("vapor-app-publishers", 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("keys").add("publisher fixture", "local");
+      req.result.createObjectStore("releases");
+    };
+    req.onsuccess = () => { req.result.close(); resolve(); };
+    req.onerror = () => reject(req.error);
+  }));
   await page.evaluate(({ book, release, damaged }) => new Promise((resolve, reject) => {
     const req = indexedDB.open("vapor-spaces", 1);
     req.onupgradeneeded = () => {
@@ -130,6 +149,7 @@ try {
   await find.click();
   const backup = await download(page, "vapor-items.private.json");
   assert.deepEqual(JSON.parse(backup), { books: [book], releases: [release, damaged] });
+  assert.doesNotMatch(backup, /publisher fixture|Other person/);
   assert.equal(await download(page, filename), signed);
   assert.equal(await page.locator("a").count(), 2);
   assert.doesNotMatch(await page.locator("body").innerText(), /Private note|Other person|Damaged/);

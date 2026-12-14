@@ -342,9 +342,13 @@
       "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.10.2/vapor-music-2.10.2.tgz\"",
       "expect": [
         "music.audio",
+        "music.chord-lesson",
         "music.cli",
         "music.first-light",
-        "music.lessons"
+        "music.lessons",
+        "music.midi-editor",
+        "music.synth-lesson",
+        "music.tempo-beat"
       ],
       "expectBroken": [
         "music.cli"
@@ -420,7 +424,7 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.31\";",
+      "before": "export const CLI_VERSION = \"0.7.32\";",
       "after": "export const CLI_VERSION = \"0.7.29\";",
       "expect": [
         "cli.approvals",
@@ -438,6 +442,7 @@
         "cli.selection",
         "cli.switch-report",
         "cli.trigger-test",
+        "ios.file-access",
         "relay.storage",
         "rex.rules",
         "trail.approvals"
@@ -458,6 +463,7 @@
         "cli.selection",
         "cli.switch-report",
         "cli.trigger-test",
+        "ios.file-access",
         "relay.storage",
         "rex.rules",
         "trail.approvals"
@@ -4075,8 +4081,8 @@
     "citation.state": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2607-L2687",
-      "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2608-L2687",
+      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2613-L2693",
+      "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2614-L2693",
       "expect": [
         "rex.rules"
       ]
@@ -5184,8 +5190,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.13.0\"",
-      "after": "CUMULUS_VERSION = \"0.13.1\"",
+      "before": "CUMULUS_VERSION = \"0.14.0\"",
+      "after": "CUMULUS_VERSION = \"0.14.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5202,8 +5208,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.13.0\"",
-      "after": "version = \"0.13.1\"",
+      "before": "version = \"0.14.0\"",
+      "after": "version = \"0.14.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5701,6 +5707,7 @@
       "before": "bars = chordBars?.length ?? 0",
       "after": "bars = 1",
       "expect": [
+        "music.chord-lesson",
         "music.first-light",
         "music.form",
         "music.lessons"
@@ -5874,8 +5881,8 @@
     "vlint.version-page": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "VLINT_VERSION = \"0.9.3\"",
-      "after": "VLINT_VERSION = \"0.9.4\"",
+      "before": "VLINT_VERSION = \"0.9.4\"",
+      "after": "VLINT_VERSION = \"0.9.5\"",
       "expect": [
         "tools.vlint"
       ]
@@ -5883,8 +5890,8 @@
     "vlint.version-source": {
       "repository": "vlint",
       "path": "package.json",
-      "before": "\"version\": \"0.9.3\"",
-      "after": "\"version\": \"0.9.4\"",
+      "before": "\"version\": \"0.9.4\"",
+      "after": "\"version\": \"0.9.5\"",
       "expect": [
         "tools.vlint"
       ],
@@ -5894,8 +5901,8 @@
     },
     "vlint.release-url": {
       "path": "package.json",
-      "before": "https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz",
-      "after": "https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz",
+      "before": "https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz",
+      "after": "https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz",
       "expect": [
         "tools.vlint"
       ],
@@ -6261,7 +6268,8 @@
       "before": "case \"approved\", \"complete\", \"authorized\":",
       "after": "case \"complete\":",
       "expect": [
-        "ios.access"
+        "ios.access",
+        "relay.pairing"
       ],
       "expectBroken": []
     },
@@ -7114,7 +7122,8 @@
       "before": "let class = match name.as_str() {\n                \"taste\" => WorkClass::Taste,",
       "after": "let class = match name.as_str() {\n                \"design\" => WorkClass::Taste,",
       "expect": [
-        "cli.routing"
+        "cli.routing",
+        "mission.effort"
       ],
       "expectBroken": []
     },
@@ -7273,8 +7282,8 @@
     },
     "clients.cowork-local": {
       "path": "apps/web/src/data/comparisons.ts",
-      "before": "needs a desktop connected to local files",
-      "after": "reads local files through the web client",
+      "before": "cloud session can access a folder",
+      "after": "cloud session cannot access any folder",
       "expect": [
         "clients.cowork"
       ],
@@ -7462,6 +7471,193 @@
       ],
       "expectBroken": []
     },
+    "music.transfer-history": {
+      "path": "apps/web/music/transfer/index.html",
+      "kind": "document",
+      "before": "your existing scores stay in your library",
+      "after": "your existing scores are replaced",
+      "expect": [
+        "music.transfer"
+      ]
+    },
+    "music.transfer-guide-label": {
+      "path": "apps/web/music/transfer/index.html",
+      "kind": "document",
+      "before": "Use the settings in this file",
+      "after": "Overwrite all scores",
+      "expect": [
+        "music.transfer.guides"
+      ]
+    },
+    "music.transfer-guide-text": {
+      "path": "apps/web/music/transfer/index.html",
+      "kind": "document",
+      "before": "Keep my settings and fill empty guides",
+      "after": "Replace all saved guides",
+      "expect": [
+        "music.transfer.guides"
+      ]
+    },
+    "music.transfer-title": {
+      "path": "apps/web/music/transfer/index.html",
+      "kind": "document",
+      "before": "<h1>Import listening history</h1>",
+      "after": "<h1>Choose a file</h1>",
+      "expect": []
+    },
+    "music.transfer-radio-default": {
+      "path": "apps/web/music/transfer/index.html",
+      "before": "value=\"missing\" checked",
+      "after": "value=\"missing\"",
+      "expect": [
+        "music.transfer.guides"
+      ],
+      "expectBroken": []
+    },
+    "music.transfer-radio-value": {
+      "path": "apps/web/music/transfer/index.html",
+      "before": "value=\"none\"> History only",
+      "after": "value=\"replace\"> History only",
+      "expect": [
+        "music.transfer.guides"
+      ],
+      "expectBroken": []
+    },
+    "music.transfer-label-source": {
+      "path": "apps/web/music/transfer/index.html",
+      "before": "class=\"file-label\"",
+      "after": "class=\"upload-label\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.transfer-radio-reset": {
+      "path": "apps/web/music/transfer/page.mjs",
+      "before": "form.reset(); form.hidden = false;",
+      "after": "form.hidden = false;",
+      "expect": [
+        "music.transfer.guides"
+      ],
+      "expectBroken": [
+        "music.transfer.guides"
+      ]
+    },
+    "music.transfer-radio-ignored": {
+      "path": "apps/web/music/transfer/page.mjs",
+      "before": "importTransfer(selected, mode)",
+      "after": "importTransfer(selected, 'replace')",
+      "expect": [
+        "music.transfer.guides"
+      ],
+      "expectBroken": [
+        "music.transfer.guides"
+      ]
+    },
+    "music.transfer-before-confirmation": {
+      "path": "apps/web/music/transfer/page.mjs",
+      "before": "selected = preview;",
+      "after": "selected = preview; await importTransfer(preview);",
+      "expect": [
+        "music.transfer"
+      ],
+      "expectBroken": [
+        "music.transfer"
+      ]
+    },
+    "music.transfer-verify": {
+      "path": "apps/web/music/transfer/import.mjs",
+      "before": "take = await readAddress(row.path);",
+      "after": "take = { entries: [] };",
+      "expect": [
+        "music.transfer"
+      ],
+      "expectBroken": []
+    },
+    "music.transfer-clear": {
+      "path": "apps/web/music/transfer/import.mjs",
+      "before": "const touched = new Set();",
+      "after": "revisions.clear(); pieces.clear(); const touched = new Set();",
+      "expect": [
+        "music.transfer"
+      ],
+      "expectBroken": []
+    },
+    "music.transfer-first-hearing": {
+      "path": "apps/web/music/transfer/format.mjs",
+      "before": "a.at < b.at ? a : b",
+      "after": "a.at > b.at ? a : b",
+      "expect": [
+        "music.transfer"
+      ],
+      "expectBroken": []
+    },
+    "music.transfer-label-size": {
+      "path": "apps/web/music/transfer/format.mjs",
+      "before": "length > 256",
+      "after": "length > 257",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.transfer-guide-missing": {
+      "path": "apps/web/music/transfer/import.mjs",
+      "before": "mode === 'missing' && Object.hasOwn(current,name)",
+      "after": "mode === 'replace' && Object.hasOwn(current,name)",
+      "expect": [
+        "music.transfer.guides"
+      ],
+      "expectBroken": []
+    },
+    "music.transfer-guide-none": {
+      "path": "apps/web/music/transfer/import.mjs",
+      "before": "mode === 'none' || !Object.keys(incoming).length",
+      "after": "!Object.keys(incoming).length",
+      "expect": [
+        "music.transfer.guides"
+      ],
+      "expectBroken": []
+    },
+    "music.transfer-write": {
+      "path": "apps/web/music/transfer/import.mjs",
+      "before": "const added = await writeRevisions(db,preview.rows,changes,store);",
+      "after": "const added = 0;",
+      "expect": [
+        "music.transfer",
+        "music.transfer.guides"
+      ],
+      "expectBroken": [
+        "music.transfer"
+      ]
+    },
+    "music.transfer-policy": {
+      "path": "apps/web/src/worker.ts",
+      "before": "connect-src 'none'; form-action 'none'",
+      "after": "connect-src 'self'; form-action 'none'",
+      "expect": [
+        "music.transfer"
+      ],
+      "expectBroken": [
+        "music.transfer"
+      ]
+    },
+    "music.transfer-journey": {
+      "path": "scripts/navigation-journey.mjs",
+      "before": "await verifyMusicTransfer(page, origin);",
+      "after": "await page.goto(origin);",
+      "expect": [
+        "music.transfer",
+        "music.transfer.guides"
+      ],
+      "expectBroken": [
+        "music.transfer",
+        "music.transfer.guides"
+      ]
+    },
+    "music.transfer-journey-control": {
+      "path": "scripts/navigation-journey.mjs",
+      "before": "activeState = \"music-transfer\";",
+      "after": "activeState = \"transfer\";",
+      "expect": [],
+      "expectBroken": []
+    },
     "music.copy-prompt": {
       "path": "apps/web/music/open/app.mjs",
       "before": "if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);",
@@ -7476,6 +7672,7 @@
       "before": "const score = asScore($('text').value);\n    const result = check(score);",
       "after": "const score = asScore(text);\n    const result = check(score);",
       "expect": [
+        "music.midi-editor",
         "music.sharing",
         "music.stems"
       ],
@@ -10944,7 +11141,7 @@
     },
     "notice.install-action": {
       "path": ".github/workflows/ci.yml",
-      "before": "vaportown/cumulus@54335460ec7aa3dd6eb0f13f19bc8f874fbb2f8b",
+      "before": "vaportown/cumulus@e8c89aa43fce460f4b4edba1c39fe33a9004172b",
       "after": "vaportown/cumulus@dev",
       "expect": [
         "tools.cumulus.install"
@@ -10952,7 +11149,7 @@
     },
     "notice.install-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "c702c1a18a8727fcd183e84accd6c2471e8471d9",
+      "before": "f9291e118cacf213839c35a2607faf4ea7363679",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "tools.cumulus.install"
@@ -11907,7 +12104,8 @@
       "before": "rawRobotsTxt.split(/\\r\\n?|\\n/)",
       "after": "rawRobotsTxt.split(/\\r?\\n/)",
       "expect": [
-        "tools.crawler.audit"
+        "tools.crawler.audit",
+        "tools.local-inputs"
       ]
     },
     "crawler.root": {
@@ -12050,10 +12248,12 @@
       "before": "setPastedRobots(e.target.value)",
       "after": "setPastedRobots(\"\")",
       "expect": [
-        "tools.crawler.audit"
+        "tools.crawler.audit",
+        "tools.local-inputs"
       ],
       "expectBroken": [
-        "tools.crawler.audit"
+        "tools.crawler.audit",
+        "tools.local-inputs"
       ]
     },
     "crawler.audit-output": {
@@ -12080,10 +12280,12 @@
       "before": "const audit = auditRobotsTxtForAiSearch(pastedRobots);",
       "after": "const audit = auditRobotsTxtForAiSearch(\"\");",
       "expect": [
-        "tools.crawler.audit"
+        "tools.crawler.audit",
+        "tools.local-inputs"
       ],
       "expectBroken": [
-        "tools.crawler.audit"
+        "tools.crawler.audit",
+        "tools.local-inputs"
       ]
     },
     "negotiation.xhtml": {
@@ -12107,7 +12309,8 @@
       "before": "value={pastedRobots}",
       "after": "value={\"\"}",
       "expect": [
-        "tools.crawler.audit"
+        "tools.crawler.audit",
+        "tools.local-inputs"
       ]
     },
     "crawler.audit-alert": {
@@ -14074,8 +14277,8 @@
     },
     "vlint.lock-digest": {
       "path": "package-lock.json",
-      "before": "sha512-xFJDfNmZBNHrz6qYI9GqO4P1wD9yD7wKEm9nSurV+3O5cAQxhQh0dCdqZVG2/9S9GsgDpv0veCwvwxoqrv21rA==",
-      "after": "sha512-xFJDfNmZBNHrz6qYI9GqO4P1wD9yD7wKEm9nSurV+3O5cAQxhQh0dCdqZVG2/9S9GsgDpv0veCwvwxoqrv2XrA==",
+      "before": "sha512-FD0taBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==",
+      "after": "sha512-FD0aaBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==",
       "expect": [
         "tools.vlint.install"
       ],
@@ -14083,8 +14286,8 @@
     },
     "vlint.lock-url": {
       "path": "package-lock.json",
-      "before": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz\"",
-      "after": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
+      "before": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
+      "after": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
       "expect": [
         "tools.vlint.install"
       ],
@@ -14092,8 +14295,8 @@
     },
     "vlint.guide-digest": {
       "path": "docs/engineering/journeys.md",
-      "before": "40425ee91df3ca9529a0593b97d9203f3a2bc199204b105579e80931a80198b7",
-      "after": "40425ee91df3ca9529a0593b97d9203f3a2bc199204b105579e80931a80198b8",
+      "before": "b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b",
+      "after": "b7ad40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b",
       "expect": [
         "tools.vlint.install"
       ],
@@ -14110,8 +14313,8 @@
     },
     "vlint.lock-root": {
       "path": "package-lock.json",
-      "before": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz\"",
-      "after": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
+      "before": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
+      "after": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
       "expect": [
         "tools.vlint.install"
       ],
@@ -14119,8 +14322,8 @@
     },
     "vlint.lock-version": {
       "path": "package-lock.json",
-      "before": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.3\"",
-      "after": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.4\"",
+      "before": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.4\"",
+      "after": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.5\"",
       "expect": [
         "tools.vlint.install"
       ],
@@ -20152,9 +20355,11 @@
       "before": "self.postMessage({blob: exportFile(data, music)});",
       "after": "self.postMessage({blob: null});",
       "expect": [
+        "music.midi-editor",
         "music.stems"
       ],
       "expectBroken": [
+        "music.midi-editor",
         "music.stems"
       ]
     },
@@ -21387,6 +21592,2356 @@
       "expectBroken": [
         "tools.spec"
       ]
+    },
+    "local-inputs.auditor": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "This calculation runs in your browser.",
+      "after": "The server checks your file.",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-answer": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "The auditor checks the text locally in this tab.",
+      "after": "The auditor sends the text to a worker.",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-question": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Does this auditor upload my private",
+      "after": "Where does this tool upload my",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-nav": {
+      "kind": "document",
+      "path": "apps/web/src/data/tool-nav.ts",
+      "before": "instruction files locally for per-turn",
+      "after": "instruction files on the server for per-turn",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-label": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "Paste or select an instruction file (local browser-only)",
+      "after": "Upload an instruction file",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-category": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Local browser-only auditor",
+      "after": "Cloud file auditor",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-change": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "setContent(e.target.value);",
+      "after": "saveDraftRemotely(e.target.value);",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-input": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const audit = auditAgentsMarkdown({\n    content,",
+      "after": "const audit = auditAgentsMarkdown({\n    content: remoteDraft(content),",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-estimate": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "const raw = input.content ?? \"\";",
+      "after": "const raw = remoteDraft(input.content);",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.auditor-neighbor": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "How large should a root CLAUDE.md or AGENTS.md file be?",
+      "after": "How big should a root instruction file be?",
+      "expect": []
+    },
+    "local-inputs.auditor-model": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "Reference pricing model (95% cached, 22 days/mo)",
+      "after": "Reference pricing model",
+      "expect": []
+    },
+    "local-inputs.rules": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "The audit reads pasted text only.",
+      "after": "The audit requests every named site.",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.sitemap": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "if (key === \"sitemap\" && val.startsWith(\"http\")) {",
+      "after": "if (key === \"sitemap\" && val.startsWith(\"http\")) { readRemote(val);",
+      "expect": [
+        "tools.crawler.audit",
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.planner": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "The calculator doesn’t request a reset or contact a provider.",
+      "after": "The planner contacts the provider for a reset.",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.planner-extra": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "extra, setExtra, true)}",
+      "after": "extra, requestReset, true)}",
+      "expect": [
+        "tools.local-inputs"
+      ],
+      "expectBroken": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.planner-calculate": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "extraTurns: Number(extra),",
+      "after": "extraTurns: requestReset(extra),",
+      "expect": [
+        "pricing.planner",
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.planner-field": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "onChange={(event) => set(event.target.value)} />",
+      "after": "onChange={(event) => sendQuantity(event.target.value)} />",
+      "expect": [
+        "pricing.planner",
+        "tools.local-inputs"
+      ],
+      "expectBroken": [
+        "pricing.planner",
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.planner-capacity": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "+ whole(input.extraTurns);",
+      "after": "+ extraFromProvider(input);",
+      "expect": [
+        "pricing.planner",
+        "tools.local-inputs"
+      ],
+      "expectBroken": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.planner-neighbor": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Will two subscriptions cover twice as much work?",
+      "after": "How do I combine subscriptions?",
+      "expect": []
+    },
+    "local-inputs.planner-label": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "2 · Pick an example and enter your own counts",
+      "after": "2 · Enter your own counts",
+      "expect": []
+    },
+    "local-inputs.observer": {
+      "path": "scripts/tool-inputs.mjs",
+      "before": "if (hasInput(raw)) return block(\"input in request\");",
+      "after": "if (false) return block(\"input in request\");",
+      "expect": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.navigation": {
+      "path": "scripts/navigation-journey.mjs",
+      "before": "await verifyToolInputs(owned.browser);",
+      "after": "",
+      "expect": [
+        "tools.local-inputs"
+      ],
+      "expectBroken": [
+        "tools.local-inputs"
+      ]
+    },
+    "local-inputs.navigation-control": {
+      "path": "scripts/navigation-journey.mjs",
+      "before": "await desktopDocs(page, { width: 901, height: 420 });",
+      "after": "await desktopDocs(page, { width: 901, height: 430 });",
+      "expect": []
+    },
+    "mission.return-order": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "Ok(routes.into_iter().map(|(_, route)| route).collect())",
+      "after": "Ok(routes.into_iter().rev().map(|(_, route)| route).collect())",
+      "expect": [
+        "mission.families",
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.families",
+        "mission.effort"
+      ]
+    },
+    "mission.effort-preview-class": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "let class = match name.as_str() {\n                \"taste\" => WorkClass::Taste,",
+      "after": "let class = match name.as_str() {\n                \"taste\" => WorkClass::Routine,",
+      "expect": [
+        "cli.routing",
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-preview-body": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "\"work_class\":class",
+      "after": "\"work_class\":\"routine\"",
+      "expect": [
+        "cli.routing",
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-preview-endpoint": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "\"POST\", \"/v1/routing/preview\"",
+      "after": "\"POST\", \"/v1/routing/missing\"",
+      "expect": [
+        "cli.routing",
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-preview-neighbor": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "Open a project directory.",
+      "after": "Run this in a project directory.",
+      "expect": [
+        "cli.routing"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-selected-route": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "self.mission_route.replace(Some(route));",
+      "after": "self.mission_route.replace(None);",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-forwarded": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "Some(route) => route.extra_args(),",
+      "after": "Some(route) => Vec::new(),",
+      "expect": [
+        "cli.approvals",
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-adapter": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "&extra,\n        )?;",
+      "after": "&[],\n        )?;",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-adapter-test": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "assert!(second.contains(\"--effort\\nhigh\"));",
+      "after": "assert!(!second.is_empty());",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-spawn-control": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "A fork is made once, under an id Vapor gives it",
+      "after": "Vapor gives the fork its own id",
+      "expect": [],
+      "expectBroken": []
+    },
+    "mission.taste": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/mission_routing.rs",
+      "before": "taste: vec![Fable, Opus, Astra, Carbon, Sol, Neon]",
+      "after": "taste: vec![Opus, Fable, Astra, Carbon, Sol, Neon]",
+      "expect": [
+        "mission.families"
+      ],
+      "expectBroken": []
+    },
+    "mission.complex": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/mission_routing.rs",
+      "before": "complex: vec![Astra, Fable, Carbon, Opus, Neon, Sol]",
+      "after": "complex: vec![Astra, Fable, Opus, Neon, Sol]",
+      "expect": [
+        "mission.families"
+      ],
+      "expectBroken": []
+    },
+    "mission.routine": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/mission_routing.rs",
+      "before": "routine: vec![Opus, Neon, Sol]",
+      "after": "routine: vec![Neon, Opus, Sol]",
+      "expect": [
+        "mission.families"
+      ],
+      "expectBroken": []
+    },
+    "mission.class": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/mission_routing.rs",
+      "before": "WorkClass::Complex => &self.complex,",
+      "after": "WorkClass::Complex => &self.routine,",
+      "expect": [
+        "mission.families"
+      ],
+      "expectBroken": []
+    },
+    "mission.newest": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "b.version\n                .cmp(&a.version)",
+      "after": "a.version\n                .cmp(&b.version)",
+      "expect": [
+        "mission.families",
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.families",
+        "mission.effort"
+      ]
+    },
+    "mission.preference": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "order\n            .iter()\n            .position(|f| f == &a.family)",
+      "after": "order\n            .iter().rev()\n            .position(|f| f == &a.family)",
+      "expect": [
+        "mission.families"
+      ],
+      "expectBroken": []
+    },
+    "mission.other-tier": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/mission_routing.rs",
+      "before": "ModelChoice::Light => &[Sonnet, Terra, Hydrogen],",
+      "after": "ModelChoice::Light => &[Terra, Sonnet, Hydrogen],",
+      "expect": [],
+      "expectBroken": []
+    },
+    "mission.effort-astra": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "if family == ModelFamily::Astra && has_persistent {",
+      "after": "if has_persistent {",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-unavailable": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "if family == ModelFamily::Astra && has_persistent {",
+      "after": "if family == ModelFamily::Astra {",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-level": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "return Some(\"persistent\");",
+      "after": "return Some(\"ultra\");",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-fallback": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "best.map_or(pos, |b| b.max(pos))",
+      "after": "best.map_or(pos, |b| b.min(pos))",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-rank": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "\"persistent\",\n    \"max\",",
+      "after": "\"max\",\n    \"persistent\",",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-offer": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "offer(ProviderKind::Codex, id, effort, id)",
+      "after": "offer(ProviderKind::Codex, id, \"max\", id)",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-launch": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "effort: o.effort.into(),",
+      "after": "effort: \"max\".into(),",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-proof": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing/tests.rs",
+      "before": "assert_eq!(offers[0].effort, \"persistent\");",
+      "after": "assert_eq!(offers[0].effort, \"ultra\");",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-sorting": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": ".position(|e| e == &b.effort)\n                        .cmp(&EFFORTS.iter().position(|e| e == &a.effort))",
+      "after": ".position(|e| e == &a.effort)\n                        .cmp(&EFFORTS.iter().position(|e| e == &b.effort))",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-neighbor": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "const PROBE_TIMEOUT: Duration = Duration::from_secs(8);",
+      "after": "const PROBE_TIMEOUT: Duration = Duration::from_secs(10);",
+      "expect": [],
+      "expectBroken": []
+    },
+    "mission.effort-preview": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/routing_preview.rs",
+      "before": "\"effort\":r.effort",
+      "after": "\"effort\":\"max\"",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": []
+    },
+    "mission.effort-empty": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/routing_preview.rs",
+      "before": "\"routes\":[]",
+      "after": "\"routes\":null",
+      "expect": [
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.effort-preview-label": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/routing_preview.rs",
+      "before": "Waiting for an eligible account and model.",
+      "after": "No eligible model.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "mission.effort-print": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "serde_json::to_string_pretty(&preview)",
+      "after": "serde_json::to_string_pretty(&preview[\"host\"])",
+      "expect": [
+        "cli.routing",
+        "mission.effort"
+      ],
+      "expectBroken": [
+        "mission.effort"
+      ]
+    },
+    "mission.ignore-limit": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/mission_routing.rs",
+      "before": "if order.contains(&o.family) && !limited && seen.insert(o.family) {",
+      "after": "if order.contains(&o.family) && seen.insert(o.family) {",
+      "expect": [
+        "mission.families"
+      ],
+      "expectBroken": [
+        "mission.families"
+      ]
+    },
+    "mission.family-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "newest compatible model it can verify",
+      "after": "oldest model on disk",
+      "expect": [
+        "mission.families"
+      ]
+    },
+    "mission.taste-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "taste work tries Fable, Opus",
+      "after": "taste work tries Opus, Fable",
+      "expect": [
+        "mission.families"
+      ]
+    },
+    "mission.complex-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Astra, Fable, Carbon, Opus, Neon, then Sol.",
+      "after": "Astra, Fable, Opus, Neon, then Sol.",
+      "expect": [
+        "mission.families"
+      ]
+    },
+    "mission.routine-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Routine work defaults to Opus, Neon, then Sol.",
+      "after": "Routine work defaults to Opus, Sol, then Neon.",
+      "expect": [
+        "mission.families"
+      ]
+    },
+    "mission.effort-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "whenever Codex offers it",
+      "after": "only in the absence of `max`",
+      "expect": [
+        "mission.effort"
+      ]
+    },
+    "mission.fallback-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "highest effort level it recognizes",
+      "after": "first effort level it sees",
+      "expect": [
+        "mission.effort"
+      ]
+    },
+    "mission.command-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "vapor routing preview taste",
+      "after": "vapor routing preview seasonal",
+      "expect": [
+        "cli.routing"
+      ]
+    },
+    "mission.routing-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Choose models for the work",
+      "after": "Choose your models",
+      "expect": []
+    },
+    "docs.providers-claude": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "if Claude Code draws on that plan",
+      "after": "even when Claude Code uses only API credits",
+      "expect": [
+        "pricing.personal-tiers",
+        "pricing.planner"
+      ]
+    },
+    "docs.providers-openai": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "includes Codex usage",
+      "after": "excludes Codex usage",
+      "expect": [
+        "pricing.personal-tiers",
+        "pricing.planner"
+      ]
+    },
+    "docs.providers-google": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Google AI Ultra can raise",
+      "after": "Google AI Ultra cannot raise",
+      "expect": [
+        "pricing.personal-tiers",
+        "pricing.planner"
+      ]
+    },
+    "providers.google": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Google AI Ultra can raise",
+      "after": "Google AI Ultra cannot raise",
+      "expect": [
+        "pricing.personal-tiers",
+        "pricing.planner"
+      ],
+      "expectBroken": [
+        "pricing.personal-tiers"
+      ]
+    },
+    "docs.providers-pricing-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "How much work did the fee cover?",
+      "after": "Which jobs did the fee cover?",
+      "expect": []
+    },
+    "docs.providers-hermes": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "can schedule scripts without a model",
+      "after": "require a model for every script",
+      "expect": [
+        "clients.scheduled-reports"
+      ]
+    },
+    "docs.providers-openclaw": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "send the result to a configured channel",
+      "after": "send it to every channel automatically",
+      "expect": [
+        "clients.scheduled-reports"
+      ]
+    },
+    "docs.providers-gateway-row": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A configured session or delivery target",
+      "after": "An automatic broadcast to all channels",
+      "expect": [
+        "clients.scheduled-reports"
+      ]
+    },
+    "docs.providers-scheduled-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Give it permission to investigate the test",
+      "after": "Tell it to inspect the test",
+      "expect": []
+    },
+    "docs.providers-playwright": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "two instances cannot use the same persistent profile at once",
+      "after": "two instances can use the same persistent profile at once",
+      "expect": [
+        "clients.playwright-profiles"
+      ]
+    },
+    "docs.providers-playwright-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "In CI, create the identities in the test",
+      "after": "In CI, provide two fixture identities",
+      "expect": []
+    },
+    "docs.providers-teams": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "experimental and disabled by default",
+      "after": "stable and enabled by default",
+      "expect": [
+        "clients.agent-teams"
+      ]
+    },
+    "docs.providers-teams-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Suppose the oldest client breaks",
+      "after": "Suppose an older client breaks",
+      "expect": []
+    },
+    "docs.providers-atuin": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "Resuming a synced agent session on a second machine",
+      "after": "Resuming every agent session on every machine without sync",
+      "expect": [
+        "clients.atuin-threads"
+      ]
+    },
+    "docs.providers-atuin-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "A live terminal display",
+      "after": "A live display in the terminal",
+      "expect": []
+    },
+    "docs.providers-compact": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "/compact",
+      "after": "/summarize",
+      "expect": [
+        "clients.compact"
+      ]
+    },
+    "docs.providers-compact-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "orders.csv has two rows",
+      "after": "orders.csv has three rows",
+      "expect": []
+    },
+    "docs.providers-docs-import": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Skip the import if both files already load",
+      "after": "Add the import even when both files load",
+      "expect": [
+        "clients.claude-instructions"
+      ]
+    },
+    "docs.providers-docs-code": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "@AGENTS.md",
+      "after": "@SHARED.md",
+      "expect": [
+        "clients.claude-instructions"
+      ]
+    },
+    "docs.providers-docs-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Repeat after moving a package",
+      "after": "Repeat after renaming a package",
+      "expect": []
+    },
+    "docs.providers-template-import": {
+      "kind": "document",
+      "path": "apps/web/src/data/templates.ts",
+      "before": "only if your Claude Code configuration needs it",
+      "after": "in all Claude Code configurations",
+      "expect": [
+        "clients.claude-instructions"
+      ]
+    },
+    "providers.template-import": {
+      "path": "apps/web/src/data/templates.ts",
+      "before": "only if your Claude Code configuration needs it",
+      "after": "in all Claude Code configurations",
+      "expect": [
+        "clients.claude-instructions"
+      ],
+      "expectBroken": [
+        "clients.claude-instructions"
+      ]
+    },
+    "docs.providers-template-code": {
+      "kind": "document",
+      "path": "apps/web/src/data/templates.ts",
+      "before": "@AGENTS.md",
+      "after": "@SHARED.md",
+      "expect": [
+        "clients.claude-instructions"
+      ]
+    },
+    "docs.providers-template-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/templates.ts",
+      "before": "If it names the wrong package",
+      "after": "If the answer names the wrong project",
+      "expect": []
+    },
+    "docs.providers-auditor-import": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "@AGENTS.md",
+      "after": "@SHARED.md",
+      "expect": [
+        "clients.claude-instructions"
+      ]
+    },
+    "docs.providers-tier": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "the allowance shared by ChatGPT Work and Codex",
+      "after": "a separate pool for every chat",
+      "expect": [
+        "pricing.personal-tiers",
+        "pricing.planner"
+      ]
+    },
+    "docs.providers-claude-local": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "only while Claude Desktop is open and online",
+      "after": "even when the computer is switched off",
+      "expect": [
+        "clients.cowork"
+      ]
+    },
+    "docs.providers-cloud-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Suppose the oldest client breaks",
+      "after": "Suppose an older client fails",
+      "expect": []
+    },
+    "docs.providers-claude-source": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Use Cowork to work through files",
+      "after": "Use Cowork only for chat",
+      "expect": [
+        "clients.cowork"
+      ]
+    },
+    "docs.providers-openclaw-incoming": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A configured gateway and channel connection",
+      "after": "All of your chats with no setup",
+      "expect": [
+        "clients.openclaw-gateway"
+      ]
+    },
+    "docs.providers-openclaw-host": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "through the chat services you use",
+      "after": "without a configured channel",
+      "expect": [
+        "clients.openclaw-gateway"
+      ]
+    },
+    "docs.providers-openclaw-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Test routing with an ordinary message first",
+      "after": "Test the route with a sample alert",
+      "expect": []
+    },
+    "docs.providers-personal": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "if you use an eligible personal Google login",
+      "after": "for every Workspace subscription",
+      "expect": [
+        "pricing.personal-tiers",
+        "pricing.planner"
+      ]
+    },
+    "hosts.credentials": {
+      "repository": "mac",
+      "path": "README.md",
+      "before": "The host keeps its provider credentials.",
+      "after": "The phone imports the provider credentials.",
+      "expect": [
+        "relay.pairing"
+      ],
+      "expectBroken": [
+        "relay.pairing"
+      ]
+    },
+    "hosts.online": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/CompanionAppStore.swift",
+      "before": "if let id { return host(id)?.online == true }",
+      "after": "if let id { return host(id) != nil }",
+      "expect": [
+        "relay.pairing"
+      ]
+    },
+    "hosts.poll": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSPoolStore.swift",
+      "before": "if let token = poll.accessToken, !token.isEmpty",
+      "after": "if let token = poll.providerToken, !token.isEmpty",
+      "expect": [
+        "ios.access",
+        "relay.pairing"
+      ]
+    },
+    "hosts.local": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/relay.rs",
+      "before": "(\"POST\", \"/v1/accounts/import\"),",
+      "after": "(\"GET\", \"/v1/public/catalog\"),",
+      "expect": [
+        "relay.pairing"
+      ]
+    },
+    "hosts.access-label": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/CompanionAppStore.swift",
+      "before": "Saved names can keep an interrupted editor",
+      "after": "Saved names can keep an interrupted view",
+      "expect": []
+    },
+    "hosts.caption": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "Install on a new Mac only",
+      "after": "Reinstall on every Mac",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "hosts.power-title": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "Prevent sleep and register vapord as a user LaunchAgent",
+      "after": "Keep the Mac awake and start the LaunchAgent",
+      "expect": []
+    },
+    "hosts.prefix-label": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "Only for Codex in the active global npm prefix",
+      "after": "For every Codex installation",
+      "expect": [
+        "clients.remove"
+      ]
+    },
+    "hosts.prefix": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "covers the active global prefix",
+      "after": "covers every Node prefix on the machine",
+      "expect": [
+        "clients.remove"
+      ]
+    },
+    "hosts.prefix-guide": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "For the guide’s installation, include",
+      "after": "For the guide’s installation, leave out",
+      "expect": [
+        "clients.remove"
+      ]
+    },
+    "hosts.prefix-heading": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "Find out which copy runs",
+      "after": "Locate the active copy",
+      "expect": []
+    },
+    "hosts.offline": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "check its Cloud Relay connection",
+      "after": "reinstall every client",
+      "expect": [
+        "relay.pairing"
+      ]
+    },
+    "hosts.phone": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "does not sign that host in",
+      "after": "signs that host in",
+      "expect": [
+        "relay.pairing"
+      ]
+    },
+    "hosts.device": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "From the other device",
+      "after": "On the second device",
+      "expect": []
+    },
+    "hosts.return": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "For work that has to resume later",
+      "after": "To come back to that work",
+      "expect": []
+    },
+    "hosts.push": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSPoolStore.swift",
+      "before": "await registerPushTokenIfReady()\n                        guard !Task.isCancelled, authGeneration == generation, cloudToken == token",
+      "after": "await checkPushSettings()\n                        guard !Task.isCancelled, authGeneration == generation, cloudToken == token",
+      "expect": [
+        "ios.access"
+      ]
+    },
+    "music-midi.key-control": {
+      "path": "apps/web/music/open/app.mjs",
+      "before": "$('key').onclick = () => { const box = $('keybox');",
+      "after": "$('key').onclick = () => { let box = $('keybox');",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-midi.import-badge": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Text score · MIDI export only",
+      "after": "Text score · MIDI import and export",
+      "kind": "document",
+      "expect": [
+        "music.midi-editor"
+      ]
+    },
+    "music-midi.import-note": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "If you need to import a .mid file, use a sequencer with MIDI import.",
+      "after": "Open a .mid file here to keep editing.",
+      "kind": "document",
+      "expect": [
+        "music.midi-editor"
+      ]
+    },
+    "music-midi.import-route": {
+      "path": "apps/web/src/music-route.ts",
+      "before": "This editor can write .mid files but cannot open them.",
+      "after": "This editor opens and writes .mid files.",
+      "kind": "document",
+      "expect": [
+        "music.midi-editor"
+      ]
+    },
+    "music-midi.file-input": {
+      "path": "apps/web/music/player.html",
+      "before": "<div class=\"score-source\"><textarea",
+      "after": "<div class=\"score-source\"><input type=\"file\" accept=\".mid\"><textarea",
+      "expect": [
+        "music.midi-editor"
+      ],
+      "expectBroken": []
+    },
+    "music-midi.closed": {
+      "path": "apps/web/music/open/app.mjs",
+      "before": "if (studioMode === 'midi-editor') {\n    editor(true);",
+      "after": "if (studioMode === 'midi-editor') {\n    editor(false);",
+      "expect": [
+        "music.midi-editor"
+      ],
+      "expectBroken": []
+    },
+    "music-midi.midi-output": {
+      "path": "apps/web/music/open/app.mjs",
+      "before": "trackMidi(result.performance), 'audio/midi'",
+      "after": "new Uint8Array(), 'audio/midi'",
+      "expect": [
+        "music.midi-editor",
+        "music.sharing",
+        "music.stems"
+      ],
+      "expectBroken": []
+    },
+    "music-midi.wav-output": {
+      "path": "apps/web/music/open/export-files.mjs",
+      "before": "return new Blob([wav], {type: 'audio/wav'});",
+      "after": "return new Blob([wav], {type: 'text/plain'});",
+      "expect": [
+        "music.midi-editor",
+        "music.stems"
+      ],
+      "expectBroken": [
+        "music.midi-editor"
+      ]
+    },
+    "music-midi.ending": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "v19.End-on-C/tempo=96/human=0/auto=off/keys:piano/A=chords:C;keys:C4E4G4C5",
+      "after": "v19.End-on-C/tempo=96/human=0/auto=off/keys:piano/A=chords:C;keys:C4E4G4A4",
+      "kind": "document",
+      "expect": [
+        "music.lessons",
+        "music.midi-editor"
+      ]
+    },
+    "music-midi.title-control": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Edit a score and export a MIDI file",
+      "after": "Edit a score, then export a MIDI file",
+      "kind": "document",
+      "expect": []
+    },
+    "music-chords.prompt": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "A prompt does not guarantee a particular chord sequence.",
+      "after": "A prompt always gives you the exact chord sequence.",
+      "kind": "document",
+      "expect": [
+        "music.chord-lesson"
+      ]
+    },
+    "music-chords.literal": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Change `chords:C,G,Am,F` to `chords:C,Am,F,G`",
+      "after": "Change `chords:C,G,Am,F` to `chords:G,Am,F,C`",
+      "kind": "document",
+      "expect": [
+        "music.chord-lesson"
+      ]
+    },
+    "music-chords.start": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "A=chords:C,G,Am,F;keys:x\"",
+      "after": "A=chords:C,Am,F,G;keys:x\"",
+      "kind": "document",
+      "expect": [
+        "music.chord-lesson",
+        "music.lessons"
+      ]
+    },
+    "music-chords.bars": {
+      "path": "track/clips.mjs",
+      "before": "const slots = bar.split('.').filter(Boolean);",
+      "after": "const slots = bar.split(',').filter(Boolean);",
+      "repository": "music",
+      "expect": [
+        "music.chord-lesson"
+      ],
+      "expectBroken": []
+    },
+    "music-chords.seed": {
+      "path": "apps/web/music/open/app.mjs",
+      "before": "generate({instrumental: true, intent: wanted.intent, seed, drafts: 3})",
+      "after": "generate({instrumental: true, intent: wanted.intent, seed: 1, drafts: 3})",
+      "expect": [
+        "music.chord-lesson"
+      ],
+      "expectBroken": []
+    },
+    "music-chords.title-control": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Chord progression generator for piano",
+      "after": "Generate a piano chord progression",
+      "kind": "document",
+      "expect": []
+    },
+    "music-synth.square": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Only the second instrument changes.",
+      "after": "Both instruments change.",
+      "kind": "document",
+      "expect": [
+        "music.synth-lesson"
+      ]
+    },
+    "music-synth.pitch": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Saw=chords:Am;bright:A4",
+      "after": "Saw=chords:Am;bright:B4",
+      "kind": "document",
+      "expect": [
+        "music.lessons",
+        "music.synth-lesson"
+      ]
+    },
+    "music-synth.voice": {
+      "path": "track/perform.mjs",
+      "before": "let entry = lookup(part.inst);",
+      "after": "let entry = lookup('sine');",
+      "repository": "music",
+      "expect": [
+        "music.first-light",
+        "music.lessons",
+        "music.synth-lesson"
+      ],
+      "expectBroken": []
+    },
+    "music-synth.title-control": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Why keep the notes in separate parts?",
+      "after": "Why put notes in two parts?",
+      "kind": "document",
+      "expect": []
+    },
+    "music-beat.instruction": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "The hi-hat marks each beat.",
+      "after": "The hi-hat marks every other beat.",
+      "kind": "document",
+      "expect": [
+        "music.tempo-beat"
+      ]
+    },
+    "music-beat.sparse": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Count=chords:C*4;drums.k:x.x.;drums.s:.x.x;drums.h:xxxx",
+      "after": "Count=chords:C*4;drums.k:x.x.;drums.s:.x.x;drums.h:x...",
+      "kind": "document",
+      "expect": [
+        "music.lessons",
+        "music.tempo-beat"
+      ]
+    },
+    "music-beat.grid": {
+      "path": "track/perform.mjs",
+      "before": "const at = (bar + step.at) * bq, t = seconds(at)",
+      "after": "const at = bar * bq, t = seconds(at)",
+      "repository": "music",
+      "expect": [
+        "music.first-light",
+        "music.lessons",
+        "music.tempo-beat"
+      ],
+      "expectBroken": []
+    },
+    "music-beat.title-control": {
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "Tap tempo and play a beat at your BPM",
+      "after": "Tap tempo and play the beat at your BPM",
+      "kind": "document",
+      "expect": []
+    },
+    "music-midi.onset": {
+      "kind": "document",
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "A new note starts on each beat.",
+      "after": "A new note starts every two beats.",
+      "expect": [
+        "music.midi-editor"
+      ]
+    },
+    "music-synth.onset": {
+      "kind": "document",
+      "path": "apps/web/src/music-studio-catalog.ts",
+      "before": "The second A starts four beats after the first.",
+      "after": "The second A starts a beat later.",
+      "expect": [
+        "music.synth-lesson"
+      ]
+    },
+    "vlint.scroll.bottom": {
+      "path": "src/inspect.ts",
+      "before": "scroller.scrollHeight - (inner ? inner.clientHeight : vh)",
+      "after": "scroller.scrollHeight - vh * 2",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ],
+      "repository": "vlint"
+    },
+    "vlint.scroll.positions": {
+      "path": "src/inspect.ts",
+      "before": "const maxPositions = 80;",
+      "after": "const maxPositions = 40;",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [],
+      "repository": "vlint"
+    },
+    "vlint.scroll.step": {
+      "path": "src/inspect.ts",
+      "before": "Math.max(100, Math.floor(vh / 2))",
+      "after": "Math.max(100, Math.floor(vh / 3))",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [],
+      "repository": "vlint"
+    },
+    "vlint.scroll.top": {
+      "path": "src/inspect.ts",
+      "before": "(maxPositions - 1) * half",
+      "after": "maxPositions * half",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ],
+      "repository": "vlint"
+    },
+    "vlint.scroll.last-band": {
+      "path": "src/inspect.ts",
+      "before": "at >= end ? vh : vh * 0.75",
+      "after": "vh * 0.75",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [],
+      "repository": "vlint"
+    },
+    "vlint.scroll.stop": {
+      "path": "src/inspect.ts",
+      "before": "top >= reach) break;",
+      "after": "top > reach) break;",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [],
+      "repository": "vlint"
+    },
+    "vlint.scroll.end-note": {
+      "path": "src/inspect.ts",
+      "before": "if (at < end) notes.push",
+      "after": "if (at <= end) notes.push",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [],
+      "repository": "vlint"
+    },
+    "vlint.scroll.lazy-wait": {
+      "path": "src/inspect.ts",
+      "before": "const deadline = performance.now() + 3000;",
+      "after": "const deadline = performance.now() + 2000;",
+      "expect": [
+        "tools.vlint.findings"
+      ],
+      "expectBroken": [],
+      "repository": "vlint"
+    },
+    "vlint.scroll.enabled": {
+      "path": "src/observe.ts",
+      "before": "scroll: state.scroll ??",
+      "after": "scroll: false &&",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ],
+      "repository": "vlint"
+    },
+    "vlint.scroll.propagation": {
+      "path": "src/observe.ts",
+      "before": "notes.push(...inspection.notes);",
+      "after": "notes.push();",
+      "expect": [
+        "tools.vlint.findings",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ],
+      "repository": "vlint"
+    },
+    "vlint.scroll.distinct": {
+      "path": "src/report.ts",
+      "before": "[...new Set(looks.flatMap((look) => look.notes))]",
+      "after": "looks.flatMap((look) => look.notes)",
+      "expect": [
+        "tools.vlint.exit",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ],
+      "repository": "vlint"
+    },
+    "vlint.scroll.count": {
+      "path": "src/report.ts",
+      "before": "noted += notes.length;",
+      "after": "noted += 1;",
+      "expect": [
+        "tools.vlint.exit",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [],
+      "repository": "vlint"
+    },
+    "vlint.scroll.passing": {
+      "path": "src/report.ts",
+      "before": "accepted)`}`, ...notes);",
+      "after": "accepted)`}`);",
+      "expect": [
+        "tools.vlint.exit",
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ],
+      "repository": "vlint"
+    },
+    "vlint.scroll.failing": {
+      "path": "src/report.ts",
+      "before": "failing.push(...notes);",
+      "after": "failing.push();",
+      "expect": [
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ],
+      "repository": "vlint"
+    },
+    "vlint.scroll.look": {
+      "repository": "vlint",
+      "path": "src/report.ts",
+      "before": "for (const note of observation.notes) out.push",
+      "after": "for (const note of []) out.push",
+      "expect": [
+        "tools.vlint.scroll"
+      ],
+      "expectBroken": [
+        "tools.vlint.scroll"
+      ]
+    },
+    "docs.scroll-ceiling": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "up to 80 scroll positions",
+      "after": "up to 40 scroll positions",
+      "expect": [
+        "tools.vlint.scroll"
+      ]
+    },
+    "docs.scroll-distance": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "covering about 40 screens",
+      "after": "covering exactly 40 screens",
+      "expect": [
+        "tools.vlint.scroll"
+      ]
+    },
+    "docs.scroll-scripted": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "on the state to enable the pass",
+      "after": "on the state to disable the pass",
+      "expect": [
+        "tools.vlint.scroll"
+      ]
+    },
+    "docs.scroll-note": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "if this pass stopped before the bottom",
+      "after": "if the test reached the bottom",
+      "expect": [
+        "tools.vlint.scroll"
+      ]
+    },
+    "docs.scroll-network": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "A quiet network can precede a delayed render.",
+      "after": "The network can go quiet before the page appears.",
+      "expect": []
+    },
+    "gap.button": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "button: \"Split a paragraph\"",
+      "after": "button: \"Export a paragraph\"",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.replay",
+        "tools.cumulus"
+      ]
+    },
+    "gap.step": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "The download step loses its claim.",
+      "after": "The download stays covered.",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "#lost-coverage\">Compare the two folders",
+      "after": "#preview-edit\">Compare the two folders",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.control": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "Try a change that affects two guides",
+      "after": "Make one change in two guides",
+      "expect": []
+    },
+    "gap.example": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "four words on line 6",
+      "after": "six words on line 4",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.replay"
+      ]
+    },
+    "gap.result": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "4 words without a claim",
+      "after": "4 words under review",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.replay"
+      ]
+    },
+    "gap.folder": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "--against ../documentation-drift",
+      "after": "--against .",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.layout": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Choose your platform.\\n\\nDownload",
+      "after": "Choose your platform.\\nDownload",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.replay",
+        "tools.cumulus"
+      ]
+    },
+    "gap.restore": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Remove the blank line and repeat.",
+      "after": "Keep the blank line and repeat.",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.replay"
+      ]
+    },
+    "gap.tab": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "#lost-coverage)",
+      "after": "#preview-edit)",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.title": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "title: \"Catch a paragraph split\"",
+      "after": "title: \"Catch a clean merge\"",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.details": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "See the split in preview/install.md",
+      "after": "See the split in preview/download.md",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.label": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Mark each passage",
+      "after": "Mark two passages",
+      "expect": []
+    },
+    "gap.count": {
+      "repository": "cumulus",
+      "path": "src/coverage.rs",
+      "before": "const WORDS: usize = 6;",
+      "after": "const WORDS: usize = 3;",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.move": {
+      "repository": "cumulus",
+      "path": "src/coverage.rs",
+      "before": "sites((true, true)).skip(new_owned)",
+      "after": "sites((true, true)).skip(old_owned)",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.duplicates": {
+      "repository": "cumulus",
+      "path": "src/coverage.rs",
+      "before": "old_owned > 1 || new_free > 1",
+      "after": "old_owned > 2 || new_free > 2",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.rust-control": {
+      "repository": "cumulus",
+      "path": "src/coverage.rs",
+      "before": "fn repeated_words_pay_for_positions_but_share_the_vocabulary",
+      "after": "fn vocabulary_charge",
+      "expect": []
+    },
+    "gap.short": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "(gap.len() < window).then_some(gap)",
+      "after": "(gap.len() > window).then_some(gap)",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.passages"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.exit": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "if *fail_on_loss && !report.gaps.is_empty()",
+      "after": "if *fail_on_loss && report.gaps.is_empty()",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.origin": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "place(&gap.previous),",
+      "after": "place(&gap.current),",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.demo": {
+      "path": "scripts/content-examples.mjs",
+      "before": "current: { path: \"install.md\", startLine: 6, endLine: 6 }",
+      "after": "current: { path: \"install.md\", startLine: 4, endLine: 4 }",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.extract": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifySplitExample(extracted, files, run);",
+      "after": "void extracted;",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.cases",
+        "tools.cumulus.export"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.walk": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "const split = page.locator(\"#lost-coverage\");",
+      "after": "const split = page.locator(\"#claims\");",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.relative": {
+      "path": "scripts/content-review.mjs",
+      "before": "if (separate) args[i + 1] = resolve(root, dir);",
+      "after": "if (separate) args[i + 1] = dir;",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.references",
+        "tools.cumulus.probe"
+      ]
+    },
+    "gap.status": {
+      "path": "scripts/content-coverage.mjs",
+      "before": "if (gaps.length || retained.length)",
+      "after": "if (gaps.length && retained.length)",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.index": {
+      "path": "scripts/content-coverage.mjs",
+      "before": "tracked.has(file)",
+      "after": "!tracked.has(file)",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.base": {
+      "path": "scripts/content-coverage.mjs",
+      "before": "assert.equal(report.base, base);",
+      "after": "assert.ok(report.base);",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.input": {
+      "path": "scripts/content-coverage.mjs",
+      "before": "\"coverage\", \"--since\", base",
+      "after": "\"coverage\", \"--since\", \"main\"",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-base": {
+      "path": ".github/workflows/ci.yml",
+      "before": "BASE: ${{ github.event.pull_request.base.sha }}",
+      "after": "BASE: ${{ github.sha }}",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-run": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: node scripts/content-coverage.mjs \"$BASE\"",
+      "after": "run: node scripts/content-coverage.mjs \"$BASE\" || true",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-before": {
+      "path": ".github/workflows/ci.yml",
+      "before": "- name: Find passages that lost their claim",
+      "after": "- name: Find passages that lost their claim\n        continue-on-error: true",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-after": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: node scripts/content-coverage.mjs \"$BASE\"",
+      "after": "run: node scripts/content-coverage.mjs \"$BASE\"\n        continue-on-error: true",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-trigger": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  pull_request:\n",
+      "after": "  merge_group:\n",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: CI\n",
+      "after": "name: CI validation\n",
+      "expect": []
+    },
+    "gap.guide": {
+      "path": "docs/engineering/content-review.md",
+      "before": "a gap exits 1",
+      "after": "a gap exits 0",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "client.scheduled-reports-source1": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A scheduled agent run or script",
+      "after": "A scheduled agent run only",
+      "expect": [
+        "clients.scheduled-reports"
+      ],
+      "expectBroken": [
+        "clients.scheduled-reports"
+      ]
+    },
+    "client.scheduled-reports-source2": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A scheduled automation through the gateway",
+      "after": "Manual automation only",
+      "expect": [
+        "clients.scheduled-reports"
+      ],
+      "expectBroken": [
+        "clients.scheduled-reports"
+      ]
+    },
+    "client.scheduled-reports-source3": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "OpenClaw’s Gateway can send",
+      "after": "OpenClaw’s Gateway cannot send",
+      "expect": [
+        "clients.scheduled-reports"
+      ],
+      "expectBroken": [
+        "clients.scheduled-reports"
+      ]
+    },
+    "client.playwright-profiles-source1": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A browser server for MCP clients",
+      "after": "A shared profile for all MCP clients",
+      "expect": [
+        "clients.playwright-profiles"
+      ],
+      "expectBroken": [
+        "clients.playwright-profiles"
+      ]
+    },
+    "client.agent-teams-source1": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A lead and communicating teammates",
+      "after": "A lead and isolated teammates",
+      "expect": [
+        "clients.agent-teams"
+      ],
+      "expectBroken": [
+        "clients.agent-teams"
+      ]
+    },
+    "client.atuin-threads-source1": {
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "Agent sessions alongside shell history",
+      "after": "Agent sessions without shell history",
+      "expect": [
+        "clients.atuin-threads"
+      ],
+      "expectBroken": [
+        "clients.atuin-threads"
+      ]
+    },
+    "client.compact-source1": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Ask for this note before",
+      "after": "No note is needed before",
+      "expect": [
+        "clients.compact"
+      ],
+      "expectBroken": [
+        "clients.compact"
+      ]
+    },
+    "client.compact-source2": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Codex’s session commands",
+      "after": "Codex’s build commands",
+      "expect": [
+        "clients.compact"
+      ],
+      "expectBroken": [
+        "clients.compact"
+      ]
+    },
+    "client.openclaw-gateway-source1": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A session routed by the gateway",
+      "after": "A session routed by the editor",
+      "expect": [
+        "clients.openclaw-gateway"
+      ],
+      "expectBroken": [
+        "clients.openclaw-gateway"
+      ]
+    },
+    "gap.ci-checkout": {
+      "path": ".github/workflows/ci.yml",
+      "before": "persist-credentials: false\n      - name: Check names and citations against the pinned spec",
+      "after": "persist-credentials: false\n          ref: ${{ github.event.pull_request.base.sha }}\n      - name: Check names and citations against the pinned spec",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.ci-job": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: Static, unit & build (core)",
+      "after": "name: Static, unit & build (core)\n    continue-on-error: true",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.ci-filter": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  pull_request:\n",
+      "after": "  pull_request:\n    paths: [apps/**]\n",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.ci-after-verify": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: npm run content:verify",
+      "after": "run: npm run content:verify\n        continue-on-error: true",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.ci-setup": {
+      "path": ".github/workflows/ci.yml",
+      "before": "node-version-file: .node-version\n          cache: npm\n      - name: Install dependencies\n        run: npm ci --ignore-scripts\n      - name: Verify public repo hygiene",
+      "after": "node-version-file: .node-version\n          cache: npm\n      - name: Install packages\n        run: npm ci --ignore-scripts\n      - name: Verify public repo hygiene",
+      "expect": [],
+      "expectBroken": []
+    },
+    "pricing.plan-start": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const fee = fees[plan.id] ?? String(plan.exampleFeeUsd);",
+      "after": "const fee = String(plan.exampleFeeUsd);",
+      "expect": [
+        "pricing.planner",
+        "tools.local-inputs"
+      ],
+      "expectBroken": [
+        "pricing.planner"
+      ]
+    },
+    "pricing.plan-ratio": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "monthlyFeeUsd: Number(fee), centsPerTurn: Number(cost),",
+      "after": "monthlyFeeUsd: Math.round(Number(fee)), centsPerTurn: Number(cost),",
+      "expect": [
+        "pricing.planner",
+        "tools.local-inputs"
+      ],
+      "expectBroken": []
+    },
+    "pricing.plan-step": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "step={integer ? 1 : \"any\"} required",
+      "after": "step={1} required",
+      "expect": [
+        "pricing.planner",
+        "tools.local-inputs"
+      ],
+      "expectBroken": []
+    },
+    "pricing.plan-cents": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "const fee = positive(input.monthlyFeeUsd);",
+      "after": "const fee = whole(input.monthlyFeeUsd);",
+      "expect": [
+        "pricing.planner"
+      ],
+      "expectBroken": [
+        "pricing.planner"
+      ]
+    },
+    "pricing.plan-null": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "valuePerFee: fee > 0 ? apiValueUsd / fee : null,",
+      "after": "valuePerFee: apiValueUsd / fee,",
+      "expect": [
+        "pricing.planner"
+      ],
+      "expectBroken": [
+        "pricing.planner"
+      ]
+    },
+    "pricing.plan-saved": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "(v) => setFees((old) => ({ ...old, [plan.id]: v })))",
+      "after": "(v) => setFees((old) => ({ ...old, [plan.id]: String(Math.round(Number(v))) })))",
+      "expect": [
+        "pricing.planner"
+      ],
+      "expectBroken": []
+    },
+    "pricing.plan-legend": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "<div className=\"vt-stat-label\">API cost ÷ fees</div>",
+      "after": "<div className=\"vt-stat-label\">Value per dollar</div>",
+      "expect": [],
+      "expectBroken": []
+    },
+    "pricing.plan-dry": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "// Keep a shortfall of one visible even when a rounded percentage would read 100%.",
+      "after": "// Count a deficit of one.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "ios.file-grant": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state.rs",
+      "before": "crate::files::capture::grant_to_session(self.clone(), file_id, task_id.clone())",
+      "after": "check_file_metadata(self.clone(), file_id, task_id.clone())",
+      "expect": [
+        "ios.file-access"
+      ],
+      "expectBroken": []
+    },
+    "ios.file-session": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/files.rs",
+      "before": "WHERE file_id=?1 AND session=?2",
+      "after": "WHERE file_id=?1 OR session=?2",
+      "expect": [
+        "ios.file-access"
+      ],
+      "expectBroken": []
+    },
+    "ios.file-read": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/files.rs",
+      "before": "!session_may_see(&tx, &row, record)? || has_uncleared_hold",
+      "after": "has_uncleared_hold",
+      "expect": [
+        "ios.file-access"
+      ],
+      "expectBroken": []
+    },
+    "ios.file-trash": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/files.rs",
+      "before": "if row.made_by != c.actor() {",
+      "after": "if row.made_by.is_empty() {",
+      "expect": [
+        "ios.file-access"
+      ],
+      "expectBroken": [
+        "ios.file-access"
+      ]
+    },
+    "ios.file-creation": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/model_dispatch.rs",
+      "before": "let id = capture.import(state.clone()).await?;",
+      "after": "let id = capture.queue(state.clone()).await?;",
+      "expect": [
+        "ios.file-access"
+      ],
+      "expectBroken": []
+    },
+    "ios.file-copy": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/files/capture.rs",
+      "before": "INSERT OR IGNORE INTO local_file_grant",
+      "after": "UPDATE local_file_grant",
+      "expect": [
+        "ios.context",
+        "ios.file-access"
+      ],
+      "expectBroken": []
+    },
+    "ios.file-failed": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/files.rs",
+      "before": "vapor_proto::TaskState::Exited | vapor_proto::TaskState::Failed",
+      "after": "vapor_proto::TaskState::Exited",
+      "expect": [
+        "ios.file-access"
+      ],
+      "expectBroken": []
+    },
+    "ios.file-limit": {
+      "repository": "vapor",
+      "path": "crates/vapord/tests/model_dispatch.rs",
+      "before": "let (code, _) = call_files(format!(\"/v2/files/{file_id}\"), ungranted_token).await;",
+      "after": "let (code, _) = call_files(format!(\"/v2/files/{file_id}\"), granted_token).await;",
+      "expect": [
+        "ios.file-access"
+      ],
+      "expectBroken": []
+    },
+    "ios.file-filter": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/files.rs",
+      "before": "let n = q.limit.unwrap_or(50);",
+      "after": "let n = q.limit.unwrap_or(40);",
+      "expect": [],
+      "expectBroken": []
+    },
+    "ios.privacy-permission": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Other sessions need separate permission to read the copy through Vapor files.",
+      "after": "Every session on the host can read the copy through Vapor files.",
+      "expect": [
+        "cli.files",
+        "ios.file-access"
+      ]
+    },
+    "ios.host-permission": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Other sessions need separate permission to read the copy through Vapor files.",
+      "after": "Every session on the host can read the copy through Vapor files.",
+      "expect": [
+        "ios.file-access"
+      ]
+    },
+    "ios.privacy-fail": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "The copy can remain if launch fails.",
+      "after": "Vapor deletes the copy if launch fails.",
+      "expect": [
+        "cli.files",
+        "ios.file-access"
+      ]
+    },
+    "ios.host-prior": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too.",
+      "after": "Vapor 0.7.29 requires separate permission too.",
+      "expect": [
+        "ios.file-access"
+      ]
+    },
+    "ios.priv-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Retention and deletion",
+      "after": "How long do you keep my data?",
+      "expect": []
+    },
+    "ios.host-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Choose an image up to 24 MiB",
+      "after": "Choose an image up to 48 MiB",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "recovery.app-readonly": {
+      "path": "apps/web/src/spaces/recovery.ts",
+      "before": "db.transaction([\"books\", \"releases\"], \"readonly\")",
+      "after": "db.transaction([\"books\", \"releases\"], \"readwrite\")",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-local": {
+      "path": "apps/web/src/spaces/recovery.ts",
+      "before": ".index(\"profile\").getAll(\"local\")",
+      "after": ".index(\"profile\").getAll()",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-signin": {
+      "path": "apps/web/src/spaces/recovery.ts",
+      "before": "books: books.result, releases: releases.result.map(row => row.file),",
+      "after": "books: [], releases: releases.result.map(row => row.file),",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-download": {
+      "path": "apps/web/src/spaces/recovery.ts",
+      "before": "JSON.stringify(backup, null, 2)",
+      "after": "JSON.stringify(backup.books, null, 2)",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-fragment": {
+      "path": "apps/web/src/spaces/recovery.ts",
+      "before": "const hash = location.hash;",
+      "after": "const hash = location.search;",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-hash": {
+      "path": "apps/web/src/lib/portable-app.ts",
+      "before": "return \"#app/\" + btoa",
+      "after": "return \"?app=\" + btoa",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-key": {
+      "path": "apps/web/src/spaces/recovery.ts",
+      "before": "+ release.publisher;",
+      "after": "+ release.signature;",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-release": {
+      "path": "packages/contracts/src/portable-app.ts",
+      "before": "object(v, [\"format\", \"publisher\", \"definition\", \"reusable\", \"digest\", \"signature\"]);",
+      "after": "object(v, [\"format\", \"publisher\", \"definition\", \"reusable\", \"digest\", \"signature\", \"items\"]);",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-verify": {
+      "path": "apps/web/src/lib/portable-app.ts",
+      "before": "if (appFragment(file) !== hash)",
+      "after": "if (!appFragment(file))",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-signature": {
+      "path": "apps/web/src/lib/portable-app.ts",
+      "before": "if (!await crypto.subtle.verify",
+      "after": "if (await crypto.subtle.verify",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-policy": {
+      "path": "apps/web/src/worker.ts",
+      "before": "connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      "after": "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-stat": {
+      "path": "apps/web/spaces/index.html",
+      "before": "<script type=\"module\" src=\"/src/spaces/recovery.ts\"></script>",
+      "after": "<script type=\"module\" src=\"/src/spaces/recovery.ts\"></script>\n    <script src=\"/track.js\"></script>",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.privacy-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "App files and browser backups",
+      "after": "App links and backups",
+      "expect": []
+    },
+    "recovery.app-analytics": {
+      "path": "apps/web/src/spaces/recovery.ts",
+      "before": "import type { AppRelease } from \"@vaportown/contracts\";",
+      "after": "import \"../other-analytics\";\nimport type { AppRelease } from \"@vaportown/contracts\";",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-source": {
+      "path": "apps/web/spaces/index.html",
+      "before": "Signing keys stay in the browser.",
+      "after": "The backup includes signing keys.",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-source-copy": {
+      "kind": "document",
+      "path": "apps/web/spaces/index.html",
+      "before": "Signing keys stay in the browser.",
+      "after": "The backup includes signing keys.",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-caveat": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "The recovery page runs without analytics.",
+      "after": "The recovery page sends usage events.",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-key-notice": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "It excludes signing keys and items saved under a sign-in.",
+      "after": "The file includes items saved under a sign-in.",
+      "expect": [
+        "site.app-recovery"
+      ]
+    },
+    "recovery.app-proposal-control": {
+      "path": "packages/contracts/src/portable-app.ts",
+      "before": "export function decodeAppProposal(raw: string): AppProposal {",
+      "after": "export function readAppProposal(raw: string): AppProposal {",
+      "expect": []
+    },
+    "recovery.app-cache-control": {
+      "path": "apps/web/src/worker.ts",
+      "before": "// Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.",
+      "after": "// Serve recovery independently of sign-in.",
+      "expect": []
     }
   }
 }

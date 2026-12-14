@@ -16,7 +16,7 @@ import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.
 const argv = process.argv.slice(2);
-const lookup = import.meta.main && ["references", "probe"].includes(argv.find((word) => !word.startsWith("--")));
+const lookup = import.meta.main && ["references", "probe", "coverage"].includes(argv.find((word) => !word.startsWith("--")));
 
 const root = resolve(import.meta.dirname, "..");
 const blocks = new Set("title main nav div section article aside footer header p li dt dd h1 h2 h3 h4 h5 h6 pre td th br button blockquote figcaption".split(" "));
@@ -27,7 +27,7 @@ const signals = {
   license: /open[ -]source|source[ -]available|FSL-1.1|MIT license/i,
   compatibility: /\b(?:macOS|Linux|Windows|iOS|Apple silicon|ARM64|x86_64)\b/i,
   version: /\bv?\d+\.\d+\.\d+\b/,
-  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:test|check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates|references|probe)\b|trail (?:sync|fuel|status|runway)\b)/,
+  procedure: /\b(?:(?:vapor(?:-browser)?|bunx|npx|brew|curl|cargo) [a-z-]|vlint (?:look|snap|walk|map|diff|check|states|doctor)\b|cumulus (?:test|check|demo|scan|record-batch|record|prepare|chunks|find|explain|affected|candidates|references|probe|coverage)\b|trail (?:sync|fuel|status|runway)\b)/,
   contract: /^(?:Exit [0-3]\b|"journeys"\s*:)|\bvlint\.journeys\.json\b/i,
   time: /\b(?:latest|currently|today|yesterday|newest|recently)\b/i,
   absolute: /\b(?:never|always|guarantees?|every|only)\b/i,
@@ -506,16 +506,29 @@ export function parseQuery(argv) {
   const command = args[0];
   if (published || command !== undefined) {
     assert.ok((!published && command === "test") ||
-      ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "references", "probe", "record", "prepare", "record-batch"].includes(command),
+      ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "references", "probe", "coverage", "record", "prepare", "record-batch"].includes(command),
       "Choose a Cumulus query.");
   }
   const references = command === "references";
   const probe = command === "probe";
   let probeAlias;
-  if (references || probe) {
+  if (references || probe || command === "coverage") {
     const end = args.indexOf("--");
     const options = end < 0 ? args : args.slice(0, end);
     assert.ok(!options.some((arg) => /^--repo(?:=|$)/.test(arg)), "Omit --repo. The review command supplies repository paths.");
+    if (published && command === "coverage") {
+      // The generated index has no Git history. Resolve the baseline
+      // before changing the working directory to the candidate.
+      assert.ok(!options.some((arg) => /^--since(?:=|$)/.test(arg)), "Use --against DIR to compare built pages.");
+      for (const [i, arg] of options.entries()) {
+        if (!/^--against(?:=|$)/.test(arg)) continue;
+        const separate = arg === "--against";
+        const dir = separate ? options[i + 1] : arg.slice("--against=".length);
+        assert.ok(dir && !(separate && dir.startsWith("-")), "Expected a directory after --against.");
+        if (separate) args[i + 1] = resolve(root, dir);
+        else args[i] = "--against=" + resolve(root, dir);
+      }
+    }
     if (probe) {
       for (const [i, option] of options.entries()) {
         if (!/^--in(?:=|$)/.test(option)) continue;
@@ -535,7 +548,7 @@ export function parseQuery(argv) {
 
 function query(binary, repos, { args, published, candidate, references, probeAlias }) {
   if (!args.length) return review(binary, repos);
-  const inspectOnly = references || args[0] === "probe";
+  const inspectOnly = references || args[0] === "probe" || args[0] === "coverage";
   const dist = join(root, "apps/web/dist");
   // An overdue review cannot rebuild the index. Use the latest site build
   // without replacing the last successful inventory or its evidence.
@@ -573,16 +586,20 @@ const usage = `npm run content:review -- [--pinned] [--published | --candidate] 
 Run without a command to check source and built pages and save the passage index.
 Use --pinned to fetch the exact source revisions. Otherwise use sibling checkouts.
 The references command reads citations offline and ignores review decisions.
-For this command, --pinned checks only the installed Cumulus version.
+For references and coverage, --pinned checks only the installed Cumulus version.
 Use --in NAME for a repository. Add --registry-only to plan before a build.
 Use probe to preview one edit. Add --in NAME for another repository.
 With --stdin, send before and after strings or a JSON pointer and value.
+Compare source text with coverage --since REF. For built pages use --against DIR,
+relative to the site checkout. Add --fail-on-loss to exit 1 on a possible gap.
 An unmatched citation or a probe with no affected claims exits 1. Errors exit 2.
 Queries read the source files by default. --published reads the last verified index.
 --candidate reads the latest build without replacing the index. Published reviews
 use the candidate for prepare, record, and record-batch.
 
 npm run content:review -- --pinned test
+npm run content:review -- coverage --since origin/main
+npm run --silent content:review -- --candidate coverage --against ../previous --json
 npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json
 npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json
 npm run content:review -- references https://vapor.town/api/billing/plans --summary
@@ -602,7 +619,7 @@ if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(p
     const options = parseQuery(argv);
     const { probeAlias } = options;
     const localProbe = options.args[0] === "probe" && (!probeAlias || probeAlias === "site");
-    if (options.references || localProbe) {
+    if (options.references || localProbe || options.args[0] === "coverage") {
       if (options.pinned) {
         await verifyPinnedBinary(binary);
       }
@@ -616,7 +633,7 @@ if (import.meta.main && process.argv.length === 3 && ["-h", "--help"].includes(p
       await query(binary, probeAlias ? { [probeAlias]: repos[probeAlias] } : repos, options);
     }
   } catch (error) {
-    // Keep exit 1 for an unmatched citation or a proposed edit with no affected claims.
+    // Offline queries reserve exit 1 for a valid result, including a coverage loss.
     if (!lookup) throw error;
     console.error(error.message);
     process.exitCode = 2;

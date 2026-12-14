@@ -101,7 +101,7 @@ export const COMPARISON_GROUPS: readonly ComparisonGroup[] = [
       ["Vapor Trail", "https://github.com/vaportown/vapor-trail", "Local Claude Code, Codex, and Antigravity histories", "Priced exchanges and quota forecasts. For new exchanges the default sync leaves out prompts and final answers.", "A transcript alone cannot identify which subscription paid."],
       ["ccusage", "https://ccusage.com/guide/", "Local usage logs", "Cost and token totals by day or session", "Producing a daily report on demand"],
       ["Claude Code Usage Monitor", "https://github.com/Maciek-roboblog/Claude-Code-Usage-Monitor", "Claude usage and limits", "A live terminal display", "Watching a Claude quota window while you work"],
-      ["Atuin Threads", "https://docs.atuin.sh/latest/ai/threads/", "Agent sessions alongside shell history", "An earlier conversation by search", "Resuming work from terminal history across machines"],
+      ["Atuin Threads", "https://docs.atuin.sh/latest/ai/threads/", "Agent sessions alongside shell history", "An earlier conversation by search", "Resuming a synced agent session on a second machine"],
       ["Letta Trajectory", "https://github.com/letta-ai/trajectory", "Transcripts from different runtimes", "Normalized records with messages and tool calls", "Feeding a common format to a downstream model"],
       ["Entire", "https://github.com/entireio/cli", "A repository and agent sessions", "Checkpoints linked to commits", "Finding the conversation behind a Git change"],
       ["SpecStory", "https://docs.specstory.com/", "Agent conversations", "Markdown files in your project", "Saving readable instructions and decisions alongside code"],

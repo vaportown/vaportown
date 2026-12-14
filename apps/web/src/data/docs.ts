@@ -362,13 +362,14 @@ ${CLI_SETUP.import.code} &&
         id: "route",
         heading: "Choose models for the work",
         paragraphs: [
-          "Work that depends on taste, such as writing, visual design, or music, has its own preference list. Complex reasoning and routine work have separate lists. Vapor chooses the newest compatible model it can verify in the first available family and requests its highest supported effort.",
+          "Vapor keeps separate model preferences for taste, complex reasoning, and routine work. Writing, visual design, and music use the taste list. Vapor selects the newest compatible model it can verify in the first available family.",
+          "For Astra, Vapor requests `persistent` whenever Codex offers it, even alongside `max` or `ultra`. Otherwise, Vapor requests the highest effort level it recognizes in the model’s list.",
           "Use routing setup to discuss your preferences, then preview the choices against the subscriptions on this host. The preferences live in your user configuration. Automatic dispatch uses them too. With `vapor claude` or `vapor codex`, you choose the first client. When you send a prompt to Rex, [project rules](/tools/routing-toml-simulator) can affect that choice. A Mission can change work class at a checkpoint.",
         ],
         bullets: [
-          "Taste work tries Fable, Opus, Astra, Carbon, Sol, then Neon.",
-          "Complex work tries Astra, Fable, Opus, Neon, then Sol.",
-          "Routine work tries Opus, Neon, then Sol.",
+          "By default, taste work tries Fable, Opus, Astra, Carbon, Sol, then Neon.",
+          "Complex work defaults to Astra, Fable, Carbon, Opus, Neon, then Sol.",
+          "Routine work defaults to Opus, Neon, then Sol.",
         ],
         terminal: { title: "Inspect and edit routing", commands: ["vapor routing show", "vapor routing preview taste", "vapor routing setup"] },
       },
@@ -705,7 +706,7 @@ max_panes_per_window = 1`,
         ],
         bullets: [
           "Check the rule count before dispatching. The sample has one rule and one custom bucket. An invalid file produces a warning and Vapor falls back to defaults.",
-          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2607-L2687) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
+          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2613-L2693) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
           "A `select_account` plugin has one second to return an `account_id`. Vapor checks readiness and quota before using that choice.",
         ],
       },
@@ -954,7 +955,7 @@ vapor agy --no-auto-approve --approvals off --sandbox`,
         id: "three-lever-playbook",
         heading: "Write down what the next attempt needs",
         paragraphs: [
-          "Imagine an import works until two rows share a key. A record of every file the agent searched is less useful than the smallest input that reproduces the bug. Ask for this note before running `/compact` in [Claude Code](https://code.claude.com/docs/en/context-window) or [Codex](https://learn.chatgpt.com/docs/cli/slash-commands).",
+          "Imagine an import works until two rows share a key. A record of every file the agent searched is less useful than the smallest input that reproduces the bug. Ask for this note before running `/compact` in [Claude Code](https://code.claude.com/docs/en/context-window) or [Codex CLI](https://learn.chatgpt.com/docs/cli/slash-commands).",
           "After compaction, ask which test should fail and why. Check the answer against the saved fixture. If the answer omits the ordering of the rows, restore that detail before asking for another edit.",
         ],
         codeBlocks: [
@@ -1943,7 +1944,7 @@ vapor mission list`,
         heading: "Find out which copy runs",
         paragraphs: [
           "Suppose `codex` starts even after you remove it with npm. Another copy may be earlier on the search path. Start a new shell in the same environment where you saw the problem. Run the following in Bash or Zsh. A missing command is expected if that client is absent.",
-          "Look for a shim, shell function, or second installation before uninstalling another package. A global npm list covers the active Node installation. A second Node version or prefix can have its own copy. The [install guide](/docs/install-and-update-claude-code-codex-and-antigravity) uses `~/.local` for Codex, so check that prefix too.",
+          "Look for a shim, shell function, or second installation before uninstalling another package. A global npm list covers the active global prefix. A second Node version or prefix can have its own copy. The [install guide](/docs/install-and-update-claude-code-codex-and-antigravity) uses `~/.local` for Codex, so check that prefix too.",
         ],
         codeBlocks: [
           {

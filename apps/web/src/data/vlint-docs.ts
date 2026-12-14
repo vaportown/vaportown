@@ -309,7 +309,7 @@ vlint captures the viewport and outline after the text checks and assertions. If
         id: "limits",
         heading: "Know where the inspection stops",
         body: `- Pictures and contrast cover at most the first 12,000 pixels. A panel with its own scroll position needs a state that brings its last row into view.
-- On a scrolling inspection, vlint samples control centers at half-screen intervals for up to 40 screens. After scripted steps it stays where the steps left it unless you request \`scroll: true\`.
+- The check for covered controls starts at the top and samples up to 80 scroll positions. Built-in views advance by half a screen, covering about 40 screens. A report note tells you if this pass stopped before the bottom. With steps or \`--then\`, set \`scroll: true\` on the state to enable the pass.
 - A quiet network can precede a delayed render. Use \`ready\` for a visible element and \`see\` for the text you expect.
 - Browser checks run in Chromium. Use the browsers and devices your readers rely on to investigate differences in fonts, touch, or platform controls.`,
       },

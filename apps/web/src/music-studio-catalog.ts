@@ -78,7 +78,7 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
     initialScore: "v19.End-on-C/tempo=96/human=0/auto=off/keys:piano/A=chords:C;keys:C4E4G4C5",
     pattern: "Text score · MIDI export only",
     summary:
-      "The editor opens with C4, E4, G4, and C5 in Vapor Music’s text format. Each note lasts one beat. You can write a MIDI file from this score. If you need to import a .mid file, use a sequencer with MIDI import.",
+      "The editor opens with C4, E4, G4, and C5 in Vapor Music’s text format. A new note starts on each beat. You can write a MIDI file from this score. If you need to import a .mid file, use a sequencer with MIDI import.",
     highlights: [
       "On the last line, find `C4E4G4C5`. Read it from left to right. Each letter and octave number names one pitch.",
       "Replace the last `C5` with `B4` and choose Play this. Listen for the ending one piano key below the original C.",
@@ -105,7 +105,7 @@ const STUDIO_DETAILS: Record<MusicStudioMode, StudioDetail> = {
     initialScore: "v19.One-pitch-two-tones/human=0/auto=off/round:sine/bright:saw/Sine=chords:Am;round:A4/Saw=chords:Am;bright:A4",
     pattern: "A4 · sine, then sawtooth",
     summary:
-      "Both parts play the A above middle C for four beats. Listen past the start of the second note. Its buzz continues even as the pitch stays put.",
+      "Both parts play the A above middle C. The second A starts four beats after the first. Listen past the start of the second note. Its buzz continues even as the pitch stays put.",
     highlights: [
       "Press Play and count four beats on the first A. On the next downbeat, the part named bright takes over.",
       "Open Edit score. Change `bright:saw` to `bright:square` and choose Play this. Only the second instrument changes.",

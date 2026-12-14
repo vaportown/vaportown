@@ -58,6 +58,8 @@ export const CUMULUS_PLATFORMS = "Apple silicon Macs and Linux";
 export const DEMO_LEAD = "The demo removes Linux from a sample release in memory. Compare the two sentences it finds. One describes support. The other tells someone which file to download.";
 // claim[tools.cumulus.cases]
 export const UNCOVERED_DOWNLOAD = "install.md:3  Download the Linux build.";
+// claim[tools.cumulus.coverage]
+export const COVERAGE_RESULT = "install.md:6  4 words without a claim  cli.platforms at install.md:4";
 export const DEMO_OUTPUT = `review  cli.platforms  platforms.json changed
   README.md:2  The CLI runs on macOS and Linux.
   install.md:4  Download the Linux build.`;
@@ -201,6 +203,28 @@ export const DEMO_STEPS = [
     ],
   },
   {
+    id: "lost-coverage",
+    title: "Catch a paragraph split",
+    // watch[tools.cumulus.coverage]
+    body: "Copy the extracted documentation-drift folder and name the copy preview. Keep the folders side by side. In preview/install.md, put “Choose your platform.” immediately below the marker. Leave a blank line before “Download the Linux build.” Run Cumulus 0.14 or later in preview. It finds four words on line 6 that lost their claim. Remove the blank line and repeat. Expect zero gaps.",
+    filename: "In the preview folder",
+    language: "bash",
+    // watch[tools.cumulus.coverage]
+    code: "cumulus coverage --against ../documentation-drift",
+    outputTitle: "First line of output",
+    // watch[tools.cumulus.coverage]
+    output: COVERAGE_RESULT,
+    more: "See the split in preview/install.md",
+    files: [
+      {
+        filename: "preview/install.md",
+        language: "markdown",
+        // watch[tools.cumulus.coverage]
+        code: "# Install\n\n<!-- claim[cli.platforms] -->\nChoose your platform.\n\nDownload the Linux build.",
+      },
+    ],
+  },
+  {
     id: "reviewed-passages",
     title: "Try exporting before review",
     // claim[tools.cumulus.export]
@@ -315,6 +339,8 @@ export function cumulusMarkdown(base: string) {
   return [CUMULUS_TITLE, "", CUMULUS_LEAD, "", "## Try the example", "", DEMO_LEAD, "", `Homebrew · ${CUMULUS_PLATFORMS} · [Download binaries](${CUMULUS_RELEASE})`, "",
     "```bash", DEMO_COMMAND, "```", "", "```text", DEMO_OUTPUT, "```", "",
     `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector) · [Export reviewed passages](${base}/cumulus#reviewed-passages)`, "",
+    // watch[tools.cumulus.coverage]
+    `[Catch a paragraph split](${base}/cumulus#lost-coverage)`, "",
     ...DEMO_STEPS.flatMap((step) => [
       `## ${step.title}`, "", step.body, "",
       ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [

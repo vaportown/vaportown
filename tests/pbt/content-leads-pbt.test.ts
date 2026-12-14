@@ -128,6 +128,76 @@ it("does not fill every early slot with copies of one kind of change", () => {
   assert.equal(new Set(groups.map(g => g.action)).size, 2);
 });
 
+it("surfaces decisions, data boundaries, and operating conditions before labels", () => {
+  const examples = [
+    ["The service selects the first compatible provider.", "selection"],
+    ["The scheduler requests its highest supported effort.", "selection"],
+    ["The preview is enabled by default.", "default"],
+    ["The client never sends files to a server.", "handling"],
+    ["The comparison runs in your browser.", "handling"],
+    ["The report cannot contact a provider.", "handling"],
+    ["The importer replaces your saved settings.", "storage"],
+    ["The agent works without an account.", "requirement"],
+    ["Both processes run without a connection.", "requirement"],
+    ["Multiple tasks cannot share the same profile.", "requirement"],
+    ["The console cannot supply a missing login.", "requirement"],
+    ["The business tier offers a higher quota.", "allowance"],
+    ["Install on a fresh machine only", "setup"],
+    ["Only in the selected package prefix", "setup"],
+  ] as const;
+  const facts = examples.map(([text], i) => row("guide.md", i + 1, text, []));
+  const labels = ["Costs and limits", "Download on Linux", "--accent: 40%;", "Does the client work without an account?"];
+  const noise = labels.map((label, i) => row("index.html", i + 1, label, ["amount", "compatibility"]));
+  const { groups } = collectLeads([...noise, ...facts]);
+  assert.deepEqual(groups.slice(0, examples.length).map(g => g.text).sort(), facts.map(r => r.text).sort());
+  for (const [text, signal] of examples) {
+    const match = groups.find(g => g.text === text);
+    assert.equal(match?.priority, "high", text);
+    assert.ok(match?.signals.includes(signal), text);
+  }
+  assert.equal(groups.length, examples.length + labels.length);
+});
+
+it("keeps questions, navigation, and example comments out of the new priority cues", () => {
+  const labels = [
+    "Do imports replace your saved settings?", "## Backups are on by default",
+    "- [Runs without an account](https://example.org)", "// Imports are enabled by default.",
+    "Which model should I choose?", "Check the performance of every engine.",
+    "Find out what runs locally.", "See what runs in your browser.",
+    "A plan buys access within a provider's limits.", "The client never sends automated keystrokes.",
+    "Never upload, edit, or remove a file.", "Install only the helper.",
+  ];
+  assert.equal(collectLeads(labels.map((s, i) => row("docs.md", i + 1, s, []))).groups.length, 0);
+});
+
+it("demotes CSS, link metadata, and questions with broad signals but preserves precise warnings", () => {
+  const rows = [
+    row("docs.md", 1, "--opacity: 78%;", ["amount"]),
+    row("docs.md", 2, "border-radius: 50%;", ["amount"]),
+    row("docs.md", 3, "- **Canonical URL:** https://example.org/linux", ["compatibility"]),
+    row("docs.md", 4, "Can I use the server on Linux?", ["compatibility"]),
+    row("docs.md", 5, "Does uninstall remove the free trial?", []),
+    row("docs.md", 6, "The server runs on Linux.", ["compatibility"]),
+  ];
+  const report = collectLeads(rows);
+  assert.deepEqual(report.groups.map(g => g.priority), ["high", "medium", "low", "low", "low", "low"]);
+  assert.deepEqual(report.groups.slice(0, 2).map(g => g.text), rows.slice(-2).map(r => r.text));
+});
+
+it("keeps each scoped warning even when Markdown puts the title on a fence", () => {
+  fc.assert(fc.property(
+    fc.constantFrom("Install on a new host only", "Only for the active prefix"),
+    fc.constantFrom("sh", "bash", "powershell"), fc.boolean(), (label, lang, covered) => {
+      const rows = [row("guide.md", 1, "\x60\x60\x60" + lang + " " + label, ["absolute"]),
+        row("guide/index.html", 1, label, ["absolute"], covered ? ["setup"] : [])];
+      const report = collectLeads(rows);
+      assert.equal(report.groups.length, covered ? 1 : 2);
+      assert.ok(report.groups.every(g => g.priority === "high" && g.signals.includes("setup")));
+      assert.deepEqual(collectLeads([...rows].reverse()), report);
+    },
+  ), { numRuns: 18, seed: 7102 });
+});
+
 it("keeps JSON complete and bounds only the terminal excerpt and group count", () => {
   const text = "\x1b[31m" + "long ".repeat(250) + "Vapor 0.7.24";
   const report = collectLeads([row("docs/usage.md", 4, text)]);
