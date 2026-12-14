@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.41 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
-    "fingerprint": "ede3e1121fc61770cdb11a882a43de829f3e9e1557cd6f9b9a271f54bd0aaf4f"
+    "evidence": "Vapor 0.7.34 maps 3 to the Forum reader in workspace_keys.rs. In Vapor for Mac 0.14.42, MainWindowView sends answers and thread replies through the selected store. In iOS 0.14.42 build 85, IOSForumPage submits them to the selected host. The 0.7.34 claim code restricts timed changes to the issuing host and filters expired overlaps.",
+    "fingerprint": "2106fb61c5f52e6aeef4ea3b9575ccf18d0ec8901859f8c2b40ee429a3f1c05f"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -494,8 +494,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The manual TestFlight workflow uploads a build for internal testers. The site generates an eight-character device code and redeems it after approval. IOSPoolStore and the Cloud Relay subscription checks require Pro for relay access. Sending also requires an online host. TestFlight access grants neither pairing nor Pro.",
-    "fingerprint": "4a2841cf578bf8e4e6143c78cd5e42911a97225ae0e9a8029f0d158d196e2914"
+    "evidence": "The TestFlight workflow for iOS 0.14.42 build 85 reported VALID and completed the internal group step. IOSPoolStore polls the device code and stops relay updates when a subscription is required. The Worker enforces Vapor Pro for Cloud Relay. IOSForumPage sends an answer to the selected Forum question.",
+    "fingerprint": "6781b160b8a836703b1a5daf138ae1828a5138fdef55e4e3d07377d41fb22d32"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -506,8 +506,8 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In iOS 0.14.40, the New session editor and MissionWorkspaceModel accept a typed draft on a selected online Mac without attachments or phone context. PromptDraftRecoveryTests covers Auto, an offline Mac, Back after an edit, and a lost reply. Check Sessions keeps the prompt. Only Send again repeats the unchanged request. The 256 KiB file limit and 4 KiB Shortcut limit are unchanged.",
-    "fingerprint": "b204209619fe501b086cc347c8d7a7ad0f8bf861e2750e5a8155911713498d7a"
+    "evidence": "In iOS 0.14.42 build 85, IOSPoolStore calls CurrentPromptDraft.prepareLaunch before dispatch. PromptDraftRecoveryTests on the simulator quit and reopened Vapor after a lost reply. New session restored the draft and warning. Check Sessions kept the draft. Only Send again repeated the launch. The phone and host limit the file copy to 256 KiB. The Shortcut stages up to 4 KiB.",
+    "fingerprint": "5807951ad4d67f6a961e02884fcb100d8a7d384d5a17796c8d9076a4e7fa3144"
   },
   "ios.file-access": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed Mac 0.14.41 ZIP embeds Vapor Browser 0.9.2 build 20 for arm64. Its files, modes, and links match the admitted helper. Command-Shift-B and Open VaporBrowser in the View menu call the same operation.",
-    "fingerprint": "5710a3fb76207356a52a367ea17d2d3177285d622d724932a69e198a49a26c2d"
+    "evidence": "The signed Vapor for Mac 0.14.42 archive contains the arm64 Vapor Browser 0.9.2 helper, build 20. Its files, modes, and links match the release manifest. MainWindowController and AppDelegate route Command-Shift-B and the View menu to openVaporBrowser.",
+    "fingerprint": "c0ed880f6e9aea325ab46ee0f741410a5687b606c9a11edbfb724d7f2527f561"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed Mac 0.14.41 ZIP contains the tagged installer. It and the app select CLI 0.7.34 by default. In 15 setup trials, a fresh host needed daemon install, matching and newer pairs went to status, and mismatched or incomplete pairs stopped with the app in place. A failed status stopped import. All 17 installer tests passed. The menu waits for the service and Rex before Find on this Mac. The welcome card can offer it earlier.",
-    "fingerprint": "65e8d77f69195617c0f5ddcdfcb6497523bc50c3787655dd4e548eebe9d56d51"
+    "evidence": "The signed 0.14.42 ZIP contains build 85 and the installer from the tag. Its disk image matches the release digest. The 17 installer tests and 15 shell fixtures covered a fresh 0.7.34 pair, matching and newer pairs, incomplete and mixed installs, and failed setup. The app remains after a host error. A failed daemon check prevents import. The Mac guide puts discovery after service and Rex setup in the menu and allows it earlier in the welcome window.",
+    "fingerprint": "cd587d6bc4164d6c3e5478f62fc3615a43a142d40f70068b2d949a7faad3f4ca"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -992,8 +992,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.14.35 app requires macOS 14 on Apple silicon. Dispatch through Rex needs macOS 15. Compared the setup and Mission text with the bundled checklist. Checked placement for four panes, a lower cap, exited panes, and spillover in 0.7.29. The Rex client suite passed 26 tests with the two separate slow and live cases excluded.",
-    "fingerprint": "2eceec8531430fe3fbd339ce28d437f3295b220a5287a77bd01659d167e938f7"
+    "evidence": "The 0.14.42 Mac guide lists macOS 15 for menu bar launches with Rex. On macOS 14 it describes Terminal and the session window. In Vapor 0.7.34, dispatch.rs covers spare capacity, a reusable pane, a reduced cap, and a fifth session opening a second tab at the default limit of four.",
+    "fingerprint": "807316b35553be663056aff37fa1471326d86eb103e48f9c25c2d63154034ed4"
   },
   "rex.rules": {
     "assessment": "supported",

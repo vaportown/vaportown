@@ -23,7 +23,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         id: "install-app",
         heading: "Install and launch",
         paragraphs: [
-          "On an Apple silicon Mac running macOS 14 or later, use the menu bar to check meters and open the session window to answer questions. To start a local session from the menu bar, install Rex on macOS 15 or later.",
+          "On an Apple silicon Mac running macOS 14 or later, use the menu bar to check meters and open the session window to check progress. To start a local session from the menu bar, install Rex on macOS 15 or later.",
           "Sign in to Claude Code, Codex, or Antigravity on this Mac before running the setup commands. The installer puts `Vapor.app` in `/Applications`. The `--with-vapor` option adds the CLI and daemon to `~/.local/bin`. On a new host, `--start-new-host` starts the service.",
           "If the CLI and daemon in `~/.local/bin` match the requested release or a newer stable release, the installer keeps both.",
           "The script installs the app first. If you see `versions differ` or `installation is incomplete`, host setup stops. Use the original installer or package manager to restore `vapor` and `vapord` from the same release.",
@@ -591,7 +591,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "1. In **New session**, choose the Mac that has your project. File transfers require a host that supports attachments. After selecting the host, write the prompt and tap **+** (Add attachment).",
           "2. Choose Photos, Camera, or Files. To include a reading, open **Phone context**, choose the information you want to share, and tap **Add to preview**. You can share an approximate or precise location, set your availability, or check busy time on your calendar.",
           "3. Tap Send. In the confirmation, check the paired host and the AI providers that may receive the content. Choose Share and send to confirm or Cancel to return to the draft.",
-          "If you see **Launch unconfirmed**, check Sessions before retrying. Another send can start a second session. When Vapor asks “Send this prompt again?”, **Check Sessions** opens the list and keeps your draft.",
+          "If Vapor closes before your iPhone receives a launch reply, reopen **New session** to find your draft. If you see **Launch unconfirmed**, check Sessions before retrying. Another send can start a second session. When Vapor asks “Send this prompt again?”, **Check Sessions** opens the list and keeps your draft.",
         ],
         bullets: [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",

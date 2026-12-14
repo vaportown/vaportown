@@ -473,8 +473,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.41\";",
-      "after": "export const MAC_VERSION = \"0.14.40\";",
+      "before": "export const MAC_VERSION = \"0.14.42\";",
+      "after": "export const MAC_VERSION = \"0.14.41\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14680,8 +14680,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.41\"",
-      "after": "public static let current = \"0.14.40\"",
+      "before": "public static let current = \"0.14.42\"",
+      "after": "public static let current = \"0.14.41\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14696,8 +14696,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"84\"",
-      "after": "static let buildNumber = \"83\"",
+      "before": "static let buildNumber = \"85\"",
+      "after": "static let buildNumber = \"84\"",
       "expect": [],
       "expectBroken": []
     },
@@ -27799,12 +27799,14 @@
     "mac.ios-unconfirmed": {
       "path": "Sources/VaporIOS/IOSPoolStore.swift",
       "repository": "mac",
-      "before": "unanswered.revision == currentDraft.revision",
-      "after": "true",
+      "before": "currentDraft.launchUnconfirmed",
+      "after": "false",
       "expect": [
         "ios.context"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "ios.context"
+      ]
     },
     "mac.ios-check-sessions": {
       "path": "Sources/VaporIOS/IOSTasksView.swift",
@@ -27864,6 +27866,54 @@
       "before": "Try a second interruption at the subscription limit",
       "after": "Try a second interruption at a usage limit",
       "expect": []
+    },
+    "mac.ios-save-warning": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/CurrentPromptDraft.swift",
+      "before": "entries.launchUnconfirmed = true",
+      "after": "entries.launchUnconfirmed = nil",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-reopen": {
+      "repository": "mac",
+      "path": "ios/UITests/PromptDraftRecoveryTests.swift",
+      "before": "alert.buttons[\"Check Sessions\"].tap()",
+      "after": "alert.buttons[\"Send again\"].tap()",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "ios.forum-question": {
+      "path": "apps/web/src/data/product.ts",
+      "kind": "document",
+      "before": "answer a Forum question from an iPhone",
+      "after": "answer any session request from an iPhone",
+      "expect": [
+        "ios.access"
+      ]
+    },
+    "mac.session-window": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "open the session window to check progress",
+      "after": "open the session window to answer questions",
+      "expect": [
+        "mac.install",
+        "rex.placement"
+      ]
+    },
+    "ios.reopen": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "reopen **New session** to find your draft",
+      "after": "send the prompt again",
+      "expect": [
+        "ios.context"
+      ]
     }
   }
 }
