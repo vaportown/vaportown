@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
-import { assertNoOverflow, assertSyntaxHighlighting, assertDenseTable, assertReadableOverlay } from "./navigation-assertions.mjs";
+import { openInteractivePage, assertNoOverflow, assertSyntaxHighlighting, assertDenseTable, assertReadableOverlay } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
@@ -17,7 +17,7 @@ console.log(JSON.stringify(owned.receipt));
 const fieldReport = "/blog/subscription-yield-measured-locally";
 
 async function inspectWeeklyMeter(page, image) {
-  await page.goto(origin + fieldReport);
+  await openInteractivePage(page, origin + fieldReport);
   const meter = page.locator("#weekly-meter");
   await meter.waitFor();
   const feedback = meter.getByRole("status");
@@ -190,7 +190,7 @@ try {
   page.on("pageerror", (error) => errors.push(error.message));
 
   // 1. Open the blog index and check the published essays.
-  await page.goto(`${origin}/blog`);
+  await openInteractivePage(page, `${origin}/blog`);
   await page
     .getByRole("heading", { level: 1, name: "How Vapor works" })
     .waitFor();
@@ -238,7 +238,7 @@ try {
   await checkpoint(page, "02-post-trail.png");
 
   // 3. Open Post #1 (Verification & testing), exercise interactive Tufte controls, check provenance & margin rail.
-  await page.goto(`${origin}/blog/formal-verification-and-testing`);
+  await openInteractivePage(page, `${origin}/blog/formal-verification-and-testing`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -259,7 +259,7 @@ try {
   await checkpoint(page, "03-post-verification.png", "03-post-verification-end.png");
 
   // 4. Open Post #2 (Rex & in-place handoff), exercise decisions, diagrams, and margin notes.
-  await page.goto(`${origin}/blog/rex-and-the-layer-above-the-harness`);
+  await openInteractivePage(page, `${origin}/blog/rex-and-the-layer-above-the-harness`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -284,7 +284,7 @@ try {
   await checkpoint(page, "04-post-rex.png");
 
   // 5. Open Post #3 (Agent browsers & vapor-browser), exercise market-map controls & margin rail.
-  await page.goto(`${origin}/blog/agent-browsers-and-vapor-browser`);
+  await openInteractivePage(page, `${origin}/blog/agent-browsers-and-vapor-browser`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -299,7 +299,7 @@ try {
   await checkpoint(page, "05-post-browsers.png");
 
   // 5b. Open Post #6 (Visual linting without screenshots), verify margin rail and zero overflow.
-  await page.goto(`${origin}/blog/visual-linting-without-screenshots`);
+  await openInteractivePage(page, `${origin}/blog/visual-linting-without-screenshots`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -327,7 +327,7 @@ try {
   await gaps.getByRole("button", { name: "Bottom padding" }).click();
   assert.deepEqual(await readGaps(), [10, 10, 0]);
 
-  await page.goto(`${origin}/blog/dark-mode-contrast-linting`);
+  await openInteractivePage(page, `${origin}/blog/dark-mode-contrast-linting`);
   const contrast = page.locator("#fig-dark-mode-contrast");
   await contrast.getByRole("button", { name: "Light, fixed fill" }).click();
   const fill = () => contrast.locator("svg text").evaluate((text) => getComputedStyle(text).fill);
@@ -342,7 +342,7 @@ try {
   assert.match(await contrast.locator("h4").innerText(), /Meets/);
 
   // Check the worktree and Rust storage article.
-  await page.goto(`${origin}/blog/claude-code-worktree-rust-disk-space`);
+  await openInteractivePage(page, `${origin}/blog/claude-code-worktree-rust-disk-space`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -357,7 +357,7 @@ try {
   await assertNoOverflow(page, "Worktree & Rust disk space desktop");
 
   // 5d. Open Multi-forge PR shepherd & /btw messaging essay, verify forge table, margin rail, and zero overflow.
-  await page.goto(`${origin}/blog/multi-forge-pr-shepherd-and-btw-messaging`);
+  await openInteractivePage(page, `${origin}/blog/multi-forge-pr-shepherd-and-btw-messaging`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -381,7 +381,7 @@ try {
   await assertNoOverflow(page, "Multi-forge PR shepherd desktop");
 
   // Check both the first-ranked subscription and the tier that the host will accept.
-  await page.goto(`${origin}/blog/cross-platform-rust#host`);
+  await openInteractivePage(page, `${origin}/blog/cross-platform-rust#host`);
   const reserve = page.locator("main table").filter({ hasText: "Tier after the fuel check" });
   await reserve.waitFor();
   const results = await reserve.locator("tbody tr").evaluateAll((rows) =>
@@ -469,7 +469,7 @@ try {
 
   // Trace the demo from the article to its Markdown twin and product page.
   const drift = "/blog/documentation-drift";
-  await page.goto(origin + drift);
+  await openInteractivePage(page, origin + drift);
   await page.locator('.vb-prose p a[href="/cumulus"]').waitFor();
   assert.match(await page.locator(".vb-prose").innerText(), /brew install vaportown\/tap\/cumulus\s+cumulus demo/);
   await assertSyntaxHighlighting(page, "Cumulus demo");
@@ -490,7 +490,7 @@ try {
   ];
   for (const [slug, link] of essays) {
     const path = `/blog/${slug}`;
-    await page.goto(origin + path);
+    await openInteractivePage(page, origin + path);
     await page.locator(`.vb-prose a[href="${link}"]`).first().waitFor();
     const title = await page.getByRole("heading", { level: 1 }).innerText();
     const response = await page.request.get(origin + path + ".md");
@@ -510,7 +510,7 @@ try {
 
   // A new title must never describe the previous recording or chart.
   const labPath = "/blog/electronic-music-synthesis";
-  await page.goto(origin + labPath);
+  await openInteractivePage(page, origin + labPath);
   const lab = page.getByRole("region", { name: /score synthesizer/i });
   await lab.getByRole("button", { name: "Synthesize and play" }).click();
   const status = lab.getByRole("status");
@@ -529,7 +529,7 @@ try {
   }
 
   // 7. The Worker serves the shared 404 page for unknown blog slugs.
-  const missing = await page.goto(`${origin}/blog/no-such-essay`);
+  const missing = await openInteractivePage(page, `${origin}/blog/no-such-essay`);
   assert.equal(missing?.status(), 404);
   await page.locator(".not-found-heading").waitFor();
   await page.getByRole("link", { name: "Vapor home", exact: true }).click();
@@ -542,17 +542,17 @@ try {
 
   // 8. 320px narrow phone check across the index and selected posts (verifying stacked margin notes & zero overflow).
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.goto(`${origin}/blog`);
+  await openInteractivePage(page, `${origin}/blog`);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await assertNoOverflow(page, "/blog 320px phone");
   await inspectWeeklyMeter(page, "weekly-meter-phone.png");
 
-  await page.goto(origin + drift);
+  await openInteractivePage(page, origin + drift);
   await page.locator('.vb-prose p a[href="/cumulus"]').waitFor();
   await assertNoOverflow(page, "Cumulus 320px phone");
 
   for (const [slug, link] of essays) {
-    await page.goto(`${origin}/blog/${slug}`);
+    await openInteractivePage(page, `${origin}/blog/${slug}`);
     await page.locator(`.vb-prose a[href="${link}"]`).first().waitFor();
     await assertNoOverflow(page, `${slug} 320px phone`);
   }
@@ -565,12 +565,12 @@ try {
     "/blog/visual-linting-without-screenshots",
     "/blog/claude-code-worktree-rust-disk-space",
   ]) {
-    await page.goto(`${origin}${path}`);
+    await openInteractivePage(page, `${origin}${path}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
     await assertNoOverflow(page, `${path} 320px phone`);
     await assertMobileMarginNotes(page, `${path} 320px phone`);
   }
-  await page.goto(`${origin}/blog/measuring-ai-subscription-subsidies`);
+  await openInteractivePage(page, `${origin}/blog/measuring-ai-subscription-subsidies`);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await checkpoint(page, "06-blog-phone.png", "06-blog-phone-end.png");
 

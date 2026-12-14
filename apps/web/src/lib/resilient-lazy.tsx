@@ -5,10 +5,12 @@ import {
   Component,
   lazy,
   useEffect,
+  useLayoutEffect,
   type ComponentType,
   type ErrorInfo,
   type ReactNode,
 } from "react";
+import { showPage } from "./initial-page";
 import {
   attemptChunkRecoveryReload,
   captureException,
@@ -110,6 +112,7 @@ export function AppErrorView({
   readonly error: unknown;
   readonly reset?: () => void;
 }) {
+  useLayoutEffect(showPage, []);
   const message = error instanceof Error ? error.message : String(error ?? "Unexpected error");
   const isChunk = isChunkLoadErrorMessage(message);
 

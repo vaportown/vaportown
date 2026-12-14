@@ -6,7 +6,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
 import browserArchive from "../apps/web/src/data/browser-archive.json" with { type: "json" };
-import { assertNoOverflow, assertReadableOverlay } from "./navigation-assertions.mjs";
+import { openInteractivePage, assertNoOverflow, assertReadableOverlay } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
@@ -88,7 +88,8 @@ try {
     assert.equal(response.status(), 404, path);
     await page.getByRole("heading", { level: 1, name: "404 Page not found", exact: true }).waitFor();
     await page.getByRole("link", { name: "Vapor home", exact: true }).click();
-    await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
+    await page.locator("main:not([data-prerendered-route])")
+      .getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
     await page.evaluate((path) => {
       history.pushState({}, "", path);
       dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
@@ -96,7 +97,7 @@ try {
   }
 
   // 1. Open /tools index and launch the interactive agent cost calculator.
-  await page.goto(`${origin}/tools`);
+  await openInteractivePage(page, `${origin}/tools`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -143,7 +144,7 @@ try {
   await checkTokenPrices(page);
 
   // 2. Open MCP vs. CLI token estimator and toggle server checkboxes.
-  await page.goto(`${origin}/tools/mcp-vs-cli-token-estimator`);
+  await openInteractivePage(page, `${origin}/tools/mcp-vs-cli-token-estimator`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -164,7 +165,7 @@ try {
   await checkpoint(page, "03-mcp-estimator.png");
 
   // Changing application encoding affects the envelope, while the TLS key stays binary.
-  await page.goto(`${origin}/tools/post-quantum-readiness-calculator`);
+  await openInteractivePage(page, `${origin}/tools/post-quantum-readiness-calculator`);
   const sampleBoxes = page.locator(".vt-stat-box").filter({ hasText: "All sample boxes" }).locator(".vt-stat-num");
   const keyShare = page.locator(".vt-stat-box").filter({ hasText: "Client key share" }).locator(".vt-stat-num");
   await page.locator("#pqc-boxes").press("Home");
@@ -178,7 +179,7 @@ try {
   await assertNoOverflow(page, "/tools/post-quantum-readiness-calculator desktop");
 
   // 2b. Open CLAUDE.md and AGENTS.md token auditor and switch sample presets.
-  await page.goto(`${origin}/tools/agents-md-token-auditor`);
+  await openInteractivePage(page, `${origin}/tools/agents-md-token-auditor`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -199,7 +200,7 @@ try {
   await checkpoint(page, "03b-agents-md-auditor.png");
 
   // 2c. Exercise Wave 3 interactive tools (pool planner, sandbox builder, routing.toml simulator).
-  await page.goto(`${origin}/tools/subscription-pool-planner`);
+  await openInteractivePage(page, `${origin}/tools/subscription-pool-planner`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -231,7 +232,7 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03c-pool-planner.png");
 
-  await page.goto(`${origin}/tools/agent-sandbox-policy-builder`);
+  await openInteractivePage(page, `${origin}/tools/agent-sandbox-policy-builder`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -258,7 +259,7 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03d-sandbox-builder.png");
 
-  await page.goto(`${origin}/tools/routing-toml-simulator`);
+  await openInteractivePage(page, `${origin}/tools/routing-toml-simulator`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -284,7 +285,7 @@ try {
   await checkpoint(page, "03e-routing-simulator.png");
 
   // 2d. Exercise Wave 4 interactive tools (workstation bootstrap, compaction simulator, JSONL scrubber).
-  await page.goto(`${origin}/tools/coding-agent-workstation-bootstrap`);
+  await openInteractivePage(page, `${origin}/tools/coding-agent-workstation-bootstrap`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -345,7 +346,7 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03f-workstation-bootstrap.png");
 
-  await page.goto(`${origin}/tools/context-window-and-compaction-simulator`);
+  await openInteractivePage(page, `${origin}/tools/context-window-and-compaction-simulator`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -356,7 +357,7 @@ try {
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "03g-compaction-simulator.png");
 
-  await page.goto(`${origin}/tools/agent-transcript-markdown-scrubber`);
+  await openInteractivePage(page, `${origin}/tools/agent-transcript-markdown-scrubber`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -411,7 +412,7 @@ try {
   assert.equal(await transcript.inputValue(), "");
   assert.doesNotMatch(await counts.innerText(), /An excerpt from/);
 
-  await page.goto(`${origin}/tools/llms-txt-and-ai-crawler-validator`);
+  await openInteractivePage(page, `${origin}/tools/llms-txt-and-ai-crawler-validator`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -444,7 +445,7 @@ try {
   await checkpoint(page, "03i-crawler-guidance.png");
 
   async function checkColorPair(size) {
-    await page.goto(origin + "/tools/theme-contrast-checker");
+    await openInteractivePage(page, origin + "/tools/theme-contrast-checker");
     const pair = page.getByRole("region", { name: "Check two colors" });
     const status = pair.getByRole("status");
     const ordinary = status.locator("dl div").filter({ hasText: /^AA normal text/ });
@@ -509,7 +510,7 @@ try {
   await page.waitForURL(`${origin}/tools`);
 
   // 4. Dedicated head-to-head comparison route & unknown comparison recovery.
-  await page.goto(`${origin}/compare`);
+  await openInteractivePage(page, `${origin}/compare`);
   await page
     .getByRole("link", { name: "Read comparison →" })
     .first()
@@ -581,7 +582,7 @@ try {
   }
 
   // 5b. Open /forum troubleshooting thread and recover from unknown thread slug.
-  await page.goto(`${origin}/forum`);
+  await openInteractivePage(page, `${origin}/forum`);
   await page
     .getByRole("link", {
       name: "If Claude Code stops with a 429, what happens to my edits?",
@@ -608,7 +609,7 @@ try {
   await page.waitForURL("**/forum");
 
   // 5c. Open /models, /templates, and /directory plus unknown-slug recovery paths.
-  await page.goto(`${origin}/models`);
+  await openInteractivePage(page, `${origin}/models`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -616,7 +617,7 @@ try {
     })
     .waitFor();
   await assertNoOverflow(page, "/models desktop");
-  await page.goto(`${origin}/models/claude-code-pricing-and-token-rates`);
+  await openInteractivePage(page, `${origin}/models/claude-code-pricing-and-token-rates`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -628,6 +629,11 @@ try {
   assert.ok(pricingExample.includes("$0.078 follow-up") && pricingExample.includes("$0.520 first"));
   await assertNoOverflow(page, "/models/:slug desktop");
   await checkpoint(page, "04c-model-rates.png");
+  const cacheRate = page.getByRole("slider", { name: /Prompt-cache hit rate/ });
+  assert.equal(await cacheRate.inputValue(), "90");
+  await cacheRate.press("Home");
+  assert.equal(await cacheRate.inputValue(), "0");
+  assert.ok((await page.locator("main").innerText()).includes("$0.420 follow-up · $0.520 first"));
   await checkMissing("/models/no-such-model");
   await page
     .getByRole("heading", { level: 1, name: "Model pricing guide not found." })
@@ -635,7 +641,7 @@ try {
   await page.getByRole("link", { name: "All model pricing guides" }).click();
   await page.waitForURL("**/models");
 
-  await page.goto(`${origin}/templates`);
+  await openInteractivePage(page, `${origin}/templates`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -643,7 +649,7 @@ try {
     })
     .waitFor();
   await assertNoOverflow(page, "/templates desktop");
-  await page.goto(`${origin}/templates/typescript-nextjs-and-react`);
+  await openInteractivePage(page, `${origin}/templates/typescript-nextjs-and-react`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -659,7 +665,7 @@ try {
   await page.getByRole("link", { name: "All templates" }).click();
   await page.waitForURL("**/templates");
 
-  await page.goto(`${origin}/directory`);
+  await openInteractivePage(page, `${origin}/directory`);
   await page
     .getByRole("heading", {
       level: 1,
@@ -669,7 +675,7 @@ try {
   await assertNoOverflow(page, "/directory desktop");
   await checkpoint(page, "04e-directory.png");
 
-  await page.goto(origin + "/privacy#local-history");
+  await openInteractivePage(page, origin + "/privacy#local-history");
   const disclosure = page.locator("section#local-history");
   await disclosure.locator('a[href="/docs/coding-agent-pricing-and-quotas#trail-privacy"]').waitFor();
   assert.doesNotMatch(await disclosure.innerText(), /\]\(\/docs\//);
@@ -715,7 +721,7 @@ try {
     "/templates/typescript-nextjs-and-react",
     "/directory",
   ]) {
-    await page.goto(`${origin}${route}`);
+    await openInteractivePage(page, `${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
     if (route === "/tools/agent-transcript-markdown-scrubber") {
       const preview = page.locator(".vt-transcript-preview pre");
@@ -742,7 +748,7 @@ try {
     }
     await assertNoOverflow(page, `${route} 320px phone`);
   }
-  await page.goto(`${origin}/tools/agent-cost-calculator`);
+  await openInteractivePage(page, `${origin}/tools/agent-cost-calculator`);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await checkTokenPrices(page);
   await assertNoOverflow(page, "Exact token controls at 320px");
