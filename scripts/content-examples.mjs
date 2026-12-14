@@ -703,7 +703,20 @@ export function verifyExamples(build, source, binary, vapor) {
   for (const codes of [samples(read("developers/index.html")), codeBlocks(read("developers.md"))]) {
     assert.ok(codes.includes(install) && codes.includes(show), "Missing Cumulus example on the developer tools page");
   }
-  const rule = run(join(import.meta.dirname, ".."), "spec", "show", "trail.identity.one-per-session");
+  const comparison = "compare/aws-kiro-spec-driven-ide-vs-vapor";
+  const trailId = "trail.identity.one-per-session";
+  const lookup = "cumulus spec show " + trailId;
+  const page = read(comparison + "/index.html");
+  const copy = read(comparison + ".md");
+  assert.deepEqual(samples(page, node => node.tagName === "pre"), [lookup]);
+  assert.deepEqual(codeBlocks(copy), [lookup]);
+  const label = "Trace the session title rule to a test";
+  const guideUrl = "https://vapor.town/vapor-spec";
+  assert.deepEqual(samples(page, (node, text) => node.tagName === "a" && text.trim() === label,
+    node => node.attrs.find(attr => attr.name === "href")?.value), [guideUrl]);
+  assert.ok(copy.includes("[" + label + "](" + guideUrl + ")"));
+  const rule = run(vapor, "spec", "show", trailId);
+  assert.equal(rule, run(join(import.meta.dirname, ".."), "spec", "show", trailId));
   assert.deepEqual(rule.split("\n").slice(1, 3), [
     "Each session MUST have exactly one trail, and each trail MUST record exactly one session.",
     "applies: trail, core",

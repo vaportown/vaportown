@@ -38,6 +38,8 @@
     "llms-full.txt"
   ],
   "tools.spec": [
+    "compare/aws-kiro-spec-driven-ide-vs-vapor/index.html",
+    "compare/aws-kiro-spec-driven-ide-vs-vapor.md",
     "developers/index.html",
     "developers.md",
     "vision.md",

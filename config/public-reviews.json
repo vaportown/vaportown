@@ -1088,8 +1088,8 @@
   "spec.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both rendered editions distinguish released Linux and Apple silicon downloads from runtime and build checks at pinned spec bafa013e0568. The support table describes capabilities individually, names which host ran the stand-in, and does not infer an interactive desktop port from a headless runner.",
-    "fingerprint": "c940e278010d8dbb6804b1902d15871265a82385b1ccb4a458c74c65758851b3"
+    "evidence": "Both editions of the platform article distinguish published CLI archives from a TestFlight build, hosted tests, and an emulator run. The Windows and Android rows reserve interactive console and physical device support for separate tests. Cumulus 0.16.0 reproduced the pinned table at bafa013e and validated its 57 evidence records.",
+    "fingerprint": "2a98b260b31f4df57ea95516adf119173204471c2bb002d37a10062c4aaddf3b"
   },
   "spec.windows": {
     "assessment": "supported",
@@ -1238,8 +1238,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 0.7.34, cumulus spec show returned session.title.generated revision 2 and trail.identity.one-per-session at behaviour/trail.md line 9. The cited implementation and verification markers in digest.rs use revision 2. The developer guide keeps local and trusted pin checks distinct.",
-    "fingerprint": "c8c7884dff80bc2980733529085cd27cc7c0a44be3c768b997e5d26a15bef058"
+    "evidence": "At Vapor 0.7.34, the comparison command returned the same trail rule as the site. The title example found revision 2. Both pages link to the guide in HTML and Markdown. At 320, 768, and 1440 pixels the comparison recovered from a denied copy, copied the exact command, and opened the guide. The dated article uses d424214. Both trusted checks rejected an altered index with a matching digest. The rollup selected 53 active critical web rules.",
+    "fingerprint": "d40606e6bcb747d1141967403aff0b6d97328570120b04fcfa32dffb5ee689dc"
   },
   "tools.spec.citation": {
     "assessment": "supported",

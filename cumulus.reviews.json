@@ -1088,8 +1088,8 @@
   "spec.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Generated the platform table from pinned spec bafa013e0568 and compared the README evidence labels with the 0.7.29 archives, the ARM64 Linux run, and the Windows workflow. Headless tests, host reads, interactive use, and published binaries remain distinct.",
-    "fingerprint": "9abf904b33999a1f6cbaef5b1f290eccffefd86d522d3d2687006a08a9371aca"
+    "evidence": "Cumulus 0.16.0 validated 39 features, 16 platforms, and 57 evidence records at bafa013e. Its table matched the pinned checker byte for byte. The four examples distinguish a published CLI archive, an internal TestFlight build, and hosted and emulator tests. The article does not expand those support claims.",
+    "fingerprint": "be70e4a11f3d6fd86669550013fad8924811fe13417be4fbee8ecb51116712c3"
   },
   "spec.windows": {
     "assessment": "supported",
@@ -1238,8 +1238,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The developer hub links to the guide in both formats. At 2e781f6 the lookup read session.title.generated at revision 2. The trail lookup matched behaviour/trail.md line 9. Changing the local index and its digest passed the local check alone. Both trusted comparisons failed. The site rollup at bafa013e listed the 53 active critical web statements. Six retired entries stayed out.",
-    "fingerprint": "afefba8d312fd1eb244bce1bff04a00f65d44f9195a85e7a9b2dfa9f54d3f826"
+    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules.",
+    "fingerprint": "8757c039d943a7f089bcd1b07cd3ae1dd8177a41e8c71ce86c87ec716d59caab"
   },
   "tools.spec.citation": {
     "assessment": "supported",
