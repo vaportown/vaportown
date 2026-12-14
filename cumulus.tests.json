@@ -462,8 +462,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.35\";",
-      "after": "export const MAC_VERSION = \"0.14.34\";",
+      "before": "export const MAC_VERSION = \"0.14.36\";",
+      "after": "export const MAC_VERSION = \"0.14.35\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -13411,8 +13411,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.35\"",
-      "after": "public static let current = \"0.14.34\"",
+      "before": "public static let current = \"0.14.36\"",
+      "after": "public static let current = \"0.14.35\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -13427,8 +13427,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"78\"",
-      "after": "static let buildNumber = \"79\"",
+      "before": "static let buildNumber = \"79\"",
+      "after": "static let buildNumber = \"78\"",
       "expect": [],
       "expectBroken": []
     },
@@ -13555,7 +13555,7 @@
     "bind.docs-mac-2": {
       "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
-      "before": "commands: [MAC_APP_SETUP],",
+      "before": "commands: [MAC_HOST_SETUP],",
       "after": "commands: [INSTALL.mac],",
       "expect": [
         "mac.install"
@@ -13607,8 +13607,8 @@
     "bind.marketing-markdown-mac-2": {
       "path": "apps/web/src/data/marketing-markdown.ts",
       "kind": "document",
-      "before": "s.\",\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          \"For ",
-      "after": "s.\",\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          \"For ",
+      "before": "s.\",\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"For ",
+      "after": "s.\",\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"For ",
       "expect": [
         "mac.install"
       ]
@@ -13625,8 +13625,8 @@
     "bind.marketing-markdown-mac-3": {
       "path": "apps/web/src/data/marketing-markdown.ts",
       "kind": "document",
-      "before": "          MAC_APP_SETUP,",
-      "after": "          INSTALL.mac,",
+      "before": "MAC_INSTALL_NOTE,\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,",
+      "after": "MAC_INSTALL_NOTE,\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,",
       "expect": [
         "mac.install"
       ]
@@ -13643,8 +13643,8 @@
     "bind.marketing-markdown-mac-4": {
       "path": "apps/web/src/data/marketing-markdown.ts",
       "kind": "document",
-      "before": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          \"### ",
-      "after": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          \"### ",
+      "before": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"### ",
+      "after": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"### ",
       "expect": [
         "mac.install"
       ]
@@ -13720,14 +13720,14 @@
     "bind.apppage-import": {
       "path": "apps/web/src/routes/AppPage.tsx",
       "kind": "document",
-      "before": "import { MAC_APP_",
-      "after": "import { EMPTY, MAC_APP_",
+      "before": "import { MAC_HOST_",
+      "after": "import { EMPTY, MAC_HOST_",
       "expect": []
     },
     "bind.apppage-mac": {
       "path": "apps/web/src/routes/AppPage.tsx",
       "kind": "document",
-      "before": "commands={[MAC_APP_SETUP]}",
+      "before": "commands={[MAC_HOST_SETUP]}",
       "after": "commands={[INSTALL.mac]}",
       "expect": [
         "mac.install"
@@ -14947,8 +14947,8 @@
     },
     "guide.attach-app": {
       "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "<strong>+</strong> to attach files",
-      "after": "<strong>Attach</strong> to attach files",
+      "before": "<strong>+</strong> beside the microphone to attach files",
+      "after": "<strong>Attach</strong> beside the microphone to attach files",
       "expect": [
         "mac.attachments",
         "mac.prompts"
@@ -14957,8 +14957,8 @@
     },
     "guide.attach-md": {
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "choose **+** to attach",
-      "after": "choose **Attach** to attach",
+      "before": "choose **+** beside the microphone to attach",
+      "after": "choose **Attach** beside the microphone to attach",
       "expect": [
         "mac.attachments",
         "mac.prompts"
@@ -15823,14 +15823,6 @@
       "path": "apps/web/src/data/product.ts",
       "before": "vapor daemon status &&",
       "after": "vapor daemon status",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "mac-setup.open-on-success": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "${MAC_HOST_SETUP} &&\n  open -a Vapor",
-      "after": "${MAC_HOST_SETUP}\n  open -a Vapor",
       "expect": [
         "mac.install"
       ]
@@ -18112,6 +18104,136 @@
       "after": "max(used) AS last_seen,count(*) AS observations",
       "expect": [
         "trail.commands"
+      ]
+    },
+    "install.quit-message": {
+      "repository": "mac",
+      "path": "scripts/install.sh",
+      "before": "finish dictation and save your work, then quit Vapor and reopen it in Finder.",
+      "after": "start a second copy.",
+      "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.install"
+      ]
+    },
+    "guide.clock-app": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Click the clock to open",
+      "after": "Click the microphone to open",
+      "expect": [
+        "mac.navigation",
+        "mac.prompts"
+      ],
+      "kind": "document"
+    },
+    "guide.new-session-app": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Choose an online Mac, enter a prompt",
+      "after": "Choose an offline Mac, enter a prompt",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.clock-md": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Click the clock to open",
+      "after": "Click the microphone to open",
+      "expect": [
+        "mac.navigation",
+        "mac.prompts"
+      ],
+      "kind": "document"
+    },
+    "guide.new-session-md": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Choose an online Mac, enter a prompt",
+      "after": "Choose an offline Mac, enter a prompt",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.new-session-button": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Tap <strong>+</strong> above the list",
+      "after": "Tap <strong>History</strong> above the list",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.phone-recent": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "tap **Collapse** if the editor is expanded",
+      "after": "tap **Expand** if the editor is expanded",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.phone-history": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "IOSIconButton(glyph: .history, label: \"Session history\") { store.showReader(.history) }",
+      "after": "IOSIconButton(glyph: .add, label: \"Session history\") { store.showReader(.history) }",
+      "expect": [
+        "ios.context"
+      ],
+      "repository": "mac"
+    },
+    "guide.phone-model": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "if !expanded {",
+      "after": "if expanded {",
+      "expect": [
+        "ios.context"
+      ],
+      "repository": "mac"
+    },
+    "guide.phone-empty": {
+      "path": "Sources/VaporIOS/IOSDesign.swift",
+      "before": "if let startSession { Button(\"New session\", action: startSession).buttonStyle(.ios(.primary)) }",
+      "after": "if let startSession { Button(\"Send\", action: startSession).buttonStyle(.ios(.primary)) }",
+      "expect": [
+        "ios.context"
+      ],
+      "repository": "mac"
+    },
+    "mac-setup.manual-launch": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "  vapor harness status`;",
+      "after": "  vapor harness status &&\n  open -a Vapor`;",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "apps.mac": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/NativeAppsPage.swift",
+      "before": "Button(\"Open app\") { model.choosingFile = true }",
+      "after": "Button(\"Import app\") { model.choosingFile = true }",
+      "expect": [
+        "work.apps"
+      ]
+    },
+    "apps.terminal": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/local_apps.rs",
+      "before": "Key::Char('o') => self.form(Purpose::Open),",
+      "after": "Key::Char('f') => self.form(Purpose::Open),",
+      "expect": [
+        "work.apps"
+      ]
+    },
+    "apps.signature": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/local_apps/files.rs",
+      "before": "release.signature = hex_encode(key.sign(&signing_input(release)?).as_ref());",
+      "after": "release.signature.clear();",
+      "expect": [
+        "work.apps"
       ]
     }
   }

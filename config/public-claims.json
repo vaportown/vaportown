@@ -919,7 +919,9 @@
     "privacy.md",
     "privacy/index.html",
     "docs/mac-app/index.html",
-    "docs/mac-app.md"
+    "docs/mac-app.md",
+    "app.md",
+    "app/index.html"
   ],
   "ios.actions": [
     "docs/cloud-relay.md",
@@ -1621,5 +1623,9 @@
   "cli.chapters": [
     "blog/agent-tracing-tools.md",
     "blog/agent-tracing-tools/index.html"
+  ],
+  "work.apps": [
+    "docs/plugins.md",
+    "docs/plugins/index.html"
   ]
 }
