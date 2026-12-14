@@ -6116,7 +6116,8 @@
       "before": "\"agy login\",",
       "after": "\"agy auth login\",",
       "expect": [
-        "clients.install"
+        "clients.install",
+        "tools.workstation"
       ],
       "expectBroken": [
         "clients.install"
@@ -6409,7 +6410,8 @@
       "before": "if (activeHarnesses.includes(\"agy\")) {",
       "after": "if (activeHarnesses.includes(\"codex\")) {",
       "expect": [
-        "clients.install"
+        "clients.install",
+        "tools.workstation"
       ],
       "expectBroken": []
     },
@@ -6418,7 +6420,8 @@
       "before": "\"claude auth login\",",
       "after": "\"claude login\",",
       "expect": [
-        "clients.install"
+        "clients.install",
+        "tools.workstation"
       ],
       "expectBroken": []
     },
@@ -6445,7 +6448,8 @@
       "before": "if (provider === \"agy\") continue;",
       "after": "if (provider === \"claude\") continue;",
       "expect": [
-        "clients.install"
+        "clients.install",
+        "tools.workstation"
       ],
       "expectBroken": [
         "clients.install"
@@ -6528,7 +6532,8 @@
       "before": "\"curl -fsSL https://antigravity.google/cli/install.sh | bash\",",
       "after": "\"curl -fsSL https://antigravity.google/install.sh | bash\",",
       "expect": [
-        "clients.install"
+        "clients.install",
+        "tools.workstation"
       ],
       "expectBroken": [
         "clients.install"
@@ -15990,6 +15995,362 @@
       ],
       "repository": "mac",
       "expectBroken": []
+    },
+    "host-settings.mac-host": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "A Mac showing a session from a Linux host can’t keep the Linux machine awake.",
+      "after": "A Mac showing a session from a Linux host can keep the Linux machine awake.",
+      "expect": [
+        "mac.power"
+      ]
+    },
+    "host-settings.startup-health": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "A foreground daemon can answer requests on Linux",
+      "after": "A foreground daemon can’t answer requests on Linux",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "host-settings.relay-unpair": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "then start it there without",
+      "after": "then start it there with",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "host-settings.relay-manual": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "If you manage the service yourself, remove",
+      "after": "If you manage the service yourself, keep",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "host-settings.sleep-test": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "prevent system sleep on AC power and let the display sleep",
+      "after": "allow system sleep on AC power and prevent display sleep",
+      "expect": [
+        "mac.energy"
+      ]
+    },
+    "host-settings.power-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "pmset -g custom",
+      "after": "pmset -g sched",
+      "expect": [
+        "mac.energy"
+      ]
+    },
+    "host-settings.lock-check": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "lock the Mac, and disconnect your laptop",
+      "after": "sign out of the Mac and disconnect your laptop",
+      "expect": [
+        "mac.energy"
+      ]
+    },
+    "host-settings.energy-guide": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "https://support.apple.com/guide/mac-help/mchle41a6ccd/mac",
+      "after": "https://support.apple.com/guide/mac-help/other/mac",
+      "expect": [
+        "mac.energy"
+      ],
+      "expectBroken": [
+        "mac.energy"
+      ]
+    },
+    "host-settings.energy-guide-watch": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "https://support.apple.com/guide/mac-help/mchle41a6ccd/mac",
+      "after": "https://support.apple.com/guide/mac-help/other/mac",
+      "expect": [
+        "mac.energy"
+      ]
+    },
+    "host-settings.relay-pair": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "If you manage the service yourself, add",
+      "after": "If you manage the service yourself, remove",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "host-settings.power-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Keep a Mac working with the screen off",
+      "after": "When the display goes dark",
+      "expect": []
+    },
+    "host-settings.energy-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Prevent sleep and register vapord as a user LaunchAgent",
+      "after": "Set up the host",
+      "expect": []
+    },
+    "host-settings.relay-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Unpair a workstation and keep using it locally",
+      "after": "Unpair a workstation",
+      "expect": []
+    },
+    "host-settings.health-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Why did Vapor choose the busier subscription?",
+      "after": "Which subscription did Vapor choose?",
+      "expect": [
+        "pool.ranking"
+      ]
+    },
+    "host-settings.workstation-guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "a new Mac or for a Linux host with a systemd user session",
+      "after": "any Linux host",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.platform": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "const isMac = input.platform === \"macos-arm64\";",
+      "after": "const isMac = input.platform !== \"macos-arm64\";",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.linux": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "# Use a Linux host with a systemd user session.",
+      "after": "# Use a Linux host.",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.linux-watch": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "# Use a Linux host with a systemd user session.",
+      "after": "# Use a Linux host.",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.mac": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "# Start the user LaunchAgent.",
+      "after": "# Start a service in a separate terminal.",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.mac-watch": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "# Start the user LaunchAgent.",
+      "after": "# Start a service in a separate terminal.",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.daemon-install": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "\"vapor daemon install\",",
+      "after": "\"vapor daemon start\",",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.daemon-install-watch": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "\"vapor daemon install\",",
+      "after": "\"vapor daemon start\",",
+      "expect": [
+        "cli.daemon"
+      ]
+    },
+    "host-settings.platform-option": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "{ id: \"linux-x64\", label: \"Linux x86_64\" }",
+      "after": "{ id: \"linux-x64\", label: \"Linux ARM64\" }",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.platform-input": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const boot = buildWorkstationBootstrap({\n    platform,",
+      "after": "const boot = buildWorkstationBootstrap({\n    platform: \"macos-arm64\",",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.browser-toggle": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "disabled={platform !== \"macos-arm64\"}",
+      "after": "disabled={platform === \"macos-arm64\"}",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.browser-output": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "const browserIncluded = isMac && input.includeVaporBrowser;",
+      "after": "const browserIncluded = input.includeVaporBrowser;",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.tool-control": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "readonly seatsPerHarness: number;",
+      "after": "readonly seatsPerHarness: 1;",
+      "expect": []
+    },
+    "host-settings.form-control": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const [seats, setSeats] = useState<number>(2);",
+      "after": "const [seats, setSeats] = useState<number>(3);",
+      "expect": []
+    },
+    "host-settings.platform-click": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "onClick={() => setPlatform(p.id)}",
+      "after": "onClick={() => setPlatform(\"macos-arm64\")}",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.browser-branch": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "if (browserIncluded) {",
+      "after": "if (input.includeVaporBrowser) {",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.service": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "\"vapor-browser service install\",",
+      "after": "\"vapor-browser service status\",",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "host-settings.service-watch": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "\"vapor-browser service install\",",
+      "after": "\"vapor-browser service status\",",
+      "expect": [
+        "browser.install",
+        "browser.utilities"
+      ],
+      "kind": "document"
+    },
+    "host-settings.generator-control": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "# Run these commands in order. Stop if a step fails.",
+      "after": "# Follow each step in order.",
+      "expect": [],
+      "kind": "document"
+    },
+    "host-settings.guide-control": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "See the [latest stable Vapor release]",
+      "after": "See the [release]",
+      "expect": [],
+      "kind": "document"
+    },
+    "host-settings.order": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "\"vapor harness import\",\n    \"vapor harness status\",",
+      "after": "\"vapor harness status\",\n    \"vapor harness import\",",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.header": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "# Fresh host:",
+      "after": "# Host:",
+      "expect": [
+        "tools.workstation"
+      ],
+      "kind": "document"
+    },
+    "host-settings.script-output": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "installScript: lines.join(\"\\n\").trimEnd(),",
+      "after": "installScript: lines.reverse().join(\"\\n\").trimEnd(),",
+      "expect": [
+        "clients.install",
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.updates-control": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "updateLines.push(\"vapor update\");",
+      "after": "updateLines.push(\"vapor update --help\");",
+      "expect": [
+        "clients.install"
+      ]
+    },
+    "host-settings.order-watch": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "\"vapor harness import\",\n    \"vapor harness status\",",
+      "after": "\"vapor harness status\",\n    \"vapor harness import\",",
+      "expect": [
+        "cli.harness"
+      ],
+      "kind": "document"
+    },
+    "host-settings.updates-control-watch": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "updateLines.push(\"vapor update\");",
+      "after": "updateLines.push(\"vapor update --help\");",
+      "expect": [
+        "cli.updates"
+      ],
+      "kind": "document"
     }
   }
 }

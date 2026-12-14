@@ -3886,7 +3886,10 @@
         "CLI_SETUP.foreground]",
         "...CLI_SETUP.",
         "the installer puts the latest stable CLI",
-        "keep its service and skip the installer"
+        "keep its service and skip the installer",
+        "If the health line says",
+        "If you manage the service yourself,",
+        "On Linux, stop a foreground process"
       ],
       "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent and Linux user unit with and without a pairing file. Check how reinstalling each affects a running host. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block. On a Linux test host, compare daemon status before startup, with a foreground process, and with a user service. Confirm the user manager’s state after its last session ends with lingering off and on. Check the loginctl manual. Confirm each Copy button contains one startup path at most. Test a second shell without ~/.local/bin on PATH. Compare the stored service arguments before and after logout. Check the default, foreground, and custom service instructions separately.",
       "maxAgeDays": 180
@@ -14977,7 +14980,8 @@
       "mentions": [
         "Keep unlocked",
         "Keep awake",
-        "the display can sleep"
+        "the display can sleep",
+        "Check the computer that runs the session."
       ],
       "review": "Read the release controller and menu bar panel. Check defaults, the two idle sleep request types, the lifetime of each request, and the visible result if either is refused. Compare the setup and dedicated Mac guides with the release tests. Avoid promises about a remote host, manual locking, or managed policy.",
       "maxAgeDays": 180
@@ -16105,6 +16109,79 @@
         "connects to a session on your computer"
       ],
       "maxAgeDays": 90
+    },
+    "mac.energy": {
+      "statement": "On a supported Mac desktop, Energy settings can prevent idle system sleep while the display sleeps. The Mac mini guide uses pmset -g custom to inspect settings and asks the reader to test a locked host after disconnecting.",
+      "review": "Read Apple’s desktop instructions and the pmset manual. Compare system sleep with display sleep. Check that the command only reads settings. Keep the disconnect test separate from signing out, a power failure, and a promise that work will finish.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/host-docs.ts",
+          "contains": "https://support.apple.com/guide/mac-help/mchle41a6ccd/mac",
+          "url": "https://support.apple.com/guide/mac-help/mchle41a6ccd/mac"
+        }
+      ],
+      "mentions": [
+        "Use a dedicated macOS login",
+        "pmset -g custom",
+        "lock the Mac, and disconnect your laptop"
+      ],
+      "maxAgeDays": 90
+    },
+    "tools.workstation": {
+      "statement": "The workstation tool generates a managed install for Apple silicon or a Linux host with a systemd user session. The Mac script names the LaunchAgent. The two Linux scripts name systemd. The browser installer is optional on Mac and absent from Linux scripts. The example signs in to the selected clients before importing profiles. It adds seats for Claude Code and Codex and uses one Antigravity login per host.",
+      "review": "Compare the platform labels, generator inputs, and script for each target. Vary the clients, seats, and optional tools. Check the platform instruction before vapor daemon install and the import that follows. Request the browser on both Linux targets. Read the output without installing anything. Compare the complete install script and command order with the HTML, Markdown, and llms-full.txt examples.",
+      "sources": [
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "const BOOTSTRAP_PLATFORMS: readonly {",
+            "end": "function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "onClick={() => setPlatform(p.id)}"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "contains": "const boot = buildWorkstationBootstrap({\n    platform,"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "disabled={platform !== \"macos-arm64\"}"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "const isMac = input.platform === \"macos-arm64\";"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "const browserIncluded = isMac && input.includeVaporBrowser;"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "export function buildWorkstationBootstrap(",
+            "end": "const updateLines: string[] = [];"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "if (browserIncluded) {"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "installScript: lines.join(\"\\n\").trimEnd(),"
+        }
+      ],
+      "mentions": [
+        "The workstation setup tool generates scripts",
+        "Generate setup commands for a fresh Mac",
+        "# Fresh host:",
+        "# Start the user LaunchAgent.",
+        "# Use a Linux host with a systemd user session."
+      ],
+      "maxAgeDays": 180
     }
   }
 }

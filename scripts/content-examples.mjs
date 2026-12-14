@@ -8,6 +8,7 @@ import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { usageStudy } from "../apps/web/src/data/blog/subscription-study.ts";
+import { buildWorkstationBootstrap } from "../apps/web/src/data/tools/catalog.ts";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
 import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
@@ -15,6 +16,24 @@ import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
 import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE } from "../apps/web/src/data/product.ts";
+
+// Check the entire example before indexing commands separately. A sequence of
+// line matches alone cannot catch an install step moving below its first use.
+export function workstationScript(document, source) {
+  const route = "tools/coding-agent-workstation-bootstrap";
+  if (![route + "/index.html", route + ".md", "llms-full.txt"].includes(document)) return;
+  const { installScript } = buildWorkstationBootstrap({
+    platform: "macos-arm64",
+    harnesses: ["claude", "codex", "agy"],
+    seatsPerHarness: 2,
+    includeVaporBrowser: true,
+    includeVaporTrail: true,
+  });
+  if (document.endsWith(".html")) return installScript;
+  const matches = marked.lexer(source).filter((token) =>
+    token.type === "code" && token.lang === "sh" && token.text === installScript);
+  assert.equal(matches.length, 1, document + ": tools.workstation needs one generated install script in order");
+}
 
 // Published passages ignore scripts. Check the product offer in its own
 // vocabulary so an invisible price change cannot pass the prose checks.

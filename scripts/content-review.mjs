@@ -11,7 +11,7 @@ import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
-import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples } from "./content-examples.mjs";
+import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, workstationScript } from "./content-examples.mjs";
 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.
@@ -33,7 +33,8 @@ const signals = {
   absolute: /\b(?:never|always|guarantees?|every|only)\b/i,
 };
 
-export function extractHtml(html, onMarkdown) {
+export function extractHtml(html, onMarkdown, workstation) {
+  let matchedScripts = 0;
   const lines = [];
   let parts = [];
   function flush(target = lines) {
@@ -72,10 +73,16 @@ export function extractHtml(html, onMarkdown) {
       return;
     }
     for (const child of node.childNodes ?? []) visit(child, target);
+    if (node.tagName === "pre" && workstation && parts.join("") === workstation) {
+      matchedScripts++;
+      target.push(...workstation.split("\n"));
+      parts = [];
+    }
     if (blocks.has(node.tagName)) flush(target);
   }
   visit(parse(html));
   flush();
+  if (workstation) assert.equal(matchedScripts, 1, "tools.workstation needs one generated install script in order in HTML");
   return lines;
 }
 
@@ -121,7 +128,8 @@ export function sitemapFiles(xml) {
 }
 
 export function passages(document, source, onMarkdown) {
-  const lines = document.endsWith(".html") ? extractHtml(source, onMarkdown)
+  const workstation = workstationScript(document, source);
+  const lines = document.endsWith(".html") ? extractHtml(source, onMarkdown, workstation)
     : document.endsWith(".xml") ? feed(source) : source.split(/\r?\n/);
   const result = [];
   for (const [index, raw] of lines.entries()) {

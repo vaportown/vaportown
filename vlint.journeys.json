@@ -1244,7 +1244,7 @@
           "image": "03e-routing-simulator.png"
         },
         {
-          "action": "Open the workstation bootstrapper and switch to Linux x86_64.",
+          "action": "Switch the workstation from Apple silicon to Linux ARM64, then Linux x86_64.",
           "expect": "Linux excludes Vapor Browser. Selecting only Antigravity counts one login. A delayed clipboard response for an earlier script cannot mark the selected one copied.",
           "image": "03f-workstation-bootstrap.png"
         },
@@ -1287,6 +1287,11 @@
           "action": "Open the site directory.",
           "expect": "The directory shows its technical index without horizontal scrolling.",
           "image": "04e-directory.png"
+        },
+        {
+          "action": "Switch between all three workstation platforms at 320px.",
+          "expect": "The Mac script uses a LaunchAgent. Each Linux script names the selected architecture, requires a systemd user session, and leaves out Vapor Browser.",
+          "image": "04f-workstation-phone.png"
         },
         {
           "action": "Open the calculators, dedicated comparisons, and new workflow guides on a 320px phone.",

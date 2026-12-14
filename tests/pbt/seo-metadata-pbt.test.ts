@@ -899,9 +899,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
               assert.ok(signIn >= 0 && enroll > signIn);
             }
           }
-          if (platform !== "macos-arm64") {
-            assert.equal(boot.browserIncluded, false);
-          }
+          const mac = platform === "macos-arm64";
+          assert.equal(boot.browserIncluded, mac && includeVaporBrowser);
+          const lines = boot.installScript.split("\n");
+          const install = lines.indexOf("vapor daemon install");
+          assert.ok(install > 0);
+          assert.equal(lines.lastIndexOf("vapor daemon install"), install);
+          assert.match(lines[install - 1]!, mac ? /LaunchAgent/ : /systemd user session/);
+          assert.equal(lines.includes("# Fresh host: " + platform), true);
+          assert.ok(lines.indexOf("vapor harness import") > install);
           assert.match(boot.installScript, /vapor harness import\nvapor harness status/);
           assert.equal(boot.installScript.includes("vapor-browser service install"), boot.browserIncluded);
           assert.equal(boot.installScript.includes("vapor trail --version\nvapor trail sync\nvapor trail status"), includeVaporTrail);

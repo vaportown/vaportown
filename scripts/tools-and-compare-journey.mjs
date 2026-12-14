@@ -15,6 +15,28 @@ const output = process.env.VLINT_WALK_DIR;
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 
+async function checkWorkstationPlatforms(page) {
+  const linuxBtn = page.getByRole("button", { name: "Linux x86_64", exact: true });
+  const bootstrap = page.locator('.vt-card[aria-live="polite"]');
+  assert.match(await bootstrap.innerText(), /vapor-browser service install/);
+  assert.match(await bootstrap.innerText(), /vapor trail --version/);
+  const browserInstall = page.getByRole("checkbox", { name: /Install Vapor Browser and its service/ });
+  assert.match(await bootstrap.innerText(), /# Fresh host: macos-arm64/);
+  assert.match(await bootstrap.innerText(), /Start the user LaunchAgent/);
+  const arm = page.getByRole("button", { name: "Linux ARM64", exact: true });
+  for (const [button, platform] of [[arm, "linux-arm64"], [linuxBtn, "linux-x64"]]) {
+    await button.click();
+    assert.equal(await button.getAttribute("aria-pressed"), "true");
+    const script = await bootstrap.innerText();
+    assert.ok(script.includes("# Fresh host: " + platform));
+    assert.match(script, /Linux host with a systemd user session/);
+    assert.doesNotMatch(script, /LaunchAgent|vapor-browser/);
+    assert.ok(await browserInstall.isDisabled());
+    assert.ok(!(await browserInstall.isChecked()));
+  }
+  return bootstrap;
+}
+
 async function checkTokenPrices(page) {
   await page.locator('#calc-model').selectOption('gpt-6.2-sol');
   const exact = page.locator('#calc-ctx-exact');
@@ -292,16 +314,8 @@ try {
       name: "Claude Code, Codex, and Antigravity install and account bootstrapper",
     })
     .waitFor();
-  const linuxBtn = page.getByRole("button", { name: "Linux x86_64", exact: true });
-  const bootstrap = page.locator('.vt-card[aria-live="polite"]');
+  const bootstrap = await checkWorkstationPlatforms(page);
   const indexUsage = page.getByRole("checkbox", { name: "Index local usage with Vapor Trail" });
-  assert.match(await bootstrap.innerText(), /vapor-browser service install/);
-  assert.match(await bootstrap.innerText(), /vapor trail --version/);
-  await linuxBtn.click();
-  assert.equal(await linuxBtn.getAttribute("aria-pressed"), "true");
-  const browserInstall = page.getByRole("checkbox", { name: /Install Vapor Browser and its service/ });
-  assert.ok(await browserInstall.isDisabled());
-  assert.ok(!(await browserInstall.isChecked()));
   const signIns = bootstrap.locator(".vt-stat-box").filter({ hasText: "Planned sign-ins" }).locator(".vt-stat-num");
   assert.equal(await signIns.innerText(), "5");
   const claude = page.getByRole("checkbox", { name: "Claude Code (claude)" });
@@ -723,6 +737,10 @@ try {
   ]) {
     await openInteractivePage(page, `${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
+    if (route === "/tools/coding-agent-workstation-bootstrap") {
+      await checkWorkstationPlatforms(page);
+      await checkpoint(page, "04f-workstation-phone.png");
+    }
     if (route === "/tools/agent-transcript-markdown-scrubber") {
       const preview = page.locator(".vt-transcript-preview pre");
       await preview.waitFor();
