@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import type { EnterpriseAction, EnterpriseStatus } from "@vaportown/contracts";
-import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanOptions } from "../components/PlanOptions";
+import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanFeedback, PlanOptions } from "../components/PlanOptions";
 import { EnterpriseCall } from "../components/EnterpriseCall";
 import { BOOKING_PATH, BOOKING_REQUIREMENT } from "../data/enterprise";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
@@ -105,7 +105,7 @@ function PublicProTerms() {
 export function AccountPage() {
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [billing, setBilling] = useState<BillingStatusResponse | null>(null);
-  const [devices, setDevices] = useState<readonly PublicDevice[]>([]);
+  const [devices, setDevices] = useState<readonly PublicDevice[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -114,6 +114,7 @@ export function AccountPage() {
     useState<MagicLinkResponse["devPreview"]>(undefined);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<"email" | "checkout" | "portal" | null>(null);
   const [call, setCall] = useState<EnterpriseStatus | null>(null);
   const query = new URLSearchParams(window.location.search);
   const checkoutSuccess = query.get("checkout") === "success";
@@ -123,14 +124,24 @@ export function AccountPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  function beginAction(target: typeof replyTo = null) {
+    setBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setReplyTo(target);
+  }
+
   // A manual refresh can overlap sign-out, including while JSON is decoding.
   // Publish the session and its details together, only for the latest read.
   const refresh = useRef<AbortController | null>(null);
-  async function refreshAll() {
+  async function refreshAll(status: string | null = null) {
     refresh.current?.abort();
     const controller = new AbortController();
     refresh.current = controller;
     const { signal } = controller;
+    setReplyTo(null);
+    setErrorMsg(null);
+    setStatusMsg(status);
     setLoading(true);
     const current = await readAccount<SessionResponse>("/api/auth/session", signal);
     if (signal.aborted) return;
@@ -142,9 +153,8 @@ export function AccountPage() {
       ]);
       if (signal.aborted) return;
       setBilling(plan);
-      setDevices(pairs?.devices ?? []);
+      setDevices(pairs?.devices ?? null);
       setCall(request);
-      if (!pairs) setErrorMsg("Could not load paired devices. Refresh to try again.");
     } else {
       setBilling(null);
       setDevices([]);
@@ -186,9 +196,7 @@ export function AccountPage() {
   }, [loading, busy, session?.user, awaitingPro, awaitingMail, missingCallStatus]);
 
   async function updateCall(action: EnterpriseAction) {
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction();
     try {
       const res = await fetch("/api/account/enterprise", {
         method: "POST",
@@ -211,9 +219,7 @@ export function AccountPage() {
 
   async function handleRequestMagicLink(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction("email");
     setDevPreview(undefined);
     try {
       const res = await fetch("/api/auth/magic-link", {
@@ -236,8 +242,7 @@ export function AccountPage() {
   }
 
   async function handleVerifyToken(token: string) {
-    setBusy(true);
-    setErrorMsg(null);
+    beginAction();
     try {
       const res = await fetch("/api/auth/verify", {
         method: "POST",
@@ -255,8 +260,7 @@ export function AccountPage() {
         setDevPreview(undefined);
         consumeAuthReturn();
         refreshAnalyticsIdentity("signed-in");
-        setStatusMsg("Signed in.");
-        await refreshAll();
+        await refreshAll("Signed in.");
       }
     } catch {
       setErrorMsg("Verification failed. Request a new link and try again.");
@@ -266,8 +270,7 @@ export function AccountPage() {
   }
 
   async function handleBillingAction(endpoint: "/api/billing/portal" | "/api/billing/checkout") {
-    setBusy(true);
-    setErrorMsg(null);
+    beginAction(endpoint === "/api/billing/checkout" ? "checkout" : "portal");
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -301,9 +304,7 @@ export function AccountPage() {
   }
 
   async function handleRevokeDevice(deviceId: string) {
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction();
     try {
       const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}`, {
         method: "DELETE",
@@ -315,8 +316,7 @@ export function AccountPage() {
         const data = (await res.json()) as { error?: { message?: string } };
         setErrorMsg(data.error?.message ?? "Failed to revoke device.");
       } else {
-        setStatusMsg("Device revoked.");
-        await refreshAll();
+        await refreshAll("Device revoked.");
       }
     } catch {
       setErrorMsg("Network error while revoking device.");
@@ -327,9 +327,7 @@ export function AccountPage() {
 
   async function handleDeleteAccount(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction();
     try {
       const res = await fetch("/api/account", {
         method: "DELETE",
@@ -357,8 +355,7 @@ export function AccountPage() {
   async function handleLogout() {
     refresh.current?.abort();
     setLoading(true);
-    setBusy(true);
-    setErrorMsg(null);
+    beginAction();
     try {
       const result = await fetch("/api/auth/logout", {
         method: "POST",
@@ -375,8 +372,7 @@ export function AccountPage() {
       setDeleteOpen(false);
       setDeleteConfirm("");
       setEmail("");
-      setStatusMsg("Signed out.");
-      await refreshAll();
+      await refreshAll("Signed out.");
     } catch {
       setLoading(false);
       setErrorMsg("Could not sign out. Try again.");
@@ -397,10 +393,11 @@ export function AccountPage() {
   const plans = billing?.plans ?? [];
   const selectedPlan = plans.find((p) => p.id === planId) ?? plans[0];
 
+  const reply = <PlanFeedback status={statusMsg} error={errorMsg} />;
   const callFirst = bookingPage || (call && !["idle", "unavailable"].includes(call.state));
   const pendingRequest = bookingPage && (!call || call.state === "idle" || call.state === "unavailable");
   const enterprise = session?.user && (callFirst || call?.state === "idle" || missingCallStatus) && (
-    <EnterpriseCall call={call} email={session.user.email} active={Boolean(billing?.active)} confirming={awaitingPro}
+    <EnterpriseCall call={call} email={session.user.email} active={billing?.active} confirming={awaitingPro}
       busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll()} />
   );
 
@@ -450,8 +447,8 @@ export function AccountPage() {
             billing to keep it.
           </div>
         )}
-        {statusMsg && <div className="status-banner status-ok" role="status">{statusMsg}</div>}
-        {errorMsg && <div className="status-banner status-err" role="alert">{errorMsg}</div>}
+        {!replyTo && statusMsg && <div className="status-banner status-ok" role="status">{statusMsg}</div>}
+        {!replyTo && errorMsg && <div className="status-banner status-err" role="alert">{errorMsg}</div>}
 
         {loading ? (
           <div className="status-banner" role="status">Loading account…</div>
@@ -473,6 +470,7 @@ export function AccountPage() {
                   <span>Send verification link</span>
                 </button>
               </form>
+              {replyTo === "email" && reply}
               {bookingPage && <p className="plan-note">Opening this link requests a call. If you have Pro, Ben will email you his calendar link right away.</p>}
               <div className="cta-row">
                 <Link to="/auth" className="sl-link" onClick={() => rememberAuthReturn(bookingPage ? BOOKING_PATH : "/account")}>
@@ -545,6 +543,7 @@ export function AccountPage() {
                             onClick={() => void handleBillingAction("/api/billing/checkout")}>
                             <span>{billing.trialEligible ? "Start your free month" : "Upgrade to Vapor Pro"}</span>
                           </button>
+                          {replyTo === "checkout" && reply}
                           <BillingTerms selected={selectedPlan} trial={billing.trialEligible} />
                         </>
                       ) : (
@@ -566,6 +565,7 @@ export function AccountPage() {
                         </button>
                         {billing.active && <Link to="/device" className="btn">Pair a device</Link>}
                       </div>
+                      {replyTo === "portal" && reply}
                     </>
                   )}
                 </>
@@ -576,11 +576,15 @@ export function AccountPage() {
             <div className="auth-col-6 top-rule" style={{ paddingTop: 18 }}>
               <div className="meta" style={{ marginBottom: 12 }}>
                 <span>
-                  <strong>Connected devices ({devices.length})</strong>
+                  <strong>Connected devices{devices && <> ({devices.length})</>}</strong>
                 </span>
               </div>
 
-              {devices.length === 0 ? (
+              {devices === null ? (
+                <div className="status-banner status-err" role="alert">
+                  Could not load paired devices. Refresh to try again.
+                </div>
+              ) : devices.length === 0 ? (
                 <div className="status-banner status-banner-icon">
                   <NerdGlyph name="info" className="glyph-accent" />
                   <span>No devices paired.</span>
