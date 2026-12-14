@@ -4,8 +4,6 @@ on:
   workflow_run:
     workflows: [Production deploy]
     types: [completed]
-  schedule:
-    - cron: '29 6 * * *'
   workflow_dispatch:
     inputs:
       all:
