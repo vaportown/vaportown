@@ -846,7 +846,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -1037,7 +1037,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -1071,7 +1071,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/missions.md#decide-when-to-return",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/missions.md#decide-when-to-return",
           "range": {
             "start": "## Decide when to return",
             "end": "### Choose where to ask a question"
@@ -1080,7 +1080,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/missions.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/missions.md",
           "range": {
             "start": "### Check why an answer hasn’t started a pass",
             "end": "## Set the pace with fuel"
@@ -1267,7 +1267,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -2209,7 +2209,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/trail.rs",
-          "line": "let path = std::env::current_exe()?.with_file_name(EXECUTABLE);"
+          "line": "let path = vapor_os::update::running_program()?.with_file_name(EXECUTABLE);"
         },
         {
           "repository": "vapor",
@@ -2604,7 +2604,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/approvals.rs#L251-L281",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/approvals.rs#L251-L281",
           "line": ".args([\"record-approvals\", \"--include-text\"])"
         },
         {
@@ -2701,7 +2701,7 @@
             "start": "## Find a slow approval",
             "end": "## Compare builds"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/health.md#find-a-slow-approval"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/health.md#find-a-slow-approval"
         },
         {
           "repository": "vapor",
@@ -2721,7 +2721,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -3522,13 +3522,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor/src/swap.rs#L4185-L4206",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/swap.rs#L4185-L4206",
           "line": "let built_handoff = if active.provider == ProviderKind::Codex {"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-providers/src/codex.rs#L157-L189",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/codex.rs#L157-L189",
           "line": "if line.len() as u64 > RECORD_LIMIT {"
         },
         {
@@ -3541,7 +3541,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "targets": [
@@ -3596,8 +3596,8 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor/src/swap.rs#L4185-L4206",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-providers/src/codex.rs#L157-L189",
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/swap.rs#L4185-L4206",
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/codex.rs#L157-L189",
         "can include recent messages and terminal output"
       ],
       "maxAgeDays": 180
@@ -3715,7 +3715,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -4036,7 +4036,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/forge_client.rs#L2927-L2941",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/forge_client.rs#L2927-L2941",
           "line": "\"Do\": forgejo_merge_do(method),"
         },
         {
@@ -4074,7 +4074,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "mentions": [
@@ -4109,7 +4109,7 @@
         "workflow checks",
         "glab",
         "auto-merge is disabled",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/forge_client.rs#L2927-L2941",
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/forge_client.rs#L2927-L2941",
         "The first two commands run 29",
         "vcr_replays_all_ten_forge_families_offline",
         "The integration job fails and the pipeline requires it",
@@ -5011,7 +5011,7 @@
           "path": "docs/extensions.md",
           "repository": "vapor",
           "line": "macOS applies a Seatbelt profile. Linux on x86-64 or ARM64 requires Landlock ABI 3 or later and seccomp. If the requested sandbox is unavailable, the host fails the invocation before running the plugin. To opt in, add the `sandbox` field to the manifest.",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/extensions.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/extensions.md"
         },
         {
           "repository": "vapor",
@@ -5068,7 +5068,7 @@
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/programmable-routing.md",
           "range": {
             "start": "## Capability hooks",
             "end": "### Move the review to a release window"
@@ -5084,7 +5084,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "mentions": [
@@ -6918,7 +6918,7 @@
             "start": "fn overlapping(db: &SqliteConn, task: &ForumTask, now: u64) -> Result<Vec<String>, String> {",
             "end": "Ok(peers)"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-store/src/forum_claims.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/forum_claims.rs"
         },
         {
           "repository": "vapor",
@@ -6959,7 +6959,7 @@
             "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
             "end": "return Err(\"Send the Forum claim to the host that owns this work item\".into());"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-store/src/forum_claims/deadlines.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/forum_claims/deadlines.rs"
         },
         {
           "repository": "vapor",
@@ -7073,7 +7073,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "terms": [
@@ -7264,7 +7264,7 @@
             "start": "const EARNED_RESET_MIN_USED_BPS: u16 = 9_800;",
             "end": "const EARNED_RESET_MIN_REMAINING_SECS: u64 = 86_400;"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-providers/src/claude_usage.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/claude_usage.rs"
         },
         {
           "repository": "vapor",
@@ -7708,7 +7708,7 @@
         {
           "repository": "vapor",
           "path": "docs/harness-sign-in.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/harness-sign-in.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/harness-sign-in.md",
           "range": {
             "start": "## How renewal works",
             "end": "## When Vapor cannot renew"
@@ -7724,7 +7724,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "mentions": [
@@ -9452,7 +9452,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/state.rs#L2607-L2687",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/state.rs#L2607-L2687",
           "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
         },
         {
@@ -9465,12 +9465,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/programmable-routing.md",
           "range": {
             "start": "### Where the pane goes",
             "end": "### File format and errors"
@@ -9490,7 +9490,7 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/state.rs#L2607-L2687",
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/state.rs#L2607-L2687",
         "/v1/routing",
         "the rule can choose the window"
       ],
@@ -9989,7 +9989,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-store/src/scrub.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-store/src/scrub.rs#L131-L164",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/scrub.rs#L131-L164",
           "line": "/// Empties the prompt, folder, automatic title, project, headline, terminal session"
         },
         {
@@ -10002,7 +10002,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "mentions": [
@@ -10019,7 +10019,7 @@
         "a pending question when the relay",
         "the relay saves or returns",
         "The namespace with an empty object",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-store/src/scrub.rs#L131-L164"
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/scrub.rs#L131-L164"
       ],
       "terms": [
         "session row",
@@ -10709,7 +10709,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -10780,13 +10780,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor/src/approvals.rs#L78-L184",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/approvals.rs#L78-L184",
           "line": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = ["
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor/src/command.rs#L1119-L1187",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/command.rs#L1119-L1187",
           "line": "autopilot.approvals = Some(crate::approvals::ApprovalMode::Off);"
         },
         {
@@ -10855,8 +10855,8 @@
         "These examples use CLI and host",
         "Start Claude Code with manual approvals",
         "client you name starts first",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor/src/approvals.rs#L78-L184",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor/src/command.rs#L1119-L1187",
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/approvals.rs#L78-L184",
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/command.rs#L1119-L1187",
         "For a supervised session",
         "A default launch can approve a folder"
       ],
@@ -12422,7 +12422,7 @@
             "start": "let native = observed.is_some();",
             "end": "return readiness_changed.then_some((idx, account, None, false));"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/probe.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/probe.rs"
         },
         {
           "path": "crates/vapord/src/state.rs",
@@ -12471,7 +12471,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "mentions": [
@@ -12770,7 +12770,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/host_identity.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-providers/src/host_identity.rs#L11-L14",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/host_identity.rs#L11-L14",
           "line": "home.join(\".config/vapor/host-id\")"
         },
         {
@@ -12783,12 +12783,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/guide.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor/src/guide.md#check-where-you-are",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/guide.md#check-where-you-are",
           "line": "## Check where you are"
         }
       ],
@@ -12808,7 +12808,7 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/host_identity.rs#L11-L14",
         "A launch receipt lets you",
         "Rex can open a pane before Vapor",
         "the initial provider even if",
@@ -13310,7 +13310,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         }
       ],
       "mentions": [
@@ -14551,7 +14551,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -14581,7 +14581,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/local_health/report.rs",
           "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapor-store/src/local_health/report.rs#L519-L526"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/local_health/report.rs#L519-L526"
         },
         {
           "repository": "vapor",
@@ -14602,7 +14602,7 @@
         {
           "repository": "vapor",
           "path": "docs/health.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/health.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/health.md",
           "range": {
             "start": "## Did the session continue?",
             "end": "## Capture an example"
@@ -14673,11 +14673,11 @@
             "start": "## When a trigger fires",
             "end": "## Commands"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/triggers.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/triggers.md"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.29\";"
+          "line": "export const CLI_VERSION = \"0.7.31\";"
         },
         {
           "repository": "vapor",
@@ -14722,7 +14722,7 @@
         {
           "repository": "vapor",
           "path": "docs/notifications.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.29/docs/notifications.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/notifications.md",
           "line": "vapor notification show <id>"
         },
         {
@@ -16424,7 +16424,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/trail.rs",
-          "line": "let path = std::env::current_exe()?.with_file_name(EXECUTABLE);"
+          "line": "let path = vapor_os::update::running_program()?.with_file_name(EXECUTABLE);"
         },
         {
           "repository": "vapor",

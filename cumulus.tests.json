@@ -420,8 +420,8 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.29\";",
-      "after": "export const CLI_VERSION = \"0.7.28\";",
+      "before": "export const CLI_VERSION = \"0.7.31\";",
+      "after": "export const CLI_VERSION = \"0.7.29\";",
       "expect": [
         "cli.approvals",
         "cli.claude-reset",
@@ -13202,6 +13202,20 @@
         "trail.install"
       ],
       "expectBroken": [
+        "trail.install"
+      ]
+    },
+    "trail.running-program": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/trail.rs",
+      "before": "let path = vapor_os::update::running_program()?.with_file_name(EXECUTABLE);",
+      "after": "let path = std::env::current_exe()?.with_file_name(EXECUTABLE);",
+      "expect": [
+        "cli.cargo",
+        "trail.install"
+      ],
+      "expectBroken": [
+        "cli.cargo",
         "trail.install"
       ]
     },
