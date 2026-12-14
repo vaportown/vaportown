@@ -677,6 +677,7 @@
         "apps/web/src/routes/PricingPage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
         "apps/web/src/components/EnterpriseCall.tsx",
+        "packages/domain/src/enterprise.ts",
         "apps/web/src/data/enterprise.ts",
         "apps/web/src/styles/plans.css",
         "apps/web/src/lib/billing-plans.ts",
@@ -694,8 +695,8 @@
           "image": "01-pricing.png"
         },
         {
-          "action": "Request an email sign-in link.",
-          "expect": "The page confirms delivery without losing the checkout intent.",
+          "action": "Press Enter to request a sign-in link, then move to licensing during a delayed retry.",
+          "expect": "The confirmation fits below the header. The retry keeps the reader’s place and keyboard focus.",
           "image": "02-signin-sent.png"
         },
         {
@@ -711,6 +712,7 @@
       ],
       "sources": [
         "scripts/replay-cloud.mjs",
+        "apps/web/src/components/PlanOptions.tsx",
         "apps/web/src/routes/PricingPage.tsx",
         "apps/web/src/routes/AccountPage.tsx",
         "apps/web/src/routes/DevicePage.tsx",
@@ -729,7 +731,7 @@
         },
         {
           "action": "Try checkout while billing is unavailable.",
-          "expect": "An actionable error appears and retry remains available.",
+          "expect": "The error replaces the cancellation notice within the viewport. Checkout offers another try.",
           "image": "02-checkout-error.png"
         },
         {
@@ -755,6 +757,7 @@
       ],
       "sources": [
         "scripts/replay-cloud.mjs",
+        "apps/web/src/components/PlanOptions.tsx",
         "apps/web/src/routes/PricingPage.tsx",
         "apps/web/src/routes/AccountPage.tsx",
         "apps/web/src/routes/DevicePage.tsx",

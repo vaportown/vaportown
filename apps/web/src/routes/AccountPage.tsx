@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import type { EnterpriseAction, EnterpriseStatus } from "@vaportown/contracts";
-import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanOptions } from "../components/PlanOptions";
+import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanFeedback, PlanOptions } from "../components/PlanOptions";
 import { EnterpriseCall } from "../components/EnterpriseCall";
 import { BOOKING_PATH, BOOKING_REQUIREMENT } from "../data/enterprise";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
@@ -114,6 +114,7 @@ export function AccountPage() {
     useState<MagicLinkResponse["devPreview"]>(undefined);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<"email" | "checkout" | "portal" | null>(null);
   const [call, setCall] = useState<EnterpriseStatus | null>(null);
   const query = new URLSearchParams(window.location.search);
   const checkoutSuccess = query.get("checkout") === "success";
@@ -122,6 +123,13 @@ export function AccountPage() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleted, setDeleted] = useState(false);
+
+  function beginAction(target: typeof replyTo = null) {
+    setBusy(true);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setReplyTo(target);
+  }
 
   // A manual refresh can overlap sign-out, including while JSON is decoding.
   // Publish the session and its details together, only for the latest read.
@@ -186,9 +194,7 @@ export function AccountPage() {
   }, [loading, busy, session?.user, awaitingPro, awaitingMail, missingCallStatus]);
 
   async function updateCall(action: EnterpriseAction) {
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction();
     try {
       const res = await fetch("/api/account/enterprise", {
         method: "POST",
@@ -211,9 +217,7 @@ export function AccountPage() {
 
   async function handleRequestMagicLink(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction("email");
     setDevPreview(undefined);
     try {
       const res = await fetch("/api/auth/magic-link", {
@@ -236,8 +240,7 @@ export function AccountPage() {
   }
 
   async function handleVerifyToken(token: string) {
-    setBusy(true);
-    setErrorMsg(null);
+    beginAction();
     try {
       const res = await fetch("/api/auth/verify", {
         method: "POST",
@@ -266,8 +269,7 @@ export function AccountPage() {
   }
 
   async function handleBillingAction(endpoint: "/api/billing/portal" | "/api/billing/checkout") {
-    setBusy(true);
-    setErrorMsg(null);
+    beginAction(endpoint === "/api/billing/checkout" ? "checkout" : "portal");
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -301,9 +303,7 @@ export function AccountPage() {
   }
 
   async function handleRevokeDevice(deviceId: string) {
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction();
     try {
       const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}`, {
         method: "DELETE",
@@ -327,9 +327,7 @@ export function AccountPage() {
 
   async function handleDeleteAccount(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
-    setErrorMsg(null);
-    setStatusMsg(null);
+    beginAction();
     try {
       const res = await fetch("/api/account", {
         method: "DELETE",
@@ -357,8 +355,7 @@ export function AccountPage() {
   async function handleLogout() {
     refresh.current?.abort();
     setLoading(true);
-    setBusy(true);
-    setErrorMsg(null);
+    beginAction();
     try {
       const result = await fetch("/api/auth/logout", {
         method: "POST",
@@ -397,6 +394,7 @@ export function AccountPage() {
   const plans = billing?.plans ?? [];
   const selectedPlan = plans.find((p) => p.id === planId) ?? plans[0];
 
+  const reply = <PlanFeedback status={statusMsg} error={errorMsg} />;
   const callFirst = bookingPage || (call && !["idle", "unavailable"].includes(call.state));
   const pendingRequest = bookingPage && (!call || call.state === "idle" || call.state === "unavailable");
   const enterprise = session?.user && (callFirst || call?.state === "idle" || missingCallStatus) && (
@@ -450,8 +448,8 @@ export function AccountPage() {
             billing to keep it.
           </div>
         )}
-        {statusMsg && <div className="status-banner status-ok" role="status">{statusMsg}</div>}
-        {errorMsg && <div className="status-banner status-err" role="alert">{errorMsg}</div>}
+        {!replyTo && statusMsg && <div className="status-banner status-ok" role="status">{statusMsg}</div>}
+        {!replyTo && errorMsg && <div className="status-banner status-err" role="alert">{errorMsg}</div>}
 
         {loading ? (
           <div className="status-banner" role="status">Loading account…</div>
@@ -473,6 +471,7 @@ export function AccountPage() {
                   <span>Send verification link</span>
                 </button>
               </form>
+              {replyTo === "email" && reply}
               {bookingPage && <p className="plan-note">Opening this link requests a call. If you have Pro, Ben will email you his calendar link right away.</p>}
               <div className="cta-row">
                 <Link to="/auth" className="sl-link" onClick={() => rememberAuthReturn(bookingPage ? BOOKING_PATH : "/account")}>
@@ -545,6 +544,7 @@ export function AccountPage() {
                             onClick={() => void handleBillingAction("/api/billing/checkout")}>
                             <span>{billing.trialEligible ? "Start your free month" : "Upgrade to Vapor Pro"}</span>
                           </button>
+                          {replyTo === "checkout" && reply}
                           <BillingTerms selected={selectedPlan} trial={billing.trialEligible} />
                         </>
                       ) : (
@@ -566,6 +566,7 @@ export function AccountPage() {
                         </button>
                         {billing.active && <Link to="/device" className="btn">Pair a device</Link>}
                       </div>
+                      {replyTo === "portal" && reply}
                     </>
                   )}
                 </>
