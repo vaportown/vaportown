@@ -166,18 +166,6 @@
         "mac.install"
       ]
     },
-    "install.quit-message": {
-      "repository": "mac",
-      "path": "scripts/install.sh",
-      "before": "finish dictation and save your work, then quit Vapor and reopen it in Finder.",
-      "after": "start a second copy.",
-      "expect": [
-        "mac.install"
-      ],
-      "expectBroken": [
-        "mac.install"
-      ]
-    },
     "install.mac-keep-newer": {
       "path": "scripts/install.sh",
       "before": "if (a[i]+0 != t[i]+0) exit !(a[i]+0 > t[i]+0)",
@@ -14977,89 +14965,6 @@
       ],
       "kind": "document"
     },
-    "guide.clock-app": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Click the clock to open",
-      "after": "Click the microphone to open",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.new-session-app": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Choose an online Mac, enter a prompt",
-      "after": "Choose an offline Mac, enter a prompt",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
-    "guide.clock-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Click the clock to open",
-      "after": "Click the microphone to open",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.new-session-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Choose an online Mac, enter a prompt",
-      "after": "Choose an offline Mac, enter a prompt",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
-    "guide.new-session-button": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Tap <strong>+</strong> above the list",
-      "after": "Tap <strong>History</strong> above the list",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
-    "guide.phone-recent": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "tap **Collapse** if the editor is expanded",
-      "after": "tap **Expand** if the editor is expanded",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
-    "guide.phone-history": {
-      "path": "Sources/VaporIOS/IOSTasksView.swift",
-      "before": "IOSIconButton(glyph: .history, label: \"Session history\") { store.showReader(.history) }",
-      "after": "IOSIconButton(glyph: .add, label: \"Session history\") { store.showReader(.history) }",
-      "expect": [
-        "ios.context"
-      ],
-      "repository": "mac"
-    },
-    "guide.phone-model": {
-      "path": "Sources/VaporIOS/IOSTasksView.swift",
-      "before": "if !expanded {",
-      "after": "if expanded {",
-      "expect": [
-        "ios.context"
-      ],
-      "repository": "mac"
-    },
-    "guide.phone-empty": {
-      "path": "Sources/VaporIOS/IOSDesign.swift",
-      "before": "if let startSession { Button(\"New session\", action: startSession).buttonStyle(.ios(.primary)) }",
-      "after": "if let startSession { Button(\"Send\", action: startSession).buttonStyle(.ios(.primary)) }",
-      "expect": [
-        "ios.context"
-      ],
-      "repository": "mac"
-    },
     "guide.attach-path": {
       "path": "apps/web/src/routes/AppPage.tsx",
       "before": "The prompt includes their local paths",
@@ -15922,14 +15827,6 @@
         "mac.install"
       ]
     },
-    "mac-setup.manual-launch": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "  vapor harness status`;",
-      "after": "  vapor harness status &&\n  open -a Vapor`;",
-      "expect": [
-        "mac.install"
-      ]
-    },
     "mac-setup.install-location": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
@@ -16597,8 +16494,8 @@
     "approval.bundled-time": {
       "kind": "document",
       "path": "apps/web/src/data/blog/post-traces.tsx",
-      "before": "All three CLI releases returned 12.",
-      "after": "All three CLI releases returned 15.",
+      "before": "All four CLI releases returned 12.",
+      "after": "All four CLI releases returned 15.",
       "expect": [
         "trail.approvals"
       ]
@@ -17661,6 +17558,656 @@
       "after": "Copyright 2027",
       "expect": [],
       "expectBroken": []
+    },
+    "semi.match": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "Repeating the same work every week",
+      "after": "Measuring one month",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "semi.usage": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "check how many calls Trail priced and list the quota meters",
+      "after": "trust the lifetime total",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "semi.price": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "With [Vapor 0.7.29]",
+      "after": "With [Vapor 0.7.30]",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "semi.heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "label: \"Measure usage for one subscription\"",
+      "after": "label: \"Read one limit\"",
+      "expect": []
+    },
+    "trace.count": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "All four CLI releases returned 12.",
+      "after": "All four CLI releases returned 22.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trace.heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "label: \"Choose a tool for the record you have\"",
+      "after": "label: \"Choose a tool\"",
+      "expect": []
+    },
+    "win.command": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "starts a pane through",
+      "after": "reads the application through",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "win.heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "label: \"Read platform support one feature at a time\"",
+      "after": "label: \"Read the platform table\"",
+      "expect": []
+    },
+    "win.condition": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "Terminal tests ran without an interactive console",
+      "after": "Terminal tests use a physical console",
+      "expect": [
+        "spec.windows"
+      ]
+    },
+    "win.job": {
+      "repository": "vapor",
+      "path": ".github/workflows/windows-host-qualification.yml",
+      "before": "-p vapor-store -p vapor-tui --lib --",
+      "after": "-p vapor-tui --lib --",
+      "expect": [
+        "spec.windows"
+      ]
+    },
+    "win.pane": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/rex_client.rs",
+      "before": "\"/usr/bin/env\".to_string(),",
+      "after": "\"env\".to_string(),",
+      "expect": [
+        "cli.dispatch"
+      ]
+    },
+    "chapters.left": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app/chapters.rs",
+      "before": "Key::Left if open.index > 0",
+      "after": "Key::Right if open.index > 0",
+      "expect": [
+        "cli.chapters"
+      ]
+    },
+    "payer.payer": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "${TRAIL_PAYERS}`;",
+      "after": "${TRAIL_PAYER_TOTAL}`;",
+      "expect": [
+        "trail.commands",
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ]
+    },
+    "payer.terminal": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "      TRAIL_FEE_EXAMPLE,",
+      "after": "      TRAIL_CHECK,",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.calculator": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "code={TRAIL_FEE_EXAMPLE}",
+      "after": "code={TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.compare": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "code: TRAIL_FEE_EXAMPLE,",
+      "after": "code: TRAIL_CHECK,",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "code: TRAIL_FEE_EXAMPLE,",
+      "after": "code: TRAIL_CHECK,",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.cost": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "${TRAIL_FEE_EXAMPLE}",
+      "after": "${TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.study": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "${TRAIL_FEE_EXAMPLE}",
+      "after": "${TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.trail": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "${TRAIL_FEE_EXAMPLE}",
+      "after": "${TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.calculatorcontrol": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "title=\"Compare one month of recorded usage in Vapor Trail\"",
+      "after": "title=\"Compare one month\"",
+      "expect": []
+    },
+    "trace.chapters": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "use the chapter summaries in",
+      "after": "use the full command log in",
+      "expect": [
+        "cli.chapters",
+        "cli.commands"
+      ]
+    },
+    "trace.withdrawn": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "withdrawn_at.after_handoff",
+      "after": "withdrawn_at.after_write",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "win.scope": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "The test gave the daemon a session to list",
+      "after": "A new agent typed a command",
+      "expect": [
+        "spec.windows"
+      ]
+    },
+    "win.runner": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-platforms.tsx",
+      "before": "Windows job for Vapor 0.7.29",
+      "after": "Windows job for Vapor 0.7.30",
+      "expect": [
+        "spec.windows"
+      ]
+    },
+    "trail.handoff": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/local_health/report.rs",
+      "before": "return Self::AfterHandoff;",
+      "after": "return Self::AfterWrite;",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "payer.terminal-lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "      TRAIL_PAYER_LOOKUP,",
+      "after": "      TRAIL_CHECK,",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.calculator-lookup": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "code={TRAIL_PAYER_LOOKUP}",
+      "after": "code={TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.compare-lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "code: TRAIL_PAYER_LOOKUP,",
+      "after": "code: TRAIL_CHECK,",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.guide-lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "title: \"Index local sessions and list quota meters\",\n            lang: \"bash\",\n            code: TRAIL_PAYER_LOOKUP,",
+      "after": "title: \"Index local sessions and list quota meters\",\n            lang: \"bash\",\n            code: TRAIL_CHECK,",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.cost-lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-claude-code-pricing.tsx",
+      "before": "${TRAIL_PAYER_LOOKUP}",
+      "after": "${TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.study-lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "${TRAIL_PAYER_LOOKUP}",
+      "after": "${TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "payer.trail-lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "${TRAIL_PAYER_LOOKUP}",
+      "after": "${TRAIL_CHECK}",
+      "expect": [
+        "trail.commands",
+        "trail.install"
+      ]
+    },
+    "chapters.menu": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/workspace.rs",
+      "before": "\"Read chapters\".into()",
+      "after": "\"Expand\".into()",
+      "expect": [
+        "cli.chapters"
+      ],
+      "expectBroken": [
+        "cli.chapters"
+      ]
+    },
+    "chapters.expand": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/tests/session_journey.rs",
+      "before": "assert_eq!(earlier.expand, Some(1));",
+      "after": "assert_eq!(earlier.expand, Some(2));",
+      "expect": [
+        "cli.chapters"
+      ],
+      "expectBroken": [
+        "cli.chapters"
+      ]
+    },
+    "win.fixture": {
+      "repository": "vapor",
+      "path": "crates/vapord/tests/fixtures/qualify_session_reader.rs",
+      "before": "cli.arg(\"sessions\")",
+      "after": "cli.arg(\"health\")",
+      "expect": [
+        "spec.windows"
+      ],
+      "expectBroken": [
+        "spec.windows"
+      ]
+    },
+    "usage.rates": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "Which prices did Trail use",
+      "after": "Which month did you use",
+      "expect": [
+        "trail.commands",
+        "trail.install",
+        "trail.weekly-study"
+      ]
+    },
+    "payer.meters": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "GROUP BY account,provider,bucket,plan ORDER BY last_seen DESC",
+      "after": "GROUP BY provider,bucket,plan ORDER BY last_seen DESC",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.matched": {
+      "repository": "trail",
+      "path": "src/index.rs",
+      "before": "s.account) AS account,p.bucket,p.at",
+      "after": "NULL) AS account,p.bucket,p.at",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.tool": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "The GitHub CLI uses the host’s GitHub sign-in and network connection.",
+      "after": "The check runs locally.",
+      "expect": [
+        "tools.permissions"
+      ]
+    },
+    "payer.quota": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "work-claude --fuel 150",
+      "after": "work-claude --fuel 1",
+      "expect": [
+        "trail.commands",
+        "trail.forecast"
+      ]
+    },
+    "payer.title": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "title: \"Estimate November usage for one subscription\"",
+      "after": "title: \"Estimate usage\"",
+      "expect": []
+    },
+    "payer.control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "heading: \"Check whether the next session might fit\"",
+      "after": "heading: \"Estimate a session\"",
+      "expect": []
+    },
+    "payer.quota-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "code: TRAIL_FORECAST_EXAMPLE,",
+      "after": "code: TRAIL_PAYER_LOOKUP,",
+      "expect": [
+        "trail.commands",
+        "trail.forecast"
+      ]
+    },
+    "payer.stop": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "continue only if you can verify the payer another way",
+      "after": "use any payer",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.choice": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "${TRAIL_PAYER_STEP}",
+      "after": "Skip the lookup",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.rounded": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Trail rounds `observed_value_per_fee` to three decimal places",
+      "after": "Trail shows an exact result",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "payer.unknown": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "without importing any calls",
+      "after": "with unpriced calls",
+      "expect": [
+        "trail.commands",
+        "trail.month"
+      ]
+    },
+    "payer.zero": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "too small to display",
+      "after": "wrong for your plan",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "payer.lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "title: \"Find the payer ID for the forecast\",\n            lang: \"bash\",\n            code: TRAIL_PAYER_LOOKUP,",
+      "after": "code: TRAIL_FEE_EXAMPLE,",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "payer.meters-empty": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Trail had prices for the calls and no quota readings",
+      "after": "This payer has no calls",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.month-end": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "If your billing cycle starts midmonth, skip this command",
+      "after": "use any calendar month.",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "usage.interval": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "Start over if the meter resets or you change quota groups.",
+      "after": "Add readings across two resets.",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "usage.replay": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "list the quota meters on this machine",
+      "after": "print the balance on this machine",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.meters": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Check how many calls Trail priced and list the quota meters.",
+      "after": "Print the meter value.",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.calculator": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "Index local sessions and list quota meters with Vapor Trail",
+      "after": "Locate a provider",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.forecast": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "find the payer ID for the one you plan to use",
+      "after": "skip checking the payer",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.totals": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The last command lists quota meters and the dates Trail saw them.",
+      "after": "The last command gives you your balance.",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.fields": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "max(at) AS last_seen,count(*) AS observations",
+      "after": "max(used) AS last_seen,count(*) AS observations",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "install.quit-message": {
+      "repository": "mac",
+      "path": "scripts/install.sh",
+      "before": "finish dictation and save your work, then quit Vapor and reopen it in Finder.",
+      "after": "start a second copy.",
+      "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.install"
+      ]
+    },
+    "guide.clock-app": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Click the clock to open",
+      "after": "Click the microphone to open",
+      "expect": [
+        "mac.navigation",
+        "mac.prompts"
+      ],
+      "kind": "document"
+    },
+    "guide.new-session-app": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Choose an online Mac, enter a prompt",
+      "after": "Choose an offline Mac, enter a prompt",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.clock-md": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Click the clock to open",
+      "after": "Click the microphone to open",
+      "expect": [
+        "mac.navigation",
+        "mac.prompts"
+      ],
+      "kind": "document"
+    },
+    "guide.new-session-md": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Choose an online Mac, enter a prompt",
+      "after": "Choose an offline Mac, enter a prompt",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.new-session-button": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Tap <strong>+</strong> above the list",
+      "after": "Tap <strong>History</strong> above the list",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.phone-recent": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "tap **Collapse** if the editor is expanded",
+      "after": "tap **Expand** if the editor is expanded",
+      "expect": [
+        "ios.context"
+      ],
+      "kind": "document"
+    },
+    "guide.phone-history": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "IOSIconButton(glyph: .history, label: \"Session history\") { store.showReader(.history) }",
+      "after": "IOSIconButton(glyph: .add, label: \"Session history\") { store.showReader(.history) }",
+      "expect": [
+        "ios.context"
+      ],
+      "repository": "mac"
+    },
+    "guide.phone-model": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "if !expanded {",
+      "after": "if expanded {",
+      "expect": [
+        "ios.context"
+      ],
+      "repository": "mac"
+    },
+    "guide.phone-empty": {
+      "path": "Sources/VaporIOS/IOSDesign.swift",
+      "before": "if let startSession { Button(\"New session\", action: startSession).buttonStyle(.ios(.primary)) }",
+      "after": "if let startSession { Button(\"Send\", action: startSession).buttonStyle(.ios(.primary)) }",
+      "expect": [
+        "ios.context"
+      ],
+      "repository": "mac"
+    },
+    "mac-setup.manual-launch": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "  vapor harness status`;",
+      "after": "  vapor harness status &&\n  open -a Vapor`;",
+      "expect": [
+        "mac.install"
+      ]
     },
     "apps.mac": {
       "repository": "mac",

@@ -702,9 +702,18 @@ try {
   // 6. 320px narrow phone check across tools, comparisons, and new guides.
   await page.setViewportSize({ width: 320, height: 760 });
   await checkColorPair("phone");
+  const payerGuides = new Set([
+    "/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra",
+    "/docs/coding-agent-pricing-and-quotas",
+    "/docs/quota-errors-and-limit-troubleshooting",
+    "/tools/agent-cost-calculator",
+    "/blog/measuring-ai-subscription-subsidies",
+    "/blog/claude-code-pricing-and-real-session-costs",
+    "/blog/subscription-yield-measured-locally",
+  ]);
   for (const route of [
     "/tools",
-    "/tools/agent-cost-calculator",
+    ...payerGuides,
     "/tools/mcp-vs-cli-token-estimator",
     "/tools/post-quantum-readiness-calculator",
     "/tools/agents-md-token-auditor",
@@ -718,7 +727,6 @@ try {
     "/docs/coding-agent-outage-and-cross-vendor-failover",
     "/tools/routing-toml-simulator",
     "/compare/codex-vs-claude-code",
-    "/compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra",
     "/compare/local-subscription-routing-vs-api-gateways",
     "/docs/coding-agent-sandboxing-and-permissions",
     "/docs/authenticated-browser-workflows-and-human-handoff",
@@ -730,7 +738,6 @@ try {
     "/compare/user-journey-verification-vs-visual-regression",
     "/docs/git-worktrees-for-coding-agents",
     "/docs/portable-agents-md-and-claude-md",
-    "/docs/quota-errors-and-limit-troubleshooting",
     "/compare/openclaw-vs-hermes-agent-vs-vapor",
     "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
     "/tools/llms-txt-and-ai-crawler-validator",
@@ -742,6 +749,13 @@ try {
   ]) {
     await openInteractivePage(page, `${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
+    if (payerGuides.has(route)) {
+      const step = page.locator("main p").filter({ hasText: "Find your subscription in" });
+      assert.doesNotMatch(await step.innerText(), /`/, route);
+      const fields = await step.locator("code").allTextContents();
+      assert.deepEqual(fields.slice(0, 2), ["meters", "work-claude"], route);
+      assert.equal(fields.length, 3, route);
+    }
     if (route === "/tools/coding-agent-workstation-bootstrap") {
       await checkWorkstationPlatforms(page);
       await checkpoint(page, "04f-workstation-phone.png");
