@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 routing used the requested effort from the preview. The store settled 500 microfuel against a 200 estimate and 400 balance. A Forum answer made the Mission due. The following pass needed a grant of 300. The guide dates its separate host replay to 0.7.12.",
-    "fingerprint": "a6b9f81aaf99b62a81b45841df7e587ab819aa77c8b342baf6dd63a926ed93f5"
+    "evidence": "At 2e781f6 the preview requests the selected effort. A 500 microfuel settlement exceeded the 200 estimate and 400 balance. A Forum answer made the Mission due. The next pass needed a grant of 300. The tutorial dates its host replay to 0.7.12. The shared HTML reader preserved the installer text and command order in the Mission guide and the combined reference.",
+    "fingerprint": "73f40b488d282cada81f2f9797de9e80d45b4c06bc388179f662578d293c5ea2"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -1136,14 +1136,14 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All five ZIP files matched the article example. Cumulus 0.15.0 passed four edit cases. Removing the pointer failed the color control. Removing the download marker left both source cases green and failed the sentence case. Moving the guide required correcting both test paths before all four passed again.",
-    "fingerprint": "51a6165cdcf4f07be5640f8464eb97245417c4194879537d3197309e5b90344e"
+    "evidence": "Compared the five files in the ZIP with both article formats and replayed all four cases on 0.15.0. Removing the pointer failed the color control. Removing the download marker failed the sentence case while both source cases passed. The example reader extracted the same commands after the link change.",
+    "fingerprint": "54da9e2fa2a8f6f3a637f27f26f682fbd3118c01d133a07b4a749da82a64ee52"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 found the four uncovered words on install.md line 6 after the split. Joining the paragraph cleared the gap. An exact move to install.txt outside the registry left check green. Coverage exited 1 with both paths. Registering install.txt restored coverage. The site comparison found no exclusions or lost passages in 208 source documents and 669 rendered documents.",
-    "fingerprint": "6cacead05608179717f882497bd25b9bc1ff1ef8f70f0705dfd7ba964320efb4"
+    "evidence": "On 0.15.0 the split exposed four words on line 6 of install.md. Joining the paragraph restored coverage. Renaming the file to install.txt left check green and made strict coverage exit 1 until registration. The comparison found no lost coverage in 208 source and 669 rendered documents. Removing the core result check, making the job optional, or disconnecting the review command each reopened review.",
+    "fingerprint": "a423e48ca471ec6756df344c66e342a369b68f0dd5f41102a117ed34a2baf3c0"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1190,8 +1190,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed the published commands against the extracted files with 0.15.0. Editing color alone produced empty reports. Removing Linux listed both instructions. The summary reported occurrences=2 and exited 1. The full test suite also caught a missing download marker. The rendered terms include Linux. Changing the analytics OS list affected only the telemetry claim.",
-    "fingerprint": "7bdcf707cc00366dc0ed9302d72f3dccb304e1fe2f0632bd1a65d0dc1b623770"
+    "evidence": "Replayed both edits with the released CLI and the published files. Changing color produced empty reports. Dropping Linux listed both instructions and returned 1. The short report counted two occurrences without quoting them. Deleting one marker failed the edit suite.",
+    "fingerprint": "24188f282b993e16d12dae7aa429873fd19c410d9a08ed8174b089b24105c77c"
   },
   "tools.local-inputs": {
     "assessment": "supported",
@@ -1232,20 +1232,20 @@
   "tools.spec.citation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In a shallow clone of Vapor v0.7.33 at 2e781f6, Cumulus 0.15.0 verified the pin dd70bb04. Lookup found the title rule at revision 2 on line 400. An unversioned reference failed at citation.md line 1 with exit 1. Adding +2 restored exit 0. Appending an unrelated sentence left the result unchanged.",
-    "fingerprint": "d850da588501c7d06917aaca72adc35599f00d5387c06b912a32af773e463a68"
+    "evidence": "Vapor v0.7.33 pins dd70bb04. The first citation printed citation.md line 1 and suggested revision 2 with exit 1. Adding +2 passed with exit 0. Both reading formats matched the command output. Deleting either call that runs the guide reopened review.",
+    "fingerprint": "c0fe5767414968acddbee527751067a3a8f883a53dd7e9c69a16a84ed3362f2f"
   },
   "tools.spec.summary": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 on 2e781f6 retained both errors and fixes for a stale version and an unknown ID. The short JSON report counted 785 advisory items by kind. The full report listed the same 785 items and both errors.",
-    "fingerprint": "318823660efe202e44b38dc81105f880370223561ce252a901cdcd11c6dcc902"
+    "evidence": "Against Vapor 2e781f6, Cumulus 0.15.0 kept both errors and fixes for a stale and an unknown citation. The short report grouped the same 785 advisory items as the full report. Verified the displayed commands, excerpts, and exit labels again. Removing either invocation of the guide verifier reopened review.",
+    "fingerprint": "e7a47a447168f9084ff1096de0aaf7f704cfb08ef78692198cc58737a2dac5e2"
   },
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At Vapor v0.7.33 (2e781f6), git grep found the version 2 implementation and test in digest.rs at lines 57 and 230. The focused providers test accepted Release announcement and rejected a 13-word chapter title. A reader judges summary quality. The displayed v0.7.33 tag and the first and last lines of the test command matched the checkout. Both Markdown and HTML retained the release and the crate name.",
-    "fingerprint": "b8d4b8f32811138302742702759f21d94feb217bc8dbf965e841685c637a7e7f"
+    "evidence": "The v0.7.33 pin leads to line 400 at dd70bb04. The markers at digest.rs lines 57 and 230 identify the validator and test. The named test accepted Release announcement and rejected a 13-word title. It cannot assess summary quality. Compared all five HTML and three Markdown label and link pairs. A validator link to the test failed even when the correct URL appeared elsewhere.",
+    "fingerprint": "216ac531fe6ba8113fc600fa7f624090ae9475bcf16d95e4e16f06757c5fcf61"
   },
   "tools.vlint": {
     "assessment": "supported",

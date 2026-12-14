@@ -20833,12 +20833,13 @@
     },
     "new-host.install-html-text": {
       "path": "scripts/content-examples.mjs",
-      "before": "if (select(node, value)) results.push(value);",
-      "after": "if (select(node)) results.push(value);",
+      "before": "if (select(node, value)) results.push(project(node, value));",
+      "after": "if (select(node)) results.push(project(node, value));",
       "expect": [
         "cli.missions",
         "tools.cumulus.cases",
-        "tools.cumulus.replay"
+        "tools.cumulus.replay",
+        "tools.spec.title"
       ],
       "expectBroken": [
         "cli.missions"
@@ -25357,6 +25358,195 @@
       "before": "\"Linux\", \"Unknown\"",
       "after": "\"Linux\", \"Other\"",
       "expect": []
+    },
+    "guide.call.example": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifySpecGuide(read(\"vapor-spec/index.html\"), read(\"vapor-spec.md\"), vapor, binary);",
+      "after": "",
+      "expect": [
+        "tools.spec.citation",
+        "tools.spec.summary",
+        "tools.spec.title"
+      ],
+      "expectBroken": [
+        "tools.spec.citation",
+        "tools.spec.summary",
+        "tools.spec.title"
+      ]
+    },
+    "guide.call.review": {
+      "path": "scripts/content-review.mjs",
+      "before": "verifyExamples(build, repos.cumulus, binary, repos.vapor);",
+      "after": "",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.spec.citation",
+        "tools.spec.summary",
+        "tools.spec.title"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage",
+        "tools.spec.citation",
+        "tools.spec.summary",
+        "tools.spec.title"
+      ]
+    },
+    "guide.call.result": {
+      "path": ".github/workflows/ci.yml",
+      "before": "test \"$CORE\" = success && ",
+      "after": "",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "guide.call.ignore": {
+      "path": ".github/workflows/ci.yml",
+      "before": "- name: Require each prerequisite to pass",
+      "after": "- name: Require each prerequisite to pass\n        continue-on-error: true",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "guide.call.skip": {
+      "path": ".github/workflows/ci.yml",
+      "before": "if: always()",
+      "after": "if: success()",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "guide.call.review-optional": {
+      "path": ".github/workflows/ci.yml",
+      "before": "- name: Check source and rendered claims",
+      "after": "- name: Check source and rendered claims\n        continue-on-error: true",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.install"
+      ],
+      "expectBroken": []
+    },
+    "guide.link.validator": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "href={SPEC_TRAIL[1].href}>Read the validator",
+      "after": "href={SPEC_TRAIL[2].href}>Read the validator",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.link.test": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "href={SPEC_TRAIL[2].href}>Read the test",
+      "after": "href={SPEC_TRAIL[1].href}>Read the test",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.link.map": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "href={item.href}>{item.location}",
+      "after": "href={SPEC_TRAIL[2].href}>{item.location}",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.link.markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "[${item.location}](${item.href})",
+      "after": "[${item.location}](${SPEC_TRAIL[1].href})",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.link.data": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "href: TITLE_FILE + \"#L230-L266\"",
+      "after": "href: TITLE_FILE + \"#L57-L62\"",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.link.spec": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "href: TITLE_SOURCE",
+      "after": "href: TITLE_FILE",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.call.late-skip": {
+      "path": ".github/workflows/ci.yml",
+      "before": "test \"$NAVIGATION\" = success",
+      "after": "test \"$NAVIGATION\" = success || true",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "guide.call.package": {
+      "path": "package.json",
+      "before": "node --import tsx scripts/verify-content.mjs",
+      "after": "true",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "guide.call.binary": {
+      "path": "scripts/verify-content.mjs",
+      "before": "await review(\"cumulus\", repos);",
+      "after": "",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "guide.link.check": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifyCitationLinks(html, markdown, links);",
+      "after": "",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.link.text": {
+      "path": "scripts/content-examples.mjs",
+      "before": "anchors.filter(evidence), expected",
+      "after": "expected, expected",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.link.samples": {
+      "path": "scripts/content-examples.mjs",
+      "before": "results.push(project(node, value))",
+      "after": "results.push(value)",
+      "expect": [
+        "cli.missions",
+        "tools.cumulus.cases",
+        "tools.cumulus.replay",
+        "tools.spec.title"
+      ],
+      "expectBroken": [
+        "cli.missions"
+      ]
+    },
+    "guide.call.result-quiet": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: Visual lint (vlint check",
+      "after": "name: Visual review (vlint check",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

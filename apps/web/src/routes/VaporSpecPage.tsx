@@ -36,6 +36,7 @@ export function VaporSpecPage() {
                 <li key={item.label}>
                   <div>
                     <strong>{item.label}</strong>
+                    {/* watch[tools.spec.title] */}
                     <a className="sl-link" href={item.href}>{item.location}</a>
                   </div>
                   <p>{item.text}</p>
@@ -65,6 +66,7 @@ export function VaporSpecPage() {
             <div>
               <CodeBlock title="Search the Rust crates" lang="bash" code={TITLE_SEARCH} />
               <p className="ps-note">
+                {/* watch[tools.spec.title] */}
                 <a className="sl-link" href={SPEC_TRAIL[1].href}>Read the validator</a> · <a className="sl-link" href={SPEC_TRAIL[2].href}>Read the test</a>
               </p>
             </div>

@@ -80,6 +80,7 @@ export function specMarkdown(base: string) {
   const block = (code: string, language = "bash") => ["```" + language, code, "```", ""];
   return [
     SPEC_TITLE, "", SPEC_LEAD, "", "## " + TITLE_REVISION, "",
+    // watch[tools.spec.title]
     ...SPEC_TRAIL.flatMap(item => [`**${item.label}** · [${item.location}](${item.href})`, "", item.text, ""]),
     "## Read the rule", "", `Use Git and [Cumulus 0.15 or later](${base}/cumulus).`, "",
     SPEC_START, "", ...block(SPEC_CLONE),

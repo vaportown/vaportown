@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 routing used the requested effort from the preview. The store settled 500 microfuel against a 200 estimate and 400 balance. A Forum answer made the Mission due. The following pass needed a grant of 300. The guide dates its separate host replay to 0.7.12.",
-    "fingerprint": "5f041c90528dcc979b43ccff3d254bf9fecb724dd2aad2a760b7fb411677f1e3"
+    "evidence": "Compared 182 published entries with the reviewed Mission guide and reran the HTML, Markdown, and combined install checks. The installer sequence passed in each format. Vapor 2e781f6 settled 500 microfuel against 200 estimated and 400 available. A Forum answer made the Mission due and the next pass needed a grant of 300. The guide dates the host replay to 0.7.12.",
+    "fingerprint": "55cec1af73b711f544d49d78a05165704331807341a20f3757831ff09e064025"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -722,8 +722,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Read both fallback links without running page scripts. They point into 2.10.1-a2e86d12d376f59b. Compared the five guide files and the other downloads against the installed 2.10.1 package and verified the pinned release links.",
-    "fingerprint": "6f5652ba05d5cafa7ca8b3047f93ab94ad8d1ba333763d86d5bef27b42edb0da"
+    "evidence": "With scripts disabled, both Music links resolved under 2.10.1-65efe1a041f88e78. Compared language.md, reference.md, composing.md, dj.md, and stems.md byte for byte with the pinned source. The installed package and pinned release matched the executable examples.",
+    "fingerprint": "a74608161f1708fdcdebb69b25a843b7d31b9c26ea4ebbc26fd02af39fb5b9ce"
   },
   "music.samples": {
     "assessment": "supported",
@@ -1136,14 +1136,14 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All five ZIP files matched the article example. Cumulus 0.15.0 passed four edit cases. Removing the pointer failed the color control. Removing the download marker left both source cases green and failed the sentence case. Moving the guide required correcting both test paths before all four passed again.",
-    "fingerprint": "dbb08d66530b2e49c3c9196f1cd150535a3e57bb6d5fb62b0d78510f94605482"
+    "evidence": "Compared the five files in the ZIP with both article formats and replayed all four cases on 0.15.0. Removing the pointer failed the color control. Removing the download marker failed the sentence case while both source cases passed. The example reader extracted the same commands after the link change.",
+    "fingerprint": "a9e0ab3adf08bbb2e39c038611766fe1def80dd6f93cad710fb75bc4fc4a7b54"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 found the four uncovered words on install.md line 6 after the split. Joining the paragraph cleared the gap. An exact move to install.txt outside the registry left check green. Coverage exited 1 with both paths. Registering install.txt restored coverage. The site comparison found no exclusions or lost passages in 208 source documents and 669 rendered documents.",
-    "fingerprint": "5ec6fa40df26c0e9bcbd737417c4fce42fd11d5bd4103e3672ca0e8e9efe10b7"
+    "evidence": "On 0.15.0 the split exposed four words on line 6 of install.md. Joining the paragraph restored coverage. Renaming the file to install.txt left check green and made strict coverage exit 1 until registration. The comparison found no lost coverage in 208 source and 669 rendered documents. Removing the core result check, making the job optional, or disconnecting the review command each reopened review.",
+    "fingerprint": "cca8a49ad10d83a564942a624088add8c8167b46fa0b7a9ae182b94a01bfb3b9"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1190,8 +1190,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed the published commands against the extracted files with 0.15.0. Editing color alone produced empty reports. Removing Linux listed both instructions. The summary reported occurrences=2 and exited 1. The full test suite also caught a missing download marker. The rendered terms include Linux. Changing the analytics OS list affected only the telemetry claim.",
-    "fingerprint": "e69de8ac8eae42124730d776dd525d3a774c8620e1285c0dfc07c817813c950f"
+    "evidence": "Replayed both edits with the released CLI and the published files. Changing color produced empty reports. Dropping Linux listed both instructions and returned 1. The short report counted two occurrences without quoting them. Deleting one marker failed the edit suite.",
+    "fingerprint": "e8ea03bc3a88d13a1235c14c6b4ae5e02d9339810b5e7377e922a3f67a7096f4"
   },
   "tools.local-inputs": {
     "assessment": "supported",
@@ -1232,20 +1232,20 @@
   "tools.spec.citation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In a shallow clone of Vapor v0.7.33 at 2e781f6, Cumulus 0.15.0 verified the pin dd70bb04. Lookup found the title rule at revision 2 on line 400. An unversioned reference failed at citation.md line 1 with exit 1. Adding +2 restored exit 0. Appending an unrelated sentence left the result unchanged.",
-    "fingerprint": "d4f258e18474b0d03ec77470b1cc8fca12efb5a784462b4183c8b9e097e9e522"
+    "evidence": "Vapor v0.7.33 pins dd70bb04. The first citation printed citation.md line 1 and suggested revision 2 with exit 1. Adding +2 passed with exit 0. Both reading formats matched the command output. Deleting either call that runs the guide reopened review.",
+    "fingerprint": "c8a92860505d370effc4aa197eb2fadaa0204d6e3ac45c2028c679904311cab3"
   },
   "tools.spec.summary": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 on 2e781f6 retained both errors and fixes for a stale version and an unknown ID. The short JSON report counted 785 advisory items by kind. The full report listed the same 785 items and both errors.",
-    "fingerprint": "d5cac43698ff1773f21da33b999451ed6b1483adbdf405b86344bb0ba7c4a151"
+    "evidence": "Against Vapor 2e781f6, Cumulus 0.15.0 kept both errors and fixes for a stale and an unknown citation. The short report grouped the same 785 advisory items as the full report. Verified the displayed commands, excerpts, and exit labels again. Removing either invocation of the guide verifier reopened review.",
+    "fingerprint": "eb193aa0b28853c6c7fe99210142f63e2afc29e7a8116941884e6eb479087e3b"
   },
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At Vapor v0.7.33 (2e781f6), git grep found the version 2 implementation and test in digest.rs at lines 57 and 230. The focused providers test accepted Release announcement and rejected a 13-word chapter title. A reader judges summary quality. The displayed v0.7.33 tag and the first and last lines of the test command matched the checkout. Both Markdown and HTML retained the release and the crate name.",
-    "fingerprint": "7fd5947f0f4df9bae21643f57e65d238cd15935944e450941b098361f534675e"
+    "evidence": "The v0.7.33 pin leads to line 400 at dd70bb04. The markers at digest.rs lines 57 and 230 identify the validator and test. The named test accepted Release announcement and rejected a 13-word title. It cannot assess summary quality. Compared all five HTML and three Markdown label and link pairs. A validator link to the test failed even when the correct URL appeared elsewhere.",
+    "fingerprint": "d86b4d30982613f8defb0529eb8b23abe854f3a6cc1c61eaacc8c7953c62bc69"
   },
   "tools.vlint": {
     "assessment": "supported",

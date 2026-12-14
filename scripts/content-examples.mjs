@@ -263,12 +263,12 @@ export function verifyHandoffPassage(document, line, text) {
     document + ":" + line + ": cli.handoff needs a conditional message count, provider-specific staging, and a readiness check");
 }
 
-function samples(html, select = node => ["pre", "samp"].includes(node.tagName)) {
+function samples(html, select = node => ["pre", "samp"].includes(node.tagName), project = (_, text) => text) {
   const results = [];
   function content(node) {
     if (["script", "style", "svg", "template"].includes(node.tagName)) return "";
     const value = node.value ?? node.childNodes?.map(content).join("") ?? "";
-    if (select(node, value)) results.push(value);
+    if (select(node, value)) results.push(project(node, value));
     return value;
   }
   content(parse(html));
@@ -546,6 +546,22 @@ function verifyDriftExample(build, article, expected, run) {
   }
 }
 
+// Repeated URLs can hide a broken action. Check each label with its own target.
+export function verifyCitationLinks(html, markdown, [spec, validator, test]) {
+  const trail = [["turns-and-summaries.md", spec], ["digest.rs:57", validator], ["digest.rs:230", test]];
+  const actions = [["Read the validator", validator], ["Read the test", test]];
+  const expected = [...trail, ...actions];
+  const evidence = ([label, href]) => expected.some(([text, url]) => label === text || href === url);
+  const anchors = samples(html, node => node.tagName === "a",
+    (node, text) => [text.trim(), node.attrs.find(attr => attr.name === "href")?.value]);
+  const links = [];
+  marked.walkTokens(marked.lexer(markdown), token => {
+    if (token.type === "link") links.push([token.text, token.href]);
+  });
+  assert.deepEqual(anchors.filter(evidence), expected, "Spec guide HTML links");
+  assert.deepEqual(links.filter(evidence), trail, "Spec guide Markdown links");
+}
+
 // Compare both reading formats with a disposable product pinned to the release.
 export function verifyCitationLabels(html, markdown) {
   const headings = samples(html, node => node.tagName === "summary");
@@ -603,9 +619,8 @@ export function verifySpecGuide(html, markdown, vapor, binary) {
       assert.ok(rust[from - 1].includes(marker(current, role)));
       links.push(REPOS.vapor + "/blob/v" + CLI_VERSION + "/" + digest + "#L" + from + "-L" + to);
     }
-    for (const page of [html, markdown]) {
-      for (const text of [...links, rule.text]) assert.ok(page.includes(text), "Missing evidence: " + text);
-    }
+    verifyCitationLinks(html, markdown, links);
+    for (const page of [html, markdown]) assert.ok(page.includes(rule.text), "Missing rule: " + rule.text);
     run("ledger", "--init");
     const shown = run("show", id).split("\n");
     assert.ok(shown[0].startsWith("spec[" + current + "]"));

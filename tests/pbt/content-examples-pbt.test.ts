@@ -8,7 +8,29 @@ import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
-import { verifyCitationLabels, withExampleRepository } from "../../scripts/content-examples.mjs";
+import { verifyCitationLabels, verifyCitationLinks, withExampleRepository } from "../../scripts/content-examples.mjs";
+
+it("pairs each guide link with its source even when the same URL appears twice", () => {
+  const links = ["/rule", "/validator", "/test"];
+  const labels = ["turns-and-summaries.md", "digest.rs:57", "digest.rs:230", "Read the validator", "Read the test"];
+  const targets = [...links, links[1], links[2]];
+  const web = (i: number, url: string) => `<a href="${url}"><span>${labels[i]}</span></a>`;
+  const md = (i: number, url: string) => `[${labels[i]}](${url})`;
+  const html = targets.map((url, i) => web(i, url)).join(" ");
+  const markdown = links.map((url, i) => md(i, url)).join("\n\n");
+  verifyCitationLinks(html + '<a href="/">Home</a>', markdown + "\n\n[Home](/)", links);
+  for (const [page, link, urls] of [[html, web, targets], [markdown, md, links]] as const) {
+    const verify = (edited: string) => page === html
+      ? verifyCitationLinks(edited, markdown, links)
+      : verifyCitationLinks(html, edited, links);
+    urls.forEach((url, index) => {
+      const entry = link(index, url);
+      for (const replacement of ["", entry + " " + entry, ...links.filter(u => u !== url).map(u => link(index, u))]) {
+        assert.throws(() => verify(page.replace(entry, replacement)));
+      }
+    });
+  }
+});
 
 it("pairs each citation with the exit code shown above its output", () => {
   const html = "<summary>Cite version 1<span>Exit 1</span></summary><summary>Cite version 2<span>Exit 0</span></summary>";

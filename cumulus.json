@@ -380,7 +380,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
             "end": "GIT_CONFIG_NOSYSTEM: \"1\", GIT_CONFIG_GLOBAL: devNull,"
           }
         },
@@ -517,7 +517,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
             "end": "git(\"update-ref\", \"refs/remotes/origin/main\", \"HEAD\");"
           }
         },
@@ -1430,7 +1430,7 @@
         },
         {
           "path": "scripts/content-examples.mjs",
-          "line": "if (select(node, value)) results.push(value);"
+          "line": "if (select(node, value)) results.push(project(node, value));"
         }
       ],
       "mentions": [
@@ -20408,7 +20408,7 @@
         {
           "path": ".github/workflows/ci.yml",
           "range": {
-            "start": "run: npm run content:verify",
+            "start": "- name: Check source and rendered claims",
             "end": "- name: Exercise the deployable Worker and Durable Object in workerd"
           }
         },
@@ -20441,6 +20441,24 @@
             "start": "let mut known = exclusions.iter().peekable();",
             "end": "if !exclusions.is_empty() {"
           }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "static:",
+            "end": "visual-lint:"
+          }
+        },
+        {
+          "path": "package.json",
+          "pointer": "/scripts/content:verify"
+        },
+        {
+          "path": "scripts/verify-content.mjs"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
         }
       ],
       "mentions": [
@@ -20705,6 +20723,28 @@
           "path": "crates/vapor-providers/src/digest.rs",
           "line": "// spec[verify session.title.generated+2] spec[verify session.title.not-redundant]",
           "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/digest.rs#L230-L266"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifySpecGuide(read(\"vapor-spec/index.html\"), read(\"vapor-spec.md\"), vapor, binary);"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyCitationLinks(html, markdown, [spec, validator, test]) {",
+            "end": "assert.deepEqual(links.filter(evidence), trail, \"Spec guide Markdown links\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
+            "end": "content(parse(html));"
+          }
         }
       ],
       "targets": [],
@@ -20789,6 +20829,14 @@
             "start": "export function verifyCitationLabels(html, markdown) {",
             "end": "verifyCitationLabels(html, markdown);"
           }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifySpecGuide(read(\"vapor-spec/index.html\"), read(\"vapor-spec.md\"), vapor, binary);"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
         }
       ],
       "targets": [
@@ -20863,6 +20911,14 @@
         {
           "path": "scripts/content-examples.mjs",
           "line": "const check = \"cumulus spec check --summary\";"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifySpecGuide(read(\"vapor-spec/index.html\"), read(\"vapor-spec.md\"), vapor, binary);"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
         }
       ],
       "targets": [],
