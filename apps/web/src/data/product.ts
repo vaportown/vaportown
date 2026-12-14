@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.34";
+export const MAC_VERSION = "0.14.35";
 
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
@@ -55,7 +55,7 @@ export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
 export const CARGO_NOTE = "With stable Rust, build the CLI and daemon from the default branch. Cargo skips Vapor Trail. Use the CLI installer if you want the matching Trail companion.";
 
 // claim[mac.install]
-export const MAC_INSTALL_NOTE = "Sign in to your coding agent before you start. The commands below install the app and CLI, start the local service, and import your sign-ins. Vapor for Mac includes Vapor Browser.";
+export const MAC_INSTALL_NOTE = "On a new Mac, sign in to your coding agent first. This command installs the app and CLI, starts the local service, imports your sign-ins, and opens Vapor. Vapor for Mac includes Vapor Browser.";
 
 // claim[mac.install]
 export const MAC_FIRST_RUN = "Open the disk image and drag Vapor.app to Applications. Open Vapor from there and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if your harness list is empty.";
@@ -95,9 +95,9 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.28";
+export const CLI_VERSION = "0.7.29";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
-export const MAC_CLI_VERSION = "0.7.28";
+export const MAC_CLI_VERSION = "0.7.29";
 export const MAC_BROWSER_VERSION = "0.9.2";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.10.1";

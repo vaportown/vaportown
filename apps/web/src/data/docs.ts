@@ -446,11 +446,11 @@ ${CLI_SETUP.import.code} &&
           "**Usage.** For new exchanges the default sync indexes usage metadata without saving prompt text or final answers. To read one turn, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the source in memory. For a log outside the usual folders, add `--source PATH` and replace `PATH` with the file you indexed.",
           "**Saved conversations.** Running `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).",
           // claim[trail.approvals]
-          `**Approval history.** Vapor’s daemon can write approval records to the same database [independently of sync](${CLI_SOURCE}/crates/vapord/src/approvals.rs#L246-L276). Even if you never asked Trail to save prompts, \`vapor trail approvals\` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.`,
+          `**Approval history.** Vapor’s daemon can write approval records to the same database [independently of sync](${CLI_SOURCE}/crates/vapord/src/approvals.rs#L251-L281). Even if you never asked Trail to save prompts, \`vapor trail approvals\` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.`,
           "**Timing.** To check a delay, use the first command below. Replace `SESSION_ID` with the Vapor session ID, available inside the session as `VAPOR_SESSION_ID`. The report leaves out those four text fields. It reads up to 4,096 approval records for that session and returns an error above the limit.",
           "Read `answered_after_escalation` and `withdrawn_after_escalation` alongside the total wait. A missing record can mean the write failed. A missing end time leaves the wait open. [Try the example with an answer, a withdrawal, and an open request](/blog/agent-tracing-tools#approval-wait).",
-          "**Review time.** Was the delay in automated review? If local measurements were on when the session started, run the second command on the host. In `development.current.approvals`, check the sample counts. In [Vapor 0.7.28](https://github.com/vaportown/vapor/blob/v0.7.28/docs/health.md#find-a-slow-approval), `judge_ms` measures the reviewer’s time, including fallback attempts. Vapor 0.7.27 gives the overall `review_ms` without a separate time for the reviewer.",
-          "**Time to answer.** `person_ms` measures the wait after handoff for requests you answered. A withdrawn request has its own clock in Vapor 0.7.28. [See how the two clocks differ](/blog/agent-tracing-tools#approval-health).",
+          `**Review time.** Was the delay in automated review? If local measurements were on when the session started, run the second command on the host. In \`development.current.approvals\`, check the sample counts. In [Vapor ${CLI_VERSION}](${CLI_SOURCE}/docs/health.md#find-a-slow-approval), \`judge_ms\` measures the reviewer’s time, including fallback attempts. Vapor 0.7.27 gives the overall \`review_ms\` without a separate time for the reviewer.`,
+          "**Time to answer.** `person_ms` measures the wait after handoff for requests you answered. `withdrawn_ms` runs from recognition until withdrawal, including any time after handoff. [See how the two clocks differ](/blog/agent-tracing-tools#approval-health).",
         ].join("\n\n"),
         codeBlocks: [
           {
@@ -498,7 +498,7 @@ ${CLI_SETUP.import.code} &&
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L4075-L4096) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
+          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L4185-L4206) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
@@ -548,7 +548,7 @@ ${CLI_SETUP.import.code} &&
         },
         bullets: [
           "A switch can leave the replacement waiting. A prompt left in the editor counts as a failure. After sending a prompt, Vapor looks for the replacement to start working. A wait for input or an idle editor ends that check. A later turn cannot confirm the earlier switch.",
-          `For the rate, read \`development.current.switches.failure.percent\`. The [calculation](${CLI_SOURCE}/crates/vapor-store/src/local_health/report.rs#L471-L478) divides failures by failures plus continuations. Inspect \`exhausted\`, \`withdrawn\`, and \`unconfirmed\` alongside it.`,
+          `For the rate, read \`development.current.switches.failure.percent\`. The [calculation](${CLI_SOURCE}/crates/vapor-store/src/local_health/report.rs#L519-L526) divides failures by failures plus continuations. Inspect \`exhausted\`, \`withdrawn\`, and \`unconfirmed\` alongside it.`,
           "The seven-day report holds up to 8,192 local observations. They stay out of sync and product analytics. Running `vapor health development off` stops capture and clears this history. Save any figures you need first.",
         ],
       },

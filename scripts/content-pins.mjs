@@ -38,14 +38,14 @@ export const pins = {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
     commit: "c044c1fa0e38f311899bc5ad45948445d51298e5",
   },
-  mac: { tag: "v" + MAC_VERSION, commit: "2f43f8737598d573186dd57badeec4c58061ebd5" },
+  mac: { tag: "v" + MAC_VERSION, commit: "9e0d82d3f00590ec9f60c4dc1b556d8b3dd59911" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "2be0052c0468d973dd8dfcc5cd06281b62ef61f9",
   },
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "c7638ee836eabac9d89f4bb0a064f99a92931ab9" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "b9fcb289b1589a8cd6c7c2f10460ed674aa14285" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "f65717e4dcba034e169301608bfa5a55fbe77055" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 

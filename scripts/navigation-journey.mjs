@@ -1031,8 +1031,15 @@ async function panelReflections(page) {
   activeState = "panel-reflections";
   await page.setViewportSize({ width: 1024, height: 640 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  // A readback on a software GPU can outlast the entire wake. Advance the
+  // browser clock only between observations, including the first sample.
+  const start = Date.parse("2026-06-01T20:00:00Z");
+  await page.clock.install({ time: new Date(start) });
   // A shader compile error would otherwise pass the pixel check via the 2D fallback.
   await page.addInitScript(() => {
+    matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
+      window.motionRestored = !event.matches;
+    });
     const draw = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
       if (this.canvas.dataset.waveSurface === "hero") {
@@ -1042,15 +1049,17 @@ async function panelReflections(page) {
     };
   });
   await page.goto(origin);
-  const selector = '.hero-panel canvas[data-seascape-wave="1"]';
-  const water = page.locator(selector);
-  await water.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const water = page.locator('.hero-panel canvas[data-seascape-wave="1"]');
+  await water.waitFor({ timeout: canvasReadyBudget });
+  // Let the lazy backdrop mount before stopping the clock.
+  await page.clock.pauseAt(new Date(start + 120_000));
+  await page.clock.runFor(64);
   assert.deepEqual(await water.evaluate(el => [getComputedStyle(el).pointerEvents, el.getAttribute("aria-hidden")]),
     ["none", "true"], "The water must leave controls and assistive technology alone.");
 
   // Sample blue water well away from the sun's reflection at the right edge.
-  const sample = ({ selector, minGold = 0 }) => {
-    const el = document.querySelector(selector);
+  const read = () => water.evaluate(el => {
     const rect = el.getBoundingClientRect();
     const x = Math.round((400 - rect.left) * el.width / rect.width);
     const y = Math.round((220 - rect.top) * el.height / rect.height);
@@ -1061,24 +1070,29 @@ async function panelReflections(page) {
       alpha += pixels[i + 3];
       if (pixels[i] > pixels[i + 2] + 24 && pixels[i + 3] > 80) gold++;
     }
-    return alpha && gold >= minGold ? { gold, alpha } : null;
-  };
-  const settle = () => page.evaluate(() => new Promise(resolve =>
-    requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  const read = async (minGold = 0) =>
-    (await page.waitForFunction(sample, { selector, minGold }, { timeout: canvasReadyBudget })).jsonValue();
+    return { gold, alpha };
+  });
   const idle = await read();
+  assert.ok(idle.alpha > 0, "The sampled water must be visible.");
   assert.equal(await page.evaluate(() => window.heroUsesWebGL), true, "The hero shader must compile and draw.");
   await page.mouse.move(400, 220);
-  await settle();
+  await page.clock.runFor(64);
   assert.deepEqual(await read(), idle, "Reduced motion must leave the water still.");
 
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
-  await settle();
+  // Media changes arrive on the browser's rendering cycle, independently
+  // of the simulated clock. Wait for the listener before moving the mouse.
+  await page.waitForFunction(() => window.motionRestored, undefined, { timeout: canvasReadyBudget });
+  await page.clock.runFor(64);
   await page.mouse.move(410, 228);
-  const wake = await read(idle.gold + 20);
-  await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });
-  receipts.push({ state: activeState, idle, wake });
+  await page.clock.runFor(32);
+  await page.clock.fastForward(160);
+  const wake = await read();
+  assert.ok(wake.gold >= idle.gold + 20, `Expected a local wake, saw ${wake.gold} gold pixels after ${idle.gold} idle.`);
+  await page.clock.fastForward(1_800);
+  const settled = await read();
+  assert.equal(settled.gold, idle.gold, "The gold wake must fade after the mouse stops.");
+  receipts.push({ state: activeState, idle, wake, settled });
 }
 
 async function appearanceMenu(page) {

@@ -110,6 +110,62 @@ it("rejects wrong pins, malformed paths, and citations outside the selected line
   }
 });
 
+it("requires a matching source on every current file link, including the section", (t) => {
+  const root = fixture(t);
+  const file = "src/guide.md", title = "Choose a host", section = "## " + title;
+  writeFileSync(join(root, file), section + "\n\nAsk the project owner.\n");
+  const base = prefix + file, anchor = base + "#choose-a-host";
+  const link = (target: string, watches = [id]) => ({ ...guide, text: "[read](" + target + ")", watches });
+  const docs = (target: string) => ({ [id]: { sources: [
+    { repository: "vapor", path: file, line: section, url: target },
+  ] } });
+  const read = (target: string, ...references: ReturnType<typeof link>[]) =>
+    citedLines("vapor", tag, root, docs(target), references);
+  assert.equal(read(base, link(base)).size, 0);
+  assert.equal(read(anchor, link(anchor)).size, 0);
+  assert.throws(() => read(anchor, link(anchor), link(anchor, ["other"])), /Register and watch/);
+  assert.throws(() => read(anchor, link(anchor), link(base)), /Register and watch/);
+  assert.throws(() => read(base, link(base), link(anchor)), /Register and watch/);
+  assert.throws(() => read(base, link(base), link(prefix + "unregistered.rs")), /Register and watch/);
+  assert.throws(() => read(anchor, { ...link(anchor), document: "blog/review.md" }), /No current guide/);
+  assert.throws(() => read(base.replace(tag, "main"), link(base)), /Invalid/);
+  assert.throws(() => read(prefix + "src/elsewhere.md", link(base)), /Invalid/);
+  assert.throws(() => read(base + "#missing", link(base + "#missing")), /heading/);
+  const other = base + "#another-section";
+  writeFileSync(join(root, file), section + "\n\n## Another section\n");
+  assert.throws(() => read(other, link(other)), /heading/);
+  const start = { repository: "vapor", path: file, url: anchor, range: { start: section, end: "## Another section" } };
+  const ranged = (target: string) => citedLines("vapor", tag, root, {
+    [id]: { sources: [{ ...start, url: target }] },
+  }, [link(target)]);
+  assert.equal(ranged(anchor).size, 0);
+  assert.throws(() => ranged(other), /heading/);
+  for (const body of [
+    "### Different section", "```sh\n" + section + "\n```", section + "\n" + section,
+    "> " + section, "> " + section + "\n\n" + section, "- " + section + "\n\n" + section,
+    "## Choose a [host](docs.md)\n\n" + section, "## Choose a <b>host</b>\n\n" + section,
+    section + "?\n\n" + section, "## Choose a **host**\n\n" + section,
+  ]) {
+    writeFileSync(join(root, file), body + "\n");
+    assert.throws(() => read(anchor, link(anchor)), /heading/);
+  }
+});
+
+it("keeps exact file links attached to their claim across several guides", (t) => {
+  const root = fixture(t);
+  const file = prefix + path;
+  const entries = { [id]: { sources: [{ ...source, url: file }] } };
+  fc.assert(fc.property(fc.array(fc.boolean(), { minLength: 1, maxLength: 12 }), (matches) => {
+    const pages = matches.map((ok, i) => ({
+      document: "docs/cli-" + i + ".md", extractedLine: 1, text: "[code](" + file + ")",
+      watches: ok ? [id] : ["other"],
+    }));
+    const run = () => citedLines("vapor", tag, root, entries, pages);
+    if (matches.every(Boolean)) assert.equal(run().size, 0);
+    else assert.throws(run, /Register and watch/);
+  }));
+});
+
 it("refuses oversized files and symlinks out of either checkout", (t) => {
   const root = fixture(t);
   const old = citedLines("vapor", tag, root, registry, [row]);

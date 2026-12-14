@@ -190,10 +190,19 @@ jobs:
   static:
     name: Static, unit & build
     needs: [static-core, mission-hosts-24, navigation]
+    # A skipped required check can allow a merge after a prerequisite fails.
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: echo "All static, unit, build, Mission runtime, and navigation shards passed."
+      - name: Require each prerequisite to pass
+        env:
+          CORE: ${{ needs.static-core.result }}
+          HOSTS: ${{ needs.mission-hosts-24.result }}
+          NAVIGATION: ${{ needs.navigation.result }}
+        run: |
+          echo "static-core=$CORE mission-hosts-24=$HOSTS navigation=$NAVIGATION"
+          test "$CORE" = success && test "$HOSTS" = success && test "$NAVIGATION" = success
 
   visual-lint:
     name: Visual lint (vlint check ${{ matrix.shard }})

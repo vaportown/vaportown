@@ -481,8 +481,11 @@ tmux list-panes -t review -F '#{pane_pid}'`,
           "When the first session finishes, record the revision and a failing or passing command. Have the second session recover both without reading the first conversation. If it can do that, the handoff contains the information a reviewer needs.",
         ],
         references: [
+          // claim[cli.forum]
           ["How Forum compares paths and updates claims", `${CLI_SOURCE}/crates/vapor-store/src/forum_claims.rs`],
+          // claim[cli.forum]
           ["Which host can change a timed claim", `${CLI_SOURCE}/crates/vapor-store/src/forum_claims/deadlines.rs`],
+          // claim[cli.missions]
           ["How a Mission waits for a Forum reply", `${CLI_SOURCE}/docs/missions.md`],
         ],
       },
@@ -959,6 +962,7 @@ git status --short`,
           "With a Mission, link the checkpoint to a Forum question that names the client, failing revision, and decision needed. Read questions in vapor tui. Answer in Vapor for Mac. To reply on iPhone, pair the host through Vapor Pro and use the iOS test build. When the Mission becomes due, the next pass needs enough fuel and an eligible subscription. Ask it to recheck the revision before acting.",
         ],
         references: [
+          // claim[cli.missions]
           ["When a Mission returns after an answer", `${CLI_SOURCE}/docs/missions.md#decide-when-to-return`],
         ],
       },
@@ -1072,6 +1076,7 @@ git status --short`,
 vapor mission setup`,
         },
         references: [
+          // claim[cli.missions]
           ["How Missions return and use fuel", `${CLI_SOURCE}/docs/missions.md`],
         ],
       },
