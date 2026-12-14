@@ -25547,6 +25547,166 @@
       "after": "name: Visual review (vlint check",
       "expect": [],
       "expectBroken": []
+    },
+    "negotiation.deploy-direct": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/*.md\",",
+      "after": "\"/unused-0\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.deploy-index": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/developers\",",
+      "after": "\"/unused-1\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.deploy-cumulus": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/cumulus\",",
+      "after": "\"/unused-2\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.deploy-spec": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/vapor-spec\",",
+      "after": "\"/unused-3\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.deploy-vlint": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/vlint\",",
+      "after": "\"/unused-4\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.deploy-docs": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/docs/*\",",
+      "after": "\"/unused-5\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.deploy-tools": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/tools/*\",",
+      "after": "\"/unused-6\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.deploy-sibling": {
+      "path": "apps/web/wrangler.jsonc",
+      "before": "\"/vlint/*\",",
+      "after": "\"/unused-7\",",
+      "expect": [],
+      "expectBroken": []
+    },
+    "negotiation.spec-html": {
+      "path": "apps/web/src/worker.ts",
+      "before": "  \"/vapor-spec\",\n  \"/vlint\",",
+      "after": "  \"/vlint\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
+    },
+    "negotiation.spec-md": {
+      "path": "apps/web/src/worker.ts",
+      "before": "  \"/vapor-spec.md\",\n  \"/vlint.md\",",
+      "after": "  \"/vlint.md\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
+    },
+    "negotiation.worker": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (MARKETING_MD_ROUTES.has(clean)) return `${clean}.md`;",
+      "after": "if (MARKETING_MD_ROUTES.has(clean)) return null;",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
+    },
+    "negotiation.static-test": {
+      "path": "tests/integration/deploy-config.test.ts",
+      "before": "assert.ok(routes.some((rule) => !rule.startsWith(\"!\")",
+      "after": "assert.ok(routes.some((rule) => rule.startsWith(\"!\")",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
+    },
+    "negotiation.static-bypass": {
+      "path": "tests/integration/deploy-config.test.ts",
+      "before": "assert.ok(!routes.some((rule) => rule.startsWith(\"!\")",
+      "after": "assert.ok(routes.some((rule) => rule.startsWith(\"!\")",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
+    },
+    "negotiation.static-exit": {
+      "path": "tests/integration/deploy-config.test.ts",
+      "before": "assert.equal(response.status, 200, page);",
+      "after": "assert.equal(response.status, 307, page);",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
+    },
+    "negotiation.probe-redirect": {
+      "path": "docs/engineering/content-review.md",
+      "before": "--max-redirs 0 \"$page.md\"",
+      "after": "--max-redirs 5 \"$page.md\"",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
+    },
+    "negotiation.probe-link": {
+      "path": "docs/engineering/content-review.md",
+      "before": "an alternate link to `/vapor-spec.md`",
+      "after": "a link to `/vapor-spec/`",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": [
+        "site.negotiation"
+      ]
     }
   }
 }

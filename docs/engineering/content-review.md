@@ -185,3 +185,20 @@ When a page links to a Markdown guide, the review compares the claim IDs on pass
 The workstation example has two checks. The site compares the complete script in HTML, Markdown, and `llms-full.txt` with the generator so a missing or reordered step fails the build check. Cumulus tracks individual commands so a platform note can change without sending every command in the block back for review. When you change a generator, test a source edit and a `"kind": "document"` edit separately. The first checks the source selector. The second checks which words Cumulus watches in the file. Probe the built pages to check what readers see.
 
 The generated registry uses literal `mentions` from the source registry. Add specific phrases where the same instructions recur. A watch without any published match fails review. Treat unmatched signals as leads. Inspect client-only interactions in the browser and compare the visible result with the static inventory. The inventory excludes private data, script contents, and text painted into images or videos.
+
+## Check a live page in both formats
+
+Request the canonical URL without following a redirect. The static asset router can redirect a page before the Worker sees the Accept header. Check the generated `assets.run_worker_first` routes and the Worker together.
+
+```sh
+set -eu
+page=https://vapor.town/vapor-spec
+out=$(mktemp -d)
+curl -fsSI -H 'Accept: text/html' "$page"
+curl -fsS -L --max-redirs 0 "$page.md" -o "$out/direct.md"
+curl -fsS -L --max-redirs 0 -H 'Accept: text/markdown' "$page" -o "$out/negotiated.md"
+diff -u "$out/direct.md" "$out/negotiated.md"
+curl -fsSI -H 'Accept: text/markdown' "$page"
+```
+
+Expect 200 and `Vary: Accept` on both responses. The first includes an alternate link to `/vapor-spec.md`. The last returns `text/markdown`. The two files should match. Confirm the deployed commit at `/api/health` before attributing a result to a release.

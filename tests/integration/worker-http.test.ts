@@ -13,6 +13,7 @@ import type {
   D1PreparedStatementLike,
   D1ResultLike,
 } from "@vaportown/db";
+import { DEVELOPER_TOOLS } from "../../apps/web/src/data/developer-tools.ts";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { prepareBlog } from "../../apps/web/blog/build.mjs";
 import { WORK } from "../../apps/web/src/data/work.ts";
@@ -33,6 +34,30 @@ function createPublicAssetsShim(): AssetsBinding {
     },
   };
 }
+
+it("serves only the named Markdown attribution under /fonts on GET and HEAD", async () => {
+  const notice = "/fonts/NERD-FONTS.md";
+  const bytes = readFileSync(resolve("apps/web/public" + notice));
+  // A case-insensitive asset store can also find the file under a lowercase name.
+  const env: WorkerEnv = {
+    ASSETS: {
+      async fetch(input) {
+        const path = new URL(input instanceof Request ? input.url : input).pathname;
+        return new Response(path.toLowerCase() === notice.toLowerCase() ? bytes : "Unlisted file");
+      },
+    },
+  };
+  for (const method of ["GET", "HEAD"]) {
+    const fetchPage = (path: string) => worker.fetch(new Request("https://vapor.town" + path, { method }), env);
+    const response = await fetchPage(notice);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type") ?? "", /^text\/markdown\b/);
+    if (method === "HEAD") assert.equal(response.body, null);
+    else assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes);
+    assert.equal((await fetchPage(notice.toLowerCase())).status, 404);
+    assert.equal((await fetchPage("/fonts/other.md")).status, 404);
+  }
+});
 
 it("canonicalizes page names and serves the ocean page only for missing documents", async () => {
   const origin = "https://vapor.town";
@@ -727,7 +752,12 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       };
       // Replay the guide on both sides of a Markdown request. A zero
       // weight on HTML also wins over a wider wildcard.
-      for (const page of ["/docs/getting-started", "/tools/llms-txt-and-ai-crawler-validator"]) {
+      for (const page of [
+        "/docs/getting-started",
+        "/tools/llms-txt-and-ai-crawler-validator",
+        "/developers",
+        ...DEVELOPER_TOOLS.map((tool) => tool.href),
+      ]) {
         const url = "https://vapor.town" + page;
         const direct = await worker.fetch(new Request(url + ".md"), env);
         assert.equal(direct.status, 200);
@@ -736,6 +766,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         for (const [accept, markdown] of [
           ["text/html, text/markdown;q=0.2", false],
           ["text/markdown", true],
+          ["text/html;q=0.5, text/markdown;q=0.5", true],
+          ["text/markdown;q=0, */*", false],
           ["text/html;q=0, text/markdown;q=0.2, */*;q=1", true],
           ["text/markdown;q=0.5, application/xhtml+xml, */*;q=0", true],
           ["text/html, text/markdown;q=0.2", false],

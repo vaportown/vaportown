@@ -221,6 +221,7 @@ const MARKETING_MD_ROUTES = new Set([
 const ROOT_MD_FILES = new Set([
   ...SYSTEM_PATHS.map((path) => path + ".md"),
   "/index.md",
+  "/fonts/NERD-FONTS.md",
   "/harness.md",
   "/app.md",
   "/browser.md",
@@ -264,7 +265,7 @@ const PROTOCOL_OR_ASSET_PATH = /^\/(?:api|t|assets|music-assets)(?:\/|$)/i;
 async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<string | null> {
   const { pathname } = url;
   const lowercase = pathname.toLowerCase();
-  if (lowercase === pathname || PROTOCOL_OR_ASSET_PATH.test(pathname)) return null;
+  if (lowercase === pathname || PROTOCOL_OR_ASSET_PATH.test(pathname) || ROOT_MD_FILES.has(pathname)) return null;
 
   if (lowercase === "/music" || lowercase.startsWith("/music/")) {
     // Score paths contain case-sensitive notes, scene names, and signed payloads.
