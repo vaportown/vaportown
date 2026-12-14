@@ -56,6 +56,10 @@ function downloadArticle(path: string, markdown: string) {
     }
   } else if (["/app", "/studio", "/directory", "/vision"].includes(path)) {
     body = afterHeader(body, "\n---\n");
+    if (path === "/vision") {
+      const headings = new Map([["Part IV. How to maintain two different histories", "substrate"]]);
+      return { title: header[1], description: header[2], body, headings };
+    }
   }
   return { title: header[1], description: header[2], body };
 }

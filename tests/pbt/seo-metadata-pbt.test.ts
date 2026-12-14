@@ -565,6 +565,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
   });
 
   it("keeps guide sections, legacy routes, and runnable examples in both editions of vlint", async () => {
+    const { portableMarkdown } = await import("../../apps/web/src/lib/portable-markdown.ts");
     const { VLINT_DOC_PAGES, getVlintDocBySlug, renderVlintDocMarkdown } = await import("../../apps/web/src/data/vlint-docs.ts");
     const built = existsSync(path.join(DIST_CLIENT_DIR, "index.html"));
     const read = (route: string) => readFileSync(path.join(DIST_CLIENT_DIR, route), "utf8");
@@ -576,7 +577,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       const md = renderVlintDocMarkdown(guide, "https://vapor.town");
       const html = built ? read(guide.path + "/index.html") : "";
       if (built) {
-        assert.equal(read(guide.mdPath).trim(), md.trim());
+        assert.equal(read(guide.mdPath).trim(), portableMarkdown(md, "https://vapor.town" + guide.path).trim());
         assert.ok(html.includes(guide.lead.replaceAll("&", "&amp;")), guide.slug);
         const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
         assert.equal(new Set(ids).size, ids.length, "Duplicate id in " + guide.path);
@@ -642,6 +643,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...DOC_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS, ...TOOL_NAV_ITEMS]) {
       assert.ok(get("directory").includes(`href="${entry.path}"`), entry.path);
     }
+    assert.ok(get("vision").includes('id="substrate"'), "The workflow links to the example briefs before the app loads");
     assert.ok(get("blog/documentation-drift").includes("platforms.json"));
     assert.ok(get("docs/coding-agent-pricing-and-quotas").includes('id="plans-compared"'));
     assert.ok(get("blog/claude-code-pricing-and-real-session-costs").includes('id="workload-cost-anatomy"'));

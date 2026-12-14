@@ -3,8 +3,9 @@
 
 import assert from "node:assert/strict";
 import { CARGO_NOTE, CLI_VERSION, INSTALL, MAC_BROWSER_VERSION, MAC_CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { marked } from "marked";
+import { resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { before, describe, it } from "node:test";
 import type {
@@ -152,6 +153,25 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
     await prepareBlog();
   });
 
+  it("keeps links usable in downloaded Markdown and the full reference", () => {
+    const root = resolve("apps/web/public");
+    const broken: string[] = [];
+    // Versioned music assets are a separate package with its own directory layout.
+    const files = readdirSync(root, { recursive: true })
+      .map(file => file.split(sep).join("/"))
+      .filter(file => (file.endsWith(".md") && !file.startsWith("music-assets/")) || file === "llms-full.txt");
+    assert.ok(files.includes("docs/getting-started.md") && files.includes("llms-full.txt"));
+    for (const file of files) {
+      const text = readFileSync(resolve(root, file), "utf8");
+      marked.walkTokens(marked.lexer(text), token => {
+        if ((token.type === "link" || token.type === "image") && !URL.canParse(token.href)) {
+          broken.push(file + " → " + token.href);
+        }
+      });
+    }
+    assert.equal(broken.length, 0, broken.slice(0, 10).join("\n"));
+  });
+
   it("serves passive workflow embeds without intermediary transformations on GET and HEAD", async () => {
     const url = new URL("https://vapor.town/workflows/check-a-guide?view=embed");
     const diagram = "<main>Release guide</main>";
@@ -271,6 +291,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           const body = await result.text();
           assert.equal(result.status, 200);
           assert.ok(body.includes(present) && !body.includes(absent));
+          const target = query === "?purpose=Documentation" ? "/workflows/check-a-guide" : "/workflows";
+          assert.ok(body.includes("](https://vapor.town" + target + ")"));
           const head = await worker.fetch(new Request(req, { headers, method: "HEAD" }), env);
           assert.equal(head.headers.get("x-markdown-tokens"), String(Math.ceil(body.length / 4)));
           assert.equal(await head.text(), "");
@@ -469,7 +491,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "| Check launch |", "| Retry |", "| Send again |", "| Edit draft |", "empty the composer"],
         ["/docs/getting-started", "# Getting started with Vapor", macSetup, CARGO_NOTE, "the latest stable CLI", WORK.field, "Add harness",
           "`HTTP /v1/health`", "`vapor daemon start`", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", checkedImport,
-          'loginctl show-user "$USER" -p Linger', 'loginctl enable-linger "$USER"', "[install with Cargo](/download#cargo)",
+          'loginctl show-user "$USER" -p Linger', 'loginctl enable-linger "$USER"', "[install with Cargo](https://vapor.town/download#cargo)",
           `Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}`,
           `The standalone CLI examples below use ${CLI_VERSION}`],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Choose Claim reset in Vapor for Mac", "In the iOS test build, the same button", "Check reset via", "Claim reset via", "Reset claimed"],

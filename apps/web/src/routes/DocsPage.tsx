@@ -6,6 +6,7 @@ import { renderDocMarkdown } from "@vaportown/domain";
 import { ShortcutText } from "@vaportown/ui";
 import { withGuideLinks } from "../components/InlineCode";
 import { CodeBlock } from "../components/CodeBlock";
+import { portableMarkdown } from "../lib/portable-markdown";
 import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -44,7 +45,6 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
   }
 
   const { prev, next } = getAdjacentDocs(doc.slug);
-  const fullMarkdown = renderDocMarkdown(doc, SITE_META);
 
   return (
     <section className="panel t-paper">
@@ -62,7 +62,11 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
             </header>
 
             {viewMode === "markdown" ? (
-              <CodeBlock code={fullMarkdown} lang="markdown" title={doc.slug + ".md"} />
+              <CodeBlock
+                code={portableMarkdown(renderDocMarkdown(doc, SITE_META), SITE_META.url + doc.path)}
+                lang="markdown"
+                title={doc.slug + ".md"}
+              />
             ) : (
               doc.sections.map((section) => (
                 <section
