@@ -137,7 +137,14 @@ const EXTRACT_TWEETS_JS = `(() => {
       if (!/^https?:\\/\\//i.test(candidate)) continue;
       try {
         const u = new URL(candidate);
-        if (u.hostname === "x.com" || u.hostname === "twitter.com") continue;
+        if (
+          u.hostname === "x.com" ||
+          u.hostname.endsWith(".x.com") ||
+          u.hostname === "twitter.com" ||
+          u.hostname.endsWith(".twitter.com")
+        ) {
+          continue;
+        }
         externalUrls.push(u.href);
       } catch {}
     }
@@ -212,9 +219,9 @@ async function resolvePrimaryArtifactForXPost(post) {
   const text = String(post.text ?? "");
   // 1. Bare owner/repo or domain/path written in tweet text without https://
   const bareGh = /\bgithub\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/i.exec(text);
-  if (bareGh) return `https://github.com/${bareGh[1]}`;
-  const bareHf = /\bhuggingface\.co\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/i.exec(text);
-  if (bareHf) return `https://huggingface.co/${bareHf[1]}`;
+  if (bareGh) return `https://github.com/${bareGh[1].replace(/[.…]+$/, "")}`;
+  const bareHf = /\bhuggingface\.co\/((?:datasets\/|spaces\/)?[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/i.exec(text);
+  if (bareHf) return `https://huggingface.co/${bareHf[1].replace(/[.…]+$/, "")}`;
   const bareArxiv = /\barxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})/i.exec(text);
   if (bareArxiv) return `https://arxiv.org/abs/${bareArxiv[1]}`;
 
@@ -235,26 +242,63 @@ async function resolvePrimaryArtifactForXPost(post) {
     }
   }
 
-  // 3. Author's own GitHub repositories matching >= 2 specific 4+ char keywords from the tweet
+  // 3. Official Claude Code docs search when @ClaudeDevs / @AnthropicAI announces a Claude Code feature without a link
   const stop = new Set([
     "this", "that", "with", "from", "have", "just", "into", "your", "been", "more",
     "than", "some", "what", "when", "here", "make", "made", "running", "using", "model", "models",
   ]);
   const kw = [
     ...new Set(
-      (text.toLowerCase().match(/[a-z0-9]{4,24}/g) ?? []).filter((w) => !stop.has(w) && !/^\d+$/.test(w)),
+      (text.toLowerCase().match(/[a-z0-9-]{4,24}/g) ?? []).filter((w) => !stop.has(w) && !/^\d+$/.test(w)),
     ),
   ];
+  if (
+    post.authorHandle &&
+    /^(?:claudedevs|anthropicai)$/i.test(post.authorHandle) &&
+    /\bclaude code\b/i.test(text) &&
+    kw.length >= 2
+  ) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5_000);
+      try {
+        const q = kw.filter((w) => w !== "claude" && w !== "code").slice(0, 5).join(" ");
+        const res = await fetch(
+          `https://code.claude.com/docs/.well-known/search?q=${encodeURIComponent(q)}`,
+          { signal: controller.signal },
+        );
+        if (res.ok) {
+          const md = await res.text();
+          const srcMatch = /^Source:\s*(https:\/\/code\.claude\.com\/docs\/en\/[A-Za-z0-9/_-]+)/m.exec(md);
+          if (srcMatch?.[1]) return srcMatch[1];
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch {
+      // Fall through if docs search is unreachable.
+    }
+  }
+
+  // 4. Author's verified GitHub repositories (requiring GitHub profile twitter_username === post.authorHandle to reject handle squatters)
   if (post.authorHandle && kw.length >= 2) {
-    const ghUser = await fetchJsonWithTimeout(
-      `https://api.github.com/users/${encodeURIComponent(post.authorHandle)}/repos?sort=updated&per_page=8`,
+    const ghProfile = await fetchJsonWithTimeout(
+      `https://api.github.com/users/${encodeURIComponent(post.authorHandle)}`,
     );
-    if (Array.isArray(ghUser)) {
-      for (const repo of ghUser) {
-        if (!repo?.html_url) continue;
-        const hay = `${repo.name ?? ""} ${repo.description ?? ""}`.toLowerCase();
-        const hits = kw.filter((w) => hay.includes(w)).length;
-        if (hits >= 2) return repo.html_url;
+    if (
+      typeof ghProfile?.twitter_username === "string" &&
+      ghProfile.twitter_username.toLowerCase() === post.authorHandle.toLowerCase()
+    ) {
+      const ghUser = await fetchJsonWithTimeout(
+        `https://api.github.com/users/${encodeURIComponent(post.authorHandle)}/repos?sort=updated&per_page=8`,
+      );
+      if (Array.isArray(ghUser)) {
+        for (const repo of ghUser) {
+          if (!repo?.html_url) continue;
+          const hay = `${repo.name ?? ""} ${repo.description ?? ""}`.toLowerCase();
+          const hits = kw.filter((w) => hay.includes(w)).length;
+          if (hits >= 2) return repo.html_url;
+        }
       }
     }
   }

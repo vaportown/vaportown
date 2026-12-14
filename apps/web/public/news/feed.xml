@@ -6,7 +6,7 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Primary-source technical briefs across coding agents, harnesses, local models, generative media, and systems engineering.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 14 Dec 2026 13:10:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 17:10:09 GMT</lastBuildDate>
     <item>
       <title>Cross-paper image audit flags 17 top Alzheimer&apos;s groups</title>
       <link>https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</link>
@@ -16,12 +16,44 @@
       <description>On December 10, 2026, Casey Handmer published an automated image audit of Alzheimer&apos;s papers that flagged recycled figures in 17 of the top 200 most-cited research groups. Using bulk open-access figures from PubMed Central, the tool matched pixel data across separate papers for under $100 in tokens and a few days on one desktop GPU.</description>
     </item>
     <item>
+      <title>Dropbear SSH CVE-2026-146431 leaks ECDSA keys via timing</title>
+      <link>https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</link>
+      <guid isPermaLink="true">https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>systems-and-verification</category>
+      <description>Dropbear SSH 2026.95 fixes CVE-2026-146431, a CWE-208 timing vulnerability rated 8.7 by MITRE that affects releases from 2013.62 until 2026.95. Network attackers observe ECDSA signing timing differences in libtomcrypt to extract host or user authentication private keys. For nistp256, extraction takes about 1,500 connections on 32-bit systems and about 1.5 million on 64-bit systems. Builds linked against libtomcrypt from an OS also require a patched libtomcrypt.</description>
+    </item>
+    <item>
+      <title>DeepSeek-V4.1-Flash-1214 adds parallel tools and MIT weights</title>
+      <link>https://vapor.town/news/deepseek-v4-1-flash-1214</link>
+      <guid isPermaLink="true">https://vapor.town/news/deepseek-v4-1-flash-1214</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>local-and-edge-models</category>
+      <description>On December 14, 2026, DeepSeek shipped DeepSeek-V4.1-Flash-1214 across its deepseek-flash API and an MIT-licensed Hugging Face repository. The update adds parallel tool calling and autonomous computer use while keeping output length near the October 17, 2026 release. Terminal-Bench 4.1 rises from 39.2 to 61.1 and offline OSWorld V2.1 reaches 83.3, though proprietary peers still lead on science and math.</description>
+    </item>
+    <item>
       <title>Deterministic BitTorrent infohashes for open-weight models</title>
       <link>https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</link>
       <guid isPermaLink="true">https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
       <category>local-and-edge-models</category>
       <description>The pirateface_cli Packing Standard defines a deterministic hybrid BitTorrent format for open-weight model folders. Independent tools generate identical info dictionaries with matching v1 SHA-1 and v2 SHA-256 infohashes. It fixes six sorted info keys, componentwise UTF-8 path order, BEP 47 padding, 16 KiB BEP 52 merkle blocks, and piece lengths from 256 KiB to 256 MiB.</description>
+    </item>
+    <item>
+      <title>GitHub Sponsors bug holds developer payouts on manual review</title>
+      <link>https://vapor.town/news/github-sponsors-manual-payout-bug</link>
+      <guid isPermaLink="true">https://vapor.town/news/github-sponsors-manual-payout-bug</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>serendipity</category>
+      <description>On December 14, 2026, Tadhg Lewis documented a GitHub Sponsors defect affecting at least 13 maintainers. Approved accounts stay stuck on manual Stripe Connect payouts without notice, holding funds past GitHub&apos;s 60-day remittance window. Payouts resume only after support removes the manual hold. Lewis tracked over A$5,553 in delayed or unpaid funds, including A$750 held for 131 days.</description>
+    </item>
+    <item>
+      <title>Google Antigravity CLI rewrites task logs in full every second</title>
+      <link>https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</link>
+      <guid isPermaLink="true">https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>agents-and-harnesses</category>
+      <description>In Google Antigravity CLI 1.5.11 through 1.5.30, agy truncates and rewrites active task-*.log files roughly once per second during output. On November 18, 2026, a background test runner wrote 287 GB in roughly 3.5 hours for a 25 MB log. Users reproduced the bug on Linux, macOS, and Windows 11. A Linux NVMe block-device trace confirmed those rewrites reach flash.</description>
     </item>
     <item>
       <title>OpenAI GPT-6.3 Astra update and GPT-6 Astra 3D benchmarks</title>

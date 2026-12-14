@@ -79,6 +79,7 @@ export interface NewsArchiveHistoryEntry {
   readonly primaryEntity: string;
   readonly entities: readonly string[];
   readonly authorHandles?: readonly string[];
+  readonly sourceUrls?: readonly string[];
   readonly publishedAt: string;
 }
 

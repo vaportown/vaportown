@@ -55,6 +55,78 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ]
   },
   {
+    "slug": "cve-2026-146431-dropbear-ssh-ecdsa-timing-leak",
+    "title": "Dropbear SSH CVE-2026-146431 leaks ECDSA keys via timing",
+    "dek": "Dropbear SSH versions before 2026.95 expose nistp256 host and user ECDSA keys over a network through a libtomcrypt signing timing leak.",
+    "seoDescription": "CVE-2026-146431 lets network attackers extract nistp256 ECDSA keys from Dropbear SSH before 2026.95. Patch Dropbear SSH and OS libtomcrypt.",
+    "directAnswer": "Dropbear SSH 2026.95 fixes CVE-2026-146431, a CWE-208 timing vulnerability rated 8.7 by MITRE that affects releases from 2013.62 until 2026.95. Network attackers observe ECDSA signing timing differences in libtomcrypt to extract host or user authentication private keys. For nistp256, extraction takes about 1,500 connections on 32-bit systems and about 1.5 million on 64-bit systems. Builds linked against libtomcrypt from an OS also require a patched libtomcrypt.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "readingMinutes": 3,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [
+      {
+        "answer": "MITRE lists Dropbear SSH versions 2013.62 through releases before 2026.95 as affected. Upgrading to Dropbear SSH 2026.95 addresses the issue in Dropbear SSH. Builds linked against libtomcrypt from an OS also require a patched libtomcrypt.",
+        "question": "Which Dropbear SSH versions are affected by CVE-2026-146431?"
+      },
+      {
+        "answer": "No. The NVD description states that Dropbear SSH linked against libtomcrypt from an OS also requires a patched libtomcrypt to address this issue.",
+        "question": "Is upgrading Dropbear SSH enough when linked against OS libtomcrypt?"
+      },
+      {
+        "answer": "NVD reports about 1,500 connections on 32-bit systems and about 1.5 million connections on 64-bit systems for nistp256. Both scenarios rely on timing differences observable over a network.",
+        "question": "How many network connections are needed to extract a nistp256 key?"
+      }
+    ],
+    "citationUrls": [
+      "https://nvd.nist.gov/vuln/detail/cve-2026-146431",
+      "https://news.ycombinator.com/item?id=50883369"
+    ]
+  },
+  {
+    "slug": "deepseek-v4-1-flash-1214",
+    "title": "DeepSeek-V4.1-Flash-1214 adds parallel tools and MIT weights",
+    "dek": "On December 14, 2026, DeepSeek released MIT-licensed FP8 weights and API updates with parallel tool calls, computer use, and a 1.0M-token context window.",
+    "seoDescription": "DeepSeek-V4.1-Flash-1214 ships MIT weights, parallel tool calling, and computer use on December 14, 2026. Benchmarks jump to 61.1 on Terminal-Bench 4.1.",
+    "directAnswer": "On December 14, 2026, DeepSeek shipped DeepSeek-V4.1-Flash-1214 across its `deepseek-flash` API and an MIT-licensed Hugging Face repository. The update adds parallel tool calling and autonomous computer use while keeping output length near the October 17, 2026 release. Terminal-Bench 4.1 rises from 39.2 to 61.1 and offline OSWorld V2.1 reaches 83.3, though proprietary peers still lead on science and math.",
+    "pillar": "local-and-edge-models",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "readingMinutes": 3,
+    "channels": [
+      "hacker-news",
+      "x-feed"
+    ],
+    "faqs": [
+      {
+        "answer": "Existing callers keep using `deepseek-flash` as the model identifier without code or pricing changes. On December 14, 2026, DeepSeek switched its API, web app, and mobile app to the updated weights automatically.",
+        "question": "How do existing DeepSeek API integrations switch to DeepSeek-V4.1-Flash-1214?"
+      },
+      {
+        "answer": "DeepSeek lists computer-use support across DeepSeek Harness, Codex, Claude Code, and OpenCode. Those agents pair with DSH CUA, Trycua, or Codex CUA backends, and DeepSeek ran its coding-agent benchmarks in Claude Code.",
+        "question": "Which coding and computer-use frameworks support DeepSeek-V4.1-Flash-1214?"
+      },
+      {
+        "answer": "Yes, the weights are published under an MIT license at `deepseek-ai/DeepSeek-V4.1-Flash-1214` on Hugging Face. Repository metadata lists SafeTensors weights for Hugging Face Transformers with `image-text-to-text`, 8-bit, and FP8 support, though exact parameter counts are not stated.",
+        "question": "Are DeepSeek-V4.1-Flash-1214 weights open source and how is the model packaged?"
+      }
+    ],
+    "citationUrls": [
+      "https://api-docs.deepseek.com/zh-cn/updates",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
+      "https://news.ycombinator.com/item?id=50889013",
+      "https://x.com/PawelHuryn/status/2132501380984086887",
+      "https://news.ycombinator.com/item?id=50888693",
+      "https://news.ycombinator.com/item?id=50890044"
+    ]
+  },
+  {
     "slug": "deterministic-bittorrent-infohashes-open-weight-models",
     "title": "Deterministic BitTorrent infohashes for open-weight models",
     "dek": "The pirateface packing standard fixes BitTorrent v1 and v2 info dictionary choices so independent tools produce identical infohashes for model folders.",
@@ -85,6 +157,72 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "citationUrls": [
       "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
       "https://news.ycombinator.com/item?id=50876782"
+    ]
+  },
+  {
+    "slug": "github-sponsors-manual-payout-bug",
+    "title": "GitHub Sponsors bug holds developer payouts on manual review",
+    "dek": "A December 14, 2026 report by Tadhg Lewis tracks over A$5,553 in delayed or unpaid GitHub Sponsors funds trapped on manual Stripe Connect payouts.",
+    "seoDescription": "Tadhg Lewis documented over A$5,553 in unpaid or delayed GitHub Sponsors funds stuck on manual Stripe Connect payouts past 60-day terms.",
+    "directAnswer": "On December 14, 2026, Tadhg Lewis documented a GitHub Sponsors defect affecting at least 13 maintainers. Approved accounts stay stuck on manual Stripe Connect payouts without notice, holding funds past GitHub's 60-day remittance window. Payouts resume only after support removes the manual hold. Lewis tracked over A$5,553 in delayed or unpaid funds, including A$750 held for 131 days.",
+    "pillar": "serendipity",
+    "isSerendipity": true,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "readingMinutes": 3,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [
+      {
+        "answer": "GitHub support told Tadhg Lewis that his approved profile remained on manual payouts pending a manual integrity review. Other developers in threads #180328, #187512, and #208563 encountered the same manual Stripe Connect hold after onboarding, while @wallacemartinss in #208563 lost payouts after updating bank details.",
+        "question": "Why do approved GitHub Sponsors accounts stop sending payouts?"
+      },
+      {
+        "answer": "GitHub Sponsors Terms of Service commit to remitting Sponsored Developer Payments 60 days after the first sponsorship starts. Stripe Connect Terms of Service limit holding periods to 10 days in Thailand, 2 years in the United States, and 90 days in all other countries.",
+        "question": "What payout timeframes do GitHub Sponsors and Stripe Connect Terms of Service specify?"
+      },
+      {
+        "answer": "No, maintainers cannot trigger payouts from Stripe. In public threads, @colecrouter reported that Stripe found nothing wrong on its end, while @bobsingor was told to contact GitHub Sponsors to get paid out. Maintainer @devcool20 noted that Stripe showed manual payouts requiring GitHub to release the balance. In Lewis's case, monthly payouts around the 22nd resumed only after GitHub support enabled automatic mode.",
+        "question": "Can maintainers release manual GitHub Sponsors balances through Stripe directly?"
+      }
+    ],
+    "citationUrls": [
+      "https://tadhglewis.dev/github-sponsors-not-paid",
+      "https://news.ycombinator.com/item?id=50888574"
+    ]
+  },
+  {
+    "slug": "google-antigravity-cli-task-log-write-amplification",
+    "title": "Google Antigravity CLI rewrites task logs in full every second",
+    "dek": "GitHub issue #1641 documents 287 GB of disk writes for a 25 MB log in `agy`, with reproductions across Linux, macOS, and Windows 11 through version 1.5.30.",
+    "seoDescription": "Google Antigravity CLI rewrites task logs in full every second, writing 287 GB for a 25 MB file. Users reproduced it on Linux, macOS, and Windows 11.",
+    "directAnswer": "In Google Antigravity CLI 1.5.11 through 1.5.30, `agy` truncates and rewrites active `task-*.log` files roughly once per second during output. On November 18, 2026, a background test runner wrote 287 GB in roughly 3.5 hours for a 25 MB log. Users reproduced the bug on Linux, macOS, and Windows 11. A Linux NVMe block-device trace confirmed those rewrites reach flash.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "readingMinutes": 3,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [
+      {
+        "answer": "No. On December 4, 2026, @levinhen reproduced the rewrites in `agy` 1.5.23 on macOS with an ordinary command that exited after ~70 s. Streaming ~9.6 MB of stdout caused ~446 MB of physical writes, or roughly 46x amplification.",
+        "question": "Does Google Antigravity CLI only trigger task-log write amplification on orphaned background commands?"
+      },
+      {
+        "answer": "On Linux, they reach physical storage. On December 13, 2026, @3zerevelt monitored NVMe block-device statistics on Linux 7.3.8 with Btrfs compression enabled and observed `cancelled_write_bytes` stay at 0. Adding 60 bytes to a 4.08 MB log wrote 69.1 MiB to the NVMe drive over 22.1 s.",
+        "question": "Do the repeated task-log writes stay in OS page cache or reach physical SSD storage?"
+      },
+      {
+        "answer": "Issue #1486 tracks conversation database WAL rewrites, which added ~0.5 MB/s in @FaridSafi's Linux trace and 1,606,808 B in @rendoarsandi's 5 s Termux test. Issue #1641 isolates full-file rewrites of active `task-*.log` files as the dominant source, reaching 3.9 to 4.1 MB/s on a 4.08 MB log.",
+        "question": "How does issue #1641 differ from the SQLite WAL write amplification in issue #1486?"
+      }
+    ],
+    "citationUrls": [
+      "https://github.com/google-antigravity/antigravity-cli/issues/1641",
+      "https://news.ycombinator.com/item?id=50888073"
     ]
   },
   {
