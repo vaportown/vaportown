@@ -2140,7 +2140,7 @@
     },
     "mac.install": {
       "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. On a new host, --with-vapor selects the pinned CLI and daemon by default. The script keeps a matching pair at the same or a newer stable version. The app goes into Applications before the host step. A partial or mismatched pair stops host setup. The command imports sign-ins only after installation and a successful daemon status check. The commands leave opening the app to you. Open the app from Applications after copying it from the disk image. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses. The menu checklist offers harness discovery after the service and Rex are ready. The welcome window can offer discovery earlier.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. Replay the command with a matching pair at that release and above it, a mismatch, and a missing daemon. Check which runs start the service and whether the app is present after a host error. Try a partial download, failed installation, and offline daemon with the complete command. Confirm that import requires a working service and that the setup command never launches the app. Check the disk image instructions against the app location warning. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex. Verify that replacing the app preserves a running copy until the person quits it. Compare the Finder instruction with the copied commands.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. Replay the command with a matching pair at that release and above it, a mismatch, and a missing daemon. Check which runs start the service and whether the app is present after a host error. Try a partial download, failed installation, and offline daemon with the complete command. Confirm that import requires a working service and that the setup command never launches the app. Check the disk image instructions against the app location warning. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex. Verify that replacing the app preserves a running copy until the person quits it. Compare the Finder instruction with the copied commands. Compare Read the installer with the script version in the setup command.",
       "sources": [
         {
           "repository": "mac",
@@ -2150,7 +2150,8 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "--with-vapor)"
+          "line": "--with-vapor)",
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.40/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2237,7 +2238,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.39\";"
+          "line": "export const MAC_VERSION = \"0.14.40\";"
         },
         {
           "repository": "mac",
@@ -2322,7 +2323,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.39\""
+          "line": "public static let current = \"0.14.40\""
         },
         {
           "repository": "mac",
@@ -2507,7 +2508,8 @@
         "Open Vapor from Applications in Finder",
         "{MAC_OPEN_NOTE}",
         "  MAC_OPEN_NOTE,",
-        "Install on a new Mac only"
+        "Install on a new Mac only",
+        "Read the installer"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -6107,7 +6109,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.39\";"
+          "line": "export const MAC_VERSION = \"0.14.40\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6144,7 +6146,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.39\""
+          "line": "public static let current = \"0.14.40\""
         }
       ],
       "mentions": [
@@ -6159,7 +6161,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.39 includes Browser 0.9.2",
+        "0.14.40 includes Browser 0.9.2",
         "the Vapor Browser included with the Mac app"
       ],
       "maxAgeDays": 180,
@@ -7739,12 +7741,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.39\";"
+          "line": "export const MAC_VERSION = \"0.14.40\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.39\""
+          "line": "public static let current = \"0.14.40\""
         },
         {
           "repository": "mac",
@@ -10281,7 +10283,7 @@
       ]
     },
     "ios.context": {
-      "statement": "Vapor for iOS previews a reading and a file before dispatch. The file copy has a 256 KiB limit. A Shortcut can stage up to 4 KiB of text on the phone. The contact picker returns a name. The calendar preview reports availability. Photos lose the original metadata. In Sessions the clock opens Session history. Above the list, plus opens New session. In the draft, plus opens attachment options. Collapse the editor to find Recent prompts below Model.",
+      "statement": "Vapor for iOS previews a reading and a file before dispatch. The file copy has a 256 KiB limit. A Shortcut can stage up to 4 KiB of text on the phone. The contact picker returns a name. The calendar preview reports availability. Photos lose the original metadata. In Sessions the clock opens Session history. Above the list, plus opens New session. In the draft, plus opens attachment options. Collapse the editor to find Recent prompts below Model. A typed prompt can open a new Mission brief on a selected online Mac. Back returns to the unsent prompt. After a lost launch reply, Check Sessions opens the list without sending a second copy.",
       "sources": [
         {
           "repository": "mac",
@@ -10424,6 +10426,56 @@
           "repository": "mac",
           "path": "Sources/VaporIOS/IOSTasksView.swift",
           "line": "guard hasOnlineDestination else { return destinationHelp }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "range": {
+            "start": "private var eligibleMission: MissionPromptReview? {",
+            "end": "private func selectDestination(_ host: String?) {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporSubmittedPrompt.swift",
+          "line": "return Button(\"Draft Mission brief…\", action: action)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+          "range": {
+            "start": "fileprivate static func briefFromPrompt(_ prompt: CurrentPromptDraft, projects: [ProjectInfo],",
+            "end": "brief.instructions = body.text"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "ios/UITests/PromptDraftRecoveryTests.swift",
+          "range": {
+            "start": "func testReviewPromptAsMissionAndReturnToNewSession() {",
+            "end": "XCTAssertTrue(app.buttons[\"ios.prompt.send\"].isEnabled)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSPoolStore.swift",
+          "range": {
+            "start": "var launchUnconfirmed: Bool {",
+            "end": "static let unconfirmedMessage = \"Launch unconfirmed. Check Sessions before sending again.\""
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSPoolStore.swift",
+          "line": "!launchUnconfirmed || confirmedRepeat,"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "range": {
+            "start": ".alert(\"Send this prompt again?\", isPresented: Binding(",
+            "end": ".alert(item: $pendingReview) { review in"
+          }
         }
       ],
       "mentions": [
@@ -10454,7 +10506,9 @@
         "Session history (clock)",
         "above the list or",
         "Choose an online Mac, enter a prompt",
-        "if the editor is expanded"
+        "if the editor is expanded",
+        "Draft Mission brief…",
+        "Launch unconfirmed"
       ],
       "terms": [
         "Phone context",
@@ -10464,7 +10518,7 @@
         "256 KiB",
         "24 MiB"
       ],
-      "review": "Match the size limits and file types at the phone and the host. Verify which transfers require confirmation, what stays in the draft, and where the host saves a copy. Check the release tests for attachment size, pairing changes, and inbox recovery. Use synthetic files. Compare the contact name, calendar access and preview, location rounding, and photo metadata with the privacy page. Match the plus button and its accessible name with the attachment options. Replace a pending share before confirming a discard. Verify that the replacement survives. Compare the empty and populated Sessions screens, then the expanded and collapsed draft on a paired phone. Check the online host, project, history, and attachment controls before sending.",
+      "review": "Match the size limits and file types at the phone and the host. Verify which transfers require confirmation, what stays in the draft, and where the host saves a copy. Check the release tests for attachment size, pairing changes, and inbox recovery. Use synthetic files. Compare the contact name, calendar access and preview, location rounding, and photo metadata with the privacy page. Match the plus button and its accessible name with the attachment options. Replace a pending share before confirming a discard. Verify that the replacement survives. Compare the empty and populated Sessions screens, then the expanded and collapsed draft on a paired phone. Check the online host, project, history, and attachment controls before sending. Try Draft Mission brief with Auto and a selected Mac. Check the prompt after Back. Drop a launch reply and verify that Check Sessions keeps the draft without sending it again.",
       "maxAgeDays": 60
     },
     "ios.actions": {

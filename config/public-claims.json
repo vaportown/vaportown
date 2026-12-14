@@ -212,6 +212,7 @@
     "app.md",
     "blog/always-on-agent-harnesses-market-map.md",
     "compare/claude-code-ui-wrappers-vs-vapor.md",
+    "compare/claude-code-ui-wrappers-vs-vapor/index.html",
     "docs/faq.md",
     "docs/getting-started.md",
     "docs/getting-started/index.html",
@@ -959,7 +960,10 @@
     "docs/mac-app/index.html",
     "docs/mac-app.md",
     "app.md",
-    "app/index.html"
+    "app/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
   ],
   "ios.actions": [
     "docs/cloud-relay.md",

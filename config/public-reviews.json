@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.14.39 app and its Browser 0.9.2 helper both require macOS 14. The app has arm64 and x86_64 slices. The helper has only arm64. The download page and Markdown specify Apple silicon and distinguish macOS 15 for Rex.",
-    "fingerprint": "cce84e0c7e47cee3bfe2a25105c4788be35693a45ad7b9c7c1ececce92e76be8"
+    "evidence": "The signed 0.14.40 app and its Browser 0.9.2 helper both require macOS 14. The app includes arm64 and x86_64 slices. The helper has only arm64. The Mac and Browser guides specify Apple silicon. The Mac guide distinguishes the macOS 15 requirement for Rex.",
+    "fingerprint": "b57a5533dea943307e3a95f5211a3d7efc0c8e95d1d9a08b9c84d6a3b4782d53"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In 0.7.34, approvals.rs lines 78 to 184 request native automatic review when the caller leaves permissions to Vapor. Direct launch fixtures preserved explicit options for all three clients. Review mode recommends a decision without pressing a key. Startup folder approval is separate. In command.rs, --no-auto-approve also turns recommendations off. Integration tests covered changed menus, redraws, queued output, and toggling approvals during review.",
-    "fingerprint": "ed56aecb6e394ba2d557fdb3cc68f277fc18f2ccfcdd10f16e3fdb9c7178eca2"
+    "evidence": "The setup version changed to Mac 0.14.40. CLI 0.7.34 retains its approval options. In approvals.rs the three native defaults respect explicit client settings and Review leaves the choice to the person. In command.rs, --no-auto-approve sets approvals to Off. The queued output and changed prompt tests passed.",
+    "fingerprint": "5f1ed11374d708feb054a4ccf3b30358c7734f7408fefb405d1d9884db82e3fa"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.34 CLI reported its version and advertised claude, codex, agy, tui, and doctor. The release parser accepts doctor --json. The setup block selects Mac 0.14.39 and the standalone command selects CLI 0.7.34.",
-    "fingerprint": "0b417aa1656490ea9446f7d8e92aaa4fdb073503ce27ba40fa9d7e376a0d000d"
+    "evidence": "The signed 0.7.34 CLI reported its version and advertised claude, codex, agy, tui, and doctor. Its parser accepts doctor --json. The Mac 0.14.40 setup command and standalone guide both select CLI 0.7.34.",
+    "fingerprint": "a035bd37028f6c92458c3de9e360b10ad570394c61c86704e3a1111ef1f42e70"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The copied Mac 0.14.39 command sets PATH before calling the local host. Across 15 setup trials a fresh host required install. Matching and newer pairs went to status. A failed status stopped import. The Linux foreground and service instructions retain their separate paths.",
-    "fingerprint": "589c5d61127c7a479cb76ebac04328af60192881c25e9c3fe6f873db76f23c99"
+    "evidence": "The Mac 0.14.40 setup command sets PATH before the daemon check. Of 15 shell fixtures, the fresh host ran daemon install. Matching and newer pairs went to status. A failed status prevented import. The Linux foreground and service commands are unchanged.",
+    "fingerprint": "1d511a2c4b851097ac7364b59c544878fb7ff09f3cca6fccd4af1d78cf3d20d8"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.34 Terminal view reads Forum on key 3. The Mac and iPhone clients use a selected host for answers. In host tests a replica could not allocate a timed claim, a retry recovered the receipt, and overlapping paths stopped warning at expiry.",
-    "fingerprint": "29456eed339b3d31d12c9f4676438d9e868c154e51bfe32c06077bc7581f415b"
+    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.40 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
+    "fingerprint": "ccb6c1b0060b50b5efc569b9d86d9be54905cbf6afafdfd292779c84bddd3e29"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.34 parser keeps harness import separate from add with an ID, provider, and label. The guide uses the import command after daemon status. The setup replay stopped before import on a failed status and before harness status on a failed import. The timed hold tests preserved the prior readiness across restart.",
-    "fingerprint": "3575055847393e23cc03c6c95ac0ec744f85e618c6e8393a6c59fc36142d7c4b"
+    "evidence": "The 0.7.34 parser keeps harness import separate from add with an ID, provider, and label. The Mac 0.14.40 setup command ran import only after daemon status succeeded. A failed import prevented harness status. The timed hold test preserved the prior readiness after restart.",
+    "fingerprint": "55b993c61e2316630cbc533152631000ad639de2bfa77f86ba4dc19c2b37410d"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -506,8 +506,8 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At a4945c8 a paired dispatch imports up to 256 KiB as the person before launch. The host saves a grant for the receiving session before Rex starts. Tests denied unrelated sessions, blocked uncleared holds, and recorded zero spawns after a failed grant. The import can remain. At f65717e and 8e7bd44 the file reader had no per-session filter. The phone preview and 4 KiB Shortcut limit retain their prior evidence.",
-    "fingerprint": "21f7046bc658757f909754e2c45c339c29a25446c94aeeacb8824da1575308db"
+    "evidence": "The iOS 0.14.40 controls match the Mission and Cloud Relay guides in HTML, Markdown, and llms-full.txt. Draft Mission brief needs an online Mac and a typed prompt without attachments or phone context. Back restores the prompt. The lost reply test opens Check Sessions without a second dispatch. The separate Share and send confirmation precedes the retry guidance.",
+    "fingerprint": "aa657c4dddfea0c2fbe9765420c1fb02e38789d6a115aa19606fe0f7420e50fb"
   },
   "ios.file-access": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Browser guide in HTML, Markdown, and the combined reference identifies the 0.9.2 helper inside Vapor for Mac 0.14.39. The panel shortcut and View menu match the release.",
-    "fingerprint": "96f565409646916a696b3760b34bc26fbe4c1c451573922fabf6c9225dfcb61b"
+    "evidence": "The Browser guide, Markdown, and combined reference name the 0.9.2 helper in Vapor for Mac 0.14.40. The signed ZIP contains build 20. Command-Shift-B opens the same helper as the View menu.",
+    "fingerprint": "514cb28d07051ae060dd7fbdd60023b56955f1d27a887f91b7d1449e065b1486"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "GET and HEAD for the Mac download pointed to the verified 0.14.39 disk image. The complete setup command matched all eight HTML, eight Markdown, and eight combined guide copies. Simulated transfer, checksum, and app replacement failures stopped setup. The command leaves launching Vapor to the person. Setup pages direct them to Finder.",
-    "fingerprint": "08eccbbff3970e378507f10376ab4c4d4ac17556a9b521da7c71325237cb5522"
+    "evidence": "GET and HEAD for the Mac download point to the verified 0.14.40 disk image. Read the installer links to the script at that tag. All eight setup blocks agree across HTML, Markdown, and llms-full.txt. Transfer, checksum, and replacement failures stopped setup. The command leaves opening the app in Finder to the person.",
+    "fingerprint": "378f04d13285013fe31a5800bfd93515f9f2c7dc8179f9b72627444327319224"
   },
   "mac.launcher": {
     "assessment": "supported",
