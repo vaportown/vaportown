@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { Link } from "@tanstack/react-router";
-import { ShortcutText } from "@vaportown/ui";
+import { withGuideLinks } from "../components/InlineCode";
 import { CompareTable } from "../components/CompareTable";
 import { CodeBlock } from "../components/CodeBlock";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -42,7 +42,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
           <div className="eyebrow-quiet">{page.category} · Reviewed {page.reviewedAt}</div>
           <div className="section-head">
             <h1 className="section-title">{page.title}</h1>
-            <p className="section-lead"><ShortcutText text={page.summary} /></p>
+            <p className="section-lead">{withGuideLinks(page.summary)}</p>
           </div>
           <div className="cta-row">
             <Link to="/compare" className="btn">
@@ -85,7 +85,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
                   marginBottom: 14,
                 }}
               >
-                {p && <ShortcutText text={p} />}
+                {withGuideLinks(p)}
               </p>
             ))}
             {sec.codeBlock && (
@@ -117,7 +117,7 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
             {page.faqs.map((f) => (
               <article className="vt-faq-item" key={f.question}>
                 <h3>{f.question}</h3>
-                <p><ShortcutText text={f.answer} /></p>
+                <p>{withGuideLinks(f.answer)}</p>
               </article>
             ))}
           </div>

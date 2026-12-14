@@ -2446,8 +2446,8 @@
       "maxAgeDays": 180
     },
     "trail.approvals": {
-      "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown. The local health report counts time after handoff in person_ms for answered requests. Withdrawals use a separate clock starting at recognition. The answer and withdrawal counts appear alongside the total in the same report.",
-      "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release. Compare the local fields with the daemon’s usage event types and properties. On a disposable host, check capture before and after enabling it. Compare an answered menu with one the client withdrew. Filter by session, check both sample counts against Trail, and disable capture in the test home.",
+      "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown. The local health report counts time after handoff in person_ms for answered requests. Withdrawals use a separate clock starting at recognition. The answer and withdrawal counts appear alongside the total in the same report. The local report distinguishes withdrawals after handoff from withdrawals after an unconfirmed answer.",
+      "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release. Compare the local fields with the daemon’s usage event types and properties. On a disposable host, check capture before and after enabling it. Compare an answered menu with one the client withdrew. Filter by session, check both sample counts against Trail, and disable capture in the test home. Compare a withdrawal after handoff with one after a write. Verify which counters include each case and what the client confirmed.",
       "sources": [
         {
           "path": "apps/web/public/examples/approval-wait.json"
@@ -2630,6 +2630,19 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_VERSION = \"0.7.29\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "range": {
+            "start": "pub enum WithdrawalStage {",
+            "end": "pub struct Approvals {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/local_health/report.rs",
+          "line": "*approvals.withdrawn_at.entry(stage).or_default() += 1;"
         }
       ],
       "terms": [
@@ -2686,14 +2699,16 @@
         "Importing the sample writes to Trail",
         "development.current.approvals",
         "Trail subtracts whole-second timestamps",
-        "All three CLI releases returned 12",
+        "All four CLI releases returned 12",
         "vapor health --session SESSION_ID --json",
         "Check the health report for that session",
         "The checkout sample ends with",
         "A client can withdraw a prompt",
         "answered_after_escalation",
         "withdrawn_after_escalation",
-        "unknown_waits"
+        "unknown_waits",
+        "withdrawn_at.after_handoff",
+        "count means Vapor sent Enter"
       ],
       "maxAgeDays": 90
     },
@@ -2821,7 +2836,7 @@
       "review": "Check the starting price, small-team qualification, and booking steps on the pricing page and Markdown copy. Run the enterprise booking simulation and billing lifecycle tests. Confirm that checkout alone cannot send a link and that delivery goes to the verified user."
     },
     "trail.commands": {
-      "statement": "Vapor Trail can index local transcripts, report measured activity, and estimate quota runway.",
+      "statement": "Vapor Trail can index local transcripts, report measured activity, and estimate quota runway. Readers can look up a payer alias before pricing a UTC month with a fee. The payer list groups quota readings. A listed payer can have no matching calls. A priced call can have a payer ID without a quota reading. The list includes observation dates and counts. Read the percentage used on the provider’s meter.",
       "sources": [
         {
           "repository": "trail",
@@ -2886,6 +2901,22 @@
             "start": "let usage = db::maps(db, \"SELECT * FROM trail_usage WHERE timestamp>=?\", [since])?;",
             "end": "result.insert(\"exchanges\".into(), Value::from(counts.0));"
           }
+        },
+        {
+          "repository": "trail",
+          "path": "src/quota.rs",
+          "range": {
+            "start": "pub fn meter_sources(db: &Connection) -> Result<String> {",
+            "end": "Ok(object([(\"meters\", Value::Array(rows.into_iter().map(Value::Object).collect()))]))"
+          }
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "range": {
+            "start": "CREATE VIEW IF NOT EXISTS trail_native_meters AS",
+            "end": "FROM points p JOIN sources s ON p.src=s.src AND s.active=1;"
+          }
         }
       ],
       "mentions": [
@@ -2897,9 +2928,34 @@
         "trail accounts",
         "trail fuel",
         "${TRAIL_PAYER_TOTAL}",
-        "trail list"
+        "trail list",
+        "${TRAIL_PAYER_LOOKUP}",
+        "code={TRAIL_PAYER_LOOKUP}",
+        "  TRAIL_PAYER_LOOKUP,",
+        "code: TRAIL_PAYER_LOOKUP,",
+        "${TRAIL_FEE_EXAMPLE}",
+        "code={TRAIL_FEE_EXAMPLE}",
+        "  TRAIL_FEE_EXAMPLE,",
+        "code: TRAIL_FEE_EXAMPLE,",
+        "${TRAIL_PAYERS}",
+        "check how many calls Trail priced and list the quota meters",
+        "Find your subscription in",
+        "continue only if you can verify the payer",
+        "without importing any calls",
+        "list quota meters",
+        "TRAIL_PAYER_STEP}",
+        "TRAIL_PAYER_STEP)",
+        "  TRAIL_PAYER_STEP,",
+        "The last command lists quota meters",
+        "Trail had prices for the calls",
+        "Use a subscription with verified attribution",
+        "**No quota readings.**",
+        "list the quota meters",
+        "find the payer ID for the one you plan to use",
+        "Find the payer ID for the forecast",
+        "the dates Trail saw them"
       ],
-      "review": "Use a temporary home with the bundled Trail. Check sync, the default status window, baseline, forecast with a payer, and the syntax in the templates. Keep dated reports as observations. Inspect the coverage count before treating a forecast as available. Compare the dated status query with a default status query on either side of the seven-day cutoff.",
+      "review": "Use a temporary home with the bundled Trail. Check sync, the default status window, baseline, forecast with a payer, and the syntax in the templates. Keep dated reports as observations. Inspect the coverage count before treating a forecast as available. Compare the dated status query with a default status query on either side of the seven-day cutoff. Copy the payer lookup and monthly fee examples separately. Check the alias between the two steps and inspect the month and fee on an isolated fixture. Compare a payer with only calls, a meter with no matching calls, and a session without a known payer. Check the quota page uses a separate step before forecasting. Inspect the keys for each meter alongside the usage percentage from a separate reading.",
       "terms": [
         "trail sync",
         "trail status",
@@ -4227,7 +4283,7 @@
       "maxAgeDays": 180
     },
     "cli.dispatch": {
-      "statement": "vapor rex status reports the shell context and binary. The default lookup checks PATH before Rex.app. The doctor probe requests the session list with autostart disabled. vapor dispatch accepts a prompt, project, directory, and provider. An explicit provider takes precedence over a matching placement rule or route_dispatch plugin.",
+      "statement": "vapor rex status reports the shell context and binary. The default lookup checks PATH before Rex.app. The doctor probe requests the session list with autostart disabled. vapor dispatch accepts a prompt, project, directory, and provider. An explicit provider takes precedence over a matching placement rule or route_dispatch plugin. The daemon looks for a file named rex and builds a pane command with /usr/bin/env.",
       "sources": [
         {
           "repository": "vapor",
@@ -4334,6 +4390,14 @@
             "start": "async fn probe_rex() -> RexReport {",
             "end": "let output = match tokio::time::timeout(REX_CMD_TIMEOUT, cmd.output()).await {"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/rex_client.rs",
+          "range": {
+            "start": "fn pane_command(",
+            "end": "pub fn build_create_session_args("
+          }
         }
       ],
       "mentions": [
@@ -4349,9 +4413,11 @@
         "A launch receipt lets",
         "original host, ID, options",
         "the rule can choose the window",
-        "describes the shell where you ran"
+        "describes the shell where you ran",
+        "starts a pane through",
+        "pass the session environment to the process"
       ],
-      "review": "Compare an explicit and omitted --provider with a conflicting project rule and plugin in the local daemon fixtures. Check the provider at launch as well as the rule result. Read the routing preview and Rex guide together. Compare the CLI and daemon search order. Run status with and without an executable on PATH. Substitute a failing server and verify the arguments and warning from doctor.",
+      "review": "Compare an explicit and omitted --provider with a conflicting project rule and plugin in the local daemon fixtures. Check the provider at launch as well as the rule result. Read the routing preview and Rex guide together. Compare the CLI and daemon search order. Run status with and without an executable on PATH. Substitute a failing server and verify the arguments and warning from doctor. Check the pane command and executable name against the Windows server instructions.",
       "maxAgeDays": 180
     },
     "cli.worktrees": {
@@ -10275,7 +10341,10 @@
         "| Unknown payer |",
         "| One minute with a payer |",
         "At minute three, Trail",
-        "Each percentage point buys"
+        "Each percentage point buys",
+        "code: TRAIL_FORECAST_EXAMPLE",
+        "If the forecast is uncertain",
+        "--fuel 150"
       ],
       "terms": [
         "quota-window",
@@ -13068,8 +13137,8 @@
       ]
     },
     "trail.month": {
-      "statement": "The fee comparison divides the priced API value in US dollars by the fee for one payer and a UTC calendar month.",
-      "review": "Split synthetic calls at midnight UTC under a different local timezone. Compare payer and month totals, unpriced calls, and fee multiples with the commands and the November example. Try omitting the payer or mixing the fee and exchange filters.",
+      "statement": "The fee comparison divides the priced API value in US dollars by the fee for one payer and a UTC calendar month. The monthly fee multiple rounds to three decimal places. Coverage and the API estimate give different information.",
+      "review": "Split synthetic calls at midnight UTC under a different local timezone. Compare payer and month totals, unpriced calls, and fee multiples with the commands and the November example. Try omitting the payer or mixing the fee and exchange filters. Test a positive API value whose multiple rounds to zero at a $200 fee.",
       "sources": [
         {
           "repository": "trail",
@@ -13117,7 +13186,17 @@
         "UTC calendar month",
         "Suppose November’s calls",
         "hypothetical monthly fee of $200",
-        "A month with missing logs"
+        "A month with missing logs",
+        "The result for `observed_api_value_usd`",
+        "A rounded ratio",
+        "Trail rounds",
+        "too small to display",
+        "rounded ratio.",
+        "Its monthly report showed",
+        "If your billing cycle starts midmonth",
+        "For your own billing dates",
+        "To measure a quota window",
+        "Start over if the meter resets"
       ],
       "terms": [
         "--month",
@@ -15266,7 +15345,7 @@
     },
     "trail.weekly-study": {
       "statement": "The December 13 field report uses completed Claude and Codex meters, partial Google readings, and separate December 3 model estimates. Both receipt examples name their rate snapshots.",
-      "review": "Compare the JSON download with the first edition. Count the shared reset once. Run the meter tests, replay both receipts with the bundled reader and dated source build, and test an interruption and a missing price. Compare the article with the six benchmark rows. Retain the rate date alongside the binary version. Treat the raw call count matched to weekly windows as unknown unless a new aggregate records it. Compare the reported basis from the named downloads and the dated source. With the same token counts, check each effort suffix, both base names, and an unknown suffix.",
+      "review": "Compare the JSON download with the first edition. Count the shared reset once. Run the meter tests, replay both receipts with the bundled reader and dated source build, and test an interruption and a missing price. Compare the article with the six benchmark rows. Retain the rate date alongside the binary version. Treat the raw call count matched to weekly windows as unknown unless a new aggregate records it. Compare the reported basis from the named downloads and the dated source. With the same token counts, check each effort suffix, both base names, and an unknown suffix. Recalculate the dollar gap and percent difference for Fable alone using the study as the denominator. Separate a weekly observation from the projection and the study estimate.",
       "sources": [
         {
           "path": "apps/web/src/data/blog/subscription-study.ts",
@@ -15361,6 +15440,11 @@
           "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
           "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.28",
           "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.28"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.29",
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.29"
         }
       ],
       "mentions": [
@@ -15399,7 +15483,13 @@
         "| ChatGPT Pro 200 | GPT-",
         "| ChatGPT Pro 200 | gpt-",
         "one Claude subscription reached the Fable limit",
-        "Two $200 plans showed 100% used"
+        "Two $200 plans showed 100% used",
+        "Repeating the same work every week",
+        "Our projection comes in",
+        "Our mix of Neon and Carbon",
+        "kept the price lookup from finding a match",
+        "Which prices did Trail use",
+        "two workloads request by request"
       ]
     },
     "mac.power": {
@@ -16147,8 +16237,8 @@
       "maxAgeDays": 90
     },
     "spec.windows": {
-      "statement": "On Windows x86-64 a CLI listed a sample session through a daemon. The terminal journeys ran headlessly.",
-      "review": "Inspect windows-terminal and windows-session-cli in the inventory. Check runner, jobs, and transport. Verify interactive use, service installation, and published downloads separately.",
+      "statement": "The Windows x86-64 job tested a power request, local app storage, signed file exchange, host health, and a session read over HTTP. The daemon started with a sample session. The terminal journeys ran headlessly.",
+      "review": "Inspect windows-terminal and windows-session-cli in the inventory. Check runner, jobs, and transport. Verify interactive use, service installation, and published downloads separately. Read the workflow and its release run. Confirm how the sample session gets into the daemon and which command reads it.",
       "sources": [
         {
           "repository": "spec",
@@ -16173,10 +16263,39 @@
           "path": "platforms.json",
           "pointer": "/evidence/34/id",
           "equals": "windows-session-cli"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-platforms.tsx",
+          "contains": "https://github.com/vaportown/vapor/actions/runs/49186372671/job/151311000402",
+          "url": "https://github.com/vaportown/vapor/actions/runs/49186372671/job/151311000402"
+        },
+        {
+          "path": "apps/web/src/data/blog/post-platforms.tsx",
+          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.29",
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.29"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/windows-host-qualification.yml",
+          "range": {
+            "start": "- name: Observe and release a real Windows system power request",
+            "end": "run: cargo run --locked -p vapord --example qualify_session_reader -- ./target/debug/vapor.exe"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/tests/fixtures/qualify_session_reader.rs",
+          "range": {
+            "start": "async fn exercise(cli_path: &Path) {",
+            "end": "cli.arg(\"sessions\")"
+          }
         }
       ],
       "mentions": [
-        "A CLI test listed a sample session through a daemon"
+        "A CLI test listed a sample session through a daemon",
+        "Windows job for Vapor",
+        "The test gave the daemon a session",
+        "Terminal tests ran without an interactive console"
       ],
       "maxAgeDays": 90
     },
@@ -16680,6 +16799,60 @@
         "# Install Vapor Browser without changing your agent instructions."
       ],
       "maxAgeDays": 180
+    },
+    "cli.chapters": {
+      "statement": "For a session with a supported transcript, the Sessions menu offers Read chapters. The arrow keys change chapters and Enter opens turn summaries.",
+      "review": "Check which sessions have a source and the command in their menu. Replay the released terminal journeys from the Sessions tab through a chapter change, expansion, and return. Compare the trace guide with the keyboard shortcuts and the summary text at compact width.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/blog/post-traces.tsx",
+          "contains": "https://github.com/vaportown/vapor/releases/tag/v0.7.29",
+          "url": "https://github.com/vaportown/vapor/releases/tag/v0.7.29"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/workspace.rs",
+          "line": "out.push((\"session.chapters\".into(), \"Read chapters\".into()));"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/app/chapters.rs",
+          "range": {
+            "start": "fn chapter_source(&self) -> Option<&SessionSource> {",
+            "end": "pub(crate) fn may_read_chapters(&self) -> bool {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/app/chapters.rs",
+          "range": {
+            "start": "pub(super) fn chapter_key(&mut self, key: Key) -> Option<TuiAction> {",
+            "end": "open.pending.as_ref().map(|_| TuiAction::ReadChapters)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/tests/session_journey.rs",
+          "range": {
+            "start": "fn find_session_then_recover_chapters() {",
+            "end": "assert_eq!(earlier.expand, Some(1));"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/tests/session_journey.rs",
+          "range": {
+            "start": "fn chapter_session() -> (TuiState, vapor_tui::app::SummaryRead) {",
+            "end": "fn chapter_frame(state: &TuiState) -> String {"
+          }
+        }
+      ],
+      "mentions": [
+        "use the chapter summaries in",
+        "Read chapters",
+        "read the turn summaries"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

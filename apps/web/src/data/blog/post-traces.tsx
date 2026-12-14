@@ -16,7 +16,9 @@ export const POST_TRACES = essay(TRACES_ARTICLE, "2026-12-13", opening, [
     label: "Choose a tool for the record you have",
     body: `A coding agent’s transcript is a sequence of messages, tool calls, and results. An application trace records operations inside a running system. A Git annotation can connect a change in a file to the agent that wrote it. People call all three **agent traces**.
 
-For a finished session, first try the client that ran it. For example, [\`claude --resume\`](https://code.claude.com/docs/en/sessions) opens a list of past conversations. If that gets you to the second command and its result, you may be done. Here’s when a separate reader helps.
+For a finished session, first try the client that ran it. For example, [\`claude --resume\`](https://code.claude.com/docs/en/sessions) opens a list of past conversations. If you can find the second command and its result there, you may have all you need.
+
+To find the retry in a long conversation, use the chapter summaries in [Vapor 0.7.29](https://github.com/vaportown/vapor/releases/tag/v0.7.29). Run \`vapor tui\`, press \`1\` for Sessions, select the conversation, and press \`.\` for its menu. If **Read chapters** appears, choose it. Use the left and right arrows to move between chapters and Enter to read the turn summaries. A summary can point you to the retry. To check the exact command and its result, open the transcript.
 
 | Tool | What to look for | Better than Vapor at |
 | --- | --- | --- |
@@ -52,7 +54,7 @@ Use the Trail companion bundled with the [Vapor CLI](/download). On macOS or Lin
 
 The status report covers four priced calls and one reported tool failure. The last command selects the retry.
 
-The retry cost 1.96 fuel in [Vapor 0.7.28](https://github.com/vaportown/vapor/releases/tag/v0.7.28), [Vapor 0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), and [standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7). Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same result. [Try pricing the same call with and without an effort suffix](/blog/subscription-yield-measured-locally#rate-check).
+The retry cost 1.96 fuel with [standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) and the copies bundled with Vapor [0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), [0.7.28](https://github.com/vaportown/vapor/releases/tag/v0.7.28), and 0.7.29. Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same result. A different model name can [leave a call unpriced](/blog/subscription-yield-measured-locally#rate-check).
 
 To check that amount, combine the retry’s two calls and use Trail’s [December 6 price table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) for Claude Opus 5.5.
 
@@ -90,7 +92,7 @@ Run the example on macOS or Linux with the same CLI and curl. The first command 
 )
 \`\`\`
 
-Look for \`person_wait_seconds_observed\`. All three CLI releases returned 12. In a second run we changed the last event to \`withdrawn\` at second 210 and got 7. When we left out the closing event, the result was \`null\`. The log had no end time.
+Look for \`person_wait_seconds_observed\`. All four CLI releases returned 12. In a second run we changed the last event to \`withdrawn\` at second 210 and got 7. When we left out the closing event, the result was \`null\`. The log had no end time.
 
 For a session with several requests, [Trail counts overlapping waits once](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#time-spent-waiting-for-you). If a second prompt opens at 205 and closes at 210, the total stays at 12 seconds.`,
   },
@@ -109,6 +111,8 @@ We turned off automatic approval and ran two sessions with Vapor 0.7.28 and a si
 
 - We pressed Enter to answer the first prompt. \`person_ms\` recorded 1,228 ms from handoff to answer.
 - The client withdrew the second prompt. \`person_ms\` had zero samples. \`withdrawn_ms\` recorded 1,282 ms. That clock starts when Vapor recognizes the request and can include time before the handoff.
+
+We repeated the withdrawal in [Vapor 0.7.29](https://github.com/vaportown/vapor/blob/v0.7.29/docs/health.md#find-a-slow-approval). The report put one request in \`withdrawn_at.after_handoff\`. Vapor had handed the decision to us. The record can’t tell whether we saw it. An \`after_write\` count means Vapor sent Enter and couldn’t confirm that the client accepted it. Check the terminal before sending a second answer.
 
 Importing the sample writes to Trail. The health report measures prompts as they happen. To compare the two, use a new session on the machine that runs Vapor.
 

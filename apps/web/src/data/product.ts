@@ -158,7 +158,11 @@ export const TRAIL_PAYERS = "vapor trail accounts";
 // claim[trail.commands]
 export const TRAIL_PAYER_TOTAL = "vapor trail fuel --account work-claude";
 // claim[trail.commands]
-export const TRAIL_FEE_EXAMPLE = `${TRAIL_CHECK}
-${TRAIL_PAYERS}
-# Replace work-claude, the UTC month, and the monthly fee in US dollars.
-${TRAIL_PAYER_TOTAL} --month 2026-11 --fee 200`;
+export const TRAIL_PAYER_LOOKUP = `${TRAIL_CHECK}
+${TRAIL_PAYERS}`;
+// claim[trail.commands]
+export const TRAIL_PAYER_STEP = "Find your subscription in `meters`. Replace `work-claude` with its `account` value. If the list is empty or the ID is missing, continue only if you can verify the payer another way.";
+// claim[trail.commands]
+export const TRAIL_FORECAST_EXAMPLE = "vapor trail forecast --account work-claude --fuel 150";
+// claim[trail.commands]
+export const TRAIL_FEE_EXAMPLE = `${TRAIL_PAYER_TOTAL} --month 2026-11 --fee 200`;
