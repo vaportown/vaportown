@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.14.41 app and its Browser 0.9.2 helper both require macOS 14. The app includes arm64 and x86_64 slices. The helper has only arm64. The Mac and Browser guides specify Apple silicon. The Mac guide distinguishes the macOS 15 requirement for Rex.",
-    "fingerprint": "39c6de35c495e605419df281ff3c01f2fb679ae2c84765ae78220d41ac59735e"
+    "evidence": "The 0.14.42 Mac bundle and its Browser 0.9.2 helper both specify macOS 14. Only the app includes an Intel slice. The helper and both guides support the Apple silicon recommendation. The download page reserves macOS 15 for opening a Rex pane.",
+    "fingerprint": "cc4525c8042d24812e559374aa87b8c61e9cd41400c62af596b4a1175eca4782"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The setup version changed to Mac 0.14.41. CLI 0.7.34 retains its approval options. In approvals.rs the three native defaults respect explicit client settings and Review leaves the choice to the person. In command.rs, --no-auto-approve sets approvals to Off. The queued output and changed prompt tests passed.",
-    "fingerprint": "30c31134c8cfd379df55704e0a1a4844c1e82ecb5bb763af4d8b41922b2c3e35"
+    "evidence": "The 0.7.34 approvals.rs and command.rs paths preserve explicit client settings, recommend in review mode, and disable recommendations with --no-auto-approve. The release tests cover changed menus, queued output, and switching approvals off during a review. The Mac setup command selects that CLI.",
+    "fingerprint": "22e1ef544e0383d6ada8dc6b76876bbee711ee001d4b36d8e88053a8b11833c8"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.34 CLI reported its version and advertised claude, codex, agy, tui, and doctor. Its parser accepts doctor --json. The Mac 0.14.41 setup command and standalone guide both select CLI 0.7.34.",
-    "fingerprint": "ddacac64fc1a317ef5a9a1f5df0024339702db4c314a59ea8dc2258f5989eaf2"
+    "evidence": "Vapor 0.7.34 command.rs accepts claude, codex, agy, tui, --version, and doctor --json. The standalone command and the 0.14.42 Mac installer agree on the default CLI version.",
+    "fingerprint": "32c3cf48659346c1652b2f9615ad1d74570b834403fd40a447354bc0dadb9a77"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac 0.14.41 setup command sets PATH before the daemon check. Of 15 shell fixtures, the fresh host ran daemon install. Matching and newer pairs went to status. A failed status prevented import. The Linux foreground and service commands are unchanged.",
-    "fingerprint": "9f17cddf70edf032c1d5ccd342f73218b0d071df99e183863b1b330a22b6fb20"
+    "evidence": "In the 0.14.42 Mac shell fixtures, a fresh host ran daemon install. Matching and newer pairs went directly to daemon status. The copied block sets PATH first and stops before import on a failed status. The Linux service and foreground examples retain the 0.7.34 commands.",
+    "fingerprint": "22c1abb71561ec6624a326b92a02f4adfca3e756c80995bd4f6376188ec9dcff"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.41 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
-    "fingerprint": "533bd71abc64dd4cfc7a3b28a87ea8de95fb67b1d2a0d6fbe7c8eea90441b2c1"
+    "evidence": "The 0.7.34 terminal reads Forum through key 3. The Mac 0.14.42 and iOS 0.14.42 build 85 reply actions target Forum threads and questions on the selected host. The download page names a Forum question. The host rules for expiry and overlapping paths match 0.7.34.",
+    "fingerprint": "3f98d0f30ad4c477479221d0a509d4bb866fb0ae81f1bc4f0a66bf7036ab21a9"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.34 parser keeps harness import separate from add with an ID, provider, and label. The Mac 0.14.41 setup command ran import only after daemon status succeeded. A failed import prevented harness status. The timed hold test preserved the prior readiness after restart.",
-    "fingerprint": "86f2840ce3b830b326e5e762b18edf6e53f8d3956f33eb49f45468e37b8d44e1"
+    "evidence": "The 0.7.34 parser accepts harness and pool. Add requires an ID, provider, and label. The 0.14.42 Mac setup block runs harness import after daemon status succeeds. In the failed import fixture, harness status did not run.",
+    "fingerprint": "5b383add5b0fca559472771f4bc408cd29abbae10d45f0e77fcd6df6e33ba2d6"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -494,8 +494,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The manual TestFlight workflow uploads a build for internal testers. The site generates an eight-character device code and redeems it after approval. IOSPoolStore and the Cloud Relay subscription checks require Pro for relay access. Sending also requires an online host. TestFlight access grants neither pairing nor Pro.",
-    "fingerprint": "25dbfa5832efd9e98ea43bd88121c438acc847cbc0ab42a3937c865f4a18e4a5"
+    "evidence": "The download page at 320 and 1440 pixels and its Markdown specify a Forum question, test build access, Pro, and a connected paired host. TestFlight processed iOS 0.14.42 build 85 for the internal group. Device approval and the Cloud Relay subscription check remain separate.",
+    "fingerprint": "99b4dfae7f21d38d98f884f66cf434a93da28a51b77c7ee75f753154c838e75f"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -506,8 +506,8 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The iOS 0.14.40 controls match the Mission and Cloud Relay guides in HTML, Markdown, and llms-full.txt. Draft Mission brief needs an online Mac and a typed prompt without attachments or phone context. Back restores the prompt. The lost reply test opens Check Sessions without a second dispatch. The separate Share and send confirmation precedes the retry guidance.",
-    "fingerprint": "aa657c4dddfea0c2fbe9765420c1fb02e38789d6a115aa19606fe0f7420e50fb"
+    "evidence": "A Debug simulator replay restored the warning after a force quit. The recovery code matches iOS 0.14.42 build 85. Check Sessions opened the list without a repeat launch. HTML, Markdown, and llms-full.txt place recovery after attachment confirmation and warn about a second session. At 320 and 1440 pixels, the recovery and Mission draft instructions fit with JavaScript on and off.",
+    "fingerprint": "ae72f1550c11f4362585322db045afaa5ffd1523b0d840b8a4f81eece3875e63"
   },
   "ios.file-access": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Browser guide, Markdown, and combined reference name the 0.9.2 helper in Vapor for Mac 0.14.41. The signed ZIP contains build 20. Command-Shift-B opens the same helper as the View menu.",
-    "fingerprint": "408c9e0fd20209468ef333d4f0967a15f1f1a2a629b6fec874504616563562f7"
+    "evidence": "The Browser guide, Markdown, and combined reference identify Browser 0.9.2 in Vapor for Mac 0.14.42. The signed archive includes that helper at build 20. Command-Shift-B and the View menu use the same action.",
+    "fingerprint": "d7a1b2780e9cbd4517ff3456eedd449eecd80a19b5dd222e57aa0601f3ff740d"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "GET and HEAD for the Mac download point to the verified 0.14.41 disk image. Read the installer links to the script at that tag. All eight setup blocks agree across HTML, Markdown, and llms-full.txt. Transfer, checksum, and replacement failures stopped setup. The command leaves opening the app in Finder to the person.",
-    "fingerprint": "3ec1dd3353b19a635781e85520b90e3dd2b762d4f9cdfd213820dfd76e9cfb6a"
+    "evidence": "Local GET and HEAD requests redirected to the verified 0.14.42 disk image. All eight setup blocks match in HTML, Markdown, and llms-full.txt. The installer link uses the same tag. At 320 and 1440 pixels, Retry copy reproduced the exact command. A failed transfer stopped installation and a failed service check stopped import. The instructions leave opening the app to Finder.",
+    "fingerprint": "2f8046ca251643791eae42d0fd5819b17079b1c5d5c852665cfba22e8bc3b225"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -992,8 +992,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Download identifies macOS 15 for local Rex dispatch from the menu bar. The separate app requirements and direct terminal path remain visible. Checked the Mission instructions and the 0.7.29 dispatch cases for an available slot, a finished pane, a smaller cap, and a fifth launch.",
-    "fingerprint": "f2ef9205d517e5436aae72c086d8a17c162e2cb4ed10a1e31ff126889f659dcf"
+    "evidence": "The Mac guide separates checking session progress on macOS 14 from a menu bar launch with Rex on macOS 15. This matches the 0.14.42 README across HTML, Markdown, and llms-full.txt. The 0.7.34 placement cases retain four panes per tab by default.",
+    "fingerprint": "e10c8033bafabd3763a50434477ebb5d6436ee2bf909aa3afdea5c6b722c2c95"
   },
   "rex.rules": {
     "assessment": "supported",

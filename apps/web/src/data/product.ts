@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.41";
+export const MAC_VERSION = "0.14.42";
 
 // Wait for curl's exit status before handing any bytes to the interpreter.
 // The subshell keeps the script out of the caller's environment.
@@ -164,7 +164,7 @@ export const DOWNLOAD = {
   // claim[cli.platforms]
   windows: `Vapor ${CLI_VERSION} has no native Windows installer. From Windows, connect over SSH to an Apple silicon Mac or a Linux host and run the CLI commands there.`,
   // claim[ios.access]
-  phone: "To answer a question from an iPhone, you need access to the iOS test build and Vapor Pro. The session runs on the paired host. Leave it awake and connected.",
+  phone: "To answer a Forum question from an iPhone, you need access to the iOS test build and Vapor Pro. Leave the paired host awake and connected.",
   // claim[cli.doctor]
   doctor: "Read the service status and harness counts in the report. The command can exit successfully when a service is offline.",
   // claim[mac.browser]
