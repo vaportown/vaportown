@@ -5,18 +5,41 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { it } from "node:test";
 import fc from "fast-check";
+import { d1Spaces } from "@vaportown/adapters";
 import {
   parseSpaceCommand, SPACE_LIMITS, spaceId, spaceRecipient, validSpaceFields,
   type SpaceAuthority, type SpaceCommand, type SpaceReceipt,
 } from "@vaportown/contracts";
 import { spaceRefusal } from "@vaportown/domain";
-import { sample, spaceFixture, value } from "../support/spaces.ts";
+import { personId, sample, spaceFixture, value } from "../support/spaces.ts";
 
 const id = "12bd12b1-d323-4264-b864-833433a18084";
 const command = {
   code: "vps_" + "a".repeat(32), requestId: id, generation: id, spaceId: id, audience: 2,
   reviewedAtMs: 123, action: "add", fields: sample,
 } satisfies SpaceCommand;
+
+// spec[verify shared-space.access]
+it("requires the member's live device, matching token, and fresh last use for every read", async t => {
+  const f = await spaceFixture();
+  t.after(() => f.db.close());
+  const spaceId = await f.create();
+  const detail = await f.detail("a", spaceId);
+  await fc.assert(fc.asyncProperty(
+    fc.constantFrom("a", "b"), fc.constantFrom("a", "b"), fc.boolean(),
+    fc.integer({ min: -1, max: 1 }), async (id, token, revoked, age) => {
+      f.db.prepare("UPDATE devices SET revoked_at_ms = ? WHERE id = ?").run(revoked ? f.clock.now : null, id);
+      const store = d1Spaces(f.d1, {
+        id: personId("a"), code: f.codes.a!,
+        device: { id, tokenHash: f.devices[token]!.tokenHash, seenAfterMs: f.clock.now + age },
+      }, f.clock.now);
+      const allowed = id === "a" && token === "a" && !revoked && age < 0;
+      assert.equal(Boolean(await store.index()), allowed);
+      assert.equal(Boolean(await store.detail(spaceId)), allowed);
+      assert.equal(await store.canReturn(detail), allowed);
+    },
+  ), { seed: 2911, numRuns: 80 });
+});
 
 // spec[verify shared-space.access]
 it("changing an actor, admission, audience, expiry, or permission cannot extend a post review", () => {

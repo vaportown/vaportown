@@ -78,11 +78,12 @@ export function buildDeployWranglerConfig(baseConfig, env, sourceSha) {
     ];
   }
 
-  // Passkey route limit per client IP. Production has its own namespace so dev
-  // traffic never shares its counters.
+  // Keep the production passkey and native space counters separate from development.
   config.ratelimits = [
-    ...(Array.isArray(config.ratelimits) ? config.ratelimits.filter((binding) => binding.name !== 'PASSKEY_RATE_LIMITER') : []),
+    ...(Array.isArray(config.ratelimits) ? config.ratelimits.filter((binding) =>
+      binding.name !== 'PASSKEY_RATE_LIMITER' && binding.name !== 'SPACES_RATE_LIMITER') : []),
     { name: 'PASSKEY_RATE_LIMITER', namespace_id: '2001', simple: { limit: 30, period: 60 } },
+    { name: 'SPACES_RATE_LIMITER', namespace_id: '2002', simple: { limit: 180, period: 60 } },
   ];
 
   if (!config.durable_objects) {

@@ -47,8 +47,8 @@ it("rechecks permission and preview time after the final request byte arrives", 
       },
     }, { highWaterMark: 0 });
     const init = { headers: { "content-type": "application/json" }, method: "POST", body: stream, duplex: "half" };
-    return handleSpaces(new Request("https://spaces.test/api/spaces", init),
-      f.d1, personId("a"), async () => signedIn ? f.clock.now : null);
+    return handleSpaces(new Request("https://spaces.test/api/native/spaces", init),
+      f.d1, f.devices.a!, async () => signedIn ? f.clock.now : null);
   }
   assert.equal((await postDuring(() => { f.clock.now += limits.reviewMs; })).status, 409);
   assert.equal((await postDuring(() => { signedIn = false; })).status, 401);

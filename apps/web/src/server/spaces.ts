@@ -2,10 +2,15 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { d1Spaces } from "@vaportown/adapters";
+import type { AuthStorePort, ClockPort } from "@vaportown/contracts";
 import { parseSpaceCommand, SPACE_LIMITS, spaceId, type AppRelease, type SpaceError, type SpaceReceipt } from "@vaportown/contracts";
 import type { D1DatabaseLike } from "@vaportown/db";
 import { spaceRefusal } from "@vaportown/domain";
 import { sha256Text, verifyAppRelease } from "../lib/portable-app";
+import type { WorkerEnv } from "../worker";
+import { normalizeReviewEmail } from "./app-review";
+import { DEVICE_TOKEN_IDLE_TTL_MS, type DeviceRecord } from "./billing-store";
+import { clientRateKey, createFixedWindowLimiter } from "./request-guards";
 
 const status = { invalid: 400, unavailable: 404, stale: 409, limit: 429, retry: 503 } as const;
 function response(data: object, code = 200) {
@@ -22,6 +27,56 @@ function response(data: object, code = 200) {
 
 function result(outcome: SpaceReceipt | SpaceError) {
   return typeof outcome === "string" ? response({ ok: false, error: outcome }, status[outcome]) : response(outcome);
+}
+
+export const spacesUnavailable = () => result("unavailable");
+const expired = () => response({ ok: false, error: "unavailable" }, 401);
+const traffic = createFixedWindowLimiter(180, 60_000);
+
+interface DeviceContext {
+  getBearerDevice(): Promise<DeviceRecord | null>;
+  authStore: AuthStorePort;
+  clock: ClockPort;
+}
+
+// spec[impl shared-space.access]
+// spec[impl shared-space.separate]
+export async function handleNativeSpaces(
+  request: Request, env: WorkerEnv, context: () => Promise<DeviceContext>,
+): Promise<Response> {
+  // Native fetch implementations can send Sec-Fetch-Mode by itself.
+  if ((request.method !== "GET" && request.method !== "POST")
+    || ["cookie", "origin", "sec-fetch-site", "sec-fetch-dest", "sec-fetch-user"]
+      .some(key => request.headers.has(key))) return spacesUnavailable();
+  if (!env.DB) return result("retry");
+  try {
+    const { getBearerDevice, clock, authStore } = await context();
+    const allowed = async (key: string) => {
+      if (env.SPACES_RATE_LIMITER) {
+        try {
+          return (await env.SPACES_RATE_LIMITER.limit({ key })).success;
+        } catch {
+          // Fall back to a bounded local counter. D1 also caps writes and invitations.
+        }
+      }
+      return traffic.allow(key, clock.nowMs());
+    };
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    if (!await allowed("spaces:ip:" + clientRateKey(ip))) return result("limit");
+    const device = await getBearerDevice();
+    if (!device) return expired();
+    if (!await allowed("spaces:member:" + device.accountId)) return result("limit");
+    const user = await authStore.getUserById(device.accountId);
+    if (!user || normalizeReviewEmail(user.email) === normalizeReviewEmail(env.APP_REVIEW_EMAIL ?? "")) return expired();
+
+    return await handleSpaces(request, env.DB, device, async () => {
+      // Repeat after upload, signature verification, and a version conflict.
+      const active = request.method === "GET" ? device : await getBearerDevice();
+      return active?.id === device.id && active.accountId === user.id ? clock.nowMs() : null;
+    });
+  } catch {
+    return result("retry");
+  }
 }
 
 async function readCommand(request: Request) {
@@ -54,22 +109,26 @@ async function readCommand(request: Request) {
 }
 
 // spec[impl shared-space.access]
-// The caller checks the session cookie, activation, origin, and request rate.
 // The contact code is a mailbox address. A person must share it to receive an
 // invitation. The API never looks up an address in the sign-in directory.
 export async function handleSpaces(
-  request: Request, db: D1DatabaseLike, accountId: string, authorizedTime: () => Promise<number | null>,
+  request: Request, db: D1DatabaseLike, device: Pick<DeviceRecord, "accountId" | "id" | "tokenHash">,
+  authorizedTime: () => Promise<number | null>,
 ): Promise<Response> {
   try {
+    const { accountId } = device;
     if (new URL(request.url).search || !accountId) return result("invalid");
     const code = "vps_" + (await sha256Text("vapor-space-recipient-v1\n" + accountId)).slice(0, 32);
-    const expired = () => response({ ok: false, error: "unavailable" }, 401);
+    const storeAt = (nowMs: number) => d1Spaces(db, {
+      id: accountId, code,
+      device: { id: device.id, tokenHash: device.tokenHash, seenAfterMs: nowMs - DEVICE_TOKEN_IDLE_TTL_MS },
+    }, nowMs);
     const target = request.headers.get("x-vapor-space");
     const reader = request.headers.get("x-vapor-space-reader");
     if (request.method === "GET") {
       const nowMs = await authorizedTime();
       if (nowMs === null || !Number.isSafeInteger(nowMs) || nowMs <= 0) return expired();
-      const store = d1Spaces(db, { id: accountId, code }, nowMs);
+      const store = storeAt(nowMs);
       if (target === null && reader === null) {
         const index = await store.index();
         return index ? response(index) : result("unavailable");
@@ -99,10 +158,10 @@ export async function handleSpaces(
     // A concurrent unrelated item edit can change the store version while
     // preserving the reviewed audience and contribution. Recheck every rule.
     for (let i = 0; i < 3; i++) {
-      // Read the clock and session after the body and any signature verification.
+      // Check authorization at the time of the write.
       const nowMs = await authorizedTime();
       if (nowMs === null || !Number.isSafeInteger(nowMs) || nowMs <= 0) return expired();
-      const store = d1Spaces(db, { id: accountId, code }, nowMs);
+      const store = storeAt(nowMs);
       const prior = await store.receipt(command, digest);
       if (prior) return result(prior);
       const authority = await store.authority(command, release);

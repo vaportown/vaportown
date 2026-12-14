@@ -8,6 +8,7 @@ import {
   allowPasskeyRequest,
   allowReviewCodeRequest,
   checkSameOriginJson,
+  isLoopbackOrigin,
   requiresSameOriginJson,
   type RateLimitBinding,
 } from "./server/request-guards";
@@ -124,6 +125,7 @@ import {
   verifyAppReviewCode,
 } from "./server/app-review";
 import { handleAgentsBadgeRequest } from "./server/agents-badge";
+import { handleNativeSpaces, spacesUnavailable } from "./server/spaces";
 import { handleTrailBadgeRequest } from "./server/trail-badge";
 import { handleWeatherRequest, type WeatherCacheLike } from "./server/weather";
 import { serveByteRangeAsset } from "./server/byte-range";
@@ -143,6 +145,7 @@ export interface AssetsBinding {
 export interface WorkerEnv extends TelemetryRoutesEnv, EnterpriseEnv {
   /** Optional Workers rate limiting binding for the passkey routes (per client IP). */
   readonly PASSKEY_RATE_LIMITER?: RateLimitBinding;
+  readonly SPACES_RATE_LIMITER?: RateLimitBinding;
   readonly ASSETS?: AssetsBinding;
   readonly USER_BLOBS?: R2BucketLike;
   readonly USER_POOL_DO?: DurableObjectNamespaceLike;
@@ -601,6 +604,16 @@ interface AuthenticatedActor {
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx?: WaitUntilContext): Promise<Response> {
     const url = new URL(request.url);
+    // spec[impl shared-space.separate]
+    // Never redirect a native request carrying a device token or space address.
+    const nativeSpaces = url.pathname === "/api/native/spaces";
+    if (nativeSpaces) {
+      const live = env.AUTH_MODE === "live" || env.AUTH_MODE === "production";
+      if (url.origin !== env.APP_ORIGIN?.trim().replace(/\/+$/, "") || isMirrorHost(url.hostname)
+        || url.hostname.startsWith("www.") || (live ? url.protocol !== "https:" : !isLoopbackOrigin(url.origin))) {
+        return spacesUnavailable();
+      }
+    }
     if (
       url.hostname === "www.vapor.town" ||
       (url.hostname === "vapor.town" && url.protocol === "http:")
@@ -1217,6 +1230,8 @@ export default {
         unauthorized,
       };
     };
+
+    if (nativeSpaces) return handleNativeSpaces(request, env, createApiContext);
 
     const emit = (
       event: Parameters<typeof captureServerEvent>[2],

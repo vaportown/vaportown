@@ -2,36 +2,34 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { it } from "node:test";
 import type { SpaceDetail, SpaceReceipt, SpacesIndex } from "@vaportown/contracts";
-import type { D1DatabaseLike } from "@vaportown/db";
-import { handleSpaces } from "../../apps/web/src/server/spaces.ts";
+import { sha256Text } from "../../apps/web/src/lib/portable-app.ts";
+import { startRelayFixture } from "../fixtures/relay-runtime.ts";
 import { migration, release, sample, value } from "../support/spaces.ts";
-
-const require = createRequire(import.meta.url);
-const wrangler = createRequire(require.resolve("wrangler/package.json"));
-const { Miniflare, convertV4MiniflareOptions } = wrangler("miniflare");
 
 // spec[verify shared-space.separate]
 // Exercise D1's batch metadata, JSON projection, and foreign key triggers
 // in workerd as well as the injected SQLite failures in the other tests.
 it("preserves another person's work in D1 until the final member leaves", async t => {
-  const mf = new Miniflare(convertV4MiniflareOptions({
-    modules: true, script: "export default { fetch() { return new Response(null, { status: 404 }) } }",
-    host: "127.0.0.1", port: 0, d1Databases: ["DB"], compatibilityDate: "2026-04-01",
-  }));
+  const { mf, db } = await startRelayFixture();
   t.after(() => mf.dispose());
-  const db: D1DatabaseLike = await mf.getD1Database("DB");
-  for (const source of [readFileSync("packages/db/migrations/0001_init_auth.sql", "utf8"), migration, migration]) {
+  for (const source of [migration, migration]) {
     // Preserve the complete trigger body as one prepared statement.
     const sql = source.replace(/^\s*--.*$/gm, "").split(/;(?=\s*(?:CREATE|$))/).map(s => s.trim()).filter(Boolean);
     await db.batch(sql.map(statement => db.prepare(statement)));
   }
   await db.prepare("INSERT INTO users VALUES ('a','a@example.test',1,1),('b','b@example.test',1,1)").run();
-  const call = (actor: string, init: RequestInit = {}) =>
-    handleSpaces(new Request("https://vapor.town/api/spaces", init), db, actor, async () => 1_765_000_000_000);
+  const tokens: Record<string, string> = { a: crypto.randomUUID(), b: crypto.randomUUID() };
+  for (const [person, token] of Object.entries(tokens)) {
+    await db.prepare(`INSERT INTO devices(id, account_id, name, kind, token_hash, last_seen_at_ms, created_at_ms)
+      VALUES (?, ?, 'Phone', 'ios', ?, ?, 1)`).bind(person, person, await sha256Text(token), Date.now()).run();
+  }
+  const call = (actor: string, init: RequestInit = {}) => {
+    const headers = new Headers(init.headers);
+    headers.set("Authorization", "Bearer " + tokens[actor]);
+    return mf.dispatchFetch("https://vapor.town/api/native/spaces", { ...init, headers });
+  };
   const a = await value<SpacesIndex>(call("a")), b = await value<SpacesIndex>(call("b"));
   const write = (actor: string, fields: object, requestId = crypto.randomUUID()) => value<SpaceReceipt>(call(actor, {
     method: "POST", headers: { "Content-Type": "application/json" },

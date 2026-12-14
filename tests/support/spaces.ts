@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import type { SpaceDetail, SpaceReceipt, SpacesIndex } from "@vaportown/contracts";
 import type { D1DatabaseLike } from "@vaportown/db";
 import { handleSpaces } from "../../apps/web/src/server/spaces.ts";
+import { sha256Text } from "../../apps/web/src/lib/portable-app.ts";
 import { createSqliteD1Shim } from "./relay-runtime.ts";
 
 export const migration = readFileSync("packages/db/migrations/0008_shared_spaces.sql", "utf8");
@@ -26,12 +27,18 @@ export async function spaceFixture() {
   db.exec(migration);
   const clock = { now: 1_765_000_000_000 };
   const codes: Record<string, string> = {};
+  const devices: Record<string, { id: string; accountId: string; tokenHash: string; token: string }> = {};
   function call(person: string, init: RequestInit, store: D1DatabaseLike = d1) {
-    return handleSpaces(new Request("https://vapor.town/api/spaces", init), store, personId(person), async () => clock.now);
+    return handleSpaces(new Request("https://vapor.town/api/native/spaces", init), store, devices[person]!, async () => clock.now);
   }
   const index = (p: string) => value<SpacesIndex>(call(p, {}));
   async function signIn(p: string) {
     db.prepare("INSERT INTO users VALUES (?,?,1,1)").run(personId(p), p + "@example.test");
+    const kind = p === "b" ? "android" : p === "c" ? "ios" : "desktop";
+    const token = crypto.randomUUID(), tokenHash = await sha256Text(token);
+    devices[p] = { id: p, accountId: personId(p), tokenHash, token };
+    db.prepare(`INSERT INTO devices(id, account_id, name, kind, token_hash, last_seen_at_ms, created_at_ms)
+      VALUES (?, ?, ?, ?, ?, ?, ?)`).run(p, personId(p), kind, kind, tokenHash, clock.now, clock.now);
     codes[p] = (await index(p)).code;
   }
   for (const p of ["a", "b", "c"]) await signIn(p);
@@ -70,5 +77,5 @@ export async function spaceFixture() {
   function erase(person: string) {
     db.prepare("DELETE FROM users WHERE id = ?").run(personId(person));
   }
-  return { db, d1, clock, codes, call, read, detail, index, command, send, change, write, create, invite, join, signIn, erase };
+  return { db, d1, clock, codes, devices, call, read, detail, index, command, send, change, write, create, invite, join, signIn, erase };
 }

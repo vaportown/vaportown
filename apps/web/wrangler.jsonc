@@ -96,6 +96,11 @@
       "name": "PASSKEY_RATE_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 30, "period": 60 }
+    },
+    {
+      "name": "SPACES_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 180, "period": 60 }
     }
   ],
   "durable_objects": {
