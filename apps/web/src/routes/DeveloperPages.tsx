@@ -170,7 +170,7 @@ export function CumulusPage() {
                 <CodeBlock title={step.filename} code={step.code} lang={step.language} />
                 {"output" in step && <CodeBlock title={"outputTitle" in step ? step.outputTitle : "Review this claim"} code={step.output} lang="text" />}
                 {"files" in step && (
-                  <details className="dev-files">
+                  <details className="dev-files" data-example={step.filename}>
                     <summary>{step.more}</summary>
                     {step.files.map(file => (
                       <CodeBlock key={file.filename} title={file.filename} code={file.code} lang={file.language} />
@@ -192,12 +192,12 @@ export function CumulusPage() {
             <div>
               <CodeBlock title="From the vendor-notice folder" code={NOTICE_COMMAND} lang="bash" />
               <CodeBlock title="One direct citation and one dependency" code={NOTICE_OUTPUT} copyable={false} />
-              <details className="dev-files">
+              <details className="dev-files" data-example="vendor-plan">
                 <summary>{NOTICE_PLAN_TITLE}</summary>
                 <p className="section-lead">{NOTICE_PLAN}</p>
                 <CodeBlock title="With only cumulus.json" code={NOTICE_PLAN_COMMAND} lang="bash" />
               </details>
-              <details className="dev-files">
+              <details className="dev-files" data-example="vendor-claims">
                 <summary>See how the claims connect</summary>
                 <CodeBlock title="cumulus.json" code={NOTICE_FILES["cumulus.json"]} lang="json" />
               </details>
@@ -206,6 +206,8 @@ export function CumulusPage() {
           <div className="cta-row">
             <a className="btn" href={REPOS.cumulus + "#readme"}>Read the guide</a>
             <a className="sl-link" href="/blog/documentation-drift">Review a sample release</a>
+            {/* watch[tools.spec.title] */}
+            <a className="sl-link" href="/vapor-spec">Trace a requirement to its test</a>
             <a className="sl-link" href="/developers">All developer tools</a>
           </div>
         </div>

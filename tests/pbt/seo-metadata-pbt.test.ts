@@ -230,6 +230,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/app",
       "/browser",
       "/cumulus",
+      "/vapor-spec",
       "/developers",
       "/vlint",
       "/compare",
@@ -1129,6 +1130,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     );
 
     const { BROWSER_COMMANDS } = await import("../../apps/web/src/data/product.ts");
+    const { SPEC_TITLE } = await import("../../apps/web/src/data/vapor-spec.ts");
     const { CUMULUS_TITLE, TOOLS_TITLE } = await import("../../apps/web/src/data/developer-tools.ts");
     const expectations: ReadonlyArray<{
       readonly route: string;
@@ -1159,7 +1161,14 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/developers",
         heading: TOOLS_TITLE,
-        mustInclude: ['href="/vlint"', 'href="/cumulus"', REPOS.spec, "cumulus spec show trail.identity.one-per-session"],
+        mustInclude: ['href="/vlint"', 'href="/cumulus"', 'href="/vapor-spec"', REPOS.spec, "cumulus spec show session.title.generated"],
+      },
+      {
+        route: "/vapor-spec",
+        heading: SPEC_TITLE,
+        mustInclude: ['href="/vapor-spec.md"', 'href="/blog/spec-driven-development-tools"', REPOS.spec,
+          "cumulus spec show session.title.generated", "session.title.generated+2", "cumulus spec check --summary",
+          "citation.md:1", "digest.rs:230", "cargo test --locked -p vapor-providers"],
       },
       {
         route: "/cumulus",
@@ -1217,7 +1226,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
             ? path.join(DIST_CLIENT_DIR, "index.html")
             : path.join(DIST_CLIENT_DIR, spec.route.slice(1), "index.html");
         const builtHtml = readFileSync(htmlPath, "utf8");
-        if (spec.route === "/developers" || spec.route === "/cumulus") {
+        if (["/developers", "/cumulus", "/vapor-spec"].includes(spec.route)) {
           const style = 'href="/styles/developer-tools.css"';
           assert.equal(builtHtml.split(style).length, 2, "Load the developer stylesheet once");
           assert.ok(builtHtml.split("</head>")[0]!.includes(style), "Keep the grid when React replaces the reading view");

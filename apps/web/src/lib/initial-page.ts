@@ -41,10 +41,22 @@ export function showPage() {
   const { current, next } = pending;
   pending = undefined;
   const focused = document.activeElement;
+  // A reader can open a code example while the route is loading. Only the
+  // matching example opts in, and either state can override its default.
+  const controls = new Map<Element, HTMLElement>();
+  for (const prior of current.querySelectorAll<HTMLDetailsElement>("details[data-example]")) {
+    const key = CSS.escape(prior.dataset.example!);
+    const detail = next.querySelector<HTMLDetailsElement>(`details[data-example="${key}"]`);
+    if (!detail) continue;
+    detail.open = prior.open;
+    const before = prior.querySelector("summary");
+    const after = detail.querySelector("summary");
+    if (before && after) controls.set(before, after);
+  }
   current.replaceWith(next);
   if (location.hash) measureSiteHeader();
   const restore = current.contains(focused) && (focused instanceof HTMLElement || focused instanceof SVGElement);
-  const target = (el: HTMLElement | SVGElement) => next.contains(el) ? el : replacement(current, next, el);
+  const target = (el: HTMLElement | SVGElement) => next.contains(el) ? el : controls.get(el) ?? replacement(current, next, el);
   // Workflow controls move into the outlet during layout. A modal can
   // open before that move, or in the same commit while focus is on body.
   queueMicrotask(() => {

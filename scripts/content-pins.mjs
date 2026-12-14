@@ -31,7 +31,7 @@ export function musicTag(url) {
 // Local queries and CI use the same release commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "f9291e118cacf213839c35a2607faf4ea7363679" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "615b41077d136e20419824d8a9a1d36d76bea143" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
@@ -45,7 +45,7 @@ export const pins = {
   },
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "fe7540e00e3a2bec288d6ad61c785813c08812c6" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "a4945c8ae5726690ea6cfe529e31756d94e76bbf" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "2e781f6a5cba6084c4233fd5540086729d42c79e" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
@@ -68,6 +68,7 @@ const git = (cwd, ...args) => run("git", ["-c", "http.followRedirects=false", ..
 
 export function literalSourcePath(file) {
   return typeof file === "string" && (/^\w[\w.-]*(?:\/\w[\w.-]*)*$/.test(file)
+    || file === ".spec/index.json" || file === ".spec/lock.json"
     || /^\.github\/workflows\/\w[\w.-]*\.ya?ml$/.test(file));
 }
 

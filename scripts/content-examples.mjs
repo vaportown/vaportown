@@ -15,7 +15,7 @@ import { parse } from "parse5";
 import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
-import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, LOCAL_BIN_PATH, PINNED_CLI_INSTALL, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../apps/web/src/data/product.ts";
+import { CLI_VERSION, CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, LOCAL_BIN_PATH, PINNED_CLI_INSTALL, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../apps/web/src/data/product.ts";
 
 // Check the entire example before indexing commands separately. A sequence of
 // line matches alone cannot catch an install step moving below its first use.
@@ -263,12 +263,12 @@ export function verifyHandoffPassage(document, line, text) {
     document + ":" + line + ": cli.handoff needs a conditional message count, provider-specific staging, and a readiness check");
 }
 
-function samples(html, select = node => ["pre", "samp"].includes(node.tagName)) {
+function samples(html, select = node => ["pre", "samp"].includes(node.tagName), project = (_, text) => text) {
   const results = [];
   function content(node) {
     if (["script", "style", "svg", "template"].includes(node.tagName)) return "";
     const value = node.value ?? node.childNodes?.map(content).join("") ?? "";
-    if (select(node, value)) results.push(value);
+    if (select(node, value)) results.push(project(node, value));
     return value;
   }
   content(parse(html));
@@ -287,7 +287,7 @@ function exampleCommand(cwd, command, args, input) {
   });
 }
 
-export function withExampleRepository({ registry, readme, guide, platforms }, replay) {
+export function withExampleRepository({ registry, readme, guide, platforms, cases }, replay) {
   const dir = mkdtempSync(join(tmpdir(), "cumulus-site-"));
   try {
     const git = (...args) => exampleCommand(dir, "git", args);
@@ -296,6 +296,7 @@ export function withExampleRepository({ registry, readme, guide, platforms }, re
     writeFileSync(join(dir, "README.md"), readme);
     writeFileSync(join(dir, "install.md"), guide);
     writeFileSync(join(dir, "platforms.json"), platforms);
+    if (cases) writeFileSync(join(dir, "cumulus.tests.json"), cases);
     git("add", ".");
     git("-c", "user.name=Example", "-c", "user.email=example@example.org", "commit", "-qm", "Sample release");
     git("update-ref", "refs/remotes/origin/main", "HEAD");
@@ -303,6 +304,40 @@ export function withExampleRepository({ registry, readme, guide, platforms }, re
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+const moveCommand = "cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion";
+const moveResult = "identical file outside the registry  install.txt  from install.md";
+
+function verifyMoveExample(files, run) {
+  const registry = files["cumulus.json"];
+  const cases = files["cumulus.tests.json"];
+  withExampleRepository({
+    registry, cases, guide: files["install.md"], readme: files["README.md"], platforms: files["platforms.json"],
+  }, dir => {
+    const put = (file, data) => writeFileSync(join(dir, file), JSON.stringify(data));
+    const coverage = () => run(dir, "coverage", "--since", "origin/main", "--fail-on-loss", "--fail-on-exclusion");
+    const test = () => run(dir, "test").trimEnd();
+    assert.match(coverage(), /^0 possible gaps/);
+    assert.equal(test(), "4 of 4 cases passed");
+    exampleCommand(dir, "git", ["mv", "install.md", "install.txt"]);
+    const moved = JSON.parse(registry);
+    moved.documents = ["README.md"];
+    put("cumulus.json", moved);
+    assert.equal(run(dir, "check", "--since", "origin/main", "--summary"), "");
+    assert.throws(coverage, error => error.status === 1 && error.stdout.split("\n")[0] === moveResult);
+    moved.documents.push("install.txt");
+    put("cumulus.json", moved);
+    assert.match(coverage(), /0 possible gaps in 2 documents/);
+    assert.throws(test, error => error.status === 2 && error.stderr.includes("limit-download: expected a registered document"));
+    const suite = JSON.parse(cases);
+    suite.cases["limit-download"].path = "install.txt";
+    put("cumulus.tests.json", suite);
+    assert.throws(test, error => error.status === 2 && error.stderr.includes("retitle-guide: expected a registered document"));
+    suite.cases["retitle-guide"].path = "install.txt";
+    put("cumulus.tests.json", suite);
+    assert.equal(test(), "4 of 4 cases passed");
+  });
 }
 
 const splitCommand = "cumulus coverage --against ../documentation-drift";
@@ -473,6 +508,7 @@ function verifyDriftExample(build, article, expected, run) {
     assert.throws(() => run(extracted, "test"), (e) => e.status === 2 && /cumulus\.json/.test(e.stderr));
     assert.equal(test(), pass);
     verifySplitExample(extracted, files, run);
+    verifyMoveExample(files, run);
     verifyReviewedDemo(dir, files, run);
     assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), files["platforms.json"]);
     assert.match(explain(), /README\.md:2[\s\S]*install\.md:4/);
@@ -510,9 +546,103 @@ function verifyDriftExample(build, article, expected, run) {
   }
 }
 
+// Repeated URLs can hide a broken action. Check each label with its own target.
+export function verifyCitationLinks(html, markdown, [spec, validator, test]) {
+  const trail = [["turns-and-summaries.md", spec], ["digest.rs:57", validator], ["digest.rs:230", test]];
+  const actions = [["Read the validator", validator], ["Read the test", test]];
+  const expected = [...trail, ...actions];
+  const evidence = ([label, href]) => expected.some(([text, url]) => label === text || href === url);
+  const anchors = samples(html, node => node.tagName === "a",
+    (node, text) => [text.trim(), node.attrs.find(attr => attr.name === "href")?.value]);
+  const links = [];
+  marked.walkTokens(marked.lexer(markdown), token => {
+    if (token.type === "link") links.push([token.text, token.href]);
+  });
+  assert.deepEqual(anchors.filter(evidence), expected, "Spec guide HTML links");
+  assert.deepEqual(links.filter(evidence), trail, "Spec guide Markdown links");
+}
+
+// Compare both reading formats with a disposable product pinned to the release.
+export function verifyCitationLabels(html, markdown) {
+  const headings = samples(html, node => node.tagName === "summary");
+  assert.deepEqual(headings, ["Cite version 1Exit 1", "Cite version 2Exit 0"]);
+  const labels = marked.lexer(markdown).filter(token =>
+    (token.type === "heading" && token.depth === 3) ||
+    (token.type === "paragraph" && token.text.startsWith("Output excerpt")));
+  assert.deepEqual(labels.map(token => token.text), [
+    "Cite version 1", "Output excerpt · exit 1",
+    "Cite version 2", "Output excerpt · exit 0",
+  ]);
+}
+
+// Only pass fixed arguments to Cumulus, including when the guide contains errors.
+export function verifySpecGuide(html, markdown, vapor, binary) {
+  verifyCitationLabels(html, markdown);
+  const id = "session.title.generated";
+  const current = id + "+2";
+  const check = "cumulus spec check --summary";
+  const lookup = "cumulus spec show " + id;
+  const marker = (key, role = "ref") => "spec[" + role + " " + key + "]";
+  const cite = key => "echo '" + marker(key) + "' > citation.md\n" + check;
+  const clone = [
+    "git clone --depth 1 --branch v" + CLI_VERSION + " \\",
+    "  https://github.com/vaportown/vapor.git",
+    "cd vapor",
+    lookup,
+  ].join("\n");
+  const test = [
+    "cargo test --locked -p vapor-providers --lib \\",
+    "  digest::tests::a_boundary_requires_both_chapter_pairs_in_the_single_turn_response \\",
+    "  -- --exact",
+  ].join("\n");
+  const commands = [clone, "git grep -nF '" + current + "' -- crates", cite(id), cite(current), test];
+  const md = marked.lexer(markdown).filter(token => token.type === "code");
+  assert.deepEqual(samples(html, node => node.tagName === "pre"), commands, "Spec guide commands changed");
+  assert.deepEqual(md.filter(token => token.lang === "bash").map(token => token.text), commands);
+  const excerpts = samples(html, node => node.tagName === "samp");
+  assert.equal(excerpts.length, 2);
+  assert.deepEqual(md.filter(token => token.lang === "text").map(token => token.text), excerpts);
+
+  const dir = mkdtempSync(join(tmpdir(), "vapor-spec-guide-"));
+  try {
+    const run = (...args) => exampleCommand(dir, binary, ["spec", ...args]).trimEnd();
+    const read = path => readFileSync(join(vapor, path), "utf8");
+    mkdirSync(join(dir, ".spec"));
+    for (const path of [".spec/index.json", ".spec/lock.json"]) writeFileSync(join(dir, path), read(path));
+    writeFileSync(join(dir, ".spec/repo.json"), JSON.stringify({ components: ["core"] }));
+    const rule = JSON.parse(read(".spec/index.json")).statements[id];
+    const spec = REPOS.spec + "/blob/" + JSON.parse(read(".spec/lock.json")).commit + "/" + rule.file + "#L" + rule.line;
+    const digest = "crates/vapor-providers/src/digest.rs";
+    const rust = read(digest).split("\n");
+    const links = [spec];
+    for (const [role, from, to] of [["impl", 57, 62], ["verify", 230, 266]]) {
+      assert.ok(rust[from - 1].includes(marker(current, role)));
+      links.push(REPOS.vapor + "/blob/v" + CLI_VERSION + "/" + digest + "#L" + from + "-L" + to);
+    }
+    verifyCitationLinks(html, markdown, links);
+    for (const page of [html, markdown]) assert.ok(page.includes(rule.text), "Missing rule: " + rule.text);
+    run("ledger", "--init");
+    const shown = run("show", id).split("\n");
+    assert.ok(shown[0].startsWith("spec[" + current + "]"));
+    assert.equal(shown[1], rule.text);
+    assert.equal(shown[2], "applies: core");
+    assert.equal(shown[3], "evidence: test");
+    const citation = join(dir, "citation.md");
+    writeFileSync(citation, marker(id) + "\n");
+    assert.throws(() => run("check", "--summary"), error =>
+      error.status === 1 && error.stdout.split("\n")[0] === excerpts[0] && error.stdout.includes(marker(current)));
+    writeFileSync(citation, marker(current) + "\n");
+    assert.equal(run("check", "--summary").split("\n").at(-1), excerpts[1]);
+    assert.equal(excerpts[1], "passed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+
 // Test the code a reader copies. Treat every block as data and invoke only
 // known arguments, even if a pull request changes the published commands.
-export function verifyExamples(build, source, binary = "cumulus") {
+export function verifyExamples(build, source, binary, vapor) {
   const run = (cwd, ...args) => exampleCommand(cwd, binary, args);
   const read = (path) => readFileSync(join(build, path), "utf8");
   const manifest = readFileSync(join(source, "Cargo.toml"), "utf8");
@@ -525,7 +655,8 @@ export function verifyExamples(build, source, binary = "cumulus") {
   const clone = "git clone --branch v" + CUMULUS_VERSION + " " + REPOS.cumulus + ".git";
   assert.ok(html.includes(CUMULUS_RELEASE) && markdown.includes(CUMULUS_RELEASE));
   const codeBlocks = (md) => marked.lexer(md).filter(token => token.type === "code").map(token => token.text);
-  const show = "cumulus spec show trail.identity.one-per-session";
+  verifySpecGuide(read("vapor-spec/index.html"), read("vapor-spec.md"), vapor, binary);
+  const show = "cumulus spec show session.title.generated";
   for (const codes of [samples(read("developers/index.html")), codeBlocks(read("developers.md"))]) {
     assert.ok(codes.includes(install) && codes.includes(show), "Missing Cumulus example on the developer tools page");
   }
@@ -561,6 +692,7 @@ export function verifyExamples(build, source, binary = "cumulus") {
     "cumulus check --require-reviews\ncumulus chunks cli.platforms",
     "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
     "cumulus affected --since origin/main --changes-only", "cumulus check --since origin/main --summary",
+    moveCommand, moveResult,
     row, clone + "\ncd cumulus\n./cumulus demo",
   ];
   // The hero orders the install and sample output differently in each edition.

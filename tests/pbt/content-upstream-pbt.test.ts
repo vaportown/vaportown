@@ -76,6 +76,15 @@ it("admits literal workflow files without opening up arbitrary hidden paths", ()
     for (const source of claim.sources ?? []) if (source.repository) assert.equal(literalSourcePath(source.path), true);
   }
   assert.equal(literalSourcePath(".github/workflows/release-build.yml"), true);
+  for (const name of [".spec/index.json", ".spec/lock.json"]) {
+    assert.equal(literalSourcePath(name), true);
+    for (const extra of ["x/", "../", "./", "//", "*", "?"]) {
+      assert.equal(literalSourcePath(extra + name), false);
+      assert.equal(literalSourcePath(name + extra), false);
+    }
+  }
+  assert.equal(literalSourcePath(".spec/repo.json"), false);
+  assert.equal(literalSourcePath(".spec/index.json\\n"), false);
   for (const path of [".github", ".git/config", ".github/other.yml", ".github/workflows/.git.yml",
     ".github/workflows/x.yml\n", ".github/workflows/a/b.yaml", ".github/workflows/x.txt",
     "x/.github/workflows/job.yml", ".github/workflows/job.yml/../a", null, ["README.md"]]) {

@@ -201,6 +201,14 @@ const CARDS = [
     footerRight: "Rust CLI · macOS and Linux",
   },
   {
+    file: "vapor-spec.png",
+    eyebrow: "vapor-spec · Requirements",
+    title: "Trace a requirement to its test",
+    subtitle: "Follow a rule for session titles into Rust. Catch a citation that points to the wrong revision.",
+    pathLabel: "vapor.town/vapor-spec",
+    footerRight: "Git and Cumulus",
+  },
+  {
     file: "vapor-developers.png",
     eyebrow: "Developer tools",
     title: "Choose a check for your pull request",

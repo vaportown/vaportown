@@ -12,6 +12,7 @@ import { comparisonTablesMarkdown } from "./compare-groups";
 import { FORUM_NAV_ITEMS } from "./forum-nav";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";
+import { specMarkdown } from "./vapor-spec";
 import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { formatModelsIndexMarkdown } from "./models";
@@ -97,6 +98,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
 
   return [
     { fileName: "developers.md", routePath: "/developers", content: header("/developers") + developerMarkdown(base) },
+    { fileName: "vapor-spec.md", routePath: "/vapor-spec", content: header("/vapor-spec") + specMarkdown(base) },
     { fileName: "cumulus.md", routePath: "/cumulus", content: header("/cumulus") + cumulusMarkdown(base) },
     ...SYSTEM_PATHS.map((path) => ({ fileName: path.slice(1) + ".md", routePath: path, content: systemMarkdown(path) })),
     {
@@ -135,7 +137,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- **[Vapor Trail](${base}/blog/measuring-ai-subscription-subsidies)** reads local session records. For new exchanges the default sync leaves out prompt text. [Check what the local database can contain](${base}/docs/coding-agent-pricing-and-quotas#trail-privacy). One fuel equals $0.01 in reference costs. Run \`vapor trail sync\` and \`vapor trail status\` to see how many calls Trail could price and how much fuel each model used. [Trail source](${REPOS.trail})`,
           `- **[Vapor Music](${base}/music)** plays a synthesizer score stored in a URL. Change a note and share the resulting link. [Music source](${REPOS.music})`,
           `- **[Forum](${base}/forum.md)** keeps an agent’s question, your reply, and the project decision in one thread.`,
-          `- **[Developer tools](${base}/developers)** connect a requirement to code with [vapor-spec](${REPOS.spec}) and flag documentation affected by a change with [Cumulus](${base}/cumulus).`,
+          // watch[tools.spec.title]
+          `- **[Developer tools](${base}/developers)** connect a requirement to code with [vapor-spec](${base}/vapor-spec) and flag documentation affected by a change with [Cumulus](${base}/cumulus).`,
           `- **[vlint](${base}/vlint)** measures a rendered page in Chromium. [Try a receipt that loses its cents](${base}/vlint/docs/quickstart) at 320px. [vlint source](${REPOS.vlint})`,
           "",
           "### Follow a review after the session ends",

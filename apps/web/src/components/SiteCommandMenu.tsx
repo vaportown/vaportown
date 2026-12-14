@@ -177,6 +177,14 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
       onSelect: () => go("/cumulus"),
     },
     {
+      id: "cmd-vapor-spec",
+      label: "vapor-spec (/vapor-spec)",
+      description: "Trace a requirement to its test and check a citation with Cumulus.",
+      group: "Pages",
+      keywords: ["requirements traceability", "vapor-spec", "specification", "coverage", "citation"],
+      onSelect: () => go("/vapor-spec"),
+    },
+    {
       id: "cmd-vlint",
       label: "vlint (/vlint)",
       description: "Find clipped text and covered controls. Try the sample receipt at two widths.",

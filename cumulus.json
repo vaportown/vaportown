@@ -284,7 +284,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"f9291e118cacf213839c35a2607faf4ea7363679\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"615b41077d136e20419824d8a9a1d36d76bea143\" },"
         }
       ],
       "targets": [
@@ -380,7 +380,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
             "end": "GIT_CONFIG_NOSYSTEM: \"1\", GIT_CONFIG_GLOBAL: devNull,"
           }
         },
@@ -394,7 +394,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "export function verifyExamples(build, source, binary = \"cumulus\") {",
+            "start": "export function verifyExamples(build, source, binary, vapor) {",
             "end": "const codeBlocks = (md) => marked.lexer(md).filter(token => token.type === \"code\").map(token => token.text);"
           }
         },
@@ -517,14 +517,14 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName)) {",
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
             "end": "git(\"update-ref\", \"refs/remotes/origin/main\", \"HEAD\");"
           }
         },
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "export function verifyExamples(build, source, binary = \"cumulus\") {",
+            "start": "export function verifyExamples(build, source, binary, vapor) {",
             "end": "const codeBlocks = (md) => marked.lexer(md).filter(token => token.type === \"code\").map(token => token.text);"
           }
         },
@@ -599,7 +599,6 @@
         "Review the proposed release in Git",
         "cumulus candidates",
         "Removing Linux from a sample release",
-        "Remove Linux from the list",
         "The CLI runs on macOS and Linux.",
         "Download the Linux build.",
         "The CLI ships for Linux.",
@@ -607,14 +606,15 @@
         "The JSON pointer selects the list of operating systems",
         "The summary counts passages",
         "\"os\": [\"macOS\", \"Linux\"]",
-        "button: \"Remove Linux\"",
-        "{ \"os\": ["
+        "{ \"os\": [",
+        "Remove Linux",
+        "> \"Linux\","
       ],
       "maxAgeDays": 180
     },
     "tools.spec": {
-      "statement": "Vapor links requirement IDs to code and tests. Cumulus can show the trail rule and the components it covers from a Vapor checkout.",
-      "review": "Run cumulus spec show trail.identity.one-per-session in a product checkout and compare the rule, status, components, and source line with its pinned specification. Cite an unknown ID and a mismatched version in a disposable checkout. Verify that the checker rejects both.",
+      "statement": "Vapor links requirement IDs to code and tests. Cumulus reads the rule, revision, and evidence from the spec in a product checkout.",
+      "review": "Run the title and trail lookups in a Vapor checkout. Compare the results with its pinned definition. Open the guide from the developer hub and check the destination in its Markdown copy. Cite an unknown ID in a disposable product and verify the failure. Compare the two checks with a matching pin and with a changed index and local digest. Confirm the rollup selects only critical web requirements.",
       "sources": [
         {
           "repository": "spec",
@@ -673,13 +673,46 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "const show = \"cumulus spec show trail.identity.one-per-session\";",
+            "start": "const show = \"cumulus spec show session.title.generated\";",
             "end": "\"applies: trail, core\","
           }
         },
         {
           "path": "AGENTS.md",
           "line": "Use `cumulus spec show trail.identity.one-per-session` to read the rule that links a session to a trail."
+        },
+        {
+          "path": "AGENTS.md",
+          "line": "With Cumulus 0.13 or later, run `cumulus spec check --verify-pin ../vapor-spec` to check the locked commit offline. Compare this site with the latest local rules using `cumulus spec rollup --spec-root ../vapor-spec --critical --component web --json .`. For a missing test link, compare the two versions of the rule and run the test before marking it. Add the statement and the assertion to the claim's sources when a page depends on that behavior. Test edits to each source and a nearby control."
+        },
+        {
+          "path": "AGENTS.md",
+          "line": "VAPOR_SPEC_DIR=../vapor-spec sh ../vapor-spec/tool/ci-check.sh origin/main"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": "uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08"
+        },
+        {
+          "path": "src/spec_cli.rs",
+          "repository": "cumulus",
+          "line": "check_product_with_pin(&root, diff_base, source.as_deref())?;"
+        },
+        {
+          "path": "src/spec/check.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "pub fn check_product_with_pin(",
+            "end": "let (state, more) = scan_product(root, Scan::Local { untracked: true }, index)?;"
+          }
+        },
+        {
+          "path": "src/spec/rollup.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "let selected = |name: &str| match filters.component.as_deref() {",
+            "end": "let mut per_component = BTreeMap::new();"
+          }
         }
       ],
       "terms": [
@@ -704,10 +737,11 @@
         "vapor-spec checker",
         "led to vapor-spec",
         "Cite it in code and tests",
-        "Read the rule for how many trails",
         "In the vapor-spec checkout",
         "cumulus spec show trail.identity.one-per-session",
-        "In a Vapor checkout with Cumulus installed"
+        "In a Vapor checkout with Cumulus installed",
+        "cumulus spec show session.title.generated",
+        "Read the rule for session titles"
       ],
       "maxAgeDays": 180
     },
@@ -891,6 +925,25 @@
             "start": "resolve_version() {",
             "end": "tag=\"${latest_url##*/}\""
           }
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release.yml",
+          "line": "sha256sum -- *.tar.gz *.xcframework.zip *.swift VaporAppCore-NOTICES.txt > SHA256SUMS"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release.yml",
+          "line": "generate_release_notes: true"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release.yml",
+          "line": "dist/SHA256SUMS"
+        },
+        {
+          "path": "scripts/content-pins.mjs",
+          "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"2e781f6a5cba6084c4233fd5540086729d42c79e\" },"
         }
       ],
       "terms": [
@@ -943,7 +996,8 @@
         "${PINNED_CLI_INSTALL}",
         "const PINNED_CLI_INSTALL = ",
         "Connect from Windows",
-        "check the Windows port"
+        "check the Windows port",
+        "latest stable Vapor release"
       ],
       "maxAgeDays": 180
     },
@@ -1094,7 +1148,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -1285,7 +1339,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -1319,7 +1373,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/missions.md#decide-when-to-return",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/missions.md#decide-when-to-return",
           "range": {
             "start": "## Decide when to return",
             "end": "### Choose where to ask a question"
@@ -1328,7 +1382,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/missions.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/missions.md",
           "range": {
             "start": "### Check why an answer hasn’t started a pass",
             "end": "## Set the pace with fuel"
@@ -1376,7 +1430,7 @@
         },
         {
           "path": "scripts/content-examples.mjs",
-          "line": "if (select(node, value)) results.push(value);"
+          "line": "if (select(node, value)) results.push(project(node, value));"
         }
       ],
       "mentions": [
@@ -1514,7 +1568,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -1912,6 +1966,22 @@
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/SessionCommands.swift",
           "line": "case (\"handoff\", \"status\"): operation = .status"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/main.swift",
+          "range": {
+            "start": "case \"open\":",
+            "end": "command: .openTab(url: url, profile: profile, ephemeral: isEphemeral ? true : nil,"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/WebKitEngine.swift",
+          "range": {
+            "start": "let store: WKWebsiteDataStore",
+            "end": "dataStore: store,"
+          }
         }
       ],
       "mentions": [
@@ -1955,7 +2025,12 @@
         "Open an ephemeral tab outside the named profile",
         "When you save a passkey to an agent profile",
         "vapor-browser handoff status",
-        "If another snapshot advanced the tab to epoch"
+        "If another snapshot advanced the tab to epoch",
+        "Playwright can use two test contexts",
+        "In Vapor Browser, open the URL with",
+        "Hand sign-in to the person if needed",
+        "Check that the member can see the label",
+        "Verify the visitor reached the intended page"
       ],
       "terms": [
         "vapor-browser click",
@@ -2852,7 +2927,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/approvals.rs#L251-L281",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/approvals.rs#L251-L281",
           "line": ".args([\"record-approvals\", \"--include-text\"])"
         },
         {
@@ -2949,7 +3024,7 @@
             "start": "## Find a slow approval",
             "end": "## Compare builds"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/health.md#find-a-slow-approval"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/health.md#find-a-slow-approval"
         },
         {
           "repository": "vapor",
@@ -2969,7 +3044,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -3770,13 +3845,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/swap.rs#L4185-L4206",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/swap.rs#L4193-L4214",
           "line": "let built_handoff = if active.provider == ProviderKind::Codex {"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/codex.rs#L157-L189",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/codex.rs#L157-L189",
           "line": "if line.len() as u64 > RECORD_LIMIT {"
         },
         {
@@ -3789,7 +3864,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         }
       ],
       "targets": [
@@ -3844,8 +3919,8 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/swap.rs#L4185-L4206",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/codex.rs#L157-L189",
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/swap.rs#L4193-L4214",
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/codex.rs#L157-L189",
         "can include recent messages and terminal output"
       ],
       "maxAgeDays": 180
@@ -3963,7 +4038,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -4284,7 +4359,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/forge_client.rs#L2927-L2941",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/forge_client.rs#L2927-L2941",
           "line": "\"Do\": forgejo_merge_do(method),"
         },
         {
@@ -4322,7 +4397,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         }
       ],
       "mentions": [
@@ -4357,7 +4432,7 @@
         "workflow checks",
         "glab",
         "auto-merge is disabled",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/forge_client.rs#L2927-L2941",
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/forge_client.rs#L2927-L2941",
         "The first two commands run 29",
         "vcr_replays_all_ten_forge_families_offline",
         "The integration job fails and the pipeline requires it",
@@ -5486,7 +5561,7 @@
           "path": "docs/extensions.md",
           "repository": "vapor",
           "line": "macOS applies a Seatbelt profile. Linux on x86-64 or ARM64 requires Landlock ABI 3 or later and seccomp. If the requested sandbox is unavailable, the host fails the invocation before running the plugin. To opt in, add the `sandbox` field to the manifest.",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/extensions.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/extensions.md"
         },
         {
           "repository": "vapor",
@@ -5543,7 +5618,7 @@
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/programmable-routing.md",
           "range": {
             "start": "## Capability hooks",
             "end": "### Move the review to a release window"
@@ -5559,7 +5634,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         }
       ],
       "mentions": [
@@ -7407,7 +7482,7 @@
             "start": "fn overlapping(db: &SqliteConn, task: &ForumTask, now: u64) -> Result<Vec<String>, String> {",
             "end": "Ok(peers)"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/forum_claims.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/forum_claims.rs"
         },
         {
           "repository": "vapor",
@@ -7448,7 +7523,7 @@
             "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
             "end": "return Err(\"Send the Forum claim to the host that owns this work item\".into());"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/forum_claims/deadlines.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/forum_claims/deadlines.rs"
         },
         {
           "repository": "vapor",
@@ -7562,7 +7637,32 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/lib.rs",
+          "contains": "FROM plugin_forum__threads WHERE id = ?1 AND (?2 = '' OR project = ?2)"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/lib.rs",
+          "line": "let filter_all = project.trim().is_empty() || project == \"*\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/lib.rs",
+          "contains": "FROM plugin_forum__threads WHERE project = ?1 ORDER BY"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/lib.rs",
+          "contains": "FROM plugin_forum__posts WHERE project = ?1 ORDER BY"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/lib.rs",
+          "contains": "FROM _vapor_forum_tasks WHERE project = ?1 ORDER BY"
         }
       ],
       "terms": [
@@ -7598,7 +7698,8 @@
         "⌘3 | Open Forum",
         "\"⌘3\", \"Open Forum\"",
         "How Forum compares paths and updates claims",
-        "Which host can change a timed claim"
+        "Which host can change a timed claim",
+        "Project discussions, questions, and task claims"
       ],
       "targets": [
         {
@@ -7753,7 +7854,7 @@
             "start": "const EARNED_RESET_MIN_USED_BPS: u16 = 9_800;",
             "end": "const EARNED_RESET_MIN_REMAINING_SECS: u64 = 86_400;"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/claude_usage.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/claude_usage.rs"
         },
         {
           "repository": "vapor",
@@ -8197,7 +8298,7 @@
         {
           "repository": "vapor",
           "path": "docs/harness-sign-in.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/harness-sign-in.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/harness-sign-in.md",
           "range": {
             "start": "## How renewal works",
             "end": "## When Vapor cannot renew"
@@ -8213,7 +8314,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         }
       ],
       "mentions": [
@@ -9967,7 +10068,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/state.rs#L2613-L2693",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/state.rs#L2613-L2693",
           "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
         },
         {
@@ -9980,12 +10081,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/programmable-routing.md",
           "range": {
             "start": "### Where the pane goes",
             "end": "### File format and errors"
@@ -10005,7 +10106,7 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/state.rs#L2613-L2693",
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/state.rs#L2613-L2693",
         "/v1/routing",
         "the rule can choose the window"
       ],
@@ -10519,7 +10620,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-store/src/scrub.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/scrub.rs#L131-L164",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/scrub.rs#L131-L164",
           "line": "/// Empties the prompt, folder, automatic title, project, headline, terminal session"
         },
         {
@@ -10532,7 +10633,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         }
       ],
       "mentions": [
@@ -10549,7 +10650,7 @@
         "a pending question when the relay",
         "the relay saves or returns",
         "The namespace with an empty object",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/scrub.rs#L131-L164"
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/scrub.rs#L131-L164"
       ],
       "terms": [
         "session row",
@@ -11294,7 +11395,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -11365,13 +11466,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/approvals.rs#L78-L184",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/approvals.rs#L78-L184",
           "line": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = ["
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/command.rs#L1119-L1187",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/command.rs#L1119-L1187",
           "line": "autopilot.approvals = Some(crate::approvals::ApprovalMode::Off);"
         },
         {
@@ -11421,6 +11522,22 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-vt/src/screen.rs",
+          "range": {
+            "start": "pub const fn synchronized_since(&self) -> Option<u64> {",
+            "end": "self.synchronized_since.is_none() && self.state == ParserState::Ground && self.utf8_len == 0"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-vt/src/screen.rs",
+          "range": {
+            "start": "if let Some(prefix) = self.csi.private_prefix {",
+            "end": "match final_byte {"
+          }
         }
       ],
       "mentions": [
@@ -11440,8 +11557,8 @@
         "These examples use CLI and host",
         "Start Claude Code with manual approvals",
         "client you name starts first",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/approvals.rs#L78-L184",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/command.rs#L1119-L1187",
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/approvals.rs#L78-L184",
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/command.rs#L1119-L1187",
         "For a supervised session",
         "A default launch can approve a folder"
       ],
@@ -13007,7 +13124,7 @@
             "start": "let native = observed.is_some();",
             "end": "return readiness_changed.then_some((idx, account, None, false));"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/probe.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/probe.rs"
         },
         {
           "path": "crates/vapord/src/state.rs",
@@ -13056,7 +13173,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         }
       ],
       "mentions": [
@@ -13355,7 +13472,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/host_identity.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/host_identity.rs#L11-L14",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/host_identity.rs#L11-L14",
           "line": "home.join(\".config/vapor/host-id\")"
         },
         {
@@ -13368,12 +13485,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/guide.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/guide.md#check-where-you-are",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/guide.md#check-where-you-are",
           "line": "## Check where you are"
         }
       ],
@@ -13393,7 +13510,7 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/host_identity.rs#L11-L14",
         "A launch receipt lets you",
         "Rex can open a pane before Vapor",
         "the initial provider even if",
@@ -14067,7 +14184,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         }
       ],
       "mentions": [
@@ -15308,7 +15425,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -15338,7 +15455,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/local_health/report.rs",
           "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/local_health/report.rs#L519-L526"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/local_health/report.rs#L519-L526"
         },
         {
           "repository": "vapor",
@@ -15359,7 +15476,7 @@
         {
           "repository": "vapor",
           "path": "docs/health.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/health.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/health.md",
           "range": {
             "start": "## Did the session continue?",
             "end": "## Capture an example"
@@ -15430,11 +15547,11 @@
             "start": "## When a trigger fires",
             "end": "## Commands"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/triggers.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/triggers.md"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -15479,7 +15596,7 @@
         {
           "repository": "vapor",
           "path": "docs/notifications.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/notifications.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/notifications.md",
           "line": "vapor notification show <id>"
         },
         {
@@ -15572,13 +15689,21 @@
             "start": "const sampleSim = simulateContextCompaction({",
             "end": "\"## Example with 30 turns of Opus 5.5\","
           }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "Each turn after the first reuses the earlier input at the cache read rate,",
+            "end": "and the cost of writing summaries. Your provider may cache less."
+          }
         }
       ],
       "mentions": [
         "Example with 30 turns of Opus 5.5",
         "instruction tokens, 12,000 schema tokens",
         "First higher price tier in an unbounded thread",
-        "the main conversation peaks at"
+        "the main conversation peaks at",
+        "The estimate covers the main conversation only"
       ]
     },
     "pricing.example.models": {
@@ -19123,7 +19248,8 @@
         "Try the field edit",
         "Compare the two fields",
         "No passages need review",
-        "Two passages need review"
+        "Two passages need review",
+        "> Preview /os without Linux"
       ],
       "terms": [
         "--pointer",
@@ -19522,7 +19648,8 @@
         "Save the evidence",
         "Before saving the review",
         "Inspect the pending text",
-        "Export reviewed passages"
+        "Export reviewed passages",
+        "> Only in the fresh example"
       ],
       "maxAgeDays": 90
     },
@@ -20154,8 +20281,8 @@
       "maxAgeDays": 90
     },
     "tools.cumulus.coverage": {
-      "statement": "After a paragraph split, Cumulus 0.14 finds the four words that lost their claim in install.md. Removing the blank line restores coverage.",
-      "review": "Extract the five-file example and copy it to preview. Compare with no change, then insert a separate marked sentence. Verify the old and new lines, word count, claim, and exit status. Remove the blank line and run all four cases. Check the command and copied example on both page widths and in Markdown. Compare the built site with the last published index and inspect unregistered paths.",
+      "statement": "After a paragraph split, Cumulus finds the four words that lost their claim in install.md. Removing the blank line restores coverage. The site checks for lost passages and for documents that leave the registry under the same name or in an exact staged move. Moving the unchanged install guide out of the registry leaves the source check green. The stricter coverage command exits 1 and names both paths.",
+      "review": "Extract the five-file example and copy it to preview. Compare with no change, then insert a separate marked sentence. Verify the old and new lines, word count, claim, and exit status. Remove the blank line and run all four cases. Check the command and copied example on both page widths and in Markdown. Compare the built site with the last published index and inspect unregistered paths. In a disposable checkout, stage a move outside the document list, then register its destination. Compare exit codes with a tracked path omitted from the registry, an edited move, and a deletion. Inspect the remaining unregistered paths. Replay the staged move using all five files from the ZIP. Register the new name, then repair both document cases. Check the first line, statuses, and copied commands in both formats.",
       "sources": [
         {
           "repository": "cumulus",
@@ -20178,7 +20305,7 @@
           "path": "src/main.rs",
           "range": {
             "start": "if let Coverage {",
-            "end": "report.window_words"
+            "end": "*status = u8::from(finding);"
           }
         },
         {
@@ -20219,7 +20346,28 @@
           "line": "if (options.references || localProbe || options.args[0] === \"coverage\") {"
         },
         {
-          "path": "scripts/content-coverage.mjs"
+          "repository": "cumulus",
+          "path": "src/history/exclusions.rs",
+          "range": {
+            "start": "let changes = output_bytes(",
+            "end": ".context(\"compare document names with the Git index\")?;"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/history/exclusions.rs",
+          "range": {
+            "start": "for path in unregistered {",
+            "end": "outside.insert(from, to);"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy/move_pair.rs",
+          "range": {
+            "start": "*self = match (*self, removed) {",
+            "end": "_ => Self::Ambiguous,"
+          }
         },
         {
           "path": ".github/workflows/ci.yml",
@@ -20230,7 +20378,7 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "line": "run: node scripts/content-coverage.mjs \"$BASE\""
+          "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion"
         },
         {
           "path": ".github/workflows/ci.yml",
@@ -20260,9 +20408,57 @@
         {
           "path": ".github/workflows/ci.yml",
           "range": {
-            "start": "run: npm run content:verify",
+            "start": "- name: Check source and rendered claims",
             "end": "- name: Exercise the deployable Worker and Durable Object in workerd"
           }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const moveCommand = \"cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion\";",
+            "end": "suite.cases[\"retitle-guide\"].path = \"install.txt\";"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifyMoveExample(files, run);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "moveCommand, moveResult,"
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "range": {
+            "start": "const moved = page.locator(\"#file-move\");",
+            "end": "assert.equal((await moved.locator(\"pre\").last().textContent()).trim(), \"identical file outside the registry  install.txt  from install.md\");"
+          }
+        },
+        {
+          "path": "src/main.rs",
+          "repository": "cumulus",
+          "range": {
+            "start": "let mut known = exclusions.iter().peekable();",
+            "end": "if !exclusions.is_empty() {"
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "static:",
+            "end": "visual-lint:"
+          }
+        },
+        {
+          "path": "package.json",
+          "pointer": "/scripts/content:verify"
+        },
+        {
+          "path": "scripts/verify-content.mjs"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
         }
       ],
       "mentions": [
@@ -20274,24 +20470,29 @@
         "See the split in preview/install.md",
         "Split a paragraph",
         "Compare the two folders",
-        "The download step loses its claim."
+        "The download step loses its claim.",
+        "Catch a file that leaves the registry",
+        "git mv install.md install.txt",
+        "identical file outside the registry",
+        "cumulus coverage --since origin/main --fail-on-loss"
       ],
       "terms": [
         "cumulus coverage",
         "paragraph split",
         "4 words without a claim",
-        "--fail-on-loss"
+        "--fail-on-loss",
+        "--fail-on-exclusion"
       ],
       "maxAgeDays": 180
     },
     "ios.file-access": {
-      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. Vapor 0.7.32 grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
+      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. On Vapor 0.7.32 and 0.7.33, the host grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
       "maxAgeDays": 60,
-      "review": "Compare import, the per-session grant, and byte reads against crates/vapord/src/files.rs lines 505 to 531 in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055) and v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
+      "review": "Compare import, the per-session grant, and byte reads against crates/vapord/src/files.rs lines 505 to 531 in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055), v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1), v0.7.32 (a4945c8ae5726690ea6cfe529e31756d94e76bbf), and v0.7.33 (2e781f6a5cba6084c4233fd5540086729d42c79e). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
       "sources": [
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.32\";"
+          "line": "export const CLI_VERSION = \"0.7.33\";"
         },
         {
           "repository": "vapor",
@@ -20439,6 +20640,302 @@
         "recovery page",
         "signing keys"
       ]
+    },
+    "tools.spec.title": {
+      "statement": "The pinned Vapor release connects revision 2 of the session title rule to the validator and a Rust test. The validator rejects a 13-word chapter title.",
+      "review": "Use the tag printed on the page. Run the lookup and search in that checkout. Compare both links with the cited lines and follow the product lock to its exact spec revision. Run the named Cargo test with --exact and check that one test ran. Inspect the negative case. A length check cannot judge the quality of a summary.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": ".spec/lock.json",
+          "pointer": "/commit"
+        },
+        {
+          "repository": "vapor",
+          "path": ".spec/index.json",
+          "pointer": "/statements/session.title.generated"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/digest.rs",
+          "range": {
+            "start": "fn line(s: &str, chars: usize, words: usize) -> bool {",
+            "end": "&& line(&self.chapter_summary, 2048, 120)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/digest.rs",
+          "range": {
+            "start": "// spec[verify session.title.generated+2] spec[verify session.title.not-redundant]",
+            "end": "answer[\"starts_chapter\"] = json!(false);"
+          }
+        },
+        {
+          "repository": "spec",
+          "path": "behaviour/turns-and-summaries.md",
+          "range": {
+            "start": "spec[session.title.generated+2]",
+            "end": "spec[session.title.automatic]"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const test = [",
+            "end": "const md = marked.lexer(markdown).filter(token => token.type === \"code\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const rule = JSON.parse(read(\".spec/index.json\")).statements[id];",
+            "end": "assert.equal(shown[3], \"evidence: test\");"
+          }
+        },
+        {
+          "path": "scripts/content-pins.mjs",
+          "line": "|| file === \".spec/index.json\" || file === \".spec/lock.json\""
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.33\";"
+        },
+        {
+          "path": "apps/web/src/data/vapor-spec.ts",
+          "range": {
+            "start": "export const SPEC_CLONE = [",
+            "end": "TITLE_LOOKUP,"
+          }
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "line": "assert.equal(await page.getByRole(\"link\", { name: \"Trace a requirement to its test\" }).getAttribute(\"href\"), \"/vapor-spec\");"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/digest.rs",
+          "line": "// spec[impl session.title.generated+2] spec[impl session.title.regenerated]",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/digest.rs#L57-L62"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/digest.rs",
+          "line": "// spec[verify session.title.generated+2] spec[verify session.title.not-redundant]",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/digest.rs#L230-L266"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifySpecGuide(read(\"vapor-spec/index.html\"), read(\"vapor-spec.md\"), vapor, binary);"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyCitationLinks(html, markdown, [spec, validator, test]) {",
+            "end": "assert.deepEqual(links.filter(evidence), trail, \"Spec guide Markdown links\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
+            "end": "content(parse(html));"
+          }
+        }
+      ],
+      "targets": [],
+      "mentions": [
+        "Trace a requirement to its test",
+        "Read the rule for session titles",
+        "What makes a good session title",
+        "session.title.generated+2",
+        "cumulus spec show session.title.generated",
+        "The validator caps a chapter title",
+        "The test repeats one word",
+        "Vapor MUST generate the session title",
+        "release pins its own copy of vapor-spec",
+        "Search for the ID with its revision",
+        "a_boundary_requires_both_chapter_pairs_in_the_single_turn_response",
+        "The citation check reads references",
+        "title rule in vapor-spec",
+        "Follow a versioned requirement into Rust",
+        "connect a requirement to code with",
+        "digest.rs:",
+        "turns-and-summaries.md",
+        "> Vapor tag v",
+        "> git clone --depth 1 --branch v",
+        "> cargo test --locked -p vapor-providers --lib",
+        "> -- --exact",
+        "> Optional · Rust and Cargo"
+      ],
+      "terms": [
+        "session.title.generated",
+        "chapter title",
+        "turns-and-summaries.md"
+      ],
+      "maxAgeDays": 180
+    },
+    "tools.spec.citation": {
+      "statement": "A lookup by name reads the pinned revision. An unversioned citation refers to version 1. The example fails on the first line and passes when the citation names version 2.",
+      "review": "In a fresh release checkout, compare the lookup with the pinned index. Try both references and an unknown ID. Check the exit, line, and suggested replacement. Edit a separate sentence and confirm the passing result.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": ".spec/index.json",
+          "pointer": "/statements/session.title.generated/version"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/spec/parse.rs",
+          "range": {
+            "start": "pub fn parse_marker_id(inner: &str) -> Result<(&str, u64), String> {",
+            "end": "Ok((ident, version))"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/spec/check.rs",
+          "range": {
+            "start": "for m in &state.scan.markers {",
+            "end": "if m.verb == \"impl\" && stmt.status == \"proposed\" {"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/spec_cli.rs",
+          "range": {
+            "start": "fn cmd_show(cwd: &Path, what: &str, machine: bool, out: &mut impl Write) -> SpecResult<()> {",
+            "end": "fn cmd_find("
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const citation = join(dir, \"citation.md\");",
+            "end": "assert.equal(excerpts[1], \"passed\");"
+          }
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "line": "assert.equal((await page.locator(\"#vapor-spec pre\").innerText()).trim(), \"cumulus spec show session.title.generated\");"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyCitationLabels(html, markdown) {",
+            "end": "verifyCitationLabels(html, markdown);"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifySpecGuide(read(\"vapor-spec/index.html\"), read(\"vapor-spec.md\"), vapor, binary);"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/vapor-spec.ts",
+          "quote": "const citation = (id: string)",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "A lookup by name shows",
+        "citation.md",
+        "Cite version 1",
+        "Cite version 2",
+        "Read the rule at revision 2",
+        "suffix matches the pinned rule",
+        "checker accepts the reference",
+        "leaving off the revision",
+        "The +2 suffix"
+      ],
+      "terms": [
+        "session.title.generated",
+        "marker cites version",
+        "citation.md"
+      ],
+      "maxAgeDays": 180
+    },
+    "tools.spec.summary": {
+      "statement": "Cumulus 0.15 accepts spec check --summary. The short output keeps failures and fixes, and the JSON counts advisory items by kind. The full list uses --all.",
+      "review": "Compare the JSON and text from the abbreviated and full checks at the signed release. Check each error and fix, group counts, and exit codes on a clean pin, stale citation, and broken lock. Confirm the flags are mutually exclusive.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "src/spec_cli.rs",
+          "range": {
+            "start": "/// Run spec or product rules and gates",
+            "end": "summary: bool,"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/spec_cli.rs",
+          "range": {
+            "start": "impl SpecCommand {",
+            "end": "fn dispatch("
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/spec_cli.rs",
+          "range": {
+            "start": "fn report_counts(report: &[Value]) -> BTreeMap<&str, usize> {",
+            "end": "fn grouped(report: &[Value]) -> Vec<Value> {"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/spec_cli.rs",
+          "range": {
+            "start": "fn emit(",
+            "end": "fn cmd_build("
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/spec_cli.rs",
+          "range": {
+            "start": "fn cmd_check(",
+            "end": "fn sorted_terms(index: &IndexData) -> Vec<(&String, &TermEntry)> {"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "const check = \"cumulus spec check --summary\";"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifySpecGuide(read(\"vapor-spec/index.html\"), read(\"vapor-spec.md\"), vapor, binary);"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
+        }
+      ],
+      "targets": [],
+      "mentions": [
+        "Git and Cumulus 0.15 or later",
+        "Git and [Cumulus 0.15 or later]",
+        "cumulus spec check --summary",
+        "keeps every error and suggested fix",
+        "counts by kind",
+        "Replace --summary with --all"
+      ],
+      "terms": [
+        "spec check --summary",
+        "reportCounts",
+        "advisory items"
+      ],
+      "maxAgeDays": 180
     }
   }
 }

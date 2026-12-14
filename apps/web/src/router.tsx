@@ -51,6 +51,10 @@ const CumulusPage = lazyWithRetry(
   () => import("./routes/DeveloperPages").then((m) => ({ default: m.CumulusPage })),
   "CumulusPage",
 );
+const VaporSpecPage = lazyWithRetry(
+  () => import("./routes/VaporSpecPage").then((m) => ({ default: m.VaporSpecPage })),
+  "VaporSpecPage",
+);
 const VlintLandingPage = lazyWithRetry(
   () => import("./routes/VlintPage").then((m) => ({ default: m.VlintLandingPage })),
   "VlintLandingPage",
@@ -539,6 +543,12 @@ const cumulusRoute = createRoute({
   component: CumulusPage,
 });
 
+const vaporSpecRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vapor-spec",
+  component: VaporSpecPage,
+});
+
 const vlintRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vlint",
@@ -594,6 +604,7 @@ const routeTree = rootRoute.addChildren([
   vaporBrowserRoute,
   developerRoute,
   cumulusRoute,
+  vaporSpecRoute,
   vlintRoute,
   vlintDocsIndexRoute,
   vlintDocsSlugRoute,

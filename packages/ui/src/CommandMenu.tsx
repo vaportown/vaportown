@@ -4,7 +4,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Kbd, ShortcutText } from "./Kbd.js";
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
-import { matchingChoices } from "./search-select.js";
+import { matchingChoices } from "./match-choices.js";
 import { ModalSheet } from "./primitives.js";
 
 export interface CommandItem {

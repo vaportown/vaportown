@@ -53,6 +53,12 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     summary: "Use a Git diff to find passages that need review.",
   },
   {
+    path: "/vapor-spec",
+    mdPath: "/vapor-spec.md",
+    label: "vapor-spec",
+    summary: "Trace a requirement to its test and fix a stale citation in one checkout.",
+  },
+  {
     path: "/vlint",
     mdPath: "/vlint.md",
     label: "vlint",

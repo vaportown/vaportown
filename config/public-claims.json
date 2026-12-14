@@ -42,7 +42,9 @@
     "developers.md",
     "vision.md",
     "studio.md",
-    "studio/index.html"
+    "studio/index.html",
+    "vapor-spec/index.html",
+    "vapor-spec.md"
   ],
   "tools.vlint": [
     "blog/visual-linting-without-screenshots.md",
@@ -201,7 +203,10 @@
     "compare/vapor-browser-vs-playwright-mcp/index.html",
     "docs/authenticated-browser-workflows-and-human-handoff.md",
     "docs/vapor-browser/index.html",
-    "blog/agent-browsers-and-vapor-browser/index.html"
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "templates/playwright-and-vapor-browser-testing.md",
+    "templates/playwright-and-vapor-browser-testing/index.html",
+    "llms-full.txt"
   ],
   "mac.install": [
     "app.md",
@@ -651,7 +656,8 @@
     "pricing.md",
     "pricing/index.html",
     "docs/mac-app.md",
-    "docs/mac-app/index.html"
+    "docs/mac-app/index.html",
+    "llms-full.txt"
   ],
   "mac.transport": [
     "docs/post-quantum-security.md",
@@ -1441,7 +1447,8 @@
   ],
   "pricing.example.context": [
     "tools/context-window-and-compaction-simulator.md",
-    "tools/context-window-and-compaction-simulator/index.html"
+    "tools/context-window-and-compaction-simulator/index.html",
+    "llms-full.txt"
   ],
   "pricing.example.models": [
     "models/cursor-pro-ultra-and-business-pricing.md",
@@ -1816,5 +1823,21 @@
     "privacy.md",
     "llms-full.txt",
     "spaces/index.html"
+  ],
+  "tools.spec.title": [
+    "vapor-spec/index.html",
+    "vapor-spec.md",
+    "cumulus/index.html",
+    "cumulus.md",
+    "developers/index.html",
+    "developers.md"
+  ],
+  "tools.spec.citation": [
+    "vapor-spec.md",
+    "vapor-spec/index.html"
+  ],
+  "tools.spec.summary": [
+    "vapor-spec/index.html",
+    "vapor-spec.md"
   ]
 }

@@ -276,7 +276,7 @@ export function suiteLlmsSection(origin: string): string {
     `- [Vapor Browser](${base}/browser.md): Use a named WebKit profile on macOS. Take over the tab to sign in and return it to your agent.`,
     `- [Developer tools](${base}/developers.md): Check documentation, requirements, and web UI changes.`,
     `- [Cumulus](${base}/cumulus.md): Trace source changes to passages in your documentation.`,
-    `- [vapor-spec](https://github.com/vaportown/vapor-spec): Trace Vapor requirements to code and tests.`,
+    `- [vapor-spec](${base}/vapor-spec.md): Trace a requirement to its test and fix a stale citation in one checkout.`,
     `- [vlint Visual Linter](${base}/vlint.md): Open-source Chromium visual linter (MIT) checking rendered CSS layout, uneven-gutter, edge-sliver, hit-test, and painted WCAG contrast rules without baseline screenshots.`,
     `- [Vapor Trail](https://github.com/vaportown/vapor-trail): Self-contained \`trail\` binary and SQLite ledger (MIT) pricing local Claude Code, Codex, and Antigravity logs in cents with prompt text excluded from the index by default.`,
     `- [Compare Vapor](${base}/compare.md): Choose a tool for handling limits, routing API calls, managing worktrees, working remotely, or reviewing a session.`,

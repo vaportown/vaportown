@@ -18,7 +18,7 @@ export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;
 
 const STATIC_SITE_PATHS = new Set([
   "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
-  "/cumulus", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
+  "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
   "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
   "/studio", "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",

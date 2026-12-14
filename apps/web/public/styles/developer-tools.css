@@ -24,7 +24,7 @@
 .dev-exercise a, .dev-result a { display: inline-flex; align-items: center; min-height: 44px; }
 .dev-files { margin-top: 14px; }
 .dev-files summary { cursor: pointer; font-size: 14px; overflow-wrap: anywhere; }
-.dev-files .code-frame, :is(#preview-edit, #preview-field, #lost-coverage) .code-frame + .code-frame { margin: 14px 0 0; }
+.dev-files .code-frame, :is(#preview-edit, #preview-field, #lost-coverage, #file-move) .code-frame + .code-frame { margin: 14px 0 0; }
 .dev-example {
   margin: 0;
   padding: clamp(14px, 2vw, 24px);
@@ -82,3 +82,63 @@
     white-space: normal;
   }
 }
+
+/* Follow the pinned rule into the validator and its test. */
+.spec-trace {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface-sub);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.spec-trace figcaption, .spec-trace li > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.spec-trace figcaption {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+}
+.spec-trace figcaption span, .spec-trace p { color: var(--muted); }
+.spec-trace ol { list-style: none; margin: 0; padding: 20px; }
+.spec-trace li { position: relative; padding-left: 24px; }
+.spec-trace li + li { padding-top: 20px; }
+.spec-trace li:not(:last-child)::after {
+  position: absolute;
+  content: "";
+  left: 5px;
+  top: 14px;
+  bottom: -27px;
+  width: 1px;
+  background: var(--rule);
+}
+.spec-trace li + li:not(:last-child)::after { top: 34px; }
+.spec-trace li > div::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  margin-top: 6px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.spec-trace li:last-child > div::before { background: currentColor; }
+.spec-trace strong { font-weight: 600; }
+.spec-trace a { font-size: 12px; }
+.spec-trace p { margin: 5px 0 0; }
+.spec-trials { font-size: 14px; line-height: 1.55; }
+.spec-trials details { border-bottom: 1px solid var(--rule); }
+.spec-trials summary { padding: 16px 2px; cursor: pointer; font-weight: 600; }
+.spec-trials summary span { float: right; padding-left: 8px; font-weight: 400; }
+.spec-trials summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.spec-outcome { padding: 16px 0 6px; }
+.spec-outcome samp { display: block; overflow-wrap: anywhere; font: inherit; }
+.spec-outcome p { color: var(--muted); }
+[data-prerendered-route="/vapor-spec"] .code-copy { display: none; }

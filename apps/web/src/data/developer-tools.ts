@@ -26,13 +26,15 @@ export const DEVELOPER_TOOLS = [
     job: "Trace requirements to tests",
     // claim[tools.spec]
     summary: "Vapor gives each requirement an ID. Cite it in code and tests so the checker can find outdated references across projects.",
-    href: "/blog/spec-driven-development-tools",
+    // watch[tools.spec]
+    href: "/vapor-spec",
     source: REPOS.spec,
     // watch[tools.spec]
     setup: "In a Vapor checkout with Cumulus installed",
-    // watch[tools.spec]
-    command: "cumulus spec show trail.identity.one-per-session",
-    result: "Read the rule for how many trails a session can have and which components it covers.",
+    // watch[tools.spec,tools.spec.title]
+    command: "cumulus spec show session.title.generated",
+    // watch[tools.spec,tools.spec.title]
+    result: "Read the rule for session titles, its revision, and the kind of evidence it needs.",
   },
   {
     name: "vlint",
@@ -184,7 +186,8 @@ export const DEMO_STEPS = [
     title: "Change one JSON field",
     // claim[tools.cumulus.field]
     body: "Suppose the next release drops Linux. In Cumulus 0.11 or later, use the JSON pointer /os to replace the list in memory. The result names the claim that connects the release file to both instructions.",
-    filename: "Remove Linux",
+    // watch[tools.cumulus.field]
+    filename: "Preview /os without Linux",
     language: "bash",
     // watch[tools.cumulus.field]
     code: "cumulus probe platforms.json --pointer /os --value '[\"macOS\"]'",
@@ -256,6 +259,7 @@ export const DEMO_STEPS = [
     title: "Export both passages",
     // watch[tools.cumulus.export]
     body: "In the fresh example, move the file into place. Expect two JSON lines, one for README.md:2 and one for install.md:4. Wait for exit 0 before replacing an index. Even a review due on another claim blocks a filtered export.",
+    // watch[tools.cumulus.export]
     filename: "Only in the fresh example",
     language: "bash",
     // watch[tools.cumulus.export]
@@ -311,6 +315,20 @@ export const DEMO_STEPS = [
     code: "cumulus check --since origin/main --summary",
   },
   {
+    id: "file-move",
+    // watch[tools.cumulus.coverage]
+    title: "Catch a file that leaves the registry",
+    // claim[tools.cumulus.coverage]
+    body: 'Start a fresh branch from origin/main with the five sample files committed there. Run git mv install.md install.txt. In cumulus.json, set documents to ["README.md"]. The source check above exits 0. With Cumulus 0.15 or later, this coverage check exits 1. Add install.txt to documents and update both test paths in cumulus.tests.json. Coverage and all four tests pass. Inspect the diff for edited moves and duplicate files.',
+    filename: "After staging the move",
+    language: "bash",
+    // watch[tools.cumulus.coverage]
+    code: "cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion",
+    outputTitle: "First line of output",
+    // watch[tools.cumulus.coverage]
+    output: "identical file outside the registry  install.txt  from install.md",
+  },
+  {
     title: "Watch a single row",
     // claim[tools.cumulus.passages]
     body: "Start with a fresh copy of the example. Remove the README comment. Turn the support statement into a bullet and add this targets field to cli.platforms in cumulus.json. A neighboring bullet can change independently. A qualifier on the same line reopens review. Keep the comment if another line can change the meaning.",
@@ -354,6 +372,8 @@ export function cumulusMarkdown(base: string) {
     "### " + NOTICE_PLAN_TITLE, "", NOTICE_PLAN, "",
     "```bash", NOTICE_PLAN_COMMAND, "```", "",
     "### Inside the vendor example", "", "```json", NOTICE_FILES["cumulus.json"], "```", "",
+    // watch[tools.spec.title]
+    `[Trace a requirement to its test](${base}/vapor-spec)`, "",
     `[Source](${REPOS.cumulus}) · [Review a sample release](${base}/blog/documentation-drift) · [Developer tools](${base}/developers)`, "",
   ].join("\n");
 }
