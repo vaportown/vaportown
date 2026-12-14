@@ -513,17 +513,21 @@ export function createUserD1Store(db: UserD1DatabasePort) {
         .run();
     },
 
-    async listActiveDeviceCursors(activeSinceMs: number): Promise<
+    async listActiveDeviceCursors(activeSinceMs: number, headSeq: number): Promise<
       Array<{ readonly deviceId: string; readonly ackedSeq: number; readonly updatedAtMs: number }>
     > {
       await ensureSchema();
       const res = await db
-        .prepare("SELECT device_id, acked_seq, updated_at_ms FROM _vapor_device_cursors WHERE updated_at_ms >= ? LIMIT 257").bind(activeSinceMs)
+        .prepare("SELECT device_id, acked_seq, updated_at_ms FROM _vapor_device_cursors WHERE updated_at_ms >= ? OR updated_at_ms < 0 LIMIT 257").bind(activeSinceMs)
         .all<{ device_id: string; acked_seq: number; updated_at_ms: number }>();
+      if (res.results.some(r => typeof r.device_id !== "string" || !r.device_id ||
+          !counter(r.acked_seq) || r.acked_seq > headSeq || !counter(r.updated_at_ms))) {
+        throw new TenantStateUnavailable();
+      }
       return res.results.map((r) => ({
         deviceId: r.device_id,
-        ackedSeq: Number(r.acked_seq),
-        updatedAtMs: Number(r.updated_at_ms),
+        ackedSeq: r.acked_seq,
+        updatedAtMs: r.updated_at_ms,
       }));
     },
 
@@ -560,6 +564,7 @@ export function createUserD1Store(db: UserD1DatabasePort) {
       sinceSeq: number,
       limit: number,
       watermarkSeq: number,
+      headSeq: number,
     ): Promise<SyncChange[]> {
       await ensureSchema();
       const safeSince = Math.max(0, Math.trunc(sinceSeq));
@@ -588,8 +593,13 @@ export function createUserD1Store(db: UserD1DatabasePort) {
             col_hlcs_json: string;
             envelope_json: string;
           }>();
+        if ((safeSince < headSeq && res.results.length === 0) ||
+            res.results.some((r, i) => !counter(r.updated_seq) || r.updated_seq > headSeq ||
+              r.updated_seq <= (i ? res.results[i - 1]!.updated_seq : safeSince))) {
+          throw new TenantStateUnavailable();
+        }
         return res.results.map((r) => ({
-          serverSeq: Number(r.updated_seq),
+          serverSeq: r.updated_seq,
           namespace: r.namespace as SyncNamespace,
           table: r.table_name,
           pk: r.pk,
@@ -623,8 +633,14 @@ export function createUserD1Store(db: UserD1DatabasePort) {
           col_hlcs_json: string;
           envelope_json: string;
         }>();
+      // Materialized snapshots above can skip overwritten versions. A retained
+      // log is dense. Never advance a device past a partially restored range.
+      if (res.results.length !== Math.min(safeLimit, Math.max(0, headSeq - safeSince)) ||
+          res.results.some((r, i) => r.server_seq !== safeSince + i + 1)) {
+        throw new TenantStateUnavailable();
+      }
       return res.results.map((r) => ({
-        serverSeq: Number(r.server_seq),
+        serverSeq: r.server_seq,
         namespace: r.namespace as SyncNamespace,
         table: r.table_name,
         pk: r.pk,

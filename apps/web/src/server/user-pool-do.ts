@@ -687,16 +687,34 @@ export class UserPoolDO {
   }
 
   private async openTenant(accountId: string, row: UserSyncQuotaRow) {
+    if (!row.d1DatabaseId) throw new TenantStateUnavailable();
     if (!this.tenantStore || this.tenantStore.id !== row.d1DatabaseId) {
-      // Never provision a database for an account that is gone or being deleted.
-      if (!row.d1DatabaseId && (this.accountDeleted || !(await this.resolveStore()?.accountExists(accountId)))) {
-        throw new Error("Account no longer exists.");
-      }
       const { databaseId, db } = await this.resolveProvisioner().provision(accountId, row.d1DatabaseId);
-      if (!row.d1DatabaseId) await this.directory().register(accountId, databaseId);
+      if (databaseId !== row.d1DatabaseId) throw new TenantStateUnavailable();
       this.tenantStore = { id: databaseId, store: createUserD1Store(db) };
     }
     return this.tenantStore;
+  }
+
+  private async openWriteTenant(accountId: string, nowMs: number) {
+    const initial = await this.loadQuotaRow(accountId, nowMs);
+    if (initial.d1DatabaseId) {
+      return { ...await this.openTenant(accountId, initial), quotaRow: initial };
+    }
+    if (this.accountDeleted || !(await this.resolveStore()?.accountExists(accountId))) {
+      throw new TenantStateUnavailable();
+    }
+    // An interrupted registration can leave a populated tenant under the
+    // deterministic name. Validate its ledger before caching or writing.
+    const { databaseId, db } = await this.resolveProvisioner().provision(accountId, null);
+    const store = createUserD1Store(db);
+    const ledger = await store.loadLedger();
+    if (ledger && (ledger.accountId !== accountId || ledger.d1DatabaseId !== databaseId)) {
+      throw new TenantStateUnavailable();
+    }
+    await this.directory().register(accountId, databaseId);
+    this.tenantStore = { id: databaseId, store };
+    return { ...this.tenantStore, quotaRow: ledger ?? { ...initial, d1DatabaseId: databaseId } };
   }
 
   private async loadQuotaRow(accountId: string, nowMs: number): Promise<UserSyncQuotaRow> {
@@ -855,8 +873,7 @@ export class UserPoolDO {
       if (!this.take("readRows", 32 + ops.length * 8 + schemaMigrations.length * 500_001)) {
         return { status: 429, body: { ok: false, error: { code: "QUOTA_EXCEEDED" } } };
       }
-      const quotaRow = await this.loadQuotaRow(accountId, nowMs);
-      const { id: databaseId, store: userStore } = await this.openTenant(accountId, quotaRow);
+      const { id: databaseId, store: userStore, quotaRow } = await this.openWriteTenant(accountId, nowMs);
 
       const touchedTables = new Map<string, Pick<PluginTableSpec, "namespace" | "table">>();
       for (const spec of schemaMigrations) {
@@ -2259,7 +2276,7 @@ export class UserPoolDO {
           // Filter legacy session rows and separate facets before protecting
           // downloads. Both the log and snapshots can predate the allow-list.
           const changes = sinceSeq >= quotaRow.headSeq ? [] :
-            (await userStore.pullChanges(sinceSeq, limit, quotaRow.watermarkSeq)).map(change => {
+            (await userStore.pullChanges(sinceSeq, limit, quotaRow.watermarkSeq, quotaRow.headSeq)).map(change => {
               if (change.op !== "upsert") return change;
               const filtered = blankStoredSessionEnvelope(change, change.envelope);
               return filtered ? { ...change, envelope: filtered } : change;
@@ -2344,8 +2361,7 @@ export class UserPoolDO {
             const blocked = await this.syncBlocked(accountId);
             if (blocked) return jsonResponse({ ok: false, error: { code: blocked.code } }, blocked.status);
             const nowMs = this.nowMs();
-            const quotaRow = await this.loadQuotaRow(accountId, nowMs);
-            const { id: databaseId, store: userStore } = await this.openTenant(accountId, quotaRow);
+            const { id: databaseId, store: userStore, quotaRow } = await this.openWriteTenant(accountId, nowMs);
             const blobStore = this.resolveBlobStore();
 
             const existingMeta = await userStore.getBlobMeta(sha256);

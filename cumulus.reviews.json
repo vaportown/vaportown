@@ -986,8 +986,8 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The session sync suite compared a live response with stored rows and read back separate uploaded bytes. Fresh writes, changelog reads, and catch-up snapshots filtered titles, pinned status, and standalone facets. The legacy rows retained their stored bytes. The release host scrubber substitutes the unpinned neutral title.",
-    "fingerprint": "cd04d3de8b56b91fdec3a6c5405f3e9d74c4e42c3130d112a0272514d6f9ed02"
+    "evidence": "The session sync suite compared a live response with stored rows and read back separate uploaded bytes. Fresh writes, changelog reads, and catch-up snapshots filtered titles, pinned status, and standalone facets. The legacy rows retained their stored bytes. The release host scrubber substitutes the unpinned neutral title. The two pull paths also distinguish a sparse snapshot from a gap in retained history. Regression tests rejected a missing sequence and damaged cursors, retained the ledger across registration recovery, and read the uploaded object again.",
+    "fingerprint": "225eb25c4527caaebe6cf8f39a303c5fe16246b06ba1765c691fe4a377607d66"
   },
   "rex.placement": {
     "assessment": "supported",

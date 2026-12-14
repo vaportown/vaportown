@@ -7,6 +7,57 @@ import { limits } from "../../apps/web/src/server/sync-admission.ts";
 import { SYNC_R2_MAX_BYTES, SYNC_MAX_MONTHLY_BLOB_PUTS, SYNC_D1_MAX_BYTES } from "../../packages/contracts/src/index.ts";
 import { blobRelay, day, digest, note, ref, sample, sha } from "../support/blob-relay.ts";
 
+it("recovers the stored head and charges when a write rediscovers a populated database", async t => {
+  for (const upload of [true, false]) {
+    const r = await blobRelay();
+    t.after(r.close);
+    assert.equal((await r.put()).status, 200);
+    assert.equal((await r.push([note(1),note(2, "two", "b"),note(3, "three", "c")])).status, 200);
+    assert.equal((await r.pull(3)).status, 200);
+    const original = r.ledger();
+    r.control.exec("DELETE FROM user_sync_databases");
+    r.restart();
+    const response = upload ? await r.put('"other"') : await r.push([note(4, "four", "d")]);
+    assert.equal(response.status, 200);
+    const ledger = r.ledger();
+    assert.equal(ledger.headSeq, upload ? 3 : 4);
+    assert.equal(ledger.r2Bytes, original.r2Bytes + (upload ? 7 : 0));
+    assert.equal(ledger.watermarkSeq, original.watermarkSeq);
+    assert.ok(ledger.monthlyWriteOps >= original.monthlyWriteOps);
+    assert.equal(ledger.monthlyBlobPuts, original.monthlyBlobPuts + (upload ? 1 : 0));
+    assert.equal((await r.pull(0, "two")).status, 200);
+    assert.equal((await r.get()).status, 200);
+  }
+});
+
+it("stops cleanup on corrupt cursors without losing history or changing the ledger", async t => {
+  for (const column of ["acked_seq='broken'", "updated_at_ms='broken'", "acked_seq=300",
+    "acked_seq=-1", "updated_at_ms=-1", "acked_seq=0.25"]) {
+    const r = await blobRelay();
+    t.after(r.close);
+    assert.equal((await r.push([note(1, "one"), note(2, "two")])).status, 200);
+    const original = r.ledger();
+    assert.equal(r.db.prepare("UPDATE _vapor_device_cursors SET " + column).run().changes, 1);
+    await r.fire();
+    assert.equal(r.count("changelog"), 2, column);
+    assert.deepEqual(r.ledger(), original, column);
+    assert.ok(r.state.due, column);
+  }
+});
+
+it("stops a pull before a missing retained sequence can advance the device", async t => {
+  const r = await blobRelay();
+  t.after(r.close);
+  const ops = [1,2,3].map(i => note(i, "text", String(i)));
+  assert.equal((await r.push(ops)).status, 200);
+  r.db.exec("DELETE FROM _vapor_changelog WHERE server_seq=2");
+  for (const seq of [0, 1]) {
+    assert.equal((await r.pull(seq, "two")).status, 503);
+    assert.equal(r.count("device_cursors"), 1);
+    assert.equal(r.ledger().watermarkSeq, 0);
+  }
+});
+
 it("holds a duplicate PUT across another device's maintenance and rejects missing, malformed or mis-sized publication", async t => {
   const r = await blobRelay();
   t.after(r.close);

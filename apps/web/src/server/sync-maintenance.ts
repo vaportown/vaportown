@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { BLOB_HOLD_MS, type createUserD1Store, type UserSyncQuotaRow } from "@vaportown/adapters";
+import { BLOB_HOLD_MS, TenantStateUnavailable, type createUserD1Store, type UserSyncQuotaRow } from "@vaportown/adapters";
 import type { UserBlobStorePort } from "@vaportown/contracts";
 import { computeWatermarkSeq, SYNC_OFFLINE_WATERMARK_TTL_MS } from "@vaportown/domain";
 import type { SyncBudgetSql } from "./sync-admission";
@@ -72,9 +72,12 @@ export async function maintainTenant(opts: {
   const limited = () => ({ watermarkSeq, next: nextQuotaMonth(nowMs) });
   if (watermarkSeq < ledger.headSeq) {
     if (!take("readRows", 514)) return limited();
-    const cursors = await store.listActiveDeviceCursors(nowMs - SYNC_OFFLINE_WATERMARK_TTL_MS);
+    const cursors = await store.listActiveDeviceCursors(nowMs - SYNC_OFFLINE_WATERMARK_TTL_MS, ledger.headSeq);
     if (cursors.length <= 256) {
       const target = computeWatermarkSeq(cursors, ledger.headSeq, nowMs);
+      if (!Number.isSafeInteger(target) || target < 0 || target > ledger.headSeq) {
+        throw new TenantStateUnavailable();
+      }
       if (target > watermarkSeq) {
         if (!take("writeRows", 1)) return limited();
         await store.saveLedger({ ...ledger, watermarkSeq: target }).run();
