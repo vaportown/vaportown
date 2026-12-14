@@ -10728,7 +10728,7 @@
         {
           "path": "apps/web/src/server/user-pool-do.ts",
           "range": {
-            "start": "const merged = mergeEntityEnvelope(current, op);",
+            "start": "const merged = mergeSyncOp(current, op);",
             "end": "stagedChanges.push({ op, state, bytes: nextBytes });"
           }
         },

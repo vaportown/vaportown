@@ -320,6 +320,20 @@
         "relay.storage"
       ]
     },
+    "relay.filter-after-merge": {
+      "path": "apps/web/src/server/user-pool-do.ts",
+      "before": "const blanked = state.deleted ? null : blankStoredSessionEnvelope(op, state.envelope);",
+      "after": "const blanked = null;",
+      "expect": [
+        "relay.storage"
+      ]
+    },
+    "relay.after-storage-filter": {
+      "path": "apps/web/src/server/user-pool-do.ts",
+      "before": "An acknowledgement lets the device drop its outbox entry.",
+      "after": "The device removes an acknowledged entry from its outbox.",
+      "expect": []
+    },
     "relay.drop-prompt": {
       "path": "packages/domain/src/session-fields.ts",
       "before": "case \"prompt\":",

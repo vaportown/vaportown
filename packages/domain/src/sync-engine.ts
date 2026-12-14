@@ -6,24 +6,34 @@ import {
   SYNC_D1_MAX_BYTES,
   SYNC_MAX_MONTHLY_BLOB_PUTS,
   SYNC_MAX_MONTHLY_WRITE_OPS,
+  SYNC_NAMESPACE_BURST,
   SYNC_R2_MAX_BYTES,
   isValidHlcStamp,
+  isValidSha256Hex,
   isValidSyncNamespace,
   type HlcStamp,
   type PluginTableSpec,
+  type SyncBlobChange,
+  type SyncBlobReference,
   type SyncNamespace,
   type SyncOp,
+  type SyncOpOutcome,
   type UserSyncQuota,
 } from "@vaportown/contracts";
 import { compareHlc } from "./hlc.js";
+import { blankStoredSessionEnvelope, sameStoredSyncState, sessionFacetRowNamespace } from "./session-fields.js";
 
 export const SYNC_NAMESPACE_SUSTAINED_PER_MIN = 60;
-export const SYNC_NAMESPACE_BURST = 500;
+export { SYNC_NAMESPACE_BURST };
 export const SYNC_OFFLINE_WATERMARK_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const SYNC_MAX_PLUGIN_INDEXES = 3;
 
 const DELETED_KEY = "__deleted";
 const APPEND_ONLY_TABLES = new Set(["posts", "decisions", "events"]);
+function isAppendOnlyOp(op: SyncOp): boolean {
+  return APPEND_ONLY_TABLES.has(op.table) ||
+    (op.namespace === "plugin:forum" && op.table === "answer_revisions");
+}
 const SAFE_IDENT_RE = /^[a-zA-Z][a-zA-Z0-9_]{0,62}$/;
 const SAFE_PLUGIN_IDENT_RE = /^[a-z][a-z0-9_]{0,62}$/;
 const ALLOWED_COL_TYPES = new Set(["TEXT", "INTEGER", "REAL", "BLOB"]);
@@ -113,9 +123,63 @@ export function containsSyncSecret(value: unknown, depth = 0): boolean {
   return false;
 }
 
-// Accept both sha256: references and bare digests in attachment records and icon facets.
-export function referencedBlobHashes(envelope: Record<string, unknown>): ReadonlySet<string> {
-  return new Set(JSON.stringify(envelope).match(/(?<![a-f0-9])[a-f0-9]{64}(?![a-f0-9])/g) ?? []);
+type BlobRow = Pick<SyncOp, "namespace" | "table" | "pk">;
+
+function record(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+}
+
+// Match JsonBlob::from_value on direct columns and both wire layouts of session art.
+// A digest in text, an identifier or an arbitrary plugin object is not an upload.
+export function storedBlobReferences(row: BlobRow, envelope: Record<string, unknown>) {
+  const refs = new Map<string, SyncBlobReference>();
+  for (const value of Object.values(envelope)) {
+    const obj = record(value);
+    if (!obj || Object.keys(obj).length !== 1 || !Object.hasOwn(obj, "_vapor_blob")) continue;
+    const ref = record(obj["_vapor_blob"]);
+    if (!ref || Object.keys(ref).length !== 3 || ref["mime"] !== "application/json") return null;
+    const hash = ref["sha256"];
+    const bytes = ref["bytes"];
+    if (!isValidSha256Hex(hash) || typeof bytes !== "number" || !Number.isSafeInteger(bytes) ||
+        bytes < 0 || bytes > 8 * 1024 * 1024 || (refs.has(hash) && refs.get(hash)!.bytes !== bytes)) return null;
+    refs.set(hash, { bytes, mime: "application/json" });
+  }
+  const bag = record(record(envelope["facets"])?.["session-art"]);
+  const facet = sessionFacetRowNamespace(row) === "session-art" ? record(envelope["value"]) : undefined;
+  for (const icon of [envelope["icon_sha256"], bag?.["icon_sha256"], facet?.["icon_sha256"]]) {
+    if (icon == null) continue;
+    if (!isValidSha256Hex(icon) || refs.get(icon)?.mime === "application/json") return null;
+    refs.set(icon, { mime: "image/png" });
+  }
+  return refs;
+}
+
+// spec[impl sync.facets.relay-same]
+// Count each digest once per live row *after* privacy filtering. Even a link
+// superseded in this batch can be replayed, so keep it with a zero net delta.
+export function planBlobChanges(
+  changes: readonly { readonly op: BlobRow; readonly state: Pick<EntitySyncState, "deleted" | "envelope"> }[],
+  previous: (op: BlobRow) => Record<string, unknown> | undefined,
+): Record<string, SyncBlobChange> | null {
+  const working = new Map<string, Map<string, SyncBlobReference>>();
+  const plan: Record<string, SyncBlobChange> = {};
+  for (const { op, state } of changes) {
+    const key = JSON.stringify([op.namespace, op.table, op.pk]);
+    // A malformed historical row cannot establish permission to release bytes.
+    const before = working.get(key) ?? storedBlobReferences(op, previous(op) ?? {}) ?? new Map();
+    const after = storedBlobReferences(op, state.deleted ? {} : state.envelope);
+    if (!after) return null;
+    for (const hash of before.keys()) {
+      if (!after.has(hash)) plan[hash] = { ...plan[hash], delta: (plan[hash]?.delta ?? 0) - 1 };
+    }
+    for (const [hash, link] of after) {
+      const prior = plan[hash];
+      if (prior?.link && (prior.link.bytes !== link.bytes || prior.link.mime !== link.mime)) return null;
+      plan[hash] = { link, delta: (prior?.delta ?? 0) + (before.has(hash) ? 0 : 1) };
+    }
+    working.set(key, after);
+  }
+  return plan;
 }
 
 export function containsBlobSecret(text: string): boolean {
@@ -177,7 +241,10 @@ export function validateSyncOpSafety(op: SyncOp): SyncSafetyValidation {
       Object.values(clocks).some(stamp => !isValidHlcStamp(stamp) || stamp > op.hlc))) {
     return { ok: false, code: "INVALID_FIELD_CLOCK", message: "Field clocks must be canonical and bounded by the row HLC." };
   }
-  if (APPEND_ONLY_TABLES.has(op.table) && op.op === "delete") {
+  if (op.namespace === "plugin:forum" && op.table === "questions" && !checkSelection(op)) {
+    return { ok: false, code: "INVALID_SELECTION", message: "Review the answers and choose a listed revision." };
+  }
+  if (isAppendOnlyOp(op) && op.op === "delete") {
     return { ok: false, code: "APPEND_ONLY_VIOLATION", message: `${op.table} records are append-only and cannot be deleted.` };
   }
   if (
@@ -323,7 +390,7 @@ export function mergeEntityEnvelope(
     return { state: current, applied: false, reason: "stale_fence" };
   }
 
-  const isAppendOnly = APPEND_ONLY_TABLES.has(op.table);
+  const isAppendOnly = isAppendOnlyOp(op);
   if (isAppendOnly) {
     if (op.op === "delete") {
       if (current) return { state: current, applied: false, reason: "append_only" };
@@ -455,6 +522,136 @@ export function mergeEntityEnvelope(
   };
 
   return { state: nextState, applied: !current || current.hlc !== nextState.hlc || current.fence !== nextState.fence || current.deleted !== nextState.deleted || stableJson(current.colHlcs) !== stableJson(colHlcs) || stableJson(current.envelope) !== stableJson(envelope) };
+}
+
+const answerFields = ["answer_revision_id", "answer", "answered_by", "promoted_decision_id", "updated_at_secs", "answer_selection"];
+const holdFields = ["status", "assignee", "fence", "expires_at_secs", "claim_protocol"];
+
+function fieldStamp(state: EntitySyncState, key: string): HlcStamp | undefined {
+  return state.colHlcs[key] ?? state.colHlcs[UNTRACKED_PREFIX + key];
+}
+
+// A resolution can observe only the revisions already known to its author.
+// Unseen immutable rows leave the question unresolved again on a receiving host.
+function checkSelection(op: SyncOp): boolean {
+  const input = { ...op.envelope, ...op.changedCols };
+  if (input["answer_selection"] == null) return true;
+  const selection = record(input["answer_selection"]);
+  if (!selection || Object.keys(selection).length !== 4) return false;
+  const { from, from_hlc, seen, answer_hlc } = selection;
+  return (from === null || isValidSha256Hex(from)) && isValidHlcStamp(from_hlc) &&
+    isValidHlcStamp(answer_hlc) && isValidSha256Hex(input["answer_revision_id"]) &&
+    Array.isArray(seen) && seen.length > 0 && seen.length <= 64 &&
+    seen.every((id, i) => isValidSha256Hex(id) && (i === 0 || id > seen[i - 1])) &&
+    seen.includes(input["answer_revision_id"]) && (from === null || seen.includes(from)) &&
+    Object.hasOwn(input, "answer") && Object.hasOwn(input, "answered_by");
+}
+
+function expectedSelection(current: EntitySyncState, op: SyncOp): boolean {
+  const input = { ...op.envelope, ...op.changedCols };
+  const selection = record(input["answer_selection"]);
+  if (!selection) return true;
+  const previous = fieldStamp(current, "answer") ?? current.hlc;
+  const version = record(op.envelope["_col_hlcs"])?.["answer"] ?? op.hlc;
+  if (previous === version) {
+    return answerFields.every(key => stableJson(current.envelope[key]) === stableJson(input[key]));
+  }
+  return !current.deleted && selection["from_hlc"] === previous &&
+    (current.envelope["answer_revision_id"] ?? null) === selection["from"];
+}
+
+// spec[impl forum.migrate.older-devices]
+// The answer, author and optional decision form a single register. A legacy
+// writer omits the link on an answer that it did not keep as a decision.
+function selectAnswer(current: EntitySyncState | null, op: SyncOp, next: EntitySyncState): void {
+  const input = { ...op.envelope, ...op.changedCols };
+  const clocks = op.envelope["_col_hlcs"] as Record<string, string> | undefined;
+  const previous = current && !current.deleted && Object.hasOwn(current.envelope, "answer") ? current : null;
+  const priorStamp = previous && (fieldStamp(previous, "answer") ?? previous.hlc);
+  const stamp = clocks?.["answer"] ?? op.hlc;
+  const tombstone = next.colHlcs[DELETED_KEY];
+  const offered = Object.hasOwn(input, "answer") && (!tombstone || stamp > tombstone);
+  if (!offered && !previous) return;
+  const values = (env: Record<string, unknown>) => answerFields.map(key => env[key] ?? null);
+  const take = offered && (!previous || !priorStamp || stamp > priorStamp ||
+    (stamp === priorStamp && stableJson(values(input)) > stableJson(values(previous.envelope))));
+  const source = take ? input : previous!.envelope;
+  const version = take ? stamp : priorStamp!;
+  if (tombstone && version <= tombstone) return;
+  for (const field of answerFields) {
+    delete next.colHlcs[UNTRACKED_PREFIX + field];
+    next.colHlcs[field] = version;
+    const sourceStamp = take ? clocks?.[field] : fieldStamp(previous!, field);
+    // A legacy merged row can link a winning answer to an older decision.
+    const unrelated = (field === "answer_revision_id" || field === "promoted_decision_id" || field === "answer_selection") &&
+      sourceStamp !== undefined && sourceStamp !== version;
+    next.envelope[field] = unrelated ? null : source[field] ?? null;
+  }
+}
+
+// Keep the generic v1 merge available for its byte fixture. The Forum schema
+// additionally defines which fields a claim or an answer can change together.
+// spec[impl forum.hold.stale-fence]
+export function mergeSyncOp(current: EntitySyncState | null, op: SyncOp): MergeEntityResult {
+  if (op.namespace !== "plugin:forum" || op.op !== "upsert" ||
+      (op.table !== "questions" && op.table !== "tasks") ||
+      (current && (op.fence ?? 0) < current.fence)) {
+    return mergeEntityEnvelope(current, op);
+  }
+  let merged: MergeEntityResult;
+  if (op.table === "questions") {
+    if (current && !expectedSelection(current, op)) return { state: current, applied: false };
+    merged = mergeEntityEnvelope(current, op);
+    if (!merged.state.deleted) selectAnswer(current, op, merged.state);
+  } else {
+    const input = { ...op.envelope, ...op.changedCols };
+    const fence = op.fence ?? 0;
+    const released = input["status"] === "ready" || input["status"] === "done";
+    if (released) input["assignee"] = null;
+    if (current && !current.deleted && current.fence === fence &&
+        current.envelope["fence"] === fence &&
+        holdFields.some(field => Object.hasOwn(input, field) &&
+          stableJson(input[field]) !== stableJson(current.envelope[field]))) {
+      // Two offline holders advanced from the same base. The first commit owns
+      // this fence. A sparse independent metadata edit can be retried.
+      return { state: current, applied: false };
+    }
+    const adjusted = released ? { ...op, changedCols: { ...op.changedCols, assignee: null } } : op;
+    merged = mergeEntityEnvelope(current, adjusted);
+    if (current && !current.deleted && fence > current.fence && !merged.state.deleted) {
+      const ordinary = mergeEntityEnvelope(current, { ...op, fence: current.fence }).state;
+      const next = merged.state;
+      for (const key of Object.keys(next.envelope)) {
+        if (holdFields.includes(key)) continue;
+        for (const clock of [key, UNTRACKED_PREFIX + key]) {
+          if (ordinary.colHlcs[clock]) next.colHlcs[clock] = ordinary.colHlcs[clock];
+          else delete next.colHlcs[clock];
+        }
+        if (Object.hasOwn(ordinary.envelope, key)) next.envelope[key] = ordinary.envelope[key];
+        else delete next.envelope[key];
+      }
+      for (const key of holdFields) {
+        if (!Object.hasOwn(input, key)) continue;
+        next.envelope[key] = input[key];
+        next.colHlcs[key] = op.hlc;
+        delete next.colHlcs[UNTRACKED_PREFIX + key];
+      }
+    }
+  }
+  return { state: merged.state, applied: !current || !sameStoredSyncState(current, merged.state) };
+}
+
+/** Compare explicitly authored values after applying exactly the storage privacy policy. */
+export function syncOutcome(op: SyncOp, merged: MergeEntityResult, serverSeq: number): SyncOpOutcome {
+  const { state } = merged;
+  const fields = blankStoredSessionEnvelope(op, op.changedCols) ?? op.changedCols;
+  const delivered = op.op === "delete" ? state.deleted : !state.deleted &&
+    (op.namespace !== "plugin:forum" || op.table !== "questions" || expectedSelection(state, op)) &&
+    Object.entries(fields).every(([key, value]) => key === "_col_hlcs" ||
+      (Object.hasOwn(state.envelope, key) && stableJson(state.envelope[key]) === stableJson(value)));
+  const status = merged.reason === "stale_fence" ? "stale_fence" : !delivered ? "superseded" :
+    merged.applied ? "applied" : "identical";
+  return { localSeq: op.localSeq, status, serverSeq, fence: state.fence };
 }
 
 export interface NamespaceTokenBucket {

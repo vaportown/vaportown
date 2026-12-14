@@ -93,6 +93,7 @@ it("relayRefuses and knownDefect match the relay's validation and the function",
 
 it("every listed mutant of the function fails some fixture case", async () => {
   const source = readFileSync(ENGINE_PATH, "utf8")
+    .replace('from "./session-fields.js"', `from ${JSON.stringify(pathToFileURL(join(ENGINE_PATH, "../session-fields.ts")).href)}`)
     .replace('from "@vaportown/contracts"', `from ${JSON.stringify(pathToFileURL(join(ENGINE_PATH, "../../../contracts/src/index.ts")).href)}`)
     .replace('from "./hlc.js"', `from ${JSON.stringify(pathToFileURL(join(ENGINE_PATH, "../hlc.ts")).href)}`);
   const dir = mkdtempSync(join(tmpdir(), "sync-merge-mutants-"));

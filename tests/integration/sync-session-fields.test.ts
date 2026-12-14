@@ -152,9 +152,9 @@ async function relay() {
       const text = await res.text();
       return { status: res.status, text, body: JSON.parse(text) as SyncPullResponse };
     },
-    async putBlob(device: string, bytes: Uint8Array) {
+    async putBlob(device: string, bytes: Uint8Array, mime = "application/json") {
       const sha = sha256Hex(bytes);
-      const res = await req(`/api/relay/v1/blobs/${sha}`, device, { method: "PUT", headers: { "content-type": "application/json" }, body: bytes });
+      const res = await req(`/api/relay/v1/blobs/${sha}`, device, { method: "PUT", headers: { "content-type": mime }, body: bytes });
       assert.equal(res.status, 200, await res.clone().text());
       return sha;
     },
@@ -400,6 +400,35 @@ describe("session records are stored with their readable fields blank", () => {
     await check();
   });
 
+  // spec[verify sync.facets.relay-same]
+  it("filters historical standalone session facets on both pull paths without rewriting the stored values", async () => {
+    const r = await relay();
+    const facet = (ns: string, localSeq: number): SyncOp => ({
+      localSeq, namespace: "core", table: "core_record_facets",
+      pk: JSON.stringify(["session", "old", ns]), op: "upsert", hlc: stamp(T0 + localSeq, MAC), fence: 0,
+      changedCols: { value: {} }, envelope: { value: {} },
+    });
+    const ops = [facet("private.test", 1), facet("vapor.landing", 2)];
+    assert.equal((await r.push("mac-1", ops)).body.serverSeq, 2);
+    const old = JSON.stringify({ value: { text: READABLE.pluginNote, pr: 42, repo: READABLE.project } });
+    for (const table of ["_vapor_entities", "_vapor_changelog"]) {
+      r.tenant().prepare(`UPDATE ${table} SET envelope_json=?`).run(old);
+    }
+    const check = async () => {
+      const result = await r.pull("phone-1");
+      assert.equal(result.status, 200);
+      assert.deepEqual(result.body.changes.map(row => row.envelope), [{ value: {} }, { value: { pr: 42, repo: "" } }]);
+      assert.deepEqual(result.body.changes.map(row => row.serverSeq), [1, 2]);
+      assertNoReadable(result.text, "historical facet");
+      for (const op of ops) assert.equal(r.entity(op.table, op.pk).envelope_json, old);
+    };
+    await check();
+    assert.equal(r.changelog()[0]!.envelope_json, old);
+    for (const device of ["mac-1", "phone-1", "mac-2"]) await r.pull(device, 2);
+    assert.equal(r.changelog().some(row => row.pk === ops[0]!.pk), false, "the first facet comes from the snapshot");
+    await check();
+  });
+
   it("a new build's push, already blank, is stored exactly as today's relay stores it", async () => {
     const r = await relay();
     await r.connect();
@@ -536,13 +565,13 @@ describe("session records are stored with their readable fields blank", () => {
     assert.ok(!r.dump().includes(prompt));
   });
 
-  it("an envelope over 8 KiB is refused with USE_BLOB_STORAGE exactly as before", async () => {
+  it("identifies the oversized operation without returning the session text", async () => {
     const r = await relay();
     const host = new ReleasedHost("mac-1", MAC);
     const big = host.write(releasedSession("s-big", "host-a", { prompt: "p".repeat(9000) }));
     const res = await r.push("mac-1", [big]);
     assert.equal(res.status, 413);
-    assert.deepEqual(res.body, { ok: false, error: { code: "USE_BLOB_STORAGE" } });
+    assert.deepEqual(res.body, { ok: false, error: { code: "USE_BLOB_STORAGE", localSeq: big.localSeq } });
     // The refusal is decided on what the client sent, before any field is blanked.
     const edge = host.write(releasedSession("s-edge", "host-a", { prompt: "p".repeat(7900) }));
     const len = new TextEncoder().encode(JSON.stringify(mergeEntityEnvelope(null, edge).state.envelope)).length;
@@ -735,7 +764,8 @@ describe("session records are stored with their readable fields blank", () => {
       hlc: stamp(T0 + at, MAC), fence: 0, changedCols: { value }, envelope: { value } });
     const landing = { repo: "acme/ledger-app", pr: 42, url: "https://example.test/acme/ledger-app/pull/42", phase: "checking",
       checks_passed: 3, checks_total: 5, detail: READABLE.headline };
-    const art = { icon_sha256: "0".repeat(64), fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a" };
+    const icon_sha256 = await r.putBlob("mac-1", new Uint8Array([137, 80, 78, 71]), "image/png");
+    const art = { icon_sha256, fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a" };
     const ops = [
       facetRow(1, "session", "s-1", "vapor.landing", landing, 1000),
       facetRow(2, "session", "s-1", "lane-notes", { text: READABLE.pluginNote }, 1000),
@@ -882,9 +912,10 @@ describe("session records are stored with their readable fields blank", () => {
     const landing = { repo: "acme/ledger-app", pr: 42, url: "https://example.test/pull/42", phase: "merging", checks_passed: 5, checks_total: 5,
       detail: READABLE.headline, merge: true, extra: READABLE.pluginNote, branch: "invoice-rounding" };
     const badLanding = { pr: "READABLE-pr", phase: "READABLE phase", checks_passed: 2.5, merge: "yes", note: READABLE.pluginNote };
-    const art = { icon_sha256: "b".repeat(64), fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a", note: READABLE.pluginNote, glyph: "leaf" };
+    const icon_sha256 = await r.putBlob("mac-1", new Uint8Array([137, 80, 78, 71]), "image/png");
+    const art = { icon_sha256, fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a", note: READABLE.pluginNote, glyph: "leaf" };
     const keptLanding = { repo: "", pr: 42, url: "", phase: "merging", checks_passed: 5, checks_total: 5, detail: "", merge: true };
-    const keptArt = { icon_sha256: "b".repeat(64), fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a" };
+    const keptArt = { icon_sha256, fallback_glyph: "\u{f06a9}", accent_hex: "#e85d2a" };
     const recordOp = host.write(releasedSession("s-typed", "host-a", { facets: { "vapor.landing": landing, "session-art": art } }));
     await r.push("mac-1", [recordOp]);
     today.push([recordOp]);
