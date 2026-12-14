@@ -2151,7 +2151,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.40/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.41/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2238,7 +2238,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.40\";"
+          "line": "export const MAC_VERSION = \"0.14.41\";"
         },
         {
           "repository": "mac",
@@ -2323,7 +2323,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.40\""
+          "line": "public static let current = \"0.14.41\""
         },
         {
           "repository": "mac",
@@ -6109,7 +6109,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.40\";"
+          "line": "export const MAC_VERSION = \"0.14.41\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6146,7 +6146,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.40\""
+          "line": "public static let current = \"0.14.41\""
         }
       ],
       "mentions": [
@@ -6161,7 +6161,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.40 includes Browser 0.9.2",
+        "0.14.41 includes Browser 0.9.2",
         "the Vapor Browser included with the Mac app"
       ],
       "maxAgeDays": 180,
@@ -7741,12 +7741,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.40\";"
+          "line": "export const MAC_VERSION = \"0.14.41\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.40\""
+          "line": "public static let current = \"0.14.41\""
         },
         {
           "repository": "mac",

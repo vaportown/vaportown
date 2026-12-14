@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.40 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
-    "fingerprint": "5b11829bc1353b9da497aeb6421c0530c9a2bade274b4a09ac1d2435c771ea97"
+    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.41 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
+    "fingerprint": "ede3e1121fc61770cdb11a882a43de829f3e9e1557cd6f9b9a271f54bd0aaf4f"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed Mac 0.14.40 ZIP embeds Vapor Browser 0.9.2 build 20 for arm64. Its files, modes, and links match the admitted helper. Command-Shift-B and Open VaporBrowser in the View menu call the same operation.",
-    "fingerprint": "1a55929c42b52d96d51ab9cae48997aed9269bc08ec298552957113e49255814"
+    "evidence": "The signed Mac 0.14.41 ZIP embeds Vapor Browser 0.9.2 build 20 for arm64. Its files, modes, and links match the admitted helper. Command-Shift-B and Open VaporBrowser in the View menu call the same operation.",
+    "fingerprint": "5710a3fb76207356a52a367ea17d2d3177285d622d724932a69e198a49a26c2d"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed Mac 0.14.40 ZIP contains the tagged installer. It and the app select CLI 0.7.34 by default. In 15 setup trials, a fresh host needed daemon install, matching and newer pairs went to status, and mismatched or incomplete pairs stopped with the app in place. A failed status stopped import. All 17 installer tests passed. The menu waits for the service and Rex before Find on this Mac. The welcome card can offer it earlier.",
-    "fingerprint": "e7ed80b01b565566f9578d6bca4051165e7b9e856ddc0ade87d75732a59e0983"
+    "evidence": "The signed Mac 0.14.41 ZIP contains the tagged installer. It and the app select CLI 0.7.34 by default. In 15 setup trials, a fresh host needed daemon install, matching and newer pairs went to status, and mismatched or incomplete pairs stopped with the app in place. A failed status stopped import. All 17 installer tests passed. The menu waits for the service and Rex before Find on this Mac. The welcome card can offer it earlier.",
+    "fingerprint": "65e8d77f69195617c0f5ddcdfcb6497523bc50c3787655dd4e548eebe9d56d51"
   },
   "mac.launcher": {
     "assessment": "supported",
