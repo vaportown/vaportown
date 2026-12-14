@@ -32,8 +32,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the standalone signed arm64 Browser 0.9.3 (21), its macOS 14 minimum, and the matching release installer. It defaults to ~/Applications and a CLI link under ~/.local/bin. Compared setup previews and files across 75 isolated calls. Local edits survived. Checked the service step separately from opening the helper in the Mac app with Command-Shift-B.",
-    "fingerprint": "27493e17370cd55549e49c23940d7fe6557ed087237ea01eca33cb17d20cead8"
+    "evidence": "Verified the standalone signed arm64 Browser 0.9.3 (21), its macOS 14 minimum, and the matching release installer. It defaults to ~/Applications and a CLI link under ~/.local/bin. Compared setup previews and files across 75 isolated calls. Local edits survived. Checked the service step separately from opening the helper in the Mac app with Command-Shift-B. Matched the workstation installer and service command to the generated Apple silicon example in both editions. Switching to either Linux target removed the installer and disabled its control.",
+    "fingerprint": "5bfd1649c844d933427083610656f10ba2647721f6bdfc4218b75a8733e563e1"
   },
   "browser.output": {
     "assessment": "supported",
@@ -49,9 +49,9 @@
   },
   "browser.utilities": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Browser 0.9.2, HttpServer.swift:79–80,294,437–447 and RequestAdmission.swift:41–80. Compared the default loopback service and Host and Origin checks with the guide. The skill command appears as a standalone line in the gateway example.",
-    "fingerprint": "2e3d516f590a322a88244c2c2050f6c7fd5906431e9341ac7602ba1c205de0ab"
+    "date": "2026-12-14",
+    "evidence": "Browser 0.9.2, HttpServer.swift:79–80,294,437–447 and RequestAdmission.swift:41–80. Compared the default loopback service and Host and Origin checks with the guide. The skill command appears as a standalone line in the gateway example. Matched the service install and health commands in the HTML and Markdown setup scripts. Both follow the Mac installer and disappear on Linux.",
+    "fingerprint": "a365a03e3f21911be0e3d0d6e256ddfbdfcd537356b2efb6cfd17c7e77eefe49"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -110,8 +110,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 foreground host responded on a disposable socket. Compared daemon options and --state with the release parser. Verified the LaunchAgent with and without pairing and the Linux user service, including the relay flag and restart. A fake systemctl received daemon-reload, enable, and restart. The Linux guide distinguishes the foreground shell from a user service and describes when it ends at logout. The Mac 0.14.33 installer selects CLI 0.7.27. Checked the instruction to keep a running service and skip the installer in all three setup surfaces. Matched the 0.7.28 install and start options to the standalone path and checked the 0.7.27 default in the Mac path.",
-    "fingerprint": "6ecc540c09cd9d24de2f84c63f9d73608cad26110fcf9acb099cda179755d6df"
+    "evidence": "The 0.7.27 foreground host responded on a disposable socket. Compared daemon options and --state with the release parser. Verified the LaunchAgent with and without pairing and the Linux user service, including the relay flag and restart. A fake systemctl received daemon-reload, enable, and restart. The Linux guide distinguishes the foreground shell from a user service and describes when it ends at logout. The Mac 0.14.33 installer selects CLI 0.7.27. Checked the instruction to keep a running service and skip the installer in all three setup surfaces. Matched the 0.7.28 install and start options to the standalone path and checked the 0.7.27 default in the Mac path. Compared the Linux foreground health response with service installation. After unpairing, the foreground and custom startup commands omit --relay. A managed service uses its own restart. Reversing each instruction reopened the same review in source, HTML, and Markdown.",
+    "fingerprint": "f1685abae7df70ef7abe890c9562d3195584e5402d75709d2c0fdd116dcd1fcf"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide. An empty Debian home printed No local sign-ins found and status showed zero ready. Resolved the old links against the original page and compared the rendered downloads, including docs/openai-codex-cli-install-config-and-pooling.md. The destinations and text match.",
-    "fingerprint": "f4e03554b1aa38307fecaebb61986712760003fffecceeec4d671182cc550e60"
+    "evidence": "Compared the Vapor 0.7.27 parser, legacy pool alias, and harness operations. A fresh host omitted launch counts. With one disposable Codex profile, both an indefinite hold and a one-hour hold with --until produced 1 held. The list said held and limited respectively. Unholding restored ready each time. The four-profile listing printed ready, signed_out, held, and limited. The release test counts a ready profile with a full weekly meter as at limit. The error wraps without a copy control at 320 px in the static and interactive guide. An empty Debian home printed No local sign-ins found and status showed zero ready. Resolved the old links against the original page and compared the rendered downloads, including docs/openai-codex-cli-install-config-and-pooling.md. The destinations and text match. In both workstation editions, the default import precedes status. Each extra seat has a separate directory, login, and add command. The Antigravity login has no additional seat.",
+    "fingerprint": "a80951040b65a5c63429be9cf8781c810a4f0ff755fb826f2a2e0cc2a1ba8a0d"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -200,8 +200,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "For 0.7.28, matched b9fcb28 and all four archives to the GitHub release and signed Ed25519 manifest. A changed bit failed verification. Verified the Apple silicon CLI locally. Checked both Linux x86-64 archives and static Linux ARM64 by digest, layout, and architecture. Installer fixtures covered the GNU build with glibc 2.39 and SQLite, the musl fallback, and unsupported platforms. Fourteen refused installations preserved the prior version. Verified the setup paragraph across the guide and both HTML entry points. The Mac installer pins 0.7.27.",
-    "fingerprint": "36b52c29058883b4f5c902e27f8dcf729a89f45d7972ba1cbcdcff6444a4dc46"
+    "evidence": "For 0.7.28, matched b9fcb28 and all four archives to the GitHub release and signed Ed25519 manifest. A changed bit failed verification. Verified the Apple silicon CLI locally. Checked both Linux x86-64 archives and static Linux ARM64 by digest, layout, and architecture. Installer fixtures covered the GNU build with glibc 2.39 and SQLite, the musl fallback, and unsupported platforms. Fourteen refused installations preserved the prior version. Verified the setup paragraph across the guide and both HTML entry points. The Mac installer pins 0.7.27. Matched the workstation installer line to the Apple silicon example. Switching to each Linux target preserved the installer and changed the platform and service instructions.",
+    "fingerprint": "864a88b5cbd5cbbc956dc2669df1bfc45f2c391df409832ed63caeb9e3f44cd0"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -356,8 +356,8 @@
   "clients.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the Claude Code, Codex CLI, and Antigravity installers with their published instructions and the agy login help. Ran the generated setup and update scripts with temporary homes and stub clients on the three target selections, under Bash and Zsh. Each setup requested two Claude and Codex profiles, one Antigravity login, and the bundled Trail. Only the Mac selection requested Vapor Browser. No provider login was submitted. Resolved the old links against the original page and compared the rendered downloads, including docs/install-and-update-claude-code-codex-and-antigravity.md. The destinations and text match.",
-    "fingerprint": "7f99897357ed980178b169015f141a79447e734f77dd1b0ea6d02a81da499561"
+    "evidence": "Compared the Claude Code, Codex CLI, and Antigravity installers with their published instructions and the agy login help. Ran the generated setup and update scripts with temporary homes and stub clients on the three target selections, under Bash and Zsh. Each setup requested two Claude and Codex profiles, one Antigravity login, and the bundled Trail. Only the Mac selection requested Vapor Browser. No provider login was submitted. Resolved the old links against the original page and compared the rendered downloads, including docs/install-and-update-claude-code-codex-and-antigravity.md. The destinations and text match. Compared each sign-in and install line in HTML and Markdown with the generator. All precede the import. Switching Linux architectures kept the three client choices.",
+    "fingerprint": "24d855f1f896b76b8c0db3dd5a71fdec5e1c73c8cbc9584905397b5d5742fa96"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -485,6 +485,12 @@
     "evidence": "Compared the 0.14.33 composer with the signed SDK at 9cbb130. Route tests covered zero, one, and several Macs, including a missing or offline choice. The sole listed Mac is selected automatically. Checked Auto, named models, and Ultra against destination requirements. Tests stopped before dispatch to a service. The routing paragraph reopens the same reviews with and without Markdown emphasis. Read the laptop and mini examples alongside the single-host rule.",
     "fingerprint": "99c5049e1f7a4f789ad03900b4c9b6cce514c5219b8dc188ecc3c363ec8d7568"
   },
+  "mac.energy": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Read the desktop section of the indexed Apple Support article on Mac sleep and wake settings. Apple describes preventing automatic sleep while the display is off and notes that availability varies by Mac. The direct URL returned HTTP 429. The pmset manual identifies -g custom as a read of the settings for each power source. It returned the AC profile without changing it. Both guides ask the reader to test a locked host after disconnecting. This review did not test overnight operation.",
+    "fingerprint": "3aa921867ebb6bdff0aad70ad8b50b9ed7767db8003e29633e9f2b7be49e0ce6"
+  },
   "mac.harnesses": {
     "assessment": "supported",
     "date": "2026-12-14",
@@ -536,8 +542,8 @@
   "mac.power": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the 0.14.33 KeepAwakeController and PoolView. System idle sleep prevention starts on and display idle sleep prevention starts off. Keep unlocked appears under Keep awake. The panel can report Unavailable for either. KeepAwakeTests passed, including separate requests and release of the assertions. The text applies to the Mac running Vapor. Resolved the old links against the original page and compared the rendered downloads, including docs/mac-app.md. The destinations and text match.",
-    "fingerprint": "bc8d4b102a318d1286a0317b8e8389db5527f2de17505bcd3ae98f4a64e1ff34"
+    "evidence": "Checked the 0.14.33 KeepAwakeController and PoolView. System idle sleep prevention starts on and display idle sleep prevention starts off. Keep unlocked appears under Keep awake. The panel can report Unavailable for either. KeepAwakeTests passed, including separate requests and release of the assertions. The text applies to the Mac running Vapor. Resolved the old links against the original page and compared the rendered downloads, including docs/mac-app.md. The destinations and text match. Compared both copies of the remote host example with the local macOS sleep assertions. A session on a Linux host receives no sleep request from the viewing Mac.",
+    "fingerprint": "1611e2b10ee840cf6e9908a3e2f72c4028b1fc2682fbb7ac45a0c8c3c0ed3d0d"
   },
   "mac.prompts": {
     "assessment": "supported",
@@ -1103,6 +1109,12 @@
     "evidence": "The vlint 0.9.3 request judge passed all 32 combinations of origin, deployment, reply, block, and allow. A method-specific path beat a broader reply. On a deployment, same-app requests followed block or app rules. In Chromium 159 the direct CDN request received its reply. Redirecting through /avatar produced a request finding because routing missed the later hop. The release code reports unexpected redirects as outside even when a shared host permission lets them through. Resolved the old links against the original page and compared the rendered downloads, including vlint/docs/findings.md. The destinations and text match.",
     "fingerprint": "15800d3b0bad9a8ee7f17ea3721fedea25510605b81505141e94d25738833977"
   },
+  "tools.workstation": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Switched from Apple silicon to Linux ARM64 and x86_64 at 1440 and 320 pixels. Each Linux script named its architecture and the systemd user session, omitted Vapor Browser, and disabled its control. The Mac example uses the LaunchAgent. Compared 768 combinations of clients, seats, platforms, and options. Parsed 255 distinct setup and update scripts with sh -n without executing them. Matched the complete default setup script in HTML, Markdown, and llms-full.txt. Reordering import and status failed the comparison. Editing the LaunchAgent note reopened only this review in HTML and Markdown. Toggling the Mac checkbox removed and restored the browser commands at both widths. The site rejected a hidden HTML block, a command before a line break, and conflicting copies in all three editions. Reversing either additional login or weakening its directory mode reopened this review in each edition.",
+    "fingerprint": "62c077a0abe099c7ac3ebd367a8de535e54dfb912b47bc0e890ce4135a292585"
+  },
   "trail.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
@@ -1112,8 +1124,8 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In separate temporary indexes the signed 0.7.28 bundle and standalone Trail 0.6.7 reported the December 6 basis. The retry transcript produced four calls on first import and no additions on repeat. Checked 1.96 fuel for the retry out of 3.92 total. Replayed the date filters, payer options, monthly, forecast, baseline, and approval examples. Rebuilding preserved an earlier text import. The separate approval database uses no transcript.",
-    "fingerprint": "9d1013820199007b419d3cc5fc6b7362469e4f929d00b8b8ef2d4d6ff69955c2"
+    "evidence": "In separate temporary indexes the signed 0.7.28 bundle and standalone Trail 0.6.7 reported the December 6 basis. The retry transcript produced four calls on first import and no additions on repeat. Checked 1.96 fuel for the retry out of 3.92 total. Replayed the date filters, payer options, monthly, forecast, baseline, and approval examples. Rebuilding preserved an earlier text import. The separate approval database uses no transcript. Compared the setup script in HTML, Markdown, and llms-full.txt with the generated commands. The workstation runs vapor trail sync and vapor trail status after the version command. The Trail option removes both commands when disabled. The timing article keeps the wait and the observed answer separate.",
+    "fingerprint": "9f6a8e5c6d79621ab70e6d692c23db9a9cea7332b0b9484bee46873698c2f904"
   },
   "trail.forecast": {
     "assessment": "supported",
@@ -1130,8 +1142,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the 0.7.28 Ed25519 release manifest, SHA-256 digests for all four archives and the source commit b9fcb28. The Apple silicon bundle includes the same bytes as standalone Trail 0.6.7 and the 0.7.27 bundle. The Vapor for Mac 0.14.33 installer selects CLI 0.7.27 with --with-vapor. The readers report the December 6 rates. Replayed a local index and compared the parser revision with the earlier Trail 0.6.6.",
-    "fingerprint": "f1dd20c5b75348c30e7c8ff8cad94e4430b6cf87c9babb7ae05c6e5b80cecba6"
+    "evidence": "Verified the 0.7.28 Ed25519 release manifest, SHA-256 digests for all four archives and the source commit b9fcb28. The Apple silicon bundle includes the same bytes as standalone Trail 0.6.7 and the 0.7.27 bundle. The Vapor for Mac 0.14.33 installer selects CLI 0.7.27 with --with-vapor. The readers report the December 6 rates. Replayed a local index and compared the parser revision with the earlier Trail 0.6.6. Matched the workstation example in HTML, Markdown, and llms-full.txt. It installs Vapor and the matching Trail together, then reads the bundled version. The update step uses vapor update for both. The retry example names the tested releases.",
+    "fingerprint": "ddd635c706dddd50a64524ab2baec5f51cf215efa0ed22c4bf94d7c34836522d"
   },
   "trail.month": {
     "assessment": "supported",

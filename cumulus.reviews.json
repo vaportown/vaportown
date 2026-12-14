@@ -110,8 +110,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 foreground host responded on a disposable socket. Compared daemon options and --state with the release parser. Verified the LaunchAgent with and without pairing and the Linux user service, including the relay flag and restart. A fake systemctl received daemon-reload, enable, and restart. The Linux guide distinguishes the foreground shell from a user service and describes when it ends at logout. The Mac 0.14.33 installer selects CLI 0.7.27. Checked the instruction to keep a running service and skip the installer in all three setup surfaces. Matched the 0.7.28 install and start options to the standalone path and checked the 0.7.27 default in the Mac path.",
-    "fingerprint": "32f06869e7b4ef7dac340487930befef7016a153fe5cc3b3996cb1c840f5efba"
+    "evidence": "The 0.7.27 foreground host responded on a disposable socket. Compared daemon options and --state with the release parser. Verified the LaunchAgent with and without pairing and the Linux user service, including the relay flag and restart. A fake systemctl received daemon-reload, enable, and restart. The Linux guide distinguishes the foreground shell from a user service and describes when it ends at logout. The Mac 0.14.33 installer selects CLI 0.7.27. Checked the instruction to keep a running service and skip the installer in all three setup surfaces. Matched the 0.7.28 install and start options to the standalone path and checked the 0.7.27 default in the Mac path. Compared the Linux foreground health response with service installation. After unpairing, the foreground and custom startup commands omit --relay. A managed service uses its own restart. Reversing each instruction reopened the same review in source, HTML, and Markdown.",
+    "fingerprint": "01ccef2ff8a705964ee35bb1fbce718f8921d77c2be48fd267bc735286a29b61"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -485,6 +485,12 @@
     "evidence": "Compared the 0.14.33 composer with the signed SDK at 9cbb130. Route tests covered zero, one, and several Macs, including a missing or offline choice. The sole listed Mac is selected automatically. Checked Auto, named models, and Ultra against destination requirements. Tests stopped before dispatch to a service. The routing paragraph reopens the same reviews with and without Markdown emphasis. Read the laptop and mini examples alongside the single-host rule.",
     "fingerprint": "4b14fa022901ffb8f114e9b9326b05055d6ca16bcb7b7bab280010b411c4c1bf"
   },
+  "mac.energy": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Read the desktop section of the indexed Apple Support article on Mac sleep and wake settings. Apple describes preventing automatic sleep while the display is off and notes that availability varies by Mac. The direct URL returned HTTP 429. The pmset manual identifies -g custom as a read of the settings for each power source. It returned the AC profile without changing it. Both guides ask the reader to test a locked host after disconnecting. This review did not test overnight operation.",
+    "fingerprint": "ed199864096a65213911a4580783f2f58d2e04695d702f125623e3e59b35ab77"
+  },
   "mac.harnesses": {
     "assessment": "supported",
     "date": "2026-12-14",
@@ -535,9 +541,9 @@
   },
   "mac.power": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Checked the 0.14.33 KeepAwakeController and PoolView. System idle sleep prevention starts on and display idle sleep prevention starts off. Keep unlocked appears under Keep awake. The panel can report Unavailable for either. KeepAwakeTests passed, including separate requests and release of the assertions. The text applies to the Mac running Vapor.",
-    "fingerprint": "679ea64291f546a951a0efc0ba99995b56c6df8939828921c58ef9a0145e2d52"
+    "date": "2026-12-14",
+    "evidence": "Checked the 0.14.33 KeepAwakeController and PoolView. System idle sleep prevention starts on and display idle sleep prevention starts off. Keep unlocked appears under Keep awake. The panel can report Unavailable for either. KeepAwakeTests passed, including separate requests and release of the assertions. The text applies to the Mac running Vapor. Compared both copies of the remote host example with the local macOS sleep assertions. A session on a Linux host receives no sleep request from the viewing Mac.",
+    "fingerprint": "bf716de0ccc8a36742c82a937001ba53b0f63c86f632f0df84d03ed53bfa034f"
   },
   "mac.prompts": {
     "assessment": "supported",
@@ -1102,6 +1108,12 @@
     "date": "2026-12-13",
     "evidence": "The 0.9.0 request judge passed 32 combinations of origin, deployment, reply, block, and allow. A local reply won over a block. A deployment ignored same-app replies and honored blocks. The observer handles browser redirects separately. The revised guide distinguishes a redirect that got through from a direct request. It treats the starting address separately from the final host.",
     "fingerprint": "c6819e3885a03e6377869583845c58a31274c0f3435655a9491ccfa9f7311c59"
+  },
+  "tools.workstation": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Switched from Apple silicon to Linux ARM64 and x86_64 at 1440 and 320 pixels. Each Linux script named its architecture and the systemd user session, omitted Vapor Browser, and disabled its control. The Mac example uses the LaunchAgent. Compared 768 combinations of clients, seats, platforms, and options. Parsed 255 distinct setup and update scripts with sh -n without executing them. Matched the complete default setup script in HTML, Markdown, and llms-full.txt. Reordering import and status failed the comparison. Editing the LaunchAgent note reopened only this review in HTML and Markdown. Toggling the Mac checkbox removed and restored the browser commands at both widths. The site rejected a hidden HTML block, a command before a line break, and conflicting copies in all three editions. Reversing either additional login or weakening its directory mode reopened this review in each edition.",
+    "fingerprint": "f11ba2fd637ff0f793dbe66f572f96feafcd4e6910d40687114267f9dbecf735"
   },
   "trail.approvals": {
     "assessment": "supported",

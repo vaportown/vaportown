@@ -1584,5 +1584,16 @@
     "blog/above-the-harness.md",
     "docs/remote-and-mobile-coding-agents/index.html",
     "docs/remote-and-mobile-coding-agents.md"
+  ],
+  "mac.energy": [
+    "docs/mac-mini-always-on-coding-agent-host.md",
+    "docs/mac-mini-always-on-coding-agent-host/index.html"
+  ],
+  "tools.workstation": [
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "llms-full.txt",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html"
   ]
 }

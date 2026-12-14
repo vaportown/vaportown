@@ -8,6 +8,7 @@ import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
 import { usageStudy } from "../apps/web/src/data/blog/subscription-study.ts";
+import { buildWorkstationBootstrap } from "../apps/web/src/data/tools/catalog.ts";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "../apps/web/src/data/tools/rates.ts";
 import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
@@ -15,6 +16,44 @@ import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
 import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE } from "../apps/web/src/data/product.ts";
+
+// Check the entire example before indexing commands separately. A sequence of
+// line matches alone cannot catch an install step moving below its first use.
+export function workstationScript(document, source) {
+  const route = "tools/coding-agent-workstation-bootstrap";
+  if (![route + "/index.html", route + ".md", "llms-full.txt"].includes(document)) return;
+  const { installScript } = buildWorkstationBootstrap({
+    platform: "macos-arm64",
+    harnesses: ["claude", "codex", "agy"],
+    seatsPerHarness: 2,
+    includeVaporBrowser: true,
+    includeVaporTrail: true,
+  });
+  if (document.endsWith(".html")) return installScript;
+  // The combined reference includes other shell examples. Count candidates
+  // before checking their contents so a correct copy cannot hide a stale one.
+  const scripts = marked.lexer(source).filter((token) => token.type === "code" &&
+    (document !== "llms-full.txt" || token.text.includes("# Fresh host:")));
+  assert.ok(scripts.length === 1 && scripts[0].lang === "sh" && scripts[0].text === installScript,
+    document + ": tools.workstation needs one generated install script in order");
+}
+
+// Check the entire preformatted block. The normal passage walker flushes
+// before a break or nested block, which can discard an extra command.
+export function verifyWorkstationBlock(pre, expected) {
+  const hidden = (node) => node.attrs?.some((attr) => attr.name === "hidden");
+  for (let node = pre; node; node = node.parentNode) {
+    assert.ok(!hidden(node), "tools.workstation setup script is hidden");
+  }
+  function text(node) {
+    if (node.nodeName === "#text") return node.value;
+    assert.ok((node.tagName === "code" || node.tagName === "span") && !hidden(node),
+      "tools.workstation expects visible inline code");
+    return node.childNodes.map(text).join("");
+  }
+  assert.ok(pre.childNodes.map(text).join("") === expected,
+    "tools.workstation HTML differs from the generated install script");
+}
 
 // Published passages ignore scripts. Check the product offer in its own
 // vocabulary so an invisible price change cannot pass the prose checks.

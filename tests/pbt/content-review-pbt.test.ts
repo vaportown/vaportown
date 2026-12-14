@@ -14,12 +14,54 @@ import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CUMULUS_VERSION, MAC_DMG_URL, MAC_VERS
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { verifyRelease } from "../../scripts/content-pins.mjs";
-import { SUBSCRIPTION_POOL_PORTFOLIOS } from "../../apps/web/src/data/tools/catalog.ts";
+import { buildWorkstationBootstrap, SUBSCRIPTION_POOL_PORTFOLIOS } from "../../apps/web/src/data/tools/catalog.ts";
 import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates.ts";
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
 import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
 import { musicReferences, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
+
+it("keeps the generated workstation commands in order and reviews each line separately", () => {
+  const route = "tools/coding-agent-workstation-bootstrap";
+  const script = buildWorkstationBootstrap({
+    platform: "macos-arm64", harnesses: ["claude", "codex", "agy"], seatsPerHarness: 2,
+    includeVaporBrowser: true, includeVaporTrail: true,
+  }).installScript;
+  const html = (s: string) => "<pre><code><span>" + escapeXml(s) + "</span></code></pre>";
+  const md = (s: string) => "```sh\n" + s + "\n```";
+  const commands = script.split("\n");
+  const expected = commands.map((s) => s.trim().replace(/\s+/gu, " ")).filter(Boolean);
+  const cases = [
+    [route + "/index.html", html], [route + ".md", md], ["llms-full.txt", md],
+  ] as const;
+  for (const [name, render] of cases) {
+    const lines = passages(name, render(script)).map(({ text }: { text: string }) => text);
+    assert.deepEqual(lines.filter((s: string) => !s.startsWith("```")), expected);
+    assert.throws(() => passages(name, render(script) + "\n\n" + render(script)), /tools\.workstation/);
+    assert.throws(() => passages(name, "No setup example"), /tools\.workstation/);
+    const wrong = render(script.replace("vapor daemon install", "vapor daemon status"));
+    for (const pair of [[wrong, render(script)], [render(script), wrong]]) {
+      assert.throws(() => passages(name, pair.join("\n\n")), /tools\.workstation/);
+    }
+  }
+  for (const invalid of [
+    html(script).replace("<code>", "<code>exit 0<br>"),
+    html(script).replace("<code>", "<code><div>exit 0</div>"),
+    html(script).replace("<pre>", "<pre hidden>"),
+    html(script).replace("<span>", "<span hidden>"),
+    "<section hidden>" + html(script) + "</section>",
+  ]) assert.throws(() => passages(route + "/index.html", invalid), /tools\.workstation/);
+  const other = md("echo other example");
+  assert.doesNotThrow(() => passages("llms-full.txt", [other, md(script), other].join("\n\n")));
+  assert.deepEqual(extractHtml(html("first\nsecond")), ["first second"]);
+  const reversed = script.replace("vapor harness import\nvapor harness status", "vapor harness status\nvapor harness import");
+  assert.notEqual(reversed, script);
+  for (const [name, render] of cases) assert.throws(() => passages(name, render(reversed)), /tools\.workstation/);
+  fc.assert(fc.property(fc.integer({ min: 0, max: commands.length - 1 }), (index) => {
+    const shortened = commands.toSpliced(index, 1).join("\n");
+    for (const [name, render] of cases) assert.throws(() => passages(name, render(shortened)), /tools\.workstation/);
+  }), { numRuns: 80, seed: 3721 });
+});
 
 it("puts the default CLI in PATH before starting the service in a new shell", () => {
   // The installer runs in a child shell. Its message cannot update the caller.
