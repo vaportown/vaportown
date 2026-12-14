@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { marked } from "marked";
+import { CLI_SOURCE } from "./product";
 import { MAC_SHARE_CARD_ALT, type RouteMetaEntry } from "./route-meta";
 import { DIAGRAM_REVISION, SYSTEM_PATHS, WORKFLOWS, workflowPath, workflowStepHref, type SystemPath, type Workflow } from "./system-nav";
 import { workflowCatalogHtml, workflowCatalogMarkdown, workflowIntro } from "./workflow-catalog";
@@ -64,14 +65,17 @@ const article = (text: string) => marked.parse(text, { async: false })
 const source = (item: Workflow) => item.slug === "editorial-missions"
   ? `/system-diagrams/editorial-missions-${item.revision}.json`
   : `https://github.com/vaportown/vapor-diagrams/blob/${DIAGRAM_REVISION}/examples/systems/${item.diagram}.json`;
-const program = "https://github.com/vaportown/vapor/blob/95c5588dc48d8db1c47018914e1b52029649c55a/crates/vapor-program/tests/engine/tasks.rs";
+const program = `${CLI_SOURCE}/crates/vapor-program/tests/engine/tasks.rs`;
 function evidence(item: Workflow): string {
   if (item.slug === "check-a-guide") return instructions;
   if (item.slug === "editorial-missions") return editorialGuide;
   const review = item.slug === "review-a-change";
+  const fixture = review
+    ? `[Read the scheduler replay](${program}#L404)`
+    : `[Read the batch replay](${program}#L232)`;
   return `## Prerequisites and evidence\n\nUse the pinned Vapor program engine and its checked-in inputs. ${review
-    ? "The scheduler replay covers a failed check and a skipped dependent. A join requires both the tests and the independent review to succeed."
-    : "The batch replay uses distinct trusted keys. It exercises duplicate completions, round identity and input ordering. A live adoption also needs a batch limit and a policy for missing results."}\n\n[Read the engine fixture](${program}#L${review ? 399 : 227}) · [Inspect the pinned definition](${source(item)}).`;
+    ? "The scheduler replay starts two checks after the build. One fails. The other succeeds. The scheduler skips the summary because it requires both checks to succeed."
+    : "The batch replay requests sessions without starting them. In the second round, y returns 3 before x returns 4. The report reads `x=4, y=3`. A second result for the same key or a late result from the previous round leaves the report unchanged. Use distinct keys such as x, y, and z. In this revision, a key like `constructor` can count as complete before its result arrives. A live workflow needs a batch limit and a policy for missing results."}\n\n${fixture} · [Inspect the pinned definition](${source(item)}).`;
 }
 function selection(path: SystemPath) {
   const item = WORKFLOWS.find(item => workflowPath(item) === path);

@@ -115,9 +115,9 @@
   },
   "cli.crash": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Vapor 0.7.24 panic.rs and a local scrubber fixture confirmed that a source filename can reach vapor.town as a relative path or base name. Two proxy tests passed. Generated filename fields were dropped, and module paths lost their directories. No crash report was sent.",
-    "fingerprint": "834e52a278342a49af1b51eaf34afb9b12f406447c0eecf162c02bb29505953a"
+    "date": "2026-12-14",
+    "evidence": "At Vapor 0.7.33 (2e781f6), panic.rs sends a filtered message and relative file names. Compiling scrub.rs and trying 40 UTF-8 boundaries confirmed the 1,024-byte client limit. The proxy kept 2,048 bytes for 1,024 accented characters, removed the query and fragment from both sample URLs, dropped filename, and reduced module names. Both guides distinguish the steps. No crash was sent.",
+    "fingerprint": "cb063c4cde4984118375fb6bdbde65eaa8afad4278d9cddc8df4991877c4f155"
   },
   "cli.daemon": {
     "assessment": "supported",
@@ -212,8 +212,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The latest release selected by install.sh was 0.7.33 at 2e781f6. All four archives matched the signed release, checksums, and source stamp. The Mac installer produced identical executables in an empty home. The Linux archives cover ARM64 musl and x86-64 GNU and musl. The published download link goes to the stable release notes and checksums.",
-    "fingerprint": "1f92640c21d3385cf5be9494839e8a71acc9dbde64752f750c32f6f2f201e204"
+    "evidence": "Vapor 0.7.33 at 2e781f6 publishes the four targets in release-build.yml. They match the signed archives and checksums for Apple silicon, Linux ARM64 musl, and Linux x86-64 GNU and musl. Both installer suites passed, including older glibc, missing SQLite, explicit targets, and recovery after a bad replacement. Changing a target reopened this claim. Changing the runner label left it alone. The Mac download links to 0.14.38.",
+    "fingerprint": "bf0c12811a11660ff751cc069d8030037f14ca17d89c54b6d55c2b4eef7b94f5"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -847,9 +847,9 @@
   },
   "pricing.deepseek": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "DeepSeek pricing, 2026-12-13 UTC. Weekday peak windows are 01:00 to 04:00 and 06:00 to 10:00 UTC except Chinese public holidays. Peak misses, hits, and output per million cost 0.30/0.006/1.20 for Flash and 1.32/0.044/3.96 for V4 Pro in USD. All six off-peak prices are half. One million peak Flash hits save $0.294.",
-    "fingerprint": "9587d5a0a5009adafe29f4b0cf9a3c3514ce6f8c0debc4b7567ffadc34df7700"
+    "date": "2026-12-14",
+    "evidence": "On December 14, 2026 the DeepSeek pricing and context caching guides redirected to the versions with a final slash. The four rows match the rates for misses, hits, and output per million tokens. Peak hours are 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays except Chinese public holidays. Off-peak rates are half. The simulator uses Flash at peak rates and $20. Moving one million input tokens from misses to hits saves $0.30 minus $0.006, or $0.294. Both links appear in HTML and Markdown.",
+    "fingerprint": "8c68874955a66bff134c065ab8c8b0e01c6871c2ef01c07954a50e92618023e3"
   },
   "pricing.example.context": {
     "assessment": "supported",
@@ -1028,8 +1028,8 @@
   "site.event-forwarding": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Worker test sent a synthetic batch with an unknown event, extra properties, an address, and a cookie. The recorded request contained the allowed command, omitted the address and cookie, and disabled location lookup. The allowlist property ran 300 batches. Both tests cite the corresponding proposed web rules at 09617bd2.",
-    "fingerprint": "648c7352177c2890be5f93e05b6d6593f18aa8400a789a04879ec1194905973c"
+    "evidence": "The Worker integration test for the two proposed proxy rules at bafa013e sent a command, an unknown event, extra fields, an IP address, and a cookie to a test collector. The forwarded batch contained only the allowed command event and no incoming address or cookie. The proxy set $geoip_disable to true, the PostHog setting for skipping location lookup. The allowlist property passed 300 batches. These checks cover what Vapor forwards.",
+    "fingerprint": "33ea3aa73183712cbf5ce1277d4283a9f581b8ab1eba48f390a286749079c858"
   },
   "site.identity": {
     "assessment": "supported",
@@ -1052,8 +1052,14 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In the Browser terminal and the Mac setup block, only the latest successful write reported the target and language. Denied and superseded writes and the routing example without a target sent no copy event. The browser and proxy omitted clipboard text. Campaign tags stayed separate from page URLs. A score with parentheses became /music/score. The script error kept its asset location.",
-    "fingerprint": "c3af31e45f31ea5443285ec7a27fb94f7632cd50f89e0f413951a5780234e0aa"
+    "evidence": "The 11 website events and 22 common fields match the proxy. Mac and Browser setup retries sent the target and language without clipboard text. Failed copies sent no event. On nine synthetic page views, both filters kept /news, valid slug shapes, and a missing docs slug. They removed queries and fragments, replaced a score with /music/score, and grouped nested or invalid paths under /other. Campaign labels passed separately. Script errors kept asset coordinates. The guides list the optional SDK fields.",
+    "fingerprint": "f8fe09c58db0512205b4f93bf0f1cfd802b88db534e783dbe2c7b47077eb49a3"
+  },
+  "site.usage-fields": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "A test collector received 68 client and event pairs with all four combinations of uuid and timestamp, 272 events in total. The user ID survived each trip. The CLI command and a campaign label containing a name passed. Extra repository and transcript fields did not. Native events kept $lib_version and web events dropped it. Thirteen changes to the rules or batch failed a test, including substituting the user ID. Three controls passed. Browser c044c1f uses consent.installId. Both guides name the fields and distinguish crashes.",
+    "fingerprint": "95475b75d883fb90944112313d1cfbb3de09fe3e72051c97f659665ad1c64963"
   },
   "site.weather": {
     "assessment": "supported",
@@ -1427,10 +1433,22 @@
     "evidence": "The two briefs are examples with distinct IDs and event keys. The workflow checks public files first. A deliberate edit to the generated manifesto caused vision:check to reject the Markdown. Rebuilding reproduced the original bytes. No provisioning or wake was needed. The glossary separates the Mission from its sessions and their trails.",
     "fingerprint": "7c8826aa36b2cb66fd20f2afd8ca95c4456db73815e0d9d6d13bf0188987cfe8"
   },
+  "workflow.batch": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Ran the t08 engine example at 95c5588 and Vapor 0.7.33 at 2e781f6. The link lands on the released test at line 232. Requests named x, y, and z. In round two y=3 arrived before x=4 and the report read x=4, y=3. Duplicate and late results had no effect. Six completion orders with unsorted keys preserved input order. A constructor key exposed an inherited property in this revision. The guide names the limitation. The diagram and both pages describe the synthetic example. No session started.",
+    "fingerprint": "077c4784ae75b69b1fc6f8540eefd63952abdb44302cdebdf75e995f97119f0d"
+  },
   "workflow.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The signed Vapor 0.7.12 Apple archive at 35c266f5 matched SHA-256 8f1984775350e21ececdafab6a765bbd2e2116ace71164b2fc9edaec0d00e033 and all seven saved files. Job 149363757465 ran the archive test. The tagged fixture and saved log confirm restart, Forum answer, repeated signal with the same request ID, and overrun. It used the sample project, review.published, and stand-ins for both clients. The catalog and guide identify the host.",
     "fingerprint": "4519e8b727487d41843da331e456a47514b85a3153a8ee3ee681209909c4afa3"
+  },
+  "workflow.scheduler": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The link lands on the t12 engine test at line 404 of Vapor 0.7.33 (2e781f6). One failed check skipped both dependent steps. In the four-step diagram, only two successes started the summary. Both orders and all four outcomes matched. Four changes failed a test and reopened review. They allowed either success, treated a skip as success, limited parallel work to one, or ignored a failed result. No session started.",
+    "fingerprint": "18ad6417521d708a5be2f1a6234fdd7eb1c57bb65a5d7f26c70c44cb221c4334"
   }
 }

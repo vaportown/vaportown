@@ -116,8 +116,8 @@
   "cli.crash": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.24 panic.rs and a local scrubber fixture confirmed that a source filename can reach vapor.town as a relative path or base name. Two proxy tests passed. Generated filename fields were dropped, and module paths lost their directories. No crash report was sent. Compared the telemetry pages with the new archive. The guide flags private transcript scanning as a separate operation from checking public files. Resolved the old links against the original page and compared the rendered downloads, including docs/telemetry.md. The destinations and text match.",
-    "fingerprint": "32a040b1700bfb459df4474be867061667401a6f2c5b37736842de4c897d4ce9"
+    "evidence": "At Vapor 0.7.33 (2e781f6), panic.rs sends a filtered message and relative file names. Compiling scrub.rs and trying 40 UTF-8 boundaries confirmed the 1,024-byte client limit. The proxy kept 2,048 bytes for 1,024 accented characters, removed the query and fragment from both sample URLs, dropped filename, and reduced module names. Both guides distinguish the steps. No crash was sent.",
+    "fingerprint": "258e01a8690d8d1bcfb9b2fa61c99059543ae20c8b2aa28cda78cc1a5f6d7ed4"
   },
   "cli.daemon": {
     "assessment": "supported",
@@ -212,8 +212,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The latest release selected by install.sh was 0.7.33 at 2e781f6. All four archives matched the signed release, checksums, and source stamp. The Mac installer produced identical executables in an empty home. The Linux archives cover ARM64 musl and x86-64 GNU and musl. The published download link goes to the stable release notes and checksums.",
-    "fingerprint": "07301ce8532024c6a8a7226833a3acb1a20f01f0fb27ae5187eb675879ce7294"
+    "evidence": "Vapor 0.7.33 at 2e781f6 publishes the four targets in release-build.yml. They match the signed archives and checksums for Apple silicon, Linux ARM64 musl, and Linux x86-64 GNU and musl. Both installer suites passed, including older glibc, missing SQLite, explicit targets, and recovery after a bad replacement. Changing a target reopened this claim. Changing the runner label left it alone. The Mac download links to 0.14.38.",
+    "fingerprint": "b2729962b422a5ed29c5d6111b17bfe0ec38fa192b42330be0b95801a2e08783"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -847,9 +847,9 @@
   },
   "pricing.deepseek": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "DeepSeek pricing, 2026-12-13 UTC. Weekday peak windows are 01:00 to 04:00 and 06:00 to 10:00 UTC except Chinese public holidays. Peak misses, hits, and output per million cost 0.30/0.006/1.20 for Flash and 1.32/0.044/3.96 for V4 Pro in USD. All six off-peak prices are half. One million peak Flash hits save $0.294.",
-    "fingerprint": "517c3c8e8257c4bd855caf7eeabeee45dd73f5dd2070cedac1d8d52556057186"
+    "date": "2026-12-14",
+    "evidence": "On December 14, 2026 the DeepSeek pricing and context caching guides redirected to the versions with a final slash. The four rows match the rates for misses, hits, and output per million tokens. Peak hours are 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays except Chinese public holidays. Off-peak rates are half. The simulator uses Flash at peak rates and $20. Moving one million input tokens from misses to hits saves $0.30 minus $0.006, or $0.294. Both links appear in HTML and Markdown.",
+    "fingerprint": "d8e86879891793c180832a71b371ab072d8b7be9ed5b376fc43a8decdb7c5b34"
   },
   "pricing.example.context": {
     "assessment": "supported",
@@ -1028,8 +1028,8 @@
   "site.event-forwarding": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Worker test sent a synthetic batch with an unknown event, extra properties, an address, and a cookie. The recorded request contained the allowed command, omitted the address and cookie, and disabled location lookup. The allowlist property ran 300 batches. Both tests cite the corresponding proposed web rules at 09617bd2.",
-    "fingerprint": "7b68a4313eb71695f9d9277f41bc34a4578c4b4bb8c66c123cbd08a642ea9c05"
+    "evidence": "The Worker integration test for the two proposed proxy rules at bafa013e sent a command, an unknown event, extra fields, an IP address, and a cookie to a test collector. The forwarded batch contained only the allowed command event and no incoming address or cookie. The proxy set $geoip_disable to true, the PostHog setting for skipping location lookup. The allowlist property passed 300 batches. These checks cover what Vapor forwards.",
+    "fingerprint": "9519ad603a5ff8e8c6af14aa8295f414789c2ff45d6ade38b91d099f440a82b3"
   },
   "site.identity": {
     "assessment": "supported",
@@ -1052,8 +1052,14 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All 11 website event rows and 22 common fields on the privacy page matched the proxy rules. Browser and Mac setup retries reported the target and language without clipboard text. Denied copies sent no event. Both the client and proxy kept a missing docs slug, grouped unknown paths under /other, and replaced a score with /music/score.",
-    "fingerprint": "e6bc3362e92b3fed872b400ae204aa71b17f1a749b00ef4f0be06c973b10387f"
+    "evidence": "The 11 website events and 22 common fields match the proxy. Mac and Browser setup retries sent the target and language without clipboard text. Failed copies sent no event. On nine synthetic page views, both filters kept /news, valid slug shapes, and a missing docs slug. They removed queries and fragments, replaced a score with /music/score, and grouped nested or invalid paths under /other. Campaign labels passed separately. Script errors kept asset coordinates. The guides list the optional SDK fields.",
+    "fingerprint": "ae200264f34aeaaca5b6d8b2756cd4959f7c45cff637f12b9270e85b4afdcd28"
+  },
+  "site.usage-fields": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "A test collector received 68 client and event pairs with all four combinations of uuid and timestamp, 272 events in total. The user ID survived each trip. The CLI command and a campaign label containing a name passed. Extra repository and transcript fields did not. Native events kept $lib_version and web events dropped it. Thirteen changes to the rules or batch failed a test, including substituting the user ID. Three controls passed. Browser c044c1f uses consent.installId. Both guides name the fields and distinguish crashes.",
+    "fingerprint": "f84add8dd87b077f35670138a3ee8e74225515332e50c29f2a9100f5a8881d3b"
   },
   "site.weather": {
     "assessment": "supported",
@@ -1427,10 +1433,22 @@
     "evidence": "The two briefs are examples with distinct IDs and event keys. The workflow checks public files first. A deliberate edit to the generated manifesto caused vision:check to reject the Markdown. Rebuilding reproduced the original bytes. No provisioning or wake was needed. The glossary separates the Mission from its sessions and their trails. Resolved the old links against the original page and compared the rendered downloads, including docs/missions.md. The destinations and text match.",
     "fingerprint": "83e748657fb7b81767303d3978ecd054cfff37c510e3718491a29883fc79f18c"
   },
+  "workflow.batch": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Ran the t08 engine example at 95c5588 and Vapor 0.7.33 at 2e781f6. The link lands on the released test at line 232. Requests named x, y, and z. In round two y=3 arrived before x=4 and the report read x=4, y=3. Duplicate and late results had no effect. Six completion orders with unsorted keys preserved input order. A constructor key exposed an inherited property in this revision. The guide names the limitation. The diagram and both pages describe the synthetic example. No session started.",
+    "fingerprint": "3940030214862ae567ad2aa67889d2457e9c35e0be8eea03ee78f30dc785fe86"
+  },
   "workflow.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The signed Vapor 0.7.12 Apple archive at 35c266f5 matched SHA-256 8f1984775350e21ececdafab6a765bbd2e2116ace71164b2fc9edaec0d00e033 and all seven saved files. Job 149363757465 ran the archive test. The tagged fixture and saved log confirm restart, Forum answer, repeated signal with the same request ID, and overrun. It used the sample project, review.published, and stand-ins for both clients. The catalog and guide identify the host.",
     "fingerprint": "7fc139732f80de8cae7337d7c056cb933f4a297c1f613de53e05691c1482c4c1"
+  },
+  "workflow.scheduler": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The link lands on the t12 engine test at line 404 of Vapor 0.7.33 (2e781f6). One failed check skipped both dependent steps. In the four-step diagram, only two successes started the summary. Both orders and all four outcomes matched. Four changes failed a test and reopened review. They allowed either success, treated a skip as success, limited parallel work to one, or ignored a failed result. No session started.",
+    "fingerprint": "1965474c49db3519c57617bc124485c2dbcf5c6af28a9f9fae653d37175b0f22"
   }
 }

@@ -877,7 +877,8 @@
       "before": "distinctId: consent.installId, now: now())",
       "after": "distinctId: UUID().uuidString, now: now())",
       "expect": [
-        "browser.telemetry"
+        "browser.telemetry",
+        "site.usage-fields"
       ]
     },
     "control.browser-version": {
@@ -10531,7 +10532,8 @@
       "after": "if (!spec && !allowed) return null;",
       "expect": [
         "site.event-forwarding",
-        "site.telemetry"
+        "site.telemetry",
+        "site.usage-fields"
       ]
     },
     "event-forwarding.copy": {
@@ -25725,6 +25727,1135 @@
         "site.negotiation"
       ],
       "expectBroken": []
+    },
+    "download-build.matrix-0": {
+      "repository": "vapor",
+      "path": ".github/workflows/release-build.yml",
+      "before": "- target: x86_64-unknown-linux-gnu",
+      "after": "- target: missing-0",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.matrix-1": {
+      "repository": "vapor",
+      "path": ".github/workflows/release-build.yml",
+      "before": "- target: x86_64-unknown-linux-musl",
+      "after": "- target: missing-1",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.matrix-2": {
+      "repository": "vapor",
+      "path": ".github/workflows/release-build.yml",
+      "before": "- target: aarch64-unknown-linux-musl",
+      "after": "- target: missing-2",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.matrix-3": {
+      "repository": "vapor",
+      "path": ".github/workflows/release-build.yml",
+      "before": "- target: aarch64-apple-darwin",
+      "after": "- target: missing-3",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.matrix-build": {
+      "repository": "vapor",
+      "path": ".github/workflows/release-build.yml",
+      "before": "ARCHIVE=\"vapor-${TAG}-${TARGET}.tar.gz\"",
+      "after": "ARCHIVE=\"vapor-${TAG}.zip\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.matrix-upload": {
+      "repository": "vapor",
+      "path": ".github/workflows/release-build.yml",
+      "before": "path: dist/*.tar.gz",
+      "after": "path: dist/*.zip",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.matrix-runner": {
+      "repository": "vapor",
+      "path": ".github/workflows/release-build.yml",
+      "before": "os: ubuntu-24.04-arm",
+      "after": "os: ubuntu-26.04-arm",
+      "expect": []
+    },
+    "download-build.call": {
+      "repository": "vapor",
+      "path": ".github/workflows/release.yml",
+      "before": "uses: ./.github/workflows/release-build.yml",
+      "after": "uses: ./.github/workflows/prepare.yml",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.upload": {
+      "repository": "vapor",
+      "path": ".github/workflows/release.yml",
+      "before": "files: |\n            dist/*.tar.gz",
+      "after": "files: |\n            dist/*.zip",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.gnu": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "\"x86_64-unknown-linux-gnu\" sure \"glibc $glibc meets",
+      "after": "\"aarch64-unknown-linux-musl\" sure \"glibc $glibc meets",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.glibc": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "GLIBC_FLOOR=2.39",
+      "after": "GLIBC_FLOOR=2.40",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.dispatch": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "Linux/x86_64)\n",
+      "after": "Linux/mips64)\n",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.choice": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "choice=\"$(detect_target)\"",
+      "after": "choice=\"guess\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.version": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "version=\"$(resolve_version)\"",
+      "after": "version=\"0.1\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.archive": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "version=\"$(resolve_version)\"\n    archive=\"vapor-${version}-${target}.tar.gz\"",
+      "after": "version=\"$(resolve_version)\"\n    archive=\"vapor-${version}.tar.gz\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.base-url": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "base_url=\"https://github.com/${REPO}/releases/download/${version}\"",
+      "after": "base_url=\"https://example.org\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.title": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Download Vapor · macOS app, Linux CLI",
+      "after": "Download Vapor · Windows",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.privacy": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Privacy and telemetry · Vapor",
+      "after": "Privacy · Vapor",
+      "expect": []
+    },
+    "deepseek.link": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "https://api-docs.deepseek.com/quick_start/pricing",
+      "after": "https://example.org/prices",
+      "expect": [
+        "pricing.deepseek"
+      ]
+    },
+    "deepseek.cache-link": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "https://api-docs.deepseek.com/guides/kv_cache",
+      "after": "https://example.org/cache",
+      "expect": [
+        "pricing.deepseek"
+      ]
+    },
+    "deepseek.rates-label": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "DeepSeek API rates and UTC windows",
+      "after": "Costs in EUR",
+      "expect": [
+        "pricing.deepseek"
+      ]
+    },
+    "deepseek.cache-label": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "[\"Context caching\", \"https://api-docs.deepseek.com/guides/kv_cache",
+      "after": "[\"Batching\", \"https://api-docs.deepseek.com/guides/kv_cache",
+      "expect": [
+        "pricing.deepseek"
+      ]
+    },
+    "deepseek.neighbor": {
+      "path": "apps/web/src/data/models.ts",
+      "before": "A different host can set different rates",
+      "after": "Another host can set different rates",
+      "expect": []
+    },
+    "deepseek.label-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/models.ts",
+      "before": "DeepSeek API rates and UTC windows",
+      "after": "DeepSeek requests per minute",
+      "expect": [
+        "pricing.deepseek"
+      ]
+    },
+    "deepseek.timing": {
+      "kind": "document",
+      "path": "apps/web/src/data/models.ts",
+      "before": "06:00 to 10:00 UTC",
+      "after": "06:00 to 11:00 UTC",
+      "expect": [
+        "pricing.deepseek"
+      ]
+    },
+    "deepseek.neighbor-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/models.ts",
+      "before": "A different host can set different rates",
+      "after": "Another host can set different rates",
+      "expect": []
+    },
+    "workflow.batch.order": {
+      "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
+      "before": "state.items.map((i)",
+      "after": "Object.keys(results).map((i)",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
+    "workflow.batch.alpha": {
+      "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
+      "before": "state.items.map((i)",
+      "after": "state.items.slice().sort().map((i)",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
+    "workflow.batch.round": {
+      "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
+      "before": "round !== state.round || ",
+      "after": "",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
+    "workflow.batch.repeat": {
+      "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
+      "before": " || item in state.results",
+      "after": "",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
+    "workflow.batch.early": {
+      "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
+      "before": "state.items.every((i)",
+      "after": "state.items.some((i)",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
+    "workflow.batch.comment": {
+      "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
+      "before": "// T8: fan out",
+      "after": "// T8 sample: fan out",
+      "expect": [],
+      "repository": "vapor"
+    },
+    "workflow.batch.report": {
+      "path": "crates/vapor-program/tests/engine/tasks.rs",
+      "before": "notify(\"x=4, y=3\")",
+      "after": "notify(\"y=3, x=4\")",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
+    "workflow.batch.other-test": {
+      "path": "crates/vapor-program/tests/engine/tasks.rs",
+      "before": "fn t09_debounce_on_the_entry_clock()",
+      "after": "fn t09_debounce_on_its_clock()",
+      "expect": [],
+      "repository": "vapor"
+    },
+    "workflow.batch.chart": {
+      "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+      "pointer": "/columns/2/cards/0/rows/0/label",
+      "value": "Order by completion",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.batch.footer": {
+      "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+      "pointer": "/footer/items/0/detail",
+      "value": "Keep every result.",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.batch.heading": {
+      "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+      "pointer": "/eyebrow",
+      "value": "Compare this batch",
+      "expect": []
+    },
+    "workflow.batch.summary": {
+      "path": "apps/web/src/data/system-nav.ts",
+      "before": "report in input order.",
+      "after": "report in completion order.",
+      "expect": [
+        "workflow.batch"
+      ],
+      "kind": "document"
+    },
+    "workflow.batch.guide": {
+      "path": "apps/web/src/data/systems.ts",
+      "before": "x=4, y=3",
+      "after": "y=3, x=4",
+      "expect": [
+        "workflow.batch"
+      ],
+      "kind": "document"
+    },
+    "workflow.batch.scheduler": {
+      "path": "apps/web/src/data/systems.ts",
+      "before": "The scheduler replay starts",
+      "after": "The scheduler replay blocks",
+      "expect": [
+        "workflow.scheduler"
+      ],
+      "kind": "document"
+    },
+    "workflow.batch.subject": {
+      "kind": "document",
+      "path": "apps/web/src/data/system-nav.ts",
+      "before": "Request one session per item.",
+      "after": "Start every session.",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.batch.limit": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "can count as complete",
+      "after": "always works",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.batch.scope": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "without starting them",
+      "after": "and starts them",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.batch.example": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "a late result from the previous round",
+      "after": "a result from the current round",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.batch.name": {
+      "kind": "document",
+      "path": "apps/web/src/data/system-nav.ts",
+      "before": "Compare items in a batch",
+      "after": "Compare these items",
+      "expect": []
+    },
+    "workflow.batch.anchor": {
+      "path": "apps/web/src/data/systems.ts",
+      "before": "#L232)",
+      "after": "#L227)",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.batch.wait": {
+      "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+      "pointer": "/columns/2/cards/0/subtitle",
+      "value": "Wait for the first item.",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "usage-source.command": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "command: NAME,",
+      "after": "command: NAME, branch: NAME,",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.tag": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "utm_medium: { kind: \"utm\" }",
+      "after": "utm_medium: { kind: \"text\" }",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.day": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "At most once per UTC day per app per installation.",
+      "after": "Once per day.",
+      "expect": []
+    },
+    "usage-source.limit": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Usage events have no fields",
+      "after": "Usage events have fields",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.heading": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "What usage events include and leave out",
+      "after": "Vapor sends no usage events",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.campaign": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "assert.equal(item.properties.utm_campaign, \"Sample Person\")",
+      "after": "assert.ok(item.properties.utm_campaign)",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.scope": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "[\"native.command_run\", \"command exit_class duration_bucket\"]",
+      "after": "[\"native.command_run\", \"command exit_class duration_bucket branch\"]",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.output": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "approved.has(key), `Unexpected usage field",
+      "after": "true, `Unexpected usage field",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.across": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "const scope = `${item.properties.app}.${item.event}`",
+      "after": "const scope = \"native\"",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.score": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "The ocean on the 404 page",
+      "after": "The ocean scene on the 404 page",
+      "expect": []
+    },
+    "usage-copy.description": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "See what Vapor sends with usage events",
+      "after": "See what Vapor omits from all usage events",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "What usage events include and leave out",
+      "after": "Vapor sends no usage events",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.command": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "how the command ended",
+      "after": "the complete argument list",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.campaign": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Tags can contain names",
+      "after": "Tags never contain names",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.crash": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "a relative path to the source file where Vapor failed",
+      "after": "the full path of any local file",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.scope": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Usage events have no fields",
+      "after": "Usage events have fields",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.transcripts": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Prompts, model responses, terminal contents",
+      "after": "Terminal contents alone",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.paths": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "File paths, repository names",
+      "after": "File paths, workspace labels",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.credentials": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Model API keys, OAuth tokens",
+      "after": "Selected keys and tokens",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.id": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "use an opaque ID.",
+      "after": "use your email address.",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.browser": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Vapor Browser uses its installation ID",
+      "after": "Vapor Browser uses a billing ID",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.ip": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "asks PostHog to skip location lookup",
+      "after": "asks PostHog to find the location",
+      "expect": [
+        "site.event-forwarding",
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.reference": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The CLI can report a command name",
+      "after": "The CLI records command arguments",
+      "expect": [
+        "cli.crash",
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.control": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "The ocean on the 404 page",
+      "after": "The ocean scene on the 404 page",
+      "expect": [
+        "site.weather"
+      ]
+    },
+    "usage-source.guide": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "commonPropsLine(\"native\")",
+      "after": "commonPropsLine(\"web\")",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "crash-filter.guide": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "PROXY_FILTERS,\n",
+      "after": "CRASH_FILTERS,\n",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "usage-source.privacy": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "commonPropsLine(\"native\")",
+      "after": "commonPropsLine(\"web\")",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "crash-filter.privacy": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "PROXY_FILTERS,\n",
+      "after": "CRASH_FILTERS,\n",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "usage-source.sdk": {
+      "path": "apps/web/src/data/telemetry-events.ts",
+      "before": "$lib_version: VERSION",
+      "after": "$lib_version: NAME",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.both": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "const optional = clientId === \"native\"",
+      "after": "const optional = clientId === \"web\"",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-source.fixture": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "assert.equal(item.properties.$lib_version, \"1.2.3\")",
+      "after": "assert.equal(item.properties.$lib_version, undefined)",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage-copy.sdk": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "to identify an analytics SDK.",
+      "after": "to identify a person.",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "crash-filter.bytes": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/scrub.rs",
+      "before": "pub const MAX_MESSAGE_BYTES: usize = 1024;",
+      "after": "pub const MAX_MESSAGE_BYTES: usize = 2048;",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "crash-filter.client": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/scrub.rs",
+      "before": "truncate(text, MAX_MESSAGE_BYTES)",
+      "after": "text",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "crash-filter.proxy": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "const message = scrubbedString(raw.value, MAX_TEXT_BYTES);",
+      "after": "const message = raw.value;",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "crash-filter.address": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "const address = siteAddress(parsed, true);",
+      "after": "const address = url;",
+      "expect": [
+        "cli.crash",
+        "site.telemetry"
+      ]
+    },
+    "crash-copy.bytes": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "1,024 bytes.",
+      "after": "2,048 bytes.",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "crash-copy.fields": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "without the query string or fragment",
+      "after": "with its query string and fragment",
+      "expect": [
+        "cli.crash",
+        "site.telemetry"
+      ]
+    },
+    "crash-copy.event": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Crash reports use an `$exception` event.",
+      "after": "Crash reports use a `$report` event.",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "crash-copy.paths": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "Absolute paths and paths that start with `~` become `[path]`.",
+      "after": "Only home directories become `[path]`.",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "workflow.scheduler.anchor": {
+      "path": "apps/web/src/data/systems.ts",
+      "before": "#L404)",
+      "after": "#L399)",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.routing": {
+      "path": "apps/web/src/data/systems.ts",
+      "before": "const fixture = review",
+      "after": "const fixture = !review",
+      "expect": [
+        "workflow.batch",
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.link": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "Read the scheduler replay",
+      "after": "Read the procedure",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.batch.link": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "Read the batch replay",
+      "after": "Read the procedure",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.scheduler.summary": {
+      "kind": "document",
+      "path": "apps/web/src/data/system-nav.ts",
+      "before": "Summarize when both checks succeed.",
+      "after": "Summarize when any check succeeds.",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.control": {
+      "kind": "document",
+      "path": "apps/web/src/data/system-nav.ts",
+      "before": "Track shipped changes and vision sources.",
+      "after": "Track shipped changes.",
+      "expect": []
+    },
+    "workflow.scheduler.outcome": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "because it requires both checks to succeed.",
+      "after": "because one check succeeded.",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.both": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "s.deps[t].every((d)",
+      "after": "s.deps[t].some((d)",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.failure": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "s.status[t] = \"skipped\"",
+      "after": "s.status[t] = \"ok\"",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.cycle": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "function findCycle(deps) {",
+      "after": "function cycle(deps) {",
+      "expect": []
+    },
+    "workflow.scheduler.report": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/engine/tasks.rs",
+      "before": "a:ok b:failed c:ok d:skipped e:skipped",
+      "after": "a:ok b:failed c:ok d:ok e:ok",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.join": {
+      "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+      "pointer": "/columns/2/cards/0/subtitle",
+      "value": "Requires either check.",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.footer": {
+      "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+      "pointer": "/footer/items/0/detail",
+      "value": "Start the next step.",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.arrow": {
+      "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+      "pointer": "/arrows/2/from",
+      "value": "build",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.title": {
+      "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+      "pointer": "/eyebrow",
+      "value": "Inspect a change",
+      "expect": []
+    },
+    "usage.id-prose": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "an ID for that event",
+      "after": "the parent folder",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.time-prose": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "the time it occurred",
+      "after": "the user’s address",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.guide-mentions": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "          USAGE_EVENT_FIELDS,",
+      "after": "          \"An event has a name.\",",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.field-test": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "[\"distinct_id\", \"uuid\", \"timestamp\"]",
+      "after": "[\"distinct_id\", \"uuid\"]",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.sender": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/telemetry.rs",
+      "before": "recorder.record(Event::CommandRun {",
+      "after": "drop(Event::CommandRun {",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.bucket": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "\"duration_bucket\": duration_bucket(*duration),",
+      "after": "\"duration\": duration.as_millis(),",
+      "expect": [
+        "site.usage-fields",
+        "trail.approvals"
+      ]
+    },
+    "usage.uuid": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "\"uuid\": uuid,",
+      "after": "\"id\": uuid,",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.timestamp": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "\"timestamp\": timestamp,",
+      "after": "\"time\": timestamp,",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.generated-id": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "&fsutil::uuid_v4(),",
+      "after": "distinct_id,",
+      "expect": [
+        "cli.identity",
+        "site.usage-fields"
+      ]
+    },
+    "usage.generated-time": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "&time::rfc3339(time::now_secs()),",
+      "after": "\"2024-01-01\",",
+      "expect": [
+        "cli.identity",
+        "site.usage-fields"
+      ]
+    },
+    "usage.forward-id": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.uuid = raw.uuid.toLowerCase()",
+      "after": "out.uuid = undefined",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.forward-time": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.timestamp = new Date(at).toISOString();",
+      "after": "out.timestamp = undefined;",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.web-time": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "timestamp: new Date().toISOString(),\n  });\n  await send(batch);",
+      "after": "timestamp: undefined,\n  });\n  await send(batch);",
+      "expect": [
+        "site.identity",
+        "site.usage-fields"
+      ]
+    },
+    "workflow.scheduler.cap": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "CAP = 2",
+      "after": "CAP = 1",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.result": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "entry.body.ok ? \"ok\" : \"failed\"",
+      "after": "\"ok\"",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.return": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "const s = { deps: state.deps, status: { ...state.status, [entry.body.name]: entry.body.ok ? \"ok\" : \"failed\" } };\n  return { state: s, effects: schedule(s) };",
+      "after": "const s = { deps: state.deps, status: { ...state.status, [entry.body.name]: entry.body.ok ? \"ok\" : \"failed\" } };\n  return { state: s, effects: [] };",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "download-build.explicit": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "if [ -n \"${VAPOR_TARGET:-}\" ]; then",
+      "after": "if false; then",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.latest": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "printf '%s\\n' \"$tag\"",
+      "after": "printf '%s\\n' \"v0.1.0\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.floor-test": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "[ \"$have_minor\" -ge \"$need_minor\" ]",
+      "after": "[ \"$have_minor\" -gt \"$need_minor\" ]",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.sqlite": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "[ -e \"$folder/$SQLITE_LIBRARY\" ] && return 0",
+      "after": "[ -e \"$folder/$SQLITE_LIBRARY\" ] && return 1",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "crash.utf8-length": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/scrub.rs",
+      "before": "if text.len() > max {",
+      "after": "if text.chars().count() > max {",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "usage.command-name": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/telemetry.rs",
+      "before": "let command = command_name(args);",
+      "after": "let command = \"private-name\";",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.command-fallback": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/telemetry.rs",
+      "before": "_ => \"unknown\",",
+      "after": "_ => \"other\",",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.time-range": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "1..=9 => \"1-10s\",",
+      "after": "1..=9 => \"unknown\",",
+      "expect": [
+        "site.usage-fields",
+        "trail.approvals"
+      ]
+    },
+    "usage.web-payload": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "distinct_id: userId ?? anon,",
+      "after": "distinct_id: anon,",
+      "expect": [
+        "site.identity",
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.unchanged-id": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "distinct_id: distinctId,",
+      "after": "distinct_id: \"anon_00112233445566778899aabb\",",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.id-source": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "const distinctRaw = raw.distinct_id ?? rawProps.distinct_id;",
+      "after": "const distinctRaw = raw.uuid;",
+      "expect": [
+        "site.event-forwarding",
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.time-alone": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.timestamp = new Date(at).toISOString();",
+      "after": "if (raw.uuid) out.timestamp = new Date(at).toISOString();",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.id-alone": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.uuid = raw.uuid.toLowerCase();",
+      "after": "if (raw.timestamp) out.uuid = raw.uuid.toLowerCase();",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
     }
   }
 }

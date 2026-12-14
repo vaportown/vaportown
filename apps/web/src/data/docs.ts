@@ -11,7 +11,7 @@ import { REX_GUIDE } from "./doc-nav";
 import { SHARE_APP, WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { PAIRING_ACCESS } from "./plan-features";
-import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
+import { CRASH_FILTERS, PROXY_FILTERS, TELEMETRY_OPT_OUT_COMMANDS, USAGE_EVENT_FIELDS, commonPropsLine, telemetryEventTable } from "./privacy";
 
 export const DOC_PAGES: readonly DocPage[] = [
   {
@@ -2170,7 +2170,8 @@ vapor-browser mcp-config --agent opencode`,
         heading: "What telemetry sends",
         paragraphs: [
           "The `vapor` CLI, `vapord`, Vapor for Mac, Vapor Browser, and Vapor for iOS can send usage events and crash reports to vapor.town. The site filters events and properties, drops your IP address, and forwards the allowed data to PostHog.",
-          "Usage events describe actions such as a command, its exit class, or its duration. They exclude prompts, terminal contents, repository names, arguments, and email addresses. A [crash report](/docs/telemetry#crashes) can include a relative source path.",
+          USAGE_EVENT_FIELDS,
+          "The CLI can report a command name, exit class, and duration range. Usage events have no fields for prompts, terminal contents, repository names, command arguments, or email addresses. A [crash report](/docs/telemetry#crashes) can include a relative source path.",
           "Official releases of the CLI, Vapor for Mac, and standalone Vapor Browser enable telemetry by default after a notice. Scripts and services wait for a recorded notice. Vapor for iOS asks on first launch. Your coding clients have their own reporting settings.",
           commonPropsLine("native"),
         ],
@@ -2208,7 +2209,9 @@ vapor-browser mcp-config --agent opencode`,
         id: "crashes",
         heading: "Crash reports",
         paragraphs: [
-          "Crash reports use an `$exception` event. Your device filters the text before sending it, and vapor.town repeats the filter. URLs become `[url]`. Absolute paths and paths beginning with `~` become `[path]`. The filter removes email addresses, tokens, and keys and caps the text at 1 KB.",
+          "Crash reports use an `$exception` event.",
+          CRASH_FILTERS,
+          PROXY_FILTERS,
         ],
         table: {
           headers: ["Source", "Report contents"],
