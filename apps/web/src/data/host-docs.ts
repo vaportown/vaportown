@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, MAC_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_APP_SETUP, MAC_HOST_SETUP, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
+import { CLI_SOURCE, MAC_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
 import { PAIRING_ACCESS, TRIAL_SUMMARY } from "./plan-features";
 
 export const MAC_GUIDES: readonly DocPage[] = [
@@ -30,12 +30,13 @@ export const MAC_GUIDES: readonly DocPage[] = [
         ],
         terminal: {
           title: "Apple silicon, macOS 14+",
-          commands: [MAC_APP_SETUP],
+          commands: [MAC_HOST_SETUP],
         },
         bullets: [
+          MAC_OPEN_NOTE,
           "The default shortcut, ⌘⇧V, toggles the menu bar popover from any application. You can change it in Settings.",
           "In the panel footer, choose Open App or press ⌘O to open the full desktop window. You can also Option-click the menu bar icon.",
-          "If `vapor daemon status` reports `unreachable`, the commands stop before import and launch. [Start the service and import your sign-ins](/docs/getting-started#start-service), then open Vapor from Applications.",
+          "If `vapor daemon status` reports `unreachable`, the commands stop before import. [Start the service and import your sign-ins](/docs/getting-started#start-service), then open Vapor from Applications.",
           "In the app, choose Start Service in setup if the service is stopped. If it’s missing, choose Install in Terminal and follow the instructions.",
           "On macOS 15 or later, choose Install Rex in the menu bar checklist to launch sessions from the panel. Once the service and Rex are ready, choose Find on this Mac if the harness list is empty. The welcome window can show this action earlier.",
           "On macOS 14, use the [terminal commands to import sign-ins](/docs/getting-started#import-sign-ins). Start a session with `vapor claude`, `vapor codex`, or `vapor agy`. You can follow the session from the Mac app.",
@@ -770,7 +771,7 @@ export const HOST_DOC: DocPage = {
       heading: "Prevent sleep and register vapord as a user LaunchAgent",
       paragraphs: [
         "Use a dedicated macOS login for Claude Code or Codex on your Mac mini. In [Energy settings](https://support.apple.com/guide/mac-help/mchle41a6ccd/mac), prevent system sleep on AC power and let the display sleep. Sign in to your clients under that login, then run the commands below on a fresh host.",
-        "The installer adds Vapor for Mac and its matching CLI, then starts the new host as a user LaunchAgent. Keep that user logged in. On a Mac that runs Vapor, skip the installer and check the running service. In the menu bar panel, [leave Keep unlocked off](/docs/mac-app#keep-awake) so the display can sleep.",
+        "The installer adds Vapor for Mac and its matching CLI, then starts the new host as a user LaunchAgent. Keep that user logged in. On a Mac that runs Vapor, skip the installer and check the running service. Open Vapor from Applications in Finder. In the menu bar panel, [leave Keep unlocked off](/docs/mac-app#keep-awake) so the display can sleep.",
         TRAIL_COMPATIBILITY,
       ],
       codeBlocks: [

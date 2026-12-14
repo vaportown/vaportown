@@ -92,8 +92,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the 0.7.29 CLI and daemon in a temporary home. Inspected the client, service, doctor, and terminal entry points. Both Mac command variants wait for a complete script. The status check on loopback returned zero for a healthy daemon and one when the endpoint was unreachable. Ran a simulated Claude client under the released CLI with manual approvals.",
-    "fingerprint": "1fad3fd06780aca0e126b4a1c824e51aca079281c34a8bdebc2327999f69b266"
+    "evidence": "At f65717e4, command.rs lines 200–209, 280–292, and 378–413 open the terminal UI by default and handle --version, tui, doctor --json, and the three named clients. Provider flags pass through. The packaged CLI registered a synthetic Codex harness separately from launching it. In a personal terminal on the default local host, 6 opens Apps. Rex status reports the shell environment. Doctor asks Rex for session ls --json --autostart=false --timeout=2s.",
+    "fingerprint": "b7a91f66f8294f108b04dde4364489ec31fd2057d4bf423276390d76c606959e"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -110,8 +110,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.29 daemon parser and install path match 0.7.28. Tried an unavailable endpoint and a healthy loopback host with one failing plugin route. Only the first failed daemon status. Checked that failure stops the Mac command before import and launch. Only a fresh installation requested service installation. Reviewed the LaunchAgent, systemd, relay, and foreground instructions against the pinned files.",
-    "fingerprint": "f2bf74a64b62895ee723805a7a6b82de4fbb448e9c4e6d9f0dd5a6ac4edc3ac0"
+    "evidence": "The service parser and installer at f65717e4 cover foreground use, the macOS LaunchAgent, and the Linux user service. The host setup test feeds the Mac guide and host commands seven shell outcomes each. Failed status prevents import. Service setup starts a fresh host. Both guides tell the reader to open the installed app in Finder.",
+    "fingerprint": "d6063f5f57f7ac97753f2c8dafea58239b95af4b97add447e5cf9d5bf5caf8db"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -146,8 +146,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the 0.7.29 key map and Forum store tests with Mac 0.14.35. The terminal opens the read-only Forum on 3. Reply and answer are separate actions in the Apple clients. Checked issuing host, project, holder, overlap, and expiry against the claim tests. The session history display change preserves Forum navigation. No paired iPhone was used.",
-    "fingerprint": "abaedd9a6e1fc3f5a02912f0a93ecafd9ba62e4261784f78758029dab522cedd"
+    "evidence": "At f65717e4, pressing 3 loads the read-only Forum panel. The store enforces the issuing host for timed claims. Overlap warnings include active parent and child paths in the same project, including undated claims. They expire with the claim and leave files writable. The Apple views at 3c7720f9 distinguish Post reply from Answer on the selected host. Keep as project decision applies to answers.",
+    "fingerprint": "124eed5cec768184a16984a2fa74e8292613cf7ee9eb56c983403b1c44f7c2ee"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -439,9 +439,9 @@
   },
   "ios.access": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared Mac 0.14.33, its TestFlight script, and the iOS session header function. The Mac assets offer no iOS installer, and the US listing lookup for town.vapor.ios returned zero results. The app page and guide distinguish test build access, device approval, host selection, and Pro. Checked both reading formats without pairing a phone.",
-    "fingerprint": "c010505efcc4f5e92926448bd1f7f33d309f8ea92d3b05ad5db94e9a5a8bce99"
+    "date": "2026-12-14",
+    "evidence": "The manual TestFlight workflow uploads a build for internal testers. The site generates an eight-character device code and redeems it after approval. IOSPoolStore and the Cloud Relay subscription checks require Pro for relay access. Sending also requires an online host. TestFlight access grants neither pairing nor Pro.",
+    "fingerprint": "4a2841cf578bf8e4e6143c78cd5e42911a97225ae0e9a8029f0d158d196e2914"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -452,8 +452,8 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared iOS sources in Mac 0.14.33 with the 0.7.27 receiver. Fifteen tests covered capture, drafts, confirmation, pairing changes, and Shortcut handoff. A synthetic photo lost its GPS metadata. Verified the 1,600 px image edge, 24 MiB input, 256 KiB copy, and 4,096 byte text limits. Tested stale selection and cancellation in fixtures. Checked the phone confirmation steps and the distinction between a sent file and a local path on the Mac.",
-    "fingerprint": "5f9a4f1e7f40361ce1639fd6ee529e57a1e6633aba4924c9ed7cbddc73c4d86f"
+    "evidence": "In IOSTasksView the Sessions clock opens Session history. Above the list, plus opens New session. In the draft, plus opens attachment options. iPhone captures show Add attachment (+) and Recent prompts below Model with the editor collapsed. Phone context or a file requires Share and send. IOSPhoneContext previews a name or availability. CaptureImport re-encodes photos. ReviewedCapture and the host cap copies at 256 KiB. The Shortcut stages up to 4 KiB of UTF-8 text for review.",
+    "fingerprint": "01c70241e0cb78ca60b9432e9c6f856f33ee78e29142f7fe43b9d85bdbdd343c"
   },
   "ios.update-check": {
     "assessment": "supported",
@@ -470,14 +470,14 @@
   "mac.attachments": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Traced the plus control, paste, and drop to local paths in Mac 0.14.33. The route and attachment tests covered disconnected and loopback service, selection changes, path order, duplicates, and spaces. Three retry tests required the original Mac and refused a remote daemon or changed relay before sending. No user files were sent. The release sets canChooseFiles, canChooseDirectories, and allowsMultipleSelection. Both pages describe local paths. The phone guide distinguishes sending a copy.",
-    "fingerprint": "c6cb25fe486f9c6103845a8b9120b91160f25ff03963d09125b24c2ca4c86895"
+    "evidence": "The recorded Mac panel shows Attach file (+) beside the microphone. DispatchBar checks the local service before opening the picker. ComposerAttachments adds local paths for files, folders, and images. RemoteAttachmentTests passed for direct remote refusal, relayed recovery on the original Mac, changed drafts, and two hosts with the same label.",
+    "fingerprint": "1dda610e9f12de4eeb1561c0cd95bd936198a42be98b084711690127e828a94b"
   },
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the signature of the 0.14.35 app and its nested code. The Browser manifest, arm64 helper, and Info.plist identify 0.9.2 build 20. All 173 files and symbolic links match the verified helper in 0.14.34. The View menu and panel shortcut open the bundled Browser. Checked the standalone 0.9.3 instructions separately.",
-    "fingerprint": "c68be22d25cd9345f1f64a2555b24d2bcf4303d95a711d255ea617360c3da33f"
+    "evidence": "The Mac source pins Browser 0.9.2 build 20 in browser-release.json. The bundle checks compare files, modes, and symlink targets with that release. MainWindowController and AppDelegate bind Command-Shift-B to the Browser panel in View. The standalone Browser has its own release.",
+    "fingerprint": "d1a9cc7ec6921fef4798144254632969fae10361228ce8645d348fafc55108bc"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -500,14 +500,14 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified SHA256SUMS for 0.14.35, the ZIP app signature, build 78, and macOS 14 minimum. Both scripts/install.sh and the native helper select 0.7.29. Confirmed the Applications copy step against PoolView and README, and login discovery against the welcome window and separate menu checklist. The 17 tagged installer tests passed. Replayed ten cases in sh, bash, and zsh with the signed ZIP, tagged script, and simulated host. Only fresh setup requested startup. Equal and newer versions stayed in place. A mismatched or missing pair stopped setup after app installation. Empty or failed transfers ran no installer. Service and import failures stopped subsequent steps.",
-    "fingerprint": "60bde26f6ad9a263aee8ab3f5616569afd16f2c16ae1dfdd8ed33f4b6da0e59a"
+    "evidence": "The Mac bundle targets Apple silicon and macOS 14 or later. The site derives the script, version argument, and image link from MAC_VERSION. The installer pins host 0.7.29 for --with-vapor. Only --start-new-host requests service startup after a fresh install. Isolated signed host tests verified both versions after an upgrade, refused busy hosts, and kept newer binaries. Setup offers Find on this Mac after service and Rex setup. A first local connection with an empty pool can start discovery earlier. The 0.14.36 disk image and ZIP agree with the signed app and installer.",
+    "fingerprint": "7fa5bbc524cd0398a6ede8e9836586cbb780d20ab35da250f9b1ab4576e2cc25"
   },
   "mac.launcher": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The default PanelShortcut binding in 0.14.33 combines Command, Shift, and V. Followed registration to the menu bar panel and focus handler. Compared the Mac and non-Mac key labels with the shortcut mapping. The guide calls this the default and allows a custom binding.",
-    "fingerprint": "b0b5a7cd6f3b9940d974a77ae347baad193800f9a4220491a60d5aeaf27f316f"
+    "evidence": "At 3c7720f9, ShortcutBinding in PanelShortcut.swift defaults to the V key with Command and Shift. PanelShortcutTests passed for default and custom bindings. The setup guides open Vapor from Applications before the shortcut.",
+    "fingerprint": "f9b1816fc7956b493f95b66b23c0aade7cd6c6972a1a46c48036dcefebe58d33"
   },
   "mac.meters": {
     "assessment": "supported",
@@ -518,8 +518,8 @@
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.14.35 app core manifest points to b9fcb28. Compared the shortcut table to the core and Swift actions. Command-N focuses the composer. Command-K opens the filter. Checked Workspace, Session history, and Archived. The prompt fallback for a title changes the displayed text and leaves navigation intact. Checked selection against the Mac and terminal source independently.",
-    "fingerprint": "d35bc13ddf686346075bdc5f722547941750b24549aeb1c252b05fa6cc52e9e1"
+    "evidence": "The 0.7.28 SDK and 0.7.29 host agree on the workspace keys. MainWindowKeys and MainWindowController bind Command-N to the prompt above the grid and Command-K to the filter. Workspace offers Session history, Archived, and Settings. The keyboard tests and writing replay covered selection, focused text, and opening the draft without sending.",
+    "fingerprint": "f4ab2a89282b93ceeb4b71206e75407aec692feb182a92ad058097f9d615deb3"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -542,14 +542,14 @@
   "mac.power": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the 0.14.33 KeepAwakeController and PoolView. System idle sleep prevention starts on and display idle sleep prevention starts off. Keep unlocked appears under Keep awake. The panel can report Unavailable for either. KeepAwakeTests passed, including separate requests and release of the assertions. The text applies to the Mac running Vapor. Compared both copies of the remote host example with the local macOS sleep assertions. A session on a Linux host receives no sleep request from the viewing Mac.",
-    "fingerprint": "bf716de0ccc8a36742c82a937001ba53b0f63c86f632f0df84d03ed53bfa034f"
+    "evidence": "At 3c7720f9, KeepAwakeController starts idle system protection on and display protection off. PoolView shows Keep unlocked under Keep awake. KeepAwakeTests passed for independent assertions, refusal, release, and application lifetime. The example applies to the Mac running Vapor.",
+    "fingerprint": "52e870695bf4f98b81837eba987e1473681b4685721033d94c11e1c1f052edf2"
   },
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "On the 0.14.33 sources, checked the shortcut map, prompt search, and draft menu labels. The history, grid, keys, and submission tests passed. The picker fixtures covered one Mac, several Macs, a model, and Ultra. The attachment fixtures accepted a relay back to this Mac, refused a different or uncertain destination, and kept a retry from moving the local path. Checked the laptop and mini example in both reading formats. The standalone app page and Markdown guide both describe Auto with Ultra off. An edit to the routing rule reopened both the prompt and dispatch reviews.",
-    "fingerprint": "59fbbccc35058f82b4329f9d576f5ba0a2d19e4a778f260dffcbdb968ef3432d"
+    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search.",
+    "fingerprint": "9531073be2cef7f2265fd1fad9db22253ca38897b24e0f97d0a63946285bdde2"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -824,8 +824,8 @@
   "relay.pairing": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 mock login tests preserved the installation identity and rejected a different installation. Checked the revised README against the host greeting and relay tests. Device pairing is separate from signing in to a coding client. A paired session and a provider login supply different access. The host greeting and ordinary message tests distinguish device setup from text, synchronized fields, and attachments.",
-    "fingerprint": "27ded07b4c59f45e1116d0fc31e9de870630eab206ca408295bdcf5784f5f2d1"
+    "evidence": "Vapor 0.7.29 passed the mock login, status, logout, installation mismatch, and host greeting tests. worker.ts exchanges an approved device code for a device token. cloud.rs verifies the installation. relay.rs and user-pool-do.ts carry harness labels, usage, sessions, and explicit requests. Provider sign-ins stay on the host. Live messages can include text a person sends.",
+    "fingerprint": "89034390dac991a20a8f49aa7ec2f73af25bf2f8ac3cc6458dbefd40ae14adb3"
   },
   "relay.sessions": {
     "assessment": "supported",
@@ -1193,11 +1193,17 @@
     "evidence": "The downloaded Markdown matched the renderer byte for byte. Its front matter names vapor-design-vocab, and the HTML lists both project paths. The skill requests a failing example and a neighboring control. The popover prompt tests Tab and Escape. The pinned vlint reporter passed accepted findings alone and failed on an unaccepted finding.",
     "fingerprint": "7863dc3da1b547301c5f1d23f97e8a9b48cd44256bda1427a63daa31480360e4"
   },
+  "work.apps": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "NativeAppsFlowTests used two libraries, previewed the design, and excluded the author’s entry from the signed file. The recipient kept a local entry and favorite through a design update. The 0.7.29 terminal Apps replay recorded six steps from creation through Share and Add app. The recipient’s copy opened with an empty list. After s, Enter opens the path field. Enter again on a new .json path saves the design. The o and a keys open and add it in a second library.",
+    "fingerprint": "386ed515c67847839931da898e7d88815c67defab5ab48d8608d2fe12e8d898d"
+  },
   "work.field": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The glossary and decisions 1310 and 1311 at 09617bd separate the app definition from its source, permissions, and records. The Vapor agent guide at 09db94e describes project threads and host search. The Forum example keeps the project decision there. The issue list illustrates the design for exchanging a definition. It gives no one access to the issues.",
-    "fingerprint": "d3c14e163e4ed2fb3ad91e50053f8640ac1602e5a24fb10c842e46cb061302cf"
+    "date": "2026-12-14",
+    "evidence": "The glossary at 09617bd2 defines Field as shared knowledge and work. Proposal 1310 describes separating reusable views and procedures from their data. Forum groups discussions by project. The Apps replay showed one example of sharing a design without the local entries.",
+    "fingerprint": "0b59819a227407ca64fb2cab7a6e0e832e1804496eef19a981d7e6a88bdb6cfc"
   },
   "work.missions": {
     "assessment": "supported",

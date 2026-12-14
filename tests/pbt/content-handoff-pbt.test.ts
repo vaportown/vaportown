@@ -12,7 +12,7 @@ import { COMPARE_PAGES, renderComparisonMarkdown } from "../../apps/web/src/data
 import { DOC_PAGES, SITE_META } from "../../apps/web/src/data/docs.ts";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../../apps/web/src/data/forum-threads.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
-import { CLI_VERSION, MAC_CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CLI_VERSION, MAC_CLI_VERSION, MAC_HOST_SETUP, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 
 const marketing = buildMarketingMarkdownDocs(SITE_META.url);
 const browser = marketing.find((page) => page.routePath === "/browser")!.content;
@@ -44,6 +44,38 @@ test("the second host example matches the guide and scopes the override to one s
   assert.match(harness, /this machine.+online.+other host/);
   assert.match(harness, /Ctrl\+C/);
   assert.match(harness, /\/docs\/pool-and-rex#two-machines/);
+});
+
+test("Mac setup leaves the app launch to Finder", () => {
+  for (const route of ["/", "/app", "/download", "/docs/mac-app", "/docs/getting-started", "/docs/mac-mini-always-on-coding-agent-host"]) {
+    const page = marketing.find((entry) => entry.routePath === route)?.content
+      ?? renderDocMarkdown(DOC_PAGES.find((entry) => entry.path === route)!, SITE_META);
+    const setup = commands(page).filter((code) => code.includes("--start-new-host"));
+    assert.equal(setup.length, 1);
+    assert.equal(setup[0]!.replace(/^#[^\n]+\n/, ""), MAC_HOST_SETUP);
+    assert.doesNotMatch(MAC_HOST_SETUP, /^\s*open\s/m);
+    const section = page.split("\n## ").find((part) => part.includes(MAC_HOST_SETUP))!;
+    const open = section.indexOf("Applications in Finder");
+    if (route.startsWith("/docs/")) {
+      const action = section.search(/⌘⇧V|leave Keep unlocked off/);
+      assert.ok(open >= 0 && open < action, route);
+    } else {
+      assert.ok(open > section.indexOf(MAC_HOST_SETUP), route);
+    }
+    if (route === "/app" || route === "/docs/mac-app") assert.match(page, /quit (?:Vapor|the app)/i);
+  }
+});
+
+test("the plugin guide shows what a shared app file gives the recipient", () => {
+  const guide = DOC_PAGES.find((page) => page.slug === "plugins")!;
+  const section = guide.sections.find((entry) => entry.id === "field-views")!;
+  for (const text of [section.paragraphs.join(" "), renderDocMarkdown(guide, SITE_META)]) {
+    assert.match(text, /signed file.*reuse and share the design/);
+    assert.match(text, /items and favorites stay on your device/);
+    assert.match(text, /On Mac.*Apps.*New app.*Create app.*Add item.*Save.*Share.*Share app/);
+    assert.match(text, /Open app.*Add app.*starts empty/);
+    assert.match(text, /vapor tui.*6.*n.*s.*Enter.*new file path.*books\.vapor-app\.json.*Enter to save.*o.*Enter.*a.*Add app/);
+  }
 });
 
 test("session examples distinguish the CLI and host versions and include the dispatch prompt", () => {

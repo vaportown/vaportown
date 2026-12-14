@@ -380,12 +380,17 @@ try {
 
   const macSetup = await copyTerminal(page, page.locator("#install .term-frame"));
   const macScript = `https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh`;
-  assert.equal(macSetup, MAC_HOST_SETUP + " &&\n  open -a Vapor");
+  assert.equal(macSetup, MAC_HOST_SETUP);
+  assert.doesNotMatch(macSetup, /^\s*open\s/m);
+  const openNote = page.locator("#install").getByText(/Applications in Finder/);
+  assert.ok(await openNote.isVisible());
   assert.ok(macSetup.includes(`installer=$(curl -fsSL ${macScript}) &&`));
   assert.ok(macSetup.includes(`--version ${MAC_VERSION} --with-vapor --start-new-host`));
   const appMarkdown = await context.request.get(origin + "/app.md");
   assert.equal(appMarkdown.status(), 200);
-  assert.ok((await appMarkdown.text()).includes("\n" + macSetup + "\n"), "The copy button and Mac guide must give the same setup commands.");
+  const appGuide = await appMarkdown.text();
+  assert.ok(appGuide.includes(await openNote.innerText()));
+  assert.ok(appGuide.includes("\n" + macSetup + "\n"), "The copy button and Mac guide must give the same setup commands.");
 
   await page.getByRole("link", { name: "Read dispatch guide", exact: true }).click();
   await page.waitForURL("**/docs/rex-task-dispatch");

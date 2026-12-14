@@ -8,7 +8,7 @@ import { checkBrowserHandoff } from "./browser-handoff";
 import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { REX_GUIDE } from "./doc-nav";
-import { WORK } from "./work";
+import { SHARE_APP, WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
 import { PAIRING_ACCESS } from "./plan-features";
 import { TELEMETRY_OPT_OUT_COMMANDS, commonPropsLine, telemetryEventTable } from "./privacy";
@@ -74,7 +74,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         bullets: [
           "If the installer finishes but the health check says `unreachable`, [start the service](/docs/getting-started#start-service) before you import sign-ins.",
           "Run `vapor` with no arguments to open the full-screen terminal UI showing 5-hour and weekly meters.",
-          "By default, press ⌘⇧V for the menu bar panel. From there, press ⌘O to open the full window.",
+          "Open Vapor from Applications in Finder. By default, press ⌘⇧V for the menu bar panel. From there, press ⌘O to open the full window.",
           "Run `vapor doctor` to check `vapord`, Rex, and Vapor Browser. The harness counts come from the host’s latest snapshot. To confirm you can sign in, open the client.",
         ],
       },
@@ -1114,7 +1114,7 @@ Open      Ask the owner before changing the public error format`,
         heading: "Choose what to share",
         paragraphs: [
           "A Field view shows records you can access. Forum, for example, groups project discussions into threads. An app is a reusable interface to those records. A Workflow describes steps to follow.",
-          "The design for sharing apps and Workflows keeps the definition separate from each person’s records. An example issue list can describe its columns and actions without including your issues, sign-ins, or permissions.",
+          ...SHARE_APP,
         ],
         markdown: "[Read the package design](https://github.com/vaportown/vapor-spec/blob/d424214fab169c1a7406677bc1036a18333ed745/decisions/1310-work-views-and-reusable-definitions.md)",
       },

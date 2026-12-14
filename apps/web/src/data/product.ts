@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.35";
+export const MAC_VERSION = "0.14.36";
 
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
@@ -31,10 +31,6 @@ vapor daemon status &&
   vapor harness import &&
   vapor harness status`;
 
-// claim[mac.install]
-export const MAC_APP_SETUP = `${MAC_HOST_SETUP} &&
-  open -a Vapor`;
-
 // claim[cli.quick-install]
 export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
 vapor daemon install
@@ -55,7 +51,10 @@ export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
 export const CARGO_NOTE = "With stable Rust, build the CLI and daemon from the default branch. Cargo skips Vapor Trail. Use the CLI installer if you want the matching Trail companion.";
 
 // claim[mac.install]
-export const MAC_INSTALL_NOTE = "On a new Mac, sign in to your coding agent first. This command installs the app and CLI, starts the local service, imports your sign-ins, and opens Vapor. Vapor for Mac includes Vapor Browser.";
+export const MAC_INSTALL_NOTE = "On a new Mac, sign in to your coding agent first. This command installs the app and CLI, starts the local service, and imports your sign-ins. Vapor for Mac includes Vapor Browser.";
+
+// claim[mac.install]
+export const MAC_OPEN_NOTE = "If Vapor is running, finish dictation, save your work, and quit Vapor. Open Vapor from Applications in Finder.";
 
 // claim[mac.install]
 export const MAC_FIRST_RUN = "Open the disk image and drag Vapor.app to Applications. Open Vapor from there and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if your harness list is empty.";
