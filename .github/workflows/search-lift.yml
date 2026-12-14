@@ -1,8 +1,6 @@
 name: Search lift
 
 on:
-  schedule:
-    - cron: '47 15 * * 1'
   workflow_dispatch:
     inputs:
       days:
