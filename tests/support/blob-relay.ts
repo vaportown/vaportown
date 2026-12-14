@@ -27,7 +27,7 @@ export function note(localSeq: number, value: unknown = ref, key = "a".repeat(64
 
 // Exercise the HTTP adapter's string bindings and batch boundaries. No socket,
 // subscription provider or Cloudflare account is involved.
-export async function blobRelay() {
+export async function blobRelay(trial = false) {
   const control = createSqliteD1Shim();
   const db = new DatabaseSync(":memory:");
   const local = new DatabaseSync(":memory:");
@@ -39,16 +39,29 @@ export async function blobRelay() {
     now: Date.UTC(2030, 0, 1), due: null as number | null, failPut: false, failDelete: false,
     corrupt: false, failBefore: "", failAfter: "", calls: 0, reads: 0, writes: 0, deleted: [] as string[],
     rateLimit: null as string | null,
-    physicalBytes: null as number | null,
+    physicalBytes: null as number | null, trial,
   };
   const subscription = (active: boolean) => billing.upsertSubscription({
     accountId, plan: active ? "pro" : "free", status: active ? "active" : "canceled", updatedAtMs: state.now,
   });
   await subscription(true);
   const storage = {
-    sql: { exec(statement: string, ...args: (string | number)[]) {
+    transactionSync<T>(run: () => T) {
+      local.exec("BEGIN IMMEDIATE");
+      try {
+        const result = run();
+        local.exec("COMMIT");
+        return result;
+      } catch (error) {
+        local.exec("ROLLBACK");
+        throw error;
+      }
+    },
+    sql: {
+      get databaseSize() { return Number(local.prepare("PRAGMA page_count").get()!.page_count) * 4096; },
+      exec(statement: string, ...args: (string | number)[]) {
       const rows = local.prepare(statement).all(...args);
-      return { toArray: () => rows };
+      return { toArray: () => rows, rowsRead: rows.length, rowsWritten: 0 };
     } },
     getAlarm: async () => state.due,
     setAlarm: async (due: number) => { state.due = due; },
@@ -109,6 +122,7 @@ export async function blobRelay() {
     },
   };
   const create = () => new UserPoolDO({ storage }, {
+    SYNC_SQL_TRIAL: state.trial ? "enabled" : "",
     DB: control.d1, __nowMs: () => state.now, __d1Provisioner: provisioner, __blobStore: blobs,
   });
   let object = create();
@@ -118,6 +132,7 @@ export async function blobRelay() {
     }));
   return {
     db, control: control.db, local, state, subscription, blobs, mem,
+    storage, controlDb: control.d1, accountId, databaseId, provisioner,
     tenantPort: async () => (await provisioner.provision(accountId, databaseId)).db,
     restart() { object = create(); },
     async fire() {

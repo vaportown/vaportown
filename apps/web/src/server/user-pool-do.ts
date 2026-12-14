@@ -24,6 +24,12 @@ import {
   BLOB_HOLD_MS,
   TenantRateLimit,
   TenantStateUnavailable,
+  connectTenant,
+  localRoute,
+  matchesLocalRoute,
+  parseTarget,
+  trialWriter,
+  type NativeStorage,
   projectionCopies,
   createCloudflareD1ProvisionerAdapter,
   createTenantDirectory,
@@ -151,6 +157,8 @@ export interface UserPoolEnv extends EnterpriseEnv {
   readonly APNS_KEY_ID?: string;
   readonly APNS_TEAM_ID?: string;
   readonly APNS_BUNDLE_ID?: string;
+  /** A tagged registration also needs a matching, active SQL generation. */
+  readonly SYNC_SQL_TRIAL?: string;
   /** Test-only overrides (not set in Cloudflare runtime). */
   readonly __billingStore?: BillingDeviceStore;
   readonly __d1Provisioner?: D1ProvisionerPort;
@@ -413,7 +421,7 @@ export class UserPoolDO {
   private readonly maintenance: SyncMaintenance;
   private reconciliationQueue: Promise<unknown> = Promise.resolve();
   private syncQueue: Promise<unknown> = Promise.resolve();
-  private tenantStore: { id: string; store: ReturnType<typeof createUserD1Store> } | null = null;
+  private tenantStore: Awaited<ReturnType<typeof connectTenant>> = null;
   private defaultProvisioner: D1ProvisionerPort | null = null;
   /** Whether this object's account is the configured App Review account. */
   private appReviewAccount: { readonly accountId: string; readonly value: boolean } | null = null;
@@ -537,7 +545,11 @@ export class UserPoolDO {
 
   private enqueueSync<T>(fn: () => Promise<T>): Promise<T> {
     const next = this.syncQueue.then(fn);
-    this.syncQueue = next.catch(() => undefined);
+    // Invalidate before the next queued request. A rejected commit might
+    // have lost a revision race while awaiting an object read.
+    this.syncQueue = next.catch(error => {
+      if (this.env.SYNC_SQL_TRIAL === "enabled" && error instanceof TenantStateUnavailable) this.tenantStore = null;
+    });
     return next;
   }
 
@@ -686,20 +698,20 @@ export class UserPoolDO {
     }
   }
 
-  private async openTenant(accountId: string, row: UserSyncQuotaRow) {
-    if (!row.d1DatabaseId) throw new TenantStateUnavailable();
-    if (!this.tenantStore || this.tenantStore.id !== row.d1DatabaseId) {
-      const { databaseId, db } = await this.resolveProvisioner().provision(accountId, row.d1DatabaseId);
-      if (databaseId !== row.d1DatabaseId) throw new TenantStateUnavailable();
-      this.tenantStore = { id: databaseId, store: createUserD1Store(db) };
-    }
+  private nativeStorage() {
+    const storage = this.ctx.storage;
+    return storage?.sql && storage.transactionSync ? storage as NativeStorage : undefined;
+  }
+
+  private selectedTenant(row: UserSyncQuotaRow) {
+    if (!this.tenantStore || this.tenantStore.id !== row.d1DatabaseId) throw new TenantStateUnavailable();
     return this.tenantStore;
   }
 
   private async openWriteTenant(accountId: string, nowMs: number) {
     const initial = await this.loadQuotaRow(accountId, nowMs);
     if (initial.d1DatabaseId) {
-      return { ...await this.openTenant(accountId, initial), quotaRow: initial };
+      return { ...this.selectedTenant(initial), quotaRow: initial };
     }
     if (this.accountDeleted || !(await this.resolveStore()?.accountExists(accountId))) {
       throw new TenantStateUnavailable();
@@ -707,13 +719,14 @@ export class UserPoolDO {
     // An interrupted registration can leave a populated tenant under the
     // deterministic name. Validate its ledger before caching or writing.
     const { databaseId, db } = await this.resolveProvisioner().provision(accountId, null);
-    const store = createUserD1Store(db);
+    const store = createUserD1Store(this.env.SYNC_SQL_TRIAL === "enabled" ?
+      await trialWriter(db,accountId,databaseId) : db);
     const ledger = await store.loadLedger();
     if (ledger && (ledger.accountId !== accountId || ledger.d1DatabaseId !== databaseId)) {
       throw new TenantStateUnavailable();
     }
     await this.directory().register(accountId, databaseId);
-    this.tenantStore = { id: databaseId, store };
+    this.tenantStore = { id: databaseId, key: databaseId, store };
     return { ...this.tenantStore, quotaRow: ledger ?? { ...initial, d1DatabaseId: databaseId } };
   }
 
@@ -722,7 +735,19 @@ export class UserPoolDO {
   }
 
   private async loadSyncContext(accountId: string, nowMs: number, deviceId?: string) {
-    const databaseId = this.tenantStore?.id ?? await this.directory().lookup(accountId);
+    // A pause can commit in the directory and lose its reply before either
+    // SQL writer freezes. Check both authorities on a warm trial request.
+    // Ordinary D1 tenants can keep the directory entry for the actor lifetime.
+    const trial = this.env.SYNC_SQL_TRIAL === "enabled";
+    const key = !trial && this.tenantStore ? this.tenantStore.key : await this.directory().lookup(accountId);
+    if (trial && this.tenantStore && (this.tenantStore.key !== key ||
+        !matchesLocalRoute(accountId, parseTarget(this.tenantStore.key), this.nativeStorage()))) {
+      this.tenantStore = null;
+    }
+    const tenant = this.tenantStore ??= await connectTenant(accountId, key,
+      this.resolveProvisioner(), this.nativeStorage(), trial,
+      write => this.take("readRows",1) && (!write || this.take("writeRows",1)));
+    const databaseId = tenant?.id ?? null;
     const initial: UserSyncQuotaRow = {
       accountId,
       d1DatabaseId: databaseId,
@@ -735,13 +760,13 @@ export class UserPoolDO {
       watermarkSeq: 0,
       updatedAtMs: nowMs,
     };
-    if (!databaseId) return { quotaRow: initial, cursor: null };
-    const tenant = await this.openTenant(accountId, initial);
+    if (!tenant) return { quotaRow: initial, cursor: null };
     // A quiet poll needs only one tenant round trip, including the device's
     // acknowledgement. A missing registration never provisions a read target.
     const { ledger, cursor } = deviceId
       ? await tenant.store.loadLedgerWithCursor(deviceId)
       : { ledger: await tenant.store.loadLedger(), cursor: null };
+    if (!ledger && tenant.key !== databaseId) throw new TenantStateUnavailable();
     if (ledger && (ledger.accountId !== accountId || ledger.d1DatabaseId !== databaseId)) {
       throw new TenantStateUnavailable();
     }
@@ -757,24 +782,32 @@ export class UserPoolDO {
 
   async alarm(): Promise<void> {
     await this.enqueueSync(async () => {
+      if (this.accountDeleted) return;
       const job = this.maintenance.job();
       if (!job) return;
       const { account, databaseId, due } = job;
       const now = this.nowMs();
       if (due > now) return this.maintenance.schedule(account, databaseId, due);
-      if (this.accountDeleted || (this.accountId && this.accountId !== account)) return this.maintenance.forget();
+      if (this.accountId && this.accountId !== account) return this.maintenance.forget();
       if (!this.take("requests", 1) || !this.take("readRows", 16)) {
         return this.maintenance.schedule(account, databaseId, nextQuotaMonth(now));
       }
       try {
-        // A stale or lapsed job cannot create a tenant, change targets or
-        // remove objects. Authorized traffic schedules the next check.
-        if (await this.syncBlocked(account) || await this.directory().lookup(account) !== databaseId) {
-          return this.maintenance.forget();
+        if (await this.syncBlocked(account)) return this.maintenance.forget();
+        const current = await this.directory().lookup(account);
+        if (current !== databaseId) {
+          // Never collect from a stale alarm. Rebook the same tenant after
+          // a move and check the writer and permissions again on that tick.
+          const route = this.env.SYNC_SQL_TRIAL === "enabled" && current && parseTarget(current);
+          if (!route || route.databaseId !== (parseTarget(databaseId)?.databaseId ?? databaseId)) {
+            return this.maintenance.forget();
+          }
+          const key = matchesLocalRoute(account, route, this.nativeStorage()) ? current : databaseId;
+          return this.maintenance.schedule(account, key, now + MAINTENANCE_SLICE_MS);
         }
         const ledger = await this.loadQuotaRow(account, now);
-        if (ledger.d1DatabaseId !== databaseId) return this.maintenance.forget();
-        const { store } = await this.openTenant(account, ledger);
+        if (this.tenantStore?.key !== databaseId) return this.maintenance.forget();
+        const { store } = this.selectedTenant(ledger);
         const { next } = await this.maintain(store, ledger, true);
         if (next === null) return this.maintenance.forget();
         await this.maintenance.schedule(account, databaseId, next);
@@ -1094,7 +1127,7 @@ export class UserPoolDO {
 
       const ledger = { ...quotaRow, ...evalQuota.nextCounters, d1Bytes, headSeq, updatedAtMs: nowMs, d1DatabaseId: databaseId,
         buckets: Object.fromEntries(Object.entries(evalQuota.nextBuckets).filter(([, bucket]) => nowMs - bucket.lastRefillMs < 500_000)) };
-      await this.maintenance.schedule(accountId, databaseId, nowMs + BLOB_HOLD_MS);
+      await this.maintenance.schedule(accountId, this.selectedTenant(quotaRow).key, nowMs + BLOB_HOLD_MS);
       try {
         await userStore.commitSyncBatch({
         ledger, blobRefChanges: bound.bindings,
@@ -1835,6 +1868,7 @@ export class UserPoolDO {
     const url = new URL(request.url);
     const syncRoute = url.pathname.startsWith("/api/relay/v1/sync/") || url.pathname.startsWith("/api/relay/v1/blobs/");
     if (!syncRoute) return this.handleRequest(request, url, false);
+    if (this.accountDeleted) return jsonResponse({ ok: false, error: { code: "ACCOUNT_DELETED" } }, 410);
     try {
       const response = await this.handleRequest(request, url, true);
       if (response.status === 429) response.headers.set("retry-after", "300");
@@ -2008,7 +2042,20 @@ export class UserPoolDO {
             // name. That lookup is best effort: most accounts never provisioned one, so
             // a Cloudflare listing error is logged instead of blocking their deletion.
             let databaseId = await createTenantDirectory(db).lookup(accountId);
-            if (!databaseId && provisioner.findDatabaseId) {
+            // spec[impl identity.delete.effects]
+            const route = databaseId ? parseTarget(databaseId) : null;
+            const local = localRoute(this.nativeStorage());
+            if (local && (local.accountId !== accountId || (databaseId && local.databaseId !== (route?.databaseId ?? databaseId)))) {
+              throw new TenantStateUnavailable();
+            }
+            databaseId = route?.databaseId ?? local?.databaseId ?? databaseId;
+            if (route || local) {
+              if (!this.ctx.storage?.deleteAll || !provisioner.findDatabaseId) throw new TenantStateUnavailable();
+              const owned = await provisioner.findDatabaseId(accountId);
+              if (owned && owned !== databaseId) throw new TenantStateUnavailable();
+              databaseId = owned;
+            }
+            if (!route && !local && !databaseId && provisioner.findDatabaseId) {
               try {
                 databaseId = await provisioner.findDatabaseId(accountId);
               } catch (error) {
@@ -2017,11 +2064,15 @@ export class UserPoolDO {
             }
             const blobs = this.env.__blobStore ?? (this.env.USER_BLOBS ? createR2UserBlobAdapter(this.env.USER_BLOBS) : null);
             if (blobs?.deleteAllForAccount) await blobs.deleteAllForAccount(accountId);
-            else if (databaseId) throw new Error("Blob storage is unavailable, so synced files cannot be deleted.");
+            else if (databaseId || local || route) throw new Error("Blob storage is unavailable, so synced files cannot be deleted.");
             if (databaseId) {
               if (!provisioner.deprovision) throw new Error("Tenant database deletion is unavailable.");
               await provisioner.deprovision(accountId, databaseId);
-              this.tenantStore = null;
+            }
+            this.tenantStore = null;
+            if (route || local) {
+              await this.ctx.storage!.deleteAlarm?.();
+              await this.ctx.storage!.deleteAll!();
             }
           },
           deleteAccountRows: () => createD1AuthStore(db).deleteUserCascade(accountId, email),
@@ -2271,7 +2322,7 @@ export class UserPoolDO {
           if (!quotaRow.d1DatabaseId) {
             return jsonResponse({ changes: [], watermarkSeq: 0, headSeq: 0 });
           }
-          const { store: userStore } = await this.openTenant(accountId, quotaRow);
+          const { store: userStore, key } = this.selectedTenant(quotaRow);
           if (!this.take("readRows", limit + 2)) return jsonResponse({ ok: false, error: { code: "QUOTA_EXCEEDED" } }, 429);
           // spec[impl sync.facets.relay-same]
           // Filter legacy session rows and separate facets before protecting
@@ -2297,7 +2348,7 @@ export class UserPoolDO {
             await userStore.holdBlobReads([...downloads], nowMs);
           }
           if (pullDeviceId && needsAck && this.take("writeRows", 2)) {
-            await this.maintenance.schedule(accountId, quotaRow.d1DatabaseId, nowMs + MAINTENANCE_SLICE_MS);
+            await this.maintenance.schedule(accountId, key, nowMs + MAINTENANCE_SLICE_MS);
             await userStore.upsertDeviceCursor(pullDeviceId, ack, nowMs);
             watermarkSeq = (await this.maintain(userStore, quotaRow, false)).watermarkSeq;
           }
@@ -2392,7 +2443,7 @@ export class UserPoolDO {
               );
             }
 
-            await this.maintenance.schedule(accountId, databaseId, nowMs + BLOB_HOLD_MS);
+            await this.maintenance.schedule(accountId, this.selectedTenant(quotaRow).key, nowMs + BLOB_HOLD_MS);
             const repair = async (source: NonNullable<typeof existingMeta>) => {
               const result = await repairBlob({ source, store: userStore, blobs: blobStore, ledger: quotaRow, bytes,
                 nowMs, take: (resource, units) => this.take(resource, units) });
@@ -2430,7 +2481,7 @@ export class UserPoolDO {
             if (await this.syncBlocked(accountId)) return null;
             const row = await this.loadQuotaRow(accountId, this.nowMs());
             if (!row.d1DatabaseId) return null;
-            const { store } = await this.openTenant(accountId, row);
+            const { store } = this.selectedTenant(row);
             const meta = await store.getBlobMeta(sha256);
             return meta && meta.ready !== false ? readVerifiedBlob(this.resolveBlobStore(), accountId, meta) : null;
           });

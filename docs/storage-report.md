@@ -33,9 +33,9 @@ Each run labels accounts `acct-` and 16 hex digits of an HMAC-SHA-256 of the acc
 2. Run `node --import tsx scripts/storage-report.mjs --print-plan --control-db <control database name or id>`. It prints the exact SQL and the exact argument list of each call a run makes, runs nothing, and needs no credentials.
 3. Give wrangler credentials for the deployment's Cloudflare account. An API token limited to D1 (`CLOUDFLARE_API_TOKEN`, with `CLOUDFLARE_ACCOUNT_ID`) is preferable to a full `wrangler login`; see the next section. Wrangler also reads `CLOUDFLARE_*` from the shell and from a `.env` file in this checkout.
 4. Make a private folder for working pages outside any git work tree: `mkdir -m 700 ~/storage-report`.
-5. Run `node --import tsx scripts/storage-report.mjs --control-db <control database name or id> --out ~/storage-report/page-1.json`. It reads up to 25 registrations (`--limit`, at most 200) from `user_sync_databases`, then each tenant database in turn, prints the aggregate of the page, and prints the next cursor.
+5. Run `node --import tsx scripts/storage-report.mjs --control-db <control database name or id> --out ~/storage-report/page-1.json`. It measures up to 25 accounts (`--limit`, at most 200). It reads the registrations and one extra row from `user_sync_databases`, reads each tenant in turn, and checks the registrations again before returning measurements. If the directory changed, retry from the same cursor.
 6. Repeat with `--cursor <next cursor> --out ~/storage-report/page-2.json` until the next cursor is `none`.
-7. Run `--merge ~/storage-report/page-1.json ~/storage-report/page-2.json` to print the aggregate of all pages.
+7. Supply every page from the same run in cursor order. For two pages, run `node --import tsx scripts/storage-report.mjs --merge ~/storage-report/page-1.json ~/storage-report/page-2.json`. The merge requires consecutive pages from cursor zero to `end` and rejects a page with a `shape` failure. Repeat the run if you have older working pages without `startCursor`.
 
 `--out` writes with mode 0600, refuses to replace an existing file, and refuses any path inside any git work tree (this checkout, another clone, or a linked worktree), found by walking up for `.git` after resolving symlinks. A work tree whose git directory is kept elsewhere (`git --git-dir=... --work-tree=...`, as some dotfile setups do) has no `.git` and is not detected, so keep pages in a folder made for them. `.gitignore` also ignores `storage-report*.json` as a second guard.
 
@@ -75,7 +75,26 @@ The script sends no request to R2 or to a Durable Object, so it never reads a bl
 
 ## Failures
 
-A failed account stops the page before it. The page's `failure` field names one fixed category, chosen from fixed signals and never copied from wrangler, Cloudflare, or SQLite text: `auth`, `rate-limit`, `not-found`, `no-schema` (registered, but never synced), `timeout`, `shape` (an unexpected answer, or a database id that is not a UUID), or `other`. `nextCursor` stays before the failed account. To pass over it, run again with the printed `skipCursor`. If the first account of a page fails with `auth` or `rate-limit`, the script stops at once, prints the category, and writes nothing. The script exits with status 2 when a failure stopped the page.
+A failed account stops the page before it. The `failure` field can be `auth`, `rate-limit`, `not-found`, `no-schema` (registered, but never synced), `timeout`, `shape` (unexpected data or an invalid database ID), or `other`. The script omits provider messages. It exits with status 2 for a page stopped by a failure. If the first account fails with `auth` or `rate-limit`, it exits with status 1 and writes no page.
+
+`nextCursor` stays before the failed account. For `shape`, resolve the cause and repeat the page from its starting cursor. For other failures, the printed `skipCursor` lets you continue past the failed account.
+
+A registration tagged for a storage trial can point at an active copy and a frozen one, even after rollback. The D1 report stops before reading tenant data if it sees such a registration anywhere in the page or its extra row. It cannot measure the actor copy. Keep the report private and incomplete until both copies can be counted.
+
+## Compare storage trials offline
+
+D1 remains the default. You can compare the monthly cost of keeping a second SQL copy and inspect the evidence a trial needs without connecting to the relay.
+
+```sh
+node --import tsx scripts/estimate-sync-cost.mjs --accounts 100 --paying 95
+node scripts/qualify-sync-storage.mjs --help
+```
+
+The estimate uses synthetic traffic. `trial` serves SQL from the account’s Durable Object and retains D1. `rollback` serves D1 and retains the actor copy. `d1` and `native` model one tenant copy each. All four count one set of uploaded bytes in R2. The model assumes equal SQL file sizes for a full month. Measure copy traffic and physical sizes separately.
+
+The comparison requires a separate target review, paired regional measurements, provider charges, and a recovery drill. See `tests/support/storage-qualification.ts` for the file formats. Use disposable tenants. Interrupt a copy, resume it, write to the destination, and prove those writes survive a reverse copy and an independent restore. After an uncertain switch, check the directory before retrying. A published destination can have newer writes. Verify a reverse copy before returning to the old backend.
+
+A successful comparison leaves `migrationAuthorized` false. The relay exposes no route to start or publish a copy.
 
 ## Limits of the figures
 
@@ -90,7 +109,7 @@ Accounts are read one at a time. Each tenant table is read in windows of its nex
 
 Each call sends several statements in one `--command`, joined by `;\n`, and each statement is a single `SELECT` (a window is one `SELECT` of `UNION ALL` parts). Per account there is one call for the fixed statements and one per window round, in which every table that still has rows takes its next window. Each call starts wrangler's own entry script with this Node (no `npx`), with wrangler's telemetry off (`WRANGLER_SEND_METRICS=false`), a 120-second timeout, and about two Cloudflare API requests: a database lookup and the query.
 
-A full run reads each stored row about once: every row of `_vapor_entities` (twice where a plugin schema exists, for the projection estimate), `_vapor_changelog`, `_vapor_blob_refs`, and `_vapor_blob_cleanup`; each `_vapor_blobs_meta` row about three times; the keys of each window once more, in the same statement, to find its end; the device and plugin schema rows; the ledger row three times; and `limit + 1` control rows per page. It writes no rows.
+A full run reads each row in `_vapor_entities` (twice where a plugin schema exists, for the projection estimate), `_vapor_changelog`, `_vapor_blob_refs`, and `_vapor_blob_cleanup`. It reads each `_vapor_blobs_meta` row about three times and the keys of each window once more to find its end. It also reads the device and plugin schema rows and the ledger row three times. A remote page with measured accounts reads up to `limit + 1` control rows twice. It writes no rows.
 
 At Cloudflare's D1 price of $0.001 per million rows read beyond the 25 billion included each month, a run over 100 million stored rows costs about $0.20. The Cloudflare API allows 1,200 requests per five minutes per user ([limits](https://developers.cloudflare.com/fundamentals/api/reference/limits/)), about 600 calls; past that the API answers 429 for five minutes and the page stops with `rate-limit`. Each page's `Cost` line, on stderr, counts its calls, statements, and rows read.
 

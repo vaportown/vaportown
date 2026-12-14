@@ -76,17 +76,28 @@ export function projectionCopies(spec: PluginTableSpec): number {
     key => index.columns.filter(name => name === key).length)), 1);
 }
 
+/** Read a frozen copy without running tenant schema initialization. */
+export async function readTenantLedger(db: UserD1DatabasePort): Promise<UserSyncQuotaRow | null> {
+  return decodeLedger(await db.prepare(`SELECT ${ledgerColumns} ${ledgerFrom}`).first<LedgerRead>());
+}
+
 export function createTenantDirectory(db: D1DatabaseLike) {
   return {
     async lookup(accountId: string): Promise<string | null> {
       const row = await db.prepare("SELECT database_id FROM user_sync_databases WHERE account_id=?")
         .bind(accountId).first<{ database_id: string }>();
+      if (row && (typeof row.database_id !== "string" || !row.database_id)) throw new TenantStateUnavailable();
       return row?.database_id ?? null;
     },
     async register(accountId: string, databaseId: string): Promise<void> {
       await db.prepare("INSERT INTO user_sync_databases (account_id,database_id) VALUES (?,?) ON CONFLICT(account_id) DO NOTHING")
         .bind(accountId, databaseId).run();
       if (await this.lookup(accountId) !== databaseId) throw new Error("Tenant database registration mismatch.");
+    },
+    async swap(accountId: string, prior: string, next: string): Promise<void> {
+      await db.prepare("UPDATE user_sync_databases SET database_id=? WHERE account_id=? AND database_id=?")
+        .bind(next, accountId, prior).run();
+      if (await this.lookup(accountId) !== next) throw new TenantStateUnavailable();
     },
   };
 }
@@ -164,8 +175,8 @@ export function entityKey(namespace: string, table: string, pk: string): string 
   return `${namespace}\0${table}\0${pk}`;
 }
 
-export function createUserD1Store(db: UserD1DatabasePort) {
-  let schemaReady = false;
+export function createUserD1Store(db: UserD1DatabasePort, schema: "initialize" | "verified" = "initialize") {
+  let schemaReady = schema === "verified";
 
   async function ensureSchema(): Promise<void> {
     if (schemaReady) return;

@@ -488,8 +488,8 @@
   "identity.deletion": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The sign-in deletion integration cases and seeded interruption tests exercised billing failure, replay, device revocation, relay closure, tenant and object cleanup, and a late checkout. The Stripe customer mark remains. Simulated analytics requests skipped absent configuration, found zero or two profiles, requested events for both IDs, and returned a lookup failure. The deletion event disables person profiles. Compared the built HTML and Markdown passages with the same behavior.",
-    "fingerprint": "b7aab04bea84c95d1d0115211561169ac84565a950bacde2979f7e7e3093f761"
+    "evidence": "Simulated billing failures and retries confirmed the customer mark, device revocation, closed sockets, and removal of relay data before sign-in deletion. After a lost deletion response and retry, both SQL copies, the pending alarm, and the user’s uploads were gone. A second user kept their upload. Mock analytics calls covered missing configuration, zero matches, two matches with event deletion, and lookup failure. The deletion event disabled person profiles.",
+    "fingerprint": "451b7756196f56fdcd76ed1dd28cbfb2d475984c33cf65e861ff78b0c756a2d4"
   },
   "ios.access": {
     "assessment": "supported",
@@ -926,8 +926,8 @@
   "pro.cancellation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the Stripe adapter with sign-in deletion and cutoff tests. Simulated subscriptions at and before the mark, a failed refund and retry, an unidentified payment, and a listing with another page. Only a matching subscription on the first page received a cancellation request. An unidentified payment produced no refund request. Compared the built HTML and Markdown passages with the same behavior.",
-    "fingerprint": "0fdcc92342ae86cc85688c9ffa3814edcfa2541a66d43634a3069078618c5d89"
+    "evidence": "The deletion tests exercised late checkout, a failed refund, and a retry. Cutoff tests distinguished a subscription at the customer mark from an older one. A simulated listing with a later page produced one cancellation request for the matching subscription on the first page. A paid invoice without a payment reference produced no refund request. Compared the built HTML and Markdown with these results.",
+    "fingerprint": "6a13c67c3da1acea41e98e7a3c6017c846c85c624849f62ab113b56d42406394"
   },
   "pro.enterprise": {
     "assessment": "supported",
@@ -986,8 +986,8 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.34 at 8a466c6b replaces the title and clears the pin before sync (scrub.rs, lines 131 to 164). The 49 session, facet, and publication cases compared incoming records with stored and broadcast rows, including older title pins, allowed namespaces, and unknown keys. Both pull paths filtered old rows without rewriting them. The separate upload stayed readable after the reference was filtered. The Cloud Relay guide and privacy page describe those limits.",
-    "fingerprint": "bb8ce08c1d387dfad63f5915e900f69458339f0f7fa1842f8d7bc0b3d937be31"
+    "evidence": "Vapor 0.7.34 (8a466c6b, scrub.rs lines 131 to 164) substitutes a neutral title and clears its pin on the host. The relay filters merged writes and both pull paths before returning rows. The live view preserves host fields. The 56 session, facet, and publication tests covered older title pins, unknown namespaces, unrevised storage, and separate uploads. The trial uses the same record filter on either SQL backend. The Cloud Relay guide and privacy page describe those limits.",
+    "fingerprint": "5231a8815165add53b7f12df93f5ac23cb7d44507c9b2032db3bb637813e7a38"
   },
   "rex.placement": {
     "assessment": "supported",

@@ -8,6 +8,9 @@ import type { SyncBudgetSql } from "./sync-admission";
 
 export interface SyncStorage {
   readonly sql?: SyncBudgetSql;
+  transactionSync?<T>(run: () => T): T;
+  deleteAll?(): Promise<void>;
+  deleteAlarm?(): Promise<void>;
   getAlarm?(): Promise<number | null>;
   setAlarm?(time: number): Promise<void>;
 }
@@ -47,6 +50,9 @@ export class SyncMaintenance {
 
   forget() {
     if (this.job()) this.storage!.sql!.exec("DELETE FROM sync_maintenance WHERE id=1");
+    // Account deletion can erase the table and lose its acknowledgement.
+    // Re-open storage on retry, including retries on a warm actor.
+    this.ready = false;
   }
 }
 

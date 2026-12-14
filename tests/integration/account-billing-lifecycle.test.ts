@@ -3,6 +3,9 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { DatabaseSync } from "node:sqlite";
+import { ROUTE_SCHEMA } from "../../packages/adapters/src/tenant-move.ts";
+import type { SyncStorage } from "../../apps/web/src/server/sync-maintenance.ts";
 import { createInMemoryUserBlobStore } from "@vaportown/adapters";
 import type { D1ProvisionerPort, MagicLinkIntent } from "@vaportown/contracts";
 import { ENTERPRISE_REQUEST_TTL_MS, ENTERPRISE_RESEND_DELAY_MS } from "@vaportown/domain";
@@ -36,7 +39,7 @@ interface Mail {
   html: string;
 }
 
-function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterprise?: boolean } = {}) {
+function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterprise?: boolean; storage?: SyncStorage } = {}) {
   resetStripePriceCache();
   resetTrialHistoryCache();
   const { db, d1 } = createSqliteD1Shim();
@@ -155,7 +158,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterpris
     async findDatabaseId() { if (nameLookupFails) throw new Error("Failed to look up tenant database (500)."); return nameLookup; },
   };
   const pending: Promise<unknown>[] = [];
-  const ctx = { waitUntil(p: Promise<unknown>) { pending.push(p); } };
+  const ctx = { ...(opts.storage ? {storage:opts.storage} : {}), waitUntil(p: Promise<unknown>) { pending.push(p); } };
   const sockets: MockWebSocket[] = [];
   const objects = new Map<string, UserPoolDO>();
   const emails: Mail[] = [];
@@ -238,6 +241,56 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterpris
 }
 
 describe("annual plans, trials, server events and account deletion", () => {
+  // spec[verify identity.delete.effects]
+  it("erases both copies, pending work, and only this account's objects during an interrupted switch", async ctx => {
+    const local = new DatabaseSync(":memory:");
+    let pending=true;
+    let attempts=0;
+    const storage = {
+      sql: {exec(sql:string,...args:(string|number)[]) {
+        const rows=local.prepare(sql).all(...args);
+        return {toArray:()=>rows};
+      }},
+      transactionSync<T>(run:()=>T) {return run();},
+      async getAlarm() { return pending ? 100 : null; },
+      async setAlarm() { pending = true; },
+      async deleteAlarm(){pending=false;},
+      async deleteAll(){
+        const tables=local.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
+        for(const row of tables) local.exec('DROP TABLE "' + String(row.name).replaceAll('"','""') + '"');
+        if (++attempts === 1) throw new Error("lost local deletion response");
+      },
+    };
+    const t=harness({storage});
+    ctx.after(()=>{local.close();t.db.close();});
+    const email="deleting-copy@example.test";
+    const {cookie,userId}=await t.signIn(email);
+    const id="11111111-2222-4333-8444-555555555555";
+    const generation="11111111-2222-4333-8444-666666666666";
+    t.setNameLookup(id);
+    t.db.prepare("INSERT INTO user_sync_databases(account_id,database_id) VALUES (?,?)")
+      .run(userId,"sql1:paused:"+id+":"+generation);
+    local.exec(ROUTE_SCHEMA);
+    local.prepare("INSERT INTO _vapor_route(slot,account_id,database_id,generation,phase) VALUES(1,?,?,?,'staging')")
+      .run(userId,id,generation);
+    local.exec("CREATE TABLE _vapor_copy(c TEXT); INSERT INTO _vapor_copy VALUES('partial');");
+    const key="a".repeat(64)+"/generation";
+    await t.blobs.put(userId,key,new Uint8Array([1]),"text/plain");
+    await t.blobs.put("other",key,new Uint8Array([2]),"text/plain");
+    const erase = () => t.request("/api/account",{method:"DELETE",headers:{cookie},body:JSON.stringify({confirm:email})});
+    assert.equal((await erase()).ok, false);
+    assert.deepEqual(t.deprovisioned, [id]);
+    t.setNameLookup(null);
+    const deleted=await erase();
+    assert.equal(deleted.status,200);
+    assert.equal(pending,false);
+    assert.equal(local.prepare("SELECT count(*) n FROM sqlite_master WHERE type='table'").get()!.n,0);
+    assert.deepEqual(t.deprovisioned,[id]);
+    assert.equal(await t.blobs.get(userId,key),null);
+    assert.deepEqual((await t.blobs.get("other",key))?.bytes,new Uint8Array([2]));
+    assert.equal(t.db.prepare("SELECT account_id FROM user_sync_databases WHERE account_id=?").get(userId),undefined);
+  });
+
   // spec[verify vapor-pro.price.from-billing]
   it("offers the annual plan only when its price is configured, and switches open checkouts between plans", async () => {
     const off = harness({ annual: false });

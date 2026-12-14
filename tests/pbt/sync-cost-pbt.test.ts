@@ -38,9 +38,30 @@ it("keeps the capacity scenarios tied to the SQL, R2, request and verification l
   }
 });
 
+it("retains the dormant tenant and its database count without duplicating SQL traffic or R2", () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 1_000_000 }), fc.boolean(),
+    fc.constantFrom(...Object.keys(loads)), (accounts, shared, profile) => {
+      const input = { accounts, shared, profile };
+      const d1 = estimate(input);
+      const native = estimate({ ...input, backend: "native" });
+      const storage = (bytes: number) => Math.ceil(Math.max(0, accounts * bytes - (shared ? 0 : 5e9)) / 1e9);
+      const extraGb = storage(d1.per.sqlBytes + 65536) - storage(65536);
+      const retained = estimate({ ...input, backend: "trial" });
+      const databases = Math.max(0, accounts + 1 - (shared ? 0 : 100_000)) - Number(shared);
+      const extraD1 = extraGb * .75 + databases * .1;
+      assert.ok(Math.abs(retained.charges.d1 - native.charges.d1 - extraD1) < .0001);
+      assert.ok(Math.abs(retained.provider - native.provider - extraD1) < .0001);
+      assert.equal(retained.charges.doSql, native.charges.doSql);
+      assert.equal(retained.charges.r2, d1.charges.r2);
+      const rollback = estimate({ ...input, backend: "rollback" });
+      assert.equal(rollback.charges.d1, d1.charges.d1);
+      assert.ok(Math.abs(rollback.provider - d1.provider - extraGb * .2) < .0001);
+    }));
+});
+
 it("never charges for sleeping time or repeats the minimum with each extra payer", () => {
   fc.assert(fc.property(fc.integer({ min: 1, max: 20000 }), fc.integer({ min: 0, max: 743 }),
-    fc.constantFrom("d1", "native"), fc.constantFrom(...Object.keys(loads)), (accounts, activeHours, backend, profile) => {
+    fc.constantFrom("d1", "native", "trial", "rollback"), fc.constantFrom(...Object.keys(loads)), (accounts, activeHours, backend, profile) => {
       const input = { accounts, activeHours, backend, profile };
       const a = estimate(input);
       assert.ok(a.provider >= 5);
