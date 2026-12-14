@@ -4,6 +4,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
+import { pageRoot } from "./lib/initial-page";
 import { rememberWorkflowArticle } from "./lib/workflow-prerender";
 import { installCanvasRoundRectPolyfill } from "./lib/canvas-round-rect-polyfill";
 import { installObservability } from "./lib/analytics";
@@ -18,7 +19,7 @@ installObservability();
 const rootEl = document.getElementById("root");
 if (rootEl) {
   rememberWorkflowArticle(rootEl);
-  createRoot(rootEl).render(
+  createRoot(pageRoot(rootEl)).render(
     <StrictMode>
       <RouterProvider router={router} />
     </StrictMode>,

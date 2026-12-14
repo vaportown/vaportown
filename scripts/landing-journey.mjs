@@ -6,7 +6,7 @@ import { CLI_VERSION, INSTALL, MAC_VERSION } from "../apps/web/src/data/product.
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
-import { assertNoOverflow } from "./navigation-assertions.mjs";
+import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site’s origin.");
@@ -119,7 +119,7 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto(origin);
+  await openInteractivePage(page, origin);
   await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
   await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
   await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
@@ -178,7 +178,7 @@ try {
   assert.ok((await forumIntro.innerText()).replace(/\s+/g, " ").includes(forum));
   await page.getByRole("link", { name: "Troubleshooting examples" }).press("Enter");
   assert.match(await page.locator("#published-threads").innerText(), /published examples.*on your host/s);
-  await page.goto(origin);
+  await openInteractivePage(page, origin);
   await page.locator("#mission-introduction").waitFor();
 
   // Follow the owner’s reason to return, then wait for the allowance.
@@ -256,7 +256,7 @@ try {
   } finally {
     await direct.close();
   }
-  await page.goto(origin);
+  await openInteractivePage(page, origin);
 
   // The CLI page: any terminal, accounts, two machines.
   await page.getByRole("link", { name: "Explore the CLI", exact: true }).first().click();
@@ -401,7 +401,7 @@ try {
   assert.doesNotMatch(await page.locator("main").innerText(), /vapor tasks|vapor sessions rename/);
 
   // A callout in the live app must keep the same action as the reading view.
-  await page.goto(origin + "/docs/mac-app#recent-prompts");
+  await openInteractivePage(page, origin + "/docs/mac-app#recent-prompts");
   const prompts = page.locator("#recent-prompts.doc-section");
   await prompts.waitFor();
   assert.doesNotMatch(await prompts.innerText(), /\*\*|\]\(\//);
@@ -423,7 +423,7 @@ try {
   await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
 
   // The browser page and the comparison page.
-  await page.goto(`${origin}/browser`);
+  await openInteractivePage(page, `${origin}/browser`);
   await page.getByRole("heading", { level: 1, name: "Share a staging sign-in across coding agents" }).waitFor();
   const browserSetup = await page.locator("#install").innerText();
   assert.match(browserSetup, /--no-agent-rules.+export PATH=.+service install.+vapor-browser health/s);
@@ -500,7 +500,7 @@ try {
     await page.keyboard.press("Enter");
   }
   assert.match(await workflow.getByRole("status").innerText(), /2 verified actions/);
-  await page.goto(`${origin}/studio`);
+  await openInteractivePage(page, `${origin}/studio`);
   await page.getByRole("heading", { level: 1, name: "Choose a Vapor tool for your work" }).waitFor();
   await fits(page);
   const trail = page.locator("#trail");
@@ -528,7 +528,7 @@ try {
   assert.ok((await openForum.getByRole("link", { name: `Vapor for Mac ${MAC_VERSION}` }).getAttribute("href"))?.endsWith(`/releases/tag/v${MAC_VERSION}`));
   await checkpoint(page, "studio-open-forum.png");
   await fits(page);
-  await page.goto(`${origin}/compare`);
+  await openInteractivePage(page, `${origin}/compare`);
   await page.getByRole("heading", { level: 1, name: "Where Vapor fits in your coding agent stack" }).waitFor();
   await page.getByRole("link", { name: "Compare Vapor Browser", exact: true }).click();
   await page.waitForURL("**/browser#compare");
@@ -536,7 +536,7 @@ try {
 
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${origin}/developers`);
+    await openInteractivePage(page, `${origin}/developers`);
     await page.locator(".sl-footer-links a[href='/developers']").waitFor({ state: "attached" });
     await page.locator(".dev-row a[href='/cumulus']").waitFor();
     await fits(page);
@@ -614,7 +614,7 @@ try {
     assert.match(await decisions.innerText(), /cumulus record-batch < decisions.json > review.next.json/);
     await fits(page);
     await result.getByText(/install.md:4/).waitFor();
-    await page.goto(`${origin}/ra/docs/what-it-finds?ref=test`);
+    await openInteractivePage(page, `${origin}/ra/docs/what-it-finds?ref=test`);
     await page.waitForURL("**/vlint/docs/findings?ref=test");
     await page.getByText(/sticky-gap/).first().waitFor();
     await fits(page);
@@ -622,7 +622,7 @@ try {
 
   // Check the scaled diagram against Chromium rendering the downloadable receipt.
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.goto(`${origin}/vlint`);
+  await openInteractivePage(page, `${origin}/vlint`);
   const demoReceipt = page.locator("#receipt");
   const amount = demoReceipt.locator("output");
   const receipt = await context.newPage();
@@ -694,7 +694,7 @@ try {
     ["/compare", "Where Vapor fits in your coding agent stack"],
     ["/download", "Install Vapor and import your sign-ins"],
   ]) {
-    await page.goto(`${origin}${path}`);
+    await openInteractivePage(page, `${origin}${path}`);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
     if (path === "/") await macSessionControls(page, "#menu");
@@ -767,12 +767,16 @@ try {
       await checkpoint(page, "download-320.png");
       await windows.locator('a[href="/blog/cross-platform-rust#evidence"]').click();
       await page.waitForURL("**/blog/cross-platform-rust#evidence");
-      await page.waitForFunction(() => {
-        const target = document.querySelector("main:not([data-prerendered-route]) #evidence");
-        const rect = target?.getBoundingClientRect();
-        const header = document.querySelector(".ui-sticky-header")?.getBoundingClientRect();
-        return rect && rect.top >= (header?.bottom ?? 0) && rect.bottom <= innerHeight;
-      });
+      const evidence = page.locator("main:not([data-prerendered-route]) #evidence");
+      await evidence.waitFor();
+      assert.ok(await evidence.evaluate(async target => {
+        // A pending scroll can move the heading after its first visible frame.
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const rect = target.getBoundingClientRect();
+        const header = document.querySelector(".ui-sticky-header").getBoundingClientRect();
+        return rect.top >= header.bottom && rect.bottom <= innerHeight;
+      }), "The Windows link must leave the evidence heading visible below the header.");
       await fits(page);
     }
     if (path === "/forum") {

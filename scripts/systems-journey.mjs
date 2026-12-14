@@ -102,11 +102,35 @@ try {
       await page.getByLabel("Purpose").selectOption("Documentation");
       await page.getByRole("button", { name: "Apply" }).click();
       await page.locator("#workflow-empty:visible").waitFor();
+      if (javaScriptEnabled) {
+        // Focus a server-rendered link before the module runs. A later query for
+        // the headings alone can miss a blank shell between the two renders.
+        await page.addInitScript(() => {
+          if (location.pathname !== "/workflows/editorial-missions") return;
+          document.addEventListener("readystatechange", () => {
+            const article = document.querySelector("main .systems-article");
+            const link = article?.querySelector('a[aria-label="Inspect Ask the owner"]');
+            link?.focus();
+            const startup = window.workflowStartup = { focused: link === document.activeElement, interrupted: false };
+            const observer = new MutationObserver(() => {
+              if (!article?.isConnected) startup.interrupted = true;
+              if (document.querySelector("footer")) observer.disconnect();
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+          }, { once: true });
+        });
+      }
       await page.goto(origin + "/workflows?purpose=Publishing");
       await page.getByRole("link", {name: "Maintain a buildlog and vision manifesto", exact: true}).click();
       const checks = page.getByRole("heading", { name: "Check the public files" });
       await checks.waitFor();
       await page.getByRole("heading", { name: "Inspect a configured host" }).waitFor();
+      if (javaScriptEnabled) {
+        await page.locator("footer").waitFor({ state: "attached" });
+        assert.deepEqual(await page.evaluate(() => window.workflowStartup), { focused: true, interrupted: false });
+        const inspect = page.getByRole("link", { name: "Inspect Ask the owner", exact: true });
+        assert.equal(await inspect.evaluate(link => link === document.activeElement), true);
+      }
       const examples = await page.locator("pre code").allTextContents();
       assert.deepEqual(examples.map(code => code.trim()), [
         "npm run buildlog:check\nnpm run vision:check",
@@ -120,7 +144,8 @@ try {
         });
         await page.screenshot({ path: join(output, name + "-editorial.png") });
       }
-      await page.getByRole("link", {name: "Inspect Ask the owner", exact: true}).click();
+      if (javaScriptEnabled) await page.keyboard.press("Enter");
+      else await page.getByRole("link", {name: "Inspect Ask the owner", exact: true}).click();
       await page.waitForURL(url => url.hash === "#step-ask" && url.searchParams.has("rev"));
       const definition = await page.getByRole("link", {name: "Diagram definition", exact: true}).getAttribute("href");
       const definitionResponse = await context.request.get(origin + definition);

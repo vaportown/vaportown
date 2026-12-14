@@ -594,6 +594,10 @@
         "apps/web/src/styles/vapor.css",
         "apps/web/src/styles/superlogical.css",
         "apps/web/src/components/browser-handoff.css",
+        "apps/web/src/main.tsx",
+        "apps/web/src/lib/initial-page.ts",
+        "apps/web/src/lib/resilient-lazy.tsx",
+        "scripts/navigation-assertions.mjs",
         "scripts/landing-journey.mjs"
       ]
     },
@@ -980,6 +984,9 @@
         "packages/mockups/src/webgl/sailboat.ts",
         "packages/mockups/src/webgl/cloth-sim.ts",
         "packages/mockups/src/webgl/macbook-geometry.ts",
+        "apps/web/src/main.tsx",
+        "apps/web/src/lib/initial-page.ts",
+        "apps/web/src/lib/resilient-lazy.tsx",
         "scripts/navigation-journey.mjs",
         "scripts/navigation-assertions.mjs",
         "packages/mockups/src/webgl/canvas-renderer.ts",
@@ -1110,6 +1117,7 @@
         "apps/web/src/components/blog/BrowserFigures.tsx",
         "apps/web/blog/build.mjs",
         "apps/web/src/worker.ts",
+        "apps/web/src/data/blog/ReadingPage.tsx",
         "scripts/blog-journey.mjs",
         "apps/web/src/data/blog/post-subscription-yields.tsx",
         "apps/web/src/data/blog/subscription-study.ts",
@@ -1191,6 +1199,7 @@
         "apps/web/src/data/vocab/references.ts",
         "packages/contracts/src/vocab.ts",
         "packages/domain/src/vocab-render.ts",
+        "scripts/navigation-assertions.mjs",
         "scripts/vocab-journey.mjs",
         "scripts/vocab-vlint-verify.mjs"
       ]
@@ -1320,6 +1329,7 @@
         "apps/web/src/server/agents-badge.ts",
         "apps/web/blog/build.mjs",
         "apps/web/src/worker.ts",
+        "scripts/navigation-assertions.mjs",
         "scripts/tools-and-compare-journey.mjs"
       ]
     },
@@ -1384,6 +1394,11 @@
         "apps/web/src/data/work.ts",
         "apps/web/src/data/workflow-catalog.ts",
         "apps/web/blog/build.mjs",
+        "apps/web/src/main.tsx",
+        "apps/web/src/lib/initial-page.ts",
+        "apps/web/src/lib/resilient-lazy.tsx",
+        "apps/web/src/lib/workflow-prerender.ts",
+        "apps/web/src/router.tsx",
         "scripts/systems-journey.mjs"
       ]
     }

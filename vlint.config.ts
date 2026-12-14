@@ -31,7 +31,7 @@ const appOrigin = process.env.VAPOR_URL;
 function routes(states: Config["states"]): Config["states"] {
   return Object.fromEntries(Object.entries(states).map(([name, state]) => {
     const route = typeof state === "string" ? { url: state } : state;
-    return [name, { ready: "main h1", ...route }];
+    return [name, { ready: "main:not([data-prerendered-route]) h1", ...route }];
   }));
 }
 

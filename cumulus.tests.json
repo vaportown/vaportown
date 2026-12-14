@@ -14009,6 +14009,12 @@
         "tools.cumulus.probe"
       ]
     },
+    "cumulus-probe.journey-control": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "await openInteractivePage(page, `${origin}${path}`);",
+      "after": "await page.goto(`${origin}${path}`);",
+      "expect": []
+    },
     "cumulus-probe.example": {
       "path": "scripts/content-examples.mjs",
       "before": "assert.equal(result, \"document  cli.platforms\");",
