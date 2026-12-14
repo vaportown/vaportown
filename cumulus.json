@@ -2349,7 +2349,7 @@
       "maxAgeDays": 180
     },
     "trail.approvals": {
-      "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown. The local health report counts time after handoff in person_ms for answered requests. Withdrawals use a separate clock starting at recognition.",
+      "statement": "The daemon can save command and review text in Trail independently of transcript sync. The read-only wait report measures recorded time from escalation until an answer or withdrawal. It merges overlapping intervals and leaves a missing end time unknown. The local health report counts time after handoff in person_ms for answered requests. Withdrawals use a separate clock starting at recognition. The answer and withdrawal counts appear alongside the total in the same report.",
       "review": "Use the signed CLI in a temporary home. Read the daemon arguments. Feed the published approval example to record-approvals in two fresh databases with and without --include-text. Compare approvals, the stored text fields, and session-waits. Test an answer, a withdrawal, and a missing end. Check the session ID, source limit, and error path against the release. Compare the local fields with the daemon’s usage event types and properties. On a disposable host, check capture before and after enabling it. Compare an answered menu with one the client withdrew. Filter by session, check both sample counts against Trail, and disable capture in the test home.",
       "sources": [
         {
@@ -2533,7 +2533,10 @@
         "command summary",
         "withdrawn_ms",
         "person_ms",
-        "judge_ms"
+        "judge_ms",
+        "answered_after_escalation",
+        "withdrawn_after_escalation",
+        "unknown_waits"
       ],
       "mentions": [
         "trail session-waits",
@@ -2573,12 +2576,15 @@
         "That clock starts when Vapor recognizes",
         "Importing the sample writes to Trail",
         "development.current.approvals",
-        "shows what ended each wait",
+        "Trail subtracts whole-second timestamps",
         "All three CLI releases returned 12",
         "vapor health --session SESSION_ID --json",
         "Check the health report for that session",
         "The checkout sample ends with",
-        "A client can withdraw a prompt"
+        "A client can withdraw a prompt",
+        "answered_after_escalation",
+        "withdrawn_after_escalation",
+        "unknown_waits"
       ],
       "maxAgeDays": 90
     },

@@ -151,7 +151,7 @@ export const DEMO_STEPS = [
     id: "preview-edit",
     title: "Try an edit before you save",
     // claim[tools.cumulus.probe]
-    body: "What if the Linux download works only on x86-64? Run this from the example folder with Cumulus 0.10 or later. The result names cli.platforms because the edit changes which machines can use the build. Cumulus leaves the file untouched.",
+    body: "What if the Linux download works only on x86-64? Run this from the example folder with Cumulus 0.10 or later. The marker above the download step links that sentence to cli.platforms. Try “Get the Linux build.” as the replacement. That edit reopens the same claim. Cumulus leaves the file untouched.",
     filename: "Limit the download",
     language: "bash",
     // watch[tools.cumulus.probe]

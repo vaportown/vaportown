@@ -16202,7 +16202,8 @@
       "before": "/cumulus#preview-edit",
       "after": "/cumulus#missing-preview",
       "expect": [
-        "tools.cumulus.probe"
+        "tools.cumulus.probe",
+        "tools.cumulus.replay"
       ]
     },
     "control.drift-edit": {
@@ -16254,6 +16255,73 @@
       "before": "What can an AI agent audit trail prove?",
       "after": "Can the record prove what changed?",
       "expect": []
+    },
+    "trace.answer-counter": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "In the checkout example, \\`answered_after_escalation\\` is 1.",
+      "after": "In the checkout example, \\`answered_after_escalation\\` is 0.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trace.open-counter": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "both counts are zero and \\`unknown_waits\\` is 1.",
+      "after": "both counts are zero and \\`unknown_waits\\` is 0.",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "trace.cleanup": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "return to a terminal outside a Vapor session",
+      "after": "use the terminal inside a Vapor session",
+      "expect": [
+        "cli.switch-report",
+        "trail.approvals"
+      ]
+    },
+    "trace.trail-resolution": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-traces.tsx",
+      "before": "Trail subtracts whole-second timestamps.",
+      "after": "Trail uses submillisecond timestamps.",
+      "expect": [
+        "cli.switch-report",
+        "trail.approvals"
+      ]
+    },
+    "probe.marker": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The marker above the download step links that sentence to cli.platforms.",
+      "after": "The probe determines which platforms work.",
+      "expect": [
+        "tools.cumulus.probe",
+        "tools.cumulus.replay"
+      ]
+    },
+    "probe.sentence": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-cumulus.tsx",
+      "before": "because you edited the marked sentence.",
+      "after": "because the build is unavailable.",
+      "expect": [
+        "tools.cumulus.probe",
+        "tools.cumulus.replay"
+      ]
+    },
+    "approval.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "and `withdrawn_after_escalation` alongside the total wait.",
+      "after": "and ignore `withdrawn_after_escalation`.",
+      "expect": [
+        "trail.approvals"
+      ]
     }
   }
 }

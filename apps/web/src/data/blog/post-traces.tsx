@@ -97,9 +97,15 @@ For a session with several requests, [Trail counts overlapping waits once](https
   {
     id: "approval-health",
     label: "Why can Trail show a wait when you never answered?",
-    body: `A client can withdraw a prompt while you’re reading it. Trail counts the time the prompt was open after handoff. A second report can tell you whether the wait ended with an answer.
+    body: `A client can withdraw a prompt while you’re reading it. Trail counts the wait up to that point. Look at the counters in the same report to see how the wait ended.
 
-We turned off automatic approval and ran two sessions with Vapor 0.7.28 and a simulated client. Trail recorded one second of waiting in each. The [local health report](https://github.com/vaportown/vapor/blob/v0.7.28/docs/health.md#find-a-slow-approval) shows what ended each wait.
+- In the checkout example, \`answered_after_escalation\` is 1.
+- With the withdrawal at second 210, \`withdrawn_after_escalation\` is 1 instead.
+- With no closing event, both counts are zero and \`unknown_waits\` is 1.
+
+These are session totals. Trail subtracts whole-second timestamps. For a closer look at a short delay, the [local health report](https://github.com/vaportown/vapor/blob/v0.7.28/docs/health.md#find-a-slow-approval) measures stages in milliseconds.
+
+We turned off automatic approval and ran two sessions with Vapor 0.7.28 and a simulated client. In our first run, Trail recorded one second of waiting in each. The health report measured two different intervals.
 
 - We pressed Enter to answer the first prompt. \`person_ms\` recorded 1,228 ms from handoff to answer.
 - The client withdrew the second prompt. \`person_ms\` had zero samples. \`withdrawn_ms\` recorded 1,282 ms. That clock starts when Vapor recognizes the request and can include time before the handoff.
@@ -115,7 +121,7 @@ vapor health --session ID --json
 
 In \`development.current.approvals\`, check the sample count before you read a median. A count of zero means there was no measurement. Leave out \`--client\` because approval records omit the client version.
 
-Save the figures you need before running \`vapor health development off\`. That command clears the local measurements. Your trails stay intact.`,
+Save the figures you need. To stop recording, return to a terminal outside a Vapor session and run \`vapor health development off\`. That command clears the local measurements. Your trails stay intact.`,
   },
   {
     id: "audit-trail",

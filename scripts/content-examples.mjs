@@ -376,6 +376,9 @@ export function verifyExamples(build, source, binary = "cumulus") {
     const probe = ([before, after]) => run(dir, "probe", "install.md", "--before", before, "--after", after).trimEnd();
     const result = probe(sentence);
     assert.equal(result, "document  cli.platforms");
+    const rewording = "Get the Linux build.";
+    assert.ok(html.includes(rewording) && markdown.includes(rewording));
+    assert.equal(probe([sentence[0], rewording]), result);
     const quiet = "No claim would reopen for this edit.";
     assert.throws(() => probe(heading), (e) => e.status === 1 && e.stdout.trimEnd() === quiet);
     for (const message of [result, quiet]) {

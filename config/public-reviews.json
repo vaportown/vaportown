@@ -278,8 +278,8 @@
   "cli.switch-report": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In clean homes, 0.7.27 and 0.7.28 started with capture disabled and a null failure percentage. Enabled capture for new sessions and queried session, harness, model, client, and Mission filters. Stopping capture cleared the measurements. Compared the seven-day period and cap of 8,192 observations with the release and checked the denominator in report.rs lines 471 to 478. Three continuations and a failure give 25 percent. Exhausted, withdrawn, and unconfirmed attempts stay separate.",
-    "fingerprint": "58febbd03687ef429ee2dc56e796fcd04c52cc74e86d3634973f9218acf12635"
+    "evidence": "In clean homes, 0.7.27 and 0.7.28 started with capture disabled and a null failure percentage. Enabled capture for new sessions and queried session, harness, model, client, and Mission filters. Stopping capture cleared the measurements. Compared the seven-day period and cap of 8,192 observations with the release and checked the denominator in report.rs lines 471 to 478. Three continuations and a failure give 25 percent. Exhausted, withdrawn, and unconfirmed attempts stay separate. The CLI refused both the on and off commands from inside a synthetic session. An outside terminal could turn capture off without clearing the session counters in Trail.",
+    "fingerprint": "8fcb8f7f361471652ab57118c58507c44274de8cf323bde84eb4365982bb9c47"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -962,8 +962,8 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Unpacked the five files in the article ZIP and compared each with the HTML and Markdown. Cumulus 0.10.1 passed all four cases. Removing /os broke the color control. Without the guide marker only the two source cases passed together. The four-case run missed cli.platforms. Compared explain and the uncovered match. Changing Linux to Debian removed the search hit. Changing the source to remove Linux gave exit 2 and before is absent.",
-    "fingerprint": "a2f514cd06d0235105f8a64cc34c427746c219b85c12362ccd6aeddf7871a1b1"
+    "evidence": "Unpacked the five files in the article ZIP and compared each with the HTML and Markdown. Cumulus 0.10.1 passed all four cases. Removing /os broke the color control. Without the guide marker only the two source cases passed together. The four-case run missed cli.platforms. Compared explain and the uncovered match. Changing Linux to Debian removed the search hit. Changing the source to remove Linux gave exit 2 and before is absent. The alternate restriction and the wording change both reached cli.platforms in the downloaded copy.",
+    "fingerprint": "5dcd1ff09a0c25ab3d0c7576becea6c6c6e3ac21fe754dfb9ab0fe61a12bc50d"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -986,8 +986,8 @@
   "tools.cumulus.probe": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.10.1 commands in HTML and Markdown matched the download. In a fresh copy the x86-64 restriction named cli.platforms, the heading alone exited 1, and an ambiguous sentence exited 2. The first two preserved the file bytes. Removing the marker silenced the sentence probe. The site wrapper read the launch command replacement from stdin and returned mac.install. Followed the article link on mobile and desktop.",
-    "fingerprint": "0bd2f8b9209a17a2ff8977ada4cfc558ee0ed3bbc960f19ccdedac70d442d81e"
+    "evidence": "The 0.10.1 commands in HTML and Markdown matched the download. In a fresh copy the x86-64 restriction named cli.platforms, the heading alone exited 1, and an ambiguous sentence exited 2. The first two preserved the file bytes. Removing the marker silenced the sentence probe. The site wrapper read the launch command replacement from stdin and returned mac.install. Followed the article link on mobile and desktop. A rewording from Download to Get and the x86-64 restriction both reopened the marked claim. The probe tests the link to the marker. Reviewers compare the actual release files.",
+    "fingerprint": "64f6413ee9fd3f24f3b9b9a5f9cb5aa2b3102f4b4e11e72b434b1ac37eea8012"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
@@ -998,8 +998,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the 0.10.1 demo with the CLI guide, article, download, and examples parsed from HTML and Markdown. The color edit left the check quiet. Dropping Linux returned status 1 with two occurrences in the summary and no prose. The unmarked install instruction appeared in candidates. Checked the unknown marker and the changed instruction in separate fixtures.",
-    "fingerprint": "66768f9e4d60d11dee23108cc3d94015793b30a75aae90d2f2f686f34ae03cfd"
+    "evidence": "Compared the 0.10.1 demo with the CLI guide, article, download, and examples parsed from HTML and Markdown. The color edit left the check quiet. Dropping Linux returned status 1 with two occurrences in the summary and no prose. The unmarked install instruction appeared in candidates. Checked the unknown marker and the changed instruction in separate fixtures. The wording change to Get reopened cli.platforms with identical source files and no change to the guide on disk.",
+    "fingerprint": "9aade5a6251ac04c4dad46504f0eced32799e0d368ca380c3d4647b912536d3d"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -1106,8 +1106,8 @@
   "trail.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.26, 0.7.27, and 0.7.28 CLIs measured 12 seconds for the example, 7 for withdrawal and null for no closing event. A default writer omitted four text fields. The daemon passes --include-text and the second index retained them. Checked overlapping waits, the source bound and the event schema. In separate 0.7.28 terminal sessions the simulated client waited one second by Trail timestamps in both cases. The session health report recorded 1,228 ms in person_ms for the answer. It recorded 1,282 ms in withdrawn_ms with zero person_ms samples for the withdrawal. A different session ID returned neither observation. Compared the 0.7.27 review_ms field with the separate 0.7.28 judge_ms and withdrawn_ms series.",
-    "fingerprint": "b60cb0313270d3f03d756210f077d5cf41252d5237559f08686ea773b9c2f0fb"
+    "evidence": "The signed 0.7.26, 0.7.27, and 0.7.28 CLIs measured 12 seconds for the example, 7 for withdrawal and null for no closing event. A default writer omitted four text fields. The daemon passes --include-text and the second index retained them. Checked overlapping waits, the source bound and the event schema. In separate 0.7.28 terminal sessions the simulated client waited one second by Trail timestamps in both cases. The session health report recorded 1,228 ms in person_ms for the answer. It recorded 1,282 ms in withdrawn_ms with zero person_ms samples for the withdrawal. A different session ID returned neither observation. Compared the 0.7.27 review_ms field with the separate 0.7.28 judge_ms and withdrawn_ms series. In all three CLI downloads the 12-second example had one answer, the 7-second example had one withdrawal, and the open example had one unknown wait. Repeated the simulated sessions and confirmed the same counters in Trail after turning off capture. The CLI refused both settings changes inside the session.",
+    "fingerprint": "e725f3d3a8468253d1955a042ff1c56cacd3d132b046cf53b4423253e36c5132"
   },
   "trail.commands": {
     "assessment": "supported",
