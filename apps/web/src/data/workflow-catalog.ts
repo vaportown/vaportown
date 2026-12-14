@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SITE_META } from "./doc-nav";
 import { FACETS, matchingWorkflows, WORKFLOWS, workflowPath } from "./system-nav";
 import { WORK } from "./work";
 
@@ -28,6 +29,7 @@ export const workflowIntro = `# Workflows\n\n${WORK.workflow} Open a Workflow to
 export function workflowCatalogMarkdown(query: URLSearchParams): string {
   const matches = matchingWorkflows(query);
   const entries = matches.map(item =>
-    `## [${item.title}](${workflowPath(item)})\n\n${item.summary}\n\n${item.mode} · ${item.host} · ${item.evidence}`);
-  return [workflowIntro, ...(entries.length ? entries : ["No workflows match these filters. [Show all workflows](/workflows)."]), ""].join("\n\n");
+    `## [${item.title}](${SITE_META.url}${workflowPath(item)})\n\n${item.summary}\n\n${item.mode} · ${item.host} · ${item.evidence}`);
+  if (!entries.length) entries.push(`No workflows match these filters. [Show all workflows](${SITE_META.url}/workflows).`);
+  return [workflowIntro, ...entries, ""].join("\n\n");
 }

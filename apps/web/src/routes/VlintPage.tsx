@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import "../styles/tools.css";
 import { CodeBlock } from "../components/CodeBlock";
+import { portableMarkdown } from "../lib/portable-markdown";
 import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { TerminalFrame } from "../components/TerminalFrame";
@@ -379,7 +380,6 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
   }
 
   const { prev, next } = getAdjacentVlintDocs(doc.slug);
-  const fullMarkdown = renderVlintDocMarkdown(doc, SITE_META.url);
 
   return (
     <section className="panel t-paper">
@@ -403,7 +403,11 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
             </div>
 
             {viewMode === "markdown" ? (
-              <CodeBlock code={fullMarkdown} lang="markdown" title={doc.slug + ".md"} />
+              <CodeBlock
+                code={portableMarkdown(renderVlintDocMarkdown(doc, SITE_META.url), SITE_META.url + doc.path)}
+                lang="markdown"
+                title={doc.slug + ".md"}
+              />
             ) : (
               <MarkdownView
                 markdown={renderVlintSections(doc)}

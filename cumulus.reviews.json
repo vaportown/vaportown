@@ -805,9 +805,9 @@
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared the built llms.txt and llms-full.txt with the Worker responses. GET returned the assets and HEAD sent no body. The mirror retained canonical links and the preview used its own origin. The integration suite checked Markdown negotiation, alternates, and the paired sitemap entries, including privacy and the glossary. Unknown pages returned 404 and missing index assets produced 503. The sitemap handler loads the matching asset before rendering. Selecting another asset reopened its review. Matched the index guidance to the llms.txt proposal. RFC 9309 describes cooperative crawler access. The site sets its own three Content Signals values on public responses. An index grants no access to a private route.",
-    "fingerprint": "8a81298bac17160e9745da8f80406475c4921ce4774e52e8dac27a9bed980b42"
+    "date": "2026-12-14",
+    "evidence": "Compared the built llms.txt and llms-full.txt with the Worker responses. GET returned the assets and HEAD sent no body. The mirror retained canonical links and the preview used its own origin. The integration suite checked Markdown negotiation, alternates, and the paired sitemap entries, including privacy and the glossary. Unknown pages returned 404 and missing index assets produced 503. The sitemap handler loads the matching asset before rendering. Selecting another asset reopened its review. Matched the index guidance to the llms.txt proposal. RFC 9309 describes cooperative crawler access. The site sets its own three Content Signals values on public responses. An index grants no access to a private route. Replayed both index requests after updating the links. The two downloads match the built files after substituting the preview origin. The full export renders identically after resolving the old links.",
+    "fingerprint": "4e2cbd3f9b30e305d38441b487c228d451b423512ef6df68c2f4fee8c6ebd24e"
   },
   "site.event-forwarding": {
     "assessment": "supported",

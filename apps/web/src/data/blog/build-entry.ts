@@ -25,6 +25,7 @@ import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
 import { modelsSitemapPaths } from "../model-nav";
 export { reviewNote } from "./provenance";
+export { portableMarkdown } from "../../lib/portable-markdown";
 export { ReadingPage } from "./ReadingPage";
 export { DownloadPage } from "../../routes/DownloadPage";
 export { ForgeTable } from "../../components/ForgeTable";
