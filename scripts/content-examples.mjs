@@ -340,6 +340,48 @@ function verifyMoveExample(files, run) {
   });
 }
 
+const headingCommand = "cumulus coverage --against ../documentation-drift --candidates";
+const headingResult = "candidate  install.md  cli.platforms  added 1  previous []  current [1]";
+const headingGuide = "<!-- watch[cli.platforms] -->\n# Install on Linux\n\n<!-- claim[cli.platforms] -->\nDownload the Linux build.";
+const headingCase = `{
+  "kind": "document",
+  "path": "install.md",
+  "before": "# Install on Linux",
+  "after": "# Install on Windows",
+  "expect": ["cli.platforms"]
+}`;
+
+// The title starts as a control. Adding Linux gives the title its own claim.
+function verifyHeadingExample(parent, files, run) {
+  const dir = join(parent, "heading");
+  mkdirSync(dir);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  const guide = join(dir, "install.md");
+  const compare = (...args) => run(dir, "coverage", "--against", "../documentation-drift", "--candidates", ...args);
+  const candidates = () => JSON.parse(compare("--json", "--fail-on-loss")).candidates;
+  const test = () => run(dir, "test").trimEnd();
+  const expectFailure = (reason) => assert.throws(test, (error) => error.status === 1 &&
+    error.stdout.trimEnd() === "retitle-guide  document install.md\n  " + reason + " cli.platforms\n3 of 4 cases passed");
+  assert.deepEqual(candidates(), []);
+  const linux = files["install.md"].replace("# Install", "# Install on Linux");
+  writeFileSync(guide, linux);
+  assert.equal(test(), "4 of 4 cases passed");
+  assert.equal(compare().split("\n")[0], headingResult);
+  assert.deepEqual(candidates(), [{
+    path: "install.md", matches: ["cli.platforms"], change: "added", count: 1, previousLines: [], currentLines: [1],
+  }]);
+  assert.equal(headingGuide + "\n", "<!-- watch[cli.platforms] -->\n" + linux);
+  writeFileSync(guide, headingGuide + "\n");
+  assert.deepEqual(candidates(), []);
+  expectFailure("unexpected");
+  const suite = JSON.parse(files["cumulus.tests.json"]);
+  suite.cases["retitle-guide"] = JSON.parse(headingCase);
+  writeFileSync(join(dir, "cumulus.tests.json"), JSON.stringify(suite));
+  assert.equal(test(), "4 of 4 cases passed");
+  writeFileSync(guide, linux);
+  expectFailure("missed");
+}
+
 const splitCommand = "cumulus coverage --against ../documentation-drift";
 const splitResult = "install.md:6  4 words without a claim  cli.platforms at install.md:4";
 const splitGuide = "# Install\n\n<!-- claim[cli.platforms] -->\nChoose your platform.\n\nDownload the Linux build.";
@@ -508,6 +550,7 @@ function verifyDriftExample(build, article, expected, run) {
     assert.throws(() => run(extracted, "test"), (e) => e.status === 2 && /cumulus\.json/.test(e.stderr));
     assert.equal(test(), pass);
     verifySplitExample(extracted, files, run);
+    verifyHeadingExample(extracted, files, run);
     verifyMoveExample(files, run);
     verifyReviewedDemo(dir, files, run);
     assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), files["platforms.json"]);
@@ -688,6 +731,7 @@ export function verifyExamples(build, source, binary, vapor) {
     readme, guide, platforms, registry,
     probeCode(sentence), "document  cli.platforms", probeCode(heading), remove, "source  cli.platforms", color,
     splitCommand, splitResult, splitGuide,
+    headingCommand, headingResult, headingGuide, headingCase,
     testAndExport, record, "cat review.next.json", "mv review.next.json cumulus.reviews.json\n" + strict, testAndExport,
     "cumulus check --require-reviews\ncumulus chunks cli.platforms",
     "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
@@ -1114,6 +1158,25 @@ export function verifyVlintExamples(build, source) {
   const release = `${REPOS.vlint}/releases/download/v${pin}/vaportown-vlint-${pin}.tgz`;
   const install = `npm install -D ${release} playwright-core@${playwright}\nnpx playwright-core install chromium`;
   const look = "npx vlint look receipt --at narrow,phone";
+  // Match the entire job in both editions, including indentation and permissions.
+  const workflow = `name: Receipt layout
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: npx vlint check fitted`;
+  assert.deepEqual(blocks("in-ci", "npx vlint check receipt", "npx vlint check"), [workflow]);
   assert.deepEqual(blocks(), [install + "\nnpx vlint look http://127.0.0.1:3000/ --at narrow,phone", RECEIPT_FINDING]);
   const start = [
     "npm init -y", install, "mkdir fixture",

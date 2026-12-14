@@ -1186,6 +1186,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         heading: CUMULUS_TITLE,
         mustInclude: ["./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4", "passages=unscanned", "--registry-only",
           'href="#lost-coverage"', 'id="lost-coverage"', "4 words without a claim", "First line of output",
+          'href="#unmarked-heading"', 'id="unmarked-heading"', "Change a heading", "unexpected cli.platforms",
           'href="#reviewed-passages"', 'id="reviewed-passages"', "mv review.next.json cumulus.reviews.json"],
       },
       {

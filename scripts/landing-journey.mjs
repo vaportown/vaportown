@@ -686,6 +686,29 @@ try {
     await copyProbe(split.locator("details figure"), "# Install\n\n<!-- claim[cli.platforms] -->\nChoose your platform.\n\nDownload the Linux build.");
     await fits(page);
     if (output) await split.screenshot({ path: join(output, "split-" + width + ".png") });
+    const changeHeading = page.getByRole("button", { name: "Change a heading" });
+    await changeHeading.click();
+    assert.equal(await changeHeading.getAttribute("aria-pressed"), "true");
+    await result.getByText("All four tests pass. The heading makes a new promise.").waitFor();
+    const headingResult = "candidate  install.md  cli.platforms  added 1  previous []  current [1]";
+    assert.equal(await result.locator("samp").textContent(), headingResult);
+    await fits(page);
+    await result.getByRole("link", { name: "Test the heading" }).click();
+    await page.waitForURL("**/cumulus#unmarked-heading");
+    const unmarked = page.locator("#unmarked-heading");
+    await unmarked.getByRole("heading", { name: "Find a promise in a heading" }).waitFor();
+    await copyProbe(unmarked.locator("figure").first(), "cumulus coverage --against ../documentation-drift --candidates");
+    assert.equal((await unmarked.locator("pre").nth(1).textContent()).trim(), headingResult);
+    await unmarked.locator("summary").click();
+    await unmarked.getByText(/unexpected cli\.platforms/).waitFor();
+    await copyProbe(unmarked.locator("details figure").first(), "<!-- watch[cli.platforms] -->\n# Install on Linux\n\n<!-- claim[cli.platforms] -->\nDownload the Linux build.");
+    const retitle = (await unmarked.locator("details pre").last().textContent()).trim();
+    assert.deepEqual(JSON.parse(retitle), {
+      kind: "document", path: "install.md", before: "# Install on Linux", after: "# Install on Windows", expect: ["cli.platforms"],
+    });
+    await copyProbe(unmarked.locator("details figure").last(), retitle);
+    await fits(page);
+    if (output) await unmarked.screenshot({ path: join(output, "heading-" + width + ".png") });
     await page.getByRole("button", { name: "Remove a marker" }).click();
     await result.getByText("install.md:3  Download the Linux build.", { exact: true }).waitFor();
     await result.getByText("missed cli.platforms", { exact: true }).waitFor();

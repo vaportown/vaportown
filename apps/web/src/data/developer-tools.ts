@@ -62,6 +62,8 @@ export const DEMO_LEAD = "The demo removes Linux from a sample release in memory
 export const UNCOVERED_DOWNLOAD = "install.md:3  Download the Linux build.";
 // claim[tools.cumulus.coverage]
 export const COVERAGE_RESULT = "install.md:6  4 words without a claim  cli.platforms at install.md:4";
+// claim[tools.cumulus.unclaimed]
+export const HEADING_RESULT = "candidate  install.md  cli.platforms  added 1  previous []  current [1]";
 export const DEMO_OUTPUT = `review  cli.platforms  platforms.json changed
   README.md:2  The CLI runs on macOS and Linux.
   install.md:4  Download the Linux build.`;
@@ -228,6 +230,43 @@ export const DEMO_STEPS = [
     ],
   },
   {
+    id: "unmarked-heading",
+    // watch[tools.cumulus.unclaimed]
+    title: "Find a promise in a heading",
+    // claim[tools.cumulus.unclaimed]
+    body: "Copy the documentation-drift folder. Name the copy heading and keep it beside the original. In heading/install.md, change “# Install” to “# Install on Linux”. In the copy, run cumulus test. All four cases pass. Run the comparison with Cumulus 0.16 or later. It flags line 1 because Linux is a search term for cli.platforms.",
+    filename: "In the heading folder",
+    language: "bash",
+    // watch[tools.cumulus.unclaimed]
+    code: "cumulus coverage --against ../documentation-drift --candidates",
+    outputTitle: "First line of output",
+    // watch[tools.cumulus.unclaimed]
+    output: HEADING_RESULT,
+    more: "Mark the heading and update its test",
+    // watch[tools.cumulus.unclaimed]
+    followUp: "Add the marker above the heading and compare again. The candidate disappears. Run cumulus test. The retitle-guide case reports “unexpected cli.platforms” because it expects the title to have no claim. Replace that case with the JSON below and rerun the tests. All four pass. Remove the new marker and expect “missed cli.platforms”.",
+    files: [
+      {
+        filename: "heading/install.md",
+        language: "markdown",
+        // watch[tools.cumulus.unclaimed]
+        code: "<!-- watch[cli.platforms] -->\n# Install on Linux\n\n<!-- claim[cli.platforms] -->\nDownload the Linux build.",
+      },
+      {
+        filename: "retitle-guide in cumulus.tests.json",
+        language: "json",
+        // watch[tools.cumulus.unclaimed]
+        code: `{
+  "kind": "document",
+  "path": "install.md",
+  "before": "# Install on Linux",
+  "after": "# Install on Windows",
+  "expect": ["cli.platforms"]
+}`,
+      },
+    ],
+  },
+  {
     id: "reviewed-passages",
     title: "Try exporting before review",
     // claim[tools.cumulus.export]
@@ -359,11 +398,14 @@ export function cumulusMarkdown(base: string) {
     `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector) · [Export reviewed passages](${base}/cumulus#reviewed-passages)`, "",
     // watch[tools.cumulus.coverage]
     `[Catch a paragraph split](${base}/cumulus#lost-coverage)`, "",
+    // watch[tools.cumulus.unclaimed]
+    `[Find a promise in a heading](${base}/cumulus#unmarked-heading)`, "",
     ...DEMO_STEPS.flatMap((step) => [
       `## ${step.title}`, "", step.body, "",
       ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [
         file.filename, "", "```".concat(file.language), file.code, "```", "",
         ...("output" in file ? ["```text", file.output, "```", ""] : []),
+        ...("followUp" in file ? [file.followUp, ""] : []),
       ]),
     ]),
     `## ${NOTICE_TITLE}`, "", NOTICE_BODY, "",

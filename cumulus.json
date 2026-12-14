@@ -286,7 +286,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"615b41077d136e20419824d8a9a1d36d76bea143\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"695a7616e96f3b8a59818feea76d75e8ae1b95ad\" },"
         }
       ],
       "targets": [
@@ -6341,7 +6341,15 @@
           "path": "src/policy.rs",
           "range": {
             "start": "pub(crate) fn search_key(word: &[u8], key_bytes: usize) -> &[u8] {",
-            "end": "pub(crate) enum EditImpact {"
+            "end": "start..end"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) struct WatchOrder {",
+            "end": "self.last_marker.is_some_and(|i| i > file) || self.first_literal.is_some_and(|i| i < file)"
           }
         },
         {
@@ -20582,7 +20590,7 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion"
+          "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates"
         },
         {
           "path": ".github/workflows/ci.yml",
@@ -21546,6 +21554,352 @@
         "both checks",
         "scheduler replay"
       ]
+    },
+    "tools.cumulus.unclaimed": {
+      "statement": "Cumulus 0.16 reports the Linux heading as a candidate on line 1 while the four original cases pass. Marking the heading removes the candidate and breaks the title test. Updating that test makes it catch loss of the marker. Candidates leave the exit code unchanged.",
+      "review": "Open the five-file ZIP and compare the guide with an unchanged copy. Add Linux to the heading. Inspect the output and exit status with and without a marker. Replace the title case and remove the marker. Compare both editions of the guide with the binary. Check both sides of a rewrite that removes Linux and verify the copied commands on both page widths.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "src/coverage/candidates.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) fn extra_candidates(",
+            "end": "new_free.saturating_sub(old_free) - lost_passages(old_owned, old_free, new_owned, new_free)"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/coverage.rs",
+          "range": {
+            "start": "pub fn coverage_candidates(mut self, include: bool) -> Self {",
+            "end": "let candidates = index"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "line": "let project = project.coverage_candidates(*candidates);"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "range": {
+            "start": "if let Some(candidates) = report.candidates.as_deref() {",
+            "end": "candidate.current_lines"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "range": {
+            "start": "out.flush()?;",
+            "end": "*status = u8::from(finding);"
+          }
+        },
+        {
+          "path": "AGENTS.md",
+          "line": "After changing prose, run `npm run content:review -- coverage --since origin/main --candidates`. Check added and removed terms in both versions, especially headings. Inspect both ends of each gap and every path outside the registry. The [content review guide](docs/engineering/content-review.md#check-for-lost-coverage) shows how to compare two builds offline."
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "range": {
+            "start": "Stage a renamed document before checking whether it left the registry. From the site root, compare against the pull request base with Cumulus 0.16 or later. Substitute the base commit if it differs from `origin/main`.",
+            "end": "Read `added` candidates for new promises, especially in headings. A rewrite can erase the only matching term. Check `removed` candidates in the old file. Compare the two lines with the diff. A candidate leaves the exit code alone. [Try a heading change](https://vapor.town/cumulus#unmarked-heading)."
+          }
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "line": "npm run --silent content:review -- --candidate coverage --against \"$previous/index\" --candidates --json"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "line": "terms: [\"Linux\", \"Ubuntu\"],"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const headingCommand = \"cumulus coverage --against ../documentation-drift --candidates\";",
+            "end": "expectFailure(\"missed\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifyHeadingExample(extracted, files, run);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "headingCommand, headingResult, headingGuide, headingCase,"
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "range": {
+            "start": "const changeHeading = page.getByRole(\"button\", { name: \"Change a heading\" });",
+            "end": "if (output) await unmarked.screenshot({ path: join(output, \"heading-\" + width + \".png\") });"
+          }
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "range": {
+            "start": "filename: \"retitle-guide in cumulus.tests.json\",",
+            "end": "\"expect\": [\"cli.platforms\"]"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "Compare source text with coverage --since REF. For built pages use --against DIR,",
+            "end": "A candidate alone leaves the exit code unchanged."
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates",
+            "end": "npm run --silent content:review -- --candidate coverage --against ../previous --candidates --json"
+          }
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "id: \"unmarked-heading\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "more: \"Mark the heading and update its test\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "filename: \"retitle-guide in cumulus.tests.json\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"after\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "...(\"followUp\" in file ?",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/DeveloperPages.tsx",
+          "quote": "{step.followUp}",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"before\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"kind\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"path\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"expect\":",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "Change a heading",
+        "Find a promise in a heading",
+        "cumulus coverage --against ../documentation-drift --candidates",
+        "candidate  install.md",
+        "candidate install.md",
+        "Mark the heading and update its test",
+        "The retitle-guide case reports",
+        "heading/install.md",
+        "retitle-guide in cumulus.tests.json",
+        "The heading makes a new promise.",
+        "Test the heading",
+        "> # Install on Linux",
+        "\"before\": \"# Install on Linux\"",
+        "\"after\": \"# Install on Windows\"",
+        "Copy the documentation-drift folder.",
+        "\"expect\": [\"cli.platforms\"]"
+      ],
+      "terms": [
+        "--candidates",
+        "retitle-guide",
+        "unmarked heading",
+        "Change a heading"
+      ],
+      "maxAgeDays": 180
+    },
+    "tools.vlint.workflow": {
+      "statement": "The receipt workflow runs on pull requests with read access to the checkout. It installs dependencies from the lockfile on Node 24, provisions Chromium, and checks the fitted state. The original receipt has a page-scroll finding at 320 pixels. Both states pass after the base rule limits the width.",
+      "review": "Compare the YAML in the two published guides, including indentation. Run actionlint and verify both action commits against their tags. Check the downloaded fixture on narrow and phone. Expect fitted to pass and receipt to exit 1 with page-scroll. Limit the base width and run both again.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "range": {
+            "start": "name: Receipt layout",
+            "end": "- run: npx vlint check fitted"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const workflow = `name: Receipt layout",
+            "end": "assert.deepEqual(blocks(\"in-ci\", \"npx vlint check receipt\", \"npx vlint check\"), [workflow]);"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const blocks = (slug, ...inline) => {",
+            "end": "return code;"
+          }
+        },
+        {
+          "path": "apps/web/public/examples/receipt.config.mjs"
+        },
+        {
+          "path": "apps/web/public/examples/receipt.html.txt",
+          "range": {
+            "start": "<style>",
+            "end": "</style>"
+          }
+        },
+        {
+          "path": "apps/web/public/examples/receipt.html.txt",
+          "line": "<main id=\"fit\" class=\"receipt\">"
+        },
+        {
+          "path": "package-lock.json",
+          "pointer": "/packages/node_modules~1playwright-core/version",
+          "url": "https://playwright.dev/docs/ci"
+        },
+        {
+          "path": "package-lock.json",
+          "pointer": "/packages/node_modules~1@vaportown~1vlint/resolved"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "name: Receipt layout"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "Run a named state in GitHub Actions",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "The lockfile selects the Playwright version.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "in the narrow view and status 1.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": ".github/workflows/receipt.yml",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "on: [",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "contents:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "runs-on:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "actions/checkout@",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "persist-credentials:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "actions/setup-node@",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "node-version:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "- run: npm",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "- run: npx playwright-core",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "- run: npx vlint",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "Run a named state in GitHub Actions",
+        "a deliberately oversized receipt and a fitted one",
+        "Save this as .github/workflows/receipt.yml",
+        "name: Receipt layout",
+        "The lockfile selects the Playwright version",
+        "in the narrow view and status 1.",
+        "> on: [pull_request]",
+        "> permissions:",
+        "> contents: read",
+        "> jobs:",
+        "> visual:",
+        "> runs-on: ubuntu-latest",
+        "> steps:",
+        "> - uses: actions/checkout",
+        "> with:",
+        "> persist-credentials: false",
+        "> - uses: actions/setup-node",
+        "> node-version: 24",
+        "> - run: npm ci",
+        "> - run: npx playwright-core install --with-deps chromium",
+        "> - run: npx vlint check fitted",
+        "If your project serves compiled files, build them before the check."
+      ],
+      "terms": [
+        "Receipt layout",
+        "npx vlint check fitted",
+        "receipt.yml"
+      ],
+      "maxAgeDays": 90
     }
   }
 }
