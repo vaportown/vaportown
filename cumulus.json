@@ -616,7 +616,7 @@
     },
     "tools.spec": {
       "statement": "Vapor links requirement IDs to code and tests. Cumulus reads the rule, revision, and evidence from the spec in a product checkout.",
-      "review": "Run the title and trail lookups in a Vapor checkout. Compare the results with its pinned definition. Open the guide from the developer hub and check the destination in its Markdown copy. Cite an unknown ID in a disposable product and verify the failure. Compare the two checks with a matching pin and with a changed index and local digest. Confirm the rollup selects only critical web requirements.",
+      "review": "Run the title and trail lookups in the pinned Vapor checkout. Compare the results with its definitions and replay the trail command from both comparison formats. Check the test guide links from the comparison and developer hub in HTML and Markdown. Cite an unknown ID in a disposable product. Compare the local and trusted checks after changing the index and its local digest. Inspect the pull request trigger, action pin, checkout, failure handling, and required job. Confirm the rollup selects only critical web requirements.",
       "sources": [
         {
           "repository": "spec",
@@ -673,6 +673,31 @@
           "line": "let (_, index) = load_relative_index(root, INDEX_REL, INDEX_REL)?;"
         },
         {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
+            "end": "content(parse(html));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function verifySpecLinks(html, markdown, trail, actions = []) {",
+            "end": "verifySpecLinks(page, copy, [[\"Trace the session title rule to a test\", \"https://vapor.town/vapor-spec\"]]);"
+          }
+        },
+        {
           "path": "scripts/content-examples.mjs",
           "range": {
             "start": "const show = \"cumulus spec show session.title.generated\";",
@@ -690,6 +715,36 @@
         {
           "path": "AGENTS.md",
           "line": "VAPOR_SPEC_DIR=../vapor-spec sh ../vapor-spec/tool/ci-check.sh origin/main"
+        },
+        {
+          "repository": "vapor",
+          "path": ".spec/index.json",
+          "pointer": "/statements/trail.identity.one-per-session"
+        },
+        {
+          "path": ".spec/lock.json",
+          "pointer": "/commit"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "pull_request:",
+            "end": "workflow_dispatch:"
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "static-core:",
+            "end": "- name: Set up Node for site checks"
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "static:",
+            "end": "visual-lint:"
+          }
         },
         {
           "path": ".github/workflows/ci.yml",
@@ -743,7 +798,11 @@
         "cumulus spec show trail.identity.one-per-session",
         "In a Vapor checkout with Cumulus installed",
         "cumulus spec show session.title.generated",
-        "Read the rule for session titles"
+        "Read the rule for session titles",
+        "Vapor uses vapor-spec to give",
+        "Vapor’s shared glossary and identified statements",
+        "Each participating Vapor repository pins",
+        "Trace the session title rule to a test"
       ],
       "maxAgeDays": 180
     },
@@ -1515,8 +1574,8 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "export function verifyInstallBlock(pre, expected, claim) {",
-            "end": "claim + \" HTML differs from the generated install script\");"
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
           }
         },
         {
@@ -18313,7 +18372,7 @@
     },
     "spec.platforms": {
       "statement": "The platform inventory distinguishes compiled targets, runtime tests, internal betas, and published artifacts.",
-      "review": "Check the evidence labels in the pinned vapor-spec README. Run python3 tool/vapor_spec platforms --table in that checkout. Follow each linked run or release before expanding a support claim.",
+      "review": "Check the evidence labels in the pinned vapor-spec README. Run cumulus spec platforms --table in that checkout. Follow each linked run or release before expanding a support claim.",
       "sources": [
         {
           "repository": "spec",
@@ -18894,6 +18953,34 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "cli: installScript(\"https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh\"),"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function workstationScript(document, source) {",
+            "end": "document + \": tools.workstation needs one generated install script in order\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (node.tagName === \"pre\" && workstation) {",
+            "end": "if (workstation) assert.equal(matchedScripts, 1, \"tools.workstation needs one generated install script in order in HTML\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "const workstation = workstationScript(document, source);",
+            "end": "const lines = document.endsWith(\".html\") ? extractHtml(source, onMarkdown, workstation)"
+          }
         }
       ],
       "mentions": [
@@ -21010,6 +21097,13 @@
           "range": {
             "start": "function samples(html, select = node => [\"pre\", \"samp\"].includes(node.tagName), project = (_, text) => text) {",
             "end": "content(parse(html));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyExampleText(element, expected, claim) {",
+            "end": "assert.equal(element.childNodes.map(text).join(\"\"), expected, claim + \" example text differs\");"
           }
         }
       ],

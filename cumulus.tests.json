@@ -20823,15 +20823,50 @@
       "before": "node.attrs.every(attr => attr.name === \"class\")",
       "after": "true",
       "expect": [
-        "cli.missions"
+        "cli.missions",
+        "tools.spec",
+        "tools.spec.title",
+        "tools.workstation"
       ]
     },
     "new-host.install-ancestor": {
       "path": "scripts/content-examples.mjs",
-      "before": "assert.ok(!hidden(node), claim + \" setup script is hidden\");",
+      "before": "assert.ok(!hidden(node), claim + \" example is hidden\");",
       "after": "void node;",
       "expect": [
-        "cli.missions"
+        "cli.missions",
+        "tools.spec",
+        "tools.spec.title",
+        "tools.workstation"
+      ]
+    },
+    "workstation.check-markdown": {
+      "path": "scripts/content-examples.mjs",
+      "before": "scripts[0].text === installScript",
+      "after": "true",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "workstation.check-html": {
+      "path": "scripts/content-review.mjs",
+      "before": "verifyExampleText(node, workstation, \"tools.workstation\");",
+      "after": "",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "workstation.check-source": {
+      "path": "scripts/content-review.mjs",
+      "before": "const workstation = workstationScript(document, source);",
+      "after": "const workstation = undefined;",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
       ]
     },
     "new-host.install-html-text": {
@@ -20842,6 +20877,7 @@
         "cli.missions",
         "tools.cumulus.cases",
         "tools.cumulus.replay",
+        "tools.spec",
         "tools.spec.title"
       ],
       "expectBroken": [
@@ -23431,10 +23467,12 @@
       "before": "  pull_request:\n",
       "after": "  merge_group:\n",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ]
     },
     "gap.ci-control": {
@@ -23555,7 +23593,8 @@
       "before": "persist-credentials: false\n      - name: Check names and citations against the pinned spec",
       "after": "persist-credentials: false\n          ref: ${{ github.event.pull_request.base.sha }}\n      - name: Check names and citations against the pinned spec",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": []
     },
@@ -23564,7 +23603,8 @@
       "before": "name: Static, unit & build (core)",
       "after": "name: Static, unit & build (core)\n    continue-on-error: true",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": []
     },
@@ -23573,7 +23613,8 @@
       "before": "  pull_request:\n",
       "after": "  pull_request:\n    paths: [apps/**]\n",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": []
     },
@@ -24675,6 +24716,200 @@
         "tools.spec"
       ]
     },
+    "guide.spec.removal": {
+      "path": ".github/workflows/ci.yml",
+      "before": "      - name: Check names and citations against the pinned spec\n        uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08\n",
+      "after": "",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage",
+        "tools.spec"
+      ]
+    },
+    "guide.spec.ignore": {
+      "path": ".github/workflows/ci.yml",
+      "before": "        uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08\n",
+      "after": "        uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08\n        continue-on-error: true\n",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.skip": {
+      "path": ".github/workflows/ci.yml",
+      "before": "        uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08\n",
+      "after": "        uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08\n        if: false\n",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.lock": {
+      "path": ".spec/lock.json",
+      "pointer": "/commit",
+      "value": "96dcc8ce55fc678467c1c36bbda4721e118981eb",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.lock-date": {
+      "path": ".spec/lock.json",
+      "pointer": "/date",
+      "value": "2026-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.product-trail": {
+      "repository": "vapor",
+      "path": ".spec/index.json",
+      "pointer": "/statements/trail.identity.one-per-session/text",
+      "value": "Each session can record several trails.",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.product-control": {
+      "repository": "vapor",
+      "path": ".spec/index.json",
+      "pointer": "/statements/trail.identity.stable/text",
+      "value": "Retain the trail ID for one day.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "cumulus spec show trail.identity.one-per-session",
+      "after": "cumulus spec show trail.identity.by-session",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.comparison-context": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "In a Vapor checkout with Cumulus installed",
+      "after": "In any Git checkout",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.comparison-product": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Each participating Vapor repository pins a version of vapor-spec.",
+      "after": "Each participating Vapor repository uses the latest vapor-spec.",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.comparison-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "[\"Trace the session title rule to a test\", \"/vapor-spec\"]",
+      "after": "[\"Trace the session title rule to a test\", \"/developers\"]",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.comparison-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "A design, a test, and a proof answer different questions.",
+      "after": "A design and a test answer different questions.",
+      "expect": []
+    },
+    "guide.spec.comparison-html": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifyLookup(page, lookup);",
+      "after": "assert.ok(page.includes(\"cumulus\"));",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-copy": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.deepEqual(commands.map(token => [token.lang, token.text]), [[\"sh\", lookup]]);",
+      "after": "assert.ok(copy.includes(\"cumulus\"));",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-check": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifySpecComparison(page, copy, lookup);",
+      "after": "",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-render": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifyLookup(marked.parse(copy, { async: false }), lookup + \"\\n\");",
+      "after": "",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-target": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifySpecLinks(page, copy, [[\"Trace the session title rule to a test\", \"https://vapor.town/vapor-spec\"]]);",
+      "after": "",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.visible-link": {
+      "path": "scripts/content-examples.mjs",
+      "before": "if (evidence(link)) verifyExampleText(node, text, \"Spec guide link\");",
+      "after": "",
+      "expect": [
+        "tools.spec",
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.rendered-link": {
+      "path": "scripts/content-examples.mjs",
+      "before": "visibleLinks(marked.parse(markdown, { async: false })), trail",
+      "after": "trail, trail",
+      "expect": [
+        "tools.spec",
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.link-token": {
+      "path": "scripts/content-examples.mjs",
+      "before": "if (token.type === \"link\") links.push([token.text, token.href]);",
+      "after": "",
+      "expect": [
+        "tools.spec",
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.comparison-run": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const rule = run(vapor, \"spec\", \"show\", trailId);",
+      "after": "const rule = run(vapor, \"spec\", \"show\", \"trail.identity.stable\");",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
     "guide.spec.labels": {
       "path": "scripts/content-examples.mjs",
       "before": "Cite version 2Exit 0",
@@ -25390,12 +25625,14 @@
       "after": "",
       "expect": [
         "tools.cumulus.coverage",
+        "tools.spec",
         "tools.spec.citation",
         "tools.spec.summary",
         "tools.spec.title"
       ],
       "expectBroken": [
         "tools.cumulus.coverage",
+        "tools.spec",
         "tools.spec.citation",
         "tools.spec.summary",
         "tools.spec.title"
@@ -25406,7 +25643,8 @@
       "before": "test \"$CORE\" = success && ",
       "after": "",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": []
     },
@@ -25415,7 +25653,8 @@
       "before": "- name: Require each prerequisite to pass",
       "after": "- name: Require each prerequisite to pass\n        continue-on-error: true",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": []
     },
@@ -25424,7 +25663,8 @@
       "before": "if: always()",
       "after": "if: success()",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": []
     },
@@ -25497,7 +25737,8 @@
       "before": "test \"$NAVIGATION\" = success",
       "after": "test \"$NAVIGATION\" = success || true",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.spec"
       ],
       "expectBroken": []
     },
@@ -25530,9 +25771,10 @@
     },
     "guide.link.text": {
       "path": "scripts/content-examples.mjs",
-      "before": "anchors.filter(evidence), expected",
+      "before": "visibleLinks(html), expected",
       "after": "expected, expected",
       "expect": [
+        "tools.spec",
         "tools.spec.title"
       ],
       "expectBroken": []
@@ -25545,6 +25787,7 @@
         "cli.missions",
         "tools.cumulus.cases",
         "tools.cumulus.replay",
+        "tools.spec",
         "tools.spec.title"
       ],
       "expectBroken": [

@@ -38,25 +38,24 @@ export function workstationScript(document, source) {
     document + ": tools.workstation needs one generated install script in order");
 }
 
-// Check the entire preformatted block. The normal passage walker flushes
-// before a break or nested block, which can discard an extra command.
-export function verifyInstallBlock(pre, expected, claim) {
+// The passage walker flattens inline content. A hidden argument or link
+// can match the expected text even when a reader cannot use it.
+export function verifyExampleText(element, expected, claim) {
   const hidden = (node) => node.attrs?.some(({ name, value }) =>
-    name === "hidden" || (name === "aria-hidden" && value.toLowerCase() === "true") ||
+    name === "hidden" || (name === "aria-hidden" && value.trim().toLowerCase() === "true") ||
     (name === "style" && /(?:^|;)\s*(?:display|visibility|opacity|content-visibility)\s*:/i.test(value)));
-  for (let node = pre; node; node = node.parentNode) {
-    assert.ok(!hidden(node), claim + " setup script is hidden");
+  for (let node = element; node; node = node.parentNode) {
+    assert.ok(!hidden(node), claim + " example is hidden");
   }
   function text(node) {
     if (node.nodeName === "#text") return node.value;
     // The shell highlighter emits class names on spans. Extra attributes
-    // such as hidden and style can change the command a reader sees.
+    // such as hidden and style can change the text a reader sees.
     assert.ok((node.tagName === "code" || node.tagName === "span") &&
-      node.attrs.every(attr => attr.name === "class"), claim + " expects visible inline code");
+      node.attrs.every(attr => attr.name === "class"), claim + " expects visible inline text");
     return node.childNodes.map(text).join("");
   }
-  assert.ok(pre.childNodes.map(text).join("") === expected,
-    claim + " HTML differs from the generated install script");
+  assert.equal(element.childNodes.map(text).join(""), expected, claim + " example text differs");
 }
 
 // Published passages ignore scripts. Check the product offer in its own
@@ -593,16 +592,40 @@ function verifyDriftExample(build, article, expected, run) {
 export function verifyCitationLinks(html, markdown, [spec, validator, test]) {
   const trail = [["turns-and-summaries.md", spec], ["digest.rs:57", validator], ["digest.rs:230", test]];
   const actions = [["Read the validator", validator], ["Read the test", test]];
+  verifySpecLinks(html, markdown, trail, actions);
+}
+
+function verifySpecLinks(html, markdown, trail, actions = []) {
   const expected = [...trail, ...actions];
   const evidence = ([label, href]) => expected.some(([text, url]) => label === text || href === url);
-  const anchors = samples(html, node => node.tagName === "a",
-    (node, text) => [text.trim(), node.attrs.find(attr => attr.name === "href")?.value]);
+  // A comment can start in a list item and hide a later link after rendering.
+  function visibleLinks(source) {
+    return samples(source, node => node.tagName === "a", (node, text) => {
+      const link = [text.trim(), node.attrs.find(attr => attr.name === "href")?.value];
+      if (evidence(link)) verifyExampleText(node, text, "Spec guide link");
+      return link;
+    }).filter(evidence);
+  }
+  assert.deepEqual(visibleLinks(html), expected, "Spec guide HTML links");
+  assert.deepEqual(visibleLinks(marked.parse(markdown, { async: false })), trail, "Rendered spec guide links");
   const links = [];
   marked.walkTokens(marked.lexer(markdown), token => {
     if (token.type === "link") links.push([token.text, token.href]);
   });
-  assert.deepEqual(anchors.filter(evidence), expected, "Spec guide HTML links");
   assert.deepEqual(links.filter(evidence), trail, "Spec guide Markdown links");
+}
+
+export function verifySpecComparison(page, copy, lookup) {
+  function verifyLookup(source, command) {
+    const blocks = samples(source, node => node.tagName === "pre", node => node);
+    assert.equal(blocks.length, 1, "Expected one spec lookup in the comparison");
+    verifyExampleText(blocks[0], command, "tools.spec");
+  }
+  verifyLookup(page, lookup);
+  verifyLookup(marked.parse(copy, { async: false }), lookup + "\n");
+  const commands = marked.lexer(copy).filter(token => token.type === "code");
+  assert.deepEqual(commands.map(token => [token.lang, token.text]), [["sh", lookup]]);
+  verifySpecLinks(page, copy, [["Trace the session title rule to a test", "https://vapor.town/vapor-spec"]]);
 }
 
 // Compare both reading formats with a disposable product pinned to the release.
@@ -703,7 +726,14 @@ export function verifyExamples(build, source, binary, vapor) {
   for (const codes of [samples(read("developers/index.html")), codeBlocks(read("developers.md"))]) {
     assert.ok(codes.includes(install) && codes.includes(show), "Missing Cumulus example on the developer tools page");
   }
-  const rule = run(join(import.meta.dirname, ".."), "spec", "show", "trail.identity.one-per-session");
+  const comparison = "compare/aws-kiro-spec-driven-ide-vs-vapor";
+  const trailId = "trail.identity.one-per-session";
+  const lookup = "cumulus spec show " + trailId;
+  const page = read(comparison + "/index.html");
+  const copy = read(comparison + ".md");
+  verifySpecComparison(page, copy, lookup);
+  const rule = run(vapor, "spec", "show", trailId);
+  assert.equal(rule, run(join(import.meta.dirname, ".."), "spec", "show", trailId));
   assert.deepEqual(rule.split("\n").slice(1, 3), [
     "Each session MUST have exactly one trail, and each trail MUST record exactly one session.",
     "applies: trail, core",
@@ -1288,7 +1318,7 @@ export function verifyMissionInstall(document, source) {
   const commands = document.endsWith(".html")
     ? samples(source, (node, text) => {
       if (node.tagName !== "pre" || !isInstall(text)) return false;
-      verifyInstallBlock(node, expected, "cli.missions");
+      verifyExampleText(node, expected, "cli.missions");
       return true;
     })
     : marked.lexer(source).filter(token => token.type === "code" &&
