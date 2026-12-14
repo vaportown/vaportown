@@ -5,6 +5,12 @@
     "evidence": "The Mac and Browser package manifests each require macOS 14. The signed Mac 0.14.35 release includes an arm64 Browser helper even though the main executable includes two architectures. The installation pages specify Apple silicon and distinguish the macOS 15 requirement for Rex dispatch.",
     "fingerprint": "9785a918e1f6332bd11a9772dc22d51cbb88c7ec2e94f535d486587cde7be42f"
   },
+  "billing.controls": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The billing view reads the subscription and paired devices separately. The checkout button and billing portal use distinct POST routes. The signed-in view shows how to pair a Mac or Linux host. Replayed billing-signin, billing-recovery, and device-recovery with simulated checkout, failed requests, an expired code, and a successful retry. Compared the descriptions of all three entry pages with those controls.",
+    "fingerprint": "4a649926f5176eaa6e29c7052f55ed535d0aa2ed0c0a30bd2b75bf9ea0abfbe5"
+  },
   "browser.archive": {
     "assessment": "supported",
     "date": "2026-12-14",
@@ -86,8 +92,8 @@
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 command parser and 14 cloud tests passed, including the mock login, billing status, device list, and logout. The site builds an eight-character code in two groups of four. The CLI requests billing status and the device list separately. The mock exercised offline login and the installation identity check. Pairing can complete before the host connects to Relay. The release tests for logout kept the file for retry on a failed revocation, removed it for a revoked device, and preserved a separate sign-in. The guide stops before reconfiguring the service. Resolved the old links against the original page and compared the rendered downloads, including docs/cloud-relay.md. The destinations and text match.",
-    "fingerprint": "59cc6ea389b7f9e67acd4a1cdf571e01305b74ba2491a8ed1e1cfb19c5008d95"
+    "evidence": "Vapor 0.7.29 passed the parser test and 14 cloud tests. The mock exercised login, separate billing and device requests, failed revocation with a retry, a revoked device, and a newer sign-in before unlink. The Worker generated two groups of four characters. Seven and nine characters returned INVALID_USER_CODE before the issued code succeeded. The pairing replay recovered from an expired code. Compared the code and device labels with the descriptions and setup guides.",
+    "fingerprint": "ce6da2506d8df1ab1fadd9be3c2631e1ca55aa0e90fa09a302c4dd9be51f02ff"
   },
   "cli.commands": {
     "assessment": "supported",
@@ -593,17 +599,29 @@
     "evidence": "The 2.9.1 engine rendered the published score to 529,200 frames on each channel at 44,100 Hz with signal after eight seconds. In the release player with a synthetic clock the ordinary slice and its successor moved by 0, 25, and 50 ms. With an explicit start the same fixtures moved by 0, 0, and 50 ms.",
     "fingerprint": "dbc5c937e305da8fab9f5c9588bfcccadc8df04fd9143cdffb1df61748a6524a"
   },
+  "music.buses": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The 2.9.1 skill lists echo divisions 4, 8, 8d, 8t, and 16. The package maps them to 1, 0.5, 0.75, 1/3, and 0.25 beats. The master receives pump 55 and recover 130. A kick leaves the first 8 ms through, lowers the stereo mix, and lets it recover by 130 ms. Compared both skill files, the settings parser, the kick lane, and the mixer. The effect clamps pump to 0 through 100 and recovery to 45 through 1600 ms.",
+    "fingerprint": "beef7f8d2e3a052cb69ea1fbc961a58f61b1969db64c1c9629c59ac3fa50ba3c"
+  },
   "music.cli": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared the engine manifest, script, and downloadable skill with 2be0052. The sample passed check and stdin inspection without diagnostics. Ran club seed 7 and lofi seed 29. The full generated scores parsed, both URL paths matched the scores, and retry preserved each session and submission ID. No submission URL was opened.",
-    "fingerprint": "1564792a34cd569822f9f5535c3bb2d30280f734500960652573ffdec5143eb5"
+    "date": "2026-12-14",
+    "evidence": "Matched the 2.9.1 skill, CLI, parser, performer, mixer, effects, and settings files to the installed package. Both skill downloads matched. The example passed check and stdin inspection. The club and lofi runs produced score links with the expected submission IDs and returned the same URLs on retry. The comparison caught individual changes in all seven files and each download.",
+    "fingerprint": "aba96dc8b945add762742c1297f16c2afb2206e38d8679550448eb704e713249"
   },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "Seven First Light links agreed across three HTML and Markdown pairs. In 2.9.1 the 118 and 128 BPM runs gave 146 events in 8.136 and 7.5 seconds. The drum count changed from 88 to 108 under deep. Bass and piano stayed at 16 and 42. The four bars at 90 and 120 BPM kept 146 events. The timing audit passed 33,813 tap cases. Compared the alternate drum pattern link with its label in the blog and feeds. The label and the URL both lead to the same review.",
     "fingerprint": "db0cef7292bbde48d350d1de7ec2a3031e1de9765612b0e9ea9d13b1a48f39e0"
+  },
+  "music.form": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The two copies of the 2.9.1 skill give the ten-entry form used by Glass Hours. The link plays 160 beats in 78.69 seconds at its printed 122 BPM. At 120 BPM in 4/4 the same score ends at 80 seconds with a fade. A separate sixteen-scene run plays 256 beats in 128 seconds. Measured the end of the last section before the audio tail. Ran 48 more examples with repeated scenes, tempos from 60 to 180 BPM, and 3/4 or 4/4 meter.",
+    "fingerprint": "89570fb26b693040712c0da4f2a1b4471a96361e27e94d8d00ed2a307bfc7dc8"
   },
   "music.lessons": {
     "assessment": "supported",
@@ -781,9 +799,9 @@
   },
   "pro.enterprise": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The pricing page, Markdown copy, and llms-full.txt give the small-team starting price of $5,000 per month and require Pro for booking. The simulated booking flow sent no link for an unconfirmed checkout.",
-    "fingerprint": "0e83c2b905ad0da2aebacf20418ac505ac8b1b483552dddd2f0e385b29f77dc7"
+    "date": "2026-12-14",
+    "evidence": "The pricing page, Markdown, and reference export start at $5,000 a month for small teams. The billing page offers a call. The Worker checks the verified user and Vapor Pro access. The enterprise-booking replay and billing integration tests covered sign-in, the Pro requirement, one delivery after reconciliation, and recovery after a delivery failure. A checkout response alone did not send a link.",
+    "fingerprint": "23bab983c8c968f71d744d08ba11d84e25bbbd39f1d6d639ca8c945eb701d68e"
   },
   "pro.grace": {
     "assessment": "supported",
@@ -793,9 +811,9 @@
   },
   "pro.local": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The Vapor Free (Local) offer uses 0 USD. The interactive pricing card, static home and pricing pages, Markdown pricing page, and reference export agree. The local plan uses the person’s own coding subscriptions.",
-    "fingerprint": "d27d5a88644469fc38a07a792695f0f2ce4336c085e6d822daf096ac6724cf4c"
+    "date": "2026-12-14",
+    "evidence": "The structured offer lists 0 USD. The interactive and static pricing cards, Markdown, and reference export agree. The signed-out view at 390 and 1260 pixels separates local use from Vapor Pro billing and Cloud Relay pairing. People supply their own coding subscriptions.",
+    "fingerprint": "444c43f5838e408571ba7eb750f0e0252a338ada85baa895ac09ae1b1f0e7ea9"
   },
   "pro.monthly": {
     "assessment": "supported",
@@ -850,6 +868,18 @@
     "date": "2026-12-14",
     "evidence": "The 0.7.27 routing selection at state.rs lines 2607 to 2687 matches the routing logic in 0.7.26. The guide gives the route_dispatch hook 1.5 seconds and the harness selection hook one second. The daemon tests compare an explicit provider with an omitted provider. The routing and dispatch cases cover custom buckets, project precedence, and fallback. Confirmed the moved link and the receipt example in the built guide. The provider override remains attached to the full paragraph when the guide renders the flag as inline code. Verified the same excerpt and guide link at 0.7.28. The excerpt in state.rs matches at f65717e. Compared the custom bucket and placement rules with the new guide link. A change to the name order reopened this claim.",
     "fingerprint": "ae741519757bae374cfd1dad510eec5e3fbd4d51b77e113399eca04c10f30c1b"
+  },
+  "signin.email": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The sign-in form requests a link. The verification page posts its token and the service consumes it once with a conditional update. The Worker HTTP test started a session on first use and rejected the same link on replay with status 401. The sign-in and verification descriptions both specify a single use. With passkeys unavailable, the email option stayed available at 390 and 1260 pixels.",
+    "fingerprint": "2138888b3872a1d1a938a35bd185e39e392333e018536f03e9df71c6a7f9ffe1"
+  },
+  "signin.passkey": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Followed the passkey link to sign-in, the credentials request, and the verification handler that starts a session. With passkey support the browser offered sign-in. Without it the page offered an email link and omitted the passkey button at 390 and 1260 pixels. The WebAuthn and Worker HTTP fixtures registered a credential, accepted a signed assertion, and rejected its replay.",
+    "fingerprint": "16c636aa1f6f7c1f62b37ddf1aadfb7455424355517520e87d7cfa1b449f6b8d"
   },
   "site.discovery": {
     "assessment": "supported",

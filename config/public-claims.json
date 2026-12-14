@@ -305,7 +305,8 @@
   "pro.enterprise": [
     "pricing.md",
     "pricing/index.html",
-    "llms-full.txt"
+    "llms-full.txt",
+    "account/index.html"
   ],
   "trail.commands": [
     "download.md",
@@ -437,7 +438,8 @@
   "cli.cloud": [
     "docs/cloud-relay.md",
     "docs/remote-and-mobile-coding-agents.md",
-    "privacy.md"
+    "privacy.md",
+    "device/index.html"
   ],
   "cli.sessions": [
     "docs/cloud-relay.md",
@@ -1603,5 +1605,25 @@
     "llms-full.txt",
     "tools/coding-agent-workstation-bootstrap.md",
     "tools/coding-agent-workstation-bootstrap/index.html"
+  ],
+  "signin.email": [
+    "auth/index.html",
+    "auth/verify/index.html"
+  ],
+  "signin.passkey": [
+    "auth/index.html"
+  ],
+  "billing.controls": [
+    "account/index.html",
+    "auth/index.html",
+    "auth/verify/index.html"
+  ],
+  "music.buses": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "music.form": [
+    "music/skill.md",
+    "llms.txt"
   ]
 }

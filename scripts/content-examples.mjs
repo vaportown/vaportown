@@ -614,12 +614,22 @@ export function verifyMusicExamples(build, source) {
   const version = JSON.parse(read(pkg, "package.json")).version;
   assert.equal(version, JSON.parse(read(source, "package.json")).version);
   const tool = "bin/vapor-music.mjs";
-  assert.equal(read(pkg, tool), read(source, tool));
-  const skill = read(build, "music/skill.md");
-  assert.equal(skill, read(source, "skill/SKILL.md"));
+  // The executable examples use the installed package. A version number
+  // alone cannot bind their results to the files selected by Cumulus.
+  for (const file of [tool, "skill/SKILL.md", "track/parse.mjs", "track/perform.mjs",
+    "audio/describe.mjs", "audio/fx.mjs", "audio/mixer.mjs"]) {
+    assert.ok(readFileSync(join(pkg, file)).equals(readFileSync(join(source, file))),
+      "Music package differs from its pinned source in " + file);
+  }
+  const download = readFileSync(join(build, "music/skill.md"));
+  assert.ok(download.equals(readFileSync(join(pkg, "skill/SKILL.md"))),
+    "The Music download differs from the installed skill");
+  const skill = download.toString("utf8");
   const prefix = "npx -y " + REPOS.music + "/releases/download/v" + version + "/vapor-music-" + version + ".tgz ";
   const guide = read(build, "music/docs/index.html");
   const folder = musicReferences(guide, version);
+  assert.ok(download.equals(readFileSync(join(build, "music-assets", folder, "skill/SKILL.md"))),
+    "The versioned Music skill differs from the download");
   for (const page of ["docs/language.md", "docs/reference.md"]) {
     assert.equal(read(build, join("music-assets", folder, page)), read(source, page), page);
   }

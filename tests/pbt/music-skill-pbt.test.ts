@@ -1,0 +1,100 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { it } from "node:test";
+import fc from "fast-check";
+import { divisionBeats, parseTrack, perform } from "vapor-music";
+
+// content:verify compares the installed skill, the pinned sources, and the
+// published download. Interpret the package's examples without running its text.
+const installed = createRequire(new URL("../../apps/web/package.json", import.meta.url));
+const root = dirname(installed.resolve("vapor-music/package.json"));
+const skill = readFileSync(join(root, "skill/SKILL.md"), "utf8");
+
+function instruction(start: string) {
+  const lines = skill.split(/\r?\n/).filter((line) => line.startsWith(start));
+  assert.equal(lines.length, 1, "Expected one skill instruction starting with " + start);
+  return lines[0]!;
+}
+
+it("reads the echo divisions and mixer settings printed in the Music skill", () => {
+  const line = instruction("- **Buses** include ");
+  const settings = Array.from(line.matchAll(/`([^`]+)`/g), (match) => match[1]);
+  const [space, echo, times, glue, pump] = settings;
+  assert.equal(times, "4 8 8d 8t 16");
+  assert.deepEqual(times.split(" ").map(divisionBeats), [1, .5, .75, 1 / 3, .25]);
+  const track = (master: string) => parseTrack([
+    "v19.Bus", space, echo, master, "keys:epiano", "A=bars:1;keys:x---", "form=A",
+  ].join("/"));
+  const first = track(glue!);
+  assert.deepEqual(first.warnings, []);
+  assert.deepEqual(first.space, [{ name: "hall", args: [] }, { name: "decay", args: ["34"] }]);
+  assert.deepEqual(first.echo, [{ name: "8d", args: [] }, { name: "fb", args: ["40"] }]);
+  assert.deepEqual(first.master, [{ name: "tape", args: ["25"] }, { name: "glue", args: ["40"] }]);
+  const dip = track(pump!);
+  assert.deepEqual(dip.warnings, []);
+  assert.deepEqual(dip.master, [{ name: "pump", args: ["55"] }, { name: "recover", args: ["130"] }]);
+  assert.match(line, /130 ms\. Use `pump` 0–100 and `recover` 45–1600 ms\./);
+});
+
+function play(form: string[], tempo: number, meter?: number) {
+  const score = ["v19.Duration", "auto=off", "tempo=" + tempo, "keys:epiano"];
+  if (meter !== undefined) score.push("meter=" + meter + ".4");
+  for (const name of new Set(form)) {
+    score.push(name + "=bars:4;keys:x---" + (name === "Out" ? ";into:fade" : ""));
+  }
+  score.push("form=" + form.join("."));
+  const track = parseTrack(score.join("/"));
+  assert.deepEqual(track.warnings, []);
+  assert.deepEqual(track.form, form);
+  const result = perform(track);
+  assert.deepEqual(result.warnings, []);
+  assert.ok(Array.isArray(result.sections));
+  assert.equal(result.sections.length, form.length);
+  assert.equal(result.sections.at(-1)?.into, "fade");
+  assert.equal(result.sections.at(-1)?.end, result.seconds);
+  assert.equal(typeof result.seconds, "number");
+  return result;
+}
+
+it("keeps the ten-entry example separate from the sixteen-scene duration", () => {
+  const line = instruction("5. Set `form=");
+  const example = /^5\. Set `form=([A-Za-z.]+)` and end with `into:fade`\. At (\d+) bpm, (\d+) four-bar scenes last (\d+) seconds\.$/.exec(line);
+  assert.ok(example, line);
+  const [, sequence, bpm, count, seconds] = example;
+  const form = sequence!.split(".");
+  assert.deepEqual([form.length, Number(bpm), Number(count), Number(seconds)], [10, 120, 16, 128]);
+  // The downloadable link uses the same form at 122 bpm.
+  const url = instruction("https://vapor.town/music/v19.Glass-Hours/");
+  function fromLink(link: string, tempo: number) {
+    const track = parseTrack(link);
+    assert.deepEqual(track.warnings, []);
+    assert.deepEqual(track.form, form);
+    assert.equal(track.tempo, tempo);
+    const score = perform(track);
+    assert.deepEqual(score.warnings, []);
+    assert.ok(Array.isArray(score.sections));
+    assert.ok(score.sections.every((s) => s.bars === 4 && s.tempo === tempo));
+    assert.equal(score.sections.at(-1)?.into, "fade");
+    assert.equal(score.beats, 160);
+    return Number(score.seconds);
+  }
+  assert.ok(Math.abs(fromLink(url, 122) - 160 * 60 / 122) < 1e-9);
+  assert.equal(fromLink(url.replace("/tempo=122/", "/tempo=" + bpm + "/"), Number(bpm)), 80);
+  const longer = play([...Array(Number(count) - 1).fill("A"), "Out"], Number(bpm));
+  assert.deepEqual([longer.beats, longer.seconds], [256, Number(seconds)]);
+});
+
+it("counts repeated four-bar scenes at other tempos and meters", () => {
+  fc.assert(fc.property(fc.integer({ min: 2, max: 20 }), fc.integer({ min: 60, max: 180 }),
+    fc.constantFrom(3, 4), (scenes, tempo, meter) => {
+      const result = play([...Array(scenes - 1).fill("A"), "Out"], tempo, meter);
+      const beats = scenes * 4 * meter;
+      assert.equal(result.beats, beats);
+      assert.ok(Math.abs(Number(result.seconds) - beats * 60 / tempo) < 1e-9);
+    }), { seed: 1701, numRuns: 48 });
+});

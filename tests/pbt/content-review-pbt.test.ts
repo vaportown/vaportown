@@ -320,6 +320,13 @@ it("keeps literal upstream names out of review prose and model copy", () => {
     .replaceAll('"docs/rex-task-dispatch.md"', "")
     .replaceAll('"docs/rex-task-dispatch/index.html"', "");
   assert.doesNotMatch(routes, /\btasks?\b/i);
+  const pages = JSON.parse(read("config/public-claims.json")) as Record<string, string[]>;
+  for (const [id, paths] of Object.entries(pages)) {
+    assert.doesNotMatch(id, /\baccounts?\b/i);
+    for (const path of paths) {
+      if (path !== "account/index.html") assert.doesNotMatch(path, /\baccounts?\b/i, id);
+    }
+  }
 });
 
 it("exercises a matching source change for every published claim", () => {
