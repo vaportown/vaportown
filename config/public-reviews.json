@@ -1448,8 +1448,8 @@
   "workflow.batch": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both t08 tests ran at v0.7.34. The first requested x, y, and z, then x and y. A late result was ignored. The second round reported x=4 and y=3 in input order. The other test covered every completion order and the constructor key.",
-    "fingerprint": "1c5051298a1034bc51c5397777fb2ada038877e19ce821ec0c7e38a5cabdb215"
+    "evidence": "Both t08 cases passed at v0.7.34. The second round emitted x=4 and y=3 in input order. At lines 272 to 315 the second test waits for all three results in all six orders, including a key named constructor. The page, Markdown, and combined guide state that the replay waits for every key.",
+    "fingerprint": "25409c401d8e06c0c05a561dfe394fec38c6cbb85400ebe5ee60ecc953bdf527"
   },
   "workflow.replay": {
     "assessment": "supported",

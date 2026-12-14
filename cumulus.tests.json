@@ -26002,6 +26002,15 @@
       ],
       "repository": "vapor"
     },
+    "workflow.batch.every-key": {
+      "path": "crates/vapor-program/tests/engine/tasks.rs",
+      "before": "z=1, constructor=2, a=3",
+      "after": "z=1, a=3",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
     "workflow.batch.comment": {
       "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
       "before": "// For each key, keep the first result in this round.",
@@ -26086,8 +26095,8 @@
     "workflow.batch.limit": {
       "kind": "document",
       "path": "apps/web/src/data/systems.ts",
-      "before": "can count as complete",
-      "after": "always works",
+      "before": "waits for every key, including `constructor`",
+      "after": "can finish before `constructor` arrives",
       "expect": [
         "workflow.batch"
       ]

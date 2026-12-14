@@ -21151,7 +21151,7 @@
     },
     "workflow.batch": {
       "statement": "In the pinned batch replay, the engine requests a session for each of x, y, and z. The second round uses x and y. It ignores a late result from the first round and reports x=4, y=3 in input order even though y finishes first.",
-      "review": "Run the t08 engine test at the linked CLI release. Compare the session requests, values in the second round, and notification with both pages and the diagram. Try a duplicate, an out-of-round result, an unsorted list, and a key named constructor. The example uses synthetic entries. Check the caveat again when updating the pinned commit.",
+      "review": "Run both t08 engine tests at the linked CLI release. Compare the session requests, values in the second round, and notification with both pages and the diagram. Try a duplicate, an out-of-round result, an unsorted list, and a key named constructor. Compare all six completion orders. The example uses synthetic entries.",
       "sources": [
         {
           "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
@@ -21166,7 +21166,7 @@
           "repository": "vapor",
           "range": {
             "start": "fn t08_fan_out_and_in_ignores_stale_and_duplicate_results() {",
-            "end": "assert_eq!(state[\"ignored\"], json!(3));"
+            "end": "assert_eq!(state[\"results\"], json!({\"z\": 1, \"constructor\": 2, \"a\": 3}));"
           }
         },
         {
