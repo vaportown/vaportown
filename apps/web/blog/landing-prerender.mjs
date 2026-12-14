@@ -120,7 +120,11 @@ function renderHome() {
       [
         {
           title: "Vapor for Mac",
-          body: "Check quota meters on macOS 14 or later. With Rex on macOS 15 or later, start sessions from the menu bar and tile up to four panes per tab.",
+          body:
+            "Check quota meters on macOS 14 or later. With Rex on macOS 15 or later, " +
+            "press ⌘N in the session grid to focus the prompt. " +
+            "Press ⌘↩ to send it. " +
+            "Vapor tiles up to four panes per tab.",
           href: "/app",
           cta: "See the Mac app",
         },

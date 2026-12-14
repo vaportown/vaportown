@@ -80,6 +80,11 @@ export const NOTICE_TITLE = "Trace a vendor notice to two guides";
 export const NOTICE_BODY = "A vendor changes its downloads page. Neither guide prints the URL. The README cites a saved list of release targets. The install step depends on that list, so it appears under via.";
 // watch[tools.cumulus.references]
 export const NOTICE_RUN = "Open the extracted vendor-notice folder and run this command with Cumulus 0.8 or later. Omit --summary to read both passages. The lookup runs offline. Check the vendor’s release before you change either guide.";
+export const NOTICE_PLAN_TITLE = "Plan a review before the guides build";
+// watch[tools.cumulus.references]
+export const NOTICE_PLAN = "Copy cumulus.json into an empty folder. Run this command there with Cumulus 0.9 or later. Both claims show passages=unscanned because Cumulus read only the registry.";
+// watch[tools.cumulus.references]
+export const NOTICE_PLAN_COMMAND = "cumulus references https://example.org/downloads --registry-only";
 export const NOTICE_FILES = {
   "README.md": "<!-- claim[release.targets] -->\nThe CLI runs on macOS and Linux.",
   "install.md": "# Install\n\n<!-- claim[guide.download] -->\nDownload the Linux build.",
@@ -141,6 +146,28 @@ export const DEMO_STEPS = [
     filename: "cumulus.json",
     language: "json",
     code: JSON.stringify(DEMO_CONFIG, null, 2),
+  },
+  {
+    id: "preview-edit",
+    title: "Try an edit before you save",
+    // claim[tools.cumulus.probe]
+    body: "What if the Linux download works only on x86-64? Run this from the example folder with Cumulus 0.10 or later. Cumulus shows which claim to review and leaves the file untouched.",
+    filename: "Limit the download",
+    language: "bash",
+    // watch[tools.cumulus.probe]
+    code: "cumulus probe install.md \\\n  --before 'Download the Linux build.' \\\n  --after 'Download the Linux build on x86-64 only.'",
+    // watch[tools.cumulus.probe]
+    output: "document  cli.platforms",
+    more: "Try changing only the heading",
+    files: [
+      {
+        // watch[tools.cumulus.probe]
+        filename: "Exit 1 · No claim would reopen for this edit.",
+        language: "bash",
+        // watch[tools.cumulus.probe]
+        code: "cumulus probe install.md \\\n  --before '# Install' \\\n  --after '# Download'",
+      },
+    ],
   },
   {
     title: "Review the change",
@@ -218,11 +245,14 @@ export function cumulusMarkdown(base: string) {
       `## ${step.title}`, "", step.body, "",
       ...[step, ...("files" in step ? step.files : [])].flatMap((file) => [
         file.filename, "", "```".concat(file.language), file.code, "```", "",
+        ...("output" in file ? ["```text", file.output, "```", ""] : []),
       ]),
     ]),
     `## ${NOTICE_TITLE}`, "", NOTICE_BODY, "",
     `[Download the vendor example (ZIP)](${base}/examples/vendor-notice.zip)`, "", NOTICE_RUN, "",
     "```bash", NOTICE_COMMAND, "```", "", "```text", NOTICE_OUTPUT, "```", "",
+    "### " + NOTICE_PLAN_TITLE, "", NOTICE_PLAN, "",
+    "```bash", NOTICE_PLAN_COMMAND, "```", "",
     "### Inside the vendor example", "", "```json", NOTICE_FILES["cumulus.json"], "```", "",
     `[Source](${REPOS.cumulus}) · [Review a sample release](${base}/blog/documentation-drift) · [Developer tools](${base}/developers)`, "",
   ].join("\n");

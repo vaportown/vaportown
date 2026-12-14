@@ -31,12 +31,12 @@ export function musicTag(url) {
 // Local queries and CI use the same release commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "4f82099d0764cbe7baf87232489a0d119c70760a" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "3c78e8550553b1c18371ff492c6244f3d83d47a6" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
-    commit: "ae34a5edcde0bb987760093d2ea5f7178225b3a3",
+    commit: "c044c1fa0e38f311899bc5ad45948445d51298e5",
   },
   mac: { tag: "v" + MAC_VERSION, commit: "7d4c86609787a7d39befd8aa6a4b2322c37a64d3" },
   music: {
@@ -45,7 +45,7 @@ export const pins = {
   },
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "c7638ee836eabac9d89f4bb0a064f99a92931ab9" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "9cbb13009e993aa45f2cbc340020394d8640a28d" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "b9fcb289b1589a8cd6c7c2f10460ed674aa14285" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
@@ -114,11 +114,14 @@ export async function checkout(dir, alias, pin, claims = registry.claims) {
 
 // Wait for every checkout to settle before removing the shared directory.
 // Queries can emit JSON on stdout, so keep source diagnostics in the caller.
-export async function withPinnedSources(binary, handle) {
+export async function withPinnedSources(binary, handle, selectedAlias) {
+  // A probe reads only the edited file. Full checks need every source.
+  if (selectedAlias !== undefined) assert.ok(Object.hasOwn(pins, selectedAlias), "Unknown source repository");
+  const sources = selectedAlias === undefined ? Object.entries(pins) : [[selectedAlias, pins[selectedAlias]]];
   const version = await verifyPinnedBinary(binary);
   const dir = mkdtempSync(join(tmpdir(), "vapor-content-"));
   try {
-    const jobs = await Promise.allSettled(Object.entries(pins).map(async ([alias, pin]) => {
+    const jobs = await Promise.allSettled(sources.map(async ([alias, pin]) => {
       const { path } = await checkout(dir, alias, pin);
       return [alias, path];
     }));

@@ -6,6 +6,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import {
   CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
   NOTICE_BODY, NOTICE_COMMAND, NOTICE_FILES, NOTICE_OUTPUT, NOTICE_RUN, NOTICE_TITLE,
+  NOTICE_PLAN, NOTICE_PLAN_COMMAND, NOTICE_PLAN_TITLE,
   DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE, UNCOVERED_DOWNLOAD,
 } from "../data/developer-tools";
 import { CUMULUS_RELEASE, REPOS } from "../data/product";
@@ -51,6 +52,8 @@ const demoChanges = [
   { button: "Edit color", file: "platforms.json", diff: '- "color": "clay"\n+ "color": "sand"' },
   { button: "Vendor notice", file: "Release page", diff: NOTICE_COMMAND },
   { button: "Remove a marker", file: "install.md", diff: "- <!-- claim[cli.platforms] -->\n  Download the Linux build." },
+  // watch[tools.cumulus.probe]
+  { button: "Limit the download", file: "install.md", diff: "- Download the Linux build.\n+ Download the Linux build on x86-64 only." },
 ] as const;
 
 function ChangeExample() {
@@ -72,6 +75,13 @@ function ChangeExample() {
           ) : change === demoChanges[1] ? (
             <><strong>No passages need review</strong>
               <p>The claim watches <code>/os</code>. Changing the color leaves the list of operating systems intact.</p></>
+          ) : change.button === "Limit the download" ? (
+            <>
+              <strong>A new restriction needs review</strong>
+              <samp>document  cli.platforms</samp>
+              <p>Readers with an Arm machine need to know which build they can use.</p>
+              <a className="sl-link" href="#preview-edit">Try this edit</a>
+            </>
           ) : change.button === "Vendor notice" ? (
             <>
               <strong>One release affects two claims</strong>
@@ -125,13 +135,14 @@ export function CumulusPage() {
             <CodeBlock title="Install with Homebrew" code={DEMO_COMMAND} lang="bash" />
           </div>
           {DEMO_STEPS.map(step => (
-            <div className="dev-row" key={step.filename}>
+            <div className="dev-row" key={step.filename} id={"id" in step ? step.id : undefined}>
               <div>
                 <h2 className="section-title">{step.title}</h2>
                 <p className="section-lead">{step.body}</p>
               </div>
               <div>
                 <CodeBlock title={step.filename} code={step.code} lang={step.language} />
+                {"output" in step && <CodeBlock title="Review this claim" code={step.output} lang="text" />}
                 {"files" in step && (
                   <details className="dev-files">
                     <summary>{step.more}</summary>
@@ -155,6 +166,11 @@ export function CumulusPage() {
             <div>
               <CodeBlock title="From the vendor-notice folder" code={NOTICE_COMMAND} lang="bash" />
               <CodeBlock title="One direct citation and one dependency" code={NOTICE_OUTPUT} copyable={false} />
+              <details className="dev-files">
+                <summary>{NOTICE_PLAN_TITLE}</summary>
+                <p className="section-lead">{NOTICE_PLAN}</p>
+                <CodeBlock title="With only cumulus.json" code={NOTICE_PLAN_COMMAND} lang="bash" />
+              </details>
               <details className="dev-files">
                 <summary>See how the claims connect</summary>
                 <CodeBlock title="cumulus.json" code={NOTICE_FILES["cumulus.json"]} lang="json" />

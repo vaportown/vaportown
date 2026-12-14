@@ -1740,7 +1740,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How can I measure my actual local Claude Code, Codex, and Antigravity token spend?",
         answer:
-          "With the Vapor CLI installed, run vapor trail sync, then vapor trail status. Trail reports how many metered calls it priced. The default sync leaves out prompt text for new exchanges. Earlier imports can retain it.",
+          "With the packaged Vapor CLI, run vapor trail sync, then vapor trail status. Trail reports how many metered calls it priced. The default sync leaves out prompt text for new exchanges. Earlier imports can retain it.",
       },
     ],
   },

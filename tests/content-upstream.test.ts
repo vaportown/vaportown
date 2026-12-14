@@ -10,9 +10,41 @@ import { join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
 import { compare } from "../scripts/content-upstream.mjs";
+import { registry, sourceRepos } from "../scripts/content-pins.mjs";
 import { inventory } from "../scripts/content-review.mjs";
 import { readReferenceConfig } from "../scripts/content-binary.mjs";
 import { inspectBuild } from "../scripts/content-links.mjs";
+
+it("can plan every release from the source registry alone", () => {
+  const dir = mkdtempSync(join(tmpdir(), "registry-only-"));
+  try {
+    writeFileSync(join(dir, "cumulus.json"), JSON.stringify(registry));
+    for (const alias of Object.keys(sourceRepos)) {
+      const plan = JSON.parse(execFileSync("cumulus", ["references", "--in", alias, "--registry-only", "--json"], {
+        cwd: dir, encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
+      }));
+      const reached = new Set<string>();
+      assert.ok(plan.length > 0, alias);
+      for (const { id, direct, via, occurrences } of plan) {
+        assert.equal(occurrences, null);
+        assert.ok(!reached.has(id));
+        assert.ok(direct.length || via.length);
+        for (const parent of via) assert.ok(reached.has(parent), parent);
+        for (const hit of direct) assert.equal(hit.repository, alias);
+        reached.add(id);
+      }
+      for (const [id, claim] of Object.entries(registry.claims) as [string, {
+        sources?: { repository?: string }[], dependsOn?: string[],
+      }][]) {
+        const expected = claim.sources?.some(s => s.repository === alias) ||
+          claim.dependsOn?.some(parent => reached.has(parent));
+        assert.equal(reached.has(id), Boolean(expected), alias + " " + id);
+      }
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 it("matches the native published lookup in both editions of the crawler tool", async () => {
   const url = "https://developers.openai.com/api/docs/bots";
@@ -131,12 +163,30 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
       select(base);
       return { path: root, select };
     };
+    // Feed the native reader the same bytes the site would read. Invalid
+    // aliases or duplicate keys must fail before opening a source checkout.
+    const fixture = (name: string, claims: object) => {
+      const file = name + ".json";
+      write(file, JSON.stringify({ version: 1, documents: ["unbuilt.md"], claims }));
+      return join(root, file);
+    };
     const config = { claims: {
       flag: { statement: "Enabled", review: "Read settings", mentions: ["Run trail."],
         sources: [{ repository: "trail", path: "settings.json", pointer: "/enabled" }] },
       child: { statement: "Usage", review: "Read the guide", dependsOn: ["flag"], mentions: ["Review usage."] },
     } };
-    const options = { config, build: root, open, routes: { flag: ["index.md"], child: ["index.html"] } };
+    const options = { registryFile: fixture("base", config.claims), build: root, open, routes: { flag: ["index.md"], child: ["index.html"] } };
+    let opens = 0;
+    const guard = { ...options, open: async () => { opens++; return open(); } };
+    await assert.rejects(compare("trail", base, control, {
+      ...guard, build: join(root, "unbuilt"),
+    }), /references --in trail --registry-only/);
+    write("duplicate.json", '{"version":1,"version":1,"documents":[],"claims":{}}');
+    await assert.rejects(compare("trail", base, control, {
+      ...guard, registryFile: join(root, "duplicate.json"),
+    }), /duplicate JSON key/);
+    await assert.rejects(compare("vapor", base, control, guard), /No registered sources for vapor/);
+    assert.equal(opens, 0);
     const quiet = await compare("trail", base, control, options);
     assert.deepEqual(quiet, { claims: [], versionLeads: [
       { document: "index.md", extractedLine: 3, pinned: true, kind: "mention", scope: "current" },
@@ -149,13 +199,13 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
       { document: "index.html", extractedLine: 1 }, { document: "index.md", extractedLine: 1 },
     ]);
     assert.deepEqual(impact.claims[1].passages, [{ document: "index.html", extractedLine: 2 }]);
+    const debt = {
+      ...config.claims,
+      due: { ...config.claims.flag, maxAgeDays: 7,
+        sources: [{ repository: "trail", path: "settings.json", contains: "enabled" }] },
+    };
     const withDebt = {
-      ...options, routes: { ...options.routes, due: ["index.html"] },
-      config: { claims: {
-        ...config.claims,
-        due: { ...config.claims.flag, maxAgeDays: 7,
-          sources: [{ repository: "trail", path: "settings.json", contains: "enabled" }] },
-      } },
+      ...options, routes: { ...options.routes, due: ["index.html"] }, registryFile: fixture("debt", debt),
     };
     const same = await compare("trail", base, control, withDebt);
     assert.deepEqual(same, { ...quiet, pending: ["due"] });
@@ -165,9 +215,9 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
     assert.deepEqual(broken.claims.map((c) => c.id).sort(), ["child", "due", "flag"]);
     assert.equal(broken.claims.find((c) => c.id === "due")?.status, "failed");
     await assert.rejects(compare("trail", base, control, {
-      ...withDebt, config: { claims: { ...withDebt.config.claims,
-        due: { ...withDebt.config.claims.due,
-          sources: [{ repository: "trail", path: "settings.json", contains: "missing" }] } } },
+      ...withDebt, registryFile: fixture("missing", {
+        ...debt, due: { ...debt.due, sources: [{ repository: "trail", path: "settings.json", contains: "missing" }] },
+      }),
     }), /expected text absent/);
     const failed = await compare("trail", base, removed, options);
     assert.equal(failed.claims[0].status, "failed");

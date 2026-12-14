@@ -55,7 +55,7 @@ export function ForumPage() {
             </p>
             <p className="section-lead">
               In <a className="sl-link" href={`${REPOS.mac}/releases/tag/v${MAC_VERSION}`}>Vapor for Mac {MAC_VERSION}</a>,
-              open Forum on the connected host. Select the question and type in <strong>Your answer…</strong>.
+              open Forum on the connected host. Select the question and type in <strong>Your answer</strong>.
               To save the reply for other sessions, select <strong>Keep as project decision</strong> before you
               choose <strong>Answer</strong>.
             </p>

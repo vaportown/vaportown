@@ -20,9 +20,35 @@ The `citations` list compares the complete excerpt across releases. A `moved` re
 
 Replay one example from the affected guide against the release. Check the path from the option the user supplies through the behavior they observe. Inspect the release diff for changes beyond selected lines, especially defaults, precedence, and newly added clients. Add a narrow source for a miss and replay both commits. Keep one unrelated edit as a control. In site copy, watch the sentence or put a `// claim[id]` marker on its definition. A shared constant’s bare name also matches imports.
 
+## Try a proposed edit
+
+With Cumulus 0.10 or later, test a proposed change before you edit the file. This example replaces the Mac host setup command with a different install command in memory. It should reopen `mac.install`.
+
+```sh
+npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json <<'JSON'
+{"before":"cmd: MAC_HOST_SETUP,","after":"cmd: INSTALL.mac,"}
+JSON
+```
+
+Use a unique literal from the file. The command exits 0 when a review would reopen, 1 when no claim responds, and 2 on an error such as an ambiguous match. Read `source` and `document` separately. The same file can supply evidence and contain a passage. Check `broken` before trusting `affected`. A quiet result can mean the selector missed the edit.
+
+Use `--in vapor` with a path relative to Vapor to try an upstream change. Add `--pinned` before `probe` to fetch only the named repository at the release in the site registry. To try a published passage, use `--candidate` after building or `--published` for the last verified index. Use standard input from a private file for sensitive text so the arguments and shell history omit the passage.
+
+Keep one meaningful edit and one nearby control in `cumulus.tests.json`. Confirm the result with an edit in a disposable copy and run the full checks before recording a decision.
+
 ## Start with an external change
 
-For a provider notice, use the source URL from the registry, including its query string. Cumulus 0.8 reads the local documents offline. The first command below finds `pricing.personal-tiers` and its dependent `pricing.planner`. Omit `--summary` to read the passages. After `npm run build` use `--candidate` for the rendered pages.
+For an upstream release, use the repository alias from `scripts/content-pins.mjs`. With Cumulus 0.9 or later, the first command needs only the source registry. It lists direct sources and dependent claims even when a source has no URL. A null `occurrences` field means Cumulus skipped the documents. Omit `--registry-only` to see the passages.
+
+```sh
+npm run --silent content:review -- references --in vapor --registry-only --json
+npm run content:review -- references --in vapor --summary
+npm run content:upstream -- --in vapor
+```
+
+The first two commands list candidates. The last compares the releases and needs a build if the pin changed. The comparison also loads any other parents needed to evaluate those candidates. Use `--candidate` or `--published` for a passage lookup after the build. Both options require a scan and conflict with `--registry-only`. A registry lookup cannot renew a review.
+
+For a provider notice, use the source URL from the registry, including its query string. Cumulus reads the local documents offline. The first command below finds `pricing.personal-tiers` and its dependent `pricing.planner`. Omit `--summary` to read the passages. After `npm run build` use `--candidate` for the rendered pages.
 
 ```sh
 url='https://support.google.com/googleone/answer/16286513?hl=en'
@@ -116,5 +142,7 @@ npm run --silent content:review -- --published chunks browser.commands
 ```
 
 HTML table rows keep the label, amount, and unit together. Choose a plan name or another stable phrase to watch the row. The content check compares the model, setup, and calculator tables with their Markdown twins. For a third-party price, open the linked provider page and check the region, billing period, unit, and review date. A URL records where to look. Cumulus runs offline.
+
+When a page links to a Markdown guide, the review compares the claim IDs on passages with the same visible text. A link can split a phrase, as in `install [the CLI](/download)`. Watch a phrase that survives both renderings, or add a second spelling. Keep the link in the guide so a destination change reopens its review. Check passages with different wording separately.
 
 The generated registry uses literal `mentions` from the source registry. Add specific phrases where the same instructions recur. A watch without any published match fails review. Treat unmatched signals as leads. Inspect client-only interactions in the browser and compare the visible result with the static inventory. The inventory excludes private data, script contents, and text painted into images or videos.

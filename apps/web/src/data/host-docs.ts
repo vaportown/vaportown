@@ -55,11 +55,13 @@ export const MAC_GUIDES: readonly DocPage[] = [
         paragraphs: [
           "You asked which test covers a duplicate order. Press ⌘O in the menu bar panel, then ⌘K. Search for `duplicate order`. The session grid can match words in the prompt even when the title says “Checkout tests.”",
           "Select a cell to read the answer or review a permission request. If the session has a Rex pane, press ⌘⇧R to work in that terminal.",
+          // claim[mac.navigation]
+          "Select a session in the grid to read its details. Look under Pinned, Sessions, or Recent. To find an older session, open Workspace and choose Session history. For a session you archived, choose Archived.",
         ],
         table: {
           headers: ["Shortcut", "Action"],
           rows: [
-            ["Arrow keys", "Move between cells in the grid"],
+            ["Arrow keys or J / K", "Move between cells in the grid when you’re outside the prompt"],
             ["Return", "Move into the selected session’s panel"],
             ["⌘K", "Filter by title, prompt, project, or harness"],
             ["⌘P", "Pin or unpin the selected session"],
@@ -92,6 +94,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         id: "send-a-task",
         heading: "Start a session",
         paragraphs: [
+          // claim[mac.dispatch]
           "Type or dictate a prompt. For example, `@api Which test covers a duplicate order?` selects the api project. Replace `api` with your project name. Without a project name, Vapor tries to match the prompt to a project.",
           "Choose a model or leave it on Auto. Press ⌘↩ to send. Vapor picks an eligible harness, opens or reuses a pane in Rex, and launches the agent.",
         ],
@@ -106,12 +109,13 @@ export const MAC_GUIDES: readonly DocPage[] = [
         heading: "Which Mac can read the file?",
         paragraphs: [
           "You’re on a laptop. The repository is on a Mac mini. You want the agent to compare a failing test with a log in Downloads on the laptop. The agent needs both the checkout and the log on the machine that runs the test.",
-          "The **+** button in Vapor for Mac adds a local path to the prompt. You can also paste or drop a file, folder, or image. Cloud Relay can route that prompt back to this Mac. Selecting another Mac with the file attached blocks the send.",
+          // claim[mac.attachments]
+          "Connect to the service on this Mac. The **+** button adds a local path to the prompt. You can also paste or drop a file, folder, or image. Cloud Relay can route that prompt back to this Mac. Selecting another Mac with the file attached blocks the send.",
         ],
         bullets: [
           "To run on the laptop, open the project there and choose the laptop in the Mac picker.",
           "To run on the mini, remove the laptop attachment. If you can share the log, put a copy on the mini, name its path in the prompt, and select the mini.",
-          "With several Macs connected, choose a Mac before requesting a specific model or Ultra. For a prompt without attachments, use Auto with Ultra off to let Vapor choose.",
+          "With one Mac listed, Vapor selects it automatically. With several Macs connected, choose a Mac before requesting a specific model or Ultra. For a prompt without attachments, use Auto with Ultra off to let Vapor choose.",
           "If you have access to the iOS test build, you can [send a file copy](/docs/cloud-relay#phone-context) from your iPhone to a host paired through Vapor Pro Cloud Relay.",
         ],
       },
@@ -126,10 +130,10 @@ export const MAC_GUIDES: readonly DocPage[] = [
         table: {
           headers: ["Action", "What it does", "When to use it"],
           rows: [
-            ["Check launch", "Asks the host about the original request without opening another pane.", "Try this first when it appears. The host needs a record of the launch."],
+            ["Check launch", "Asks the host about the original request without opening another pane.", "Try Check launch first when it appears for a request on this Mac. The host needs a record of the launch."],
             ["Retry", "Sends the same prompt again.", "Fix the reported failure first, such as a stopped service."],
             ["Send again", "Makes a new request. The first one may also start.", "Check the destination and Rex. Continue only if you can accept a second session."],
-            ["Edit draft", "Returns the prompt to the composer.", "Change the prompt before sending. Editing cannot cancel a request that reached the host."],
+            ["Edit draft", "Returns the prompt to the composer.", "Finish recording and empty the composer first. Editing cannot cancel a request that reached the host."],
           ],
         },
         callout: "A second session can spend quota and edit the same files. If the first session appears, open it and check the test result there.",
@@ -149,6 +153,8 @@ export const MAC_GUIDES: readonly DocPage[] = [
         heading: "Subscription meters and actions",
         paragraphs: [
           "Open Harnesses in Settings. For each subscription, Vapor shows the usage windows reported by that provider. The session count appears when at least one session is active.",
+          // claim[pool.cooldown]
+          "After a session hits a limit, Vapor sets the cooldown from reset times across the harness and its models. If a full meter has a future reset, Vapor uses the latest such reset. Otherwise, Vapor waits until the next reset or one hour, whichever comes first. A sign-in problem or a manual hold can outlast the cooldown.",
         ],
         table: {
           headers: ["Indicator", "Meaning"],
@@ -252,8 +258,10 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         paragraphs: [
           "If your agent can run shell commands, start with `vapor-browser health`. Run `vapor-browser skill` to see the commands it can use.",
           "For MCP, choose your client below. The command prints a configuration snippet and the location to edit. Merge the configuration snippet with the servers you already use. Leave out the notes that begin with `#`.",
+          // watch[mcp.settings]
+          "For Claude Code, the printed command adds the server for you alone in the current project. To share it with the project, merge the JSON snippet into [`.mcp.json`](https://code.claude.com/docs/en/mcp).",
           // claim[browser.install]
-          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.9.2](https://github.com/vaportown/vapor-browser/releases/tag/v0.9.2) prints both paths and leaves both files untouched.",
+          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.9.3](https://github.com/vaportown/vapor-browser/releases/tag/v0.9.3) prints both paths and leaves both files untouched.",
         ],
         table: {
           headers: ["Agent", "Configuration command"],
@@ -276,6 +284,10 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
         paragraphs: [
           "Open tabs, inspect pages, and replay workflows from the CLI or an MCP client. The table lists CLI commands. Replace the example URL with a test site you control.",
           "Run `vapor-browser snapshot <tabId>` with the tab ID returned by `open`. The result gives each control a reference like @e7 and reports the page version. Pass that version with `--epoch` when you click or type. To wait for content, supply a nonempty `--selector` or `--text` that appears on your test page. Use the latest snapshot for each action. Keep the tab open to teach the workflow below.",
+          // claim[browser.output]
+          "In standalone Vapor Browser 0.9.3, if the JSON from `snapshot --json` or `logs` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages.",
+          // watch[browser.output]
+          "If the CLI cannot save the file, the command exits with status 1 and returns `error` in place of `spillPath`. Save a copy of the logs before you run `logs --clear`. The daemon clears its buffer before the CLI saves the result.",
         ],
         table: {
           headers: ["Group", "CLI commands"],

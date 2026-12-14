@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { CLI_VERSION, MAC_VERSION } from "../apps/web/src/data/product.ts";
+import { CLI_VERSION, INSTALL, MAC_VERSION } from "../apps/web/src/data/product.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
-import { assertNoOverflow } from "./navigation-assertions.mjs";
+import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site’s origin.");
@@ -39,10 +39,26 @@ async function roundedMenuBars(page) {
   assert.ok(bars.length && bars.every(Boolean), "Every menu bar must clip its own glass to the desktop radius.");
 }
 
-async function macSessionKeys(page, section, expected) {
-  const keys = await page.locator(section).locator(".ui-kbd-group").allTextContents();
+async function macSessionControls(page, section) {
+  const tour = page.locator(section);
+  await tour.waitFor();
+  const keys = await tour.locator(".ui-kbd-group:visible").allTextContents();
+  const expected = ["⌘O", "⌘K", "⌘N", "⌘↩"];
+  if (section === "#tour") expected.push("⌘⇧R");
   for (const shortcut of expected) assert.ok(keys.includes(shortcut), `Missing ${shortcut} on ${section}`);
   assert.ok(!keys.includes("⌘R"), `Retired shortcut on ${section}`);
+  const text = (await tour.innerText()).replace(/\s+/g, " ");
+  assert.match(text, section === "#tour" ? /⌘\s*N to focus the draft/ : /⌘\s*N to focus the prompt/);
+  assert.match(text, /\bAuto\b[^.]*\bUltra off\b/);
+  assert.match(text, /several Macs[^.]*choose one[^.]*model or Ultra/);
+  if (section === "#tour") {
+    const attachment = tour.locator("li").filter({ has: page.getByText("+", { exact: true }) });
+    assert.match(await attachment.innerText(), /this Mac.+local paths/s);
+    const recovery = tour.locator("li").filter({ hasText: "Check launch" });
+    assert.equal(await recovery.getByRole("link").getAttribute("href"), "/docs/mac-app#check-launch");
+    const plan = tour.locator("p").filter({ hasText: "Manage plan" });
+    assert.equal(await plan.getByRole("link", { name: /Compare plans/ }).getAttribute("href"), "/pricing");
+  }
 }
 
 async function copyTerminal(page, frame, button = "Copy") {
@@ -103,7 +119,7 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto(origin);
+  await openInteractivePage(page, origin);
   await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
   await page.locator("#limits").getByText(/up to 20 recent messages/).waitFor();
   await page.locator("#limits").getByText(/replacement is ready before stopping/).waitFor();
@@ -117,7 +133,7 @@ try {
   for (const [section, copy] of [["#mission-introduction", onePrompt], ["#field", forum]]) {
     assert.ok((await page.locator(section).innerText()).includes(copy));
   }
-  await macSessionKeys(page, "#menu", ["⌘O", "⌘K", "⌘N"]);
+  await macSessionControls(page, "#menu");
   const installer = page.getByRole("tabpanel", { name: "Mac app + CLI" });
   assert.match(await installer.innerText(), /Download Vapor for Mac/i);
   assert.match(await installer.innerText(), /Install in Terminal/);
@@ -136,6 +152,10 @@ try {
   assert.match(cliSetup, /vapor daemon install/);
   assert.match(cliSetup, /vapor harness import/);
   assert.doesNotMatch(cliSetup, /nohup|--with-vapor/);
+  await page.getByRole("tab", { name: "Cargo", exact: true }).click();
+  const cargo = page.getByRole("tabpanel", { name: "Cargo" });
+  assert.match(await cargo.locator("figcaption").innerText(), /CLI without Trail/i);
+  assert.equal(await copyTerminal(page, cargo.locator("figure")), [INSTALL.cargo, "vapor harness import", "vapor"].join("\n"));
   assert.equal(await page.locator("#field code").innerText(), "vapor search Lantern");
   const staticHome = await (await context.request.get(origin)).text();
   const markdownHome = await (await context.request.get(new URL("/index.md", origin).href)).text();
@@ -158,7 +178,7 @@ try {
   assert.ok((await forumIntro.innerText()).replace(/\s+/g, " ").includes(forum));
   await page.getByRole("link", { name: "Troubleshooting examples" }).press("Enter");
   assert.match(await page.locator("#published-threads").innerText(), /published examples.*on your host/s);
-  await page.goto(origin);
+  await openInteractivePage(page, origin);
   await page.locator("#mission-introduction").waitFor();
 
   // Follow the owner’s reason to return, then wait for the allowance.
@@ -236,7 +256,7 @@ try {
   } finally {
     await direct.close();
   }
-  await page.goto(origin);
+  await openInteractivePage(page, origin);
 
   // The CLI page: any terminal, accounts, two machines.
   await page.getByRole("link", { name: "Explore the CLI", exact: true }).first().click();
@@ -313,7 +333,7 @@ try {
   await page.waitForURL("**/app");
   await page.getByRole("heading", { level: 1, name: "Run coding agents from the Mac menu bar" }).waitFor();
   await roundedMenuBars(page);
-  await macSessionKeys(page, "#tour", ["⌘O", "⌘K", "⌘N", "⌘⇧R"]);
+  await macSessionControls(page, "#tour");
   const tourText = await page.locator("#tour").innerText();
   assert.match(tourText, /Antigravity keeps one login per Mac/);
   assert.match(tourText, /to focus the draft.+Recent prompts.+local paths/s);
@@ -361,7 +381,7 @@ try {
   const macSetup = await copyTerminal(page, page.locator("#install .term-frame"));
   const macScript = `https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh`;
   assert.ok(macSetup.startsWith(`curl -fsSL ${macScript} | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host\n`));
-  assert.ok(macSetup.endsWith("vapor harness status\nopen -a Vapor"));
+  assert.ok(macSetup.endsWith("vapor daemon status\nvapor harness import\nvapor harness status\nopen -a Vapor"));
   const appMarkdown = await context.request.get(origin + "/app.md");
   assert.equal(appMarkdown.status(), 200);
   assert.ok((await appMarkdown.text()).includes("\n" + macSetup + "\n"), "The copy button and Mac guide must give the same setup commands.");
@@ -381,7 +401,7 @@ try {
   assert.doesNotMatch(await page.locator("main").innerText(), /vapor tasks|vapor sessions rename/);
 
   // A callout in the live app must keep the same action as the reading view.
-  await page.goto(origin + "/docs/mac-app#recent-prompts");
+  await openInteractivePage(page, origin + "/docs/mac-app#recent-prompts");
   const prompts = page.locator("#recent-prompts.doc-section");
   await prompts.waitFor();
   assert.doesNotMatch(await prompts.innerText(), /\*\*|\]\(\//);
@@ -403,7 +423,7 @@ try {
   await page.getByRole("heading", { level: 1, name: "Run your swarm." }).waitFor();
 
   // The browser page and the comparison page.
-  await page.goto(`${origin}/browser`);
+  await openInteractivePage(page, `${origin}/browser`);
   await page.getByRole("heading", { level: 1, name: "Share a staging sign-in across coding agents" }).waitFor();
   const browserSetup = await page.locator("#install").innerText();
   assert.match(browserSetup, /--no-agent-rules.+export PATH=.+service install.+vapor-browser health/s);
@@ -480,7 +500,7 @@ try {
     await page.keyboard.press("Enter");
   }
   assert.match(await workflow.getByRole("status").innerText(), /2 verified actions/);
-  await page.goto(`${origin}/studio`);
+  await openInteractivePage(page, `${origin}/studio`);
   await page.getByRole("heading", { level: 1, name: "Choose a Vapor tool for your work" }).waitFor();
   await fits(page);
   const trail = page.locator("#trail");
@@ -499,16 +519,16 @@ try {
   const openForum = page.locator("#open-forum");
   await openForum.getByRole("heading", { name: "Open the project’s Forum" }).waitFor();
   assert.match((await openForum.innerText()).replace(/\s+/g, " "), /Run vapor tui and press 3\b/);
-  assert.match(await openForum.innerText(), /Your answer….+Answer/s);
+  assert.deepEqual(await openForum.locator(".section-lead strong").allInnerTexts(),
+    ["Your answer", "Keep as project decision", "Answer"]);
   assert.equal(await openForum.getByText("vapor search Lantern", { exact: true }).count(), 1);
   assert.match(await openForum.innerText(), /A host accepts one active claim per work item/);
   assert.match(await openForum.innerText(), /only the issuing host can change a timed claim/i);
   assert.match(await openForum.innerText(), /receipt can flag the overlap/);
-  assert.match(await openForum.innerText(), /Keep as project decision/);
   assert.ok((await openForum.getByRole("link", { name: `Vapor for Mac ${MAC_VERSION}` }).getAttribute("href"))?.endsWith(`/releases/tag/v${MAC_VERSION}`));
   await checkpoint(page, "studio-open-forum.png");
   await fits(page);
-  await page.goto(`${origin}/compare`);
+  await openInteractivePage(page, `${origin}/compare`);
   await page.getByRole("heading", { level: 1, name: "Where Vapor fits in your coding agent stack" }).waitFor();
   await page.getByRole("link", { name: "Compare Vapor Browser", exact: true }).click();
   await page.waitForURL("**/browser#compare");
@@ -516,7 +536,7 @@ try {
 
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${origin}/developers`);
+    await openInteractivePage(page, `${origin}/developers`);
     await page.locator(".sl-footer-links a[href='/developers']").waitFor({ state: "attached" });
     await page.locator(".dev-row a[href='/cumulus']").waitFor();
     await fits(page);
@@ -533,6 +553,18 @@ try {
     await page.getByRole("button", { name: "Edit color" }).click();
     await result.getByText("/os", { exact: true }).waitFor();
     await fits(page);
+    const restrict = page.getByRole("button", { name: "Limit the download" });
+    await restrict.click();
+    assert.equal(await restrict.getAttribute("aria-pressed"), "true");
+    assert.match(await result.innerText(), /document\s+cli\.platforms/);
+    await result.getByRole("link", { name: "Try this edit" }).click();
+    const preview = page.locator("#preview-edit");
+    await preview.getByRole("heading", { name: "Try an edit before you save" }).waitFor();
+    assert.match(await preview.locator("pre").first().textContent(), /--after 'Download the Linux build on x86-64 only\.'/);
+    await preview.locator("summary").click();
+    await preview.locator("details pre").waitFor();
+    assert.match(await preview.locator("details pre").textContent(), /--after '# Download'/);
+    await fits(page);
     await page.getByRole("button", { name: "Vendor notice" }).click();
     await result.getByText("One release affects two claims").waitFor();
     assert.match(await result.innerText(), /guide\.download\s+occurrences=1\s+via release\.targets/);
@@ -540,15 +572,23 @@ try {
     await result.getByRole("link", { name: "Trace the dependency" }).click();
     const notice = page.locator("#vendor-notice");
     const output = notice.locator('.code-frame[data-code-resolved-lang="text"]');
-    const command = notice.locator('.code-frame[data-code-resolved-lang="bash"]');
+    const command = notice.locator('.code-frame[data-code-resolved-lang="bash"]').first();
     const [before, after] = await Promise.all([command.boundingBox(), output.boundingBox()]);
     assert.ok(before && after && after.y - before.y - before.height >= 12, "Separate the command from the output");
     assert.ok(await output.locator("pre").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Wrap the vendor output");
     const bundle = notice.getByRole("link", { name: "Download the vendor example (ZIP)" });
     assert.equal(await bundle.getAttribute("href"), "/examples/vendor-notice.zip");
     assert.ok(await bundle.evaluate((el) => el.getBoundingClientRect().height >= 44));
-    await notice.locator("summary").click();
-    await notice.locator("details pre").waitFor();
+    const plan = notice.locator("details").filter({ hasText: "Plan a review before the guides build" });
+    await plan.locator("summary").click();
+    await plan.locator("pre").waitFor();
+    assert.match(await plan.innerText(), /passages=unscanned/);
+    assert.match(await plan.innerText(), /cumulus references https:\/\/example\.org\/downloads --registry-only/);
+    await fits(page);
+    await plan.locator("summary").click();
+    const config = notice.locator("details").filter({ hasText: "See how the claims connect" });
+    await config.locator("summary").click();
+    await config.locator("pre").waitFor();
     assert.match(await notice.innerText(), /https:\/\/example\.org\/downloads#linux/);
     await fits(page);
     await page.getByRole("button", { name: "Remove a marker" }).click();
@@ -574,7 +614,7 @@ try {
     assert.match(await decisions.innerText(), /cumulus record-batch < decisions.json > review.next.json/);
     await fits(page);
     await result.getByText(/install.md:4/).waitFor();
-    await page.goto(`${origin}/ra/docs/what-it-finds?ref=test`);
+    await openInteractivePage(page, `${origin}/ra/docs/what-it-finds?ref=test`);
     await page.waitForURL("**/vlint/docs/findings?ref=test");
     await page.getByText(/sticky-gap/).first().waitFor();
     await fits(page);
@@ -582,7 +622,7 @@ try {
 
   // Check the scaled diagram against Chromium rendering the downloadable receipt.
   await page.setViewportSize({ width: 320, height: 760 });
-  await page.goto(`${origin}/vlint`);
+  await openInteractivePage(page, `${origin}/vlint`);
   const demoReceipt = page.locator("#receipt");
   const amount = demoReceipt.locator("output");
   const receipt = await context.newPage();
@@ -654,9 +694,11 @@ try {
     ["/compare", "Where Vapor fits in your coding agent stack"],
     ["/download", "Install Vapor and import your sign-ins"],
   ]) {
-    await page.goto(`${origin}${path}`);
+    await openInteractivePage(page, `${origin}${path}`);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
+    if (path === "/") await macSessionControls(page, "#menu");
+    if (path === "/app") await macSessionControls(page, "#tour");
     if (path === "/download") {
       const choices = page.getByRole("navigation", { name: "Choose a platform or download" });
       for (const [name, id] of [
@@ -670,6 +712,10 @@ try {
         await page.locator(`article#${id} h3`).waitFor();
         await fits(page);
       }
+      assert.match(await page.locator("article#cargo").innerText(), /Cargo skips Vapor Trail/);
+      assert.equal(await page.locator("article#cargo pre").textContent(), INSTALL.cargo);
+      const check = page.locator("article#cli .install-copy").filter({ hasText: "vapor daemon start" });
+      assert.match(await check.innerText(), /HTTP \/v1\/health.*unreachable.*vapor daemon start/s);
       const commands = page.locator("article#cli .code-frame");
       assert.equal(await commands.count(), 5);
       // An example can fit its box while Copy forces the last letter of pool.json

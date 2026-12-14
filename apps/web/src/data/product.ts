@@ -43,6 +43,9 @@ ${HOST_FIRST_RUN}`;
 
 export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
 
+// claim[cli.cargo]
+export const CARGO_NOTE = "With stable Rust, build the CLI and daemon from the default branch. Cargo skips Vapor Trail. Use the CLI installer if you want the matching Trail companion.";
+
 // claim[mac.install]
 export const MAC_INSTALL_NOTE = "Sign in to your coding agent before you start. The commands below install the app and CLI, start the local service, and import your sign-ins. Vapor for Mac includes Vapor Browser.";
 
@@ -84,12 +87,12 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.27";
+export const CLI_VERSION = "0.7.28";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
 export const MAC_CLI_VERSION = "0.7.27";
 export const MAC_BROWSER_VERSION = "0.9.2";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
-export const CUMULUS_VERSION = "0.8.0";
+export const CUMULUS_VERSION = "0.10.1";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]

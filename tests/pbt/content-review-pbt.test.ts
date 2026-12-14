@@ -8,12 +8,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
-import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
+import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, previewRows, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
 import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CUMULUS_VERSION, MAC_DMG_URL, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { verifyRelease } from "../../scripts/content-pins.mjs";
+import { SUBSCRIPTION_POOL_PORTFOLIOS } from "../../apps/web/src/data/tools/catalog.ts";
 import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates.ts";
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
 import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs";
@@ -188,6 +189,40 @@ it("compares the labels and amounts in both published price tables", () => {
   assert.throws(() => check("", ""), /missing catalog table/);
 });
 
+it("detects two matching publications that put the study values in the wrong columns", () => {
+  const rows = [
+    ["Plan", "Model", "Monthly fee in study", "Estimated monthly API value"],
+    ["Claude Ultra", "claude-opus-5-5", "$200", "$11,726"],
+    ["Claude Ultra", "claude-fable-5-2", "$200", "$2,460"],
+    ["Google AI Ultra 20x", "gemini-4-neon", "$200", "$10,436"],
+    ["Google AI Ultra 20x", "gemini-4-carbon", "$200", "$3,477"],
+    ["ChatGPT Pro 200", "gpt-6.2-sol", "$200", "$4,484"],
+    ["ChatGPT Pro 200", "gpt-6.2-astra", "$200", "$3,538"],
+  ];
+  const page = "tools/agent-cost-calculator";
+  const a = page + "/index.html", b = page + ".md";
+  function check(input: string[][]) {
+    const html = "<table>" + input.map(row => "<tr><td>" + row.join("<td>")).join("") + "</table>";
+    const md = input.map(row => "| " + row.join(" | ") + " |");
+    md.splice(1, 0, "| --- | --- | ---: | ---: |");
+    verifyCatalogRows(new Map([[a + ".txt", passages(a, html)], [b + ".txt", passages(b, md.join("\n"))]]));
+  }
+  check(rows);
+  for (const [i, row] of rows.entries()) {
+    for (const j of row.keys()) {
+      const changed = rows.map(r => [...r]);
+      changed[i]![j] += " changed";
+      assert.throws(() => check(changed), /benchmark/);
+    }
+  }
+  for (const i of rows.keys()) assert.throws(() => check(rows.filter((_, j) => i !== j)), /benchmark/);
+  assert.throws(() => check([...rows, rows[1]!]), /benchmark/);
+  const extra = ["Example Plan", "Model Q", "$100", "$7,000"];
+  assert.throws(() => check([...rows, extra]), /benchmark/);
+  assert.throws(() => check([rows[1]!, ...rows]), /benchmark/);
+  assert.throws(() => check(rows.map(([plan, model, fee, api]) => [plan!, model!, api!, fee!])), /benchmark/);
+});
+
 it("compares the setup paths and sample tool sizes in each published format", () => {
   for (const path of ["docs/cli-skills-and-mcp-setup", "tools/mcp-vs-cli-token-estimator"]) {
     const a = path + "/index.html";
@@ -283,7 +318,7 @@ it("shows review help without opening an index or running Cumulus", () => {
 });
 
 it("uses the candidate for published decisions, even before the first successful inventory", () => {
-  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references"];
+  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references", "probe"];
   const edit = ["record", "prepare", "record-batch"];
   fc.assert(fc.property(fc.constantFrom(...read, ...edit), fc.boolean(), fc.boolean(), fc.boolean(),
     (command, published, pinned, candidate) => {
@@ -298,12 +333,29 @@ it("uses the candidate for published decisions, even before the first successful
         assert.deepEqual(parsed.args, command === "check" ? [...args, "--require-reviews"] : args);
       }
     }));
+  fc.assert(fc.property(fc.constantFrom("mac", "vapor", "cumulus", "trail"), fc.boolean(),
+    (alias, split) => {
+      const flag = split ? ["--in", alias] : ["--in=" + alias];
+      assert.equal(parseQuery(["probe", "a", ...flag, "--stdin"]).probeAlias, alias);
+      assert.throws(() => parseQuery(["probe", "a", ...flag, ...flag]));
+    }));
+  for (const flags of [["--in"], ["--in="], ["--in", "--stdin"], ["--in=site"]]) {
+    assert.throws(() => parseQuery(["probe", "a", ...flags]));
+  }
+  assert.equal(parseQuery(["--candidate", "probe", "a", "--in=site"]).probeAlias, "site");
   assert.deepEqual(parseQuery(["--pinned"]).args, []);
   assert.deepEqual(parseQuery(["--pinned", "test", "--json"]).args, ["test", "--json"]);
   assert.throws(() => parseQuery(["--published", "test"]));
   assert.throws(() => parseQuery(["--candidate", "test"]));
   assert.deepEqual(parseQuery(["check", "--require-reviews"]).args, ["check", "--require-reviews"]);
   assert.throws(() => parseQuery(["references", "--repo", "app=."]));
+  for (const override of [["--repo", "app=."], ["--repo=app=."]]) {
+    assert.throws(() => parseQuery(["probe", "guide.md", "--stdin", ...override]));
+  }
+  for (const word of ["--registry-only", "--repo=app=."]) {
+    const args = ["references", "--", word];
+    assert.deepEqual(parseQuery(["--candidate", ...args]).args, args);
+  }
   assert.throws(() => parseQuery(["--pinned", "references", "--graph", "--repo=app=."]));
   for (const bad of [["--unknown"], ["--published"], ["--candidate"], ["--pinned", "--pinned"], ["other"]]) {
     assert.throws(() => parseQuery(bad));
@@ -327,19 +379,44 @@ it("forwards reference arguments and exit codes without Git or repository bindin
       });
     for (const [status, flags, args] of [
       [0, [], ["references", "--json"]],
+      [0, [], ["references", "--in", "vapor", "--registry-only", "--json"]],
+      [0, ["--pinned"], ["references", "--registry-only", "--in=mac"]],
+      [1, ["--pinned"], ["references", "--in", "missing", "--registry-only"]],
       [0, ["--pinned"], ["references", "--graph", "--json"]],
       [1, ["--pinned"], ["references", "https://example.org/a?b=1&c=2#d", "--exact", "--summary", "--json"]],
       [2, [], ["references", "--exact"]],
+      [0, [], ["probe", "guide.md", "--before=--in", "--after=--repo", "--json"]],
+      [1, ["--pinned"], ["probe", "guide.md", "--stdin", "--json"]],
+      [2, ["--pinned"], ["probe", "unregistered.md", "--stdin"]],
     ] as const) {
       const result = run([...flags, ...args], status);
       assert.equal(result.status, status, result.stderr);
       assert.equal(result.stdout, args.join("\n") + "\n");
+    }
+    for (const stage of ["--candidate", "--published"]) {
+      const mixed = run([stage, "references", "--in", "vapor", "--registry-only"], 0);
+      assert.equal(mixed.status, 2);
+      assert.match(mixed.stderr, /--registry-only/);
+      assert.equal(mixed.stdout, "");
     }
     const mismatch = run(["--pinned", "references"], 0, "0.0.0");
     assert.equal(mismatch.status, 2);
     assert.equal(mismatch.stdout, "");
     assert.match(mismatch.stderr, /Install the Cumulus release/);
     assert.equal(run(["references", "--repo=app=."], 0).status, 2);
+    for (const option of [["--in", "mac"], ["--in=mac"]]) {
+      const bound = run(["probe", "source.swift", "--stdin", ...option], 0);
+      assert.equal(bound.status, 0);
+      assert.match(bound.stdout, /--repo\nmac=/);
+      assert.equal(bound.stdout.split("--repo\n").length, 2, "bind only the selected project");
+    }
+    for (const alias of ["missing", "toString", "__proto__"]) {
+      const rejected = run(["--pinned", "probe", "file", "--in", alias, "--stdin"], 0);
+      assert.equal(rejected.status, 2);
+      assert.match(rejected.stderr, /Unknown source repository/);
+    }
+    assert.equal(run(["probe", "guide.md", "--repo=x=."], 0).status, 2);
+    assert.equal(run(["--pinned", "probe", "guide.md", "--stdin"], 0, "0.0.0").status, 2);
     const check = run(["check"], 1);
     assert.equal(check.status, 1);
     assert.match(check.stdout, /^check\n--require-reviews\n--repo\n/);
@@ -349,7 +426,7 @@ it("forwards reference arguments and exit codes without Git or repository bindin
 });
 
 it("recognizes review and retrieval commands in passages without a watch", () => {
-  for (const command of ["test", "chunks cli.license", "prepare", "record-batch < answers.json", "references --graph"]) {
+  for (const command of ["test", "chunks cli.license", "prepare", "record-batch < answers.json", "references --graph", "probe guide.md --stdin"]) {
     assert.ok(passages("docs/index.html", "<p>cumulus " + escapeXml(command) + "</p>")[0].signals.includes("procedure"));
   }
 });
@@ -683,6 +760,41 @@ it("shows pending watches in a temporary preview without weakening publication",
   }
 });
 
+it("checks the same claim IDs on shared prose even when a link splits a watch", () => {
+  fc.assert(fc.property(
+    fc.stringMatching(/^[a-z]{1,12}$/),
+    fc.constantFrom("[CLI](/install)", "**CLI**", "`CLI`", "[**CLI**](/install)"),
+    fc.boolean(),
+    (verb, label, reverse) => {
+      const visible = verb + " the CLI on Linux.";
+      const text = verb + " the " + label + " on Linux.";
+      const html = "docs/index.html";
+      const md = "setup.md";
+      const check = (gap: boolean, linked = true) => {
+        const files = new Map([
+          [html + ".txt", passages(html, "<p>" + visible + "</p>")],
+          [md + ".txt", passages(md, text + "\n" + text)],
+        ]);
+        const alternates = new Map(linked ? [[html, md]] : []);
+        const occurrences = [
+          { path: html + ".txt", line: 1, kind: "watch", text: "> " + visible },
+          { path: md + ".txt", line: 1, kind: "watch", text: "> " + text },
+          { path: md + ".txt", line: 3, kind: "watch", text: "> " + text },
+        ];
+        const registry = { claims: { cli: {}, host: {} } };
+        const claim = { id: "cli", status: "ok", reasons: [], occurrences };
+        const partial = occurrences.filter((_, i) => i !== (reverse ? 0 : 2));
+        previewRows({ files, registry, alternates }, [
+          claim, { ...claim, id: "host", occurrences: gap ? partial : occurrences },
+        ], { cli: [html, md] });
+      };
+      check(false);
+      check(true, false);
+      assert.throws(() => check(true), /watch mismatch.*docs\/index\.html.*setup\.md/);
+    },
+  ), { seed: 66971 });
+});
+
 it("indexes page twins and feeds without interpreting script text or unrelated XML", () => {
   fc.assert(fc.property(fc.stringMatching(/^[a-z]{1,12}$/), (slug) => {
     const url = "https://vapor.town/" + slug;
@@ -727,6 +839,24 @@ it("keeps the buildlog fuel unit independent of capture totals and the price sna
   const lines = passages(doc, source).map(({ text }: { text: string }) => text);
   assert.ok(lines.some((line: string) => line.includes(expected) && line.includes(trail.basis)));
   assert.ok(lines.includes("One fuel equals one cent of standard API token usage."));
+});
+
+it("watches every planner fee without treating a vendor price row as a planner example", () => {
+  const { claims } = JSON.parse(readFileSync("cumulus.json", "utf8"));
+  const mentions: string[] = claims["pricing.planner"].mentions;
+  const covered = (row: string) => mentions.some((phrase) => row.includes(phrase));
+  for (const { label, exampleFeeUsd } of SUBSCRIPTION_POOL_PORTFOLIOS) {
+    assert.ok(covered("| " + label + " | $" + exampleFeeUsd + " |"), label);
+  }
+  fc.assert(fc.property(
+    fc.constantFrom("Claude Pro", "Claude Max", "Claude Ultra", "ChatGPT Pro 200"),
+    fc.integer({ min: 1, max: 10_000 }),
+    (label, fee) => {
+      for (const cell of [label, "**" + label + "**", "[" + label + "](/pricing)"]) {
+        assert.equal(covered("| " + cell + " | $" + fee + " monthly | n/a |"), false);
+      }
+    },
+  ));
 });
 
 it("keeps shared platform names, browser setup, and rule names out of unrelated reviews", () => {

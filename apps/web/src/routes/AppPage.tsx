@@ -7,7 +7,6 @@ import { MissionPreview } from "../components/MissionPreview";
 import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
-import { PORTAL_PATH } from "../data/enterprise";
 import { MAC_SECTIONS, MAC_TITLE } from "../data/studio";
 import { MAC_HOST_SETUP, MAC_INSTALL_NOTE, REPOS } from "../data/product";
 import { PAIRING_ACCESS } from "../data/plan-features";
@@ -128,7 +127,7 @@ export function AppPage() {
                 Open App <Kbd keys="cmd+o" platform="mac" />
               </h3>
               <p>
-                Use the arrow keys to select a session. Press <Kbd>Return</Kbd> to read its latest turn or review a request.
+                Use the arrow keys or <Kbd>J</Kbd>/<Kbd>K</Kbd> to select a session. Press <Kbd>Return</Kbd> to read its latest turn or review a request.
               </p>
             </article>
             <article className="col-card">
@@ -164,8 +163,10 @@ export function AppPage() {
             <p>
               Type a prompt or click the microphone to dictate. Start with{" "}
               <code>@project</code> to name the repository, or let Vapor infer
-              it from your prompt. Choose a model or leave it on{" "}
-              <strong>Auto</strong>, then press <Kbd keys="cmd+return" platform="mac" />.
+              it from your prompt. To let Cloud Relay choose a Mac, use{" "}
+              <strong>Auto</strong> with Ultra off. If several Macs are listed, choose one before
+              using a specific model or Ultra.
+              Press <Kbd keys="cmd+return" platform="mac" /> to send the prompt.
             </p>
             <ul>
               <li>
@@ -181,12 +182,12 @@ export function AppPage() {
               </li>
               {/* claim[mac.recovery] */}
               <li>
-                If a reply gets lost, choose <strong>Check launch</strong> when it appears.
+                For a lost reply on this Mac, choose <strong>Check launch</strong> when it appears.
                 It looks up the request without opening another pane.{" "}
                 <a className="sl-link" href="/docs/mac-app#check-launch">How to check whether a session started</a>.
               </li>
               <li>
-                Choose <strong>+</strong> to attach files or folders on this Mac. The prompt includes their local paths.{" "}
+                Connect to the service on this Mac and choose <strong>+</strong> to attach files, folders, or images. The prompt includes their local paths.{" "}
                 <a className="sl-link" href="/docs/mac-app#choose-a-mac">Choose the Mac that can read the files</a> before sending.
               </li>
               <li>
@@ -309,8 +310,9 @@ export function AppPage() {
             }
           >
             <p>
-              In Settings, choose <strong>Explore Vapor Pro</strong> to{" "}
-              <Link to={PORTAL_PATH} className="sl-link">compare plans on vapor.town</Link>.
+              At the top of Settings, sign in to vapor.town.
+              The offer can show a trial or a price.{" "}
+              <Link to="/pricing" className="sl-link">Compare plans on vapor.town</Link>.
               If you have Pro, choose <strong>Manage plan</strong> to review
               devices, invoices, and billing.
             </p>
