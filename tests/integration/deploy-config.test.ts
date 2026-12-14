@@ -22,8 +22,14 @@ it("production config binds live email to its configured sender", () => {
   assert.equal(deployed.vars.AUTH_MODE, "live");
   assert.equal(deployed.vars.COMMIT_SHA, sha);
   assert.deepEqual(deployed.send_email, [{ name: "SEND_EMAIL", allowed_sender_addresses: [env.emailFrom] }]);
-  assert.deepEqual(deployed.ratelimits, [{ name: "PASSKEY_RATE_LIMITER", namespace_id: "2001", simple: { limit: 30, period: 60 } }]);
-  assert.deepEqual((base as { ratelimits?: unknown[] }).ratelimits?.length, 1, "the dev-safe base declares the binding too");
+  assert.deepEqual(deployed.ratelimits, [
+    { name: "PASSKEY_RATE_LIMITER", namespace_id: "2001", simple: { limit: 30, period: 60 } },
+    { name: "SPACES_RATE_LIMITER", namespace_id: "2002", simple: { limit: 180, period: 60 } },
+  ]);
+  assert.deepEqual(base.ratelimits, [
+    { name: "PASSKEY_RATE_LIMITER", namespace_id: "1001", simple: { limit: 30, period: 60 } },
+    { name: "SPACES_RATE_LIMITER", namespace_id: "1002", simple: { limit: 180, period: 60 } },
+  ]);
   assert.deepEqual(base, before);
   assert.equal(base.send_email, undefined, "local development must not gain a remote email capability");
 
@@ -40,14 +46,18 @@ it("production config binds live email to its configured sender", () => {
   ]);
 });
 
-it("production email binding is accepted by the pinned Wrangler parser", () => {
+it("the pinned Wrangler parser accepts the production email and rate limit bindings", () => {
   const deployed = buildDeployWranglerConfig(base, env, sha);
   const directory = mkdtempSync(join(tmpdir(), "vaportown-mail-config-"));
   try {
     const configPath = join(directory, "wrangler.json");
-    writeFileSync(configPath, JSON.stringify({ name: "email-binding-fixture", compatibility_date: base.compatibility_date, send_email: deployed.send_email }));
+    writeFileSync(configPath, JSON.stringify({
+      name: "binding-fixture", compatibility_date: base.compatibility_date,
+      send_email: deployed.send_email, ratelimits: deployed.ratelimits,
+    }));
     const parsed = unstable_readConfig({ config: configPath }, { hideWarnings: true });
     assert.deepEqual(parsed.send_email, deployed.send_email);
+    assert.deepEqual(parsed.ratelimits, deployed.ratelimits);
     assert.equal(parsed.send_email[0]?.allowed_sender_addresses?.[0], env.emailFrom);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });

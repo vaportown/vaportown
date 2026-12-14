@@ -15,7 +15,11 @@ import {
 import type { D1DatabaseLike, D1PreparedStatementLike } from "@vaportown/db";
 
 type Columns<T> = { [K in keyof T]: T[K] extends boolean ? number : T[K] extends unknown[] ? string : T[K] };
-type Account = { id: string; code: string };
+type Account = {
+  id: string;
+  code: string;
+  device: { id: string; tokenHash: string; seenAfterMs: number };
+};
 
 interface Mutation {
   command: SpaceCommand;
@@ -49,6 +53,11 @@ function resultId(c: SpaceCommand, spaceId: string, member: string | null): stri
 // The membership ID changes on every admission, even for the same person.
 export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
   const query = (sql: string, ...args: (string | number | null)[]) => db.prepare(sql).bind(...args);
+  // Bind the same device to each snapshot and to the transaction's first write.
+  // Revoking the device between the authorization check and the batch wins.
+  const live = ` AND EXISTS(SELECT 1 FROM devices WHERE id = ?
+    AND token_hash = ? AND account_id = ? AND revoked_at_ms IS NULL AND last_seen_at_ms > ?)`;
+  const credential = [actor.device.id, actor.device.tokenHash, actor.id, actor.device.seenAfterMs];
 
   async function index(): Promise<SpacesIndex | null> {
     const data = await query(`
@@ -64,7 +73,7 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
          WHERE i.recipient = ? AND i.expires_at_ms > ? AND s.archived = 0
            AND NOT EXISTS (SELECT 1 FROM space_members m WHERE m.account_id = u.id AND m.space_id = s.id)
         ) AS invites
-      FROM users u WHERE u.id = ?`, actor.code, nowMs, actor.id)
+      FROM users u WHERE u.id = ?${live}`, actor.code, nowMs, actor.id, ...credential)
       .first<{ spaces: string; invites: string }>();
     if (!data) return null;
     const memberships: Columns<SpaceSummary>[] = JSON.parse(data.spaces);
@@ -98,7 +107,7 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
          FROM space_offers o WHERE o.space_id = s.id
            AND CASE WHEN json_valid(o.package) THEN o.digest = json_extract(o.package, '$.digest') END) AS offers
       FROM shared_spaces s JOIN space_members me ON s.id = me.space_id
-      WHERE s.id = ? AND me.account_id = ?`, nowMs, spaceId, actor.id).first<Columns<SpaceDetail>>();
+      WHERE s.id = ? AND me.account_id = ?${live}`, nowMs, spaceId, actor.id, ...credential).first<Columns<SpaceDetail>>();
     if (!row) return null;
     return {
       ...row, nowMs, archived: Boolean(row.archived),
@@ -110,8 +119,8 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
   async function canReturn(view: SpaceDetail): Promise<boolean> {
     const active = await query(`
       SELECT 1 FROM space_members m JOIN shared_spaces s ON m.space_id = s.id
-      WHERE m.account_id = ? AND m.space_id = ? AND m.generation = ? AND s.audience = ?`,
-    actor.id, view.id, view.generation, view.audience).first();
+      WHERE m.account_id = ? AND m.space_id = ? AND m.generation = ? AND s.audience = ?${live}`,
+    actor.id, view.id, view.generation, view.audience, ...credential).first();
     return active !== null;
   }
 
@@ -138,10 +147,10 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
       LEFT JOIN space_items p ON p.space_id = s.id AND p.id = ?
       WHERE s.id = ? AND (me.id IS NOT NULL OR EXISTS(
         SELECT 1 FROM space_invites i WHERE i.space_id = s.id AND i.id = ? AND i.recipient = ?
-          AND i.issuer = s.owner_id AND i.expires_at_ms > ?))`,
+          AND i.issuer = s.owner_id AND i.expires_at_ms > ?))${live}`,
       target, release?.publisher ?? null, release?.definition.id ?? null, release?.definition.version ?? null,
       nowMs, inviteId, inviteId, recipient, recipient, nowMs, actor.id, "itemId" in c ? c.itemId : null,
-      c.spaceId, c.action === "accept" || c.action === "decline" ? inviteId : null, actor.code, nowMs,
+      c.spaceId, c.action === "accept" || c.action === "decline" ? inviteId : null, actor.code, nowMs, ...credential,
     ).first<Columns<SpaceAuthority>>();
     return row && {
       ...row, owner: Boolean(row.owner), archived: Boolean(row.archived),
@@ -155,7 +164,7 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
       FROM space_requests r
       LEFT JOIN space_members m ON m.space_id = r.space_id AND m.account_id = r.account_id AND m.generation = r.generation
       LEFT JOIN shared_spaces s ON s.id = m.space_id
-      WHERE r.account_id = ? AND r.request_id = ?`, actor.id, c.requestId)
+      WHERE r.account_id = ? AND r.request_id = ?${live}`, actor.id, c.requestId, ...credential)
       .first<{ digest: string; spaceId: string; id: string; member: string | null; owner: number }>();
     if (!row) return null;
     if (!row.member) return "unavailable";
@@ -187,11 +196,11 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
       c.action === "invite" ? c.recipient : null, nowMs, limits.invites];
     statements.push(query(`
       INSERT INTO space_requests(account_id, request_id, digest, attempt, space_id, generation, result_id, created_at_ms, invited)
-      SELECT u.id, ?, ?, ?, ?, ?, ?, ?, ? ${predicate}
+      SELECT u.id, ?, ?, ?, ?, ?, ?, ?, ? ${predicate}${live}
         AND (? = 1 OR EXISTS(SELECT 1 FROM shared_spaces s WHERE s.id = ? AND s.version = ?))
       ON CONFLICT(account_id, request_id) DO NOTHING`,
       c.requestId, digest, attempt, spaceId, generation, id, nowMs, Number(c.action === "invite"),
-      ...caps, Number(c.action === "create"), spaceId, a?.version ?? null));
+      ...caps, ...credential, Number(c.action === "create"), spaceId, a?.version ?? null));
     function write(sql: string, ...values: (string | number | null)[]) {
       statements.push(query(`${sql} AND EXISTS(
         SELECT 1 FROM space_requests WHERE account_id = ? AND request_id = ? AND attempt = ?)`,

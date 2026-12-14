@@ -33,7 +33,7 @@ async function replay(seed: number) {
     const memberReview = await f.detail("b", id);
     const post = f.command("b", { action: "add", fields: { ...sample, title: "Entry " + seed } }, memberReview);
     const remove = () => f.write("a", id, { action: "remove", memberId: b.id });
-    const action = (seed >>> 0) % 8;
+    const action = (seed >>> 0) % 9;
     let status: number;
     let expected = 0;
     if (action === 0) {
@@ -73,6 +73,13 @@ async function replay(seed: number) {
       const separate = () => f.write("a", id, { action: "add", fields: sample });
       assert.equal((await f.send("b", post, duringCommit(f.d1, separate))).status, 200);
       expected = 2;
+    } else if (action === 8) {
+      const revoke = duringCommit(f.d1, async () => {
+        f.db.prepare("UPDATE devices SET revoked_at_ms = ? WHERE id = 'b'").run(f.clock.now);
+      });
+      assert.equal((await f.send("b", post, revoke)).status, 404);
+      assert.equal((await f.read("b", id)).status, 404);
+      assert.deepEqual(f.db.prepare("SELECT * FROM space_requests WHERE request_id = ?").all(post.requestId), []);
     } else {
       const row = await f.write("b", id, { action: "add", fields: sample });
       const edit = { action: "edit", itemId: row.id, fields: { ...sample, tag: "First" }, revision: 1 };
