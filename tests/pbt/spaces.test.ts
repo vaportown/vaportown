@@ -42,10 +42,12 @@ it("requires the member's live device, matching token, and fresh last use for ev
 });
 
 // spec[verify shared-space.access]
+// spec[verify vapor-pro.hosted.required+2]
 it("changing an actor, admission, audience, expiry, or permission cannot extend a post review", () => {
   fc.assert(fc.property(
     fc.record({
       joined: fc.boolean(), sameMembership: fc.boolean(), archived: fc.boolean(), owner: fc.boolean(),
+      callerEntitled: fc.boolean(), hostEntitled: fc.boolean(),
       audience: fc.integer({ min: 1, max: 3 }), items: fc.integer({ min: 0, max: SPACE_LIMITS.items }),
       age: fc.oneof(fc.constantFrom(-1, 0, SPACE_LIMITS.reviewMs - 1, SPACE_LIMITS.reviewMs), fc.nat(SPACE_LIMITS.reviewMs * 2)),
     }), fact => {
@@ -54,10 +56,15 @@ it("changing an actor, admission, audience, expiry, or permission cannot extend 
         audience: fact.audience, archived: fact.archived, owner: fact.owner, items: fact.items,
         version: 3, label: "Name", transferTo: null, hasTarget: false, hasInvitation: false,
         author: null, revision: null, members: 2, invites: 0, offers: 0,
+        callerEntitled: fact.callerEntitled, hostEntitled: fact.hostEntitled,
       };
-      const accepted = !spaceRefusal(command, state, command.reviewedAtMs + fact.age);
-      assert.equal(accepted, fact.joined && fact.sameMembership && !fact.archived && fact.audience === command.audience
-        && fact.age >= 0 && fact.age < SPACE_LIMITS.reviewMs && fact.items < SPACE_LIMITS.items);
+      const refusal = spaceRefusal(command, state, command.reviewedAtMs + fact.age);
+      if (fact.joined && fact.sameMembership && !fact.archived && !fact.hostEntitled) {
+        assert.equal(refusal, fact.owner ? "subscription" : "frozen");
+      }
+      assert.equal(!refusal, fact.joined && fact.sameMembership && !fact.archived && fact.hostEntitled
+        && fact.audience === command.audience && fact.age >= 0 && fact.age < SPACE_LIMITS.reviewMs
+        && fact.items < SPACE_LIMITS.items);
     },
   ), { seed: 9311, numRuns: 500 });
 });

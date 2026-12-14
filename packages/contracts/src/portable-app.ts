@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-// spec[impl app.definition.portable]
+// spec[impl app.definition.portable+2]
 // Every app reads the items the host supplies. The installation owns the source and access.
 export const APP_FIELDS = ["note", "url", "date", "tag", "author"] as const;
 export const APP_LAYOUTS = ["list", "cards", "date", "tag", "author"] as const;
@@ -189,7 +189,7 @@ export function appReleaseReference(release: AppRelease): AppReference {
     version: release.definition.version, digest: release.digest });
 }
 
-// spec[impl app.revision.signed]
+// spec[impl app.revision.signed+3]
 // Hash and sign exactly these UTF-8 bytes, including the format that separates releases from proposals.
 export function appReleasePayload(publisher: string, definition: AppDefinition, reusable: boolean): string {
   return JSON.stringify(releaseContent(publisher, definition, reusable));

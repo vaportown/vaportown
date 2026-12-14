@@ -463,6 +463,7 @@ export class UserPoolDO {
    * Re-checked inside every serialized sync operation: a queued write must not
    * run after deletion began or the subscription lapsed while it waited.
    */
+  // spec[impl vapor-pro.hosted.required+2]
   private async syncBlocked(accountId: string): Promise<{ readonly status: 402 | 410; readonly code: string } | null> {
     if (this.accountDeleted) return { status: 410, code: "ACCOUNT_DELETED" };
     if (!await this.syncAuthorized(accountId)) return { status: 402, code: "SUBSCRIPTION_REQUIRED" };

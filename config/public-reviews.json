@@ -1016,8 +1016,8 @@
   "site.app-recovery": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both signed fixtures round-tripped byte for byte. Unexpected item fields, altered files, and malformed links failed verification. In the built page, Back restored the signed download. The backup read only local books and releases. The other sign-in and separate publisher store stayed out. The live page served one module with no-referrer and connect-src 'none'. The browser sent no fragment, backup, or analytics requests.",
-    "fingerprint": "8592197fb16f0145792afd3ec3c9872a8c156fed7ce18bb4df82f3366be40d18"
+    "evidence": "Re-ran the fragment property tests and npm run test:spaces in Chromium 159 after updating app.revision.signed+3. Both signed fixtures round-tripped byte for byte, and altered files, extra fields, and malformed links failed verification. In the built page, Back restored the signed download. The backup exported only local books and releases, excluding the other sign-in and the separate publisher store. The live page served one module with no-referrer and connect-src 'none', and sent no fragment, backup, or analytics requests.",
+    "fingerprint": "1437bccbcb3ce5bbcf4daa728c7fd9f6e682bb96b7edc52744759ff6017a2e0b"
   },
   "site.discovery": {
     "assessment": "supported",
@@ -1082,8 +1082,8 @@
   "spec.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both editions distinguish released Linux and Apple silicon downloads from tests. The support table describes capabilities individually. The text identifies which host actually ran the stand-in and does not infer a native desktop client or interactive port from a runner.",
-    "fingerprint": "9c1798c5fe5e0bb087b3a793d8854cf596d9f3bf293df6f0cf48a3ff0ee03ef2"
+    "evidence": "Both rendered editions distinguish released Linux and Apple silicon downloads from runtime and build checks at pinned spec bafa013e0568. The support table describes capabilities individually, names which host ran the stand-in, and does not infer an interactive desktop port from a headless runner.",
+    "fingerprint": "c940e278010d8dbb6804b1902d15871265a82385b1ccb4a458c74c65758851b3"
   },
   "spec.windows": {
     "assessment": "supported",
@@ -1226,8 +1226,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The native lookup on the site at spec 09617bd2 returned the accepted trail rule, both components, and behaviour/trail.md line 9. The JSON entry matched the index, and the text matched the reference checker. Unknown and future-version citations each caused a separate error. Both developer page formats and the phone and desktop views contained the command. Ran the AGENTS.md example at the site root and tested replacing the rule ID with a placeholder.",
-    "fingerprint": "9338a53488870cb50a13ab73b0d228f4c7fb90110e854125d181ddf6b3575a57"
+    "evidence": "At pinned spec bafa013e0568, both cumulus spec show trail.identity.one-per-session and python3 tool/vapor_spec show trail.identity.one-per-session returned the accepted trail rule, the trail and core components, and behaviour/trail.md line 9. In a disposable product checkout, unknown IDs and version 9 citations each produced a separate error. Verified the rendered HTML and Markdown developer and comparison pages.",
+    "fingerprint": "0396bc927148977531b9062e51f72123502094430640db369d9b9107d4c9d449"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1400,8 +1400,8 @@
   "work.field": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The glossary at 09617bd2 defines Field as shared knowledge and work. Proposal 1310 describes separating reusable views and procedures from their data. Forum groups discussions by project. The Apps replay showed one example of sharing a design without the local entries.",
-    "fingerprint": "67778234caee8fd81762ac2a43bf76b1723827401e38afc6ea4c96072a832caa"
+    "evidence": "The glossary at bafa013e0568 defines Field as shared knowledge and work and keeps Forum as the built-in discussion view in the Field. Proposal 1310 separates reusable app views and workflow definitions from the records they read. The Apps browser replay confirmed sharing a signed design without local entries.",
+    "fingerprint": "695a2440b16119cc21eb2656667815c797689fbf41a1b71349221a1d41b08dba"
   },
   "work.missions": {
     "assessment": "supported",

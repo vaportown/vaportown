@@ -25,7 +25,7 @@ const edit = fc.record({
 }, { requiredKeys: [] });
 const options = { numRuns: 150, seed: 1311 };
 
-// spec[verify app.definition.portable]
+// spec[verify app.definition.portable+2]
 it("round trips edited source and refuses every extra property and repeated key", () => {
   fc.assert(fc.property(edit, fc.integer({ min: 1, max: 2147483647 }), fc.jsonValue(), (edits, version, value) => {
     const def = { ...base, version, ...edits };
@@ -78,7 +78,7 @@ it("retains every active property on conflict and otherwise combines independent
   }), options);
 });
 
-// spec[verify app.revision.signed]
+// spec[verify app.revision.signed+3]
 it("keeps the exact UTF-8 file in the fragment and refuses changed links", async () => {
   const link = appFragment(fixture.release);
   assert.deepEqual(await verifyLinkedApp(link), fixture.release);
@@ -92,7 +92,7 @@ it("keeps the exact UTF-8 file in the fragment and refuses changed links", async
   }), options);
 });
 
-// spec[verify app.revision.signed]
+// spec[verify app.revision.signed+3]
 it("rejects one-byte mutations anywhere in a signed release or proposal", async () => {
   await fc.assert(fc.asyncProperty(fc.boolean(), fc.nat(), fc.integer({ min: 1, max: 127 }), async (change, n, mask) => {
     const text = JSON.stringify(change ? fixture.proposal : fixture.release);

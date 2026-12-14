@@ -37,7 +37,7 @@ const proposal = decodeAppProposal(proposalText);
 const update = decodeAppRelease(JSON.stringify(fixture.update));
 const base = release.definition;
 
-// spec[verify app.definition.portable]
+// spec[verify app.definition.portable+2]
 it("parses editable JSON without accepting duplicate keys, extra capabilities or ambiguous versions", () => {
   const source = JSON.stringify({ ...base, name: 'Song: ":,{}\\', itemLabel: "歌🎵", fields: [] }, null, 2);
   const parsed = parseAppDefinition(source);
@@ -67,7 +67,7 @@ it("parses editable JSON without accepting duplicate keys, extra capabilities or
   assert.throws(() => validateAppEdits({ ...base }));
 });
 
-// spec[verify app.revision.signed]
+// spec[verify app.revision.signed+3]
 it("verifies the common fixture, including reuse, publisher, selected changes, and the signed update", async () => {
   assert.equal(await sha256Text(source), "f2e26912f9189b971e9172752f7568e2db13849f0908eeec22213f49c1c67ad6");
   assert.deepEqual(await verifyAppRelease(releaseText), release);

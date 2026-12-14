@@ -32,8 +32,20 @@ export async function spaceFixture() {
     return handleSpaces(new Request("https://vapor.town/api/native/spaces", init), store, devices[person]!, async () => clock.now);
   }
   const index = (p: string) => value<SpacesIndex>(call(p, {}));
-  async function signIn(p: string) {
+  function setPlan(p: string, status: string | null, pastDueSinceMs: number | null = null, plan = "pro") {
+    if (status === null) {
+      db.prepare("DELETE FROM subscriptions WHERE account_id = ?").run(personId(p));
+      return;
+    }
+    db.prepare(`INSERT INTO subscriptions(account_id, plan, status, past_due_since_ms, updated_at_ms)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(account_id) DO UPDATE SET plan = excluded.plan, status = excluded.status,
+        past_due_since_ms = excluded.past_due_since_ms, updated_at_ms = excluded.updated_at_ms`)
+      .run(personId(p), plan, status, pastDueSinceMs, clock.now);
+  }
+  async function signIn(p: string, pro = p !== "c") {
     db.prepare("INSERT INTO users VALUES (?,?,1,1)").run(personId(p), p + "@example.test");
+    if (pro) setPlan(p, "active");
     const kind = p === "b" ? "android" : p === "c" ? "ios" : "desktop";
     const token = crypto.randomUUID(), tokenHash = await sha256Text(token);
     devices[p] = { id: p, accountId: personId(p), tokenHash, token };
@@ -77,5 +89,8 @@ export async function spaceFixture() {
   function erase(person: string) {
     db.prepare("DELETE FROM users WHERE id = ?").run(personId(person));
   }
-  return { db, d1, clock, codes, devices, call, read, detail, index, command, send, change, write, create, invite, join, signIn, erase };
+  return {
+    db, d1, clock, codes, devices, call, read, detail, index,
+    command, send, change, write, create, invite, join, signIn, setPlan, erase,
+  };
 }

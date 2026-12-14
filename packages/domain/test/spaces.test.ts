@@ -10,7 +10,7 @@ const now = 1_000_000;
 const member: SpaceAuthority = {
   version: 2, audience: 2, archived: false, me: "b", label: "B", generation: "g", owner: false,
   transferTo: null, hasTarget: true, hasInvitation: false, author: "a", revision: 1,
-  members: 2, invites: 0, items: 1, offers: 0,
+  members: 2, invites: 0, items: 1, offers: 0, callerEntitled: false, hostEntitled: true,
 };
 const base = { code: "b", requestId: "r", spaceId: "s", generation: "g", audience: 2, reviewedAtMs: now };
 const post = { title: "An update", date: "", tag: "", url: "", note: "" };
@@ -48,4 +48,34 @@ it("lets the owner leave only after transferring responsibility or archiving the
   const decline: SpaceCommand = { ...base, action: "cancelTransfer" };
   assert.equal(spaceRefusal(decline, { ...member, transferTo: "b" }, now), null);
   assert.equal(spaceRefusal(decline, { ...member, transferTo: "c" }, now), "unavailable");
+});
+
+// spec[verify vapor-pro.hosted.required+2]
+it("requires Vapor Pro to create or take ownership while letting free invited members post until the host lapses", () => {
+  const create: SpaceCommand = { code: "b", requestId: "r", action: "create", name: "Club", label: "B" };
+  assert.equal(spaceRefusal(create, null, now), "unavailable");
+  assert.equal(spaceRefusal(create, member, now), "subscription");
+  assert.equal(spaceRefusal(create, { ...member, callerEntitled: true }, now), null);
+
+  const accept: SpaceCommand = { code: "b", requestId: "r", spaceId: "s", action: "accept", inviteId: "i", label: "B" };
+  const declineInvite: SpaceCommand = { code: "b", requestId: "r", spaceId: "s", action: "decline", inviteId: "i" };
+  const invited = { ...member, me: null, hasInvitation: true };
+  assert.equal(spaceRefusal(accept, invited, now), null);
+  assert.equal(spaceRefusal(accept, { ...invited, hostEntitled: false }, now), "frozen");
+  assert.equal(spaceRefusal(declineInvite, { ...invited, hostEntitled: false }, now), null);
+
+  const add: SpaceCommand = { ...base, action: "add", fields: post };
+  const leave: SpaceCommand = { ...base, action: "leave" };
+  const archive: SpaceCommand = { ...base, action: "archive" };
+  assert.equal(spaceRefusal(add, member, now), null);
+  assert.equal(spaceRefusal(add, { ...member, hostEntitled: false }, now), "frozen");
+  assert.equal(spaceRefusal(add, { ...member, owner: true, hostEntitled: false }, now), "subscription");
+  assert.equal(spaceRefusal(archive, { ...member, hostEntitled: false }, now), "unavailable");
+  assert.equal(spaceRefusal(leave, { ...member, hostEntitled: false }, now), null);
+
+  const take: SpaceCommand = { ...base, action: "acceptTransfer" };
+  assert.equal(spaceRefusal(take, { ...member, transferTo: "c" }, now), "unavailable");
+  assert.equal(spaceRefusal(take, { ...member, transferTo: "b" }, now), "subscription");
+  assert.equal(spaceRefusal(take, { ...member, transferTo: "b", callerEntitled: true, hostEntitled: false }, now), "frozen");
+  assert.equal(spaceRefusal(take, { ...member, transferTo: "b", callerEntitled: true }, now), null);
 });

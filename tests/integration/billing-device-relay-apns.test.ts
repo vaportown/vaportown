@@ -569,6 +569,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
 
       const bearer = `Bearer ${approvedBody.token}`;
 
+      // spec[verify vapor-pro.hosted.required+2]
       // 5. Push alerts are Vapor Pro: registering a push token without it is refused.
       const pushBlocked = await worker.fetch(
         new Request("https://vapor.town/api/devices/push-token", {

@@ -18,6 +18,7 @@ type Columns<T> = { [K in keyof T]: T[K] extends boolean ? number : T[K] extends
 type Account = {
   id: string;
   code: string;
+  graceAfterMs?: number;
   device: { id: string; tokenHash: string; seenAfterMs: number };
 };
 
@@ -47,12 +48,18 @@ function resultId(c: SpaceCommand, spaceId: string, member: string | null): stri
   }
 }
 
-// spec[impl shared-space.separate]
+// spec[impl shared-space.separate+2]
 // spec[impl shared-space.access]
+// spec[impl vapor-pro.hosted.required+2]
 // Each read selects the caller and the visible rows in one database snapshot.
 // The membership ID changes on every admission, even for the same person.
 export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
   const query = (sql: string, ...args: (string | number | null)[]) => db.prepare(sql).bind(...args);
+  const graceAfterMs = actor.graceAfterMs ?? nowMs - limits.graceMs;
+  const entitled = (accountSql: string) => `EXISTS(
+    SELECT 1 FROM subscriptions sub
+    WHERE sub.account_id = ${accountSql} AND sub.plan = 'pro'
+      AND (sub.status IN ('active', 'trialing') OR (sub.status = 'past_due' AND sub.past_due_since_ms > ?)))`;
   // Bind the same device to each snapshot and to the transaction's first write.
   // Revoking the device between the authorization check and the batch wins.
   const live = ` AND EXISTS(SELECT 1 FROM devices WHERE id = ?
@@ -83,9 +90,10 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
     };
   }
 
-  async function detail(spaceId: string): Promise<SpaceDetail | null> {
+  async function detail(spaceId: string, onHost?: (hostId: string | null) => void): Promise<SpaceDetail | null> {
     const row = await query(`
       SELECT s.id, s.name, s.archived, s.audience, s.transfer_to AS transferTo,
+        host.account_id AS hostId,
         me.id AS me, me.generation,
         CASE WHEN s.owner_id = me.id THEN 'owner' ELSE 'member' END AS role,
         (SELECT json_group_array(json_object('id', m.id, 'label', m.label,
@@ -106,13 +114,18 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
           'package', o.package, 'createdAtMs', o.created_at_ms))
          FROM space_offers o WHERE o.space_id = s.id
            AND CASE WHEN json_valid(o.package) THEN o.digest = json_extract(o.package, '$.digest') END) AS offers
-      FROM shared_spaces s JOIN space_members me ON s.id = me.space_id
-      WHERE s.id = ? AND me.account_id = ?${live}`, nowMs, spaceId, actor.id, ...credential).first<Columns<SpaceDetail>>();
+      FROM shared_spaces s
+      JOIN space_members me ON s.id = me.space_id
+      LEFT JOIN space_members host ON host.space_id = s.id AND host.id = s.owner_id
+      WHERE s.id = ? AND me.account_id = ?${live}`, nowMs, spaceId, actor.id, ...credential)
+      .first<Columns<SpaceDetail> & { hostId: string | null }>();
     if (!row) return null;
+    const { hostId, ...view } = row;
+    onHost?.(hostId);
     return {
-      ...row, nowMs, archived: Boolean(row.archived),
-      members: JSON.parse(row.members), invites: JSON.parse(row.invites),
-      items: JSON.parse(row.items), offers: JSON.parse(row.offers),
+      ...view, nowMs, archived: Boolean(view.archived),
+      members: JSON.parse(view.members), invites: JSON.parse(view.invites),
+      items: JSON.parse(view.items), offers: JSON.parse(view.offers),
     };
   }
 
@@ -126,13 +139,29 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
 
   /** Scope every target to its space. Pending invitations authorize only the recipient's response. */
   async function authority(c: SpaceCommand, release: AppRelease | null): Promise<SpaceAuthority | null> {
-    if (c.action === "create") return null;
+    if (c.action === "create") {
+      const row = await query(
+        `SELECT ${entitled("u.id")} AS callerEntitled FROM users u WHERE u.id = ?${live}`,
+        graceAfterMs, actor.id, ...credential,
+      ).first<{ callerEntitled: number }>();
+      if (!row) return null;
+      const active = Boolean(row.callerEntitled);
+      return {
+        version: 0, audience: 0, archived: false, me: null, label: null, generation: null,
+        owner: false, transferTo: null, hasTarget: false, hasInvitation: false,
+        author: null, revision: null, members: 0, invites: 0, items: 0, offers: 0,
+        callerEntitled: active, hostEntitled: active, hostId: actor.id,
+      };
+    }
     const target = "memberId" in c ? c.memberId : null;
     const inviteId = "inviteId" in c ? c.inviteId : null;
     const recipient = c.action === "invite" ? c.recipient : c.action === "revoke" ? null : actor.code;
     const row = await query(`
       SELECT s.version, s.audience, s.archived, s.transfer_to AS transferTo, me.id AS me, me.label,
         me.generation, me.id IS s.owner_id AS owner, p.author, p.revision,
+        host.account_id AS hostId,
+        ${entitled("?")} AS callerEntitled,
+        ${entitled("host.account_id")} AS hostEntitled,
         (EXISTS(SELECT 1 FROM space_members WHERE space_id = s.id AND id = ?)
           OR EXISTS(SELECT 1 FROM space_offers WHERE space_id = s.id AND publisher = ?
             AND app_id = ? AND app_version = ?)) AS hasTarget,
@@ -143,11 +172,13 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
         (SELECT count(*) FROM space_items WHERE space_id = s.id) AS items,
         (SELECT count(*) FROM space_offers WHERE space_id = s.id) AS offers
       FROM shared_spaces s
+      LEFT JOIN space_members host ON host.space_id = s.id AND host.id = s.owner_id
       LEFT JOIN space_members me ON me.space_id = s.id AND me.account_id = ?
       LEFT JOIN space_items p ON p.space_id = s.id AND p.id = ?
       WHERE s.id = ? AND (me.id IS NOT NULL OR EXISTS(
         SELECT 1 FROM space_invites i WHERE i.space_id = s.id AND i.id = ? AND i.recipient = ?
           AND i.issuer = s.owner_id AND i.expires_at_ms > ?))${live}`,
+      actor.id, graceAfterMs, graceAfterMs,
       target, release?.publisher ?? null, release?.definition.id ?? null, release?.definition.version ?? null,
       nowMs, inviteId, inviteId, recipient, recipient, nowMs, actor.id, "itemId" in c ? c.itemId : null,
       c.spaceId, c.action === "accept" || c.action === "decline" ? inviteId : null, actor.code, nowMs, ...credential,
@@ -155,6 +186,7 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
     return row && {
       ...row, owner: Boolean(row.owner), archived: Boolean(row.archived),
       hasTarget: Boolean(row.hasTarget), hasInvitation: Boolean(row.hasInvitation),
+      callerEntitled: Boolean(row.callerEntitled), hostEntitled: Boolean(row.hostEntitled),
     };
   }
 
@@ -184,23 +216,46 @@ export function d1Spaces(db: D1DatabaseLike, actor: Account, nowMs: number) {
     const generation = joining ? crypto.randomUUID() : a?.generation ?? null;
     const id = resultId(c, spaceId, member);
     const statements: D1PreparedStatementLike[] = [];
+    const creating = Number(c.action === "create");
+    const meterHost = Number(c.action !== "leave" && c.action !== "decline");
+    const needsCallerPro = Number(c.action === "create" || c.action === "acceptTransfer");
+    const needsHostPro = Number(c.action !== "create" && c.action !== "leave" && c.action !== "decline");
+    const hostExpr = "CASE WHEN ? = 1 THEN u.id ELSE host.id END";
     const predicate = `
-      FROM users u WHERE u.id = ?
+      FROM users u
+      LEFT JOIN (
+        SELECT hm.account_id AS id FROM shared_spaces hs
+        JOIN space_members hm ON hm.space_id = hs.id AND hm.id = hs.owner_id
+        WHERE hs.id = ?
+      ) host ON 1 = 1
+      WHERE u.id = ?
         AND (SELECT count(*) FROM space_requests WHERE account_id = u.id AND created_at_ms > ?) < ?
+        AND (? = 0 OR (SELECT count(*) FROM space_requests r WHERE r.created_at_ms > ? AND (
+          r.account_id = (${hostExpr})
+          OR EXISTS(SELECT 1 FROM shared_spaces s2 JOIN space_members m2 ON m2.space_id = s2.id AND m2.id = s2.owner_id
+            WHERE s2.id = r.space_id AND m2.account_id = (${hostExpr})))) < ?)
         AND (? = 0 OR (SELECT count(*) FROM space_members WHERE account_id = u.id) < ?)
         AND (? = 0 OR ((SELECT count(*) FROM space_requests
           WHERE account_id = u.id AND invited = 1 AND created_at_ms > ?) < ?
           AND (SELECT count(*) FROM space_invites WHERE recipient = ? AND expires_at_ms > ?) < ?))`;
-    const caps = [actor.id, nowMs - 3_600_000, limits.writesPerHour, Number(joining), limits.memberships,
+    const caps = [
+      spaceId, actor.id,
+      nowMs - 3_600_000, limits.writesPerHour,
+      meterHost, nowMs - 3_600_000, creating, creating, limits.writesPerHour,
+      Number(joining), limits.memberships,
       Number(c.action === "invite"), nowMs - 86_400_000, limits.invitesPerDay,
-      c.action === "invite" ? c.recipient : null, nowMs, limits.invites];
+      c.action === "invite" ? c.recipient : null, nowMs, limits.invites,
+    ];
     statements.push(query(`
       INSERT INTO space_requests(account_id, request_id, digest, attempt, space_id, generation, result_id, created_at_ms, invited)
       SELECT u.id, ?, ?, ?, ?, ?, ?, ?, ? ${predicate}${live}
+        AND (? = 0 OR ${entitled("u.id")})
+        AND (? = 0 OR ${entitled("host.id")})
         AND (? = 1 OR EXISTS(SELECT 1 FROM shared_spaces s WHERE s.id = ? AND s.version = ?))
       ON CONFLICT(account_id, request_id) DO NOTHING`,
       c.requestId, digest, attempt, spaceId, generation, id, nowMs, Number(c.action === "invite"),
-      ...caps, ...credential, Number(c.action === "create"), spaceId, a?.version ?? null));
+      ...caps, ...credential, needsCallerPro, graceAfterMs, needsHostPro, graceAfterMs,
+      creating, spaceId, a?.version ?? null));
     function write(sql: string, ...values: (string | number | null)[]) {
       statements.push(query(`${sql} AND EXISTS(
         SELECT 1 FROM space_requests WHERE account_id = ? AND request_id = ? AND attempt = ?)`,
