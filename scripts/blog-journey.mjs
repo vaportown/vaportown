@@ -16,6 +16,18 @@ console.log(JSON.stringify(owned.receipt));
 
 const fieldReport = "/blog/subscription-yield-measured-locally";
 
+async function inspectApprovalCommands(page) {
+  const command = page.locator(".code-frame pre code").filter({ hasText: "vapor health --session ID --json" });
+  await command.waitFor();
+  assert.equal(await command.textContent(), "vapor trail session-waits --session ID\nvapor health --session ID --json");
+  const flags = await command.locator(".shell-option").evaluateAll(nodes => nodes.map(node => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return [node.textContent, range.getBoundingClientRect().height <= parseFloat(getComputedStyle(node).lineHeight) + 1];
+  }));
+  assert.deepEqual(flags, [["--session", true], ["--session", true], ["--json", true]]);
+}
+
 async function inspectWeeklyMeter(page, image) {
   await openInteractivePage(page, origin + fieldReport);
   const meter = page.locator("#weekly-meter");
@@ -555,6 +567,10 @@ try {
     await openInteractivePage(page, `${origin}/blog/${slug}`);
     await page.locator(`.vb-prose a[href="${link}"]`).first().waitFor();
     await assertNoOverflow(page, `${slug} 320px phone`);
+    if (slug === "agent-tracing-tools") {
+      await page.locator('.code-frame[data-highlight-state="ready"]').filter({ hasText: "vapor health --session ID" }).waitFor();
+      await inspectApprovalCommands(page);
+    }
   }
   for (const path of [
     "/blog/measuring-ai-subscription-subsidies",
@@ -585,6 +601,8 @@ try {
     await article.locator('.reading-page a[href="/examples/subscription-usage.json"]').waitFor();
     assert.equal(await article.locator("#weekly-meter").isVisible(), false);
     await assertNoOverflow(article, "weekly meter without JavaScript");
+    await article.goto(origin + "/blog/agent-tracing-tools");
+    await inspectApprovalCommands(article);
     await article.goto(origin + "/blog/above-the-harness");
     await article.getByRole("heading", { level: 1, name: "Above the harness" }).waitFor();
     await assertNoOverflow(article, "Above the harness without JavaScript");

@@ -4,6 +4,7 @@
 import { Fragment, type ReactNode } from "react";
 import { marked, type Token, type Tokens } from "marked";
 import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
+import { InlineCode } from "./InlineCode";
 import { CodeBlock } from "./CodeBlock";
 import { VaporDiagram } from "./VaporDiagram";
 import { NerdGlyph } from "./NerdGlyph";
@@ -56,7 +57,7 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
         const t = token as Tokens.Codespan;
         const kbdTokens = matchWholeShortcut(t.text);
         if (kbdTokens) return <Kbd key={key} tokens={kbdTokens} />;
-        return <code key={key}>{t.text}</code>;
+        return <InlineCode key={key} text={t.text} />;
       }
       case "link": {
         const t = token as Tokens.Link;

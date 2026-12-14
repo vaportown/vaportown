@@ -7,6 +7,8 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
+import { parseFragment } from "parse5";
+import { text } from "../support/html.ts";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
@@ -1198,8 +1200,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.equal(h1s.length, 1, `Expected exactly 1 <h1> in prerendered ${spec.route}, got ${h1s.length}`);
       assert.ok(h1s[0]!.includes(spec.heading), `Expected heading "${spec.heading}" on ${spec.route}`);
       assert.ok(!fragment.includes("\u2014"), `Em dash in prerendered HTML for ${spec.route}`);
+      // Read the command across syntax and wrapping spans, including without JavaScript.
+      const content = text(parseFragment(fragment));
       for (const needle of spec.mustInclude) {
-        assert.ok(fragment.includes(needle), `Prerendered ${spec.route} missing "${needle}"`);
+        const source = /^(href="|id="|https:\/\/)/.test(needle) ? fragment : content;
+        assert.ok(source.includes(needle), `Prerendered ${spec.route} missing "${needle}"`);
       }
 
       if (existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) {

@@ -52,7 +52,7 @@ Use the Trail companion bundled with the [Vapor CLI](/download). On macOS or Lin
 
 The status report covers four priced calls and one reported tool failure. The last command selects the retry.
 
-The retry cost 1.96 fuel in [Vapor 0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27) and [standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7). Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same result. [Try pricing the same call with and without an effort suffix](/blog/subscription-yield-measured-locally#rate-check).
+The retry cost 1.96 fuel in [Vapor 0.7.28](https://github.com/vaportown/vapor/releases/tag/v0.7.28), [Vapor 0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), and [standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7). Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same result. [Try pricing the same call with and without an effort suffix](/blog/subscription-yield-measured-locally#rate-check).
 
 To check that amount, combine the retry’s two calls and use Trail’s [December 6 price table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) for Claude Opus 5.5.
 
@@ -90,14 +90,43 @@ Run the example on macOS or Linux with the same CLI and curl. The first command 
 )
 \`\`\`
 
-Look for \`person_wait_seconds_observed\`. Both bundled versions returned 12. In a second run we changed the last event to \`withdrawn\` at second 210 and got 7. When we left out the closing event, the result was \`null\`. The log had no end time.
+Look for \`person_wait_seconds_observed\`. All three CLI releases returned 12. In a second run we changed the last event to \`withdrawn\` at second 210 and got 7. When we left out the closing event, the result was \`null\`. The log had no end time.
 
 For a session with several requests, [Trail counts overlapping waits once](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#time-spent-waiting-for-you). If a second prompt opens at 205 and closes at 210, the total stays at 12 seconds.`,
   },
   {
+    id: "approval-health",
+    label: "Why can Trail show a wait when you never answered?",
+    body: `A client can withdraw a prompt while you’re reading it. Trail counts the wait up to that point. Look at the counters in the same report to see how the wait ended.
+
+- In the checkout example, \`answered_after_escalation\` is 1.
+- With the withdrawal at second 210, \`withdrawn_after_escalation\` is 1 instead.
+- With no closing event, both counts are zero and \`unknown_waits\` is 1.
+
+These are session totals. Trail subtracts whole-second timestamps. For a closer look at a short delay, the [local health report](https://github.com/vaportown/vapor/blob/v0.7.28/docs/health.md#find-a-slow-approval) measures stages in milliseconds.
+
+We turned off automatic approval and ran two sessions with Vapor 0.7.28 and a simulated client. In our first run, Trail recorded one second of waiting in each. The health report measured two different intervals.
+
+- We pressed Enter to answer the first prompt. \`person_ms\` recorded 1,228 ms from handoff to answer.
+- The client withdrew the second prompt. \`person_ms\` had zero samples. \`withdrawn_ms\` recorded 1,282 ms. That clock starts when Vapor recognizes the request and can include time before the handoff.
+
+Importing the sample writes to Trail. The health report measures prompts as they happen. To compare the two, use a new session on the machine that runs Vapor.
+
+Local measurements are off by default. Run \`vapor health development on\` outside a Vapor session, then start a new session. After a permission request, replace \`ID\` in both commands with that session’s \`VAPOR_SESSION_ID\`.
+
+\`\`\`sh Compare one session
+vapor trail session-waits --session ID
+vapor health --session ID --json
+\`\`\`
+
+In \`development.current.approvals\`, check the sample count before you read a median. A count of zero means there was no measurement. Leave out \`--client\` because approval records omit the client version.
+
+Save the figures you need. To stop recording, return to a terminal outside a Vapor session and run \`vapor health development off\`. That command clears the local measurements. Your trails stay intact.`,
+  },
+  {
     id: "audit-trail",
     label: "What can an AI agent audit trail prove?",
-    body: `The approval example ends with \`answered\`. Did the tests pass? We don’t even know whether the process started.
+    body: `The checkout sample ends with \`answered\`. Did the tests pass? We don’t even know whether the process started.
 
 For a code review, find the tool call and match its ID to the result. In the search transcript, \`tool-r18\` connects the command to the result, and \`r18\` gives you a request to look up on the server. For a write, go one step further. If an agent says it placed an order, check the order system for a receipt with the same request ID. A successful command can report an order that the server later rolled back.
 
