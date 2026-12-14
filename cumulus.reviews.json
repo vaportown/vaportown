@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.34 Terminal view reads Forum on key 3. The Mac and iPhone clients use a selected host for answers. In host tests a replica could not allocate a timed claim, a retry recovered the receipt, and overlapping paths stopped warning at expiry.",
-    "fingerprint": "9a9136527315c2ca57c7976f40af01a922daf886f4877a35c565a044c3035a3f"
+    "evidence": "Key 3 loads the read-only Forum panel in Terminal 0.7.34. Vapor for Mac and iOS 0.14.40 use the same host and project for replies and answers. Host fixtures rejected a timed claim on a replica and ended overlap warnings at expiry.",
+    "fingerprint": "5b11829bc1353b9da497aeb6421c0530c9a2bade274b4a09ac1d2435c771ea97"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -506,8 +506,8 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At a4945c8 a paired dispatch imports up to 256 KiB as the person before launch. The host saves a grant for the receiving session before Rex starts. Tests denied unrelated sessions, blocked uncleared holds, and recorded zero spawns after a failed grant. The import can remain. At f65717e and 8e7bd44 the file reader had no per-session filter. The phone preview and 4 KiB Shortcut limit retain their prior evidence.",
-    "fingerprint": "782f07adf57a26038f27ab2951679f3ea745e43fc1d5e4fac3602830aaa1bcfb"
+    "evidence": "In iOS 0.14.40, the New session editor and MissionWorkspaceModel accept a typed draft on a selected online Mac without attachments or phone context. PromptDraftRecoveryTests covers Auto, an offline Mac, Back after an edit, and a lost reply. Check Sessions keeps the prompt. Only Send again repeats the unchanged request. The 256 KiB file limit and 4 KiB Shortcut limit are unchanged.",
+    "fingerprint": "b204209619fe501b086cc347c8d7a7ad0f8bf861e2750e5a8155911713498d7a"
   },
   "ios.file-access": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed Mac 0.14.39 ZIP contains Vapor Browser 0.9.2 build 20 for arm64. Every file, mode, and link matched the verified helper. The panel shortcut ⌘⇧B and Open VaporBrowser in View call the same operation.",
-    "fingerprint": "395c3888513ee02cdfbdb5ae18f0dfac808d3853b0b362f9eaffe9be9e4acca2"
+    "evidence": "The signed Mac 0.14.40 ZIP embeds Vapor Browser 0.9.2 build 20 for arm64. Its files, modes, and links match the admitted helper. Command-Shift-B and Open VaporBrowser in the View menu call the same operation.",
+    "fingerprint": "1a55929c42b52d96d51ab9cae48997aed9269bc08ec298552957113e49255814"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed Mac 0.14.39 ZIP carries the tagged installer. Both install paths select CLI and daemon 0.7.34 by default. In 15 setup trials, only a fresh host needed daemon install. Matching and newer pairs went to status. Mismatched or incomplete pairs stopped with the app in place. Failed status blocked import. All 17 installer tests passed. The menu waits for service and Rex readiness before Find on this Mac. The welcome card can offer it earlier.",
-    "fingerprint": "90782c980515f21e6b4735ab29d0a91c566ef7a6015c3774c185c6f641391838"
+    "evidence": "The signed Mac 0.14.40 ZIP contains the tagged installer. It and the app select CLI 0.7.34 by default. In 15 setup trials, a fresh host needed daemon install, matching and newer pairs went to status, and mismatched or incomplete pairs stopped with the app in place. A failed status stopped import. All 17 installer tests passed. The menu waits for the service and Rex before Find on this Mac. The welcome card can offer it earlier.",
+    "fingerprint": "e7ed80b01b565566f9578d6bca4051165e7b9e856ddc0ade87d75732a59e0983"
   },
   "mac.launcher": {
     "assessment": "supported",

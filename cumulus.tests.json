@@ -473,8 +473,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.39\";",
-      "after": "export const MAC_VERSION = \"0.14.38\";",
+      "before": "export const MAC_VERSION = \"0.14.40\";",
+      "after": "export const MAC_VERSION = \"0.14.39\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14680,8 +14680,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.39\"",
-      "after": "public static let current = \"0.14.38\"",
+      "before": "public static let current = \"0.14.40\"",
+      "after": "public static let current = \"0.14.39\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14696,8 +14696,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"82\"",
-      "after": "static let buildNumber = \"81\"",
+      "before": "static let buildNumber = \"83\"",
+      "after": "static let buildNumber = \"82\"",
       "expect": [],
       "expectBroken": []
     },
@@ -15984,8 +15984,8 @@
     },
     "mac.ios-plus": {
       "path": "Sources/VaporIOS/IOSTasksView.swift",
-      "before": "                            IOSIconButton(glyph: showsAttachments ? .close : .add,",
-      "after": "                            IOSIconButton(glyph: showsAttachments ? .close : .paperclip,",
+      "before": "IOSIconButton(glyph: showsAttachments ? .close : .add,",
+      "after": "IOSIconButton(glyph: showsAttachments ? .close : .paperclip,",
       "expect": [
         "ios.context"
       ],
@@ -15996,8 +15996,8 @@
     },
     "mac.ios-attach-name": {
       "path": "Sources/VaporIOS/IOSTasksView.swift",
-      "before": "                                          label: showsAttachments ? \"Close attachment options\" : \"Add attachment\") {",
-      "after": "                                          label: showsAttachments ? \"Close attachment options\" : \"Attach\") {",
+      "before": "label: showsAttachments ? \"Close attachment options\" : \"Add attachment\") {",
+      "after": "label: showsAttachments ? \"Close attachment options\" : \"Attach\") {",
       "expect": [
         "ios.context"
       ],
@@ -27510,6 +27510,117 @@
       "expectBroken": [
         "tools.cumulus.unclaimed"
       ]
+    },
+    "mac.ios-mission-target": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "repository": "mac",
+      "before": "!needsReview, !voiceBusy, !attachmentLoading, !showsAttachments,",
+      "after": "!voiceBusy, !attachmentLoading, !showsAttachments,",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-mission-prompt": {
+      "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+      "repository": "mac",
+      "before": "body.capture == nil, body.attachments.isEmpty,",
+      "after": "body.attachments.isEmpty,",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-mission-label": {
+      "path": "Sources/VaporUI/VaporSubmittedPrompt.swift",
+      "repository": "mac",
+      "before": "return Button(\"Draft Mission brief…\", action: action)",
+      "after": "return Button(\"Save\", action: action)",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": [
+        "ios.context"
+      ]
+    },
+    "mac.ios-mission-back": {
+      "path": "ios/UITests/PromptDraftRecoveryTests.swift",
+      "repository": "mac",
+      "before": "app.buttons[\"Back\"].tap()",
+      "after": "app.buttons[\"Save\"].tap()",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-unconfirmed": {
+      "path": "Sources/VaporIOS/IOSPoolStore.swift",
+      "repository": "mac",
+      "before": "unanswered.revision == currentDraft.revision",
+      "after": "true",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-check-sessions": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "repository": "mac",
+      "before": "Button(\"Check Sessions\") {",
+      "after": "Button(\"Send\") {",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "control.ios-model-picker": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "repository": "mac",
+      "before": "private var modelChooser: some View {",
+      "after": "private var chooseModel: some View {",
+      "expect": [],
+      "expectBroken": []
+    },
+    "ios.mission-review": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "Draft Mission brief…",
+      "after": "Save Mission",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "ios.repeat-risk": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "Another send can start a second session.",
+      "after": "The first session cannot start.",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "control.ios-share-heading": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "Send a file or phone context from an iPhone",
+      "after": "Send a file from a phone",
+      "expect": []
+    },
+    "mac.compare-installer": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "kind": "document",
+      "before": "`${REPOS.mac}/blob/v${MAC_VERSION}/scripts/install.sh`",
+      "after": "`${REPOS.mac}/blob/main/scripts/install.sh`",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "control.mac-compare-heading": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "kind": "document",
+      "before": "Try a second interruption at the subscription limit",
+      "after": "Try a second interruption at a usage limit",
+      "expect": []
     }
   }
 }
