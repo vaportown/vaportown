@@ -38,7 +38,7 @@ export const pins = {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
     commit: "c044c1fa0e38f311899bc5ad45948445d51298e5",
   },
-  mac: { tag: "v" + MAC_VERSION, commit: "7d4c86609787a7d39befd8aa6a4b2322c37a64d3" },
+  mac: { tag: "v" + MAC_VERSION, commit: "2f43f8737598d573186dd57badeec4c58061ebd5" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "2be0052c0468d973dd8dfcc5cd06281b62ef61f9",

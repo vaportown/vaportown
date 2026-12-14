@@ -5,7 +5,7 @@ import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, CLI_SETUP } from "./terminal-examples";
 import { MAC_GUIDES, REX_DOC, REMOTE_GUIDES, HOST_DOC } from "./host-docs";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { REX_GUIDE } from "./doc-nav";
 import { WORK } from "./work";
@@ -378,7 +378,7 @@ ${CLI_SETUP.import.code} &&
           "In Vapor for Mac 0.12.0 or later, open Sessions and choose Missions. Select your project’s Mission to see when it will return, edit its brief, grant fuel, or answer a Forum question. To reuse the answer in other sessions, select Keep as project decision before you choose Send answer.",
           "If you have access to the iOS test build, pair your iPhone with the host through Vapor Pro. In Sessions, choose Missions to read a pass or send a reply.",
         ],
-        markdown: "[Download Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest)",
+        markdown: `[Download Vapor for Mac (.dmg)](${MAC_DMG_URL})`,
         terminal: { title: "Review and pause an example Mission", commands: ["vapor mission show synth-guide", "vapor mission passes synth-guide", "vapor mission pause synth-guide"] },
       },
     ],

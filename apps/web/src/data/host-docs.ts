@@ -24,7 +24,9 @@ export const MAC_GUIDES: readonly DocPage[] = [
         heading: "Install and launch",
         paragraphs: [
           "On an Apple silicon Mac running macOS 14 or later, use the menu bar to check meters and open the session window to answer questions. To start a local session from the menu bar, install Rex on macOS 15 or later.",
-          "Sign in to Claude Code, Codex, or Antigravity on this Mac before running the setup commands. The installer puts Vapor.app in /Applications and the matching CLI and daemon in ~/.local/bin. On a new host, `--start-new-host` starts the service. If a package manager owns the service, use it for updates.",
+          "Sign in to Claude Code, Codex, or Antigravity on this Mac before running the setup commands. The installer puts `Vapor.app` in `/Applications`. The `--with-vapor` option adds the CLI and daemon to `~/.local/bin`. On a new host, `--start-new-host` starts the service.",
+          "If the CLI and daemon in `~/.local/bin` match a newer stable release, the installer keeps both.",
+          "If you see `versions differ` or `installation is incomplete`, host setup stops. Use the original installer or package manager to restore `vapor` and `vapord` from the same release.",
         ],
         terminal: {
           title: "Apple silicon, macOS 14+",

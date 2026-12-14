@@ -160,11 +160,88 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.27\"",
-      "after": "VAPOR_PINNED_RELEASE=\"v0.7.26\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.28\"",
+      "after": "VAPOR_PINNED_RELEASE=\"v0.7.27\"",
       "expect": [
         "mac.install"
       ]
+    },
+    "install.mac-keep-newer": {
+      "path": "scripts/install.sh",
+      "before": "if (a[i]+0 != t[i]+0) exit !(a[i]+0 > t[i]+0)",
+      "after": "if (a[i]+0 != t[i]+0) exit !(a[i]+0 < t[i]+0)",
+      "expect": [
+        "mac.install"
+      ],
+      "repository": "mac"
+    },
+    "install.mac-reject-mismatch": {
+      "path": "scripts/install.sh",
+      "before": "if [ \"${installed%%+*}\" != \"${version%%+*}\" ]; then",
+      "after": "if [ \"${installed%%+*}\" = \"${version%%+*}\" ]; then",
+      "expect": [
+        "mac.install"
+      ],
+      "repository": "mac"
+    },
+    "install.mac-keep-installed": {
+      "path": "scripts/install.sh",
+      "before": "if meets_host_target; then\n      echo \"Vapor $installed is installed.\"",
+      "after": "if ! meets_host_target; then\n      echo \"Vapor $installed is installed.\"",
+      "expect": [
+        "mac.install"
+      ],
+      "repository": "mac"
+    },
+    "install.mac-reject-missing": {
+      "path": "scripts/install.sh",
+      "before": "if [ ! -x \"$dir/$name\" ]; then",
+      "after": "if [ -x \"$dir/$name\" ]; then",
+      "expect": [
+        "mac.install"
+      ],
+      "repository": "mac"
+    },
+    "install.mac-usage-label": {
+      "path": "scripts/install.sh",
+      "before": "--start-new-host  Start the service only",
+      "after": "--start-new-host  Start the local service only",
+      "expect": [],
+      "repository": "mac"
+    },
+    "install.mac-start-new-host": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "On a new host, `--start-new-host` starts the service.",
+      "after": "`--start-new-host` always starts the service.",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "install.mac-newer-pair": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "the installer keeps both",
+      "after": "the installer replaces both",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "install.mac-repair-pair": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "restore `vapor` and `vapord` from the same release",
+      "after": "replace only the daemon",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "install.mac-launch-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "id: \"install-app\",\n        heading: \"Install and launch\",",
+      "after": "id: \"install-app\",\n        heading: \"Open the app\",",
+      "expect": []
     },
     "browser.archive-checksum": {
       "path": "apps/web/src/data/browser-archive.json",
@@ -318,8 +395,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.33\";",
-      "after": "export const MAC_VERSION = \"0.14.32\";",
+      "before": "export const MAC_VERSION = \"0.14.34\";",
+      "after": "export const MAC_VERSION = \"0.14.33\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -336,8 +413,8 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.27\";",
-      "after": "export const MAC_CLI_VERSION = \"0.7.26\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.28\";",
+      "after": "export const MAC_CLI_VERSION = \"0.7.27\";",
       "expect": [
         "mac.install"
       ]
@@ -13267,8 +13344,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.33\"",
-      "after": "public static let current = \"0.14.34\"",
+      "before": "public static let current = \"0.14.34\"",
+      "after": "public static let current = \"0.14.35\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -13283,8 +13360,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"76\"",
-      "after": "static let buildNumber = \"77\"",
+      "before": "static let buildNumber = \"77\"",
+      "after": "static let buildNumber = \"78\"",
       "expect": [],
       "expectBroken": []
     },
@@ -13499,8 +13576,8 @@
     "bind.marketing-markdown-mac-4": {
       "path": "apps/web/src/data/marketing-markdown.ts",
       "kind": "document",
-      "before": "s)`,\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          \"### ",
-      "after": "s)`,\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          \"### ",
+      "before": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          \"### ",
+      "after": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          \"### ",
       "expect": [
         "mac.install"
       ]
@@ -13615,11 +13692,79 @@
     "bind.downloadpage-mac": {
       "path": "apps/web/src/routes/DownloadPage.tsx",
       "kind": "document",
-      "before": "     cmd: MAC_HOST_SETUP,\n",
-      "after": "     cmd: INSTALL.mac,\n",
+      "before": "     code: MAC_HOST_SETUP,\n",
+      "after": "     code: INSTALL.mac,\n",
       "expect": [
         "mac.install"
       ]
+    },
+    "bind.mac-download-image": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "href={MAC_DMG_URL}",
+      "after": "href={RELEASES}",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "bind.mac-download-welcome": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "<p>{MAC_FIRST_RUN}</p>",
+      "after": "<p>Open the app.</p>",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "bind.mac-download-installer": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "note: DOWNLOAD.mac,",
+      "after": "note: DOWNLOAD.browser,",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "bind.mac-download-rex": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "{DOWNLOAD.macRex}",
+      "after": "{DOWNLOAD.doctor}",
+      "expect": [
+        "rex.placement"
+      ]
+    },
+    "bind.mac-download-image-markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "[Download Vapor for Mac (.dmg)](${MAC_DMG_URL})",
+      "after": "[Download Vapor for Mac (.dmg)](${REPOS.mac})",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "bind.mac-download-image-missions": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "[Download Vapor for Mac (.dmg)](${MAC_DMG_URL})",
+      "after": "[Download Vapor for Mac (.dmg)](${REPOS.mac})",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "bind.mac-download-releases-label": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "[Mac releases]",
+      "after": "[More releases]",
+      "expect": []
+    },
+    "bind.mac-download-title": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "title: \"Mac app and CLI\"",
+      "after": "title: \"Get Vapor for Mac\"",
+      "expect": []
     },
     "bind.downloadpage-host": {
       "path": "apps/web/src/routes/DownloadPage.tsx",
@@ -14903,8 +15048,8 @@
     },
     "guide.cargo-card": {
       "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "body: <>{CARGO_NOTE}</>",
-      "after": "body: <>Build a CLI</>",
+      "before": "body: <p>{CARGO_NOTE}</p>",
+      "after": "body: <p>Build a CLI</p>",
       "expect": [
         "cli.cargo"
       ],

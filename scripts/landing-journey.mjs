@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { CLI_VERSION, INSTALL, MAC_VERSION } from "../apps/web/src/data/product.ts";
+import { CLI_VERSION, INSTALL, MAC_DMG_URL, MAC_HOST_SETUP, MAC_VERSION } from "../apps/web/src/data/product.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
@@ -700,6 +700,11 @@ try {
     if (path === "/") await macSessionControls(page, "#menu");
     if (path === "/app") await macSessionControls(page, "#tour");
     if (path === "/download") {
+      const mac = page.locator("article#mac");
+      const diskImage = mac.getByRole("link", { name: "Download Vapor for Mac (.dmg)", exact: true });
+      assert.equal(await diskImage.getAttribute("href"), MAC_DMG_URL);
+      assert.match(await mac.innerText(), /choose Install in Terminal if the service is missing/);
+      assert.equal(await mac.locator("pre").textContent(), MAC_HOST_SETUP);
       const choices = page.getByRole("navigation", { name: "Choose a platform or download" });
       for (const [name, id] of [
         ["Mac app", "mac"], ["Linux or Mac CLI", "cli"], ["Windows", "windows"],

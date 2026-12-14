@@ -1625,8 +1625,8 @@
       ]
     },
     "mac.install": {
-      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. The Mac installer uses its pinned CLI version by default with --with-vapor. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses. The menu checklist offers harness discovery after the service and Rex are ready. The welcome window can offer discovery earlier.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex.",
+      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. On a new host, --with-vapor selects the pinned CLI and daemon by default. The script keeps a matching pair at the same or a newer stable version. A partial or mismatched pair stops host setup. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses. The menu checklist offers harness discovery after the service and Rex are ready. The welcome window can offer discovery earlier.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. Replay the command with a matching pair at that release and above it, a mismatch, and a missing daemon. Check which runs start the service. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex.",
       "sources": [
         {
           "repository": "mac",
@@ -1661,7 +1661,23 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.27\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.28\""
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "range": {
+            "start": "host_version_pair() {",
+            "end": "require_empty_installation() {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "range": {
+            "start": "if [ -e \"$dir/vapor\" ] || [ -L \"$dir/vapor\" ] || [ -e \"$dir/vapord\" ] || [ -L \"$dir/vapord\" ]; then",
+            "end": "if \"$dir/vapor\" update --help >/dev/null 2>&1; then"
+          }
         },
         {
           "repository": "mac",
@@ -1703,11 +1719,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.27\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.28\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.33\";"
+          "line": "export const MAC_VERSION = \"0.14.34\";"
         },
         {
           "repository": "mac",
@@ -1730,7 +1746,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "public static let pinnedRelease = \"v0.7.27\""
+          "line": "public static let pinnedRelease = \"v0.7.28\""
         },
         {
           "repository": "mac",
@@ -1792,7 +1808,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.33\""
+          "line": "public static let current = \"0.14.34\""
         },
         {
           "repository": "mac",
@@ -1892,7 +1908,6 @@
         "choose Install in Terminal",
         "choose Find on this Mac",
         "Find on this Mac or Add harness to finish",
-        "cmd: MAC_HOST_SETUP",
         "code: MAC_HOST_SETUP",
         "${MAC_HOST_SETUP}",
         "  MAC_HOST_SETUP,",
@@ -1904,7 +1919,14 @@
         "For the menu bar app, sign in to Claude Code",
         "Vapor for Mac requires Apple silicon and macOS",
         "Once the service and Rex are ready",
-        "On macOS 14, use the import"
+        "On macOS 14, use the import",
+        "If the CLI and daemon in",
+        "installation is incomplete",
+        "Download Vapor for Mac (.dmg)",
+        "<p>{MAC_FIRST_RUN}</p>",
+        "  MAC_FIRST_RUN,",
+        "note: DOWNLOAD.mac,",
+        "  DOWNLOAD.mac,"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -4802,7 +4824,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.33\";"
+          "line": "export const MAC_VERSION = \"0.14.34\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -4839,7 +4861,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.33\""
+          "line": "public static let current = \"0.14.34\""
         }
       ],
       "mentions": [
@@ -4854,7 +4876,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.33 includes Browser 0.9.2",
+        "0.14.34 includes Browser 0.9.2",
         "the Vapor Browser included with the Mac app"
       ],
       "maxAgeDays": 180,
@@ -6080,12 +6102,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.33\";"
+          "line": "export const MAC_VERSION = \"0.14.34\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.33\""
+          "line": "public static let current = \"0.14.34\""
         },
         {
           "repository": "mac",
@@ -8375,7 +8397,9 @@
         "local Rex dispatch requires macOS 15",
         "For Missions and managed panes, install",
         "each tab has room for four panes",
-        "choose Install Rex in the menu bar checklist"
+        "choose Install Rex in the menu bar checklist",
+        "{DOWNLOAD.macRex}",
+        "  DOWNLOAD.macRex,"
       ],
       "terms": [
         "four panes",
@@ -15354,7 +15378,7 @@
           "repository": "mac",
           "path": "Resources/Builtins/app-core-release.json",
           "pointer": "/source_commit",
-          "equals": "9cbb13009e993aa45f2cbc340020394d8640a28d"
+          "equals": "b9fcb289b1589a8cd6c7c2f10460ed674aa14285"
         },
         {
           "repository": "vapor",
@@ -15422,7 +15446,7 @@
           "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
           "range": {
             "start": "if !layout.pinned.isEmpty {",
-            "end": "recentSection(layout.recent, density: density, columns: columns, width: width)"
+            "end": "recentSection(layout.recent)"
           }
         },
         {

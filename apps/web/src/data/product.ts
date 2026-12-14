@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.33";
+export const MAC_VERSION = "0.14.34";
 
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
@@ -89,7 +89,7 @@ export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.28";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
-export const MAC_CLI_VERSION = "0.7.27";
+export const MAC_CLI_VERSION = "0.7.28";
 export const MAC_BROWSER_VERSION = "0.9.2";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const CUMULUS_VERSION = "0.10.1";
@@ -140,7 +140,9 @@ export const DOWNLOAD = {
   // claim[mac.browser]
   browser: "Vapor for Mac includes Vapor Browser. Use these commands to install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later.",
   // claim[mac.install]
-  mac: "On a new host, this command installs the app, the CLI, and the local service. Opening a pane from the menu bar also requires Rex on macOS 15 or later.",
+  mac: "On a new host, this command installs the app and CLI, starts the local service, and imports your sign-ins.",
+  // claim[rex.placement]
+  macRex: "Opening a pane from the menu bar also requires Rex on macOS 15 or later.",
 } as const;
 
 // claim[trail.commands]
