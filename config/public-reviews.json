@@ -1023,7 +1023,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The built index, full text, sitemap, and directory link to the vapor-spec guide. GET served the generated indexes and HEAD returned no body. The mirror retained canonical links and the preview changed the origin. With no asset binding the short index initially linked to GitHub. The corrected fallback links to vapor-spec.md. The full index returned 503 without assets.",
-    "fingerprint": "d046ca9ed217f03ec155cc26a17a26477ff6128eee5fb9b05a297202edf450b5"
+    "fingerprint": "e27499ce966d06d6b883fb8f2c08bd37bdc557c3e17362187eb2acf13cae73a5"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1052,8 +1052,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All 11 website event rows and 22 common fields on the privacy page matched the proxy rules. Browser and Mac retries reported target and language without clipboard text. Denied copies sent no event. Client and proxy kept a missing docs slug, grouped unknown paths under /other, and replaced a score with /music/score. The proxy kept a sample campaign name and script coordinates but dropped the query and fragment. Both guides list the optional SDK fields.",
-    "fingerprint": "760b347f378789232a86c0419478b3452fa84f1156316c44935a85c1061bfc93"
+    "evidence": "The 11 website events and 22 common fields match the proxy. Mac and Browser setup retries sent the target and language without clipboard text. Failed copies sent no event. On nine synthetic page views, both filters kept /news, valid slug shapes, and a missing docs slug. They removed queries and fragments, replaced a score with /music/score, and grouped nested or invalid paths under /other. Campaign labels passed separately. Script errors kept asset coordinates. The guides list the optional SDK fields.",
+    "fingerprint": "ae200264f34aeaaca5b6d8b2756cd4959f7c45cff637f12b9270e85b4afdcd28"
   },
   "site.usage-fields": {
     "assessment": "supported",

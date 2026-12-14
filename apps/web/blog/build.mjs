@@ -902,6 +902,7 @@ export async function prepareBlog() {
     DOC_PAGES,
     FORUM_THREADS,
     MODEL_PAGES,
+    NEWS_NAV_ITEMS,
     VLINT_DOC_PAGES,
     SITE_META,
     TEMPLATE_PAGES,
@@ -922,6 +923,8 @@ export async function prepareBlog() {
     modelsSitemapPaths,
     musicLlmsSection,
     musicSitemapPaths,
+    newsLlmsSection,
+    newsSitemapPaths,
     vlintLlmsSection,
     vlintSitemapPaths,
     portableMarkdown,
@@ -1171,6 +1174,7 @@ export async function prepareBlog() {
       "/buildlog.md",
       "/vision",
       "/vision.md",
+      ...newsSitemapPaths(),
       "/blog.md",
       ...blogSitemapPaths(),
       "/docs",
@@ -1212,6 +1216,8 @@ export async function prepareBlog() {
     "",
     blogLlmsSection(SITE_META.url).trimEnd(),
     "",
+    newsLlmsSection(NEWS_NAV_ITEMS, SITE_META.url).trimEnd(),
+    "",
     musicLlmsSection(SITE_META.url).trimEnd(),
     "",
   ].join("\n");
@@ -1230,6 +1236,15 @@ export async function prepareBlog() {
     ...(existsSync(path.join(publicDir, "vision.md"))
       ? [(await readFile(path.join(publicDir, "vision.md"), "utf8")).trim()]
       : []),
+    ...(existsSync(path.join(publicDir, "news.md"))
+      ? [(await readFile(path.join(publicDir, "news.md"), "utf8")).trim()]
+      : []),
+    ...(await Promise.all(
+      NEWS_NAV_ITEMS.map(async (n) => {
+        const p = path.join(publicDir, "news", `${n.slug}.md`);
+        return existsSync(p) ? (await readFile(p, "utf8")).trim() : "";
+      }),
+    )).filter(Boolean),
     vocabIndexMd.trim(),
     vocabSkillMd.trim(),
     ...vlintDocMarkdownList.map((r) => r.md.trim()),
@@ -1271,6 +1286,7 @@ export function emitStaticBlogHtmlPlugin() {
         DOC_PAGES,
         FORUM_THREADS,
         MODEL_PAGES,
+        NEWS_NAV_ITEMS,
         VLINT_DOC_PAGES,
         ROUTE_PAGE_META,
         TEMPLATE_PAGES,
@@ -1336,7 +1352,7 @@ export function emitStaticBlogHtmlPlugin() {
           description: entry.description,
           canonicalUrl,
           markdownHref: entry.markdownHref,
-          ogType: entry.path === "/buildlog" || entry.path === "/vision" ? "article" : "website",
+          ogType: entry.path === "/buildlog" || entry.path === "/vision" || entry.path === "/news" ? "article" : "website",
           imageUrl,
           videoUrl: entry.path.startsWith("/vocab") ? undefined : videoUrl,
           imageAlt: entry.ogAlt,
@@ -1413,6 +1429,67 @@ export function emitStaticBlogHtmlPlugin() {
           imageAlt: `${post.title} (${post.category} essay on Vapor)`,
           noindex: !post.indexable,
           jsonLd: post.indexable ? buildBlogPostJsonLd(post, postImg) : null,
+        });
+      }
+
+      // 3b. Primary-source technical news briefs (/news/<slug>)
+      for (const item of NEWS_NAV_ITEMS) {
+        const newsUrl = `${CANONICAL_ORIGIN}/news/${item.slug}`;
+        const newsImg = `${CANONICAL_ORIGIN}/og/vapor-blog.png`;
+        await writeRouteHtml(`/news/${item.slug}`, {
+          title: `${item.title} · Vapor`,
+          description: item.seoDescription,
+          canonicalUrl: newsUrl,
+          markdownHref: `/news/${item.slug}.md`,
+          ogType: "article",
+          publishedAt: item.publishedAt,
+          imageUrl: newsImg,
+          videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(item.title)}`,
+          imageAlt: `${item.title} (primary-source technical brief on Vapor)`,
+          noindex: false,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@graph": [
+              buildOrgPublisher(),
+              buildBreadcrumbs([
+                { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+                { name: "News", url: `${CANONICAL_ORIGIN}/news` },
+                { name: item.title, url: newsUrl },
+              ]),
+              {
+                "@type": "NewsArticle",
+                "@id": `${newsUrl}#article`,
+                headline: item.title.replace(/`([^`]+)`/g, "$1"),
+                description: item.seoDescription.replace(/`([^`]+)`/g, "$1"),
+                articleSection: item.pillar,
+                datePublished: `${item.publishedAt}T12:00:00Z`,
+                dateModified: `${item.updatedAt}T12:00:00Z`,
+                citation: item.citationUrls,
+                url: newsUrl,
+                image: newsImg,
+                author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+                mainEntityOfPage: newsUrl,
+                isAccessibleForFree: true,
+                inLanguage: "en-US",
+              },
+              ...(item.faqs.length > 0
+                ? [
+                    {
+                      "@type": "FAQPage",
+                      mainEntity: item.faqs.map((f) => ({
+                        "@type": "Question",
+                        name: f.question.replace(/`([^`]+)`/g, "$1"),
+                        acceptedAnswer: {
+                          "@type": "Answer",
+                          text: f.answer.replace(/`([^`]+)`/g, "$1"),
+                        },
+                      })),
+                    },
+                  ]
+                : []),
+            ],
+          },
         });
       }
 

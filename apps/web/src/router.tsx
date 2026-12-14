@@ -27,6 +27,14 @@ const VisionPage = lazyWithRetry(
   () => import("./routes/VisionPage").then((m) => ({ default: m.VisionPage })),
   "VisionPage",
 );
+const NewsIndexPage = lazyWithRetry(
+  () => import("./routes/NewsPage").then((m) => ({ default: m.NewsIndexPage })),
+  "NewsIndexPage",
+);
+const NewsTopicPage = lazyWithRetry(
+  () => import("./routes/NewsPage").then((m) => ({ default: m.NewsTopicPage })),
+  "NewsTopicPage",
+);
 const BlogIndexPage = lazyWithRetry(
   () => import("./data/blog").then((m) => ({ default: m.BlogIndexRoutePage })),
   "BlogIndexPage",
@@ -394,6 +402,18 @@ const blogSlugRoute = createRoute({
   },
 });
 
+const newsIndexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/news",
+  component: NewsIndexPage,
+});
+
+const newsSlugRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/news/$slug",
+  component: NewsTopicPage,
+});
+
 const authRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/auth",
@@ -614,6 +634,8 @@ const routeTree = rootRoute.addChildren([
   docsSlugRoute,
   blogIndexRoute,
   blogSlugRoute,
+  newsIndexRoute,
+  newsSlugRoute,
   buildlogRoute,
   updatesRoute,
   visionRoute,

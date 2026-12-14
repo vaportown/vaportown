@@ -186,6 +186,16 @@ export default defineConfig({
       url: "/blog/visual-linting-without-screenshots",
       expect: (page) => assertSyntaxHighlighting(page, "blog-post"),
     },
+    news: {
+      url: "/news",
+      ready: ".vb-index-list .vb-index-card",
+      expect: (page) => assertNoOverflow(page, "news"),
+    },
+    "news-brief": {
+      url: "/news/gpt-6-3-astra-launch",
+      ready: ".vn-table",
+      expect: (page) => assertNoOverflow(page, "news-brief"),
+    },
     "blog-worktree-rust": {
       url: "/blog/claude-code-worktree-rust-disk-space",
       expect: (page) => assertSyntaxHighlighting(page, "blog-worktree-rust"),

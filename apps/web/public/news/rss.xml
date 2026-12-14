@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Vapor News · Vapor</title>
+    <link>https://vapor.town/news</link>
+    <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Primary-source technical briefs across coding agents, harnesses, local models, generative media, and systems engineering.</description>
+    <language>en-us</language>
+    <lastBuildDate>Mon, 14 Dec 2026 13:10:00 GMT</lastBuildDate>
+    <item>
+      <title>Cross-paper image audit flags 17 top Alzheimer&apos;s groups</title>
+      <link>https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</link>
+      <guid isPermaLink="true">https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>serendipity</category>
+      <description>On December 10, 2026, Casey Handmer published an automated image audit of Alzheimer&apos;s papers that flagged recycled figures in 17 of the top 200 most-cited research groups. Using bulk open-access figures from PubMed Central, the tool matched pixel data across separate papers for under $100 in tokens and a few days on one desktop GPU.</description>
+    </item>
+    <item>
+      <title>Deterministic BitTorrent infohashes for open-weight models</title>
+      <link>https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</link>
+      <guid isPermaLink="true">https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>local-and-edge-models</category>
+      <description>The pirateface_cli Packing Standard defines a deterministic hybrid BitTorrent format for open-weight model folders. Independent tools generate identical info dictionaries with matching v1 SHA-1 and v2 SHA-256 infohashes. It fixes six sorted info keys, componentwise UTF-8 path order, BEP 47 padding, 16 KiB BEP 52 merkle blocks, and piece lengths from 256 KiB to 256 MiB.</description>
+    </item>
+    <item>
+      <title>OpenAI GPT-6.3 Astra update and GPT-6 Astra 3D benchmarks</title>
+      <link>https://vapor.town/news/gpt-6-3-astra-launch</link>
+      <guid isPermaLink="true">https://vapor.town/news/gpt-6-3-astra-launch</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>generative-media-3d</category>
+      <description>OpenAI posted the GPT-6.3 Astra update on December 11, 2026 on its GPT-6 Astra announcement page. The model operates desktop apps, browsers, and 3D tools through computer use and an updated Codex harness. OpenAI reports 72.6% on OSWorld 2.0 at roughly 40 minutes per task and 1.9x faster Mind2Web completion for GPT-6 Astra, without separate 6.3 scores.</description>
+    </item>
+    <item>
+      <title>Gravity Linux alpha brings Vulkan 1.4 to M4 Macs and MacBook Neo</title>
+      <link>https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4</link>
+      <guid isPermaLink="true">https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>systems-and-verification</category>
+      <description>On December 13, 2026, Gravity Linux released its Alpha for M4 Macs and MacBook Neo with Vulkan 1.4 and D3D12. A rewritten GPU kernel driver more than doubles original driver performance. Windows games run via Wine, DXVK, vkd3d-proton, FEX, and P3S, reaching 40 to 45 fps in Elden Ring at 1080p on an M4 Mac mini.</description>
+    </item>
+  </channel>
+</rss>

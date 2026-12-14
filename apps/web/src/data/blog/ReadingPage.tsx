@@ -54,7 +54,7 @@ function downloadArticle(path: string, markdown: string) {
       ].join("\n");
       return { title: header[1], description: VOCAB_SKILL_LEAD, body };
     }
-  } else if (["/app", "/studio", "/directory", "/vision"].includes(path)) {
+  } else if (["/app", "/studio", "/directory", "/vision", "/news"].includes(path) || path.startsWith("/news/")) {
     body = afterHeader(body, "\n---\n");
     if (path === "/vision") {
       const headings = new Map([["Part IV. How to maintain two different histories", "substrate"]]);

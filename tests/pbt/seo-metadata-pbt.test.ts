@@ -16,6 +16,7 @@ import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups.ts";
 import { FORUM_THREADS } from "../../apps/web/src/data/forum-threads.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
 import { MODEL_NAV_ITEMS } from "../../apps/web/src/data/model-nav.ts";
+import { NEWS_NAV_ITEMS } from "../../apps/web/src/data/news-nav.ts";
 import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../../apps/web/src/data/template-nav.ts";
@@ -241,6 +242,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/buildlog",
       "/vision",
       "/blog",
+      "/news",
       "/tools",
       "/models",
       "/templates",
@@ -257,6 +259,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/docs/quota-errors-and-limit-troubleshooting",
       "/docs/llms-txt-guide",
       ...BLOG_NAV_ITEMS.map((p) => `/blog/${p.slug}`),
+      ...NEWS_NAV_ITEMS.map((n) => `/news/${n.slug}`),
       ...VLINT_NAV_ITEMS.map((d) => d.path),
       ...TOOL_NAV_ITEMS.map((t) => t.path),
       ...COMPARE_NAV_ITEMS.map((c) => c.path),
@@ -317,6 +320,11 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         assert.ok(rawLd.includes('"SoftwareSourceCode"'), `Expected SoftwareSourceCode schema on ${route}`);
         assert.ok(rawLd.includes('"FAQPage"'), `Expected FAQPage schema on ${route}`);
       }
+      if (route.startsWith("/news/")) {
+        const rawLd = JSON.stringify(parsed);
+        assert.ok(rawLd.includes('"NewsArticle"'), `Expected NewsArticle schema on ${route}`);
+        assert.ok(rawLd.includes('"FAQPage"'), `Expected FAQPage schema on ${route}`);
+      }
     }
 
     for (const privateRoute of [
@@ -339,6 +347,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     assert.ok(wranglerRaw.includes('"/vlint/*"'), "wrangler.jsonc run_worker_first must include /vlint/*");
     assert.ok(wranglerRaw.includes('"/vocab"'), "wrangler.jsonc run_worker_first must include /vocab");
     assert.ok(wranglerRaw.includes('"/vocab/*"'), "wrangler.jsonc run_worker_first must include /vocab/*");
+    assert.ok(wranglerRaw.includes('"/news"'), "wrangler.jsonc run_worker_first must include /news");
+    assert.ok(wranglerRaw.includes('"/news/*"'), "wrangler.jsonc run_worker_first must include /news/*");
   });
 
   it("honors the most specific HTML weight on GET and HEAD, including zero", async () => {
@@ -438,6 +448,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/templates/typescript-nextjs-and-react",
           "/directory",
           "/vision",
+          "/news",
         ),
         fc.integer({ min: 0, max: 10 }),
         fc.integer({ min: 0, max: 10 }),

@@ -64,6 +64,8 @@
       "/docs/*",
       "/blog",
       "/blog/*",
+      "/news",
+      "/news/*",
       "/auth",
       "/auth/*",
       "/account",

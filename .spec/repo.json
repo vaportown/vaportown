@@ -86,6 +86,12 @@
     {"name": "account", "path": ".github/workflows/deploy.yml", "reason": "the Cloudflare account, a sense the glossary keeps"},
     {"name": "account", "path": ".github/workflows/search-registration.yml", "reason": "the Google Cloud service account and project, a sense the glossary keeps"},
     {"name": "account", "path": ".github/workflows/search-lift.yml", "reason": "the Google Cloud service account and project, a sense the glossary keeps"},
-    {"name": "task", "path": "apps/web/music/**", "reason": "the music box's own title-naming job, unrelated to sessions"}
+    {"name": "task", "path": "apps/web/music/**", "reason": "the music box's own title-naming job, unrelated to sessions"},
+    {"name": "task", "path": "news/topics.json", "reason": "external benchmark and research briefs report third-party evaluation tasks (such as OSWorld and Mind2Web tasks), unrelated to Vapor sessions"},
+    {"name": "task", "path": "apps/web/src/data/news.generated.json", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
+    {"name": "task", "path": "apps/web/src/data/news-nav.ts", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
+    {"name": "task", "path": "apps/web/public/news.json", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
+    {"name": "task", "path": "apps/web/public/news.md", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"},
+    {"name": "task", "path": "apps/web/public/news/**", "reason": "compiled from news/topics.json; reports third-party benchmark evaluation tasks, unrelated to Vapor sessions"}
   ]
 }

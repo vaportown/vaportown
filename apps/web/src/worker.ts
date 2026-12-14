@@ -217,6 +217,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/buildlog",
   "/vision",
   "/blog",
+  "/news",
 ]);
 const ROOT_MD_FILES = new Set([
   ...SYSTEM_PATHS.map((path) => path + ".md"),
@@ -240,6 +241,7 @@ const ROOT_MD_FILES = new Set([
   "/privacy.md",
   "/download.md",
   "/blog.md",
+  "/news.md",
   "/buildlog.md",
   "/vision.md",
 ]);
@@ -280,7 +282,8 @@ async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<stri
 
   if (!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.(?:md|txt|xml))?\/?$/.test(lowercase)) return null;
   const clean = lowercase.replace(/\/$/, "");
-  if (SPA_SHELL_PATHS.has(clean) || PRERENDERED_NOINDEX_ROUTES.has(clean) || resolveMarkdownTwin(clean) ||
+  if (SPA_SHELL_PATHS.has(clean) || PRERENDERED_NOINDEX_ROUTES.has(clean) ||
+    (!clean.startsWith("/news/") && resolveMarkdownTwin(clean)) ||
     /^\/systems(?:\/|\.md$|$)/.test(clean) || ["/robots.txt", "/vlint/llms.txt"].includes(clean)) {
     return lowercase;
   }
@@ -378,6 +381,9 @@ function resolveMarkdownTwin(pathname: string): string | null {
   if (clean === "/vocab") return "/vocab.md";
   if (clean === "/vocab/skill") return "/vocab/skill.md";
   if (/^\/vocab(?:\/(?:compare|defects))?\/[a-z0-9-]+$/.test(clean)) {
+    return `${clean}.md`;
+  }
+  if (/^\/news\/[a-z0-9-]+$/.test(clean)) {
     return `${clean}.md`;
   }
   return null;
@@ -984,6 +990,9 @@ export default {
             "/buildlog.md",
             "/vision",
             "/vision.md",
+            "/news",
+            "/news.md",
+            "/news/rss.xml",
             "/blog.md",
             ...blogSitemapPaths(),
             "/docs",
@@ -1040,16 +1049,14 @@ export default {
     };
 
     if (
-      (pathname === "/blog/rss.xml" ||
-        pathname === "/blog/feed.xml" ||
-        pathname === "/blog/atom.xml") &&
+      /^\/(?:blog|news)\/(?:rss|feed|atom)\.xml$/.test(pathname) &&
       (method === "GET" || method === "HEAD")
     ) {
-      if (!env.ASSETS) return new Response("Blog assets unavailable\n", { status: 503 });
+      if (!env.ASSETS) return new Response("Feed assets unavailable\n", { status: 503 });
       const assetRes = await env.ASSETS.fetch(new URL(pathname, url.origin));
       if (!assetRes.ok) return new Response("Not Found\n", { status: 404 });
       const contentType =
-        pathname === "/blog/atom.xml"
+        pathname.endsWith("/atom.xml")
           ? "application/atom+xml; charset=utf-8"
           : "application/rss+xml; charset=utf-8";
       const feedHeaders = new Headers({
@@ -1116,7 +1123,8 @@ export default {
       } else if (
         !validMd &&
         (pathname === "/vocab.md" ||
-          /^\/vocab(?:\/(?:compare|defects))?\/[a-z0-9-]+\.md$/.test(pathname))
+          /^\/vocab(?:\/(?:compare|defects))?\/[a-z0-9-]+\.md$/.test(pathname) ||
+          /^\/news\/[a-z0-9-]+\.md$/.test(pathname))
       ) {
         validMd = true;
       }

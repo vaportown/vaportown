@@ -239,6 +239,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Ways to try a handoff, trace a test, or change a synthesizer in the Vapor engineering blog.",
     markdownHref: "/blog.md",
   },
+  "/news": {
+    path: "/news",
+    title: "Technical news & primary-source briefs · Vapor",
+    description:
+      "Read primary-source technical briefs corroborated across TBPN, Hacker News, and builder X feeds, with denominated benchmarks, limits, and Markdown twins.",
+    ogImage: "/og/vapor-blog.png",
+    ogAlt: "Primary-source technical briefs corroborated across TBPN, Hacker News, and builder X feeds.",
+    markdownHref: "/news.md",
+  },
   "/auth": {
     path: "/auth",
     title: "Sign in · Vapor",
