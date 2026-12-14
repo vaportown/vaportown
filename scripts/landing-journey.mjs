@@ -571,8 +571,26 @@ try {
     await result.getByText(/README.md:2/).waitFor();
     await fits(page);
     await checkpoint(page, `cumulus-${width}.png`);
+    const field = page.locator("#preview-field");
+    await result.getByRole("link", { name: "Try the field edit" }).click();
+    await field.getByRole("heading", { name: "Change one JSON field" }).waitFor();
+    const copyProbe = async (frame, expected) => {
+      assert.equal((await frame.locator("pre").textContent()).trim(), expected);
+      await frame.getByRole("button", { name: "Copy", exact: true }).click();
+      await frame.getByRole("button", { name: "Copied", exact: true }).waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
+    };
+    await copyProbe(field.locator("figure").first(), `cumulus probe platforms.json --pointer /os --value '["macOS"]'`);
+    assert.match(await field.innerText(), /source\s+cli\.platforms/);
+    await field.locator("summary").click();
+    await field.locator("details pre").waitFor();
+    await copyProbe(field.locator("details figure"), `cumulus probe platforms.json --pointer /color --value '"sand"'`);
+    await fits(page);
+    await field.scrollIntoViewIfNeeded();
+    await checkpoint(page, `field-${width}.png`);
     await page.getByRole("button", { name: "Edit color" }).click();
     await result.getByText("/os", { exact: true }).waitFor();
+    assert.equal(await result.getByRole("link", { name: "Compare the two fields" }).getAttribute("href"), "#preview-field");
     await fits(page);
     const restrict = page.getByRole("button", { name: "Limit the download" });
     await restrict.click();

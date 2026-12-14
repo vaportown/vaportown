@@ -11,7 +11,7 @@ import { parse } from "parse5";
 import { markdownText } from "./content-inline.mjs";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
-import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, verifyWorkstationBlock, workstationScript } from "./content-examples.mjs";
+import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyMissionInstall, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, verifyInstallBlock, workstationScript } from "./content-examples.mjs";
 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.
@@ -74,7 +74,7 @@ export function extractHtml(html, onMarkdown, workstation) {
     }
     for (const child of node.childNodes ?? []) visit(child, target);
     if (node.tagName === "pre" && workstation) {
-      verifyWorkstationBlock(node, workstation);
+      verifyInstallBlock(node, workstation, "tools.workstation");
       matchedScripts++;
       target.push(...workstation.split("\n"));
       parts = [];
@@ -433,6 +433,9 @@ export async function review(binary, repos) {
   const crawler = join(build, "tools/llms-txt-and-ai-crawler-validator");
   verifyCrawlerExample(readFileSync(join(crawler, "index.html"), "utf8"), readFileSync(crawler + ".md", "utf8"));
   verifyMacBundlePin(root, repos.mac);
+  for (const doc of ["docs/missions.md", "docs/missions/index.html", "llms-full.txt"]) {
+    verifyMissionInstall(doc, readFileSync(join(build, doc), "utf8"));
+  }
   verifyExamples(build, repos.cumulus, binary);
   verifyMusicExamples(build, repos.music);
   verifyTrailExamples(build, repos.trail);
@@ -541,7 +544,8 @@ Use --pinned to fetch the exact source revisions. Otherwise use sibling checkout
 The references command reads citations offline and ignores review decisions.
 For this command, --pinned checks only the installed Cumulus version.
 Use --in NAME for a repository. Add --registry-only to plan before a build.
-Use probe to preview one literal edit. Add --in NAME for another repository.
+Use probe to preview one edit. Add --in NAME for another repository.
+With --stdin, send before and after strings or a JSON pointer and value.
 An unmatched citation or a probe with no affected claims exits 1. Errors exit 2.
 Queries read the source files by default. --published reads the last verified index.
 --candidate reads the latest build without replacing the index. Published reviews
@@ -549,6 +553,7 @@ use the candidate for prepare, record, and record-batch.
 
 npm run content:review -- --pinned test
 npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json
+npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json
 npm run content:review -- references https://vapor.town/api/billing/plans --summary
 npm run content:review -- references --in vapor --registry-only
 npm run --silent content:review -- --published references --graph --json

@@ -71,10 +71,22 @@ function ChangeExample() {
         <samp>{change.diff}</samp>
         <div className="dev-result">
           {change === demoChanges[0] ? (
-            <><strong>Two passages need review</strong><samp>{DEMO_OUTPUT}</samp></>
+            <>
+              {/* watch[tools.cumulus.field] */}
+              <strong>Two passages need review</strong>
+              <samp>{DEMO_OUTPUT}</samp>
+              {/* watch[tools.cumulus.field] */}
+              <a className="sl-link" href="#preview-field">Try the field edit</a>
+            </>
           ) : change === demoChanges[1] ? (
-            <><strong>No passages need review</strong>
-              <p>The claim watches <code>/os</code>. Changing the color leaves the list of operating systems intact.</p></>
+            <>
+              {/* watch[tools.cumulus.field] */}
+              <strong>No passages need review</strong>
+              {/* watch[tools.cumulus.field] */}
+              <p>The claim watches <code>/os</code>. Changing the color leaves the list of operating systems intact.</p>
+              {/* watch[tools.cumulus.field] */}
+              <a className="sl-link" href="#preview-field">Compare the two fields</a>
+            </>
           ) : change.button === "Limit the download" ? (
             <>
               <strong>A new restriction needs review</strong>

@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The versioned standalone command selects v0.7.31 in the installer URL and VAPOR_VERSION. In the shell fixture a failed transfer stopped execution. The packaged Mission replay passed. At 8e7bd441 settlement uses actual fuel. A pass can finish below zero, then wait for enough fuel for the next estimate.",
-    "fingerprint": "cf9e95d1a4455c559557d941a78470b4f5466f0b1cd7434cd8fb08224f269272"
+    "evidence": "Compared the standalone 0.7.31 command with the source release and the prior packaged Mission replay. HTML, Markdown, and llms-full.txt select v0.7.31 for both the script and the requested release. A different URL reopened all three. The checker rejected a hidden digit and a break in the version. An empty or interrupted request never reached the interpreter in the local fixture. The saved Mission and fuel examples retain their release checks.",
+    "fingerprint": "36008bac8dedb53b8b4b5122dc349fb94e074ef752572c50f0993f3f458e8271"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -601,45 +601,51 @@
   },
   "music.audio": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 2.9.1 engine rendered the published score to 529,200 frames on each channel at 44,100 Hz with signal after eight seconds. In the release player with a synthetic clock the ordinary slice and its successor moved by 0, 25, and 50 ms. With an explicit start the same fixtures moved by 0, 0, and 50 ms.",
-    "fingerprint": "5ddf94fe9bcead773c7ef50220f2506abc1a72c86649f0f03c551ec9af5c2f0e"
+    "date": "2026-12-14",
+    "evidence": "Rendered the published score on the named 2.9.0 tag a945c2c and the installed 2.10.1 engine. Both produced 529,200 frames per channel at 44,100 Hz with signal after bar four. The synthetic clock tests exercised each table row. At 9.999 ms the ordinary slice moved, at 10 and 10.001 it held, and the explicit two-deck start held at 5 ms.",
+    "fingerprint": "db790c03d907d0eb53edb719a79b52b506f17a112f8ec3de067b827f1e4e09d4"
   },
   "music.buses": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Music 2.9.1 maps the five printed echo divisions to 1, 0.5, 0.75, 1/3, and 0.25 beats. Compared the pump and recovery bounds and the 8 ms delay with the mixer. Rendered pump 55 and recover 130 on both channels. The kick passed at onset, lowered the mix at 40 ms, and left it within 2% of the control at 150 ms. A hi-hat alone left both channels unchanged. Freezing the mixer clock failed the kick check.",
-    "fingerprint": "84086e55042cfc9d258fb90410a21c2a52ee66db3a5bd9445955501556b1317e"
+    "evidence": "Parsed the printed bus settings and echo divisions with 2.10.1. In both channels of a 16 kHz render, the kick changed the signal 128 samples after onset and limiter delay. The ratio was about 0.578 at 40 ms and 1.001 at 130 ms. A hi-hat control stayed equal. Compared settings at and around pump 0 and 100 and recovery 45 and 1,600.",
+    "fingerprint": "7bab348bc174e39e39f90c54a15691c92094c76b9139f9deea900a29d2b384fb"
   },
   "music.cli": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Matched the 2.9.1 skill, CLI, parser, performer, mixer, effects, and settings files to the installed package. Both skill downloads matched. The example passed check and stdin inspection. The club and lofi runs produced score links with the expected submission IDs and returned the same URLs on retry. The comparison caught individual changes in all seven files and each download.",
-    "fingerprint": "59939b4c43c7b0961ceffb5469e930f5f3c4dc9be7ad797b46326f3e8c792dfb"
+    "evidence": "The installed 2.10.1 package, pinned source bytes, and seven downloads matched. Followed the skill and stems guide links to their release files and anchors. The club example with seed 7 and lofi example with seed 29 passed check and inspect. Verified both score links and retried each submission without opening a tab.",
+    "fingerprint": "e15ca996582959dc6fdaf05a669736981b8c309c9269cbe94ccb18b75f181e4a"
   },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Seven First Light links agreed across three HTML and Markdown pairs. In 2.9.1 the 118 and 128 BPM runs gave 146 events in 8.136 and 7.5 seconds. The drum count changed from 88 to 108 under deep. Bass and piano stayed at 16 and 42. The four bars at 90 and 120 BPM kept 146 events. The timing audit passed 33,813 tap cases. Compared the alternate drum pattern link with its label in the blog and feeds. The label and the URL both lead to the same review.",
-    "fingerprint": "bfddb85c652b11e0bf6daad827ef813293ffc27cffd4b6be3241a16ac64630e1"
+    "evidence": "Checked the First Light links against the Markdown pages and parsed the linked scores with the installed 2.10.1 package. The house versions at 118 and 128 beats per minute produced 88, 16, and 42 events across four bars. The deep version at 118 produced 108, 16, and 42.",
+    "fingerprint": "c52e342d55f1b73f7dcdf50068f6e300f9d436e9b8247cba59cd59930492d2f3"
   },
   "music.form": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The two copies of the 2.9.1 skill give the ten-entry form used by Glass Hours. The link plays 160 beats in 78.69 seconds at its printed 122 BPM. At 120 BPM in 4/4 the same score ends at 80 seconds with a fade. A separate sixteen-scene run plays 256 beats in 128 seconds. Measured the end of the last section before the audio tail. Ran 48 more examples with repeated scenes, tempos from 60 to 180 BPM, and 3/4 or 4/4 meter.",
-    "fingerprint": "8bc9ae4c758cbb38c6b9f3961611c7bb76e01784acc7e485b2163ae60e1cd0ec"
+    "evidence": "Rendered Glass Hours with 2.10.1. Its ten entries spanned 160 beats and ended at 78.689 seconds at 122 beats per minute or 80 seconds at 120. Sixteen four-bar scenes spanned 256 beats and 128 seconds. Compared the calculated ends with the score over 48 tempo and form variations.",
+    "fingerprint": "6fcc708fae7538dcac876237ac067944cf65801d5a20aab41867be891ad78950"
   },
   "music.lessons": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 2.9.1 audit compared the 18 lesson pages, starting scores, dialog fields, and Markdown. Checked the 12 circle links. All 30 scores produced stereo signal and MIDI, with 474 events across 10,590,722 frames. The phone journey opened the Dorian lesson, followed the G and D pair, and exercised a prompt override. Read all 18 guide links and compared the built page and Markdown starting scores. In the mobile journey the guide’s three rests produced audio and left the roll visible after closing the editor. The score test preserved all eight pitches and start beats and shortened only the four chord notes to a quarter. The separate two-pair edit starts at beats four and six, counted from zero. The 320 px scene extended 1.8 px offscreen before the fix. Replayed the same score at seven widths from 320 to 1440 px with no clipped labels. Checked a second edit with one period. The last four notes then last half a bar. With three periods, each lasts one beat. The eight pitches and starts stay fixed in both cases.",
-    "fingerprint": "6f7109700a6af66742f5dbbff1320d62a03334c519698a1e70d5c17556fe62df"
+    "date": "2026-12-14",
+    "evidence": "Compared the 18 lesson scores with the guide, dialog, fallback text and links, and generated Markdown. Checked all 12 circle links. All 30 scores produced finite stereo output with signal and MIDI headers in 2.10.1. Counted 474 events.",
+    "fingerprint": "ae4859008a0d4c4cd7ff3f8490b9359e3f7621f7a7993784ca68298c0b954545"
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Parsed the two fallback links from the built Music guide with scripts disabled. Both used the 2.9.1 directory and the same content suffix. Compared the served files with the release source at 2be0052. The route properties exercised valid and malformed link pairs.",
-    "fingerprint": "d417f6ff99e3552d56e9c242cd5052a3f5264442340d8594f7e4777ffdd3bff4"
+    "date": "2026-12-14",
+    "evidence": "Read both fallback links without running page scripts. They point into 2.10.1-a2e86d12d376f59b. Compared the five guide files and the other downloads against the installed 2.10.1 package and verified the pinned release links.",
+    "fingerprint": "e8f1cd1371c60d101ab6fe079f24512e6febe58e0e29c7244b1471b73d88ca3c"
+  },
+  "music.samples": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Compared the skill, guide links, and release files with 2.10.1. Packed, verified, and rendered Flash with a synthetic left-channel tone. Checked the three parts, returns, and mix over 352,800 stereo frames. A changed WAV byte failed the digest check. The renderer rejected a colliding output path. Tested the linked guide in the browser.",
+    "fingerprint": "46a8278bc555a400478fce27fd5fb8fa28255a071baa6c652aea030f2f28a8c6"
   },
   "music.sharing": {
     "assessment": "supported",
@@ -652,6 +658,12 @@
     "date": "2026-12-13",
     "evidence": "All 19 generated player pages contain the tooltip, both responsive size labels, and the download progress label. The labels estimate about 1 GB for the preview. The feature gate and tests cover ?smart=1 and half-precision WebGPU support. The button becomes visible after the offer and WebGPU checks. A cached model can resume without a fresh request. Hiding the button reopened the review.",
     "fingerprint": "7663c009af15b116811e548149c40456e166f784864b4054995c2b28a16198da"
+  },
+  "music.stems": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Edited a score in the browser, canceled an export, and retried. Inspected all six ZIP entries, the draft score, and MIDI header. The stem files aligned and the mix matched the exported WAV byte for byte. Followed the guide links against the installed 2.10.1 release.",
+    "fingerprint": "b52698973fd87aef6111ac5919f7c5e3bd564f1e804d7901963ca1a4c44d1fa9"
   },
   "music.tempo": {
     "assessment": "supported",
@@ -992,8 +1004,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Ran the signed 0.10.1 demo and compared the README and install guide with HTML and Markdown. Removing Linux at /os reopened cli.platforms for both passages. Changing color alone did nothing. The release URL and clone example select v0.10.1. The documentation drift table and skills guide point to the tool in both formats. A change to the platform inventory link in a different article leaves this example alone.",
-    "fingerprint": "035df0d4f85b0402caafaa46adb105b37768708c110e7f103cc24200b2199a0e"
+    "evidence": "Ran the demo from the v0.11.1 checkout and the signed binary. The two results matched the README and install guide example in HTML and Markdown. Editing only color left the /os selection quiet. Removing Linux reopened both passages.",
+    "fingerprint": "2fe027484a586bbd1b5cdcdde9e80b49f38e3a892b865da3d18471cb22da0528"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1004,32 +1016,38 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Unpacked the five files in the article ZIP and compared each with the HTML and Markdown. Cumulus 0.10.1 passed all four cases. Removing /os broke the color control. Without the guide marker only the two source cases passed together. The four-case run missed cli.platforms. Compared explain and the uncovered match. Changing Linux to Debian removed the search hit. Changing the source to remove Linux gave exit 2 and before is absent. The alternate restriction and the wording change both reached cli.platforms in the downloaded copy.",
-    "fingerprint": "facd7e69e7ae9702b21a092d86f26f8a43af13c5463c02f8e7d3c5667aaa2783"
+    "evidence": "Compared the five ZIP files and displayed examples in HTML and Markdown. Cumulus 0.11.1 passed all four cases. Dropping /os failed the color control. Removing the install marker let the two source cases pass and made the full suite miss cli.platforms. The uncovered result disappeared without the search term. A source missing the original value returned 2. Restoring the marker restored the second explain location. Repeated the archive check after the code reader began passing full text to its selector.",
+    "fingerprint": "2743865476d8888fcd2ef124a74b8ab0c8bdf16bcf0f5eb32577a88ec52fd28c"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed the article against a temporary Git ref with 0.10.1. The unrelated color change stayed quiet. Without Linux, the summary exited 1 and named two affected passages. The full report included a new neighbor while changes-only kept the affected pair. The upstream fixtures reject a broken baseline, unknown alias, and duplicate keys. A shared dependency reaches its other parent and excludes the sibling.",
-    "fingerprint": "d0f1cde7a701dd31a7d4dcfed1d2d5edce12538211f620c9613ac1329f76a80d"
+    "evidence": "Compared the signed 0.10.1 and 0.11.1 releases against the site registry. Replayed the page and upstream fixtures with 0.11.1. A neighboring field left the delta empty while a separate deadline remained due. Removing settings kept the dependent locations and failed the source. Invalid baselines, duplicate keys, and unknown aliases stopped the comparison. The dependency tests covered the second parent and excluded siblings.",
+    "fingerprint": "cce51e74d53818f2842cfce3cf578d70be4196a9216780387710fa3168293c20"
+  },
+  "tools.cumulus.field": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Compared HTML and Markdown commands with 0.11.1. In the ZIP, /os reported cli.platforms, /color returned 1, and an absent pointer returned 2. Setting /os to null reopened the claim without a type rule. Original bytes matched. In both site registries a contradicted sample verdict broke music.samples, a changed fingerprint reopened it, and the date alone stayed quiet. Verified both copied commands at 320 and 1440 pixels.",
+    "fingerprint": "dd8a1ab03e34934e00a0fcf09886d138832bb09fb7c34c89800ce4d18072cea7"
   },
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the signed v0.10.1 release and all four binary hashes at 3c78e85. Matched the three Homebrew URLs and hashes and ran the installer action from 40122fe. The action pins tag object 5d151ad and installs the same bytes. Cargo.toml requires Rust 1.90. The locked Cargo install and the downloaded program both ran the demo.",
-    "fingerprint": "35e92f94f518c63d5b0df03d1f9ba9fc88f459add387cd1667d5859d4ddfc1e1"
+    "evidence": "Verified the four v0.11.1 release binaries and checksums against signed release c6749e2. The tap installed, tested, and removed Cumulus on macOS and Linux. The manifest and CI agree on Rust 1.90. Built the tagged source and compared ./cumulus demo with the signed binary byte for byte.",
+    "fingerprint": "1de03a35879c1e5e2cc2f25b8dd10542215577fef95b3437f4ace52f303f8518"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed the line example in the guide with Cumulus 0.10.1. A neighboring bullet preserved the two passage keys and review. Adding the Linux qualification on the same line changed the README key, preserved the install key, and sent both passages to review. The strict check exited 1. A subsequent edit prevented the earlier decision from being applied.",
-    "fingerprint": "bd6bef18290befd0fba35eb796685ffedc101a6c8850422938653e9662c6e2c1"
+    "evidence": "With 0.11.1, the published line selector returned the approved bullet and guide. A neighboring edit preserved both keys and support. Adding a qualifier changed the README key alone and reopened both passages. The strict check returned 1. A later edit blocked the prepared decision and left the prior file untouched.",
+    "fingerprint": "d6220ad7080221404d61bd397ea074d0593eebc9dbcf0fd10626fac6e1048cd2"
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "With Cumulus 0.10.1 the documented standard input replacement in DownloadPage.tsx changes the Mac command from MAC_HOST_SETUP to INSTALL.mac. The site wrapper reports mac.install alone. A change to the nearby title reports no claims. Verified the selector example in the interactive preview and the procedure for comparing an unrelated edit.",
-    "fingerprint": "9ff1d727671efc6623fecab783e12721e37d0bcef2b2194da9ca5c9f5b6abff2"
+    "evidence": "Replayed the article archive with the signed 0.11.1 binary. The sentence reopened cli.platforms, the heading stayed quiet, and an ambiguous edit exited 2 without a result. The bytes stayed unchanged. After marker removal the sentence missed. The site wrapper identified mac.install from the local command binding and both registries found the upstream Mac pin via standard input. Checked the interactive example at 320 and 1440 pixels.",
+    "fingerprint": "9fbe185b4efb252e2d56d654453e7b7cd91c0ce3271b15e417b15d6c23879d0d"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
@@ -1040,8 +1058,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the 0.10.1 demo with the CLI guide, article, download, and examples parsed from HTML and Markdown. The color edit left the check quiet. Dropping Linux returned status 1 with two occurrences in the summary and no prose. The unmarked install instruction appeared in candidates. Checked the unknown marker and the changed instruction in separate fixtures. The wording change to Get reopened cli.platforms with identical source files and no change to the guide on disk.",
-    "fingerprint": "7f832bd354854451cb03887c682186414092a719576f9cce6746f0edde43affe"
+    "evidence": "Ran the 0.11.1 demo and reproduced its two passages in a temporary Git repository. Editing color alone left the comparison empty. Removing Linux made check --since exit 1 with two occurrences. A misspelled claim returned 2. The full report included an unrelated first review. Repeated the examples with the shared HTML selector receiving the whole block.",
+    "fingerprint": "221a19d268c7f64dbcd3255ed8e00df94d8ce694627d43d392d89e00cba9427b"
   },
   "tools.permissions": {
     "assessment": "supported",

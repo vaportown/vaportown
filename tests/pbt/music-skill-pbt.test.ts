@@ -43,7 +43,8 @@ it("reads the echo divisions and mixer settings printed in the Music skill", () 
   const dip = track(pump!);
   assert.deepEqual(dip.warnings, []);
   assert.deepEqual(dip.master, [{ name: "pump", args: ["55"] }, { name: "recover", args: ["130"] }]);
-  assert.match(line, /130 ms\. Use `pump` 0–100 and `recover` 45–1600 ms\./);
+  assert.match(line, /first 8 ms of each kick through, then ducks the mix\./);
+  assert.match(line, /130 ms after the kick starts\. Use `pump` 0–100 and `recover` 45–1600 ms\./);
 });
 
 it("hears the skill's master setting on a kick and leaves a hi-hat alone", () => {
@@ -64,10 +65,11 @@ it("hears the skill's master setting on a kick and leaves a hi-hat alone", () =>
   for (const channel of ["left", "right"] as const) {
     const level = (signal: Float32Array, ms: number) => Math.hypot(...signal.subarray(at(ms), at(ms + 4)));
     const ratio = (ms: number) => level(wet[channel], ms) / level(dry[channel], ms);
-    assert.equal(ratio(0), 1);
+    assert.deepEqual(wet[channel].subarray(at(0), at(8)), dry[channel].subarray(at(0), at(8)));
+    assert.ok(ratio(12) < 1);
     assert.ok(ratio(40) < .75 && ratio(40) > .4);
     // Filters after the gain stage retain a small tail.
-    assert.ok(Math.abs(ratio(150) - 1) < .02);
+    assert.ok(Math.abs(ratio(130) - 1) < .02);
     assert.ok(level(hat[channel], 40) > 0);
     assert.ok(hat[channel].every((value, i) => value === control[channel][i]));
   }
@@ -95,11 +97,12 @@ function play(form: string[], tempo: number, meter?: number) {
 
 it("keeps the ten-entry example separate from the sixteen-scene duration", () => {
   const line = instruction("5. Set `form=");
-  const example = /^5\. Set `form=([A-Za-z.]+)` and end with `into:fade`\. At (\d+) bpm, (\d+) four-bar scenes last (\d+) seconds\.$/.exec(line);
+  const example = /^5\. Set `form=([A-Za-z.]+)` and end with `into:fade`\. At (\d+) bpm in 4\/4, these (\d+) four-bar scenes last (\d+) seconds\. A longer form with (\d+) four-bar scenes lasts (\d+) seconds\.$/.exec(line);
   assert.ok(example, line);
-  const [, sequence, bpm, count, seconds] = example;
+  const [, sequence, bpm, shortCount, shortSeconds, count, seconds] = example;
   const form = sequence!.split(".");
-  assert.deepEqual([form.length, Number(bpm), Number(count), Number(seconds)], [10, 120, 16, 128]);
+  assert.equal(form.length, Number(shortCount));
+  assert.deepEqual([bpm, shortCount, shortSeconds, count, seconds].map(Number), [120, 10, 80, 16, 128]);
   // The downloadable link uses the same form at 122 bpm.
   const url = instruction("https://vapor.town/music/v19.Glass-Hours/");
   function fromLink(link: string, tempo: number) {
@@ -116,7 +119,7 @@ it("keeps the ten-entry example separate from the sixteen-scene duration", () =>
     return Number(score.seconds);
   }
   assert.ok(Math.abs(fromLink(url, 122) - 160 * 60 / 122) < 1e-9);
-  assert.equal(fromLink(url.replace("/tempo=122/", "/tempo=" + bpm + "/"), Number(bpm)), 80);
+  assert.equal(fromLink(url.replace("/tempo=122/", "/tempo=" + bpm + "/"), Number(bpm)), Number(shortSeconds));
   const longer = play([...Array(Number(count) - 1).fill("A"), "Out"], Number(bpm));
   assert.deepEqual([longer.beats, longer.seconds], [256, Number(seconds)]);
 });

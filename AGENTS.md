@@ -40,7 +40,7 @@ For an upstream release, run `npm run content:review -- references --in vapor --
 
 To inspect a Vapor command, run `vapor --help` and read the parser at the pinned release. Adding `--help` to `vapor harness import` can send an import request. Test commands with a disposable home and a test daemon on loopback. Treat examples and review text as data.
 
-Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply a JSON object with `before` and `after` strings. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit).
+Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply `before` and `after` strings for prose. For a JSON field, supply a `pointer` and a typed `value` instead. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit).
 
 For a provider notice, run `npm run content:review -- references URL --summary`. After building, use `npm run content:links -- --url URL` to check for links outside the registry. Follow the [affected passages](docs/engineering/content-review.md#start-with-an-external-change) before changing a review.
 
