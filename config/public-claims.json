@@ -1860,5 +1860,13 @@
     "workflows/review-a-change.md",
     "workflows/review-a-change/index.html",
     "llms-full.txt"
+  ],
+  "tools.cumulus.unclaimed": [
+    "cumulus.md",
+    "cumulus/index.html"
+  ],
+  "tools.vlint.workflow": [
+    "vlint/docs/in-ci.md",
+    "vlint/docs/in-ci/index.html"
   ]
 }

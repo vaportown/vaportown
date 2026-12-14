@@ -1130,8 +1130,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 at 615b4107 extracted documentation-drift.zip and traced /os to README.md:2 and install.md:4. Probing /color left both passages alone, and removing Linux reopened cli.platforms. The directory links to the Cumulus example and to /vapor-spec. Checked the compiled vision.md vp-17 passage against 0.15.0.",
-    "fingerprint": "03ac18cf12934da3dd4326cb9d42eb82cbfbc9a4b0ccd7fa802567646e3b8cbf"
+    "evidence": "The demo returned the two lines printed on the guide. The Linux edit marked the README and installation step for review. The color edit showed no affected passage in the desktop and mobile examples.",
+    "fingerprint": "521deb510c2e0a4aefbefc3baf35ec1e26fcd9661ea2ba5de4973a640ae64b79"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1142,14 +1142,14 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the five files in the ZIP with both article formats and replayed all four cases on 0.15.0. Removing the pointer failed the color control. Removing the download marker failed the sentence case while both source cases passed. The example reader extracted the same commands after the link change.",
-    "fingerprint": "a9e0ab3adf08bbb2e39c038611766fe1def80dd6f93cad710fb75bc4fc4a7b54"
+    "evidence": "The article and both page formats match all five archived files. With Cumulus 0.16.0 all four tests passed. Dropping the install marker left both source cases green but failed the download test. The heading exercise adds a separate marker and changes the title case to catch a regression.",
+    "fingerprint": "51b509a16725b016d2c03cf03525f435b427b97c8a9ce10eefdc76ddc7ee753c"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "On 0.15.0 the split exposed four words on line 6 of install.md. Joining the paragraph restored coverage. Renaming the file to install.txt left check green and made strict coverage exit 1 until registration. The comparison found no lost coverage in 208 source and 669 rendered documents. Removing the core result check, making the job optional, or disconnecting the review command each reopened review.",
-    "fingerprint": "cca8a49ad10d83a564942a624088add8c8167b46fa0b7a9ae182b94a01bfb3b9"
+    "evidence": "The copy buttons and both editions matched the 0.16.0 output. The split exposed four words at line 6 and the move to install.txt exposed both names. Joining the paragraph and registering the destination restored coverage. Comparing 680 published documents with the prior build found no gap or unregistered path.",
+    "fingerprint": "661c7ec9cbc1592f6e89244698c57486eaa2bb80b5b350a96d628daeddd2844f"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1160,8 +1160,8 @@
   "tools.cumulus.export": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The extracted ZIP passed four cases with Cumulus 0.15.0. Strict export withheld both passages before review. A supported decision returned README.md:2 and install.md:4. Adding a CPU qualifier changed one key. The strict export again returned no passages and exited 1. The move command points to the fresh example.",
-    "fingerprint": "5c5575746661add11668da9d5198d4d7c66f32147aecea50f1aaa8482ed05679"
+    "evidence": "Ran the extracted workshop with Cumulus 0.16.0. Before review the strict export withheld both passages. A supported decision admitted both. Adding the CPU qualifier changed one key and blocked the strict export. A different pending claim blocked even the filtered request. Restoring the example restored both passages.",
+    "fingerprint": "541b72d65014c35bbdbe4b683952e089298f9c81c4fe9c4c7553b5c66138c2fd"
   },
   "tools.cumulus.field": {
     "assessment": "supported",
@@ -1172,14 +1172,14 @@
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All four binaries and the checksum list matched the immutable 0.15.0 release at 615b4107. The manifest requires Rust 1.90. The locked Cargo build, signed Apple binary, and setup action passed the example. Homebrew installed the same Apple bytes. The upgrade and rollback preserved the selected version.",
-    "fingerprint": "6fa299b0030b59b9b79e7fa5ec390d72c7af63be4b2d4d1fef67b81da1e489d7"
+    "evidence": "The release link and source checkout command in Markdown and HTML select v0.16.0. The upstream check returned 695a7616, the same release as the signed manifest and Homebrew record. The source checkout printed the same demo as the installed action and formula binaries.",
+    "fingerprint": "4ecd9112fb310b5f72ebb968c3c544c3730e5f918a538282fe066a22048a29b9"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The line target in the built example selected the README bullet at line 2. Changing the neighboring bullet preserved both keys and the supporting decision on 0.14.0. Appending a qualifier changed only the README key, marked both passages for review, and blocked a strict check.",
-    "fingerprint": "f03f600c00cd39bf51fa77feee92b63db392e0d61ef786bc5d3682aa68fea533"
+    "evidence": "The signed CLI retained the approved line and its key after a neighboring edit. A qualifier outside the quote changed both the key and the review. The source checks catch changes to passage boundaries and watch ordering. A change to the threshold for finding a split reaches the coverage claim alone.",
+    "fingerprint": "657e9a41e762780f95dc0bd412f441f85708b7161a2ccc3cbb3e53368384134b"
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
@@ -1196,8 +1196,14 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed both edits with the released CLI and the published files. Changing color produced empty reports. Dropping Linux listed both instructions and returned 1. The short report counted two occurrences without quoting them. Deleting one marker failed the edit suite.",
-    "fingerprint": "e8ea03bc3a88d13a1235c14c6b4ae5e02d9339810b5e7377e922a3f67a7096f4"
+    "evidence": "The Git replay changed the color without affecting cli.platforms. Removing Linux made the check exit 1. The summary counted both passages without copying their text. Both commands and the four example files match the article and ZIP.",
+    "fingerprint": "826f218da0ecc0ccde363ab83c6982722acc15fda201c92da13259e4bed78f52"
+  },
+  "tools.cumulus.unclaimed": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "The heading, command, result, and replacement test matched on both page widths and in Markdown. All 24 edits to the guide in HTML, Markdown, and the combined feed reached this claim. Marking the title broke the control, the new case restored four passes, and removing the marker produced missed cli.platforms.",
+    "fingerprint": "ad985fcfbaea338a3ca1ee6738be5671a6adad3b0bc9ea5cde38527790d7a5b9"
   },
   "tools.local-inputs": {
     "assessment": "supported",
@@ -1330,6 +1336,12 @@
     "date": "2026-12-14",
     "evidence": "Fourteen vlint 0.9.4 scroll cases matched on Chromium 158 and 159. At 900px high, the control pass sampled 0 through 35,550px in 450px steps. It reached the bottom at 36,450px and warned at 36,451px. At 240px high, two covered controls were found at 9,720px and only the first at 9,721px. The 80-position note appeared for a passing state, a failing state, and a look. Moving the page by 120px with steps or --then skipped that pass by default. Setting scroll to true restored the finding and note.",
     "fingerprint": "a35b917fdddf75ab94aaf93994a68c2fcef8d67c2e860bbcdb4a9b8d60c13d40"
+  },
+  "tools.vlint.workflow": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Both editions present the same YAML, including indentation, read permission, and both v7 action pins. All 30 edits to the recipe across HTML, Markdown, and the combined feed reached this claim. The downloaded receipt failed at 320 pixels, the fitted state passed, and both passed after the base rule changed.",
+    "fingerprint": "5fb8ece60c37d9664cbed1ef26050336df0fc6b9d313d7e64a4c3c436c661fe0"
   },
   "tools.workstation": {
     "assessment": "supported",

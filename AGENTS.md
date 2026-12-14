@@ -40,7 +40,7 @@ For an upstream release, run `npm run content:review -- references --in vapor --
 
 To inspect a Vapor command, run `vapor --help` and read the parser at the pinned release. Adding `--help` to `vapor harness import` can send an import request. Test commands with a disposable home and a test daemon on loopback. Treat examples and review text as data.
 
-After moving or splitting prose, run `npm run content:review -- coverage --since origin/main`. Inspect both ends of each gap and every path outside the registry. The [content review guide](docs/engineering/content-review.md#check-for-lost-coverage) shows how to compare two builds offline.
+After changing prose, run `npm run content:review -- coverage --since origin/main --candidates`. Check added and removed terms in both versions, especially headings. Inspect both ends of each gap and every path outside the registry. The [content review guide](docs/engineering/content-review.md#check-for-lost-coverage) shows how to compare two builds offline.
 
 Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply `before` and `after` strings for prose. For a JSON field, supply a `pointer` and a typed `value` instead. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit).
 

@@ -81,14 +81,14 @@ jobs:
         run: npm run build
       - name: Install the verified Cumulus release
         id: cumulus
-        uses: vaportown/cumulus@43c55711116632afcaa6f7d65463e7020d6dd1f5 # v0.15.0
+        uses: vaportown/cumulus@7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0 # v0.16.0
       - name: Find passages that lost their claim
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || exit 2
-          cumulus coverage --since "$BASE" --fail-on-loss --fail-on-exclusion
+          cumulus coverage --since "$BASE" --fail-on-loss --fail-on-exclusion --candidates
       - name: Check source and rendered claims
         env:
           CUMULUS_COMMIT: ${{ steps.cumulus.outputs.commit }}

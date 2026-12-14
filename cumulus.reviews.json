@@ -1130,8 +1130,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 at 615b4107 extracted documentation-drift.zip and traced /os to README.md:2 and install.md:4. Probing /color left both passages alone, and removing Linux reopened cli.platforms. The directory links to the Cumulus example and to /vapor-spec. Checked the new vp-17 Cumulus description in vision/prompts.json against 0.15.0.",
-    "fingerprint": "c5759e6d8fb2c500978d865dfb3c98762792c82c03911e0409999c882507d350"
+    "evidence": "The 0.16.0 demo named the README and install guide. Editing the color left the operating system selector unchanged. The two output lines match the tagged build, the action binary, and the Homebrew formula test.",
+    "fingerprint": "67170913814500b7b20928e1c4a313c8d2148afee9543f649c9140f57b61a4b4"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1142,14 +1142,14 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the five files in the ZIP with both article formats and replayed all four cases on 0.15.0. Removing the pointer failed the color control. Removing the download marker failed the sentence case while both source cases passed. The example reader extracted the same commands after the link change.",
-    "fingerprint": "54da9e2fa2a8f6f3a637f27f26f682fbd3118c01d133a07b4a749da82a64ee52"
+    "evidence": "The five files in the ZIP match the article examples. The four cases passed with 0.16.0. Dropping the pointer broke the color control. Removing the marker failed the download case but left both source cases green. The title case caught marker loss after it began testing the new Linux heading.",
+    "fingerprint": "39fcbf9ff3e2e56ae04f29b48db482507c06864882339b1d7ef7853e4f842e69"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "On 0.15.0 the split exposed four words on line 6 of install.md. Joining the paragraph restored coverage. Renaming the file to install.txt left check green and made strict coverage exit 1 until registration. The comparison found no lost coverage in 208 source and 669 rendered documents. Removing the core result check, making the job optional, or disconnecting the review command each reopened review.",
-    "fingerprint": "a423e48ca471ec6756df344c66e342a369b68f0dd5f41102a117ed34a2baf3c0"
+    "evidence": "Cumulus 0.16.0 found the split on line 6. Removing the blank line restored coverage. An omitted tracked path and an exact staged move to install.txt failed strict coverage. An edited move, deletion, and registered move stayed available for inspection. The registered path needed two updated case paths. No gaps or exclusions appeared in 212 source documents.",
+    "fingerprint": "89a2aa26aff96b208bd0661310b33c49557728ee2caf6cf4675bd43a9feade32"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1160,8 +1160,8 @@
   "tools.cumulus.export": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The extracted ZIP passed four cases with Cumulus 0.15.0. Strict export withheld both passages before review. A supported decision returned README.md:2 and install.md:4. Adding a CPU qualifier changed one key. The strict export again returned no passages and exited 1. The move command points to the fresh example.",
-    "fingerprint": "2e1ce9177b989595820a279dbf4830e0f3b6c8b7c4871775c68bc24a1a8adfe6"
+    "evidence": "Ran the extracted workshop with Cumulus 0.16.0. Before review the strict export withheld both passages. A supported decision admitted both. Adding the CPU qualifier changed one key and blocked the strict export. A different pending claim blocked even the filtered request. Restoring the example restored both passages.",
+    "fingerprint": "eb1b5f6071f978e53a40f306483c24594386bfbdf3016118c09fe3e34fb5bea0"
   },
   "tools.cumulus.field": {
     "assessment": "supported",
@@ -1172,14 +1172,14 @@
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All four binaries and the checksum list matched the immutable 0.15.0 release at 615b4107. The manifest requires Rust 1.90. The locked Cargo build, signed Apple binary, and setup action passed the example. Homebrew installed the same Apple bytes. The upgrade and rollback preserved the selected version.",
-    "fingerprint": "59496af53dd0c8df44e5f245edcaae65d226968d299f14de0dec069c7473e3d2"
+    "evidence": "The signed GitHub release v0.16.0 and the pinned source both identify 695a7616. The setup action at 7ac3b29c and the Homebrew formula agree on the three supported downloads. Cargo.toml specifies Rust 1.90. The tagged source built offline and printed the same demo as both installed binaries.",
+    "fingerprint": "7bd1e25d8f857aa6ab95d116a5d5c52a7d2da9b65a6358093f35040890f77016"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The line target in the built example selected the README bullet at line 2. Changing the neighboring bullet preserved both keys and the supporting decision on 0.14.0. Appending a qualifier changed only the README key, marked both passages for review, and blocked a strict check.",
-    "fingerprint": "dfe653edc2d84a124c555a1072ecbf75a6b3e0b8faa4c26c17bf27b7e648d4a5"
+    "evidence": "The signed CLI retained the approved line and its key after a neighboring edit. A qualifier outside the quote changed both the key and the review. The source checks catch changes to passage boundaries and watch ordering. A change to the threshold for finding a split reaches the coverage claim alone.",
+    "fingerprint": "ee70d4effda01eb64007ad315f001fb14af9f8b531f78363d7ecd7c62a5c17bc"
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
@@ -1196,8 +1196,14 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed both edits with the released CLI and the published files. Changing color produced empty reports. Dropping Linux listed both instructions and returned 1. The short report counted two occurrences without quoting them. Deleting one marker failed the edit suite.",
-    "fingerprint": "24188f282b993e16d12dae7aa429873fd19c410d9a08ed8174b089b24105c77c"
+    "evidence": "The Git replay changed the color without affecting cli.platforms. Removing Linux made the check exit 1. The summary counted both passages without copying their text. Both commands and the four example files match the article and ZIP.",
+    "fingerprint": "5a62f39b01bbf399b586c238d08360b68176def346a57b7644552f56fdc941bf"
+  },
+  "tools.cumulus.unclaimed": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "In the ZIP, changing the heading to Install on Linux left four cases green. Cumulus 0.16.0 reported line 1. Replacing Linux with Windows before marking it reported the old line alone. The watch removed the suggestion and broke the title test. The revised test passed, then caught a lost marker. Both comparisons kept the default exit code.",
+    "fingerprint": "07981cecb9d7f6de4d15c6ff3235aa9a3b1892a66df4a64cb67b1dd9381ab12f"
   },
   "tools.local-inputs": {
     "assessment": "supported",
@@ -1330,6 +1336,12 @@
     "date": "2026-12-14",
     "evidence": "Fourteen vlint 0.9.4 scroll cases matched on Chromium 158 and 159. At 900px high, the control pass sampled 0 through 35,550px in 450px steps. It reached the bottom at 36,450px and warned at 36,451px. At 240px high, two covered controls were found at 9,720px and only the first at 9,721px. The 80-position note appeared for a passing state, a failing state, and a look. Moving the page by 120px with steps or --then skipped that pass by default. Setting scroll to true restored the finding and note.",
     "fingerprint": "690eb3c89fb00e1854365d8407f26e8786b672d78b639eecf56e0927aa35f35c"
+  },
+  "tools.vlint.workflow": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Actionlint accepted the rendered recipe. The v7 tags resolved to checkout 3d3c42e5 and setup-node 8fccf151. On Node 24 with vlint 0.9.4 and Playwright 1.65.1, fitted passed both widths. The receipt check exited 1 with 36 pixels of overflow at 320. Limiting the base width to 100% made both states pass.",
+    "fingerprint": "2e3eca6f98c4d323ecd1550c736bc5c1738309ff4463785941bb65d323ef28d0"
   },
   "tools.workstation": {
     "assessment": "supported",
