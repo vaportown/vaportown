@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { INSTALL, TRAIL_CHECK, TRAIL_FEE_EXAMPLE } from "../product";
+import { INSTALL, TRAIL_CHECK, TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../product";
 import { TOOL_NAV_ITEMS, type ToolNavItem } from "../tool-nav";
 import {
   COLOR_PAIR_PRESETS,
@@ -635,7 +635,7 @@ export const SANDBOX_CAPABILITIES: readonly SandboxCapabilityOption[] = [
   {
     id: "git-push-pr",
     label: "Check pull request results",
-    detail: "The gh client uses the host’s account and network. Publishing a branch or merging needs a separate decision.",
+    detail: "The GitHub CLI uses the host’s GitHub sign-in and network connection. Ask separately before pushing or merging.",
     claudeAskRules: ["Bash(gh pr checks)"],
   },
   {
@@ -2125,9 +2125,17 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
       `The monthly API estimate is **$${whole(sample.monthlyApiCachedUsd)}** with the example cache mix and **$${whole(sample.monthlyApiUncachedUsd)}** without caching.`,
       "",
-      "## Measure your own machine locally with Vapor Trail",
+      "## Measure one month of usage with Vapor Trail",
       "",
-      "The [Vapor CLI](/download) includes Vapor Trail. Check how many calls Trail priced, then replace the payer alias, month, and fee in the example.",
+      "The [Vapor CLI](/download) includes Vapor Trail. Check how many calls Trail priced and list the quota readings.",
+      "",
+      "```sh",
+      TRAIL_PAYER_LOOKUP,
+      "```",
+      "",
+      TRAIL_PAYER_STEP,
+      "",
+      "Enter a complete UTC month and the fee you paid in dollars. Compare `priced_calls` with `calls` to see how much of the month Trail could price.",
       "",
       "```sh",
       TRAIL_FEE_EXAMPLE,

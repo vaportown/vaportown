@@ -107,7 +107,7 @@ That run exercises the Rust side. The next test for a port sends the same pair t
   {
     id: "evidence",
     label: "Read platform support one feature at a time",
-    body: `The [platform inventory](https://github.com/vaportown/vapor-spec/blob/main/platforms.json) separates build results, runtime tests, and releases. Here’s how to interpret four examples alongside the [CLI release files](https://github.com/vaportown/vapor/releases/tag/v0.7.27).
+    body: `The [platform inventory](https://github.com/vaportown/vapor-spec/blob/main/platforms.json) separates build results, runtime tests, and releases. Here’s how to interpret four examples alongside the [CLI release files](https://github.com/vaportown/vapor/releases/tag/v0.7.29).
 
 | Target | What you can verify | What to check separately |
 | --- | --- | --- |
@@ -124,9 +124,11 @@ You can run a vendor CLI in your own terminal without Rex. Managed dispatch and 
 
 We registered a local stand-in for Codex that printed its working directory and waited. We launched it, opened another shell, and [looked up the launch receipt](${REX_GUIDE.path}#launch-receipt). The session had gone from \`launching\` to \`working\`. Its ID and pane matched the first reply. The process was running in the directory we requested. No extra pane appeared. This tests the handoff between Vapor and Rex without a provider login or a model call.
 
-**What remains on Windows?** The [stable Rex release list](https://blob.superlogical.com/api/releases/rex/stable) included x64 and ARM64 downloads. Both Windows archives for 1.0.1 matched their published SHA-256 digests and contained \`rex.exe\`. Launching a session from Vapor requires a change to the host code.
+**What works on Windows?** The [Windows job for Vapor 0.7.29](https://github.com/vaportown/vapor/actions/runs/49186372671/job/151311000402) built \`vapor.exe\` and \`vapord.exe\`. It tested host health, a power request, local app storage, and signed file exchange. The CLI read a [sample session](https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/tests/fixtures/qualify_session_reader.rs#L65-L107) from the daemon over HTTP. The test gave the daemon a session to list. It never sent a keystroke to an agent.
 
-The [Windows installation instructions](https://www.superlogical.com/rex/docs/windows/installation) explain how to start the server. The [Vapor CLI release](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1249-L1273) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.27/crates/vapord/src/rex_client.rs#L1360-L1390) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
+The [stable Rex release list](https://blob.superlogical.com/api/releases/rex/stable) included x64 and ARM64 downloads. Both Windows archives for 1.0.1 matched their published SHA-256 digests and contained \`rex.exe\`. Launching a session from Vapor requires a change to the host code.
+
+The [Windows installation instructions](https://www.superlogical.com/rex/docs/windows/installation) explain how to start the server. The [Vapor 0.7.29 daemon](https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/rex_client.rs#L1249-L1273) starts a pane through \`/usr/bin/env\`, and its [executable search](https://github.com/vaportown/vapor/blob/v0.7.29/crates/vapord/src/rex_client.rs#L1360-L1390) checks for a file named \`rex\`. A native Windows port needs to find the Windows executable and pass the session environment to the process. To test the whole path, create a pane, check which project opens, disconnect the client, and reconnect to the same session.
 
 If you need a machine to run agents today, start with the [host downloads](/download). If you’re porting a client, pick one operation and test it through the client, across the language interface, and against a host that can refuse it.`,
   },
