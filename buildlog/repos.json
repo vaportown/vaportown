@@ -72,6 +72,39 @@
       "role": "Local agent transcript index, reference fuel accounting, and quota forecasts",
       "layer": "tooling",
       "color": "#8d6542"
+    },
+    {
+      "id": "vapor-spec",
+      "github": "vaportown/vapor-spec",
+      "branch": "main",
+      "role": "Canonical glossary, required product statements, and verification ledger checks",
+      "layer": "core",
+      "color": "#3d7a5a"
+    },
+    {
+      "id": "vapor-ui",
+      "github": "vaportown/vapor-ui",
+      "branch": "main",
+      "role": "Shared accessible web design system, layout primitives, and visual components",
+      "layer": "web",
+      "color": "#0e7c7b"
+    },
+    {
+      "id": "cumulus",
+      "github": "vaportown/cumulus",
+      "branch": "main",
+      "role": "Claim-to-source documentation verification, passage selectors, and spec checker (Rust)",
+      "layer": "tooling",
+      "color": "#a3521e"
+    },
+    {
+      "id": "vlint",
+      "github": "vaportown/vlint",
+      "branch": "main",
+      "sinceSha": "8005d7aaae6fbabc0cb3fe4c68405e0257d369bb",
+      "role": "Visual layout and user-journey browser verification CLI for web interfaces",
+      "layer": "tooling",
+      "color": "#6b4e9e"
     }
   ]
 }

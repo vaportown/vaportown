@@ -50,6 +50,10 @@ describe("private transcript projection", () => {
 
   it("admits a new session only from its first explicit Vapor user request", () => {
     assert.equal(hasVaporBuildlogFirstRequest(raw(user("work on vapor.town"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("investigate buildlog fuel and vapor-trail"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("tighten cumulus and vapor-spec checks"))), true);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("audit rough.day news feed on vapor"))), false);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user("Mission: m1 (vaportown-buildlog)\nOwner's instructions:\nRefresh buildlog"))), false);
     assert.equal(hasVaporBuildlogFirstRequest(raw(user("work on unrelated project"), model("vapor.town", 1))), false);
     assert.equal(hasVaporBuildlogFirstRequest(raw(model("vapor.town", 1))), false);
   });

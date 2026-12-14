@@ -10,12 +10,12 @@ import type {
   BuildlogRepo,
 } from "@vaportown/contracts";
 
-export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 6;
+export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 7;
 
-const VAPOR_REQUEST = /\bvapor(?:\.town|town|-(?:browser|mac|diagrams|music|forum|plugin-claude-reset))?\b|\brex dispatch\b/i;
-const UNRELATED_REQUEST = /ohputer\.com|dawn website|dawn posthog|ra project from hraness|delete all the blog posts/i;
+const VAPOR_REQUEST = /\bvapor(?:\.town|town|-(?:browser|mac|diagrams|music|forum|plugin-claude-reset|trail|spec|ui))?\b|\b(?:cumulus|vlint|buildlog)\b|\brex dispatch\b/i;
+const UNRELATED_REQUEST = /ohputer\.com|dawn website|dawn posthog|ra project from hraness|delete all the blog posts|rough\.day/i;
 const AUTOMATED_REQUEST = /^(?:\[Message\]|PR watch:|<SYSTEM|You did not call any tools\. You should continue calling tools until you've completed your task\.)/i;
-const AUTOMATED_SESSION_FIRST_REQUEST = /^You decide whether Vapor approves a coding agent's request for permission on the person's behalf\b/i;
+const AUTOMATED_SESSION_FIRST_REQUEST = /^(?:You decide whether Vapor approves a coding agent's request for permission on the person's behalf\b|Mission:\s+\S+[^\n]*\nOwner's instructions:\n|You are writing a technical topic brief\b|Audit this technical brief draft against\b|Do NOT call any tools or read any files\.)/i;
 const DELIVERY_REPORT = /\b(?:merged|shipped|delivered)\b/i;
 
 type Row = Record<string, unknown>;
@@ -87,6 +87,14 @@ export function hasVaporBuildlogFirstRequest(raw: string): boolean {
   for (const row of readRows(raw)) {
     const request = requestOf(row);
     if (request !== null) return isVaporBuildlogRequest(request);
+  }
+  return false;
+}
+
+export function hasUnrelatedBuildlogFirstRequest(raw: string): boolean {
+  for (const row of readRows(raw)) {
+    const request = requestOf(row);
+    if (request !== null) return UNRELATED_REQUEST.test(request) || AUTOMATED_SESSION_FIRST_REQUEST.test(request);
   }
   return false;
 }

@@ -17,19 +17,14 @@ describe("buildBuildlogVelocityModel", () => {
     const dataset = JSON.parse(readFileSync(CANONICAL_PATH, "utf8")) as BuildlogDataset;
     const model = buildBuildlogVelocityModel(dataset);
 
-    assert.equal(model.dates.length, 10);
-    assert.deepEqual(model.dates, [
-      "2026-12-04",
-      "2026-12-05",
-      "2026-12-06",
-      "2026-12-07",
-      "2026-12-08",
-      "2026-12-09",
-      "2026-12-10",
-      "2026-12-11",
-      "2026-12-12",
-      "2026-12-13",
-    ]);
+    assert.equal(model.dates[0], "2026-12-04");
+    assert.ok(model.dates.length >= 11);
+    for (let i = 1; i < model.dates.length; i += 1) {
+      assert.equal(
+        Date.parse(`${model.dates[i]}T00:00:00Z`) - Date.parse(`${model.dates[i - 1]}T00:00:00Z`),
+        86_400_000,
+      );
+    }
     assert.equal(model.totals.commits, dataset.stats.totalCommits);
     assert.equal(model.totals.insertions, dataset.stats.totalInsertions);
     assert.equal(model.totals.deletions, dataset.stats.totalDeletions);

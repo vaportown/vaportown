@@ -5,7 +5,7 @@
     "subtitle": "Follow a day’s work on Vapor from the prompts people wrote to the changes that reached Git.",
     "thesis": "The first commit in this record set up the Rust project for a terminal router. A change to that router can reach several programs, each in its own repository. Pick a day, then look at the commits under it. A large change can come from a generated file. A short prompt can approve work that started earlier. Use the counts to find the work you want to read.",
     "editorialVoice": "Write compactly and concretely. Connect each decision to what shipped and what later work can reuse. Keep measurements and public receipts beside the claim.",
-    "updatedAt": "2026-12-13T15:42:00Z"
+    "updatedAt": "2026-12-14T12:52:00Z"
   },
   "chapters": [
     {
@@ -7376,6 +7376,2102 @@
       ],
       "editor": "Antigravity",
       "editedAt": "2026-12-13T15:42:00Z"
+    },
+    {
+      "id": "52-pin-the-glossary-and-spec-ledger",
+      "index": "52",
+      "title": "Pin the Vapor glossary, required statements, and verification ledgers",
+      "strategy": "Multiple repositories needed one pinned glossary and a check that rejects retired terms or unverified statement citations.",
+      "narrative": [
+        "Work in vapor-spec defined one canonical word for each Vapor concept, including harness, session, trail, and fuel, alongside numbered product statements and a verification ledger whose retired-synonym counts can only decrease. Post-quantum cryptography, prompt-history, and draft-recovery rules joined the specification with an offline CI check that verifies each repository's pinned commit."
+      ],
+      "highlights": [
+        {
+          "label": "Canonical glossary and statement checker",
+          "detail": "Starts vapor-spec with one term per concept, statement citations, and a repository checker.",
+          "repo": "vapor-spec",
+          "sha": "a62de3b2509ea467f48989e0580260287c5283f0"
+        },
+        {
+          "label": "Post-quantum cryptography requirements",
+          "detail": "Records Decision 1403 and post-quantum key and transport rules across devices.",
+          "repo": "vapor-spec",
+          "sha": "20ed2fcaa892b8c968f2dc585e3c18fe49f07f67",
+          "prNumber": 19
+        },
+        {
+          "label": "Prompt history and draft recovery coverage",
+          "detail": "Specifies native prompt history, draft recovery, and preview boundaries across clients.",
+          "repo": "vapor-spec",
+          "sha": "3f1ffae26b97507f665c45f0c3f87c8d0e6f4293",
+          "prNumber": 38
+        },
+        {
+          "label": "Exercised spec CLI examples",
+          "detail": "Runs the documented spec commands in tests and tracks examples that depend on them.",
+          "repo": "vapor-spec",
+          "sha": "1ede937b0f483d7cd3cd8dd0842d0709f8dea151",
+          "prNumber": 56
+        }
+      ],
+      "tags": [
+        "spec",
+        "glossary",
+        "verification",
+        "governance"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-spec",
+          "sha": "a62de3b2509ea467f48989e0580260287c5283f0"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "4545ec6b1b192fe811a389765d75593b23bbc619"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "aa010d0a087626f64aeab0eab2f5803834aebef5"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3d1ca5754cc7510f65dec558d70a0226ff2fbc84"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "b780a611da4bbd3e8c1fa9947560c1147b0b82ed"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "ffd13bda6946e8dc18ac274b2adce01e2a6d9d7e"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "8d3945fb2b9c3c7b3fc1b7150bbfe08372fef088"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3b35c6479d2fa0e0c92431a28aa003648b471853"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "9f8916688e64c4fb58ec972756ae1dbf1bf207f3"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "b66855fdeabd4f829ca96b1973f37fd238edc6f3"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "2d816c9a6f09843e78904d5a46beffb45e918d87"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3d8d922e6cf5be2dca349572d761a3302b47a667"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "e5bcc5d615bdbe0d07b5c7fc6ad799537ebb8112"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3b5461938354e7beb8a5cf94d1b57e6287b7f2a2"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "42d1e33c3727c7197e285feca9fce7ab1064cf66"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "1a98f4f55682bcb00811e4d495c78817b6955391"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "efde032663e097a108bb6aa00302cf0483a33431"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "c94d8737aec32d1d5565a3c27eaef3d4bf7c346e"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "661ac03e2193d935960329d78bc45159f4f02fb9"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "20ed2fcaa892b8c968f2dc585e3c18fe49f07f67"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "d18e9d3b831954942e5085cf826c506e601ddf44"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "ab2efd11288aa591a00052ff1fa3948f8e20469e"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "2cb27a31586de5cc30839e346e913cf35faa9b2d"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "1513ecb122b6b29f89f1fb54c187b913c9ed1b27"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "28011742f54a70034dc5a91e240535ba237aa0bc"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "101c61c12ec962ee5dc4e44480c01ad8922d505f"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "86e33fed11b5c0f8fba26ede2c1b8b2475d1e26c"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "ecc64a01dbc3861f4e8aa770a3235c013d349996"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "cd0be16a3dc77b34499d6add3d9b12854af6d3d9"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3370d958041ad6e36f7d82e4cd0b2009ce2a7c60"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "6abd560e6c353b1305aabe2d6718cb057d1e03b0"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "52d91a420275882eba4e17b9762f2ee6dde9cb3f"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "8382eb37c8714f8ddce81dca676335f463e9344e"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "7e9f7dda7f3d4b446c6198c623b182ed29a9db52"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "4cd454fa386705227758214f44de986e1d818cc1"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "66fcd3e10d1d861a5b779c2ff84544628a711420"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "233b64965fdd1ac005e3d361491f7283e64df47d"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "557cbf4ce350d14cf3c4b76ab91db20a393067c0"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3f1ffae26b97507f665c45f0c3f87c8d0e6f4293"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "97700e226698a7fd34f9dfca20c8fc8f08ef9950"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "10a0ffc53f26ae1c342e17b0087387587e8c0cee"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "c74e1954434e7109efa8aa27bf9ba0472530eabf"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "21408ae93d5fe22ddca1c509a19000f4ef6a16ae"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "a6aa88bd2de8ec16672d88b1112daa0dc9f4acb0"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "6369962833475e065308b9a18b44af720abd1f9d"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "75e8a9abccd1df9ece16f3446c53cf3e5e7f12f7"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "9270838f3bede61756f8cda76f8adb736d11ea13"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3101033353eee4ca13e7b66734296ed1bcb3421f"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "166265af759e0c5e505eb439b28c987b89609396"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "abfb3d78d87aea9a1ea1219818cf7d78ee2ec844"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "de1f92642e8f623f49178f9ca2c900c06315e112"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "51b5a1e92a603168eb001da22a48cd76e8192442"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "d424214fab169c1a7406677bc1036a18333ed745"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "067a304997ad522f128a9bf02934f8cd2855dd01"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "509c4dbcf8594f89a48e530cd9d3ba39c603f3ee"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "33008c20ec47d0d2da9f3df9794a71e4bfddb58d"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "1ede937b0f483d7cd3cd8dd0842d0709f8dea151"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "53-shared-web-design-system-and-visual-walks",
+      "index": "53",
+      "title": "Extract shared web primitives and replay visual journeys with vlint",
+      "strategy": "Shared web components and repeatable layout checks kept narrow and wide screens aligned without copying styles across apps.",
+      "narrative": [
+        "Vapor UI extracted shared layout tokens, personal column ordering, portable Swift selection receipts, and a multi-target palette exporter into a dedicated package. Alongside it, vlint added off-center icon checks, grouped user-journey replays, retry handling for changing pages, and coverage summaries through vlint 0.9.0."
+      ],
+      "highlights": [
+        {
+          "label": "Off-center icon and single-line box checks",
+          "detail": "Detects misaligned icons beside text and single-line framed boxes in rendered pages.",
+          "repo": "vlint",
+          "sha": "c6143a630b68194678534e34e873ccb2723ce289",
+          "prNumber": 33
+        },
+        {
+          "label": "Portable session selection receipts in Swift",
+          "detail": "Reads and writes portable session selection receipts across native and web views.",
+          "repo": "vapor-ui",
+          "sha": "fa0ceb1ef4f518876b7fca1d6d7f1cbafcb70461",
+          "prNumber": 10
+        },
+        {
+          "label": "Grouped journey replays in vlint 0.9.0",
+          "detail": "Ships grouped user-journey replays and coverage summaries across browser and native targets.",
+          "repo": "vlint",
+          "sha": "1bf2c6c977fd0bef3361d3b562a1041c59898740",
+          "prNumber": 47
+        },
+        {
+          "label": "Standalone palette CLI and theme exporter",
+          "detail": "Exports shared Vapor UI color palettes and theme tokens across targets from one CLI.",
+          "repo": "vapor-ui",
+          "sha": "af94daff02f6cfaa84e96cd5f87b2109adf01ef3",
+          "prNumber": 32
+        }
+      ],
+      "tags": [
+        "design-system",
+        "ui",
+        "visual-qa",
+        "journeys"
+      ],
+      "commits": [
+        {
+          "repo": "vlint",
+          "sha": "c6143a630b68194678534e34e873ccb2723ce289"
+        },
+        {
+          "repo": "vlint",
+          "sha": "2603ff5ae628e8230f97d7e0539b621953596895"
+        },
+        {
+          "repo": "vlint",
+          "sha": "559da5e06fcd3008a0c1339a4b5a2f032938b072"
+        },
+        {
+          "repo": "vlint",
+          "sha": "d1afb4b8177d0a84a6eec418127da6b51239777c"
+        },
+        {
+          "repo": "vlint",
+          "sha": "d17a918b6eb015ed590532f8a86f588aab4b574c"
+        },
+        {
+          "repo": "vlint",
+          "sha": "22f70fc9918c1ced49e6434086dca030c937b932"
+        },
+        {
+          "repo": "vlint",
+          "sha": "fd54dc014b2efc471107a496b73fe1916faceea5"
+        },
+        {
+          "repo": "vlint",
+          "sha": "a83c14b1953940620e8dfa25da7945fd12a6a1f2"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "bf151b91163021e6d942f34407a9302ea96094fb"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "d9dbd4cb08000c1d787803f4c0aa7ec1ad34a9ff"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "a8c54ebeb6508a4af5fbeafa187a05bc141631a3"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "25e26e765d19b25c9394a02686941590f90ee382"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "70c95da9bddb6820675de9d7e14e9aaf04c89ec4"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "891d23b80f946a226a3ba5155dec49ac2d230136"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "0dd78d5425216cb32e18ec9d66ae4d4bd9a1fae8"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "8cd1933b148f64ca6b0a177616e65011259b5ebc"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "a8129e955197b10bbc6a3745a07fa5ae0ff57bce"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "1b093b98f3539fcf096edb48c354f031d4e1a53c"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "fa0ceb1ef4f518876b7fca1d6d7f1cbafcb70461"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "e3f704ab59a19bf8ceeb97eb52c6cedbd849ef20"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "c1513bbc72a58278fc2152f1cbbc93601fbf5421"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "2918fe77236981645c834f81410a71a3d31d0648"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "569536a1c97c6fe62bc887f3b84547d1c0828d8f"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "811e7068317b9b95a4b03acceb372fb4551cc6a9"
+        },
+        {
+          "repo": "vlint",
+          "sha": "5dcb5b2ed6e719ac56765fda0288eb322a31f6f1"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "a731d0ac74707d4f4d575f9a5c626f2649b9b132"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "3defad06341c82e5b1ce57f31f35efafb25fdbc0"
+        },
+        {
+          "repo": "vlint",
+          "sha": "3ff8da6c6354d17b5b17cb5824702c5afaee56bf"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "e82e4bb428712e15afa2e387a454c31e82622b1f"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "c9ade973956e850f6d127899c92459e715121e20"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "7200708468e1f4238a02d2a83d625c78e163580d"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "142b2ab8172ac51de266b58661632bb8c1f979ec"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "0a4b54d79ed9abab4f682853c9ecc541d245e2f5"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "d7239e96bdc0c364e74d1842a2691071f6fc6bcb"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "dd04f4ac972016d20cd87eba56652d9f5d4b9619"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "94cf37f34d9f8bcad5a685d3a9fc822272bb6a11"
+        },
+        {
+          "repo": "vlint",
+          "sha": "0f3e1d187129e704e69fe6ac7cc86bc7c1b534d5"
+        },
+        {
+          "repo": "vlint",
+          "sha": "9e7f7dc9789a6ae26734e26931a430417ab285d9"
+        },
+        {
+          "repo": "vlint",
+          "sha": "76eb7e00524700a7158330048436691701900cf5"
+        },
+        {
+          "repo": "vlint",
+          "sha": "39abcd81eddeadc8a26ded87c260a6bc13b4172b"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "dee03fbec70a04a4918dbb22932b62b5fdb55e71"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "9a70efce39986bcab23cd2156fcd33cf61f2929e"
+        },
+        {
+          "repo": "vlint",
+          "sha": "1bf2c6c977fd0bef3361d3b562a1041c59898740"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "368055d8032147b3db57cdcacfc82a59ad515a53"
+        },
+        {
+          "repo": "vlint",
+          "sha": "6cf33bca30945b839e9eaeec55dd74fb374b2175"
+        },
+        {
+          "repo": "vlint",
+          "sha": "9a07aa3bd1bfa9a04a84b1b7e27ebdb71cf32bae"
+        },
+        {
+          "repo": "vlint",
+          "sha": "e3c8e7a5440c07d82f8774927f90bff717a9ba82"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "41f83c0722104406e35e705eab954e1143a77d21"
+        },
+        {
+          "repo": "vlint",
+          "sha": "6c184ff5e0c3307edfc0d739a94497bfc0075763"
+        },
+        {
+          "repo": "vlint",
+          "sha": "6b2db25d0cf29eec5dc2bdfff0365034e8949f0f"
+        },
+        {
+          "repo": "vlint",
+          "sha": "11c5e03ed37e11a2bf1562ead9c1421c324a7fb7"
+        },
+        {
+          "repo": "vlint",
+          "sha": "a33b76e3140f32524f62375e7b92df690ac5cda7"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "af94daff02f6cfaa84e96cd5f87b2109adf01ef3"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "54-verify-claims-against-code-with-cumulus",
+      "index": "54",
+      "title": "Link published claims to source ranges and test suites in Cumulus",
+      "strategy": "Documentation drifted whenever commands, versions, or flags changed without invalidating the prose passages that cited them.",
+      "narrative": [
+        "Cumulus introduced a Rust CLI and GitHub Actions setup workflow that bind prose claims and citations to exact source ranges, line selectors, and mutation tests. Through Cumulus 0.7.1, repositories could test whether a risky code edit invalidated dependent guides while unrelated edits left review fingerprints intact."
+      ],
+      "highlights": [
+        {
+          "label": "Initial Rust claim-to-source verifier",
+          "detail": "Brings up the Cumulus CLI for checking prose claims against pinned source ranges and fingerprints.",
+          "repo": "cumulus",
+          "sha": "0997de643b8f64f0020c76b93493f415663cc10e"
+        },
+        {
+          "label": "Signed Cumulus 0.4.0 GitHub Action",
+          "detail": "Installs signed Cumulus release binaries inside pull request workflows.",
+          "repo": "cumulus",
+          "sha": "4683211e9fde2b931aae9963579ab42457852b84",
+          "prNumber": 10
+        },
+        {
+          "label": "Source mutation cases in CI",
+          "detail": "Runs source-edit test cases in the repository workflow and pins examples to Cumulus 0.6.0.",
+          "repo": "cumulus",
+          "sha": "c7cdcc4495fa16866d510aa7b4def9021a6d789f",
+          "prNumber": 20
+        },
+        {
+          "label": "README workflow on Cumulus 0.7.1",
+          "detail": "Verifies README claims and workflow examples against Cumulus 0.7.1.",
+          "repo": "cumulus",
+          "sha": "341305d19245b2d5eb5f461bc55b2c79111613d2",
+          "prNumber": 30
+        }
+      ],
+      "tags": [
+        "documentation",
+        "verification",
+        "rust",
+        "ci"
+      ],
+      "commits": [
+        {
+          "repo": "cumulus",
+          "sha": "0997de643b8f64f0020c76b93493f415663cc10e"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "b2816c5ed51b280188b4c42294233b9f7bdda825"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "ea0b5340813e63f35a073aa3837df530eabea58a"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "fcc44b50f76f0bd34d43aa5589ba52b391fcae7a"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "b698067ba6b4e47f7c8be0d29ef7161b4a8dd7c2"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "de0ee9b04b85a27ea77cbe5a168cfa1431f5e60b"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "b5d42bece6814d78d8a27a5bd8bf361de0d25443"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "d2958a3aeb61740d8a1495e13345d165a1285c2d"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "8a5c3d044928d26e02664fe68709b247fe6566ce"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "d7e20be8c57fb3b93f6834b8d39c41fe944831ef"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "4683211e9fde2b931aae9963579ab42457852b84"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "699db587c42d415cda005d2dd155830c7a94d0f2"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "d857f44f18fb8114646aa00def1eba7818ced5d1"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "9831e3d2672552adc25ea79a2d0e05fa4b0888b6"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "df90a5f45ea5ce253d71e246870025e76fb3fd69"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "4e003a0d70e941aa3c2b12f0a31c7175826cdde5"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "976016d2a4e077631045d45ed462c9e6f0dbf567"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "d8a0a11c84275f7ace2cdda90ded510f7b1fe2b6"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "9a8c2ee0c8924e109de2b29cef429f00f2e40929"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "7baa4ac78d3521cc61953a7327b236bb307bf1de"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "c7cdcc4495fa16866d510aa7b4def9021a6d789f"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "d29ee203c59a6b6f002acb1b91350f3874e3ab3e"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "e8c0232c865ed1cdc26034dba5ac0204b1496ed2"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "b6c0258d36951f59222b399329080c33732cf55b"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "da3009a6d3e6c06015595ce8ddc3538b604f2ed5"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "0e9e93849143e91f3f84b1fce9e12f71e69335dc"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "b884d19e71ff6d456b3a3a2b00d5d14f363adf6c"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "19b9db5082cc10c2cd17958f4d9c9514b5c246c6"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "fd90a0a02ec451a897c7faf91300c40d8c295005"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "1326825dd00e09e6eb2b6c919ac9a562b6ace20b"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "341305d19245b2d5eb5f461bc55b2c79111613d2"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "55-cooldown-caps-field-ranking-and-vapor-0727",
+      "index": "55",
+      "title": "Cap session-limit cooldowns, rank Field evidence, and ship Vapor 0.7.27",
+      "strategy": "Session limits without a full meter needed a one-hour cooldown cap, and guides needed automated checks against upstream URLs and releases.",
+      "narrative": [
+        "Early Sunday afternoon capped session-limit cooldowns at one hour when no quota meter was full, kept queued terminal input with its receiving session, added offline VCR forge fixtures, and ranked Field evidence across admitted revisions for Vapor 0.7.27. Vapor for Mac shipped 0.14.30 and 0.14.31 with semantic readiness badges and Auto approval timings in Health, Vapor Trail priced Antigravity -xhigh and -tiered-high suffixes, Cumulus 0.8.0 traced upstream URLs in one scan, and vaportown published an essay on measured coding subscription usage limits."
+      ],
+      "highlights": [
+        {
+          "label": "One-hour cooldown cap without a full meter",
+          "detail": "Caps session-limit cooldowns at one hour when five-hour and weekly meters have remaining headroom.",
+          "repo": "vapor",
+          "sha": "a156444e06d2e11e31771997dd687d2c607ef8d2",
+          "prNumber": 412
+        },
+        {
+          "label": "Field evidence ranking across admitted revisions",
+          "detail": "Ranks Field search evidence across explicitly admitted revisions and verifies page order.",
+          "repo": "vapor",
+          "sha": "6b49b05972340e4ec720fd670e47c013f6ad34fc",
+          "prNumber": 335
+        },
+        {
+          "label": "Auto handoffs and approval timing on Mac",
+          "detail": "Displays Auto handoffs and approved-request acceptance times in Mac Health for Vapor 0.14.31.",
+          "repo": "vapor-mac",
+          "sha": "b74be1007ca51d9194bc57c6cee8fdff68e90299",
+          "prNumber": 299
+        },
+        {
+          "label": "Measured coding subscription limits essay",
+          "detail": "Publishes empirical coding subscription limit analysis backed by Trail pricing reviews.",
+          "repo": "vaportown",
+          "sha": "9506aaa66e99d825ac7466f0fce758b1eb33f020",
+          "prNumber": 318
+        },
+        {
+          "label": "Vapor 0.7.27 release",
+          "detail": "Packages session retry tracking, queued terminal input isolation, and deduplicated approval checks.",
+          "repo": "vapor",
+          "sha": "9cbb13009e993aa45f2cbc340020394d8640a28d",
+          "prNumber": 418
+        }
+      ],
+      "tags": [
+        "routing",
+        "field",
+        "macos",
+        "fuel",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor",
+          "sha": "7d3dd4819a8a0a876b06ee489e90914adc21bed3"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "b4bb198de01f35eeef63a5961df2f419396dea96"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "a45d3871fbd38279478bfdc5d23d846f4f483c9e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "7d1588d115d5fc1344948c24dec5a49deda80353"
+        },
+        {
+          "repo": "vapor",
+          "sha": "a156444e06d2e11e31771997dd687d2c607ef8d2"
+        },
+        {
+          "repo": "vapor",
+          "sha": "b0144009e25e687ab633255a31d4e43ac66b8066"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "5fc74d27aaf64bc0a3e69a0de4affb755bc848d4"
+        },
+        {
+          "repo": "vapor",
+          "sha": "c2f83531e47667342f6db36799c47abd34a567c0"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "a1dfd0366543399fa8251f0118c4c6e86f8785f8"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "23a9636696484779e2e5d3814af9d91791073aac"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "4f82099d0764cbe7baf87232489a0d119c70760a"
+        },
+        {
+          "repo": "vapor",
+          "sha": "0528ec5f33e952f4f6da7d79bc289993384abef1"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "ba4443f5584fc08005e15fc1cb35a9d92a861f85"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "e0cc09d7c3125428bdc1e5811b11f8cf76f4c7dc"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "14497866c5d0068bc41d15733b242696a66fa0c6"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "2f821efeba968cd0679e5c30de8d81a6880b13c8"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "788bbdbf56ebd0a88a124199a97908e456b58079"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "cd0927481960c1c622ae0ef12d59f7ffd72f1a51"
+        },
+        {
+          "repo": "vapor",
+          "sha": "6b49b05972340e4ec720fd670e47c013f6ad34fc"
+        },
+        {
+          "repo": "vapor",
+          "sha": "c0625629f9d692a77f4c78c39107aa63910ad487"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "b74be1007ca51d9194bc57c6cee8fdff68e90299"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "ab87c8680d4747eb1aa5c0a8e2b70d15999bb105"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "9506aaa66e99d825ac7466f0fce758b1eb33f020"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "122e196ddc19d0705733db045eae920b7325f83a"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "af1bc34e728c988854b42e12ebd4e8fa825cc3e9"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "327f4e668533dd262de26034c0d8f76dc682498f"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "006ce2ffde7652db0b08ad61d418b8e6c0fd7278"
+        },
+        {
+          "repo": "vlint",
+          "sha": "7b1277fa431f8b0ef8845f100de6428b535494f1"
+        },
+        {
+          "repo": "vapor-diagrams",
+          "sha": "f83807f42993bdd827a930d43a998ff24a00203c"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "355ba6d6cd7be9c033e60b540ced2015e09f65b7"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "5eed281be97a53f399ef8adf70f1ddf27a1aa6d8"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "35b03b73a3e5ffbd2e6057c220f86912b9728916"
+        },
+        {
+          "repo": "vapor",
+          "sha": "cc1bb8e753a40abc0f58698e8cfac58e2db5ad27"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "f9d579b3229f189402e3f49a8af7db7b740567c1"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "c25bf31789ee1bb91f2a1225fa2a0caabc92c6b3"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "809f0552b353ca06f055998ff77c23e1170f63fa"
+        },
+        {
+          "repo": "vapor",
+          "sha": "aad4503492bb2b637c309c3911724959248a9809"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "b4d06ce8f63d068b1c3db734c283f72c413866e9"
+        },
+        {
+          "repo": "vapor",
+          "sha": "a1a023f9a6f7886794393e8ac50455ff71fedc79"
+        },
+        {
+          "repo": "vapor",
+          "sha": "0bb35139bffc0314b21af92575176a257688effa"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "63a53f2b77fe95ed468bd181829bde32ec3922ce"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "1b543bfdb5ef1f979b247f4488c33fc5e42d2c7c"
+        },
+        {
+          "repo": "vapor",
+          "sha": "ef286b1238af8c92169c87e62b9d9cfe321d3665"
+        },
+        {
+          "repo": "vapor",
+          "sha": "9cbb13009e993aa45f2cbc340020394d8640a28d"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "56-pinentry-handoffs-signed-apps-and-mac-01432",
+      "index": "56",
+      "title": "Add pinentry handoffs, signed Spaces apps, and Mac 0.14.32",
+      "strategy": "Wrapped sessions needed GPG and SSH credential prompts without terminal deadlocks, while Spaces gained signed collection apps.",
+      "narrative": [
+        "Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, bound Codex approval choices to their originating thread, and measured approval delays and handoffs in Auto. In vapor-spec, vaportown, and vapor, signed collection apps landed for invite-only Spaces alongside terminal inspection of signed apps and Field revisions. Cumulus 0.9.0 and 0.9.1 shared source line scans across selectors, vlint 0.9.3 captured viewports after assertions settled, Vapor Music added local takes and pitched sample slices, and Vapor for Mac 0.14.32 added a Keep unlocked toggle paired with Keep awake."
+      ],
+      "highlights": [
+        {
+          "label": "GPG pinentry and SSH_ASKPASS handoffs",
+          "detail": "Routes GPG pinentry and SSH passphrase prompts through vapor-os and the CLI wrapper.",
+          "repo": "vapor",
+          "sha": "79053b37022757f9697baedca4ac0f4119cdec2b",
+          "prNumber": 409
+        },
+        {
+          "label": "Signed collection apps in Spaces",
+          "detail": "Builds, exchanges, and verifies signed collection apps inside Spaces on web and terminal clients.",
+          "repo": "vaportown",
+          "sha": "3d09f9c0751f94cde06dc1c24a9c2c6674c1e6eb",
+          "prNumber": 331
+        },
+        {
+          "label": "Terminal inspector for signed apps and Field",
+          "detail": "Inspects signed app bundles and selected Field revisions directly in the terminal.",
+          "repo": "vapor",
+          "sha": "90fcf5b111cdf396bc45227f4d9187085c97cd29",
+          "prNumber": 420
+        },
+        {
+          "label": "Local takes and pitched slices in Vapor Music",
+          "detail": "Plays local audio takes and pitched sample slices in the zero-dependency Web Audio engine.",
+          "repo": "vapor-music",
+          "sha": "05430c1957389b37feb153b15d26b1fceaead32f",
+          "prNumber": 34
+        },
+        {
+          "label": "Keep unlocked toggle in Mac 0.14.32",
+          "detail": "Adds a Keep unlocked control alongside Keep awake and ships Vapor for Mac 0.14.32.",
+          "repo": "vapor-mac",
+          "sha": "9181ee9b61e4f611e8b7592ff842c47c1a4728d2",
+          "prNumber": 305
+        }
+      ],
+      "tags": [
+        "security",
+        "spaces",
+        "apps",
+        "music",
+        "macos"
+      ],
+      "commits": [
+        {
+          "repo": "cumulus",
+          "sha": "086a13fb3b1de4dd5fd4817287b959a1ec3bbb5e"
+        },
+        {
+          "repo": "vlint",
+          "sha": "3152b5d4578dde0551bb632335ceb387d158ea20"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "a839b3147e0ad5a2053b6b4e24cf53400de8b43f"
+        },
+        {
+          "repo": "vapor",
+          "sha": "79053b37022757f9697baedca4ac0f4119cdec2b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "1beceecdcd18c46a88fa2920624c7022b137df64"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "82e37f0fac4b3bce1fa1c36a1c11e6b2d81fcfb5"
+        },
+        {
+          "repo": "vlint",
+          "sha": "c7638ee836eabac9d89f4bb0a064f99a92931ab9"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "948ce15e18e08813a81a2ff77830f35f8c6a363f"
+        },
+        {
+          "repo": "vapor",
+          "sha": "c6b07c69d6f9f677f86c77d6efad2e915b744e10"
+        },
+        {
+          "repo": "vapor-diagrams",
+          "sha": "36c53994224f3151ffb5e7077ede81148e328df1"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "ce216c6c27b3418e34137c7780ccfbf1c1a25f57"
+        },
+        {
+          "repo": "vapor",
+          "sha": "c38f5c6c5a50d98493b7760f0cd60f8ae8acfafa"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "b8e673c3388fe4c8d220225993c9f68ba13197eb"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "09617bd2248f42043bb0d42bdd703c23d25b9b11"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "98a0b97815704bc6b2f21c211e734300d46f6d57"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "6eb6a2462619c3068ebd1acb2a2c3e8d2bcbda53"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "0db2a695f892466d45f75d81f132bc78742a1ee5"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "699cbd5c48411061c434be886447e629ee102435"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "8cf92c4c5ba889a9c49f4d587b6ced7ecfff852c"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "5b4309b4037e478aa737ae454184d15f096a081b"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "fef8661471cecc2b0453a99d9d159133fc577450"
+        },
+        {
+          "repo": "vapor",
+          "sha": "d58719d04b713f9db53bd376b0fbb86489b2a066"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "735169ab149d52c329cbf0fd26f1ba914352470c"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "9181ee9b61e4f611e8b7592ff842c47c1a4728d2"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "c044c1fa0e38f311899bc5ad45948445d51298e5"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "4dc22652a83e6d57a4ca7f233493cb5734139ad4"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "c5ee2cef46e183ebe10cd772a1be91aa02c1202a"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "3d09f9c0751f94cde06dc1c24a9c2c6674c1e6eb"
+        },
+        {
+          "repo": "vapor",
+          "sha": "90fcf5b111cdf396bc45227f4d9187085c97cd29"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "05430c1957389b37feb153b15d26b1fceaead32f"
+        },
+        {
+          "repo": "vapor-diagrams",
+          "sha": "221ad94e7bf9c90e1c9f4710b13be00234a7951a"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "96eebbb519f34fb6b9a9aa4d60a7237fec4e04fb"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "68713406797c8e90556b4f7d77882da737403189"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "d50cb5751b42ea63278b90a601e5fe82edfa705c"
+        },
+        {
+          "repo": "vapor",
+          "sha": "877d6c592b8fb5dc136b767bdce983c804927ba1"
+        },
+        {
+          "repo": "vapor",
+          "sha": "68f2496c09cae0fdf02024a70ddacca956ad8479"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "57-cumulus-probes-private-apps-and-vapor-0728",
+      "index": "57",
+      "title": "Probe proposed edits with Cumulus 0.10 and ship native private Apps in Vapor 0.7.28",
+      "strategy": "Authors needed to preview which claims a prose or source change would invalidate before editing, while native clients gained private Apps.",
+      "narrative": [
+        "Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source and passage reviews, bounded literal key sharing, and guards against unsafe review redirects across repositories. Native Vapor clients gained private App creation, editing, sharing, and an Android preview alongside terminal wakeups when approvals settle, shipping together in Vapor 0.7.28. Vapor UI 0.1.12 loaded bundled IBM Plex faces by PostScript name, and Vapor for Mac 0.14.33 placed the composer above the session grid and kept Recent prompts above the iPhone keyboard."
+      ],
+      "highlights": [
+        {
+          "label": "Proposed-edit probing in Cumulus 0.10",
+          "detail": "Probes a proposed prose or code edit against source and passage reviews before modifying files.",
+          "repo": "cumulus",
+          "sha": "3b6c5cefda32900d702b6218b9467136a8578554",
+          "prNumber": 41
+        },
+        {
+          "label": "Private Apps from native Vapor clients",
+          "detail": "Creates, edits, and shares private Apps from native Vapor clients and builds an Android preview.",
+          "repo": "vapor",
+          "sha": "ace5917ac1c2e9fe86af21fd68f242bd96e1d216",
+          "prNumber": 423
+        },
+        {
+          "label": "Bundled IBM Plex faces in Vapor UI 0.1.12",
+          "detail": "Loads bundled IBM Plex typefaces by PostScript name across web and native views.",
+          "repo": "vapor-ui",
+          "sha": "611d6c00401e31310db647a5d659271657e6a311",
+          "prNumber": 37
+        },
+        {
+          "label": "Composer above the session grid in Mac 0.14.33",
+          "detail": "Places prompt drafting above the Mac session grid, retains per-destination drafts, and ships 0.14.33.",
+          "repo": "vapor-mac",
+          "sha": "0f233aba22d3e193258b79ed059635f6b8e8005f",
+          "prNumber": 310
+        },
+        {
+          "label": "Vapor 0.7.28 release",
+          "detail": "Ships native private Apps, Android preview support, and approval settlement wakeups.",
+          "repo": "vapor",
+          "sha": "b9fcb289b1589a8cd6c7c2f10460ed674aa14285",
+          "prNumber": 427
+        }
+      ],
+      "tags": [
+        "cumulus",
+        "apps",
+        "android",
+        "macos",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-mac",
+          "sha": "a73970047f18fa1c0f658ea88c4bd5e3d9634a34"
+        },
+        {
+          "repo": "vlint",
+          "sha": "0fa0f4f61df01f76b53b3fe956089684ecbfd445"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "dd70bb046b487e2213669440584db61afd77d98b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "e4adce289d835c70780e5179133743a2977ab954"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "30cb9b78c4de5029ed2ccde768414460471fd40b"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "1f6ddf73957fe08e05dccca64a189e3b07ed3301"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "f9dc8d741514801a54cfdcbca643cf545327e037"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "3b6c5cefda32900d702b6218b9467136a8578554"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "6f4b9501937b086fb4065b64a66326669f32aa64"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "bf117a8b686ecf6757827b0f85db1db223fe822c"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "1d55b28c6ba20f75f358e6889f1582a6a10e2bf4"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "f6f91bbcc425b616fdcd2a390ee67b9370708ca8"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "becf1225fcdd3180fcfb1cfd60a2d6bd8dd97060"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "8d79f033cac2d668f0d510e9403ac8cd9b51111c"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "b4f852d42988dc4396a81e2a2539c1f2d4bbbe2f"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "2398a38d77e323e0bc4d4d720aec748979a4d9fc"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "38b24808cc70ce7bf70e4f2989fa9aa8c312e22a"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "bcc1ecce23bf8ab754efb4f971c17739091634e4"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "5ff5547f1d38172e2ecfe8a5e65b8b5ec944a507"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "0f233aba22d3e193258b79ed059635f6b8e8005f"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "7d4c86609787a7d39befd8aa6a4b2322c37a64d3"
+        },
+        {
+          "repo": "vapor",
+          "sha": "ace5917ac1c2e9fe86af21fd68f242bd96e1d216"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "9d74b0412df64ac6e70a93a33a45acaa6571d035"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "241ec500e4d0e8f95ba95bd1ecaad3bfab8347aa"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "d5327103c8d252088bbd0c84ff4d319378007c6a"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "611d6c00401e31310db647a5d659271657e6a311"
+        },
+        {
+          "repo": "vapor",
+          "sha": "cd2e9ae9c67f7a6bb46e66d945239fc4d06fa100"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "3c78e8550553b1c18371ff492c6244f3d83d47a6"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "3972888f24b7678b98b7f63dba2a4e7145a088b1"
+        },
+        {
+          "repo": "vapor",
+          "sha": "f55481cf82dcb061f0d617003841e286332270bd"
+        },
+        {
+          "repo": "vapor",
+          "sha": "b9fcb289b1589a8cd6c7c2f10460ed674aa14285"
+        },
+        {
+          "repo": "vapor",
+          "sha": "c9cf1e0e8d89f31f2bf67517a35858d6f6373953"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "40122fe3e96c9fa50ef808e1566023b2bf5873df"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "988a429bfc062e54e4ce00f2e5cd416f65b408d9"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "a1a0603eeadfb81fb1f2025d01b2df0d630bf337"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "3d454c74a87e03317a7fba202435a2ea46b45f17"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "58-terminal-chapters-native-apps-and-vapor-0729",
+      "index": "58",
+      "title": "Read session chapters in the terminal, share native Apps on iOS, and ship Vapor 0.7.29",
+      "strategy": "Long sessions needed an in-terminal chapter reader and cross-platform App storage checks while retiring closed approval workers promptly.",
+      "narrative": [
+        "Sunday night added an interactive session chapter reader in the terminal, stopped reviewing closed approval requests so idle judge workers could retire, exercised local Apps storage and signed file exchange on Windows, and cut faster wrapped approval command checks around Vapor 0.7.29. Vapor for Mac 0.14.34 through 0.14.36 brought native Apps creation and sharing to Mac, iPhone, and iPad, surfaced approval withdrawals and last measured stages in Health, shared one drop target across the Mission grid, and offered the Mac disk image with host version visibility. In vapor-spec, Decision 1313 retired the planned web Forum on vapor.town and specified desktop, Windows, Android, and remote browser platform coverage."
+      ],
+      "highlights": [
+        {
+          "label": "Native Apps on Mac, iPhone, and iPad",
+          "detail": "Creates and shares native Apps across Mac, iPhone, and iPad in Vapor 0.14.34.",
+          "repo": "vapor-mac",
+          "sha": "c13ef565f82ec9eaddf7482fa56fd83c85ecb138",
+          "prNumber": 315
+        },
+        {
+          "label": "Terminal session chapter reader",
+          "detail": "Reads structured session chapters directly inside the Vapor terminal UI.",
+          "repo": "vapor",
+          "sha": "b54c833a11ee9a04bdde1a8ccc0a33eb0ac5cb6b",
+          "prNumber": 431
+        },
+        {
+          "label": "Windows Apps storage and signed file tests",
+          "detail": "Exercises local Apps storage and signed file exchange on Windows runners.",
+          "repo": "vapor",
+          "sha": "3b837ea8c3659206989bd5ce645ec2dbb1873945",
+          "prNumber": 429
+        },
+        {
+          "label": "Retire closed approval reviewers in Vapor 0.7.29",
+          "detail": "Cancels review work on closed approval requests and ships Vapor 0.7.29.",
+          "repo": "vapor",
+          "sha": "f65717e4dcba034e169301608bfa5a55fbe77055",
+          "prNumber": 432
+        },
+        {
+          "label": "Approval withdrawals in Mac 0.14.36",
+          "detail": "Shows approval withdrawals, last measured stages, and unified Mission drop targets through Mac 0.14.36.",
+          "repo": "vapor-mac",
+          "sha": "3c7720f96409ebd642467016383bfebbf54e17c1",
+          "prNumber": 322
+        }
+      ],
+      "tags": [
+        "tui",
+        "ios",
+        "windows",
+        "approvals",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor-diagrams",
+          "sha": "ee2289b337e390e35a7268b662a1d73d26c2c453"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "f8f4b44d3c42d54bb1d19a06a9f228c52726b2f8"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "ae308574b861e54d7822d0f538516effbfefaba7"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "031ebd0ffe79e219be3f0e7362a40901ece48c27"
+        },
+        {
+          "repo": "vapor",
+          "sha": "d8f637260896215ea9dffbf72152c8d4e12ce89f"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "39bd7e968c4c23c9206cf35b91d210644b55c994"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "c13ef565f82ec9eaddf7482fa56fd83c85ecb138"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "2f43f8737598d573186dd57badeec4c58061ebd5"
+        },
+        {
+          "repo": "vapor",
+          "sha": "3b837ea8c3659206989bd5ce645ec2dbb1873945"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "ba9fa53878966461b864708778b3a5d27097ce1e"
+        },
+        {
+          "repo": "vapor",
+          "sha": "601379703aca8cd600325e57c4604053111e5c6a"
+        },
+        {
+          "repo": "vapor",
+          "sha": "b54c833a11ee9a04bdde1a8ccc0a33eb0ac5cb6b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "70fc6e7bec26937c84d1183e6e69c657f4f58be7"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "544c09d0a81597652fc45e828d0f20eaaf1b0469"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "da2c7c2a12d4aa9901e6bcd294623cf346194562"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "8d9e7504d60aad099ab30b70b505b1ce0d13134e"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "d752ad66c7696fd1d0066af376d9cea87dcad1dc"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "6e2257988845664cb9e76665a827dc5645fcfd17"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "d3002b0767fdc0b7f059293ffcc4ec2fe94882f6"
+        },
+        {
+          "repo": "vapor",
+          "sha": "f65717e4dcba034e169301608bfa5a55fbe77055"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "4f7feb4224779266ae04ad31a3e8ab7789b79584"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "9e5bedcec210ed0e93e160624df8b03d9428f8cb"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "1f16998f368a70c8f9fec6d0c12c23e36578526e"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "e3f1df9e38c066d14d512cb38e4696c8102a0148"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "e83e0268eda6be61155a0c586e98a7fae6f19c26"
+        },
+        {
+          "repo": "vapor",
+          "sha": "29c1bf364d923ba8f9837530e15ad1b4338934bf"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "9fb821177c041f95fb6d43c6fdd33d5c757a5e93"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "7bf85026ceb6e47f4afff6944f3b6b4afdf7ad7c"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "0a63ec8323e855cc034600c4356719d0c2d73e5d"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "9e0d82d3f00590ec9f60c4dc1b556d8b3dd59911"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "d1648df5fb377edca5b60957b5d3ccda2a4d8835"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "17990e22d9f46865181d4b940c6a35a1028f7a57"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "74d533bc82d3dd788b4914b82ffbab4845043679"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "f00da0fd2bd6a6bf8bfdf2bdfe3656c596f2c6ab"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "3c7720f96409ebd642467016383bfebbf54e17c1"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "59-spec-waves-native-spaces-and-vapor-0731",
+      "index": "59",
+      "title": "Specify Waves 1 through 4, share native Spaces, and ship Vapor 0.7.31",
+      "strategy": "Running sessions needed their active release helpers preserved across upgrades while four specification waves locked sync, plugin, mission, and routing rules.",
+      "narrative": [
+        "Across midnight into Monday, vapor kept each running session's release and helper binaries intact across upgrades, discarded failed Codex approval reviews, and shared posts and app designs in native Spaces on Android and in the terminal for Vapor 0.7.31. Vapor for Mac 0.14.37 decoded session summaries off the main thread and shared lists and app designs in native Spaces on Mac and iOS, while vaportown served invitation-only Spaces to signed-in devices. Four specification waves in vapor-spec formalized sealed sync, post-quantum key rings, ViewDescription, two-tier plugins, mission kernel cutover, and routing rollups, paired with Cumulus 0.11.0 and 0.11.1 JSON pointer probes, spec term ratchets, and deterministic NFA step bounds."
+      ],
+      "highlights": [
+        {
+          "label": "Preserve active release helpers across updates",
+          "detail": "Retains the release and helper binaries used by a running session during host upgrades.",
+          "repo": "vapor",
+          "sha": "6e36fc1fb15833211002ee9cabb4eb0cf1538d6d",
+          "prNumber": 436
+        },
+        {
+          "label": "Waves 1 through 4 in vapor-spec",
+          "detail": "Specifies sealed sync, ViewDescription, mission kernel cutover, and evidence rollup commands.",
+          "repo": "vapor-spec",
+          "sha": "96dcc8ce55fc678467c1c36bbda4721e118981eb",
+          "prNumber": 70
+        },
+        {
+          "label": "Native Spaces across Android, terminal, Mac, and iOS",
+          "detail": "Shares lists, posts, and app designs in native Spaces across mobile, desktop, and terminal clients.",
+          "repo": "vapor",
+          "sha": "98f1ef4f207aafd7acb2610ecb2b35274967ae50",
+          "prNumber": 438
+        },
+        {
+          "label": "Deterministic NFA bounds and term ratchet in Cumulus 0.11.1",
+          "detail": "Adds spec term ratchets, evidence linking, JSON pointer probes, and deterministic NFA step bounds.",
+          "repo": "cumulus",
+          "sha": "e886df403600b1de9c8e2e3303032fc2cb628062",
+          "prNumber": 55
+        },
+        {
+          "label": "Vapor 0.7.31 and Mac 0.14.37 releases",
+          "detail": "Ships Codex failed-turn review cleanup in Vapor 0.7.31 alongside background summary decoding in Mac 0.14.37.",
+          "repo": "vapor",
+          "sha": "8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1",
+          "prNumber": 442
+        }
+      ],
+      "tags": [
+        "spec",
+        "spaces",
+        "upgrades",
+        "cumulus",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor",
+          "sha": "c79df73835a71297bbd83603dd12eb06b3b182b5"
+        },
+        {
+          "repo": "vapor",
+          "sha": "6e36fc1fb15833211002ee9cabb4eb0cf1538d6d"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "f839291e11c81845540f0be88b764d4bed08e2c9"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "c621098d0167649d3c688f21fb8fae4e6bedcbf1"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "7d4d04842481036934f0cc1183f4e568cb805dd7"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "72cc342d05028825e702a15fd7f0f274425ef2a8"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "a8758543ea74d1dd03a9fbf1d62ea7e46b9c78f8"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "a4c21ada7e9ab92cd6c0e77bcb61063d16eeb5ff"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "ddb92c7505e6c2408e81496e08d36c9dde7eb449"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "a40b9bc3d049e9cbd5620ee4f08c8107552a10ce"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "acbc749f3c2abc63abd1d9bd5df357f4086f03e7"
+        },
+        {
+          "repo": "vapor",
+          "sha": "29b4f7dedbf8528135d1a5681181ad16e84fb2cf"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "3f677f6abe6d6e02a5abedd8de55d3b49f7790d9"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "dc1e9cbff8e2ccf68abfe35a89988ee96978c666"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "bc2434b4143bf0747c386ca49c0f66a5a2d0b572"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "c94c3ad09e67bf4a50d4db3dbd6781b814dcf4a6"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "624285684f4d66dbbae587208ad5e19228d2dc67"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "4892c11f949795c309e0a183dca5e97fe36f8241"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "832995aa5b9732e0e60c4c71661c040489f4ba92"
+        },
+        {
+          "repo": "vlint",
+          "sha": "89654a04453d657beb544c9d8a51e8f10f035587"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "bbef04e5dfa8d7b41ee46235d036df80efec5025"
+        },
+        {
+          "repo": "vapor",
+          "sha": "98f1ef4f207aafd7acb2610ecb2b35274967ae50"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "79fcd11e38820033b05fd87bcf4a3a82dd42145b"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "96dcc8ce55fc678467c1c36bbda4721e118981eb"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "4b66245c8a652e3852864b495f020c26ce5d3316"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "c6749e29b9fc4a807e7b35c53edb9b33d9964bd5"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "da7714bfd1b8081922ceb03f406d4159a12208aa"
+        },
+        {
+          "repo": "vapor",
+          "sha": "b9a434f62012b0cb1f696e4956c516cea3a10477"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "321bd722b8fc57e8731ea2388dd5a4f6902a23d8"
+        },
+        {
+          "repo": "vapor",
+          "sha": "8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "8bd02ab23b10e48aa67636807380c1e14a3a0391"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "c6c2f8b19ff6a6e54c84989e6784239c8e628f1c"
+        },
+        {
+          "repo": "vapor",
+          "sha": "cacd16af6fbbb388396e4f86d7abe07814a1c62b"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "db755c7c4f3682477a15032490398ab19da39ee4"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "e886df403600b1de9c8e2e3303032fc2cb628062"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "60-approval-delivery-claim-coverage-and-vapor-0732",
+      "index": "60",
+      "title": "Confirm approval reviewer delivery, catch lost claims, and ship Vapor 0.7.32",
+      "strategy": "Approvals needed verified reviewer delivery and complete replies, while split documentation needed a check for passages that lost claim coverage.",
+      "narrative": [
+        "Early Monday morning enforced session file isolation, confirmed prompt delivery to the reviewer before accepting an approval verdict, required complete reviewer replies, kept measured usage when a turn summary failed, and surfaced requested Mission effort in Vapor 0.7.32. Cumulus 0.12.0 through 0.14.0 required current reviews during passage export, compared versioned test and platform evidence in Rust, and added coverage --since to flag passages that lost their last claim. Across vapor-forum, vapor-trail, vapor-browser, vapor-music, vapor-mac, vapor-ui, vapor-diagrams, and vlint 0.9.4, Cumulus verified pinned spec proposals, passkey rules, and scroll limits."
+      ],
+      "highlights": [
+        {
+          "label": "Session file isolation and approval guards",
+          "detail": "Enforces session file isolation, approval guards, and routing defaults in vapor.",
+          "repo": "vapor",
+          "sha": "960507208be8d4d79ddbc1fd89714caa77f85e6d",
+          "prNumber": 440
+        },
+        {
+          "label": "Reviewer delivery confirmation and usage retention",
+          "detail": "Confirms delivery to the approval reviewer and retains measured usage even when summary generation fails.",
+          "repo": "vapor",
+          "sha": "6f1b63e3ddab1db986597c3c0fd464023973677b",
+          "prNumber": 445
+        },
+        {
+          "label": "Lost-claim coverage detection in Cumulus 0.14.0",
+          "detail": "Finds passages that lost their last claim with coverage --since across pull requests.",
+          "repo": "cumulus",
+          "sha": "f9291e118cacf213839c35a2607faf4ea7363679",
+          "prNumber": 62
+        },
+        {
+          "label": "Scroll-limit reporting in vlint 0.9.4",
+          "detail": "Reports scroll limits in position findings and ships vlint 0.9.4.",
+          "repo": "vlint",
+          "sha": "fe7540e00e3a2bec288d6ad61c785813c08812c6",
+          "prNumber": 61
+        },
+        {
+          "label": "Vapor 0.7.32 release",
+          "detail": "Packages complete-reply approval checks, Mission effort display, and reviewed Field exports.",
+          "repo": "vapor",
+          "sha": "a4945c8ae5726690ea6cfe529e31756d94e76bbf",
+          "prNumber": 446
+        }
+      ],
+      "tags": [
+        "approvals",
+        "fuel",
+        "cumulus",
+        "vlint",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vapor",
+          "sha": "960507208be8d4d79ddbc1fd89714caa77f85e6d"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "d10485defc4e9d0722cac7781da402d4f5afb9db"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "0d07c15fe68af3699b46d33dd4812a391d045bff"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "7db7d5fa14a5e67b70e14514b74bc9987fba39bb"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "d980473df1746241d7b33c937ca4a811c3a2d281"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "0fe2f48049f1534fe5157c2d6417d42716335560"
+        },
+        {
+          "repo": "vapor",
+          "sha": "14b7066f95831c20979d2cf7cad0a6fac47d21b0"
+        },
+        {
+          "repo": "vapor",
+          "sha": "42373147fd1a076c433a9e9865099a9467e4db71"
+        },
+        {
+          "repo": "vapor",
+          "sha": "6f1b63e3ddab1db986597c3c0fd464023973677b"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "c702c1a18a8727fcd183e84accd6c2471e8471d9"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "54335460ec7aa3dd6eb0f13f19bc8f874fbb2f8b"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "c02af0f1f2d6667302cec9729ffaa30a24fee137"
+        },
+        {
+          "repo": "vapor-forum",
+          "sha": "3be516f9f702e39b96bd51d909ee74757c40e27b"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "eef55bfe49fc9ca21be7fabd9ba39a32edc94740"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "62f6bc85fea2e4b7941f05955601c5b4a16931cf"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "2309a019924945a7b9ac93fb2469971c2987ef11"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "b37bf5ba973bbb5af0aad654ddd4c144a04eb3db"
+        },
+        {
+          "repo": "vapor-music",
+          "sha": "5c04f4d600efdd7e7456d849df2740c313347669"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "b921a882a44245f090100bb2e89e6cea7b8291e2"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "d99dc1836a9da0da4025f128967625123aa0a00f"
+        },
+        {
+          "repo": "vlint",
+          "sha": "209ccaeec2f28698504b7445caa052bd4bed7436"
+        },
+        {
+          "repo": "vapor-diagrams",
+          "sha": "f7505a47faecd91592ff022e683d4daf9e26fa20"
+        },
+        {
+          "repo": "vapor",
+          "sha": "01c71b33f1df98b5aaabdaf008e3be4692fdc578"
+        },
+        {
+          "repo": "vlint",
+          "sha": "fe7540e00e3a2bec288d6ad61c785813c08812c6"
+        },
+        {
+          "repo": "vapor",
+          "sha": "1cf002731662be21a72c029524be4ee905efcce0"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "f8be663a387e244792842591469fad219492a6f7"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "f9291e118cacf213839c35a2607faf4ea7363679"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "61bbddba3d7db131bb79ed381a59c90135891494"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "e8c89aa43fce460f4b4edba1c39fe33a9004172b"
+        },
+        {
+          "repo": "vapor",
+          "sha": "a4945c8ae5726690ea6cfe529e31756d94e76bbf"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "d72f107ca02b0b063cbc6889ed0e72f2dc9c4e10"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "3871e169f7c83b674cadc215b56ff6f48c387024"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T12:52:00Z"
+    },
+    {
+      "id": "61-rate-quarantine-cumulus-015-and-trail-068",
+      "index": "61",
+      "title": "Quarantine corrupt rate updates, tighten approval menus to 2 ms, and release Trail 0.6.9",
+      "strategy": "Fuel pricing and Buildlog exports needed corrupt-catalog quarantine, managed profile discovery, hourly call buckets, and worker attribution across harnesses.",
+      "narrative": [
+        "Monday morning preserved approval timing across synchronized redraws for Vapor 0.7.33, kept approval menu work within 2 ms, and tracked automatic approval latency. Cumulus 0.15.0 and vaportown traced Vapor requirements and detected guides leaving the registry, while vapor-spec reconciled v1 portable app envelopes across six repositories. Vapor Trail 0.6.8 and 0.6.9 quarantined corrupt rate updates, added managed profile roots, and exported hourly Buildlog v2 buckets with worker attribution across all three harnesses."
+      ],
+      "highlights": [
+        {
+          "label": "Synchronized redraw timing in Vapor 0.7.33",
+          "detail": "Preserves approval timing across synchronized terminal redraws and ships Vapor 0.7.33.",
+          "repo": "vapor",
+          "sha": "2e781f6a5cba6084c4233fd5540086729d42c79e",
+          "prNumber": 451
+        },
+        {
+          "label": "Requirement tracing and Cumulus 0.15.0 guard",
+          "detail": "Traces Vapor requirements on vapor.town and flags tracked guides that leave the Cumulus 0.15.0 registry.",
+          "repo": "vaportown",
+          "sha": "aa6ad868b114d40566975e607bda69089cf16c57",
+          "prNumber": 366
+        },
+        {
+          "label": "2 ms approval menu budget and latency tracking",
+          "detail": "Checks each approval reading once, tightens menu work to 2 ms, and tracks automatic approval latency.",
+          "repo": "vapor",
+          "sha": "15eca7d754cf323d034cddb949f57ec7a330a727",
+          "prNumber": 457
+        },
+        {
+          "label": "Deterministic models.dev rate quarantine",
+          "detail": "Quarantines negative, zero, 100x-shifted, or model-dropping rate updates before updating local caches.",
+          "repo": "vapor-trail",
+          "sha": "93741fcd91142ce52d775a96dc85d0c00fcf06fa",
+          "prNumber": 59
+        },
+        {
+          "label": "Trail 0.6.8 and 0.6.9 hourly Buildlog v2 receipts",
+          "detail": "Exports UTC hourly Buildlog v2 buckets, managed profile roots, and Claude, Antigravity, and steered Codex worker attribution.",
+          "repo": "vapor-trail",
+          "sha": "0813de007788b6540150ceb4c16b9353c499861e",
+          "prNumber": 61
+        }
+      ],
+      "tags": [
+        "trail",
+        "fuel",
+        "approvals",
+        "cumulus",
+        "release"
+      ],
+      "commits": [
+        {
+          "repo": "vlint",
+          "sha": "925e7da67b50dab29a5d6998852938b340a22eac"
+        },
+        {
+          "repo": "vapor",
+          "sha": "070ef01635927e2ea963c78bce10189c9a32df52"
+        },
+        {
+          "repo": "vapor",
+          "sha": "1e06595f514c268d37fe2cd8db765afd4dc90a73"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "4119e77bd47fbe103e92f0c72f8a3078d8313bca"
+        },
+        {
+          "repo": "vlint",
+          "sha": "3d0fefadb3e9f0f82d4c700a28f6037a33d98384"
+        },
+        {
+          "repo": "vapor",
+          "sha": "2e781f6a5cba6084c4233fd5540086729d42c79e"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "ebe29b061888167f06d11ae8454fedb1a1ed38a6"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "615b41077d136e20419824d8a9a1d36d76bea143"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "bafa013e05683ad812b35284ed5b83798872590c"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "43c55711116632afcaa6f7d65463e7020d6dd1f5"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "0b690393d05768afb30d2d497280e946b5708c83"
+        },
+        {
+          "repo": "vapor-browser",
+          "sha": "2f12a026b6ed45887d601f5340c9431ed5aace9f"
+        },
+        {
+          "repo": "vapor-ui",
+          "sha": "331b6e553a39c07a3136dc34004f2462c531e965"
+        },
+        {
+          "repo": "cumulus",
+          "sha": "8a8c0777291b16f14eb1b0243b2a60ca7fec56cf"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "93741fcd91142ce52d775a96dc85d0c00fcf06fa"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "ea950ed04321b2224110195dac137b0e09e66b21"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "73e33fa62ada1017673f6171f709f7970d11d1be"
+        },
+        {
+          "repo": "vapor",
+          "sha": "89590d648896867ff18db41529b3e4e85f1a603f"
+        },
+        {
+          "repo": "vapor",
+          "sha": "15416179ef26c3040536fc8ad418c8996860315b"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "5246625cb30edc4a9e25f3563a45faf1b45aabdf"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "6cb0bf538925c17897aaae0ef570152af23f77ec"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "ee206e2a4ed5df7b638602ba44e8028ca1e7b7ef"
+        },
+        {
+          "repo": "vapor",
+          "sha": "0cd7ad4fcc446390079d5a88afcbfaf108b6f25a"
+        },
+        {
+          "repo": "vapor-spec",
+          "sha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+        },
+        {
+          "repo": "vapor",
+          "sha": "cbfb76f784ceb27678939cc6c24c634a755e43b4"
+        },
+        {
+          "repo": "vapor-mac",
+          "sha": "1fee7554e8faf3e58174dedf665c44a634943f27"
+        },
+        {
+          "repo": "vaportown",
+          "sha": "aa6ad868b114d40566975e607bda69089cf16c57"
+        },
+        {
+          "repo": "vapor",
+          "sha": "15eca7d754cf323d034cddb949f57ec7a330a727"
+        },
+        {
+          "repo": "vapor-trail",
+          "sha": "0813de007788b6540150ceb4c16b9353c499861e"
+        }
+      ],
+      "editor": "Antigravity",
+      "editedAt": "2026-12-14T13:24:00Z"
     }
   ],
   "habits": [
