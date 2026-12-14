@@ -303,17 +303,47 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.28\";",
-      "after": "export const CLI_VERSION = \"0.7.27\";",
+      "before": "export const CLI_VERSION = \"0.7.29\";",
+      "after": "export const CLI_VERSION = \"0.7.28\";",
       "expect": [
         "cli.approvals",
+        "cli.claude-reset",
         "cli.commands",
+        "cli.forge-actions",
+        "cli.forum",
+        "cli.handoff",
         "cli.landing",
         "cli.missions",
+        "cli.plugins",
+        "cli.probe",
+        "cli.receipt",
         "cli.rotation",
         "cli.selection",
         "cli.switch-report",
-        "cli.trigger-test"
+        "cli.trigger-test",
+        "relay.storage",
+        "rex.rules",
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals",
+        "cli.claude-reset",
+        "cli.commands",
+        "cli.forge-actions",
+        "cli.forum",
+        "cli.handoff",
+        "cli.landing",
+        "cli.missions",
+        "cli.plugins",
+        "cli.probe",
+        "cli.receipt",
+        "cli.rotation",
+        "cli.selection",
+        "cli.switch-report",
+        "cli.trigger-test",
+        "relay.storage",
+        "rex.rules",
+        "trail.approvals"
       ]
     },
     "version.mac": {
@@ -3901,8 +3931,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4075-L4096",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3995-L4016",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4185-L4206",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4075-L4096",
       "expect": [
         "cli.handoff"
       ]
@@ -7549,8 +7579,8 @@
     "health.citation": {
       "path": "apps/web/src/data/docs.ts",
       "kind": "document",
-      "before": "report.rs#L471-L478",
-      "after": "report.rs#L409-L416",
+      "before": "report.rs#L519-L526",
+      "after": "report.rs#L471-L478",
       "expect": [
         "cli.switch-report"
       ]
@@ -13046,8 +13076,8 @@
     },
     "approval.placement": {
       "path": "apps/web/src/data/docs.ts",
-      "before": "crates/vapord/src/approvals.rs#L246-L276",
-      "after": "crates/vapord/src/approvals.rs#L247-L276",
+      "before": "crates/vapord/src/approvals.rs#L251-L281",
+      "after": "crates/vapord/src/approvals.rs#L246-L276",
       "expect": [
         "trail.approvals"
       ],
@@ -15913,8 +15943,8 @@
     },
     "approvals.queued-output": {
       "path": "crates/vapor/src/approvals.rs",
-      "before": "if !output_current {",
-      "after": "if false {",
+      "before": "if !output_current || pending.hidden_until.is_some() {",
+      "after": "if pending.hidden_until.is_some() {",
       "expect": [
         "cli.approvals"
       ],
@@ -15923,7 +15953,7 @@
     },
     "approvals.selection": {
       "path": "crates/vapor/src/swap.rs",
-      "before": "approver.dispatch_review(step.judge, active.output_current())",
+      "before": "approver.dispatch_review(step.judge, visible && active.output_current())",
       "after": "approver.dispatch_review(step.judge, true)",
       "expect": [
         "cli.approvals"
@@ -16239,7 +16269,7 @@
     "approval.withdrawal": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "A withdrawn request has its own clock in Vapor 0.7.28.",
+      "before": "`withdrawn_ms` runs from recognition until withdrawal, including any time after handoff.",
       "after": "A withdrawal counts toward the time to answer.",
       "expect": [
         "trail.approvals"
@@ -16793,6 +16823,498 @@
       "expect": [
         "tools.workstation"
       ]
+    },
+    "approvals.hidden": {
+      "path": "crates/vapor/src/approvals.rs",
+      "before": "if !output_current || pending.hidden_until.is_some() {",
+      "after": "if !output_current {",
+      "expect": [
+        "cli.approvals"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "approvals.visibility": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "let visible = matches!(frame, ApprovalFrame::Visible(..));",
+      "after": "let visible = true;",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals"
+      ]
+    },
+    "approvals.completeness": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "if !self.screen.frame_complete()\n            || !self.screen.drawn_since_resize()\n            || !self.output_current()",
+      "after": "if !self.screen.drawn_since_resize()\n            || !self.output_current()",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.frame": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "let frame = active.approval_frame(&view, now);",
+      "after": "let frame = ApprovalFrame::Incomplete;",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals"
+      ]
+    },
+    "approvals.dispatch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "approver.dispatch_review(step.judge, visible && active.output_current())",
+      "after": "approver.dispatch_review(step.judge, active.output_current())",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals"
+      ]
+    },
+    "approvals.timing": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "let visible_for = now.saturating_duration_since(progress.since);",
+      "after": "let visible_for = Duration::MAX;",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.control": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "fn a_fleeting_second_menu_cannot_confirm_an_answer_or_restore_a_verdict() {",
+      "after": "fn a_second_menu_has_its_own_result() {",
+      "expect": [],
+      "expectBroken": []
+    },
+    "citation.base": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;",
+      "after": "export const CLI_SOURCE = `${REPOS.vapor}/blob/main`;",
+      "expect": [
+        "cli.approvals",
+        "cli.claude-reset",
+        "cli.forge-actions",
+        "cli.forum",
+        "cli.handoff",
+        "cli.missions",
+        "cli.plugins",
+        "cli.probe",
+        "cli.receipt",
+        "cli.switch-report",
+        "cli.trigger-test",
+        "relay.storage",
+        "rex.rules",
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals",
+        "cli.claude-reset",
+        "cli.forge-actions",
+        "cli.forum",
+        "cli.handoff",
+        "cli.missions",
+        "cli.plugins",
+        "cli.probe",
+        "cli.receipt",
+        "cli.switch-report",
+        "cli.trigger-test",
+        "relay.storage",
+        "rex.rules",
+        "trail.approvals"
+      ]
+    },
+    "citation.owner": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "  vapor: \"https://github.com/vaportown/vapor\",",
+      "after": "  vapor: \"https://github.com/vaportown/vapor-spec\",",
+      "expect": [
+        "cli.approvals",
+        "cli.claude-reset",
+        "cli.forge-actions",
+        "cli.forum",
+        "cli.handoff",
+        "cli.missions",
+        "cli.plugins",
+        "cli.probe",
+        "cli.receipt",
+        "cli.switch-report",
+        "cli.trigger-test",
+        "relay.storage",
+        "rex.rules",
+        "trail.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals",
+        "cli.claude-reset",
+        "cli.forge-actions",
+        "cli.forum",
+        "cli.handoff",
+        "cli.missions",
+        "cli.plugins",
+        "cli.probe",
+        "cli.receipt",
+        "cli.switch-report",
+        "cli.trigger-test",
+        "relay.storage",
+        "rex.rules",
+        "trail.approvals"
+      ]
+    },
+    "control.citation-neighbor": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "  diagrams: \"https://github.com/vaportown/vapor-diagrams\",",
+      "after": "  diagrams: \"https://github.com/vaportown/diagrams\",",
+      "expect": [],
+      "expectBroken": []
+    },
+    "harness.import-guide": {
+      "path": "AGENTS.md",
+      "before": "can send an import request",
+      "after": "only prints help",
+      "expect": [
+        "cli.harness"
+      ],
+      "expectBroken": [
+        "cli.harness"
+      ]
+    },
+    "control.import-guide": {
+      "path": "AGENTS.md",
+      "before": "## Code and infrastructure",
+      "after": "## Engineering",
+      "expect": [],
+      "expectBroken": []
+    },
+    "harness.import-parser": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "\"import\" => Ok(Command::PoolImport),",
+      "after": "\"import\" => Ok(Command::Help),",
+      "expect": [
+        "cli.harness"
+      ],
+      "expectBroken": []
+    },
+    "harness.import-call": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "let resp = client.import_accounts().await?;",
+      "after": "return Ok(());",
+      "expect": [
+        "cli.harness"
+      ],
+      "expectBroken": [
+        "cli.harness"
+      ]
+    },
+    "harness.import-method": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "\"POST\",\n                \"/v1/accounts/import\",",
+      "after": "\"GET\",\n                \"/v1/accounts/import\",",
+      "expect": [
+        "cli.harness"
+      ],
+      "expectBroken": []
+    },
+    "harness.import-path": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "\"/v1/accounts/import\",",
+      "after": "\"/v1/accounts/preview\",",
+      "expect": [
+        "cli.harness"
+      ],
+      "expectBroken": [
+        "cli.harness"
+      ]
+    },
+    "approval.acceptance": {
+      "repository": "vapor",
+      "path": "docs/health.md",
+      "before": "From Enter until the client shows progress, an empty prompt, or a different request",
+      "after": "From Enter until the client clears the screen",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approval.source-withdrawal": {
+      "repository": "vapor",
+      "path": "docs/health.md",
+      "before": "From recognition until withdrawal, including any wait after handoff",
+      "after": "From handoff until withdrawal",
+      "expect": [
+        "trail.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approval.health-citation": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/docs/health.md#find-a-slow-approval",
+      "after": "${CLI_SOURCE}/docs/health.md#old-approvals",
+      "expect": [
+        "trail.approvals"
+      ]
+    },
+    "citation.link-overlap": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "How Forum compares paths and updates claims",
+      "after": "How Forum prevents concurrent edits",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "citation.link-owner": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Which host can change a timed claim",
+      "after": "Any host can change a timed claim",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "citation.link-reply": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "How a Mission waits for a Forum reply",
+      "after": "How a Mission closes a Forum question",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "citation.link-answer": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "When a Mission returns after an answer",
+      "after": "Why an answer starts the next pass immediately",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "citation.link-fuel": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "How Missions return and use fuel",
+      "after": "Why Missions skip the fuel check",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "control.citation-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "Check a collision, then a handoff",
+      "after": "Check a collision and a handoff",
+      "expect": []
+    },
+    "citation.mission-fragment": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "docs/missions.md#decide-when-to-return",
+      "after": "docs/missions.md#return",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "citation.forum-host": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "/crates/vapor-store/src/forum_claims/deadlines.rs",
+      "after": "/crates/vapor-store/src/forum_claims.rs",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "citation.upstream-return": {
+      "repository": "vapor",
+      "path": "docs/missions.md",
+      "before": "## Decide when to return",
+      "after": "## Return to work",
+      "expect": [
+        "cli.missions"
+      ],
+      "expectBroken": [
+        "cli.missions"
+      ]
+    },
+    "citation.upstream-due": {
+      "repository": "vapor",
+      "path": "docs/missions.md",
+      "before": "By default, saving the Forum answer marks the waiting Mission due.",
+      "after": "By default, an answer leaves the Mission paused.",
+      "expect": [
+        "cli.missions"
+      ],
+      "expectBroken": []
+    },
+    "citation.upstream-receipt": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/guide.md",
+      "before": "## Check where you are",
+      "after": "## Check the project",
+      "expect": [
+        "cli.receipt"
+      ],
+      "expectBroken": [
+        "cli.receipt"
+      ]
+    },
+    "citation.upstream-notification": {
+      "repository": "vapor",
+      "path": "docs/notifications.md",
+      "before": "vapor notification show <id>",
+      "after": "vapor notification read <id>",
+      "expect": [
+        "cli.trigger-test"
+      ],
+      "expectBroken": [
+        "cli.trigger-test"
+      ]
+    },
+    "citation.upstream-router": {
+      "repository": "vapor",
+      "path": "docs/programmable-routing.md",
+      "before": "Vapor checks custom buckets in order by name",
+      "after": "Vapor checks custom buckets in file order",
+      "expect": [
+        "rex.rules"
+      ],
+      "expectBroken": []
+    },
+    "citation.upstream-hook": {
+      "repository": "vapor",
+      "path": "docs/programmable-routing.md",
+      "before": "timeout_secs = 2",
+      "after": "timeout_secs = 25",
+      "expect": [
+        "cli.plugins"
+      ],
+      "expectBroken": []
+    },
+    "citation.upstream-renewal": {
+      "repository": "vapor",
+      "path": "docs/harness-sign-in.md",
+      "before": "Vapor looks for Vapor Browser.",
+      "after": "Vapor opens the default browser.",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "expectBroken": []
+    },
+    "citation.upstream-health": {
+      "repository": "vapor",
+      "path": "docs/health.md",
+      "before": "Suppose three sessions continued, one switch failed",
+      "after": "Suppose one session continued and three switches failed",
+      "expect": [
+        "cli.switch-report"
+      ],
+      "expectBroken": []
+    },
+    "citation.instructions": {
+      "path": "docs/engineering/content-review.md",
+      "before": "For a section link, watch the heading with `line` or `range.start`.",
+      "after": "For a section link, ignore the heading.",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "control.citation-guide": {
+      "path": "docs/engineering/content-review.md",
+      "before": "## Inspect published passages",
+      "after": "## Inspect the output",
+      "expect": [],
+      "expectBroken": []
+    },
+    "citation.scope": {
+      "path": "scripts/content-citations.mjs",
+      "before": "row.watches.some(id => links.get(url)?.has(id))",
+      "after": "true",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.ambiguity": {
+      "path": "scripts/content-citations.mjs",
+      "before": "headings.length === 1",
+      "after": "headings.length >= 1",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.binding": {
+      "path": "scripts/content-citations.mjs",
+      "before": "heading.raw.trim() === watched",
+      "after": "true",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.nested": {
+      "path": "scripts/content-citations.mjs",
+      "before": "marked.walkTokens(tokens, token => {",
+      "after": "tokens.forEach(token => {",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.root": {
+      "path": "scripts/content-citations.mjs",
+      "before": "tokens.includes(heading)",
+      "after": "true",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.inline": {
+      "path": "scripts/content-inline.mjs",
+      "before": "node.nodeName === \"#text\"",
+      "after": "node.nodeName === \"#comment\"",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.inline-nesting": {
+      "path": "scripts/content-inline.mjs",
+      "before": "marked.parseInline(text, { async: false })",
+      "after": "text",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.references"
+      ]
+    },
+    "control.citation-inline": {
+      "path": "scripts/content-inline.mjs",
+      "before": "Copyright 2026",
+      "after": "Copyright 2027",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }
