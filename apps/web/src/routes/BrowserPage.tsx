@@ -5,6 +5,7 @@ import { lazy, Suspense } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { BrowserShot, FeatureRow, PanelShot } from "../components/ProductShot";
+import { InlineCode } from "../components/InlineCode";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, REPOS } from "../data/product";
@@ -445,7 +446,7 @@ export function BrowserPage() {
           <TerminalFrame
             title="Apple silicon, macOS 14+"
             copyEventTarget="browser"
-            commands={BROWSER_SETUP.split("\n")}
+            commands={[BROWSER_SETUP]}
           />
 
           <p className="section-lead" style={{ marginTop: 24 }}>
@@ -469,7 +470,7 @@ export function BrowserPage() {
                     </td>
                     <td data-label="Transport">{row.transport}</td>
                     <td data-label="Configuration command">
-                      <code>{row.cmd}</code>
+                      <InlineCode text={row.cmd} />
                     </td>
                   </tr>
                 ))}

@@ -65,19 +65,23 @@ it("keeps the generated workstation commands in order and reviews each line sepa
 
 it("puts the default CLI in PATH before starting the service in a new shell", () => {
   // The installer runs in a child shell. Its message cannot update the caller.
-  const lines = CLI_QUICK_SETUP.split("\n");
-  assert.deepEqual(lines, [
-    "curl -fsSL https://vapor.town/install.sh | sh",
-    'export PATH="$HOME/.local/bin:$PATH"',
-    "vapor daemon install",
-    "vapor harness import",
-    "vapor harness status",
+  assert.deepEqual(CLI_QUICK_SETUP.split("\n"), [
+    "(",
+    "  installer=$(curl -fsSL https://vapor.town/install.sh) &&",
+    '  test -n "$installer" &&',
+    "  printf '%s\\n' \"$installer\" | sh",
+    ") &&",
+    'export PATH="$HOME/.local/bin:$PATH" &&',
+    "vapor --version &&",
+    "vapor daemon install &&",
+    "vapor daemon status &&",
+    "  vapor harness import &&",
+    "  vapor harness status",
   ]);
+  assert.equal(CLI_HOST_SETUP, CLI_QUICK_SETUP.replace("https://vapor.town/install.sh",
+    "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh"));
   // A fresh interactive zsh treats a pasted # as a command.
-  for (const script of [CLI_QUICK_SETUP, CLI_HOST_SETUP]) {
-    assert.doesNotMatch(script, /^\s*#/m);
-    assert.deepEqual(script.split("\n").slice(1), lines.slice(1));
-  }
+  for (const script of [CLI_QUICK_SETUP, CLI_HOST_SETUP]) assert.doesNotMatch(script, /^\s*#/m);
   assert.equal(MAC_DMG_URL, "https://github.com/vaportown/vapor-mac/releases/download/v" +
     MAC_VERSION + "/Vapor-" + MAC_VERSION + "-macos.dmg");
 });

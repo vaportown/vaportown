@@ -5723,8 +5723,8 @@
     "home.short-url": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "https://vapor.town/install.sh | sh",
-      "after": "https://vapor.town/stale.sh | sh",
+      "before": "https://vapor.town/install.sh",
+      "after": "https://vapor.town/stale.sh",
       "expect": [
         "cli.daemon",
         "cli.quick-install"
@@ -5742,18 +5742,20 @@
     "home.hydrated": {
       "kind": "document",
       "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "commands={CLI_QUICK_SETUP.split",
-      "after": "commands={CLI_HOST_SETUP.split",
+      "before": "commands={[CLI_QUICK_SETUP]}",
+      "after": "commands={[CLI_HOST_SETUP]}",
       "expect": [
+        "cli.daemon",
         "cli.quick-install"
       ]
     },
     "home.static": {
       "kind": "document",
       "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "renderTerminal(CLI_QUICK_HOSTS, CLI_QUICK_SETUP.split",
-      "after": "renderTerminal(CLI_QUICK_HOSTS, CLI_HOST_SETUP.split",
+      "before": "renderTerminal(CLI_QUICK_HOSTS, [CLI_QUICK_SETUP])",
+      "after": "renderTerminal(CLI_QUICK_HOSTS, [CLI_HOST_SETUP])",
       "expect": [
+        "cli.daemon",
         "cli.quick-install"
       ]
     },
@@ -5800,8 +5802,8 @@
     },
     "home.order": {
       "path": "apps/web/src/data/product.ts",
-      "before": "${LOCAL_BIN_PATH}\nvapor daemon install",
-      "after": "vapor daemon install\n${LOCAL_BIN_PATH}",
+      "before": "${LOCAL_BIN_PATH} &&\nvapor --version &&\nvapor daemon install",
+      "after": "vapor daemon install &&\n${LOCAL_BIN_PATH}",
       "expect": [
         "cli.quick-install"
       ],
@@ -7701,8 +7703,8 @@
     },
     "clients.agy-installer": {
       "path": "apps/web/src/data/tools/catalog.ts",
-      "before": "\"curl -fsSL https://antigravity.google/cli/install.sh | bash\",",
-      "after": "\"curl -fsSL https://antigravity.google/install.sh | bash\",",
+      "before": "INSTALL.antigravity,",
+      "after": "INSTALL.claude,",
       "expect": [
         "clients.install",
         "tools.workstation"
@@ -8357,8 +8359,8 @@
     },
     "home.status": {
       "path": "apps/web/src/data/product.ts",
-      "before": "vapor harness import\nvapor harness status`;\n\n// claim[cli.commands]",
-      "after": "vapor harness import`;\n\n// claim[cli.commands]",
+      "before": "vapor daemon install &&\n${IMPORT_SIGN_INS}`",
+      "after": "vapor daemon install`",
       "expect": [
         "cli.quick-install"
       ]
@@ -9398,7 +9400,8 @@
       "before": "Start on a new Apple silicon Mac with npm installed.",
       "after": "Start on an Intel Mac with npm installed.",
       "expect": [
-        "clients.install"
+        "clients.install",
+        "tools.workstation"
       ]
     },
     "browser.limits-heading": {
@@ -12548,8 +12551,8 @@
     },
     "clients.guide-claude": {
       "path": "apps/web/src/data/docs.ts",
-      "before": "{ title: \"Claude Code\", lang: \"bash\", code: \"curl -fsSL https://claude.ai/install.sh | bash\" },",
-      "after": "{ title: \"Claude Code\", lang: \"bash\", code: \"curl -fsSL https://claude.ai/setup.sh | bash\" },",
+      "before": "{ title: \"Claude Code\", lang: \"bash\", code: INSTALL.claude }",
+      "after": "{ title: \"Claude Code\", lang: \"bash\", code: INSTALL.antigravity }",
       "expect": [
         "clients.install"
       ],
@@ -12570,8 +12573,8 @@
     },
     "clients.guide-antigravity": {
       "path": "apps/web/src/data/docs.ts",
-      "before": "{ title: \"Antigravity CLI\", lang: \"bash\", code: \"curl -fsSL https://antigravity.google/cli/install.sh | bash\" },",
-      "after": "{ title: \"Antigravity CLI\", lang: \"bash\", code: \"curl -fsSL https://antigravity.google/cli/setup.sh | bash\" },",
+      "before": "{ title: \"Antigravity CLI\", lang: \"bash\", code: INSTALL.antigravity }",
+      "after": "{ title: \"Antigravity CLI\", lang: \"bash\", code: INSTALL.claude }",
       "expect": [
         "clients.install"
       ],
@@ -14488,8 +14491,8 @@
     "bind.landing-prerender-host": {
       "path": "apps/web/blog/landing-prerender.mjs",
       "kind": "document",
-      "before": "emd\", [...CLI_HOST_SETUP.split(\"\\n",
-      "after": "emd\", [...INSTALL.cli.split(\"\\n",
+      "before": "with systemd\", [CLI_HOST_SETUP]",
+      "after": "with systemd\", [INSTALL.cli]",
       "expect": [
         "cli.daemon",
         "cli.quick-install"
@@ -14498,8 +14501,8 @@
     "bind.landing-prerender-browser": {
       "path": "apps/web/blog/landing-prerender.mjs",
       "kind": "document",
-      "before": "cOS 14+\", BROWSER_SETUP.split(\"\\n",
-      "after": "cOS 14+\", INSTALL.browser.split(\"\\n",
+      "before": "cOS 14+\", [BROWSER_SETUP]",
+      "after": "cOS 14+\", [INSTALL.browser]",
       "expect": [
         "apple.requirements",
         "browser.install"
@@ -14592,8 +14595,8 @@
     "bind.docs-browser": {
       "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
-      "before": "commands: BROWSER_SETUP.split(\"\\n",
-      "after": "commands: INSTALL.browser.split(\"\\n",
+      "before": "commands: [BROWSER_SETUP]",
+      "after": "commands: [INSTALL.browser]",
       "expect": [
         "browser.install"
       ]
@@ -14613,6 +14616,7 @@
       "before": "code: TRAIL_CHECK }",
       "after": "code: CLI_SETUP.install.code }",
       "expect": [
+        "cli.quick-install",
         "trail.install"
       ]
     },
@@ -14644,8 +14648,8 @@
     "bind.marketing-markdown-host": {
       "path": "apps/web/src/data/marketing-markdown.ts",
       "kind": "document",
-      "before": "     \"```sh\",\n          CLI_HOST_SETUP,\n          ...CLI_STATU",
-      "after": "     \"```sh\",\n          INSTALL.cli,\n          ...CLI_STATU",
+      "before": "          CLI_HOST_SETUP,",
+      "after": "          INSTALL.cli,",
       "expect": [
         "cli.quick-install"
       ]
@@ -14698,8 +14702,8 @@
     "bind.marketing-markdown-host-3": {
       "path": "apps/web/src/data/marketing-markdown.ts",
       "kind": "document",
-      "before": " INSTALL.cargo,\n",
-      "after": " INSTALL.cli,\n",
+      "before": "          INSTALL.cargo,\n          \"```\",\n          \"\",\n          `[${CARGO_NEXT}](${base}/docs/getting-started#start-service)`,\n          \"\",\n          \"## After installation\"",
+      "after": "          INSTALL.cli,",
       "expect": [
         "cli.cargo"
       ]
@@ -14771,8 +14775,8 @@
     "bind.browserpage-browser": {
       "path": "apps/web/src/routes/BrowserPage.tsx",
       "kind": "document",
-      "before": "commands={BROWSER_SETUP.split(\"\\n",
-      "after": "commands={INSTALL.browser.split(\"\\n",
+      "before": "commands={[BROWSER_SETUP]}",
+      "after": "commands={[INSTALL.browser]}",
       "expect": [
         "browser.install"
       ]
@@ -14907,9 +14911,10 @@
     "bind.harnesspage-host": {
       "path": "apps/web/src/routes/HarnessPage.tsx",
       "kind": "document",
-      "before": "ands={[...CLI_HOST_SETUP.split(\"\\n",
-      "after": "ands={[...INSTALL.cli.split(\"\\n",
+      "before": "commands={[CLI_HOST_SETUP]}",
+      "after": "commands={[INSTALL.cli]}",
       "expect": [
+        "cli.daemon",
         "cli.quick-install"
       ]
     },
@@ -14932,11 +14937,10 @@
     "bind.homepage-host": {
       "path": "apps/web/src/routes/HomePage.tsx",
       "kind": "document",
-      "before": "[INSTALL.cargo, \"vapor h",
-      "after": "[INSTALL.cli, \"vapor h",
+      "before": "commands={[INSTALL.cargo]}",
+      "after": "commands={[INSTALL.cli]}",
       "expect": [
-        "cli.cargo",
-        "cli.harness"
+        "cli.cargo"
       ]
     },
     "browser.release-upstream": {
@@ -16134,8 +16138,8 @@
     },
     "guide.cargo-md": {
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "          CARGO_NOTE,",
-      "after": "          \"Use cargo\",",
+      "before": "\"### 4. Build the CLI and daemon from source\",\n          \"\",\n          CARGO_NOTE,",
+      "after": "\"### 4. Build the CLI and daemon from source\",\n          \"\",\n          \"Use cargo\",",
       "expect": [
         "cli.cargo"
       ],
@@ -16143,8 +16147,8 @@
     },
     "guide.cargo-card": {
       "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "body: <p>{CARGO_NOTE}</p>",
-      "after": "body: <p>Build a CLI</p>",
+      "before": "body: <p>{CARGO_NOTE} <a",
+      "after": "body: <p>Build a CLI <a",
       "expect": [
         "cli.cargo"
       ],
@@ -16152,20 +16156,22 @@
     },
     "guide.quick-daemon": {
       "path": "apps/web/src/data/product.ts",
-      "before": "`${INSTALL.cliShort}\n${HOST_FIRST_RUN}`",
+      "before": "`${INSTALL.cliShort} &&\n${HOST_FIRST_RUN}`",
       "after": "`${INSTALL.cliShort}`",
       "expect": [
         "cli.daemon",
+        "cli.platforms",
         "cli.quick-install"
       ],
       "kind": "document"
     },
     "guide.daemon-import": {
       "path": "apps/web/src/data/product.ts",
-      "before": "vapor daemon install\nvapor harness import",
-      "after": "vapor daemon status\nvapor harness import",
+      "before": "vapor daemon install &&\n${IMPORT_SIGN_INS}",
+      "after": "vapor daemon install &&\nvapor harness import",
       "expect": [
-        "cli.daemon"
+        "cli.daemon",
+        "cli.harness"
       ],
       "kind": "document"
     },
@@ -16844,7 +16850,12 @@
       "before": "test -n \"$installer\" &&",
       "after": "true &&",
       "expect": [
-        "mac.install"
+        "browser.install",
+        "cli.missions",
+        "cli.quick-install",
+        "clients.install",
+        "mac.install",
+        "tools.workstation"
       ]
     },
     "mac-setup.service-check": {
@@ -16852,6 +16863,9 @@
       "before": "vapor daemon status &&",
       "after": "vapor daemon status",
       "expect": [
+        "cli.daemon",
+        "cli.harness",
+        "cli.quick-install",
         "mac.install"
       ]
     },
@@ -17918,8 +17932,8 @@
     },
     "host-settings.generator-control": {
       "path": "apps/web/src/data/tools/catalog.ts",
-      "before": "# Run these commands in order. Stop if a step fails.",
-      "after": "# Follow each step in order.",
+      "before": "\"mkdir -p ~/.local/bin\",",
+      "after": "\"mkdir -p ~/.local\",",
       "expect": [],
       "kind": "document"
     },
@@ -19234,6 +19248,9 @@
       "before": "  vapor harness status`;",
       "after": "  vapor harness status &&\n  open -a Vapor`;",
       "expect": [
+        "cli.daemon",
+        "cli.harness",
+        "cli.quick-install",
         "mac.install"
       ]
     },
@@ -19263,6 +19280,249 @@
       "expect": [
         "work.apps"
       ]
+    },
+    "new-host.failing-body": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "installer=$(curl -fsSL ${url}) &&",
+      "after": "installer=$(curl -fsSL ${url}) ||",
+      "expect": [
+        "browser.install",
+        "cli.missions",
+        "cli.quick-install",
+        "clients.install",
+        "mac.install",
+        "tools.workstation"
+      ]
+    },
+    "new-host.run-installer": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "printf '%s\\\\n' \"$installer\" | ${run}",
+      "after": "printf '%s\\\\n' \"$installer\" | bash",
+      "expect": [
+        "browser.install",
+        "cli.missions",
+        "cli.quick-install",
+        "clients.install",
+        "mac.install",
+        "tools.workstation"
+      ]
+    },
+    "new-host.cli-copy": {
+      "path": "apps/web/src/components/AppShell.tsx",
+      "before": "const INSTALL_CMD = CLI_SETUP.install.code;",
+      "after": "const INSTALL_CMD = INSTALL.cliShort;",
+      "expect": [
+        "cli.quick-install"
+      ],
+      "expectBroken": [
+        "cli.quick-install"
+      ]
+    },
+    "new-host.cli-copy-binding": {
+      "path": "apps/web/src/components/AppShell.tsx",
+      "before": "const INSTALL_CMD = CLI_SETUP.install.code;",
+      "after": "const INSTALL_CMD = INSTALL.cliShort;",
+      "expect": [
+        "cli.quick-install"
+      ],
+      "kind": "document"
+    },
+    "new-host.cli-action": {
+      "path": "apps/web/src/components/AppShell.tsx",
+      "before": "INSTALL_CMD,",
+      "after": "\"echo\",",
+      "expect": [
+        "cli.quick-install"
+      ],
+      "expectBroken": [
+        "cli.quick-install"
+      ]
+    },
+    "new-host.cli-step": {
+      "path": "apps/web/src/data/terminal-examples.ts",
+      "before": "${INSTALL.cliShort} &&",
+      "after": "${INSTALL.cliShort}",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "new-host.cli-step-binding": {
+      "path": "apps/web/src/data/terminal-examples.ts",
+      "before": "${INSTALL.cliShort} &&",
+      "after": "${INSTALL.cliShort}",
+      "expect": [
+        "cli.platforms"
+      ],
+      "kind": "document"
+    },
+    "new-host.service": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "vapor --version &&\nvapor daemon install &&",
+      "after": "vapor daemon install",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "new-host.service-binding": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "vapor --version &&\nvapor daemon install &&",
+      "after": "vapor daemon install",
+      "expect": [
+        "cli.commands",
+        "cli.daemon"
+      ],
+      "kind": "document"
+    },
+    "new-host.fresh-login": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "\"set -e\",",
+      "after": "\"set +e\",",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "new-host.login": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "`${variable}=${dir} ${login}`",
+      "after": "`${login}`",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "new-host.workstation-browser": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "INSTALL.browserWithoutRules,",
+      "after": "INSTALL.browser,",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "new-host.workstation-browser-binding": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "INSTALL.browserWithoutRules,",
+      "after": "INSTALL.browser,",
+      "expect": [
+        "browser.install",
+        "tools.workstation"
+      ],
+      "kind": "document"
+    },
+    "new-host.pin": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "`VAPOR_VERSION=v${CLI_VERSION} sh`,",
+      "after": "`sh`,",
+      "expect": [
+        "cli.missions"
+      ],
+      "expectBroken": [
+        "cli.missions"
+      ]
+    },
+    "new-host.pin-binding": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "`VAPOR_VERSION=v${CLI_VERSION} sh`,",
+      "after": "`sh`,",
+      "expect": [
+        "cli.missions",
+        "cli.platforms"
+      ],
+      "kind": "document"
+    },
+    "new-host.cargo-next-binding": {
+      "path": "apps/web/src/routes/HomePage.tsx",
+      "before": "href=\"/docs/getting-started#start-service\">{CARGO_NEXT}</a>",
+      "after": "href=\"/download\">{CARGO_NEXT}</a>",
+      "expect": [
+        "cli.cargo"
+      ],
+      "kind": "document"
+    },
+    "new-host.palette-control": {
+      "path": "apps/web/src/components/AppShell.tsx",
+      "before": "\"Global keybindings and Vim chords\"",
+      "after": "\"Keys\"",
+      "expect": []
+    },
+    "new-host.extra": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "browserWithoutRules: installScript(browserInstaller, \"sh -s -- --no-agent-rules\"),",
+      "after": "browserWithoutRules: installScript(browserInstaller),",
+      "expect": [
+        "browser.install",
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "browser.install",
+        "tools.workstation"
+      ]
+    },
+    "new-host.extra-binding": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "browserWithoutRules: installScript(browserInstaller, \"sh -s -- --no-agent-rules\"),",
+      "after": "browserWithoutRules: installScript(browserInstaller),",
+      "expect": [
+        "browser.install"
+      ],
+      "kind": "document"
+    },
+    "new-host.npm-ctrl": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "eyebrow: \"Client setup\"",
+      "after": "eyebrow: \"Your coding clients\"",
+      "expect": []
+    },
+    "new-host.npm-faq": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "The script uses Anthropic’s installer for Claude Code. For Codex, it runs `npm install --prefix ~/.local -g @openai/codex`. That puts `codex` in `~/.local/bin`. Keep that directory on your `PATH` when you open another terminal.",
+      "after": "Use the default npm installation directory.",
+      "expect": [
+        "clients.install"
+      ]
+    },
+    "mac-setup.launch-after-import": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "${LOCAL_BIN_PATH} &&\n${IMPORT_SIGN_INS}`;",
+      "after": "${LOCAL_BIN_PATH} &&\n${IMPORT_SIGN_INS} &&\n  open -a Vapor`;",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "new-host.seat-collision": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "`mkdir -m 700 ${dir}`",
+      "after": "`mkdir -p -m 700 ${dir}`",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "new-host.cargo-path": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "For a Cargo build, run `vapord --state ~/.config/vapor/pool.json`.",
+      "after": "Run the script.",
+      "expect": [
+        "cli.daemon",
+        "cli.cargo"
+      ]
+    },
+    "new-host.cargo-status-md": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "If you [built with Cargo](/download#cargo), put its bin directory on your `PATH` in both terminals. The default is `~/.cargo/bin`.",
+      "after": "Check your path.",
+      "expect": [
+        "cli.cargo",
+        "cli.daemon"
+      ]
+    },
+    "new-host.cargo-near": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "Does this host need a service?",
+      "after": "Is the service running?",
+      "expect": []
     }
   }
 }

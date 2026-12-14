@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { CLI_VERSION, INSTALL, LINUX_FOREGROUND, LOCAL_BIN_PATH, MAC_CLI_VERSION, MAC_VERSION } from "./product";
+import { CLI_VERSION, INSTALL, IMPORT_SIGN_INS, LINUX_FOREGROUND, LOCAL_BIN_PATH, MAC_CLI_VERSION, MAC_VERSION } from "./product";
 
 // One copy button or Markdown fence per step. Later steps need a result from
 // the person or the previous command, sometimes in a different terminal.
@@ -57,8 +57,8 @@ export const CLI_SETUP = {
   install: {
     title: "Install the CLI",
     lang: "bash",
-    code: `${INSTALL.cliShort}
-${LOCAL_BIN_PATH}
+    code: `${INSTALL.cliShort} &&
+${LOCAL_BIN_PATH} &&
 vapor --version`,
   },
   check: {
@@ -79,9 +79,7 @@ vapor --version`,
   import: {
     title: "Import sign-ins in the first terminal",
     lang: "bash",
-    code: `vapor daemon status &&
-  vapor harness import &&
-  vapor harness status`,
+    code: IMPORT_SIGN_INS,
   },
 } as const;
 

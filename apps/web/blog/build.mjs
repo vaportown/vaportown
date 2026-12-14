@@ -635,7 +635,7 @@ function buildToolJsonLd(tool, imageUrl) {
         name: f.question,
         acceptedAnswer: {
           "@type": "Answer",
-          text: f.answer,
+          text: f.answer.replace(/`([^`]+)`/g, "$1"),
         },
       })),
     });

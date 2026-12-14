@@ -39,7 +39,7 @@ import { VLINT_NAV_ITEMS, getVlintNavItemBySlug, renderVlintStandaloneLlmsTxt } 
 
 const origin = "https://vapor.town";
 test("shell option names stay grouped without changing pasted text or parsing markup", async () => {
-  const cmd = "vapor health --session ID --json\n  --label='<b>👋</b>' && tool\t--no-merge -- x--y";
+  const cmd = "vapor health --session ID --json\n  --label='<b>👋</b>' && tool\t--no-merge -- x--y\ncurl -fsSL url && npm install -g pkg -1";
   const options = (html: string) => {
     const root = parseFragment(html);
     assert.equal(text(root), cmd);
@@ -51,11 +51,27 @@ test("shell option names stay grouped without changing pasted text or parsing ma
   };
   for (const lang of ["sh", "bash", "shell", "zsh"]) {
     for (const html of [escapeFallbackHtml(cmd, lang), await highlightToHtmlAsync(cmd, lang)]) {
-      assert.deepEqual(options(html), ["--session", "--json", "--label", "--no-merge"]);
+      assert.deepEqual(options(html), ["--session", "--json", "--label", "--no-merge", "-fsSL", "-g"]);
     }
   }
   assert.deepEqual(options(escapeFallbackHtml(cmd, "text")), []);
   assert.deepEqual(options(await highlightToHtmlAsync(cmd, "css")), []);
+});
+
+test("long installer URLs can wrap between path segments without changing the command", async () => {
+  const cmd = "👋\n" + MAC_HOST_SETUP;
+  for (const html of [escapeFallbackHtml(cmd, "sh"), await highlightToHtmlAsync(cmd, "bash")]) {
+    const root = parseFragment(html);
+    assert.equal(text(root), cmd);
+    const segments = elements(root, "span")
+      .flatMap(line => line.childNodes.flatMap(node => elements(node, "span")))
+      .filter((span) => span.attrs.some(({ name, value }) => name === "class" && value.split(" ").includes("shell-path")))
+      .map(text);
+    assert.ok(segments.includes("vapor-mac/"));
+    assert.equal(segments.at(-1), "install.sh)");
+    assert.equal(segments.join(""), cmd.match(/https:\/\/\S+/)?.[0]);
+    assert.equal(elements(root, "a").length, 0);
+  }
 });
 
 function tableRows(html: string) {
@@ -197,9 +213,9 @@ test("each installer and service choice gets a separate copy button", () => {
   const clients = "install-and-update-claude-code-codex-and-antigravity";
   assert.deepEqual(blocks(clients, "non-root-install"), [
     `mkdir -p ~/.local/bin\n${LOCAL_BIN_PATH}`,
-    "curl -fsSL https://claude.ai/install.sh | bash",
+    INSTALL.claude,
     "npm install --prefix ~/.local -g @openai/codex",
-    "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+    INSTALL.antigravity,
   ]);
   const setup = blocks(clients, "vapor-host");
   assert.deepEqual(setup, ["install", "start-service", "import-sign-ins"].flatMap(id => blocks("getting-started", id)));
@@ -262,7 +278,7 @@ test("the download page offers every platform and command before JavaScript load
   const commands = (view: Node) => elements(view, "pre").map(node => text(node).trim());
   assert.deepEqual(commands(source), [
     MAC_HOST_SETUP,
-    `${INSTALL.cliShort}\n${LOCAL_BIN_PATH}\nvapor --version`,
+    `${INSTALL.cliShort} &&\n${LOCAL_BIN_PATH} &&\nvapor --version`,
     "vapor daemon status",
     "vapor daemon install",
     "~/.local/bin/vapord --state ~/.config/vapor/pool.json",

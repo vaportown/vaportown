@@ -235,7 +235,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         ],
         terminal: {
           title: "Apple silicon, macOS 14+",
-          commands: BROWSER_SETUP.split("\n"),
+          commands: [BROWSER_SETUP],
         },
       },
       {

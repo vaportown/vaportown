@@ -4,7 +4,7 @@
 import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
-import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, DOWNLOAD, INSTALL, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NEXT, CARGO_NOTE, DOWNLOAD, INSTALL, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
 import { CLI_SETUP_STEPS } from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
@@ -72,7 +72,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
       target: "cargo",
       title: "Build from source",
       cmd: INSTALL.cargo,
-      body: <p>{CARGO_NOTE}</p>,
+      body: <p>{CARGO_NOTE} <a className="sl-link" href="/docs/getting-started#start-service">{CARGO_NEXT}</a>.</p>,
     },
   ] as const;
 

@@ -463,9 +463,10 @@ code:not(pre code) {
   overflow-wrap: break-word;
 }
 
-code .shell-option {
+code .shell-option,
+code .shell-path {
   display: inline-block;
-  max-width: calc(100% - var(--shell-indent, 0px));
+  max-width: calc(100% - var(--continuation-indent, 0px));
   overflow-wrap: anywhere;
   text-indent: 0;
 }
@@ -745,6 +746,18 @@ a code:not(pre code) {
   margin: 16px 0;
 }
 
+.ps-note + .code-frame,
+.term-frame + .sl-link + .term-frame {
+  margin-top: 12px;
+}
+
+.term-frame + .sl-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 /* Optional caption: a file name or task, in quiet sentence case. */
 .code-caption {
   padding: 9px 76px 0 16px;
@@ -857,15 +870,6 @@ a code:not(pre code) {
   .term-line { gap: 6px; }
 }
 
-/* Only indent a soft wrap. A newline starts the next command at the left edge. */
-.code-frame[data-code-resolved-lang="bash"] pre.shiki code {
-  --shell-indent: 2ch;
-  text-indent: var(--shell-indent) hanging each-line;
-  min-width: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 .term-prompt {
   color: var(--accent);
   user-select: none;
@@ -896,9 +900,21 @@ a code:not(pre code) {
   padding-top: 8px;
 }
 
+/* Soft wraps indent the continuation. Explicit newlines retain their source
+   indentation and the Copy button keeps the original bytes. */
 .code-body pre.shiki code {
   display: block;
   counter-reset: shiki-line;
+  --continuation-indent: 2ch;
+  text-indent: var(--continuation-indent) hanging each-line;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-body.has-line-numbers pre.shiki code {
+  /* Include the line number and its right margin. */
+  --continuation-indent: 5.8ch;
 }
 
 .code-body.has-line-numbers pre.shiki .line::before {

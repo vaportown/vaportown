@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The tagged Mac 0.14.33 setup guide and installer specify Apple silicon and macOS 14 or later. The signed bundle (76) and its arm64 Browser 0.9.2 (20) both declare a 14.0 minimum. The main executable has an Intel slice. The nested helper requires arm64. The macOS 15 minimum applies to Rex pane placement. The linked setup paragraph, the docs entry point, and the Mac mini guide all carry the minimum OS review.",
-    "fingerprint": "190401607ab44c339097e96a9f1da43352c8ce047faab1f9205c0c3f9424a1e1"
+    "evidence": "Verified Vapor for Mac 0.14.36 (79) and its bundled Vapor Browser 0.9.2 (20) in the signed ZIP. Both bundles declare macOS 14.0. The app contains two architectures. Browser and its workers require arm64, so the supported combination is Apple silicon. The Mac guide separates Rex pane control.",
+    "fingerprint": "621a980c68b4451ecc1a761f71c20b1a6378e4a4b0923fc76db183e4fa01fa63"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -38,8 +38,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the standalone signed arm64 Browser 0.9.3 (21), its macOS 14 minimum, and the matching release installer. It defaults to ~/Applications and a CLI link under ~/.local/bin. Compared setup previews and files across 75 isolated calls. Local edits survived. Checked the service step separately from opening the helper in the Mac app with Command-Shift-B.",
-    "fingerprint": "a6ad2cfa80da869b304ecde7229ed6d80fa9dfc89eb7c28ef096eb95e817e8e9"
+    "evidence": "Read the 0.9.3 installer alongside the prior signed build 21 and setup preview results. The standalone installer sets up agent rules unless given --no-agent-rules. The generated Mac script passes that flag. A failed or empty download stopped before installation in sh, Bash, Dash, and Zsh. A failed service installation stopped the health check. The bundled Mac helper follows a separate path.",
+    "fingerprint": "200371fe203c6bf79c0b00597f223cabb4debfd465ee45d0ec7a847a223450f1"
   },
   "browser.output": {
     "assessment": "supported",
@@ -55,9 +55,9 @@
   },
   "browser.utilities": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Browser 0.9.2, HttpServer.swift:79–80,294,437–447 and RequestAdmission.swift:41–80. Compared the default loopback service and Host and Origin checks with the guide. The skill command appears as a standalone line in the gateway example. Verified that moving the Browser guide left the instructions and examples intact. Browser 0.9.2 ships in Mac 0.14.33.",
-    "fingerprint": "41c23933ed01cda6c15875b98a260cb5b2410a5d4378af65abc341fc2bbc7bee"
+    "date": "2026-12-14",
+    "evidence": "Compared Browser’s service, health, skill, and profile commands with the released handlers. The service step precedes the health check. The tab count, limits, and protected tab rules in the guide match the recorded offscreen tests. The only command change here is the guard before startup.",
+    "fingerprint": "489a702af847b0f7372059fef931b5a5973f2cb1ec11de5dc80c5373e5629967"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -80,8 +80,8 @@
   "cli.cargo": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Matched the Cargo command to the tagged Vapor README and Trail staging script. Tested the 0.7.29 executable in a temporary directory. It reported the missing vapor-trail-0.6.7 file when run alone and returned vapor-trail 0.6.7 when the matching companion was beside it. The download page explains the difference.",
-    "fingerprint": "79b6caaa81d373f980573d6c8fb0e035252e0fcc8c097277e6557cc203eb324c"
+    "evidence": "Compared the two Cargo package names with the Vapor workspace and the Trail staging script. With the signed 0.7.29 CLI alone, vapor trail --version reported a missing vapor-trail-0.6.7. Adding the companion returned 0.6.7. The build command leaves service setup, login import, and launch to separate actions. In sh, Dash, Bash, and Zsh, stand-ins in the default Cargo bin directory and a custom path with spaces received the status and foreground state arguments without a standalone install. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
+    "fingerprint": "bd054a649da705696d56f66f9f0a842e849a03ac77aafba6968ba333699db297"
   },
   "cli.chapters": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At f65717e4, command.rs lines 200–209, 280–292, and 378–413 open the terminal UI by default and handle --version, tui, doctor --json, and the three named clients. Provider flags pass through. The packaged CLI registered a synthetic Codex harness separately from launching it. In a personal terminal on the default local host, 6 opens Apps. Rex status reports the shell environment. Doctor asks Rex for session ls --json --autostart=false --timeout=2s. The trace guide starts the terminal UI with vapor tui. The recorded chapter replay opens the session menu to select a chapter.",
-    "fingerprint": "6289d2265df34134bcd9c02da75fe3acc7cd28f7911824404b75aa0d33c95fe2"
+    "evidence": "Checked the 0.7.29 command tests, including the terminal entry point, client flags, and doctor. Ran the signed CLI with a stand-in client in a disposable daemon. Setup checks the version before service installation. An explicit launch follows profile discovery in the guide.",
+    "fingerprint": "0048a084c99dd55e39c72e7b0c34084b2866128655d2c2b6eaf7c4482078f1e5"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The service parser and installer at f65717e4 cover foreground use, the macOS LaunchAgent, and the Linux user service. The host setup test feeds the Mac guide and host commands seven shell outcomes each. Failed status prevents import. Service setup starts a fresh host. Both guides tell the reader to open the installed app in Finder.",
-    "fingerprint": "d6063f5f57f7ac97753f2c8dafea58239b95af4b97add447e5cf9d5bf5caf8db"
+    "evidence": "Compared the 0.7.29 service parser and the macOS and Linux install paths. The Linux guide separates the systemd user unit from a foreground process and explains logout behavior. In a disposable home the CLI reported a reachable host despite a failing plugin route. An unavailable host failed status and stopped import. A new shell finds the CLI through the PATH export. With only Cargo binaries on the user path, vapord received --state and the expanded pool path. The standalone example uses the absolute path under the home directory. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
+    "fingerprint": "4c84708d2425ffe6e1c105c83f47e28b38672ebe268f198f349806e925f20ed5"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -134,8 +134,8 @@
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "With the 0.7.28 signed CLI, a loopback host showed one ready, one held, one limited, and one signed-out harness. A plugin failure gave a warning. With the service stopped, the host request failed. A Rex stand-in recorded the session list request with autostart off. A failing stand-in produced a warning and no live session count. Compared the status, text, and JSON commands with the release and the guide.",
-    "fingerprint": "a3fbd2b6a399e2b41e410047c944781a51d59fb98ce3a27b3a9d0735518fdf57"
+    "evidence": "Ran 37 local health tests and the signed 0.7.29 report with an isolated loopback endpoint. One ready, one limited, one held, and one signed-out harness appeared beside a plugin warning. A stopped host produced a failed health probe even though doctor exited zero. The setup guard uses daemon status.",
+    "fingerprint": "8ebeb7e36a7730683162bb3ccd0947546e7f16b8e7e8c3180f532b4e01cee761"
   },
   "cli.files": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.29 command and compatibility tests passed. Used a disposable daemon, a temporary profile, and a stand-in client. An empty pool returned no eligible harness. Indefinite and timed holds both counted as held on launch. The list reported held and limited respectively. Unhold restored one ready harness. The loopback status fixture distinguished ready, limited, held, and signed out. The forecast lookup reads status.",
-    "fingerprint": "52112086e8eab29ad9d3735ec1ec471724e17d74b264d1385e99da1c06e52cb9"
+    "evidence": "Matched import, status, and add to the 0.7.29 parser. Separate profile directories precede each additional login. A failed second login stopped before its add command. The disposable daemon reported no eligible harness with an empty pool. A timed hold counted as held at launch and appeared as limited in the list. An indefinite hold appeared as held in both.",
+    "fingerprint": "5c84afe2d55209173997a6c90aad1d522ac3e912c06fbb90f07fb970d4962388"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -206,14 +206,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 host accepted the local guide example, both website creation commands, and the event signals. The 400 fuel example waited for sound-pack, and the 120 fuel example scheduled a check. All three ran in an empty disposable store. Compared the event, admission, and checkpoint fields with the tagged Mission guide, the fuel governor, and store tests. Preserved the tutorial’s own version. The host setup separates installation, service startup, import, and opening the setup conversation. Checked the alternate manual creation path, the disk interval, and both spare quota flags against the tagged CLI. The setup path saves a Mission before lookup. The link to Rex preserves the watch on opening the setup conversation and running later passes. Checked setup instructions against 0.7.28 and read the linked Rex prerequisite in both formats. Vapor 0.7.29 help lists daily fuel, estimate, question, and event options. The store tests covered an answer before funding, a restart, and competing replies. One answer wakes the Mission once. Verified all three comparison links in HTML and Markdown.",
-    "fingerprint": "84cae5333da5e2188eec9f72ed6f6215865c4767c98b680c75a09f49dd306342"
+    "evidence": "The fresh host command selects v0.7.29 in both the URL and VAPOR_VERSION. The local interpreter stand-in received that version. An empty body, a failed transfer with valid shell text, and a failing installer all returned failure. The project, saved Mission, and paired continuation examples retain their prior release and fixture coverage.",
+    "fingerprint": "d59e8fedff0f63286bb7a144f6c409f5f7b25f88f41fbb1a6850670fabdd903d"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "For 0.7.28, matched b9fcb28 and all four archives to the GitHub release and signed Ed25519 manifest. A changed bit failed verification. Verified the Apple silicon CLI locally. Checked both Linux x86-64 archives and static Linux ARM64 by digest, layout, and architecture. Installer fixtures covered the GNU build with glibc 2.39 and SQLite, the musl fallback, and unsupported platforms. Fourteen refused installations preserved the prior version. Verified the setup paragraph across the guide and both HTML entry points. The Mac installer pins 0.7.27.",
-    "fingerprint": "3e361a0df3d9a396899555755e6d3ab015f04641053116e73f4a653a86787e9f"
+    "evidence": "Matched the 0.7.29 installer target cases to the four release archives and their signed digests. The binary choices cover macOS arm64, Linux arm64, and the GNU and musl variants for Linux x86-64. Checked that the website keeps the native Windows qualification separate from the download choices.",
+    "fingerprint": "add7e0a71b30d422cbc3fc89f2f0180170495e37d5434b36590ebf129d29d6b5"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -242,8 +242,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The production /install.sh response was a 302 to scripts/install.sh on the Vapor main branch. Its body after the redirect matched the 0.7.27 copy (SHA-256 starts with e6ae3312). The temporary sh, Bash, and zsh homes needed the PATH export. Verified the installer, PATH, daemon, import, and status order and the clipboard command in interactive zsh with stand-ins. The Linux command describes the systemd user session it needs.",
-    "fingerprint": "33f69d7695ad9efa1b8505a33ddf6f1f55109532fb31face70cb17474c036000"
+    "evidence": "The live shortcut returned 302 to the main branch installer. Its SHA-256 matched the tagged 0.7.29 script, starting e6ae3312. In isolated sh, Dash, Bash, and Zsh sessions, including interactive Zsh, failed transfers and failed setup steps stopped subsequent commands even with a CLI on PATH. A home containing spaces worked. The palette copies installation and a version check. A status link opens the decision about service startup before any import.",
+    "fingerprint": "832793e47e3cd876e064ef15fed4aa92c310a1ca6ac5efad42997d89c1ed41d9"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -326,8 +326,8 @@
   "cli.updates": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the CLI and host examples with the signed Vapor 0.7.27 parser and all 40 updater tests. The release accepts --check, --rollback, and --channel beta. Script installs default to auto and package managers to notify. Disabled covers manual requests. A separate setting stops background checks. The update keeps the prior release for rollback. The host restart and the CLI switch are separate steps.",
-    "fingerprint": "15dae6f46b452bffacfce55dc6c22501a4e7e9047f7dcb7afac887aa4c6f0e7d"
+    "evidence": "Compared update_cli.rs and the daemon update path at 0.7.29. The 40 vapor-update tests, CLI parser test, and two daemon tests passed. The setup tool gives the update command for the script installation. It keeps the npm prefix used for Codex and leaves the companion update to Vapor.",
+    "fingerprint": "53823498816109f9db7705effa0923fa4101c750561c4277763f460a6f595327"
   },
   "cli.worktrees": {
     "assessment": "supported",
@@ -367,9 +367,9 @@
   },
   "clients.install": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared the Claude Code, Codex CLI, and Antigravity installers with their published instructions and the agy login help. Ran the generated setup and update scripts with temporary homes and stub clients on the three target selections, under Bash and Zsh. Each setup requested two Claude and Codex profiles, one Antigravity login, and the bundled Trail. Only the Mac selection requested Vapor Browser. No provider login was submitted.",
-    "fingerprint": "6e3ac38e79af2630e81391358730c8a1954a6c78aa76e5d4991a2ba4e0a1210e"
+    "date": "2026-12-14",
+    "evidence": "Matched the native Claude Code and Antigravity script addresses to their installers, the Codex package to the OpenAI README, and the user prefix to npm’s Unix bin layout. Reviewed login arguments separately. In isolated shells a failed or empty client download stopped before login. A failed npm step prevented the Codex login. No provider sign-in was submitted. On an empty or partial Antigravity transfer, the earlier Claude and Codex login stand-ins had completed. The Antigravity installer, its login, and all later steps did not run.",
+    "fingerprint": "cda95625af447442341d73bd33618a3e1cd37dff8914c8d198218407f4a68ffb"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -512,8 +512,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac bundle targets Apple silicon and macOS 14 or later. The site derives the script, version argument, and image link from MAC_VERSION. The installer pins host 0.7.29 for --with-vapor. Only --start-new-host requests service startup after a fresh install. Isolated signed host tests verified both versions after an upgrade, refused busy hosts, and kept newer binaries. Setup offers Find on this Mac after service and Rex setup. A first local connection with an empty pool can start discovery earlier. The 0.14.36 disk image and ZIP agree with the signed app and installer.",
-    "fingerprint": "7fa5bbc524cd0398a6ede8e9836586cbb780d20ab35da250f9b1ab4576e2cc25"
+    "evidence": "Both 0.14.36 archive hashes matched the release. Verified the signed ZIP and the script at 3c7720f9. It selects CLI 0.7.29. All 17 host installation tests passed. Replayed ten cases with temporary homes and local service doubles. Fresh, matching, and newer pairs succeeded. Mismatched or partial pairs stopped. Failure of the transfer, service check, or import prevented the next action. Finder opens the app separately.",
+    "fingerprint": "bf789826cb0ad041ccea20e05ecf47031abfb844a3cff1cfbb18eb5a9d3ab6a7"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -1148,8 +1148,8 @@
   "tools.workstation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Switched from Apple silicon to Linux ARM64 and x86_64 at 1440 and 320 pixels. Each Linux script named its architecture and the systemd user session, omitted Vapor Browser, and disabled its control. The Mac example uses the LaunchAgent. Compared 768 combinations of clients, seats, platforms, and options. Parsed 255 distinct setup and update scripts with sh -n without executing them. Matched the complete default setup script in HTML, Markdown, and llms-full.txt. Reordering import and status failed the comparison. Editing the LaunchAgent note reopened only this review in HTML and Markdown. Toggling the Mac checkbox removed and restored the browser commands at both widths. The site rejected a hidden HTML block, a command before a line break, and conflicting copies in all three editions. Reversing either additional login or weakening its directory mode reopened this review in each edition.",
-    "fingerprint": "f11ba2fd637ff0f793dbe66f572f96feafcd4e6910d40687114267f9dbecf735"
+    "evidence": "Checked 384 combinations of targets, clients, sign-in counts, and optional tools. Parsed 207 distinct scripts with sh -n. Replayed installation and update scripts with local stand-ins for each target. Only the Mac selection included Browser. Failure of the download, daemon status, import, or second login stopped later steps. The subshell confines the exit setting. Pre-created the extra Claude and Codex directories in separate runs. Directory creation failed before a second login or the corresponding registration. Earlier steps could finish.",
+    "fingerprint": "36c35548d4e8f230421cafae0485c37bc59938aafe0ee740c9bd82ac022face1"
   },
   "trail.approvals": {
     "assessment": "supported",
@@ -1178,8 +1178,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the Ed25519 release manifest and archive hashes for all four 0.7.29 targets. Each Trail executable matched the same platform in 0.7.28 byte for byte. The macOS CLI reports Trail 0.6.7 with the December 6 pricing basis, as do 0.7.27 and standalone 0.6.7. The Mac 0.14.35 installation script selects 0.7.29. Compared the parser and isolated sync results.",
-    "fingerprint": "98c7862724a92c551175b7860b1cd7e2bc15f348f94e323e572e09efe2eb58d3"
+    "evidence": "Verified the signed CLI 0.7.29 release and compared all four companions byte for byte with their 0.7.28 counterparts. The bundled reader identifies itself as 0.6.7. Tested it beside the CLI and alone, then compared the released reader and the named standalone build on disposable indexes. The Mac installer selects this host. Cargo alone omits the companion.",
+    "fingerprint": "f679e4aedce2ce49df9f9fd2cddeeb7c8b83ab553a28c56477b3d24528b6d315"
   },
   "trail.month": {
     "assessment": "supported",

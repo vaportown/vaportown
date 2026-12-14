@@ -822,7 +822,8 @@ export function buildWorkstationBootstrap(
 
   const lines: string[] = [
     `# Fresh host: ${input.platform}`,
-    "# Run these commands in order. Stop if a step fails.",
+    "(",
+    "set -e",
     "mkdir -p ~/.local/bin",
     'export PATH="$HOME/.local/bin:$PATH"',
     "",
@@ -831,7 +832,7 @@ export function buildWorkstationBootstrap(
   if (activeHarnesses.includes("claude")) {
     lines.push(
       "# Install Claude Code, then sign in through the browser.",
-      "curl -fsSL https://claude.ai/install.sh | bash",
+      INSTALL.claude,
       "claude auth login",
       "",
     );
@@ -849,7 +850,7 @@ export function buildWorkstationBootstrap(
   if (activeHarnesses.includes("agy")) {
     lines.push(
       "# Use one Antigravity login per host. Signing in again replaces it.",
-      "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+      INSTALL.antigravity,
       "agy login",
       "",
     );
@@ -860,6 +861,7 @@ export function buildWorkstationBootstrap(
     INSTALL.cli,
     isMac ? "# Start the user LaunchAgent." : "# Use a Linux host with a systemd user session.",
     "vapor daemon install",
+    "vapor daemon status",
     "# Import default profiles after you finish signing in.",
     "vapor harness import",
     "vapor harness status",
@@ -869,14 +871,15 @@ export function buildWorkstationBootstrap(
     if (provider === "agy") continue;
     const variable = provider === "claude" ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME";
     const login = provider === "claude" ? "claude auth login" : "codex login";
+    if (seats > 1) lines.push("", `mkdir -p -m 700 ~/.${provider}-seats`);
     for (let n = 2; n <= seats; n++) {
       const dir = `~/.${provider}-seats/seat-${n}`;
       lines.push(
         "",
         `# Use a fresh folder and an authorized ${provider} subscription for seat ${n}.`,
-        `mkdir -p -m 700 ${dir}`,
-        `${variable}=${dir} ${login} &&`,
-        `  vapor harness add --id ${provider}:seat-${n} --provider ${provider} --label seat-${n} --config-dir ${dir}`,
+        `mkdir -m 700 ${dir}`,
+        `${variable}=${dir} ${login}`,
+        `vapor harness add --id ${provider}:seat-${n} --provider ${provider} --label seat-${n} --config-dir ${dir}`,
       );
     }
   }
@@ -888,7 +891,7 @@ export function buildWorkstationBootstrap(
     lines.push(
       "",
       "# Install Vapor Browser without changing your agent instructions.",
-      INSTALL.browser + " -s -- --no-agent-rules",
+      INSTALL.browserWithoutRules,
       "vapor-browser service install",
       "vapor-browser health",
     );
@@ -901,6 +904,8 @@ export function buildWorkstationBootstrap(
       TRAIL_CHECK,
     );
   }
+
+  lines.push(")");
 
   const updateLines: string[] = [];
   if (activeHarnesses.includes("claude")) updateLines.push("claude update");
@@ -1877,19 +1882,19 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
     lead: "Generate setup commands for a fresh Mac or a Linux host with a systemd user session. Choose your clients and plan separate sign-ins. Review each step before running it.",
     faqs: [
       {
-        question: "How do I install Claude Code and Codex CLI without sudo npm EACCES errors?",
+        question: "How can I avoid npm EACCES errors without using sudo?",
         answer:
-          "Use Anthropic's native standalone installer (curl -fsSL https://claude.ai/install.sh | bash) so Claude Code updates its own binary under ~/.local/bin, and configure npm with a user-owned prefix (--prefix ~/.local) for @openai/codex so neither CLI touches system root directories.",
+          "The script uses Anthropic’s installer for Claude Code. For Codex, it runs `npm install --prefix ~/.local -g @openai/codex`. That puts `codex` in `~/.local/bin`. Keep that directory on your `PATH` when you open another terminal.",
       },
       {
         question: "How do I update Claude Code, Codex CLI, and Vapor to the latest release?",
         answer:
-          "Run claude update for native Claude Code, npm install --prefix ~/.local -g @openai/codex@latest for Codex CLI, and vapor update for the script-installed CLI. Vapor updates its matching Trail companion with the host.",
+          "Use `claude update` for the native version of Claude Code. For Codex, run `npm install --prefix ~/.local -g @openai/codex@latest` if you installed it with this script. Run `vapor update` to update Vapor and its matching Trail companion.",
       },
       {
-        question: "How do I sign in to multiple Claude or OpenAI accounts on one workstation?",
+        question: "How do I use two Claude or Codex subscriptions on the same machine?",
         answer:
-          "Give each additional sign-in its own directory with CLAUDE_CONFIG_DIR or CODEX_HOME. Sign in once per directory, then use vapor harness add with --config-dir to register each one. Use vapor harness import for your default sign-ins. Antigravity keeps one active login per host.",
+          "Use `vapor harness import` for your default sign-ins. Give the second sign-in its own directory with `CLAUDE_CONFIG_DIR` or `CODEX_HOME`. Sign in there, then register that directory with `vapor harness add` and `--config-dir`. Antigravity keeps one active login per host.",
       },
     ],
   },
@@ -2292,7 +2297,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Two Claude sign-ins, two Codex sign-ins, and one Antigravity login on a Mac",
       "",
-      "Start on a new Apple silicon Mac with npm installed. Review the installers and run the steps individually. Complete each login and check the result before continuing. Use a new directory for each additional sign-in.",
+      "Start on a new Apple silicon Mac with npm installed. Save the script as `setup.sh`. Review the installers. The script stops if a folder for an extra sign-in exists. Run `sh setup.sh` and finish each sign-in when prompted. If a step fails, check what succeeded before retrying.",
       "",
       "```sh",
       sampleBoot.installScript,

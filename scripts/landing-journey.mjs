@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { CLI_VERSION, INSTALL, MAC_DMG_URL, MAC_HOST_SETUP, MAC_VERSION } from "../apps/web/src/data/product.ts";
+import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CLI_VERSION, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP, MAC_VERSION } from "../apps/web/src/data/product.ts";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
@@ -144,7 +144,10 @@ try {
   const cliSetup = await cliPanel.innerText();
   const quickCopy = await copyTerminal(page, cliPanel.locator("figure"));
   assert.doesNotMatch(quickCopy, /^\s*#/m);
-  assert.match(quickCopy, /vapor daemon install\nvapor harness import\nvapor harness status$/);
+  assert.equal(quickCopy, CLI_QUICK_SETUP);
+  assert.match(quickCopy, /vapor daemon install &&\nvapor daemon status &&\n  vapor harness import &&\n  vapor harness status$/);
+  await cliPanel.locator('a[href="/docs/getting-started#start-service"]').waitFor();
+  assert.equal(await cliPanel.locator(".term-prompt").count(), 1);
   assert.match(cliSetup, /https:\/\/vapor\.town\/install\.sh/);
   assert.match(cliSetup, /macOS or Linux with a systemd user session/);
   assert.ok(cliSetup.includes('export PATH="$HOME/.local/bin:$PATH"'));
@@ -155,11 +158,21 @@ try {
   await page.getByRole("tab", { name: "Cargo", exact: true }).click();
   const cargo = page.getByRole("tabpanel", { name: "Cargo" });
   assert.match(await cargo.locator("figcaption").innerText(), /CLI without Trail/i);
-  assert.equal(await copyTerminal(page, cargo.locator("figure")), [INSTALL.cargo, "vapor harness import", "vapor"].join("\n"));
+  assert.equal(await copyTerminal(page, cargo.locator("figure")), INSTALL.cargo);
+  // Search offers installation only. Leave service startup and import to
+  // the separate new-host action, even after the visitor tried its tab.
+  await page.getByRole("button", { name: "Open command palette", exact: true }).click();
+  await page.getByRole("combobox", { name: "Search commands" }).fill("Copy Vapor install command");
+  await page.getByRole("option", { name: /Copy Vapor install command/ }).click();
+  await page.getByRole("dialog", { name: "Command Palette" }).waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()),
+    `${INSTALL.cliShort} &&\n${LOCAL_BIN_PATH} &&\nvapor --version`);
+
+  await cargo.locator('a[href="/docs/getting-started#start-service"]').waitFor();
   assert.equal(await page.locator("#field code").innerText(), "vapor search Lantern");
   const staticHome = await (await context.request.get(origin)).text();
   const markdownHome = await (await context.request.get(new URL("/index.md", origin).href)).text();
-  for (const copy of [onePrompt, forum, "vapor search Lantern"]) {
+  for (const copy of [onePrompt, forum, "vapor search Lantern", "Start the service and import your sign-ins"]) {
     assert.ok(staticHome.includes(copy));
     assert.ok(markdownHome.includes(copy));
   }
@@ -242,7 +255,8 @@ try {
     assert.ok(text.includes("A session is one conversation with a harness."));
     assert.ok(text.includes("portable record of that conversation"));
     assert.match(text, /vapor mission setup/);
-    assert.ok(text.includes(`/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh`));
+    assert.ok(text.includes(`/v${CLI_VERSION}/scripts/install.sh) &&`));
+    assert.ok(text.includes(`| VAPOR_VERSION=v${CLI_VERSION} sh`));
     assert.ok(text.includes("Keep as project decision"));
   }
   await checkGuideCopy(page, markdown);
@@ -272,8 +286,9 @@ try {
   const start = page.getByRole("tab", { name: "Start an agent", exact: true });
   const startPanel = page.getByRole("tabpanel", { name: "Start an agent" });
   const installerCopy = await copyTerminal(page, startPanel.locator("figure").first());
-  assert.equal(installerCopy.split("\n").slice(1, -2).join("\n"), quickCopy.split("\n").slice(1).join("\n"));
-  assert.match(installerCopy, /vapor --version\nvapor daemon status$/);
+  assert.equal(installerCopy, CLI_HOST_SETUP);
+  assert.equal(installerCopy.replace(INSTALL.cli, INSTALL.cliShort), quickCopy);
+  assert.equal(await startPanel.locator("figure").first().locator(".term-prompt").count(), 1);
   assert.doesNotMatch(installerCopy, /vapor (claude|codex|agy)\b/);
   assert.equal(await copyTerminal(page, startPanel.locator("figure").last()),
     "vapor claude --no-auto-approve --approvals off --permission-mode default");
@@ -763,7 +778,7 @@ try {
         assert.equal(copied, await frame.locator("pre").textContent());
         clipboard.push(copied);
       }
-      assert.match(clipboard[0], /install\.sh \| sh\nexport PATH=.*\nvapor --version$/);
+      assert.equal(clipboard[0], `${INSTALL.cliShort} &&\n${LOCAL_BIN_PATH} &&\nvapor --version`);
       assert.deepEqual(clipboard.slice(1), [
         "vapor daemon status",
         "vapor daemon install",
@@ -895,6 +910,13 @@ try {
       await checkpoint(page, "07-home-phone.png");
     }
     if (path === "/browser") {
+      const config = page.locator("td code").filter({ hasText: "mcp-config --agent claude" });
+      assert.equal(await config.locator(".shell-option").textContent(), "--agent");
+      assert.ok(await config.locator(".shell-option").evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length === 1 && range.getBoundingClientRect().width > 0;
+      }));
       for (const [label] of browserSteps) {
         await browserTabs.getByRole("tab", { name: label, exact: true }).click();
         await fits(page);

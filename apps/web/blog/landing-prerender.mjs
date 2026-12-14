@@ -12,11 +12,11 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI_QUICK_HOSTS, CLI_QUICK_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_VERSION, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../src/data/product.ts";
-import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_STATUS_COMMANDS, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE, LAND_MERGE, LAND_MERGE_COMMAND, LAND_TARGET_NOTE, LAND_WATCH } from "../src/data/terminal-examples.ts";
+import { BROWSER, BROWSER_COMMANDS, CARGO_NEXT, CLI_QUICK_NOTE, CLI_RECOVERY, INSTALL, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI_HOST_SETUP, CLI_QUICK_HOSTS, CLI_QUICK_SETUP, CLI, CONTINUATION_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_VERSION, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../src/data/product.ts";
+import { BROWSER_HANDOFF_NOTE, CLI_DOCTOR_NOTE, CLI_FIRST_SESSION, CLI_VERSION_NOTE, CLI_LAUNCH_NOTE, HOST_STATUS_NOTE, LAND_MERGE, LAND_MERGE_COMMAND, LAND_TARGET_NOTE, LAND_WATCH } from "../src/data/terminal-examples.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { WORK } from "../src/data/work.ts";
-import { wrapShellOptions } from "../src/lib/shell-options.ts";
+import { wrapShell } from "../src/lib/shell-wrap.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../src/data/enterprise.ts";
@@ -47,7 +47,7 @@ function renderTerminal(caption, commands) {
     .map((cmd) => {
       const isComment = cmd.trimStart().startsWith("#");
       const prompt = isComment ? " " : "$";
-      const code = wrapShellOptions(esc(cmd), option => `<span class="shell-option">${option}</span>`).join("");
+      const code = wrapShell(esc(cmd), (word, _, style) => `<span class="${style}">${word}</span>`).join("");
       return `<div class="term-line"><span class="term-prompt" aria-hidden="true">${prompt}</span><code>${code}</code></div>`;
     })
     .join("");
@@ -101,7 +101,11 @@ function renderHome() {
     `<div class="cta-row" style="margin:0"><a href="${esc(MAC_DMG_URL)}" class="btn btn-primary">Download Vapor for Mac</a></div>`,
     `<p class="ps-note" style="margin:0">${esc(MAC_FIRST_RUN)}</p>`,
     `</div>`,
-    renderTerminal(CLI_QUICK_HOSTS, CLI_QUICK_SETUP.split("\n")),
+    `<p class="ps-note">${esc(CLI_QUICK_NOTE)}</p>`,
+    renderTerminal(CLI_QUICK_HOSTS, [CLI_QUICK_SETUP]),
+    `<a class="sl-link" href="/docs/getting-started#start-service">${esc(CLI_RECOVERY)}</a>`,
+    renderTerminal("Stable Rust · CLI without Trail", [INSTALL.cargo]),
+    `<a class="sl-link" href="/docs/getting-started#start-service">${esc(CARGO_NEXT)}</a>`,
     `</div>`,
     `</div></div></section>`,
     `<section class="panel t-light" id="mission-introduction"><div class="panel-inner">`,
@@ -194,7 +198,9 @@ function renderHarness(REPOS, ForgeTable) {
     `<p class="ps-note" style="margin-top:10px">Free on macOS (Apple silicon) and Linux (x86_64, ARM64) · FSL-1.1-MIT</p>`,
     `</div>`,
     `<div class="hero-term-col">`,
-    renderTerminal("New host on macOS or Linux with systemd", [...CLI_HOST_SETUP.split("\n"), ...CLI_STATUS_COMMANDS]),
+    `<p class="ps-note">Sign in to Claude Code first. If Vapor runs on this host, skip the installer.</p>`,
+    renderTerminal("New host on macOS or Linux with systemd", [CLI_HOST_SETUP]),
+    `<a class="sl-link" href="/docs/getting-started#start-service">${esc(CLI_RECOVERY)}</a>`,
     `<p>${esc(CLI_VERSION_NOTE)}</p>`,
     renderTerminal("Start Claude Code with manual approvals", [CLI_FIRST_SESSION]),
     `</div>`,
@@ -268,7 +274,7 @@ function renderBrowser(REPOS) {
     `</div>`,
     `<div class="hero-term-col">`,
     `<p>Install the standalone app and start its background service. ${esc(BROWSER_INSTALL_NOTE)}</p>`,
-    renderTerminal("Apple silicon, macOS 14+", BROWSER_SETUP.split("\n")),
+    renderTerminal("Apple silicon, macOS 14+", [BROWSER_SETUP]),
     `</div>`,
     `</div></div></section>`,
     `<section class="panel t-paper"><div class="panel-inner">`,

@@ -41,9 +41,9 @@ const ShortcutCheatsheet = lazyWithRetry(
 import { trackPageView } from "../lib/analytics";
 import { CoastalWorld } from "./CoastalWorld";
 import { VaporIconMark } from "./VaporMark";
+import { CLI_SETUP } from "../data/terminal-examples";
 
-const INSTALL_CMD =
-  "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh";
+const INSTALL_CMD = CLI_SETUP.install.code;
 
 function AppShellInner({ children }: { readonly children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -390,7 +390,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       {
         id: "cmd-copy-install",
         label: "Copy Vapor install command",
-        description: INSTALL_CMD,
+        description: "Install the CLI, daemon, and Vapor Trail, then show the CLI version.",
         group: "Actions",
         glyph: "copy",
         keywords: ["curl", "install", "cli", "setup"],

@@ -27,8 +27,8 @@ export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, "2026-12-13", opening,
     body: `On an Apple silicon Mac running macOS 14 or later, [install Vapor Browser](/browser) or use the copy in the Mac app. Replace the example origin with your staging site. Use a test identity in the staging profile. Open the visitor tab with \`--ephemeral\` to start with a temporary data store.
 
 \`\`\`sh
-${INSTALL.browser}
-${LOCAL_BIN_PATH}
+${INSTALL.browser} &&
+${LOCAL_BIN_PATH} &&
 vapor-browser login staging https://staging.example.com --message "Sign in to staging and choose Return to agent."
 \`\`\`
 

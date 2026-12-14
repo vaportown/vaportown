@@ -4,19 +4,32 @@
 // Use one verified version for the setup script, its app selection, and the disk image.
 export const MAC_VERSION = "0.14.36";
 
+// Wait for curl's exit status before handing any bytes to the interpreter.
+// The subshell keeps the script out of the caller's environment.
+function installScript(url: string, run = "sh") {
+  return `(
+  installer=$(curl -fsSL ${url}) &&
+  test -n "$installer" &&
+  printf '%s\\n' "$installer" | ${run}
+)`;
+}
+
+const browserInstaller = "https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh";
+
 /** Install commands and shared facts, so every page and guide quotes the same thing. */
 export const INSTALL = {
   cumulus: "brew install vaportown/tap/cumulus",
-  mac: `(
-  installer=$(curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh) &&
-  test -n "$installer" &&
-  printf '%s\\n' "$installer" | sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host
-)`,
-  cli: "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh | sh",
-  cliShort: "curl -fsSL https://vapor.town/install.sh | sh",
+  mac: installScript(
+    `https://raw.githubusercontent.com/vaportown/vapor-mac/v${MAC_VERSION}/scripts/install.sh`,
+    `sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host`,
+  ),
+  cli: installScript("https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh"),
+  cliShort: installScript("https://vapor.town/install.sh"),
   cargo: "cargo install --git https://github.com/vaportown/vapor.git vapor vapord",
-  browser:
-    "curl -fsSL https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh | sh",
+  browser: installScript(browserInstaller),
+  browserWithoutRules: installScript(browserInstaller, "sh -s -- --no-agent-rules"),
+  claude: installScript("https://claude.ai/install.sh", "bash"),
+  antigravity: installScript("https://antigravity.google/cli/install.sh", "bash"),
 } as const;
 
 export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
@@ -24,28 +37,34 @@ export const LOCAL_BIN_PATH = 'export PATH="$HOME/.local/bin:$PATH"';
 // claim[cli.daemon]
 export const LINUX_FOREGROUND = "~/.local/bin/vapord --state ~/.config/vapor/pool.json";
 
-// claim[mac.install]
-export const MAC_HOST_SETUP = `${INSTALL.mac} &&
-${LOCAL_BIN_PATH} &&
-vapor daemon status &&
+// claim[cli.daemon]
+export const IMPORT_SIGN_INS = `vapor daemon status &&
   vapor harness import &&
   vapor harness status`;
 
+// claim[mac.install]
+export const MAC_HOST_SETUP = `${INSTALL.mac} &&
+${LOCAL_BIN_PATH} &&
+${IMPORT_SIGN_INS}`;
+
 // claim[cli.quick-install]
-export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}
-vapor daemon install
-vapor harness import
-vapor harness status`;
+export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH} &&
+vapor --version &&
+vapor daemon install &&
+${IMPORT_SIGN_INS}`;
 
 // claim[cli.commands]
-export const CLI_HOST_SETUP = `${INSTALL.cli}
+export const CLI_HOST_SETUP = `${INSTALL.cli} &&
 ${HOST_FIRST_RUN}`;
 
 // claim[cli.daemon]
-export const CLI_QUICK_SETUP = `${INSTALL.cliShort}
+export const CLI_QUICK_SETUP = `${INSTALL.cliShort} &&
 ${HOST_FIRST_RUN}`;
 
 export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
+export const CLI_QUICK_NOTE = "Sign in to your coding client first. On a new host, this command installs Vapor, starts the service, and imports your sign-ins.";
+export const CLI_RECOVERY = "If the health check fails, follow the service setup guide.";
+export const CARGO_NEXT = "Start the service and import your sign-ins";
 
 // claim[cli.cargo]
 export const CARGO_NOTE = "With stable Rust, build the CLI and daemon from the default branch. Cargo skips Vapor Trail. Use the CLI installer if you want the matching Trail companion.";
@@ -60,11 +79,11 @@ export const MAC_OPEN_NOTE = "If Vapor is running, finish dictation, save your w
 export const MAC_FIRST_RUN = "Open the disk image and drag Vapor.app to Applications. Open Vapor from there and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if your harness list is empty.";
 
 // claim[browser.install]
-export const BROWSER_SETUP = `${INSTALL.browser}
-${LOCAL_BIN_PATH}
-vapor-browser service install
+export const BROWSER_SETUP = `${INSTALL.browser} &&
+${LOCAL_BIN_PATH} &&
+vapor-browser service install &&
 vapor-browser health`;
-export const BROWSER_INSTALL_NOTE = "The installer adds rules for the coding agents it finds. To skip those changes, end the first command with | sh -s -- --no-agent-rules.";
+export const BROWSER_INSTALL_NOTE = "The installer adds rules for the coding agents it finds. To skip those changes, replace | sh with | sh -s -- --no-agent-rules in the installer.";
 
 // claim[trail.commands]
 export const TRAIL_CHECK = `vapor trail --version
@@ -99,6 +118,10 @@ export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor
 export const MAC_CLI_VERSION = "0.7.29";
 export const MAC_BROWSER_VERSION = "0.9.2";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
+export const PINNED_CLI_INSTALL = installScript(
+  `https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh`,
+  `VAPOR_VERSION=v${CLI_VERSION} sh`,
+);
 export const CUMULUS_VERSION = "0.10.1";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";

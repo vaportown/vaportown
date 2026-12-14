@@ -898,7 +898,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
               const directory = `~/.${client}-seats/seat-${n}`;
               const signIn = boot.installScript.indexOf(`${variable}=${directory} ${login}`);
               const enroll = boot.installScript.indexOf(`--config-dir ${directory}`);
-              assert.ok(signIn >= 0 && enroll > signIn);
+              const create = boot.installScript.indexOf(`mkdir -m 700 ${directory}`);
+              assert.ok(create >= 0 && signIn > create && enroll > signIn);
             }
           }
           const mac = platform === "macos-arm64";
@@ -909,7 +910,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           assert.equal(lines.lastIndexOf("vapor daemon install"), install);
           assert.match(lines[install - 1]!, mac ? /LaunchAgent/ : /systemd user session/);
           assert.equal(lines.includes("# Fresh host: " + platform), true);
-          assert.ok(lines.indexOf("vapor harness import") > install);
+          assert.equal(lines[install + 1], "vapor daemon status");
+          assert.ok(lines.indexOf("vapor harness import") > install + 1);
           assert.match(boot.installScript, /vapor harness import\nvapor harness status/);
           assert.equal(boot.installScript.includes("vapor-browser service install"), boot.browserIncluded);
           assert.equal(boot.installScript.includes("vapor trail --version\nvapor trail sync\nvapor trail status"), includeVaporTrail);

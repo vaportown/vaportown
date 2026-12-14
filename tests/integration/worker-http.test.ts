@@ -418,7 +418,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(guide.includes("# Running a Mission") && guide.includes("36 hours"));
       assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.0"));
       assert.ok(guide.includes("https://github.com/vaportown/vapor/releases/tag/v0.7.4"));
-      assert.ok(guide.includes(`/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh`));
+      assert.ok(guide.includes(`/v${CLI_VERSION}/scripts/install.sh) &&`));
+      assert.ok(guide.includes(`| VAPOR_VERSION=v${CLI_VERSION} sh`));
       assert.ok(guide.includes(`https://github.com/vaportown/vapor/releases/tag/v${CLI_VERSION}`));
       assert.ok(guide.includes("The Mission commands are available from Vapor 0.7.0"));
       assert.ok(guide.includes("vapor trail --version"));
@@ -487,7 +488,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "| Check launch |", "| Retry |", "| Send again |", "| Edit draft |", "empty the composer"],
         ["/docs/getting-started", "# Getting started with Vapor", macSetup, CARGO_NOTE, "the latest stable CLI", WORK.field, "Add harness",
           "`HTTP /v1/health`", "`vapor daemon start`", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", checkedImport,
-          'loginctl show-user "$USER" -p Linger', 'loginctl enable-linger "$USER"', "[install with Cargo](https://vapor.town/download#cargo)",
+          'loginctl show-user "$USER" -p Linger', 'loginctl enable-linger "$USER"', "[built with Cargo](https://vapor.town/download#cargo)",
+          "put its bin directory on your `PATH` in both terminals", "`~/.cargo/bin`", "For a Cargo build, run `vapord --state ~/.config/vapor/pool.json`",
           `Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}`,
           `The standalone CLI examples below use ${CLI_VERSION}`],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Choose Claim reset in Vapor for Mac", "In the iOS test build, the same button", "Check reset via", "Claim reset via", "Reset claimed"],
@@ -510,7 +512,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/compare", "Find out what happened during a run"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
         ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
-        ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+        ["/tools/coding-agent-workstation-bootstrap", "# Setup script for Claude Code, Codex CLI, and Antigravity"],
         ["/compare/claude-code-ui-wrappers-vs-vapor", "Claude Code Remote Control", "Codex on mobile",
           "https://learn.chatgpt.com/docs/mobile", "T3 Code", "Paseo", "Vapor Pro Cloud Relay", "access to the iOS test build",
           "four orange kites", "Choosing Cloud runs the work in a separate environment", "the original conversation"],
