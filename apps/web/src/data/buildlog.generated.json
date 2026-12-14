@@ -24794,7 +24794,7 @@
       "title": "Pin the Vapor glossary, required statements, and verification ledgers",
       "strategy": "Multiple repositories needed one pinned glossary and a check that rejects retired terms or unverified statement citations.",
       "narrative": [
-        "Work in vapor-spec defined one canonical word for each Vapor concept, including harness, session, trail, and fuel, alongside numbered product statements and a verification ledger whose retired-synonym counts can only decrease. Post-quantum cryptography, prompt-history, and draft-recovery rules joined the specification with an offline CI check that verifies each repository's pinned commit."
+        "Work in vapor-spec defined one canonical word for each Vapor concept, including harness, session, trail, and fuel. Numbered product statements paired with a verification ledger whose retired-synonym counts can only decrease. Post-quantum cryptography, prompt-history, and draft-recovery rules joined the specification with an offline CI check for each repository's pinned commit."
       ],
       "highlights": [
         {
@@ -26944,7 +26944,7 @@
       "title": "Cap session-limit cooldowns, rank Field evidence, and ship Vapor 0.7.27",
       "strategy": "Session limits without a full meter needed a one-hour cooldown cap, and guides needed automated checks against upstream URLs and releases.",
       "narrative": [
-        "Early Sunday afternoon capped session-limit cooldowns at one hour when no quota meter was full, kept queued terminal input with its receiving session, added offline VCR forge fixtures, and ranked Field evidence across admitted revisions for Vapor 0.7.27. Vapor for Mac shipped 0.14.30 and 0.14.31 with semantic readiness badges and Auto approval timings in Health, Vapor Trail priced Antigravity -xhigh and -tiered-high suffixes, Cumulus 0.8.0 traced upstream URLs in one scan, and vaportown published an essay on measured coding subscription usage limits."
+        "Early Sunday afternoon capped session-limit cooldowns at one hour when no quota meter was full and isolated queued terminal input. Offline VCR forge fixtures and Field evidence ranking across admitted revisions landed for Vapor 0.7.27. Vapor for Mac 0.14.30 and 0.14.31 added semantic readiness badges and Auto approval timings in Health. Vapor Trail priced Antigravity -xhigh and -tiered-high suffixes, Cumulus 0.8.0 scanned upstream URLs, and vapor.town published a subscription limits study."
       ],
       "highlights": [
         {
@@ -27639,7 +27639,7 @@
       "title": "Add pinentry handoffs, signed Spaces apps, and Mac 0.14.32",
       "strategy": "Wrapped sessions needed GPG and SSH credential prompts without terminal deadlocks, while Spaces gained signed collection apps.",
       "narrative": [
-        "Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, bound Codex approval choices to their originating thread, and measured approval delays and handoffs in Auto. In vapor-spec, vaportown, and vapor, signed collection apps landed for invite-only Spaces alongside terminal inspection of signed apps and Field revisions. Cumulus 0.9.0 and 0.9.1 shared source line scans across selectors, vlint 0.9.3 captured viewports after assertions settled, Vapor Music added local takes and pitched sample slices, and Vapor for Mac 0.14.32 added a Keep unlocked toggle paired with Keep awake."
+        "Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, bound Codex approval choices to their originating thread, and measured approval delays and handoffs in Auto. In vapor-spec, vaportown, and vapor, signed collection apps landed for invite-only Spaces alongside terminal inspection of signed apps and Field revisions. Cumulus 0.9.0 and 0.9.1 shared source line scans across selectors, and vlint 0.9.3 captured viewports after assertions settled. Vapor Music added local takes and pitched sample slices, while Vapor for Mac 0.14.32 paired Keep unlocked with Keep awake."
       ],
       "highlights": [
         {
@@ -28223,7 +28223,7 @@
       "title": "Probe proposed edits with Cumulus 0.10 and ship native private Apps in Vapor 0.7.28",
       "strategy": "Authors needed to preview which claims a prose or source change would invalidate before editing, while native clients gained private Apps.",
       "narrative": [
-        "Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source and passage reviews, bounded literal key sharing, and guards against unsafe review redirects across repositories. Native Vapor clients gained private App creation, editing, sharing, and an Android preview alongside terminal wakeups when approvals settle, shipping together in Vapor 0.7.28. Vapor UI 0.1.12 loaded bundled IBM Plex faces by PostScript name, and Vapor for Mac 0.14.33 placed the composer above the session grid and kept Recent prompts above the iPhone keyboard."
+        "Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source and passage reviews, bounded literal key sharing, and guards against unsafe review redirects across repositories. Native Vapor clients gained private App creation, editing, and sharing with an Android preview. Terminal wakeups on approval settlement joined those features in Vapor 0.7.28. Vapor UI 0.1.12 loaded bundled IBM Plex faces by PostScript name. Vapor for Mac 0.14.33 placed the composer above the session grid and kept Recent prompts above the iPhone keyboard."
       ],
       "highlights": [
         {
@@ -28805,7 +28805,7 @@
       "title": "Read session chapters in the terminal, share native Apps on iOS, and ship Vapor 0.7.29",
       "strategy": "Long sessions needed an in-terminal chapter reader and cross-platform App storage checks while retiring closed approval workers promptly.",
       "narrative": [
-        "Sunday night added an interactive session chapter reader in the terminal, stopped reviewing closed approval requests so idle judge workers could retire, exercised local Apps storage and signed file exchange on Windows, and cut faster wrapped approval command checks around Vapor 0.7.29. Vapor for Mac 0.14.34 through 0.14.36 brought native Apps creation and sharing to Mac, iPhone, and iPad, surfaced approval withdrawals and last measured stages in Health, shared one drop target across the Mission grid, and offered the Mac disk image with host version visibility. In vapor-spec, Decision 1313 retired the planned web Forum on vapor.town and specified desktop, Windows, Android, and remote browser platform coverage."
+        "Sunday night added an interactive session chapter reader in the terminal and stopped reviewing closed approval requests so idle judge workers could retire. Windows runners exercised local Apps storage and signed file exchange around Vapor 0.7.29. Vapor for Mac 0.14.34 through 0.14.36 brought native Apps creation and sharing to Mac, iPhone, and iPad. Health views surfaced approval withdrawals and last measured stages alongside one Mission grid drop target and host version visibility. In vapor-spec, Decision 1313 retired the planned web Forum on vapor.town and specified desktop, Windows, Android, and remote browser platform coverage."
       ],
       "highlights": [
         {
@@ -29371,7 +29371,7 @@
       "title": "Specify Waves 1 through 4, share native Spaces, and ship Vapor 0.7.31",
       "strategy": "Running sessions needed their active release helpers preserved across upgrades while four specification waves locked sync, plugin, mission, and routing rules.",
       "narrative": [
-        "Across midnight into Monday, vapor kept each running session's release and helper binaries intact across upgrades, discarded failed Codex approval reviews, and shared posts and app designs in native Spaces on Android and in the terminal for Vapor 0.7.31. Vapor for Mac 0.14.37 decoded session summaries off the main thread and shared lists and app designs in native Spaces on Mac and iOS, while vaportown served invitation-only Spaces to signed-in devices. Four specification waves in vapor-spec formalized sealed sync, post-quantum key rings, ViewDescription, two-tier plugins, mission kernel cutover, and routing rollups, paired with Cumulus 0.11.0 and 0.11.1 JSON pointer probes, spec term ratchets, and deterministic NFA step bounds."
+        "Across midnight into Monday, vapor preserved each running session's release and helper binaries across upgrades and discarded failed Codex approval reviews. Native Spaces shared posts and app designs on Android and in the terminal for Vapor 0.7.31. Vapor for Mac 0.14.37 decoded session summaries off the main thread and shared lists and app designs on Mac and iOS, while vapor.town served invitation-only Spaces. Four specification waves in vapor-spec formalized sealed sync, post-quantum key rings, ViewDescription, two-tier plugins, mission kernel cutover, and routing rollups. Cumulus 0.11.0 and 0.11.1 added JSON pointer probes, spec term ratchets, and deterministic NFA step bounds."
       ],
       "highlights": [
         {
@@ -29389,8 +29389,8 @@
           "prNumber": 70
         },
         {
-          "label": "Native Spaces across Android, terminal, Mac, and iOS",
-          "detail": "Shares lists, posts, and app designs in native Spaces across mobile, desktop, and terminal clients.",
+          "label": "Native Spaces on Android and in the terminal",
+          "detail": "Shares posts and app designs in native Spaces across Android and terminal clients.",
           "repo": "vapor",
           "sha": "98f1ef4f207aafd7acb2610ecb2b35274967ae50",
           "prNumber": 438
@@ -29403,8 +29403,8 @@
           "prNumber": 55
         },
         {
-          "label": "Vapor 0.7.31 and Mac 0.14.37 releases",
-          "detail": "Ships Codex failed-turn review cleanup in Vapor 0.7.31 alongside background summary decoding in Mac 0.14.37.",
+          "label": "Vapor 0.7.31 release",
+          "detail": "Packages active-helper retention, Codex failed-turn review cleanup, and native Spaces sharing in Vapor 0.7.31.",
           "repo": "vapor",
           "sha": "8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1",
           "prNumber": 442
@@ -29936,7 +29936,7 @@
       "title": "Confirm approval reviewer delivery, catch lost claims, and ship Vapor 0.7.32",
       "strategy": "Approvals needed verified reviewer delivery and complete replies, while split documentation needed a check for passages that lost claim coverage.",
       "narrative": [
-        "Early Monday morning enforced session file isolation, confirmed prompt delivery to the reviewer before accepting an approval verdict, required complete reviewer replies, kept measured usage when a turn summary failed, and surfaced requested Mission effort in Vapor 0.7.32. Cumulus 0.12.0 through 0.14.0 required current reviews during passage export, compared versioned test and platform evidence in Rust, and added coverage --since to flag passages that lost their last claim. Across vapor-forum, vapor-trail, vapor-browser, vapor-music, vapor-mac, vapor-ui, vapor-diagrams, and vlint 0.9.4, Cumulus verified pinned spec proposals, passkey rules, and scroll limits."
+        "Early Monday morning enforced session file isolation, confirmed prompt delivery to the approval reviewer, and required complete reviewer replies. Measured usage survived failed turn summaries while Vapor 0.7.32 surfaced requested Mission effort. Cumulus 0.12.0 through 0.14.0 required current reviews during passage export, compared versioned platform evidence in Rust, and added coverage --since for lost claims. Across vapor-forum, vapor-trail, vapor-browser, vapor-music, vapor-mac, vapor-ui, vapor-diagrams, and vlint 0.9.4, Cumulus verified pinned spec proposals, passkey rules, and scroll limits."
       ],
       "highlights": [
         {
@@ -29947,8 +29947,8 @@
           "prNumber": 440
         },
         {
-          "label": "Reviewer delivery confirmation and usage retention",
-          "detail": "Confirms delivery to the approval reviewer and retains measured usage even when summary generation fails.",
+          "label": "Retain measured usage when summaries fail",
+          "detail": "Keeps measured session usage intact even when turn summary generation fails.",
           "repo": "vapor",
           "sha": "6f1b63e3ddab1db986597c3c0fd464023973677b",
           "prNumber": 445
@@ -30945,7 +30945,7 @@
   "operator": {
     "trail": {
       "schema": "vapor-trail.buildlog.scoped.v2",
-      "eventsSha256": "43e696119b46a2f810da8c7eed9e9acb79ec2a64a4feafbcd1779f7d288c02d8",
+      "eventsSha256": "4393527f1a8ddce5afa4f8e1308942ec42a11d6a63e50733df5dc2d17185befb",
       "basis": "models.dev/2026-12-13/standard-text-v1",
       "receipts": [
         {
@@ -46351,6 +46351,44 @@
           ]
         },
         {
+          "promptId": "baf74a:1796838568000:0",
+          "calls": 51,
+          "workerCalls": 0,
+          "pricedCalls": 51,
+          "microfuel": 348029625,
+          "toolCalls": 86,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 51,
+          "inputTokens": 6544540,
+          "cachedInputTokens": 6280975,
+          "outputTokens": 116497,
+          "hours": [
+            {
+              "hourMs": 1796835600000,
+              "calls": 24,
+              "workerCalls": 0,
+              "pricedCalls": 24,
+              "microfuel": 169092645,
+              "tokenRecords": 24,
+              "inputTokens": 1433782,
+              "cachedInputTokens": 1304963,
+              "outputTokens": 73915
+            },
+            {
+              "hourMs": 1796839200000,
+              "calls": 27,
+              "workerCalls": 0,
+              "pricedCalls": 27,
+              "microfuel": 178936980,
+              "tokenRecords": 27,
+              "inputTokens": 5110758,
+              "cachedInputTokens": 4976012,
+              "outputTokens": 42582
+            }
+          ]
+        },
+        {
           "promptId": "claude:1bf263aeace892adb1a5f659:1796838727405:1235",
           "calls": 746,
           "workerCalls": 575,
@@ -46667,6 +46705,33 @@
               "inputTokens": 3073110,
               "cachedInputTokens": 3041403,
               "outputTokens": 15535
+            }
+          ]
+        },
+        {
+          "promptId": "baf74a:1796840028000:144",
+          "calls": 33,
+          "workerCalls": 0,
+          "pricedCalls": 33,
+          "microfuel": 211794225,
+          "toolCalls": 42,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 33,
+          "inputTokens": 8466176,
+          "cachedInputTokens": 8347495,
+          "outputTokens": 33985,
+          "hours": [
+            {
+              "hourMs": 1796839200000,
+              "calls": 33,
+              "workerCalls": 0,
+              "pricedCalls": 33,
+              "microfuel": 211794225,
+              "tokenRecords": 33,
+              "inputTokens": 8466176,
+              "cachedInputTokens": 8347495,
+              "outputTokens": 33985
             }
           ]
         },
@@ -47034,6 +47099,44 @@
           ]
         },
         {
+          "promptId": "27c1e8:1796841425000:0",
+          "calls": 128,
+          "workerCalls": 0,
+          "pricedCalls": 128,
+          "microfuel": 745175010,
+          "toolCalls": 233,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 128,
+          "inputTokens": 30893904,
+          "cachedInputTokens": 30383934,
+          "outputTokens": 90950,
+          "hours": [
+            {
+              "hourMs": 1796839200000,
+              "calls": 86,
+              "workerCalls": 0,
+              "pricedCalls": 86,
+              "microfuel": 428286180,
+              "tokenRecords": 86,
+              "inputTokens": 15591798,
+              "cachedInputTokens": 15216092,
+              "outputTokens": 58222
+            },
+            {
+              "hourMs": 1796842800000,
+              "calls": 42,
+              "workerCalls": 0,
+              "pricedCalls": 42,
+              "microfuel": 316888830,
+              "tokenRecords": 42,
+              "inputTokens": 15302106,
+              "cachedInputTokens": 15167842,
+              "outputTokens": 32728
+            }
+          ]
+        },
+        {
           "promptId": "d44699:1796841579000:155",
           "calls": 12,
           "workerCalls": 0,
@@ -47084,6 +47187,44 @@
               "inputTokens": 159889,
               "cachedInputTokens": 159868,
               "outputTokens": 131
+            }
+          ]
+        },
+        {
+          "promptId": "27c1e8:1796849762000:386",
+          "calls": 38,
+          "workerCalls": 0,
+          "pricedCalls": 38,
+          "microfuel": 323025420,
+          "toolCalls": 43,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 38,
+          "inputTokens": 17525593,
+          "cachedInputTokens": 17397228,
+          "outputTokens": 15705,
+          "hours": [
+            {
+              "hourMs": 1796846400000,
+              "calls": 4,
+              "workerCalls": 0,
+              "pricedCalls": 4,
+              "microfuel": 33336660,
+              "tokenRecords": 4,
+              "inputTokens": 1700198,
+              "cachedInputTokens": 1685164,
+              "outputTokens": 2366
+            },
+            {
+              "hourMs": 1796850000000,
+              "calls": 34,
+              "workerCalls": 0,
+              "pricedCalls": 34,
+              "microfuel": 289688760,
+              "tokenRecords": 34,
+              "inputTokens": 15825395,
+              "cachedInputTokens": 15712064,
+              "outputTokens": 13339
             }
           ]
         },
@@ -47457,6 +47598,82 @@
           ]
         },
         {
+          "promptId": "57757d:1796853251000:0",
+          "calls": 82,
+          "workerCalls": 0,
+          "pricedCalls": 82,
+          "microfuel": 692958375,
+          "toolCalls": 186,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 82,
+          "inputTokens": 23909637,
+          "cachedInputTokens": 23239385,
+          "outputTokens": 95528,
+          "hours": [
+            {
+              "hourMs": 1796850000000,
+              "calls": 28,
+              "workerCalls": 0,
+              "pricedCalls": 28,
+              "microfuel": 219844770,
+              "tokenRecords": 28,
+              "inputTokens": 3767498,
+              "cachedInputTokens": 3320318,
+              "outputTokens": 23924
+            },
+            {
+              "hourMs": 1796853600000,
+              "calls": 54,
+              "workerCalls": 0,
+              "pricedCalls": 54,
+              "microfuel": 473113605,
+              "tokenRecords": 54,
+              "inputTokens": 20142139,
+              "cachedInputTokens": 19919067,
+              "outputTokens": 71604
+            }
+          ]
+        },
+        {
+          "promptId": "27c1e8:1796853573000:478",
+          "calls": 29,
+          "workerCalls": 0,
+          "pricedCalls": 29,
+          "microfuel": 114929820,
+          "toolCalls": 28,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 29,
+          "inputTokens": 5163034,
+          "cachedInputTokens": 5077668,
+          "outputTokens": 8770,
+          "hours": [
+            {
+              "hourMs": 1796850000000,
+              "calls": 2,
+              "workerCalls": 0,
+              "pricedCalls": 2,
+              "microfuel": 16994175,
+              "tokenRecords": 2,
+              "inputTokens": 1000212,
+              "cachedInputTokens": 995305,
+              "outputTokens": 395
+            },
+            {
+              "hourMs": 1796853600000,
+              "calls": 27,
+              "workerCalls": 0,
+              "pricedCalls": 27,
+              "microfuel": 97935645,
+              "tokenRecords": 27,
+              "inputTokens": 4162822,
+              "cachedInputTokens": 4082363,
+              "outputTokens": 8375
+            }
+          ]
+        },
+        {
           "promptId": "d44699:1796853859000:331",
           "calls": 21,
           "workerCalls": 0,
@@ -47534,6 +47751,71 @@
               "inputTokens": 35569439,
               "cachedInputTokens": 35139318,
               "outputTokens": 125093
+            }
+          ]
+        },
+        {
+          "promptId": "57757d:1796854766000:282",
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 7664070,
+          "toolCalls": 0,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 1,
+          "inputTokens": 447013,
+          "cachedInputTokens": 444438,
+          "outputTokens": 150,
+          "hours": [
+            {
+              "hourMs": 1796853600000,
+              "calls": 1,
+              "workerCalls": 0,
+              "pricedCalls": 1,
+              "microfuel": 7664070,
+              "tokenRecords": 1,
+              "inputTokens": 447013,
+              "cachedInputTokens": 444438,
+              "outputTokens": 150
+            }
+          ]
+        },
+        {
+          "promptId": "57757d:1796854776000:284",
+          "calls": 62,
+          "workerCalls": 0,
+          "pricedCalls": 62,
+          "microfuel": 363942270,
+          "toolCalls": 71,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 62,
+          "inputTokens": 19295961,
+          "cachedInputTokens": 19115658,
+          "outputTokens": 15411,
+          "hours": [
+            {
+              "hourMs": 1796853600000,
+              "calls": 48,
+              "workerCalls": 0,
+              "pricedCalls": 48,
+              "microfuel": 342202860,
+              "tokenRecords": 48,
+              "inputTokens": 18846155,
+              "cachedInputTokens": 18705604,
+              "outputTokens": 12969
+            },
+            {
+              "hourMs": 1796857200000,
+              "calls": 14,
+              "workerCalls": 0,
+              "pricedCalls": 14,
+              "microfuel": 21739410,
+              "tokenRecords": 14,
+              "inputTokens": 449806,
+              "cachedInputTokens": 410054,
+              "outputTokens": 2442
             }
           ]
         },
@@ -47783,6 +48065,44 @@
               "inputTokens": 6802911,
               "cachedInputTokens": 6725289,
               "outputTokens": 6151
+            }
+          ]
+        },
+        {
+          "promptId": "57757d:1796859300000:433",
+          "calls": 99,
+          "workerCalls": 0,
+          "pricedCalls": 99,
+          "microfuel": 661373280,
+          "toolCalls": 207,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 99,
+          "inputTokens": 24164516,
+          "cachedInputTokens": 23515672,
+          "outputTokens": 75990,
+          "hours": [
+            {
+              "hourMs": 1796857200000,
+              "calls": 58,
+              "workerCalls": 0,
+              "pricedCalls": 58,
+              "microfuel": 392751300,
+              "tokenRecords": 58,
+              "inputTokens": 10446860,
+              "cachedInputTokens": 9944820,
+              "outputTokens": 61978
+            },
+            {
+              "hourMs": 1796860800000,
+              "calls": 41,
+              "workerCalls": 0,
+              "pricedCalls": 41,
+              "microfuel": 268621980,
+              "tokenRecords": 41,
+              "inputTokens": 13717656,
+              "cachedInputTokens": 13570852,
+              "outputTokens": 14012
             }
           ]
         },
@@ -48439,6 +48759,33 @@
           ]
         },
         {
+          "promptId": "57757d:1796863931000:773",
+          "calls": 3,
+          "workerCalls": 0,
+          "pricedCalls": 3,
+          "microfuel": 25307625,
+          "toolCalls": 3,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 3,
+          "inputTokens": 1142518,
+          "cachedInputTokens": 1131915,
+          "outputTokens": 3432,
+          "hours": [
+            {
+              "hourMs": 1796860800000,
+              "calls": 3,
+              "workerCalls": 0,
+              "pricedCalls": 3,
+              "microfuel": 25307625,
+              "tokenRecords": 3,
+              "inputTokens": 1142518,
+              "cachedInputTokens": 1131915,
+              "outputTokens": 3432
+            }
+          ]
+        },
+        {
           "promptId": "d44699:1796864133000:641",
           "calls": 8,
           "workerCalls": 0,
@@ -48462,6 +48809,44 @@
               "inputTokens": 1362356,
               "cachedInputTokens": 1318766,
               "outputTokens": 34167
+            }
+          ]
+        },
+        {
+          "promptId": "57757d:1796864246000:780",
+          "calls": 31,
+          "workerCalls": 0,
+          "pricedCalls": 31,
+          "microfuel": 291344760,
+          "toolCalls": 40,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 31,
+          "inputTokens": 13122241,
+          "cachedInputTokens": 13019744,
+          "outputTokens": 43533,
+          "hours": [
+            {
+              "hourMs": 1796860800000,
+              "calls": 6,
+              "workerCalls": 0,
+              "pricedCalls": 6,
+              "microfuel": 48044310,
+              "tokenRecords": 6,
+              "inputTokens": 2341009,
+              "cachedInputTokens": 2324754,
+              "outputTokens": 5531
+            },
+            {
+              "hourMs": 1796864400000,
+              "calls": 25,
+              "workerCalls": 0,
+              "pricedCalls": 25,
+              "microfuel": 243300450,
+              "tokenRecords": 25,
+              "inputTokens": 10781232,
+              "cachedInputTokens": 10694990,
+              "outputTokens": 38002
             }
           ]
         },
@@ -48722,6 +49107,71 @@
               "inputTokens": 3060106,
               "cachedInputTokens": 2956804,
               "outputTokens": 16600
+            }
+          ]
+        },
+        {
+          "promptId": "57757d:1796865386000:859",
+          "calls": 4,
+          "workerCalls": 0,
+          "pricedCalls": 4,
+          "microfuel": 32412735,
+          "toolCalls": 4,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 4,
+          "inputTokens": 1810580,
+          "cachedInputTokens": 1800329,
+          "outputTokens": 1555,
+          "hours": [
+            {
+              "hourMs": 1796864400000,
+              "calls": 4,
+              "workerCalls": 0,
+              "pricedCalls": 4,
+              "microfuel": 32412735,
+              "tokenRecords": 4,
+              "inputTokens": 1810580,
+              "cachedInputTokens": 1800329,
+              "outputTokens": 1555
+            }
+          ]
+        },
+        {
+          "promptId": "57757d:1796865697000:869",
+          "calls": 59,
+          "workerCalls": 0,
+          "pricedCalls": 59,
+          "microfuel": 340481700,
+          "toolCalls": 76,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 59,
+          "inputTokens": 15701961,
+          "cachedInputTokens": 15486260,
+          "outputTokens": 28985,
+          "hours": [
+            {
+              "hourMs": 1796864400000,
+              "calls": 51,
+              "workerCalls": 0,
+              "pricedCalls": 51,
+              "microfuel": 319335540,
+              "tokenRecords": 51,
+              "inputTokens": 15052387,
+              "cachedInputTokens": 14859316,
+              "outputTokens": 25683
+            },
+            {
+              "hourMs": 1796868000000,
+              "calls": 8,
+              "workerCalls": 0,
+              "pricedCalls": 8,
+              "microfuel": 21146160,
+              "tokenRecords": 8,
+              "inputTokens": 649574,
+              "cachedInputTokens": 626944,
+              "outputTokens": 3302
             }
           ]
         },
@@ -58442,6 +58892,33 @@
           "hours": []
         },
         {
+          "promptId": "3bbafe:1797081584000:0",
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 6361600,
+          "toolCalls": 0,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 1,
+          "inputTokens": 15644,
+          "cachedInputTokens": 0,
+          "outputTokens": 52,
+          "hours": [
+            {
+              "hourMs": 1797080400000,
+              "calls": 1,
+              "workerCalls": 0,
+              "pricedCalls": 1,
+              "microfuel": 6361600,
+              "tokenRecords": 1,
+              "inputTokens": 15644,
+              "cachedInputTokens": 0,
+              "outputTokens": 52
+            }
+          ]
+        },
+        {
           "promptId": "3bbafe:1797081722000:2",
           "calls": 54,
           "workerCalls": 0,
@@ -59829,6 +60306,33 @@
           ]
         },
         {
+          "promptId": "e04278:1797097125000:0",
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 4815900,
+          "toolCalls": 0,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 1,
+          "inputTokens": 15923,
+          "cachedInputTokens": 0,
+          "outputTokens": 26,
+          "hours": [
+            {
+              "hourMs": 1797094800000,
+              "calls": 1,
+              "workerCalls": 0,
+              "pricedCalls": 1,
+              "microfuel": 4815900,
+              "tokenRecords": 1,
+              "inputTokens": 15923,
+              "cachedInputTokens": 0,
+              "outputTokens": 26
+            }
+          ]
+        },
+        {
           "promptId": "codex:ca7e943bc3e8a17d5acf2c83:1797097251775:452",
           "calls": 46,
           "workerCalls": 20,
@@ -60351,17 +60855,17 @@
         },
         {
           "promptId": "codex:7151d90943aa2439c2200455:1797114931785:1940",
-          "calls": 38735,
-          "workerCalls": 21843,
-          "pricedCalls": 36535,
-          "microfuel": 294723330280,
-          "toolCalls": 15957,
-          "timedTools": 15957,
-          "toolMs": 7328650,
-          "tokenRecords": 38735,
-          "inputTokens": 5502895773,
-          "cachedInputTokens": 5434128242,
-          "outputTokens": 11158787,
+          "calls": 39555,
+          "workerCalls": 22217,
+          "pricedCalls": 37290,
+          "microfuel": 300757581480,
+          "toolCalls": 16383,
+          "timedTools": 16383,
+          "toolMs": 7544570,
+          "tokenRecords": 39555,
+          "inputTokens": 5623923488,
+          "cachedInputTokens": 5553759243,
+          "outputTokens": 11365879,
           "hours": [
             {
               "hourMs": 1797112800000,
@@ -60783,14 +61287,25 @@
             },
             {
               "hourMs": 1797249600000,
-              "calls": 790,
-              "workerCalls": 403,
-              "pricedCalls": 745,
-              "microfuel": 6107601760,
-              "tokenRecords": 790,
-              "inputTokens": 116918323,
-              "cachedInputTokens": 115679676,
-              "outputTokens": 229066
+              "calls": 915,
+              "workerCalls": 472,
+              "pricedCalls": 866,
+              "microfuel": 7299774080,
+              "tokenRecords": 915,
+              "inputTokens": 139667719,
+              "cachedInputTokens": 138161902,
+              "outputTokens": 269276
+            },
+            {
+              "hourMs": 1797253200000,
+              "calls": 695,
+              "workerCalls": 305,
+              "pricedCalls": 634,
+              "microfuel": 4842078880,
+              "tokenRecords": 695,
+              "inputTokens": 98278319,
+              "cachedInputTokens": 97148775,
+              "outputTokens": 166882
             }
           ]
         },
@@ -62669,6 +63184,33 @@
           ]
         },
         {
+          "promptId": "fd50b9:1797171776000:0",
+          "calls": 128,
+          "workerCalls": 0,
+          "pricedCalls": 128,
+          "microfuel": 1002626820,
+          "toolCalls": 208,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 128,
+          "inputTokens": 40058973,
+          "cachedInputTokens": 39451088,
+          "outputTokens": 152330,
+          "hours": [
+            {
+              "hourMs": 1797170400000,
+              "calls": 128,
+              "workerCalls": 0,
+              "pricedCalls": 128,
+              "microfuel": 1002626820,
+              "tokenRecords": 128,
+              "inputTokens": 40058973,
+              "cachedInputTokens": 39451088,
+              "outputTokens": 152330
+            }
+          ]
+        },
+        {
           "promptId": "16640d:1797171814000:385",
           "calls": 94,
           "workerCalls": 76,
@@ -62988,6 +63530,33 @@
           ]
         },
         {
+          "promptId": "fd50b9:1797173929000:348",
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 8143305,
+          "toolCalls": 0,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 1,
+          "inputTokens": 479660,
+          "cachedInputTokens": 477327,
+          "outputTokens": 189,
+          "hours": [
+            {
+              "hourMs": 1797170400000,
+              "calls": 1,
+              "workerCalls": 0,
+              "pricedCalls": 1,
+              "microfuel": 8143305,
+              "tokenRecords": 1,
+              "inputTokens": 479660,
+              "cachedInputTokens": 477327,
+              "outputTokens": 189
+            }
+          ]
+        },
+        {
           "promptId": "16640d:1797173932000:452",
           "calls": 1,
           "workerCalls": 0,
@@ -63011,6 +63580,66 @@
               "inputTokens": 360303,
               "cachedInputTokens": 357986,
               "outputTokens": 154
+            }
+          ]
+        },
+        {
+          "promptId": "fd50b9:1797173951000:350",
+          "calls": 89,
+          "workerCalls": 66,
+          "pricedCalls": 89,
+          "microfuel": 506381985,
+          "toolCalls": 28,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 89,
+          "inputTokens": 21449263,
+          "cachedInputTokens": 21031219,
+          "outputTokens": 43667,
+          "hours": [
+            {
+              "hourMs": 1797170400000,
+              "calls": 6,
+              "workerCalls": 2,
+              "pricedCalls": 6,
+              "microfuel": 41195415,
+              "tokenRecords": 6,
+              "inputTokens": 1952996,
+              "cachedInputTokens": 1927061,
+              "outputTokens": 3006
+            },
+            {
+              "hourMs": 1797174000000,
+              "calls": 54,
+              "workerCalls": 35,
+              "pricedCalls": 54,
+              "microfuel": 336007680,
+              "tokenRecords": 54,
+              "inputTokens": 12708361,
+              "cachedInputTokens": 12389432,
+              "outputTokens": 36325
+            },
+            {
+              "hourMs": 1797177600000,
+              "calls": 20,
+              "workerCalls": 20,
+              "pricedCalls": 20,
+              "microfuel": 86826135,
+              "tokenRecords": 20,
+              "inputTokens": 4597467,
+              "cachedInputTokens": 4549949,
+              "outputTokens": 2881
+            },
+            {
+              "hourMs": 1797181200000,
+              "calls": 9,
+              "workerCalls": 9,
+              "pricedCalls": 9,
+              "microfuel": 42352755,
+              "tokenRecords": 9,
+              "inputTokens": 2190439,
+              "cachedInputTokens": 2164777,
+              "outputTokens": 1455
             }
           ]
         },
@@ -63130,6 +63759,33 @@
               "inputTokens": 7061031,
               "cachedInputTokens": 7013538,
               "outputTokens": 3959
+            }
+          ]
+        },
+        {
+          "promptId": "f47127:1797174099000:0",
+          "calls": 11,
+          "workerCalls": 0,
+          "pricedCalls": 11,
+          "microfuel": 24741375,
+          "toolCalls": 9,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 11,
+          "inputTokens": 271167,
+          "cachedInputTokens": 224485,
+          "outputTokens": 4913,
+          "hours": [
+            {
+              "hourMs": 1797174000000,
+              "calls": 11,
+              "workerCalls": 0,
+              "pricedCalls": 11,
+              "microfuel": 24741375,
+              "tokenRecords": 11,
+              "inputTokens": 271167,
+              "cachedInputTokens": 224485,
+              "outputTokens": 4913
             }
           ]
         },
@@ -63923,6 +64579,33 @@
           ]
         },
         {
+          "promptId": "57552a:1797180204000:0",
+          "calls": 16,
+          "workerCalls": 0,
+          "pricedCalls": 16,
+          "microfuel": 71307015,
+          "toolCalls": 35,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 16,
+          "inputTokens": 986677,
+          "cachedInputTokens": 883481,
+          "outputTokens": 18064,
+          "hours": [
+            {
+              "hourMs": 1797177600000,
+              "calls": 16,
+              "workerCalls": 0,
+              "pricedCalls": 16,
+              "microfuel": 71307015,
+              "tokenRecords": 16,
+              "inputTokens": 986677,
+              "cachedInputTokens": 883481,
+              "outputTokens": 18064
+            }
+          ]
+        },
+        {
           "promptId": "fd50b9:1797180451000:736",
           "calls": 8,
           "workerCalls": 0,
@@ -63946,6 +64629,33 @@
               "inputTokens": 2351203,
               "cachedInputTokens": 2330745,
               "outputTokens": 1733
+            }
+          ]
+        },
+        {
+          "promptId": "57552a:1797180456000:57",
+          "calls": 8,
+          "workerCalls": 0,
+          "pricedCalls": 8,
+          "microfuel": 38978520,
+          "toolCalls": 12,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 8,
+          "inputTokens": 867116,
+          "cachedInputTokens": 839408,
+          "outputTokens": 12050,
+          "hours": [
+            {
+              "hourMs": 1797177600000,
+              "calls": 8,
+              "workerCalls": 0,
+              "pricedCalls": 8,
+              "microfuel": 38978520,
+              "tokenRecords": 8,
+              "inputTokens": 867116,
+              "cachedInputTokens": 839408,
+              "outputTokens": 12050
             }
           ]
         },
@@ -65169,6 +65879,33 @@
           ]
         },
         {
+          "promptId": "ceb6ae:1797187004000:0",
+          "calls": 27,
+          "workerCalls": 0,
+          "pricedCalls": 27,
+          "microfuel": 113134425,
+          "toolCalls": 29,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 27,
+          "inputTokens": 1783777,
+          "cachedInputTokens": 1646255,
+          "outputTokens": 31456,
+          "hours": [
+            {
+              "hourMs": 1797184800000,
+              "calls": 27,
+              "workerCalls": 0,
+              "pricedCalls": 27,
+              "microfuel": 113134425,
+              "tokenRecords": 27,
+              "inputTokens": 1783777,
+              "cachedInputTokens": 1646255,
+              "outputTokens": 31456
+            }
+          ]
+        },
+        {
           "promptId": "codex:62ba5da52c51b5b43db14bc5:1797187517740:736",
           "calls": 93,
           "workerCalls": 44,
@@ -65192,6 +65929,33 @@
               "inputTokens": 11518266,
               "cachedInputTokens": 11271680,
               "outputTokens": 30948
+            }
+          ]
+        },
+        {
+          "promptId": "ceb6ae:1797187752000:61",
+          "calls": 20,
+          "workerCalls": 0,
+          "pricedCalls": 20,
+          "microfuel": 84309345,
+          "toolCalls": 18,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 20,
+          "inputTokens": 2469783,
+          "cachedInputTokens": 2407723,
+          "outputTokens": 19717,
+          "hours": [
+            {
+              "hourMs": 1797184800000,
+              "calls": 20,
+              "workerCalls": 0,
+              "pricedCalls": 20,
+              "microfuel": 84309345,
+              "tokenRecords": 20,
+              "inputTokens": 2469783,
+              "cachedInputTokens": 2407723,
+              "outputTokens": 19717
             }
           ]
         },
@@ -66182,17 +66946,17 @@
         },
         {
           "promptId": "codex:c43d0f3d75bc8337851994a6:1797199676109:116214",
-          "calls": 11126,
-          "workerCalls": 3982,
-          "pricedCalls": 9893,
-          "microfuel": 79596500960,
-          "toolCalls": 6946,
-          "timedTools": 6946,
-          "toolMs": 3607597,
-          "tokenRecords": 11126,
-          "inputTokens": 1661642120,
-          "cachedInputTokens": 1643069952,
-          "outputTokens": 2829301,
+          "calls": 11880,
+          "workerCalls": 4216,
+          "pricedCalls": 10554,
+          "microfuel": 84787853760,
+          "toolCalls": 7455,
+          "timedTools": 7455,
+          "toolMs": 3773263,
+          "tokenRecords": 11880,
+          "inputTokens": 1774366265,
+          "cachedInputTokens": 1754192000,
+          "outputTokens": 2991811,
           "hours": [
             {
               "hourMs": 1797199200000,
@@ -66350,14 +67114,25 @@
             },
             {
               "hourMs": 1797249600000,
-              "calls": 524,
-              "workerCalls": 150,
-              "pricedCalls": 460,
-              "microfuel": 3900284800,
-              "tokenRecords": 524,
-              "inputTokens": 83140123,
-              "cachedInputTokens": 81966464,
-              "outputTokens": 142437
+              "calls": 656,
+              "workerCalls": 208,
+              "pricedCalls": 569,
+              "microfuel": 5203760000,
+              "tokenRecords": 656,
+              "inputTokens": 110053628,
+              "cachedInputTokens": 108062080,
+              "outputTokens": 174524
+            },
+            {
+              "hourMs": 1797253200000,
+              "calls": 622,
+              "workerCalls": 176,
+              "pricedCalls": 552,
+              "microfuel": 3887877600,
+              "tokenRecords": 622,
+              "inputTokens": 85810640,
+              "cachedInputTokens": 85026432,
+              "outputTokens": 130423
             }
           ]
         },
@@ -66407,6 +67182,33 @@
               "inputTokens": 46212298,
               "cachedInputTokens": 45336832,
               "outputTokens": 82929
+            }
+          ]
+        },
+        {
+          "promptId": "bbf060:1797207940000:0",
+          "calls": 23,
+          "workerCalls": 18,
+          "pricedCalls": 23,
+          "microfuel": 135757875,
+          "toolCalls": 8,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 23,
+          "inputTokens": 1581573,
+          "cachedInputTokens": 1311065,
+          "outputTokens": 23293,
+          "hours": [
+            {
+              "hourMs": 1797206400000,
+              "calls": 23,
+              "workerCalls": 18,
+              "pricedCalls": 23,
+              "microfuel": 135757875,
+              "tokenRecords": 23,
+              "inputTokens": 1581573,
+              "cachedInputTokens": 1311065,
+              "outputTokens": 23293
             }
           ]
         },
@@ -66854,17 +67656,17 @@
         },
         {
           "promptId": "codex:98acb122da88c940d5b05d8d:1797217995073:111698",
-          "calls": 3298,
-          "workerCalls": 1880,
-          "pricedCalls": 3298,
-          "microfuel": 31026791040,
-          "toolCalls": 1359,
-          "timedTools": 1359,
-          "toolMs": 25209068,
-          "tokenRecords": 3298,
-          "inputTokens": 512782305,
-          "cachedInputTokens": 503578496,
-          "outputTokens": 880151,
+          "calls": 3657,
+          "workerCalls": 2124,
+          "pricedCalls": 3657,
+          "microfuel": 34323184640,
+          "toolCalls": 1469,
+          "timedTools": 1468,
+          "toolMs": 27895359,
+          "tokenRecords": 3657,
+          "inputTokens": 565218804,
+          "cachedInputTokens": 554889856,
+          "outputTokens": 966108,
           "hours": [
             {
               "hourMs": 1797217200000,
@@ -66967,14 +67769,25 @@
             },
             {
               "hourMs": 1797249600000,
-              "calls": 206,
-              "workerCalls": 152,
-              "pricedCalls": 206,
-              "microfuel": 2018551040,
-              "tokenRecords": 206,
-              "inputTokens": 34786029,
-              "cachedInputTokens": 34287616,
-              "outputTokens": 62079
+              "calls": 300,
+              "workerCalls": 220,
+              "pricedCalls": 300,
+              "microfuel": 2876999360,
+              "tokenRecords": 300,
+              "inputTokens": 47329060,
+              "cachedInputTokens": 46488064,
+              "outputTokens": 86170
+            },
+            {
+              "hourMs": 1797253200000,
+              "calls": 265,
+              "workerCalls": 176,
+              "pricedCalls": 265,
+              "microfuel": 2437945280,
+              "tokenRecords": 265,
+              "inputTokens": 39893468,
+              "cachedInputTokens": 39110912,
+              "outputTokens": 61866
             }
           ]
         },
@@ -67246,17 +68059,17 @@
         },
         {
           "promptId": "bbf060:1797247603000:557",
-          "calls": 648,
-          "workerCalls": 585,
-          "pricedCalls": 648,
-          "microfuel": 4999302856,
+          "calls": 697,
+          "workerCalls": 634,
+          "pricedCalls": 697,
+          "microfuel": 5178606200,
           "toolCalls": 62,
           "timedTools": 0,
           "toolMs": 0,
-          "tokenRecords": 648,
-          "inputTokens": 152095290,
-          "cachedInputTokens": 147203160,
-          "outputTokens": 635816,
+          "tokenRecords": 697,
+          "inputTokens": 162241636,
+          "cachedInputTokens": 156969571,
+          "outputTokens": 701236,
           "hours": [
             {
               "hourMs": 1797246000000,
@@ -67279,6 +68092,17 @@
               "inputTokens": 67429199,
               "cachedInputTokens": 66231792,
               "outputTokens": 173919
+            },
+            {
+              "hourMs": 1797253200000,
+              "calls": 49,
+              "workerCalls": 49,
+              "pricedCalls": 49,
+              "microfuel": 179303344,
+              "tokenRecords": 49,
+              "inputTokens": 10146346,
+              "cachedInputTokens": 9766411,
+              "outputTokens": 65420
             }
           ]
         },
@@ -67338,17 +68162,17 @@
         },
         {
           "promptId": "3920ba:1797249387000:136",
-          "calls": 206,
-          "workerCalls": 35,
-          "pricedCalls": 206,
-          "microfuel": 2077813740,
-          "toolCalls": 306,
+          "calls": 349,
+          "workerCalls": 92,
+          "pricedCalls": 349,
+          "microfuel": 3443860780,
+          "toolCalls": 431,
           "timedTools": 0,
           "toolMs": 0,
-          "tokenRecords": 206,
-          "inputTokens": 58075878,
-          "cachedInputTokens": 56916367,
-          "outputTokens": 237841,
+          "tokenRecords": 349,
+          "inputTokens": 95537178,
+          "cachedInputTokens": 93602259,
+          "outputTokens": 398924,
           "hours": [
             {
               "hourMs": 1797246000000,
@@ -67363,14 +68187,25 @@
             },
             {
               "hourMs": 1797249600000,
-              "calls": 193,
-              "workerCalls": 35,
-              "pricedCalls": 193,
-              "microfuel": 1943988480,
-              "tokenRecords": 193,
-              "inputTokens": 54108353,
-              "cachedInputTokens": 53016144,
-              "outputTokens": 223391
+              "calls": 251,
+              "workerCalls": 58,
+              "pricedCalls": 251,
+              "microfuel": 2538052300,
+              "tokenRecords": 251,
+              "inputTokens": 71220811,
+              "cachedInputTokens": 69789295,
+              "outputTokens": 284830
+            },
+            {
+              "hourMs": 1797253200000,
+              "calls": 85,
+              "workerCalls": 34,
+              "pricedCalls": 85,
+              "microfuel": 771983220,
+              "tokenRecords": 85,
+              "inputTokens": 20348842,
+              "cachedInputTokens": 19912741,
+              "outputTokens": 99644
             }
           ]
         },
@@ -67413,66 +68248,158 @@
           ]
         },
         {
-          "promptId": "bbf060:1797251644000:704",
-          "calls": 37,
-          "workerCalls": 21,
-          "pricedCalls": 37,
-          "microfuel": 494896040,
-          "toolCalls": 21,
+          "promptId": "9b20a4:1797249671000:0",
+          "calls": 40,
+          "workerCalls": 0,
+          "pricedCalls": 40,
+          "microfuel": 476048580,
+          "toolCalls": 107,
           "timedTools": 0,
           "toolMs": 0,
-          "tokenRecords": 37,
-          "inputTokens": 11504438,
-          "cachedInputTokens": 11100182,
-          "outputTokens": 55595,
+          "tokenRecords": 40,
+          "inputTokens": 8207426,
+          "cachedInputTokens": 7872389,
+          "outputTokens": 92293,
           "hours": [
             {
               "hourMs": 1797249600000,
-              "calls": 37,
-              "workerCalls": 21,
-              "pricedCalls": 37,
-              "microfuel": 494896040,
-              "tokenRecords": 37,
-              "inputTokens": 11504438,
-              "cachedInputTokens": 11100182,
-              "outputTokens": 55595
+              "calls": 40,
+              "workerCalls": 0,
+              "pricedCalls": 40,
+              "microfuel": 476048580,
+              "tokenRecords": 40,
+              "inputTokens": 8207426,
+              "cachedInputTokens": 7872389,
+              "outputTokens": 92293
+            }
+          ]
+        },
+        {
+          "promptId": "bbf060:1797251644000:704",
+          "calls": 121,
+          "workerCalls": 98,
+          "pricedCalls": 121,
+          "microfuel": 1445634820,
+          "toolCalls": 26,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 121,
+          "inputTokens": 38603993,
+          "cachedInputTokens": 37755101,
+          "outputTokens": 175488,
+          "hours": [
+            {
+              "hourMs": 1797249600000,
+              "calls": 52,
+              "workerCalls": 36,
+              "pricedCalls": 52,
+              "microfuel": 697413900,
+              "tokenRecords": 52,
+              "inputTokens": 17113438,
+              "cachedInputTokens": 16640635,
+              "outputTokens": 87740
+            },
+            {
+              "hourMs": 1797253200000,
+              "calls": 69,
+              "workerCalls": 62,
+              "pricedCalls": 69,
+              "microfuel": 748220920,
+              "tokenRecords": 69,
+              "inputTokens": 21490555,
+              "cachedInputTokens": 21114466,
+              "outputTokens": 87748
+            }
+          ]
+        },
+        {
+          "promptId": "3920ba:1797254177000:863",
+          "calls": 2,
+          "workerCalls": 0,
+          "pricedCalls": 2,
+          "microfuel": 7861880,
+          "toolCalls": 1,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 2,
+          "inputTokens": 258516,
+          "cachedInputTokens": 253454,
+          "outputTokens": 384,
+          "hours": [
+            {
+              "hourMs": 1797253200000,
+              "calls": 2,
+              "workerCalls": 0,
+              "pricedCalls": 2,
+              "microfuel": 7861880,
+              "tokenRecords": 2,
+              "inputTokens": 258516,
+              "cachedInputTokens": 253454,
+              "outputTokens": 384
+            }
+          ]
+        },
+        {
+          "promptId": "3920ba:1797254457000:867",
+          "calls": 89,
+          "workerCalls": 28,
+          "pricedCalls": 89,
+          "microfuel": 639849420,
+          "toolCalls": 75,
+          "timedTools": 0,
+          "toolMs": 0,
+          "tokenRecords": 89,
+          "inputTokens": 15343929,
+          "cachedInputTokens": 14853711,
+          "outputTokens": 73344,
+          "hours": [
+            {
+              "hourMs": 1797253200000,
+              "calls": 89,
+              "workerCalls": 28,
+              "pricedCalls": 89,
+              "microfuel": 639849420,
+              "tokenRecords": 89,
+              "inputTokens": 15343929,
+              "cachedInputTokens": 14853711,
+              "outputTokens": 73344
             }
           ]
         }
       ]
     },
     "stats": {
-      "totalPrompts": 1101,
-      "uniqueSessions": 182,
-      "totalWords": 70820,
-      "avgPromptWords": 64.32334241598546,
+      "totalPrompts": 1128,
+      "uniqueSessions": 189,
+      "totalWords": 71518,
+      "avgPromptWords": 63.402482269503544,
       "medianWords": 24,
       "shortPromptsPct": 40,
-      "avgSessionMinutes": 393.3912298534797,
-      "medianSessionMinutes": 86.65286666666667,
-      "avgPromptsPerSession": 6.049450549450549,
-      "observedTurns": 1075,
-      "medianTurnCookSec": 320,
-      "avgTurnCookSec": 2169.075929302323,
-      "p90TurnCookSec": 3982.4042000000013,
-      "totalToolCalls": 127352,
-      "avgToolCallsPerPrompt": 115.66939146230699,
-      "matchedMergesCount": 618,
-      "medianPromptToMergeMin": 40.35654166666667,
-      "p25PromptToMergeMin": 13.95,
-      "p75PromptToMergeMin": 212.04918333333333,
-      "p90PromptToMergeMin": 796.3791933333345,
-      "shippingPromptsCount": 240,
-      "medianLinesPerShippingPrompt": 1696,
-      "avgLinesPerShippingPrompt": 6979.616666666667,
+      "avgSessionMinutes": 383.9205739858906,
+      "medianSessionMinutes": 83.82545,
+      "avgPromptsPerSession": 5.968253968253968,
+      "observedTurns": 1102,
+      "medianTurnCookSec": 327,
+      "avgTurnCookSec": 2158.0859373865674,
+      "p90TurnCookSec": 3997.106299999999,
+      "totalToolCalls": 130352,
+      "avgToolCallsPerPrompt": 115.56028368794327,
+      "matchedMergesCount": 632,
+      "medianPromptToMergeMin": 39.85654166666667,
+      "p25PromptToMergeMin": 14.2974625,
+      "p75PromptToMergeMin": 210.98545000000001,
+      "p90PromptToMergeMin": 821.0251866666664,
+      "shippingPromptsCount": 245,
+      "medianLinesPerShippingPrompt": 1681,
+      "avgLinesPerShippingPrompt": 6899.236734693877,
       "maxSinglePromptLines": 263766,
       "maxSinglePromptWords": 32,
-      "rapidBurstsUnder2m": 539,
+      "rapidBurstsUnder2m": 555,
       "fastestCrossSessionSwitchSec": 1,
       "peakConcurrentSessions": 10,
       "peakConcurrentAt": "02:23",
-      "linesAddedPerPrompt": 2749,
-      "linesAddedPerWord": 42.7,
+      "linesAddedPerPrompt": 2684,
+      "linesAddedPerWord": 42.3,
       "peakLinesPerMin15m": 47571,
       "peakLinesPerMinAt": "06:00"
     },
@@ -75035,6 +75962,18 @@
         "turnDurationSec": 1030.501
       },
       {
+        "id": "baf74a:1796838568000:0",
+        "sessionKey": "baf74a",
+        "timestamp": "2026-12-09T13:49:28-04:00",
+        "timestampMs": 1796838568000,
+        "words": 134,
+        "chars": 817,
+        "provider": "antigravity",
+        "toolCalls": 86,
+        "observedEndMs": 1796839928000,
+        "turnDurationSec": 1360
+      },
+      {
         "id": "claude:1bf263aeace892adb1a5f659:1796838727405:1235",
         "sessionKey": "claude:1bf263aeace892adb1a5f659",
         "timestamp": "2026-12-09T17:52:07.405Z",
@@ -75153,6 +76092,18 @@
         "toolCalls": 31,
         "observedEndMs": 1796840320353,
         "turnDurationSec": 296.92
+      },
+      {
+        "id": "baf74a:1796840028000:144",
+        "sessionKey": "baf74a",
+        "timestamp": "2026-12-09T14:13:48-04:00",
+        "timestampMs": 1796840028000,
+        "words": 30,
+        "chars": 167,
+        "provider": "antigravity",
+        "toolCalls": 42,
+        "observedEndMs": 1796840749000,
+        "turnDurationSec": 721
       },
       {
         "id": "claude:a29a31ff45c4b39f6890bb9a:1796840258611:6840",
@@ -75289,6 +76240,18 @@
         "turnDurationSec": 1370.822
       },
       {
+        "id": "27c1e8:1796841425000:0",
+        "sessionKey": "27c1e8",
+        "timestamp": "2026-12-09T14:37:05-04:00",
+        "timestampMs": 1796841425000,
+        "words": 48,
+        "chars": 254,
+        "provider": "antigravity",
+        "toolCalls": 233,
+        "observedEndMs": 1796843974000,
+        "turnDurationSec": 2549
+      },
+      {
         "id": "d44699:1796841579000:155",
         "sessionKey": "d44699",
         "timestamp": "2026-12-09T14:39:39-04:00",
@@ -75311,6 +76274,30 @@
         "toolCalls": 0,
         "observedEndMs": 1796845419040,
         "turnDurationSec": 3.432
+      },
+      {
+        "id": "27c1e8:1796849762000:386",
+        "sessionKey": "27c1e8",
+        "timestamp": "2026-12-09T16:56:02-04:00",
+        "timestampMs": 1796849762000,
+        "words": 5,
+        "chars": 12,
+        "provider": "antigravity",
+        "toolCalls": 43,
+        "observedEndMs": 1796852277000,
+        "turnDurationSec": 2515,
+        "reportedPullRequests": [
+          {
+            "repo": "vaportown",
+            "number": 186,
+            "observedAtMs": 1796852277000
+          },
+          {
+            "repo": "vlint",
+            "number": 39,
+            "observedAtMs": 1796852277000
+          }
+        ]
       },
       {
         "id": "claude:d58610d5fad292b04c57b436:1796849839294:19849",
@@ -75452,6 +76439,37 @@
         "turnDurationSec": 1656.139
       },
       {
+        "id": "57757d:1796853251000:0",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T17:54:11-04:00",
+        "timestampMs": 1796853251000,
+        "words": 48,
+        "chars": 261,
+        "provider": "antigravity",
+        "toolCalls": 186,
+        "observedEndMs": 1796854726000,
+        "turnDurationSec": 1475
+      },
+      {
+        "id": "27c1e8:1796853573000:478",
+        "sessionKey": "27c1e8",
+        "timestamp": "2026-12-09T17:59:33-04:00",
+        "timestampMs": 1796853573000,
+        "words": 2,
+        "chars": 9,
+        "provider": "antigravity",
+        "toolCalls": 28,
+        "observedEndMs": 1796855737000,
+        "turnDurationSec": 2164,
+        "reportedPullRequests": [
+          {
+            "repo": "vaportown",
+            "number": 186,
+            "observedAtMs": 1796853640000
+          }
+        ]
+      },
+      {
         "id": "d44699:1796853859000:331",
         "sessionKey": "d44699",
         "timestamp": "2026-12-09T18:04:19-04:00",
@@ -75486,6 +76504,37 @@
         "toolCalls": 54,
         "observedEndMs": 1796856902213,
         "turnDurationSec": 2367.788
+      },
+      {
+        "id": "57757d:1796854766000:282",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T18:19:26-04:00",
+        "timestampMs": 1796854766000,
+        "words": 3,
+        "chars": 14,
+        "provider": "antigravity",
+        "toolCalls": 0,
+        "observedEndMs": 1796854766000,
+        "turnDurationSec": 0
+      },
+      {
+        "id": "57757d:1796854776000:284",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T18:19:36-04:00",
+        "timestampMs": 1796854776000,
+        "words": 1,
+        "chars": 3,
+        "provider": "antigravity",
+        "toolCalls": 71,
+        "observedEndMs": 1796857503000,
+        "turnDurationSec": 2727,
+        "reportedPullRequests": [
+          {
+            "repo": "vaportown",
+            "number": 191,
+            "observedAtMs": 1796857503000
+          }
+        ]
       },
       {
         "id": "d44699:1796855189000:394",
@@ -75604,6 +76653,45 @@
             "repo": "vaportown",
             "number": 194,
             "observedAtMs": 1796860001000
+          }
+        ]
+      },
+      {
+        "id": "57757d:1796859300000:433",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T19:35:00-04:00",
+        "timestampMs": 1796859300000,
+        "words": 58,
+        "chars": 323,
+        "provider": "antigravity",
+        "toolCalls": 207,
+        "observedEndMs": 1796863617000,
+        "turnDurationSec": 4317,
+        "reportedPullRequests": [
+          {
+            "repo": "vapor",
+            "number": 194,
+            "observedAtMs": 1796861978000
+          },
+          {
+            "repo": "vapor-browser",
+            "number": 58,
+            "observedAtMs": 1796861804000
+          },
+          {
+            "repo": "vapor-mac",
+            "number": 132,
+            "observedAtMs": 1796862035000
+          },
+          {
+            "repo": "vapor-music",
+            "number": 25,
+            "observedAtMs": 1796861500000
+          },
+          {
+            "repo": "vaportown",
+            "number": 195,
+            "observedAtMs": 1796863617000
           }
         ]
       },
@@ -75962,6 +77050,18 @@
         ]
       },
       {
+        "id": "57757d:1796863931000:773",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T20:52:11-04:00",
+        "timestampMs": 1796863931000,
+        "words": 37,
+        "chars": 199,
+        "provider": "antigravity",
+        "toolCalls": 3,
+        "observedEndMs": 1796863960000,
+        "turnDurationSec": 29
+      },
+      {
         "id": "d44699:1796864133000:641",
         "sessionKey": "d44699",
         "timestamp": "2026-12-09T20:55:33-04:00",
@@ -75972,6 +77072,18 @@
         "toolCalls": 13,
         "observedEndMs": 1796864390000,
         "turnDurationSec": 257
+      },
+      {
+        "id": "57757d:1796864246000:780",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T20:57:26-04:00",
+        "timestampMs": 1796864246000,
+        "words": 7,
+        "chars": 30,
+        "provider": "antigravity",
+        "toolCalls": 40,
+        "observedEndMs": 1796865183000,
+        "turnDurationSec": 937
       },
       {
         "id": "claude:d58610d5fad292b04c57b436:1796864282677:27630",
@@ -76087,6 +77199,52 @@
         "toolCalls": 5,
         "observedEndMs": 1796865961242,
         "turnDurationSec": 584.568
+      },
+      {
+        "id": "57757d:1796865386000:859",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T21:16:26-04:00",
+        "timestampMs": 1796865386000,
+        "words": 10,
+        "chars": 45,
+        "provider": "antigravity",
+        "toolCalls": 4,
+        "observedEndMs": 1796865439000,
+        "turnDurationSec": 53
+      },
+      {
+        "id": "57757d:1796865697000:869",
+        "sessionKey": "57757d",
+        "timestamp": "2026-12-09T21:21:37-04:00",
+        "timestampMs": 1796865697000,
+        "words": 5,
+        "chars": 21,
+        "provider": "antigravity",
+        "toolCalls": 76,
+        "observedEndMs": 1796868611000,
+        "turnDurationSec": 2914,
+        "reportedPullRequests": [
+          {
+            "repo": "vapor",
+            "number": 198,
+            "observedAtMs": 1796868611000
+          },
+          {
+            "repo": "vapor-browser",
+            "number": 59,
+            "observedAtMs": 1796868611000
+          },
+          {
+            "repo": "vapor-mac",
+            "number": 135,
+            "observedAtMs": 1796868611000
+          },
+          {
+            "repo": "vaportown",
+            "number": 201,
+            "observedAtMs": 1796868611000
+          }
+        ]
       },
       {
         "id": "d44699:1796866168000:736",
@@ -80949,6 +82107,18 @@
         "turnDurationSec": 0.784
       },
       {
+        "id": "3bbafe:1797081584000:0",
+        "sessionKey": "3bbafe",
+        "timestamp": "2026-12-12T09:19:44-04:00",
+        "timestampMs": 1797081584000,
+        "words": 1,
+        "chars": 2,
+        "provider": "antigravity",
+        "toolCalls": 0,
+        "observedEndMs": 1797081584000,
+        "turnDurationSec": 0
+      },
+      {
         "id": "3bbafe:1797081722000:2",
         "sessionKey": "3bbafe",
         "timestamp": "2026-12-12T09:22:02-04:00",
@@ -81591,6 +82761,18 @@
         "turnDurationSec": 419.091
       },
       {
+        "id": "e04278:1797097125000:0",
+        "sessionKey": "e04278",
+        "timestamp": "2026-12-12T13:38:45-04:00",
+        "timestampMs": 1797097125000,
+        "words": 1,
+        "chars": 2,
+        "provider": "antigravity",
+        "toolCalls": 0,
+        "observedEndMs": 1797097125000,
+        "turnDurationSec": 0
+      },
+      {
         "id": "codex:ca7e943bc3e8a17d5acf2c83:1797097251775:452",
         "sessionKey": "codex:ca7e943bc3e8a17d5acf2c83",
         "timestamp": "2026-12-12T17:40:51.775Z",
@@ -81915,9 +83097,9 @@
         "words": 36,
         "chars": 200,
         "provider": "codex",
-        "toolCalls": 15957,
-        "observedEndMs": 1797252622688,
-        "turnDurationSec": 137690.903,
+        "toolCalls": 16467,
+        "observedEndMs": 1797256560429,
+        "turnDurationSec": 141628.644,
         "reportedPullRequests": [
           {
             "repo": "cumulus",
@@ -82273,6 +83455,11 @@
             "repo": "vaportown",
             "number": 363,
             "observedAtMs": 1797244982732
+          },
+          {
+            "repo": "vaportown",
+            "number": 366,
+            "observedAtMs": 1797254274802
           },
           {
             "repo": "vlint",
@@ -83211,6 +84398,18 @@
         ]
       },
       {
+        "id": "fd50b9:1797171776000:0",
+        "sessionKey": "fd50b9",
+        "timestamp": "2026-12-13T10:22:56-04:00",
+        "timestampMs": 1797171776000,
+        "words": 101,
+        "chars": 601,
+        "provider": "antigravity",
+        "toolCalls": 208,
+        "observedEndMs": 1797173509000,
+        "turnDurationSec": 1733
+      },
+      {
         "id": "16640d:1797171814000:385",
         "sessionKey": "16640d",
         "timestamp": "2026-12-13T10:23:34-04:00",
@@ -83410,6 +84609,18 @@
         ]
       },
       {
+        "id": "fd50b9:1797173929000:348",
+        "sessionKey": "fd50b9",
+        "timestamp": "2026-12-13T10:58:49-04:00",
+        "timestampMs": 1797173929000,
+        "words": 4,
+        "chars": 19,
+        "provider": "antigravity",
+        "toolCalls": 0,
+        "observedEndMs": 1797173929000,
+        "turnDurationSec": 0
+      },
+      {
         "id": "16640d:1797173932000:452",
         "sessionKey": "16640d",
         "timestamp": "2026-12-13T10:58:52-04:00",
@@ -83432,6 +84643,18 @@
             "observedAtMs": 1797173932000
           }
         ]
+      },
+      {
+        "id": "fd50b9:1797173951000:350",
+        "sessionKey": "fd50b9",
+        "timestamp": "2026-12-13T10:59:11-04:00",
+        "timestampMs": 1797173951000,
+        "words": 1,
+        "chars": 3,
+        "provider": "antigravity",
+        "toolCalls": 28,
+        "observedEndMs": 1797174386000,
+        "turnDurationSec": 435
       },
       {
         "id": "4785c9:1797173954000:97",
@@ -83576,6 +84799,18 @@
         "toolCalls": 18,
         "observedEndMs": 1797174238000,
         "turnDurationSec": 186
+      },
+      {
+        "id": "f47127:1797174099000:0",
+        "sessionKey": "f47127",
+        "timestamp": "2026-12-13T11:01:39-04:00",
+        "timestampMs": 1797174099000,
+        "words": 32,
+        "chars": 199,
+        "provider": "antigravity",
+        "toolCalls": 9,
+        "observedEndMs": 1797174229000,
+        "turnDurationSec": 130
       },
       {
         "id": "fd50b9:1797174423000:405",
@@ -84029,6 +85264,18 @@
         "turnDurationSec": 163
       },
       {
+        "id": "57552a:1797180204000:0",
+        "sessionKey": "57552a",
+        "timestamp": "2026-12-13T12:43:24-04:00",
+        "timestampMs": 1797180204000,
+        "words": 55,
+        "chars": 302,
+        "provider": "antigravity",
+        "toolCalls": 35,
+        "observedEndMs": 1797180428000,
+        "turnDurationSec": 224
+      },
+      {
         "id": "fd50b9:1797180451000:736",
         "sessionKey": "fd50b9",
         "timestamp": "2026-12-13T12:47:31-04:00",
@@ -84039,6 +85286,18 @@
         "toolCalls": 7,
         "observedEndMs": 1797180549000,
         "turnDurationSec": 98
+      },
+      {
+        "id": "57552a:1797180456000:57",
+        "sessionKey": "57552a",
+        "timestamp": "2026-12-13T12:47:36-04:00",
+        "timestampMs": 1797180456000,
+        "words": 4,
+        "chars": 99,
+        "provider": "antigravity",
+        "toolCalls": 12,
+        "observedEndMs": 1797180606000,
+        "turnDurationSec": 150
       },
       {
         "id": "57552a:1797180630000:81",
@@ -84785,6 +86044,18 @@
         "turnDurationSec": 716.714
       },
       {
+        "id": "ceb6ae:1797187004000:0",
+        "sessionKey": "ceb6ae",
+        "timestamp": "2026-12-13T14:36:44-04:00",
+        "timestampMs": 1797187004000,
+        "words": 22,
+        "chars": 117,
+        "provider": "antigravity",
+        "toolCalls": 29,
+        "observedEndMs": 1797187447000,
+        "turnDurationSec": 443
+      },
+      {
         "id": "codex:62ba5da52c51b5b43db14bc5:1797187517740:736",
         "sessionKey": "codex:62ba5da52c51b5b43db14bc5",
         "timestamp": "2026-12-13T18:45:17.740Z",
@@ -84795,6 +86066,18 @@
         "toolCalls": 44,
         "observedEndMs": 1797188081498,
         "turnDurationSec": 563.758
+      },
+      {
+        "id": "ceb6ae:1797187752000:61",
+        "sessionKey": "ceb6ae",
+        "timestamp": "2026-12-13T14:49:12-04:00",
+        "timestampMs": 1797187752000,
+        "words": 12,
+        "chars": 52,
+        "provider": "antigravity",
+        "toolCalls": 18,
+        "observedEndMs": 1797188258000,
+        "turnDurationSec": 506
       },
       {
         "id": "codex:62ba5da52c51b5b43db14bc5:1797188202571:1160",
@@ -85332,9 +86615,9 @@
         "words": 41,
         "chars": 224,
         "provider": "codex",
-        "toolCalls": 6946,
-        "observedEndMs": 1797252630347,
-        "turnDurationSec": 52954.238,
+        "toolCalls": 7560,
+        "observedEndMs": 1797256570330,
+        "turnDurationSec": 56894.221,
         "reportedPullRequests": [
           {
             "repo": "vapor",
@@ -85397,6 +86680,16 @@
             "observedAtMs": 1797250717262
           },
           {
+            "repo": "vapor",
+            "number": 454,
+            "observedAtMs": 1797253708324
+          },
+          {
+            "repo": "vapor",
+            "number": 457,
+            "observedAtMs": 1797254328667
+          },
+          {
             "repo": "vapor-mac",
             "number": 317,
             "observedAtMs": 1797211950852
@@ -85424,6 +86717,18 @@
         "toolCalls": 761,
         "observedEndMs": 1797208550973,
         "turnDurationSec": 8863.264
+      },
+      {
+        "id": "bbf060:1797207940000:0",
+        "sessionKey": "bbf060",
+        "timestamp": "2026-12-13T20:25:40-04:00",
+        "timestampMs": 1797207940000,
+        "words": 29,
+        "chars": 155,
+        "provider": "antigravity",
+        "toolCalls": 8,
+        "observedEndMs": 1797208049000,
+        "turnDurationSec": 109
       },
       {
         "id": "bbf060:1797208074000:15",
@@ -85658,9 +86963,9 @@
         "words": 13,
         "chars": 75,
         "provider": "codex",
-        "toolCalls": 1359,
-        "observedEndMs": 1797252620366,
-        "turnDurationSec": 34625.293,
+        "toolCalls": 1507,
+        "observedEndMs": 1797256535721,
+        "turnDurationSec": 38540.648,
         "reportedPullRequests": [
           {
             "repo": "vapor",
@@ -85972,9 +87277,9 @@
         "words": 16,
         "chars": 74,
         "provider": "antigravity",
-        "toolCalls": 306,
-        "observedEndMs": 1797252577000,
-        "turnDurationSec": 3190,
+        "toolCalls": 431,
+        "observedEndMs": 1797254167000,
+        "turnDurationSec": 4780,
         "reportedPullRequests": [
           {
             "repo": "vapor-trail",
@@ -85996,6 +87301,18 @@
         "turnDurationSec": 2084.07
       },
       {
+        "id": "9b20a4:1797249671000:0",
+        "sessionKey": "9b20a4",
+        "timestamp": "2026-12-14T08:01:11-04:00",
+        "timestampMs": 1797249671000,
+        "words": 38,
+        "chars": 215,
+        "provider": "antigravity",
+        "toolCalls": 107,
+        "observedEndMs": 1797250909000,
+        "turnDurationSec": 1238
+      },
+      {
         "id": "bbf060:1797251644000:704",
         "sessionKey": "bbf060",
         "timestamp": "2026-12-14T08:34:04-04:00",
@@ -86003,9 +87320,40 @@
         "words": 40,
         "chars": 347,
         "provider": "antigravity",
-        "toolCalls": 21,
-        "observedEndMs": 1797252028000,
-        "turnDurationSec": 384
+        "toolCalls": 27,
+        "observedEndMs": 1797256277000,
+        "turnDurationSec": 4633
+      },
+      {
+        "id": "3920ba:1797254177000:863",
+        "sessionKey": "3920ba",
+        "timestamp": "2026-12-14T09:16:17-04:00",
+        "timestampMs": 1797254177000,
+        "words": 5,
+        "chars": 52,
+        "provider": "antigravity",
+        "toolCalls": 1,
+        "observedEndMs": 1797254185000,
+        "turnDurationSec": 8
+      },
+      {
+        "id": "3920ba:1797254457000:867",
+        "sessionKey": "3920ba",
+        "timestamp": "2026-12-14T09:20:57-04:00",
+        "timestampMs": 1797254457000,
+        "words": 5,
+        "chars": 52,
+        "provider": "antigravity",
+        "toolCalls": 123,
+        "observedEndMs": 1797256542000,
+        "turnDurationSec": 2085,
+        "reportedPullRequests": [
+          {
+            "repo": "vapor-trail",
+            "number": 61,
+            "observedAtMs": 1797254618000
+          }
+        ]
       }
     ],
     "habits": [
@@ -91130,6 +92478,42 @@
           "minutesToMerge": 30.44755
         },
         {
+          "promptId": "27c1e8:1796849762000:386",
+          "sessionKey": "27c1e8",
+          "promptTimestamp": "2026-12-09T16:56:02-04:00",
+          "promptWords": 5,
+          "pullRequest": {
+            "repo": "vlint",
+            "number": 39,
+            "url": "https://github.com/vaportown/vlint/pull/39",
+            "createdAt": "2026-12-09T21:06:54Z",
+            "mergedAt": "2026-12-09T21:10:41Z",
+            "mergeCommitSha": "fd54dc014b2efc471107a496b73fe1916faceea5",
+            "insertions": 388,
+            "deletions": 9,
+            "filesChanged": 10
+          },
+          "minutesToMerge": 14.65
+        },
+        {
+          "promptId": "27c1e8:1796853573000:478",
+          "sessionKey": "27c1e8",
+          "promptTimestamp": "2026-12-09T17:59:33-04:00",
+          "promptWords": 2,
+          "pullRequest": {
+            "repo": "vaportown",
+            "number": 186,
+            "url": "https://github.com/vaportown/vaportown/pull/186",
+            "createdAt": "2026-12-09T21:21:47Z",
+            "mergedAt": "2026-12-09T22:00:11Z",
+            "mergeCommitSha": "0b79135276f3945b03d5e9c3c4dedbe990b84cfc",
+            "insertions": 285,
+            "deletions": 90,
+            "filesChanged": 25
+          },
+          "minutesToMerge": 0.6333333333333333
+        },
+        {
           "promptId": "86682d:1796852763000:263",
           "sessionKey": "86682d",
           "promptTimestamp": "2026-12-09T17:46:03-04:00",
@@ -91164,6 +92548,24 @@
             "filesChanged": 1
           },
           "minutesToMerge": 33.55
+        },
+        {
+          "promptId": "57757d:1796854776000:284",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T18:19:36-04:00",
+          "promptWords": 1,
+          "pullRequest": {
+            "repo": "vaportown",
+            "number": 191,
+            "url": "https://github.com/vaportown/vaportown/pull/191",
+            "createdAt": "2026-12-09T22:21:12Z",
+            "mergedAt": "2026-12-09T22:54:50Z",
+            "mergeCommitSha": "37fd022581463f1d270b37fe08c5118826808717",
+            "insertions": 1166,
+            "deletions": 168,
+            "filesChanged": 23
+          },
+          "minutesToMerge": 35.233333333333334
         },
         {
           "promptId": "claude:06790034c724fbfca3df60a4:1796855801133:2308",
@@ -91220,6 +92622,24 @@
           "minutesToMerge": 84.39778333333334
         },
         {
+          "promptId": "57757d:1796859300000:433",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T19:35:00-04:00",
+          "promptWords": 58,
+          "pullRequest": {
+            "repo": "vaportown",
+            "number": 195,
+            "url": "https://github.com/vaportown/vaportown/pull/195",
+            "createdAt": "2026-12-09T23:55:34Z",
+            "mergedAt": "2026-12-10T00:03:39Z",
+            "mergeCommitSha": "5967f9eaf9dd9317f2198173e2342bf442bc8491",
+            "insertions": 2060,
+            "deletions": 104,
+            "filesChanged": 559
+          },
+          "minutesToMerge": 28.65
+        },
+        {
           "promptId": "e0561c:1796860322000:472",
           "sessionKey": "e0561c",
           "promptTimestamp": "2026-12-09T19:52:02-04:00",
@@ -91236,6 +92656,60 @@
             "filesChanged": 6
           },
           "minutesToMerge": 12.033333333333333
+        },
+        {
+          "promptId": "57757d:1796859300000:433",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T19:35:00-04:00",
+          "promptWords": 58,
+          "pullRequest": {
+            "repo": "vapor-music",
+            "number": 25,
+            "url": "https://github.com/vaportown/vapor-music/pull/25",
+            "createdAt": "2026-12-10T00:01:55Z",
+            "mergedAt": "2026-12-10T00:11:37Z",
+            "mergeCommitSha": "018b7d18c5682f39664b9684568d702f5afa779f",
+            "insertions": 607,
+            "deletions": 1,
+            "filesChanged": 203
+          },
+          "minutesToMerge": 36.61666666666667
+        },
+        {
+          "promptId": "57757d:1796859300000:433",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T19:35:00-04:00",
+          "promptWords": 58,
+          "pullRequest": {
+            "repo": "vapor-browser",
+            "number": 58,
+            "url": "https://github.com/vaportown/vapor-browser/pull/58",
+            "createdAt": "2026-12-10T00:01:28Z",
+            "mergedAt": "2026-12-10T00:16:39Z",
+            "mergeCommitSha": "d350aaa8782c3f846af1e3d735f1b7da3ff88832",
+            "insertions": 423,
+            "deletions": 1,
+            "filesChanged": 141
+          },
+          "minutesToMerge": 41.65
+        },
+        {
+          "promptId": "57757d:1796859300000:433",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T19:35:00-04:00",
+          "promptWords": 58,
+          "pullRequest": {
+            "repo": "vapor",
+            "number": 194,
+            "url": "https://github.com/vaportown/vapor/pull/194",
+            "createdAt": "2026-12-10T00:01:47Z",
+            "mergedAt": "2026-12-10T00:19:36Z",
+            "mergeCommitSha": "d975b48b4545d62193a8f9794742c970d435631f",
+            "insertions": 1092,
+            "deletions": 1,
+            "filesChanged": 365
+          },
+          "minutesToMerge": 44.6
         },
         {
           "promptId": "e0561c:1796861457000:584",
@@ -91310,6 +92784,24 @@
           "minutesToMerge": 8.433333333333334
         },
         {
+          "promptId": "57757d:1796865697000:869",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T21:21:37-04:00",
+          "promptWords": 5,
+          "pullRequest": {
+            "repo": "vaportown",
+            "number": 201,
+            "url": "https://github.com/vaportown/vaportown/pull/201",
+            "createdAt": "2026-12-10T01:32:57Z",
+            "mergedAt": "2026-12-10T01:38:24Z",
+            "mergeCommitSha": "105ba171bcf497efc5f627b0f4909718b7cd63e3",
+            "insertions": 1624,
+            "deletions": 1624,
+            "filesChanged": 155
+          },
+          "minutesToMerge": 16.783333333333335
+        },
+        {
           "promptId": "claude:42b77cf309bc243df4603178:1796864580954:5709",
           "sessionKey": "claude:42b77cf309bc243df4603178",
           "promptTimestamp": "2026-12-10T01:03:00.954Z",
@@ -91326,6 +92818,24 @@
             "filesChanged": 16
           },
           "minutesToMerge": 40.7841
+        },
+        {
+          "promptId": "57757d:1796865697000:869",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T21:21:37-04:00",
+          "promptWords": 5,
+          "pullRequest": {
+            "repo": "vapor-mac",
+            "number": 135,
+            "url": "https://github.com/vaportown/vapor-mac/pull/135",
+            "createdAt": "2026-12-10T01:36:01Z",
+            "mergedAt": "2026-12-10T01:46:36Z",
+            "mergeCommitSha": "ee90f31178904dc9829496716c1faa971cc062d5",
+            "insertions": 46,
+            "deletions": 46,
+            "filesChanged": 14
+          },
+          "minutesToMerge": 24.983333333333334
         },
         {
           "promptId": "e0561c:1796865279000:895",
@@ -91346,6 +92856,24 @@
           "minutesToMerge": 34.53333333333333
         },
         {
+          "promptId": "57757d:1796865697000:869",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T21:21:37-04:00",
+          "promptWords": 5,
+          "pullRequest": {
+            "repo": "vapor-browser",
+            "number": 59,
+            "url": "https://github.com/vaportown/vapor-browser/pull/59",
+            "createdAt": "2026-12-10T01:36:05Z",
+            "mergedAt": "2026-12-10T01:56:07Z",
+            "mergeCommitSha": "6a42433f099725824346d43024001ac8d1a44d3d",
+            "insertions": 15,
+            "deletions": 15,
+            "filesChanged": 6
+          },
+          "minutesToMerge": 34.5
+        },
+        {
           "promptId": "2e1fda:1796867704000:343",
           "sessionKey": "2e1fda",
           "promptTimestamp": "2026-12-09T21:55:04-04:00",
@@ -91362,6 +92890,24 @@
             "filesChanged": 4
           },
           "minutesToMerge": 7.4
+        },
+        {
+          "promptId": "57757d:1796865697000:869",
+          "sessionKey": "57757d",
+          "promptTimestamp": "2026-12-09T21:21:37-04:00",
+          "promptWords": 5,
+          "pullRequest": {
+            "repo": "vapor",
+            "number": 198,
+            "url": "https://github.com/vaportown/vapor/pull/198",
+            "createdAt": "2026-12-10T01:37:58Z",
+            "mergedAt": "2026-12-10T02:05:55Z",
+            "mergeCommitSha": "cb52dbed8ae82dc8fb01a4e19a31fb3768c822e3",
+            "insertions": 616,
+            "deletions": 616,
+            "filesChanged": 110
+          },
+          "minutesToMerge": 44.3
         },
         {
           "promptId": "2e1fda:1796867704000:343",
@@ -97230,18 +98776,72 @@
             "filesChanged": 6
           },
           "minutesToMerge": 2288.02025
+        },
+        {
+          "promptId": "codex:c43d0f3d75bc8337851994a6:1797199676109:116214",
+          "sessionKey": "codex:c43d0f3d75bc8337851994a6",
+          "promptTimestamp": "2026-12-13T22:07:56.109Z",
+          "promptWords": 41,
+          "pullRequest": {
+            "repo": "vapor",
+            "number": 454,
+            "url": "https://github.com/vaportown/vapor/pull/454",
+            "createdAt": "2026-12-14T12:06:33Z",
+            "mergedAt": "2026-12-14T13:07:33Z",
+            "mergeCommitSha": "cbfb76f784ceb27678939cc6c24c634a755e43b4",
+            "insertions": 397,
+            "deletions": 37,
+            "filesChanged": 2
+          },
+          "minutesToMerge": 899.61485
+        },
+        {
+          "promptId": "codex:7151d90943aa2439c2200455:1797114931785:1940",
+          "sessionKey": "codex:7151d90943aa2439c2200455",
+          "promptTimestamp": "2026-12-12T22:35:31.785Z",
+          "promptWords": 36,
+          "pullRequest": {
+            "repo": "vaportown",
+            "number": 366,
+            "url": "https://github.com/vaportown/vaportown/pull/366",
+            "createdAt": "2026-12-14T12:49:29Z",
+            "mergedAt": "2026-12-14T13:17:22Z",
+            "mergeCommitSha": "aa6ad868b114d40566975e607bda69089cf16c57",
+            "insertions": 3190,
+            "deletions": 444,
+            "filesChanged": 48
+          },
+          "minutesToMerge": 2321.8369166666666
+        },
+        {
+          "promptId": "codex:c43d0f3d75bc8337851994a6:1797199676109:116214",
+          "sessionKey": "codex:c43d0f3d75bc8337851994a6",
+          "promptTimestamp": "2026-12-13T22:07:56.109Z",
+          "promptWords": 41,
+          "pullRequest": {
+            "repo": "vapor",
+            "number": 457,
+            "url": "https://github.com/vaportown/vapor/pull/457",
+            "createdAt": "2026-12-14T13:04:25Z",
+            "mergedAt": "2026-12-14T13:17:49Z",
+            "mergeCommitSha": "15eca7d754cf323d034cddb949f57ec7a330a727",
+            "insertions": 114,
+            "deletions": 26,
+            "filesChanged": 5
+          },
+          "minutesToMerge": 909.8815166666667
         }
       ],
       "verifiedPullRequests": 1514,
       "ambiguousPullRequests": 20,
-      "unlinkedPullRequests": 876
+      "unlinkedPullRequests": 862
     },
     "sources": [
       {
         "provider": "antigravity",
         "status": "recorded",
-        "promptCount": 490,
-        "sessionCount": 71
+        "promptCount": 517,
+        "sessionCount": 78
       },
       {
         "provider": "codex",
@@ -97259,21 +98859,21 @@
     "tokenUsage": [
       {
         "provider": "antigravity",
-        "inputTokens": 3084285148,
-        "cachedInputTokens": 2968934544,
-        "outputTokens": 11423848,
-        "coveredPrompts": 484,
-        "coveredSessions": 69,
-        "usageRecords": 12698
+        "inputTokens": 3365841437,
+        "cachedInputTokens": 3245319857,
+        "outputTokens": 12447618,
+        "coveredPrompts": 511,
+        "coveredSessions": 76,
+        "usageRecords": 13783
       },
       {
         "provider": "codex",
-        "inputTokens": 15549967784,
-        "cachedInputTokens": 15440157817,
-        "outputTokens": 28365299,
+        "inputTokens": 15727927587,
+        "cachedInputTokens": 15616779295,
+        "outputTokens": 28640378,
         "coveredPrompts": 309,
         "coveredSessions": 46,
-        "usageRecords": 103137
+        "usageRecords": 104449
       },
       {
         "provider": "claude",
@@ -97288,21 +98888,21 @@
     "workerTokenUsage": [
       {
         "provider": "antigravity",
-        "inputTokens": 966903277,
-        "cachedInputTokens": 915889334,
-        "outputTokens": 9779338,
-        "coveredSessions": 308,
-        "discoveredSessions": 309,
-        "usageRecords": 7039
+        "inputTokens": 1037838362,
+        "cachedInputTokens": 984692733,
+        "outputTokens": 10149474,
+        "coveredSessions": 313,
+        "discoveredSessions": 314,
+        "usageRecords": 7360
       },
       {
         "provider": "codex",
-        "inputTokens": 19820823661,
-        "cachedInputTokens": 19616464812,
-        "outputTokens": 40097722,
+        "inputTokens": 19959220550,
+        "cachedInputTokens": 19752793818,
+        "outputTokens": 40354856,
         "coveredSessions": 412,
         "discoveredSessions": 412,
-        "usageRecords": 129321
+        "usageRecords": 130159
       },
       {
         "provider": "claude",

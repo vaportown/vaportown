@@ -7383,7 +7383,7 @@
       "title": "Pin the Vapor glossary, required statements, and verification ledgers",
       "strategy": "Multiple repositories needed one pinned glossary and a check that rejects retired terms or unverified statement citations.",
       "narrative": [
-        "Work in vapor-spec defined one canonical word for each Vapor concept, including harness, session, trail, and fuel, alongside numbered product statements and a verification ledger whose retired-synonym counts can only decrease. Post-quantum cryptography, prompt-history, and draft-recovery rules joined the specification with an offline CI check that verifies each repository's pinned commit."
+        "Work in vapor-spec defined one canonical word for each Vapor concept, including harness, session, trail, and fuel. Numbered product statements paired with a verification ledger whose retired-synonym counts can only decrease. Post-quantum cryptography, prompt-history, and draft-recovery rules joined the specification with an offline CI check for each repository's pinned commit."
       ],
       "highlights": [
         {
@@ -8092,7 +8092,7 @@
       "title": "Cap session-limit cooldowns, rank Field evidence, and ship Vapor 0.7.27",
       "strategy": "Session limits without a full meter needed a one-hour cooldown cap, and guides needed automated checks against upstream URLs and releases.",
       "narrative": [
-        "Early Sunday afternoon capped session-limit cooldowns at one hour when no quota meter was full, kept queued terminal input with its receiving session, added offline VCR forge fixtures, and ranked Field evidence across admitted revisions for Vapor 0.7.27. Vapor for Mac shipped 0.14.30 and 0.14.31 with semantic readiness badges and Auto approval timings in Health, Vapor Trail priced Antigravity -xhigh and -tiered-high suffixes, Cumulus 0.8.0 traced upstream URLs in one scan, and vaportown published an essay on measured coding subscription usage limits."
+        "Early Sunday afternoon capped session-limit cooldowns at one hour when no quota meter was full and isolated queued terminal input. Offline VCR forge fixtures and Field evidence ranking across admitted revisions landed for Vapor 0.7.27. Vapor for Mac 0.14.30 and 0.14.31 added semantic readiness badges and Auto approval timings in Health. Vapor Trail priced Antigravity -xhigh and -tiered-high suffixes, Cumulus 0.8.0 scanned upstream URLs, and vapor.town published a subscription limits study."
       ],
       "highlights": [
         {
@@ -8325,7 +8325,7 @@
       "title": "Add pinentry handoffs, signed Spaces apps, and Mac 0.14.32",
       "strategy": "Wrapped sessions needed GPG and SSH credential prompts without terminal deadlocks, while Spaces gained signed collection apps.",
       "narrative": [
-        "Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, bound Codex approval choices to their originating thread, and measured approval delays and handoffs in Auto. In vapor-spec, vaportown, and vapor, signed collection apps landed for invite-only Spaces alongside terminal inspection of signed apps and Field revisions. Cumulus 0.9.0 and 0.9.1 shared source line scans across selectors, vlint 0.9.3 captured viewports after assertions settled, Vapor Music added local takes and pitched sample slices, and Vapor for Mac 0.14.32 added a Keep unlocked toggle paired with Keep awake."
+        "Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, bound Codex approval choices to their originating thread, and measured approval delays and handoffs in Auto. In vapor-spec, vaportown, and vapor, signed collection apps landed for invite-only Spaces alongside terminal inspection of signed apps and Field revisions. Cumulus 0.9.0 and 0.9.1 shared source line scans across selectors, and vlint 0.9.3 captured viewports after assertions settled. Vapor Music added local takes and pitched sample slices, while Vapor for Mac 0.14.32 paired Keep unlocked with Keep awake."
       ],
       "highlights": [
         {
@@ -8526,7 +8526,7 @@
       "title": "Probe proposed edits with Cumulus 0.10 and ship native private Apps in Vapor 0.7.28",
       "strategy": "Authors needed to preview which claims a prose or source change would invalidate before editing, while native clients gained private Apps.",
       "narrative": [
-        "Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source and passage reviews, bounded literal key sharing, and guards against unsafe review redirects across repositories. Native Vapor clients gained private App creation, editing, sharing, and an Android preview alongside terminal wakeups when approvals settle, shipping together in Vapor 0.7.28. Vapor UI 0.1.12 loaded bundled IBM Plex faces by PostScript name, and Vapor for Mac 0.14.33 placed the composer above the session grid and kept Recent prompts above the iPhone keyboard."
+        "Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source and passage reviews, bounded literal key sharing, and guards against unsafe review redirects across repositories. Native Vapor clients gained private App creation, editing, and sharing with an Android preview. Terminal wakeups on approval settlement joined those features in Vapor 0.7.28. Vapor UI 0.1.12 loaded bundled IBM Plex faces by PostScript name. Vapor for Mac 0.14.33 placed the composer above the session grid and kept Recent prompts above the iPhone keyboard."
       ],
       "highlights": [
         {
@@ -8727,7 +8727,7 @@
       "title": "Read session chapters in the terminal, share native Apps on iOS, and ship Vapor 0.7.29",
       "strategy": "Long sessions needed an in-terminal chapter reader and cross-platform App storage checks while retiring closed approval workers promptly.",
       "narrative": [
-        "Sunday night added an interactive session chapter reader in the terminal, stopped reviewing closed approval requests so idle judge workers could retire, exercised local Apps storage and signed file exchange on Windows, and cut faster wrapped approval command checks around Vapor 0.7.29. Vapor for Mac 0.14.34 through 0.14.36 brought native Apps creation and sharing to Mac, iPhone, and iPad, surfaced approval withdrawals and last measured stages in Health, shared one drop target across the Mission grid, and offered the Mac disk image with host version visibility. In vapor-spec, Decision 1313 retired the planned web Forum on vapor.town and specified desktop, Windows, Android, and remote browser platform coverage."
+        "Sunday night added an interactive session chapter reader in the terminal and stopped reviewing closed approval requests so idle judge workers could retire. Windows runners exercised local Apps storage and signed file exchange around Vapor 0.7.29. Vapor for Mac 0.14.34 through 0.14.36 brought native Apps creation and sharing to Mac, iPhone, and iPad. Health views surfaced approval withdrawals and last measured stages alongside one Mission grid drop target and host version visibility. In vapor-spec, Decision 1313 retired the planned web Forum on vapor.town and specified desktop, Windows, Android, and remote browser platform coverage."
       ],
       "highlights": [
         {
@@ -8924,7 +8924,7 @@
       "title": "Specify Waves 1 through 4, share native Spaces, and ship Vapor 0.7.31",
       "strategy": "Running sessions needed their active release helpers preserved across upgrades while four specification waves locked sync, plugin, mission, and routing rules.",
       "narrative": [
-        "Across midnight into Monday, vapor kept each running session's release and helper binaries intact across upgrades, discarded failed Codex approval reviews, and shared posts and app designs in native Spaces on Android and in the terminal for Vapor 0.7.31. Vapor for Mac 0.14.37 decoded session summaries off the main thread and shared lists and app designs in native Spaces on Mac and iOS, while vaportown served invitation-only Spaces to signed-in devices. Four specification waves in vapor-spec formalized sealed sync, post-quantum key rings, ViewDescription, two-tier plugins, mission kernel cutover, and routing rollups, paired with Cumulus 0.11.0 and 0.11.1 JSON pointer probes, spec term ratchets, and deterministic NFA step bounds."
+        "Across midnight into Monday, vapor preserved each running session's release and helper binaries across upgrades and discarded failed Codex approval reviews. Native Spaces shared posts and app designs on Android and in the terminal for Vapor 0.7.31. Vapor for Mac 0.14.37 decoded session summaries off the main thread and shared lists and app designs on Mac and iOS, while vapor.town served invitation-only Spaces. Four specification waves in vapor-spec formalized sealed sync, post-quantum key rings, ViewDescription, two-tier plugins, mission kernel cutover, and routing rollups. Cumulus 0.11.0 and 0.11.1 added JSON pointer probes, spec term ratchets, and deterministic NFA step bounds."
       ],
       "highlights": [
         {
@@ -8942,8 +8942,8 @@
           "prNumber": 70
         },
         {
-          "label": "Native Spaces across Android, terminal, Mac, and iOS",
-          "detail": "Shares lists, posts, and app designs in native Spaces across mobile, desktop, and terminal clients.",
+          "label": "Native Spaces on Android and in the terminal",
+          "detail": "Shares posts and app designs in native Spaces across Android and terminal clients.",
           "repo": "vapor",
           "sha": "98f1ef4f207aafd7acb2610ecb2b35274967ae50",
           "prNumber": 438
@@ -8956,8 +8956,8 @@
           "prNumber": 55
         },
         {
-          "label": "Vapor 0.7.31 and Mac 0.14.37 releases",
-          "detail": "Ships Codex failed-turn review cleanup in Vapor 0.7.31 alongside background summary decoding in Mac 0.14.37.",
+          "label": "Vapor 0.7.31 release",
+          "detail": "Packages active-helper retention, Codex failed-turn review cleanup, and native Spaces sharing in Vapor 0.7.31.",
           "repo": "vapor",
           "sha": "8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1",
           "prNumber": 442
@@ -9121,7 +9121,7 @@
       "title": "Confirm approval reviewer delivery, catch lost claims, and ship Vapor 0.7.32",
       "strategy": "Approvals needed verified reviewer delivery and complete replies, while split documentation needed a check for passages that lost claim coverage.",
       "narrative": [
-        "Early Monday morning enforced session file isolation, confirmed prompt delivery to the reviewer before accepting an approval verdict, required complete reviewer replies, kept measured usage when a turn summary failed, and surfaced requested Mission effort in Vapor 0.7.32. Cumulus 0.12.0 through 0.14.0 required current reviews during passage export, compared versioned test and platform evidence in Rust, and added coverage --since to flag passages that lost their last claim. Across vapor-forum, vapor-trail, vapor-browser, vapor-music, vapor-mac, vapor-ui, vapor-diagrams, and vlint 0.9.4, Cumulus verified pinned spec proposals, passkey rules, and scroll limits."
+        "Early Monday morning enforced session file isolation, confirmed prompt delivery to the approval reviewer, and required complete reviewer replies. Measured usage survived failed turn summaries while Vapor 0.7.32 surfaced requested Mission effort. Cumulus 0.12.0 through 0.14.0 required current reviews during passage export, compared versioned platform evidence in Rust, and added coverage --since for lost claims. Across vapor-forum, vapor-trail, vapor-browser, vapor-music, vapor-mac, vapor-ui, vapor-diagrams, and vlint 0.9.4, Cumulus verified pinned spec proposals, passkey rules, and scroll limits."
       ],
       "highlights": [
         {
@@ -9132,8 +9132,8 @@
           "prNumber": 440
         },
         {
-          "label": "Reviewer delivery confirmation and usage retention",
-          "detail": "Confirms delivery to the approval reviewer and retains measured usage even when summary generation fails.",
+          "label": "Retain measured usage when summaries fail",
+          "detail": "Keeps measured session usage intact even when turn summary generation fails.",
           "repo": "vapor",
           "sha": "6f1b63e3ddab1db986597c3c0fd464023973677b",
           "prNumber": 445

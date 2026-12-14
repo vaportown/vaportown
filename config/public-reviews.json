@@ -602,14 +602,14 @@
   "mac.power": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 3c7720f9, KeepAwakeController starts idle system protection on and display protection off. PoolView shows Keep unlocked under Keep awake. KeepAwakeTests passed for independent assertions, refusal, release, and application lifetime. The example applies to the Mac running Vapor. Checked the added Buildlog chapter citations for Keep awake and Keep unlocked in Mac 0.14.32.",
-    "fingerprint": "664fe242c5506fd3b16d479af906ea73eb268b7e48f8793a3a90b905ded6f566"
+    "evidence": "At 3c7720f9, KeepAwakeController starts idle system protection on and display protection off. PoolView shows Keep unlocked under Keep awake. KeepAwakeTests passed for independent assertions, refusal, release, and application lifetime. The example applies to the Mac running Vapor. Verified the added Buildlog chapter citations for Keep awake and Keep unlocked in Mac 0.14.32.",
+    "fingerprint": "5a1203e50ad56944b938eb3d04066464b59135227b5842ecae61f62f45738154"
   },
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search. Checked the added Buildlog chapter citations for the Mac session grid composer and Recent prompts.",
-    "fingerprint": "4956bbcd3bb2561300f0b0f5f50efa56850fd6ae1fe16e93cf475ce255859c0f"
+    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search. Verified the added Buildlog chapter citations for the Mac session grid composer and Recent prompts.",
+    "fingerprint": "31e0e4142595ec96d9e7216dcabb96581b3a0ea08f9dfff1219f812c2db5e08b"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -1358,8 +1358,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All four signed 0.7.33 archives include vapor-trail-0.6.7. The Apple silicon CLI printed vapor-trail 0.6.7 with an empty home and no active daemon. Compared the standalone Cargo instructions and the packaged command with the published steps. Checked the added Buildlog chapter citations for Trail 0.6.8 and 0.6.9.",
-    "fingerprint": "d0a145340fea66a3cd0dab9ce8971bc52b3dcdf479ea705d434cd81a4289be59"
+    "evidence": "All four signed 0.7.33 archives include vapor-trail-0.6.7. The Apple silicon CLI printed vapor-trail 0.6.7 with an empty home and no active daemon. Compared the standalone Cargo instructions and the packaged command with the published steps. Verified the added Buildlog chapter citations for Trail 0.6.8 and 0.6.9.",
+    "fingerprint": "597d9fc74c80cc8a4633d1df79cd875a1d37d5dd4d2fcd46709efb2d60cc4641"
   },
   "trail.month": {
     "assessment": "supported",

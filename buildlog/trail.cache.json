@@ -1,6 +1,6 @@
 {
   "schema": "vapor-trail.buildlog.scoped.v2",
-  "eventsSha256": "43e696119b46a2f810da8c7eed9e9acb79ec2a64a4feafbcd1779f7d288c02d8",
+  "eventsSha256": "4393527f1a8ddce5afa4f8e1308942ec42a11d6a63e50733df5dc2d17185befb",
   "basis": "models.dev/2026-12-13/standard-text-v1",
   "receipts": [
     {
@@ -15406,6 +15406,44 @@
       ]
     },
     {
+      "promptId": "baf74a:1796838568000:0",
+      "calls": 51,
+      "workerCalls": 0,
+      "pricedCalls": 51,
+      "microfuel": 348029625,
+      "toolCalls": 86,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 51,
+      "inputTokens": 6544540,
+      "cachedInputTokens": 6280975,
+      "outputTokens": 116497,
+      "hours": [
+        {
+          "hourMs": 1796835600000,
+          "calls": 24,
+          "workerCalls": 0,
+          "pricedCalls": 24,
+          "microfuel": 169092645,
+          "tokenRecords": 24,
+          "inputTokens": 1433782,
+          "cachedInputTokens": 1304963,
+          "outputTokens": 73915
+        },
+        {
+          "hourMs": 1796839200000,
+          "calls": 27,
+          "workerCalls": 0,
+          "pricedCalls": 27,
+          "microfuel": 178936980,
+          "tokenRecords": 27,
+          "inputTokens": 5110758,
+          "cachedInputTokens": 4976012,
+          "outputTokens": 42582
+        }
+      ]
+    },
+    {
       "promptId": "claude:1bf263aeace892adb1a5f659:1796838727405:1235",
       "calls": 746,
       "workerCalls": 575,
@@ -15722,6 +15760,33 @@
           "inputTokens": 3073110,
           "cachedInputTokens": 3041403,
           "outputTokens": 15535
+        }
+      ]
+    },
+    {
+      "promptId": "baf74a:1796840028000:144",
+      "calls": 33,
+      "workerCalls": 0,
+      "pricedCalls": 33,
+      "microfuel": 211794225,
+      "toolCalls": 42,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 33,
+      "inputTokens": 8466176,
+      "cachedInputTokens": 8347495,
+      "outputTokens": 33985,
+      "hours": [
+        {
+          "hourMs": 1796839200000,
+          "calls": 33,
+          "workerCalls": 0,
+          "pricedCalls": 33,
+          "microfuel": 211794225,
+          "tokenRecords": 33,
+          "inputTokens": 8466176,
+          "cachedInputTokens": 8347495,
+          "outputTokens": 33985
         }
       ]
     },
@@ -16089,6 +16154,44 @@
       ]
     },
     {
+      "promptId": "27c1e8:1796841425000:0",
+      "calls": 128,
+      "workerCalls": 0,
+      "pricedCalls": 128,
+      "microfuel": 745175010,
+      "toolCalls": 233,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 128,
+      "inputTokens": 30893904,
+      "cachedInputTokens": 30383934,
+      "outputTokens": 90950,
+      "hours": [
+        {
+          "hourMs": 1796839200000,
+          "calls": 86,
+          "workerCalls": 0,
+          "pricedCalls": 86,
+          "microfuel": 428286180,
+          "tokenRecords": 86,
+          "inputTokens": 15591798,
+          "cachedInputTokens": 15216092,
+          "outputTokens": 58222
+        },
+        {
+          "hourMs": 1796842800000,
+          "calls": 42,
+          "workerCalls": 0,
+          "pricedCalls": 42,
+          "microfuel": 316888830,
+          "tokenRecords": 42,
+          "inputTokens": 15302106,
+          "cachedInputTokens": 15167842,
+          "outputTokens": 32728
+        }
+      ]
+    },
+    {
       "promptId": "d44699:1796841579000:155",
       "calls": 12,
       "workerCalls": 0,
@@ -16139,6 +16242,44 @@
           "inputTokens": 159889,
           "cachedInputTokens": 159868,
           "outputTokens": 131
+        }
+      ]
+    },
+    {
+      "promptId": "27c1e8:1796849762000:386",
+      "calls": 38,
+      "workerCalls": 0,
+      "pricedCalls": 38,
+      "microfuel": 323025420,
+      "toolCalls": 43,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 38,
+      "inputTokens": 17525593,
+      "cachedInputTokens": 17397228,
+      "outputTokens": 15705,
+      "hours": [
+        {
+          "hourMs": 1796846400000,
+          "calls": 4,
+          "workerCalls": 0,
+          "pricedCalls": 4,
+          "microfuel": 33336660,
+          "tokenRecords": 4,
+          "inputTokens": 1700198,
+          "cachedInputTokens": 1685164,
+          "outputTokens": 2366
+        },
+        {
+          "hourMs": 1796850000000,
+          "calls": 34,
+          "workerCalls": 0,
+          "pricedCalls": 34,
+          "microfuel": 289688760,
+          "tokenRecords": 34,
+          "inputTokens": 15825395,
+          "cachedInputTokens": 15712064,
+          "outputTokens": 13339
         }
       ]
     },
@@ -16512,6 +16653,82 @@
       ]
     },
     {
+      "promptId": "57757d:1796853251000:0",
+      "calls": 82,
+      "workerCalls": 0,
+      "pricedCalls": 82,
+      "microfuel": 692958375,
+      "toolCalls": 186,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 82,
+      "inputTokens": 23909637,
+      "cachedInputTokens": 23239385,
+      "outputTokens": 95528,
+      "hours": [
+        {
+          "hourMs": 1796850000000,
+          "calls": 28,
+          "workerCalls": 0,
+          "pricedCalls": 28,
+          "microfuel": 219844770,
+          "tokenRecords": 28,
+          "inputTokens": 3767498,
+          "cachedInputTokens": 3320318,
+          "outputTokens": 23924
+        },
+        {
+          "hourMs": 1796853600000,
+          "calls": 54,
+          "workerCalls": 0,
+          "pricedCalls": 54,
+          "microfuel": 473113605,
+          "tokenRecords": 54,
+          "inputTokens": 20142139,
+          "cachedInputTokens": 19919067,
+          "outputTokens": 71604
+        }
+      ]
+    },
+    {
+      "promptId": "27c1e8:1796853573000:478",
+      "calls": 29,
+      "workerCalls": 0,
+      "pricedCalls": 29,
+      "microfuel": 114929820,
+      "toolCalls": 28,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 29,
+      "inputTokens": 5163034,
+      "cachedInputTokens": 5077668,
+      "outputTokens": 8770,
+      "hours": [
+        {
+          "hourMs": 1796850000000,
+          "calls": 2,
+          "workerCalls": 0,
+          "pricedCalls": 2,
+          "microfuel": 16994175,
+          "tokenRecords": 2,
+          "inputTokens": 1000212,
+          "cachedInputTokens": 995305,
+          "outputTokens": 395
+        },
+        {
+          "hourMs": 1796853600000,
+          "calls": 27,
+          "workerCalls": 0,
+          "pricedCalls": 27,
+          "microfuel": 97935645,
+          "tokenRecords": 27,
+          "inputTokens": 4162822,
+          "cachedInputTokens": 4082363,
+          "outputTokens": 8375
+        }
+      ]
+    },
+    {
       "promptId": "d44699:1796853859000:331",
       "calls": 21,
       "workerCalls": 0,
@@ -16589,6 +16806,71 @@
           "inputTokens": 35569439,
           "cachedInputTokens": 35139318,
           "outputTokens": 125093
+        }
+      ]
+    },
+    {
+      "promptId": "57757d:1796854766000:282",
+      "calls": 1,
+      "workerCalls": 0,
+      "pricedCalls": 1,
+      "microfuel": 7664070,
+      "toolCalls": 0,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 1,
+      "inputTokens": 447013,
+      "cachedInputTokens": 444438,
+      "outputTokens": 150,
+      "hours": [
+        {
+          "hourMs": 1796853600000,
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 7664070,
+          "tokenRecords": 1,
+          "inputTokens": 447013,
+          "cachedInputTokens": 444438,
+          "outputTokens": 150
+        }
+      ]
+    },
+    {
+      "promptId": "57757d:1796854776000:284",
+      "calls": 62,
+      "workerCalls": 0,
+      "pricedCalls": 62,
+      "microfuel": 363942270,
+      "toolCalls": 71,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 62,
+      "inputTokens": 19295961,
+      "cachedInputTokens": 19115658,
+      "outputTokens": 15411,
+      "hours": [
+        {
+          "hourMs": 1796853600000,
+          "calls": 48,
+          "workerCalls": 0,
+          "pricedCalls": 48,
+          "microfuel": 342202860,
+          "tokenRecords": 48,
+          "inputTokens": 18846155,
+          "cachedInputTokens": 18705604,
+          "outputTokens": 12969
+        },
+        {
+          "hourMs": 1796857200000,
+          "calls": 14,
+          "workerCalls": 0,
+          "pricedCalls": 14,
+          "microfuel": 21739410,
+          "tokenRecords": 14,
+          "inputTokens": 449806,
+          "cachedInputTokens": 410054,
+          "outputTokens": 2442
         }
       ]
     },
@@ -16838,6 +17120,44 @@
           "inputTokens": 6802911,
           "cachedInputTokens": 6725289,
           "outputTokens": 6151
+        }
+      ]
+    },
+    {
+      "promptId": "57757d:1796859300000:433",
+      "calls": 99,
+      "workerCalls": 0,
+      "pricedCalls": 99,
+      "microfuel": 661373280,
+      "toolCalls": 207,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 99,
+      "inputTokens": 24164516,
+      "cachedInputTokens": 23515672,
+      "outputTokens": 75990,
+      "hours": [
+        {
+          "hourMs": 1796857200000,
+          "calls": 58,
+          "workerCalls": 0,
+          "pricedCalls": 58,
+          "microfuel": 392751300,
+          "tokenRecords": 58,
+          "inputTokens": 10446860,
+          "cachedInputTokens": 9944820,
+          "outputTokens": 61978
+        },
+        {
+          "hourMs": 1796860800000,
+          "calls": 41,
+          "workerCalls": 0,
+          "pricedCalls": 41,
+          "microfuel": 268621980,
+          "tokenRecords": 41,
+          "inputTokens": 13717656,
+          "cachedInputTokens": 13570852,
+          "outputTokens": 14012
         }
       ]
     },
@@ -17494,6 +17814,33 @@
       ]
     },
     {
+      "promptId": "57757d:1796863931000:773",
+      "calls": 3,
+      "workerCalls": 0,
+      "pricedCalls": 3,
+      "microfuel": 25307625,
+      "toolCalls": 3,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 3,
+      "inputTokens": 1142518,
+      "cachedInputTokens": 1131915,
+      "outputTokens": 3432,
+      "hours": [
+        {
+          "hourMs": 1796860800000,
+          "calls": 3,
+          "workerCalls": 0,
+          "pricedCalls": 3,
+          "microfuel": 25307625,
+          "tokenRecords": 3,
+          "inputTokens": 1142518,
+          "cachedInputTokens": 1131915,
+          "outputTokens": 3432
+        }
+      ]
+    },
+    {
       "promptId": "d44699:1796864133000:641",
       "calls": 8,
       "workerCalls": 0,
@@ -17517,6 +17864,44 @@
           "inputTokens": 1362356,
           "cachedInputTokens": 1318766,
           "outputTokens": 34167
+        }
+      ]
+    },
+    {
+      "promptId": "57757d:1796864246000:780",
+      "calls": 31,
+      "workerCalls": 0,
+      "pricedCalls": 31,
+      "microfuel": 291344760,
+      "toolCalls": 40,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 31,
+      "inputTokens": 13122241,
+      "cachedInputTokens": 13019744,
+      "outputTokens": 43533,
+      "hours": [
+        {
+          "hourMs": 1796860800000,
+          "calls": 6,
+          "workerCalls": 0,
+          "pricedCalls": 6,
+          "microfuel": 48044310,
+          "tokenRecords": 6,
+          "inputTokens": 2341009,
+          "cachedInputTokens": 2324754,
+          "outputTokens": 5531
+        },
+        {
+          "hourMs": 1796864400000,
+          "calls": 25,
+          "workerCalls": 0,
+          "pricedCalls": 25,
+          "microfuel": 243300450,
+          "tokenRecords": 25,
+          "inputTokens": 10781232,
+          "cachedInputTokens": 10694990,
+          "outputTokens": 38002
         }
       ]
     },
@@ -17777,6 +18162,71 @@
           "inputTokens": 3060106,
           "cachedInputTokens": 2956804,
           "outputTokens": 16600
+        }
+      ]
+    },
+    {
+      "promptId": "57757d:1796865386000:859",
+      "calls": 4,
+      "workerCalls": 0,
+      "pricedCalls": 4,
+      "microfuel": 32412735,
+      "toolCalls": 4,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 4,
+      "inputTokens": 1810580,
+      "cachedInputTokens": 1800329,
+      "outputTokens": 1555,
+      "hours": [
+        {
+          "hourMs": 1796864400000,
+          "calls": 4,
+          "workerCalls": 0,
+          "pricedCalls": 4,
+          "microfuel": 32412735,
+          "tokenRecords": 4,
+          "inputTokens": 1810580,
+          "cachedInputTokens": 1800329,
+          "outputTokens": 1555
+        }
+      ]
+    },
+    {
+      "promptId": "57757d:1796865697000:869",
+      "calls": 59,
+      "workerCalls": 0,
+      "pricedCalls": 59,
+      "microfuel": 340481700,
+      "toolCalls": 76,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 59,
+      "inputTokens": 15701961,
+      "cachedInputTokens": 15486260,
+      "outputTokens": 28985,
+      "hours": [
+        {
+          "hourMs": 1796864400000,
+          "calls": 51,
+          "workerCalls": 0,
+          "pricedCalls": 51,
+          "microfuel": 319335540,
+          "tokenRecords": 51,
+          "inputTokens": 15052387,
+          "cachedInputTokens": 14859316,
+          "outputTokens": 25683
+        },
+        {
+          "hourMs": 1796868000000,
+          "calls": 8,
+          "workerCalls": 0,
+          "pricedCalls": 8,
+          "microfuel": 21146160,
+          "tokenRecords": 8,
+          "inputTokens": 649574,
+          "cachedInputTokens": 626944,
+          "outputTokens": 3302
         }
       ]
     },
@@ -27497,6 +27947,33 @@
       "hours": []
     },
     {
+      "promptId": "3bbafe:1797081584000:0",
+      "calls": 1,
+      "workerCalls": 0,
+      "pricedCalls": 1,
+      "microfuel": 6361600,
+      "toolCalls": 0,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 1,
+      "inputTokens": 15644,
+      "cachedInputTokens": 0,
+      "outputTokens": 52,
+      "hours": [
+        {
+          "hourMs": 1797080400000,
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 6361600,
+          "tokenRecords": 1,
+          "inputTokens": 15644,
+          "cachedInputTokens": 0,
+          "outputTokens": 52
+        }
+      ]
+    },
+    {
       "promptId": "3bbafe:1797081722000:2",
       "calls": 54,
       "workerCalls": 0,
@@ -28884,6 +29361,33 @@
       ]
     },
     {
+      "promptId": "e04278:1797097125000:0",
+      "calls": 1,
+      "workerCalls": 0,
+      "pricedCalls": 1,
+      "microfuel": 4815900,
+      "toolCalls": 0,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 1,
+      "inputTokens": 15923,
+      "cachedInputTokens": 0,
+      "outputTokens": 26,
+      "hours": [
+        {
+          "hourMs": 1797094800000,
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 4815900,
+          "tokenRecords": 1,
+          "inputTokens": 15923,
+          "cachedInputTokens": 0,
+          "outputTokens": 26
+        }
+      ]
+    },
+    {
       "promptId": "codex:ca7e943bc3e8a17d5acf2c83:1797097251775:452",
       "calls": 46,
       "workerCalls": 20,
@@ -29406,17 +29910,17 @@
     },
     {
       "promptId": "codex:7151d90943aa2439c2200455:1797114931785:1940",
-      "calls": 38735,
-      "workerCalls": 21843,
-      "pricedCalls": 36535,
-      "microfuel": 294723330280,
-      "toolCalls": 15957,
-      "timedTools": 15957,
-      "toolMs": 7328650,
-      "tokenRecords": 38735,
-      "inputTokens": 5502895773,
-      "cachedInputTokens": 5434128242,
-      "outputTokens": 11158787,
+      "calls": 39555,
+      "workerCalls": 22217,
+      "pricedCalls": 37290,
+      "microfuel": 300757581480,
+      "toolCalls": 16383,
+      "timedTools": 16383,
+      "toolMs": 7544570,
+      "tokenRecords": 39555,
+      "inputTokens": 5623923488,
+      "cachedInputTokens": 5553759243,
+      "outputTokens": 11365879,
       "hours": [
         {
           "hourMs": 1797112800000,
@@ -29838,14 +30342,25 @@
         },
         {
           "hourMs": 1797249600000,
-          "calls": 790,
-          "workerCalls": 403,
-          "pricedCalls": 745,
-          "microfuel": 6107601760,
-          "tokenRecords": 790,
-          "inputTokens": 116918323,
-          "cachedInputTokens": 115679676,
-          "outputTokens": 229066
+          "calls": 915,
+          "workerCalls": 472,
+          "pricedCalls": 866,
+          "microfuel": 7299774080,
+          "tokenRecords": 915,
+          "inputTokens": 139667719,
+          "cachedInputTokens": 138161902,
+          "outputTokens": 269276
+        },
+        {
+          "hourMs": 1797253200000,
+          "calls": 695,
+          "workerCalls": 305,
+          "pricedCalls": 634,
+          "microfuel": 4842078880,
+          "tokenRecords": 695,
+          "inputTokens": 98278319,
+          "cachedInputTokens": 97148775,
+          "outputTokens": 166882
         }
       ]
     },
@@ -31724,6 +32239,33 @@
       ]
     },
     {
+      "promptId": "fd50b9:1797171776000:0",
+      "calls": 128,
+      "workerCalls": 0,
+      "pricedCalls": 128,
+      "microfuel": 1002626820,
+      "toolCalls": 208,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 128,
+      "inputTokens": 40058973,
+      "cachedInputTokens": 39451088,
+      "outputTokens": 152330,
+      "hours": [
+        {
+          "hourMs": 1797170400000,
+          "calls": 128,
+          "workerCalls": 0,
+          "pricedCalls": 128,
+          "microfuel": 1002626820,
+          "tokenRecords": 128,
+          "inputTokens": 40058973,
+          "cachedInputTokens": 39451088,
+          "outputTokens": 152330
+        }
+      ]
+    },
+    {
       "promptId": "16640d:1797171814000:385",
       "calls": 94,
       "workerCalls": 76,
@@ -32043,6 +32585,33 @@
       ]
     },
     {
+      "promptId": "fd50b9:1797173929000:348",
+      "calls": 1,
+      "workerCalls": 0,
+      "pricedCalls": 1,
+      "microfuel": 8143305,
+      "toolCalls": 0,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 1,
+      "inputTokens": 479660,
+      "cachedInputTokens": 477327,
+      "outputTokens": 189,
+      "hours": [
+        {
+          "hourMs": 1797170400000,
+          "calls": 1,
+          "workerCalls": 0,
+          "pricedCalls": 1,
+          "microfuel": 8143305,
+          "tokenRecords": 1,
+          "inputTokens": 479660,
+          "cachedInputTokens": 477327,
+          "outputTokens": 189
+        }
+      ]
+    },
+    {
       "promptId": "16640d:1797173932000:452",
       "calls": 1,
       "workerCalls": 0,
@@ -32066,6 +32635,66 @@
           "inputTokens": 360303,
           "cachedInputTokens": 357986,
           "outputTokens": 154
+        }
+      ]
+    },
+    {
+      "promptId": "fd50b9:1797173951000:350",
+      "calls": 89,
+      "workerCalls": 66,
+      "pricedCalls": 89,
+      "microfuel": 506381985,
+      "toolCalls": 28,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 89,
+      "inputTokens": 21449263,
+      "cachedInputTokens": 21031219,
+      "outputTokens": 43667,
+      "hours": [
+        {
+          "hourMs": 1797170400000,
+          "calls": 6,
+          "workerCalls": 2,
+          "pricedCalls": 6,
+          "microfuel": 41195415,
+          "tokenRecords": 6,
+          "inputTokens": 1952996,
+          "cachedInputTokens": 1927061,
+          "outputTokens": 3006
+        },
+        {
+          "hourMs": 1797174000000,
+          "calls": 54,
+          "workerCalls": 35,
+          "pricedCalls": 54,
+          "microfuel": 336007680,
+          "tokenRecords": 54,
+          "inputTokens": 12708361,
+          "cachedInputTokens": 12389432,
+          "outputTokens": 36325
+        },
+        {
+          "hourMs": 1797177600000,
+          "calls": 20,
+          "workerCalls": 20,
+          "pricedCalls": 20,
+          "microfuel": 86826135,
+          "tokenRecords": 20,
+          "inputTokens": 4597467,
+          "cachedInputTokens": 4549949,
+          "outputTokens": 2881
+        },
+        {
+          "hourMs": 1797181200000,
+          "calls": 9,
+          "workerCalls": 9,
+          "pricedCalls": 9,
+          "microfuel": 42352755,
+          "tokenRecords": 9,
+          "inputTokens": 2190439,
+          "cachedInputTokens": 2164777,
+          "outputTokens": 1455
         }
       ]
     },
@@ -32185,6 +32814,33 @@
           "inputTokens": 7061031,
           "cachedInputTokens": 7013538,
           "outputTokens": 3959
+        }
+      ]
+    },
+    {
+      "promptId": "f47127:1797174099000:0",
+      "calls": 11,
+      "workerCalls": 0,
+      "pricedCalls": 11,
+      "microfuel": 24741375,
+      "toolCalls": 9,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 11,
+      "inputTokens": 271167,
+      "cachedInputTokens": 224485,
+      "outputTokens": 4913,
+      "hours": [
+        {
+          "hourMs": 1797174000000,
+          "calls": 11,
+          "workerCalls": 0,
+          "pricedCalls": 11,
+          "microfuel": 24741375,
+          "tokenRecords": 11,
+          "inputTokens": 271167,
+          "cachedInputTokens": 224485,
+          "outputTokens": 4913
         }
       ]
     },
@@ -32978,6 +33634,33 @@
       ]
     },
     {
+      "promptId": "57552a:1797180204000:0",
+      "calls": 16,
+      "workerCalls": 0,
+      "pricedCalls": 16,
+      "microfuel": 71307015,
+      "toolCalls": 35,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 16,
+      "inputTokens": 986677,
+      "cachedInputTokens": 883481,
+      "outputTokens": 18064,
+      "hours": [
+        {
+          "hourMs": 1797177600000,
+          "calls": 16,
+          "workerCalls": 0,
+          "pricedCalls": 16,
+          "microfuel": 71307015,
+          "tokenRecords": 16,
+          "inputTokens": 986677,
+          "cachedInputTokens": 883481,
+          "outputTokens": 18064
+        }
+      ]
+    },
+    {
       "promptId": "fd50b9:1797180451000:736",
       "calls": 8,
       "workerCalls": 0,
@@ -33001,6 +33684,33 @@
           "inputTokens": 2351203,
           "cachedInputTokens": 2330745,
           "outputTokens": 1733
+        }
+      ]
+    },
+    {
+      "promptId": "57552a:1797180456000:57",
+      "calls": 8,
+      "workerCalls": 0,
+      "pricedCalls": 8,
+      "microfuel": 38978520,
+      "toolCalls": 12,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 8,
+      "inputTokens": 867116,
+      "cachedInputTokens": 839408,
+      "outputTokens": 12050,
+      "hours": [
+        {
+          "hourMs": 1797177600000,
+          "calls": 8,
+          "workerCalls": 0,
+          "pricedCalls": 8,
+          "microfuel": 38978520,
+          "tokenRecords": 8,
+          "inputTokens": 867116,
+          "cachedInputTokens": 839408,
+          "outputTokens": 12050
         }
       ]
     },
@@ -34224,6 +34934,33 @@
       ]
     },
     {
+      "promptId": "ceb6ae:1797187004000:0",
+      "calls": 27,
+      "workerCalls": 0,
+      "pricedCalls": 27,
+      "microfuel": 113134425,
+      "toolCalls": 29,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 27,
+      "inputTokens": 1783777,
+      "cachedInputTokens": 1646255,
+      "outputTokens": 31456,
+      "hours": [
+        {
+          "hourMs": 1797184800000,
+          "calls": 27,
+          "workerCalls": 0,
+          "pricedCalls": 27,
+          "microfuel": 113134425,
+          "tokenRecords": 27,
+          "inputTokens": 1783777,
+          "cachedInputTokens": 1646255,
+          "outputTokens": 31456
+        }
+      ]
+    },
+    {
       "promptId": "codex:62ba5da52c51b5b43db14bc5:1797187517740:736",
       "calls": 93,
       "workerCalls": 44,
@@ -34247,6 +34984,33 @@
           "inputTokens": 11518266,
           "cachedInputTokens": 11271680,
           "outputTokens": 30948
+        }
+      ]
+    },
+    {
+      "promptId": "ceb6ae:1797187752000:61",
+      "calls": 20,
+      "workerCalls": 0,
+      "pricedCalls": 20,
+      "microfuel": 84309345,
+      "toolCalls": 18,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 20,
+      "inputTokens": 2469783,
+      "cachedInputTokens": 2407723,
+      "outputTokens": 19717,
+      "hours": [
+        {
+          "hourMs": 1797184800000,
+          "calls": 20,
+          "workerCalls": 0,
+          "pricedCalls": 20,
+          "microfuel": 84309345,
+          "tokenRecords": 20,
+          "inputTokens": 2469783,
+          "cachedInputTokens": 2407723,
+          "outputTokens": 19717
         }
       ]
     },
@@ -35237,17 +36001,17 @@
     },
     {
       "promptId": "codex:c43d0f3d75bc8337851994a6:1797199676109:116214",
-      "calls": 11126,
-      "workerCalls": 3982,
-      "pricedCalls": 9893,
-      "microfuel": 79596500960,
-      "toolCalls": 6946,
-      "timedTools": 6946,
-      "toolMs": 3607597,
-      "tokenRecords": 11126,
-      "inputTokens": 1661642120,
-      "cachedInputTokens": 1643069952,
-      "outputTokens": 2829301,
+      "calls": 11880,
+      "workerCalls": 4216,
+      "pricedCalls": 10554,
+      "microfuel": 84787853760,
+      "toolCalls": 7455,
+      "timedTools": 7455,
+      "toolMs": 3773263,
+      "tokenRecords": 11880,
+      "inputTokens": 1774366265,
+      "cachedInputTokens": 1754192000,
+      "outputTokens": 2991811,
       "hours": [
         {
           "hourMs": 1797199200000,
@@ -35405,14 +36169,25 @@
         },
         {
           "hourMs": 1797249600000,
-          "calls": 524,
-          "workerCalls": 150,
-          "pricedCalls": 460,
-          "microfuel": 3900284800,
-          "tokenRecords": 524,
-          "inputTokens": 83140123,
-          "cachedInputTokens": 81966464,
-          "outputTokens": 142437
+          "calls": 656,
+          "workerCalls": 208,
+          "pricedCalls": 569,
+          "microfuel": 5203760000,
+          "tokenRecords": 656,
+          "inputTokens": 110053628,
+          "cachedInputTokens": 108062080,
+          "outputTokens": 174524
+        },
+        {
+          "hourMs": 1797253200000,
+          "calls": 622,
+          "workerCalls": 176,
+          "pricedCalls": 552,
+          "microfuel": 3887877600,
+          "tokenRecords": 622,
+          "inputTokens": 85810640,
+          "cachedInputTokens": 85026432,
+          "outputTokens": 130423
         }
       ]
     },
@@ -35462,6 +36237,33 @@
           "inputTokens": 46212298,
           "cachedInputTokens": 45336832,
           "outputTokens": 82929
+        }
+      ]
+    },
+    {
+      "promptId": "bbf060:1797207940000:0",
+      "calls": 23,
+      "workerCalls": 18,
+      "pricedCalls": 23,
+      "microfuel": 135757875,
+      "toolCalls": 8,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 23,
+      "inputTokens": 1581573,
+      "cachedInputTokens": 1311065,
+      "outputTokens": 23293,
+      "hours": [
+        {
+          "hourMs": 1797206400000,
+          "calls": 23,
+          "workerCalls": 18,
+          "pricedCalls": 23,
+          "microfuel": 135757875,
+          "tokenRecords": 23,
+          "inputTokens": 1581573,
+          "cachedInputTokens": 1311065,
+          "outputTokens": 23293
         }
       ]
     },
@@ -35909,17 +36711,17 @@
     },
     {
       "promptId": "codex:98acb122da88c940d5b05d8d:1797217995073:111698",
-      "calls": 3298,
-      "workerCalls": 1880,
-      "pricedCalls": 3298,
-      "microfuel": 31026791040,
-      "toolCalls": 1359,
-      "timedTools": 1359,
-      "toolMs": 25209068,
-      "tokenRecords": 3298,
-      "inputTokens": 512782305,
-      "cachedInputTokens": 503578496,
-      "outputTokens": 880151,
+      "calls": 3657,
+      "workerCalls": 2124,
+      "pricedCalls": 3657,
+      "microfuel": 34323184640,
+      "toolCalls": 1469,
+      "timedTools": 1468,
+      "toolMs": 27895359,
+      "tokenRecords": 3657,
+      "inputTokens": 565218804,
+      "cachedInputTokens": 554889856,
+      "outputTokens": 966108,
       "hours": [
         {
           "hourMs": 1797217200000,
@@ -36022,14 +36824,25 @@
         },
         {
           "hourMs": 1797249600000,
-          "calls": 206,
-          "workerCalls": 152,
-          "pricedCalls": 206,
-          "microfuel": 2018551040,
-          "tokenRecords": 206,
-          "inputTokens": 34786029,
-          "cachedInputTokens": 34287616,
-          "outputTokens": 62079
+          "calls": 300,
+          "workerCalls": 220,
+          "pricedCalls": 300,
+          "microfuel": 2876999360,
+          "tokenRecords": 300,
+          "inputTokens": 47329060,
+          "cachedInputTokens": 46488064,
+          "outputTokens": 86170
+        },
+        {
+          "hourMs": 1797253200000,
+          "calls": 265,
+          "workerCalls": 176,
+          "pricedCalls": 265,
+          "microfuel": 2437945280,
+          "tokenRecords": 265,
+          "inputTokens": 39893468,
+          "cachedInputTokens": 39110912,
+          "outputTokens": 61866
         }
       ]
     },
@@ -36301,17 +37114,17 @@
     },
     {
       "promptId": "bbf060:1797247603000:557",
-      "calls": 648,
-      "workerCalls": 585,
-      "pricedCalls": 648,
-      "microfuel": 4999302856,
+      "calls": 697,
+      "workerCalls": 634,
+      "pricedCalls": 697,
+      "microfuel": 5178606200,
       "toolCalls": 62,
       "timedTools": 0,
       "toolMs": 0,
-      "tokenRecords": 648,
-      "inputTokens": 152095290,
-      "cachedInputTokens": 147203160,
-      "outputTokens": 635816,
+      "tokenRecords": 697,
+      "inputTokens": 162241636,
+      "cachedInputTokens": 156969571,
+      "outputTokens": 701236,
       "hours": [
         {
           "hourMs": 1797246000000,
@@ -36334,6 +37147,17 @@
           "inputTokens": 67429199,
           "cachedInputTokens": 66231792,
           "outputTokens": 173919
+        },
+        {
+          "hourMs": 1797253200000,
+          "calls": 49,
+          "workerCalls": 49,
+          "pricedCalls": 49,
+          "microfuel": 179303344,
+          "tokenRecords": 49,
+          "inputTokens": 10146346,
+          "cachedInputTokens": 9766411,
+          "outputTokens": 65420
         }
       ]
     },
@@ -36393,17 +37217,17 @@
     },
     {
       "promptId": "3920ba:1797249387000:136",
-      "calls": 206,
-      "workerCalls": 35,
-      "pricedCalls": 206,
-      "microfuel": 2077813740,
-      "toolCalls": 306,
+      "calls": 349,
+      "workerCalls": 92,
+      "pricedCalls": 349,
+      "microfuel": 3443860780,
+      "toolCalls": 431,
       "timedTools": 0,
       "toolMs": 0,
-      "tokenRecords": 206,
-      "inputTokens": 58075878,
-      "cachedInputTokens": 56916367,
-      "outputTokens": 237841,
+      "tokenRecords": 349,
+      "inputTokens": 95537178,
+      "cachedInputTokens": 93602259,
+      "outputTokens": 398924,
       "hours": [
         {
           "hourMs": 1797246000000,
@@ -36418,14 +37242,25 @@
         },
         {
           "hourMs": 1797249600000,
-          "calls": 193,
-          "workerCalls": 35,
-          "pricedCalls": 193,
-          "microfuel": 1943988480,
-          "tokenRecords": 193,
-          "inputTokens": 54108353,
-          "cachedInputTokens": 53016144,
-          "outputTokens": 223391
+          "calls": 251,
+          "workerCalls": 58,
+          "pricedCalls": 251,
+          "microfuel": 2538052300,
+          "tokenRecords": 251,
+          "inputTokens": 71220811,
+          "cachedInputTokens": 69789295,
+          "outputTokens": 284830
+        },
+        {
+          "hourMs": 1797253200000,
+          "calls": 85,
+          "workerCalls": 34,
+          "pricedCalls": 85,
+          "microfuel": 771983220,
+          "tokenRecords": 85,
+          "inputTokens": 20348842,
+          "cachedInputTokens": 19912741,
+          "outputTokens": 99644
         }
       ]
     },
@@ -36468,29 +37303,121 @@
       ]
     },
     {
-      "promptId": "bbf060:1797251644000:704",
-      "calls": 37,
-      "workerCalls": 21,
-      "pricedCalls": 37,
-      "microfuel": 494896040,
-      "toolCalls": 21,
+      "promptId": "9b20a4:1797249671000:0",
+      "calls": 40,
+      "workerCalls": 0,
+      "pricedCalls": 40,
+      "microfuel": 476048580,
+      "toolCalls": 107,
       "timedTools": 0,
       "toolMs": 0,
-      "tokenRecords": 37,
-      "inputTokens": 11504438,
-      "cachedInputTokens": 11100182,
-      "outputTokens": 55595,
+      "tokenRecords": 40,
+      "inputTokens": 8207426,
+      "cachedInputTokens": 7872389,
+      "outputTokens": 92293,
       "hours": [
         {
           "hourMs": 1797249600000,
-          "calls": 37,
-          "workerCalls": 21,
-          "pricedCalls": 37,
-          "microfuel": 494896040,
-          "tokenRecords": 37,
-          "inputTokens": 11504438,
-          "cachedInputTokens": 11100182,
-          "outputTokens": 55595
+          "calls": 40,
+          "workerCalls": 0,
+          "pricedCalls": 40,
+          "microfuel": 476048580,
+          "tokenRecords": 40,
+          "inputTokens": 8207426,
+          "cachedInputTokens": 7872389,
+          "outputTokens": 92293
+        }
+      ]
+    },
+    {
+      "promptId": "bbf060:1797251644000:704",
+      "calls": 121,
+      "workerCalls": 98,
+      "pricedCalls": 121,
+      "microfuel": 1445634820,
+      "toolCalls": 26,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 121,
+      "inputTokens": 38603993,
+      "cachedInputTokens": 37755101,
+      "outputTokens": 175488,
+      "hours": [
+        {
+          "hourMs": 1797249600000,
+          "calls": 52,
+          "workerCalls": 36,
+          "pricedCalls": 52,
+          "microfuel": 697413900,
+          "tokenRecords": 52,
+          "inputTokens": 17113438,
+          "cachedInputTokens": 16640635,
+          "outputTokens": 87740
+        },
+        {
+          "hourMs": 1797253200000,
+          "calls": 69,
+          "workerCalls": 62,
+          "pricedCalls": 69,
+          "microfuel": 748220920,
+          "tokenRecords": 69,
+          "inputTokens": 21490555,
+          "cachedInputTokens": 21114466,
+          "outputTokens": 87748
+        }
+      ]
+    },
+    {
+      "promptId": "3920ba:1797254177000:863",
+      "calls": 2,
+      "workerCalls": 0,
+      "pricedCalls": 2,
+      "microfuel": 7861880,
+      "toolCalls": 1,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 2,
+      "inputTokens": 258516,
+      "cachedInputTokens": 253454,
+      "outputTokens": 384,
+      "hours": [
+        {
+          "hourMs": 1797253200000,
+          "calls": 2,
+          "workerCalls": 0,
+          "pricedCalls": 2,
+          "microfuel": 7861880,
+          "tokenRecords": 2,
+          "inputTokens": 258516,
+          "cachedInputTokens": 253454,
+          "outputTokens": 384
+        }
+      ]
+    },
+    {
+      "promptId": "3920ba:1797254457000:867",
+      "calls": 89,
+      "workerCalls": 28,
+      "pricedCalls": 89,
+      "microfuel": 639849420,
+      "toolCalls": 75,
+      "timedTools": 0,
+      "toolMs": 0,
+      "tokenRecords": 89,
+      "inputTokens": 15343929,
+      "cachedInputTokens": 14853711,
+      "outputTokens": 73344,
+      "hours": [
+        {
+          "hourMs": 1797253200000,
+          "calls": 89,
+          "workerCalls": 28,
+          "pricedCalls": 89,
+          "microfuel": 639849420,
+          "tokenRecords": 89,
+          "inputTokens": 15343929,
+          "cachedInputTokens": 14853711,
+          "outputTokens": 73344
         }
       ]
     }

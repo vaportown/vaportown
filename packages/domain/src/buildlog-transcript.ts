@@ -10,7 +10,7 @@ import type {
   BuildlogRepo,
 } from "@vaportown/contracts";
 
-export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 7;
+export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 8;
 
 const VAPOR_REQUEST = /\bvapor(?:\.town|town|-(?:browser|mac|diagrams|music|forum|plugin-claude-reset|trail|spec|ui))?\b|\b(?:cumulus|vlint|buildlog)\b|\brex dispatch\b/i;
 const UNRELATED_REQUEST = /ohputer\.com|dawn website|dawn posthog|ra project from hraness|delete all the blog posts|rough\.day/i;

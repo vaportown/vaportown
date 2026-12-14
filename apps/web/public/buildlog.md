@@ -64,12 +64,12 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | Day 3 (2026-12-06) | 95 | 94 | 879,982 (+855,664 / -24,318) | 29 | 1,790,795,348 | $921.46 | 11/24 |
 | Day 4 (2026-12-07) | 93 | 92 | 246,724 (+206,183 / -40,541) | 58 | 3,360,239,362 | $1617.73 | 24/24 |
 | Day 5 (2026-12-08) | 98 | 98 | 172,957 (+156,727 / -16,230) | 82 | 3,810,968,518 | $1783.97 | 24/24 |
-| Day 6 (2026-12-09) | 161 | 161 | 268,245 (+235,632 / -32,613) | 217 | 5,708,060,818 | $2617.60 | 23/24 |
+| Day 6 (2026-12-09) | 161 | 161 | 268,245 (+235,632 / -32,613) | 230 | 5,876,778,983 | $2659.19 | 23/24 |
 | Day 7 (2026-12-10) | 176 | 175 | 279,739 (+239,916 / -39,823) | 121 | 3,593,825,601 | $1642.17 | 21/24 |
 | Day 8 (2026-12-11) | 176 | 176 | 270,402 (+220,887 / -49,515) | 65 | 3,939,062,282 | $1968.04 | 22/24 |
-| Day 9 (2026-12-12) | 121 | 120 | 167,844 (+130,804 / -37,040) | 132 | 6,885,182,461 | $3499.93 | 20/24 |
-| Day 10 (2026-12-13) | 288 | 288 | 712,618 (+456,256 / -256,362) | 162 | 16,448,805,882 | $8389.61 | 24/24 |
-| Day 11 (2026-12-14) | 82 | 82 | 119,121 (+93,800 / -25,321) | 6 | 3,160,152,151 | $1575.67 | 10/24 |
+| Day 9 (2026-12-12) | 121 | 120 | 167,844 (+130,804 / -37,040) | 134 | 6,885,214,106 | $3500.04 | 20/24 |
+| Day 10 (2026-12-13) | 288 | 288 | 712,618 (+456,256 / -256,362) | 171 | 16,519,059,550 | $8409.46 | 24/24 |
+| Day 11 (2026-12-14) | 82 | 82 | 119,121 (+93,800 / -25,321) | 9 | 3,545,825,558 | $1757.09 | 10/24 |
 
 ## Activity by project and day
 
@@ -210,16 +210,16 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 10:00 | 10 | 10 | 12,995 | 0 | 191,728,216 |
 | 11:00 | 3 | 3 | 1,320 | 0 | 165,846,723 |
 | 12:00 | 4 | 4 | 4,026 | 2 | 140,871,116 |
-| 13:00 | 8 | 8 | 7,284 | 12 | 574,199,682 |
-| 14:00 | 10 | 10 | 15,909 | 17 | 661,916,984 |
-| 15:00 | 12 | 12 | 24,245 | 1 | 381,441,853 |
-| 16:00 | 9 | 9 | 32,301 | 2 | 296,526,202 |
-| 17:00 | 8 | 8 | 18,700 | 8 | 303,811,089 |
-| 18:00 | 9 | 9 | 23,806 | 7 | 288,582,117 |
-| 19:00 | 6 | 6 | 17,672 | 14 | 306,600,470 |
-| 20:00 | 19 | 19 | 18,537 | 16 | 192,749,330 |
-| 21:00 | 10 | 10 | 40,997 | 10 | 297,610,473 |
-| 22:00 | 17 | 17 | 13,142 | 74 | 252,074,296 |
+| 13:00 | 8 | 8 | 7,284 | 13 | 575,707,379 |
+| 14:00 | 10 | 10 | 15,909 | 19 | 691,220,505 |
+| 15:00 | 12 | 12 | 24,245 | 1 | 396,776,687 |
+| 16:00 | 9 | 9 | 32,301 | 3 | 298,228,766 |
+| 17:00 | 8 | 8 | 18,700 | 10 | 324,441,852 |
+| 18:00 | 9 | 9 | 23,806 | 9 | 332,273,344 |
+| 19:00 | 6 | 6 | 17,672 | 15 | 317,561,556 |
+| 20:00 | 19 | 19 | 18,537 | 18 | 209,973,488 |
+| 21:00 | 10 | 10 | 40,997 | 12 | 325,319,912 |
+| 22:00 | 17 | 17 | 13,142 | 74 | 252,727,172 |
 | 23:00 | 4 | 4 | 4,108 | 8 | 137,191,651 |
 
 ### Day 7 (2026-12-10)
@@ -285,9 +285,9 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 04:00 | 6 | 6 | 4,318 | 2 | 391,503,072 |
 | 05:00 | 3 | 3 | 540 | 2 | 338,797,482 |
 | 06:00 | 5 | 5 | 7,562 | 3 | 183,466,877 |
-| 09:00 | 2 | 2 | 580 | 32 | 199,030,526 |
+| 09:00 | 2 | 2 | 580 | 33 | 199,046,222 |
 | 10:00 | 8 | 8 | 7,128 | 11 | 123,185,007 |
-| 13:00 | 2 | 1 | 350 | 11 | 180,289,874 |
+| 13:00 | 2 | 1 | 350 | 12 | 180,305,823 |
 | 14:00 | 14 | 14 | 6,881 | 4 | 348,352,596 |
 | 15:00 | 2 | 2 | 2,589 | 0 | 34,740,944 |
 | 18:00 | 1 | 1 | 2,874 | 8 | 239,420,905 |
@@ -311,17 +311,17 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 07:00 | 14 | 14 | 15,649 | 0 | 721,847,911 |
 | 08:00 | 10 | 10 | 5,068 | 0 | 717,391,488 |
 | 09:00 | 12 | 12 | 267,262 | 13 | 711,712,165 |
-| 10:00 | 15 | 15 | 143,034 | 25 | 696,982,166 |
-| 11:00 | 18 | 18 | 20,148 | 23 | 539,269,590 |
-| 12:00 | 13 | 13 | 27,017 | 12 | 506,988,081 |
-| 13:00 | 17 | 17 | 10,885 | 18 | 647,284,488 |
-| 14:00 | 9 | 9 | 10,382 | 15 | 711,362,867 |
+| 10:00 | 15 | 15 | 143,034 | 28 | 739,629,320 |
+| 11:00 | 18 | 18 | 20,148 | 24 | 552,290,356 |
+| 12:00 | 13 | 13 | 27,017 | 14 | 513,472,336 |
+| 13:00 | 17 | 17 | 10,885 | 18 | 649,476,382 |
+| 14:00 | 9 | 9 | 10,382 | 17 | 715,667,600 |
 | 15:00 | 12 | 12 | 9,015 | 7 | 944,282,311 |
 | 16:00 | 15 | 15 | 13,881 | 12 | 908,279,878 |
 | 17:00 | 27 | 27 | 26,683 | 10 | 807,233,878 |
 | 18:00 | 6 | 6 | 8,008 | 3 | 637,250,928 |
 | 19:00 | 14 | 14 | 6,323 | 0 | 733,693,726 |
-| 20:00 | 13 | 13 | 17,455 | 9 | 635,481,567 |
+| 20:00 | 13 | 13 | 17,455 | 10 | 637,086,433 |
 | 21:00 | 12 | 12 | 4,844 | 7 | 638,010,659 |
 | 22:00 | 11 | 11 | 4,563 | 0 | 459,486,297 |
 | 23:00 | 8 | 8 | 5,324 | 8 | 615,669,713 |
@@ -338,8 +338,8 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 05:00 | 6 | 6 | 2,132 | 0 | 310,181,468 |
 | 06:00 | 3 | 3 | 6,867 | 0 | 305,756,363 |
 | 07:00 | 10 | 10 | 12,469 | 5 | 308,719,282 |
-| 08:00 | 10 | 10 | 46,652 | 1 | 420,978,162 |
-| 09:00 | 5 | 5 | 4,475 | 0 | 0 |
+| 08:00 | 10 | 10 | 46,652 | 2 | 514,395,243 |
+| 09:00 | 5 | 5 | 4,475 | 2 | 292,256,326 |
 
 ## 01. Start with a session that survives a swap
 
@@ -2467,7 +2467,7 @@ Mid-morning on Sunday added a sliding-window loop detector, a 4-way stream timeo
 
 _Window: 2026-12-07T21:32:31-04:00 → 2026-12-13T06:43:17-04:00 · 57 commits across vapor-spec_
 
-Work in vapor-spec defined one canonical word for each Vapor concept, including harness, session, trail, and fuel, alongside numbered product statements and a verification ledger whose retired-synonym counts can only decrease. Post-quantum cryptography, prompt-history, and draft-recovery rules joined the specification with an offline CI check that verifies each repository's pinned commit.
+Work in vapor-spec defined one canonical word for each Vapor concept, including harness, session, trail, and fuel. Numbered product statements paired with a verification ledger whose retired-synonym counts can only decrease. Post-quantum cryptography, prompt-history, and draft-recovery rules joined the specification with an offline CI check for each repository's pinned commit.
 
 ### Key Inflection Points
 
@@ -2662,7 +2662,7 @@ Cumulus introduced a Rust CLI and GitHub Actions setup workflow that bind prose 
 
 _Window: 2026-12-13T11:36:13-04:00 → 2026-12-13T14:55:51-04:00 · 44 commits across vapor, vapor-mac, vaportown, cumulus, vapor-trail, vapor-spec, vapor-ui, vlint, vapor-diagrams, vapor-music, vapor-forum_
 
-Early Sunday afternoon capped session-limit cooldowns at one hour when no quota meter was full, kept queued terminal input with its receiving session, added offline VCR forge fixtures, and ranked Field evidence across admitted revisions for Vapor 0.7.27. Vapor for Mac shipped 0.14.30 and 0.14.31 with semantic readiness badges and Auto approval timings in Health, Vapor Trail priced Antigravity -xhigh and -tiered-high suffixes, Cumulus 0.8.0 traced upstream URLs in one scan, and vaportown published an essay on measured coding subscription usage limits.
+Early Sunday afternoon capped session-limit cooldowns at one hour when no quota meter was full and isolated queued terminal input. Offline VCR forge fixtures and Field evidence ranking across admitted revisions landed for Vapor 0.7.27. Vapor for Mac 0.14.30 and 0.14.31 added semantic readiness badges and Auto approval timings in Health. Vapor Trail priced Antigravity -xhigh and -tiered-high suffixes, Cumulus 0.8.0 scanned upstream URLs, and vapor.town published a subscription limits study.
 
 ### Key Inflection Points
 
@@ -2725,7 +2725,7 @@ Early Sunday afternoon capped session-limit cooldowns at one hour when no quota 
 
 _Window: 2026-12-13T14:57:14-04:00 → 2026-12-13T17:06:58-04:00 · 36 commits across cumulus, vlint, vapor-mac, vapor, vaportown, vapor-diagrams, vapor-forum, vapor-spec, vapor-ui, vapor-browser, vapor-trail, vapor-music_
 
-Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, bound Codex approval choices to their originating thread, and measured approval delays and handoffs in Auto. In vapor-spec, vaportown, and vapor, signed collection apps landed for invite-only Spaces alongside terminal inspection of signed apps and Field revisions. Cumulus 0.9.0 and 0.9.1 shared source line scans across selectors, vlint 0.9.3 captured viewports after assertions settled, Vapor Music added local takes and pitched sample slices, and Vapor for Mac 0.14.32 added a Keep unlocked toggle paired with Keep awake.
+Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, bound Codex approval choices to their originating thread, and measured approval delays and handoffs in Auto. In vapor-spec, vaportown, and vapor, signed collection apps landed for invite-only Spaces alongside terminal inspection of signed apps and Field revisions. Cumulus 0.9.0 and 0.9.1 shared source line scans across selectors, and vlint 0.9.3 captured viewports after assertions settled. Vapor Music added local takes and pitched sample slices, while Vapor for Mac 0.14.32 paired Keep unlocked with Keep awake.
 
 ### Key Inflection Points
 
@@ -2780,7 +2780,7 @@ Late afternoon added GPG pinentry and SSH_ASKPASS handoff plumbing in vapor-os, 
 
 _Window: 2026-12-13T17:15:18-04:00 → 2026-12-13T19:28:41-04:00 · 36 commits across vapor-mac, vlint, vapor-spec, vaportown, vapor-ui, cumulus, vapor-music, vapor-browser, vapor-trail, vapor_
 
-Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source and passage reviews, bounded literal key sharing, and guards against unsafe review redirects across repositories. Native Vapor clients gained private App creation, editing, sharing, and an Android preview alongside terminal wakeups when approvals settle, shipping together in Vapor 0.7.28. Vapor UI 0.1.12 loaded bundled IBM Plex faces by PostScript name, and Vapor for Mac 0.14.33 placed the composer above the session grid and kept Recent prompts above the iPhone keyboard.
+Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source and passage reviews, bounded literal key sharing, and guards against unsafe review redirects across repositories. Native Vapor clients gained private App creation, editing, and sharing with an Android preview. Terminal wakeups on approval settlement joined those features in Vapor 0.7.28. Vapor UI 0.1.12 loaded bundled IBM Plex faces by PostScript name. Vapor for Mac 0.14.33 placed the composer above the session grid and kept Recent prompts above the iPhone keyboard.
 
 ### Key Inflection Points
 
@@ -2835,7 +2835,7 @@ Early evening shipped Cumulus 0.10.0 and 0.10.1 with edit probing across source 
 
 _Window: 2026-12-13T19:37:47-04:00 → 2026-12-13T22:18:12-04:00 · 35 commits across vapor-diagrams, vapor-spec, vapor-ui, vapor-trail, vapor, vaportown, vapor-mac, cumulus_
 
-Sunday night added an interactive session chapter reader in the terminal, stopped reviewing closed approval requests so idle judge workers could retire, exercised local Apps storage and signed file exchange on Windows, and cut faster wrapped approval command checks around Vapor 0.7.29. Vapor for Mac 0.14.34 through 0.14.36 brought native Apps creation and sharing to Mac, iPhone, and iPad, surfaced approval withdrawals and last measured stages in Health, shared one drop target across the Mission grid, and offered the Mac disk image with host version visibility. In vapor-spec, Decision 1313 retired the planned web Forum on vapor.town and specified desktop, Windows, Android, and remote browser platform coverage.
+Sunday night added an interactive session chapter reader in the terminal and stopped reviewing closed approval requests so idle judge workers could retire. Windows runners exercised local Apps storage and signed file exchange around Vapor 0.7.29. Vapor for Mac 0.14.34 through 0.14.36 brought native Apps creation and sharing to Mac, iPhone, and iPad. Health views surfaced approval withdrawals and last measured stages alongside one Mission grid drop target and host version visibility. In vapor-spec, Decision 1313 retired the planned web Forum on vapor.town and specified desktop, Windows, Android, and remote browser platform coverage.
 
 ### Key Inflection Points
 
@@ -2889,15 +2889,15 @@ Sunday night added an interactive session chapter reader in the terminal, stoppe
 
 _Window: 2026-12-13T22:25:52-04:00 → 2026-12-14T01:13:42-04:00 · 35 commits across vapor, vaportown, vapor-music, vapor-mac, vapor-spec, cumulus, vlint_
 
-Across midnight into Monday, vapor kept each running session's release and helper binaries intact across upgrades, discarded failed Codex approval reviews, and shared posts and app designs in native Spaces on Android and in the terminal for Vapor 0.7.31. Vapor for Mac 0.14.37 decoded session summaries off the main thread and shared lists and app designs in native Spaces on Mac and iOS, while vaportown served invitation-only Spaces to signed-in devices. Four specification waves in vapor-spec formalized sealed sync, post-quantum key rings, ViewDescription, two-tier plugins, mission kernel cutover, and routing rollups, paired with Cumulus 0.11.0 and 0.11.1 JSON pointer probes, spec term ratchets, and deterministic NFA step bounds.
+Across midnight into Monday, vapor preserved each running session's release and helper binaries across upgrades and discarded failed Codex approval reviews. Native Spaces shared posts and app designs on Android and in the terminal for Vapor 0.7.31. Vapor for Mac 0.14.37 decoded session summaries off the main thread and shared lists and app designs on Mac and iOS, while vapor.town served invitation-only Spaces. Four specification waves in vapor-spec formalized sealed sync, post-quantum key rings, ViewDescription, two-tier plugins, mission kernel cutover, and routing rollups. Cumulus 0.11.0 and 0.11.1 added JSON pointer probes, spec term ratchets, and deterministic NFA step bounds.
 
 ### Key Inflection Points
 
 - **Preserve active release helpers across updates** ([vapor#436](https://github.com/vaportown/vapor/pull/436)): Retains the release and helper binaries used by a running session during host upgrades.
 - **Waves 1 through 4 in vapor-spec** ([vapor-spec#70](https://github.com/vaportown/vapor-spec/pull/70)): Specifies sealed sync, ViewDescription, mission kernel cutover, and evidence rollup commands.
-- **Native Spaces across Android, terminal, Mac, and iOS** ([vapor#438](https://github.com/vaportown/vapor/pull/438)): Shares lists, posts, and app designs in native Spaces across mobile, desktop, and terminal clients.
+- **Native Spaces on Android and in the terminal** ([vapor#438](https://github.com/vaportown/vapor/pull/438)): Shares posts and app designs in native Spaces across Android and terminal clients.
 - **Deterministic NFA bounds and term ratchet in Cumulus 0.11.1** ([cumulus#55](https://github.com/vaportown/cumulus/pull/55)): Adds spec term ratchets, evidence linking, JSON pointer probes, and deterministic NFA step bounds.
-- **Vapor 0.7.31 and Mac 0.14.37 releases** ([vapor#442](https://github.com/vaportown/vapor/pull/442)): Ships Codex failed-turn review cleanup in Vapor 0.7.31 alongside background summary decoding in Mac 0.14.37.
+- **Vapor 0.7.31 release** ([vapor#442](https://github.com/vaportown/vapor/pull/442)): Packages active-helper retention, Codex failed-turn review cleanup, and native Spaces sharing in Vapor 0.7.31.
 
 ### Commits
 
@@ -2943,12 +2943,12 @@ Across midnight into Monday, vapor kept each running session's release and helpe
 
 _Window: 2026-12-14T01:27:39-04:00 → 2026-12-14T05:35:20-04:00 · 32 commits across vapor, vaportown, cumulus, vapor-forum, vapor-trail, vapor-spec, vapor-browser, vapor-music, vapor-mac, vapor-ui, vlint, vapor-diagrams_
 
-Early Monday morning enforced session file isolation, confirmed prompt delivery to the reviewer before accepting an approval verdict, required complete reviewer replies, kept measured usage when a turn summary failed, and surfaced requested Mission effort in Vapor 0.7.32. Cumulus 0.12.0 through 0.14.0 required current reviews during passage export, compared versioned test and platform evidence in Rust, and added coverage --since to flag passages that lost their last claim. Across vapor-forum, vapor-trail, vapor-browser, vapor-music, vapor-mac, vapor-ui, vapor-diagrams, and vlint 0.9.4, Cumulus verified pinned spec proposals, passkey rules, and scroll limits.
+Early Monday morning enforced session file isolation, confirmed prompt delivery to the approval reviewer, and required complete reviewer replies. Measured usage survived failed turn summaries while Vapor 0.7.32 surfaced requested Mission effort. Cumulus 0.12.0 through 0.14.0 required current reviews during passage export, compared versioned platform evidence in Rust, and added coverage --since for lost claims. Across vapor-forum, vapor-trail, vapor-browser, vapor-music, vapor-mac, vapor-ui, vapor-diagrams, and vlint 0.9.4, Cumulus verified pinned spec proposals, passkey rules, and scroll limits.
 
 ### Key Inflection Points
 
 - **Session file isolation and approval guards** ([vapor#440](https://github.com/vaportown/vapor/pull/440)): Enforces session file isolation, approval guards, and routing defaults in vapor.
-- **Reviewer delivery confirmation and usage retention** ([vapor#445](https://github.com/vaportown/vapor/pull/445)): Confirms delivery to the approval reviewer and retains measured usage even when summary generation fails.
+- **Retain measured usage when summaries fail** ([vapor#445](https://github.com/vaportown/vapor/pull/445)): Keeps measured session usage intact even when turn summary generation fails.
 - **Lost-claim coverage detection in Cumulus 0.14.0** ([cumulus#62](https://github.com/vaportown/cumulus/pull/62)): Finds passages that lost their last claim with coverage --since across pull requests.
 - **Scroll-limit reporting in vlint 0.9.4** ([vlint#61](https://github.com/vaportown/vlint/pull/61)): Reports scroll limits in position findings and ships vlint 0.9.4.
 - **Vapor 0.7.32 release** ([vapor#446](https://github.com/vaportown/vapor/pull/446)): Packages complete-reply approval checks, Mission effort display, and reviewed Field exports.
@@ -3054,12 +3054,12 @@ Monday morning preserved approval timing across synchronized redraws for Vapor 0
 
 ## From a prompt to a merge
 
-- **Prompt to merged PR, median**: 40.36 min (middle 50% 13.95 min–212.05 min, 90th percentile 796.38 min)
-- **Attribution coverage**: 618/1514 verified merged PRs linked to one human turn · 20 ambiguous · 876 unlinked
-- **Lines changed per linked prompt, median**: 1,696 across 240 linked prompts · additions plus deletions, summed once per prompt
-- **Prompt length**: 64.3 words on average · 24 median · 1101 human prompts across 182 scoped parent sessions
-- **Observed session span, average**: 393.39 min · includes idle gaps and CI waits
-- **Observed turn span, median**: 5.33 min across 1075 observed turns
+- **Prompt to merged PR, median**: 39.86 min (middle 50% 14.3 min–210.99 min, 90th percentile 821.03 min)
+- **Attribution coverage**: 632/1514 verified merged PRs linked to one human turn · 20 ambiguous · 862 unlinked
+- **Lines changed per linked prompt, median**: 1,681 across 245 linked prompts · additions plus deletions, summed once per prompt
+- **Prompt length**: 63.4 words on average · 24 median · 1128 human prompts across 189 scoped parent sessions
+- **Observed session span, average**: 383.92 min · includes idle gaps and CI waits
+- **Observed turn span, median**: 5.45 min across 1102 observed turns
 
 To measure delivery time, we match the indexed commit to GitHub’s merge record. The agent must report the pull request in the same turn. We leave out ambiguous matches and references to earlier work. Elapsed time includes waits. We interpolate between adjacent observations for percentiles.
 
@@ -3067,22 +3067,22 @@ To measure delivery time, we match the indexed commit to GitHub’s merge record
 
 | Recorded interval | Sample | Median | 90th percentile |
 | :--- | ---: | ---: | ---: |
-| Request → PR opened | 527 PRs | 33.9 min | 878.76 min |
-| PR opened → merged | 527 PRs | 7.38 min | 43.53 min |
-| Merge → first assistant report | 527 PRs | 1.45 min | 15.28 min |
-| Request → first assistant report | 527 PRs | 63.44 min | 888.41 min |
-| Last linked report → next captured request | 193 turns | 8.3 min | 189.5 min |
-| Request → next captured request after feedback | 193 turns | 44.46 min | 351.99 min |
+| Request → PR opened | 540 PRs | 32.69 min | 881.26 min |
+| PR opened → merged | 540 PRs | 8.05 min | 43.26 min |
+| Merge → first assistant report | 540 PRs | 1.46 min | 16.73 min |
+| Request → first assistant report | 540 PRs | 60.1 min | 901.38 min |
+| Last linked report → next captured request | 197 turns | 8.5 min | 188.39 min |
+| Request → next captured request after feedback | 197 turns | 45.01 min | 347.2 min |
 
-Across 527 PRs opened during their linked turns, the longest interval was before opening for 407, open to merge for 73, and merge to report for 47. The remaining counts are 0 tied, 91 already open and 0 incomplete.
+Across 540 PRs opened during their linked turns, the longest interval was before opening for 413, open to merge for 76, and merge to report for 51. The remaining counts are 0 tied, 92 already open and 0 incomplete.
 
-Of 240 linked turns, 193 had a subsequent captured request in the same conversation after all linked PRs were reported. 47 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
+Of 245 linked turns, 197 had a subsequent captured request in the same conversation after all linked PRs were reported. 48 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
 
 ### Captured sources
 
 | Source | Human prompts | Sessions | Capture state |
 | :--- | ---: | ---: | :--- |
-| Antigravity | 490 | 71 | Captured |
+| Antigravity | 517 | 78 | Captured |
 | Codex | 324 | 55 | Captured |
 | Claude | 287 | 56 | Captured |
 
@@ -3092,8 +3092,8 @@ Empty sources have no estimated delivery or change-size measurements. Source pop
 
 | Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Antigravity | 3,084,285,148 | 2,968,934,544 | 11,423,848 | 484 | 69 |
-| Codex | 15,549,967,784 | 15,440,157,817 | 28,365,299 | 309 | 46 |
+| Antigravity | 3,365,841,437 | 3,245,319,857 | 12,447,618 | 511 | 76 |
+| Codex | 15,727,927,587 | 15,616,779,295 | 28,640,378 | 309 | 46 |
 | Claude | 2,210,973,224 | 2,179,298,557 | 8,903,120 | 269 | 54 |
 
 Parent counts follow measured human turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.
@@ -3102,21 +3102,21 @@ Parent counts follow measured human turns. Identified Codex responses can arrive
 
 | Source | Input (including cache) | Cached input subset | Reported output | Measured / discovered workers |
 | :--- | ---: | ---: | ---: | ---: |
-| Antigravity | 966,903,277 | 915,889,334 | 9,779,338 | 308 / 309 |
-| Codex | 19,820,823,661 | 19,616,464,812 | 40,097,722 | 412 / 412 |
+| Antigravity | 1,037,838,362 | 984,692,733 | 10,149,474 | 313 / 314 |
+| Codex | 19,959,220,550 | 19,752,793,818 | 40,354,856 | 412 / 412 |
 | Claude | 7,496,572,996 | 7,232,975,036 | 37,962,629 | 483 / 483 |
 
 Worker usage follows Antigravity launch receipts, Codex response IDs, and Claude sidechain transcripts rooted in a measured parent turn. A worker can finish after its parent replies. The cutoff is the last observation in the capture. Independent projects, approval reviewers and system compaction fall outside the measurement.
 
 ### Fuel for captured work
 
-Trail matched 1101 of 1101 reviewed turns. The matched receipts contain 327878 model usage records and 311592 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
+Trail matched 1128 of 1128 reviewed turns. The matched receipts contain 331163 model usage records and 314719 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
 
 One fuel equals one cent of standard API token usage.
 
 | Work | Matched turns | Priced / observed records | Reference fuel | Timed tool calls |
 | :--- | ---: | ---: | ---: | ---: |
-| All captured work | 1101 | 311592 / 327878 | 2,575,563.53 | 107305 / 127332 |
+| All captured work | 1128 | 314719 / 331163 | 2,599,860.37 | 108349 / 130056 |
 | Wave 01 · Start with a session that survives a swap | 2 | 127 / 127 | 695.59 | 0 / 55 |
 | Wave 02 · Give the browser its own home | 9 | 418 / 418 | 2,445.01 | 0 / 353 |
 | Wave 03 · Make the native tools installable | 13 | 547 / 547 | 3,350.35 | 0 / 368 |
@@ -3144,8 +3144,8 @@ One fuel equals one cent of standard API token usage.
 | Wave 28 · Build pure speech cores, TUI dictation, and shared sync merge | 2 | 1382 / 1382 | 14,649.68 | 76 / 76 |
 | Wave 29 · Carry Claude sessions across logins and isolate host platform code | 4 | 6494 / 6494 | 55,169.05 | 377 / 377 |
 | Wave 30 · Verify passkeys, model the mission kernel, and sign updates | 3 | 3641 / 3641 | 33,508.75 | 281 / 326 |
-| Wave 31 · Launch the design vocabulary, QuickJS step engine, and XTE headers | 7 | 273 / 273 | 1,840.67 | 79 / 327 |
-| Wave 32 · Roll out post-quantum agility and extract the seascape engine | 4 | 256 / 256 | 1,669.27 | 70 / 360 |
+| Wave 31 · Launch the design vocabulary, QuickJS step engine, and XTE headers | 10 | 463 / 463 | 2,980.92 | 79 / 633 |
+| Wave 32 · Roll out post-quantum agility and extract the seascape engine | 5 | 315 / 315 | 2,009.75 | 70 / 436 |
 | Wave 33 · Formalize sync models, kernel catalogues, and stable session avatars | 4 | 2044 / 2109 | 16,866.61 | 1710 / 1735 |
 | Wave 35 · Qualify Windows and Android hosts and confirm destructive actions | 2 | 435 / 575 | 3,888.6 | 348 / 434 |
 | Wave 36 · Publish runnable work systems and comparable Mission Fuel | 2 | 282 / 401 | 1,242.1 | 262 / 262 |
@@ -3162,14 +3162,14 @@ One fuel equals one cent of standard API token usage.
 | Wave 48 · Add automatic chapter titles, host-fenced Forum claims, and Vapor 0.7.25 | 1 | 502 / 576 | 4,425.02 | 485 / 485 |
 | Wave 51 · Add loop detection, in-app Mac sign-in, and ship Mac 0.14.29 | 5 | 1658 / 1732 | 14,224.56 | 409 / 469 |
 | Wave 52 · Pin the Vapor glossary, required statements, and verification ledgers | 1 | 259 / 259 | 1,848.2 | 146 / 146 |
-| Wave 53 · Extract shared web primitives and replay visual journeys with vlint | 3 | 1268 / 1348 | 9,295.51 | 365 / 485 |
+| Wave 53 · Extract shared web primitives and replay visual journeys with vlint | 4 | 1306 / 1386 | 9,618.53 | 365 / 528 |
 | Wave 55 · Cap session-limit cooldowns, rank Field evidence, and ship Vapor 0.7.27 | 4 | 340 / 387 | 2,689.69 | 241 / 284 |
 | Wave 56 · Add pinentry handoffs, signed Spaces apps, and Mac 0.14.32 | 3 | 1490 / 1614 | 12,053.39 | 916 / 930 |
 | Wave 57 · Probe proposed edits with Cumulus 0.10 and ship native private Apps in Vapor 0.7.28 | 2 | 202 / 231 | 1,905.74 | 177 / 183 |
 | Wave 58 · Read session chapters in the terminal, share native Apps on iOS, and ship Vapor 0.7.29 | 3 | 579 / 672 | 4,944.59 | 468 / 566 |
 | Wave 59 · Specify Waves 1 through 4, share native Spaces, and ship Vapor 0.7.31 | 2 | 1567 / 1727 | 11,473.46 | 790 / 790 |
-| Wave 61 · Quarantine corrupt rate updates, tighten approval menus to 2 ms, and release Trail 0.6.9 | 2 | 854 / 854 | 7,077.12 | 0 / 368 |
-| Other captured work | 895 | 250050 / 264258 | 2,042,597.73 | 91621 / 101909 |
+| Wave 61 · Quarantine corrupt rate updates, tighten approval menus to 2 ms, and release Trail 0.6.9 | 2 | 1046 / 1046 | 8,622.47 | 0 / 493 |
+| Other captured work | 917 | 252698 / 267064 | 2,063,545.48 | 92665 / 104083 |
 
 Each turn enters one wave when its verified deliveries belong to that wave. Other measured turns appear in Other captured work. Tool time sums paired parent tool calls and can overlap. Unpriced usage remains outside the fuel sum.
 

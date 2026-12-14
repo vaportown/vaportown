@@ -507,7 +507,7 @@ function cmdSyncPrompts(args) {
     return workspaceCache.get(cwd);
   };
   const agySummaries = new Map();
-  const agySummariesPath = !brain ? resolve(brainDir, "../conversation_summaries.db") : "";
+  const agySummariesPath = (brain || !explicit) ? resolve(brainDir, "../conversation_summaries.db") : "";
   if (agySummariesPath && existsSync(agySummariesPath)) {
     const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
     let db;
@@ -545,12 +545,16 @@ function cmdSyncPrompts(args) {
     if (!recoveryOnly && source.provider === "antigravity") {
       const agySummary = agySummaries.get(source.nativeId);
       const agyManual = admissions[source.key];
-      const agyWorkspace = !agySummary?.hasParent && Boolean(agySummary?.workspacePaths.some(inWorkspace));
-      if (!agySummary?.hasParent && (admitted.has(source.key) || Boolean(agyManual) ||
-          (agyWorkspace && !hasUnrelatedBuildlogFirstRequest(raw)) || hasVaporBuildlogFirstRequest(raw))) {
+      const agyWorkspace = !agySummary?.hasParent &&
+        Boolean(agySummary?.workspacePaths.some(inWorkspace)) &&
+        Boolean(agySummary?.workspacePaths.every(p => /[\\/]\.local[\\/]state[\\/]vapor[\\/]primer(?:[\\/]|$)/.test(p) || inWorkspace(p)));
+      const agyInitialScope = Boolean(agyManual) || (agyWorkspace && !hasUnrelatedBuildlogFirstRequest(raw));
+      if (!agySummary?.hasParent && (admitted.has(source.key) || agyInitialScope || hasVaporBuildlogFirstRequest(raw))) {
         const through = Math.min(effectiveMaxMs, agyManual ? agyManual.throughTimestampMs : Number.POSITIVE_INFINITY);
-        events = parseBuildlogTranscript(raw, source.key, repos, commitCache.commits, minimumTimestampMs,
-          Number.isFinite(through) ? { through } : {});
+        events = parseBuildlogTranscript(raw, source.key, repos, commitCache.commits, minimumTimestampMs, {
+          ...(agyInitialScope ? { initialScope: true } : {}),
+          ...(Number.isFinite(through) ? { through } : {}),
+        });
       }
     } else if (!recoveryOnly) {
       const info = inspectBuildlogProviderTranscript(raw, source.provider);
