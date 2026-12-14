@@ -160,8 +160,8 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
-      "after": "VAPOR_PINNED_RELEASE=\"v0.7.29\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.34\"",
+      "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
         "mac.install"
       ]
@@ -424,8 +424,8 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.33\";",
-      "after": "export const CLI_VERSION = \"0.7.29\";",
+      "before": "export const CLI_VERSION = \"0.7.34\";",
+      "after": "export const CLI_VERSION = \"0.7.33\";",
       "expect": [
         "cli.approvals",
         "cli.claude-reset",
@@ -473,8 +473,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.38\";",
-      "after": "export const MAC_VERSION = \"0.14.37\";",
+      "before": "export const MAC_VERSION = \"0.14.39\";",
+      "after": "export const MAC_VERSION = \"0.14.38\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -491,8 +491,8 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.33\";",
-      "after": "export const MAC_CLI_VERSION = \"0.7.29\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.34\";",
+      "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
         "mac.install"
       ]
@@ -4058,8 +4058,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4185-L4206",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4234-L4255",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
       "expect": [
         "cli.handoff"
       ]
@@ -8936,8 +8936,8 @@
     "health.citation": {
       "path": "apps/web/src/data/docs.ts",
       "kind": "document",
-      "before": "report.rs#L519-L526",
-      "after": "report.rs#L471-L478",
+      "before": "report.rs#L524-L531",
+      "after": "report.rs#L519-L526",
       "expect": [
         "cli.switch-report"
       ]
@@ -14680,8 +14680,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.38\"",
-      "after": "public static let current = \"0.14.37\"",
+      "before": "public static let current = \"0.14.39\"",
+      "after": "public static let current = \"0.14.38\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14696,8 +14696,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"81\"",
-      "after": "static let buildNumber = \"80\"",
+      "before": "static let buildNumber = \"82\"",
+      "after": "static let buildNumber = \"81\"",
       "expect": [],
       "expectBroken": []
     },
@@ -24795,7 +24795,7 @@
     "guide.spec.source-link": {
       "kind": "document",
       "path": "apps/web/src/data/vapor-spec.ts",
-      "before": "dd70bb046b487e2213669440584db61afd77d98b",
+      "before": "bafa013e05683ad812b35284ed5b83798872590c",
       "after": "main",
       "expect": [
         "tools.spec.title"
@@ -25266,8 +25266,8 @@
     },
     "notice.vapor-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "2e781f6a5cba6084c4233fd5540086729d42c79e",
-      "after": "a4945c8ae5726690ea6cfe529e31756d94e76bbf",
+      "before": "8a466c6bba515fb72b6fc4f43159941862a536d2",
+      "after": "2e781f6a5cba6084c4233fd5540086729d42c79e",
       "expect": [
         "cli.platforms"
       ],
@@ -25285,8 +25285,8 @@
     "ios.privacy-release": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "On Vapor 0.7.32 and 0.7.33, the host grants access",
-      "after": "On Vapor 0.7.31, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.34, the host grants access",
+      "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "cli.files",
         "ios.file-access"
@@ -25295,8 +25295,8 @@
     "ios.host-release": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "On Vapor 0.7.32 and 0.7.33, the host grants access",
-      "after": "On Vapor 0.7.31, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.34, the host grants access",
+      "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "ios.file-access"
       ]
@@ -25986,7 +25986,7 @@
     },
     "workflow.batch.repeat": {
       "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
-      "before": " || item in state.results",
+      "before": " || Object.hasOwn(state.results, item)",
       "after": "",
       "expect": [
         "workflow.batch"
@@ -26002,10 +26002,19 @@
       ],
       "repository": "vapor"
     },
+    "workflow.batch.every-key": {
+      "path": "crates/vapor-program/tests/engine/tasks.rs",
+      "before": "z=1, constructor=2, a=3",
+      "after": "z=1, a=3",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
     "workflow.batch.comment": {
       "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
-      "before": "// T8: fan out",
-      "after": "// T8 sample: fan out",
+      "before": "// For each key, keep the first result in this round.",
+      "after": "// Keep each key’s first result.",
       "expect": [],
       "repository": "vapor"
     },
@@ -26086,8 +26095,8 @@
     "workflow.batch.limit": {
       "kind": "document",
       "path": "apps/web/src/data/systems.ts",
-      "before": "can count as complete",
-      "after": "always works",
+      "before": "waits for every key, including `constructor`",
+      "after": "can finish before `constructor` arrives",
       "expect": [
         "workflow.batch"
       ]
@@ -26478,8 +26487,8 @@
     },
     "workflow.scheduler.anchor": {
       "path": "apps/web/src/data/systems.ts",
-      "before": "#L404)",
-      "after": "#L399)",
+      "before": "#L450)",
+      "after": "#L404)",
       "expect": [
         "workflow.scheduler"
       ]

@@ -71,11 +71,11 @@ function evidence(item: Workflow): string {
   if (item.slug === "editorial-missions") return editorialGuide;
   const review = item.slug === "review-a-change";
   const fixture = review
-    ? `[Read the scheduler replay](${program}#L404)`
+    ? `[Read the scheduler replay](${program}#L450)`
     : `[Read the batch replay](${program}#L232)`;
   return `## Prerequisites and evidence\n\nUse the pinned Vapor program engine and its checked-in inputs. ${review
     ? "The scheduler replay starts two checks after the build. One fails. The other succeeds. The scheduler skips the summary because it requires both checks to succeed."
-    : "The batch replay requests sessions without starting them. In the second round, y returns 3 before x returns 4. The report reads `x=4, y=3`. A second result for the same key or a late result from the previous round leaves the report unchanged. Use distinct keys such as x, y, and z. In this revision, a key like `constructor` can count as complete before its result arrives. A live workflow needs a batch limit and a policy for missing results."}\n\n${fixture} · [Inspect the pinned definition](${source(item)}).`;
+    : "The batch replay requests sessions without starting them. In the second round, y returns 3 before x returns 4. The report reads `x=4, y=3`. A second result for the same key or a late result from the previous round leaves the report unchanged. Use distinct keys such as x, y, and z. The replay waits for every key, including `constructor`. A live workflow needs a batch limit and a policy for missing results."}\n\n${fixture} · [Inspect the pinned definition](${source(item)}).`;
 }
 function selection(path: SystemPath) {
   const item = WORKFLOWS.find(item => workflowPath(item) === path);

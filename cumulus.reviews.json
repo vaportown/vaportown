@@ -68,8 +68,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the three client fixtures preserved explicit permissions. Review mode sent no key. Disabling launch approvals selected off. A complete unchanged menu survived synchronized redraws, earned one answer, and confirmed once on the next stable screen. A visible clear before the redraw restarted the wait. Queued output, an interrupted policy, or a changed menu prevented a stale answer.",
-    "fingerprint": "dc43154ba32cf8a7904506738dd150a78744994cae0732fbbd0eca866b194d27"
+    "evidence": "In 0.7.34, approvals.rs lines 78 to 184 request native automatic review when the caller leaves permissions to Vapor. Direct launch fixtures preserved explicit options for all three clients. Review mode recommends a decision without pressing a key. Startup folder approval is separate. In command.rs, --no-auto-approve also turns recommendations off. Integration tests covered changed menus, redraws, queued output, and toggling approvals during review.",
+    "fingerprint": "468836f12d0069e4e93424b1516fb558c89e245dccf999f77c319d67cccb8cb7"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -92,8 +92,8 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the background check requires at least 98% weekly use and more than 24 hours left. Six tests covered the separate menu request, paid controls, journaling before the click, and sign-in renewal. Checking usage left the reset unclaimed.",
-    "fingerprint": "381ee59bca840c323509682dce4d93065a073ce03fd30874d92d2b655e95f978"
+    "evidence": "In 0.7.34, at least 98% weekly use with more than 24 hours left permits a background offer check. Both Mac reset actions can request redemption on the named host. A runnable plugin takes precedence. The built-in path verifies enrollment, sign-in, and the free offer, journals before clicking, and requests fresh usage. Submission does not prove restored capacity. Sign-in renewal has a separate setting.",
+    "fingerprint": "a0706e4bf167e271e713390e1ca9bb83f5608b2b2519fb13393a1df85043e114"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.33 CLI listed tui, claude, codex, agy, and doctor with the guide’s launch options. The parser tests at 2e781f6 exercised the provider and terminal commands. The doctor report serialized to JSON. Checked the new led-apps-spaces vapor tui entry in vision/manifesto.json against v0.7.33.",
-    "fingerprint": "a166b1b862c5e6806bb699405210b99d43aa94d63ec7aedb42fddd78e37e4b04"
+    "evidence": "The signed 0.7.34 CLI reported its version and advertised claude, codex, agy, tui, and doctor. The release parser accepts doctor --json. The setup block selects Mac 0.14.39 and the standalone command selects CLI 0.7.34.",
+    "fingerprint": "e4eebb7286e0d876c7339db7f813f62e724b288b1bc37180334d53971935cbbb"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -140,14 +140,14 @@
   "cli.files": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.33 CLI and daemon returned the same ID for two imports of the same file. Pinning blocked rm with HTTP 409. After unpinning, rm moved the file to trash. The host owner could read it. Restore, a restart, and two exports to separate folders preserved the bytes and the first index identified the file.",
-    "fingerprint": "51f129f1ca0bbd79c430b8b0a5f12199598a20a308272b1baefc71e0f6c136cc"
+    "evidence": "file_cli.rs in 0.7.34 lists local files with ls. The rm arm requires an ID and moves that file to the trash. The privacy notice separates this shell command from a session reading its own granted attachment.",
+    "fingerprint": "94fcc15b4226f934c1d58850a6b09b95091f4c0d533f24d69cab91da300405db"
   },
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the Forgejo, GitLab, and Azure adapter fixtures passed. The signed CLI listed recall for GitHub, GitLab, and Azure DevOps. SourceHut and Tangled offer watching. Compared the expected head and merge behavior with the guide.",
-    "fingerprint": "cc2c9eece7de0372135fcadab41f5dd3ad5d14b26c86769abddac9e59ff8bde5"
+    "evidence": "The 0.7.34 land output lists recall for GitHub, GitLab, and Azure DevOps. SourceHut and Tangled support watching. The GitLab, Forgejo, Azure DevOps, and queued merge recall fixtures passed. The guide distinguishes the rights to read and merge.",
+    "fingerprint": "54cb8f0eb7c53a60d96511fb3b5c1b8ec03df29e50c5f847c4a8798ca092a0a9"
   },
   "cli.forges": {
     "assessment": "supported",
@@ -158,14 +158,14 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At ea950ed0, Mac checks the selected Forum connection before posting a reply or an answer. iPhone binds both to the selected host and project. The answer form offers Keep as project decision. In CLI 0.7.33, key 3 opens the read-only panel. Claim tests refused a replica write and ended overlap warnings at expiry.",
-    "fingerprint": "c6998d4823b60737486a08d419e0ea83369fb4cc25966c449c78170fde4ade0c"
+    "evidence": "The 0.7.34 Terminal view reads Forum on key 3. The Mac and iPhone clients use a selected host for answers. In host tests a replica could not allocate a timed claim, a retry recovered the receipt, and overlapping paths stopped warning at expiry.",
+    "fingerprint": "9a9136527315c2ca57c7976f40af01a922daf886f4877a35c565a044c3035a3f"
   },
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the same 22 lines for selecting the active conversation moved to swap.rs 4193 through 4214. The Codex tests excluded unrelated folders, side chats, and subagents. A non-Codex destination received no rollout copy. The prior handoff limits and provider code are unchanged.",
-    "fingerprint": "2e6bd82346bb0642bf6f773cf206428a72350559571984938a53844e6b69711b"
+    "evidence": "In 0.7.34, swap.rs lines 4234 to 4255 pass up to 80 screen lines and the active Codex log. The private JSON can hold 20 messages and local paths. Codex skips records over 2 MiB when extracting messages but can copy them to another Codex session. Managed profiles omit the source watermark. Claude can stage a transcript across providers. Integration fixtures excluded side chats and subagents.",
+    "fingerprint": "ad867c6d6f3fed7f898b5fe5dc525dda8a5204db1643a82329133c77de570a9c"
   },
   "cli.harness": {
     "assessment": "supported",
@@ -188,8 +188,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 seven tests distinguished watching, merge permission, and recall. The parser took the project and number from a URL. An omitted target uses the current branch. A new head discarded prior checks. Fallback required two matching complete sets.",
-    "fingerprint": "b038ba301cfac4526b44f83246a4bd87b05ec7541f1bf26145b4a071577f9578"
+    "evidence": "Signed 0.7.34 listed --no-merge and returned the same ten forges for land and prs. The parser accepts a URL, number, or current branch. --merge can authorize a watch and --method sets the strategy. A new head resets checks. Without required names, two complete sets must match. The local watch key omits the forge domain. A failed GitLab job marked allow_failure counts as passing.",
+    "fingerprint": "bc6080bb04c42bc02c24bf635e9a8d492dd846d7010be9ce3aeeec349146d7a8"
   },
   "cli.license": {
     "assessment": "supported",
@@ -206,14 +206,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the preview requests the selected effort. A 500 microfuel settlement exceeded the 200 estimate and 400 balance. A Forum answer made the Mission due. The next pass needed a grant of 300. The tutorial dates its host replay to 0.7.12. The shared HTML reader preserved the installer text and command order in the Mission guide and the combined reference.",
-    "fingerprint": "73f40b488d282cada81f2f9797de9e80d45b4c06bc388179f662578d293c5ea2"
+    "evidence": "In 0.7.34, mission setup opens a conversation and mission create saves the accepted brief. Spare quota requires --spare-reserve and --within-reset. Spending 500 fuel from 400 leaves a deficit of 100. A Forum answer makes the Mission due. Reaching the next 200 takes 36 hours at 200 per day or a grant of 300. The installer URL and VAPOR_VERSION specify v0.7.34. The tutorial dates its replay to 0.7.12.",
+    "fingerprint": "a5d91bfe38ee6b59174b9c1b028b9f35a5a163368027d080b0eeec85fc4e1124"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.33 at 2e781f6 publishes the four targets in release-build.yml. They match the signed archives and checksums for Apple silicon, Linux ARM64 musl, and Linux x86-64 GNU and musl. Both installer suites passed, including older glibc, missing SQLite, explicit targets, and recovery after a bad replacement. Changing a target reopened this claim. Changing the runner label left it alone. The Mac download links to 0.14.38.",
-    "fingerprint": "bf0c12811a11660ff751cc069d8030037f14ca17d89c54b6d55c2b4eef7b94f5"
+    "evidence": "All four 0.7.34 archives matched the release manifest. The CLI targets are Apple silicon, Linux ARM64, and Linux x86-64 with GNU or musl. test-install-target.py and test-install-release-choice.py passed at the tag, including old glibc, absent SQLite, explicit target, and damaged checksums.",
+    "fingerprint": "8c48f619bd43bcf8d9e9414c2fb60bd9ab05dd6b8f23cede2d4f3b42847ceb8d"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -224,14 +224,14 @@
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the parser accepted the scaffold commands. The host test counted time waiting for a slot against the ten seconds to name a session. A manifest edit refreshed the plugin. Event output supplied no routing decision.",
-    "fingerprint": "ab80671e4dff4cef0c7a493c215c449e50b52260d354bb84ff51a4faf832841f"
+    "evidence": "The signed 0.7.34 fixture created, reloaded, listed, and tested the sample hook. It received a snapshot. Direct tests supplied limit_hit and handoff_committed without a switch. Native hooks inherit user permissions unless sandboxed. The host ignores event output and applies the shorter deadline to an action. The ejected namer fixture passed in integration. A verified chapter title takes precedence over a suggested topic.",
+    "fingerprint": "50ac22633c9f386916af0d75695f9dd493bfffb4a11e2e95e379d76b2af2bb8c"
   },
   "cli.probe": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Four tests at 2e781f6 covered missing capacity, native readings and JSON fallback, and a cached offer for the wrong payer. A probe with no result and unchanged readiness can leave the ledger alone. The local Claude fallback requires a newer reading by the observation time.",
-    "fingerprint": "877c22cbbdcf8bc2cd7a1f2fc3ce372cbc6b99bb7601a96c0eacf6b6e73fc51c"
+    "evidence": "In 0.7.34, probe.rs can return no update when a reading fails and readiness stays unchanged. A local Claude cache can replace a reading only with a newer one observed by probe time. Sign-out, changed enrollment, and missing managed Codex usage have separate handling. Integration tests covered invalid capacity data and reset offers for the wrong payer.",
+    "fingerprint": "176e77a80e2656a77165abe9649498c43555a12bcd5e1e63f9dae088978f6c0f"
   },
   "cli.protocol-fixtures": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.receipt": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.33 parser required the original host, prompt, and request ID. A provider receipt retained its pin after rotation. In the local HTTP test, checking a missing receipt opened no pane. A changed request returned 422. After a lost reply, a late attach returned the original session without another launch.",
-    "fingerprint": "33235747f3fe60f5b8c27c363490794aaea68771b0e713f496deb87ce7f79d4c"
+    "evidence": "The signed 0.7.34 examples used an isolated home and a test Rex. The receipt lookup matched the original Codex request after launch and reported the failed wrapper. Reusing a request ID requires the same prompt, directory, and initial provider. A missing receipt leaves the outcome unknown.",
+    "fingerprint": "de334ce1f88dd42c4fc3273e82eb9eaaa548c4f081675f2c6978275f9fd96deb"
   },
   "cli.rollback": {
     "assessment": "supported",
@@ -260,8 +260,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 lease tests exercised Frontier limits and provider fallback. A timeout preserved queued prompts. Progress during replacement startup kept the original session. The randomized rotation scenarios passed.",
-    "fingerprint": "182146bdc1191e4833a161a37304ceb400d3665df34c853434d44c4fe963bfba"
+    "evidence": "The 0.7.34 wrapper recognizes Claude Code and Codex limits, including a recent unresolved limit in the idle Codex session’s own log. It tries a banked Codex reset first when available. Routing can restrict fallback. The wrapper checks replacement readiness, input, and original progress before switching. Integration tests covered changed drafts, late original work, and queued prompts during a timeout.",
+    "fingerprint": "ebee1dc36684b59617c1160630e28d3619289b3d183b9d783afa6b3c2e1cf530"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -278,8 +278,8 @@
   "cli.selection": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The ranking and lease tests at 2e781f6 exercised the 90% five-hour threshold and 80% weekly Frontier cutoff. With 30 fuel and a margin of 15, reserving 25 selects Standard on B. Reserving 10 allows Frontier on A. The article labels its example 0.7.27.",
-    "fingerprint": "2b70df8921309a6d7f05d14680e5e2b104e8dd137962357ca4120ddc72e28432"
+    "evidence": "The article identifies its example as 0.7.27. In 0.7.34, ranking.rs demotes at 90% five-hour use and blocks another Frontier session at 80% weekly use. In the second example, A contributes 10 fuel and B contributes 20. With a 15-fuel margin, reserving 25 selects Standard on B. Reserving 10 permits Frontier on A.",
+    "fingerprint": "879f6fcdd0908e7b565b9f7646c22230985ebcef30ff2776d4fc91b94ef646b3"
   },
   "cli.sessions": {
     "assessment": "supported",
@@ -290,8 +290,8 @@
   "cli.switch-report": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 report.rs divides failures by failures plus continuations. The fixture kept 21 confirmed outcomes separate from unconfirmed and exhausted switches. One failure and three continuations give 25%. Disabling capture closed the writers.",
-    "fingerprint": "f344d7b36decc5c2132107a0779a8bee445fa62a5f5f8585adc38df3987860a1"
+    "evidence": "In 0.7.34, handoff_committed marks a harness change. Continuation requires work after prompt delivery. A draft left in the editor counts as failed. The report divides failures by failures plus continuations, so one failure and three continuations give 25%. An empty denominator has no rate. The signed 0.7.34 fixture observed zero local records before opt-in and after disabling capture.",
+    "fingerprint": "094fb8ea6bcfa00fefd2b849b8981911d7e791ddeb50e96591809950e98bff5c"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -308,8 +308,8 @@
   "cli.trigger-test": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.33 daemon API test evaluated a copy of the rule on a recorded event. It returned fire and no_match without advancing the log position or creating a firing. Acknowledgment and answer used separate event names. Enabling a rule began at the log head.",
-    "fingerprint": "04b1e2d3b37856f089b6095e2bd633e145fa139b2d8745b97dd3a256bbcbe4aa"
+    "evidence": "The signed 0.7.34 fixture recorded Needs you counts of 0, 1, 1, 1, and 0 across opening, acknowledging, snoozing, and answering a question. Testing the disabled trigger returned no_match for acknowledgment and fire for the answer. The history stayed empty. Enabling the trigger skipped the prior answer. One new answer produced one firing and one emission.",
+    "fingerprint": "07f0dae26e677333afb64c32d797be1f3db66246d58d21de651502da54a8d0bb"
   },
   "cli.update-data": {
     "assessment": "supported",
@@ -499,9 +499,9 @@
   },
   "ios.actions": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Mac 0.14.28, IOSPlaceSettings.swift:110–155 and PushNotificationDelegate.swift:37–40,101–104. iOS owns the region. The local notification includes the action label. A confirmed, authenticated response supplies the reminder ID and delivery time for the freshness check before sending the command. Compared the moved guide with the 0.14.33 event and notification paths. A phone reading for a prompt is a separate action.",
-    "fingerprint": "06d99da69f9acabdd5dc659d9de0ebc8f1466e5dabbcd3f2f450e24692021fe6"
+    "date": "2026-12-14",
+    "evidence": "The 0.14.39 phone code grants an action for up to 30 days and limits requests to one per minute. Resume applies once to the reviewed pause. Tests rejected revocation during a request, clock rollback, delivery before issue, and responses aged 300 seconds. A response aged 299 seconds passed. Place reminders use a 200 metre radius and require authentication to send.",
+    "fingerprint": "1470e59ea8f9fa8fce65078cf0e14bf1bb2fb662ce683583f076bb14cd55a2c6"
   },
   "ios.context": {
     "assessment": "supported",
@@ -512,8 +512,8 @@
   "ios.file-access": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The host tests at 2e781f6 and a4945c8 recorded the attachment grant before Rex. The receiving session could read the bytes. Its path request and another session’s read failed. A failed grant stopped launch after import. The 0.7.29 and 0.7.31 readers lack the session check. The privacy notice and iPhone guide distinguish those releases.",
-    "fingerprint": "c4f2581ac51e4200b188a4dc82527fdb2ab3d9e6d2900600bd89e31c333c5d4d"
+    "evidence": "At 0.7.34, files.rs checks session_may_see before returning file bytes. The check appears at 0.7.32 and 0.7.33 and is absent at 0.7.29 and 0.7.31. The attachment tests granted the receiving session access before Rex started, denied another session, and stopped launch after a failed grant. The privacy notice and phone guide preserve the earlier host warning.",
+    "fingerprint": "a129560d0ef387bf1a0cacf6fa193bae9f883ac25174188c6cbbdf2482464bc3"
   },
   "ios.update-check": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.14.38 archive contains Vapor Browser 0.9.2, build 20, for arm64. Its bytes matched the pinned release. AppDelegate handles Command-Shift-B in the panel. Open VaporBrowser in View uses the same key and opens the same helper.",
-    "fingerprint": "e2399960482b3cd4603ae4fc00ca5be01054f86bbe07612b888f54bef2da630d"
+    "evidence": "The signed Mac 0.14.39 ZIP contains Vapor Browser 0.9.2 build 20 for arm64. Every file, mode, and link matched the verified helper. The panel shortcut ⌘⇧B and Open VaporBrowser in View call the same operation.",
+    "fingerprint": "395c3888513ee02cdfbdb5ae18f0dfac808d3853b0b362f9eaffe9be9e4acca2"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.14.38 ZIP and disk image match the release checksums. The app declares macOS 14. Both installers select 0.7.33. In 13 setup trials only a new host installed the service. Matching and newer pairs kept their service. Partial and mismatched pairs stopped after copying the app. A failed status check blocked import. All 17 installer tests passed. The welcome card can offer Find on this Mac before the menu checklist reaches that step.",
-    "fingerprint": "43fc9af10f7178b131f182d910c44266e48e2cec4b075c428f5cf39cd4d290a8"
+    "evidence": "The signed Mac 0.14.39 ZIP carries the tagged installer. Both install paths select CLI and daemon 0.7.34 by default. In 15 setup trials, only a fresh host needed daemon install. Matching and newer pairs went to status. Mismatched or incomplete pairs stopped with the app in place. Failed status blocked import. All 17 installer tests passed. The menu waits for service and Rex readiness before Find on this Mac. The welcome card can offer it earlier.",
+    "fingerprint": "90782c980515f21e6b4735ab29d0a91c566ef7a6015c3774c185c6f641391838"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -608,8 +608,8 @@
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search.",
-    "fingerprint": "9531073be2cef7f2265fd1fad9db22253ca38897b24e0f97d0a63946285bdde2"
+    "evidence": "The 0.14.39 filter searches prompt text. Previewing retained the current draft. Use draft and Use a copy changed the editor without sending. Routing tests allowed Auto with Ultra off, required a known Mac for a specific model or Ultra, and refused local paths on a different Mac even on retry.",
+    "fingerprint": "e5a7c269cbe9fcb24e69763883cb8777bfba8398d0a52639f0c7b44314a7d146"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -986,8 +986,8 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 both sync tests kept session titles on the originating host and rejected pinned titles from older hosts. The relay tests filtered fields on writes, snapshots, and changes. Reading an old record leaves its stored bytes intact.",
-    "fingerprint": "5cb7053066dbc1e97c55c9142b85a4ef2ba3d838b59bc001121c614bfd15e610"
+    "evidence": "Both host tests kept session titles on the originating host, including titles pinned by older clients. All 44 relay cases passed. Filtering a title on write or read does not erase older stored bytes or delete a separate upload. The guide identifies both limits.",
+    "fingerprint": "0f0a8b8fc253e2f87a9b7b5ff3c7fe8c2e489169ced64ac4d8772a5dd256c33e"
   },
   "rex.placement": {
     "assessment": "supported",
@@ -998,8 +998,8 @@
   "rex.rules": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the route tests parsed TOML and JSON, applied custom bucket precedence and pane caps, and rejected duplicate or unknown keys. An explicit provider takes precedence. The guide’s my-app migration rule selected database, Codex, and one pane.",
-    "fingerprint": "8e569f283234d6adb82867ce9ab00914c903de38c6740f71594d49da6014e7f5"
+    "evidence": "The signed 0.7.34 Rex replay loaded the guide’s routing example in a private host. It exercised routing.toml and routing.json, checked the routing endpoint, and compared an explicit provider with the rule. The guide keeps routing and dispatch plugin deadlines separate.",
+    "fingerprint": "79da2aa00659114b34b7a76d3cf9eeef7bec2022d94f57a5bfccea526796d242"
   },
   "signin.email": {
     "assessment": "supported",
@@ -1094,8 +1094,8 @@
   "spec.windows": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Reviewed windows-terminal, windows-session-cli, the Windows x86-64 qualification workflow, and job 151311000402 for 0.7.29. It passed the power request, storage, signed exchange, versions, host health, and session list steps. The local HTTP fixture populates a session before the CLI reads it. The job supplies no interactive input to an agent.",
-    "fingerprint": "3d97efb71810827a78c5963afef9c7b0fedbc695d7d3984b45bdb07017268254"
+    "evidence": "Windows x86-64 job 151311000402 passed at 0.7.29. The workflow covers power, local storage, signed exchange, host health, and a sample session read over HTTP. The dated result describes a headless run. It makes no claim of an interactive Windows session or a 0.7.34 download.",
+    "fingerprint": "cf4c92b6315baff1fb5ac4046a07f862ae3b846e575fa854d802726efef2f1ac"
   },
   "templates.cargo": {
     "assessment": "supported",
@@ -1256,8 +1256,8 @@
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The v0.7.33 pin leads to line 400 at dd70bb04. The markers at digest.rs lines 57 and 230 identify the validator and test. The named test accepted Release announcement and rejected a 13-word title. It cannot assess summary quality. Compared all five HTML and three Markdown label and link pairs. A validator link to the test failed even when the correct URL appeared elsewhere.",
-    "fingerprint": "216ac531fe6ba8113fc600fa7f624090ae9475bcf16d95e4e16f06757c5fcf61"
+    "evidence": "At tag v0.7.34 the title rule is revision 2. The marker search found digest.rs lines 57 and 230. The named boundary test ran once with --exact and passed, including rejection of a 13-word title. The length check cannot establish summary quality.",
+    "fingerprint": "c37ab9054498ab71332014574d86cbd0963d6c08db15216681976974777de57f"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1352,8 +1352,8 @@
   "trail.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 six tests covered approval records, event ordering, and withdrawal stages. The daemon supplies record-approvals --include-text independently of transcript sync. Trail combines overlapping waits. The guide retains the recorded 12-second answer, seven-second withdrawal, and open request with unknown duration.",
-    "fingerprint": "00fd009a860074a69a35eff893f66986d932d81f83e3d8fca3e1a5bd03fa696b"
+    "evidence": "The daemon passes --include-text independently of transcript sync. Signed 0.7.34 with Trail 0.6.7 retained four text fields with that flag and zero without it. Overlapping answered waits totaled 12 seconds, withdrawal took seven, and a missing end stayed unknown. Health timed one answer from handoff and one withdrawal from recognition. The withdrawn_at and withdrawn_on counts describe the stage and closing event of the same withdrawal.",
+    "fingerprint": "0c665ae234b71bbc59759164990f142f5fdfe0b47a91a1fea46745fd7df88291"
   },
   "trail.commands": {
     "assessment": "supported",
@@ -1448,8 +1448,8 @@
   "workflow.batch": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Ran the t08 engine example at 95c5588 and Vapor 0.7.33 at 2e781f6. The link lands on the released test at line 232. Requests named x, y, and z. In round two y=3 arrived before x=4 and the report read x=4, y=3. Duplicate and late results had no effect. Six completion orders with unsorted keys preserved input order. A constructor key exposed an inherited property in this revision. The guide names the limitation. The diagram and both pages describe the synthetic example. No session started.",
-    "fingerprint": "077c4784ae75b69b1fc6f8540eefd63952abdb44302cdebdf75e995f97119f0d"
+    "evidence": "Both t08 cases passed at v0.7.34. The second round emitted x=4 and y=3 in input order. At lines 272 to 315 the second test waits for all three results in all six orders, including a key named constructor. The page, Markdown, and combined guide state that the replay waits for every key.",
+    "fingerprint": "9a11f7dc5c03a46084b77d6246ac5defdc8151be3c07b46c157dfb8d306b78f2"
   },
   "workflow.replay": {
     "assessment": "supported",
@@ -1460,7 +1460,7 @@
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The link lands on the t12 engine test at line 404 of Vapor 0.7.33 (2e781f6). One failed check skipped both dependent steps. In the four-step diagram, only two successes started the summary. Both orders and all four outcomes matched. Four changes failed a test and reopened review. They allowed either success, treated a skip as success, limited parallel work to one, or ignored a failed result. No session started.",
-    "fingerprint": "18ad6417521d708a5be2f1a6234fdd7eb1c57bb65a5d7f26c70c44cb221c4334"
+    "evidence": "At v0.7.34 the linked t12 replay begins at line 450. A failed check skipped the dependent step. In eight additional runs of the released JavaScript, both orders and all four outcome pairs produced two summary starts, each after two successes, and six skips.",
+    "fingerprint": "c9ac0f3f5105bd18a5e451c15b790e5d51ab046b6d52a99dca6e9dff48387b41"
   }
 }
