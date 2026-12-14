@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac setup block selects 0.14.38 and the standalone examples use CLI 0.7.33. The signed CLI reported that version and listed claude, codex, agy, tui, and doctor. The parser and doctor JSON tests passed on the release tree.",
-    "fingerprint": "1d3bc96d730a77134249cad78bef0b02293c33c2f1e9107a55bc9a02be11a4eb"
+    "evidence": "The Mac setup block selects 0.14.38 and the standalone examples use CLI 0.7.33. The signed CLI reported that version and listed claude, codex, agy, tui, and doctor. The parser and doctor JSON tests passed on the release tree. Checked the compiled vision.md Local apps and invite-only Spaces vapor tui row against v0.7.33.",
+    "fingerprint": "9fc93c7c0fd73858ab0bd8065a61061399b12017ef33762270bf866f4a1b7b75"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -1124,8 +1124,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 at 615b4107 read the ZIP and traced /os to README.md:2 and install.md:4. The color change left both passages alone. Removing Linux reopened both. The directory links to the Cumulus example and to the requirement and test on /vapor-spec.",
-    "fingerprint": "b2f052240c9fc0b5c031acf3a06c207c54c7ca1f51b190a02fa27d5f9cc0837d"
+    "evidence": "Cumulus 0.15.0 at 615b4107 extracted documentation-drift.zip and traced /os to README.md:2 and install.md:4. Probing /color left both passages alone, and removing Linux reopened cli.platforms. The directory links to the Cumulus example and to /vapor-spec. Checked the compiled vision.md vp-17 passage against 0.15.0.",
+    "fingerprint": "03ac18cf12934da3dd4326cb9d42eb82cbfbc9a4b0ccd7fa802567646e3b8cbf"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",

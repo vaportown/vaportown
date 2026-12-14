@@ -12,7 +12,7 @@
       "role": "constitution",
       "status": "shipped",
       "summary": "Lists the records a person can keep and distinguishes local history, synced records, and planned additions.",
-      "lastSeenSha": "3101033353eee4ca13e7b66734296ed1bcb3421f"
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
     },
     {
       "id": "spec-decisions-field",
@@ -25,7 +25,33 @@
       "role": "decision",
       "status": "specified",
       "summary": "Explains who can use a person’s work and how it differs from a public copy.",
-      "lastSeenSha": "3101033353eee4ca13e7b66734296ed1bcb3421f"
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+    },
+    {
+      "id": "spec-retire-web-forum",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "decisions/1313-retire-web-forum.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/decisions/1313-retire-web-forum.md",
+      "title": "Keep Forum inside the personal Field",
+      "theme": "symbiosis-and-field",
+      "role": "decision",
+      "status": "specified",
+      "summary": "Retires the planned public web Forum in favor of a personal Field view and small-group shared apps.",
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+    },
+    {
+      "id": "spec-apps-and-spaces",
+      "repo": "vapor-spec",
+      "githubSlug": "vaportown/vapor-spec",
+      "path": "behaviour/apps-and-shared-spaces.md",
+      "url": "https://github.com/vaportown/vapor-spec/blob/main/behaviour/apps-and-shared-spaces.md",
+      "title": "Apps and shared spaces",
+      "theme": "malleable-software",
+      "role": "constitution",
+      "status": "specified",
+      "summary": "Separates sharing a signed app design from joining an invite-only Space or publishing a post.",
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
     },
     {
       "id": "spec-malleable-ui",
@@ -38,7 +64,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Describes what a person should be able to select, open, and change across clients.",
-      "lastSeenSha": "3101033353eee4ca13e7b66734296ed1bcb3421f"
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
     },
     {
       "id": "spec-mission-actors",
@@ -51,7 +77,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Defines what a Mission can do with a message and how it records the effects.",
-      "lastSeenSha": "3101033353eee4ca13e7b66734296ed1bcb3421f"
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
     },
     {
       "id": "spec-programs",
@@ -64,7 +90,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Specifies a function of state and input and the checks a host should perform before acting on the result.",
-      "lastSeenSha": "3101033353eee4ca13e7b66734296ed1bcb3421f"
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
     },
     {
       "id": "spec-work-systems",
@@ -77,7 +103,7 @@
       "role": "decision",
       "status": "specified",
       "summary": "Describes how to reuse a procedure across Missions and compare fuel use for similar work.",
-      "lastSeenSha": "3101033353eee4ca13e7b66734296ed1bcb3421f"
+      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
     },
     {
       "id": "vapor-missions-doc",
@@ -90,7 +116,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Shows how to set a brief, assign fuel, and choose when another pass can start.",
-      "lastSeenSha": "08f178e0488a9af5772e8d5c776625df7de953e3"
+      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
     },
     {
       "id": "vapor-mission-actor-doc",
@@ -103,7 +129,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Separates the commands you can try through a host from the rules the kernel tests in simulation.",
-      "lastSeenSha": "08f178e0488a9af5772e8d5c776625df7de953e3"
+      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
     },
     {
       "id": "vapor-readme",
@@ -116,7 +142,20 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Shows how to select a subscription and what survives a change of session.",
-      "lastSeenSha": "08f178e0488a9af5772e8d5c776625df7de953e3"
+      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
+    },
+    {
+      "id": "vapor-field-memory-doc",
+      "repo": "vapor",
+      "githubSlug": "vaportown/vapor",
+      "path": "docs/field-memory.md",
+      "url": "https://github.com/vaportown/vapor/blob/main/docs/field-memory.md",
+      "title": "Field memory, Apps, and Spaces",
+      "theme": "symbiosis-and-field",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Shows how to record observations and claims in Field, share a signed local app, and post to an invite-only Space.",
+      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
     },
     {
       "id": "vapor-trail-readme",
@@ -129,7 +168,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Explains how to read a local session history and estimate usage from the calls Trail can price.",
-      "lastSeenSha": "4692194272e7d09d4be4fbc5a654ee998380fe3a"
+      "lastSeenSha": "0813de007788b6540150ceb4c16b9353c499861e"
     },
     {
       "id": "vapor-browser-readme",
@@ -142,7 +181,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.",
-      "lastSeenSha": "5f44b2a2bb5d91317e5407e933c0b6dfb1f69067"
+      "lastSeenSha": "2f12a026b6ed45887d601f5340c9431ed5aace9f"
     },
     {
       "id": "vapor-forum-wiki",
@@ -155,7 +194,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Explains why a project needs a place for questions and decisions that outlast one conversation.",
-      "lastSeenSha": "166cf29ca0e0f4d84ebcca06b283c3ecdd4f3836"
+      "lastSeenSha": "3be516f9f702e39b96bd51d909ee74757c40e27b"
     },
     {
       "id": "vapor-mac-readme",
@@ -167,8 +206,8 @@
       "theme": "malleable-software",
       "role": "architecture",
       "status": "shipped",
-      "summary": "Describes the Mac client, the iOS project, and their connections to a host.",
-      "lastSeenSha": "8931a5284b2cc89703f1ef4a65a77b04860edecc"
+      "summary": "Describes the Mac client, the iOS project, local apps, Spaces, and their connections to a host.",
+      "lastSeenSha": "54d4047e462a935e822beedfb474098e7faf9098"
     },
     {
       "id": "cumulus-readme",
@@ -181,7 +220,7 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Shows how to find passages that may need revision after a source change.",
-      "lastSeenSha": "14497866c5d0068bc41d15733b242696a66fa0c6"
+      "lastSeenSha": "8a8c0777291b16f14eb1b0243b2a60ca7fec56cf"
     },
     {
       "id": "github-messaging",
@@ -194,7 +233,7 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Connects product language to earlier ideas about personal computing.",
-      "lastSeenSha": "3dab91212833e84abbec08dbc84ecbca4cad8b49"
+      "lastSeenSha": "0c93a95ef276eaeaa67013de6c40baccbcdffbbd"
     },
     {
       "id": "vaportown-buildlog-editorial",
@@ -207,7 +246,7 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.",
-      "lastSeenSha": "8c3bdf3d2e7635a7c33372df9507889b380a4051"
+      "lastSeenSha": "05e9ff45fe97772d4d832b1c96a57895f9a95b00"
     }
   ]
 }

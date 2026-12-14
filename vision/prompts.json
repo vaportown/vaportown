@@ -222,8 +222,8 @@
       "sourceKind": "prompt",
       "verbatimQuote": "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with... Ink & Switch, geoffrey litt, alan kay, hypercard, and all the malleable software luminaries... ability to select and comment on any element of the UI... save text into Field",
       "agentInterpretation": "A local change should be small enough to review and explicit enough to revisit when a new release changes its meaning.",
-      "shippedOutcome": "The interface specification describes personal views. The example on this page lets you change a calendar rule locally. Applying that idea across applications remains a goal.",
-      "linkedSourceIds": ["spec-malleable-ui", "spec-decisions-field"],
+      "shippedOutcome": "Vapor for Mac and the terminal UI let you edit local apps, suggest changes, and keep personal items through an update. Personal views for customizable regions, excluding fixed approval, composer, sign-in, and Settings screens, are specified in the interface specification.",
+      "linkedSourceIds": ["spec-malleable-ui", "spec-apps-and-spaces", "spec-decisions-field"],
       "linkedThesisIds": ["thesis-01-field", "thesis-03-malleable"]
     },
     {
@@ -240,6 +240,51 @@
       "shippedOutcome": "The project publishes its prompts as selected excerpts, its design goals as six proposals, and the work behind its releases in a separate buildlog.",
       "linkedSourceIds": ["spec-field", "github-messaging", "vapor-missions-doc"],
       "linkedThesisIds": ["thesis-01-field", "thesis-02-homebrew", "thesis-06-republic"]
+    },
+    {
+      "id": "vp-17",
+      "timestamp": "2026-12-12T17:48:33Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a26b5e",
+      "words": 416,
+      "theme": "rigor-at-velocity",
+      "title": "Keep written claims tied to their sources",
+      "sourceKind": "prompt",
+      "verbatimQuote": "Goal is that if I change the product, or some referenced thing gets updated, it's easy to detect. Not sure what the general ontology should be or how this relates to existing web standards, it might, like Tim Berners Lee type stuff, consider adopting. Not sure if this should be a project of its own, like vapor-markdown, as it may end up resembling MDX, not sure, but do it if necessary. You could also think of this as like a \"machine factchecking\" product which sounds generally quite useful, so perhaps we should frame it and design it as something more generic, that can make any text \"alive\", this feels like a deep idea and an entire product worth fleshing out.",
+      "agentInterpretation": "Link each published passage to the source lines that support it so a code or release change flags the affected prose before publication.",
+      "shippedOutcome": "Cumulus links claims across Markdown, HTML, and JSON to source selectors and tests proposed edits in memory. It also flags passages that lose their last link and checks pinned vapor-spec citations.",
+      "linkedSourceIds": ["cumulus-readme"],
+      "linkedThesisIds": ["thesis-04-rigor", "thesis-06-republic"]
+    },
+    {
+      "id": "vp-18",
+      "timestamp": "2026-12-13T19:00:48Z",
+      "provider": "codex",
+      "sessionAlias": "codex:01a270aa",
+      "words": 33,
+      "theme": "malleable-software",
+      "title": "Build small-group Spaces from shareable apps",
+      "sourceKind": "prompt",
+      "verbatimQuote": "i feel like if we get this apps thing right what we could be enabling is like a kind of inter-friend/collaborator internet like you could create all kinds of community spaces this way?",
+      "agentInterpretation": "Keep app designs portable and local by default so friends can share layouts and invite-only Spaces without sharing machines, harnesses, or private records.",
+      "shippedOutcome": "Vapor for Mac and the terminal UI ship local apps and invite-only Spaces. Opening a shared app file starts an empty app on your device, and collaborators can send signed edit suggestions for review. Hosting a Space requires an active Vapor Pro plan, while invited members join with a free vapor.town account. Space posts live on vapor.town, where Vapor and Space members can read them.",
+      "linkedSourceIds": ["spec-apps-and-spaces", "vapor-field-memory-doc", "vapor-mac-readme"],
+      "linkedThesisIds": ["thesis-03-malleable", "thesis-06-republic"]
+    },
+    {
+      "id": "vp-19",
+      "timestamp": "2026-12-14T00:35:07Z",
+      "provider": "antigravity",
+      "sessionAlias": "bbf060c6",
+      "words": 58,
+      "theme": "symbiosis-and-field",
+      "title": "Drop the central web forum for small shared apps",
+      "sourceKind": "conversation",
+      "verbatimQuote": "Web Forum on vapor.town: Separate shared store (never synced with personal Field), passkey-verified posting for subscribers, explicit copy-with-preview sharing, no Field refs or agent posting. lets actually remove this from the plans its too unrelated to the current forum stuff and instead i could just take feedabck using a custom field app and share with a small group",
+      "agentInterpretation": "Keep Forum inside one person’s Field instead of running a central public forum on the website. Small-group discussions belong in shared apps and Spaces.",
+      "shippedOutcome": "Decision 1313 in vapor-spec retired the planned public web Forum and removed it from the Field and Forum specifications. Small-group lists and shared designs use invite-only Spaces instead.",
+      "linkedSourceIds": ["spec-retire-web-forum", "spec-field", "spec-apps-and-spaces"],
+      "linkedThesisIds": ["thesis-01-field", "thesis-06-republic"]
     }
   ]
 }
