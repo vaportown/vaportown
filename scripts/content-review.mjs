@@ -128,12 +128,43 @@ export function sitemapFiles(xml) {
   return names;
 }
 
+// Keep the list in platforms.json together. HTML and the feeds collapse a
+// <pre> to one line. Markdown and llms-full print one target per line.
+// Retain every token and the original line number for each field.
+function* releaseFields(lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const first = lines[i].trim();
+    let end = i;
+    if (first === "{" && lines[i + 1]?.trim() === '"os": [') {
+      end += 2;
+      while (/^"[^"]+",?$/.test(lines[end]?.trim() ?? "")) end++;
+      if (lines[end]?.trim() !== "]," || lines[end + 2]?.trim() !== "}") {
+        yield [i, lines[i]];
+        continue;
+      }
+      end += 2;
+    } else if (!first.startsWith('{ "os": [')) {
+      yield [i, lines[i]];
+      continue;
+    }
+    const sample = lines.slice(i, end + 1).map((s) => s.trim()).join(" ");
+    const fields = /^(\{ "os": \[ [^\]]*\],) ("color": "[^"]*" \})$/.exec(sample);
+    if (!fields) {
+      yield [i, lines[i]];
+      continue;
+    }
+    yield [i, fields[1]];
+    yield [end === i ? i : end - 1, fields[2]];
+    i = end;
+  }
+}
+
 export function passages(document, source, onMarkdown) {
   const workstation = workstationScript(document, source);
   const lines = document.endsWith(".html") ? extractHtml(source, onMarkdown, workstation)
     : document.endsWith(".xml") ? feed(source) : source.split(/\r?\n/);
   const result = [];
-  for (const [index, raw] of lines.entries()) {
+  for (const [index, raw] of releaseFields(lines)) {
     // Cumulus also recognizes the Unicode next-line and record separators.
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;

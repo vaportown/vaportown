@@ -5184,8 +5184,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.11.1\"",
-      "after": "CUMULUS_VERSION = \"0.11.2\"",
+      "before": "CUMULUS_VERSION = \"0.13.0\"",
+      "after": "CUMULUS_VERSION = \"0.13.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5202,8 +5202,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.11.1\"",
-      "after": "version = \"0.11.2\"",
+      "before": "version = \"0.13.0\"",
+      "after": "version = \"0.13.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5529,7 +5529,10 @@
       "after": "[Vapor Music skill](${site}/music/docs)",
       "expect": [
         "music.buses",
-        "music.form"
+        "music.evolve",
+        "music.form",
+        "music.inheritance",
+        "music.transitions"
       ],
       "kind": "document"
     },
@@ -5554,7 +5557,9 @@
       "path": "skill/SKILL.md",
       "before": "Paper-Lanterns/tempo=78/",
       "after": "Paper-Lanterns/tempo=79/",
-      "expect": [],
+      "expect": [
+        "music.evolve"
+      ],
       "expectBroken": [],
       "repository": "music"
     },
@@ -10869,9 +10874,7 @@
       "before": "verifyVendorNotice(build, html, markdown, blocks, run);",
       "after": "// vendor check omitted",
       "expect": [
-        "tools.cumulus.references",
-        "tools.cumulus.replay",
-        "tools.cumulus.cases"
+        "tools.cumulus.references"
       ],
       "expectBroken": [
         "tools.cumulus.references"
@@ -10941,7 +10944,7 @@
     },
     "notice.install-action": {
       "path": ".github/workflows/ci.yml",
-      "before": "vaportown/cumulus@321bd722b8fc57e8731ea2388dd5a4f6902a23d8",
+      "before": "vaportown/cumulus@54335460ec7aa3dd6eb0f13f19bc8f874fbb2f8b",
       "after": "vaportown/cumulus@dev",
       "expect": [
         "tools.cumulus.install"
@@ -10949,7 +10952,7 @@
     },
     "notice.install-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "c6749e29b9fc4a807e7b35c53edb9b33d9964bd5",
+      "before": "c702c1a18a8727fcd183e84accd6c2471e8471d9",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "tools.cumulus.install"
@@ -13105,8 +13108,8 @@
     "release.control.navigation": {
       "kind": "document",
       "path": "apps/web/src/data/system-nav.ts",
-      "before": "host: \"macOS arm64\"",
-      "after": "host: \"macOS Intel\"",
+      "before": "title: \"Review a change\"",
+      "after": "title: \"Review a patch\"",
       "expect": []
     },
     "release.forge.gerrit-name": {
@@ -15300,9 +15303,7 @@
       "before": "assert.equal(result, \"document  cli.platforms\");",
       "after": "assert.equal(result, \"document  wrong\");",
       "expect": [
-        "tools.cumulus.cases",
-        "tools.cumulus.probe",
-        "tools.cumulus.replay"
+        "tools.cumulus.probe"
       ]
     },
     "cumulus-probe.surrounding": {
@@ -15342,9 +15343,7 @@
       "path": "apps/web/src/data/developer-tools.ts",
       "before": "title: \"Name the source\"",
       "after": "title: \"Choose the source\"",
-      "expect": [
-        "tools.cumulus.replay"
-      ]
+      "expect": []
     },
     "cumulus-probe.return-alias": {
       "path": "scripts/content-review.mjs",
@@ -20452,9 +20451,7 @@
       "before": "const removed = field(\"/os\", [\"macOS\"]);",
       "after": "const removed = field(\"/os\", [\"Linux\"]);",
       "expect": [
-        "tools.cumulus.cases",
-        "tools.cumulus.field",
-        "tools.cumulus.replay"
+        "tools.cumulus.field"
       ],
       "expectBroken": []
     },
@@ -20463,9 +20460,7 @@
       "before": "assert.equal(readFileSync(join(dir, \"platforms.json\"), \"utf8\"), platforms);",
       "after": "assert.ok(platforms);",
       "expect": [
-        "tools.cumulus.cases",
-        "tools.cumulus.field",
-        "tools.cumulus.replay"
+        "tools.cumulus.field"
       ],
       "expectBroken": [
         "tools.cumulus.field"
@@ -20632,6 +20627,765 @@
       ],
       "expectBroken": [
         "cli.missions"
+      ]
+    },
+    "host-pair.devices": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Pair Macs, Linux hosts, and iPhone",
+      "after": "Pair Macs, Windows hosts, and iPhone",
+      "expect": [
+        "relay.pairing"
+      ]
+    },
+    "host-pair.address": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The relay address applies to this command only.",
+      "after": "The relay address applies to every later command.",
+      "expect": [
+        "relay.sessions"
+      ]
+    },
+    "host-pair.client-only": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "logout is enough",
+      "after": "reinstall the service before logging out",
+      "expect": [
+        "cli.cloud"
+      ]
+    },
+    "host-pair.plan-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "What Vapor Pro adds",
+      "after": "What Vapor Pro includes",
+      "expect": []
+    },
+    "host-pair.list-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Check the session list from another device",
+      "after": "Inspect the session list from another device",
+      "expect": []
+    },
+    "windows-page.title": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "Connect from Windows",
+      "after": "Install on Windows",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "windows-page.link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "check the Windows port",
+      "after": "download the Windows installer",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "windows-page.section": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "From another device",
+      "after": "Using another device",
+      "expect": []
+    },
+    "windows-guide.title": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Connect from Windows",
+      "after": "Install on Windows",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "windows-guide.link": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "check the Windows port",
+      "after": "download the Windows installer",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "windows-guide.section": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "From another device",
+      "after": "Using another device",
+      "expect": []
+    },
+    "markdown.index-url": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "curl -fsS https://vapor.town/llms.txt",
+      "after": "curl -fsS https://vapor.town/llms-full.txt",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "markdown.index-entry": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "grep -m 1 'getting-started.md'",
+      "after": "grep -m 1 'getting-started.html'",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "markdown.direct-file": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "curl -fsS \"$page.md\"",
+      "after": "curl -fsS \"$page.html\"",
+      "expect": [
+        "site.negotiation"
+      ]
+    },
+    "markdown.discovery-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Keep public discovery separate from access control",
+      "after": "Separate discovery from access control",
+      "expect": []
+    },
+    "music-scene.clear-ending": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "keys:.;into:.",
+      "after": "keys:.;into:brake",
+      "expect": [
+        "music.inheritance"
+      ],
+      "expectBroken": [
+        "music.inheritance"
+      ]
+    },
+    "music-scene.copy-fields": {
+      "repository": "music",
+      "path": "track/parse.mjs",
+      "before": "copy ? new Map(inherited) : inherited",
+      "after": "copy ? new Map() : inherited",
+      "expect": [
+        "music.inheritance"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.copy-base": {
+      "repository": "music",
+      "path": "track/parse.mjs",
+      "before": "scene = scene.base ? memo.byName.get(scene.base) : null;",
+      "after": "scene = null;",
+      "expect": [
+        "music.inheritance"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.dot": {
+      "repository": "music",
+      "path": "track/perform.mjs",
+      "before": "return value === '.' ? undefined : value;",
+      "after": "return value;",
+      "expect": [
+        "music.first-light",
+        "music.inheritance",
+        "music.lessons"
+      ],
+      "expectBroken": [
+        "music.inheritance"
+      ]
+    },
+    "music-scene.silent-clip": {
+      "repository": "music",
+      "path": "track/clips.mjs",
+      "before": "if (c === '.') { steps.push({rest: true});",
+      "after": "if (c === '.') { steps.push({hold: true});",
+      "expect": [
+        "music.inheritance"
+      ],
+      "expectBroken": [
+        "music.inheritance"
+      ]
+    },
+    "music-scene.inheritance-control": {
+      "repository": "music",
+      "path": "track/clips.mjs",
+      "before": "if (c === '-') { steps.push({hold: true});",
+      "after": "if (c === '-') { steps.push({hold: false});",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-scene.manual-count": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "--steps 3",
+      "after": "--stages 3",
+      "expect": [
+        "music.evolve"
+      ],
+      "expectBroken": [
+        "music.evolve"
+      ]
+    },
+    "music-scene.loop": {
+      "repository": "music",
+      "path": "bin/vapor-music.mjs",
+      "before": "i < steps; i++) { const step = evolve(text);",
+      "after": "i < 1; i++) { const step = evolve(text);",
+      "expect": [
+        "music.cli",
+        "music.evolve",
+        "music.first-light"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.fade": {
+      "repository": "music",
+      "path": "compose/evolve.mjs",
+      "before": "if (ending) track.form.push(ending);",
+      "after": "if (ending) track.form.unshift(ending);",
+      "expect": [
+        "music.evolve"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.repeat": {
+      "repository": "music",
+      "path": "compose/evolve.mjs",
+      "before": "i < chosen.repeat; i++) track.form.push(name);",
+      "after": "i < 1; i++) track.form.push(name);",
+      "expect": [
+        "music.evolve"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.entry": {
+      "repository": "music",
+      "path": "compose/index.mjs",
+      "before": "export {evolve, moves} from './evolve.mjs';",
+      "after": "export {moves} from './evolve.mjs';",
+      "expect": [
+        "music.evolve"
+      ],
+      "expectBroken": [
+        "music.evolve"
+      ]
+    },
+    "music-scene.composer-control": {
+      "repository": "music",
+      "path": "compose/index.mjs",
+      "before": "export {dna} from './dna.mjs';",
+      "after": "export {dna as origin} from './dna.mjs';",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-scene.hero-control": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "v19.Exchange/tempo=168/",
+      "after": "v19.Exchange/tempo=169/",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-scene.wording": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "first sixth of the last beat",
+      "after": "last sixth of the last beat",
+      "expect": [
+        "music.transitions"
+      ],
+      "expectBroken": [
+        "music.transitions"
+      ]
+    },
+    "music-scene.build": {
+      "repository": "music",
+      "path": "track/perform.mjs",
+      "before": "from = sec.end - bars * bar, part =",
+      "after": "from = sec.end - bar, part =",
+      "expect": [
+        "music.first-light",
+        "music.lessons",
+        "music.transitions"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.slice": {
+      "repository": "music",
+      "path": "audio/edits.mjs",
+      "before": "const slice = length / repeats;",
+      "after": "const slice = length;",
+      "expect": [
+        "music.transitions"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.brake": {
+      "repository": "music",
+      "path": "audio/edits.mjs",
+      "before": "1 - .5 * t / length",
+      "after": "1 - .25 * t / length",
+      "expect": [
+        "music.transitions"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.cut": {
+      "repository": "music",
+      "path": "audio/edits.mjs",
+      "before": "Math.round(length / 2)",
+      "after": "Math.round(length / 3)",
+      "expect": [
+        "music.transitions"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.returns": {
+      "repository": "music",
+      "path": "audio/mixer.mjs",
+      "before": "for (const stem of prints) {",
+      "after": "for (const stem of prints.slice(0, -1)) {",
+      "expect": [
+        "music.transitions"
+      ],
+      "expectBroken": []
+    },
+    "music-scene.master": {
+      "repository": "music",
+      "path": "audio/mixer.mjs",
+      "before": "editBlock(mixL, mixR, n, edits, fadeFrom, fadeTo);",
+      "after": "editBlock(mixL, mixR, n, null, fadeFrom, fadeTo);",
+      "expect": [
+        "music.transitions"
+      ],
+      "expectBroken": [
+        "music.transitions"
+      ]
+    },
+    "music-scene.seek-control": {
+      "repository": "music",
+      "path": "audio/edits.mjs",
+      "before": "p.begin < position && position < p.end",
+      "after": "p.begin <= position && position < p.end",
+      "expect": [],
+      "expectBroken": []
+    },
+    "workflow.replay.host": {
+      "kind": "document",
+      "path": "apps/web/src/data/system-nav.ts",
+      "before": "host: \"macOS arm64\"",
+      "after": "host: \"macOS Intel\"",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.stand-ins": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "without a live subscription",
+      "after": "with a live subscription",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.label": {
+      "kind": "document",
+      "path": "apps/web/src/data/system-nav.ts",
+      "before": "Released host replay",
+      "after": "Live production host",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.commit": {
+      "path": "config/workflow-replay.json",
+      "before": "35c266f5f6b604c68f6ef58ba058bd35f567330b",
+      "after": "0000000000000000000000000000000000000000",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.artifact": {
+      "path": "config/workflow-replay.json",
+      "before": "8f1984775350e21ececdafab6a765bbd2e2116ace71164b2fc9edaec0d00e033",
+      "after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.test-runner": {
+      "path": "config/workflow-replay.json",
+      "before": "macos-15",
+      "after": "ubuntu-latest",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.client": {
+      "path": "config/workflow-replay.json",
+      "before": "Claude",
+      "after": "Codex",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.fixture": {
+      "path": "config/workflow-replay.json",
+      "before": "review.published",
+      "after": "release.published",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.subscription": {
+      "path": "config/workflow-replay.json",
+      "before": "\"liveSubscription\": false",
+      "after": "\"liveSubscription\": true",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workshop.export.strict": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "cumulus chunks cli.platforms --require-reviews --jsonl",
+      "after": "cumulus chunks cli.platforms --jsonl",
+      "expect": [
+        "tools.cumulus.export",
+        "tools.cumulus.passages",
+        "tools.cumulus.replay"
+      ]
+    },
+    "workshop.export.early-write": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Wait for exit 0 before replacing an index.",
+      "after": "Replace the live index immediately.",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.ledger": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "mv review.next.json cumulus.reviews.json",
+      "after": "mv cumulus.reviews.json review.next.json",
+      "expect": [
+        "tools.cumulus.export",
+        "tools.cumulus.passages"
+      ]
+    },
+    "workshop.export.qualifier": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Linux requires x86-64.",
+      "after": "Linux requires Arm.",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.count": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The export exits 1 and withholds both passages.",
+      "after": "The export prints one passage.",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.key": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Only the README key changes.",
+      "after": "Both keys change.",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.install": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Cumulus 0.12 or later",
+      "after": "Cumulus 0.5 or later",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "title: \"Mark each passage\"",
+      "after": "title: \"Name each passage\"",
+      "expect": []
+    },
+    "workshop.export.adjacent": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "title: \"Mark each passage\"",
+      "after": "title: \"Name each passage\"",
+      "expect": []
+    },
+    "workshop.export.guard": {
+      "path": "scripts/content-examples.mjs",
+      "before": "e.stdout === \"\" && /passages withheld/",
+      "after": "/passages withheld/",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.read-after": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.deepEqual(ordinary(), before);",
+      "after": "assert.ok(before);",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.decision": {
+      "path": "scripts/content-examples.mjs",
+      "before": "renameSync(next, ledger);",
+      "after": "renameSync(ledger, next);",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.reject": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "if require_reviews && analysis.pending().next().is_some()",
+      "after": "if false",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.require": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "Project::open(\".\")?.require_reviews(require_reviews)",
+      "after": "Project::open(\".\")?.require_reviews(false)",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.export",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": [
+        "tools.cumulus",
+        "tools.cumulus.export",
+        "tools.cumulus.replay"
+      ]
+    },
+    "workshop.export.identity": {
+      "repository": "cumulus",
+      "path": "src/chunk.rs",
+      "before": "occurrence.anchor,\n                    text\n                ]",
+      "after": "occurrence.anchor,\n                    row.id\n                ]",
+      "expect": [
+        "tools.cumulus.export",
+        "tools.cumulus.passages"
+      ]
+    },
+    "workshop.spec-command.example": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "cumulus spec show trail.identity.one-per-session",
+      "after": "cumulus spec show trail.identity.missing",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "workshop.spec-command.checkout": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "In a Vapor checkout with Cumulus installed",
+      "after": "In any directory",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "workshop.spec-command.dispatch": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "SpecCommand::Show { what } => cmd_show(cwd, what, machine, out),",
+      "after": "SpecCommand::Show { .. } => Ok(()),",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "workshop.spec-command.text": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "write_statement(sid, stmt, out)?;",
+      "after": "write_statement(query, stmt, out)?;",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "workshop.spec-command.query": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "let sid = query.split('+').next().unwrap_or(query);",
+      "after": "let sid = query;",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "workshop.spec-command.fixture": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const show = \"cumulus spec show trail.identity.one-per-session\";",
+      "after": "const show = \"cumulus spec show trail.identity.once\";",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "workshop.telemetry.allowlist": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "assert.ok(allowed.has(key),",
+      "after": "assert.ok(true,",
+      "expect": [
+        "site.event-forwarding"
+      ]
+    },
+    "workshop.telemetry.geo": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "assert.equal(event.properties.$geoip_disable, true);",
+      "after": "assert.equal(event.properties.$geoip_disable, false);",
+      "expect": [
+        "site.event-forwarding"
+      ]
+    },
+    "workshop.telemetry.ios-control": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "iosPurchaseLinkEnabled(true, version + \"-preview\")",
+      "after": "iosPurchaseLinkEnabled(true, version + \"-test\")",
+      "expect": []
+    },
+    "workshop.telemetry.address": {
+      "path": "tests/integration/telemetry-update-routes.test.ts",
+      "before": "assert.ok(!JSON.stringify(sent).includes(\"203.0.113\"));",
+      "after": "assert.ok(true);",
+      "expect": [
+        "site.event-forwarding"
+      ],
+      "expectBroken": [
+        "site.event-forwarding"
+      ]
+    },
+    "workshop.telemetry.policy": {
+      "repository": "spec",
+      "path": "behaviour/telemetry.md",
+      "before": "MUST drop every event and property outside",
+      "after": "MAY drop every event and property outside",
+      "expect": [
+        "site.event-forwarding"
+      ]
+    },
+    "workshop.telemetry.location": {
+      "repository": "spec",
+      "path": "behaviour/telemetry.md",
+      "before": "cookies, or a location derived from them",
+      "after": "or cookies",
+      "expect": [
+        "site.event-forwarding"
+      ]
+    },
+    "workshop.example-release.fields": {
+      "path": "scripts/content-review.mjs",
+      "before": "yield [i, fields[1]];",
+      "after": "yield [i, lines[i]];",
+      "expect": [
+        "tools.cumulus.replay"
+      ]
+    },
+    "workshop.passages.line": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.equal(current.line, 2);",
+      "after": "assert.equal(current.line, 3);",
+      "expect": [
+        "tools.cumulus.passages"
+      ]
+    },
+    "workshop.batch.filter": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.equal(decision.assessment, null);",
+      "after": "assert.ok(decision.assessment);",
+      "expect": [
+        "tools.cumulus.batch"
+      ]
+    },
+    "workshop.delta.full": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.match(run(dir, \"affected\", \"--since\", \"origin/main\")",
+      "after": "assert.match(affected()",
+      "expect": [
+        "tools.cumulus.delta"
+      ]
+    },
+    "workshop.export.copy": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "await copyProbe(step(\"Inspect the decision\").locator(\"figure\"), \"cat review.next.json\");",
+      "after": "await publish.click();",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.destination": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "id: \"reviewed-passages\",",
+      "after": "id: \"wrong\",",
+      "expect": [
+        "tools.cumulus.export"
+      ],
+      "expectBroken": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.export.link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "href=\"#reviewed-passages\"",
+      "after": "href=\"#wrong\"",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.open-folder": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "kind": "document",
+      "before": "Open the documentation-drift folder that contains cumulus.json.",
+      "after": "Open the parent of the extracted folder.",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.zip-layout": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const dir = join(extracted, folder);",
+      "after": "const dir = extracted;",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.command.agent": {
+      "path": "AGENTS.md",
+      "before": "cumulus spec show trail.identity.one-per-session",
+      "after": "cumulus spec show <id>",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
       ]
     }
   }

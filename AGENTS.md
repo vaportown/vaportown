@@ -46,11 +46,15 @@ For a provider notice, run `npm run content:review -- references URL --summary`.
 
 ## Before pushing
 
-Use the names and behavior in the [Vapor spec](https://github.com/vaportown/vapor-spec). Use `python3 ../vapor-spec/tool/vapor_spec show <id>` to look up a statement. Cite each statement you implement or verify with its marker. Keep a clone of the spec beside this checkout and run the pinned check.
+Use the names and behavior in the [Vapor spec](https://github.com/vaportown/vapor-spec). Cite each statement you implement or verify with its marker. Keep a clone of the spec beside this checkout and run the pinned check.
+
+Use `cumulus spec show trail.identity.one-per-session` to read the rule that links a session to a trail.
+
+With Cumulus 0.13 or later, run `cumulus spec check --verify-pin ../vapor-spec` to check the locked commit offline. Compare this site with the latest local rules using `cumulus spec rollup --spec-root ../vapor-spec --critical --component web --json .`. For a missing test link, compare the two versions of the rule and run the test before marking it. Add the statement and the assertion to the claim's sources when a page depends on that behavior. Test edits to each source and a nearby control.
 
 ```sh
 npm run verify:public
 VAPOR_SPEC_DIR=../vapor-spec sh ../vapor-spec/tool/ci-check.sh origin/main
 ```
 
-Never edit the pinned index or lock by hand. After removing retired terms, run `python3 ../vapor-spec/tool/vapor_spec ledger --tighten`. Never raise a count. Explain any exception in `.spec/repo.json`. Keep CI under 60 seconds with parallel jobs.
+Never edit the pinned index or lock by hand. After removing retired terms, run `cumulus spec ledger --tighten`. Never raise a count. Explain any exception in `.spec/repo.json`. Keep CI under 60 seconds with parallel jobs.

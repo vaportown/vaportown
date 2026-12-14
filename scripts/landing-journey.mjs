@@ -560,6 +560,7 @@ try {
     await openInteractivePage(page, `${origin}/developers`);
     await page.locator(".sl-footer-links a[href='/developers']").waitFor({ state: "attached" });
     await page.locator(".dev-row a[href='/cumulus']").waitFor();
+    assert.equal((await page.locator("#vapor-spec pre").innerText()).trim(), "cumulus spec show trail.identity.one-per-session");
     await fits(page);
     await checkpoint(page, `developers-${width}.png`);
     await page.locator(".dev-row a[href='/cumulus']").click();
@@ -610,11 +611,11 @@ try {
     await fits(page);
     await result.getByRole("link", { name: "Trace the dependency" }).click();
     const notice = page.locator("#vendor-notice");
-    const output = notice.locator('.code-frame[data-code-resolved-lang="text"]');
+    const noticeOutput = notice.locator('.code-frame[data-code-resolved-lang="text"]');
     const command = notice.locator('.code-frame[data-code-resolved-lang="bash"]').first();
-    const [before, after] = await Promise.all([command.boundingBox(), output.boundingBox()]);
+    const [before, after] = await Promise.all([command.boundingBox(), noticeOutput.boundingBox()]);
     assert.ok(before && after && after.y - before.y - before.height >= 12, "Separate the command from the output");
-    assert.ok(await output.locator("pre").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Wrap the vendor output");
+    assert.ok(await noticeOutput.locator("pre").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "Wrap the vendor output");
     const bundle = notice.getByRole("link", { name: "Download the vendor example (ZIP)" });
     assert.equal(await bundle.getAttribute("href"), "/examples/vendor-notice.zip");
     assert.ok(await bundle.evaluate((el) => el.getBoundingClientRect().height >= 44));
@@ -640,6 +641,25 @@ try {
       assert.ok(await link.evaluate((el) => el.getBoundingClientRect().height >= 44));
     }
     await fits(page);
+    const exercise = page.getByRole("link", { name: "Export reviewed passages" });
+    assert.equal(await exercise.getAttribute("href"), "#reviewed-passages");
+    assert.ok(await exercise.evaluate((el) => el.getBoundingClientRect().height >= 44));
+    await exercise.click();
+    await page.waitForURL("**/cumulus#reviewed-passages");
+    const firstExport = page.locator("#reviewed-passages");
+    await firstExport.getByRole("heading", { name: "Try exporting before review" }).waitFor();
+    assert.ok((await firstExport.innerText()).includes("Open the documentation-drift folder that contains cumulus.json."));
+    const strict = "cumulus chunks cli.platforms --require-reviews --jsonl";
+    await copyProbe(firstExport.locator("figure"), "cumulus test\n" + strict);
+    const step = (name) => page.locator(".dev-row").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await copyProbe(step("Inspect the decision").locator("figure"), "cat review.next.json");
+    const publish = step("Export both passages");
+    await copyProbe(publish.locator("figure"), "mv review.next.json cumulus.reviews.json\n" + strict);
+    assert.match(await publish.innerText(), /Wait for exit 0/);
+    await fits(page);
+    if (output) await publish.screenshot({ path: join(output, "export-" + width + ".png") });
+    await copyProbe(step("Add a detail the list cannot prove").locator("figure"), "cumulus test\n" + strict);
+    assert.match(await step("Find the passage that changed").innerText(), /Only the README key changes/);
     await page.getByRole("button", { name: "Remove Linux" }).click();
     const sample = page.locator("details.dev-files").filter({ hasText: "View install.md and platforms.json" });
     await sample.locator("summary").click();

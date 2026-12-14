@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createRequire } from "node:module";
@@ -305,6 +305,83 @@ export function withExampleRepository({ registry, readme, guide, platforms }, re
   }
 }
 
+const sampleEvidence = "Sample platforms.json lists macOS and Linux.";
+
+// Replay the workshop before setting up Git. The edit cases can pass
+// while a change to the selected text calls for a new review.
+function verifyReviewedDemo(dir, files, run) {
+  const strict = () => run(dir, "chunks", "cli.platforms", "--require-reviews", "--jsonl");
+  const withheld = () => assert.throws(strict,
+    (e) => e.status === 1 && e.stdout === "" && /passages withheld/.test(e.stderr));
+  const ordinary = () => JSON.parse(run(dir, "chunks", "cli.platforms", "--json"));
+  const put = (name, value) => writeFileSync(join(dir, name), value);
+  const next = join(dir, "review.next.json");
+  const ledger = join(dir, "cumulus.reviews.json");
+  const readme = "The CLI runs on macOS and Linux.";
+  const suffix = " Linux requires x86-64.";
+  const registry = JSON.parse(files["cumulus.json"]);
+  assert.deepEqual(Object.keys(registry.claims), ["cli.platforms"]);
+  withheld();
+  try {
+    writeFileSync(next, run(dir, "record", "cli.platforms", "supported", "--evidence", sampleEvidence), { flag: "wx" });
+    const reviews = JSON.parse(readFileSync(next, "utf8"));
+    assert.deepEqual(Object.keys(reviews), ["cli.platforms"]);
+    const record = reviews["cli.platforms"];
+    assert.equal(record.assessment, "supported");
+    assert.equal(record.evidence, sampleEvidence);
+    assert.match(record.fingerprint, /^[a-f0-9]{64}$/);
+    renameSync(next, ledger);
+
+    const output = strict();
+    const before = output.trimEnd().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual(before.map(({ path, line, text }) => [path, line, text]), [
+      ["README.md", 2, readme], ["install.md", 4, "Download the Linux build."],
+    ]);
+    for (const row of before) {
+      assert.equal(row.claim, "cli.platforms");
+      assert.equal(row.status, "ok");
+      assert.equal(row.assessment, "supported");
+      assert.equal(row.fingerprint, record.fingerprint);
+      assert.match(row.key, /^[a-f0-9]{64}$/);
+    }
+
+    // A filtered export applies the review requirement to the whole registry.
+    registry.claims["ui.color"] = { statement: "The color is clay.", review: "Read the color.",
+      sources: [{ path: "platforms.json", pointer: "/color" }] };
+    put("install.md", files["install.md"] + "\n<!-- claim[ui.color] -->\nThe color is clay.\n");
+    put("cumulus.json", JSON.stringify(registry));
+    assert.throws(() => run(dir, "check", "--require-reviews", "--json", "--summary"), (e) => {
+      assert.deepEqual(JSON.parse(e.stdout).map(({ id, status }) => [id, status]), [["ui.color", "review"]]);
+      return e.status === 1;
+    });
+    assert.deepEqual(ordinary(), before);
+    withheld();
+    put("install.md", files["install.md"]);
+    put("cumulus.json", files["cumulus.json"]);
+    assert.equal(strict(), output);
+
+    put("README.md", files["README.md"].replace(readme, readme + suffix));
+    assert.equal(run(dir, "test").trimEnd(), "4 of 4 cases passed");
+    withheld();
+    const after = ordinary();
+    assert.equal(after.length, 2);
+    assert.notEqual(after[0].key, before[0].key);
+    assert.match(after[0].key, /^[a-f0-9]{64}$/);
+    assert.notEqual(after[0].fingerprint, record.fingerprint);
+    assert.match(after[0].fingerprint, /^[a-f0-9]{64}$/);
+    assert.deepEqual(after, before.map((row) => ({
+      ...row, status: "review", assessment: null, fingerprint: after[0].fingerprint,
+      ...(row.path === "README.md" ? { key: after[0].key, text: readme + suffix } : {}),
+    })));
+    put("README.md", files["README.md"]);
+    assert.equal(strict(), output);
+  } finally {
+    for (const name of ["README.md", "install.md", "cumulus.json"]) put(name, files[name]);
+    rmSync(next, { force: true });
+    rmSync(ledger, { force: true });
+  }
+}
+
 // Check the extracted text before giving any of it to Cumulus. Use a fixed
 // file list and fixed CLI arguments. Nothing from the archive runs as code.
 function verifyDriftExample(build, article, expected, run) {
@@ -313,7 +390,16 @@ function verifyDriftExample(build, article, expected, run) {
   const path = "/examples/documentation-drift.zip";
   assert.ok(html.includes(path) && article.includes(path), "Missing the five-file exercise");
   const bundle = unzipSync(readFileSync(join(build, path.slice(1))));
-  const prefix = "documentation-drift/";
+  const folder = "documentation-drift";
+  const prefix = folder + "/";
+  const instruction = "Open the " + folder + " folder that contains cumulus.json.";
+  for (const page of ["cumulus/index.html", "cumulus.md"]) {
+    const copy = readFileSync(join(build, page), "utf8");
+    const start = copy.indexOf("Try exporting before review");
+    const end = copy.indexOf("Save the evidence", start);
+    assert.ok(start >= 0 && end > start && copy.slice(start, end).includes(instruction),
+      page + " must name the folder inside the ZIP before the first export");
+  }
   const names = ["README.md", "install.md", "platforms.json", "cumulus.json", "cumulus.tests.json"];
   assert.deepEqual(Object.keys(bundle).sort(), names.map((file) => prefix + file).sort());
   const files = Object.fromEntries(names.map((name) => [name, strFromU8(bundle[prefix + name])]));
@@ -340,14 +426,19 @@ function verifyDriftExample(build, article, expected, run) {
     assert.ok(blocks.includes(code) && article.includes("\n" + code + "\n"), "Article example changed: " + code);
   }
 
-  const dir = mkdtempSync(join(tmpdir(), "release-example-"));
+  const extracted = mkdtempSync(join(tmpdir(), "release-example-"));
+  const dir = join(extracted, folder);
   const put = (name, value) => writeFileSync(join(dir, name), value);
   const test = () => run(dir, "test").trimEnd();
   const uncovered = () => run(dir, "candidates", "--uncovered").trimEnd();
   const explain = () => run(dir, "explain", "cli.platforms");
   try {
-    for (const name of names) put(name, files[name]);
+    // Retain the verified archive paths so a reader can follow the same steps.
+    mkdirSync(dir);
+    for (const name of names) writeFileSync(join(extracted, prefix + name), bundle[prefix + name]);
+    assert.throws(() => run(extracted, "test"), (e) => e.status === 2 && /cumulus\.json/.test(e.stderr));
     assert.equal(test(), pass);
+    verifyReviewedDemo(dir, files, run);
     assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), files["platforms.json"]);
     assert.match(explain(), /README\.md:2[\s\S]*install\.md:4/);
     assert.equal(uncovered(), "");
@@ -380,7 +471,7 @@ function verifyDriftExample(build, article, expected, run) {
     put("platforms.json", JSON.stringify({ os: ["macOS"], color: "sand" }));
     assert.throws(test, (e) => e.status === 2 && /before is absent/.test(e.stderr));
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(extracted, { recursive: true, force: true });
   }
 }
 
@@ -398,15 +489,23 @@ export function verifyExamples(build, source, binary = "cumulus") {
   const install = INSTALL.cumulus + "\ncumulus demo";
   const clone = "git clone --branch v" + CUMULUS_VERSION + " " + REPOS.cumulus + ".git";
   assert.ok(html.includes(CUMULUS_RELEASE) && markdown.includes(CUMULUS_RELEASE));
-  assert.ok(samples(read("developers/index.html")).includes(install) && read("developers.md").includes(install));
+  const codeBlocks = (md) => marked.lexer(md).filter(token => token.type === "code").map(token => token.text);
+  const show = "cumulus spec show trail.identity.one-per-session";
+  for (const codes of [samples(read("developers/index.html")), codeBlocks(read("developers.md"))]) {
+    assert.ok(codes.includes(install) && codes.includes(show), "Missing Cumulus example on the developer tools page");
+  }
+  const rule = run(join(import.meta.dirname, ".."), "spec", "show", "trail.identity.one-per-session");
+  assert.deepEqual(rule.split("\n").slice(1, 3), [
+    "Each session MUST have exactly one trail, and each trail MUST record exactly one session.",
+    "applies: trail, core",
+  ]);
   const article = read("blog/documentation-drift.md");
   const registry = blocks.find((block) => block.startsWith("{") && block.includes('"claims"'));
   const platforms = blocks.find((block) => block.startsWith("{") && block.includes('"os"'));
   const readme = blocks.find((block) => block.startsWith("<!-- claim[cli.platforms] -->"));
   const guide = blocks.find((block) => block.startsWith("# Install"));
   const row = blocks.find((block) => block.startsWith("{") && block.includes('"targets"'));
-  const evidence = "Sample platforms.json lists macOS and Linux.";
-  const record = "cumulus record cli.platforms supported \\\n  --evidence '" + evidence + "' \\\n  > review.next.json";
+  const record = "cumulus record cli.platforms supported \\\n  --evidence '" + sampleEvidence + "' \\\n  > review.next.json";
   const output = run(build, "demo").trimEnd();
   const sentence = ["Download the Linux build.", "Download the Linux build on x86-64 only."];
   const heading = ["# Install", "# Download"];
@@ -414,12 +513,28 @@ export function verifyExamples(build, source, binary = "cumulus") {
     "cumulus probe install.md \\\n  --before '" + before + "' \\\n  --after '" + after + "'";
   const fieldCode = (pointer, value) =>
     "cumulus probe platforms.json --pointer " + pointer + " --value '" + JSON.stringify(value) + "'";
-  for (const code of [install, output, registry, readme, guide, platforms, row, record, probeCode(sentence), probeCode(heading),
+  const [remove, color] = [
     fieldCode("/os", ["macOS"]), fieldCode("/color", "sand"),
+  ];
+  const strict = "cumulus chunks cli.platforms --require-reviews --jsonl";
+  const testAndExport = "cumulus test\n" + strict;
+  const workshop = [
+    readme, guide, platforms, registry,
+    probeCode(sentence), "document  cli.platforms", probeCode(heading), remove, "source  cli.platforms", color,
+    testAndExport, record, "cat review.next.json", "mv review.next.json cumulus.reviews.json\n" + strict, testAndExport,
+    "cumulus check --require-reviews\ncumulus chunks cli.platforms",
     "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
-    "cumulus check --require-reviews\ncumulus chunks cli.platforms", "cumulus affected --since origin/main --changes-only",
-    "cumulus check --since origin/main --summary", clone + "\ncd cumulus\n./cumulus demo"]) {
-    assert.ok(code && blocks.includes(code) && markdown.includes(code), "Missing Cumulus example in HTML or Markdown: " + code);
+    "cumulus affected --since origin/main --changes-only", "cumulus check --since origin/main --summary",
+    row, clone + "\ncd cumulus\n./cumulus demo",
+  ];
+  // The hero orders the install and sample output differently in each edition.
+  // The two identical test-and-export blocks surround the saved review.
+  for (const [edition, codes] of [["HTML", blocks], ["Markdown", codeBlocks(markdown)]]) {
+    assert.ok(codes.includes(install) && codes.includes(output), edition + " needs the Cumulus demo and its output");
+    const start = codes.indexOf(readme);
+    assert.ok(start >= 0, edition + " needs the README sample");
+    assert.deepEqual(codes.slice(start, start + workshop.length), workshop, edition + " Cumulus workshop order");
+    assert.equal(codes.filter(code => workshop.includes(code)).length, workshop.length, edition + " duplicate workshop block");
   }
 
   for (const code of [install, output, registry, readme, guide, platforms, "cumulus affected --since HEAD",
@@ -490,8 +605,8 @@ export function verifyExamples(build, source, binary = "cumulus") {
     const requireReviews = () => run(dir, "check", "--require-reviews");
     const chunks = () => run(dir, "chunks", "cli.platforms").trim().split("\n").map((line) => JSON.parse(line));
     edit("- Install the CLI.");
-    const next = run(dir, "record", "cli.platforms", "supported", "--evidence", evidence);
-    assert.equal(JSON.parse(next)["cli.platforms"].evidence, evidence);
+    const next = run(dir, "record", "cli.platforms", "supported", "--evidence", sampleEvidence);
+    assert.equal(JSON.parse(next)["cli.platforms"].evidence, sampleEvidence);
     writeFileSync(join(dir, "cumulus.reviews.json"), next);
     assert.equal(requireReviews(), "");
     const before = chunks();

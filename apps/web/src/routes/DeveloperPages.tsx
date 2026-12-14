@@ -142,6 +142,7 @@ export function CumulusPage() {
               <p className="dev-exercise">
                 <a className="sl-link" href="/examples/documentation-drift.zip">Download the example (ZIP)</a>
                 <a className="sl-link" href="/blog/documentation-drift#test-the-selector">Run the four tests</a>
+                <a className="sl-link" href="#reviewed-passages">Export reviewed passages</a>
               </p>
             </div>
             <CodeBlock title="Install with Homebrew" code={DEMO_COMMAND} lang="bash" />

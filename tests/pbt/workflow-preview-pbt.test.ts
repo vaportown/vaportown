@@ -14,6 +14,25 @@ import { workflowPath } from "../../apps/web/src/data/system-nav.ts";
 const site = new URL("../../apps/web/", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, site), "utf8");
 
+test("the workflow names the released fixture host and distinguishes the sample from the guide", () => {
+  const proof = JSON.parse(readFileSync("config/workflow-replay.json", "utf8"));
+  const { release, test: replay } = proof;
+  const item = WORKFLOWS.find((row) => row.slug === "check-a-guide")!;
+  assert.equal(item.host, replay.host);
+  assert.equal(item.evidence, "Released host replay");
+  assert.equal(replay.liveSubscription, false);
+  const repo = "https://github.com/vaportown/vapor";
+  for (const guide of [systemMarkdown(workflowPath(item)), systemArticleHtml(workflowPath(item))]) {
+    assert.ok(guide.includes(replay.host + " replay for Vapor " + release.version));
+    assert.ok(guide.includes(repo + "/blob/" + release.commit + "/" + replay.script));
+    assert.ok(guide.includes(repo + "/releases/tag/v" + release.version));
+    assert.ok(guide.includes("local stand-ins for " + replay.clients.join(" and ")));
+    assert.ok(guide.includes("without a live subscription"));
+    assert.ok(guide.includes("vapor mission signal guide release.published"));
+    assert.equal(guide.includes("vapor mission signal " + replay.project + " " + replay.event), false);
+  }
+});
+
 test("keyboard and pointer bounds match both published diagram themes", () => {
   for (const item of WORKFLOWS) {
     const graph = JSON.parse(read("src/data/workflow-diagrams/" + item.diagram + ".json"));

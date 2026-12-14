@@ -71,6 +71,7 @@ const rawEvent = fc.record({
 const FAKE_AWS_KEY = ["AK", "IA", "ABCDEFGHIJKLMNOP"].join("");
 
 describe("telemetry proxy sanitizer", () => {
+  // spec[verify telemetry.proxy.filter]
   it("never forwards a property outside the event's allowlist, and never $ip", () => {
     fc.assert(
       fc.property(fc.array(rawEvent, { maxLength: 30 }), (batch) => {

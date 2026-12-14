@@ -1,0 +1,23 @@
+{
+  "release": {
+    "version": "0.7.12",
+    "commit": "35c266f5f6b604c68f6ef58ba058bd35f567330b",
+    "archive": "vapor-v0.7.12-aarch64-apple-darwin.tar.gz",
+    "sha256": "8f1984775350e21ececdafab6a765bbd2e2116ace71164b2fc9edaec0d00e033"
+  },
+  "test": {
+    "job": "https://github.com/vaportown/vapor/actions/runs/48603213659/job/149363757465",
+    "runner": "macos-15",
+    "host": "macOS arm64",
+    "entry": "scripts/test-release-archive.py",
+    "script": "scripts/test-mission-lifecycle.py",
+    "sha256": "45f1babb94cd5a7985ba73ebf9169cbbd2632ab298e6cbec679f969b6185702d",
+    "project": "sample",
+    "event": "review.published",
+    "clients": [
+      "Rex",
+      "Claude"
+    ],
+    "liveSubscription": false
+  }
+}
