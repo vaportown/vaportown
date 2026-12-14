@@ -9,7 +9,6 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
-import { portableArticle } from "./article-links.mjs";
 import { renderLandingRouteHtml } from "./landing-prerender.mjs";
 
 const require = createRequire(import.meta.url);
@@ -925,6 +924,7 @@ export async function prepareBlog() {
     musicSitemapPaths,
     vlintLlmsSection,
     vlintSitemapPaths,
+    portableMarkdown,
     renderComparisonMarkdown,
     renderDocMarkdown,
     renderForumThreadMarkdown,
@@ -991,9 +991,12 @@ export async function prepareBlog() {
       zipSync(archive, { level: 0, mtime: new Date(2000, 0, 1) }));
   }
 
+  // Readers can save any page or copy it out of the combined reference.
+  // Resolve links against that page before assembling the feeds and index.
+  const download = (page, text) => portableMarkdown(text, SITE_META.url + page);
   const portablePosts = BLOG_POSTS.map((post) => ({
     ...post,
-    markdownBody: portableArticle(post.markdownBody, CANONICAL_ORIGIN + "/blog/" + post.slug),
+    markdownBody: download("/blog/" + post.slug, post.markdownBody),
   }));
   const postMarkdownList = [];
   for (const post of portablePosts) {
@@ -1021,7 +1024,7 @@ export async function prepareBlog() {
   await mkdir(publicDocsDir, { recursive: true });
   const docMarkdownList = [];
   for (const doc of DOC_PAGES) {
-    const md = renderDocMarkdown(doc, SITE_META);
+    const md = download(doc.path, renderDocMarkdown(doc, SITE_META));
     docMarkdownList.push({ doc, md });
     await writeFile(path.join(publicDocsDir, `${doc.slug}.md`), md, "utf8");
   }
@@ -1030,7 +1033,7 @@ export async function prepareBlog() {
   await mkdir(publicToolsDir, { recursive: true });
   const toolMarkdownList = [];
   for (const tool of TOOL_PAGES) {
-    const md = renderToolMarkdown(tool, SITE_META.url);
+    const md = download(tool.path, renderToolMarkdown(tool, SITE_META.url));
     toolMarkdownList.push({ tool, md });
     await writeFile(path.join(publicToolsDir, `${tool.slug}.md`), md, "utf8");
   }
@@ -1039,7 +1042,7 @@ export async function prepareBlog() {
   await mkdir(publicCompareDir, { recursive: true });
   const compareMarkdownList = [];
   for (const cmp of COMPARE_PAGES) {
-    const md = renderComparisonMarkdown(cmp, SITE_META.url);
+    const md = download(cmp.path, renderComparisonMarkdown(cmp, SITE_META.url));
     compareMarkdownList.push({ cmp, md });
     await writeFile(path.join(publicCompareDir, `${cmp.slug}.md`), md, "utf8");
   }
@@ -1048,7 +1051,7 @@ export async function prepareBlog() {
   await mkdir(publicForumDir, { recursive: true });
   const forumMarkdownList = [];
   for (const thread of FORUM_THREADS) {
-    const md = renderForumThreadMarkdown(thread, SITE_META.url);
+    const md = download(thread.path, renderForumThreadMarkdown(thread, SITE_META.url));
     forumMarkdownList.push({ thread, md });
     await writeFile(path.join(publicForumDir, `${thread.slug}.md`), md, "utf8");
   }
@@ -1057,7 +1060,7 @@ export async function prepareBlog() {
   await mkdir(publicVlintDocsDir, { recursive: true });
   const vlintDocMarkdownList = [];
   for (const doc of VLINT_DOC_PAGES) {
-    const md = renderVlintDocMarkdown(doc, SITE_META.url);
+    const md = download(doc.path, renderVlintDocMarkdown(doc, SITE_META.url));
     vlintDocMarkdownList.push({ doc, md });
     await writeFile(path.join(publicVlintDocsDir, `${doc.slug}.md`), md, "utf8");
   }
@@ -1071,7 +1074,7 @@ export async function prepareBlog() {
   await mkdir(publicModelsDir, { recursive: true });
   const modelMarkdownList = [];
   for (const model of MODEL_PAGES) {
-    const md = formatModelPageMarkdown(model, SITE_META.url);
+    const md = download(model.path, formatModelPageMarkdown(model, SITE_META.url));
     modelMarkdownList.push({ model, md });
     await writeFile(path.join(publicModelsDir, `${model.slug}.md`), md, "utf8");
   }
@@ -1080,7 +1083,7 @@ export async function prepareBlog() {
   await mkdir(publicTemplatesDir, { recursive: true });
   const templateMarkdownList = [];
   for (const tmpl of TEMPLATE_PAGES) {
-    const md = formatTemplatePageMarkdown(tmpl, SITE_META.url);
+    const md = download(tmpl.path, formatTemplatePageMarkdown(tmpl, SITE_META.url));
     templateMarkdownList.push({ tmpl, md });
     await writeFile(path.join(publicTemplatesDir, `${tmpl.slug}.md`), md, "utf8");
   }
@@ -1178,7 +1181,9 @@ export async function prepareBlog() {
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
-  const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url);
+  const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url).map((doc) => ({
+    ...doc, content: download(doc.routePath, doc.content),
+  }));
   for (const mdoc of marketingDocs) {
     await mkdir(path.dirname(path.join(publicDir, mdoc.fileName)), { recursive: true });
     await writeFile(path.join(publicDir, mdoc.fileName), mdoc.content, "utf8");

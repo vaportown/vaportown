@@ -56,6 +56,17 @@ async function copyTerminal(page, frame, button = "Copy") {
   return copied;
 }
 
+async function checkGuideCopy(page, markdown) {
+  const article = page.locator(".docs-article");
+  await article.getByRole("button", { name: "Markdown", exact: true }).click();
+  const copy = article.getByRole("button", { name: "Copy", exact: true });
+  await copy.click();
+  await article.getByRole("button", { name: "Copied", exact: true }).waitFor();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  const published = new URL(markdown.match(/^- Canonical(?: URL)?: (\S+)$/m)[1]).origin;
+  assert.equal(copied, markdown.replaceAll(published, "https://vapor.town").trimEnd());
+}
+
 async function fits(page) {
   await assertNoOverflow(page, new URL(page.url()).pathname);
   if (page.viewportSize().width === 320) {
@@ -214,6 +225,7 @@ try {
     assert.ok(text.includes(`/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh`));
     assert.ok(text.includes("Keep as project decision"));
   }
+  await checkGuideCopy(page, markdown);
   await page.goBack();
   await page.waitForURL("**/app#missions");
   await enteredMission(page);
@@ -617,7 +629,9 @@ try {
   assert.equal(await options.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
   await demoReceipt.getByRole("link").click();
   await page.waitForURL("**/vlint/docs/quickstart");
-  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  const quickstart = await context.request.get(origin + "/vlint/docs/quickstart.md");
+  assert.ok(quickstart.ok());
+  await checkGuideCopy(page, await quickstart.text());
   const raw = page.locator(".docs-article pre").first();
   await raw.waitFor();
   assert.ok((await raw.textContent()).includes("npx vlint check fitted"));

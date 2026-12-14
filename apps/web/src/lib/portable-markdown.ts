@@ -5,7 +5,7 @@ import { marked } from "marked";
 
 // A feed item or downloaded file has no reliable base URL. Markdown readers
 // also generate their own heading IDs. Point fragments at the HTML article.
-export function portableArticle(markdown, page) {
+export function portableMarkdown(markdown: string, page: string): string {
   const tokens = marked.lexer(markdown);
   let out = "", cursor = 0;
   marked.walkTokens(tokens, (token) => {
@@ -14,18 +14,29 @@ export function portableArticle(markdown, page) {
     if (!link && !["code", "codespan", "html", "escape"].includes(token.type)) return;
     if (link && URL.canParse(token.href)) return;
     if (!link && !token.raw.includes("[")) return;
-    const start = markdown.indexOf(token.raw, cursor);
+    // GFM unescapes pipes before tokenizing a table cell. Match the earlier
+    // spelling so a later, identical example cannot consume this link.
+    let raw = token.raw;
+    let start = markdown.indexOf(raw, cursor);
+    if (raw.includes("|")) {
+      const escaped = raw.replaceAll("|", "\\|");
+      const cell = markdown.indexOf(escaped, cursor);
+      if (cell >= 0 && (start < 0 || cell < start)) {
+        raw = escaped;
+        start = cell;
+      }
+    }
     if (start < 0) throw new Error("Cannot locate Markdown in " + page + ": " + token.raw.slice(0, 60));
     out += markdown.slice(cursor, start);
-    cursor = start + token.raw.length;
+    cursor = start + raw.length;
     if (!link) {
-      out += token.raw;
+      out += raw;
       return;
     }
-    const target = token.raw.lastIndexOf("](" + token.href);
+    const target = raw.lastIndexOf("](" + token.href);
     if (target < 0) throw new Error("Use an absolute URL for " + token.raw + " in " + page);
     const href = new URL(token.href, page).href;
-    out += token.raw.slice(0, target + 2) + href + token.raw.slice(target + 2 + token.href.length);
+    out += raw.slice(0, target + 2) + href + raw.slice(target + 2 + token.href.length);
     token.href = href;
   });
   out += markdown.slice(cursor);
