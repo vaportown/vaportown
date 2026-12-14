@@ -136,7 +136,7 @@ In the [0.6.6 forecast code](https://github.com/vaportown/vapor-trail/blob/v0.6.
       anchor: "A transcript can tell you what it would cost to buy the recorded calls at API rates. Your receipt tells you what you paid.",
       text: "When a price is missing, the call stays in the count. A total for 38 priced calls out of 40 excludes two unknown amounts.",
     },
-    body: `Return to your usual shell to measure your own work. Index your local sessions and look up the quota readings on this machine.
+    body: `Return to your usual shell to measure your own work. Index your local sessions and list the quota meters on this machine.
 
 \`\`\`sh Find a payer
 ${TRAIL_PAYER_LOOKUP}

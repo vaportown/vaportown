@@ -2836,7 +2836,7 @@
       "review": "Check the starting price, small-team qualification, and booking steps on the pricing page and Markdown copy. Run the enterprise booking simulation and billing lifecycle tests. Confirm that checkout alone cannot send a link and that delivery goes to the verified user."
     },
     "trail.commands": {
-      "statement": "Vapor Trail can index local transcripts, report measured activity, and estimate quota runway. Readers can look up a payer alias before pricing a UTC month with a fee. The payer list groups quota readings. A listed payer can have no matching calls. A priced call can have a payer ID without a quota reading.",
+      "statement": "Vapor Trail can index local transcripts, report measured activity, and estimate quota runway. Readers can look up a payer alias before pricing a UTC month with a fee. The payer list groups quota readings. A listed payer can have no matching calls. A priced call can have a payer ID without a quota reading. The list includes observation dates and counts. Read the percentage used on the provider’s meter.",
       "sources": [
         {
           "repository": "trail",
@@ -2938,20 +2938,24 @@
         "  TRAIL_FEE_EXAMPLE,",
         "code: TRAIL_FEE_EXAMPLE,",
         "${TRAIL_PAYERS}",
-        "check how many calls Trail priced and list the quota readings",
+        "check how many calls Trail priced and list the quota meters",
         "Find your subscription in",
         "continue only if you can verify the payer",
         "without importing any calls",
-        "list quota readings",
+        "list quota meters",
         "TRAIL_PAYER_STEP}",
         "TRAIL_PAYER_STEP)",
         "  TRAIL_PAYER_STEP,",
         "The last command lists quota meters",
         "Trail had prices for the calls",
         "Use a subscription with verified attribution",
-        "**No quota readings.**"
+        "**No quota readings.**",
+        "list the quota meters",
+        "find the payer ID for the one you plan to use",
+        "Find the payer ID for the forecast",
+        "the dates Trail saw them"
       ],
-      "review": "Use a temporary home with the bundled Trail. Check sync, the default status window, baseline, forecast with a payer, and the syntax in the templates. Keep dated reports as observations. Inspect the coverage count before treating a forecast as available. Compare the dated status query with a default status query on either side of the seven-day cutoff. Copy the payer lookup and monthly fee examples separately. Check the alias between the two steps and inspect the month and fee on an isolated fixture. Compare a payer with only calls, a meter with no matching calls, and a session without a known payer. Check the quota page uses a separate step before forecasting.",
+      "review": "Use a temporary home with the bundled Trail. Check sync, the default status window, baseline, forecast with a payer, and the syntax in the templates. Keep dated reports as observations. Inspect the coverage count before treating a forecast as available. Compare the dated status query with a default status query on either side of the seven-day cutoff. Copy the payer lookup and monthly fee examples separately. Check the alias between the two steps and inspect the month and fee on an isolated fixture. Compare a payer with only calls, a meter with no matching calls, and a session without a known payer. Check the quota page uses a separate step before forecasting. Inspect the keys for each meter alongside the usage percentage from a separate reading.",
       "terms": [
         "trail sync",
         "trail status",
@@ -13188,7 +13192,11 @@
         "Trail rounds",
         "too small to display",
         "rounded ratio.",
-        "Its monthly report showed"
+        "Its monthly report showed",
+        "If your billing cycle starts midmonth",
+        "For your own billing dates",
+        "To measure a quota window",
+        "Start over if the meter resets"
       ],
       "terms": [
         "--month",

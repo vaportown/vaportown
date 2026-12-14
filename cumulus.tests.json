@@ -17579,7 +17579,7 @@
     "semi.usage": {
       "kind": "document",
       "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
-      "before": "check how many calls Trail priced and list the quota readings",
+      "before": "check how many calls Trail priced and list the quota meters",
       "after": "trust the lifetime total",
       "expect": [
         "trail.commands"
@@ -17835,8 +17835,8 @@
     "payer.guide-lookup": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "title: \"Index local sessions and list quota readings\",\n            lang: \"bash\",\n            code: TRAIL_PAYER_LOOKUP,",
-      "after": "title: \"Index local sessions and list quota readings\",\n            lang: \"bash\",\n            code: TRAIL_CHECK,",
+      "before": "title: \"Index local sessions and list quota meters\",\n            lang: \"bash\",\n            code: TRAIL_PAYER_LOOKUP,",
+      "after": "title: \"Index local sessions and list quota meters\",\n            lang: \"bash\",\n            code: TRAIL_CHECK,",
       "expect": [
         "trail.commands"
       ]
@@ -18027,7 +18027,7 @@
     "payer.lookup": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "title: \"Look up the quota readings\",\n            lang: \"bash\",\n            code: TRAIL_PAYER_LOOKUP,",
+      "before": "title: \"Find the payer ID for the forecast\",\n            lang: \"bash\",\n            code: TRAIL_PAYER_LOOKUP,",
       "after": "code: TRAIL_FEE_EXAMPLE,",
       "expect": [
         "trail.commands"
@@ -18038,6 +18038,78 @@
       "path": "apps/web/src/data/docs.ts",
       "before": "Trail had prices for the calls and no quota readings",
       "after": "This payer has no calls",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.month-end": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "If your billing cycle starts midmonth, skip this command",
+      "after": "use any calendar month.",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "usage.interval": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-subscription-yields.tsx",
+      "before": "Start over if the meter resets or you change quota groups.",
+      "after": "Add readings across two resets.",
+      "expect": [
+        "trail.month"
+      ]
+    },
+    "usage.replay": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-vapor-trail.tsx",
+      "before": "list the quota meters on this machine",
+      "after": "print the balance on this machine",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.meters": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Check how many calls Trail priced and list the quota meters.",
+      "after": "Print the meter value.",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.calculator": {
+      "kind": "document",
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "Index local sessions and list quota meters with Vapor Trail",
+      "after": "Locate a provider",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.forecast": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "find the payer ID for the one you plan to use",
+      "after": "skip checking the payer",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.totals": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "The last command lists quota meters and the dates Trail saw them.",
+      "after": "The last command gives you your balance.",
+      "expect": [
+        "trail.commands"
+      ]
+    },
+    "usage.fields": {
+      "repository": "trail",
+      "path": "src/quota.rs",
+      "before": "max(at) AS last_seen,count(*) AS observations",
+      "after": "max(used) AS last_seen,count(*) AS observations",
       "expect": [
         "trail.commands"
       ]

@@ -1130,32 +1130,32 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the published HTML and Markdown for all six monthly reports and the quota forecast. Each puts the payer choice after the lookup and before a second command. Tested all 42 button actions against a private clipboard at 320, 390, and 1,440 pixels and read the same passages with scripts disabled. The guide separates missing readings from missing calls.",
-    "fingerprint": "988681bcc581083c38a94067ae54acf7842b030e9f026c491256d97bb062bad8"
+    "evidence": "Checked the published HTML and Markdown for all six monthly reports and the quota forecast. Each puts the payer choice after the lookup and before a second command. Tested all 42 button actions against a private clipboard at 320, 390, and 1,440 pixels and read the same passages with scripts disabled. The guide separates missing readings from missing calls. Checked all three inline labels in both editions of all seven flows. Each directs users to a meter or payer ID. The provider supplies the percentage used.",
+    "fingerprint": "dd8870c5aa090df19d3c9a66f1713dcaa4c310fcd92f9301a7cabbeae24f6997"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The troubleshooting guide gives the meter lookup and 150-fuel request separate copy controls. Its example uses $1.50 of API rates and explains uncertainty. Verified the four table rows, two larger requests, and the extra jump against the released reader. An uncertain fit gives no definite answer about available quota.",
-    "fingerprint": "9c701ce8984e1cf3f52748a5846adf1bae7e4bd136cbf93b661d2f3b16d13294"
+    "fingerprint": "2d7543e4980a6471d1bf29ae23bcdd3c2bb6c26b18cc4c91821699de601bfa22"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "Compared the Astra helper, base Neon, and effort-suffix examples with the released reader, the dated source build, and the calculator. The standard unit is one cent. The rate example counts a missing price as unpriced. The November estimate and the weekly projections use different intervals.",
-    "fingerprint": "2d68199389f0a9d9f761d8aada103ecbe82e5467f8e25603c9328047058e34c3"
+    "fingerprint": "818216048f5b76aa555401066f75919334cb86ab008e3b8104d640e1672e9868"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "Both public editions use the bundled version command before syncing. The receipt reports distinguish the December 6 downloads from the December 13 source build despite the shared 0.6.7 label. Verified the 0.7.29 label and parser warning separately from the dated results.",
-    "fingerprint": "e010858e17ff0d8efe010e08b1eb9d0558c6246931b843af3d0721268b0ef3b4"
+    "fingerprint": "cd90028207e9187d44159a94e3309df3c02d0fc2f14307bd7154660620989d37"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The calculator, plan comparison, guides, and articles separate a UTC month from a rolling allowance and a billing cycle. Checked the three-of-seven example, $0.0256 of API usage at a $200 fee, and the 0.0 display against the released binary. A payer with only a reading has zero calls. A zero multiple can also come from rounding.",
-    "fingerprint": "cf83ba871ddad84681253a35c67c75a1c8f08017833c6544421529fcce2f894b"
+    "evidence": "The calculator, plan comparison, guides, and articles separate a UTC month from a rolling allowance and a billing cycle. Checked the three-of-seven example, $0.0256 of API usage at a $200 fee, and the 0.0 display against the released binary. A payer with only a reading has zero calls. A zero multiple can also come from rounding. Compared the two dated totals for a midmonth cycle with the separate within-window quota instructions.",
+    "fingerprint": "a3ada178e4633383c176c67c6c1d97dcf95bcd6c43313d3e4b76e8b0fee90914"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1167,7 +1167,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "Compared the four-call transcript and two 1.96-fuel exchanges in the trace and usage articles. The second pair adds $0.0196. The November fixture uses a separate set of synthetic calls and identifies the coverage denominator. Neither example supplies the number of calls observed during the study.",
-    "fingerprint": "779d9b74f8ef4c369184addac3a273d78d3fd2c4c9b3157cf6cf0ad29bd451b5"
+    "fingerprint": "66be0ce504ae2d997eabcaeef3a875083342f271eaed55199cd6b8758464ff4f"
   },
   "trail.tiers": {
     "assessment": "supported",

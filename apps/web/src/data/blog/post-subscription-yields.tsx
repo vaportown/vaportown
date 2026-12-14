@@ -193,7 +193,7 @@ The study has no corresponding row for the $100 Codex tier. We have no separate 
 
 [Vapor Trail](/blog/measuring-ai-subscription-subsidies) reads the logs on the machine that ran the sessions. The default sync leaves out prompts and final answers for new exchanges. [Earlier imports and local approval history](/docs/coding-agent-pricing-and-quotas#trail-privacy) can put text in the same database. Share the totals you need and keep the database private.
 
-On that machine, check how many calls Trail priced and list the quota readings.
+On that machine, check how many calls Trail priced and list the quota meters.
 
 \`\`\`sh Find a payer
 ${TRAIL_PAYER_LOOKUP}
@@ -201,7 +201,7 @@ ${TRAIL_PAYER_LOOKUP}
 
 ${TRAIL_PAYER_STEP}
 
-Choose a complete UTC month and enter the fee you paid in dollars. For a billing cycle that starts midmonth, use the readings at its endpoints instead.
+For a complete UTC month, enter the month and the fee you paid in dollars. If your billing cycle starts midmonth, skip this command and compare two \`priced_fuel\` totals as described below.
 
 \`\`\`sh One UTC month for one payer
 ${TRAIL_FEE_EXAMPLE}
@@ -209,11 +209,13 @@ ${TRAIL_FEE_EXAMPLE}
 
 Check \`calls\` and \`priced_calls\` before you use the result. A zero can mean [no matching calls or a ratio too small to display](/docs/coding-agent-pricing-and-quotas#zero-usage).
 
-**To measure a shorter interval**, run \`vapor trail sync\` and \`${TRAIL_PAYER_TOTAL}\` at both ends, using your alias. Without a month filter, the second command totals the payer’s indexed calls. Subtract the earlier \`priced_fuel\` from the later one and divide by 100 for dollars. Record the change in \`calls\` and \`priced_calls\` too.
+**For your own billing dates**, run \`vapor trail sync\` and \`${TRAIL_PAYER_TOTAL}\` at the start and end of the cycle, using your payer ID. Without a month filter, the second command totals the payer’s indexed calls. Subtract the earlier \`priced_fuel\` from the later one and divide by 100 for dollars. Record the change in \`calls\` and \`priced_calls\` too.
 
 In our [four-call example](/blog/agent-tracing-tools), two calls cost 1.96 fuel and all four cost 3.92 fuel. The last two added $0.0196.
 
-Discard a comparison if the meter reset or you changed quota groups. Importing older calls between readings can increase the local total. Activity on another machine can move the meter without appearing in these logs. For the next run, keep one payer, one group, and the same rate table throughout.`,
+Use the same rate table for both totals. Importing older calls between the two runs can inflate the difference.
+
+**To measure a quota window**, take the two totals within one reset period. At each end, record the percentage used from the provider’s meter. Start over if the meter resets or you change quota groups. Activity on a second machine can move the meter without appearing in these logs.`,
     },
     {
       id: "rate-check",

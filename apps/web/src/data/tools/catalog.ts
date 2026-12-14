@@ -2127,7 +2127,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
       "",
       "## Measure one month of usage with Vapor Trail",
       "",
-      "The [Vapor CLI](/download) includes Vapor Trail. Check how many calls Trail priced and list the quota readings.",
+      "The [Vapor CLI](/download) includes Vapor Trail. Check how many calls Trail priced and list the quota meters.",
       "",
       "```sh",
       TRAIL_PAYER_LOOKUP,

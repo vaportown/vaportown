@@ -426,11 +426,11 @@ ${CLI_SETUP.import.code} &&
           "One fuel represents one US cent at reference API rates.",
           "Before comparing reports, run `vapor trail status --json`. Record the rate date in `basis` and check how many calls have a price. Two builds can print the same version and recognize different model names. [Try the same request with two names](/blog/subscription-yield-measured-locally#rate-check).",
           "Share a total or a rate date when comparing reports. [Check what Trail saves](/docs/coding-agent-pricing-and-quotas#trail-privacy) before sharing an excerpt from the database.",
-          "The last command lists quota meters. Trail can price calls without a meter reading, and it can record a reading without matching any calls to that payer.",
+          "The last command lists quota meters and the dates Trail saw them. Check the provider’s meter for the percentage used. You can have [priced calls with no meter or a meter with no calls](/docs/coding-agent-pricing-and-quotas#zero-usage).",
         ].join("\n\n"),
         codeBlocks: [
           {
-            title: "Index local sessions and list quota readings",
+            title: "Index local sessions and list quota meters",
             lang: "bash",
             code: TRAIL_PAYER_LOOKUP,
           },
@@ -1556,7 +1556,7 @@ vapor trigger firings answer-log`,
         heading: "Check whether the next session might fit",
         paragraphs: [
           "A quota percentage describes the provider’s window. A forecast also needs an estimate of the work. For work like a recent session, find its cost in [Vapor Trail](/blog/measuring-ai-subscription-subsidies) and use the same payer alias.",
-          "Check which subscriptions are eligible, then look up the quota readings for the one you plan to use.",
+          "Check which subscriptions are eligible, then find the payer ID for the one you plan to use.",
         ],
         codeBlocks: [
           {
@@ -1565,7 +1565,7 @@ vapor trigger firings answer-log`,
             code: "vapor harness status",
           },
           {
-            title: "Look up the quota readings",
+            title: "Find the payer ID for the forecast",
             lang: "bash",
             code: TRAIL_PAYER_LOOKUP,
           },

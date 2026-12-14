@@ -399,7 +399,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <a href="/blog/claude-code-pricing-and-real-session-costs">Check the calculation</a>.
               </p>
               <CodeBlock
-                title="Index local sessions and list quota readings with Vapor Trail"
+                title="Index local sessions and list quota meters with Vapor Trail"
                 lang="bash"
                 code={TRAIL_PAYER_LOOKUP}
               />

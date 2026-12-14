@@ -1130,32 +1130,32 @@
   "trail.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed sync, status with and without dates, baseline, payer lookup, monthly fuel, and forecast in temporary indexes with the 0.7.29 bundle and standalone 0.6.7. Repeated sync added no calls. Inspected the meter query and native view. Four priced calls with a payer ID gave an empty meter list. A different payer with only a quota reading appeared in the list with zero matching calls. Replayed the missing-payer forecast.",
-    "fingerprint": "c4cda4f726114c8cf972f7e974ae2eb582b8cd95d60d7dd33708f4d34bcfba53"
+    "evidence": "Replayed sync, status with and without dates, baseline, payer lookup, monthly fuel, and forecast in temporary indexes with the 0.7.29 bundle and standalone 0.6.7. Repeated sync added no calls. Inspected the meter query and native view. Four priced calls with a payer ID gave an empty meter list. A different payer with only a quota reading appeared in the list with zero matching calls. Replayed the missing-payer forecast. Verified the meter list has the payer ID, provider, bucket, plan, observation dates, and count. It omits the percentage used and reset time.",
+    "fingerprint": "e04b52099cdc35261680a31b3e81de28fb61d63156ef91ce8689c2dc2a616cce"
   },
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "Ran the published quota-window script using the 0.7.29 bundle in a temporary home. With no payer the fit was unknown. After six intervals and three held-out predictions the range was 60.11 to 62.72. Requests of 60, 61, and 64 gave yes, unknown, and no. Adding the six-point jump gave 26.13 to 54.88 and no for 60. The 150-fuel illustration uses a separate payer step.",
-    "fingerprint": "d3a918c955244b12ec0d4e87d93ef778ad8e1ef891856e1c44169235c036ea1b"
+    "fingerprint": "0d78e82f931f178b0de8101d39bec199f37e57a457fb84504ce2a122c9c20511"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "Matched 30 single calls and 30 aggregate responses plus an unknown model with both readers. The Astra helper gave 221,600,000 microfuel at 272,000 fresh tokens plus 1,000 output and null at 272,001. A recorded individual call can use the higher tier. One million microfuel equals one US cent. The December 13 build priced both effort suffixes. December 6 readers priced the base-name controls.",
-    "fingerprint": "0f327ba5a2f74c5a7f6281d0c9138634ea30278826bb789926113d0a0e6786a0"
+    "fingerprint": "a8590b07aefdfb42664f144b4b19992d40810ea6d4ce4dc291e6c0850fbba26d"
   },
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "Verified the Ed25519 release manifest and archive hashes for all four 0.7.29 targets. Each Trail executable matched the same platform in 0.7.28 byte for byte. The macOS CLI reports Trail 0.6.7 with the December 6 pricing basis, as do 0.7.27 and standalone 0.6.7. The Mac 0.14.35 installation script selects 0.7.29. Compared the parser and isolated sync results.",
-    "fingerprint": "b14782b05dc41406818e452d85550673752a11d3d7481324be357fd6ea606de2"
+    "fingerprint": "98c7862724a92c551175b7860b1cd7e2bc15f348f94e323e572e09efe2eb58d3"
   },
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Used the released reader with Honolulu local time. Across midnight UTC the synthetic calls split one in October and seven in November. Of seven, three priced to 2.56 fuel or $0.0256. A $200 fee produced 0.0 after rounding the ratio to three decimals. A one-cent fee produced 2.56. The CLI rejected a missing payer and a fee combined with an exchange filter. Checked the dates and status fields before comparing the two totals.",
-    "fingerprint": "65c34c0bd72025ac7b289b4fd413c1a86116c0a2c29d6ec4d7e7c6e5acfb7de8"
+    "evidence": "Used the released reader with Honolulu local time. Across midnight UTC the synthetic calls split one in October and seven in November. Of seven, three priced to 2.56 fuel or $0.0256. A $200 fee produced 0.0 after rounding the ratio to three decimals. A one-cent fee produced 2.56. The CLI rejected a missing payer and a fee combined with an exchange filter. Checked the dates and status fields before comparing the two totals. The difference of two payer totals can span a billing cycle. Measuring a quota change also needs meter percentages in one reset period.",
+    "fingerprint": "84829b71ceec5b4ad73c6bdce4d69f507bb943de380e9f1e2550470d6771ee88"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1167,7 +1167,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The released readers indexed the same two exchanges and four priced calls. The retry cost 1.96 of 3.92 fuel. The example has one failed tool, 5,000 fresh input, 36,000 cached input, and 600 output tokens. Replacing half the hits with fresh input gives 10.76 fuel and replacing all gives 17.60. The separate November case uses a different month and four unknown-price calls.",
-    "fingerprint": "5477a25a10c37973a1a9d09a9d6d03a58e96f7ff1d107f5bfbdfe27f31359d84"
+    "fingerprint": "0dc4d3fd54c637969d8f46bcb8e3a95092703c73c552d57c6609807a105aab5f"
   },
   "trail.tiers": {
     "assessment": "supported",
