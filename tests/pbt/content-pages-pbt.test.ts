@@ -5,13 +5,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import fc from "fast-check";
 import { marked } from "marked";
-import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
+import { parseFragment } from "parse5";
+import { elements, text, type Node } from "../support/html.ts";
 import { vocabComparisonPath, vocabTermPath } from "@vaportown/contracts";
 import { renderVocabComparisonMarkdown, renderVocabIndexMarkdown, renderVocabSkillMarkdown, renderVocabTermMarkdown, VOCAB_LOOK_COMMAND, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import { VOCAB_COMPARISONS, VOCAB_TERMS, VOCAB_TERM_MAP } from "../../apps/web/src/data/vocab/index.ts";
 import { DIAGRAM_CATALOG } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { loadBlogBundle } from "../../apps/web/blog/build.mjs";
 import { renderLandingRouteHtml } from "../../apps/web/blog/landing-prerender.mjs";
+import { escapeFallbackHtml, highlightToHtmlAsync } from "../../apps/web/src/lib/highlighter.ts";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { musicSitemapPaths } from "../../apps/web/src/music-route.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
@@ -36,17 +38,25 @@ import {
 import { VLINT_NAV_ITEMS, getVlintNavItemBySlug, renderVlintStandaloneLlmsTxt } from "../../apps/web/src/data/vlint-nav.ts";
 
 const origin = "https://vapor.town";
-type Node = DefaultTreeAdapterMap["node"];
-
-function text(node: Node): string {
-  if ("value" in node) return node.value;
-  return "childNodes" in node ? node.childNodes.map(text).join("") : "";
-}
-
-function elements(node: Node, tag: string): DefaultTreeAdapterMap["element"][] {
-  if ("tagName" in node && node.tagName === tag) return [node];
-  return "childNodes" in node ? node.childNodes.flatMap((child) => elements(child, tag)) : [];
-}
+test("shell option names stay grouped without changing pasted text or parsing markup", async () => {
+  const cmd = "vapor health --session ID --json\n  --label='<b>👋</b>' && tool\t--no-merge -- x--y";
+  const options = (html: string) => {
+    const root = parseFragment(html);
+    assert.equal(text(root), cmd);
+    assert.equal(elements(root, "b").length, 0);
+    return elements(root, "span")
+      .flatMap(line => line.childNodes.flatMap(node => elements(node, "span")))
+      .filter((span) => span.attrs.some(({ name, value }) => name === "class" && value.split(" ").includes("shell-option")))
+      .map(text);
+  };
+  for (const lang of ["sh", "bash", "shell", "zsh"]) {
+    for (const html of [escapeFallbackHtml(cmd, lang), await highlightToHtmlAsync(cmd, lang)]) {
+      assert.deepEqual(options(html), ["--session", "--json", "--label", "--no-merge"]);
+    }
+  }
+  assert.deepEqual(options(escapeFallbackHtml(cmd, "text")), []);
+  assert.deepEqual(options(await highlightToHtmlAsync(cmd, "css")), []);
+});
 
 function tableRows(html: string) {
   return elements(parseFragment(html), "tbody").map((body) =>

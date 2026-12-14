@@ -3,13 +3,20 @@
 
 import { Fragment, type ReactNode } from "react";
 import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
+import { wrapShellOptions } from "../lib/shell-options";
+
+export function InlineCode({ text }: { text: string }) {
+  return <code>{wrapShellOptions(text, (option, start) => (
+    <span key={start} className="shell-option">{option}</span>
+  ))}</code>;
+}
 
 /** `backtick` spans become inline code, matching the Markdown twin. */
 export function withInlineCode(text: string): ReactNode {
   const parts = text.split(/`([^`]+)`/);
   if (parts.length === 1) return text;
   return parts.map((part, idx) =>
-    idx % 2 === 1 ? <code key={idx}>{part}</code> : <Fragment key={idx}>{part}</Fragment>,
+    idx % 2 === 1 ? <InlineCode key={idx} text={part} /> : <Fragment key={idx}>{part}</Fragment>,
   );
 }
 
@@ -21,7 +28,7 @@ export function withGuideLinks(text: string): ReactNode {
     if (part.startsWith("`")) {
       const literal = part.slice(1, -1);
       const kbdTokens = matchWholeShortcut(literal);
-      return kbdTokens ? <Kbd key={idx} tokens={kbdTokens} /> : <code key={idx}>{literal}</code>;
+      return kbdTokens ? <Kbd key={idx} tokens={kbdTokens} /> : <InlineCode key={idx} text={literal} />;
     }
     if (part.startsWith("**")) {
       return <strong key={idx}>{withGuideLinks(part.slice(2, -2))}</strong>;

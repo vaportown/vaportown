@@ -207,12 +207,12 @@ export function verifyHandoffPassage(document, line, text) {
     document + ":" + line + ": cli.handoff needs a conditional message count, provider-specific staging, and a readiness check");
 }
 
-function samples(html) {
+function samples(html, select = node => ["pre", "samp"].includes(node.tagName)) {
   const results = [];
   function content(node) {
     if (["script", "style", "svg", "template"].includes(node.tagName)) return "";
     const value = node.value ?? node.childNodes?.map(content).join("") ?? "";
-    if (["pre", "samp"].includes(node.tagName)) results.push(value);
+    if (select(node)) results.push(value);
     return value;
   }
   content(parse(html));
@@ -376,6 +376,9 @@ export function verifyExamples(build, source, binary = "cumulus") {
     const probe = ([before, after]) => run(dir, "probe", "install.md", "--before", before, "--after", after).trimEnd();
     const result = probe(sentence);
     assert.equal(result, "document  cli.platforms");
+    const rewording = "Get the Linux build.";
+    assert.ok(html.includes(rewording) && markdown.includes(rewording));
+    assert.equal(probe([sentence[0], rewording]), result);
     const quiet = "No claim would reopen for this edit.";
     assert.throws(() => probe(heading), (e) => e.status === 1 && e.stdout.trimEnd() === quiet);
     for (const message of [result, quiet]) {
@@ -643,8 +646,9 @@ export function verifyVlintExamples(build, source) {
     const markdown = read(path + ".md");
     const code = marked.lexer(markdown).filter((token) => token.type === "code").map((token) => token.text);
     assert.deepEqual(samples(html), code, path + " examples differ between HTML and Markdown");
+    const commands = samples(html, node => node.tagName === "code" && node.parentNode?.tagName !== "pre");
     for (const command of inline) {
-      assert.ok(html.includes("<code>" + command + "</code>") && markdown.includes("`" + command + "`"), path + " needs " + command);
+      assert.ok(commands.includes(command) && markdown.includes("`" + command + "`"), path + " needs " + command);
     }
     return code;
   };

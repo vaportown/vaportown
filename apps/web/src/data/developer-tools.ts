@@ -80,9 +80,9 @@ export const NOTICE_TITLE = "Trace a vendor notice to two guides";
 export const NOTICE_BODY = "A vendor changes its downloads page. Neither guide prints the URL. The README cites a saved list of release targets. The install step depends on that list, so it appears under via.";
 // watch[tools.cumulus.references]
 export const NOTICE_RUN = "Open the extracted vendor-notice folder and run this command with Cumulus 0.8 or later. Omit --summary to read both passages. The lookup runs offline. Check the vendor’s release before you change either guide.";
-export const NOTICE_PLAN_TITLE = "Plan a review before the guides build";
+export const NOTICE_PLAN_TITLE = "Find affected claims with the registry alone";
 // watch[tools.cumulus.references]
-export const NOTICE_PLAN = "Copy cumulus.json into an empty folder. Run this command there with Cumulus 0.9 or later. Both claims show passages=unscanned because Cumulus read only the registry.";
+export const NOTICE_PLAN = "Copy cumulus.json into an empty folder. Run this command there with Cumulus 0.9 or later. Both claims show passages=unscanned. Cumulus read only the registry, so the passage count is unknown. Run the full lookup in the vendor-notice folder to read both passages.";
 // watch[tools.cumulus.references]
 export const NOTICE_PLAN_COMMAND = "cumulus references https://example.org/downloads --registry-only";
 export const NOTICE_FILES = {
@@ -151,7 +151,7 @@ export const DEMO_STEPS = [
     id: "preview-edit",
     title: "Try an edit before you save",
     // claim[tools.cumulus.probe]
-    body: "What if the Linux download works only on x86-64? Run this from the example folder with Cumulus 0.10 or later. Cumulus shows which claim to review and leaves the file untouched.",
+    body: "What if the Linux download works only on x86-64? Run this from the example folder with Cumulus 0.10 or later. The marker above the download step links that sentence to cli.platforms. Try “Get the Linux build.” as the replacement. That edit reopens the same claim. Cumulus leaves the file untouched.",
     filename: "Limit the download",
     language: "bash",
     // watch[tools.cumulus.probe]
