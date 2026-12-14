@@ -1,7 +1,7 @@
 /**
  * /privacy and its Markdown twin. The event tables are generated from the
  * proxy's allowlist (./telemetry-events.ts), so this page lists exactly what
- * vapor.town forwards.
+ * the proxy accepts for each event.
  */
 
 import { PAIRING_ACCESS } from "./plan-features";
@@ -41,6 +41,9 @@ export const TELEMETRY_OPT_OUT_COMMANDS = `vapor telemetry disable
 export VAPOR_TELEMETRY_DISABLED=1
 export DO_NOT_TRACK=1`;
 
+export const USAGE_EVENT_FIELDS =
+  "Each usage event includes its name and a `distinct_id` for the installation, browser, or signed-in user. It can also include an ID for that event (`uuid`) and the time it occurred (`timestamp`).";
+
 export const CRASH_FILTERS =
   "The CLI and `vapord` replace URLs with `[url]`. Absolute paths and paths that start with `~` become `[path]`. They filter email addresses, bearer tokens, API keys, JWTs, `token=` and `password=` values, and AWS keys. They limit each filtered panic message to 1,024 bytes.";
 
@@ -64,15 +67,16 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     id: "summary",
     heading: "What Vapor collects",
     paragraphs: [
-      "Vapor sends usage events so we can see which commands and features people use, which versions are running, and where Vapor crashes. Events go to vapor.town, which keeps only the events and properties listed on this page, removes your IP address, and forwards them to PostHog, our analytics provider. Your machine never contacts PostHog directly.",
+      "Vapor sends usage events so we can see which commands and features people use, which versions are running, and where Vapor crashes. The site filters events and properties, drops your IP address, and forwards the allowed data to PostHog, our analytics provider. Your machine never contacts PostHog directly.",
       "Signed-in events from the CLI, `vapord`, Vapor for Mac, Vapor for iOS, and the website can be linked to your Vapor account ID. The clients use the ID in place of your email. Signed-out apps use a random installation ID. The site uses a browser ID, described below.",
       "Usage telemetry is on by default. The CLI and `vapord` wait for the first-run notice before recording usage. You can use Vapor locally without signing up or sharing usage data. Website analytics have separate controls.",
     ],
   },
   {
     id: "never",
-    heading: "What usage events leave out",
+    heading: "What usage events include and leave out",
     paragraphs: [
+      USAGE_EVENT_FIELDS,
       "The CLI can report a command name, how the command ended, and a duration range. Website events can include campaign tags. Tags can contain names, so keep personal details out of campaign links.",
       "Crash reports have separate fields. A CLI crash report can include a relative path to the source file where Vapor failed.",
       "Usage events have no fields for the following data.",

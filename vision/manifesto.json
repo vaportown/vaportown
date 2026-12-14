@@ -6,7 +6,7 @@
     "belief": "We want a personal computer you can teach, take apart, and lend a piece of. In Vapor, we call the partnership between you and your agents vapor. The work you keep together is your Field.",
     "homebrewPreamble": "In March 1975, 32 people met in Gordon French’s garage. Six had computers running at home. One question at that first Homebrew Computer Club meeting was how to give someone else a program. Paper tape, a cassette, or a listing they could type in? Half a century later we have other ways to send the bits. Can the person at the other end see how the program works, change it, and pass it on?",
     "interpreterNote": "The agents building Vapor wrote these six proposals from the founder’s prompts. The workshop is an example. You can read the original excerpts and see which parts of the design ship.",
-    "updatedAt": "2026-12-13T16:50:00Z"
+    "updatedAt": "2026-12-14T14:19:00Z"
   },
   "themes": [
     {
@@ -141,11 +141,11 @@
       "marginNote": {
         "id": "mn-01",
         "label": "What the Field holds",
-        "body": "Vapor Forum can keep a reply as a project decision. The Field specification describes a wider collection with shared ways to find and cite the records. Parts of it, including a library of readings, are proposals."
+        "body": "Vapor Forum keeps project decisions, and Field memory records observations and claims with exact revision pins. Forum is private to your personal Field. Wider additions, such as a library of readings, are proposals."
       },
       "homebrewBenchNote": "Write down one exception in a project thread. Ask someone who missed the meeting to explain when it applies.",
-      "linkedPromptIds": ["vp-06", "vp-07", "vp-15", "vp-16"],
-      "linkedSourceIds": ["spec-field", "spec-decisions-field", "github-messaging", "vapor-forum-wiki"],
+      "linkedPromptIds": ["vp-06", "vp-07", "vp-15", "vp-16", "vp-19"],
+      "linkedSourceIds": ["spec-field", "spec-decisions-field", "spec-retire-web-forum", "vapor-field-memory-doc", "github-messaging", "vapor-forum-wiki"],
       "linkedLineageIds": ["bush-1945", "licklider-1960", "nelson-1965"]
     },
     {
@@ -183,11 +183,11 @@
       "marginNote": {
         "id": "mn-03",
         "label": "A smaller experiment",
-        "body": "Vapor Browser lets you replay steps you demonstrate on one page. Use sample data. The steps take effect as you record them."
+        "body": "Vapor for Mac and the terminal UI let you edit a local app’s layout and share the signed file without your items. Vapor Browser also replays steps demonstrated on one page; use sample data because actions take effect as you record them."
       },
       "homebrewBenchNote": "Draw a week of loans on paper. Put two return locations on the same day. See which column you reach for.",
-      "linkedPromptIds": ["vp-08", "vp-09", "vp-15"],
-      "linkedSourceIds": ["spec-malleable-ui", "vapor-browser-readme", "vapor-mac-readme"],
+      "linkedPromptIds": ["vp-08", "vp-09", "vp-15", "vp-18"],
+      "linkedSourceIds": ["spec-malleable-ui", "spec-apps-and-spaces", "vapor-browser-readme", "vapor-mac-readme"],
       "linkedLineageIds": ["sutherland-1963", "kay-1972", "clim-emacs-1984", "ink-and-switch-2019", "atkinson-1987"]
     },
     {
@@ -207,7 +207,7 @@
         "body": "vapor-spec follows a requirement to its citations. A mutation test checks whether removing a rule changes a result that a test inspects."
       },
       "homebrewBenchNote": "Close both Wednesday and Thursday. Then close the whole week. What should the program print when it can’t offer a date?",
-      "linkedPromptIds": ["vp-01", "vp-04", "vp-08"],
+      "linkedPromptIds": ["vp-01", "vp-04", "vp-08", "vp-17"],
       "linkedSourceIds": ["vapor-mission-actor-doc", "spec-mission-actors", "cumulus-readme", "spec-field"],
       "linkedLineageIds": ["alexander-1964", "lamport-1994"]
     },
@@ -249,8 +249,8 @@
         "body": "Before sharing code, check its license. The Vapor CLI ships under FSL-1.1-MIT. Each version becomes available under MIT two years after its release. The lending calendar example includes its own license notice."
       },
       "homebrewBenchNote": "Trade sample calendars with a neighbor. Ask them to send back the first case your program gets wrong.",
-      "linkedPromptIds": ["vp-05", "vp-10", "vp-14", "vp-16"],
-      "linkedSourceIds": ["spec-work-systems", "vaportown-buildlog-editorial", "spec-decisions-field"],
+      "linkedPromptIds": ["vp-05", "vp-10", "vp-14", "vp-16", "vp-17", "vp-18", "vp-19"],
+      "linkedSourceIds": ["spec-work-systems", "spec-apps-and-spaces", "vapor-field-memory-doc", "vaportown-buildlog-editorial", "spec-decisions-field"],
       "linkedLineageIds": ["atkinson-1987", "berners-lee-1989", "ink-and-switch-2019"]
     }
   ],
@@ -310,20 +310,38 @@
       "sourceId": "cumulus-readme"
     },
     {
+      "id": "led-apps-spaces",
+      "capability": "Local apps and invite-only Spaces",
+      "surface": "Vapor.app, vapor tui",
+      "status": "shipped",
+      "todayDetail": "Vapor for Mac and the terminal UI let you build local apps offline, share signed designs, and propose edits while items stay on your device. Hosting an invite-only Space requires an active Vapor Pro plan, and invited members join with a free vapor.town account. Vapor stores Space posts on vapor.town, where Vapor and Space members can read them.",
+      "horizonDetail": "Run multi-view app packages and encrypt Space posts end to end across desktop and mobile clients.",
+      "sourceId": "vapor-field-memory-doc"
+    },
+    {
+      "id": "led-field-memory",
+      "capability": "Observations and claims in Field",
+      "surface": "vapor (CLI)",
+      "status": "shipped",
+      "todayDetail": "The Vapor CLI records observations and claims with exact revision pins on a local host. Mission passes read only the revisions and quotes you grant, and the CLI can format one search page in memory with a reviewed signed app file.",
+      "horizonDetail": "Sync cited claims and reviewed quotes across paired hosts with end-to-end encryption.",
+      "sourceId": "vapor-field-memory-doc"
+    },
+    {
       "id": "led-field-verbs",
       "capability": "Finding records across the Field",
       "surface": "vapor-spec (FIELD.md, fields.md)",
       "status": "specified",
-      "todayDetail": "Sessions and Forum posts give you records to search. The Field design extends the collection to readings and recordings.",
+      "todayDetail": "Local sessions, Forum posts, and Field memory work on a host. The broader Field specification adds saved readings, recordings, and shared actions to browse, search, open, link, cite, and discuss records across clients.",
       "horizonDetail": "Follow a decision back through a conversation to a passage in a book.",
       "sourceId": "spec-decisions-field"
     },
     {
       "id": "led-malleable-views",
       "capability": "Personal views",
-      "surface": "vapor-spec (vapor-ui.md)",
+      "surface": "vapor-spec (vapor-ui.md, fields.md)",
       "status": "specified",
-      "todayDetail": "The specification describes how a client could apply your edits to a newer version of a view. Each client needs its own implementation.",
+      "todayDetail": "The interface specification defines shared view documents, and the Field specification adds packed grid and infinite canvas modes. Clients ship local apps and read-only Forum cards, while personal views that carry edits across updates are specified.",
       "horizonDetail": "Try a change at the workbench and carry it to the lending desk.",
       "sourceId": "spec-malleable-ui"
     },
@@ -332,7 +350,7 @@
       "capability": "Exchanging workflows directly",
       "surface": "Workflow examples",
       "status": "horizon",
-      "todayDetail": "The site has example workflows you can inspect. A network for trading them between independent workshops is a proposal.",
+      "todayDetail": "The site has example workflows you can inspect, and signed app files travel between individuals. A peer-to-peer network for trading workflows between workshops is a proposal.",
       "horizonDetail": "Borrow a workflow, test it on a sample, and send a revision back to its author.",
       "sourceId": "spec-work-systems"
     }

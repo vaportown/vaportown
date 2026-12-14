@@ -10,13 +10,20 @@ import type {
   BuildlogRepo,
 } from "@vaportown/contracts";
 
-export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 6;
+export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 8;
 
-const VAPOR_REQUEST = /\bvapor(?:\.town|town|-(?:browser|mac|diagrams|music|forum|plugin-claude-reset))?\b|\brex dispatch\b/i;
-const UNRELATED_REQUEST = /ohputer\.com|dawn website|dawn posthog|ra project from hraness|delete all the blog posts/i;
+const VAPOR_REQUEST = /\bvapor(?:\.town|town|-(?:browser|mac|diagrams|music|forum|plugin-claude-reset|trail|spec|ui))?\b|\b(?:cumulus|vlint|buildlog)\b|\brex dispatch\b/i;
+const UNRELATED_REQUEST = /ohputer\.com|dawn website|dawn posthog|ra project from hraness|delete all the blog posts|rough\.day/i;
 const AUTOMATED_REQUEST = /^(?:\[Message\]|PR watch:|<SYSTEM|You did not call any tools\. You should continue calling tools until you've completed your task\.)/i;
-const AUTOMATED_SESSION_FIRST_REQUEST = /^You decide whether Vapor approves a coding agent's request for permission on the person's behalf\b/i;
+const AUTOMATED_SESSION_FIRST_PREFIX = /^(?:You decide whether Vapor approves a coding agent's request for permission on the person's behalf\b|You are writing a technical topic brief\b|Audit this technical brief draft against\b|Do NOT call any tools or read any files\.)/i;
 const DELIVERY_REPORT = /\b(?:merged|shipped|delivered)\b/i;
+
+function isAutomatedSessionFirstRequest(request: string): boolean {
+  if (AUTOMATED_SESSION_FIRST_PREFIX.test(request)) return true;
+  if (!/^mission:\s/i.test(request)) return false;
+  const nl = request.indexOf("\n");
+  return nl > 0 && request.slice(8, nl).trim().length > 0 && /^owner's instructions:\r?\n/i.test(request.slice(nl + 1));
+}
 
 type Row = Record<string, unknown>;
 
@@ -65,7 +72,7 @@ function timestampOf(row: Row, nativeRequests: boolean): string {
 }
 
 export function isVaporBuildlogRequest(request: string): boolean {
-  return VAPOR_REQUEST.test(request) && !UNRELATED_REQUEST.test(request) && !AUTOMATED_SESSION_FIRST_REQUEST.test(request);
+  return VAPOR_REQUEST.test(request) && !UNRELATED_REQUEST.test(request) && !isAutomatedSessionFirstRequest(request);
 }
 
 function readRows(raw: string): Row[] {
@@ -87,6 +94,14 @@ export function hasVaporBuildlogFirstRequest(raw: string): boolean {
   for (const row of readRows(raw)) {
     const request = requestOf(row);
     if (request !== null) return isVaporBuildlogRequest(request);
+  }
+  return false;
+}
+
+export function hasUnrelatedBuildlogFirstRequest(raw: string): boolean {
+  for (const row of readRows(raw)) {
+    const request = requestOf(row);
+    if (request !== null) return UNRELATED_REQUEST.test(request) || isAutomatedSessionFirstRequest(request);
   }
   return false;
 }
@@ -151,7 +166,7 @@ export function parseBuildlogTranscript(
   const firstRequest = rows
     .map((row) => requestOf(row, options.nativeRequests))
     .find((request) => request !== null);
-  if (firstRequest !== undefined && AUTOMATED_SESSION_FIRST_REQUEST.test(firstRequest)) {
+  if (firstRequest !== undefined && isAutomatedSessionFirstRequest(firstRequest)) {
     return [];
   }
   type Turn = {

@@ -903,8 +903,8 @@
           "repository": "vapor",
           "path": "scripts/install.sh",
           "range": {
-            "start": "Darwin/arm64) fits=\"aarch64-apple-darwin\" ;;",
-            "end": "*) err \"unsupported platform: ${os}/${arch} (supported: Darwin/arm64, Linux/x86_64, Linux/aarch64)\" ;;"
+            "start": "detect_target() {",
+            "end": "printf '%s\\t%s\\t%s\\n' \"$VAPOR_TARGET\" sure \"VAPOR_TARGET is set\""
           }
         },
         {
@@ -925,7 +925,7 @@
           "path": "scripts/install.sh",
           "range": {
             "start": "resolve_version() {",
-            "end": "tag=\"${latest_url##*/}\""
+            "end": "printf '%s\\n' \"$tag\""
           }
         },
         {
@@ -1009,7 +1009,7 @@
           "repository": "vapor",
           "path": "scripts/install.sh",
           "range": {
-            "start": "linux_x86_64_target() {",
+            "start": "version_at_least() {",
             "end": "printf '%s\\t%s\\t%s\\n' \"x86_64-unknown-linux-gnu\" sure \"glibc $glibc meets the $GLIBC_FLOOR the glibc build needs\""
           }
         },
@@ -7405,7 +7405,7 @@
           "repository": "vapor",
           "range": {
             "start": "pub fn relative_path(path: &str) -> String {",
-            "end": "fn truncate(mut text: String, max: usize) -> String {"
+            "end": "text.truncate(end);"
           }
         },
         {
@@ -16556,7 +16556,6 @@
       ],
       "mentions": [
         "The site filters events and properties",
-        "Events go to vapor.town, which keeps only",
         "asks PostHog to skip location lookup",
         "PostHog stores usage events and crash reports"
       ],
@@ -21228,9 +21227,9 @@
       "maxAgeDays": 180
     },
     "site.usage-fields": {
-      "statement": "The usage event schema has no fields for prompts, transcripts, local paths, repository or branch names, command arguments, or credentials. The CLI can report a command name, its exit class, and a duration range. A campaign label can contain a name. Vapor Browser uses the installation ID for usage events. The proxy accepts optional SDK names and versions for CLI and app events.",
+      "statement": "The usage event schema has no fields for prompts, transcripts, local paths, repository or branch names, command arguments, or credentials. The CLI can report a command name, its exit class, and a duration range. A campaign label can contain a name. Vapor Browser uses the installation ID for usage events. The proxy accepts optional SDK names and versions for CLI and app events. Each event carries its name and distinct_id. It can include an event ID (uuid) and a time (timestamp).",
       "maxAgeDays": 30,
-      "review": "Compare the public list with the fields allowed for each client and event. Run the telemetry property tests with a synthetic command, a tag containing a name, and an extra repository field. Inspect the forwarded batch. Add an extra field to one schema and confirm that the independent list fails. Check how the pinned Browser identifies an event. Review crash and error fields separately. Check the optional SDK fields against both guides and test their scope in the outgoing batch.",
+      "review": "Compare the public list with the fields allowed for each client and event. Run the telemetry property tests with a synthetic command, a tag containing a name, and an extra repository field. Inspect the forwarded batch. Add an extra field to one schema and confirm that the independent list fails. Check how the pinned Browser identifies an event. Review crash and error fields separately. Check the optional SDK fields against both guides and test their scope in the outgoing batch. Compare both guides with the CLI and web senders. Try events with and without the optional ID and time. Inspect the top-level keys and the properties separately.",
       "sources": [
         {
           "path": "apps/web/src/data/privacy.ts",
@@ -21320,11 +21319,101 @@
         {
           "path": "apps/web/src/data/docs.ts",
           "line": "commonPropsLine(\"native\"),"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/telemetry.rs",
+          "line": "let command = command_name(args);"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/telemetry.rs",
+          "range": {
+            "start": "let exit_class = match outcome {",
+            "end": "recorder.daily_active();"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/telemetry.rs",
+          "range": {
+            "start": "fn sub(second: Option<&str>, table: &[(&str, &'static str)], group: &'static str) -> &'static str {",
+            "end": "_ => \"unknown\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/event.rs",
+          "line": "Self::CommandRun { .. } => \"command_run\","
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/event.rs",
+          "range": {
+            "start": "Self::CommandRun {",
+            "end": "\"duration_bucket\": duration_bucket(*duration),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/event.rs",
+          "range": {
+            "start": "pub fn duration_bucket(duration: Duration) -> &'static str {",
+            "end": "_ => \">60s\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/event.rs",
+          "range": {
+            "start": "pub fn envelope(",
+            "end": "\"properties\": properties,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-telemetry/src/lib.rs",
+          "range": {
+            "start": "let envelope = event::envelope(",
+            "end": "let _ = spool::append(&self.paths.state_dir, &envelope);"
+          }
+        },
+        {
+          "path": "apps/web/src/lib/analytics.ts",
+          "range": {
+            "start": "if (userId && persistent && identifiedAnonId !== anon) {",
+            "end": "await send(batch);"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "const out: { -readonly [K in keyof SanitizedEvent]: SanitizedEvent[K] } = {",
+            "end": "out.timestamp = new Date(at).toISOString();"
+          }
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "line": "USAGE_EVENT_FIELDS,"
+        },
+        {
+          "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+          "range": {
+            "start": "const guide = DOC_PAGES.find((page) => page.path === \"/docs/telemetry\");",
+            "end": "`telemetry guide omits ${field}`);"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "const distinctRaw = raw.distinct_id ?? rawProps.distinct_id;",
+            "end": "const distinctId = distinctRaw;"
+          }
         }
       ],
       "mentions": [
         "See what Vapor sends with usage events",
-        "What usage events leave out",
+        "What usage events include and leave out",
         "The CLI can report a command name",
         "Tags can contain names",
         "Crash reports have separate fields",
@@ -21334,7 +21423,8 @@
         "Model API keys, OAuth tokens",
         "Your name or email address.",
         "Your connection’s IP address.",
-        "to identify an analytics SDK"
+        "to identify an analytics SDK",
+        "Each usage event includes"
       ],
       "terms": [
         "never contains",
@@ -21346,7 +21436,7 @@
     },
     "workflow.scheduler": {
       "statement": "After a build, the scheduler example requests two checks. It requires both checks to succeed before starting the summary. A failed check skips the dependent step.",
-      "review": "Run the t12 engine example at the linked release. Compare the two requests and failed result with the diagram. Try both orders with both outcomes for each check. Verify that a summary request waits for both successes. These examples use synthetic results.",
+      "review": "Run the t12 engine example at the linked release. Compare the two requests and failed result with the diagram. Try both orders with both outcomes for each check. Verify that a summary request waits for both successes. These examples use synthetic results. Check the concurrency limit, the result handler, and the final call to the scheduler.",
       "maxAgeDays": 180,
       "sources": [
         {
@@ -21424,6 +21514,24 @@
               "to": "summarize"
             }
           ]
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+          "line": "const CAP = 2;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+          "range": {
+            "start": "function step(state, entry) {",
+            "end": "const s = { deps: state.deps, status: { ...state.status, [entry.body.name]: entry.body.ok ? \"ok\" : \"failed\" } };"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+          "contains": "const s = { deps: state.deps, status: { ...state.status, [entry.body.name]: entry.body.ok ? \"ok\" : \"failed\" } };\n  return { state: s, effects: schedule(s) };"
         }
       ],
       "mentions": [

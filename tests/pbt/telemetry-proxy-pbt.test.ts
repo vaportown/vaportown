@@ -101,7 +101,8 @@ describe("telemetry proxy sanitizer", () => {
     const diagnostics = new Set(["native.$exception", "web.$exception", "web.chunk_load_error", "web.chunk_load_recovery_reload"]);
     const names = [...ALL_PROPS, ...HOSTILE_PROPS, "repo_label", "repository", "branch", "hostname", "transcript"];
     const sample = Object.fromEntries(names.map((name) => [name, "sample_repo"]));
-    const expected = new Map<string, Set<string>>();
+    const rules = new Map<string, Set<string>>();
+    const userId = `acct_${"ab".repeat(16)}`;
     const batch = [];
     for (const { id, apps, common, events } of TELEMETRY_CLIENTS) {
       assert.ok(id === "native" || id === "web");
@@ -129,10 +130,11 @@ describe("telemetry proxy sanitizer", () => {
           const allowed = forwardablePropsFor(app, event);
           assert.ok(allowed, `Missing usage event ${app}.${event}`);
           for (const key of allowed) assert.ok(approved.has(key), `Review usage field ${scope}.${key} for ${app}`);
-          expected.set(`${app}.${event}`, approved);
+          rules.set(`${app}.${event}`, approved);
           batch.push({
             event,
-            distinct_id: `acct_${"ab".repeat(16)}`,
+            distinct_id: userId,
+            transcript: "not_an_event_field",
             properties: {
               ...sample, app, $anon_distinct_id: anon, utm_campaign: "Sample Person",
               $lib: id === "native" ? "sdk" : app, $lib_version: "1.2.3",
@@ -143,46 +145,56 @@ describe("telemetry proxy sanitizer", () => {
     }
 
     // Inspect the outgoing body as well as the rules, including proxy-added fields.
-    const sent: SanitizedEvent[] = [];
-    assert.ok(batch.length > 0);
-    for (let offset = 0; offset < batch.length; offset += MAX_EVENTS) {
-      const pending: Promise<unknown>[] = [];
-      const request = new Request("https://example.invalid/t/batch", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ batch: batch.slice(offset, offset + MAX_EVENTS) }),
-      });
-      await handleTelemetryRequest(request, { POSTHOG_TOKEN: ["phc", "fixture"].join("_") }, {
-        now: () => 0,
-        limiter: createRateLimiter(),
-        waitUntil: (task) => pending.push(task),
-        fetch: async (_, init) => {
-          sent.push(...JSON.parse(String(init?.body)).batch);
-          return new Response("ok");
-        },
-      });
-      await Promise.all(pending);
-    }
-    assert.equal(sent.length, batch.length);
-    for (const item of sent) {
-      const scope = `${item.properties.app}.${item.event}`;
-      const approved = expected.get(scope);
-      assert.ok(approved, `Unexpected usage event ${scope}`);
-      assert.deepEqual(Object.keys(item).sort(), ["distinct_id", "event", "properties"]);
-      for (const key of Object.keys(item.properties)) assert.ok(approved.has(key), `Unexpected usage field ${scope}.${key}`);
-      assert.equal(item.properties.$geoip_disable, true);
-      if (item.properties.app === "vaportown-web") {
-        assert.equal(item.properties.$lib, "vaportown-web");
-        assert.equal(item.properties.$lib_version, undefined);
-      } else {
-        assert.equal(item.properties.$lib, "sdk");
-        assert.equal(item.properties.$lib_version, "1.2.3");
+    const uuid = "e69bb90b-9178-45ad-842f-9648702ad13d";
+    const timestamp = new Date(0).toISOString();
+    for (const metadata of [{}, { uuid }, { timestamp }, { uuid, timestamp }]) {
+      const expected = new Map(rules);
+      const inputs = batch.map((item) => ({ ...item, ...metadata }));
+      const sent: SanitizedEvent[] = [];
+      assert.ok(inputs.length > 0);
+      for (let offset = 0; offset < inputs.length; offset += MAX_EVENTS) {
+        const pending: Promise<unknown>[] = [];
+        const request = new Request("https://example.invalid/t/batch", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ batch: inputs.slice(offset, offset + MAX_EVENTS) }),
+        });
+        await handleTelemetryRequest(request, { POSTHOG_TOKEN: ["phc", "fixture"].join("_") }, {
+          now: () => 0,
+          limiter: createRateLimiter(),
+          waitUntil: (task) => pending.push(task),
+          fetch: async (_, init) => {
+            sent.push(...JSON.parse(String(init?.body)).batch);
+            return new Response("ok");
+          },
+        });
+        await Promise.all(pending);
       }
-      if (scope === "vaportown-web.$pageview") assert.equal(item.properties.utm_campaign, "Sample Person");
-      if (scope === "vapor-cli.command_run") assert.equal(item.properties.command, "sample_repo");
-      expected.delete(scope);
+      assert.equal(sent.length, inputs.length);
+      for (const item of sent) {
+        const scope = `${item.properties.app}.${item.event}`;
+        const approved = expected.get(scope);
+        assert.ok(approved, `Unexpected usage event ${scope}`);
+        const fields = ["distinct_id", "event", "properties", ...Object.keys(metadata)].sort();
+        assert.deepEqual(Object.keys(item).sort(), fields);
+        assert.equal(item.distinct_id, userId);
+        assert.equal(item.uuid, metadata.uuid);
+        assert.equal(item.timestamp, metadata.timestamp);
+        for (const key of Object.keys(item.properties)) assert.ok(approved.has(key), `Unexpected usage field ${scope}.${key}`);
+        assert.equal(item.properties.$geoip_disable, true);
+        if (item.properties.app === "vaportown-web") {
+          assert.equal(item.properties.$lib, "vaportown-web");
+          assert.equal(item.properties.$lib_version, undefined);
+        } else {
+          assert.equal(item.properties.$lib, "sdk");
+          assert.equal(item.properties.$lib_version, "1.2.3");
+        }
+        if (scope === "vaportown-web.$pageview") assert.equal(item.properties.utm_campaign, "Sample Person");
+        if (scope === "vapor-cli.command_run") assert.equal(item.properties.command, "sample_repo");
+        expected.delete(scope);
+      }
+      assert.equal(expected.size, 0);
     }
-    assert.equal(expected.size, 0);
   });
 
   // spec[verify telemetry.proxy.filter]
@@ -484,6 +496,15 @@ describe("privacy page", () => {
     const { SERVER_TELEMETRY_EVENTS } = await import("../../apps/web/src/data/telemetry-events.ts");
     const doc = buildMarketingMarkdownDocs("https://vapor.town").find((d) => d.fileName === "privacy.md");
     assert.ok(doc);
+    const { DOC_PAGES } = await import("../../apps/web/src/data/docs.ts");
+    const guide = DOC_PAGES.find((page) => page.path === "/docs/telemetry");
+    assert.ok(guide);
+    for (const field of ["distinct_id", "uuid", "timestamp"]) {
+      const name = "`" + field + "`";
+      assert.ok(doc.content.includes(name), `privacy.md omits ${field}`);
+      assert.ok(guide.sections.some((section) => section.paragraphs?.some((p) => p.includes(name))),
+        `telemetry guide omits ${field}`);
+    }
     for (const event of [...ALL_EVENTS, ...SERVER_TELEMETRY_EVENTS.map((e) => e.event)]) {
       assert.ok(doc.content.includes(`\`${event}\``), `privacy.md omits ${event}`);
     }

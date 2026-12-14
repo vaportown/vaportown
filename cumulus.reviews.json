@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.33 CLI listed tui, claude, codex, agy, and doctor with the guide’s launch options. The parser tests at 2e781f6 exercised the provider and terminal commands. The doctor report serialized to JSON.",
-    "fingerprint": "1aac3f8a0c58db78ad9e6876dc351dc375a74da32d1a66dbce99af721af283c7"
+    "evidence": "The signed 0.7.33 CLI listed tui, claude, codex, agy, and doctor with the guide’s launch options. The parser tests at 2e781f6 exercised the provider and terminal commands. The doctor report serialized to JSON. Checked the new led-apps-spaces vapor tui entry in vision/manifesto.json against v0.7.33.",
+    "fingerprint": "a166b1b862c5e6806bb699405210b99d43aa94d63ec7aedb42fddd78e37e4b04"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -117,7 +117,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "At Vapor 0.7.33 (2e781f6), panic.rs sends a filtered message and relative file names. Compiling scrub.rs and trying 40 UTF-8 boundaries confirmed the 1,024-byte client limit. The proxy kept 2,048 bytes for 1,024 accented characters, removed the query and fragment from both sample URLs, dropped filename, and reduced module names. Both guides distinguish the steps. No crash was sent.",
-    "fingerprint": "43b01eb07b7156fc2851e5ce0a83d03e2f4225de4eb018b5a13309a4ade886a9"
+    "fingerprint": "cb063c4cde4984118375fb6bdbde65eaa8afad4278d9cddc8df4991877c4f155"
   },
   "cli.daemon": {
     "assessment": "supported",
@@ -212,8 +212,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.33 at 2e781f6 publishes the four targets in release-build.yml. They match the signed archives and checksums for Apple silicon, Linux ARM64 musl, and Linux x86-64 GNU and musl. Both installer suites passed, including older glibc, missing SQLite, explicit targets, and recovery after a bad replacement. Changing a target reopened this claim. Changing the runner label left it alone. Download links to Vapor for Mac 0.14.38 separately.",
-    "fingerprint": "e196488afc5cf143c7135b49794bf749511c27ace0e7682ea50a79efeb47daee"
+    "evidence": "Vapor 0.7.33 at 2e781f6 publishes the four targets in release-build.yml. They match the signed archives and checksums for Apple silicon, Linux ARM64 musl, and Linux x86-64 GNU and musl. Both installer suites passed, including older glibc, missing SQLite, explicit targets, and recovery after a bad replacement. Changing a target reopened this claim. Changing the runner label left it alone. The Mac download links to 0.14.38.",
+    "fingerprint": "bf0c12811a11660ff751cc069d8030037f14ca17d89c54b6d55c2b4eef7b94f5"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -1029,7 +1029,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The Worker integration test for the two proposed proxy rules at bafa013e sent a command, an unknown event, extra fields, an IP address, and a cookie to a test collector. The forwarded batch contained only the allowed command event and no incoming address or cookie. The proxy set $geoip_disable to true, the PostHog setting for skipping location lookup. The allowlist property passed 300 batches. These checks cover what Vapor forwards.",
-    "fingerprint": "ea2296ab003e56981fe5b238eaf55ab84ec8a1635551af931ab54848dba32912"
+    "fingerprint": "33ea3aa73183712cbf5ce1277d4283a9f581b8ab1eba48f390a286749079c858"
   },
   "site.identity": {
     "assessment": "supported",
@@ -1052,14 +1052,14 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The proxy tests kept allowed campaign fields including a synthetic name and grouped Music links in errors. A trace retained script coordinates but dropped the query and fragment. Browser and attribution tests covered page addresses, visit IDs, referrers, and Copy events. The independent field list and the generated privacy guide agree on the shared properties. Both SDK fields are optional for CLI and app events.",
-    "fingerprint": "3c43a2339c2d24ea1c8033f22684e0196ee618631750b72209d935d78a4b0937"
+    "evidence": "All 11 website event rows and 22 common fields on the privacy page matched the proxy rules. Browser and Mac retries reported target and language without clipboard text. Denied copies sent no event. Client and proxy kept a missing docs slug, grouped unknown paths under /other, and replaced a score with /music/score. The proxy kept a sample campaign name and script coordinates but dropped the query and fragment. Both guides list the optional SDK fields.",
+    "fingerprint": "c3e9b423ce03d1e8884e99204cae718f68992088d705fa4c13e8817df25a49e8"
   },
   "site.usage-fields": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The test collector received 68 synthetic app and event pairs. The CLI command and a campaign tag containing a name passed. Extra repository and transcript fields did not. The proxy accepted $lib and $lib_version for native events and dropped $lib_version for the web. Seven extra or changed fields in the rules or outgoing batch each failed a test. Three unrelated edits passed. At c044c1f the Browser recorder uses consent.installId. Both guides list the optional SDK fields and separate crash reports from usage.",
-    "fingerprint": "e3cf1ee017be1b1882e230ddf068aee6957ad8cbedd7daa776f9cf7f564fd4c7"
+    "evidence": "A test collector received 68 client and event pairs with all four combinations of uuid and timestamp, 272 events in total. The user ID survived each trip. The CLI command and a campaign label containing a name passed. Extra repository and transcript fields did not. Native events kept $lib_version and web events dropped it. Thirteen changes to the rules or batch failed a test, including substituting the user ID. Three controls passed. Browser c044c1f uses consent.installId. Both guides name the fields and distinguish crashes.",
+    "fingerprint": "95475b75d883fb90944112313d1cfbb3de09fe3e72051c97f659665ad1c64963"
   },
   "site.weather": {
     "assessment": "supported",
@@ -1130,8 +1130,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 at 615b4107 read the ZIP and traced /os to README.md:2 and install.md:4. The color change left both passages alone. Removing Linux reopened both. The directory links to the Cumulus example and to the requirement and test on /vapor-spec.",
-    "fingerprint": "8c892cc3e2c75daa129869f9fdb39696e8278a3c32f52baa2fce2434d075a34a"
+    "evidence": "Cumulus 0.15.0 at 615b4107 extracted documentation-drift.zip and traced /os to README.md:2 and install.md:4. Probing /color left both passages alone, and removing Linux reopened cli.platforms. The directory links to the Cumulus example and to /vapor-spec. Checked the new vp-17 Cumulus description in vision/prompts.json against 0.15.0.",
+    "fingerprint": "c5759e6d8fb2c500978d865dfb3c98762792c82c03911e0409999c882507d350"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1448,7 +1448,7 @@
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The link lands on the t12 engine test at line 404 of Vapor 0.7.33 (2e781f6). One failed check skipped both dependent steps. With the four diagram steps, the same scheduler requested the summary only after both successes. All eight pairs of order and outcome matched, including both failure orders. Requiring either result, treating a skip as a success, and limiting the parallel checks to one each failed a test. No session started.",
-    "fingerprint": "e9e45853d2e1bfaec1fddf3a916a997a30d693402f57caa391ae8903336321bb"
+    "evidence": "The link lands on the t12 engine test at line 404 of Vapor 0.7.33 (2e781f6). One failed check skipped both dependent steps. In the four-step diagram, only two successes started the summary. Both orders and all four outcomes matched. Four changes failed a test and reopened review. They allowed either success, treated a skip as success, limited parallel work to one, or ignored a failed result. No session started.",
+    "fingerprint": "18ad6417521d708a5be2f1a6234fdd7eb1c57bb65a5d7f26c70c44cb221c4334"
   }
 }

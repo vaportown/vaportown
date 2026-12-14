@@ -87,7 +87,7 @@
       "thinker": "Alan Kay and Adele Goldberg",
       "work": "Personal Dynamic Media",
       "coreIdea": "Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas.",
-      "vaporInheritance": "A developer can edit an example plugin and see the change in a Vapor workspace.",
+      "vaporInheritance": "You can create a local app in Vapor, edit its layout, and share the signed design with a friend.",
       "horizonExtension": "Could a volunteer change a column at the desk and take it through the next update?",
       "linkedThesisId": "thesis-03-malleable",
       "url": "https://vpri.org/pdf/m1977001_dynamedia.pdf"
@@ -179,7 +179,7 @@
       "work": "Malleable software",
       "url": "https://www.inkandswitch.com/essay/malleable-software/",
       "coreIdea": "People could adapt a program to the work at hand as they use it.",
-      "vaporInheritance": "Vapor Browser lets you demonstrate a sequence of steps and try it again.",
+      "vaporInheritance": "Vapor lets you edit a local app’s layout and preserve your items through updates, and Vapor Browser replays demonstrated steps.",
       "horizonExtension": "Could a user repair one broken step while the rest of the program keeps working?",
       "linkedThesisId": "thesis-03-malleable"
     },

@@ -26158,8 +26158,8 @@
     },
     "usage-source.heading": {
       "path": "apps/web/src/data/privacy.ts",
-      "before": "What usage events leave out",
-      "after": "What usage events include",
+      "before": "What usage events include and leave out",
+      "after": "Vapor sends no usage events",
       "expect": [
         "site.usage-fields"
       ]
@@ -26214,8 +26214,8 @@
     "usage-copy.heading": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "What usage events leave out",
-      "after": "What usage events include",
+      "before": "What usage events include and leave out",
+      "after": "Vapor sends no usage events",
       "expect": [
         "site.usage-fields"
       ]
@@ -26591,6 +26591,271 @@
       "pointer": "/eyebrow",
       "value": "Inspect a change",
       "expect": []
+    },
+    "usage.id-prose": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "an ID for that event",
+      "after": "the parent folder",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.time-prose": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "the time it occurred",
+      "after": "the user’s address",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.guide-mentions": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "          USAGE_EVENT_FIELDS,",
+      "after": "          \"An event has a name.\",",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.field-test": {
+      "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+      "before": "[\"distinct_id\", \"uuid\", \"timestamp\"]",
+      "after": "[\"distinct_id\", \"uuid\"]",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.sender": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/telemetry.rs",
+      "before": "recorder.record(Event::CommandRun {",
+      "after": "drop(Event::CommandRun {",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.bucket": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "\"duration_bucket\": duration_bucket(*duration),",
+      "after": "\"duration\": duration.as_millis(),",
+      "expect": [
+        "site.usage-fields",
+        "trail.approvals"
+      ]
+    },
+    "usage.uuid": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "\"uuid\": uuid,",
+      "after": "\"id\": uuid,",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.timestamp": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "\"timestamp\": timestamp,",
+      "after": "\"time\": timestamp,",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.generated-id": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "&fsutil::uuid_v4(),",
+      "after": "distinct_id,",
+      "expect": [
+        "cli.identity",
+        "site.usage-fields"
+      ]
+    },
+    "usage.generated-time": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/lib.rs",
+      "before": "&time::rfc3339(time::now_secs()),",
+      "after": "\"2024-01-01\",",
+      "expect": [
+        "cli.identity",
+        "site.usage-fields"
+      ]
+    },
+    "usage.forward-id": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.uuid = raw.uuid.toLowerCase()",
+      "after": "out.uuid = undefined",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.forward-time": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.timestamp = new Date(at).toISOString();",
+      "after": "out.timestamp = undefined;",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.web-time": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "timestamp: new Date().toISOString(),\n  });\n  await send(batch);",
+      "after": "timestamp: undefined,\n  });\n  await send(batch);",
+      "expect": [
+        "site.identity",
+        "site.usage-fields"
+      ]
+    },
+    "workflow.scheduler.cap": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "CAP = 2",
+      "after": "CAP = 1",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.result": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "entry.body.ok ? \"ok\" : \"failed\"",
+      "after": "\"ok\"",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.return": {
+      "repository": "vapor",
+      "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+      "before": "const s = { deps: state.deps, status: { ...state.status, [entry.body.name]: entry.body.ok ? \"ok\" : \"failed\" } };\n  return { state: s, effects: schedule(s) };",
+      "after": "const s = { deps: state.deps, status: { ...state.status, [entry.body.name]: entry.body.ok ? \"ok\" : \"failed\" } };\n  return { state: s, effects: [] };",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "download-build.explicit": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "if [ -n \"${VAPOR_TARGET:-}\" ]; then",
+      "after": "if false; then",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.latest": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "printf '%s\\n' \"$tag\"",
+      "after": "printf '%s\\n' \"v0.1.0\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.floor-test": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "[ \"$have_minor\" -ge \"$need_minor\" ]",
+      "after": "[ \"$have_minor\" -gt \"$need_minor\" ]",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "download-build.sqlite": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "[ -e \"$folder/$SQLITE_LIBRARY\" ] && return 0",
+      "after": "[ -e \"$folder/$SQLITE_LIBRARY\" ] && return 1",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "crash.utf8-length": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/scrub.rs",
+      "before": "if text.len() > max {",
+      "after": "if text.chars().count() > max {",
+      "expect": [
+        "cli.crash"
+      ]
+    },
+    "usage.command-name": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/telemetry.rs",
+      "before": "let command = command_name(args);",
+      "after": "let command = \"private-name\";",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.command-fallback": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/telemetry.rs",
+      "before": "_ => \"unknown\",",
+      "after": "_ => \"other\",",
+      "expect": [
+        "site.usage-fields"
+      ]
+    },
+    "usage.time-range": {
+      "repository": "vapor",
+      "path": "crates/vapor-telemetry/src/event.rs",
+      "before": "1..=9 => \"1-10s\",",
+      "after": "1..=9 => \"unknown\",",
+      "expect": [
+        "site.usage-fields",
+        "trail.approvals"
+      ]
+    },
+    "usage.web-payload": {
+      "path": "apps/web/src/lib/analytics.ts",
+      "before": "distinct_id: userId ?? anon,",
+      "after": "distinct_id: anon,",
+      "expect": [
+        "site.identity",
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.unchanged-id": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "distinct_id: distinctId,",
+      "after": "distinct_id: \"anon_00112233445566778899aabb\",",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.id-source": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "const distinctRaw = raw.distinct_id ?? rawProps.distinct_id;",
+      "after": "const distinctRaw = raw.uuid;",
+      "expect": [
+        "site.event-forwarding",
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.time-alone": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.timestamp = new Date(at).toISOString();",
+      "after": "if (raw.uuid) out.timestamp = new Date(at).toISOString();",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
+    },
+    "usage.id-alone": {
+      "path": "apps/web/src/server/telemetry-proxy.ts",
+      "before": "out.uuid = raw.uuid.toLowerCase();",
+      "after": "if (raw.timestamp) out.uuid = raw.uuid.toLowerCase();",
+      "expect": [
+        "site.telemetry",
+        "site.usage-fields"
+      ]
     }
   }
 }

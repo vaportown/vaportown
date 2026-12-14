@@ -4,13 +4,58 @@
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { buildlogEventsDigest } from "./buildlog-tokens.mjs";
+import { buildlogAntigravitySpawns } from "../packages/domain/src/buildlog-tokens.ts";
 import { isBuildlogTrailCapture } from "../packages/domain/src/buildlog-trail.ts";
 
 const fileName = "trail.cache.json";
+
+function antigravitySessionId(nativeUuid) {
+  return `antigravity:${createHash("sha256").update(`antigravity:${nativeUuid}`).digest("hex").slice(0, 24)}`;
+}
+
+function collectAntigravityWorkers(events, brainDir) {
+  const byEvent = new Map();
+  if (!brainDir || !existsSync(brainDir)) return byEvent;
+  const groups = new Map();
+  for (const event of events) {
+    if ((event.provider ?? "antigravity") !== "antigravity") continue;
+    const list = groups.get(event.sessionKey) ?? [];
+    list.push(event);
+    groups.set(event.sessionKey, list);
+  }
+  if (!groups.size) return byEvent;
+  const parentPaths = new Map();
+  const parentSessionIds = new Set();
+  for (const entry of readdirSync(brainDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const key = entry.name.slice(0, 6);
+    if (!groups.has(key)) continue;
+    const transcript = resolve(brainDir, entry.name, ".system_generated/logs/transcript.jsonl");
+    if (!existsSync(transcript)) continue;
+    parentPaths.set(key, transcript);
+    parentSessionIds.add(antigravitySessionId(entry.name));
+  }
+  const seenWorkers = new Set();
+  for (const [key, sessionEvents] of groups) {
+    const transcript = parentPaths.get(key);
+    if (!transcript) continue;
+    let raw = "";
+    try { raw = readFileSync(transcript, "utf8"); } catch { continue; }
+    for (const spawn of buildlogAntigravitySpawns(raw, sessionEvents)) {
+      const sessionId = antigravitySessionId(spawn.id);
+      if (seenWorkers.has(sessionId) || groups.has(spawn.id.slice(0, 6)) || parentSessionIds.has(sessionId)) continue;
+      seenWorkers.add(sessionId);
+      const list = byEvent.get(spawn.event.id) ?? [];
+      list.push({ sessionId, startMs: spawn.timestampMs });
+      byEvent.set(spawn.event.id, list);
+    }
+  }
+  return byEvent;
+}
 
 export function resolveTrailCommand(explicitBin, { env = process.env } = {}) {
   if (explicitBin && typeof explicitBin === "object" && typeof explicitBin.command === "string") {
@@ -65,12 +110,22 @@ export function syncBuildlogTrail(root, readEvents, command, replaceSha) {
   const staging = mkdtempSync(join(root, "buildlog", ".trail-"));
   try {
     const scope = join(temp, "scope.json"), output = join(temp, "export.json");
+    const brainDir = process.env.AGY_BRAIN_DIR
+      ? resolve(process.env.AGY_BRAIN_DIR)
+      : existsSync(join(root, ".git"))
+        ? resolve(homedir(), ".gemini/antigravity-cli/brain")
+        : "";
+    const workersByEvent = collectAntigravityWorkers(events, brainDir);
     writeFileSync(scope, JSON.stringify({
-      schema: "vapor-trail.buildlog.scope.v1", eventsSha256: buildlogEventsDigest(events),
-      events: events.map(event => ({
-        id: event.id, provider: event.provider ?? "antigravity", sessionKey: event.sessionKey,
-        startMs: event.timestampMs, endMs: event.observedEndMs ?? event.timestampMs,
-      })),
+      schema: "vapor-trail.buildlog.scope.v2", eventsSha256: buildlogEventsDigest(events),
+      events: events.map(event => {
+        const workers = workersByEvent.get(event.id);
+        return {
+          id: event.id, provider: event.provider ?? "antigravity", sessionKey: event.sessionKey,
+          startMs: event.timestampMs, endMs: event.observedEndMs ?? event.timestampMs,
+          ...(workers?.length ? { workers } : {}),
+        };
+      }),
     }), { mode: 0o600 });
     execFileSync(trail.command, [...trail.argsPrefix, "export", "--format", "buildlog", "--scope", scope, "--output", output], { stdio: ["ignore", "ignore", "inherit"] });
     const capture = checked(readFileSync(output, "utf8"), events);

@@ -319,24 +319,38 @@ try {
   assert.equal(await commands.locator("figure").count(), 2);
   assert.match(await commands.innerText(), /this machine.+online.+other host/s);
   await commands.locator('a[href="/docs/pool-and-rex#two-machines"]').waitFor();
-  // Deny one write. Retry uses the browser clipboard and the same visible commands.
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { async writeText() {
-        delete navigator.clipboard;
-        throw new DOMException("Clipboard denied", "NotAllowedError");
-      } },
+  // Keep the same control focused through a denial, retry, and a second denial.
+  const retry = tunnel.getByRole("button", { name: "Retry copy" });
+  async function denyCopy() {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { async writeText() {
+          delete navigator.clipboard;
+          throw new DOMException("Clipboard denied", "NotAllowedError");
+        } },
+      });
     });
-  });
-  await tunnel.getByRole("button", { name: "Copy", exact: true }).click();
+    await page.keyboard.press("Enter");
+    await retry.waitFor();
+    assert.ok(await retry.evaluate(button => document.activeElement === button));
+    assert.equal(await retry.getAttribute("data-copied"), null);
+    assert.match(await retry.getAttribute("title"), /Select the text or try again/);
+  }
+  await tunnel.getByRole("button", { name: "Copy", exact: true }).focus();
+  await denyCopy();
+  const ssh = "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17845:127.0.0.1:7845 user@primary-host";
+  assert.equal(await copyTerminal(page, tunnel, "Retry copy"), ssh);
+  assert.equal(await tunnel.locator(".code-copy").getAttribute("title"), null);
   const denied = page.getByRole("region", { name: "Notifications" }).locator(".ui-toast").filter({ hasText: "Copy failed" });
-  await denied.getByText("Select the text or try again.").waitFor();
-  await denied.getByRole("button", { name: "Dismiss notification" }).click();
-  assert.equal(await copyTerminal(page, tunnel, "Retry copy"),
-    "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17845:127.0.0.1:7845 user@primary-host");
+  assert.equal(await denied.count(), 0, "A successful retry must remove the failure without manual dismissal.");
+  await denyCopy();
+  await denyCopy();
   assert.equal(await copyTerminal(page, commands.locator("figure").last()),
     "VAPOR_DAEMON_URL=http://127.0.0.1:17845 vapor harness status");
+  assert.ok(await retry.isVisible(), "Copying a different command leaves this retry available.");
+  assert.equal(await denied.count(), 0, "Repeated failures stay with their command.");
+  assert.equal(await copyTerminal(page, tunnel, "Retry copy"), ssh);
   assert.equal(await page.getByText("Commands copied", { exact: true }).count(), 0,
     "A completed copy stays with its example and leaves the next page unobstructed.");
   await fits(page);

@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac setup block selects 0.14.38 and the standalone examples use CLI 0.7.33. The signed CLI reported that version and listed claude, codex, agy, tui, and doctor. The parser and doctor JSON tests passed on the release tree.",
-    "fingerprint": "1d3bc96d730a77134249cad78bef0b02293c33c2f1e9107a55bc9a02be11a4eb"
+    "evidence": "The Mac setup block selects 0.14.38 and the standalone examples use CLI 0.7.33. The signed CLI reported that version and listed claude, codex, agy, tui, and doctor. The parser and doctor JSON tests passed on the release tree. Checked the compiled vision.md Local apps and invite-only Spaces vapor tui row against v0.7.33.",
+    "fingerprint": "9fc93c7c0fd73858ab0bd8065a61061399b12017ef33762270bf866f4a1b7b75"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -117,7 +117,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "At Vapor 0.7.33 (2e781f6), panic.rs sends a filtered message and relative file names. Compiling scrub.rs and trying 40 UTF-8 boundaries confirmed the 1,024-byte client limit. The proxy kept 2,048 bytes for 1,024 accented characters, removed the query and fragment from both sample URLs, dropped filename, and reduced module names. Both guides distinguish the steps. No crash was sent.",
-    "fingerprint": "9c0e68f6536ae1f5280b6868207be27a425bcda6569e9e1011f15970eed3f7fc"
+    "fingerprint": "258e01a8690d8d1bcfb9b2fa61c99059543ae20c8b2aa28cda78cc1a5f6d7ed4"
   },
   "cli.daemon": {
     "assessment": "supported",
@@ -188,8 +188,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 seven tests distinguished watching, merge permission, and recall. The parser took the project and number from a URL. An omitted target uses the current branch. A new head discarded prior checks. Fallback required two matching complete sets.",
-    "fingerprint": "67bfd8f17cded28f18eff6d25bd374535b5136528472e50d397ed8bbd3a8a801"
+    "evidence": "At 2e781f6 seven tests distinguished watching, merge permission, and recall. The parser took the project and number from a URL. An omitted target uses the current branch. A new head discarded prior checks. Fallback required two matching complete sets. Checked the added Buildlog chapter summaries and PR citations for vapor land.",
+    "fingerprint": "2c6af39ba301e08d9df0a6b7a777aab417e5536589160fd425cf4cd15126f1ac"
   },
   "cli.license": {
     "assessment": "supported",
@@ -212,8 +212,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.33 at 2e781f6 publishes the four targets in release-build.yml. They match the signed archives and checksums for Apple silicon, Linux ARM64 musl, and Linux x86-64 GNU and musl. Both installer suites passed, including older glibc, missing SQLite, explicit targets, and recovery after a bad replacement. Changing a target reopened this claim. Changing the runner label left it alone. Download links to Vapor for Mac 0.14.38 separately.",
-    "fingerprint": "216119da4f9cdeaebdf20579682a0ed332e76176091c9f5ac852dfde50eca201"
+    "evidence": "Vapor 0.7.33 at 2e781f6 publishes the four targets in release-build.yml. They match the signed archives and checksums for Apple silicon, Linux ARM64 musl, and Linux x86-64 GNU and musl. Both installer suites passed, including older glibc, missing SQLite, explicit targets, and recovery after a bad replacement. Changing a target reopened this claim. Changing the runner label left it alone. The Mac download links to 0.14.38.",
+    "fingerprint": "b2729962b422a5ed29c5d6111b17bfe0ec38fa192b42330be0b95801a2e08783"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -602,14 +602,14 @@
   "mac.power": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 3c7720f9, KeepAwakeController starts idle system protection on and display protection off. PoolView shows Keep unlocked under Keep awake. KeepAwakeTests passed for independent assertions, refusal, release, and application lifetime. The example applies to the Mac running Vapor.",
-    "fingerprint": "18500e4d3c7c0f904d2151343c01dee852188321405a9cd9509726d975f4166d"
+    "evidence": "At 3c7720f9, KeepAwakeController starts idle system protection on and display protection off. PoolView shows Keep unlocked under Keep awake. KeepAwakeTests passed for independent assertions, refusal, release, and application lifetime. The example applies to the Mac running Vapor. Verified the added Buildlog chapter citations for Keep awake and Keep unlocked in Mac 0.14.32.",
+    "fingerprint": "5a1203e50ad56944b938eb3d04066464b59135227b5842ecae61f62f45738154"
   },
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search.",
-    "fingerprint": "439eb038fe1e9d2268a5a11d61674560c1829a9f04518f57d9d8e943d3deaeb3"
+    "evidence": "The Mac replay shows the Recent prompts clock. VaporDraftHistory previews an unsent draft or a copy of the last prompt. Session search includes prompt text. RemoteAttachmentTests covered the original destination on recovery. ModelPickerTests required one known Mac for a named model or Ultra. With Ultra off and no local paths, Auto can leave the host open. The 0.7.28 SDK presenter and the 0.14.36 SessionBrowser include model, title, and project in search. Verified the added Buildlog chapter citations for the Mac session grid composer and Recent prompts.",
+    "fingerprint": "31e0e4142595ec96d9e7216dcabb96581b3a0ea08f9dfff1219f812c2db5e08b"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -1029,7 +1029,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The Worker integration test for the two proposed proxy rules at bafa013e sent a command, an unknown event, extra fields, an IP address, and a cookie to a test collector. The forwarded batch contained only the allowed command event and no incoming address or cookie. The proxy set $geoip_disable to true, the PostHog setting for skipping location lookup. The allowlist property passed 300 batches. These checks cover what Vapor forwards.",
-    "fingerprint": "6667c973233e13f494c1eb1bde823ee4793fbb6a87dfaad5a18b67f950ddbb5d"
+    "fingerprint": "9519ad603a5ff8e8c6af14aa8295f414789c2ff45d6ade38b91d099f440a82b3"
   },
   "site.identity": {
     "assessment": "supported",
@@ -1052,14 +1052,14 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The proxy tests kept allowed campaign fields including a synthetic name and grouped Music links in errors. A trace retained script coordinates but dropped the query and fragment. Browser and attribution tests covered page addresses, visit IDs, referrers, and Copy events. The independent field list and the generated privacy guide agree on the shared properties. Both SDK fields are optional for CLI and app events.",
-    "fingerprint": "1e8cf5896ab26e9c73720e628313ce57cf38e89432d65b3327f87dda953b3b81"
+    "evidence": "All 11 website event rows and 22 common fields on the privacy page matched the proxy rules. Browser and Mac retries reported target and language without clipboard text. Denied copies sent no event. Client and proxy kept a missing docs slug, grouped unknown paths under /other, and replaced a score with /music/score. The proxy kept a sample campaign name and script coordinates but dropped the query and fragment. Both guides list the optional SDK fields.",
+    "fingerprint": "760b347f378789232a86c0419478b3452fa84f1156316c44935a85c1061bfc93"
   },
   "site.usage-fields": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The test collector received 68 synthetic app and event pairs. The CLI command and a campaign tag containing a name passed. Extra repository and transcript fields did not. The proxy accepted $lib and $lib_version for native events and dropped $lib_version for the web. Seven extra or changed fields in the rules or outgoing batch each failed a test. Three unrelated edits passed. At c044c1f the Browser recorder uses consent.installId. Both guides list the optional SDK fields and separate crash reports from usage.",
-    "fingerprint": "e57687d44a9c2cc8d946f2167da252adc9502b25667c738dd89ee09484c4638e"
+    "evidence": "A test collector received 68 client and event pairs with all four combinations of uuid and timestamp, 272 events in total. The user ID survived each trip. The CLI command and a campaign label containing a name passed. Extra repository and transcript fields did not. Native events kept $lib_version and web events dropped it. Thirteen changes to the rules or batch failed a test, including substituting the user ID. Three controls passed. Browser c044c1f uses consent.installId. Both guides name the fields and distinguish crashes.",
+    "fingerprint": "f84add8dd87b077f35670138a3ee8e74225515332e50c29f2a9100f5a8881d3b"
   },
   "site.weather": {
     "assessment": "supported",
@@ -1130,8 +1130,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 at 615b4107 read the ZIP and traced /os to README.md:2 and install.md:4. The color change left both passages alone. Removing Linux reopened both. The directory links to the Cumulus example and to the requirement and test on /vapor-spec.",
-    "fingerprint": "b2f052240c9fc0b5c031acf3a06c207c54c7ca1f51b190a02fa27d5f9cc0837d"
+    "evidence": "Cumulus 0.15.0 at 615b4107 extracted documentation-drift.zip and traced /os to README.md:2 and install.md:4. Probing /color left both passages alone, and removing Linux reopened cli.platforms. The directory links to the Cumulus example and to /vapor-spec. Checked the compiled vision.md vp-17 passage against 0.15.0.",
+    "fingerprint": "03ac18cf12934da3dd4326cb9d42eb82cbfbc9a4b0ccd7fa802567646e3b8cbf"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1292,8 +1292,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed vlint 0.9.4 asset matched both lockfile URLs, SHA-512 integrity, the journey guide’s SHA-256 starting b7bd40dd, and all 39 installed files. LICENSE and package.json at fe7540e0 agree on MIT. The manifest requires Node 22.18 or later and lists playwright-core 1.58 or later as an optional peer. The installed CLI printed 0.9.4 and help. The published receipt and delivery replay ran on Chromium 159.0.8154.6 with the project’s Playwright 1.65.1.",
-    "fingerprint": "12ec186303144b8ae34f9c4eb16c3807eea5cfbf34e50f7dad44a52796631fc1"
+    "evidence": "The signed vlint 0.9.4 asset matched both lockfile URLs, SHA-512 integrity, the journey guide’s SHA-256 starting b7bd40dd, and all 39 installed files. LICENSE and package.json at fe7540e0 agree on MIT. The manifest requires Node 22.18 or later and lists playwright-core 1.58 or later as an optional peer. The installed CLI printed 0.9.4 and help. The published receipt and delivery replay ran on Chromium 159.0.8154.6 with the project’s Playwright 1.65.1. Checked the added Buildlog chapter citations for vlint 0.9.x.",
+    "fingerprint": "5f0a393de3e8696fe4b49408f699ad39c5eb007ec981b61afee5bcb4002c3941"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -1364,8 +1364,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "All four signed 0.7.33 archives include vapor-trail-0.6.7. The Apple silicon CLI printed vapor-trail 0.6.7 with an empty home and no active daemon. Compared the standalone Cargo instructions and the packaged command with the published steps.",
-    "fingerprint": "2da7c389f07d46e28ebf247fc6ab66e4e1b5cab23b8c3bdec595ef8b092444df"
+    "evidence": "All four signed 0.7.33 archives include vapor-trail-0.6.7. The Apple silicon CLI printed vapor-trail 0.6.7 with an empty home and no active daemon. Compared the standalone Cargo instructions and the packaged command with the published steps. Verified the added Buildlog chapter citations for Trail 0.6.8 and 0.6.9.",
+    "fingerprint": "597d9fc74c80cc8a4633d1df79cd875a1d37d5dd4d2fcd46709efb2d60cc4641"
   },
   "trail.month": {
     "assessment": "supported",
@@ -1448,7 +1448,7 @@
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The link lands on the t12 engine test at line 404 of Vapor 0.7.33 (2e781f6). One failed check skipped both dependent steps. With the four diagram steps, the same scheduler requested the summary only after both successes. All eight pairs of order and outcome matched, including both failure orders. Requiring either result, treating a skip as a success, and limiting the parallel checks to one each failed a test. No session started.",
-    "fingerprint": "f9e945b92e8a7d0151bfe19a746b48fdc8aa86d8fb42bd9a165cb6d37b48d33d"
+    "evidence": "The link lands on the t12 engine test at line 404 of Vapor 0.7.33 (2e781f6). One failed check skipped both dependent steps. In the four-step diagram, only two successes started the summary. Both orders and all four outcomes matched. Four changes failed a test and reopened review. They allowed either success, treated a skip as success, limited parallel work to one, or ignored a failed result. No session started.",
+    "fingerprint": "1965474c49db3519c57617bc124485c2dbcf5c6af28a9f9fae653d37175b0f22"
   }
 }
