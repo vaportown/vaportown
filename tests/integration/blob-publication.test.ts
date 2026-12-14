@@ -391,6 +391,53 @@ it("replaces actual same-sized corruption under a fresh key and keeps the old de
   assert.deepEqual(r.state.deleted.includes(oldKey), false);
 });
 
+it("keeps a shared object when a partial restore drops only one of two links", async t => {
+  const r = await blobRelay();
+  t.after(r.close);
+  await r.put();
+  assert.equal((await r.push([note(1), note(2, ref, "b")])).status, 200);
+  r.db.exec("UPDATE _vapor_blob_refs SET refs=1");
+  r.restart();
+  const unlink = await r.push([note(3, null, "b")]);
+  await r.pull(r.ledger().headSeq);
+  r.state.now += 31 * day;
+  await r.fire();
+  assert.deepEqual(r.state.deleted, []);
+  assert.equal(unlink.status, 503);
+  assert.equal(r.ledger().headSeq, 2);
+  assert.equal(await (await r.get()).text(), sample);
+});
+
+it("distinguishes a dropped count from an authorized release during interrupted repair", async t => {
+  for (const change of ["lost", "release", "retained"]) {
+    const r = await blobRelay();
+    t.after(r.close);
+    await r.put();
+    await r.push([note(1)]);
+    const original = digest + "/" + r.db.prepare("SELECT generation FROM _vapor_blobs_meta").get()!.generation;
+    await r.mem.put("fixture", original, new TextEncoder().encode(JSON.stringify("y".repeat(8500))), "application/json");
+    r.state.failBefore = "UPDATE _vapor_blobs_meta SET generation=";
+    assert.equal((await r.put()).status, 503);
+    if (change === "lost") r.db.exec("UPDATE _vapor_blob_refs SET refs=0");
+    if (change === "release") assert.equal((await r.push([note(2, null)])).status, 200);
+    r.restart();
+    const retry = await r.put();
+    await r.pull(r.ledger().headSeq);
+    r.state.now += 31 * day;
+    await r.fire();
+    assert.equal(r.state.deleted.length, change === "release" ? 1 : 0, change);
+    assert.equal(r.state.deleted.includes(original), false);
+    assert.equal(retry.status, change === "lost" ? 503 : 200);
+    if (change === "lost") {
+      assert.equal(r.ledger().r2Bytes, 2 * sample.length);
+      r.db.exec("UPDATE _vapor_blob_refs SET refs=1");
+      assert.equal((await r.put()).status, 200);
+    }
+    if (change !== "release") assert.equal(await (await r.get()).text(), sample);
+    assert.equal(r.state.writes, 2);
+  }
+});
+
 it("does not allocate a replacement on uncertain reads or a pre-migration object", async t => {
   const r = await blobRelay();
   t.after(r.close);

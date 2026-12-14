@@ -101,7 +101,7 @@ function repairWitness(fault) {
 if (process.argv.includes("--repair-oracle")) {
   const samples = JSON.parse(readFileSync(0, "utf8"));
   process.stdout.write(JSON.stringify(samples.map(s =>
-    s.owner && s.registered && s.charged && s.source && s.reservation && s.frozen && s.matches)));
+    s.owner && s.registered && s.charged && s.source && s.reservation && s.frozen && s.matches && s.consistent)));
 } else if (process.argv.includes("--oracle")) {
   const samples = JSON.parse(readFileSync(0, "utf8"));
   process.stdout.write(JSON.stringify(samples.map(s => ({

@@ -64,15 +64,17 @@ async function report() {
         debit += row.bytes;
         if (values.inventory) expected.set(key, { bytes: row.bytes, readable });
       }
-      const status = tracked ? "s.managed,s.ready,s.hold_until_ms,s.next_ms,s.retiring" : "0 managed";
+      const status = tracked ? "s.managed,s.ready,s.hold_until_ms,s.next_ms,s.retiring,s.published_refs" : "0 managed";
       const join = (tracked ? "LEFT JOIN _vapor_blob_state s USING(sha256,generation)" : "")
         + (repairs ? " LEFT JOIN _vapor_blob_repairs p USING(sha256)" : "");
-      const pending = repairs ? "p.source_generation=m.generation" : "0";
-      for (const row of db.prepare(`SELECT m.*,r.refs,${status},${pending} AS pending FROM _vapor_blobs_meta m
+      const repaired = repairs ? "m.generation IN (p.source_generation,p.replacement_generation)" : "0";
+      for (const row of db.prepare(`SELECT m.*,r.refs,${status},${repaired} AS repaired FROM _vapor_blobs_meta m
           LEFT JOIN _vapor_blob_refs r USING(sha256) ${join}`).iterate()) {
         requireSnapshot(!row.retiring);
-        if (row.managed === 1 || row.pending) requireSnapshot(Number.isSafeInteger(row.refs) && row.refs >= 0);
-        if (row.managed === 1) requireSnapshot((row.refs === 0) === (row.next_ms !== null));
+        if (row.managed === 1 || row.repaired) {
+          requireSnapshot(Number.isSafeInteger(row.refs) && row.refs >= 0 && row.refs === row.published_refs);
+          requireSnapshot((row.refs === 0) === (row.next_ms !== null));
+        }
         counts.activeGenerations++;
         if (row.managed !== 1) counts.legacyGenerations++;
         if (row.ready === 0) counts.stagedGenerations++;

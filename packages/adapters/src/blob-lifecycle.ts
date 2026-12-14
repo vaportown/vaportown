@@ -15,6 +15,7 @@ export const BLOB_LIFECYCLE_SCHEMA = [
     sha256 TEXT NOT NULL, generation TEXT NOT NULL, bytes INTEGER NOT NULL CHECK(bytes>=0),
     managed INTEGER NOT NULL, ready INTEGER NOT NULL, hold_until_ms INTEGER NOT NULL,
     next_ms INTEGER, retiring INTEGER NOT NULL DEFAULT 0,
+    published_refs INTEGER NOT NULL DEFAULT 0 CHECK(published_refs>=0),
     PRIMARY KEY (sha256,generation)
   )`,
   `CREATE INDEX IF NOT EXISTS idx_vapor_blob_due ON _vapor_blob_state(next_ms)
@@ -52,12 +53,16 @@ export interface RetiredBlob {
   readonly bytes: number;
 }
 
-// Reservation creates the counter atomically. Only a pinned legacy object
-// may have none. A source frozen during repair retains its original counter.
+// Record the count at publication on the exact generation in the same
+// transaction as the digest ledger. A partial restore can leave a plausible
+// positive count from a different commit. A frozen repair source stays bound.
 const validCount = "typeof(r.refs)='integer' AND r.refs BETWEEN 0 AND 9007199254740991";
+const matchesPublication = (state: "s" | "old") => `(${validCount}
+  AND r.refs=${state}.published_refs AND (r.refs=0)=(${state}.next_ms IS NOT NULL))`;
 const referenceCount = `CASE
-  WHEN r.refs IS NULL AND COALESCE(s.managed,0)=0 AND p.source_generation IS NOT m.generation THEN 0
-  WHEN ${validCount} AND (s.managed IS NOT 1 OR (r.refs=0)=(s.next_ms IS NOT NULL)) THEN r.refs END`;
+  WHEN s.managed=1 OR p.source_generation=m.generation OR p.replacement_generation=m.generation
+    THEN CASE WHEN ${matchesPublication("s")} THEN r.refs END
+  WHEN r.refs IS NULL THEN 0 WHEN ${validCount} THEN r.refs END`;
 const metadata = `SELECT m.sha256,m.bytes,m.mime,m.generation,m.created_at_ms AS createdAtMs,
   s.ready,s.managed,COALESCE(s.hold_until_ms,0) AS holdUntilMs,${referenceCount} AS refs,
   p.source_generation AS repairFrom,p.replacement_generation AS repairTo
@@ -81,7 +86,7 @@ const pendingRepair = `SELECT p.replacement_generation FROM _vapor_blob_repairs 
     AND _vapor_blobs_meta.bytes=old.bytes AND _vapor_blobs_meta.mime=?
     AND p.source_generation=? AND p.replacement_generation=?
     AND old.bytes=? AND old.ready=0 AND old.managed=0 AND old.retiring=0
-    AND ${validCount}
+    AND ${matchesPublication("old")}
     AND fresh.bytes=old.bytes AND fresh.ready=0 AND fresh.managed=0 AND fresh.retiring=0
     AND json_extract(l.state,'$.accountId')=? AND json_extract(l.state,'$.d1DatabaseId')=?
     AND json_extract(l.state,'$.r2Bytes')>=2*old.bytes`;
@@ -113,10 +118,11 @@ export function blobPublication(
       LEFT JOIN _vapor_blob_refs r ON r.sha256=j.key WHERE 1
       ON CONFLICT(sha256) DO UPDATE SET refs=excluded.refs,changed_ms=excluded.changed_ms,changed_seq=excluded.changed_seq`)
       .bind(nowMs, nowMs, headSeq, plan),
-    db.prepare(`UPDATE _vapor_blob_state SET next_ms=CASE WHEN EXISTS (
-      SELECT 1 FROM _vapor_blob_refs r WHERE r.sha256=_vapor_blob_state.sha256 AND r.refs=0)
-      THEN MAX(hold_until_ms,CAST(? AS INTEGER)) ELSE NULL END
-      WHERE sha256 IN (SELECT key FROM json_each(?)) AND managed=1 AND retiring=0`)
+    db.prepare(`UPDATE _vapor_blob_state SET (published_refs,next_ms)=(
+      SELECT r.refs,CASE WHEN r.refs=0 THEN MAX(hold_until_ms,CAST(? AS INTEGER)) ELSE NULL END
+      FROM _vapor_blob_refs r WHERE r.sha256=_vapor_blob_state.sha256)
+      WHERE (sha256,generation) IN (SELECT key,json_extract(value,'$.generation') FROM json_each(?))
+        AND retiring=0`)
       .bind(nowMs + BLOB_REPLAY_MS, plan),
   ];
 }
@@ -185,8 +191,8 @@ export function createBlobLifecycle(
           VALUES(?,(SELECT m.generation FROM _vapor_blobs_meta m JOIN _vapor_blob_state s USING(sha256,generation)
             JOIN _vapor_blob_refs r USING(sha256) JOIN _vapor_ledger l ON l.id=1
             WHERE m.sha256=? AND m.generation=? AND m.bytes=? AND m.mime=? AND s.bytes=m.bytes
-              AND s.managed=1 AND s.retiring=0 AND s.ready=0 AND (${validCount})
-              AND (r.refs=0)=(s.next_ms IS NOT NULL) AND json(l.state)=json(?)
+              AND s.managed=1 AND s.retiring=0 AND s.ready=0 AND ${matchesPublication("s")}
+              AND json(l.state)=json(?)
               AND json_extract(l.state,'$.accountId')=? AND json_extract(l.state,'$.d1DatabaseId')=?
               AND json_extract(l.state,'$.r2Bytes')>=m.bytes
               AND json_extract(l.state,'$.r2Bytes')+m.bytes=CAST(? AS INTEGER)),?)`)
@@ -195,7 +201,7 @@ export function createBlobLifecycle(
         db.prepare(`INSERT INTO _vapor_blob_state(sha256,generation,bytes,managed,ready,hold_until_ms,next_ms)
           SELECT sha256,?,bytes,0,0,hold_until_ms,next_ms FROM _vapor_blob_state WHERE sha256=? AND generation=?`)
           .bind(replacement, sha256, generation),
-        db.prepare(`UPDATE _vapor_blob_state SET managed=0,next_ms=NULL WHERE sha256=? AND generation=?`)
+        db.prepare(`UPDATE _vapor_blob_state SET managed=0 WHERE sha256=? AND generation=?`)
           .bind(sha256, generation),
         saveLedger(next),
       ]);
@@ -216,12 +222,13 @@ export function createBlobLifecycle(
         db.prepare(`UPDATE _vapor_blobs_meta SET generation=(${pendingRepair}),created_at_ms=? WHERE sha256=?`)
           .bind(mime, generation, replacement, bytes, ledger.accountId, ledger.d1DatabaseId!, nowMs, sha256),
         db.prepare(`UPDATE _vapor_blob_state SET managed=1,ready=1,hold_until_ms=MAX(hold_until_ms,CAST(? AS INTEGER)),
+          published_refs=(SELECT refs FROM _vapor_blob_refs WHERE sha256=?),
           next_ms=CASE WHEN (SELECT refs FROM _vapor_blob_refs WHERE sha256=?)>0 THEN NULL ELSE
             MAX(CAST(? AS INTEGER),hold_until_ms,COALESCE(next_ms,0),COALESCE((
               SELECT changed_ms+? FROM _vapor_blob_refs WHERE sha256=? AND changed_seq>0),0)) END
           WHERE sha256=? AND generation=? AND managed=0 AND ready=0 AND retiring=0
             AND EXISTS (SELECT 1 FROM _vapor_blobs_meta WHERE sha256=? AND generation=?)`)
-          .bind(until, sha256, until, BLOB_REPLAY_MS, sha256, sha256, replacement, sha256, replacement),
+          .bind(until, sha256, sha256, until, BLOB_REPLAY_MS, sha256, sha256, replacement, sha256, replacement),
       ]);
     },
 
@@ -262,7 +269,7 @@ export function createBlobLifecycle(
       if (!candidate.retiring) {
         await db.batch([
           db.prepare(`UPDATE _vapor_blob_state SET retiring=1 WHERE sha256=? AND generation=?
-            AND managed=1 AND retiring=0 AND next_ms<=? AND hold_until_ms<=?
+            AND managed=1 AND retiring=0 AND published_refs=0 AND next_ms<=? AND hold_until_ms<=?
             AND EXISTS (SELECT 1 FROM _vapor_blob_refs r JOIN _vapor_blobs_meta m ON m.sha256=r.sha256
               WHERE r.sha256=_vapor_blob_state.sha256 AND m.generation=_vapor_blob_state.generation
                 AND m.bytes=_vapor_blob_state.bytes AND r.refs=0
@@ -283,7 +290,7 @@ export function createBlobLifecycle(
         ]);
       }
       const object = await db.prepare(`SELECT sha256,generation,bytes FROM _vapor_blob_state
-        WHERE sha256=? AND generation=? AND managed=1 AND retiring=1 AND ${authorized} AND NOT EXISTS (
+        WHERE sha256=? AND generation=? AND managed=1 AND retiring=1 AND published_refs=0 AND ${authorized} AND NOT EXISTS (
           SELECT 1 FROM _vapor_blobs_meta WHERE sha256=? AND generation=?)`)
         .bind(sha256, generation, ledger.accountId, ledger.d1DatabaseId!, sha256, generation).first<RetiredBlob>();
       return object ? { nextMs: nowMs, object } : { nextMs: nowMs };

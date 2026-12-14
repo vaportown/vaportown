@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import { blobRelay, day, digest, sample, sha } from "../support/blob-relay.ts";
+import { blobRelay, day, digest, note, sample, sha } from "../support/blob-relay.ts";
 
 it("audits matching snapshots read-only, reports aggregates only and refuses partial identity or inventory evidence", async t => {
   const dir = mkdtempSync(join(tmpdir(), "relay-audit-"));
@@ -59,6 +59,7 @@ it("counts a pending replacement and a protected original without inventing a de
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const control = join(dir, "directory.sqlite");
   await r.put();
+  await r.push([note(1)]);
   r.control.prepare("VACUUM INTO ?").run(control);
   const key = digest + "/" + r.db.prepare("SELECT generation FROM _vapor_blobs_meta").get()!.generation;
   await r.mem.put("fixture", key, new TextEncoder().encode(JSON.stringify("z".repeat(8500))), "application/json");
@@ -73,5 +74,12 @@ it("counts a pending replacement and a protected original without inventing a de
     const report = JSON.parse(result.stdout);
     assert.equal(report.protectedRepairGenerations, 1);
     assert.equal(report.unmatchedDebits, 0);
+    const lost = join(dir, "damaged-" + expected + ".sqlite");
+    r.db.exec("UPDATE _vapor_blob_refs SET refs=0");
+    r.db.prepare("VACUUM INTO ?").run(lost);
+    r.db.exec("UPDATE _vapor_blob_refs SET refs=1");
+    const audit = spawnSync(process.execPath, ["scripts/audit-blob-storage.mjs", "--control", control,
+      "--at-ms", String(r.state.now), lost], { encoding: "utf8" });
+    assert.equal(audit.status, 1);
   }
 });

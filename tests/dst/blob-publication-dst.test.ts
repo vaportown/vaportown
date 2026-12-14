@@ -56,11 +56,12 @@ async function invariant(r: Relay, seed: number) {
   const label = `DST_SEED=${seed}`;
   const charged = r.db.prepare("SELECT COALESCE(SUM(bytes),0) n FROM _vapor_blob_state").get()!.n;
   assert.equal(r.ledger().r2Bytes, charged, label);
-  const row = r.db.prepare(`SELECT m.generation,s.ready,s.retiring,r.refs FROM _vapor_blobs_meta m
+  const row = r.db.prepare(`SELECT m.generation,s.ready,s.retiring,s.published_refs,r.refs FROM _vapor_blobs_meta m
     JOIN _vapor_blob_state s USING(sha256,generation) JOIN _vapor_blob_refs r USING(sha256)`).get();
   const live = r.db.prepare("SELECT count(*) AS n FROM _vapor_entities WHERE deleted=0 AND json_extract(envelope_json,'$.value._vapor_blob.sha256')=?")
     .get(digest)!.n;
   assert.equal(row?.refs ?? 0, live, label);
+  assert.equal(row?.published_refs ?? 0, live, label);
   if (live) {
     assert.equal(row!.ready, 1, label);
     assert.equal(row!.retiring, 0, label);

@@ -120,7 +120,7 @@ export async function repairBlob(opts: {
     // Only the durable generation below can establish that the swap committed.
   }
   const active = await store.getBlobMeta(sha256);
-  if (active?.generation !== replacement || !active.ready || !active.managed || active.repairFrom !== generation ||
+  if (active?.generation !== replacement || !active.ready || !active.managed || active.refs === null || active.repairFrom !== generation ||
       active.repairTo !== replacement || active.bytes !== source.bytes || active.mime !== mime) return unavailable;
   return { status: 200, body: { ok: true, sha256, bytes: source.bytes, deduplicated: false, quota: quota.quota } };
 }

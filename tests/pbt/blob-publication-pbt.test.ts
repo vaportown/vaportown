@@ -28,9 +28,9 @@ it("guards repair resumption and activation against every combination of stale o
   const replacement = crypto.randomUUID();
   await store.setBlobReady(digest, source.generation, false);
   await store.reserveBlobRepair(before, ledger, source, replacement);
-  const scenarios = Array.from({ length: 128 }, (_, n) => ({
+  const scenarios = Array.from({ length: 256 }, (_, n) => ({
     owner: !!(n & 1), registered: !!(n & 2), charged: !!(n & 4), source: !!(n & 8),
-    reservation: !!(n & 16), frozen: !!(n & 32), matches: !!(n & 64),
+    reservation: !!(n & 16), frozen: !!(n & 32), matches: !!(n & 64), consistent: !!(n & 128),
   }));
   const expected = JSON.parse(execFileSync(process.execPath, ["specs/protocols/blob-publication.mjs", "--repair-oracle"],
     { input: JSON.stringify(scenarios), encoding: "utf8" }));
@@ -39,6 +39,7 @@ it("guards repair resumption and activation against every combination of stale o
     try {
       if (!s.owner) r.db.exec("UPDATE _vapor_ledger SET state=json_set(state,'$.accountId','other')");
       if (!s.registered) r.db.exec("DELETE FROM _vapor_blob_refs");
+      if (!s.consistent) r.db.exec("UPDATE _vapor_blob_refs SET refs=1");
       if (!s.charged) r.db.exec("UPDATE _vapor_ledger SET state=json_set(state,'$.r2Bytes',0)");
       if (!s.source) r.db.exec("UPDATE _vapor_blobs_meta SET generation='unrelated'");
       if (!s.reservation) r.db.prepare("DELETE FROM _vapor_blob_state WHERE generation=?").run(replacement);
@@ -73,8 +74,8 @@ it("matches the publication oracle against D1 SQL across all registration, reten
   for (const [index, s] of scenarios.entries()) {
     r.db.exec("SAVEPOINT scenario");
     try {
-      r.db.prepare("UPDATE _vapor_blob_state SET managed=?,ready=?,retiring=?,hold_until_ms=?,next_ms=?")
-        .run(+!s.legacy, +s.ready, +s.retired, now + Number(s.hold), s.live ? null : now);
+      r.db.prepare("UPDATE _vapor_blob_state SET managed=?,ready=?,retiring=?,hold_until_ms=?,next_ms=?,published_refs=?")
+        .run(+!s.legacy, +s.ready, +s.retired, now + Number(s.hold), s.live ? null : now, +s.live);
       r.db.prepare("UPDATE _vapor_blob_refs SET refs=?,changed_ms=?,changed_seq=?").run(+s.live, now - 31 * day, s.replay ? 9 : 8);
       if (!s.registered) r.db.exec("DELETE FROM _vapor_blob_refs");
       if (s.retired) r.db.exec("DELETE FROM _vapor_blobs_meta");
