@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { it } from "node:test";
 import fc from "fast-check";
-import { createUserD1Store } from "../../packages/adapters/src/index.ts";
+import { createUserD1Store, TenantStateUnavailable } from "../../packages/adapters/src/index.ts";
 import { planBlobChanges, storedBlobReferences } from "../../packages/domain/src/index.ts";
 import { blobRelay, day, digest, note, ref, sample } from "../support/blob-relay.ts";
 
@@ -64,9 +64,9 @@ it("matches the publication oracle against D1 SQL across all registration, reten
   const ledger = { ...r.ledger(), watermarkSeq: 8, headSeq: 9 };
   await store.saveLedger(ledger).run();
   const now = r.state.now;
-  const scenarios = Array.from({ length: 128 }, (_, n) => ({
+  const scenarios = Array.from({ length: 256 }, (_, n) => ({
     ready: !!(n & 1), retired: !!(n & 2), live: !!(n & 4), hold: !!(n & 8),
-    match: !!(n & 16), legacy: !!(n & 32), replay: !!(n & 64),
+    match: !!(n & 16), legacy: !!(n & 32), replay: !!(n & 64), registered: !!(n & 128),
   }));
   const expected = JSON.parse(execFileSync(process.execPath, ["specs/protocols/blob-publication.mjs", "--oracle"],
     { input: JSON.stringify(scenarios), encoding: "utf8" }));
@@ -74,11 +74,15 @@ it("matches the publication oracle against D1 SQL across all registration, reten
     r.db.exec("SAVEPOINT scenario");
     try {
       r.db.prepare("UPDATE _vapor_blob_state SET managed=?,ready=?,retiring=?,hold_until_ms=?,next_ms=?")
-        .run(+!s.legacy, +s.ready, +s.retired, now + Number(s.hold), now);
+        .run(+!s.legacy, +s.ready, +s.retired, now + Number(s.hold), s.live ? null : now);
       r.db.prepare("UPDATE _vapor_blob_refs SET refs=?,changed_ms=?,changed_seq=?").run(+s.live, now - 31 * day, s.replay ? 9 : 8);
+      if (!s.registered) r.db.exec("DELETE FROM _vapor_blob_refs");
       if (s.retired) r.db.exec("DELETE FROM _vapor_blobs_meta");
       const link = { mime: "application/json" as const, bytes: sample.length + Number(!s.match) };
-      const bound = await store.bindBlobChanges({ [digest]: { delta: 1, link } }, now);
+      const bound = await store.bindBlobChanges({ [digest]: { delta: 1, link } }, now).catch(error => {
+        assert.ok(error instanceof TenantStateUnavailable && !s.registered && !s.legacy && !s.retired);
+        return null;
+      });
       const work = await store.nextReleasedBlob(now, ledger, () => true);
       assert.deepEqual({ publish: !!bound, retire: !s.retired && !!work.object }, expected[index], JSON.stringify(s));
     } finally {

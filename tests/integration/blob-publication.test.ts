@@ -7,6 +7,95 @@ import { limits } from "../../apps/web/src/server/sync-admission.ts";
 import { SYNC_R2_MAX_BYTES, SYNC_MAX_MONTHLY_BLOB_PUTS, SYNC_D1_MAX_BYTES } from "../../packages/contracts/src/index.ts";
 import { blobRelay, day, digest, note, ref, sample, sha } from "../support/blob-relay.ts";
 
+it("keeps live bytes readable after a partial restore without guessing a managed count", async t => {
+  for (const fault of ["DELETE FROM _vapor_blob_refs", "UPDATE _vapor_blob_refs SET refs='broken'",
+    "UPDATE _vapor_blob_refs SET refs=0.5", "UPDATE _vapor_blob_refs SET refs=0"]) {
+    const r = await blobRelay();
+    t.after(r.close);
+    assert.equal((await r.put()).status, 200);
+    assert.equal((await r.push([note(1)])).status, 200);
+    r.db.exec(fault);
+    r.restart();
+    const upload = await r.put();
+    const edits = await r.push([note(2, ref, "b"), note(3, null, "b")]);
+    await r.pull(r.ledger().headSeq);
+    r.state.now += 31 * day;
+    await r.fire();
+    assert.deepEqual(r.state.deleted, [], fault);
+    assert.equal(await (await r.get()).text(), sample);
+    assert.equal(upload.status, 503);
+    assert.equal(edits.status, 503);
+    assert.equal((await r.push([note(2, null)])).status, 503);
+    assert.equal(r.ledger().headSeq, 1);
+    assert.equal(r.ledger().r2Bytes, sample.length);
+    assert.equal(r.state.writes, 1);
+  }
+});
+
+it("rolls back the full publication when a managed count disappears after preflight", async t => {
+  const r = await blobRelay();
+  t.after(r.close);
+  await r.put();
+  await r.push([note(1)]);
+  const ledger = r.ledger();
+  r.db.exec(`CREATE TRIGGER lose_count BEFORE INSERT ON _vapor_changelog WHEN NEW.server_seq=2
+    BEGIN DELETE FROM _vapor_blob_refs; END`);
+  assert.equal((await r.push([note(2, ref, "b")])).status, 409);
+  assert.deepEqual(r.ledger(), ledger);
+  assert.equal(r.count("entities"), 1);
+  assert.equal(r.count("changelog"), 1);
+  assert.equal(r.db.prepare("SELECT refs FROM _vapor_blob_refs").get()!.refs, 1);
+});
+
+it("keeps uncounted legacy objects pinned across verified publication and release", async t => {
+  const r = await blobRelay();
+  t.after(r.close);
+  await r.put();
+  r.db.exec("DELETE FROM _vapor_blob_state; DELETE FROM _vapor_blob_refs");
+  assert.equal((await r.put()).status, 200);
+  assert.equal((await r.push([note(1), note(2, null)])).status, 200);
+  await r.pull(2);
+  r.state.now += 31 * day;
+  await r.fire();
+  assert.equal(await (await r.get()).text(), sample);
+  assert.deepEqual(r.state.deleted, []);
+});
+
+it("keeps the previous readiness verdict when verification cannot reach storage", async t => {
+  for (const legacy of [true, false]) for (const upload of [true, false]) {
+    const r = await blobRelay();
+    t.after(r.close);
+    await r.put();
+    await r.push([note(1)]);
+    if (legacy) r.db.exec("DELETE FROM _vapor_blob_state");
+    const get = r.blobs.get;
+    r.blobs.get = async () => { throw new Error("temporary"); };
+    const failed = upload ? await r.put() : await r.push([note(1)]);
+    r.blobs.get = get;
+    r.restart();
+    assert.equal((await r.get()).status, 200);
+    assert.equal(failed.status, 503);
+    assert.equal((await r.push([note(1)])).status, 200);
+    assert.equal(r.state.writes, 1);
+    assert.equal(r.count("blob_repairs"), 0);
+  }
+});
+
+it("keeps a fresh reservation unreadable across a temporary verification failure", async t => {
+  const r = await blobRelay();
+  t.after(r.close);
+  const get = r.blobs.get;
+  r.blobs.get = async () => null;
+  assert.equal((await r.put()).status, 503);
+  r.blobs.get = get;
+  r.restart();
+  assert.equal((await r.get()).status, 404);
+  assert.equal((await r.push([note(1)])).status, 409);
+  assert.equal((await r.put()).status, 200);
+  assert.equal((await r.push([note(1)])).status, 200);
+  assert.equal(r.state.writes, 1);
+});
+
 it("recovers the stored head and charges when a write rediscovers a populated database", async t => {
   for (const upload of [true, false]) {
     const r = await blobRelay();

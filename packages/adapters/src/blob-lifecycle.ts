@@ -3,6 +3,7 @@
 
 import type { SyncBlobChange, UserD1DatabasePort, UserD1PreparedStatementPort } from "@vaportown/contracts";
 import type { UserSyncQuotaRow } from "./user-d1-store.js";
+import { TenantStateUnavailable } from "./tenant-state.js";
 
 export const BLOB_HOLD_MS = 86_400_000;
 export const BLOB_REPLAY_MS = 30 * BLOB_HOLD_MS;
@@ -36,7 +37,8 @@ export interface StoredBlobMetaRow {
   readonly managed: boolean;
   readonly repairFrom: string | null;
   readonly repairTo: string | null;
-  readonly refs: number;
+  // Damaged counts block mutations. A download can verify the bytes independently.
+  readonly refs: number | null;
   readonly holdUntilMs: number;
 }
 
@@ -50,8 +52,14 @@ export interface RetiredBlob {
   readonly bytes: number;
 }
 
+// Reservation creates the counter atomically. Only a pinned legacy object
+// may have none. A source frozen during repair retains its original counter.
+const validCount = "typeof(r.refs)='integer' AND r.refs BETWEEN 0 AND 9007199254740991";
+const referenceCount = `CASE
+  WHEN r.refs IS NULL AND COALESCE(s.managed,0)=0 AND p.source_generation IS NOT m.generation THEN 0
+  WHEN ${validCount} AND (s.managed IS NOT 1 OR (r.refs=0)=(s.next_ms IS NOT NULL)) THEN r.refs END`;
 const metadata = `SELECT m.sha256,m.bytes,m.mime,m.generation,m.created_at_ms AS createdAtMs,
-  s.ready,s.managed,COALESCE(s.hold_until_ms,0) AS holdUntilMs,COALESCE(r.refs,0) AS refs,
+  s.ready,s.managed,COALESCE(s.hold_until_ms,0) AS holdUntilMs,${referenceCount} AS refs,
   p.source_generation AS repairFrom,p.replacement_generation AS repairTo
   FROM _vapor_blobs_meta m
   LEFT JOIN _vapor_blob_state s ON s.sha256=m.sha256 AND s.generation=m.generation
@@ -73,6 +81,7 @@ const pendingRepair = `SELECT p.replacement_generation FROM _vapor_blob_repairs 
     AND _vapor_blobs_meta.bytes=old.bytes AND _vapor_blobs_meta.mime=?
     AND p.source_generation=? AND p.replacement_generation=?
     AND old.bytes=? AND old.ready=0 AND old.managed=0 AND old.retiring=0
+    AND ${validCount}
     AND fresh.bytes=old.bytes AND fresh.ready=0 AND fresh.managed=0 AND fresh.retiring=0
     AND json_extract(l.state,'$.accountId')=? AND json_extract(l.state,'$.d1DatabaseId')=?
     AND json_extract(l.state,'$.r2Bytes')>=2*old.bytes`;
@@ -90,15 +99,17 @@ export function blobPublication(
     db.prepare(`INSERT INTO _vapor_blob_refs(sha256,refs,changed_ms,changed_seq)
       SELECT j.key, CASE
         WHEN m.generation IS NULL OR m.generation!=json_extract(j.value,'$.generation')
-          OR s.retiring=1 OR (s.bytes IS NOT NULL AND s.bytes!=m.bytes) THEN NULL
+          OR s.retiring=1 OR (s.bytes IS NOT NULL AND s.bytes!=m.bytes)
+          OR (${referenceCount}) IS NULL THEN NULL
         WHEN json_extract(j.value,'$.link') IS NOT NULL AND (
           COALESCE(s.ready,0)!=1 OR (COALESCE(r.refs,0)=0 AND s.hold_until_ms<=?)
           OR m.mime!=json_extract(j.value,'$.link.mime')
           OR m.bytes!=COALESCE(json_extract(j.value,'$.link.bytes'),m.bytes)) THEN NULL
-        WHEN s.managed=1 THEN COALESCE(r.refs,0)+json_extract(j.value,'$.delta')
+        WHEN s.managed=1 OR p.source_generation=m.generation THEN r.refs+json_extract(j.value,'$.delta')
         ELSE MAX(0,COALESCE(r.refs,0)+json_extract(j.value,'$.delta')) END, ?, ?
       FROM json_each(?) j LEFT JOIN _vapor_blobs_meta m ON m.sha256=j.key
       LEFT JOIN _vapor_blob_state s ON s.sha256=j.key AND s.generation=m.generation
+      LEFT JOIN _vapor_blob_repairs p ON p.sha256=j.key
       LEFT JOIN _vapor_blob_refs r ON r.sha256=j.key WHERE 1
       ON CONFLICT(sha256) DO UPDATE SET refs=excluded.refs,changed_ms=excluded.changed_ms,changed_seq=excluded.changed_seq`)
       .bind(nowMs, nowMs, headSeq, plan),
@@ -132,6 +143,7 @@ export function createBlobLifecycle(
           // Forgetting an unregistered historical link cannot authorize deletion.
           if (!m && !change.link) continue;
           if (!m) return null;
+          if (m.refs === null) throw new TenantStateUnavailable();
           if (change.link) {
             if (m.ready === false || (m.refs === 0 && m.holdUntilMs <= nowMs) ||
                 m.mime !== change.link.mime || (change.link.bytes !== undefined && m.bytes !== change.link.bytes)) return null;
@@ -173,7 +185,8 @@ export function createBlobLifecycle(
           VALUES(?,(SELECT m.generation FROM _vapor_blobs_meta m JOIN _vapor_blob_state s USING(sha256,generation)
             JOIN _vapor_blob_refs r USING(sha256) JOIN _vapor_ledger l ON l.id=1
             WHERE m.sha256=? AND m.generation=? AND m.bytes=? AND m.mime=? AND s.bytes=m.bytes
-              AND s.managed=1 AND s.retiring=0 AND s.ready=0 AND json(l.state)=json(?)
+              AND s.managed=1 AND s.retiring=0 AND s.ready=0 AND (${validCount})
+              AND (r.refs=0)=(s.next_ms IS NOT NULL) AND json(l.state)=json(?)
               AND json_extract(l.state,'$.accountId')=? AND json_extract(l.state,'$.d1DatabaseId')=?
               AND json_extract(l.state,'$.r2Bytes')>=m.bytes
               AND json_extract(l.state,'$.r2Bytes')+m.bytes=CAST(? AS INTEGER)),?)`)

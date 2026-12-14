@@ -105,8 +105,8 @@ if (process.argv.includes("--repair-oracle")) {
 } else if (process.argv.includes("--oracle")) {
   const samples = JSON.parse(readFileSync(0, "utf8"));
   process.stdout.write(JSON.stringify(samples.map(s => ({
-    publish: s.ready && !s.retired && (s.live || s.hold) && s.match,
-    retire: !s.legacy && !s.retired && !s.live && !s.hold && !s.replay,
+    publish: (s.registered || s.legacy) && s.ready && !s.retired && ((s.registered && s.live) || s.hold) && s.match,
+    retire: s.registered && !s.legacy && !s.retired && !s.live && !s.hold && !s.replay,
   }))));
 } else {
   assert.equal(repairWitness(), null);

@@ -56,6 +56,7 @@ async function report() {
         LEFT JOIN _vapor_blobs_meta m ON m.sha256=r.sha256 WHERE r.refs>0 AND m.sha256 IS NULL`).get().n;
       counts.ambiguousLegacyIntents += db.prepare("SELECT count(*) n FROM _vapor_blob_cleanup").get().n;
       const tracked = !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='_vapor_blob_state'").get();
+      const repairs = !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='_vapor_blob_repairs'").get();
       let debit = 0;
       function record(row, readable) {
         const key = `users/${accountId}/blobs/${row.sha256}/${row.generation}`;
@@ -64,10 +65,14 @@ async function report() {
         if (values.inventory) expected.set(key, { bytes: row.bytes, readable });
       }
       const status = tracked ? "s.managed,s.ready,s.hold_until_ms,s.next_ms,s.retiring" : "0 managed";
-      const join = tracked ? "LEFT JOIN _vapor_blob_state s USING(sha256,generation)" : "";
-      for (const row of db.prepare(`SELECT m.*,r.refs,${status} FROM _vapor_blobs_meta m
+      const join = (tracked ? "LEFT JOIN _vapor_blob_state s USING(sha256,generation)" : "")
+        + (repairs ? " LEFT JOIN _vapor_blob_repairs p USING(sha256)" : "");
+      const pending = repairs ? "p.source_generation=m.generation" : "0";
+      for (const row of db.prepare(`SELECT m.*,r.refs,${status},${pending} AS pending FROM _vapor_blobs_meta m
           LEFT JOIN _vapor_blob_refs r USING(sha256) ${join}`).iterate()) {
         requireSnapshot(!row.retiring);
+        if (row.managed === 1 || row.pending) requireSnapshot(Number.isSafeInteger(row.refs) && row.refs >= 0);
+        if (row.managed === 1) requireSnapshot((row.refs === 0) === (row.next_ms !== null));
         counts.activeGenerations++;
         if (row.managed !== 1) counts.legacyGenerations++;
         if (row.ready === 0) counts.stagedGenerations++;
@@ -81,7 +86,7 @@ async function report() {
           counts.retiringGenerations++;
           record(row, false);
         }
-        if (db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='_vapor_blob_repairs'").get()) {
+        if (repairs) {
           // Account for a staged replacement or a protected original exactly
           // once, excluding the active and retiring generations counted above.
           for (const row of db.prepare(`SELECT s.sha256,s.generation,s.bytes FROM _vapor_blob_state s

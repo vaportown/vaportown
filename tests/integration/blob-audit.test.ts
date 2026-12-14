@@ -43,6 +43,13 @@ it("audits matching snapshots read-only, reports aggregates only and refuses par
   assert.equal(run(r.state.now, "--inventory", inventory).status, 1);
   assert.equal(run(r.state.now, tenant).status, 1);
   assert.deepEqual([sha(readFileSync(control)), sha(readFileSync(tenant))], before);
+  const partial = join(dir, "partial.sqlite");
+  r.db.exec("DELETE FROM _vapor_blob_refs");
+  r.db.prepare("VACUUM INTO ?").run(partial);
+  const damaged = spawnSync(process.execPath, ["scripts/audit-blob-storage.mjs", "--control", control,
+    "--at-ms", String(r.state.now), partial], { encoding: "utf8" });
+  assert.equal(damaged.status, 1);
+  assert.doesNotMatch(damaged.stdout + damaged.stderr, new RegExp(`fixture|${digest}|11111111|relay-audit-`));
 });
 
 it("counts a pending replacement and a protected original without inventing a debit mismatch", async t => {

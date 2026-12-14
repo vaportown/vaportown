@@ -1007,6 +1007,7 @@ export class UserPoolDO {
         const verdict = proof && await verifyBlob(store, accountId, target,
           target.ready === null ? undefined : proof, () => this.take("blobChecks", 1));
         if (verdict === "limited") return limited;
+        if (verdict === "unavailable") return { status: 503, body: { ok: false, error: { code: "BLOB_UNAVAILABLE" } } };
         if (verdict !== "ready" || target.ready === null) {
           if (!this.take("writeRows", 4)) return limited;
           await userStore.setBlobReady(target.sha256, target.generation, verdict === "ready");
@@ -2365,6 +2366,7 @@ export class UserPoolDO {
             const blobStore = this.resolveBlobStore();
 
             const existingMeta = await userStore.getBlobMeta(sha256);
+            if (existingMeta?.refs === null) throw new TenantStateUnavailable();
             if (existingMeta && (existingMeta.bytes !== bytes.byteLength || existingMeta.mime !== mime)) {
               return jsonResponse({ ok: false, error: { code: "BLOB_METADATA_MISMATCH" } }, 409);
             }
@@ -2409,8 +2411,8 @@ export class UserPoolDO {
             const target = { sha256, generation, bytes: bytes.byteLength, mime };
             const verified = await verifyBlob(blobStore, accountId, target, proof, () => this.take("blobChecks", 1));
             if (verified === "limited") return jsonResponse({ ok: false, error: { code: "QUOTA_EXCEEDED" } }, 429);
-            await userStore.setBlobReady(sha256, generation, verified === "ready", this.nowMs() + BLOB_HOLD_MS);
             if (verified === "unavailable") return jsonResponse({ ok: false, error: { code: "BLOB_UNAVAILABLE" } }, 503);
+            await userStore.setBlobReady(sha256, generation, verified === "ready", this.nowMs() + BLOB_HOLD_MS);
             if (verified === "corrupt" && existingMeta && head) return repair(existingMeta);
             if (verified !== "ready") return jsonResponse({ ok: false, error: { code: "BLOB_INTEGRITY" } }, 502);
             return jsonResponse({

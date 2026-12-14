@@ -11,6 +11,8 @@ import type {
   UserD1PreparedStatementPort,
 } from "@vaportown/contracts";
 import { BLOB_LIFECYCLE_SCHEMA, blobPublication, createBlobLifecycle, type BlobBinding } from "./blob-lifecycle.js";
+import { TenantStateUnavailable } from "./tenant-state.js";
+export { TenantStateUnavailable } from "./tenant-state.js";
 export { BLOB_HOLD_MS, BLOB_REPLAY_MS, type StoredBlobMetaRow } from "./blob-lifecycle.js";
 import { SYNC_NAMESPACE_BURST, isValidSyncNamespace, wireFieldClocks } from "@vaportown/contracts";
 import { chunkRowsForD1, type D1DatabaseLike } from "@vaportown/db";
@@ -27,10 +29,6 @@ export interface UserSyncQuotaRow {
   readonly monthlyBlobPuts: number;
   readonly quotaPeriodYm: string;
   readonly updatedAtMs: number;
-}
-
-export class TenantStateUnavailable extends Error {
-  constructor() { super("Tenant sync state could not be verified."); }
 }
 
 const counter = (x: unknown): x is number => typeof x === "number" && Number.isSafeInteger(x) && x >= 0;
