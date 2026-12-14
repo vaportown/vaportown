@@ -871,12 +871,13 @@ export function buildWorkstationBootstrap(
     if (provider === "agy") continue;
     const variable = provider === "claude" ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME";
     const login = provider === "claude" ? "claude auth login" : "codex login";
+    if (seats > 1) lines.push("", `mkdir -p -m 700 ~/.${provider}-seats`);
     for (let n = 2; n <= seats; n++) {
       const dir = `~/.${provider}-seats/seat-${n}`;
       lines.push(
         "",
         `# Use a fresh folder and an authorized ${provider} subscription for seat ${n}.`,
-        `mkdir -p -m 700 ${dir}`,
+        `mkdir -m 700 ${dir}`,
         `${variable}=${dir} ${login}`,
         `vapor harness add --id ${provider}:seat-${n} --provider ${provider} --label seat-${n} --config-dir ${dir}`,
       );
@@ -2296,7 +2297,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Two Claude sign-ins, two Codex sign-ins, and one Antigravity login on a Mac",
       "",
-      "Start on a new Apple silicon Mac with npm installed. Save the script as `setup.sh`. Review the installers and check that each extra profile has an unused folder. Run `sh setup.sh` and finish each sign-in when prompted. If a step fails, check what succeeded before retrying.",
+      "Start on a new Apple silicon Mac with npm installed. Save the script as `setup.sh`. Review the installers. The script stops if a folder for an extra sign-in exists. Run `sh setup.sh` and finish each sign-in when prompted. If a step fails, check what succeeded before retrying.",
       "",
       "```sh",
       sampleBoot.installScript,

@@ -92,12 +92,14 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "start-service",
         heading: "Does this host need a service?",
         paragraphs: [
-          "Read the `HTTP /v1/health` line first. In our Debian test, `vapor daemon status` showed `ok` alongside `systemd unit: not installed (inactive)`. The daemon was running in a second terminal.",
+          "If you [built with Cargo](/download#cargo), put its bin directory on your `PATH` in both terminals. The default is `~/.cargo/bin`.",
+          "Run `vapor daemon status`. Read the `HTTP /v1/health` line first. In our Debian test, it said `ok` alongside `systemd unit: not installed (inactive)`. The daemon was running in a second terminal.",
         ],
         bullets: [
           "If health says `ok`, [import your sign-ins](/docs/getting-started#import-sign-ins). Leave the running process alone.",
           "If health says `unreachable` and the service is installed but stopped, run `vapor daemon start` and check again.",
-          "If health says `unreachable` on a new host, choose one command below. The first installs a LaunchAgent on macOS or a systemd user service on Linux. On Linux without a systemd user session, run the foreground command in a second terminal. Leave it open while you work.",
+          "If health says `unreachable` on a new host, choose one startup method. On macOS or Linux with a systemd user session, `vapor daemon install` sets up a LaunchAgent or user service.",
+          "On Linux without a systemd user session, start the daemon in a second terminal and leave it open. For a Cargo build, run `vapord --state ~/.config/vapor/pool.json`. For the standalone installer, use the foreground command below.",
         ],
         codeBlocks: [CLI_SETUP.managed, CLI_SETUP.foreground],
       },
@@ -131,7 +133,6 @@ export const DOC_PAGES: readonly DocPage[] = [
           { title: "Start Claude Code with manual approvals", lang: "bash", code: CLI_FIRST_SESSION },
         ],
         bullets: [
-          "For a source build, [install with Cargo](/download#cargo). Cargo puts the executables in `~/.cargo/bin` by default. Adjust the foreground command if you installed `vapord` there.",
           "With `vapord` stopped, `vapor claude` can use the subscriptions in `~/.config/vapor/pool.json`. Usage probes and plugins need the daemon.",
           `With CLI ${CLI_VERSION}, the default launch can enable automatic permission review in the client. Check [what the flags do](/docs/claude-code-auto-mode-and-permission-guardrails#layered-guardrails-in-vapor) before opening a repository you don’t trust.`,
           `On a direct launch, CLI ${CLI_VERSION} starts the client you chose. It can approve the startup folder prompt for that directory. Codex can also ask about the Git root. Use \`--no-auto-approve\` or set \`VAPOR_AUTO_APPROVE=0\` to answer for yourself.`,

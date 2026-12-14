@@ -80,8 +80,8 @@
   "cli.cargo": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the two Cargo package names with the Vapor workspace and the Trail staging script. With the signed 0.7.29 CLI alone, vapor trail --version reported a missing vapor-trail-0.6.7. Adding the companion returned 0.6.7. The build command leaves service setup, login import, and launch to separate actions.",
-    "fingerprint": "3c7e6fc836c731de85f31a403424f94654fc70dbe6d16e4b59dcf59c47df6e7f"
+    "evidence": "Compared the two Cargo package names with the Vapor workspace and the Trail staging script. With the signed 0.7.29 CLI alone, vapor trail --version reported a missing vapor-trail-0.6.7. Adding the companion returned 0.6.7. The build command leaves service setup, login import, and launch to separate actions. In sh, Dash, Bash, and Zsh, stand-ins in the default Cargo bin directory and a custom path with spaces received the status and foreground state arguments without a standalone install. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
+    "fingerprint": "bd054a649da705696d56f66f9f0a842e849a03ac77aafba6968ba333699db297"
   },
   "cli.chapters": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the 0.7.29 service parser and the macOS and Linux install paths. The Linux guide separates the systemd user unit from a foreground process and explains logout behavior. In a disposable home the CLI reported a reachable host despite a failing plugin route. An unavailable host failed status and stopped import. A new shell finds the CLI through the PATH export.",
-    "fingerprint": "6a0ea2e5932ff1d379a5e0d949c06d9c16b40fddd45eed230ab1ff241d954190"
+    "evidence": "Compared the 0.7.29 service parser and the macOS and Linux install paths. The Linux guide separates the systemd user unit from a foreground process and explains logout behavior. In a disposable home the CLI reported a reachable host despite a failing plugin route. An unavailable host failed status and stopped import. A new shell finds the CLI through the PATH export. With only Cargo binaries on the user path, vapord received --state and the expanded pool path. The standalone example uses the absolute path under the home directory. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
+    "fingerprint": "4c84708d2425ffe6e1c105c83f47e28b38672ebe268f198f349806e925f20ed5"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -242,8 +242,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The live shortcut returned 302 to the main branch installer. Its SHA-256 matched the tagged 0.7.29 script, starting e6ae3312. In isolated sh, Dash, Bash, and Zsh sessions, including interactive Zsh, failed transfers and failed setup steps stopped subsequent commands even with a CLI on PATH. A home containing spaces worked. The palette copies installation and a version check.",
-    "fingerprint": "bfe62cac965b6ad811ec6899aac5c05e082d3bebf3c29d6a3a703235caff498f"
+    "evidence": "The live shortcut returned 302 to the main branch installer. Its SHA-256 matched the tagged 0.7.29 script, starting e6ae3312. In isolated sh, Dash, Bash, and Zsh sessions, including interactive Zsh, failed transfers and failed setup steps stopped subsequent commands even with a CLI on PATH. A home containing spaces worked. The palette copies installation and a version check. A status link opens the decision about service startup before any import.",
+    "fingerprint": "832793e47e3cd876e064ef15fed4aa92c310a1ca6ac5efad42997d89c1ed41d9"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -368,8 +368,8 @@
   "clients.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Matched the native Claude Code and Antigravity script addresses to their installers, the Codex package to the OpenAI README, and the user prefix to npm’s Unix bin layout. Reviewed login arguments separately. In isolated shells a failed or empty client download stopped before login. A failed npm step prevented the Codex login. No provider sign-in was submitted.",
-    "fingerprint": "5521c956e62f765fa58cf16053228d68efb0bdd58cbc8ed43558b194375248d5"
+    "evidence": "Matched the native Claude Code and Antigravity script addresses to their installers, the Codex package to the OpenAI README, and the user prefix to npm’s Unix bin layout. Reviewed login arguments separately. In isolated shells a failed or empty client download stopped before login. A failed npm step prevented the Codex login. No provider sign-in was submitted. On an empty or partial Antigravity transfer, the earlier Claude and Codex login stand-ins had completed. The Antigravity installer, its login, and all later steps did not run.",
+    "fingerprint": "cda95625af447442341d73bd33618a3e1cd37dff8914c8d198218407f4a68ffb"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -1148,8 +1148,8 @@
   "tools.workstation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked 384 combinations of targets, clients, sign-in counts, and optional tools. Parsed 207 distinct scripts with sh -n. Replayed installation and update scripts with local stand-ins for each target. Only the Mac selection included Browser. Failure of the download, daemon status, import, or second login stopped later steps. The subshell confines the exit setting.",
-    "fingerprint": "ea6f03747159ac65c0253f0663ba745e4e613667a8e4f5297032c5e8e23fff22"
+    "evidence": "Checked 384 combinations of targets, clients, sign-in counts, and optional tools. Parsed 207 distinct scripts with sh -n. Replayed installation and update scripts with local stand-ins for each target. Only the Mac selection included Browser. Failure of the download, daemon status, import, or second login stopped later steps. The subshell confines the exit setting. Pre-created the extra Claude and Codex directories in separate runs. Directory creation failed before a second login or the corresponding registration. Earlier steps could finish.",
+    "fingerprint": "36c35548d4e8f230421cafae0485c37bc59938aafe0ee740c9bd82ac022face1"
   },
   "trail.approvals": {
     "assessment": "supported",

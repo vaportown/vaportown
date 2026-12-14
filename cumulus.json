@@ -4526,7 +4526,9 @@
         "IMPORT_SIGN_INS",
         "If the health check fails, follow",
         "[CLI_HOST_SETUP]",
-        "[CLI_QUICK_SETUP]"
+        "[CLI_QUICK_SETUP]",
+        "put its bin directory on your",
+        "For a Cargo build, run"
       ],
       "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent and Linux user unit with and without a pairing file. Check how reinstalling each affects a running host. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block. On a Linux test host, compare daemon status before startup, with a foreground process, and with a user service. Confirm the user manager’s state after its last session ends with lingering off and on. Check the loginctl manual. Confirm each Copy button contains one startup path at most. Test a second shell without ~/.local/bin on PATH. Compare the stored service arguments before and after logout. Check the default, foreground, and custom service instructions separately.",
       "maxAgeDays": 180
@@ -8441,7 +8443,7 @@
       "maxAgeDays": 180
     },
     "clients.install": {
-      "statement": "The guides use the Claude Code and Antigravity shell installers. Codex examples use the npm package @openai/codex or the codex Homebrew cask. The workstation script calls agy login. A partial transfer stops before the first login.",
+      "statement": "The guides use the Claude Code and Antigravity shell installers. Codex examples use the npm package @openai/codex or the codex Homebrew cask. The workstation script calls agy login. A failed transfer stops before that client’s login. Earlier clients may have signed in.",
       "sources": [
         {
           "path": "apps/web/src/data/docs.ts",
@@ -8525,7 +8527,7 @@
         "INSTALL.antigravity",
         "INSTALL.claude"
       ],
-      "review": "Read the current provider instructions. Compare installer addresses, user paths, and sign-in prompts. Check agy --help for login. Parse the generated script with stub programs and a temporary home. Do not run an installer or sign in. Test a failed download against local stand-ins and confirm the sign-in command never runs.",
+      "review": "Read the current provider instructions. Compare installer addresses, user paths, and sign-in prompts. Check agy --help for login. Parse the generated script with stub programs and a temporary home. Do not run an installer or sign in. Test a failed download against local stand-ins and confirm the affected client and all later steps stay stopped. Check which earlier logins finished.",
       "maxAgeDays": 30
     },
     "clients.remove": {
@@ -16282,7 +16284,7 @@
     },
     "cli.cargo": {
       "statement": "The Cargo command builds Vapor and its daemon from the default branch. Cargo does not install the versioned Trail companion beside the CLI. The release installer includes it. The Cargo tab copies the build alone and links to service setup.",
-      "review": "Compare the command with the source instructions and the staging script. From a temporary directory, run the release CLI with and without the matching companion. Verify vapor trail --version in both cases and check the Cargo tab and download guide. Compare the homepage tab with the static page and Markdown. Check the anchor, the copied bytes, and the absence of launch or import.",
+      "review": "Compare the command with the source instructions and the staging script. From a temporary directory, run the release CLI with and without the matching companion. Verify vapor trail --version in both cases and check the Cargo tab and download guide. Compare the homepage tab with the static page and Markdown. Check the anchor, the copied bytes, and the absence of launch or import. Open the service link directly. Check the status command and the foreground invocation with the Cargo installation directory on PATH and no standalone installation.",
       "sources": [
         {
           "path": "apps/web/src/data/product.ts",
@@ -16344,7 +16346,9 @@
         "Start the service and import your sign-ins",
         "Build with Cargo",
         "{CARGO_NEXT}",
-        "esc(CARGO_NEXT)"
+        "esc(CARGO_NEXT)",
+        "put its bin directory on your",
+        "For a Cargo build, run"
       ],
       "terms": [
         "install-cargo.sh",
@@ -17463,8 +17467,8 @@
       "maxAgeDays": 90
     },
     "tools.workstation": {
-      "statement": "The workstation tool generates a managed install for Apple silicon or a Linux host with a systemd user session. The Mac script names the LaunchAgent. The two Linux scripts name systemd. The browser installer is optional on Mac and absent from Linux scripts. The example signs in to the selected clients before importing profiles. It adds seats for Claude Code and Codex and uses one Antigravity login per host. The generated script stops at a failed download, service check, or sign-in.",
-      "review": "Compare the platform labels, generator inputs, and script for each target. Vary the clients, seats, and optional tools. Check the platform instruction before vapor daemon install and the import that follows. Request the browser on both Linux targets. Read the output without installing anything. Compare the complete install script and command order with the HTML, Markdown, and llms-full.txt examples. On the Mac, turn the browser option off and on. Check the installer, the separate login directories, and the commands to sign in before adding each seat. Simulate a failed installer and a failed second login in a shell with stubbed commands. Ensure a failure prevents later imports, profile registration, and optional installation.",
+      "statement": "The workstation tool generates a managed install for Apple silicon or a Linux host with a systemd user session. The Mac script names the LaunchAgent. The two Linux scripts name systemd. The browser installer is optional on Mac and absent from Linux scripts. The example signs in to the selected clients before importing profiles. It adds seats for Claude Code and Codex and uses one Antigravity login per host. The generated script stops at a failed download, service check, or sign-in. An occupied directory stops setup before the extra login.",
+      "review": "Compare the platform labels, generator inputs, and script for each target. Vary the clients, seats, and optional tools. Check the platform instruction before vapor daemon install and the import that follows. Request the browser on both Linux targets. Read the output without installing anything. Compare the complete install script and command order with the HTML, Markdown, and llms-full.txt examples. On the Mac, turn the browser option off and on. Check the installer, the separate login directories, and the commands to sign in before adding each seat. Simulate a failed installer and a failed second login in a shell with stubbed commands. Ensure a failure prevents later imports, profile registration, and optional installation. Pre-create an extra sign-in folder and check that setup stops before using it.",
       "sources": [
         {
           "path": "apps/web/src/routes/ToolsPage.tsx",
@@ -17564,13 +17568,14 @@
         "# Use one Antigravity login per host.",
         "# Import default profiles after you finish signing in.",
         "# Use a fresh folder and an authorized",
-        "mkdir -p -m 700 ~/.claude-seats/",
-        "mkdir -p -m 700 ~/.codex-seats/",
+        "mkdir -m 700 ~/.claude-seats/",
+        "mkdir -m 700 ~/.codex-seats/",
         "CLAUDE_CONFIG_DIR=~/.claude-seats/seat-",
         "CODEX_HOME=~/.codex-seats/seat-",
         "# Install Vapor Browser without changing your agent instructions.",
         "If a step fails, check what succeeded",
-        "INSTALL.browserWithoutRules"
+        "INSTALL.browserWithoutRules",
+        "The script stops if a folder for an extra sign-in exists."
       ],
       "maxAgeDays": 180
     },

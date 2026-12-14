@@ -39,7 +39,7 @@ import { VLINT_NAV_ITEMS, getVlintNavItemBySlug, renderVlintStandaloneLlmsTxt } 
 
 const origin = "https://vapor.town";
 test("shell option names stay grouped without changing pasted text or parsing markup", async () => {
-  const cmd = "vapor health --session ID --json\n  --label='<b>👋</b>' && tool\t--no-merge -- x--y";
+  const cmd = "vapor health --session ID --json\n  --label='<b>👋</b>' && tool\t--no-merge -- x--y\ncurl -fsSL url && npm install -g pkg -1";
   const options = (html: string) => {
     const root = parseFragment(html);
     assert.equal(text(root), cmd);
@@ -51,7 +51,7 @@ test("shell option names stay grouped without changing pasted text or parsing ma
   };
   for (const lang of ["sh", "bash", "shell", "zsh"]) {
     for (const html of [escapeFallbackHtml(cmd, lang), await highlightToHtmlAsync(cmd, lang)]) {
-      assert.deepEqual(options(html), ["--session", "--json", "--label", "--no-merge"]);
+      assert.deepEqual(options(html), ["--session", "--json", "--label", "--no-merge", "-fsSL", "-g"]);
     }
   }
   assert.deepEqual(options(escapeFallbackHtml(cmd, "text")), []);

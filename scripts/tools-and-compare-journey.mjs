@@ -764,6 +764,17 @@ try {
     }
     if (route === "/tools/coding-agent-workstation-bootstrap") {
       await checkWorkstationPlatforms(page);
+      const setup = page.locator("figure").filter({ hasText: "Workstation setup script" });
+      for (const flag of ["-fsSL", "-g"]) {
+        assert.ok(await setup.locator(".shell-option").evaluateAll((nodes, flag) => {
+          const matches = nodes.filter(el => el.textContent === flag);
+          return matches.length > 0 && matches.every(el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range.getClientRects().length === 1 && range.getBoundingClientRect().width > 0;
+          });
+        }, flag), flag);
+      }
       const faq = page.locator("#faq");
       assert.doesNotMatch(await faq.innerText(), /`/);
       assert.ok((await faq.locator("code").allTextContents()).includes("npm install --prefix ~/.local -g @openai/codex"));

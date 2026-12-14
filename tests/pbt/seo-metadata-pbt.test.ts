@@ -898,7 +898,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
               const directory = `~/.${client}-seats/seat-${n}`;
               const signIn = boot.installScript.indexOf(`${variable}=${directory} ${login}`);
               const enroll = boot.installScript.indexOf(`--config-dir ${directory}`);
-              assert.ok(signIn >= 0 && enroll > signIn);
+              const create = boot.installScript.indexOf(`mkdir -m 700 ${directory}`);
+              assert.ok(create >= 0 && signIn > create && enroll > signIn);
             }
           }
           const mac = platform === "macos-arm64";

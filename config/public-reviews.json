@@ -80,8 +80,8 @@
   "cli.cargo": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Copied the Cargo tab at four widths. It matched the Markdown and the page without scripts. The command builds vapor and vapord alone. The adjacent link leads to service setup. The download guide explains that the matching Trail executable comes with the installer.",
-    "fingerprint": "305afe7b33fc7befe9f3c1346230dcb63258c08016c13502283bd4dc18794c4f"
+    "evidence": "Copied the Cargo tab at four widths. It matched the Markdown and the page without scripts. The command builds vapor and vapord alone. The adjacent link leads to service setup. The download guide explains that the matching Trail executable comes with the installer. From /download#cargo the link landed on the status command at 320, 390, 768, and 1440 pixels with scripts on and off. The guide distinguishes the Cargo bin directory from the standalone path. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
+    "fingerprint": "1c97ba16d176ffb71950a7a371be51261a0da3026836319490b1463ca7bdeeb9"
   },
   "cli.chapters": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the five individual CLI actions on the download page, including their clipboard contents. Managed startup and a foreground process stay separate. The new host command checks daemon status before importing. The service link opens the recovery instructions. Eight Mac examples leave application launch to the reader.",
-    "fingerprint": "620ee54596d69a42a0be9b316fbc73a68f3990d513df7de300c9f824caa8d583"
+    "evidence": "Checked the five individual CLI actions on the download page, including their clipboard contents. Managed startup and a foreground process stay separate. The new host command checks daemon status before importing. The service link opens the recovery instructions. Eight Mac examples leave application launch to the reader. The direct service link and Markdown cover status, HTTP health, and the foreground command for each installation path in that order. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
+    "fingerprint": "c7c7511cdfbf2669e45fee0639226e1fd37ae8567aeeed03d7419bfd1fdf2f4c"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -242,8 +242,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the homepage, CLI page, download page, generator, and Browser examples at 320, 390, 768, and 1440 pixels with and without scripts. All 28 copy actions matched the corresponding Markdown. Search copied the shorter CLI install. The full setup shows one prompt and links to recovery if health fails.",
-    "fingerprint": "f4273b8b80867c24b107cbd196d51b83e44fe879fa9a46defcbf22d0b3486b5b"
+    "evidence": "Checked the homepage, CLI page, download page, generator, and Browser examples at 320, 390, 768, and 1440 pixels with and without scripts. All 28 copy actions matched the corresponding Markdown. Search copied the shorter CLI install. The full setup shows one prompt and links to recovery if health fails. The recovery section repeats the status command for readers arriving by a direct link.",
+    "fingerprint": "acffffc14a5a4bed9cfe7b1baeb625f60b6338af2e32e5a5bc09e15ea9a31661"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -368,8 +368,8 @@
   "clients.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the client installers against the provider instructions. Verified the npm prefix against the Unix bin location, then compared commands in the rendered FAQs, structured answers, and Markdown. The npm reminder appears when Codex is selected. Separate directories apply to the additional Claude and Codex sign-ins.",
-    "fingerprint": "08981de8a5105446fdc270afc66a8b64002d3721c971110fa71d39bdac8928e2"
+    "evidence": "Checked the client installers against the provider instructions. Verified the npm prefix against the Unix bin location, then compared commands in the rendered FAQs, structured answers, and Markdown. The npm reminder appears when Codex is selected. Separate directories apply to the additional Claude and Codex sign-ins. A failed client download leaves earlier logins in place. The rendered example warns that an occupied extra directory stops setup.",
+    "fingerprint": "151cbe1393ad4dd354d5710d0f36762c0bad0ff6b5a1c6d840499c6a6ee17e53"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -1148,8 +1148,8 @@
   "tools.workstation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the default script in the prerendered tool, interactive tool, Markdown, and llms-full.txt. Changed platforms, clients, and options at 320 and 1440 pixels. The default plan has five sign-ins. One Antigravity login remains after removing the other two clients. Linux disables Browser. An earlier clipboard response cannot mark a changed script copied.",
-    "fingerprint": "f7f49b655442ad0e0c381b7f489bd7cff79f5dd1176527271348ff9dae7a7107"
+    "evidence": "Compared the default script in the prerendered tool, interactive tool, Markdown, and llms-full.txt. Changed platforms, clients, and options at 320 and 1440 pixels. The default plan has five sign-ins. One Antigravity login remains after removing the other two clients. Linux disables Browser. An earlier clipboard response cannot mark a changed script copied. The tool and Markdown both tell readers that an occupied folder stops setup. The generator makes each extra directory before invoking the login command.",
+    "fingerprint": "5c969acf0a32d2c8d707a1a79fff971cd7465e359f214242fa29583aa7f5810e"
   },
   "trail.approvals": {
     "assessment": "supported",

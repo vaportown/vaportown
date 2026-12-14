@@ -19488,6 +19488,41 @@
       "expect": [
         "mac.install"
       ]
+    },
+    "new-host.seat-collision": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "`mkdir -m 700 ${dir}`",
+      "after": "`mkdir -p -m 700 ${dir}`",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "new-host.cargo-path": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "For a Cargo build, run `vapord --state ~/.config/vapor/pool.json`.",
+      "after": "Run the script.",
+      "expect": [
+        "cli.daemon",
+        "cli.cargo"
+      ]
+    },
+    "new-host.cargo-status-md": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "If you [built with Cargo](/download#cargo), put its bin directory on your `PATH` in both terminals. The default is `~/.cargo/bin`.",
+      "after": "Check your path.",
+      "expect": [
+        "cli.cargo",
+        "cli.daemon"
+      ]
+    },
+    "new-host.cargo-near": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "Does this host need a service?",
+      "after": "Is the service running?",
+      "expect": []
     }
   }
 }

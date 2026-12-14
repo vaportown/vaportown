@@ -1735,7 +1735,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
               <p className="ps-note">
                 Save the script as <code>setup.sh</code> on the new host. Review the installers.
                 {harnesses.includes("codex") && " Install npm before you set up Codex."}
-                {seats > 1 && harnesses.some(id => id !== "agy") && " Check that each extra sign-in has an unused folder."}
+                {seats > 1 && harnesses.some(id => id !== "agy") && " The script stops if a folder for an extra sign-in exists."}
               </p>
               <p className="ps-note">
                 Run <code>sh setup.sh</code> and finish each sign-in when prompted. If a step fails, check what succeeded before retrying.

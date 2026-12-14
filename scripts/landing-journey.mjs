@@ -910,6 +910,13 @@ try {
       await checkpoint(page, "07-home-phone.png");
     }
     if (path === "/browser") {
+      const config = page.locator("td code").filter({ hasText: "mcp-config --agent claude" });
+      assert.equal(await config.locator(".shell-option").textContent(), "--agent");
+      assert.ok(await config.locator(".shell-option").evaluate(el => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length === 1 && range.getBoundingClientRect().width > 0;
+      }));
       for (const [label] of browserSteps) {
         await browserTabs.getByRole("tab", { name: label, exact: true }).click();
         await fits(page);

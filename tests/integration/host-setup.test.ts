@@ -74,7 +74,10 @@ step() {
 }
 vapor() { step "vapor $*"; }
 alias vapor-browser='step browser'
-mkdir() { :; }
+mkdir() {
+  if test "$FAIL" = occupied && test "$*" = "-m 700 $HOME/.codex-seats/seat-2"; then return 1; fi
+  return 0
+}
 npm() { step npm; }
 codex() {
   if test -n "$CODEX_HOME"; then step "second login"; else step "codex login"; fi
@@ -120,16 +123,28 @@ test("a failed installer or login stops a generated workstation script", () => {
   runSetup(installScript, "claude download", []);
   runSetup(installScript, "npm", clients.slice(0, 3));
   runSetup(installScript, "agy empty", clients.slice(0, 4));
+  runSetup(installScript, "agy download", clients.slice(0, 4));
   runSetup(installScript, "cli download", clients);
   const service = [...clients, "cli installer", "vapor daemon install", "vapor daemon status"];
   runSetup(installScript, "vapor daemon status", service);
   runSetup(installScript, "vapor harness import", [...service, "vapor harness import"]);
   const profiles = [...service, "vapor harness import", "vapor harness status", "claude auth login",
     "vapor harness add --id claude:seat-2 --provider claude --label seat-2 --config-dir /example home/.claude-seats/seat-2", "second login"];
+  runSetup(installScript, "occupied", profiles.slice(0, -1));
   runSetup(installScript, "second login", profiles);
   const installed = [...profiles,
     "vapor harness add --id codex:seat-2 --provider codex --label seat-2 --config-dir /example home/.codex-seats/seat-2",
     "vapor harness status", "browser installer", "browser service install", "browser health"];
   runSetup(installScript, "browser download", installed.slice(0, -3));
   runSetup(installScript, "none", [...installed, "vapor trail --version", "vapor trail sync", "vapor trail status"]);
+});
+
+test("a direct link from Cargo gives the check and both Linux paths before import", () => {
+  const section = DOC_PAGES.find(page => page.slug === "getting-started")?.sections.find(s => s.id === "start-service");
+  assert.ok(section);
+  const guide = [...(section.paragraphs ?? []), ...(section.bullets ?? [])].join("\n");
+  assert.ok(guide.includes("~/.cargo/bin") && guide.includes("PATH"));
+  assert.match(guide, /vapor daemon status.*HTTP \/v1\/health/s);
+  assert.ok(guide.includes("`vapord --state ~/.config/vapor/pool.json`"));
+  assert.ok(section.codeBlocks?.some(block => block.code === "~/.local/bin/vapord --state ~/.config/vapor/pool.json"));
 });

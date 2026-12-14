@@ -5,7 +5,7 @@
 // Never insert whitespace or soft hyphens into a command.
 export function shellGroups(code: string) {
   const groups: { start: number; end: number; style: "shell-option" | "shell-path" }[] = [];
-  for (const match of code.matchAll(/(^|\s)--\w[\w-]*|https?:\/\/[\w.-]+\/[\w./-]+\)?/g)) {
+  for (const match of code.matchAll(/(^|\s)(?:--\w[\w-]*|-[a-zA-Z][\w-]*)|https?:\/\/[\w.-]+\/[\w./-]+\)?/g)) {
     const [word, space] = match;
     if (space !== undefined) {
       // Leave the value after "=" and the standalone "--" separator alone.
