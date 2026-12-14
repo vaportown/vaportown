@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.33 CLI listed tui, claude, codex, agy, and doctor with the guide’s launch options. The parser tests at 2e781f6 exercised the provider and terminal commands. The doctor report serialized to JSON.",
-    "fingerprint": "1aac3f8a0c58db78ad9e6876dc351dc375a74da32d1a66dbce99af721af283c7"
+    "evidence": "The signed 0.7.33 CLI listed tui, claude, codex, agy, and doctor with the guide’s launch options. The parser tests at 2e781f6 exercised the provider and terminal commands. The doctor report serialized to JSON. Checked the new led-apps-spaces vapor tui entry in vision/manifesto.json against v0.7.33.",
+    "fingerprint": "a166b1b862c5e6806bb699405210b99d43aa94d63ec7aedb42fddd78e37e4b04"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -1124,8 +1124,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.15.0 at 615b4107 read the ZIP and traced /os to README.md:2 and install.md:4. The color change left both passages alone. Removing Linux reopened both. The directory links to the Cumulus example and to the requirement and test on /vapor-spec.",
-    "fingerprint": "8c892cc3e2c75daa129869f9fdb39696e8278a3c32f52baa2fce2434d075a34a"
+    "evidence": "Cumulus 0.15.0 at 615b4107 extracted documentation-drift.zip and traced /os to README.md:2 and install.md:4. Probing /color left both passages alone, and removing Linux reopened cli.platforms. The directory links to the Cumulus example and to /vapor-spec. Checked the new vp-17 Cumulus description in vision/prompts.json against 0.15.0.",
+    "fingerprint": "c5759e6d8fb2c500978d865dfb3c98762792c82c03911e0409999c882507d350"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",

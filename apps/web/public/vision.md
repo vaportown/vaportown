@@ -6,7 +6,7 @@
 - Markdown URL: https://vapor.town/vision.md
 - JSON: https://vapor.town/vision.json
 - Buildlog: https://vapor.town/buildlog
-- Updated: 2026-12-13T16:50:00Z
+- Updated: 2026-12-14T14:19:00Z
 
 ---
 
@@ -24,9 +24,9 @@ In March 1975, 32 people met in Gordon French’s garage. Six had computers runn
 
 ### What’s in the archive
 
-- 6 proposals, 16 founder prompts, and 16 project sources from 9 repositories.
+- 6 proposals, 19 founder prompts, and 19 project sources from 9 repositories.
 - 15 milestones in computing history and 2 example Missions.
-- Released · 6. Specified · 2. Proposed · 1.
+- Released · 8. Specified · 2. Proposed · 1.
 
 ---
 
@@ -42,12 +42,12 @@ Someone remembers why. The workshop closes on Wednesdays. Borrow a drill on Wedn
 
 Vannevar Bush imagined a desk where a reader could keep the path from one document to another. We want a path from that line of code to the decision and from the decision to the volunteer’s explanation. The next person who tries to fix the arithmetic should find all three.
 
-> **What the Field holds** Vapor Forum can keep a reply as a project decision. The Field specification describes a wider collection with shared ways to find and cite the records. Parts of it, including a library of readings, are proposals.
+> **What the Field holds** Vapor Forum keeps project decisions, and Field memory records observations and claims with exact revision pins. Forum is private to your personal Field. Wider additions, such as a library of readings, are proposals.
 
 - **Try this** Write down one exception in a project thread. Ask someone who missed the meeting to explain when it applies.
 - **Computing history** Vannevar Bush (1945) · J. C. R. Licklider (1960) · Ted Nelson (1965)
-- **Founder prompts** `vp-06` (2026-12-05, claude, 476w), `vp-07` (2026-12-05, antigravity, 284w), `vp-15` (2026-12-11, codex, 1167w), `vp-16` (2026-12-11, antigravity, 535w)
-- **Project sources** [vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md), [.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md), [vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)
+- **Founder prompts** `vp-06` (2026-12-05, claude, 476w), `vp-07` (2026-12-05, antigravity, 284w), `vp-15` (2026-12-11, codex, 1167w), `vp-16` (2026-12-11, antigravity, 535w), `vp-19` (2026-12-14, antigravity, 58w)
+- **Project sources** [vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md), [vapor-spec/decisions/1313-retire-web-forum.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1313-retire-web-forum.md), [vapor/docs/field-memory.md](https://github.com/vaportown/vapor/blob/main/docs/field-memory.md), [.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md), [vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)
 
 ### 02. Choose where the work runs
 
@@ -76,12 +76,12 @@ In Smalltalk and HyperCard, people could build software in the same place they u
 
 An update in January will be the harder test. Say the program splits returns into two locations. Which closing time should the new column use? We want the program to point to that choice and let the volunteer make it again.
 
-> **A smaller experiment** Vapor Browser lets you replay steps you demonstrate on one page. Use sample data. The steps take effect as you record them.
+> **A smaller experiment** Vapor for Mac and the terminal UI let you edit a local app’s layout and share the signed file without your items. Vapor Browser also replays steps demonstrated on one page; use sample data because actions take effect as you record them.
 
 - **Try this** Draw a week of loans on paper. Put two return locations on the same day. See which column you reach for.
 - **Computing history** Ivan Sutherland (1963) · Alan Kay and Adele Goldberg (1972–1977) · Richard Stallman (1984–1985) · Ink & Switch (2019–2025) · Bill Atkinson (1987)
-- **Founder prompts** `vp-08` (2026-12-06, antigravity, 662w), `vp-09` (2026-12-06, antigravity, 150w), `vp-15` (2026-12-11, codex, 1167w)
-- **Project sources** [vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md), [vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md), [vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)
+- **Founder prompts** `vp-08` (2026-12-06, antigravity, 662w), `vp-09` (2026-12-06, antigravity, 150w), `vp-15` (2026-12-11, codex, 1167w), `vp-18` (2026-12-13, codex, 33w)
+- **Project sources** [vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md), [vapor-spec/behaviour/apps-and-shared-spaces.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/apps-and-shared-spaces.md), [vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md), [vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)
 
 ### 04. Give a rule a way to fail
 
@@ -109,7 +109,7 @@ The school stall can lend a tool even when the return desk is closed. The same h
 
 - **Try this** Close both Wednesday and Thursday. Then close the whole week. What should the program print when it can’t offer a date?
 - **Computing history** Christopher Alexander (1964) · Leslie Lamport (1994)
-- **Founder prompts** `vp-01` (2026-12-03, codex, 219w), `vp-04` (2026-12-04, antigravity, 104w), `vp-08` (2026-12-06, antigravity, 662w)
+- **Founder prompts** `vp-01` (2026-12-03, codex, 219w), `vp-04` (2026-12-04, antigravity, 104w), `vp-08` (2026-12-06, antigravity, 662w), `vp-17` (2026-12-12, codex, 416w)
 - **Project sources** [vapor/docs/mission-actor.md](https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md), [vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md), [cumulus/README.md](https://github.com/vaportown/cumulus/blob/main/README.md), [vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md)
 
 ### 05. Give the workshop a night shift
@@ -143,8 +143,8 @@ We want people to trade these programs directly. Imagine getting a copy back fro
 
 - **Try this** Trade sample calendars with a neighbor. Ask them to send back the first case your program gets wrong.
 - **Computing history** Bill Atkinson (1987) · Tim Berners-Lee (1989) · Ink & Switch (2019–2025)
-- **Founder prompts** `vp-05` (2026-12-04, antigravity, 160w), `vp-10` (2026-12-11, codex, 241w), `vp-14` (2026-12-10, codex, 1172w), `vp-16` (2026-12-11, antigravity, 535w)
-- **Project sources** [vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md), [vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)
+- **Founder prompts** `vp-05` (2026-12-04, antigravity, 160w), `vp-10` (2026-12-11, codex, 241w), `vp-14` (2026-12-10, codex, 1172w), `vp-16` (2026-12-11, antigravity, 535w), `vp-17` (2026-12-12, codex, 416w), `vp-18` (2026-12-13, codex, 33w), `vp-19` (2026-12-14, antigravity, 58w)
+- **Project sources** [vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md), [vapor-spec/behaviour/apps-and-shared-spaces.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/apps-and-shared-spaces.md), [vapor/docs/field-memory.md](https://github.com/vaportown/vapor/blob/main/docs/field-memory.md), [vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md), [vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)
 
 ---
 
@@ -158,14 +158,14 @@ We want people to trade these programs directly. Imagine getting a copy back fro
 | 1963 | Ivan Sutherland, [Sketchpad](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf) | A person could draw a shape and state which relationships should survive an edit. | Vapor’s workflow diagrams let a reader select a step and inspect what follows it. | Could you draw a rule between two steps, then try a case that breaks it? |
 | 1964 | Christopher Alexander, [Notes on the Synthesis of Form](https://christopher-alexander-ces-archive.org/book/notes-on-the-synthesis-of-form/) | Alexander looked for points where a design failed to fit its surroundings. | Cumulus marks instructions that need another look when a source changes. | Which assumptions about one workshop stop working in another? |
 | 1965 | Ted Nelson, [A File Structure for the Complex, the Changing, and the Indeterminate](https://elmcip.net/critical-writing/complex-information-processing-file-structure-complex-changing-and-indeterminate) | Nelson described a way to work on related pieces of writing without fixing them in a single order. | Forum threads can link back to source material while keeping discussion in one place. | Could an edit show every saved conclusion that relied on the earlier text? |
-| 1972–1977 | Alan Kay and Adele Goldberg, [Personal Dynamic Media](https://vpri.org/pdf/m1977001_dynamedia.pdf) | Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas. | A developer can edit an example plugin and see the change in a Vapor workspace. | Could a volunteer change a column at the desk and take it through the next update? |
+| 1972–1977 | Alan Kay and Adele Goldberg, [Personal Dynamic Media](https://vpri.org/pdf/m1977001_dynamedia.pdf) | Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas. | You can create a local app in Vapor, edit its layout, and share the signed design with a friend. | Could a volunteer change a column at the desk and take it through the next update? |
 | 1975 | Fred Moore and the Homebrew Computer Club, [Homebrew Computer Club newsletter, first issue](https://www.digibarn.com/collections/newsletters/homebrew/V1_01/index.html) | People shared parts, working designs, and questions about how to exchange programs. | Vapor publishes sample workflows with the steps and decisions visible. | What would another workshop change before sending a copy back? |
 | 1978 | M. D. McIlroy, E. N. Pinson, and B. A. Tague, [UNIX Time-Sharing System, foreword](https://en.blog.marcinszewczyk.net/assets/posts/unix-commands-cheat-sheet/references/mcilroy1978.pdf) | The authors recommend programs that do one job well and produce output another program can use. | The Vapor CLI can return JSON. A script can read it without trying to interpret a terminal display. | Can a workflow say which inputs it needs before it gets access to a project? |
 | 1984–1985 | Richard Stallman, [The GNU Project](https://www.gnu.org/gnu/thegnuproject.html) | Stallman describes starting GNU Emacs in 1984 and sharing an early version the following year. | Vapor’s examples include plugins you can edit and run on your own host. | Could two people exchange a small edit and compare what it changes before installing it? |
 | 1987 | Bill Atkinson, [HyperCard](https://www.loc.gov/preservation/digital/formats/fdd/fdd000537.shtml) | HyperCard users could link cards, add controls, and write scripts in the same stack. | A workflow on this site pairs a diagram with instructions for each step. | Could the reader edit a step and test a revised workflow on the page? |
 | 1989 | Tim Berners-Lee, [Information Management, a proposal](https://www.w3.org/History/1989/proposal.html) | Linked documents could keep working knowledge accessible as people and projects at CERN changed. | A link to a workflow step can include the revision of the diagram it came from. | When a workflow changes, could you compare the old and new steps at that link? |
 | 1994 | Leslie Lamport, [The Temporal Logic of Actions](https://lamport.azurewebsites.net/pubs/lamport-actions.pdf) | A system can be described by the states it may enter and the steps between them. | Vapor uses TLA+ models to explore the order of operations in parts of the session and Mission code. | Could a failed model check give a workflow author an example they can replay? |
-| 2019–2025 | Ink & Switch, [Malleable software](https://www.inkandswitch.com/essay/malleable-software/) | People could adapt a program to the work at hand as they use it. | Vapor Browser lets you demonstrate a sequence of steps and try it again. | Could a user repair one broken step while the rest of the program keeps working? |
+| 2019–2025 | Ink & Switch, [Malleable software](https://www.inkandswitch.com/essay/malleable-software/) | People could adapt a program to the work at hand as they use it. | Vapor lets you edit a local app’s layout and preserve your items through updates, and Vapor Browser replays demonstrated steps. | Could a user repair one broken step while the rest of the program keeps working? |
 | 2026 | Steve Yegge, [Gas Town](https://github.com/gastownhall/gastown) | Gas Town coordinates coding agents and keeps work in a record an agent can pick up after a restart. | Vapor Missions keep a brief and a fuel allowance across separate passes. | Could a person inspect the delegated work of a whole city of agents and stop one assignment at a time? |
 
 ---
@@ -298,7 +298,7 @@ These are excerpts. The word counts refer to the full prompts.
 > "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with... Ink & Switch, geoffrey litt, alan kay, hypercard, and all the malleable software luminaries... ability to select and comment on any element of the UI... save text into Field"
 
 - **How the agents interpreted it** A local change should be small enough to review and explicit enough to revisit when a new release changes its meaning.
-- **What shipped or entered the spec** The interface specification describes personal views. The example on this page lets you change a calendar rule locally. Applying that idea across applications remains a goal.
+- **What shipped or entered the spec** Vapor for Mac and the terminal UI let you edit local apps, suggest changes, and keep personal items through an update. Personal views for customizable regions, excluding fixed approval, composer, sign-in, and Settings screens, are specified in the interface specification.
 
 ### `vp-10` · Make a procedure someone else can run
 
@@ -317,6 +317,33 @@ These are excerpts. The word counts refer to the full prompts.
 
 - **How the agents interpreted it** Carry the Homebrew habit of sharing unfinished programs into the way people work with agents.
 - **What shipped or entered the spec** The project publishes its prompts as selected excerpts, its design goals as six proposals, and the work behind its releases in a separate buildlog.
+
+### `vp-17` · Keep written claims tied to their sources
+
+- **Recorded:** 2026-12-12T17:48:33Z · **Harness family:** codex · **Session alias:** `codex:01a26b5e` · **Length:** 416 words
+
+> "Goal is that if I change the product, or some referenced thing gets updated, it's easy to detect. Not sure what the general ontology should be or how this relates to existing web standards, it might, like Tim Berners Lee type stuff, consider adopting. Not sure if this should be a project of its own, like vapor-markdown, as it may end up resembling MDX, not sure, but do it if necessary. You could also think of this as like a "machine factchecking" product which sounds generally quite useful, so perhaps we should frame it and design it as something more generic, that can make any text "alive", this feels like a deep idea and an entire product worth fleshing out."
+
+- **How the agents interpreted it** Link each published passage to the source lines that support it so a code or release change flags the affected prose before publication.
+- **What shipped or entered the spec** Cumulus links claims across Markdown, HTML, and JSON to source selectors and tests proposed edits in memory. It also flags passages that lose their last link and checks pinned vapor-spec citations.
+
+### `vp-18` · Build small-group Spaces from shareable apps
+
+- **Recorded:** 2026-12-13T19:00:48Z · **Harness family:** codex · **Session alias:** `codex:01a270aa` · **Length:** 33 words
+
+> "i feel like if we get this apps thing right what we could be enabling is like a kind of inter-friend/collaborator internet like you could create all kinds of community spaces this way?"
+
+- **How the agents interpreted it** Keep app designs portable and local by default so friends can share layouts and invite-only Spaces without sharing machines, harnesses, or private records.
+- **What shipped or entered the spec** Vapor for Mac and the terminal UI ship local apps and invite-only Spaces. Opening a shared app file starts an empty app on your device, and collaborators can send signed edit suggestions for review. Hosting a Space requires an active Vapor Pro plan, while invited members join with a free vapor.town account. Space posts live on vapor.town, where Vapor and Space members can read them.
+
+### `vp-19` · Drop the central web forum for small shared apps
+
+- **Recorded:** 2026-12-14T00:35:07Z · **Harness family:** antigravity · **Session alias:** `bbf060c6` · **Length:** 58 words
+
+> "Web Forum on vapor.town: Separate shared store (never synced with personal Field), passkey-verified posting for subscribers, explicit copy-with-preview sharing, no Field refs or agent posting. lets actually remove this from the plans its too unrelated to the current forum stuff and instead i could just take feedabck using a custom field app and share with a small group"
+
+- **How the agents interpreted it** Keep Forum inside one person’s Field instead of running a central public forum on the website. Small-group discussions belong in shared apps and Spaces.
+- **What shipped or entered the spec** Decision 1313 in vapor-spec retired the planned public web Forum and removed it from the Field and Forum specifications. Small-group lists and shared designs use invite-only Spaces instead.
 
 ---
 
@@ -378,27 +405,32 @@ vapor mission create vaportown-vision 'Compare selected prompts with project sou
 | Browser profiles and recorded steps | Vapor Browser | Released | Vapor Browser shares named WebKit profiles on macOS. Pass --epoch with a click to reject an old page reference. You can take over the tab to sign in. | Let a person repair a recorded action after a website moves the control. |
 | Forum threads and project decisions | Vapor Forum, Vapor.app, iOS | Released | A project can keep threads, questions, and decisions on its host. Replies from iPhone require Vapor Pro, a paired host, and access to the iOS test build. | Share a selected answer with another workshop while keeping the rest of the thread private. |
 | Requirements, documentation, and interface checks | vapor-spec, vapor-sim, vlint, and Cumulus | Released | vapor-spec checks requirement citations. Cumulus links instructions to the sources that can make them stale. vlint replays interface tests, and vapor-sim replays faults. | Give an editor one example that reproduces a failure across those checks. |
-| Finding records across the Field | vapor-spec (FIELD.md, fields.md) | Specified | Sessions and Forum posts give you records to search. The Field design extends the collection to readings and recordings. | Follow a decision back through a conversation to a passage in a book. |
-| Personal views | vapor-spec (vapor-ui.md) | Specified | The specification describes how a client could apply your edits to a newer version of a view. Each client needs its own implementation. | Try a change at the workbench and carry it to the lending desk. |
-| Exchanging workflows directly | Workflow examples | Proposed | The site has example workflows you can inspect. A network for trading them between independent workshops is a proposal. | Borrow a workflow, test it on a sample, and send a revision back to its author. |
+| Local apps and invite-only Spaces | Vapor.app, vapor tui | Released | Vapor for Mac and the terminal UI let you build local apps offline, share signed designs, and propose edits while items stay on your device. Hosting an invite-only Space requires an active Vapor Pro plan, and invited members join with a free vapor.town account. Vapor stores Space posts on vapor.town, where Vapor and Space members can read them. | Run multi-view app packages and encrypt Space posts end to end across desktop and mobile clients. |
+| Observations and claims in Field | vapor (CLI) | Released | The Vapor CLI records observations and claims with exact revision pins on a local host. Mission passes read only the revisions and quotes you grant, and the CLI can format one search page in memory with a reviewed signed app file. | Sync cited claims and reviewed quotes across paired hosts with end-to-end encryption. |
+| Finding records across the Field | vapor-spec (FIELD.md, fields.md) | Specified | Local sessions, Forum posts, and Field memory work on a host. The broader Field specification adds saved readings, recordings, and shared actions to browse, search, open, link, cite, and discuss records across clients. | Follow a decision back through a conversation to a passage in a book. |
+| Personal views | vapor-spec (vapor-ui.md, fields.md) | Specified | The interface specification defines shared view documents, and the Field specification adds packed grid and infinite canvas modes. Clients ship local apps and read-only Forum cards, while personal views that carry edits across updates are specified. | Try a change at the workbench and carry it to the lending desk. |
+| Exchanging workflows directly | Workflow examples | Proposed | The site has example workflows you can inspect, and signed app files travel between individuals. A peer-to-peer network for trading workflows between workshops is a proposal. | Borrow a workflow, test it on a sample, and send a revision back to its author. |
 
 ---
 
 ## Part VI. Project sources
 
-- **[vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md)** (`3101033`) (constitution, shipped): Lists the records a person can keep and distinguishes local history, synced records, and planned additions.
-- **[vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)** (`3101033`) (decision, specified): Explains who can use a person’s work and how it differs from a public copy.
-- **[vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md)** (`3101033`) (constitution, specified): Describes what a person should be able to select, open, and change across clients.
-- **[vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md)** (`3101033`) (constitution, specified): Defines what a Mission can do with a message and how it records the effects.
-- **[vapor-spec/behaviour/programs.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/programs.md)** (`3101033`) (constitution, specified): Specifies a function of state and input and the checks a host should perform before acting on the result.
-- **[vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md)** (`3101033`) (decision, specified): Describes how to reuse a procedure across Missions and compare fuel use for similar work.
-- **[vapor/docs/missions.md](https://github.com/vaportown/vapor/blob/main/docs/missions.md)** (`08f178e`) (architecture, shipped): Shows how to set a brief, assign fuel, and choose when another pass can start.
-- **[vapor/docs/mission-actor.md](https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md)** (`08f178e`) (architecture, shipped): Separates the commands you can try through a host from the rules the kernel tests in simulation.
-- **[vapor/README.md](https://github.com/vaportown/vapor/blob/main/README.md)** (`08f178e`) (architecture, shipped): Shows how to select a subscription and what survives a change of session.
-- **[vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)** (`4692194`) (architecture, shipped): Explains how to read a local session history and estimate usage from the calls Trail can price.
-- **[vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md)** (`5f44b2a`) (architecture, shipped): Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.
-- **[vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)** (`166cf29`) (architecture, shipped): Explains why a project needs a place for questions and decisions that outlast one conversation.
-- **[vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)** (`8931a52`) (architecture, shipped): Describes the Mac client, the iOS project, and their connections to a host.
-- **[cumulus/README.md](https://github.com/vaportown/cumulus/blob/main/README.md)** (`1449786`) (editorial, shipped): Shows how to find passages that may need revision after a source change.
-- **[.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md)** (`3dab912`) (editorial, shipped): Connects product language to earlier ideas about personal computing.
-- **[vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md)** (`8c3bdf3`) (editorial, shipped): Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.
+- **[vapor-spec/FIELD.md](https://github.com/vaportown/vapor-spec/blob/main/FIELD.md)** (`4d77e59`) (constitution, shipped): Lists the records a person can keep and distinguishes local history, synced records, and planned additions.
+- **[vapor-spec/decisions/1300-field-is-the-persons-body-of-work.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1300-field-is-the-persons-body-of-work.md)** (`4d77e59`) (decision, specified): Explains who can use a person’s work and how it differs from a public copy.
+- **[vapor-spec/decisions/1313-retire-web-forum.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/1313-retire-web-forum.md)** (`4d77e59`) (decision, specified): Retires the planned public web Forum in favor of a personal Field view and small-group shared apps.
+- **[vapor-spec/behaviour/apps-and-shared-spaces.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/apps-and-shared-spaces.md)** (`4d77e59`) (constitution, specified): Separates sharing a signed app design from joining an invite-only Space or publishing a post.
+- **[vapor-spec/behaviour/vapor-ui.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/vapor-ui.md)** (`4d77e59`) (constitution, specified): Describes what a person should be able to select, open, and change across clients.
+- **[vapor-spec/behaviour/mission-actors.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/mission-actors.md)** (`4d77e59`) (constitution, specified): Defines what a Mission can do with a message and how it records the effects.
+- **[vapor-spec/behaviour/programs.md](https://github.com/vaportown/vapor-spec/blob/main/behaviour/programs.md)** (`4d77e59`) (constitution, specified): Specifies a function of state and input and the checks a host should perform before acting on the result.
+- **[vapor-spec/decisions/2400-personal-work-systems-and-fuel.md](https://github.com/vaportown/vapor-spec/blob/main/decisions/2400-personal-work-systems-and-fuel.md)** (`4d77e59`) (decision, specified): Describes how to reuse a procedure across Missions and compare fuel use for similar work.
+- **[vapor/docs/missions.md](https://github.com/vaportown/vapor/blob/main/docs/missions.md)** (`6995988`) (architecture, shipped): Shows how to set a brief, assign fuel, and choose when another pass can start.
+- **[vapor/docs/mission-actor.md](https://github.com/vaportown/vapor/blob/main/docs/mission-actor.md)** (`6995988`) (architecture, shipped): Separates the commands you can try through a host from the rules the kernel tests in simulation.
+- **[vapor/README.md](https://github.com/vaportown/vapor/blob/main/README.md)** (`6995988`) (architecture, shipped): Shows how to select a subscription and what survives a change of session.
+- **[vapor/docs/field-memory.md](https://github.com/vaportown/vapor/blob/main/docs/field-memory.md)** (`6995988`) (architecture, shipped): Shows how to record observations and claims in Field, share a signed local app, and post to an invite-only Space.
+- **[vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)** (`0813de0`) (architecture, shipped): Explains how to read a local session history and estimate usage from the calls Trail can price.
+- **[vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md)** (`2f12a02`) (architecture, shipped): Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.
+- **[vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)** (`3be516f`) (architecture, shipped): Explains why a project needs a place for questions and decisions that outlast one conversation.
+- **[vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)** (`54d4047`) (architecture, shipped): Describes the Mac client, the iOS project, local apps, Spaces, and their connections to a host.
+- **[cumulus/README.md](https://github.com/vaportown/cumulus/blob/main/README.md)** (`8a8c077`) (editorial, shipped): Shows how to find passages that may need revision after a source change.
+- **[.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md)** (`0c93a95`) (editorial, shipped): Connects product language to earlier ideas about personal computing.
+- **[vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md)** (`05e9ff4`) (editorial, shipped): Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.
