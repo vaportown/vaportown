@@ -990,8 +990,8 @@
           "repository": "mac",
           "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
           "range": {
-            "start": "action(model.keep ? \"✓ Keep as project decision\" : \"Keep as project decision\") { model.keep.toggle() }",
-            "end": "action(\"Send answer\") { model.submitAnswer() }.disabled(model.answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)"
+            "start": "Toggle(\"Keep as project decision\", isOn: $model.keep)",
+            "end": ".disabled(model.answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)"
           }
         },
         {
@@ -1582,8 +1582,8 @@
       ]
     },
     "mac.install": {
-      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. The Mac installer uses its pinned CLI version by default with --with-vapor. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets.",
+      "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. The Mac installer uses its pinned CLI version by default with --with-vapor. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses. The menu checklist offers harness discovery after the service and Rex are ready. The welcome window can offer discovery earlier.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex.",
       "sources": [
         {
           "repository": "mac",
@@ -1618,7 +1618,7 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.26\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.27\""
         },
         {
           "repository": "mac",
@@ -1660,11 +1660,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.26\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.27\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.32\";"
+          "line": "export const MAC_VERSION = \"0.14.33\";"
         },
         {
           "repository": "mac",
@@ -1687,7 +1687,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "public static let pinnedRelease = \"v0.7.26\""
+          "line": "public static let pinnedRelease = \"v0.7.27\""
         },
         {
           "repository": "mac",
@@ -1744,6 +1744,43 @@
           "range": {
             "start": "Button(\"Add harness\") {",
             "end": "store.openMainWindow(pane: .pool)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SetupSection.swift",
+          "range": {
+            "start": "let isNext = checklist.next == step",
+            "end": "if isNext || step == .rex { actions(step, checklist: checklist) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/RexDistribution.swift",
+          "range": {
+            "start": "public enum SetupStep: String, CaseIterable, Sendable {",
+            "end": "case harness"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/RexDistribution.swift",
+          "line": "public var next: SetupStep? { SetupStep.allCases.first { !isDone($0) } }"
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporMacCoreTests/RexDistributionTests.swift",
+          "range": {
+            "start": "func testChecklistOffersTheNextStepAndGatesDispatchOnRex() {",
+            "end": "XCTAssertEqual(SetupChecklist(serviceReady: false, rexInstalled: true, harnessCount: 1).next, .service)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/OnboardingWindow.swift",
+          "range": {
+            "start": "card(done: checklist.isDone(.harness), title: checklist.harnesses.title,",
+            "end": "Button(store.accountSyncOperation == nil ? \"Find on this Mac\" : \"Looking…\") {"
           }
         }
       ],
@@ -1807,7 +1844,9 @@
         "MAC_DMG_URL",
         "choose Install in Terminal",
         "choose Find on this Mac",
-        "Find on this Mac or Add harness to finish"
+        "Find on this Mac or Add harness to finish",
+        "Once the service and Rex are ready",
+        "On macOS 14, use the import"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -4089,7 +4128,7 @@
       ],
       "targets": [
         {
-          "path": "apps/web/src/data/docs.ts",
+          "path": "apps/web/src/data/host-docs.ts",
           "quote": "If a renewal payment fails"
         }
       ],
@@ -4143,7 +4182,7 @@
       ],
       "targets": [
         {
-          "path": "apps/web/src/data/docs.ts",
+          "path": "apps/web/src/data/host-docs.ts",
           "quote": "A paired device that has not connected"
         }
       ],
@@ -4323,7 +4362,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.32\";"
+          "line": "export const MAC_VERSION = \"0.14.33\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -4370,7 +4409,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.32 includes Browser 0.9.2"
+        "0.14.33 includes Browser 0.9.2"
       ],
       "maxAgeDays": 180,
       "terms": [
@@ -5440,15 +5479,15 @@
           "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
           "range": {
             "start": "onAnswerQuestion: { question, answer, keep in",
-            "end": "await store.postForumReply(thread: thread, bodyMd: body)"
+            "end": "return await store.postForumReply(thread: thread, bodyMd: body)"
           }
         },
         {
           "repository": "mac",
           "path": "Sources/VaporIOS/IOSForumPage.swift",
           "range": {
-            "start": "onAnswerQuestion: { question, answer, keep in",
-            "end": "_ = try await client.createForumPost(ForumPostRequest(threadId: thread.id, bodyMd: text), hostId: host)"
+            "start": "onAnswerQuestion: { [scope] question, answer, keep in",
+            "end": "await submit(.reply(thread, text), to: scope)"
           }
         },
         {
@@ -5556,8 +5595,8 @@
           "repository": "mac",
           "path": "Sources/VaporUI/VaporForumWorkspaceView.swift",
           "range": {
-            "start": "TextField(\"Your answer…\", text: draftBinding)",
-            "end": "Button(\"Answer\") {"
+            "start": "TextField(replying ? \"Reply to thread\" : \"Your answer\", text: draft.text, axis: .vertical)",
+            "end": ".accessibilityIdentifier(replying ? \"vapor.forum.post\" : \"vapor.forum.submitAnswer\")"
           }
         },
         {
@@ -5586,7 +5625,15 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.32\";"
+          "line": "export const MAC_VERSION = \"0.14.33\";"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/CompanionForum.swift",
+          "range": {
+            "start": "public func send(using client: VaporClient, host: String) async throws -> ForumReplyReceipt? {",
+            "end": "guard receipt.confirmsAnswer(to: question) else { throw VaporClientError.invalidResponse }"
+          }
         }
       ],
       "terms": [
@@ -5976,7 +6023,7 @@
           "repository": "mac",
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "} else if account.usage?.earnedResetAvailable == true {",
+            "start": "} else if account.usage?.earnedResetAvailable == true, target.canUseHost(in: store.state) {",
             "end": "} else if detailed, hasUsage {"
           }
         },
@@ -5984,8 +6031,8 @@
           "repository": "mac",
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "let isWeeklyExhausted = (account.usage?.weekly?.used ?? 0) >= 9_800",
-            "end": "} else if account.provider == .claude,"
+            "start": "account.provider == .claude && (account.usage?.weekly?.used ?? 0) >= 9_800 && account.usage?.earnedResetAvailable != true",
+            "end": "} else if checkReset, let (sibling, host) = store.state.resetSibling(for: account) {"
           }
         },
         {
@@ -6001,7 +6048,7 @@
           "path": "Sources/VaporApp/PoolStore.swift",
           "range": {
             "start": "func offersBrowserSetup(for account: AccountRecord) -> Bool {",
-            "end": "return usesLocalBrowserForSignIn"
+            "end": "return target.isLocal && target.canUseHost(in: state) && usesLocalBrowserForSignIn"
           }
         },
         {
@@ -6009,7 +6056,7 @@
           "path": "Sources/VaporApp/PoolStore.swift",
           "range": {
             "start": "func openBrowserSignIn(for account: AccountRecord, hostId: String? = nil) {",
-            "end": "message,"
+            "end": "let browserEndpoint = browserBaseURL.absoluteString"
           }
         },
         {
@@ -6070,7 +6117,7 @@
           "path": "Sources/VaporIOS/IOSPoolView.swift",
           "range": {
             "start": "if account.usage?.earnedResetAvailable == true {",
-            "end": "await UIApplication.shared.open(url)"
+            "end": "Button(account.readiness.isHeld ? \"Unhold\" : \"Hold\") {"
           }
         },
         {
@@ -6120,8 +6167,8 @@
           "repository": "mac",
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "if let (sibling, host) = store.state.resetSibling(for: account) {",
-            "end": "Task { await store.claimReset(target, via: peer) }"
+            "start": "} else if checkReset, let (sibling, host) = store.state.resetSibling(for: account) {",
+            "end": "action: { perform(.reset(via: peer)) }"
           }
         },
         {
@@ -6148,13 +6195,36 @@
             "start": "func harnessReplyCheck(_ selection: HarnessSelection?) -> @MainActor () -> Bool {",
             "end": "return selection?.current(in: self.state, mode: mode) ?? true"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "range": {
+            "start": "case .reset(let peer):",
+            "end": "Task { await store.claimReset(target, via: peer) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSPoolView.swift",
+          "range": {
+            "start": "case .review(let page):",
+            "end": "UIApplication.shared.open(page)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSPoolStore.swift",
+          "range": {
+            "start": "case .claimReset:",
+            "end": "return [\"restored\", \"submitted\"].contains(reply.status) ? nil : .unavailable"
+          }
         }
       ],
       "mentions": [
         "eligible Claude reset",
         "Claude reset",
         "Claim reset",
-        "Claim Reset",
         "Sign in to claude.ai",
         "Check for reset",
         "Reset claimed",
@@ -7744,7 +7814,9 @@
         "A Rex tab holds up to four panes",
         "Opening a pane from the menu bar also requires Rex",
         "Opens a Rex pane from the Mac app",
-        "local Rex dispatch requires macOS 15"
+        "local Rex dispatch requires macOS 15",
+        "each tab has room for four panes",
+        "choose Install Rex in the menu bar checklist"
       ],
       "terms": [
         "four panes",
@@ -7917,10 +7989,25 @@
             "start": "public static func location(latitude: Double, longitude: Double, accuracy: Double,",
             "end": "return end > instant ? end : nil"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "range": {
+            "start": "IOSIconButton(glyph: showsAttachments ? .close : .add,",
+            "end": ".disabled(sending || attachmentLoading || (!showsAttachments && phoneContext != nil && store.currentDraft.body.capture != nil))"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "range": {
+            "start": "@ViewBuilder private var attachmentOptions: some View {",
+            "end": "Text(\"Choose a Mac to send this session.\").font(IOSType.meta)"
+          }
         }
       ],
       "mentions": [
-        "New session shows Attach",
         "a host that supports attachments",
         "Phone context",
         "Add to preview",
@@ -7937,7 +8024,11 @@
         "Tap Send. In the confirmation",
         "Checking busy time requires",
         "the original metadata, including GPS tags",
-        "a single reading rounded to a tenth"
+        "a single reading rounded to a tenth",
+        "Add attachment",
+        "one file and one reading",
+        "The phone sends a copy",
+        "send a file copy"
       ],
       "terms": [
         "Phone context",
@@ -8272,7 +8363,7 @@
       "maxAgeDays": 60,
       "targets": [
         {
-          "path": "apps/web/src/data/docs.ts",
+          "path": "apps/web/src/data/host-docs.ts",
           "quote": "${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L",
           "context": "line"
         }
@@ -11212,7 +11303,7 @@
           "repository": "mac",
           "path": "Sources/VaporApp/PoolStore.swift",
           "range": {
-            "start": "func retryDispatch(_ row: PendingDispatch) async {",
+            "start": "func retryDispatch(_ attempt: PendingDispatch) async {",
             "end": "private var composerIsIdle: Bool {"
           }
         },
@@ -13090,16 +13181,16 @@
           "repository": "mac",
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "let pauseItem: VaporMenuItem = account.readiness.isHeld",
-            "end": "title: \"Remove harness\","
+            "start": "guard available else { return items }",
+            "end": "return items"
           }
         },
         {
           "repository": "mac",
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "menuItems.append(pauseItem)",
-            "end": "menuItems.append(removeItem)"
+            "start": "case .routing(let hold):",
+            "end": "guard isCurrent(), let active = await store.removeAccount(target), isCurrent() else { return }"
           }
         }
       ],
@@ -14249,6 +14340,337 @@
       ],
       "review": "Read the release controller and menu bar panel. Check defaults, the two idle sleep request types, the lifetime of each request, and the visible result if either is refused. Compare the setup and dedicated Mac guides with the release tests. Avoid promises about a remote host, manual locking, or managed policy.",
       "maxAgeDays": 180
+    },
+    "mac.prompts": {
+      "statement": "On Mac, the session filter can match a prompt. Recent prompts can open a draft without sending. File paths belong to this Mac. A model or Ultra request through the relay needs a known host.",
+      "review": "Compare the Mac controls, grid filter, and draft previews with the key bindings and source. Try a remote file, an unknown host, and one or several connected hosts with Auto, a named model, and Ultra. Check that the app keeps the file on its original host even on a retry. Run the attachment, history, and routing tests with synthetic state.",
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/KeyChord.swift",
+          "range": {
+            "start": "public static let newSession = KeyChord(.command, \"N\")",
+            "end": "public static let filter = KeyChord(.command, \"K\")"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/KeyChord.swift",
+          "line": "public static let pin = KeyChord(.command, \"P\")"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+          "range": {
+            "start": "func showNewSession(store: PoolStore) {",
+            "end": "store.promptFocusRequest &+= 1"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/SessionBrowser.swift",
+          "range": {
+            "start": "let words = query",
+            "end": "return words.allSatisfy { haystack.contains($0) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/SessionGrid.swift",
+          "line": "public static let recentPage = 24"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/SessionGrid.swift",
+          "range": {
+            "start": "public static func filter(",
+            "end": "return words.allSatisfy { title.contains($0) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/DispatchBar.swift",
+          "range": {
+            "start": "let title = expanded ? \"Collapse prompt\" : \"Expand prompt\"",
+            "end": ".promptHelp(attachmentDisabledReason ?? \"Attach files or folders\", id: \"attach\", in: overlayCoordinator)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/ComposerHistoryHostView.swift",
+          "range": {
+            "start": "Text(\"Recent prompts\").font(VaporFont.regular(14))",
+            "end": "VaporDraftHistory(draft: draft, canEdit: { store.currentDraft === draft && DispatchBar.canRecoverDraft(store) })"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporDraftHistory.swift",
+          "range": {
+            "start": "Text(sent ? \"Last sent\" : \"Unsent draft\")",
+            "end": ".disabled(!canEdit() || draft.hasMarkedText || draft.hasUnfinishedSpeech)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/CurrentPromptDraft.swift",
+          "range": {
+            "start": "public func previous(_ kind: Previous) -> Preview? {",
+            "end": "case .submitted: restoreSubmittedDraft()"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/CurrentPromptDraft.swift",
+          "range": {
+            "start": "public func restoreSubmittedDraft() {",
+            "end": "replaceDocument(submitted)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/CurrentPromptDraft.swift",
+          "range": {
+            "start": "public func recoverClearedDraft() {",
+            "end": "entries.body = cleared"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporAppTests/RemoteAttachmentTests.swift"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporActionLabel.swift",
+          "line": "case \"attach\": self = .add"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "var promptRoute: PromptRoute {",
+            "end": "static let remoteAttachmentNotice = \"Attachments need a daemon on this Mac. Connect to this Mac or remove the files.\""
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "func relayDestinationProblem(for route: PromptRoute) -> String? {",
+            "end": "return host.hostId"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "var target = pending.hostId",
+            "end": "target = thisMac"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/SessionModelChoice.swift",
+          "range": {
+            "start": "public var relayHostRequirement: String? {",
+            "end": "throw VaporClientError.httpError(statusCode: 422, message: \"Update Vapor on this host to use the selected model or Ultra, or choose Auto with Ultra off.\")"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporAppTests/ModelPickerTests.swift",
+          "range": {
+            "start": "func testTheRelayNeedsOneMacForAModelOrUltraBeforeSending() async throws {",
+            "end": "func testPairedLaunchPinsHostAndNeverDowngradesOrResubmits() async throws {"
+          }
+        }
+      ],
+      "terms": [
+        "Recent prompts",
+        "Use draft",
+        "Use a copy",
+        "Auto with Ultra off"
+      ],
+      "mentions": [
+        "Recent prompts",
+        "Use draft",
+        "Use a copy",
+        "Auto with Ultra off",
+        "session grid",
+        "Find an earlier answer",
+        "press ⌘N",
+        "Choose the Mac that can read",
+        "laptop attachment",
+        "Which Mac can read",
+        "their local paths",
+        "a local path to the prompt",
+        "The agent needs both",
+        "Focus the prompt above",
+        "Focus the draft",
+        "to focus the draft",
+        "⌘P",
+        "Filter by title, prompt",
+        "With several Macs connected",
+        "Opening a draft sends nothing",
+        "the Mac that can read",
+        "Expand prompt",
+        "Pin or unpin",
+        "On the laptop",
+        "To run on the laptop",
+        "To run on the mini",
+        "Vapor for Mac passes a local path",
+        "choose the host that can read the files",
+        "press ⌘⇧R to work",
+        "type a few words from a prompt",
+        "⌘N",
+        "keys=\"cmd+n\"",
+        "keys=\"cmd+k\""
+      ],
+      "maxAgeDays": 90
+    },
+    "mac.archive": {
+      "statement": "A working session needs to stop before the Mac can archive it. The host confirms closure. Unarchive changes the grid on the Mac.",
+      "review": "Follow the two shortcuts with a session selected. Read the host response for a working session, an unresolved question, and an exited session whose pane remains. Run the archive tests for a changed connection, an older host, and a closed session. Check that Unarchive changes the local mark without starting a process.",
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/KeyChord.swift",
+          "line": "public static let showArchived = KeyChord([.command, .shift], \"A\")"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/KeyChord.swift",
+          "line": "public static let archive = KeyChord(.command, \"⌫\", spoken: \"Delete\")"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/MainWindowKeys.swift",
+          "range": {
+            "start": "if command, shift, !option, !control {",
+            "end": "if key == \"a\" { return .toggleArchive }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/MainWindowKeys.swift",
+          "range": {
+            "start": "if keyCode == deleteKey, context.pane == .sessions, context.hasSelection, !context.isTyping {",
+            "end": "return .archiveSelected"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowController.swift",
+          "range": {
+            "start": "case .archiveSelected:",
+            "end": "case .dispatch:"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+          "range": {
+            "start": "private func apply(_ change: GridChange?, _ store: PoolStore) {",
+            "end": "private func toggleArchive() {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+          "range": {
+            "start": "section: GridSection, edges: Edges? = nil) -> [VaporMenuItem] {",
+            "end": "accessibilityId: \"vapor.grid.menu.archive\","
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionMarksStore.swift",
+          "range": {
+            "start": "// MARK: - Changing",
+            "end": "/// Writes a move, pin, or unpin computed by `SessionGrid`."
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SessionArchive.swift"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "guard allowConnections else { return nil }",
+            "end": "return outcome"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporAppTests/SessionGridAppTests.swift",
+          "range": {
+            "start": "func testArchiveLeavesAWorkingSessionVisibleAndOffersStop() throws {",
+            "end": "private func controlStore() -> PoolStore {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Tests/VaporAppTests/SessionGridAppTests.swift",
+          "range": {
+            "start": "func testOnlyTheOwningHostsConfirmedCloseRecordsTheArchive() async throws {",
+            "end": "XCTAssertFalse(s.marks.isArchived(missing))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state/archive.rs"
+        }
+      ],
+      "terms": [
+        "Unarchive",
+        "⌘⌫",
+        "⌘⇧A"
+      ],
+      "mentions": [
+        "Unarchive",
+        "⌘⌫",
+        "⌘⇧A",
+        "Archiving can close",
+        "Archive a session after",
+        "Vapor moves the session into",
+        "If the session is starting or working",
+        "The process stays closed"
+      ],
+      "maxAgeDays": 90
+    },
+    "clients.remote": {
+      "statement": "A phone can connect to Claude Code work on a local machine. Codex in ChatGPT on iPhone can use a connected Mac or Windows PC. Both workflows depend on the computer running the session.",
+      "review": "Open both providers’ instructions and verify the clients, host requirements, and setup restrictions. Check the difference between a local connection and work running in a provider cloud. Compare the article, mobile guide, and decision table.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "url": "https://learn.chatgpt.com/docs/mobile",
+          "line": "[\"Codex on mobile\", \"https://learn.chatgpt.com/docs/mobile\", \"Codex in ChatGPT on iPhone\", \"Codex work on a connected Mac or Windows PC\", \"You want to start or continue Codex work on that computer.\"],"
+        },
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "url": "https://code.claude.com/docs/en/remote-control",
+          "line": "[\"Claude Code Remote Control\", \"https://code.claude.com/docs/en/remote-control\", \"A local Claude Code session\", \"The same running session in a browser or the Claude app\", \"You need to answer Claude from your phone.\"],"
+        }
+      ],
+      "terms": [
+        "Claude Code Remote Control",
+        "Codex on mobile"
+      ],
+      "mentions": [
+        "Claude Code Remote Control",
+        "Codex on mobile",
+        "Codex in ChatGPT",
+        "ChatGPT on iPhone",
+        "a connected Mac or Windows PC",
+        "Mobile access depends",
+        "Codex work on a connected",
+        "a local Claude Code session from a phone",
+        "connects to a session on your computer"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

@@ -451,21 +451,28 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/studio", "[Forum](https://vapor.town/forum.md)", "discussion view in your Field"],
         ["/harness", "`vapor sessions`", "`vapor harness claim-reset <id>`", "Check your usage after submitting a request"],
         ["/download", macSetup, "Linux on x86-64 or ARM64", "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset", "Vapor Trail version bundled with your host", "check the parser revision"],
-        ["/docs/mac-app", "Keep awake", "Keep unlocked", "Check launch", "Edit draft", "Send again", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later"],
+        ["/docs/mac-app", "Recent prompts", "Use draft", "Use a copy", "⌘⌫", "Unarchive", "The process stays closed",
+          "Auto with Ultra off", "remove the laptop attachment", "Once the service and Rex are ready", "Keep awake", "Keep unlocked", "Check launch", "Edit draft", "Send again", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later"],
         ["/docs/getting-started", macSetup, WORK.field, "Add harness", "Linger=no", "Linger=yes", "vapor daemon start", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Claim reset", "Check reset via", "Claim reset via", "Reset claimed"],
         ["/docs/vapor-browser", `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}`, ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
         ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
-        ["/docs/cloud-relay", "Share and send", "Vapor Pro Cloud Relay", "requires access to the iOS test build", "vapor cloud status", "replaces the service definition", "Start a paired Linux host in the foreground", "~/.local/bin/vapord --relay --state ~/.config/vapor/pool.json", "Unpair a workstation", "Regenerate the default service without Relay", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
-        ["/docs/remote-and-mobile-coding-agents", "Vapor Pro and separate access to the iOS test build", "Cloud Relay forwards the selected host’s questions and your answers."],
+        ["/docs/cloud-relay", "Add attachment", "The phone sends a copy", "Share and send", "Vapor Pro Cloud Relay", "requires access to the iOS test build", "vapor cloud status", "replaces the service definition", "Start a paired Linux host in the foreground", "~/.local/bin/vapord --relay --state ~/.config/vapor/pool.json", "Unpair a workstation", "Regenerate the default service without Relay", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
+        ["/docs/remote-and-mobile-coding-agents", "https://learn.chatgpt.com/docs/mobile",
+          "https://code.claude.com/docs/en/remote-control", "Vapor Pro and separate access to the iOS test build", "Cloud Relay forwards the selected host’s questions and your answers."],
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
-        ["/app", "Check launch", "If you have access to the iOS test build", "Vapor Pro Cloud Relay", "vapor.town/device", "Each paired device gets its own Vapor token.", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
+        ["/app", "Recent prompts", "to focus the draft", "their local paths", "Check launch", "If you have access to the iOS test build", "Vapor Pro Cloud Relay", "vapor.town/device", "Each paired device gets its own Vapor token.", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
         ["/pricing", "Local Missions with a standing brief"],
         ["/compare", "Find out what happened during a run"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
         ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
         ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+        ["/compare/claude-code-ui-wrappers-vs-vapor", "Claude Code Remote Control", "Codex on mobile",
+          "https://learn.chatgpt.com/docs/mobile", "T3 Code", "Paseo", "Vapor Pro Cloud Relay", "access to the iOS test build",
+          "four orange kites", "Choosing Cloud runs the work in a separate environment", "the original conversation"],
+        ["/blog/above-the-harness", "https://learn.chatgpt.com/docs/mobile", "https://code.claude.com/docs/en/remote-control",
+          "ChatGPT on iPhone", "a connected Mac or Windows PC"],
         ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic coding vs. vibe coding in an app builder"],
         ["/compare/local-subscription-routing-vs-api-gateways", "# Claude Code Router, LiteLLM, and Vapor subscription routing"],
         ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "Each work item on a host has one active holder at a time.", "`db/rollback.sql`", "the second receipt can report an overlap", "Either process can write to the file."],
@@ -528,7 +535,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         }
         assert.doesNotMatch(body, /vapor-plugin-claude-reset\/main\/scripts\/install\.sh|Claude reset helper \(optional\)/, routePath);
         if (["/", "/app", "/harness", "/docs/mac-app", "/docs/getting-started", "/docs/reset-claiming", "/docs/faq"].includes(routePath)) {
-          assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab/, routePath);
+          assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab|click the paperclip|iPhone button reads Claim Reset/, routePath);
         }
       }
 

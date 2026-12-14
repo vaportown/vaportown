@@ -128,24 +128,22 @@ export function AppPage() {
                 Open App <Kbd keys="cmd+o" platform="mac" />
               </h3>
               <p>
-                The Dock badge counts sessions that need your attention
-                while the window is open.
+                Use the arrow keys to select a session. Press <Kbd>Return</Kbd> to read its latest turn or review a request.
               </p>
             </article>
             <article className="col-card">
-              <h3>Move between sessions</h3>
+              <h3>Find an earlier answer</h3>
               <p>
-                Navigate sessions with the arrow keys or <Kbd>J</Kbd>/<Kbd>K</Kbd> and filter with{" "}
-                <Kbd keys="cmd+k" platform="mac" />. Press{" "}
-                <Kbd keys="cmd+n" platform="mac" /> to start a session.
+                Press <Kbd keys="cmd+k" platform="mac" /> and type a few words from the prompt.
+                The session grid also matches titles, projects, and harnesses.
               </p>
             </article>
             <article className="col-card">
-              <h3>Where the next session opens</h3>
+              <h3>Reuse a prompt</h3>
               <p>
-                A Rex tab holds up to four panes by default. Vapor fills open
-                slots, then looks for a reusable exited pane before opening
-                another tab.
+                Press <Kbd keys="cmd+n" platform="mac" /> to focus the draft. Open{" "}
+                <a className="sl-link" href="/docs/mac-app#recent-prompts">Recent prompts</a>{" "}
+                to recover unsent text or edit a copy of the last prompt.
               </p>
             </article>
           </div>
@@ -159,7 +157,7 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu offers a microphone for dictation. One session needs permission to run a command, and three are working."
+                alt="The Vapor menu shows a microphone, an attachment button, a permission request for a payments update, and two working sessions."
               />
             }
           >
@@ -174,7 +172,7 @@ export function AppPage() {
                 Rex shows each window as a tab. By default, the first matching
                 keyword picks the tab. For example, “tests” selects <code>ci</code>,
                 “css” selects <code>ui</code>, and “login” selects <code>auth</code>.
-                Without a match, Vapor uses <code>main</code>.
+                Without a match, Vapor uses <code>main</code>. By default, each tab has room for four panes.
               </li>
               <li>
                 Sessions waiting on a permission, an answer, or a sign-in appear
@@ -188,8 +186,8 @@ export function AppPage() {
                 <a className="sl-link" href="/docs/mac-app#check-launch">How to check whether a session started</a>.
               </li>
               <li>
-                Paste or drop files and images to pass their paths into the
-                prompt. Press <Kbd>↩</Kbd> to insert a newline.
+                Choose <strong>+</strong> to attach files or folders on this Mac. The prompt includes their local paths.{" "}
+                <a className="sl-link" href="/docs/mac-app#choose-a-mac">Choose the Mac that can read the files</a> before sending.
               </li>
               <li>
                 If the session has a Rex pane, Option-click it in the panel or

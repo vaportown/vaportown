@@ -182,7 +182,7 @@ export const COMPARE_NAV_ITEMS: readonly CompareNavItem[] = [
     "Claude Code interfaces",
     "Local and remote access",
     "Claude Code UI options from Claude Desktop to Paseo and Vapor",
-    "Compare Claude Desktop, Remote Control, CloudCLI, Happy, T3 Code, Paseo, and Vapor. Check where a coding session runs and what a phone can rejoin.",
+    "Compare Claude Desktop, Remote Control, Codex on mobile, CloudCLI, Happy, T3 Code, Paseo, and Vapor. Test which checkout and conversation your phone can reach.",
   ),
   compareItem(
     "playwright-tohavescreenshot-vs-visual-linting",

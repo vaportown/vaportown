@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { CLI_SOURCE, MAC_HOST_SETUP, TRAIL_FEE_EXAMPLE, VLINT_RELEASE } from "./product";
+import { CLI_SOURCE, MAC_HOST_SETUP, MAC_VERSION, REPOS, TRAIL_FEE_EXAMPLE, VLINT_RELEASE } from "./product";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
 import { type ComparisonTable, tableMarkdown } from "./compare-groups";
 import browserArchive from "./browser-archive.json";
@@ -1327,18 +1327,19 @@ vapor trail status`,
   {
     ...navMeta("claude-code-ui-wrappers-vs-vapor"),
     reviewedAt: "2026-12-13",
-    summary: "To continue a local Claude Code session from a phone, try Claude Code Remote Control first. For a workspace that can run several agents, compare T3 Code, Paseo, and CloudCLI. Look at Vapor when the work also needs subscription selection, a terminal handoff, or a record of project decisions.",
+    summary: "To answer Claude from your phone, try Claude Code Remote Control. For a Codex session, start with Codex in ChatGPT. If you switch agents, compare how T3 Code, Paseo, and CloudCLI keep track of your work. Consider Vapor when a subscription limit interrupts a session.",
     table: {
       title: "What can you reconnect to?",
-      columns: ["Where to start", "What you return to", "Better than Vapor at"],
+      columns: ["Where to start", "What you return to", "When to choose it"],
       rows: [
-        ["Claude Code on desktop", "https://code.claude.com/docs/en/desktop", "Claude’s desktop app", "A Claude coding session and its changes", "Managing Claude work inside Anthropic’s desktop client"],
-        ["Claude Code Remote Control", "https://code.claude.com/docs/en/remote-control", "A local Claude Code session", "The same running session from another device", "Joining a local Claude session through Claude’s own interface"],
-        ["CloudCLI", "https://github.com/siteboon/claudecodeui", "A web interface on your host", "Projects and agent sessions in a browser", "Providing a browser UI for Claude Code and OpenCode together"],
-        ["Happy", "https://github.com/slopus/happy", "A mobile or web client paired with a local session", "The remote coding conversation", "Controlling a session from an Android device"],
-        ["T3 Code", "https://github.com/pingdotgg/t3code", "A server-backed thread", "The thread and its change history", "Passing the next turn to a different agent in the same thread"],
-        ["Paseo", "https://github.com/getpaseo/paseo", "A daemon managing workspaces and agents", "Terminals, conversations, and diffs", "Delegating a new worktree and another agent from a running agent"],
-        ["Vapor", "/app", "A host with configured subscriptions", "Sessions, project questions, and Mission results", "Remote access through Cloud Relay requires Vapor Pro."],
+        ["Claude Code on desktop", "https://code.claude.com/docs/en/desktop", "Claude’s desktop app", "A Claude coding session and its changes", "You review Claude’s work from the desktop app."],
+        ["Claude Code Remote Control", "https://code.claude.com/docs/en/remote-control", "A local Claude Code session", "The same running session in a browser or the Claude app", "You need to answer Claude from your phone."],
+        ["Codex on mobile", "https://learn.chatgpt.com/docs/mobile", "Codex in ChatGPT on iPhone", "Codex work on a connected Mac or Windows PC", "You want to start or continue Codex work on that computer."],
+        ["CloudCLI", "https://github.com/siteboon/claudecodeui", "A web interface on your host", "Projects and agent sessions in a browser", "You want one browser interface for Claude Code and OpenCode."],
+        ["Happy", "https://github.com/slopus/happy", "A mobile or web client paired with a local session", "The remote coding conversation", "You need to control your session from Android."],
+        ["T3 Code", "https://github.com/pingdotgg/t3code", "A thread on a server", "The thread and its change history", "You want a different agent to take the next turn in the thread."],
+        ["Paseo", "https://github.com/getpaseo/paseo", "A daemon managing workspaces and agents", "Terminals, conversations, and diffs", "You want an agent to delegate work to another agent in a separate worktree."],
+        ["Vapor", "/app", "A host with configured subscriptions", "Sessions, project questions, and Mission results", "You want a new session in the same pane after an eligible quota limit."],
       ],
     },
     sections: [
@@ -1346,8 +1347,11 @@ vapor trail status`,
         id: "claude-vs-claude-code",
         heading: "Try the phone while the host stays online",
         paragraphs: [
-          "Start a change with an uncommitted file. Close the viewing window, leaving the host and session running. From another device, locate the file or ask the agent to summarize its diff. Confirm which machine it reads. Then check whether a reply reaches the original session.",
-          "T3 Code organizes work around a thread. Paseo can manage a conversation through a provider adapter or let you use the terminal. Vapor can run the vendor CLI in a terminal pane. Each can show you agent work from another device. The difference matters when you need to change who takes the next turn.",
+          "In a practice repository, start a session and ask the agent to wait. Add a line to README.md by hand. Pick a phrase the agent hasn’t seen, such as “four orange kites.” Save the file without committing it. Leave the session running.",
+          "From your phone, find the conversation and ask “What line did I add to README.md?” If the agent can quote the line, it can read your edit. A fresh clone from the remote would lack it.",
+          "Back at your desk, look for the question and the answer in the original conversation. Two sessions can read the same file. Finding your exchange in the first session tells you which one received the message.",
+          "Claude Code Remote Control connects to a session on your computer. In ChatGPT on iPhone, open Codex and choose the connected Mac or Windows PC with the checkout. Choosing Cloud runs the work in a separate environment. Mobile access depends on your workspace settings and rollout. Keep the computer awake for either local test.",
+          "Vapor’s iPhone client requires Vapor Pro Cloud Relay and access to the iOS test build. Open Sessions and choose the host with the change. On Mac, opening a copy from Recent prompts gives you the words of the request. To follow up with the agent that saw the diff, select its session instead.",
         ],
         references: [
           ["How T3 Code connects agents", "https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-acp.md"],
@@ -1368,8 +1372,9 @@ vapor trail status`,
           code: MAC_HOST_SETUP,
         },
         references: [
-          ["Read the installer", "https://github.com/vaportown/vapor-mac/blob/main/scripts/install.sh"],
-          ["Pair a device and use the Mac app", "/docs/mac-app"],
+          ["Read the installer", `${REPOS.mac}/blob/v${MAC_VERSION}/scripts/install.sh`],
+          ["Pair a device", "/docs/cloud-relay#link"],
+          ["Find a session or recover a prompt", "/docs/mac-app#recent-prompts"],
         ],
       },
     ],

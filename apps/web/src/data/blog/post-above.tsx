@@ -62,7 +62,9 @@ Even in separate checkouts, both agents could point at the same test database. [
     label: "Close the laptop during the test",
     body: `If the test runs on a workstation at the office, you can put the laptop displaying it to sleep. If it runs on the laptop itself, adding a phone client won’t keep the test running.
 
-[Claude Code Remote Control](https://code.claude.com/docs/en/remote-control) lets a phone or browser join a conversation running on your computer. [Happy](https://github.com/slopus/happy) offers a mobile client and relay. A terminal server such as [Rex](https://www.superlogical.com/rex/docs/installation) keeps a pane on the host so you can reconnect to the program.
+Suppose the agent wants permission to run the checkout test. [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control) lets you join the local Claude session from a phone or browser. With [Codex on mobile](https://learn.chatgpt.com/docs/mobile), you can choose a connected Mac or Windows PC in ChatGPT on iPhone and continue the work there. Keep the computer awake and online.
+
+[Happy](https://github.com/slopus/happy) pairs a local session with a mobile client through a relay. A terminal server such as [Rex](https://www.superlogical.com/rex/docs/installation) keeps a pane on the host. Reconnecting to the pane brings you back to whatever program is running in it. That distinction matters if the agent has changed since you left.
 
 [T3 Code](https://github.com/pingdotgg/t3code) lets clients share a thread on a server. You can hand the next turn to another agent while reviewing the same change. Its [Agent Client Protocol integration](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-acp.md) also connects agents that speak a common [editor protocol](https://agentclientprotocol.com/get-started/introduction).
 

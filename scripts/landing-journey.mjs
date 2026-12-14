@@ -110,7 +110,7 @@ try {
   const installer = page.getByRole("tabpanel", { name: "Mac app + CLI" });
   assert.match(await installer.innerText(), /Download Vapor for Mac/i);
   assert.match(await installer.innerText(), /Install in Terminal/);
-  assert.match(await installer.innerText(), /If no harnesses appear after you connect, choose Find on this Mac/);
+  assert.match(await installer.innerText(), /In the welcome window, choose Find on this Mac if your harness list is empty/);
   assert.doesNotMatch(await installer.innerText(), /vapor daemon install/);
   await page.getByRole("tab", { name: "CLI only", exact: true }).click();
   const cliPanel = page.getByRole("tabpanel", { name: "CLI only" });
@@ -302,7 +302,12 @@ try {
   await page.getByRole("heading", { level: 1, name: "Run coding agents from the Mac menu bar" }).waitFor();
   await roundedMenuBars(page);
   await macSessionKeys(page, "#tour", ["⌘O", "⌘K", "⌘N", "⌘⇧R"]);
-  assert.match(await page.locator("#tour").innerText(), /Antigravity keeps one login per Mac/);
+  const tourText = await page.locator("#tour").innerText();
+  assert.match(tourText, /Antigravity keeps one login per Mac/);
+  assert.match(tourText, /to focus the draft.+Recent prompts.+local paths/s);
+  assert.doesNotMatch(tourText, /paperclip|⌘N to start/i);
+  await page.locator('#tour a[href="/docs/mac-app#recent-prompts"]').waitFor();
+  await page.locator('#tour a[href="/docs/mac-app#choose-a-mac"]').waitFor();
   const phoneTour = await page.locator("#ios").innerText();
   assert.match(phoneTour, /Sessions.+Needs you.+Forum/s);
   assert.doesNotMatch(phoneTour, /Tasks tab|under Blocked/);
@@ -321,6 +326,8 @@ try {
   assert.ok(new Set(shots.map(shot => shot.src)).size >= 8, "Show all eight Mac screens.");
   for (const { src, alt, declared, source } of shots) {
     assert.ok(alt, `Describe the screen in ${src}.`);
+    if (src.endsWith("/app-tasks.webp")) assert.match(alt, /two working sessions/);
+    if (src.endsWith("/app-dispatch.webp")) assert.match(alt, /two working sessions, and three harnesses/);
     assert.deepEqual(source, declared.map(n => n * 2), `Match the native 2× capture in ${src}.`);
   }
   assert.ok(await page.locator("img.ps-phone-img").count() >= 3, "The App page must showcase both the hero and tour iOS screens.");
@@ -360,6 +367,19 @@ try {
   assert.match(launch, /Without a receipt, the outcome is unknown/);
   assert.match(await page.locator("main").innerText(), /vapor sessions\b/);
   assert.doesNotMatch(await page.locator("main").innerText(), /vapor tasks|vapor sessions rename/);
+
+  // A callout in the live app must keep the same action as the reading view.
+  await page.goto(origin + "/docs/mac-app#recent-prompts");
+  const prompts = page.locator("#recent-prompts.doc-section");
+  await prompts.waitFor();
+  assert.doesNotMatch(await prompts.innerText(), /\*\*|\]\(\//);
+  assert.ok((await prompts.locator("strong").allTextContents()).includes("Use a copy"));
+  const lookup = prompts.locator(".doc-callout a");
+  assert.equal(await lookup.getAttribute("href"), "/docs/mac-app#check-launch");
+  assert.equal(await lookup.evaluate(link => getComputedStyle(link).textDecorationLine), "underline");
+  await lookup.click();
+  await page.waitForURL("**/docs/mac-app#check-launch");
+  await page.locator("#check-launch.doc-section").waitFor();
 
   // Recovery: an unknown address leads back to the index.
   const missing = await page.goto(`${origin}/no-such-coordinate`);
