@@ -7,7 +7,7 @@ import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { ForgeTable } from "../components/ForgeTable";
-import { CLI, CLI_HOST_SETUP, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../data/product";
+import { CLI, CLI_HOST_SETUP, CLI_RECOVERY, CONTINUATION_NOTE, HANDOFF_SUMMARY, REPOS, CLAIM_RESET_NOTE, ROTATION_CHECK } from "../data/product";
 import {
   CLI_DOCTOR_NOTE,
   CLI_FIRST_SESSION,
@@ -174,9 +174,10 @@ export function HarnessPage() {
                         <TerminalFrame
                           title="New host on macOS or Linux with systemd"
                           copyEventTarget="cli"
-                          commands={[...CLI_HOST_SETUP.split("\n"), ...CLI_STATUS_COMMANDS]}
+                          commands={[CLI_HOST_SETUP]}
                         />
                         <p className="ps-note" style={{ margin: "12px 0" }}>
+                          <a className="sl-link" href="/docs/getting-started#start-service">{CLI_RECOVERY}</a>{" "}
                           {CLI_VERSION_NOTE}{" "}
                           <Link to="/docs/$slug" params={{ slug: "getting-started" }} hash="quickstart" className="sl-link">
                             Check the launch settings.

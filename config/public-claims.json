@@ -169,7 +169,11 @@
     "compare/vapor-browser-vs-agent-browser-and-browser-use.md",
     "docs/clawhub-and-agent-skills-browser-automation.md",
     "docs/clawhub-and-agent-skills-browser-automation/index.html",
-    "docs/vapor-browser/index.html"
+    "docs/vapor-browser/index.html",
+    "blog/agent-browsers-and-vapor-browser.md",
+    "blog/agent-browsers-and-vapor-browser/index.html",
+    "tools/coding-agent-workstation-bootstrap.md",
+    "tools/coding-agent-workstation-bootstrap/index.html"
   ],
   "browser.archive": [
     "compare/vapor-browser-vs-playwright-mcp.md",
@@ -1397,7 +1401,10 @@
     "music/docs/index.html"
   ],
   "cli.quick-install": [
-    "index.html"
+    "index.html",
+    "index.md",
+    "harness.md",
+    "harness/index.html"
   ],
   "tools.vlint.findings": [
     "vlint.md",
@@ -1553,7 +1560,9 @@
     "docs/index.html",
     "download.md",
     "download/index.html",
-    "llms-full.txt"
+    "llms-full.txt",
+    "index.md",
+    "index.html"
   ],
   "browser.output": [
     "docs/vapor-browser.md",

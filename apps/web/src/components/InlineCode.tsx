@@ -3,11 +3,11 @@
 
 import { Fragment, type ReactNode } from "react";
 import { Kbd, ShortcutText, matchWholeShortcut } from "@vaportown/ui";
-import { wrapShellOptions } from "../lib/shell-options";
+import { wrapShell } from "../lib/shell-wrap";
 
 export function InlineCode({ text }: { text: string }) {
-  return <code>{wrapShellOptions(text, (option, start) => (
-    <span key={start} className="shell-option">{option}</span>
+  return <code>{wrapShell(text, (word, start, style) => (
+    <span key={start} className={style}>{word}</span>
   ))}</code>;
 }
 

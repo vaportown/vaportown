@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { HighlighterCore, LanguageRegistration } from "shiki/core";
-import { shellOptions, wrapShellOptions } from "./shell-options";
+import { shellGroups, wrapShell } from "./shell-wrap";
 
 export const PLAIN_TEXT_LANGS: ReadonlySet<string> = new Set([
   "",
@@ -190,7 +190,7 @@ export function escapeFallbackHtml(code: string, rawLang?: string): string {
     .map((line) => {
       const escaped = escapeHtml(line);
       const body = shell
-        ? wrapShellOptions(escaped, option => `<span class="shell-option">${option}</span>`).join("")
+        ? wrapShell(escaped, (word, _, style) => `<span class="${style}">${word}</span>`).join("")
         : escaped;
       return `<span class="line">${body}</span>`;
     })
@@ -214,8 +214,8 @@ export async function highlightToHtmlAsync(
   return highlighter.codeToHtml(trimmed, {
     lang,
     theme: "vesper",
-    decorations: lang === "bash" ? shellOptions(trimmed).map(range => ({
-      ...range, properties: { class: "shell-option" },
+    decorations: lang === "bash" ? shellGroups(trimmed).map(({ start, end, style }) => ({
+      start, end, properties: { class: style },
     })) : [],
   });
 }

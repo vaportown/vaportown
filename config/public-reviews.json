@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both package manifests specify macOS 14. The signed 0.14.36 executable includes arm64 and x86_64. The 0.9.2 Browser helper in the verified app is arm64. The Mac and Browser setup pages recommend Apple silicon and distinguish the requirement for Rex.",
-    "fingerprint": "4d9834d3bc445372775f0aa2eedc4ae91e160aa20ca143eb26b6bdb041f3f812"
+    "evidence": "The Mac and Browser setup pages and their Markdown editions name Apple silicon and macOS 14 or later. The signed 0.14.36 app and nested 0.9.2 helper both declare 14.0. The helper requires arm64. The separate Rex requirement stays with pane dispatch.",
+    "fingerprint": "2f1974726831218c0ef555787a0d351995583346514ccf8c6ed7f9c38757476e"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -20,8 +20,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor Browser 0.9.2, two loopback pages in a disposable WebKit tab. After navigation, a click with the first button reference and epoch 1 failed. The page title stayed unchanged. A new snapshot at epoch 3 let a click on the new button change the title. The manifesto scopes this check to the click. Sign-in can return to the person. Mac 0.14.33 bundles 0.9.2. Standalone 0.9.3 has the same SessionState.swift. All 18 lifecycle and simulation tests passed against that release, including five traces replayed by its validator. Editing the epoch explanation in either edition of the Browser article reopened this review.",
-    "fingerprint": "006379f6f6fc282252799c8b43b16bef35fef919be7e0a77b76fb1841568244e"
+    "evidence": "The browser article retains the snapshot and sign-in examples. Compared the commands with the CLI and the prior two-page WebKit trial. A stale button reference failed after navigation. A new snapshot supplied the reference for the next click. The shared change affects installation only.",
+    "fingerprint": "3a13a8f95d26caafdcbf9901125f17a17cb5b40c89bba8fe7760a65770c5286c"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -38,8 +38,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the standalone signed arm64 Browser 0.9.3 (21), its macOS 14 minimum, and the matching release installer. It defaults to ~/Applications and a CLI link under ~/.local/bin. Compared setup previews and files across 75 isolated calls. Local edits survived. Checked the service step separately from opening the helper in the Mac app with Command-Shift-B. Matched the workstation installer and service command to the generated Apple silicon example in both editions. Switching to either Linux target removed the installer and disabled its control.",
-    "fingerprint": "5bfd1649c844d933427083610656f10ba2647721f6bdfc4218b75a8733e563e1"
+    "evidence": "Compared the standalone command on the Browser page with the Markdown, blog example, and setup generator. Service install follows the completed transfer and PATH export. The Mac generator uses --no-agent-rules and checks service health. The Linux choices omit Browser. The app guide names its bundled helper separately.",
+    "fingerprint": "e9f11a1813642f021c4f78592c3626aac477f75a1469677db068fbcaf874f26d"
   },
   "browser.output": {
     "assessment": "supported",
@@ -56,8 +56,8 @@
   "browser.utilities": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Browser 0.9.2, HttpServer.swift:79–80,294,437–447 and RequestAdmission.swift:41–80. Compared the default loopback service and Host and Origin checks with the guide. The skill command appears as a standalone line in the gateway example. Matched the service install and health commands in the HTML and Markdown setup scripts. Both follow the Mac installer and disappear on Linux.",
-    "fingerprint": "a365a03e3f21911be0e3d0d6e256ddfbdfcd537356b2efb6cfd17c7e77eefe49"
+    "evidence": "Compared the service and health lines with the Browser help and the command copied at 320, 390, 768, and 1440 pixels. The guide retains the skill output, per-profile counts, limits, and protected tab exceptions.",
+    "fingerprint": "2ece0a15546a3b1fb48e2b043b21580e1435a4383c2fe06cd74ef91754582ac1"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -80,8 +80,8 @@
   "cli.cargo": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Vapor README and the release staging script put the CLI and daemon in the Cargo path and add Trail in a separate step. With the signed 0.7.27 CLI alone, vapor trail --version reported the missing vapor-trail-0.6.7. Putting the matching file beside it returned vapor-trail 0.6.7. The Cargo tab, Markdown, and download instructions give that distinction. Followed the full Cargo link from the downloaded guide to the same heading before and after the app loaded.",
-    "fingerprint": "b6c81e977d9dabdd452faa748f279f7c791bc7d2b00d10899ec6ae7888e517c4"
+    "evidence": "Copied the Cargo tab at four widths. It matched the Markdown and the page without scripts. The command builds vapor and vapord alone. The adjacent link leads to service setup. The download guide explains that the matching Trail executable comes with the installer.",
+    "fingerprint": "305afe7b33fc7befe9f3c1346230dcb63258c08016c13502283bd4dc18794c4f"
   },
   "cli.chapters": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At f65717e4, command.rs lines 200–209, 280–292, and 378–413 open the terminal UI by default and handle --version, tui, doctor --json, and the three named clients. Provider flags pass through. The packaged CLI registered a synthetic Codex harness separately from launching it. In a personal terminal on the default local host, 6 opens Apps. Rex status reports the shell environment. Doctor asks Rex for session ls --json --autostart=false --timeout=2s. The trace guide starts the terminal UI with vapor tui. The recorded chapter replay opens the session menu to select a chapter.",
-    "fingerprint": "436f08f23d5fdeeb223ed711bfa21953f9d4f89207915f253737143d57f0588b"
+    "evidence": "Compared the CLI, harness, and setup examples with 0.7.29. The palette installs and checks the version. The homepage CLI command includes the service and import steps. The Cargo tab ends at the build. Starting a conversation remains a separate choice.",
+    "fingerprint": "bc026860dd6dde46c04072d409f74089a524a62c8bf508b97ba02669c786ca09"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The service parser and installer at f65717e4 cover foreground use, the macOS LaunchAgent, and the Linux user service. The host setup test feeds the Mac guide and host commands seven shell outcomes each. Failed status prevents import. Service setup starts a fresh host. Both guides tell the reader to open the installed app in Finder.",
-    "fingerprint": "66a5bcb4d09a8f9d9259d90967e1436661fa2dec2567410f2f9de61803516e54"
+    "evidence": "Checked the five individual CLI actions on the download page, including their clipboard contents. Managed startup and a foreground process stay separate. The new host command checks daemon status before importing. The service link opens the recovery instructions. Eight Mac examples leave application launch to the reader.",
+    "fingerprint": "620ee54596d69a42a0be9b316fbc73a68f3990d513df7de300c9f824caa8d583"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -134,8 +134,8 @@
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "With the 0.7.28 signed CLI, a loopback host showed one ready, one held, one limited, and one signed-out harness. A plugin failure gave a warning. With the service stopped, the host request failed. A Rex stand-in recorded the session list request with autostart off. A failing stand-in produced a warning and no live session count. Compared the status, text, and JSON commands with the release and the guide.",
-    "fingerprint": "512b70eab78a0ad884c7aefd801593d3a2ad2eacb4912d868a9420e0f7320c5b"
+    "evidence": "Read the health report and service instructions together. The CLI reports individual service failures in its JSON even on exit zero. The new host commands gate import on daemon status, which failed against the unavailable endpoint and succeeded against a running test service.",
+    "fingerprint": "ca2f3100c2a79af1e9dfbb4d7c8eed12079889e13081163d578879c6c7e6272e"
   },
   "cli.files": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At f65717e4, command.rs accepts pool, checks id, provider, and label for add, and routes import directly. The packaged fixture registered a synthetic harness. The setup test confirmed that a failed status stops before import. A failed import stops the final harness status check. The rendered guide leaves opening the app to Finder. The quota guide keeps harness status separate from historical meter readings. A timed hold counts as held on a blocked launch and can appear as limited in the list.",
-    "fingerprint": "c610dc07999cbe26e35c0234221ec12ca2a04dd3b23a8fe8c7e53c1f13ec51b5"
+    "evidence": "The getting started guide, homepage, CLI page, and generated script put status before import and list the resulting harnesses afterward. The FAQ and example use one directory per extra login. The generated add command follows the successful login and uses that directory. Antigravity has one sign-in per host.",
+    "fingerprint": "adaa572bff66ee3f59207e3ada11799417f4bbc4e4e32355f875e895b3185877"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -206,14 +206,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 host accepted the local guide example, both website creation commands, and the event signals. The 400 fuel example waited for sound-pack, and the 120 fuel example scheduled a check. All three ran in an empty disposable store. Compared the event, admission, and checkpoint fields with the tagged Mission guide, the fuel governor, and store tests. Preserved the tutorial’s own version. The host setup separates installation, service startup, import, and opening the setup conversation. Checked the alternate manual creation path, the disk interval, and both spare quota flags against the tagged CLI. The setup path saves a Mission before lookup. The link to Rex preserves the watch on opening the setup conversation and running later passes. Checked setup instructions against 0.7.28 and read the linked Rex prerequisite in both formats. Vapor 0.7.29 help lists daily fuel, estimate, question, and event options. The store tests covered an answer before funding, a restart, and competing replies. One answer wakes the Mission once. Verified all three comparison links in HTML and Markdown.",
-    "fingerprint": "b9562c33671c548e25504ec4a4121843a4c3e349375b83be8c70aff842ca6b86"
+    "evidence": "Matched v0.7.29 in the script address and requested version in the rendered guide and Markdown. The version and companion probes depend on installation success. Readers with a running host skip installation. The project check and the separate creation and lookup steps remain distinct.",
+    "fingerprint": "349afdb9b7b786fde33f1e2245dd32e846a64d58e01f35f59fad375b28aa9209"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "For 0.7.28, matched b9fcb28 and all four archives to the GitHub release and signed Ed25519 manifest. A changed bit failed verification. Verified the Apple silicon CLI locally. Checked both Linux x86-64 archives and static Linux ARM64 by digest, layout, and architecture. Installer fixtures covered the GNU build with glibc 2.39 and SQLite, the musl fallback, and unsupported platforms. Fourteen refused installations preserved the prior version. Verified the setup paragraph across the guide and both HTML entry points. The Mac installer pins 0.7.27. Matched the workstation installer line to the Apple silicon example. Switching to each Linux target preserved the installer and changed the platform and service instructions. Verified the 0.7.29 release attestation and signed manifest for f65717e, hashes and layouts for four archives, and the Apple silicon executable. Matched both Linux architectures and the Mac requirements to the installer. No new platform appears in this release.",
-    "fingerprint": "14ceaf5e30d8eabbe2870e88ea8d8f8170d8cf51f09d0445aeca9166f31687e2"
+    "evidence": "The signed 0.7.29 release covers the four CLI archives. The site offers Apple silicon and the two Linux CPU families. Replayed all three setup selections. Only the Mac includes Browser. The Linux managed service note identifies the systemd user session. The Windows page points readers to an available host.",
+    "fingerprint": "f31874b4ca400aff8df02c7352ac5ffd3c273b8590a5132afea1415105bb401d"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -242,8 +242,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The production /install.sh response was a 302 to scripts/install.sh on the Vapor main branch. Its body after the redirect matched the 0.7.27 copy (SHA-256 starts with e6ae3312). The temporary sh, Bash, and zsh homes needed the PATH export. Verified the installer, PATH, daemon, import, and status order and the clipboard command in interactive zsh with stand-ins. The Linux command describes the systemd user session it needs.",
-    "fingerprint": "ca5eb0d1f0ae19156f2d201fb34d121d55183a1adf5fc5ea157dbce09d84d740"
+    "evidence": "Checked the homepage, CLI page, download page, generator, and Browser examples at 320, 390, 768, and 1440 pixels with and without scripts. All 28 copy actions matched the corresponding Markdown. Search copied the shorter CLI install. The full setup shows one prompt and links to recovery if health fails.",
+    "fingerprint": "f4273b8b80867c24b107cbd196d51b83e44fe879fa9a46defcbf22d0b3486b5b"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -326,8 +326,8 @@
   "cli.updates": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the CLI and host examples with the signed Vapor 0.7.27 parser and all 40 updater tests. The release accepts --check, --rollback, and --channel beta. Script installs default to auto and package managers to notify. Disabled covers manual requests. A separate setting stops background checks. The update keeps the prior release for rollback. The host restart and the CLI switch are separate steps.",
-    "fingerprint": "d2298aa47f74672e0fc310a8eb50548ff982a57596a000ab3d011cbae0910fda"
+    "evidence": "The setup tool’s FAQ and generated update commands match the selected clients. Codex updates under the same npm prefix. Vapor updates its matching companion with the host. Compared the published example with the 0.7.29 parser, 40 updater tests, and two daemon tests.",
+    "fingerprint": "1904f50fc7832b30aee8d6d0eda0c9b32b0e740688621f4ed3cbb7423cdbc3c6"
   },
   "cli.worktrees": {
     "assessment": "supported",
@@ -368,8 +368,8 @@
   "clients.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the Claude Code, Codex CLI, and Antigravity installers with their published instructions and the agy login help. Ran the generated setup and update scripts with temporary homes and stub clients on the three target selections, under Bash and Zsh. Each setup requested two Claude and Codex profiles, one Antigravity login, and the bundled Trail. Only the Mac selection requested Vapor Browser. No provider login was submitted. Resolved the old links against the original page and compared the rendered downloads, including docs/install-and-update-claude-code-codex-and-antigravity.md. The destinations and text match. Compared each sign-in and install line in HTML and Markdown with the generator. All precede the import. Switching Linux architectures kept the three client choices.",
-    "fingerprint": "24d855f1f896b76b8c0db3dd5a71fdec5e1c73c8cbc9584905397b5d5742fa96"
+    "evidence": "Checked the client installers against the provider instructions. Verified the npm prefix against the Unix bin location, then compared commands in the rendered FAQs, structured answers, and Markdown. The npm reminder appears when Codex is selected. Separate directories apply to the additional Claude and Codex sign-ins.",
+    "fingerprint": "08981de8a5105446fdc270afc66a8b64002d3721c971110fa71d39bdac8928e2"
   },
   "clients.opencode": {
     "assessment": "supported",
@@ -488,8 +488,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac source pins Browser 0.9.2 build 20 in browser-release.json. The bundle checks compare files, modes, and symlink targets with that release. MainWindowController and AppDelegate bind Command-Shift-B to the Browser panel in View. The standalone Browser has its own release.",
-    "fingerprint": "4e2e6697c53340ab087afd1a3bdacee4059302d07b07236a5650eb678f1026d0"
+    "evidence": "Read the version and architecture of the helper in the signed 0.14.36 app. It carries Browser 0.9.2 build 20 for arm64. The Browser guide and app setup distinguish the bundled helper and standalone service, including where to open the helper.",
+    "fingerprint": "a19c3f9aa6c1bb6ef4372966ffc8cd5ec7c6a8fa0ffce83f121f7cfdd1560c9c"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -512,8 +512,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac bundle targets Apple silicon and macOS 14 or later. The site derives the script, version argument, and image link from MAC_VERSION. The installer pins host 0.7.29 for --with-vapor. Only --start-new-host requests service startup after a fresh install. Isolated signed host tests verified both versions after an upgrade, refused busy hosts, and kept newer binaries. Setup offers Find on this Mac after service and Rex setup. A first local connection with an empty pool can start discovery earlier. The 0.14.36 disk image and ZIP agree with the signed app and installer.",
-    "fingerprint": "235ebe3a68d1a12e785a44af91808eb7830989d8634b535b357e6080e1f128e6"
+    "evidence": "The disk image shortcut returned 302 to the verified 0.14.36 asset. Eight Mac recipes in the published examples matched byte for byte. Exercised each failure boundary with the signed archive and local stand-ins. The examples stop on a failed health check. The app, download, and setup pages direct readers to Finder after installation.",
+    "fingerprint": "eb3ad5b83e1c12d24c0fff092146eb2788bba7fc00951ff0ee5ce49af8f13092"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -1148,8 +1148,8 @@
   "tools.workstation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Switched from Apple silicon to Linux ARM64 and x86_64 at 1440 and 320 pixels. Each Linux script named its architecture and the systemd user session, omitted Vapor Browser, and disabled its control. The Mac example uses the LaunchAgent. Compared 768 combinations of clients, seats, platforms, and options. Parsed 255 distinct setup and update scripts with sh -n without executing them. Matched the complete default setup script in HTML, Markdown, and llms-full.txt. Reordering import and status failed the comparison. Editing the LaunchAgent note reopened only this review in HTML and Markdown. Toggling the Mac checkbox removed and restored the browser commands at both widths. The site rejected a hidden HTML block, a command before a line break, and conflicting copies in all three editions. Reversing either additional login or weakening its directory mode reopened this review in each edition.",
-    "fingerprint": "62c077a0abe099c7ac3ebd367a8de535e54dfb912b47bc0e890ce4135a292585"
+    "evidence": "Compared the default script in the prerendered tool, interactive tool, Markdown, and llms-full.txt. Changed platforms, clients, and options at 320 and 1440 pixels. The default plan has five sign-ins. One Antigravity login remains after removing the other two clients. Linux disables Browser. An earlier clipboard response cannot mark a changed script copied.",
+    "fingerprint": "f7f49b655442ad0e0c381b7f489bd7cff79f5dd1176527271348ff9dae7a7107"
   },
   "trail.approvals": {
     "assessment": "supported",
@@ -1178,8 +1178,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both public editions use the bundled version command before syncing. The receipt reports distinguish the December 6 downloads from the December 13 source build despite the shared 0.6.7 label. Verified the 0.7.29 label and parser warning separately from the dated results.",
-    "fingerprint": "cd90028207e9187d44159a94e3309df3c02d0fc2f14307bd7154660620989d37"
+    "evidence": "Verified that the signed 0.7.29 CLI alone reported a missing companion and the full pair returned 0.6.7. The Mac guide specifies the host installed with the app. The CLI install includes the companion. The setup tool’s optional step runs the local index. The Cargo tab names the separate installation path.",
+    "fingerprint": "a4854b34897299a51dd9aa749748a0e7fa9c1f214d5aa82c3177d61248932cec"
   },
   "trail.month": {
     "assessment": "supported",

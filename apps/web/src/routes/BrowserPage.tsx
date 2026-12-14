@@ -445,7 +445,7 @@ export function BrowserPage() {
           <TerminalFrame
             title="Apple silicon, macOS 14+"
             copyEventTarget="browser"
-            commands={BROWSER_SETUP.split("\n")}
+            commands={[BROWSER_SETUP]}
           />
 
           <p className="section-lead" style={{ marginTop: 24 }}>

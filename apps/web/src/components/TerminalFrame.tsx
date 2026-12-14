@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { ReactNode } from "react";
-import { wrapShellOptions } from "../lib/shell-options";
+import { wrapShell } from "../lib/shell-wrap";
 import { CodeCopyButton } from "./CodeCopyButton";
 
 export interface TerminalFrameProps {
@@ -10,6 +10,10 @@ export interface TerminalFrameProps {
   readonly commands: readonly string[];
   readonly prompt?: string;
   readonly copyEventTarget?: string;
+}
+
+function groupWords(part: string) {
+  return wrapShell(part, (word, start, style) => <span key={start} className={style}>{word}</span>);
 }
 
 const OPERATORS = new Set(["|", "||", "&&", ";", ">", ">>", "2>&1"]);
@@ -33,7 +37,7 @@ function highlightShellLine(line: string): ReactNode {
       return <span className="tk-c" key={i}>{part}</span>;
     }
     if (/^https?:\/\//.test(part)) {
-      return <span className="tk-s" key={i}>{part}</span>;
+      return <span className="tk-s" key={i}>{groupWords(part)}</span>;
     }
     if (/^["'].*["']$/.test(part) || /^[A-Z_][A-Z0-9_]*=/.test(part)) {
       const eq = part.indexOf("=");
@@ -46,12 +50,12 @@ function highlightShellLine(line: string): ReactNode {
           </span>
         );
       }
-      return <span className="tk-s" key={i}>{part}</span>;
+      return <span className="tk-s" key={i}>{groupWords(part)}</span>;
     }
     if (/^--?[a-zA-Z0-9]/.test(part) || part === "--") {
       return (
         <span className="tk-f" key={i}>
-          {wrapShellOptions(part, (option, start) => <span key={start} className="shell-option">{option}</span>)}
+          {groupWords(part)}
         </span>
       );
     }

@@ -11,7 +11,7 @@ import {
 } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { SITE_META } from "../data/doc-nav";
-import { CLI_QUICK_HOSTS, CLI_QUICK_SETUP, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
+import { CLI_QUICK_HOSTS, CARGO_NEXT, CLI_QUICK_NOTE, CLI_QUICK_SETUP, CLI_RECOVERY, HANDOFF_SUMMARY, INSTALL, HOME, MAC_DMG_URL, MAC_FIRST_RUN, MAC_VERSION, REPOS, ROTATION_CHECK } from "../data/product";
 import { WORK } from "../data/work";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, ENTERPRISE_PRICE } from "../data/enterprise";
 import { trackEvent } from "../lib/analytics";
@@ -169,22 +169,25 @@ export function HomePage() {
                     id: "cli",
                     label: "CLI only",
                     content: (
-                      <TerminalFrame
-                        title={CLI_QUICK_HOSTS}
-                        copyEventTarget="cli"
-                        commands={CLI_QUICK_SETUP.split("\n")}
-                      />
+                      <>
+                        <p className="ps-note">{CLI_QUICK_NOTE}</p>
+                        <TerminalFrame title={CLI_QUICK_HOSTS} copyEventTarget="cli" commands={[CLI_QUICK_SETUP]} />
+                        <a className="sl-link" href="/docs/getting-started#start-service">{CLI_RECOVERY}</a>
+                      </>
                     ),
                   },
                   {
                     id: "cargo",
                     label: "Cargo",
                     content: (
-                      <TerminalFrame
-                        title="Stable Rust · CLI without Trail"
-                        copyEventTarget="cargo"
-                        commands={[INSTALL.cargo, "vapor harness import", "vapor"]}
-                      />
+                      <>
+                        <TerminalFrame
+                          title="Stable Rust · CLI without Trail"
+                          copyEventTarget="cargo"
+                          commands={[INSTALL.cargo]}
+                        />
+                        <a className="sl-link" href="/docs/getting-started#start-service">{CARGO_NEXT}</a>
+                      </>
                     ),
                   },
                 ]}

@@ -74,9 +74,9 @@ export const TOOL_NAV_ITEMS: readonly ToolNavItem[] = [
   ),
   toolItem(
     "coding-agent-workstation-bootstrap",
-    "Agent install & account bootstrapper",
+    "Setup script generator",
     "Setup & operations",
-    "Claude Code, Codex, and Antigravity install and account bootstrapper",
+    "Setup script for Claude Code, Codex CLI, and Antigravity",
     "Plan a fresh macOS or Linux setup for Claude Code, Codex, Antigravity, and Vapor. See the sign-in and update commands for each client.",
   ),
   toolItem(

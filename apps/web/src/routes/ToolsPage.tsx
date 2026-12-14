@@ -178,10 +178,10 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/docs/$slug"
@@ -600,10 +600,10 @@ function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/docs/$slug"
@@ -819,10 +819,10 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/compare/$slug"
@@ -985,10 +985,10 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/docs/$slug"
@@ -1168,10 +1168,10 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/compare/$slug"
@@ -1264,7 +1264,7 @@ export function ToolsIndexPage() {
           </div>
           <div className="cta-row">
             <a href="/tools.md" className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link to="/compare" className="btn">
               <span>Stack comparisons</span>
@@ -1304,7 +1304,7 @@ export function ToolsIndexPage() {
                     <NerdGlyph name="arrowRight" size="sm" />
                   </Link>
                   <a href={tool.mdPath} className="btn">
-                    <span>Raw .md</span>
+                    <span>Markdown</span>
                   </a>
                 </div>
               </article>
@@ -1402,10 +1402,10 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/docs/$slug"
@@ -1607,10 +1607,10 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/docs/$slug"
@@ -1619,7 +1619,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
               }}
               className="btn"
             >
-              <span>Install &amp; update guide</span>
+              <span>Installation and updates</span>
             </Link>
           </div>
 
@@ -1665,7 +1665,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
               {harnesses.some((id) => id !== "agy") && (
                 <div className="vt-field" style={{ marginTop: 16 }}>
                   <label className="vt-field-head" htmlFor="boot-seats">
-                    <span>Sign-ins per selected Claude or Codex client</span>
+                    <span>Sign-ins per client for Claude Code and Codex</span>
                     <span className="vt-field-val">{seats}</span>
                   </label>
                   <input
@@ -1711,7 +1711,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
 
             <div className="vt-card" aria-live="polite">
               <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Review the steps and finish each sign-in
+                2 · Review and run the script
               </div>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
@@ -1724,15 +1724,23 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                   </div>
                 </div>
                 <div className="vt-stat-box">
-                  <div className="vt-stat-label">Vapor CLI prefix</div>
-                  <div className="vt-stat-num">~/.local</div>
+                  <div className="vt-stat-label">Vapor CLI folder</div>
+                  <div className="vt-stat-num">~/.local/bin</div>
                   <div className="vt-stat-sub">
                     User directory
                   </div>
                 </div>
               </div>
 
-              <p className="ps-note">Start on a new host. Codex needs npm for this install. Inspect each installer, confirm the active account, and use an unused directory for each extra sign-in.</p>
+              <p className="ps-note">
+                Save the script as <code>setup.sh</code> on the new host. Review the installers.
+                {harnesses.includes("codex") && " Install npm before you set up Codex."}
+                {seats > 1 && harnesses.some(id => id !== "agy") && " Check that each extra sign-in has an unused folder."}
+              </p>
+              <p className="ps-note">
+                Run <code>sh setup.sh</code> and finish each sign-in when prompted. If a step fails, check what succeeded before retrying.
+                Keep <code>~/.local/bin</code> on your <code>PATH</code> in new terminals.
+              </p>
               <CodeBlock
                 title="Workstation setup script"
                 lang="bash"
@@ -1741,7 +1749,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
 
               <div style={{ marginTop: 14 }}>
                 <CodeBlock
-                  title="Update Vapor and selected managed clients"
+                  title="Update Vapor and your clients"
                   lang="bash"
                   code={boot.updateScript}
                 />
@@ -1753,7 +1761,7 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
             {tool.faqs.map((f) => (
               <article className="vt-faq-item" key={f.question}>
                 <h3>{f.question}</h3>
-                <p>{f.answer}</p>
+                <p>{withInlineCode(f.answer)}</p>
               </article>
             ))}
           </div>
@@ -1799,10 +1807,10 @@ function ContextCompactionSimulatorBody({
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/docs/$slug"
@@ -2168,10 +2176,10 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <a href="/llms.txt" className="btn">
               <span>Inspect live /llms.txt</span>
@@ -2398,10 +2406,10 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
           </div>
           <div className="cta-row" style={{ marginTop: 14 }}>
             <Link to="/tools" className="btn">
-              <span>All calculators</span>
+              <span>All tools</span>
             </Link>
             <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
+              <span>Markdown</span>
             </a>
             <Link
               to="/docs/$slug"

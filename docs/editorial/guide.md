@@ -48,6 +48,8 @@ Put prerequisites before steps and expected output after them. Keep output out o
 
 Give each choice its own Copy button. If a reader needs a second terminal, a returned ID, or a different installer, stop the block there. Run each block in the shell the reader is likely to have, including interactive zsh on a Mac. Compare the clipboard with the displayed lines and the Markdown. On a [new CLI host](../../apps/web/src/data/terminal-examples.ts), copying a foreground command must leave the service manager alone. Check the narrowest view with Copy visible. Give flags and paths room to wrap at spaces. If a project offers a shorter installer address, follow its redirects and compare the bytes with the released script.
 
+For an installer, verify what happens if the download stops halfway or the service takes time to start. Test with a disposable home and local stand-ins. Finish the download before running the script. Stop on a failed step. Keep sign-in, import, and launch out of a build-only command. Make one multiline command look like one prompt, and show the path to recovery beside it.
+
 ## Test the argument
 
 Start from a question a reader can answer at the end. A title such as “Above the harness” earns its place when a developer can tell which process owns their session and what happens when it stops. Follow the same example long enough to show the consequence. A list of product descriptions or a diagram of component names leaves that work to the reader.
@@ -96,7 +98,7 @@ Open the built page at phone, tablet, and desktop sizes. Check the width of the 
 
 Run the [reading journeys](../engineering/journeys.md#buildlog-articles-and-tools) and inspect the captures. Check the script-free HTML and Markdown as well. A page can pass a horizontal overflow check while a heading breaks in the middle of a word.
 
-Copy a command from the narrowest view and compare it with the one you ran. A wrapped line can look like a second command. Keep both hyphens with the option name. Use a shell code block for commands the reader will run.
+Copy a command from the narrowest view and compare it with the one you ran. A wrapped line can look like a second command. Keep both hyphens with the option name. Use a shell code block for commands the reader will run. Inspect longer prompts and source examples on a phone. A continuation line should be distinguishable from a new command, and copying should preserve indentation.
 
 Apply the same test to any instruction that depends on what someone sees. Open a control, start playback, or trigger the error before resizing. Rotate the phone with the control open. Check what the panel covers and whether the reader can reach the next action.
 

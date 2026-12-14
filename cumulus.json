@@ -691,7 +691,11 @@
         "Vapor on macOS or Linux. Verify each version",
         "macOS or Linux setup for Claude Code, Codex, Antigravity, and Vapor",
         "the installer puts the latest stable CLI",
-        "For a terminal on Linux or macOS,"
+        "For a terminal on Linux or macOS,",
+        "${INSTALL.cli} &&",
+        "${INSTALL.cliShort} &&",
+        "${PINNED_CLI_INSTALL}",
+        "const PINNED_CLI_INSTALL = "
       ],
       "maxAgeDays": 180
     },
@@ -948,7 +952,7 @@
       "maxAgeDays": 180
     },
     "cli.missions": {
-      "statement": "The Mission CLI configures fuel allowances. Vapor can let an active pass finish over its estimate and wait for fuel before starting another. Saving a Forum answer makes the waiting Mission due. A pass can wait for fuel.",
+      "statement": "The Mission CLI configures fuel allowances. Vapor can let an active pass finish over its estimate and wait for fuel before starting another. Saving a Forum answer makes the waiting Mission due. A pass can wait for fuel. The install command uses the named CLI tag for the script and the requested release.",
       "sources": [
         {
           "repository": "vapor",
@@ -1089,6 +1093,20 @@
         {
           "path": "apps/web/src/data/product.ts",
           "line": "export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "function installScript(url: string, run = \"sh\") {",
+            "end": ")`;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "export const PINNED_CLI_INSTALL = installScript(",
+            "end": "`VAPOR_VERSION=v${CLI_VERSION} sh`,"
+          }
         }
       ],
       "mentions": [
@@ -1126,9 +1144,11 @@
         "to open the setup conversation and run later passes",
         "How a Mission waits for a Forum reply",
         "When a Mission returns after an answer",
-        "How Missions return and use fuel"
+        "How Missions return and use fuel",
+        "${PINNED_CLI_INSTALL}",
+        "const PINNED_CLI_INSTALL = "
       ],
-      "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID. Verify a fresh Mission install on the standalone release. Run the paired Mission relay fixture with the original, waiting-for-fuel, and current CLI releases. Confirm there are separate paths for setup and manual creation. Try an unrecognized folder and a project checkout on a fresh host. Check the directory and project label tests on the Rex path. Compare the Forum reply and event paths with the wake rule. Check the fuel requirement after an answer arrives.",
+      "review": "Check Mission examples and fuel fields against the released parser. Compare the overrun and subsequent admission rule with the ledger and the release guide. Preserve the version named by the tutorial. Compare the disk usage example with the time interval and the two flags required to restrict a Mission to spare quota. Confirm that the setup interview ends in a saved Mission before instructing the reader to look up its ID. Verify a fresh Mission install on the standalone release. Run the paired Mission relay fixture with the original, waiting-for-fuel, and current CLI releases. Confirm there are separate paths for setup and manual creation. Try an unrecognized folder and a project checkout on a fresh host. Check the directory and project label tests on the Rex path. Compare the Forum reply and event paths with the wake rule. Check the fuel requirement after an answer arrives. Compare the two version strings and test whether a partial transfer could run with a stubbed installer.",
       "maxAgeDays": 180
     },
     "cli.updates": {
@@ -1253,8 +1273,8 @@
       "maxAgeDays": 180
     },
     "browser.install": {
-      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup.",
-      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade.",
+      "statement": "The standalone Vapor Browser installer supplies a native Apple silicon app with a minimum of macOS 14. It links the CLI and offers agent setup. The copied installer waits for the download before starting the script.",
+      "review": "Verify the GitHub release and ZIP. Compare the app’s LSMinimumSystemVersion and executable architecture with Package.swift and the installer. Check the CLI link, agent setup, and optional service install separately from the Mac app’s bundled helper. In a temporary home, preview setup and check that linked or edited skills survive an upgrade. Verify the no-rules switch in the generated script. Simulate an empty body, a failed transfer, and failure to install the service.",
       "sources": [
         {
           "repository": "browser",
@@ -1339,6 +1359,32 @@
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
           "line": "public static let current = \"0.9.3\""
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "function installScript(url: string, run = \"sh\") {",
+            "end": ")`;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "const browserInstaller = \"https://raw.githubusercontent.com/vaportown/vapor-browser/main/scripts/install.sh\";"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "browser: installScript(browserInstaller),"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "browserWithoutRules: installScript(browserInstaller, \"sh -s -- --no-agent-rules\"),"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "export const BROWSER_SETUP = `${INSTALL.browser} &&",
+            "end": "vapor-browser health`;"
+          }
         }
       ],
       "targets": [
@@ -1388,8 +1434,11 @@
         "Vapor Browser uses macOS WebKit",
         "Installing a skill on the gateway supplies a procedure",
         "cmd: BROWSER_SETUP",
-        "BROWSER_SETUP.split",
-        "  BROWSER_SETUP,"
+        "  BROWSER_SETUP,",
+        "[BROWSER_SETUP]",
+        "${INSTALL.browser}",
+        "INSTALL.browserWithoutRules",
+        "replace | sh with | sh -s"
       ],
       "terms": [
         "VaporBrowser.app",
@@ -1879,8 +1928,8 @@
         {
           "path": "apps/web/src/data/product.ts",
           "range": {
-            "start": "mac: `(",
-            "end": ")`,"
+            "start": "mac: installScript(",
+            "end": "`sh -s -- --version ${MAC_VERSION} --with-vapor --start-new-host`,"
           }
         },
         {
@@ -1917,6 +1966,20 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "contains": "finish dictation and save your work, then quit Vapor and reopen it in Finder."
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "function installScript(url: string, run = \"sh\") {",
+            "end": ")`;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "export const IMPORT_SIGN_INS = `vapor daemon status &&",
+            "end": "vapor harness status`;"
+          }
         }
       ],
       "targets": [
@@ -4199,6 +4262,13 @@
             "start": "pub async fn import_accounts(&self) -> Result<ImportAccountsResponse, String> {",
             "end": "\"/v1/accounts/import\","
           }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "export const IMPORT_SIGN_INS = `vapor daemon status &&",
+            "end": "vapor harness status`;"
+          }
         }
       ],
       "mentions": [
@@ -4213,7 +4283,9 @@
         "The launch message counts reasons",
         "why someone paused the harness",
         "Vapor can skip a ready harness",
-        "Open that profile in the provider’s client"
+        "Open that profile in the provider’s client",
+        "IMPORT_SIGN_INS",
+        "starts the service, and imports your sign-ins"
       ],
       "review": "Compare import, status, ls, add, hold, unhold, rm, and claim-reset with the parser. Verify the legacy alias and each required add flag. Use a separate signed-in configuration directory per login. Try a launch with an empty pool, an indefinite hold, and a hold set with --until. Check that the last two report held while the list says held and limited respectively. Compare the optional counts with the listing on the same host. Compare every label with the four states in harness ls. Check the ready profile with a full weekly window and confirm the launch counts it at limit. Inspect the import parser and HTTP method. Compare top-level help with import followed by --help using an empty home and a loopback stub. Never point the test at a working daemon.",
       "maxAgeDays": 180
@@ -4272,7 +4344,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "cliShort: \"curl -fsSL https://vapor.town/install.sh | sh\","
+          "line": "cliShort: installScript(\"https://vapor.town/install.sh\"),"
         },
         {
           "repository": "vapor",
@@ -4396,6 +4468,13 @@
             "start": "pub fn render_unit(cfg: &UnitConfig) -> String {",
             "end": "exec.push(\"--relay\".into());"
           }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "export const IMPORT_SIGN_INS = `vapor daemon status &&",
+            "end": "vapor harness status`;"
+          }
         }
       ],
       "mentions": [
@@ -4443,7 +4522,11 @@
         "keep its service and skip the installer",
         "If the health line says",
         "If you manage the service yourself,",
-        "On Linux, stop a foreground process"
+        "On Linux, stop a foreground process",
+        "IMPORT_SIGN_INS",
+        "If the health check fails, follow",
+        "[CLI_HOST_SETUP]",
+        "[CLI_QUICK_SETUP]"
       ],
       "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent and Linux user unit with and without a pairing file. Check how reinstalling each affects a running host. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block. On a Linux test host, compare daemon status before startup, with a foreground process, and with a user service. Confirm the user manager’s state after its last session ends with lingering off and on. Check the loginctl manual. Confirm each Copy button contains one startup path at most. Test a second shell without ~/.local/bin on PATH. Compare the stored service arguments before and after logout. Check the default, foreground, and custom service instructions separately.",
       "maxAgeDays": 180
@@ -8358,11 +8441,11 @@
       "maxAgeDays": 180
     },
     "clients.install": {
-      "statement": "The guides use the Claude Code and Antigravity shell installers. Codex examples use the npm package @openai/codex or the codex Homebrew cask. The workstation script calls agy login.",
+      "statement": "The guides use the Claude Code and Antigravity shell installers. Codex examples use the npm package @openai/codex or the codex Homebrew cask. The workstation script calls agy login. A partial transfer stops before the first login.",
       "sources": [
         {
           "path": "apps/web/src/data/docs.ts",
-          "line": "{ title: \"Claude Code\", lang: \"bash\", code: \"curl -fsSL https://claude.ai/install.sh | bash\" },",
+          "line": "{ title: \"Claude Code\", lang: \"bash\", code: INSTALL.claude },",
           "url": "https://code.claude.com/docs/en/quickstart"
         },
         {
@@ -8377,13 +8460,13 @@
         },
         {
           "path": "apps/web/src/data/docs.ts",
-          "line": "{ title: \"Antigravity CLI\", lang: \"bash\", code: \"curl -fsSL https://antigravity.google/cli/install.sh | bash\" },",
+          "line": "{ title: \"Antigravity CLI\", lang: \"bash\", code: INSTALL.antigravity },",
           "url": "https://antigravity.google/docs/getting-started/?tab=cli"
         },
         {
           "path": "apps/web/src/data/tools/catalog.ts",
           "range": {
-            "start": "\"curl -fsSL https://antigravity.google/cli/install.sh | bash\",",
+            "start": "INSTALL.antigravity,",
             "end": "\"agy login\","
           },
           "url": "https://antigravity.google/docs/changelog/"
@@ -8392,7 +8475,7 @@
           "path": "apps/web/src/data/tools/catalog.ts",
           "range": {
             "start": "if (activeHarnesses.includes(\"claude\")) {",
-            "end": "\"curl -fsSL https://antigravity.google/cli/install.sh | bash\","
+            "end": "INSTALL.antigravity,"
           }
         },
         {
@@ -8413,6 +8496,21 @@
         {
           "path": "apps/web/src/data/docs.ts",
           "line": "slug: \"openai-codex-cli-install-config-and-pooling\","
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "function installScript(url: string, run = \"sh\") {",
+            "end": ")`;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "claude: installScript(\"https://claude.ai/install.sh\", \"bash\"),"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "antigravity: installScript(\"https://antigravity.google/cli/install.sh\", \"bash\"),"
         }
       ],
       "mentions": [
@@ -8423,9 +8521,11 @@
         "antigravity.google/cli/install.sh",
         "agy login",
         "Generate setup commands for a fresh Mac",
-        "Start on a new Apple silicon Mac with npm installed"
+        "Start on a new Apple silicon Mac with npm installed",
+        "INSTALL.antigravity",
+        "INSTALL.claude"
       ],
-      "review": "Read the current provider instructions. Compare installer addresses, user paths, and sign-in prompts. Check agy --help for login. Parse the generated script with stub programs and a temporary home. Do not run an installer or sign in.",
+      "review": "Read the current provider instructions. Compare installer addresses, user paths, and sign-in prompts. Check agy --help for login. Parse the generated script with stub programs and a temporary home. Do not run an installer or sign in. Test a failed download against local stand-ins and confirm the sign-in command never runs.",
       "maxAgeDays": 30
     },
     "clients.remove": {
@@ -14090,7 +14190,7 @@
       "review": "Parse the noscript links with scripting disabled. Check that both links use the installed version and the same asset directory. Compare both served files with the pinned sources."
     },
     "cli.quick-install": {
-      "statement": "The homepage installer redirects to the Vapor main branch. Both CLI examples add the default bin directory to the shell path, install the service, import logins, and show their status on macOS or Linux with a systemd user session.",
+      "statement": "The homepage installer redirects to the Vapor main branch. Both CLI examples add the default bin directory to the shell path, install the service, import logins, and show their status on macOS or Linux with a systemd user session. A failed or empty transfer stops the script. The installer, version check, service installation, and health check must succeed before import.",
       "sources": [
         {
           "path": "apps/web/src/worker.ts",
@@ -14106,7 +14206,7 @@
         {
           "path": "apps/web/src/data/product.ts",
           "range": {
-            "start": "export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH}",
+            "start": "export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH} &&",
             "end": "export const CLI_QUICK_HOSTS = \"macOS or Linux with a systemd user session\";"
           }
         },
@@ -14119,16 +14219,65 @@
           "repository": "vapor",
           "path": "scripts/install.sh",
           "line": "log \"Add ${INSTALL_DIR} to your PATH:\""
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "function installScript(url: string, run = \"sh\") {",
+            "end": ")`;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "export const IMPORT_SIGN_INS = `vapor daemon status &&",
+            "end": "vapor harness status`;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "cli: installScript(\"https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh\"),"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "cliShort: installScript(\"https://vapor.town/install.sh\"),"
+        },
+        {
+          "path": "apps/web/src/data/terminal-examples.ts",
+          "range": {
+            "start": "install: {",
+            "end": "vapor --version`,"
+          }
+        },
+        {
+          "path": "apps/web/src/components/AppShell.tsx",
+          "line": "const INSTALL_CMD = CLI_SETUP.install.code;"
+        },
+        {
+          "path": "apps/web/src/components/AppShell.tsx",
+          "line": "INSTALL_CMD,"
         }
       ],
       "mentions": [
         "vapor.town/install.sh",
         "macOS or Linux with a systemd user session",
-        "CLI_QUICK_SETUP.split(",
         "cmd: CLI_HOST_SETUP",
         "code: CLI_HOST_SETUP",
-        "CLI_HOST_SETUP.split",
-        "  CLI_HOST_SETUP,"
+        "  CLI_HOST_SETUP,",
+        "[CLI_QUICK_SETUP]",
+        "[CLI_HOST_SETUP]",
+        "  CLI_QUICK_SETUP,",
+        "code: IMPORT_SIGN_INS",
+        "If the health check fails, follow",
+        "If Vapor runs on this host, skip the installer",
+        "CLI_SETUP.install.code",
+        "{CLI_QUICK_NOTE}",
+        "esc(CLI_QUICK_NOTE)",
+        "  CLI_QUICK_NOTE,",
+        "{CLI_RECOVERY}",
+        "esc(CLI_RECOVERY)",
+        "const CLI_QUICK_NOTE = ",
+        "const CLI_RECOVERY = "
       ],
       "targets": [
         {
@@ -14137,7 +14286,7 @@
           "context": "line"
         }
       ],
-      "review": "Compare the Worker redirect with the published shortcut. Read the installer at the pinned commit. Test discovery from a new shell with a temporary home. Check the rendered and copied command order in a stock interactive zsh. Never run downloaded text from a page.",
+      "review": "Compare the Worker redirect with the published shortcut. Read the installer at the pinned commit. Test discovery from a new shell with a temporary home. Check the rendered and copied command order in a stock interactive zsh. Never run downloaded text from a page. Use an empty and a failed partial transfer with a CLI already on the path. Fail each setup step in turn. Test a home directory with spaces, the palette command, and the service recovery link.",
       "maxAgeDays": 30
     },
     "tools.vlint.findings": {
@@ -16132,8 +16281,8 @@
       "maxAgeDays": 180
     },
     "cli.cargo": {
-      "statement": "The Cargo command builds Vapor and its daemon from the default branch. Cargo does not install the versioned Trail companion beside the CLI. The release installer includes it.",
-      "review": "Compare the command with the source instructions and the staging script. From a temporary directory, run the release CLI with and without the matching companion. Verify vapor trail --version in both cases and check the Cargo tab and download guide.",
+      "statement": "The Cargo command builds Vapor and its daemon from the default branch. Cargo does not install the versioned Trail companion beside the CLI. The release installer includes it. The Cargo tab copies the build alone and links to service setup.",
+      "review": "Compare the command with the source instructions and the staging script. From a temporary directory, run the release CLI with and without the matching companion. Verify vapor trail --version in both cases and check the Cargo tab and download guide. Compare the homepage tab with the static page and Markdown. Check the anchor, the copied bytes, and the absence of launch or import.",
       "sources": [
         {
           "path": "apps/web/src/data/product.ts",
@@ -16191,7 +16340,11 @@
         "cargo install --git https://github.com/vaportown/vapor.git",
         "INSTALL.cargo",
         "  CARGO_NOTE,",
-        "{CARGO_NOTE}"
+        "{CARGO_NOTE}",
+        "Start the service and import your sign-ins",
+        "Build with Cargo",
+        "{CARGO_NEXT}",
+        "esc(CARGO_NEXT)"
       ],
       "terms": [
         "install-cargo.sh",
@@ -17310,8 +17463,8 @@
       "maxAgeDays": 90
     },
     "tools.workstation": {
-      "statement": "The workstation tool generates a managed install for Apple silicon or a Linux host with a systemd user session. The Mac script names the LaunchAgent. The two Linux scripts name systemd. The browser installer is optional on Mac and absent from Linux scripts. The example signs in to the selected clients before importing profiles. It adds seats for Claude Code and Codex and uses one Antigravity login per host.",
-      "review": "Compare the platform labels, generator inputs, and script for each target. Vary the clients, seats, and optional tools. Check the platform instruction before vapor daemon install and the import that follows. Request the browser on both Linux targets. Read the output without installing anything. Compare the complete install script and command order with the HTML, Markdown, and llms-full.txt examples. On the Mac, turn the browser option off and on. Check the installer, the separate login directories, and the commands to sign in before adding each seat.",
+      "statement": "The workstation tool generates a managed install for Apple silicon or a Linux host with a systemd user session. The Mac script names the LaunchAgent. The two Linux scripts name systemd. The browser installer is optional on Mac and absent from Linux scripts. The example signs in to the selected clients before importing profiles. It adds seats for Claude Code and Codex and uses one Antigravity login per host. The generated script stops at a failed download, service check, or sign-in.",
+      "review": "Compare the platform labels, generator inputs, and script for each target. Vary the clients, seats, and optional tools. Check the platform instruction before vapor daemon install and the import that follows. Request the browser on both Linux targets. Read the output without installing anything. Compare the complete install script and command order with the HTML, Markdown, and llms-full.txt examples. On the Mac, turn the browser option off and on. Check the installer, the separate login directories, and the commands to sign in before adding each seat. Simulate a failed installer and a failed second login in a shell with stubbed commands. Ensure a failure prevents later imports, profile registration, and optional installation.",
       "sources": [
         {
           "path": "apps/web/src/routes/ToolsPage.tsx",
@@ -17385,6 +17538,21 @@
         {
           "path": "apps/web/src/data/tools/catalog.ts",
           "line": "installScript: lines.join(\"\\n\").trimEnd(),"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "range": {
+            "start": "function installScript(url: string, run = \"sh\") {",
+            "end": ")`;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "browserWithoutRules: installScript(browserInstaller, \"sh -s -- --no-agent-rules\"),"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "cli: installScript(\"https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh\"),"
         }
       ],
       "mentions": [
@@ -17400,7 +17568,9 @@
         "mkdir -p -m 700 ~/.codex-seats/",
         "CLAUDE_CONFIG_DIR=~/.claude-seats/seat-",
         "CODEX_HOME=~/.codex-seats/seat-",
-        "# Install Vapor Browser without changing your agent instructions."
+        "# Install Vapor Browser without changing your agent instructions.",
+        "If a step fails, check what succeeded",
+        "INSTALL.browserWithoutRules"
       ],
       "maxAgeDays": 180
     },

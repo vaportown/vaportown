@@ -909,7 +909,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           assert.equal(lines.lastIndexOf("vapor daemon install"), install);
           assert.match(lines[install - 1]!, mac ? /LaunchAgent/ : /systemd user session/);
           assert.equal(lines.includes("# Fresh host: " + platform), true);
-          assert.ok(lines.indexOf("vapor harness import") > install);
+          assert.equal(lines[install + 1], "vapor daemon status");
+          assert.ok(lines.indexOf("vapor harness import") > install + 1);
           assert.match(boot.installScript, /vapor harness import\nvapor harness status/);
           assert.equal(boot.installScript.includes("vapor-browser service install"), boot.browserIncluded);
           assert.equal(boot.installScript.includes("vapor trail --version\nvapor trail sync\nvapor trail status"), includeVaporTrail);

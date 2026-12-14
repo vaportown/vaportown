@@ -32,7 +32,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_OPEN_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CARGO_NEXT, CLI_QUICK_NOTE, CLI_RECOVERY, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, MAC_OPEN_NOTE, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -160,9 +160,23 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "For the CLI alone, use an Apple silicon Mac or Linux on x86-64 or ARM64 with a systemd user session.",
           "",
+          CLI_QUICK_NOTE,
+          "",
           "```sh",
           CLI_QUICK_SETUP,
           "```",
+          "",
+          `[${CLI_RECOVERY}](${base}/docs/getting-started#start-service)`,
+          "",
+          "### Build with Cargo",
+          "",
+          CARGO_NOTE,
+          "",
+          "```sh",
+          INSTALL.cargo,
+          "```",
+          "",
+          `[${CARGO_NEXT}](${base}/docs/getting-started#start-service)`,
           "",
           "### Documentation and engineering blog",
           "",
@@ -235,8 +249,9 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "```sh",
           CLI_HOST_SETUP,
-          ...CLI_STATUS_COMMANDS,
           "```",
+          "",
+          `[${CLI_RECOVERY}](${base}/docs/getting-started#start-service)`,
           "",
           `Start Claude Code with manual approvals. [Check the launch settings](${base}/docs/getting-started#quickstart).`,
           "",
@@ -536,6 +551,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "```sh",
           INSTALL.cargo,
           "```",
+          "",
+          `[${CARGO_NEXT}](${base}/docs/getting-started#start-service)`,
           "",
           "## After installation",
           "",

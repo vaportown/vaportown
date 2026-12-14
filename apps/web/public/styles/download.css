@@ -63,6 +63,13 @@
   font-size: 12px;
 }
 
+/* Fit the short installer URL and its closing parenthesis on one line. */
+@media (width < 360px) {
+  .install-cmd.code-frame:not(.has-caption) .code-body pre.shiki {
+    padding-inline: 8px;
+  }
+}
+
 .install-subhead {
   margin: 36px 0 12px;
   font-size: 12px;

@@ -221,13 +221,6 @@
   color: var(--ink-dark);
 }
 
-/* Let readers check the end of every line without changing the copied text. */
-.vt-transcript-preview .code-body pre.shiki code {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: normal;
-}
-
 .vt-diag-list {
   display: flex;
   flex-direction: column;
@@ -288,6 +281,13 @@
   .vt-stat-num {
     font-size: 19px;
   }
+}
+
+/* Keep a 14px card inset and share the page gutters on small phones.
+   The installer URL and the default PATH then fit the code column. */
+@media (width < 360px) {
+  .panel-inner > .vt-tool-grid { margin-inline: -14px; }
+  .vt-tool-grid .code-body pre.shiki { padding-inline: 8px; }
 }
 
 .vt-pair {

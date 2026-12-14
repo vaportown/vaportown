@@ -316,7 +316,7 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Claude Code, Codex, and Antigravity install and account bootstrapper",
+      name: "Setup script for Claude Code, Codex CLI, and Antigravity",
     })
     .waitFor();
   const bootstrap = await checkWorkstationPlatforms(page);
@@ -326,7 +326,9 @@ try {
   const claude = page.getByRole("checkbox", { name: "Claude Code (claude)" });
   const codex = page.getByRole("checkbox", { name: "OpenAI Codex CLI (codex)" });
   await claude.uncheck();
+  assert.match(await bootstrap.innerText(), /Install npm before/);
   await codex.uncheck();
+  assert.doesNotMatch(await bootstrap.innerText(), /Install npm before|unused folder/);
   assert.equal(await signIns.innerText(), "1");
   assert.equal(await page.locator("#boot-seats").count(), 0);
   assert.ok(await page.getByRole("checkbox", { name: "Google Antigravity (agy)" }).isDisabled());
@@ -561,7 +563,7 @@ try {
     ["/tools/subscription-pool-planner.md", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
     ["/tools/agent-sandbox-policy-builder.md", "# Claude Code and Codex sandbox and permission policy builder"],
     ["/tools/routing-toml-simulator.md", "# Multi-agent task router and routing.toml generator"],
-    ["/tools/coding-agent-workstation-bootstrap.md", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+    ["/tools/coding-agent-workstation-bootstrap.md", "# Setup script for Claude Code, Codex CLI, and Antigravity"],
     ["/tools/context-window-and-compaction-simulator.md", "# Context window cliff, extended thinking, and compaction simulator"],
     ["/tools/agent-transcript-markdown-scrubber.md", "# Claude Code and Codex transcript scrubber"],
     ["/compare/claude-agent-teams-and-cowork-vs-vapor.md", "# Claude Code agent teams vs. Cowork and Vapor Missions"],
@@ -727,6 +729,7 @@ try {
     "/docs/coding-agent-outage-and-cross-vendor-failover",
     "/tools/routing-toml-simulator",
     "/compare/codex-vs-claude-code",
+    "/compare/antigravity-vs-claude-code",
     "/compare/local-subscription-routing-vs-api-gateways",
     "/docs/coding-agent-sandboxing-and-permissions",
     "/docs/authenticated-browser-workflows-and-human-handoff",
@@ -749,6 +752,9 @@ try {
   ]) {
     await openInteractivePage(page, `${origin}${route}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
+    const overflow = await page.locator("main .code-frame pre.shiki").evaluateAll(blocks =>
+      blocks.filter(block => block.scrollWidth > block.clientWidth + 1).map(block => block.textContent.slice(0, 60)));
+    assert.deepEqual(overflow, [], `${route} examples should fit on a phone`);
     if (payerGuides.has(route)) {
       const step = page.locator("main p").filter({ hasText: "Find your subscription in" });
       assert.doesNotMatch(await step.innerText(), /`/, route);
@@ -758,6 +764,9 @@ try {
     }
     if (route === "/tools/coding-agent-workstation-bootstrap") {
       await checkWorkstationPlatforms(page);
+      const faq = page.locator("#faq");
+      assert.doesNotMatch(await faq.innerText(), /`/);
+      assert.ok((await faq.locator("code").allTextContents()).includes("npm install --prefix ~/.local -g @openai/codex"));
       await checkpoint(page, "04f-workstation-phone.png");
     }
     if (route === "/tools/agent-transcript-markdown-scrubber") {

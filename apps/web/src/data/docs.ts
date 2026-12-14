@@ -5,7 +5,7 @@ import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, CLI_SETUP } from "./terminal-examples";
 import { MAC_GUIDES, REX_DOC, REMOTE_GUIDES, HOST_DOC } from "./host-docs";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYERS, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, INSTALL, PINNED_CLI_INSTALL, MAC_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYERS, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { REX_GUIDE } from "./doc-nav";
 import { SHARE_APP, WORK } from "./work";
@@ -198,9 +198,9 @@ export const DOC_PAGES: readonly DocPage[] = [
         codeBlocks: [
           { title: "Put the local bin directory on this shell’s PATH", lang: "bash", code: `mkdir -p ~/.local/bin
 ${LOCAL_BIN_PATH}` },
-          { title: "Claude Code", lang: "bash", code: "curl -fsSL https://claude.ai/install.sh | bash" },
+          { title: "Claude Code", lang: "bash", code: INSTALL.claude },
           { title: "OpenAI Codex CLI", lang: "bash", code: "npm install --prefix ~/.local -g @openai/codex" },
-          { title: "Antigravity CLI", lang: "bash", code: "curl -fsSL https://antigravity.google/cli/install.sh | bash" },
+          { title: "Antigravity CLI", lang: "bash", code: INSTALL.antigravity },
         ],
       },
       {
@@ -296,11 +296,11 @@ ${LOCAL_BIN_PATH}` },
         ],
         markdown: `[Download Vapor ${CLI_VERSION} for Apple silicon or Linux](${REPOS.vapor}/releases/tag/v${CLI_VERSION}) · [Vapor 0.7.0 release notes](${REPOS.vapor}/releases/tag/v0.7.0) · [Vapor 0.7.4 release notes](${REPOS.vapor}/releases/tag/v0.7.4)`,
         codeBlocks: [
-          { title: "Install on a fresh host", lang: "sh", code: `curl -fsSL https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh | VAPOR_VERSION=v${CLI_VERSION} sh\n${LOCAL_BIN_PATH}\nvapor --version\nvapor trail --version` },
+          { title: "Install on a fresh host", lang: "sh", code: `${PINNED_CLI_INSTALL} &&\n${LOCAL_BIN_PATH} &&\nvapor --version &&\nvapor trail --version` },
           CLI_SETUP.check,
           CLI_SETUP.managed,
           CLI_SETUP.foreground,
-          { title: "Check the host from the project directory", lang: "sh", code: `${LOCAL_BIN_PATH}
+          { title: "Check the host from the project directory", lang: "sh", code: `${LOCAL_BIN_PATH} &&
 ${CLI_SETUP.import.code} &&
   vapor doctor` },
           { title: "When the host and Rex are ready, open a setup conversation", lang: "sh", code: "vapor mission setup" },
