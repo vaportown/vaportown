@@ -312,6 +312,18 @@
     "llms-full.txt",
     "account/index.html"
   ],
+  "signin.email": [
+    "auth/index.html",
+    "auth/verify/index.html"
+  ],
+  "signin.passkey": [
+    "auth/index.html"
+  ],
+  "billing.controls": [
+    "account/index.html",
+    "auth/index.html",
+    "auth/verify/index.html"
+  ],
   "trail.commands": [
     "download.md",
     "docs/coding-agent-pricing-and-quotas.md",
@@ -548,6 +560,14 @@
   "music.cli": [
     "music/docs/index.html",
     "music/skill.md"
+  ],
+  "music.buses": [
+    "music/skill.md",
+    "llms.txt"
+  ],
+  "music.form": [
+    "music/skill.md",
+    "llms.txt"
   ],
   "tools.vlint.exit": [
     "vlint/docs/reference.md",
@@ -921,7 +941,9 @@
     "privacy.md",
     "privacy/index.html",
     "docs/mac-app/index.html",
-    "docs/mac-app.md"
+    "docs/mac-app.md",
+    "app.md",
+    "app/index.html"
   ],
   "ios.actions": [
     "docs/cloud-relay.md",
@@ -1624,24 +1646,8 @@
     "blog/agent-tracing-tools.md",
     "blog/agent-tracing-tools/index.html"
   ],
-  "signin.email": [
-    "auth/index.html",
-    "auth/verify/index.html"
-  ],
-  "signin.passkey": [
-    "auth/index.html"
-  ],
-  "billing.controls": [
-    "account/index.html",
-    "auth/index.html",
-    "auth/verify/index.html"
-  ],
-  "music.buses": [
-    "music/skill.md",
-    "llms.txt"
-  ],
-  "music.form": [
-    "music/skill.md",
-    "llms.txt"
+  "work.apps": [
+    "docs/plugins.md",
+    "docs/plugins/index.html"
   ]
 }

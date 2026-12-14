@@ -234,6 +234,17 @@ test("unpairing replaces the default service definition before checking the host
   ]);
 });
 
+test("the setup guides explain opening Vapor before using the menu bar", async () => {
+  const bundle = await loadBlogBundle();
+  for (const path of ["/docs/getting-started", "/docs/mac-mini-always-on-coding-agent-host"]) {
+    const html = renderLandingRouteHtml(path, bundle);
+    assert.ok(html);
+    const copy = text(parseFragment(html));
+    const open = copy.indexOf("Applications in Finder");
+    assert.ok(open >= 0 && open < copy.search(/⌘⇧V|leave Keep unlocked off/), path);
+  }
+});
+
 test("the download page offers every platform and command before JavaScript loads", async () => {
   const bundle = await loadBlogBundle();
   const html = renderLandingRouteHtml("/download", bundle);
@@ -242,6 +253,8 @@ test("the download page offers every platform and command before JavaScript load
   const page = parseFragment(html);
   const source = parseFragment(marked.parse(md.content, { async: false }));
   for (const view of [page, source]) {
+    const setup = text(view).indexOf(MAC_HOST_SETUP);
+    assert.ok(setup >= 0 && text(view).indexOf("Applications in Finder") > setup);
     for (const phrase of ["HTTP /v1/health", "skip to import", "unreachable", "vapor daemon start", "no native Windows installer", "iOS test build", "Vapor Pro", "Rex on macOS 15", "without a systemd user session", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", "vapor trail status"]) {
       assert.ok(text(view).includes(phrase), phrase);
     }

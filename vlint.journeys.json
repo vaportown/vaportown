@@ -1005,6 +1005,43 @@
         "packages/mockups/src/webgl/coastal-browser.ts"
       ]
     },
+    "recover-saved-design": {
+      "title": "Recover a saved app design and back up private items",
+      "start": "Run npm run build. The replay opens /spaces/ in the pinned Chromium with a temporary profile and synthetic files.",
+      "steps": [
+        {
+          "action": "Open the signed Friday picks link at 320 px.",
+          "expect": "The downloaded file matches the signed design byte for byte. A damaged link offers no download.",
+          "image": "app-file.png"
+        },
+        {
+          "action": "Choose Find saved items in an empty browser profile.",
+          "expect": "The page suggests trying the browser where you saved the items. The profile stays empty.",
+          "image": "empty.png"
+        },
+        {
+          "action": "Open a saved collection link at 1280 px and choose Find saved items.",
+          "expect": "The private backup skips other profiles. Only the verified design gets a separate download.",
+          "image": "private-backup.png"
+        }
+      ],
+      "run": [
+        "node",
+        "--import",
+        "tsx",
+        "tests/integration/spaces-browser.mjs"
+      ],
+      "sources": [
+        "apps/web/spaces/index.html",
+        "apps/web/src/spaces/recovery.ts",
+        "apps/web/src/spaces/recovery.css",
+        "apps/web/src/lib/portable-app.ts",
+        "apps/web/src/worker.ts",
+        "packages/contracts/src/portable-app.ts",
+        "tests/fixtures/portable-app-v1.json",
+        "tests/integration/spaces-browser.mjs"
+      ]
+    },
     "mix-a-dj-set": {
       "title": "Submit the next score to a live DJ set",
       "start": "Run npm run build, then serve the app on a loopback origin with npm --workspace @vaportown/web run preview. Set VAPOR_URL to that origin. The project's pinned Playwright Chromium with WebGL 2 is required; output is muted and the audio is measured at the master.",

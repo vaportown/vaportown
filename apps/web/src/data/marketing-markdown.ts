@@ -32,7 +32,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_APP_SETUP, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_OPEN_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -156,6 +156,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           MAC_HOST_SETUP,
           "```",
           "",
+          MAC_OPEN_NOTE,
+          "",
           "For the CLI alone, use an Apple silicon Mac or Linux on x86-64 or ARM64 with a systemd user session.",
           "",
           "```sh",
@@ -267,9 +269,9 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "In the menu bar panel, choose a session under **Needs you** to read a question, inspect a request for permission, or complete a sign-in. Press \`⌘O\` to open the session grid. In **Workspace**, choose **Session history** or **Archived** to find past work.",
           "",
           "- Press `⌘K` and type a few words from a prompt to find its session. If it has a Rex pane, press `⌘⇧R` to open it in Rex.",
-          `- Press \`⌘N\` to focus the draft. Open [Recent prompts](${base}/docs/mac-app#recent-prompts) to recover unsent text or edit a copy of the last prompt.`,
+          `- Press \`⌘N\` to focus the draft. Click the clock to open [Recent prompts](${base}/docs/mac-app#recent-prompts) and recover a draft or edit a copy of your last prompt.`,
           // claim[mac.attachments]
-          `- Connect to the service on this Mac and choose **+** to attach files, folders, or images. The prompt includes their local paths. [Choose the Mac that can read the files](${base}/docs/mac-app#choose-a-mac) before sending.`,
+          `- Connect to the service on this Mac and choose **+** beside the microphone to attach files, folders, or images. The prompt includes their local paths. [Choose the Mac that can read the files](${base}/docs/mac-app#choose-a-mac) before sending.`,
           `- Press \`⌘3\` to open [Forum](${base}/forum.md), the discussion view in your Field. Save the answer in a project thread so a later session can find it.`,
           "- Open **Harnesses** in Settings to see the usage windows each provider reports. On the local host, choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
           "",
@@ -295,7 +297,12 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "## " + MAC_SECTIONS.ios,
           "",
-          "If you have access to the iOS test build, sign in, approve the code at `vapor.town/device`, and connect to your host over Vapor Pro Cloud Relay. In **Sessions**, review **Needs you**. Choose **Forum** to answer a question or **Pool** to check quota. The agent runs on the host.",
+          "If you have access to the iOS test build, sign in, approve the code at `vapor.town/device`, and connect to your host over Vapor Pro Cloud Relay. The agent runs on the host.",
+          "",
+          "In **Sessions**, open a session under **Needs you** to read its latest update. If you have several hosts, select the one running the session. The clock opens **Session history**. Open **Forum** on that host to answer a project question. Choose **Pool** to check quota.",
+          "",
+          "- Tap **+** above the list or **New session** under **No sessions yet**. Choose an online Mac, enter a prompt, and check the project before sending.",
+          "- In the draft, tap **+** (Add attachment) to choose a photo or file. To see **Recent prompts** below **Model**, tap **Collapse** if the editor is expanded.",
           "",
           PAIRING_ACCESS,
           "",
@@ -308,8 +315,10 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           MAC_INSTALL_NOTE,
           "",
           "```sh",
-          MAC_APP_SETUP,
+          MAC_HOST_SETUP,
           "```",
+          "",
+          MAC_OPEN_NOTE,
           "",
         ].join("\n"),
     },
@@ -493,6 +502,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "```sh",
           MAC_HOST_SETUP,
           "```",
+          "",
+          MAC_OPEN_NOTE,
           "",
           "### 2. CLI on an Apple silicon Mac or Linux on x86-64 or ARM64",
           "",

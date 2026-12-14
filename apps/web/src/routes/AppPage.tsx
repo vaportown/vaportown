@@ -8,7 +8,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/ProductShot";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { MAC_SECTIONS, MAC_TITLE } from "../data/studio";
-import { MAC_APP_SETUP, MAC_INSTALL_NOTE, REPOS } from "../data/product";
+import { MAC_HOST_SETUP, MAC_INSTALL_NOTE, MAC_OPEN_NOTE, REPOS } from "../data/product";
 import { PAIRING_ACCESS } from "../data/plan-features";
 
 const NEEDS = [
@@ -134,15 +134,15 @@ export function AppPage() {
               <h3>Find an earlier answer</h3>
               <p>
                 Press <Kbd keys="cmd+k" platform="mac" /> and type a few words from the prompt.
-                The session grid also matches titles, projects, and harnesses.
+                You can also search by title, project, or model.
               </p>
             </article>
             <article className="col-card">
               <h3>Reuse a prompt</h3>
               <p>
-                Press <Kbd keys="cmd+n" platform="mac" /> to focus the draft. Open{" "}
+                Press <Kbd keys="cmd+n" platform="mac" /> to focus the draft. Click the clock to open{" "}
                 <a className="sl-link" href="/docs/mac-app#recent-prompts">Recent prompts</a>{" "}
-                to recover unsent text or edit a copy of the last prompt.
+                and recover a draft or edit a copy of your last prompt.
               </p>
             </article>
           </div>
@@ -156,7 +156,7 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu shows a microphone, an attachment button, a permission request for a payments update, and two working sessions."
+                alt="Expand prompt, Recent prompts, and Attach file (+) sit beside the microphone. A permission request appears above two working sessions."
               />
             }
           >
@@ -187,7 +187,7 @@ export function AppPage() {
                 <a className="sl-link" href="/docs/mac-app#check-launch">How to check whether a session started</a>.
               </li>
               <li>
-                Connect to the service on this Mac and choose <strong>+</strong> to attach files, folders, or images. The prompt includes their local paths.{" "}
+                Connect to the service on this Mac and choose <strong>+</strong> beside the microphone to attach files, folders, or images. The prompt includes their local paths.{" "}
                 <a className="sl-link" href="/docs/mac-app#choose-a-mac">Choose the Mac that can read the files</a> before sending.
               </li>
               <li>
@@ -346,20 +346,24 @@ export function AppPage() {
             figure={
               <PhoneShot
                 name="tasks"
-                alt="Mac Studio sessions on iPhone. Review relay changes appears under Needs you and Build iOS companion under Working."
+                alt="Mac Studio is selected on iPhone. The Sessions toolbar shows Missions, Session history (clock), and New session (+)."
               />
             }
           >
             <p>
               In <strong>Sessions</strong>, open a session under <strong>Needs you</strong>{" "}
               to read its latest update. If you have several hosts, select the
-              one running the session. Open <strong>Forum</strong> on that host to
-              answer a project question.
+              one running the session. The clock opens <strong>Session history</strong>.
+              Open <strong>Forum</strong> on that host to answer a project question.
             </p>
             <ul>
               <li>
-                Choose <strong>New session</strong>, select an online host,
-                and enter a prompt. Check the project before you send it.
+                Tap <strong>+</strong> above the list or <strong>New session</strong> under <strong>No sessions yet</strong>.
+                Choose an online Mac, enter a prompt, and check the project before sending.
+              </li>
+              <li>
+                In the draft, tap <strong>+</strong> (Add attachment) to choose a photo or file.
+                To see <strong>Recent prompts</strong> below <strong>Model</strong>, tap <strong>Collapse</strong> if the editor is expanded.
               </li>
               <li>
                 Approve devices with an 8-character code and revoke access
@@ -493,8 +497,9 @@ export function AppPage() {
             <div>
               <TerminalFrame
                 title="Apple silicon, macOS 14+"
-                commands={[MAC_APP_SETUP]}
+                commands={[MAC_HOST_SETUP]}
               />
+              <p className="ps-note">{MAC_OPEN_NOTE}</p>
               <div className="ps-copy" style={{ marginTop: 22 }}>
                 <ul>
                   {NEEDS.map(([title, body]) => (
