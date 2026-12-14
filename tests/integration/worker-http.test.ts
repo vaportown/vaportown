@@ -64,6 +64,7 @@ it("canonicalizes page names and serves the ocean page only for missing document
   const assets = new Map([
     ["/404/", "404 · Page not found"],
     ["/vocab/cursor/", "Cursor"],
+    ["/news/gpt-6-3-astra-launch/", "Astra"],
     ["/styles/QR.svg", "Exact asset"],
   ]);
   const env: WorkerEnv = {
@@ -84,6 +85,8 @@ it("canonicalizes page names and serves the ocean page only for missing document
     ["/MUSIC/v18.AbCd.EfGh", "/music/v18.AbCd.EfGh"],
     ["/Docs/Getting-Started", "/docs/getting-started"],
     ["/VoCaB/CuRsOr", "/vocab/cursor"],
+    ["/NeWs", "/news"],
+    ["/NeWs/GpT-6-3-AsTrA-LaUnCh", "/news/gpt-6-3-astra-launch"],
     ["/RoUtEr", "/router"],
   ]) {
     const redirect = await worker.fetch(new Request(origin + from), env);
@@ -94,7 +97,7 @@ it("canonicalizes page names and serves the ocean page only for missing document
   assert.equal(headRedirect.status, 308);
   assert.equal(await headRedirect.text(), "");
 
-  for (const path of ["/Missing-Page", "/docs/absent", "/404"]) {
+  for (const path of ["/Missing-Page", "/docs/absent", "/News/Absent-Slug", "/404"]) {
     const page = await worker.fetch(new Request(origin + path), env);
     assert.equal(page.status, 404);
     assert.equal(page.headers.get("x-robots-tag"), "noindex");

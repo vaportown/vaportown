@@ -1023,7 +1023,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The built index, full text, sitemap, and directory link to the vapor-spec guide. GET served the generated indexes and HEAD returned no body. The mirror retained canonical links and the preview changed the origin. With no asset binding the short index initially linked to GitHub. The corrected fallback links to vapor-spec.md. The full index returned 503 without assets.",
-    "fingerprint": "169c9b4f3010641f27c60687fba4e024b2758d68bd84fdbf04d1a825993e5270"
+    "fingerprint": "5f0f80ae8958a5c6f4173a190ca13729f0a1afe67309699058c05bda67a46d65"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1053,7 +1053,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "In the Browser terminal and the Mac setup block, only the latest successful write reported the target and language. Denied and superseded writes and the routing example without a target sent no copy event. The browser and proxy omitted clipboard text. Campaign tags stayed separate from page URLs. A score with parentheses became /music/score. The script error kept its asset location.",
-    "fingerprint": "8ed50c6ac5554808c61ebe00f6096ead3cc882e098d4bfe0803c2ebd02104efc"
+    "fingerprint": "c3af31e45f31ea5443285ec7a27fb94f7632cd50f89e0f413951a5780234e0aa"
   },
   "site.weather": {
     "assessment": "supported",

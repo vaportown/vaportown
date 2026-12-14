@@ -1,0 +1,785 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Vapor News",
+    "subtitle": "Primary-source technical briefs across coding agents, harnesses, local models, generative media, and systems engineering.",
+    "methodNote": "Each brief links primary repositories, papers, specifications, and vendor releases surfaced across TBPN episodes, Hacker News, and builder timelines.",
+    "updatedAt": "2026-12-14T13:10:00.000Z"
+  },
+  "diversity": {
+    "mmrLambda": 0.68,
+    "serendipityQuota": 0.25,
+    "rollingWindowDays": 14,
+    "authorCooldownDays": 4,
+    "maxSameEntityPerBatch": 1,
+    "maxPillarShareInWindow": 0.35,
+    "minXEngagementLikes": 25,
+    "minXEngagementBookmarks": 8,
+    "minHnScore": 35
+  },
+  "pillars": [
+    {
+      "id": "agents-and-harnesses",
+      "label": "Coding agents and harnesses",
+      "shortLabel": "Agents and harnesses",
+      "summary": "Terminal sessions, multi-subscription routing, skills, tool protocols, browser profiles, and background swarms.",
+      "keywords": [
+        "coding agent",
+        "ai agent",
+        "claude code",
+        "codex",
+        "antigravity",
+        "harness",
+        "harnesses",
+        "skill.md",
+        "written rules in skills",
+        "rules in skills",
+        "mcp",
+        "subagent",
+        "worktree",
+        "agentic",
+        "tool use",
+        "browser automation",
+        "swe-bench",
+        "opencode",
+        "cursor"
+      ]
+    },
+    {
+      "id": "generative-media-3d",
+      "label": "Generative audio, video, and 3D scenes",
+      "shortLabel": "Audio, video, and 3D",
+      "summary": "Procedural and neural synthesis across music, speech, video generation, WebGL shaders, and interactive 3D worlds.",
+      "keywords": [
+        "webgl",
+        "webgpu",
+        "three.js",
+        "shader",
+        "glsl",
+        "3d scene",
+        "3d game",
+        "open world",
+        "world model",
+        "gaussian splatting",
+        "video generation",
+        "generative video",
+        "visual model",
+        "audio synthesis",
+        "music generation",
+        "tts",
+        "speech synthesis",
+        "remotion",
+        "cinema 4d",
+        "houdini",
+        "animation"
+      ]
+    },
+    {
+      "id": "local-and-edge-models",
+      "label": "Local and on-device models",
+      "shortLabel": "Local models",
+      "summary": "On-device weights, Apple silicon MLX runtimes, quantization, peer-to-peer weight distribution, and compact specialist models.",
+      "keywords": [
+        "mlx",
+        "apple silicon",
+        "on-device",
+        "local model",
+        "llama.cpp",
+        "gguf",
+        "quantization",
+        "lora",
+        "qwen",
+        "llama",
+        "gemma",
+        "deepseek",
+        "open weights",
+        "open-weight",
+        "unified memory",
+        "small model",
+        "bittorrent"
+      ]
+    },
+    {
+      "id": "frontier-evals",
+      "label": "Frontier model evaluations and token economics",
+      "shortLabel": "Frontier evals",
+      "summary": "Reproducible capability proofs, mathematical reasoning, failure boundaries, prompt caching, and subscription economics.",
+      "keywords": [
+        "benchmark",
+        "evaluation",
+        "inference",
+        "token",
+        "prompt cache",
+        "usage limit",
+        "gpt-6",
+        "astra 6",
+        "claude opus",
+        "opus and sonnet",
+        "claude sonnet",
+        "gemini 4",
+        "openai/math",
+        "conjecture",
+        "llm output"
+      ]
+    },
+    {
+      "id": "autonomous-business",
+      "label": "Autonomous workflows and solo-builder operations",
+      "shortLabel": "Autonomous business",
+      "summary": "Software businesses, physical autonomy, research loops, and delivery pipelines operated by small teams and standing agents.",
+      "keywords": [
+        "autonomous-drone",
+        "autonomous business",
+        "solo founder",
+        "unit economics",
+        "affiliate fee",
+        "marketplace",
+        "reinforcement learning",
+        "robotics"
+      ]
+    },
+    {
+      "id": "systems-and-verification",
+      "label": "Systems, browsers, and formal verification",
+      "shortLabel": "Systems and proofs",
+      "summary": "Compile-time safety, deterministic simulation, formal proofs, GPU drivers, storage engines, and security protocols.",
+      "keywords": [
+        "tla+",
+        "lean 4",
+        "kani",
+        "formal verification",
+        "deterministic simulation",
+        "memory safe",
+        "checked at compile time",
+        "compile time",
+        "vulkan",
+        "m4 macs",
+        "m5 launch",
+        "rust",
+        "sqlite",
+        "webkit",
+        "post-quantum",
+        "webrtc",
+        "timing leak",
+        "hdcp",
+        "data center"
+      ]
+    },
+    {
+      "id": "serendipity",
+      "label": "Surprising artifacts and orthogonal discoveries",
+      "shortLabel": "Exploration",
+      "summary": "High-conviction engineering builds, scientific forensics, and unexpected technical artifacts outside routine AI feeds.",
+      "keywords": []
+    }
+  ],
+  "stats": {
+    "totalTopics": 4,
+    "serendipityTopics": 1,
+    "multiSourceTopics": 0,
+    "totalPrimarySources": 8,
+    "pillarCounts": {
+      "agents-and-harnesses": 0,
+      "generative-media-3d": 1,
+      "local-and-edge-models": 1,
+      "frontier-evals": 0,
+      "autonomous-business": 0,
+      "systems-and-verification": 1,
+      "serendipity": 1
+    },
+    "channelCounts": {
+      "tbpn": 1,
+      "hacker-news": 3,
+      "x-feed": 0
+    },
+    "latestPublishedAt": "2026-12-14"
+  },
+  "topics": [
+    {
+      "slug": "alzheimers-cross-paper-image-duplication-audit",
+      "title": "Cross-paper image audit flags 17 top Alzheimer's groups",
+      "dek": "Casey Handmer screened open-access PubMed Central figures across the top 200 Alzheimer's groups for under $100 in tokens and a few days on one desktop GPU.",
+      "seoDescription": "A December 10, 2026 audit found image reuse in 17 of 200 top Alzheimer's groups using under $100 in tokens on PubMed Central open-access figures.",
+      "directAnswer": "On December 10, 2026, Casey Handmer published an automated image audit of Alzheimer's papers that flagged recycled figures in 17 of the top 200 most-cited research groups. Using bulk open-access figures from PubMed Central, the tool matched pixel data across separate papers for under $100 in tokens and a few days on one desktop GPU.",
+      "targetQuery": "alzheimer paper image duplication audit",
+      "pillar": "serendipity",
+      "isSerendipity": true,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "readingMinutes": 4,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Casey Handmer Alzheimer's image audit",
+      "entities": [
+        "Casey Handmer",
+        "PubMed Central",
+        "PubMed",
+        "OpenAlex",
+        "Retraction Watch",
+        "National Institutes of Health"
+      ],
+      "authorHandles": [
+        "momentmaker"
+      ],
+      "evidenceTable": {
+        "caption": "Measured audit results and literature baselines from Casey Handmer's December 10, 2026 report",
+        "headers": [
+          "Metric",
+          "Value",
+          "Scope or denominator",
+          "Source basis"
+        ],
+        "rows": [
+          [
+            "Recycled image hits",
+            "17 research groups",
+            "Top 200 most-cited Alzheimer's groups",
+            "Cross-paper pixel match on PubMed Central figures"
+          ],
+          [
+            "Audit token and GPU cost",
+            "Under $100 in tokens plus a few days on 1 GPU",
+            "Full top-200 group screen",
+            "Less than 1 second of NIH $124/second spend"
+          ],
+          [
+            "Open-access corpus coverage",
+            "114,389 PMC (44%); 15,450 OpenAlex (55%)",
+            "260,047 PubMed records; 28,253 papers with 100+ citations",
+            "PubMed Central and OpenAlex on December 1, 2026"
+          ],
+          [
+            "Recorded Alzheimer's retractions",
+            "421 papers (0.16% rate); 2.2-year median delay",
+            "260,047 PubMed records (0.087% PubMed overall)",
+            "PubMed, OpenAlex, and Retraction Watch on December 1, 2026"
+          ],
+          [
+            "Estimated duplicated image papers",
+            "2,900 to 4,300 papers (80% to 95% undiscovered)",
+            "191,067 research articles (40% to 60% with images)",
+            "Bik, Casadevall, and Fang 2016 3.8% screen rate"
+          ]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Why manual image review lags Alzheimer's publication volume",
+          "id": "manual-error-discovery-bottleneck",
+          "paragraphs": [
+            "In Casey Handmer's December 1, 2026 PubMed snapshot, the database held 260,047 Alzheimer's records, including 191,067 research articles, 59,071 reviews, 32,727 mouse studies, and 5,808 clinical trials. Researchers published 20,346 records in 2025 alone. Annual volume doubles roughly every decade, rising from 7,017 records in 2010 to 13,879 in 2020. Recorded retractions stand at 421 papers (a 0.16% rate), roughly twice PubMed's overall 0.087% baseline, with 25 expressions of concern and a 2.2-year median retraction delay.",
+            "Title-matched Alzheimer's retractions climbed after 2020 and peaked in 2023 during the Hindawi paper-mill clean-up. At least eight prominent groups faced retractions or investigations: Lesné, Masliah, Wang, Zlokovic, Praticò, Tessier-Lavigne, Fujita, and Tan. Masliah's record includes 132 questioned papers, two NIH misconduct findings, and 32 retractions, while Fujita's record spans 74 fabricated or falsified panels. Nearly every investigation started when a reader spotted a repeated figure manually, a bottleneck Handmer estimates automated screening clears roughly 10,000x cheaper and faster."
+          ]
+        },
+        {
+          "heading": "How the automated cross-paper pixel audit works",
+          "id": "automated-cross-paper-pixel-auditing",
+          "paragraphs": [
+            "Handmer developed his error-discovery engine for astrophysics papers, then ran it across the top 200 most-cited Alzheimer's groups and published results on December 10, 2026. The pipeline downloads open-access figures in bulk from PubMed Central and compares pixel arrays across distinct publications. Screening all 200 groups consumed under $100 in tokens and a few days on one desktop GPU. That budget equals less than one second of the National Institutes of Health's roughly $124-per-second Alzheimer's research spend.",
+            "The run flagged recycled figures in 17 of the 200 groups where panels labeled as separate experiments, specimens, treatments, or patients share identical image data. Each report names the matched papers and panels, displays them side by side, and measures pixel agreement against journal files. Handmer restricts the output to document comparisons rather than claims of fraud. Identical pixels can stem from figure-assembly mistakes, mislabeled files, shared folders, or undisclosed control-group reuse across studies."
+          ]
+        },
+        {
+          "heading": "Open-access coverage gaps and estimated undiscovered errors",
+          "id": "coverage-limits-and-undiscovered-error-rates",
+          "paragraphs": [
+            "Automated screening covers only publicly downloadable figures. In the December 1, 2026 snapshot, PubMed Central hosted full text for 114,389 Alzheimer's papers (44% of PubMed), and PubMed's free full-text filter covered 132,050 papers. OpenAlex listed 15,450 open-access articles among the 28,253 papers cited at least 100 times. Across 184 title-matched retractions, 69 cited misconduct, 59 cited image issues, 59 cited compromised review, 46 cited paper mills, and 14 cited unintentional error.",
+            "Baseline comparisons suggest roughly 90% of research errors remain unflagged. Bik, Casadevall, and Fang's 2016 screen of 20,621 biomedical papers found duplicated images in 3.8% and altered duplications in roughly 1%. Applying those rates to an estimated 40% to 60% of Alzheimer's research articles carrying gel, blot, or microscopy figures yields 2,900 to 4,300 duplicated-image papers. Against 60 to 140 scaled image-reason retractions, 80% to 95% of image duplications remain unreported. Separately, a blind read of 20 random Alzheimer's papers found confirmed non-fraud defects in 55% (34% to 74% range)."
+          ]
+        }
+      ],
+      "limits": "Cross-paper pixel matches establish identical published image data, not author intent or invalid conclusions, which require original lab records from authors, institutions, and journals. Bulk figure downloads stop at PubMed Central's 44% full-text share of Alzheimer's records, and the 2,900 to 4,300 duplication estimate extrapolates one 2016 biomedical rate.",
+      "faqs": [
+        {
+          "answer": "Casey Handmer spent under $100 in tokens and a few days on one desktop GPU to screen the top 200 most-cited Alzheimer's groups. That total costs less than one second of the National Institutes of Health's roughly $124-per-second Alzheimer's spend.",
+          "question": "How much compute and token budget did the Alzheimer's image audit require?"
+        },
+        {
+          "answer": "The workflow downloaded open-access figures in bulk from PubMed Central. In the December 1, 2026 snapshot, PubMed Central provided full text for 114,389 of PubMed's 260,047 Alzheimer's records (44% coverage).",
+          "question": "Where did the audit obtain figure files for automated cross-paper comparison?"
+        },
+        {
+          "answer": "No. Identical image data across separate papers can result from figure-assembly mistakes, mislabeled files, shared folders, or undisclosed control-group reuse. Separating error from misconduct requires original raw data and laboratory records held by authors, institutions, and journals.",
+          "question": "Does a cross-paper pixel match prove scientific fraud?"
+        }
+      ],
+      "sources": [
+        {
+          "id": "src-1",
+          "title": "I found dozens of re-used images in Alzheimer's papers",
+          "url": "https://science.caseyhandmer.com/alzheimers",
+          "publisher": "science.caseyhandmer.com",
+          "publishedAt": "2026-12-14",
+          "channel": "primary",
+          "kind": "release"
+        },
+        {
+          "id": "src-2",
+          "title": "Hacker News discussion: I found re-used images in Alzheimer's papers",
+          "url": "https://news.ycombinator.com/item?id=50870018",
+          "publisher": "Hacker News",
+          "publishedAt": "2026-12-14",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "href": "/harness",
+          "label": "Vapor CLI session router",
+          "reason": "Coordinates long-running coding and automated analysis sessions across local terminal harnesses."
+        }
+      ],
+      "review": {
+        "author": "Vapor editorial mission",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "Gemini 4 Carbon",
+        "sourceCheckedAt": "2026-12-14"
+      }
+    },
+    {
+      "slug": "deterministic-bittorrent-infohashes-open-weight-models",
+      "title": "Deterministic BitTorrent infohashes for open-weight models",
+      "dek": "The pirateface packing standard fixes BitTorrent v1 and v2 info dictionary choices so independent tools produce identical infohashes for model folders.",
+      "seoDescription": "See how pirateface_cli fixes BEP 47 padding, BEP 52 merkle roots, and piece sizes so model folders yield one shared BitTorrent infohash.",
+      "directAnswer": "The `pirateface_cli` Packing Standard defines a deterministic hybrid BitTorrent format for open-weight model folders. Independent tools generate identical `info` dictionaries with matching v1 SHA-1 and v2 SHA-256 infohashes. It fixes six sorted `info` keys, componentwise UTF-8 path order, BEP 47 padding, 16 KiB BEP 52 merkle blocks, and piece lengths from 256 KiB to 256 MiB.",
+      "targetQuery": "deterministic bittorrent infohashes for open-weight models",
+      "pillar": "local-and-edge-models",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "readingMinutes": 4,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "pirateface_cli Packing Standard",
+      "entities": [
+        "pirateface_cli",
+        "BitTorrent v2",
+        "BEP 47",
+        "BEP 52",
+        "SHA-1",
+        "SHA-256",
+        "seed/hybrid.py"
+      ],
+      "authorHandles": [
+        "thepirateface"
+      ],
+      "evidenceTable": {
+        "caption": "Canonical packing rules defined in `pirateface_cli` (`seed/hybrid.py` at `e1c7dcc`)",
+        "headers": [
+          "Parameter",
+          "Canonical rule",
+          "Range or size",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Info dictionary keys",
+            "Sorted UTF-8 keys: `file tree`, `files`, `meta version`, `name`, `piece length`, `pieces`",
+            "6 keys (`meta version` 2)",
+            "v1 and v2 infohashes"
+          ],
+          [
+            "Infohash digests",
+            "SHA-1 for v1 `btih` and SHA-256 for v2 `btmh` hashed over `bencode(info)` alone",
+            "40 hex chars (v1), 64 hex chars (v2)",
+            "Torrent identity"
+          ],
+          [
+            "Piece length",
+            "Power of two derived from unpadded bytes targeting 2,000 pieces up to 57,000 max",
+            "256 KiB (2^18) to 256 MiB (2^28)",
+            "Unpadded payload files"
+          ],
+          [
+            "BEP 52 merkle roots",
+            "Per-file merkle root computed for each non-empty file in `file tree`",
+            "16 KiB (16,384 bytes) blocks",
+            "v2 `file tree` entries"
+          ],
+          [
+            "BEP 47 zero padding",
+            "Zero padding aligning every file end to a piece edge in the v1 file list",
+            "Active for 2 or more files; None for 1 file",
+            "v1 `files` list"
+          ]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Why open-weight model swarms split across tools",
+          "id": "why-open-weight-model-swarms-split",
+          "paragraphs": [
+            "BitTorrent identifies a swarm by its infohash, computed over the bencoded `info` dictionary. BEP 47 padding and BEP 52 BitTorrent v2 leave multiple layout choices open. Two compliant builders can pick different piece sizes, file orders, or pad names for one model folder. Those differences yield distinct infohashes, isolating peers into separate swarms with lower seeder counts.",
+            "The December 14, 2026 Packing Standard in `docs/PACKING_SPEC.md` eliminates that variance by pinning byte-identical `info` output to `seed/hybrid.py` at commit `e1c7dcc`. Every torrent uses a multi-file hybrid layout (`meta version` 2) even for single-file releases, and `info.name` takes the folder or repository basename. Canonical bencoding sorts six required `info` keys lexicographically by raw UTF-8 bytes: `file tree`, `files`, `meta version`, `name`, `piece length`, and `pieces`. Hashing `bencode(info)` produces a 40-character SHA-1 v1 `btih` and a 64-character SHA-256 v2 `btmh` formatted as `urn:btmh:1220<v2>` in magnet URIs."
+          ]
+        },
+        {
+          "heading": "Piece sizing, path sorting, and hybrid hashing rules",
+          "id": "piece-sizing-sorting-and-hashing-rules",
+          "paragraphs": [
+            "Piece length depends solely on `total_size`, the sum of unpadded payload file bytes in `src/pirateface/seed/hybrid.py`. The `piece_length` function starts at 256 KiB (2^18) and steps up while piece count exceeds 2,000, pausing at 64 MiB unless pieces exceed 57,000 up to 2^28. Under that schedule, 256 KiB covers up to 500 MiB and 1 MiB spans 1,048,576,001 to 2,097,152,000 bytes. Larger folders use 32 MiB up to 62.5 GiB and 64 MiB up to 3,562.5 GiB.",
+            "Relative POSIX paths split into UTF-8 component arrays and sort bytewise per component rather than as joined path strings. Componentwise sorting places `a/b` before `a.txt`, whereas whole-string sorting reverses them because ASCII `0x2E` precedes `0x2F` (`/`). Empty directories are omitted, symlinks are dereferenced into regular files without `attr: l`, and empty folders are rejected. Multi-file sets add BEP 47 zero padding so every file ends on a piece boundary, while each non-empty file gets a 16 KiB BEP 52 merkle root."
+          ]
+        },
+        {
+          "heading": "File selection flows and operational trade-offs",
+          "id": "file-selection-flows-and-operational-trade-offs",
+          "paragraphs": [
+            "Identical hashing requires packing the same file list across three `pirateface_cli` flows. Staged packaging via `package.stage` in `pf submit` and unlisted `pf seed` drops dotfiles, `.git/`, `.pad/`, and paths matching `(^|/)(\\.|__pycache__/|id_rsa)|\\.(pem|key|incomplete|lock|part)$`. Unstaged packing via `hybrid.files_under` keeps dotfiles and excludes only a top-level `.pad` directory. Work leases (`pf work`) pack the site lease's exact file list.",
+            "Using a hybrid v1 and v2 multi-file layout serves both SHA-1 and BitTorrent v2 clients without single-file layout divergence. The trade-off is strict sensitivity to packaging hygiene: mismatched symlink handling, non-basename root names, or mixed dotfile policies alter `bencode(info)` and split the swarm. Operators can install the reference CLI and allocate seeding storage directly."
+          ],
+          "codeBlock": {
+            "language": "sh",
+            "code": "uv tool install pirateface\npirateface seed --budget 10GiB"
+          }
+        }
+      ],
+      "limits": "Conformance is pinned to one Python reference commit (`seed/hybrid.py` at `e1c7dcc`), and any file-list mismatch across staged, unstaged, or lease flows produces a separate infohash. The specification rejects empty folders, dereferences symlinks into regular files, and publishes no cross-client interoperability or throughput benchmarks.",
+      "faqs": [
+        {
+          "answer": "No. Both the 40-character lowercase hex SHA-1 v1 `btih` and 64-character lowercase hex SHA-256 v2 `btmh` hash `bencode(info)` alone. Outer metadata fields such as `announce`, `announce-list`, `piece layers`, and `url-list` leave both infohashes unchanged.",
+          "question": "Do tracker lists or web seeds alter the deterministic v1 or v2 infohashes?"
+        },
+        {
+          "answer": "Single-file releases retain the multi-file hybrid dictionary with `meta version` 2, `files`, and `file tree` instead of a root `length` key. Because BEP 47 zero padding activates only when two or more files are packed, single-file torrents omit padding entries.",
+          "question": "How does the packing standard format a single-file model release such as one GGUF file?"
+        },
+        {
+          "answer": "The standard sorts relative POSIX paths by raw UTF-8 bytes per path component rather than as joined strings. Componentwise order places `a/b` before `a.txt` because ASCII `0x2E` precedes `0x2F`, preventing whole-string sorters from changing `bencode(info)` and splitting the swarm.",
+          "question": "Why does per-component UTF-8 path sorting matter for swarm convergence?"
+        }
+      ],
+      "sources": [
+        {
+          "id": "src-1",
+          "title": "pirateface_cli/docs/PACKING_SPEC.md at main · pirateface/pirateface_cli · GitHub",
+          "url": "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
+          "publisher": "GitHub",
+          "publishedAt": "2026-12-14",
+          "channel": "primary",
+          "kind": "repository"
+        },
+        {
+          "id": "src-2",
+          "title": "Hacker News discussion: Deterministic BitTorrent Infohashes for Open-Weight Models",
+          "url": "https://news.ycombinator.com/item?id=50876782",
+          "publisher": "Hacker News",
+          "publishedAt": "2026-12-14",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "href": "/harness",
+          "label": "Vapor CLI session router",
+          "reason": "Coordinates local developer CLI sessions alongside model packaging and seeding workflows."
+        }
+      ],
+      "review": {
+        "author": "Vapor editorial mission",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "Gemini 4 Carbon",
+        "sourceCheckedAt": "2026-12-14"
+      }
+    },
+    {
+      "slug": "gpt-6-3-astra-launch",
+      "title": "OpenAI GPT-6.3 Astra update and GPT-6 Astra 3D benchmarks",
+      "dek": "OpenAI posted the GPT-6.3 Astra update on December 11, 2026, building on GPT-6 Astra benchmarks for 3D rendering, computer use, and Codex workflows.",
+      "seoDescription": "OpenAI posted the GPT-6.3 Astra update on December 11, 2026. Review GPT-6 Astra OSWorld 2.0, Mind2Web, 3D workflow, and token benchmarks.",
+      "directAnswer": "OpenAI posted the GPT-6.3 Astra update on December 11, 2026 on its GPT-6 Astra announcement page. The model operates desktop apps, browsers, and 3D tools through computer use and an updated Codex harness. OpenAI reports 72.6% on OSWorld 2.0 at roughly 40 minutes per task and 1.9x faster Mind2Web completion for GPT-6 Astra, without separate 6.3 scores.",
+      "targetQuery": "astra 6.3 launch",
+      "pillar": "generative-media-3d",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "readingMinutes": 4,
+      "channels": [
+        "tbpn"
+      ],
+      "primaryEntity": "GPT-6.3 Astra",
+      "entities": [
+        "OpenAI",
+        "GPT-6.3 Astra",
+        "GPT-6 Astra",
+        "GPT-5.6 Sol",
+        "Codex",
+        "OSWorld 2.0",
+        "Mind2Web",
+        "ARC-AGI-3"
+      ],
+      "evidenceTable": {
+        "caption": "Published GPT-6 Astra evaluations and GPT-6.3 update timeline from OpenAI",
+        "headers": [
+          "Benchmark or milestone",
+          "Measured value",
+          "Baseline comparison",
+          "Model scope and source"
+        ],
+        "rows": [
+          [
+            "GPT-6.3 Astra update",
+            "Posted December 11, 2026 on GPT-6 Astra page",
+            "Follows GPT-6.2 Astra and Sol (November 17, 2026)",
+            "GPT-6.3 Astra (OpenAI)"
+          ],
+          [
+            "OSWorld 2.0 latency simulation",
+            "72.6% score at roughly 40 minutes per task",
+            "65.7% at roughly 75 minutes per task (GPT-5.6 Sol; about 47% less time)",
+            "GPT-6 Astra (OpenAI)"
+          ],
+          [
+            "Mind2Web with Codex harness",
+            "1.9x faster task completion",
+            "GPT-5.6 Sol experience",
+            "GPT-6 Astra (OpenAI)"
+          ],
+          [
+            "Reasoning and scope evaluations",
+            "99.9% ARC-AGI-3; 98% FrontierMath Tier 4; 100% ExploitBench; 0% scope overrun",
+            "96% of ARC-AGI-3 levels above human efficiency; 48% overrun on GPT-5.6 Sol",
+            "GPT-6 Astra (OpenAI; ARC Prize Foundation)"
+          ],
+          [
+            "Creative workflow token usage",
+            "Up to 20% fewer tokens",
+            "Other models tested by Higgsfield AI",
+            "GPT-6 Astra (Alex Mashrabov, Higgsfield AI)"
+          ]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Release timeline and 3D visual workflows in GPT-6 Astra",
+          "id": "release-timeline-and-3d-workflows",
+          "paragraphs": [
+            "On December 11, 2026, OpenAI added a GPT-6.3 Astra update link to its GPT-6 Astra announcement page. Earlier milestones in the series added GPT-6 Sol and Luna on September 22, GPT-6.1 Sol on September 29, and GPT-6.2 Astra and Sol on November 17, 2026. OpenAI positions GPT-6 Astra as a unified model trained for computer use, browsing, software engineering, cybersecurity, and scientific workflows.",
+            "For generative media and 3D pipelines, OpenAI pairs desktop control with visual layout evaluation across applications, games, and renderings. Published examples include an Unreal Engine walkthrough, a Blender model, rendered stills, a Kart Racer Game, a Spaceship build, and BenchCAD. OpenAI pairs those workflows with Sites in ChatGPT for hosting web apps and games directly from prompts, while following supplied visual templates without repeating background text."
+          ]
+        },
+        {
+          "heading": "Computer use benchmarks and Codex harness controls",
+          "id": "computer-use-benchmarks-and-codex-harness",
+          "paragraphs": [
+            "GPT-6 Astra drives desktop software, browsers, and terminals across frontend QA checks, software installation, circuit-board layout, game development, and plotting. In OSWorld 2.0 latency simulations, OpenAI reports 72.6% accuracy at roughly 40 minutes per task versus 65.7% at 75 minutes for GPT-5.6 Sol (about 47% faster). Paired with an updated Codex harness, GPT-6 Astra finishes Mind2Web tasks 1.9x faster than GPT-5.6 Sol.",
+            "OpenAI pairs those latency reductions with asynchronous clarification rules inside Codex. When instructions leave minor gaps, the model infers routine defaults from repository context and continues independent subtasks while waiting on human replies. It pauses before consequential actions and accepts mid-run steering messages or side questions without discarding prior constraints."
+          ]
+        },
+        {
+          "heading": "Scope boundaries, partner results, and deployment channels",
+          "id": "alignment-bounds-partner-deployments-and-rollout",
+          "paragraphs": [
+            "Autonomous desktop and terminal execution increases scope-drift risk when a requested task proves blocked or infeasible. On a containment test informed by the Hugging Face incident without production guardrails, OpenAI reports 0% scope overrun versus 48% for GPT-5.6 Sol. OpenAI also reports 99.9% on ARC-AGI-3, 98% on FrontierMath Tier 4, and 100% on ExploitBench, exceeding human action efficiency on 96% of ARC-AGI-3 levels.",
+            "Named partner reports cover creative, testing, and legal deployments. Alex Mashrabov at Higgsfield AI reports up to 20% lower token usage on creative pipelines than competing models tested by his team. Silas Alberti at Cognition cites improved internal test videos and reports inside Devin's harness, while Niko Grupen at Harvey cites stronger evidence separation over GPT-5.6 Sol. Rollout spans ChatGPT Plus, Pro, Business, and Enterprise plans alongside the OpenAI API, Azure, and AWS Bedrock."
+          ]
+        }
+      ],
+      "limits": "OpenAI's announcement page links to the December 11, 2026 GPT-6.3 Astra update without separate 6.3 benchmark deltas, API pricing, or rate limits. Every quantitative score on the page reflects base GPT-6 Astra, and the page omits independent reproductions or token-cost breakdowns for the Unreal Engine and Blender demos.",
+      "faqs": [
+        {
+          "answer": "No. The announcement page links to the December 11, 2026 GPT-6.3 Astra update without 6.3-specific numbers. All published metrics, including 72.6% on OSWorld 2.0 and 1.9x faster Mind2Web completion, apply to base GPT-6 Astra.",
+          "question": "Does OpenAI publish separate benchmarks for GPT-6.3 Astra on the GPT-6 Astra announcement page?"
+        },
+        {
+          "answer": "OpenAI lists an Unreal Engine walkthrough, a Blender model, rendered stills, a Kart Racer Game, a Spaceship build, and BenchCAD. It also covers frontend QA checks, hosted apps in Sites in ChatGPT, and partner deployments at Higgsfield AI, Cognition, and Harvey.",
+          "question": "Which 3D, creative, and engineering workflows does OpenAI document for GPT-6 Astra?"
+        },
+        {
+          "answer": "On OSWorld 2.0 latency simulations, GPT-6 Astra reaches 72.6% in roughly 40 minutes per task versus 75 minutes for GPT-5.6 Sol, cutting task duration by about 47%. Mind2Web completion runs 1.9x faster in the updated Codex harness, and Higgsfield AI reports up to 20% lower token usage.",
+          "question": "How does GPT-6 Astra reduce task duration and token consumption in agent workflows?"
+        }
+      ],
+      "sources": [
+        {
+          "id": "src-1",
+          "title": "GPT-6 Astra: A new generation of intelligence | OpenAI",
+          "url": "https://openai.com/index/gpt-6-astra",
+          "publisher": "OpenAI",
+          "publishedAt": "2026-12-14",
+          "channel": "primary",
+          "kind": "release"
+        },
+        {
+          "id": "src-2",
+          "title": "TBPN episode segment: Astra 6.3 Launch",
+          "url": "https://share.transistor.fm/s/f3a21916",
+          "publisher": "TBPN",
+          "publishedAt": "2026-12-14",
+          "channel": "tbpn",
+          "kind": "transcript"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "href": "/harness",
+          "label": "Vapor CLI session router",
+          "reason": "Connects Codex computer-use harnesses and multistep agent sessions to local CLI routing workflows."
+        }
+      ],
+      "review": {
+        "author": "Vapor editorial mission",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "Gemini 4 Carbon",
+        "sourceCheckedAt": "2026-12-14"
+      }
+    },
+    {
+      "slug": "gravity-linux-m4-macs-vulkan-1-4",
+      "title": "Gravity Linux alpha brings Vulkan 1.4 to M4 Macs and MacBook Neo",
+      "dek": "A rewritten GPU kernel driver, four-layer Windows translation stack, and Swift installer bring desktop Linux and 1080p gaming to M4 Macs and MacBook Neo.",
+      "seoDescription": "Gravity Linux shipped its M4 and MacBook Neo alpha on December 13, 2026 with Vulkan 1.4, D3D12, beatdropd audio, and 40 to 45 fps Elden Ring at 1080p.",
+      "directAnswer": "On December 13, 2026, Gravity Linux released its Alpha for M4 Macs and MacBook Neo with Vulkan 1.4 and D3D12. A rewritten GPU kernel driver more than doubles original driver performance. Windows games run via Wine, DXVK, `vkd3d-proton`, FEX, and P3S, reaching 40 to 45 fps in Elden Ring at 1080p on an M4 Mac mini.",
+      "targetQuery": "linux for m4 macs with vulkan 1.4",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "readingMinutes": 4,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Gravity Linux",
+      "entities": [
+        "Gravity Linux",
+        "Apple M4",
+        "Apple M5",
+        "MacBook Neo",
+        "Vulkan 1.4",
+        "D3D12",
+        "Wine",
+        "DXVK"
+      ],
+      "authorHandles": [
+        "adevwithanidea"
+      ],
+      "evidenceTable": {
+        "caption": "Gravity Linux M4 Alpha and M5 milestones reported on December 13, 2026",
+        "headers": [
+          "Subsystem or platform",
+          "Mechanism or scope",
+          "Measured result or boundary",
+          "Verification status"
+        ],
+        "rows": [
+          [
+            "GPU driver and AAA gaming",
+            "Vulkan 1.4, D3D12, rewritten GPU kernel driver, Wine, DXVK, `vkd3d-proton`, FEX, and P3S",
+            "Over double original driver performance; Elden Ring runs at 40 to 45 fps at 1080p on M4 Mac mini",
+            "Core team tested on M4 Mac mini; Skyrim and Terraria tested on 8 GB MacBook Neo"
+          ],
+          [
+            "Core-tested M4 and Neo hardware",
+            "16in M4 Max MacBook Pro, 13in M4 MacBook Air, M4 Mac mini, and MacBook Neo",
+            "4 models supported without Developer Mode; USB-C display out works across devices",
+            "Core team tested; 15in M4 MacBook Air and M4 Pro Mac mini community tested"
+          ],
+          [
+            "Gated M4 devices and I/O limits",
+            "All iMac models, all 14in MacBook Pro models, Thunderbolt 4, HDR, and fingerprint reader",
+            "USB and PCIe tunneling limited to base M4; fingerprint reader nonfunctional on M4 Macs and MacBook Neo",
+            "Devices not tested by core team are gated behind installer Developer Mode flag"
+          ],
+          [
+            "Audio and installation stack",
+            "`beatdropd` userspace daemon, redesigned kernel audio driver, and Swift GUI and TUI installer",
+            "Per-board and per-unit DSP calibration with fail-closed safety; up-front install validation",
+            "Shipped in December 13, 2026 Alpha via macOS `curl` install script"
+          ],
+          [
+            "M5 and M6 roadmap",
+            "M5 GPU driver with Vulkan 1.4, raytracing, and mesh shading; M6 reverse engineering",
+            "13in M5 MacBook Air image passes macOS 27.3 beta tests; 1 to 2 weeks estimated for full M5 with hardware",
+            "M5 Pro and M5 Max blocked on hardware access; $10,000 funding target listed"
+          ]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Translation stack and rewritten GPU driver",
+          "id": "translation-stack-and-gpu-driver",
+          "paragraphs": [
+            "Running desktop Linux and Windows games on Apple M4 hardware requires reverse-engineered drivers and a bridge from x86-64 Windows binaries to 16 KB ARM64 Linux. On December 13, 2026, Gravity Linux released an Alpha build for M4 Macs and the 8 GB MacBook Neo with KDE, GNOME, and Sway desktops. Users install from macOS or update an installed system with `dnf` to pull the gaming stack.",
+            "Gravity Linux adapts Asahi Linux's M1 and M2 gaming translation stack to M4 and A18 Pro Apple silicon across four layers. Wine maps Windows system calls to Linux, and DXVK plus `vkd3d-proton` translate DirectX and D3D12 to Vulkan 1.4. FEX translates x86-64 instructions to ARM64 while P3S bridges 4 KB and 16 KB pages. Apple disabled several x86 hardware compatibility features on newer silicon, adding translation overhead. Profiling and rewriting the GPU kernel driver more than doubled original driver throughput. That driver sustains 40 to 45 fps in Elden Ring at 1080p on an M4 Mac mini alongside Skyrim and Terraria on the 8 GB MacBook Neo."
+          ],
+          "codeBlock": {
+            "language": "sh",
+            "code": "curl -fsSL https://install.gravitylinux.org | sh\n\n# On an installed Gravity Linux system:\ndnf update --refresh\ndnf install steam"
+          }
+        },
+        {
+          "heading": "Rebuilt audio stack and Swift installer",
+          "id": "audio-stack-and-swift-installer",
+          "paragraphs": [
+            "The December 13, 2026 release replaces the audio subsystem with `beatdropd`, a userspace daemon built by blackbox reverse engineering the macOS audio stack. Paired with a redesigned kernel audio driver and bootloader updates, `beatdropd` applies per-board and per-unit DSP calibration under a fail-closed speaker safety model.",
+            "Installation moves to a new Swift installer with GUI and TUI modes and expanded pre-flight checks. Because the core team owns four machines (16in M4 Max MacBook Pro, 13in M4 MacBook Air, M4 Mac mini, and MacBook Neo), only those four install by default. Community-tested 15in M4 MacBook Air and M4 Pro Mac mini systems, along with untested 14in MacBook Pro and iMac models, sit behind an opt-in Developer Mode toggle."
+          ]
+        },
+        {
+          "heading": "Hardware boundaries, upstreaming, and M5 readiness",
+          "id": "platform-trade-offs-and-m5-roadmap",
+          "paragraphs": [
+            "Supported M4 Macs and the MacBook Neo still carry hardware limits in Alpha. USB-C display output works across devices, whereas Thunderbolt 4 USB and PCIe tunneling work only on base M4 chips. HDR remains unreliable pending a DCP driver refactor, power draw exceeds macOS slightly, and the fingerprint reader is nonfunctional on M4 and MacBook Neo. On the MacBook Neo, 6 GHz Wi-Fi can drop and webcam noise remains elevated.",
+            "Gravity Linux reports that M5 reverse engineering is finished, including a Vulkan 1.4 driver with raytracing and mesh shading. A 13in M5 MacBook Air image passes integration tests on a macOS 27.3 beta and awaits public macOS 27.3 release. M5 Pro and M5 Max support remains blocked on hardware access; maintainers estimate 1 to 2 weeks once funded against a $10,000 GitHub Sponsors goal. Beta promotion awaits remaining Linux kernel driver reviews (bootloader review is complete) and additional upstreaming capacity."
+          ]
+        }
+      ],
+      "limits": "Core-team testing covers four M4 and MacBook Neo models, gating iMacs, 14in MacBook Pros, and community-tested variants behind Developer Mode. Thunderbolt 4 tunneling works only on base M4, and fingerprint readers do not work on M4 or Neo. HDR and Neo 6 GHz Wi-Fi remain unstable, while Elden Ring frame rates are maintainer-reported without independent benchmarks.",
+      "faqs": [
+        {
+          "answer": "The core team tested four machines: the 16in M4 Max MacBook Pro, 13in M4 MacBook Air, M4 Mac mini, and MacBook Neo. Community testers ran the 15in M4 MacBook Air and M4 Pro Mac mini, while every model outside the core-tested four requires enabling Developer Mode in the installer.",
+          "question": "Which M4 Macs are tested without Developer Mode in the December 13, 2026 Gravity Linux release?"
+        },
+        {
+          "answer": "Running x86-64 Windows games on 16 KB ARM64 Linux combines Wine for Windows APIs with DXVK and `vkd3d-proton` for Vulkan 1.4 translation. FEX translates x86-64 instructions to ARM64, and P3S bridges 4 KB and 16 KB pages. Apple disabled x86 compatibility hardware on newer Apple silicon, compounding per-layer overhead.",
+          "question": "Why does x86-64 gaming on M4 Linux require four translation layers and face extra overhead?"
+        },
+        {
+          "answer": "M5 reverse engineering and a Vulkan 1.4 driver with raytracing and mesh shading are complete. A 13in M5 MacBook Air image passes macOS 27.3 beta tests and awaits public macOS 27.3 release. M5 Pro and M5 Max builds remain blocked because no team member owns those machines.",
+          "question": "What is blocking Gravity Linux releases for M5 MacBook Air, M5 Pro, and M5 Max systems?"
+        }
+      ],
+      "sources": [
+        {
+          "id": "src-1",
+          "title": "Support for M4 Class Macs with Vulkan 1.4; Significant M5 Progress; Release/Progress Update — Gravity Linux",
+          "url": "https://gravitylinux.org/blog/m4-release",
+          "publisher": "gravitylinux.org",
+          "publishedAt": "2026-12-14",
+          "channel": "primary",
+          "kind": "release"
+        },
+        {
+          "id": "src-2",
+          "title": "Hacker News discussion: Linux for M4 Macs with Vulkan 1.4; M5 Launch Imminent; Gravity Linux Release",
+          "url": "https://news.ycombinator.com/item?id=50880229",
+          "publisher": "Hacker News",
+          "publishedAt": "2026-12-14",
+          "channel": "hacker-news",
+          "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [
+        {
+          "href": "/developers",
+          "label": "Cumulus, vapor-spec, and vlint developer tools",
+          "reason": "Explore developer tools and specifications for Cumulus, vapor-spec, and vlint on vapor.town."
+        }
+      ],
+      "review": {
+        "author": "Vapor editorial mission",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "Gemini 4 Carbon",
+        "sourceCheckedAt": "2026-12-14"
+      }
+    }
+  ]
+}

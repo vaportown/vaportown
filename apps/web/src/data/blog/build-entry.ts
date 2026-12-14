@@ -14,7 +14,9 @@ import {
   renderVocabTermMarkdown,
   vocabLlmsSection,
   vocabSources,
+  newsLlmsSection,
 } from "@vaportown/domain";
+import { NEWS_NAV_ITEMS, newsSitemapPaths } from "../news-nav";
 import {
   VOCAB_COMPARISONS,
   VOCAB_TERMS,
@@ -127,6 +129,7 @@ export {
   INSTALL,
   MODEL_NAV_ITEMS,
   MODEL_PAGES,
+  NEWS_NAV_ITEMS,
   VLINT_DOC_PAGES,
   VLINT_FAQ_ITEMS,
   REPOS,
@@ -153,6 +156,8 @@ export {
   modelsSitemapPaths,
   musicLlmsSection,
   musicSitemapPaths,
+  newsLlmsSection,
+  newsSitemapPaths,
   vlintLlmsSection,
   vlintSitemapPaths,
   renderComparisonMarkdown,

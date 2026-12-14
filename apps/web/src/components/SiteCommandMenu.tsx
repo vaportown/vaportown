@@ -161,6 +161,14 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
       onSelect: () => go("/blog"),
     },
     {
+      id: "cmd-news",
+      label: "Technical news briefs (/news)",
+      description: "Read primary-source briefs across TBPN, Hacker News, and builder X feeds",
+      group: "Pages",
+      keywords: ["news", "briefs", "tbpn", "hacker news", "benchmarks", "releases"],
+      onSelect: () => go("/news"),
+    },
+    {
       id: "cmd-developers",
       label: "Developer tools (/developers)",
       description: "Choose a check for documentation, requirements, or rendered UI.",
