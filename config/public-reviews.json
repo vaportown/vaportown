@@ -1052,8 +1052,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The attribution tests retained allowed campaign fields and removed mixed-case Music links from errors and stack frames. Referrers for /developers, /cumulus, /vapor-spec, and /vlint dropped the query and fragment. Each unlisted child became /other. The proxy tests covered opt-out, exception details, and profile flags. Copy events identify the control without sending clipboard text.",
-    "fingerprint": "437aebe04a74ef241286e1ddbd8f3a3a49707a565a80a292afb61e0e088dda9b"
+    "evidence": "All 11 website event rows and 22 common fields on the privacy page matched the proxy rules. Browser and Mac setup retries reported the target and language without clipboard text. Denied copies sent no event. Both the client and proxy kept a missing docs slug, grouped unknown paths under /other, and replaced a score with /music/score.",
+    "fingerprint": "d9157d5af574c930c0a943d8778e4ab0ed0c24a31d052e3add36be1ccc6ccc70"
   },
   "site.weather": {
     "assessment": "supported",

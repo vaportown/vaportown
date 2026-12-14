@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useToast } from "@vaportown/ui";
 import { trackEvent } from "../lib/analytics";
 
 interface CopyProps {
@@ -12,7 +11,6 @@ interface CopyProps {
 }
 
 function useCodeCopy({ text, lang, copyEventTarget }: CopyProps) {
-  const toast = useToast();
   const source = useMemo(() => ({ text, lang, copyEventTarget }),
     [text, lang, copyEventTarget]);
   const [receipt, setReceipt] = useState<{ source: typeof source; copied: boolean }>();
@@ -35,7 +33,6 @@ function useCodeCopy({ text, lang, copyEventTarget }: CopyProps) {
     } catch {
       if (id !== attempt.current) return;
       setReceipt({ source, copied: false });
-      toast.push({ title: "Copy failed", description: "Select the text or try again.", tone: "warn" });
       return;
     }
     if (id !== attempt.current) return;
@@ -57,6 +54,7 @@ export function CodeCopyButton(props: CopyProps) {
       data-failed={copied === false || undefined}
       aria-live="polite"
       aria-label={copied === false ? "Retry copy" : undefined}
+      title={copied === false ? "Copy failed. Select the text or try again." : undefined}
       onClick={copy}
     >
       {copied === false ? "Retry" : copied ? "Copied" : "Copy"}

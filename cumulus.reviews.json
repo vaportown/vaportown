@@ -1052,8 +1052,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The attribution tests retained allowed campaign fields and removed mixed-case Music links from errors and stack frames. Referrers for /developers, /cumulus, /vapor-spec, and /vlint dropped the query and fragment. Each unlisted child became /other. The proxy tests covered opt-out, exception details, and profile flags. Copy events identify the control without sending clipboard text.",
-    "fingerprint": "3d60d70213d692f4fbb0e5591f98ee35b67d98695bf8df770e27398938791b5b"
+    "evidence": "In the Browser terminal and the Mac setup block, only the latest successful write reported the target and language. Denied and superseded writes and the routing example without a target sent no copy event. The browser and proxy omitted clipboard text. Campaign tags stayed separate from page URLs. A score with parentheses became /music/score. The script error kept its asset location.",
+    "fingerprint": "8ed50c6ac5554808c61ebe00f6096ead3cc882e098d4bfe0803c2ebd02104efc"
   },
   "site.weather": {
     "assessment": "supported",
