@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { useLayoutEffect, useRef } from "react";
 import { ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../data/enterprise";
 import { type BillingPlan, formatPlanPrice } from "../lib/billing-plans";
 import "../styles/plans.css";
@@ -50,6 +51,29 @@ export function PlanOptions({ plans, selected, onSelect, disabled }: {
 }
 
 export const PAID_CHECKOUT_NOTICE = "This checkout has no free trial. Choose the plan again to continue at the listed price.";
+
+// Render after the submitting control or form. A late reply must respect a move elsewhere.
+export function PlanFeedback({ status, error }: { status: string | null; error: string | null }) {
+  const reply = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = reply.current;
+    const previous = element?.previousElementSibling;
+    const action = previous?.matches("form, button") ? previous : previous?.querySelector(":scope > button");
+    if (!element || !action) return;
+    const focus = document.activeElement;
+    if (focus && focus !== document.body && !action.contains(focus)) return;
+    if (action.getBoundingClientRect().top < window.innerHeight && element.getBoundingClientRect().bottom > window.innerHeight) {
+      element.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }, [status, error]);
+
+  if (!status && !error) return null;
+  return (
+    <div ref={reply} className={`status-banner ${error ? "status-err" : "status-ok"}`} role={error ? "alert" : "status"}>
+      {error ?? status}
+    </div>
+  );
+}
 
 export function BillingTerms({ selected, trial }: { selected: BillingPlan; trial: boolean }) {
   return (

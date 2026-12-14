@@ -18266,6 +18266,334 @@
         "music.cli"
       ],
       "expectBroken": []
+    },
+    "access.dispatch-email": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "<form onSubmit={handleRequestMagicLink} className=\"field\" style={{ gap: 14 }}>",
+      "after": "<form onSubmit={handleLogout} className=\"field\" style={{ gap: 14 }}>",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.capture-email": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "onChange={(e) => setEmail(e.target.value)}",
+      "after": "onChange={(e) => setEmail(\"\")}",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-submit": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "type=\"submit\"\n                className=\"btn btn-primary\"",
+      "after": "type=\"button\"\n                className=\"btn btn-primary\"",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-enabled": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "disabled={busy || !email.trim()}",
+      "after": "disabled={true}",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": []
+    },
+    "access.email-label": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "Send sign-in link</span>",
+      "after": "Send a password</span>",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-hint": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "placeholder=\"you@domain.com\"",
+      "after": "placeholder=\"a@example.org\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "access.device-submit-handler": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "onSubmit={handleApprove}",
+      "after": "onSubmit={handleRequestMagicLink}",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": [
+        "cli.cloud"
+      ]
+    },
+    "access.device-length": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "disabled={busy || code.trim().length < 8}",
+      "after": "disabled={busy || code.trim().length < 10}",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": [
+        "cli.cloud"
+      ]
+    },
+    "access.device-printed": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "Prints an 8-character pairing code",
+      "after": "Prints a 10-character pairing code",
+      "expect": [
+        "cli.cloud"
+      ],
+      "kind": "document"
+    },
+    "access.device-in-app": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Approve devices with an 8-character code",
+      "after": "Approve devices with a 10-character code",
+      "expect": [
+        "cli.cloud"
+      ],
+      "kind": "document"
+    },
+    "access.device-method": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "/api/device/approve\", {\n        method: \"POST\"",
+      "after": "/api/device/approve\", {\n        method: \"GET\"",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": []
+    },
+    "access.device-format-hint": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "placeholder=\"ABCD-EFGH\"",
+      "after": "placeholder=\"KLMN-PQRS\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "access.booking-endpoint": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "enterprise\", {\n        method: \"POST\"",
+      "after": "booking\", {\n        method: \"POST\"",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-method": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "enterprise\", {\n        method: \"POST\"",
+      "after": "enterprise\", {\n        method: \"GET\"",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": []
+    },
+    "access.booking-body": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "session?.user?.id, ...action",
+      "after": "session?.user?.id",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-intent": {
+      "path": "apps/web/src/data/enterprise.ts",
+      "before": "?enterprise=1",
+      "after": "",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-wait": {
+      "path": "apps/web/src/components/EnterpriseCall.tsx",
+      "before": "{call?.state === \"idle\" ? (\n",
+      "after": "{call?.state !== \"waiting\" ? (\n",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-unknown": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "active={billing?.active} confirming={awaitingPro}",
+      "after": "active={Boolean(billing?.active)} confirming={awaitingPro}",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": []
+    },
+    "access.billing-request": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "fetch(endpoint, {\n        method: \"POST\"",
+      "after": "fetch(endpoint, {\n        method: \"GET\"",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": []
+    },
+    "access.selected-plan": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "body: endpoint === \"/api/billing/checkout\" ? JSON.stringify({ plan: selectedPlan?.id }) : \"{}\",",
+      "after": "body: \"{}\",",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "music-skill.clock": {
+      "path": "audio/mixer.mjs",
+      "before": "ctx.time = time;",
+      "after": "ctx.time = 0;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.clock-rate": {
+      "path": "audio/mixer.mjs",
+      "before": "ctx.secondsPerBeat = spb;",
+      "after": "ctx.secondsPerBeat = .5;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.master-settings": {
+      "path": "audio/fx.mjs",
+      "before": "ceil: -1, gain: 0, ...settings",
+      "after": "ceil: -1, gain: 0",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.echo-feedback": {
+      "path": "audio/fx.mjs",
+      "before": "const feedback = clamp(s.fb / 100, 0, .95)",
+      "after": "const feedback = .4",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.form-repeats": {
+      "path": "track/parse.mjs",
+      "before": "const list = value.split('.').filter(Boolean);",
+      "after": "const list = [...new Set(value.split('.').filter(Boolean))];",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.parse-tempo": {
+      "path": "track/parse.mjs",
+      "before": "track.tempo = tempo;",
+      "after": "track.tempo = 120;",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.parse-meter": {
+      "path": "track/parse.mjs",
+      "before": "track.meter = [Number(match[1]), Number(match[2])];",
+      "after": "track.meter = [4, 4];",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.meter-check": {
+      "path": "track/parse.mjs",
+      "before": "[2, 4, 8, 16].includes(Number(match[2]))",
+      "after": "[2, 8, 16].includes(Number(match[2]))",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.tempo": {
+      "path": "track/perform.mjs",
+      "before": "let key = track.key, tempo = track.tempo;",
+      "after": "let key = track.key, tempo = 120;",
+      "expect": [
+        "music.first-light",
+        "music.form",
+        "music.lessons"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.chord-bars": {
+      "path": "track/perform.mjs",
+      "before": "bars = chordBars?.length ?? 0",
+      "after": "bars = 1",
+      "expect": [
+        "music.first-light",
+        "music.form",
+        "music.lessons"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.word": {
+      "path": "track/parse.mjs",
+      "before": "else params.push({name: token, args: []});",
+      "after": "else params.push({name: token, args: [1]});",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
     }
   }
 }

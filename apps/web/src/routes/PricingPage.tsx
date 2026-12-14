@@ -9,7 +9,7 @@ import { ShortcutText } from "@vaportown/ui";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { trackEvent } from "../lib/analytics";
 import { type BillingPlan, fetchBillingPlans } from "../lib/billing-plans";
-import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanOptions } from "../components/PlanOptions";
+import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanFeedback, PlanOptions } from "../components/PlanOptions";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING } from "../data/enterprise";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES } from "../data/plan-features";
 import { REPOS } from "../data/product";
@@ -59,6 +59,8 @@ export function PricingPage() {
   // Checkout confirms trial eligibility after the visitor signs in.
   // Set when checkout answers without a trial, even if status never loaded.
   const [trialDeclined, setTrialDeclined] = useState(false);
+  const manageBilling = billing && (billing.active || billing.status === "past_due");
+  const missingBilling = session?.authenticated && !billing;
   const trialOffered = !trialDeclined && (billing ? billing.trialEligible : true);
 
   async function loadState(): Promise<{
@@ -158,6 +160,7 @@ export function PricingPage() {
   }
 
   async function handlePrimaryCta() {
+    setCanceledNotice(false);
     if (!session?.authenticated) {
       setShowSignIn(true);
       setErrorMsg(null);
@@ -261,14 +264,14 @@ export function PricingPage() {
           <article className="plan plan-pro">
             <h2>Vapor Pro</h2>
             <p>Run agents on a Mac or Linux host. Connect a second device through Cloud Relay.</p>
-            {billing?.active || billing?.status === "past_due" ? (
+            {manageBilling ? (
               <>
                 <p className="plan-price">
                   {billing.status === "past_due" ? "Payment due" : "Vapor Pro is active"} · {session?.user?.email}
                 </p>
                 <Link to="/account" className="btn btn-primary">Manage billing and devices</Link>
               </>
-            ) : session?.authenticated && !billing ? (
+            ) : missingBilling ? (
               <Link to="/account" className="btn">Check your subscription</Link>
             ) : selected ? (
               <>
@@ -292,14 +295,13 @@ export function PricingPage() {
                     </button>
                   </form>
                 )}
-                <BillingTerms selected={selected} trial={trialOffered} />
               </>
             ) : plansLoaded ? (
               <p role="alert">Pricing is unavailable. <a className="sl-link" href="/pricing">Reload pricing</a></p>
             ) : <p role="status">Loading pricing…</p>}
 
-            {statusMsg && <div className="status-banner status-ok" role="status">{statusMsg}</div>}
-            {errorMsg && <div className="status-banner status-err" role="alert">{errorMsg}</div>}
+            <PlanFeedback status={statusMsg} error={errorMsg} />
+            {selected && !manageBilling && !missingBilling && <BillingTerms selected={selected} trial={trialOffered} />}
             {devPreview && (
               <button type="button" className="btn" disabled={busy}
                 onClick={() => void verifyAndCheckout(devPreview.token)}>

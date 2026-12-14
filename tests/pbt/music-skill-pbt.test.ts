@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
-import { divisionBeats, parseTrack, perform } from "vapor-music";
+import { check, divisionBeats, parseTrack, perform, render } from "vapor-music";
 
 // content:verify compares the installed skill, the pinned sources, and the
 // published download. Interpret the package's examples without running its text.
@@ -21,14 +21,19 @@ function instruction(start: string) {
   return lines[0]!;
 }
 
+function readScore(text: string) {
+  assert.deepEqual(check(text).warnings, []);
+  return parseTrack(text);
+}
+
 it("reads the echo divisions and mixer settings printed in the Music skill", () => {
   const line = instruction("- **Buses** include ");
   const settings = Array.from(line.matchAll(/`([^`]+)`/g), (match) => match[1]);
   const [space, echo, times, glue, pump] = settings;
   assert.equal(times, "4 8 8d 8t 16");
   assert.deepEqual(times.split(" ").map(divisionBeats), [1, .5, .75, 1 / 3, .25]);
-  const track = (master: string) => parseTrack([
-    "v19.Bus", space, echo, master, "keys:epiano", "A=bars:1;keys:x---", "form=A",
+  const track = (master: string) => readScore([
+    "v19.Bus", space, echo, master, "keys:epiano", "A=bars:1;chords:C;keys:x---", "form=A",
   ].join("/"));
   const first = track(glue!);
   assert.deepEqual(first.warnings, []);
@@ -41,14 +46,41 @@ it("reads the echo divisions and mixer settings printed in the Music skill", () 
   assert.match(line, /130 ms\. Use `pump` 0–100 and `recover` 45–1600 ms\./);
 });
 
+it("hears the skill's master setting on a kick and leaves a hi-hat alone", () => {
+  const setting = instruction("- **Buses** include ").match(/`(master=pump\d+\.recover\d+)`/)?.[1];
+  assert.ok(setting);
+  const rate = 16000;
+  function mix(lane: "k" | "h", master: string) {
+    const score = readScore([
+      "v19.Bus", "tempo=120", "human=0", master + ".glue0.sat0", "d:k909", "a:sub",
+      "A=chords:C;d." + lane + ":.x......;a:1---",
+    ].join("/"));
+    return render(score, { rate, tail: 0 });
+  }
+  const wet = mix("k", setting), dry = mix("k", "master=pump0");
+  const hat = mix("h", setting), control = mix("h", "master=pump0");
+  // The kick is a quarter of a second into a sustained bass note.
+  const at = (ms: number) => Math.round((.25 + ms / 1000) * rate);
+  for (const channel of ["left", "right"] as const) {
+    const level = (signal: Float32Array, ms: number) => Math.hypot(...signal.subarray(at(ms), at(ms + 4)));
+    const ratio = (ms: number) => level(wet[channel], ms) / level(dry[channel], ms);
+    assert.equal(ratio(0), 1);
+    assert.ok(ratio(40) < .75 && ratio(40) > .4);
+    // Filters after the gain stage retain a small tail.
+    assert.ok(Math.abs(ratio(150) - 1) < .02);
+    assert.ok(level(hat[channel], 40) > 0);
+    assert.ok(hat[channel].every((value, i) => value === control[channel][i]));
+  }
+});
+
 function play(form: string[], tempo: number, meter?: number) {
   const score = ["v19.Duration", "auto=off", "tempo=" + tempo, "keys:epiano"];
   if (meter !== undefined) score.push("meter=" + meter + ".4");
   for (const name of new Set(form)) {
-    score.push(name + "=bars:4;keys:x---" + (name === "Out" ? ";into:fade" : ""));
+    score.push(name + "=bars:4;chords:C;keys:x---" + (name === "Out" ? ";into:fade" : ""));
   }
   score.push("form=" + form.join("."));
-  const track = parseTrack(score.join("/"));
+  const track = readScore(score.join("/"));
   assert.deepEqual(track.warnings, []);
   assert.deepEqual(track.form, form);
   const result = perform(track);
@@ -71,7 +103,7 @@ it("keeps the ten-entry example separate from the sixteen-scene duration", () =>
   // The downloadable link uses the same form at 122 bpm.
   const url = instruction("https://vapor.town/music/v19.Glass-Hours/");
   function fromLink(link: string, tempo: number) {
-    const track = parseTrack(link);
+    const track = readScore(link);
     assert.deepEqual(track.warnings, []);
     assert.deepEqual(track.form, form);
     assert.equal(track.tempo, tempo);

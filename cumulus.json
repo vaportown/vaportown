@@ -2821,6 +2821,28 @@
         {
           "path": "apps/web/src/worker.ts",
           "line": "return updateBooking(user, action);"
+        },
+        {
+          "path": "apps/web/src/data/enterprise.ts",
+          "line": "export const PORTAL_PATH = \"/account\";"
+        },
+        {
+          "path": "apps/web/src/data/enterprise.ts",
+          "line": "export const BOOKING_PATH = `${PORTAL_PATH}?enterprise=1`;"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "range": {
+            "start": "const res = await fetch(\"/api/account/enterprise\", {",
+            "end": "body: JSON.stringify({ accountId: session?.user?.id, ...action }),"
+          }
+        },
+        {
+          "path": "apps/web/src/components/EnterpriseCall.tsx",
+          "range": {
+            "start": "{call?.state === \"idle\" ? (",
+            "end": "{active ? \"Email booking link\" : \"Request a call\"}"
+          }
         }
       ],
       "mentions": [
@@ -4199,11 +4221,18 @@
         },
         {
           "path": "apps/web/src/routes/DevicePage.tsx",
-          "line": "const res = await fetch(\"/api/device/approve\", {"
+          "range": {
+            "start": "const res = await fetch(\"/api/device/approve\", {",
+            "end": "body: JSON.stringify({ userCode: code }),"
+          }
         },
         {
           "path": "apps/web/src/routes/DevicePage.tsx",
-          "line": "body: JSON.stringify({ userCode: code }),"
+          "line": "onSubmit={handleApprove}"
+        },
+        {
+          "path": "apps/web/src/routes/DevicePage.tsx",
+          "line": "disabled={busy || code.trim().length < 8}"
         }
       ],
       "mentions": [
@@ -4215,7 +4244,9 @@
         "After logout removes the pairing file",
         "a newer sign-in remains linked",
         "eight characters shown by",
-        "Pairing code (XXXX-XXXX)"
+        "Pairing code (XXXX-XXXX)",
+        "Prints an 8-character pairing code",
+        "Approve devices with an 8-character code"
       ],
       "review": "Compare the pairing and status commands with the parser. Run the device code and mock login tests. Compare the code format and device list with their labels. Keep sign-in and relay policy separate from command syntax. Exercise a rejected revocation, a device already revoked, and an independent sign-in before unlink. Match the pairing form and device description to the length accepted by the approval endpoint.",
       "maxAgeDays": 180
@@ -16777,13 +16808,40 @@
             "start": "`UPDATE magic_links",
             "end": "RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,"
           }
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "<form onSubmit={handleRequestMagicLink} className=\"field\" style={{ gap: 14 }}>"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "id=\"auth-email\"",
+            "end": "required"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "value={email}"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "onChange={(e) => setEmail(e.target.value)}"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "type=\"submit\"",
+            "end": "<span>Send sign-in link</span>"
+          }
         }
       ],
       "maxAgeDays": 180,
       "mentions": [
         "single-use email link",
         "single-use Vapor email sign-in link",
-        "Use an email sign-in link instead."
+        "Use an email sign-in link instead.",
+        "Send sign-in link</span>"
       ],
       "terms": [
         "email link",
@@ -16915,6 +16973,13 @@
         {
           "path": "apps/web/src/worker.ts",
           "line": "if (pathname === \"/api/billing/portal\" && method === \"POST\") {"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "range": {
+            "start": "const res = await fetch(endpoint, {",
+            "end": "body: endpoint === \"/api/billing/checkout\" ? JSON.stringify({ plan: selectedPlan?.id }) : \"{}\","
+          }
         }
       ],
       "maxAgeDays": 180,
@@ -16997,6 +17062,60 @@
           "repository": "music",
           "path": "audio/mixer.mjs",
           "line": "master.process(mixL, mixR, n, ctx);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "range": {
+            "start": "const sec = sections[sectionIndex], spb = 60 / sec.tempo;",
+            "end": "ctx.beatsPerBar = sec.beatsPerBar; ctx.secondsPerBeat = spb;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const s = {glue: 35, sat: 12, air: 0, low: 0, wide: 100, tape: 0, ceil: -1, gain: 0, ...settings};"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const s = {time: '8d', fb: 42, tone: 55, ping: true, wow: 12, lo: 180, ...settings};"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const feedback = clamp(s.fb / 100, 0, .95), ping = Boolean(s.ping);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "range": {
+            "start": "export function createSpace(rate, settings = {}) {",
+            "end": "const size = clamp(s.size / 100, .05, 1.2), t60 = clamp(s.decay / 10, .15, 30), damp = clamp(s.damp / 100, 0, .98);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "space: ['size', 'decay', 'damp', 'pre', 'mod', 'shim', 'lo'],"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "echo: ['fb', 'tone', 'ping', 'wow', 'lo', 'rev'],"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "master: ['glue', 'sat', 'air', 'low', 'wide', 'tape', 'ceil', 'gain', 'pump', 'recover']"
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "export function parseParams(text) {",
+            "end": "else params.push({name: token, args: []});"
+          }
         }
       ],
       "maxAgeDays": 180,
@@ -17024,11 +17143,6 @@
           "repository": "music",
           "path": "track/parse.mjs",
           "line": "tempo: 100, key: parseKey('C'), meter: [4, 4], swing: {grid: 8, amount: 50}, human: 12, seed: 1,"
-        },
-        {
-          "repository": "music",
-          "path": "track/parse.mjs",
-          "line": "track.form = list.slice(0, 1000); track.formWritten = value;"
         },
         {
           "repository": "music",
@@ -17062,6 +17176,43 @@
           "range": {
             "start": "Deep house, two arpeggios phasing over a Dorian vamp:",
             "end": "Lo-fi soul, written-out bass, keys, and two answering melodies:"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "case 'tempo': {",
+            "end": "track.tempo = tempo;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "case 'meter': {",
+            "end": "track.meter = [Number(match[1]), Number(match[2])];"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "const list = value.split('.').filter(Boolean);",
+            "end": "track.form = list.slice(0, 1000); track.formWritten = value;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "let key = track.key, tempo = track.tempo;"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "let bars = Number(word('bars'));",
+            "end": "bars ||= 4;"
           }
         }
       ],

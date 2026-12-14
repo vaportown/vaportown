@@ -316,17 +316,28 @@ it("keeps literal upstream names out of review prose and model copy", () => {
   assert.doesNotMatch(diagram, /(?:^|[^a-z])(?:accounts?|tasks?)(?:$|[^a-z])/i);
   const legacy = "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans";
   assert.doesNotMatch(read("apps/web/src/data/models.ts").replaceAll(legacy, ""), /\baccounts?\b/i);
-  const routes = read("config/public-claims.json")
-    .replaceAll('"docs/rex-task-dispatch.md"', "")
-    .replaceAll('"docs/rex-task-dispatch/index.html"', "");
-  assert.doesNotMatch(routes, /\btasks?\b/i);
   const pages = JSON.parse(read("config/public-claims.json")) as Record<string, string[]>;
   for (const [id, paths] of Object.entries(pages)) {
-    assert.doesNotMatch(id, /\baccounts?\b/i);
+    assert.deepEqual(retiredRouteWords(id), [], id);
     for (const path of paths) {
-      if (path !== "account/index.html") assert.doesNotMatch(path, /\baccounts?\b/i, id);
+      if (["account/index.html", "docs/rex-task-dispatch.md", "docs/rex-task-dispatch/index.html"].includes(path)) continue;
+      assert.deepEqual(retiredRouteWords(path), [], id + " " + path);
     }
   }
+});
+
+// Match the glossary's digit, separator, camel case, and acronym boundaries.
+function retiredRouteWords(value: string) {
+  return value.replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z](?!(?:s|es)(?![a-z]))[a-z])/g, "$1 $2")
+    .split(/[^a-z]+/i).filter((word) => /^(?:account|task)(?:s|es)?$/i.test(word));
+}
+
+it("limits route exceptions to the literal filenames", () => {
+  for (const value of ["billing.account2", "account_tools/index.html", "myAccountPage", "APIAccount", "ACCOUNTs", "SubTask"]) {
+    assert.equal(retiredRouteWords(value).length, 1, value);
+  }
+  assert.deepEqual(retiredRouteWords("accounting/Accountant/subtasks"), []);
 });
 
 it("exercises a matching source change for every published claim", () => {

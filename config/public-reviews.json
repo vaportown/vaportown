@@ -8,8 +8,8 @@
   "billing.controls": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The billing view reads the subscription and paired devices separately. The checkout button and billing portal use distinct POST routes. The signed-in view shows how to pair a Mac or Linux host. Replayed billing-signin, billing-recovery, and device-recovery with simulated checkout, failed requests, an expired code, and a successful retry. Compared the descriptions of all three entry pages with those controls.",
-    "fingerprint": "4a649926f5176eaa6e29c7052f55ed535d0aa2ed0c0a30bd2b75bf9ea0abfbe5"
+    "evidence": "The billing view reads the subscription and paired devices separately. Checkout and billing portal buttons POST to distinct routes. The signed-in view shows how to pair a Mac or Linux host. Replayed billing-signin, billing-recovery, and device-recovery with simulated checkout, failed requests, an expired code, and a successful retry. Compared the three entry page descriptions with those controls.",
+    "fingerprint": "e4e7727ecde9676329a8e339c8e28e7882515a24cc67f8e13e1dd51cc722d757"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -92,8 +92,8 @@
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Vapor 0.7.29 passed the parser test and 14 cloud tests. The mock exercised login, separate billing and device requests, failed revocation with a retry, a revoked device, and a newer sign-in before unlink. The Worker generated two groups of four characters. Seven and nine characters returned INVALID_USER_CODE before the issued code succeeded. The pairing replay recovered from an expired code. Compared the code and device labels with the descriptions and setup guides.",
-    "fingerprint": "ce6da2506d8df1ab1fadd9be3c2631e1ca55aa0e90fa09a302c4dd9be51f02ff"
+    "evidence": "Vapor 0.7.29 passed the parser and 14 cloud tests against simulated services. The pairing page and both setup guides call for eight characters. The Worker issued two groups of four, rejected seven and nine characters with INVALID_USER_CODE, then accepted the issued code. Compared the approval request and disabled state with both setup guides. Replayed expiry and retry alongside login, device listing, and revocation.",
+    "fingerprint": "f0c4332a0ed6d3090403fca9c8655036c29e5c22a5ae2b8ab3fb1667dd239b05"
   },
   "cli.commands": {
     "assessment": "supported",
@@ -602,8 +602,8 @@
   "music.buses": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 2.9.1 skill lists echo divisions 4, 8, 8d, 8t, and 16. The package maps them to 1, 0.5, 0.75, 1/3, and 0.25 beats. The master receives pump 55 and recover 130. A kick leaves the first 8 ms through, lowers the stereo mix, and lets it recover by 130 ms. Compared both skill files, the settings parser, the kick lane, and the mixer. The effect clamps pump to 0 through 100 and recovery to 45 through 1600 ms.",
-    "fingerprint": "beef7f8d2e3a052cb69ea1fbc961a58f61b1969db64c1c9629c59ac3fa50ba3c"
+    "evidence": "Music 2.9.1 maps the five printed echo divisions to 1, 0.5, 0.75, 1/3, and 0.25 beats. Compared the pump and recovery bounds and the 8 ms delay with the mixer. Rendered pump 55 and recover 130 on both channels. The kick passed at onset, lowered the mix at 40 ms, and left it within 2% of the control at 150 ms. A hi-hat alone left both channels unchanged. Freezing the mixer clock failed the kick check.",
+    "fingerprint": "b87320df8424a4ba3e29b0ed41c0526aa74a1787d860de729c2e8aec17d24558"
   },
   "music.cli": {
     "assessment": "supported",
@@ -621,7 +621,7 @@
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The two copies of the 2.9.1 skill give the ten-entry form used by Glass Hours. The link plays 160 beats in 78.69 seconds at its printed 122 BPM. At 120 BPM in 4/4 the same score ends at 80 seconds with a fade. A separate sixteen-scene run plays 256 beats in 128 seconds. Measured the end of the last section before the audio tail. Ran 48 more examples with repeated scenes, tempos from 60 to 180 BPM, and 3/4 or 4/4 meter.",
-    "fingerprint": "89570fb26b693040712c0da4f2a1b4471a96361e27e94d8d00ed2a307bfc7dc8"
+    "fingerprint": "c1a7b757e7b0cc91a3214764b3f9ac5e089fc4b7249428dc85cce45deb0dfcdf"
   },
   "music.lessons": {
     "assessment": "supported",
@@ -800,8 +800,8 @@
   "pro.enterprise": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The pricing page, Markdown, and reference export start at $5,000 a month for small teams. The billing page offers a call. The Worker checks the verified user and Vapor Pro access. The enterprise-booking replay and billing integration tests covered sign-in, the Pro requirement, one delivery after reconciliation, and recovery after a delivery failure. A checkout response alone did not send a link.",
-    "fingerprint": "23bab983c8c968f71d744d08ba11d84e25bbbd39f1d6d639ca8c945eb701d68e"
+    "evidence": "Pricing, Markdown, and the reference export start at $5,000 a month for small teams. Delivery requires a verified user with Pro. The booking replay failed the billing read with and without a pending request. The page made neither plan claim until retry and kept cancellation available on the pending request. The billing test sent one link after reconciliation and none on checkout alone.",
+    "fingerprint": "5ce80bb9d763ddbab4069b3bd19a306ccaab6ba1d330d7c3cafeb589a035531d"
   },
   "pro.grace": {
     "assessment": "supported",
@@ -872,8 +872,8 @@
   "signin.email": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The sign-in form requests a link. The verification page posts its token and the service consumes it once with a conditional update. The Worker HTTP test started a session on first use and rejected the same link on replay with status 401. The sign-in and verification descriptions both specify a single use. With passkeys unavailable, the email option stayed available at 390 and 1260 pixels.",
-    "fingerprint": "2138888b3872a1d1a938a35bd185e39e392333e018536f03e9df71c6a7f9ffe1"
+    "evidence": "The sign-in, pricing, and pairing pages offer an email link. With passkeys unavailable the sign-in form sent only the entered email by POST to the fixture and displayed inbox confirmation. The email field was enabled at 390 and 1260 pixels. Compared the single-use descriptions with the verification request and conditional update. The Worker started a session on first use and returned 401 on replay.",
+    "fingerprint": "bcc353195bc4f855cc0cabc43fbb7e1c49bb3a03768b354340fd9a5ac1a79a5c"
   },
   "signin.passkey": {
     "assessment": "supported",
