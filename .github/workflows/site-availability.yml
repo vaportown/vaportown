@@ -1,8 +1,6 @@
 name: Check SEO availability and listings
 
 on:
-  schedule:
-    - cron: '11 */6 * * *'
   workflow_dispatch:
 
 permissions:

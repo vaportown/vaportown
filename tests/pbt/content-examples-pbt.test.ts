@@ -8,7 +8,7 @@ import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
-import { verifyCitationLabels, verifyCitationLinks, withExampleRepository } from "../../scripts/content-examples.mjs";
+import { verifyCitationLabels, verifyCitationLinks, verifySpecComparison, withExampleRepository } from "../../scripts/content-examples.mjs";
 
 it("pairs each guide link with its source even when the same URL appears twice", () => {
   const links = ["/rule", "/validator", "/test"];
@@ -30,6 +30,42 @@ it("pairs each guide link with its source even when the same URL appears twice",
       }
     });
   }
+});
+
+it("requires one visible lookup and guide link in both comparison formats", () => {
+  const command = "cumulus spec show trail.identity.one-per-session";
+  const label = "Trace the session title rule to a test";
+  const url = "https://vapor.town/vapor-spec";
+  const block = '<pre><code><span class="line">' + command + "</span></code></pre>";
+  const link = '<a href="' + url + '">' + label + "</a>";
+  const anchor = "[" + label + "](" + url + ")";
+  const md = "```sh\n" + command + "\n```\n\n- " + anchor;
+  const html = block + link;
+  verifySpecComparison(html + '<a href="/">Home</a>', md + "\n- [Home](/)", command);
+  for (const replacement of ["", anchor + "\n- " + anchor, "`" + anchor + "`",
+    "<!--\n" + anchor + "\n-->", anchor.replace(url, url + "/wrong")]) {
+    assert.throws(() => verifySpecComparison(html, md.replace(anchor, replacement), command));
+  }
+  for (const replacement of ["", link + link, link.replace(url, url + "/wrong")]) {
+    assert.throws(() => verifySpecComparison(block + replacement, md, command));
+  }
+  for (const attr of ["hidden", 'aria-hidden="true"', 'style="display:none"']) {
+    assert.throws(() => verifySpecComparison(html, "<section " + attr + ">\n\n" + md + "\n\n</section>", command));
+    assert.throws(() => verifySpecComparison(html, md.replace("- " + anchor,
+      "<div " + attr + ">\n\n" + anchor + "\n\n</div>"), command));
+    for (const edited of [
+      html.replace("<pre>", "<pre " + attr + ">"),
+      html.replace("trail.identity", "<span " + attr + ">trail.identity</span>"),
+      html.replace("<a ", "<a " + attr + " "),
+      html.replace(label, "<span " + attr + ">" + label + "</span>"),
+      "<section " + attr + ">" + html + "</section>",
+    ]) assert.throws(() => verifySpecComparison(edited, md, command));
+  }
+  fc.assert(fc.property(fc.boolean(), fc.integer({ min: 0, max: command.length - 1 }), (web, i) => {
+    const shorter = command.slice(0, i) + command.slice(i + 1);
+    assert.throws(() => verifySpecComparison(web ? html.replace(command, shorter) : html,
+      web ? md : md.replace(command, shorter), command));
+  }));
 });
 
 it("pairs each citation with the exit code shown above its output", () => {
