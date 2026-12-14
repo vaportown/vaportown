@@ -1040,8 +1040,8 @@
   "site.negotiation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The deployed /vapor-spec redirected before the Worker saw the request. The generated configuration gives the Worker all four developer pages and their Markdown files. Removing a route failed the test. On the built site, GET and HEAD on all four, the getting started guide, and the crawler tool returned 200 with Vary on Accept. Equal positive weights selected the direct Markdown bytes. A zero Markdown weight selected HTML with an alternate link.",
-    "fingerprint": "c89403d28ba39c630b73f0b67ebf695d1ef8ddaf4e22a42a99345cf197907925"
+    "evidence": "The deployed /vapor-spec redirected before the Worker saw the request. The generated configuration gives the Worker all four developer pages and their Markdown files. Removing a route or adding an asset exception for any of the six pages or its Markdown file failed the deployment test. Two unrelated exceptions passed. On the built site, GET and HEAD on all four, the getting started guide, and the crawler tool returned 200 with Vary on Accept. Equal positive weights selected the direct Markdown bytes. A zero Markdown weight selected HTML with an alternate link.",
+    "fingerprint": "dd4956047d04182372e7ded365da26ea04a2c2a88321c065f0133b18e7351f89"
   },
   "site.pairing-event": {
     "assessment": "supported",

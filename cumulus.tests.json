@@ -25707,6 +25707,24 @@
       "expectBroken": [
         "site.negotiation"
       ]
+    },
+    "negotiation.deploy-test-guide": {
+      "path": "tests/integration/deploy-config.test.ts",
+      "before": "\"/docs/getting-started\",",
+      "after": "\"/docs/getting-started-moved\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
+    },
+    "negotiation.deploy-test-crawler": {
+      "path": "tests/integration/deploy-config.test.ts",
+      "before": "\"/tools/llms-txt-and-ai-crawler-validator\",",
+      "after": "\"/tools/llms-txt-and-ai-crawler-validator-moved\",",
+      "expect": [
+        "site.negotiation"
+      ],
+      "expectBroken": []
     }
   }
 }

@@ -17,7 +17,7 @@ const sha = "a".repeat(40);
 const env = { accountId: "0".repeat(32), databaseId: "00000000-0000-0000-0000-000000000000", databaseName: "fixture-db", appOrigin: "https://example.test", emailFrom: "signin@example.test" };
 const base = JSON.parse(readFileSync("apps/web/wrangler.jsonc", "utf8"));
 
-it("negotiates every developer page before static assets can redirect it", async () => {
+it("negotiates the guide, crawler tool, and developer pages before static assets can redirect them", async () => {
   const routes = buildDeployWranglerConfig(base, env, sha).assets.run_worker_first;
   assert.ok(Array.isArray(routes));
   // A Worker route wildcard can span path separators. Asset exceptions win.
@@ -28,7 +28,12 @@ it("negotiates every developer page before static assets can redirect it", async
       return new Response(path, { headers: { "content-type": path.endsWith(".md") ? "text/markdown" : "text/html" } });
     },
   };
-  for (const page of ["/developers", ...DEVELOPER_TOOLS.map((tool) => tool.href)]) {
+  for (const page of [
+    "/docs/getting-started",
+    "/tools/llms-txt-and-ai-crawler-validator",
+    "/developers",
+    ...DEVELOPER_TOOLS.map((tool) => tool.href),
+  ]) {
     for (const path of [page, `${page}.md`]) {
       assert.ok(routes.some((rule) => !rule.startsWith("!") && matches(path, rule)), `Missing run_worker_first route for ${path}`);
       assert.ok(!routes.some((rule) => rule.startsWith("!") && matches(path, rule.slice(1))), `Assets bypass the Worker for ${path}`);

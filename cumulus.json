@@ -16879,7 +16879,7 @@
         {
           "path": "tests/integration/deploy-config.test.ts",
           "range": {
-            "start": "it(\"negotiates every developer page before static assets can redirect it\", async () => {",
+            "start": "it(\"negotiates the guide, crawler tool, and developer pages before static assets can redirect them\", async () => {",
             "end": "assert.equal(await response.text(), accept === \"text/html\" ? `${page}/` : `${page}.md`);"
           }
         },
