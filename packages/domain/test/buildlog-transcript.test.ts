@@ -166,6 +166,12 @@ describe("private transcript projection", () => {
     const events = parse(user("work on vapor", 0, 0), user("keep going", 0, 1));
     assert.equal(new Set(events.map((e) => e.id)).size, 2);
   });
+
+  it("excludes automated Mission prompts in linear time on adversarial inputs", () => {
+    assert.deepEqual(parse(user("Mission: vaportown-buildlog\nOwner's instructions:\nSync buildlog")), []);
+    const adversarial = "Mission: " + "!".repeat(50_000) + " vapor";
+    assert.equal(parse(user(adversarial)).length, 1);
+  });
 });
 
 describe("immutable public merge receipts", () => {
