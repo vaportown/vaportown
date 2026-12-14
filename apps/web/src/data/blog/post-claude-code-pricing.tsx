@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { TRAIL_FEE_EXAMPLE } from "../product";
+import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../product";
 import { essay } from "./essay";
 import { PRICING_ARTICLE } from "./manifest";
 import type { BlogFaqItem, BlogPostDocument } from "./types";
@@ -98,7 +98,15 @@ Each hit refreshes the lifetime. To choose a duration, inspect the gaps between 
       label: "Use a month of your own sessions",
       body: `Multiplying this one follow-up by a month of turns assumes every call looks like it. A new checkout on Monday and a long debugging session on Friday will have different cache histories.
 
-The [Vapor CLI](/download) includes Vapor Trail. Run the first four commands where the sessions ran. Check how many calls Trail could price and which payer aliases it found. Substitute your alias, a completed UTC month, and the monthly fee in the last command.
+The [Vapor CLI](/download) includes Vapor Trail. On the machine where you ran the sessions, check how many calls Trail could price and list the quota meters.
+
+\`\`\`sh Find a payer
+${TRAIL_PAYER_LOOKUP}
+\`\`\`
+
+${TRAIL_PAYER_STEP}
+
+Choose a complete UTC month and enter the fee you paid in dollars.
 
 \`\`\`sh
 ${TRAIL_FEE_EXAMPLE}

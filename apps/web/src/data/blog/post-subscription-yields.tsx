@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { SubscriptionMeter } from "../../components/blog/SubscriptionMeter";
-import { TRAIL_FEE_EXAMPLE, TRAIL_PAYERS, TRAIL_PAYER_TOTAL } from "../product";
+import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYER_TOTAL } from "../product";
 import { AGENT_RATE_MODELS } from "../tools/rates";
 import { essay } from "./essay";
 import { SUBSCRIPTION_YIELDS_ARTICLE } from "./manifest";
@@ -21,6 +21,7 @@ function benchmarkAmount(model: string) {
   if (!row) throw new Error(`Missing December 3 benchmark for ${model}`);
   return row.api;
 }
+const fableEstimate = benchmarkAmount("claude-fable-5-2");
 const astra = benchmarkAmount("gpt-6.2-astra");
 const [low, high] = codex.windows[1].apiUsd;
 
@@ -171,15 +172,17 @@ The projections differ by only ${usd(first.monthUsd - second.monthUsd)}. Yet the
     {
       id: "semianalysis",
       label: "How the results compare with SemiAnalysis",
-      body: `[SemiAnalysis](${benchmark.source}) reported these six monthly estimates on December 3, 2026. The study assumes full use of each $200 plan with its [mix of coding requests](https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x). Read each model as a separate scenario. You can read the [saved table](${benchmark.snapshot}) or run \`vapor trail baseline\`.
+      body: `[SemiAnalysis](${benchmark.source}) reported these six monthly estimates on December 3, 2026. For each row, the study used a [mix of coding requests](https://newsletter.semianalysis.com/p/anthropic-subscriptions-offer-5x) to estimate how much one model could do on a $200 plan at full use. You can [check the figures](${benchmark.snapshot}) or run \`vapor trail baseline\`.
 
 | Plan | Model | Monthly API estimate | Times the fee |
 | --- | --- | ---: | ---: |
 ${benchmark.rows.map(row => `| ${row.plan} | ${AGENT_RATE_MODELS.find(rate => rate.id === row.model)?.label ?? row.model} | ${usd(row.api)} | ${multiple(row.api, row.fee)} |`).join("\n")}
 
-The **Fable-only** case gives us the closest match. Both measurements use one model and its weekly allowance. We project ${usd(fable.monthUsd)} against the study’s ${usd(benchmarkAmount("claude-fable-5-2"))}. The mixed Claude subscription projects to ${usd(mixed.monthUsd)}. The Opus row assumes one model, while we used two. Our mix of Neon and Carbon has the same limitation.
+Start with **Fable 5.2**. We used that model alone until its weekly meter reached 100%. Repeating the same work every week gives ${usd(claude.fable.apiUsd)} × 30 ÷ 7, or **${usd(fable.monthUsd)} over 30 days**. SemiAnalysis estimates ${usd(fableEstimate)} for a month. Our projection comes in ${usd(fableEstimate - fable.monthUsd)} lower, a difference of about ${Math.round(100 * (1 - fable.monthUsd / fableEstimate))}%.
 
-**Why is the GPT-6.2 Astra projection more than twice the study’s estimate?** At full use, the later Pro 200 observations project to ${usd(thirtyDays(low))} to ${usd(thirtyDays(high))} over 30 days. That’s ${(thirtyDays(low) / astra).toFixed(1)} to ${(thirtyDays(high) / astra).toFixed(1)} times the ${usd(astra)} estimate. We can’t explain the gap from a cache percentage alone. We’d need to compare the two workloads request by request and see how each affected the meter.
+The mixed Claude subscription projects to ${usd(mixed.monthUsd)}. Comparing it with the Opus row would attribute the whole allowance to Opus even though Fable accounted for about 15% of the API equivalent. Our mix of Neon and Carbon poses the same problem.
+
+**Why is the GPT-6.2 Astra projection more than twice the study’s estimate?** At full use, the Pro 200 windows after November 26 project to ${usd(thirtyDays(low))} to ${usd(thirtyDays(high))} over 30 days. That’s ${(thirtyDays(low) / astra).toFixed(1)} to ${(thirtyDays(high) / astra).toFixed(1)} times the ${usd(astra)} estimate. We can’t explain the gap from a cache percentage alone. We’d need to compare the two workloads request by request and see how each affected the meter.
 
 The study has no corresponding row for the $100 Codex tier. We have no separate result for GPT-6.2 Sol or either Gemini model on its own.`,
     },
@@ -190,17 +193,29 @@ The study has no corresponding row for the $100 Codex tier. We have no separate 
 
 [Vapor Trail](/blog/measuring-ai-subscription-subsidies) reads the logs on the machine that ran the sessions. The default sync leaves out prompts and final answers for new exchanges. [Earlier imports and local approval history](/docs/coding-agent-pricing-and-quotas#trail-privacy) can put text in the same database. Share the totals you need and keep the database private.
 
-Run the first four commands on that machine. For the last line, substitute the payer alias, a completed UTC month, and the actual monthly fee in dollars.
+On that machine, check how many calls Trail priced and list the quota meters.
+
+\`\`\`sh Find a payer
+${TRAIL_PAYER_LOOKUP}
+\`\`\`
+
+${TRAIL_PAYER_STEP}
+
+For a complete UTC month, enter the month and the fee you paid in dollars. If your billing cycle starts midmonth, skip this command and compare two \`priced_fuel\` totals as described below.
 
 \`\`\`sh One UTC month for one payer
 ${TRAIL_FEE_EXAMPLE}
 \`\`\`
 
-**To measure a shorter interval**, run \`vapor trail sync\` and \`${TRAIL_PAYER_TOTAL}\` at both ends, using your alias. Without a month filter, the second command totals the payer’s indexed calls. Subtract the earlier \`priced_fuel\` from the later one and divide by 100 for dollars. Record the change in \`calls\` and \`priced_calls\` too.
+Check \`calls\` and \`priced_calls\` before you use the result. A zero can mean [no matching calls or a ratio too small to display](/docs/coding-agent-pricing-and-quotas#zero-usage).
 
-In our [four-call example](/blog/agent-tracing-tools), two calls cost 1.96 fuel and all four cost 3.92 fuel. The last two added $0.0196. If you see the payer in \`${TRAIL_PAYERS}\` but the report shows zero calls, check that Trail could assign the work to that payer.
+**For your own billing dates**, run \`vapor trail sync\` and \`${TRAIL_PAYER_TOTAL}\` at the start and end of the cycle, using your payer ID. Without a month filter, the second command totals the payer’s indexed calls. Subtract the earlier \`priced_fuel\` from the later one and divide by 100 for dollars. Record the change in \`calls\` and \`priced_calls\` too.
 
-Discard a comparison if the meter reset or you changed quota groups. Importing older calls between readings can increase the local total. Activity on another machine can move the meter without appearing in these logs. For the next run, keep one payer, one group, and the same rate table throughout.`,
+In our [four-call example](/blog/agent-tracing-tools), two calls cost 1.96 fuel and all four cost 3.92 fuel. The last two added $0.0196.
+
+Use the same rate table for both totals. Importing older calls between the two runs can inflate the difference.
+
+**To measure a quota window**, take the two totals within one reset period. At each end, record the percentage used from the provider’s meter. Start over if the meter resets or you change quota groups. Activity on a second machine can move the meter without appearing in these logs.`,
     },
     {
       id: "rate-check",
@@ -220,13 +235,15 @@ vapor trail helper-receipt <<'JSON'
 JSON
 \`\`\`
 
-With [Vapor 0.7.28](https://github.com/vaportown/vapor/releases/tag/v0.7.28) and [Vapor 0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), we got \`"microfuel":null\`. Count it as unpriced. A missing price can leave a gap in the total.
+With [Vapor 0.7.29](https://github.com/vaportown/vapor/releases/tag/v0.7.29), the result included \`"microfuel":null\`. Count it as unpriced. Treating a missing price as zero would understate the cost of the session.
 
-Change only the model name to \`gemini-4-neon\` and run it again. We got 450,000 microfuel, or **$0.0045**. [Standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) and Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) gave the same two results.
+Change only the model name to \`gemini-4-neon\` and run it again. We got 450,000 microfuel, or **$0.0045**. The tokens were identical. The extra \`-xhigh\` in the first name kept the price lookup from finding a match.
 
 The [December 13 build](https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/src/pricing.rs) recognized the effort suffix and priced both names at $0.0045. It also recognized \`gemini-4-carbon-tiered-high\`. With the same token counts, that request cost $0.006 at reference rates.
 
-The December 13 build and the Trail downloads in Vapor 0.7.27 and 0.7.28 all report version 0.6.7. Run \`vapor trail status --json\` and look at the date in \`basis\`. We saw \`2026-12-06\` in the downloads and \`2026-12-13\` in the source build. Keep the rate date and source revision with your results.
+**Which prices did Trail use?** Run \`vapor trail status --json\` and read the date in \`basis\`. The December 13 build and the Trail downloads in Vapor [0.7.27](https://github.com/vaportown/vapor/releases/tag/v0.7.27), [0.7.28](https://github.com/vaportown/vapor/releases/tag/v0.7.28), and 0.7.29 all report version 0.6.7. We saw \`2026-12-06\` in the downloads and \`2026-12-13\` in the source build. Save the rate date and the build you ran.
+
+[Standalone Trail 0.6.7](https://github.com/vaportown/vapor-trail/releases/tag/v0.6.7) and the older Trail 0.6.6 in [Vapor 0.7.26](https://github.com/vaportown/vapor/releases/tag/v0.7.26) also priced the base name and left the suffixed name unpriced.
 
 **Calculation note.** We separated the Antigravity projections from completed windows and recalculated each 30-day projection from the published amounts. Rounding at the end changes some totals by a dollar or two from the [first edition](${usageStudy.observations}).`,
     },

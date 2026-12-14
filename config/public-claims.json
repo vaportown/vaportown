@@ -250,7 +250,11 @@
     "blog/claude-code-pricing-and-real-session-costs.md",
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
     "blog/agent-tracing-tools.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "blog/subscription-yield-measured-locally.md",
+    "blog/subscription-yield-measured-locally/index.html",
+    "docs/coding-agent-pricing-and-quotas.md",
+    "docs/coding-agent-pricing-and-quotas/index.html"
   ],
   "trail.fuel": [
     "docs/coding-agent-pricing-and-quotas.md",
@@ -326,7 +330,13 @@
     "blog/always-on-agent-harnesses-market-map.md",
     "compare/antigravity-vs-cursor/index.html",
     "blog/subscription-yield-measured-locally.md",
-    "blog/subscription-yield-measured-locally/index.html"
+    "blog/subscription-yield-measured-locally/index.html",
+    "docs/quota-errors-and-limit-troubleshooting/index.html",
+    "blog/claude-code-pricing-and-real-session-costs/index.html",
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "docs/coding-agent-pricing-and-quotas/index.html",
+    "tools/agent-cost-calculator/index.html",
+    "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html"
   ],
   "music.smart": [
     "music/index.html",
@@ -451,7 +461,9 @@
     "docs/rex-task-dispatch.md",
     "docs/rex-task-dispatch/index.html",
     "tools/routing-toml-simulator.md",
-    "tools/routing-toml-simulator/index.html"
+    "tools/routing-toml-simulator/index.html",
+    "blog/cross-platform-rust.md",
+    "blog/cross-platform-rust/index.html"
   ],
   "cli.worktrees": [
     "docs/git-worktrees-for-coding-agents.md",
@@ -1065,7 +1077,9 @@
   ],
   "trail.forecast": [
     "blog/measuring-ai-subscription-subsidies.md",
-    "blog/measuring-ai-subscription-subsidies/index.html"
+    "blog/measuring-ai-subscription-subsidies/index.html",
+    "docs/quota-errors-and-limit-troubleshooting.md",
+    "docs/quota-errors-and-limit-troubleshooting/index.html"
   ],
   "tools.vlint.geometry": [
     "blog/visual-linting-without-screenshots.md",
@@ -1605,6 +1619,10 @@
     "llms-full.txt",
     "tools/coding-agent-workstation-bootstrap.md",
     "tools/coding-agent-workstation-bootstrap/index.html"
+  ],
+  "cli.chapters": [
+    "blog/agent-tracing-tools.md",
+    "blog/agent-tracing-tools/index.html"
   ],
   "signin.email": [
     "auth/index.html",

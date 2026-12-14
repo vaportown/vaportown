@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useState } from "react";
-import { TRAIL_FEE_EXAMPLE } from "../data/product";
+import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../data/product";
 import { TRAIL_BENCHMARKS, rateTierLabel, ratesFor } from "../data/tools/rates";
 import { Link } from "@tanstack/react-router";
 import { CodeBlock } from "../components/CodeBlock";
+import { withInlineCode } from "../components/InlineCode";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { ThemeContrastCheckerBody } from "../components/tools/ThemeContrastChecker";
 import {
@@ -396,6 +397,17 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 {estimate.model.cacheWritePerM === null && " The reference lists no write price, so the estimate treats uncached input as fresh."}{" "}
                 A plan can run out of quota before you finish this work.{" "}
                 <a href="/blog/claude-code-pricing-and-real-session-costs">Check the calculation</a>.
+              </p>
+              <CodeBlock
+                title="Index local sessions and list quota meters with Vapor Trail"
+                lang="bash"
+                code={TRAIL_PAYER_LOOKUP}
+              />
+              <p className="ps-note">
+                {withInlineCode(TRAIL_PAYER_STEP)}
+              </p>
+              <p className="ps-note">
+                Enter a complete UTC month and the fee you paid in dollars. Compare <code>priced_calls</code> with <code>calls</code> to see how much of the month Trail could price.
               </p>
               <CodeBlock
                 title="Compare one month of recorded usage in Vapor Trail"

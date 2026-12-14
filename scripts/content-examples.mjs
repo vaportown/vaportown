@@ -15,7 +15,7 @@ import { parse } from "parse5";
 import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
-import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE } from "../apps/web/src/data/product.ts";
+import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../apps/web/src/data/product.ts";
 
 // Check the entire example before indexing commands separately. A sequence of
 // line matches alone cannot catch an install step moving below its first use.
@@ -220,7 +220,9 @@ export function verifyTrailExamples(build, source) {
   }
   assert.deepEqual(TRAIL_BENCHMARKS, study.rows.map(({ plan, model, fee_usd, monthly_api_usd }) =>
     ({ plan, model, fee: fee_usd, api: monthly_api_usd })));
+  const forecastGuide = "docs/quota-errors-and-limit-troubleshooting";
   for (const path of [
+    forecastGuide,
     "blog/claude-code-pricing-and-real-session-costs",
     "blog/subscription-yield-measured-locally",
     "blog/measuring-ai-subscription-subsidies",
@@ -230,8 +232,19 @@ export function verifyTrailExamples(build, source) {
   ]) {
     const md = readFileSync(join(build, path + ".md"), "utf8");
     const html = readFileSync(join(build, path, "index.html"), "utf8");
-    assert.ok(md.includes(TRAIL_FEE_EXAMPLE), path + " needs the complete monthly example in Markdown");
-    assert.ok(samples(html).some((block) => block.includes(TRAIL_FEE_EXAMPLE)), path + " needs the same commands in HTML");
+    // A single Copy button would run the example payer before the reader
+    // could choose a subscription. Check the instruction between the commands.
+    const example = path === forecastGuide ? TRAIL_FORECAST_EXAMPLE : TRAIL_FEE_EXAMPLE;
+    const tokens = marked.lexer(md).filter(t => t.type === "code" || t.type === "paragraph");
+    const rendered = samples(html, node => ["pre", "p"].includes(node.tagName));
+    for (const [format, blocks] of [["Markdown", tokens.map(t => t.text)], ["HTML", rendered]]) {
+      const text = blocks.map(block => block.trim());
+      const lookup = text.indexOf(TRAIL_PAYER_LOOKUP);
+      const report = text.indexOf(example);
+      const step = format === "Markdown" ? TRAIL_PAYER_STEP : TRAIL_PAYER_STEP.replaceAll("`", "");
+      assert.ok(lookup >= 0 && report > lookup && text.slice(lookup + 1, report).includes(step),
+        `${path} needs a payer choice between separate commands in ${format}`);
+    }
   }
 }
 

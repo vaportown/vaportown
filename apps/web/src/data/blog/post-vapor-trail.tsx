@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { InputExample, MeterExample, QuotaExample } from "../../components/blog/TrailFigures";
-import { TRAIL_FEE_EXAMPLE } from "../product";
+import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../product";
 import { essay } from "./essay";
 import { VAPOR_TRAIL_ARTICLE } from "./manifest";
 
@@ -136,7 +136,15 @@ In the [0.6.6 forecast code](https://github.com/vaportown/vapor-trail/blob/v0.6.
       anchor: "A transcript can tell you what it would cost to buy the recorded calls at API rates. Your receipt tells you what you paid.",
       text: "When a price is missing, the call stays in the count. A total for 38 priced calls out of 40 excludes two unknown amounts.",
     },
-    body: `Return to your usual shell to measure your own work. Index your local sessions, find the payer in the list, and compare its priced calls with a fee for the same period. This example uses \`work-claude\` and a hypothetical monthly fee of $200.
+    body: `Return to your usual shell to measure your own work. Index your local sessions and list the quota meters on this machine.
+
+\`\`\`sh Find a payer
+${TRAIL_PAYER_LOOKUP}
+\`\`\`
+
+${TRAIL_PAYER_STEP}
+
+Compare the priced calls for a complete UTC month with the fee for that month. Substitute your month and fee below. This example uses a hypothetical monthly fee of $200.
 
 \`\`\`sh
 ${TRAIL_FEE_EXAMPLE}

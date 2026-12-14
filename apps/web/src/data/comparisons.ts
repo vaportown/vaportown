@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { CLI_SOURCE, MAC_HOST_SETUP, MAC_VERSION, REPOS, TRAIL_FEE_EXAMPLE, VLINT_RELEASE } from "./product";
+import { CLI_SOURCE, MAC_HOST_SETUP, MAC_VERSION, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, VLINT_RELEASE } from "./product";
 import { COMPARE_NAV_ITEMS, type CompareNavItem } from "./compare-nav";
 import { type ComparisonTable, tableMarkdown } from "./compare-groups";
 import browserArchive from "./browser-archive.json";
@@ -663,7 +663,20 @@ tmux list-panes -t review -F '#{pane_pid}'`,
           "Trail can price recorded calls at API rates for a second comparison. Use a subscription with verified attribution and a complete UTC month. One fuel equals one US cent at the selected rates. Keep the resulting API estimate separate from a plan fee or an included credit.",
         ],
         codeBlock: {
-          title: "Use the Trail version bundled with Vapor",
+          title: "Find a payer with the Trail version bundled with Vapor",
+          lang: "sh",
+          code: TRAIL_PAYER_LOOKUP,
+        },
+      },
+      {
+        id: "monthly-usage",
+        heading: "How much work did the fee cover?",
+        paragraphs: [
+          TRAIL_PAYER_STEP,
+          "Enter the month and the fee in dollars. Check how many calls had a price before comparing subscriptions. Missing prices can make a busy month look cheap.",
+        ],
+        codeBlock: {
+          title: "Compare one UTC month with the subscription fee",
           lang: "sh",
           code: TRAIL_FEE_EXAMPLE,
         },

@@ -5,7 +5,7 @@ import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, CLI_SETUP } from "./terminal-examples";
 import { MAC_GUIDES, REX_DOC, REMOTE_GUIDES, HOST_DOC } from "./host-docs";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, MAC_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYERS, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { REX_GUIDE } from "./doc-nav";
 import { WORK } from "./work";
@@ -426,8 +426,23 @@ ${CLI_SETUP.import.code} &&
           "One fuel represents one US cent at reference API rates.",
           "Before comparing reports, run `vapor trail status --json`. Record the rate date in `basis` and check how many calls have a price. Two builds can print the same version and recognize different model names. [Try the same request with two names](/blog/subscription-yield-measured-locally#rate-check).",
           "Share a total or a rate date when comparing reports. [Check what Trail saves](/docs/coding-agent-pricing-and-quotas#trail-privacy) before sharing an excerpt from the database.",
-          "Check the number of priced calls and find the payer alias for the subscription. Replace work-claude, the month, and the fee below. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
+          "The last command lists quota meters and the dates Trail saw them. Check the provider’s meter for the percentage used. You can have [priced calls with no meter or a meter with no calls](/docs/coding-agent-pricing-and-quotas#zero-usage).",
         ].join("\n\n"),
+        codeBlocks: [
+          {
+            title: "Index local sessions and list quota meters",
+            lang: "bash",
+            code: TRAIL_PAYER_LOOKUP,
+          },
+        ],
+      },
+      {
+        id: "monthly-fee",
+        heading: "Read one month of calls for that payer",
+        paragraphs: [
+          TRAIL_PAYER_STEP,
+          "Enter the month and the fee in dollars. Compare `priced_calls` with `calls` in the result. A month with missing logs or unattributed calls can understate usage. If your billing cycle starts midmonth, the UTC calendar month covers different dates.",
+        ],
         codeBlocks: [
           {
             title: "Estimate November usage for one subscription",
@@ -435,6 +450,17 @@ ${CLI_SETUP.import.code} &&
             code: TRAIL_FEE_EXAMPLE,
           },
         ],
+      },
+      {
+        id: "zero-usage",
+        heading: "Why does the report show zero?",
+        paragraphs: [],
+        markdown: [
+          "Check which number is zero. We tested three cases with synthetic calls and quota readings.",
+          "**No quota readings.** `" + TRAIL_PAYERS + "` returned `{\"meters\":[]}` after we imported four priced calls with a payer ID. Trail had prices for the calls and no quota readings. You need a reading to know how much of the allowance you used.",
+          "**No matching calls.** We recorded a meter for a second payer without importing any calls for it. The meter appeared in the list. Its monthly report showed `calls` of zero. Check the dates, machine, and payer ID.",
+          "**A rounded ratio.** In the November test, Trail priced three of seven calls. The result for `observed_api_value_usd` was $0.0256. Dividing by a $200 fee gives 0.000128. Trail rounds `observed_value_per_fee` to three decimal places, so we saw 0.0.",
+        ].join("\n\n"),
       },
       {
         id: "trail-privacy",
@@ -1530,16 +1556,33 @@ vapor trigger firings answer-log`,
         heading: "Check whether the next session might fit",
         paragraphs: [
           "A quota percentage describes the provider’s window. A forecast also needs an estimate of the work. For work like a recent session, find its cost in [Vapor Trail](/blog/measuring-ai-subscription-subsidies) and use the same payer alias.",
-          "After syncing, choose an alias from `vapor trail accounts` and replace `work-claude` below. At the reference rates, 150 fuel is $1.50. An uncertain forecast is a reason to shorten the next pass or check the provider’s meter. It does not establish that the subscription has run out.",
+          "Check which subscriptions are eligible, then find the payer ID for the one you plan to use.",
         ],
         codeBlocks: [
           {
-            title: "Inspect the pool and test a budget",
+            title: "Inspect the pool",
             lang: "bash",
-            code: `vapor harness status
-vapor trail sync
-vapor trail accounts
-vapor trail forecast --account work-claude --fuel 150`,
+            code: "vapor harness status",
+          },
+          {
+            title: "Find the payer ID for the forecast",
+            lang: "bash",
+            code: TRAIL_PAYER_LOOKUP,
+          },
+        ],
+      },
+      {
+        id: "forecast",
+        heading: "Test a budget against the meter",
+        paragraphs: [
+          TRAIL_PAYER_STEP,
+          "At the reference rates, 150 fuel is $1.50. Substitute your estimate. If the forecast is uncertain, shorten the next pass or check the provider’s meter before you assume you’ve run out.",
+        ],
+        codeBlocks: [
+          {
+            title: "Test a 150-fuel budget",
+            lang: "bash",
+            code: TRAIL_FORECAST_EXAMPLE,
           },
         ],
       },
