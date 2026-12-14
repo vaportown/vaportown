@@ -68,11 +68,9 @@ export interface SeascapeWaveFrameInput {
 export type WaveSurfaceKind = "hero" | "footer" | "dark" | "black" | "paper" | "light";
 
 /**
- * Maximum wave-trough overlay alpha by polarity and surface kind.
- * Mathematically verified across all 5 palettes x 2 polarities x all 6 surface kinds
- * (including primary/muted inks, --accent, --ok, --warn, --err, --code-ink-on-light,
- * and 9% --surface-hover interactive chips) in `tests/pbt/theme-contrast-pbt.test.ts`
- * to guarantee >= 4.5:1 WCAG AA even at peak wave-trough density.
+ * Upper bound applied once to the whole reflection, including the wake.
+ * The theme contrast tests cover all ten themes, six surfaces, and hover
+ * backgrounds at each color endpoint and between them.
  */
 export const SEASCAPE_BACKDROP_MAX_ALPHA: Record<
   WaveSurfaceKind,
@@ -82,12 +80,13 @@ export const SEASCAPE_BACKDROP_MAX_ALPHA: Record<
   footer: { light: 0.25, dark: 0.58 },
   dark: { light: 0.21, dark: 0.62 },
   black: { light: 0.16, dark: 0.7 },
-  paper: { light: 0.32, dark: 0.62 },
+  // Long articles and guides share paper panels. Leave more room for the ink.
+  paper: { light: 0.20, dark: 0.39 },
   light: { light: 0.25, dark: 0.58 },
 } as const;
 
 export const SEASCAPE_BACKDROP_TINT_RGB = {
-  light: [140, 196, 238] as const,
+  light: [134, 219, 245] as const,
   dark: [2, 4, 8] as const,
 } as const;
 

@@ -1027,6 +1027,60 @@ async function mockupOrbit(page) {
   assert.equal(await eraTrigger.getAttribute("aria-expanded"), "false", "Escape must close the story and era popover.");
 }
 
+async function panelReflections(page) {
+  activeState = "panel-reflections";
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  // A shader compile error would otherwise pass the pixel check via the 2D fallback.
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (this.canvas.dataset.waveSurface === "hero") {
+        window.heroUsesWebGL = Boolean(source.getContext("webgl2"));
+      }
+      return draw.call(this, source, ...args);
+    };
+  });
+  await page.goto(origin);
+  const selector = '.hero-panel canvas[data-seascape-wave="1"]';
+  const water = page.locator(selector);
+  await water.waitFor();
+  assert.deepEqual(await water.evaluate(el => [getComputedStyle(el).pointerEvents, el.getAttribute("aria-hidden")]),
+    ["none", "true"], "The water must leave controls and assistive technology alone.");
+
+  // Sample blue water well away from the sun's reflection at the right edge.
+  const sample = ({ selector, minGold = 0 }) => {
+    const el = document.querySelector(selector);
+    const rect = el.getBoundingClientRect();
+    const x = Math.round((400 - rect.left) * el.width / rect.width);
+    const y = Math.round((220 - rect.top) * el.height / rect.height);
+    const pixels = el.getContext("2d").getImageData(x - 36, y - 30, 72, 60).data;
+    let gold = 0;
+    let alpha = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      alpha += pixels[i + 3];
+      if (pixels[i] > pixels[i + 2] + 24 && pixels[i + 3] > 80) gold++;
+    }
+    return alpha && gold >= minGold ? { gold, alpha } : null;
+  };
+  const settle = () => page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const read = async (minGold = 0) =>
+    (await page.waitForFunction(sample, { selector, minGold }, { timeout: canvasReadyBudget })).jsonValue();
+  const idle = await read();
+  assert.equal(await page.evaluate(() => window.heroUsesWebGL), true, "The hero shader must compile and draw.");
+  await page.mouse.move(400, 220);
+  await settle();
+  assert.deepEqual(await read(), idle, "Reduced motion must leave the water still.");
+
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await settle();
+  await page.mouse.move(410, 228);
+  const wake = await read(idle.gold + 20);
+  await page.emulateMedia({ colorScheme: null, reducedMotion: "reduce" });
+  receipts.push({ state: activeState, idle, wake });
+}
+
 async function appearanceMenu(page) {
   activeState = "appearance-desktop";
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -1102,6 +1156,7 @@ try {
     }
     if (runs("recovery")) await recovery(page);
     if (runs("coastal")) await coastalDemo(page);
+    if (runs("appearance")) await panelReflections(await freshPage());
     if (runs("orbit")) {
       activeState = "coarse-pointer-orbit";
       await freshBrowser(activeState);
