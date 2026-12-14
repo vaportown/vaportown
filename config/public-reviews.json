@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.14.37 app and its bundled Browser 0.9.2 both declare macOS 14.0. The helper requires arm64. The Mac and Browser setup guides in HTML and Markdown specify Apple silicon with macOS 14 or later. Local pane dispatch has a separate Rex requirement on macOS 15.",
-    "fingerprint": "d254c32da698f6a4c342e799dc976e715cc9f35077e5e57ec5d97cd7a54fa62a"
+    "evidence": "The download page and Markdown name Apple silicon and macOS 14 or later. Both 0.14.38 and its bundled Browser 0.9.2 declare macOS 14. The Browser requires arm64. The pane instructions state the separate Rex requirement on macOS 15.",
+    "fingerprint": "778d1149099950b6975d5f6f181c6a3b14d005047cb70eaa3ba7ea65cfce6bca"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the three client fixtures preserved explicit permissions. Review mode sent no key. Disabling launch approvals selected off. A complete unchanged menu survived synchronized redraws, earned one answer, and confirmed once on the next stable screen. A visible clear before the redraw restarted the wait. Queued output, an interrupted policy, or a changed menu prevented a stale answer.",
-    "fingerprint": "80af65d4e476d91364b6ed341f9fb5b271bf2f2a9965bd03815f20dc68d1da3e"
+    "evidence": "The getting started guide pairs Mac 0.14.38 with CLI 0.7.33. Its launch flags match the released parser. Client settings took precedence in the launch tests. On the signed CLI, a successful Codex review sent one Enter. Failed delivery, a tool request, and a final turn.failed each sent none.",
+    "fingerprint": "520b4112e57e0e556b432757d450816720da6d11c6727f2d26f950c836cf7ad6"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.33 CLI listed tui, claude, codex, agy, and doctor with the guide’s launch options. The parser tests at 2e781f6 exercised the provider and terminal commands. The doctor report serialized to JSON.",
-    "fingerprint": "11dd2aa3c993f7584a626286e06bcd5f6a170a119b92dd8b37a24e45923d87b8"
+    "evidence": "The Mac setup block selects 0.14.38 and the standalone examples use CLI 0.7.33. The signed CLI reported that version and listed claude, codex, agy, tui, and doctor. The parser and doctor JSON tests passed on the release tree.",
+    "fingerprint": "1d3bc96d730a77134249cad78bef0b02293c33c2f1e9107a55bc9a02be11a4eb"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At 2e781f6 the tests generated the Mac LaunchAgent and Linux user unit. The Linux unit restarts on failure. Host health can report a version for a foreground process. The signed daemon restarted on an isolated socket and retained the test file.",
-    "fingerprint": "fd36c18036e4cd4e1023ecb3676b8dbfd102f6b3f4919265f995b641aafef2e2"
+    "evidence": "The copied 0.14.38 setup command added the local bin directory to PATH before running daemon status. With an empty destination the fixture installed the service first. Matching 0.7.33 and newer pairs went straight to status. An offline service stopped setup before import. The Linux instructions matched the previous build.",
+    "fingerprint": "b95ffda376530872ec372241b01849bbf29e01643eef9a0398a35a4496cc9881"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The two-project fixture returned only the selected project’s threads and posts for a named query. The selected SQL matches 2e781f6. The claim tests rejected the wrong issuer and ended the overlap warning at the deadline. The Forum panel showed the holder and deadline at two terminal widths.",
-    "fingerprint": "0e7e76f4bb460070780d4c61b7ae4c60502fa1013d8c531c774984f6ff514a55"
+    "evidence": "The rendered guide and Markdown link to 0.14.38. The Mac and iPhone question form says Your answer and offers Keep as project decision. Replies and answers use the selected Forum connection. The terminal view remains read-only.",
+    "fingerprint": "944a3fbcaafbac13b9a09a8d3e928e9ce0e2829a2397a1723b9daa1042a76382"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The rendered commands put the local bin directory on PATH, check daemon status, import sign-ins, and list harnesses. In the setup replay a failed status prevented import and a failed import prevented the final listing. The 0.7.29 parser handles import separately from adding a named harness.",
-    "fingerprint": "68445beeae333e39b9cfa0fa6ec4b19a9bfde19591cf93a4f8bc1c72a49b9419"
+    "evidence": "The harness guide names 0.7.33 for the CLI and the Mac installer. In the setup replay a failed daemon status prevented import. A failed import prevented harness status. The release parser handles import separately from adding a named harness.",
+    "fingerprint": "6b44a6d73ca0e6d1e1097fba2f6e0613441d4cc0156dfb7f9cf9bcb5c41ee54a"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Browser guide in HTML, Markdown, and the combined reference names the 0.9.2 helper bundled with Vapor for Mac 0.14.37. The panel shortcut and Open VaporBrowser in View match the app. The standalone installer has its own version.",
-    "fingerprint": "36574f76df102680330083b10e4e98d0b12c7eadf652a99cf12e8cfedefa1b17"
+    "evidence": "The Browser guide in both formats and the combined reference name the 0.9.2 helper bundled in 0.14.38. The panel shortcut and Open VaporBrowser in View match the release. The standalone download uses its own version.",
+    "fingerprint": "e011f02e3ed8bf8486e9a3b2e43e8c026271934a50878889860e9d6292224329"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Mac 0.14.37 at 4b66245c selects CLI 0.7.29. The standalone 0.7.33 installer matched the Mac release archive. Compared the bundle, host setup steps, and service choice with the published guide. The app requires a successful status check before import.",
-    "fingerprint": "d3eefef4026d5e3ee105af1ed7db88e9076400fd6795cc6cc9f3e715fcb42e5e"
+    "evidence": "The disk image link and GET and HEAD redirects select the signed 0.14.38 image. Eight Markdown setup blocks match the installer command. A partial download stopped before setup. With both host components at 0.7.33 the command went straight to daemon status. It left the app closed. The install pages direct the reader to Applications in Finder.",
+    "fingerprint": "4ea61fc6e74a7a3e4b45363521f6bc0f892a17bb27af9fb1ba89ed2ea547e9be"
   },
   "mac.launcher": {
     "assessment": "supported",

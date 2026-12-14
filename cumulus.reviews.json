@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The two-project fixture returned only the selected project’s threads and posts for a named query. The selected SQL matches 2e781f6. The claim tests rejected the wrong issuer and ended the overlap warning at the deadline. The Forum panel showed the holder and deadline at two terminal widths.",
-    "fingerprint": "ce3b940340a2d9c829fb4d4377a4d0920ad25eb672ec615ca06283f8cd68f8d1"
+    "evidence": "At ea950ed0, Mac checks the selected Forum connection before posting a reply or an answer. iPhone binds both to the selected host and project. The answer form offers Keep as project decision. In CLI 0.7.33, key 3 opens the read-only panel. Claim tests refused a replica write and ended overlap warnings at expiry.",
+    "fingerprint": "c6998d4823b60737486a08d419e0ea83369fb4cc25966c449c78170fde4ade0c"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed Mac 0.14.37 ZIP contains Vapor Browser 0.9.2 build 20 for arm64. The embedded release matches browser-release.json. AppDelegate handles Command-Shift-B in the panel. MainWindowController assigns that shortcut to Open VaporBrowser in View.",
-    "fingerprint": "c2c8b2b3a19e7022d8934cc0cce3c593c2ddf2aec223a048ce0cc1b4eaa647f8"
+    "evidence": "The signed 0.14.38 archive contains Vapor Browser 0.9.2, build 20, for arm64. Its bytes matched the pinned release. AppDelegate handles Command-Shift-B in the panel. Open VaporBrowser in View uses the same key and opens the same helper.",
+    "fingerprint": "e2399960482b3cd4603ae4fc00ca5be01054f86bbe07612b888f54bef2da630d"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -560,8 +560,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Mac 0.14.37 at 4b66245c selects CLI 0.7.29. Standalone examples select 0.7.32. The Mac bundle, installer, and 17 host checks are unchanged. The tagged installer and the UI keep the app step separate from starting a service. A failed status check prevents import. Compared the Finder and host setup steps in both formats.",
-    "fingerprint": "9bcb927e476055b564e3dccf93c389f26d7d01ed3e62e853b1238d79f617db12"
+    "evidence": "The 0.14.38 ZIP and disk image match the release checksums. The app declares macOS 14. Both installers select 0.7.33. In 13 setup trials only a new host installed the service. Matching and newer pairs kept their service. Partial and mismatched pairs stopped after copying the app. A failed status check blocked import. All 17 installer tests passed. The welcome card can offer Find on this Mac before the menu checklist reaches that step.",
+    "fingerprint": "43fc9af10f7178b131f182d910c44266e48e2cec4b075c428f5cf39cd4d290a8"
   },
   "mac.launcher": {
     "assessment": "supported",

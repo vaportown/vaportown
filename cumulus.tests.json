@@ -160,8 +160,8 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.29\"",
-      "after": "VAPOR_PINNED_RELEASE=\"v0.7.28\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
+      "after": "VAPOR_PINNED_RELEASE=\"v0.7.29\"",
       "expect": [
         "mac.install"
       ]
@@ -473,8 +473,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.37\";",
-      "after": "export const MAC_VERSION = \"0.14.36\";",
+      "before": "export const MAC_VERSION = \"0.14.38\";",
+      "after": "export const MAC_VERSION = \"0.14.37\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -491,8 +491,8 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.29\";",
-      "after": "export const MAC_CLI_VERSION = \"0.7.28\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.33\";",
+      "after": "export const MAC_CLI_VERSION = \"0.7.29\";",
       "expect": [
         "mac.install"
       ]
@@ -14677,8 +14677,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.37\"",
-      "after": "public static let current = \"0.14.36\"",
+      "before": "public static let current = \"0.14.38\"",
+      "after": "public static let current = \"0.14.37\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14693,8 +14693,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"80\"",
-      "after": "static let buildNumber = \"79\"",
+      "before": "static let buildNumber = \"81\"",
+      "after": "static let buildNumber = \"80\"",
       "expect": [],
       "expectBroken": []
     },
