@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { lstatSync, readFileSync } from "node:fs";
 import { marked } from "marked";
 import { join } from "node:path";
+import { markdownText } from "./content-inline.mjs";
 import { scopeOf } from "./content-leads.mjs";
 import { literalSourcePath, sourceRepos } from "./content-pins.mjs";
 
@@ -41,16 +42,27 @@ function readLines(root) {
 // File and section links need the same passage coverage as numbered links.
 // The pinned guides use headings made of ASCII words. Reject a missing or
 // ambiguous heading, including a heading that survives only in a code block.
-function checkFileLink(url, prefix, path, read) {
+function checkFileLink(source, prefix, read) {
+  const { url, path } = source;
   const base = prefix + path;
   assert.ok(url === base || url.startsWith(base + "#"), "Invalid pinned source link " + url);
   const file = read(path);
   assert.ok(file, "Missing cited file " + url);
   if (url === base) return;
-  const headings = marked.lexer(file.join("\n")).filter(token =>
-    token.type === "heading" && /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(token.text) &&
-    url === base + "#" + token.text.toLowerCase().replaceAll(" ", "-"));
-  assert.ok(path.endsWith(".md") && headings.length === 1, "Expected one matching heading for " + url);
+  const tokens = marked.lexer(file.join("\n"));
+  const headings = [];
+  // Count possible collisions in quotes and lists too. Only a simple
+  // top-level heading selected by this claim can support the link.
+  marked.walkTokens(tokens, token => {
+    if (token.type !== "heading") return;
+    const slug = markdownText(token.text).toLowerCase().replace(/[^a-z0-9 -]/g, "").replaceAll(" ", "-");
+    if (url === base + "#" + slug) headings.push(token);
+  });
+  const [heading] = headings;
+  const watched = source.line ?? source.range?.start;
+  assert.ok(path.endsWith(".md") && headings.length === 1 && tokens.includes(heading) &&
+    /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(heading.text) && heading.raw.trim() === watched,
+    "Expected one matching watched heading for " + url);
 }
 
 // Only registered, pinned files can be read. Never use a path from a page.
@@ -66,7 +78,7 @@ export function citedLines(alias, tag, root, claims, rows) {
       if (source.repository !== alias || !url) continue;
       if (!url.includes("#L")) {
         if (!url.startsWith(repo)) continue;
-        checkFileLink(url, prefix, path, read);
+        checkFileLink(source, prefix, read);
         if (!links.has(url)) links.set(url, new Set());
         links.get(url).add(id);
         continue;

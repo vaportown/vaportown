@@ -16,7 +16,7 @@ Cumulus compares the registered files at both commits in a temporary directory. 
 
 The release report groups current download instructions, pinned source citations, and other versions by route. The JSON `versionLeads` entries keep every extracted location, the `kind` of reference, whether it matches the reviewed tag (`pinned`), and its `scope`. Treat history and feed copies separately.
 
-For each link to a file at the current CLI tag, put its exact `url` and repository `path` on the source that supports the passage. Watch the link text in both formats. For a section link, watch the heading too. Use a heading made of words and spaces so the fragment can be verified. For numbered lines, select one distinctive `line` inside the excerpt and add a document case that shifts the first line by one.
+For each link to a file at the current CLI tag, put its exact `url` and repository `path` on the source that supports the passage. Watch the link text in both formats. For a section link, watch the heading with `line` or `range.start`. Choose a unique heading made of ASCII words and spaces outside lists and quotes. For numbered lines, select one distinctive `line` inside the excerpt and add a document case that shifts the first line by one.
 
 The `citations` list compares the complete excerpt across releases. A `moved` result gives the only matching fragment. Inspect the surrounding code before applying it. For `changed`, `ambiguous`, or `missing`, locate the behavior in the new release and select the lines again. `npm run content:verify` checks that the published link and the watched line agree at the pin.
 

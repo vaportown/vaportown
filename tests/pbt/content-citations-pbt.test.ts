@@ -131,7 +131,21 @@ it("requires a matching source on every current file link, including the section
   assert.throws(() => read(base.replace(tag, "main"), link(base)), /Invalid/);
   assert.throws(() => read(prefix + "src/elsewhere.md", link(base)), /Invalid/);
   assert.throws(() => read(base + "#missing", link(base + "#missing")), /heading/);
-  for (const body of ["### Different section", "```sh\n" + section + "\n```", section + "\n" + section]) {
+  const other = base + "#another-section";
+  writeFileSync(join(root, file), section + "\n\n## Another section\n");
+  assert.throws(() => read(other, link(other)), /heading/);
+  const start = { repository: "vapor", path: file, url: anchor, range: { start: section, end: "## Another section" } };
+  const ranged = (target: string) => citedLines("vapor", tag, root, {
+    [id]: { sources: [{ ...start, url: target }] },
+  }, [link(target)]);
+  assert.equal(ranged(anchor).size, 0);
+  assert.throws(() => ranged(other), /heading/);
+  for (const body of [
+    "### Different section", "```sh\n" + section + "\n```", section + "\n" + section,
+    "> " + section, "> " + section + "\n\n" + section, "- " + section + "\n\n" + section,
+    "## Choose a [host](docs.md)\n\n" + section, "## Choose a <b>host</b>\n\n" + section,
+    section + "?\n\n" + section, "## Choose a **host**\n\n" + section,
+  ]) {
     writeFileSync(join(root, file), body + "\n");
     assert.throws(() => read(anchor, link(anchor)), /heading/);
   }

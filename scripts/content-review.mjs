@@ -7,8 +7,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { parse, parseFragment } from "parse5";
-import { marked } from "marked";
+import { parse } from "parse5";
+import { markdownText } from "./content-inline.mjs";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
 import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, verifyWorkstationBlock, workstationScript } from "./content-examples.mjs";
@@ -219,16 +219,6 @@ function publicReviews(claims) {
 // These guides and calculators publish pipe tables with no nested pipes.
 // Compare the text in each cell, including headings, units, paths, and notes.
 // A directory name can share a cell with prose or a linked label.
-function cellText(node) {
-  if (node.nodeName === "#text") return node.value;
-  if (node.tagName === "br") return " ";
-  return (node.childNodes ?? []).map(cellText).join("");
-}
-
-function markdownCell(cell) {
-  return cellText(parseFragment(marked.parseInline(cell, { async: false }))).replace(/\s+/gu, " ").trim();
-}
-
 export function verifyCatalogRows(files) {
   const pages = new Set();
   for (const page of studyPages.keys()) {
@@ -244,7 +234,7 @@ export function verifyCatalogRows(files) {
       if (!text.startsWith("|") || !text.endsWith("|")) continue;
       const cells = text.slice(1, -1).split("|").map((cell) => cell.trim());
       if (markdown && cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
-      rows.push(markdown ? cells.map(markdownCell) : cells);
+      rows.push(markdown ? cells.map(markdownText) : cells);
     }
     assert.ok(rows.length > 1, file + ": missing catalog table");
     return rows;
@@ -340,7 +330,7 @@ function verifyTwinWatches(files, alternates) {
   for (const [page, guide] of alternates) {
     const html = new Map(files.get(reviewPath(page)).map((row) => [row.text, row]));
     for (const row of files.get(reviewPath(guide))) {
-      const match = html.get(markdownCell(row.text));
+      const match = html.get(markdownText(row.text));
       if (!match) continue;
       assert.deepEqual(match.watches.toSorted(), row.watches.toSorted(),
         "watch mismatch on " + page + ":" + match.extractedLine + " and " + guide + ":" + row.extractedLine);

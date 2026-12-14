@@ -17228,7 +17228,7 @@
     },
     "citation.instructions": {
       "path": "docs/engineering/content-review.md",
-      "before": "For a section link, watch the heading too.",
+      "before": "For a section link, watch the heading with `line` or `range.start`.",
       "after": "For a section link, ignore the heading.",
       "expect": [
         "tools.cumulus.references"
@@ -17260,9 +17260,61 @@
       "expect": [
         "tools.cumulus.references"
       ],
+      "expectBroken": []
+    },
+    "citation.binding": {
+      "path": "scripts/content-citations.mjs",
+      "before": "heading.raw.trim() === watched",
+      "after": "true",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.nested": {
+      "path": "scripts/content-citations.mjs",
+      "before": "marked.walkTokens(tokens, token => {",
+      "after": "tokens.forEach(token => {",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.root": {
+      "path": "scripts/content-citations.mjs",
+      "before": "tokens.includes(heading)",
+      "after": "true",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.inline": {
+      "path": "scripts/content-inline.mjs",
+      "before": "node.nodeName === \"#text\"",
+      "after": "node.nodeName === \"#comment\"",
+      "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": []
+    },
+    "citation.inline-nesting": {
+      "path": "scripts/content-inline.mjs",
+      "before": "marked.parseInline(text, { async: false })",
+      "after": "text",
+      "expect": [
+        "tools.cumulus.references"
+      ],
       "expectBroken": [
         "tools.cumulus.references"
       ]
+    },
+    "control.citation-inline": {
+      "path": "scripts/content-inline.mjs",
+      "before": "Copyright 2026",
+      "after": "Copyright 2027",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

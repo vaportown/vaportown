@@ -14795,13 +14795,13 @@
         },
         {
           "path": "docs/engineering/content-review.md",
-          "line": "For each link to a file at the current CLI tag, put its exact `url` and repository `path` on the source that supports the passage. Watch the link text in both formats. For a section link, watch the heading too. Use a heading made of words and spaces so the fragment can be verified. For numbered lines, select one distinctive `line` inside the excerpt and add a document case that shifts the first line by one."
+          "line": "For each link to a file at the current CLI tag, put its exact `url` and repository `path` on the source that supports the passage. Watch the link text in both formats. For a section link, watch the heading with `line` or `range.start`. Choose a unique heading made of ASCII words and spaces outside lists and quotes. For numbered lines, select one distinctive `line` inside the excerpt and add a document case that shifts the first line by one."
         },
         {
           "path": "scripts/content-citations.mjs",
           "range": {
-            "start": "function checkFileLink(url, prefix, path, read) {",
-            "end": "assert.ok(path.endsWith(\".md\") && headings.length === 1, \"Expected one matching heading for \" + url);"
+            "start": "function checkFileLink(source, prefix, read) {",
+            "end": "\"Expected one matching watched heading for \" + url);"
           }
         },
         {
@@ -14809,6 +14809,13 @@
           "range": {
             "start": "const entry = citations.get(url);",
             "end": "assert.ok(watched, \"Register and watch \" + url + \" in \" + row.document);"
+          }
+        },
+        {
+          "path": "scripts/content-inline.mjs",
+          "range": {
+            "start": "function inlineText(node) {",
+            "end": "return inlineText(parseFragment(marked.parseInline(text, { async: false }))).replace(/\\s+/gu, \" \").trim();"
           }
         }
       ],
