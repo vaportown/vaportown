@@ -674,6 +674,10 @@
             "start": "const show = \"cumulus spec show trail.identity.one-per-session\";",
             "end": "\"applies: trail, core\","
           }
+        },
+        {
+          "path": "AGENTS.md",
+          "line": "Use `cumulus spec show trail.identity.one-per-session` to read the rule that links a session to a trail."
         }
       ],
       "terms": [
@@ -18928,7 +18932,7 @@
     },
     "tools.cumulus.export": {
       "statement": "The downloaded example passes four edit cases before review. A supported review admits both passages. A new qualifier in the README changes one passage key and withholds both passages from a strict export.",
-      "review": "Extract the example into an empty folder. Run the printed commands without Git. Inspect the proposed review before saving it. Compare path, line, key, status, and assessment before and after adding the CPU qualifier. Confirm a different pending claim also blocks filtered output. Restore the files and compare the complete export.",
+      "review": "Extract the example into an empty folder. Open the documentation-drift folder that contains cumulus.json. Run the printed commands without Git. Inspect the proposed review before saving it. Compare path, line, key, status, and assessment before and after adding the CPU qualifier. Confirm a different pending claim also blocks filtered output. Restore the files and compare the complete export.",
       "sources": [
         {
           "path": "src/main.rs",
@@ -18991,6 +18995,20 @@
           }
         },
         {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const folder = \"documentation-drift\";",
+            "end": "page + \" must name the folder inside the ZIP before the first export\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const extracted = mkdtempSync(join(tmpdir(), \"release-example-\"));",
+            "end": "verifyReviewedDemo(dir, files, run);"
+          }
+        },
+        {
           "path": "apps/web/src/data/developer-tools.ts",
           "line": "id: \"reviewed-passages\","
         }
@@ -19003,7 +19021,7 @@
       ],
       "mentions": [
         "Try exporting before review",
-        "Extract the ZIP into an empty folder",
+        "Open the documentation-drift folder",
         "The export exits 1",
         "cumulus chunks cli.platforms",
         "cumulus record cli.platforms",
@@ -19018,7 +19036,7 @@
         "All four tests pass again.",
         "Run the commands separately. The check exits 1",
         "Only the README key changes.",
-        "In the extracted folder",
+        "In documentation-drift",
         "In the fresh example",
         "Save the evidence",
         "Before saving the review",

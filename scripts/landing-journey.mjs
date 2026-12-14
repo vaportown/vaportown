@@ -648,6 +648,7 @@ try {
     await page.waitForURL("**/cumulus#reviewed-passages");
     const firstExport = page.locator("#reviewed-passages");
     await firstExport.getByRole("heading", { name: "Try exporting before review" }).waitFor();
+    assert.ok((await firstExport.innerText()).includes("Open the documentation-drift folder that contains cumulus.json."));
     const strict = "cumulus chunks cli.platforms --require-reviews --jsonl";
     await copyProbe(firstExport.locator("figure"), "cumulus test\n" + strict);
     const step = (name) => page.locator(".dev-row").filter({ has: page.getByRole("heading", { name, exact: true }) });

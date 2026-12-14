@@ -21358,6 +21358,35 @@
       "expect": [
         "tools.cumulus.export"
       ]
+    },
+    "workshop.open-folder": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "kind": "document",
+      "before": "Open the documentation-drift folder that contains cumulus.json.",
+      "after": "Open the parent of the extracted folder.",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.zip-layout": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const dir = join(extracted, folder);",
+      "after": "const dir = extracted;",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.export"
+      ]
+    },
+    "workshop.command.agent": {
+      "path": "AGENTS.md",
+      "before": "cumulus spec show trail.identity.one-per-session",
+      "after": "cumulus spec show <id>",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
     }
   }
 }

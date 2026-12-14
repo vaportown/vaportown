@@ -1034,8 +1034,8 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both article formats matched the five files in the ZIP. Cumulus 0.13.0 passed 4/4. Removing the pointer failed the color control. With the pointer restored and the download marker removed, 2/2 source cases passed but only 3/4 full cases passed. Explain lost install.md and uncovered search found its sentence. Removing Linux from the fixture made the saved edit invalid.",
-    "fingerprint": "103d9d31fbd9f395d2911f717f2a0b33bad623efb5b32c2a893f49f5445e4c99"
+    "evidence": "Both article formats matched the five files in the ZIP. Cumulus 0.13.0 passed 4/4. Removing the pointer failed the color control. With the pointer restored and the download marker removed, 2/2 source cases passed but only 3/4 full cases passed. Explain lost install.md and uncovered search found its sentence. Removing Linux from the fixture made the saved edit invalid. The parent directory had no registry. The commands ran inside documentation-drift.",
+    "fingerprint": "a35c8687b40a79affeee2ba6857b95550ce26ab31207702b94f950d94afabff9"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1046,8 +1046,8 @@
   "tools.cumulus.export": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In an empty folder with the ZIP, Cumulus 0.13.0 passed all four cases. Strict export exited 1 with no stdout before review. After inspection and a supported decision it printed README.md:2 and install.md:4. The CPU qualifier changed one key and blocked both rows. A separate pending claim also blocked filtered export. Restoring the inputs reproduced both lines. Copied the commands at 320 and 1440 pixels.",
-    "fingerprint": "e5701b57df551e7d4a80df095ff4308bcdd808cc7aa0a5ffe45130990e82d289"
+    "evidence": "Extracted the five files under documentation-drift. Cumulus 0.13.0 exited 2 in the parent. In the named folder 4/4 cases passed and strict export exited 1 without output. After inspection and a supported decision it printed README.md:2 and install.md:4. The CPU qualifier changed one key and blocked both rows. An unrelated pending review also blocked the export. Restoring the inputs reproduced both lines. Verified the directory and copy steps at 320 and 1440 pixels.",
+    "fingerprint": "63b71b869500b16262a87152231d84bd195032f1e5326c8ff14062e515fcc6fa"
   },
   "tools.cumulus.field": {
     "assessment": "supported",
@@ -1112,8 +1112,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The native lookup on the site at spec 09617bd2 returned the accepted trail rule, both components, and behaviour/trail.md line 9. The JSON entry matched the index, and the text matched the reference checker. Unknown and future-version citations each caused a separate error. Both developer page formats and the phone and desktop views contained the command.",
-    "fingerprint": "ca88b326928d08f809226e4fbe3ecdf2de4caea9e4f14ecc9889ce672dcb1949"
+    "evidence": "The native lookup on the site at spec 09617bd2 returned the accepted trail rule, both components, and behaviour/trail.md line 9. The JSON entry matched the index, and the text matched the reference checker. Unknown and future-version citations each caused a separate error. Both developer page formats and the phone and desktop views contained the command. Ran the AGENTS.md example at the site root and tested replacing the rule ID with a placeholder.",
+    "fingerprint": "a37515d390d619c7e51551177ef8e4d7ac5211c9680d38dfd1801ce10bea634a"
   },
   "tools.vlint": {
     "assessment": "supported",

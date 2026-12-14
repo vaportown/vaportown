@@ -204,8 +204,8 @@ export const DEMO_STEPS = [
     id: "reviewed-passages",
     title: "Try exporting before review",
     // claim[tools.cumulus.export]
-    body: "Extract the ZIP into an empty folder. Run these commands there with Cumulus 0.12 or later. All four tests pass. The export exits 1 and prints no passages because nobody has reviewed the claim.",
-    filename: "In the extracted folder",
+    body: "Extract the ZIP. Open the documentation-drift folder that contains cumulus.json. Run these commands there with Cumulus 0.12 or later. All four tests pass. The export exits 1 and prints no passages because nobody has reviewed the claim.",
+    filename: "In documentation-drift",
     language: "bash",
     // watch[tools.cumulus.export]
     code: TEST_AND_EXPORT,

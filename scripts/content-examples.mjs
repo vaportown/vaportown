@@ -390,7 +390,16 @@ function verifyDriftExample(build, article, expected, run) {
   const path = "/examples/documentation-drift.zip";
   assert.ok(html.includes(path) && article.includes(path), "Missing the five-file exercise");
   const bundle = unzipSync(readFileSync(join(build, path.slice(1))));
-  const prefix = "documentation-drift/";
+  const folder = "documentation-drift";
+  const prefix = folder + "/";
+  const instruction = "Open the " + folder + " folder that contains cumulus.json.";
+  for (const page of ["cumulus/index.html", "cumulus.md"]) {
+    const copy = readFileSync(join(build, page), "utf8");
+    const start = copy.indexOf("Try exporting before review");
+    const end = copy.indexOf("Save the evidence", start);
+    assert.ok(start >= 0 && end > start && copy.slice(start, end).includes(instruction),
+      page + " must name the folder inside the ZIP before the first export");
+  }
   const names = ["README.md", "install.md", "platforms.json", "cumulus.json", "cumulus.tests.json"];
   assert.deepEqual(Object.keys(bundle).sort(), names.map((file) => prefix + file).sort());
   const files = Object.fromEntries(names.map((name) => [name, strFromU8(bundle[prefix + name])]));
@@ -417,13 +426,17 @@ function verifyDriftExample(build, article, expected, run) {
     assert.ok(blocks.includes(code) && article.includes("\n" + code + "\n"), "Article example changed: " + code);
   }
 
-  const dir = mkdtempSync(join(tmpdir(), "release-example-"));
+  const extracted = mkdtempSync(join(tmpdir(), "release-example-"));
+  const dir = join(extracted, folder);
   const put = (name, value) => writeFileSync(join(dir, name), value);
   const test = () => run(dir, "test").trimEnd();
   const uncovered = () => run(dir, "candidates", "--uncovered").trimEnd();
   const explain = () => run(dir, "explain", "cli.platforms");
   try {
-    for (const name of names) put(name, files[name]);
+    // Retain the verified archive paths so a reader can follow the same steps.
+    mkdirSync(dir);
+    for (const name of names) writeFileSync(join(extracted, prefix + name), bundle[prefix + name]);
+    assert.throws(() => run(extracted, "test"), (e) => e.status === 2 && /cumulus\.json/.test(e.stderr));
     assert.equal(test(), pass);
     verifyReviewedDemo(dir, files, run);
     assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), files["platforms.json"]);
@@ -458,7 +471,7 @@ function verifyDriftExample(build, article, expected, run) {
     put("platforms.json", JSON.stringify({ os: ["macOS"], color: "sand" }));
     assert.throws(test, (e) => e.status === 2 && /before is absent/.test(e.stderr));
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(extracted, { recursive: true, force: true });
   }
 }
 
