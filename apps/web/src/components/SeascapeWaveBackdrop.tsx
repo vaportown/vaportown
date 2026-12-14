@@ -8,6 +8,7 @@ import {
   WATER_NOISE_AND_TONEMAP_GLSL,
   WATER_OPTICS_GLSL,
 } from "@vaportown/seascape";
+import { PointerWake, REFLECTIONS, WAKE_SAMPLES, WAKE_SHAPE } from "../lib/sea-glints";
 import {
   SEASCAPE_BACKDROP_MAX_ALPHA,
   SEASCAPE_BACKDROP_TINT_RGB,
@@ -57,13 +58,48 @@ uniform float uSunAzimuth;
 uniform float uNight;
 uniform float uYawRad;
 uniform float uPitchRad;
-uniform float uIsLight;
 uniform vec3 uTintRgb;
+uniform vec3 uSkyRgb;
+uniform vec3 uSunRgb;
+uniform int uCrestCount;
+uniform vec4 uCrests[${WAKE_SAMPLES}];
 
 ${WATER_NOISE_AND_TONEMAP_GLSL}
 ${PACIFIC_WAVE_HEIGHT_GLSL}
 ${RAIN_RINGS_GLSL}
 ${WATER_OPTICS_GLSL}
+
+// A broken line of sun is a group of little mirrors catching the light
+// together. Keep their centres on the water while the wind changes the tilt.
+float facet(vec2 p, float phase, float time) {
+  p.x += fract(floor(p.y) * 0.61803);
+  vec2 cell = floor(p);
+  vec3 key = fract(cell.xyx * vec3(0.1031, 0.1030, 0.0973));
+  key += dot(key, key.yzx + 33.33);
+  vec3 seed = fract((key.xxy + key.yzz) * key.zyx);
+  float tilt = phase + 4.8 * seed.x + 1.1 * sin(time + seed.y * 6.28);
+  float lit = sq(sq(0.5 + 0.5 * sin(tilt)));
+  float size = 0.50 + 0.50 * seed.z;
+  vec2 extent = vec2(size * 0.46, 0.16 + size * 0.105);
+  vec2 delta = fract(p) - 0.5 - (seed.yx * 2.0 - 1.0) * (0.49 - extent);
+  delta.y += (seed.z - 0.5) * delta.x * 0.56;
+  vec2 q = delta / (extent * (0.65 + 0.35 * lit));
+  return (1.0 - smoothstep(0.26, 1.21, dot(q, q))) * (0.065 + 1.96 * lit);
+}
+
+// A passing disturbance tilts more facets into alignment along the moving front.
+// Each centre and radius arrives in CSS pixels, independent of GL resolution.
+float wakeAt(vec2 doc, float chop) {
+  float wake = 0.0;
+  for (int i = 0; i < ${WAKE_SAMPLES}; ++i) {
+    if (i >= uCrestCount) break;
+    vec4 crest = uCrests[i];
+    vec2 delta = (doc - crest.xy) * vec2(${WAKE_SHAPE.x}, ${WAKE_SHAPE.y});
+    float front = abs(length(delta) - crest.z - chop * 12.0);
+    wake = max(wake, crest.w * (1.0 - smoothstep(2.0, ${WAKE_SHAPE.width.toFixed(1)}, front)));
+  }
+  return wake;
+}
 
 void main() {
   // Map fragment UV into exact document-space CSS pixels (docX, docY) so the
@@ -134,11 +170,11 @@ void main() {
 
   // Extract the wave troughs, leeward wave-backs, and deep-water body facets.
   float meanH = 0.72 * swellAmp + 0.18 * turb;
-  float trough = smoothstep(meanH + 0.34 * swellAmp, meanH - 0.38 * swellAmp, h0);
+  float trough = 1.0 - smoothstep(meanH - 0.38 * swellAmp, meanH + 0.34 * swellAmp, h0);
 
   float NdotL = dot(N, L);
   float lightContrast = mix(1.0, 0.62, uCloud * 0.70);
-  float leeBack = smoothstep(0.36, -0.28, NdotL) * lightContrast;
+  float leeBack = (1.0 - smoothstep(-0.28, 0.36, NdotL)) * lightContrast;
 
   float sigma = 0.04 + 0.015 * sqrt(max(uWindSpeed, 0.5));
   float fresnel = roughSeaFresnel(max(dot(N, V), 0.02), sigma);
@@ -156,20 +192,48 @@ void main() {
     1.0
   );
 
-  // Carve crisp ocean ribbons so crests open cleanly to each surface's native tone
-  // while troughs and wave-backs form unmistakable rippling water bands.
-  float loEdge = mix(0.26, 0.22, uIsLight);
-  float hiEdge = mix(0.80, 0.62, uIsLight);
-  darkOcean = smoothstep(loEdge, hiEdge, darkOcean);
-  darkOcean = mix(darkOcean, pow(darkOcean, 0.72), uIsLight);
+  // Darker folds connect the small reflections without a hard waterline.
+  vec2 doc = vec2(vpX, docY);
+  float swell = h0 / (0.4 + swellAmp);
+  float streak = noise2D(doc * vec2(0.009, 0.030) - wDir * calmTime * 0.48);
+  float chop = streak - 0.5 + 0.22 * (capA - 0.5);
+  float wake = wakeAt(doc, chop);
+  float sea = 0.05 + darkOcean * 0.63 + 0.22 * streak + 0.26 * wake;
+  float strength = clamp(0.87 + 0.13 * turb + 0.08 * uNight, 0.85, 1.08);
+  float alpha = clamp(sea * strength, 0.0, 1.0);
 
-  float seaEnergy = clamp(0.88 + 0.12 * (turb - 0.5) + 0.10 * uNight, 0.82, 1.0);
-  seaEnergy = mix(seaEnergy, clamp(seaEnergy * 1.10, 0.94, 1.0), uIsLight);
+  // Bend the reflection along the page, leaving the reading column quiet.
+  // Drift comes from changes in bearing, the passing swell, and wind gusts.
+  float along = docY * 0.0047 + calmTime * 0.22;
+  float centre = 0.86 + 0.086 * sin(along - 1.02 + 0.59 * cos(along * 0.45))
+                      + 0.025 * sin(uSunAzimuth + uYawRad);
+  float offset = (vpX - centre * uVpSize.x) / clamp(0.13 * uVpSize.x, 86.0, 285.0);
+  float path = exp(-sq(offset + 0.50 * chop));
+  // Long shadowed reaches break up the reflection between pools of light.
+  float sunlight = noise2D(doc * vec2(0.004, 0.006) + vec2(6.7, 2.3) - wDir * calmTime * 0.28);
+  float pool = (docY - 245.0 - 70.0 * sin(0.31 * calmTime)) / 172.0;
+  path *= 0.42 + 1.28 * smoothstep(0.20, 0.82, sunlight + 0.65 * exp(-sq(pool)));
+  float edge = smoothstep(0.20, 0.49, abs(docX / uVpSize.x));
+  float gather = smoothstep(0.30, 0.90, streak + 0.38 * (swell - 0.5));
+  float scatter = 0.26 + 0.95 * gather;
+  float warmth = path * scatter * (1.0 - 0.35 * uCloud);
 
-  // Output premultiplied normalized alpha in [0, 1]; each surface applies its calibrated
-  // WCAG-verified maxAlpha via Canvas2D globalAlpha during the sub-rect blit.
-  float alpha = clamp(darkOcean * seaEnergy, 0.0, 1.0);
-  fragColor = vec4(uTintRgb * alpha, alpha);
+  float lean = 0.32 + 0.08 * wDir.y + 0.12 * uYawRad;
+  vec2 face = mat2(cos(lean), -sin(lean), sin(lean), cos(lean)) * vec2(docX, docY);
+  face += vec2(5.4 * swell + 2.5 * wake, 3.4 * swell + 1.5 * chop - 2.0 * wake);
+  float tilt = 3.4 * swell + 0.60 * streak + 1.4 * wake
+             + dot(face, vec2(0.035, 0.073)) + 1.25 * sin(docY * 0.021 + uTime);
+  float flash = facet(face / vec2(28.5, 8.5), tilt + 2.05 * uTime, uTime * 0.63);
+  face.y += 0.13 * face.x;
+  float flecks = facet(face / vec2(10.6, 4.6) + 43.5, tilt - 2.60 * uTime, uTime);
+  float margin = (0.27 + 0.73 * edge) * (0.74 + 0.26 * smoothstep(400.0, 900.0, uVpSize.x));
+  float sky = (margin + 0.40 * path) * scatter + 0.84 * wake;
+  float fire = (1.27 * warmth * margin + 1.75 * wake) * max(flash, 0.46 * flecks);
+  float sparkle = max(fire * 1.4, max(flash * 0.41, flecks * 0.80) * sky);
+  vec3 reflected = mix(uSkyRgb, uSunRgb, smoothstep(0.12, 0.56, fire));
+  vec3 body = mix(uTintRgb, uSkyRgb, min(1.0, 0.36 * sky));
+  vec4 water = vec4(body * alpha, alpha);
+  fragColor = mix(water, vec4(reflected, 1.0), min(1.0, sparkle));
 }
 `;
 
@@ -193,8 +257,11 @@ interface GlPipeline {
     readonly uNight: WebGLUniformLocation | null;
     readonly uYawRad: WebGLUniformLocation | null;
     readonly uPitchRad: WebGLUniformLocation | null;
-    readonly uIsLight: WebGLUniformLocation | null;
     readonly uTintRgb: WebGLUniformLocation | null;
+    readonly uSkyRgb: WebGLUniformLocation | null;
+    readonly uSunRgb: WebGLUniformLocation | null;
+    readonly uCrestCount: WebGLUniformLocation | null;
+    readonly uCrests: WebGLUniformLocation | null;
   };
 }
 
@@ -300,8 +367,11 @@ function createGlPipeline(gl: WebGL2RenderingContext): GlPipeline | null {
       uNight: gl.getUniformLocation(program, "uNight"),
       uYawRad: gl.getUniformLocation(program, "uYawRad"),
       uPitchRad: gl.getUniformLocation(program, "uPitchRad"),
-      uIsLight: gl.getUniformLocation(program, "uIsLight"),
       uTintRgb: gl.getUniformLocation(program, "uTintRgb"),
+      uSkyRgb: gl.getUniformLocation(program, "uSkyRgb"),
+      uSunRgb: gl.getUniformLocation(program, "uSunRgb"),
+      uCrestCount: gl.getUniformLocation(program, "uCrestCount"),
+      uCrests: gl.getUniformLocation(program, "uCrests[0]"),
     },
   };
 }
@@ -314,61 +384,77 @@ function disposeGlPipeline(gl: WebGL2RenderingContext, pipe: GlPipeline | null):
 }
 
 /**
- * Draws discrete non-overlapping document-locked wave ribbons onto the fallback
- * 2D buffer so waves scroll 1:1 with content when WebGL2 is unavailable or lost.
+ * Keep the film's slanted reflections when WebGL is lost or unavailable.
+ * Seed each strip by its document index so scrolling never reshuffles it.
  */
 function drawCanvas2dFallbackField(
   ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
+  vpW: number,
   vpH: number,
   signal: SeascapeWaveSignal,
   scrollY: number,
   polarity: "light" | "dark",
+  wake: PointerWake,
 ): void {
-  ctx.clearRect(0, 0, w, h);
-  const [r, g, b] = SEASCAPE_BACKDROP_TINT_RGB[polarity];
+  const { width, height } = ctx.canvas;
   const winH = vpH + 2 * OVERSCAN_PX;
-  const pxToBufY = h / Math.max(1, winH);
-  const spacingCss = 32;
-  const docTop = scrollY - OVERSCAN_PX;
-  const docBottom = scrollY + vpH + OVERSCAN_PX;
-  const firstBand = Math.floor(docTop / spacingCss) - 1;
-  const lastBand = Math.ceil(docBottom / spacingCss) + 1;
-  const yawShift = Math.sin((signal.cameraYawDeg * Math.PI) / 180) * w * 0.08;
-  const t = signal.simTimeSec * 0.42;
+  const top = scrollY - OVERSCAN_PX;
+  const t = signal.simTimeSec;
+  const yaw = (signal.cameraYawDeg * Math.PI) / 180;
+  const tilt = 0.32 + 0.08 * signal.windDirZ + 0.12 * yaw;
+  const bearing = 0.86 + 0.025 * Math.sin(signal.sunAzimuthRad + yaw);
+  const spread = Math.min(285, Math.max(86, vpW * 0.13));
+  const { sky, sun } = REFLECTIONS[polarity];
+  const cool = `rgb(${sky.join(",")})`;
+  const warm = `rgb(${sun.join(",")})`;
 
-  for (let band = firstBand; band <= lastBand; band += 1) {
-    const bandDocY = band * spacingCss;
-    const baseY = (bandDocY - docTop) * pxToBufY;
-    const thickness = spacingCss * 0.44 * pxToBufY;
-    const amp = 4.2 * pxToBufY * Math.min(1.6, signal.swell);
-    const freq = 0.017 * (0.8 + 0.25 * signal.turbulence);
-    const phase = t * 0.9 * signal.windDirX + band * 1.45;
-    const bandAlpha = polarity === "light" ? 0.68 : 0.6;
+  ctx.save();
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = `rgb(${SEASCAPE_BACKDROP_TINT_RGB[polarity].join(",")})`;
+  ctx.globalAlpha = 0.50;
+  ctx.fillRect(0, 0, width, height);
+  ctx.setTransform(width / vpW, 0, 0, height / winH, 0, -top * height / winH);
 
-    const steps = 32;
-    const topPts: number[] = new Array(steps + 1);
-    for (let s = 0; s <= steps; s += 1) {
-      const x = (s / steps) * w;
-      topPts[s] =
-        baseY +
-        Math.sin((x + yawShift) * freq + phase) * amp +
-        Math.sin((x - yawShift) * freq * 1.73 - phase * 1.28) * amp * 0.45;
-    }
+  // Bound the work even on very large displays.
+  const bandH = Math.max(96, Math.ceil(winH / 18));
+  const density = Math.min(1050, Math.ceil(vpW * 0.68));
+  const last = Math.floor((top + winH + 14) / bandH);
+  for (let band = Math.floor((top - 14) / bandH); band <= last; band += 1) {
+    let seed = Math.imul(band, 0x9e3779b1) + 1951;
+    const next = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < density; i += 1) {
+      const x = next() * vpW;
+      const y = (band + next()) * bandH;
+      const phase = next() * 6.28;
+      const size = next();
+      const swell = Math.sin(y * 0.068 + x * 0.026 - t * 0.83) * signal.swell;
+      const light = 0.5 + 0.5 * Math.sin(phase + 1.5 * swell + 1.81 * t);
+      if (light < 0.35) continue;
+      const along = y * 0.0047 + t * 0.0924;
+      const centre = bearing + 0.086 * Math.sin(along - 1.02 + 0.59 * Math.cos(along * 0.45));
+      const offset = (x - centre * vpW) / spread + 0.20 * swell;
+      const path = Math.exp(-offset * offset) * (1 - 0.35 * signal.cloudCoverage);
+      const edge = 0.2 + 0.8 * Math.abs(2 * x / vpW - 1);
+      const ripple = wake.strengthAt(x, y);
+      const strength = light ** 3 * (0.7 + 0.28 * swell);
+      const fire = strength * (path * edge + 1.8 * ripple);
+      const opacity = Math.max(fire * 1.6, strength * edge * 0.75);
+      if (opacity < 0.075) continue;
 
-    ctx.beginPath();
-    ctx.moveTo(0, topPts[0]!);
-    for (let s = 1; s <= steps; s += 1) {
-      ctx.lineTo((s / steps) * w, topPts[s]!);
+      ctx.globalAlpha = Math.min(1, opacity);
+      ctx.fillStyle = fire > 0.13 ? warm : cool;
+      ctx.beginPath();
+      ctx.ellipse(
+        x + 3 * swell, y + 2 * swell, 2 + 7 * size, 0.9 + size,
+        tilt + 0.1 * Math.sin(phase), 0, 2 * Math.PI,
+      );
+      ctx.fill();
     }
-    for (let s = steps; s >= 0; s -= 1) {
-      ctx.lineTo((s / steps) * w, topPts[s]! + thickness);
-    }
-    ctx.closePath();
-    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${bandAlpha.toFixed(4)})`;
-    ctx.fill();
   }
+  ctx.restore();
 }
 
 function isSelfWaveMutation(rec: MutationRecord): boolean {
@@ -443,6 +529,7 @@ export function SeascapeWaveField() {
 
     if (!pipeline && !ensureFallback2d()) return;
 
+    const wake = new PointerWake();
     const surfaces = new Map<HTMLElement, SurfaceEntry>();
     let dirtySurfaces = true;
 
@@ -527,6 +614,7 @@ export function SeascapeWaveField() {
       glW: number,
       glH: number,
     ): HTMLCanvasElement | null => {
+      const count = wake.update(performance.now());
       if (gl && !glLost && !gl.isContextLost() && pipeline) {
         if (glCanvas.width !== glW || glCanvas.height !== glH) {
           glCanvas.width = glW;
@@ -556,8 +644,12 @@ export function SeascapeWaveField() {
         gl.uniform1f(uniforms.uNight, signal.nightFactor);
         gl.uniform1f(uniforms.uYawRad, (signal.cameraYawDeg * Math.PI) / 180);
         gl.uniform1f(uniforms.uPitchRad, (signal.cameraPitchDeg * Math.PI) / 180);
-        gl.uniform1f(uniforms.uIsLight, polarity === "light" ? 1 : 0);
         gl.uniform3f(uniforms.uTintRgb, tr / 255, tg / 255, tb / 255);
+        const { sky, sun } = REFLECTIONS[polarity];
+        gl.uniform3f(uniforms.uSkyRgb, sky[0] / 255, sky[1] / 255, sky[2] / 255);
+        gl.uniform3f(uniforms.uSunRgb, sun[0] / 255, sun[1] / 255, sun[2] / 255);
+        gl.uniform1i(uniforms.uCrestCount, count);
+        if (count) gl.uniform4fv(uniforms.uCrests, wake.crests);
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         gl.bindVertexArray(null);
@@ -570,7 +662,7 @@ export function SeascapeWaveField() {
         fb.canvas.width = glW;
         fb.canvas.height = glH;
       }
-      drawCanvas2dFallbackField(fb.ctx, glW, glH, vpH, signal, scrollY, polarity);
+      drawCanvas2dFallbackField(fb.ctx, vpW, vpH, signal, scrollY, polarity, wake);
       return fb.canvas;
     };
 
@@ -663,6 +755,8 @@ export function SeascapeWaveField() {
 
     let rafId = 0;
     let lastNow = performance.now();
+    let lastPaint = -Infinity;
+    let lastScroll = window.scrollY;
     const startLoop = () => {
       if (disposed || reducedMotion || rafId) return;
       lastNow = performance.now();
@@ -676,6 +770,13 @@ export function SeascapeWaveField() {
         lastNow = now;
         if (document.hidden) return;
         const signal = stepSharedSeascapeClock(dtMs, now);
+        // Keep the shared clock at display cadence. The quiet water needs
+        // fewer passes, but the mouse and page scroll get prompt feedback.
+        const fps = pipeline ? (wake.active ? 60 : 30) : 24;
+        const due = now - lastPaint >= 1000 / fps - 1;
+        if (!due && !dirtySurfaces && lastScroll === window.scrollY) return;
+        lastPaint = now;
+        lastScroll = window.scrollY;
         paint(signal);
       };
       rafId = requestAnimationFrame(tick);
@@ -688,24 +789,35 @@ export function SeascapeWaveField() {
       }
     };
 
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.buttons || document.hidden) return;
+      wake.move(e.clientX, e.clientY + window.scrollY);
+    };
+    const clearWake = () => wake.clear();
     const onViewportChange = () => schedulePaint();
     const syncMotionMode = (nextReduced: boolean) => {
       reducedMotion = nextReduced;
+      clearWake();
       if (reducedMotion) {
         stopLoop();
+        window.removeEventListener("pointermove", onPointerMove);
         window.addEventListener("scroll", onViewportChange, { passive: true });
         window.addEventListener("resize", onViewportChange, { passive: true });
         paint(getSeascapeWaveSignal());
       } else {
+        cancelAnimationFrame(scheduledOneShot);
+        scheduledOneShot = 0;
         window.removeEventListener("scroll", onViewportChange);
         window.removeEventListener("resize", onViewportChange);
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
         startLoop();
       }
     };
 
-    scanSurfaces();
-    paint(getSeascapeWaveSignal());
+    if (!reducedMotion) paint(getSeascapeWaveSignal());
     syncMotionMode(reducedMotion);
+    window.addEventListener("blur", clearWake);
+    document.addEventListener("visibilitychange", clearWake);
 
     const domObserver =
       typeof MutationObserver !== "undefined"
@@ -782,6 +894,9 @@ export function SeascapeWaveField() {
       reducedMotionMql?.removeEventListener?.("change", onReducedMotionChange);
       window.removeEventListener("scroll", onViewportChange);
       window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("blur", clearWake);
+      document.removeEventListener("visibilitychange", clearWake);
       unsubscribe();
       glCanvas.removeEventListener("webglcontextlost", onContextLost);
       glCanvas.removeEventListener("webglcontextrestored", onContextRestored);

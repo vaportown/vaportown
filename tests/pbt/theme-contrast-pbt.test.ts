@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import fc from "fast-check";
+import { REFLECTIONS } from "../../apps/web/src/lib/sea-glints.ts";
 import { VAPOR_THEMES } from "../../apps/web/src/lib/vapor-diagrams/tokens.ts";
 import {
   THEME_CONTRAST_PRESETS,
@@ -165,6 +166,16 @@ function luminance(rgb: Rgb): number {
     return u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+
+// The shared canvas mixes premultiplied endpoints before applying panel alpha.
+// Linearized sRGB is convex. Maximum luminance is at an endpoint, and minimum
+// luminance is bounded below by linearizing the weighted mean of the channels.
+// Leave two code values per channel for rounding during the two canvas passes.
+function contrastBound([r, g, b]: Rgb, polarity: Polarity): Rgb {
+  if (polarity === "dark") return [r + 2, g + 2, b + 2];
+  const gray = 0.2126 * r + 0.7152 * g + 0.0722 * b - 2;
+  return [gray, gray, gray];
 }
 
 function contrastRatio(a: Rgb, b: Rgb): number {
@@ -358,10 +369,8 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
     assert.ok(generated.includes("tokyo-night"));
   });
 
-  it("keeps all semantic inks and --surface-hover >= 4.5:1 WCAG AA over darkest Seascape wave troughs across all 6 surface kinds and all 10 themes", () => {
+  it("keeps inks and hover text at 4.5:1 or better over water, glints, and wakes on every theme", () => {
     const baseVars = parseBlockVars(FOUNDATION_CSS, ":root[data-theme]");
-    const palettes = ["paper", "catppuccin", "gruvbox", "rose-pine", "tokyo-night"] as const;
-    const polarities: readonly Polarity[] = ["light", "dark"];
     const semanticTokens = ["--accent", "--ok", "--warn", "--err", "--code-ink-on-light"] as const;
     const surfaces: readonly {
       kind: WaveSurfaceKind;
@@ -387,35 +396,42 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
             };
 
       for (const polarity of polarities) {
-        const [tr, tg, tb] = SEASCAPE_BACKDROP_TINT_RGB[polarity];
-
+        const trough = SEASCAPE_BACKDROP_TINT_RGB[polarity];
+        const { sky, sun } = REFLECTIONS[polarity];
         for (const surface of surfaces) {
-          const base = resolveColor(`var(${surface.bgToken})`, paletteVars, polarity);
+          const color = (token: string): Rgb => {
+            const [r, g, b] = resolveColor(`var(${token})`, paletteVars, polarity);
+            return [r, g, b];
+          };
+          const base = color(surface.bgToken);
           const alpha = SEASCAPE_BACKDROP_MAX_ALPHA[surface.kind][polarity];
-          const worstBg = compositeOver([tr, tg, tb, alpha], [base[0], base[1], base[2]]);
-          const fgTokens = [surface.primToken, surface.mutedToken, ...semanticTokens];
-
-          for (const fgToken of fgTokens) {
-            const fg = resolveColor(`var(${fgToken})`, paletteVars, polarity);
-            const ratio = wcagContrastRatio([fg[0], fg[1], fg[2]], worstBg);
-            assert.ok(
-              ratio >= 4.5,
-              `${palette}/${polarity} ${surface.kind} (${surface.bgToken}) ${fgToken} over darkest wave trough = ${ratio.toFixed(2)}:1 (< 4.5:1)`,
-            );
+          const prim = color(surface.primToken);
+          const hover = surface.kind === "black" ? 0.095 : surface.kind === "paper" ? 0.085 : 0.09;
+          const endpoints = {
+            clear: base,
+            trough: compositeOver([...trough, alpha], base),
+            sky: compositeOver([...sky, alpha], base),
+            sun: compositeOver([...sun, alpha], base),
+          };
+          for (const [name, background] of Object.entries(endpoints)) {
+            const check = (token: string, bg: Rgb, label: string) => {
+              const fg = color(token);
+              const bound = contrastBound(bg, polarity);
+              const ratio = wcagContrastRatio(fg, bound);
+              assert.ok(
+                (polarity === "dark" ? luminance(fg) > luminance(bound) : luminance(fg) < luminance(bound)) &&
+                  ratio >= 4.5,
+                `${palette}/${polarity} ${surface.kind} ${token} over ${name}${label} = ${ratio.toFixed(3)}:1`,
+              );
+            };
+            for (const token of [surface.primToken, surface.mutedToken, ...semanticTokens]) {
+              check(token, background, "");
+            }
+            check(surface.mutedToken, compositeOver([...prim, hover], background), " with --surface-hover");
           }
 
-          // Verify 9% --surface-hover interactive chips over darkest wave troughs across every surface kind.
-          const prim = resolveColor(`var(${surface.primToken})`, paletteVars, polarity);
-          const muted = resolveColor(`var(${surface.mutedToken})`, paletteVars, polarity);
-          const hoverBg = compositeOver([prim[0], prim[1], prim[2], 0.09], worstBg);
-          const hoverRatio = wcagContrastRatio([muted[0], muted[1], muted[2]], hoverBg);
-          assert.ok(
-            hoverRatio >= 4.5,
-            `${palette}/${polarity} ${surface.kind} --surface-hover ${surface.mutedToken} over darkest trough = ${hoverRatio.toFixed(2)}:1 (< 4.5:1)`,
-          );
-
           if (polarity === "light" && palette === "paper") {
-            const delta = rgbEuclideanDelta([base[0], base[1], base[2]], worstBg);
+            const delta = rgbEuclideanDelta(base, endpoints.trough);
             assert.ok(
               delta >= 15,
               `${palette}/light ${surface.kind} wave trough delta = ${delta.toFixed(1)} (< 15 visibility floor)`,
