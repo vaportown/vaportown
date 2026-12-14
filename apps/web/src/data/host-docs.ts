@@ -590,13 +590,14 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "In the iOS test build, you can share one file and one reading with a paired host. For example, send a screenshot of a failed test and ask the agent to find the failing line. The phone sends a copy of the file. [Vapor for Mac passes a local path](/docs/mac-app#choose-a-mac).",
           "1. In **New session**, choose the Mac that has your project. File transfers require a host that supports attachments. After selecting the host, write the prompt and tap **+** (Add attachment).",
           "2. Choose Photos, Camera, or Files. To include a reading, open **Phone context**, choose the information you want to share, and tap **Add to preview**. You can share an approximate or precise location, set your availability, or check busy time on your calendar.",
-          "3. Tap Send. In the confirmation, check the paired host and the AI providers that may receive the content. Choose Share and send to confirm or Cancel to return to the draft. If the host does not respond, check Sessions before sending the prompt again.",
+          "3. Tap Send. In the confirmation, check the paired host and the AI providers that may receive the content. Choose Share and send to confirm or Cancel to return to the draft.",
+          "If you see **Launch unconfirmed**, check Sessions before retrying. Another send can start a second session. When Vapor asks “Send this prompt again?”, **Check Sessions** opens the list and keeps your draft.",
         ],
         bullets: [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
           "To start in another app, choose Vapor from Share and tap Save to Vapor. Open New session, review the selection, and choose Add to draft. Shared links and text become ordinary prompt text and do not trigger a separate confirmation on their own. One image or PDF becomes an attachment.",
           "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. In New session, review the attachment and choose Add to draft before sending it.",
-          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 and 0.7.33, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.34, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
         ],
       },
       {

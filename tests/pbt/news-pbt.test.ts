@@ -125,6 +125,31 @@ describe("Vapor News fast-check property invariants", () => {
               `Entity "${key}" exceeded maxSameEntityPerBatch`,
             );
           }
+
+          if (shortlist.length > 0) {
+            const archivedUrl = shortlist[0]!.primaryUrl;
+            const secondPass = selectDiverseNewsShortlist(
+              clusters,
+              [
+                {
+                  slug: "already-published-topic",
+                  title: "Completely rewritten public brief headline",
+                  pillar: "serendipity",
+                  primaryEntity: "ArchivedEntity",
+                  entities: ["ArchivedEntity"],
+                  sourceUrls: [`${archivedUrl}?utm_source=archive#top`],
+                  publishedAt: "2026-12-01",
+                },
+              ],
+              PBT_CONFIG.diversity,
+              nowMs,
+              limit,
+            );
+            assert.ok(
+              !secondPass.some((s) => canonicalizeNewsUrl(s.primaryUrl) === canonicalizeNewsUrl(archivedUrl)),
+              "Already-published sourceUrls must never re-enter selectDiverseNewsShortlist",
+            );
+          }
         },
       ),
       { numRuns: 80 },

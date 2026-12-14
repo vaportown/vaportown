@@ -24,7 +24,7 @@
 .dev-exercise a, .dev-result a { display: inline-flex; align-items: center; min-height: 44px; }
 .dev-files { margin-top: 14px; }
 .dev-files summary { cursor: pointer; font-size: 14px; overflow-wrap: anywhere; }
-.dev-files .code-frame, :is(#preview-edit, #preview-field, #lost-coverage, #file-move) .code-frame + .code-frame { margin: 14px 0 0; }
+.dev-files .code-frame, :is(#preview-edit, #preview-field, #lost-coverage, #unmarked-heading, #file-move) .code-frame + .code-frame { margin: 14px 0 0; }
 .dev-example {
   margin: 0;
   padding: clamp(14px, 2vw, 24px);

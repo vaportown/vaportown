@@ -31,21 +31,21 @@ export function musicTag(url) {
 // Local queries and CI use the same release commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "615b41077d136e20419824d8a9a1d36d76bea143" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "695a7616e96f3b8a59818feea76d75e8ae1b95ad" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
     commit: "c044c1fa0e38f311899bc5ad45948445d51298e5",
   },
-  mac: { tag: "v" + MAC_VERSION, commit: "ea950ed04321b2224110195dac137b0e09e66b21" },
+  mac: { tag: "v" + MAC_VERSION, commit: "ae523bb072cb921c408bde88dd3609dd98b81c83" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "ddb92c7505e6c2408e81496e08d36c9dde7eb449",
   },
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "fe7540e00e3a2bec288d6ad61c785813c08812c6" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "2e781f6a5cba6084c4233fd5540086729d42c79e" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "8a466c6bba515fb72b6fc4f43159941862a536d2" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 

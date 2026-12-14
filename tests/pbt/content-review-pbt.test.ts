@@ -24,7 +24,7 @@ import { musicReferences, verifyMissionInstall, verifyMonthlyOffer } from "../..
 it("runs both coverage checks against a full pull request base and preserves failure codes", () => {
   // Run only these fixed lines. The property job has Bash but no Cumulus install.
   const guard = '[[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || exit 2';
-  const compare = 'cumulus coverage --since "$BASE" --fail-on-loss --fail-on-exclusion';
+  const compare = 'cumulus coverage --since "$BASE" --fail-on-loss --fail-on-exclusion --candidates';
   const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
   const step = [
     "        if: github.event_name == 'pull_request'",
@@ -47,7 +47,7 @@ it("runs both coverage checks against a full pull request base and preserves fai
     for (const result of [0, 1, 2]) {
       const accepted = run(base, result);
       assert.equal(accepted.status, result, accepted.stderr);
-      assert.equal(accepted.stdout, `coverage\n--since\n${base}\n--fail-on-loss\n--fail-on-exclusion\n`);
+      assert.equal(accepted.stdout, `coverage\n--since\n${base}\n--fail-on-loss\n--fail-on-exclusion\n--candidates\n`);
     }
     const short = run(base.slice(1), 0);
     assert.equal(short.status, 2);
@@ -464,7 +464,10 @@ it("shows review help without opening an index or running Cumulus", () => {
     assert.ok(help.includes("npm run content:" + name));
     assert.match(help, /--candidate/);
     assert.match(help, /--pinned/);
-    if (name === "review") assert.match(help, /--fail-on-exclusion/);
+    if (name === "review") {
+      assert.match(help, /--fail-on-exclusion/);
+      assert.match(help, /--candidates/);
+    }
   }
 });
 
@@ -549,9 +552,9 @@ it("forwards reference, probe, and coverage arguments and exit codes without che
         encoding: "utf8",
       });
     for (const [status, flags, args] of [
-      [0, [], ["coverage", "--since", "HEAD", "--json"]],
-      [1, ["--pinned"], ["coverage", "--since=main", "--fail-on-loss", "--fail-on-exclusion"]],
-      [2, ["--pinned"], ["coverage", "--against", "../incomplete build"]],
+      [0, [], ["coverage", "--since", "HEAD", "--json", "--candidates"]],
+      [1, ["--pinned"], ["coverage", "--since=main", "--fail-on-loss", "--fail-on-exclusion", "--candidates"]],
+      [2, ["--pinned"], ["coverage", "--against", "../incomplete build", "--candidates"]],
       [0, [], ["references", "--json"]],
       [0, [], ["references", "--in", "vapor", "--registry-only", "--json"]],
       [0, ["--pinned"], ["references", "--registry-only", "--in=mac"]],

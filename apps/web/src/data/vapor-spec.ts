@@ -21,7 +21,7 @@ export const TITLE_RULE = "Vapor MUST generate the session title as a short summ
 // watch[tools.spec.title]
 export const TITLE_FILE = CLI_SOURCE + "/crates/vapor-providers/src/digest.rs";
 // watch[tools.spec.title]
-export const TITLE_SOURCE = REPOS.spec + "/blob/dd70bb046b487e2213669440584db61afd77d98b/behaviour/turns-and-summaries.md#L400";
+export const TITLE_SOURCE = REPOS.spec + "/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/turns-and-summaries.md#L404";
 
 export const SPEC_TRAIL = [
   // watch[tools.spec.title]

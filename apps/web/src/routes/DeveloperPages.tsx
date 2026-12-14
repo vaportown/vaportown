@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import {
   COVERAGE_RESULT, CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
-  NOTICE_BODY, NOTICE_COMMAND, NOTICE_FILES, NOTICE_OUTPUT, NOTICE_RUN, NOTICE_TITLE,
+  HEADING_RESULT, NOTICE_BODY, NOTICE_COMMAND, NOTICE_FILES, NOTICE_OUTPUT, NOTICE_RUN, NOTICE_TITLE,
   NOTICE_PLAN, NOTICE_PLAN_COMMAND, NOTICE_PLAN_TITLE,
   DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE, UNCOVERED_DOWNLOAD,
 } from "../data/developer-tools";
@@ -56,6 +56,8 @@ const demoChanges = [
   { button: "Limit the download", file: "install.md", diff: "- Download the Linux build.\n+ Download the Linux build on x86-64 only." },
   // watch[tools.cumulus.coverage]
   { button: "Split a paragraph", file: "install.md", diff: "  <!-- claim[cli.platforms] -->\n+ Choose your platform.\n+\n  Download the Linux build." },
+  // watch[tools.cumulus.unclaimed]
+  { button: "Change a heading", file: "install.md", diff: "- # Install\n+ # Install on Linux" },
 ] as const;
 
 function ChangeExample() {
@@ -104,6 +106,15 @@ function ChangeExample() {
               <samp>{COVERAGE_RESULT}</samp>
               {/* watch[tools.cumulus.coverage] */}
               <a className="sl-link" href="#lost-coverage">Compare the two folders</a>
+            </>
+          ) : change.button === "Change a heading" ? (
+            <>
+              {/* watch[tools.cumulus.unclaimed] */}
+              <strong>All four tests pass. The heading makes a new promise.</strong>
+              {/* watch[tools.cumulus.unclaimed] */}
+              <samp>{HEADING_RESULT}</samp>
+              {/* watch[tools.cumulus.unclaimed] */}
+              <a className="sl-link" href="#unmarked-heading">Test the heading</a>
             </>
           ) : change.button === "Vendor notice" ? (
             <>
@@ -155,6 +166,8 @@ export function CumulusPage() {
                 <a className="sl-link" href="/blog/documentation-drift#test-the-selector">Run the four tests</a>
                 {/* watch[tools.cumulus.coverage] */}
                 <a className="sl-link" href="#lost-coverage">Catch a paragraph split</a>
+                {/* watch[tools.cumulus.unclaimed] */}
+                <a className="sl-link" href="#unmarked-heading">Find a promise in a heading</a>
                 <a className="sl-link" href="#reviewed-passages">Export reviewed passages</a>
               </p>
             </div>
@@ -172,6 +185,7 @@ export function CumulusPage() {
                 {"files" in step && (
                   <details className="dev-files" data-example={step.filename}>
                     <summary>{step.more}</summary>
+                    {"followUp" in step && <p className="ps-note">{step.followUp}</p>}
                     {step.files.map(file => (
                       <CodeBlock key={file.filename} title={file.filename} code={file.code} lang={file.language} />
                     ))}

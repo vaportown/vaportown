@@ -160,8 +160,8 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
-      "after": "VAPOR_PINNED_RELEASE=\"v0.7.29\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.34\"",
+      "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
         "mac.install"
       ]
@@ -438,8 +438,8 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.33\";",
-      "after": "export const CLI_VERSION = \"0.7.29\";",
+      "before": "export const CLI_VERSION = \"0.7.34\";",
+      "after": "export const CLI_VERSION = \"0.7.33\";",
       "expect": [
         "cli.approvals",
         "cli.claude-reset",
@@ -487,8 +487,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.38\";",
-      "after": "export const MAC_VERSION = \"0.14.37\";",
+      "before": "export const MAC_VERSION = \"0.14.41\";",
+      "after": "export const MAC_VERSION = \"0.14.40\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -505,8 +505,8 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.33\";",
-      "after": "export const MAC_CLI_VERSION = \"0.7.29\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.34\";",
+      "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
         "mac.install"
       ]
@@ -4072,8 +4072,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4185-L4206",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4234-L4255",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
       "expect": [
         "cli.handoff"
       ]
@@ -5208,8 +5208,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.15.0\"",
-      "after": "CUMULUS_VERSION = \"0.15.1\"",
+      "before": "CUMULUS_VERSION = \"0.16.0\"",
+      "after": "CUMULUS_VERSION = \"0.16.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5226,8 +5226,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.15.0\"",
-      "after": "version = \"0.15.1\"",
+      "before": "version = \"0.16.0\"",
+      "after": "version = \"0.16.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -8950,8 +8950,8 @@
     "health.citation": {
       "path": "apps/web/src/data/docs.ts",
       "kind": "document",
-      "before": "report.rs#L519-L526",
-      "after": "report.rs#L471-L478",
+      "before": "report.rs#L524-L531",
+      "after": "report.rs#L519-L526",
       "expect": [
         "cli.switch-report"
       ]
@@ -11165,7 +11165,7 @@
     },
     "notice.install-action": {
       "path": ".github/workflows/ci.yml",
-      "before": "vaportown/cumulus@43c55711116632afcaa6f7d65463e7020d6dd1f5",
+      "before": "vaportown/cumulus@7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0",
       "after": "vaportown/cumulus@dev",
       "expect": [
         "tools.cumulus.install"
@@ -11173,7 +11173,7 @@
     },
     "notice.install-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "615b41077d136e20419824d8a9a1d36d76bea143",
+      "before": "695a7616e96f3b8a59818feea76d75e8ae1b95ad",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "tools.cumulus.install"
@@ -14313,7 +14313,8 @@
       "before": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
       "after": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
       "expect": [
-        "tools.vlint.install"
+        "tools.vlint.install",
+        "tools.vlint.workflow"
       ],
       "expectBroken": []
     },
@@ -14693,8 +14694,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.38\"",
-      "after": "public static let current = \"0.14.37\"",
+      "before": "public static let current = \"0.14.41\"",
+      "after": "public static let current = \"0.14.40\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14709,8 +14710,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"81\"",
-      "after": "static let buildNumber = \"80\"",
+      "before": "static let buildNumber = \"84\"",
+      "after": "static let buildNumber = \"83\"",
       "expect": [],
       "expectBroken": []
     },
@@ -15997,8 +15998,8 @@
     },
     "mac.ios-plus": {
       "path": "Sources/VaporIOS/IOSTasksView.swift",
-      "before": "                            IOSIconButton(glyph: showsAttachments ? .close : .add,",
-      "after": "                            IOSIconButton(glyph: showsAttachments ? .close : .paperclip,",
+      "before": "IOSIconButton(glyph: showsAttachments ? .close : .add,",
+      "after": "IOSIconButton(glyph: showsAttachments ? .close : .paperclip,",
       "expect": [
         "ios.context"
       ],
@@ -16009,8 +16010,8 @@
     },
     "mac.ios-attach-name": {
       "path": "Sources/VaporIOS/IOSTasksView.swift",
-      "before": "                                          label: showsAttachments ? \"Close attachment options\" : \"Add attachment\") {",
-      "after": "                                          label: showsAttachments ? \"Close attachment options\" : \"Attach\") {",
+      "before": "label: showsAttachments ? \"Close attachment options\" : \"Add attachment\") {",
+      "after": "label: showsAttachments ? \"Close attachment options\" : \"Attach\") {",
       "expect": [
         "ios.context"
       ],
@@ -23184,8 +23185,8 @@
     "gap.folder": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "--against ../documentation-drift",
-      "after": "--against .",
+      "before": "code: \"cumulus coverage --against ../documentation-drift\",",
+      "after": "code: \"cumulus coverage --against .\",",
       "expect": [
         "tools.cumulus.coverage"
       ]
@@ -23291,8 +23292,7 @@
       "before": "(gap.len() < window).then_some(gap)",
       "after": "(gap.len() > window).then_some(gap)",
       "expect": [
-        "tools.cumulus.coverage",
-        "tools.cumulus.passages"
+        "tools.cumulus.coverage"
       ],
       "expectBroken": [
         "tools.cumulus.coverage"
@@ -23304,7 +23304,8 @@
       "before": "*fail_on_loss && !report.gaps.is_empty()",
       "after": "*fail_on_loss && report.gaps.is_empty()",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ],
       "expectBroken": []
     },
@@ -23362,7 +23363,8 @@
       "before": "*fail_on_exclusion && !exclusions.is_empty()",
       "after": "*fail_on_exclusion && exclusions.is_empty()",
       "expect": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ],
       "expectBroken": []
     },
@@ -23407,14 +23409,16 @@
     },
     "gap.ci-run": {
       "path": ".github/workflows/ci.yml",
-      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
-      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion || true",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates || true",
       "expect": [
         "tools.cumulus.install",
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ],
       "expectBroken": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ]
     },
     "gap.ci-before": {
@@ -23428,8 +23432,8 @@
     },
     "gap.ci-after": {
       "path": ".github/workflows/ci.yml",
-      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
-      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion\n        continue-on-error: true",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates\n        continue-on-error: true",
       "expect": [
         "tools.cumulus.install",
         "tools.cumulus.coverage"
@@ -24320,26 +24324,30 @@
     },
     "gap.ci-loss": {
       "path": ".github/workflows/ci.yml",
-      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
-      "after": "cumulus coverage --since \"$BASE\" --fail-on-exclusion",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-exclusion --candidates",
       "expect": [
         "tools.cumulus.install",
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ],
       "expectBroken": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ]
     },
     "gap.ci-exclusion": {
       "path": ".github/workflows/ci.yml",
-      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
-      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --candidates",
       "expect": [
         "tools.cumulus.install",
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ],
       "expectBroken": [
-        "tools.cumulus.coverage"
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
       ]
     },
     "gap.ci-relay-label": {
@@ -24801,7 +24809,7 @@
     "guide.spec.source-link": {
       "kind": "document",
       "path": "apps/web/src/data/vapor-spec.ts",
-      "before": "dd70bb046b487e2213669440584db61afd77d98b",
+      "before": "bafa013e05683ad812b35284ed5b83798872590c",
       "after": "main",
       "expect": [
         "tools.spec.title"
@@ -25272,8 +25280,8 @@
     },
     "notice.vapor-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "2e781f6a5cba6084c4233fd5540086729d42c79e",
-      "after": "a4945c8ae5726690ea6cfe529e31756d94e76bbf",
+      "before": "8a466c6bba515fb72b6fc4f43159941862a536d2",
+      "after": "2e781f6a5cba6084c4233fd5540086729d42c79e",
       "expect": [
         "cli.platforms"
       ],
@@ -25291,8 +25299,8 @@
     "ios.privacy-release": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "On Vapor 0.7.32 and 0.7.33, the host grants access",
-      "after": "On Vapor 0.7.31, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.34, the host grants access",
+      "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "cli.files",
         "ios.file-access"
@@ -25301,8 +25309,8 @@
     "ios.host-release": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "On Vapor 0.7.32 and 0.7.33, the host grants access",
-      "after": "On Vapor 0.7.31, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.34, the host grants access",
+      "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "ios.file-access"
       ]
@@ -25992,7 +26000,7 @@
     },
     "workflow.batch.repeat": {
       "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
-      "before": " || item in state.results",
+      "before": " || Object.hasOwn(state.results, item)",
       "after": "",
       "expect": [
         "workflow.batch"
@@ -26008,10 +26016,19 @@
       ],
       "repository": "vapor"
     },
+    "workflow.batch.every-key": {
+      "path": "crates/vapor-program/tests/engine/tasks.rs",
+      "before": "z=1, constructor=2, a=3",
+      "after": "z=1, a=3",
+      "expect": [
+        "workflow.batch"
+      ],
+      "repository": "vapor"
+    },
     "workflow.batch.comment": {
       "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
-      "before": "// T8: fan out",
-      "after": "// T8 sample: fan out",
+      "before": "// For each key, keep the first result in this round.",
+      "after": "// Keep each key’s first result.",
       "expect": [],
       "repository": "vapor"
     },
@@ -26092,8 +26109,8 @@
     "workflow.batch.limit": {
       "kind": "document",
       "path": "apps/web/src/data/systems.ts",
-      "before": "can count as complete",
-      "after": "always works",
+      "before": "waits for every key, including `constructor`",
+      "after": "can finish before `constructor` arrives",
       "expect": [
         "workflow.batch"
       ]
@@ -26484,8 +26501,8 @@
     },
     "workflow.scheduler.anchor": {
       "path": "apps/web/src/data/systems.ts",
-      "before": "#L404)",
-      "after": "#L399)",
+      "before": "#L450)",
+      "after": "#L404)",
       "expect": [
         "workflow.scheduler"
       ]
@@ -26870,6 +26887,754 @@
         "site.telemetry",
         "site.usage-fields"
       ]
+    },
+    "heading.button": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "button: \"Change a heading\"",
+      "after": "button: \"Change a title\"",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "#unmarked-heading\">Test the heading",
+      "after": "#lost-coverage\">Test the heading",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.md": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "[Find a promise in a heading](${base}/cumulus#unmarked-heading)",
+      "after": "[Test the heading](${base}/cumulus#lost-coverage)",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.compare": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "--against ../documentation-drift --candidates",
+      "after": "--against ../documentation-drift",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "heading.version": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Run the comparison with Cumulus 0.16 or later",
+      "after": "Run the comparison with Cumulus 0.15 or later",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.replay",
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.result": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "added 1  previous []  current [1]",
+      "after": "removed 1  previous [1]  current []",
+      "expect": [
+        "tools.cumulus.replay",
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.suggestion": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "because Linux is a search term",
+      "after": "because Linux is a release target",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.replay",
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.watch": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "<!-- watch[cli.platforms] -->\\n# Install on Linux",
+      "after": "# Install on Linux",
+      "expect": [
+        "tools.cumulus.replay",
+        "tools.cumulus.unclaimed",
+        "tools.cumulus"
+      ]
+    },
+    "heading.repair": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The candidate disappears.",
+      "after": "The candidate stays.",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.replay",
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.before": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "\"before\": \"# Install on Linux\"",
+      "after": "\"before\": \"# Get the CLI\"",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.after": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "\"after\": \"# Install on Windows\"",
+      "after": "\"after\": \"# Install on Linux\"",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.expect": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "\"expect\": [\"cli.platforms\"]",
+      "after": "\"expect\": []",
+      "expect": [
+        "tools.cumulus.replay",
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.kind": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "\"kind\": \"document\",",
+      "after": "\"kind\": \"source\",",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.path": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "\"path\": \"install.md\",",
+      "after": "\"path\": \"README.md\",",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.details": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "{\"followUp\" in step &&",
+      "after": "{false &&",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.adjacent": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "aria-label=\"Choose a sample change\"",
+      "after": "aria-label=\"Pick a sample change\"",
+      "expect": []
+    },
+    "heading.source-agent": {
+      "path": "AGENTS.md",
+      "before": "coverage --since origin/main --candidates",
+      "after": "coverage --since origin/main",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-ci": {
+      "path": ".github/workflows/ci.yml",
+      "before": "--fail-on-exclusion --candidates",
+      "after": "--fail-on-exclusion",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-review": {
+      "path": "docs/engineering/content-review.md",
+      "before": "A candidate leaves the exit code alone.",
+      "after": "A candidate fails the check.",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-previous": {
+      "path": "docs/engineering/content-review.md",
+      "before": "--against \"$previous/index\" --candidates",
+      "after": "--against \"$previous/index\"",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-fixture": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "terms: [\"Linux\", \"Ubuntu\"]",
+      "after": "terms: [\"Ubuntu\"]",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.replay"
+      ]
+    },
+    "heading.source-case": {
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "\"expect\": [\"cli.platforms\"]",
+      "after": "\"expect\": []",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-signed": {
+      "path": "scripts/content-examples.mjs",
+      "before": "expectFailure(\"unexpected\");",
+      "after": "assert.equal(test(), \"4 of 4 cases passed\");",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": []
+    },
+    "heading.source-missed": {
+      "path": "scripts/content-examples.mjs",
+      "before": "expectFailure(\"missed\");",
+      "after": "expectFailure(\"unexpected\");",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-zip": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifyHeadingExample(extracted, files, run);",
+      "after": "// omit the title replay",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.cases",
+        "tools.cumulus.export"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-twins": {
+      "path": "scripts/content-examples.mjs",
+      "before": "headingCommand, headingResult, headingGuide, headingCase,",
+      "after": "headingCommand,",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.export"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.source-browser": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "await changeHeading.click();",
+      "after": "await changeHeading.focus();",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": []
+    },
+    "heading.source-clipboard": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "await copyProbe(unmarked.locator(\"details figure\").last(), retitle);",
+      "after": "await fits(page);",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": []
+    },
+    "heading.source-control": {
+      "path": "docs/engineering/content-review.md",
+      "before": "An edit staged with a move",
+      "after": "A rewrite staged with a move",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "heading.upstream-previous": {
+      "repository": "cumulus",
+      "path": "src/coverage/candidates.rs",
+      "before": "let removed = extra_candidates(c, d, a, b);",
+      "after": "let removed = 0;",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": []
+    },
+    "heading.upstream-new": {
+      "repository": "cumulus",
+      "path": "src/coverage/candidates.rs",
+      "before": "let added = extra_candidates(a, b, c, d);",
+      "after": "let added = 0;",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": []
+    },
+    "heading.upstream-union": {
+      "repository": "cumulus",
+      "path": "src/coverage/candidates.rs",
+      "before": "previous.entry(id).or_default().extend(terms);",
+      "after": "previous.insert(id, terms);",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": []
+    },
+    "heading.upstream-opt-in": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "project.coverage_candidates(*candidates)",
+      "after": "project.coverage_candidates(false)",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.upstream-lines": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "candidate.previous_lines,",
+      "after": "candidate.current_lines,",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "heading.upstream-gate": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "let finding = (*fail_on_loss",
+      "after": "let finding = *candidates || (*fail_on_loss",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "heading.upstream-subtract": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "new_free.saturating_sub(old_free) - lost_passages",
+      "after": "new_free.saturating_sub(old_free) + lost_passages",
+      "expect": [
+        "tools.cumulus.unclaimed",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "heading.upstream-unchanged": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "place(&gap.current),",
+      "after": "place(&gap.previous),",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "receipt.ci.trigger": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "on: [pull_request]",
+      "after": "on: [push]",
+      "expect": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.ci.permissions": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "contents: read",
+      "after": "contents: write",
+      "expect": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.ci.runner": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "runs-on: ubuntu-latest",
+      "after": "runs-on: windows-latest",
+      "expect": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.ci.credentials": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "persist-credentials: false",
+      "after": "persist-credentials: true",
+      "expect": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.ci.node": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "node-version: 24",
+      "after": "node-version: 16",
+      "expect": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.ci.install": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "- run: npm ci",
+      "after": "- run: npm install",
+      "expect": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.ci.check": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "- run: npx vlint check fitted",
+      "after": "- run: npx vlint check receipt",
+      "expect": [
+        "tools.vlint.workflow",
+        "tools.vlint",
+        "tools.vlint.install",
+        "tools.vlint.receipt"
+      ]
+    },
+    "receipt.ci.browser": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "- run: npx playwright-core install --with-deps chromium",
+      "after": "- run: npx playwright-core install firefox",
+      "expect": [
+        "tools.vlint.workflow",
+        "tools.playwright.install"
+      ]
+    },
+    "receipt.ci.control": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "Verify the job before relying on it",
+      "after": "Try the example in CI",
+      "expect": []
+    },
+    "receipt.yaml-trigger": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "on: [pull_request]",
+      "after": "on: [push]",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-permissions": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "contents: read",
+      "after": "contents: write",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-credentials": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "persist-credentials: false",
+      "after": "persist-credentials: true",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-indent": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "          node-version: 24",
+      "after": "      node-version: 24",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-node": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "node-version: 24",
+      "after": "node-version: 16",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-runner": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "runs-on: ubuntu-latest",
+      "after": "runs-on: windows-latest",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-checkout": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "after": "uses: actions/checkout@main",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-setup-node": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
+      "after": "uses: actions/setup-node@dev",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-ci": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "- run: npm ci",
+      "after": "- run: npm install",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-browser": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "- run: npx playwright-core install --with-deps chromium",
+      "after": "- run: npx playwright-core install firefox",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "receipt.yaml-state": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "- run: npx vlint check fitted",
+      "after": "- run: npx vlint check receipt",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.yaml-control": {
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "Verify the job before relying on it",
+      "after": "Try the job in CI",
+      "expect": [],
+      "expectBroken": []
+    },
+    "receipt.check-editions": {
+      "path": "scripts/content-examples.mjs",
+      "before": "blocks(\"in-ci\", \"npx vlint check receipt\"",
+      "after": "blocks(\"quickstart\", \"npx vlint check receipt\"",
+      "expect": [
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": [
+        "tools.vlint.workflow"
+      ]
+    },
+    "receipt.ci-style": {
+      "path": "apps/web/public/examples/receipt.html.txt",
+      "before": ".receipt:target { max-width: 100%; }",
+      "after": ".receipt:target { max-width: 500px; }",
+      "expect": [
+        "tools.vlint.receipt",
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": []
+    },
+    "passage.paragraph": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "let Some(breaks) = breaks else { return span };",
+      "after": "let Some(breaks) = breaks else { return 0..lines };",
+      "expect": [
+        "tools.cumulus.passages"
+      ],
+      "expectBroken": []
+    },
+    "passage.order": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "self.last_marker = Some(file);",
+      "after": "self.last_marker = None;",
+      "expect": [
+        "tools.cumulus.passages"
+      ],
+      "expectBroken": []
+    },
+    "heading.source-help": {
+      "path": "scripts/content-review.mjs",
+      "before": "inspect unmarked terms on both sides",
+      "after": "inspect only the new terms",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": []
+    },
+    "heading.example-help": {
+      "path": "scripts/content-review.mjs",
+      "before": "--against ../previous --candidates",
+      "after": "--against ../previous",
+      "expect": [
+        "tools.cumulus.unclaimed"
+      ],
+      "expectBroken": [
+        "tools.cumulus.unclaimed"
+      ]
+    },
+    "mac.ios-mission-target": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "repository": "mac",
+      "before": "!needsReview, !voiceBusy, !attachmentLoading, !showsAttachments,",
+      "after": "!voiceBusy, !attachmentLoading, !showsAttachments,",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-mission-prompt": {
+      "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+      "repository": "mac",
+      "before": "body.capture == nil, body.attachments.isEmpty,",
+      "after": "body.attachments.isEmpty,",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-mission-label": {
+      "path": "Sources/VaporUI/VaporSubmittedPrompt.swift",
+      "repository": "mac",
+      "before": "return Button(\"Draft Mission brief…\", action: action)",
+      "after": "return Button(\"Save\", action: action)",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": [
+        "ios.context"
+      ]
+    },
+    "mac.ios-mission-back": {
+      "path": "ios/UITests/PromptDraftRecoveryTests.swift",
+      "repository": "mac",
+      "before": "app.buttons[\"Back\"].tap()",
+      "after": "app.buttons[\"Save\"].tap()",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-unconfirmed": {
+      "path": "Sources/VaporIOS/IOSPoolStore.swift",
+      "repository": "mac",
+      "before": "unanswered.revision == currentDraft.revision",
+      "after": "true",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "mac.ios-check-sessions": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "repository": "mac",
+      "before": "Button(\"Check Sessions\") {",
+      "after": "Button(\"Send\") {",
+      "expect": [
+        "ios.context"
+      ],
+      "expectBroken": []
+    },
+    "control.ios-model-picker": {
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "repository": "mac",
+      "before": "private var modelChooser: some View {",
+      "after": "private var chooseModel: some View {",
+      "expect": [],
+      "expectBroken": []
+    },
+    "ios.mission-review": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "Draft Mission brief…",
+      "after": "Save Mission",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "ios.repeat-risk": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "Another send can start a second session.",
+      "after": "The first session cannot start.",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "control.ios-share-heading": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "Send a file or phone context from an iPhone",
+      "after": "Send a file from a phone",
+      "expect": []
+    },
+    "mac.compare-installer": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "kind": "document",
+      "before": "`${REPOS.mac}/blob/v${MAC_VERSION}/scripts/install.sh`",
+      "after": "`${REPOS.mac}/blob/main/scripts/install.sh`",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "control.mac-compare-heading": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "kind": "document",
+      "before": "Try a second interruption at the subscription limit",
+      "after": "Try a second interruption at a usage limit",
+      "expect": []
     }
   }
 }

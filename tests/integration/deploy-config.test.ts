@@ -148,6 +148,37 @@ it("deployment verification retries a stale revision until the exact candidate i
   assert.equal(verified.attempt, 2); assert.equal(requests, 2); assert.equal(delays, 1);
 });
 
+it("waits for a rolling deployment while preserving the six-request limit and exact identity", async () => {
+  const prior = "b".repeat(40);
+  const run = async (visibleAfter: number, previous: string, ready = true) => {
+    const waits: number[] = [];
+    let elapsed = 0, requests = 0;
+    const response = verifyHealth(env.appOrigin, sha, {
+      delay: async (ms: number) => { waits.push(ms); elapsed += ms; },
+      fetchImpl: async () => {
+        requests++;
+        return Response.json({
+          service: "vaportown", status: "ok", commitSha: elapsed >= visibleAfter ? sha : previous,
+          auth: { mode: "live", emailBindingReady: ready },
+        });
+      },
+    });
+    if (visibleAfter <= 60_000 && ready) {
+      const receipt = await response;
+      assert.equal(receipt.commitSha, sha);
+      assert.equal(receipt.attempt, requests);
+    } else {
+      await assert.rejects(response, /after 6 attempts/);
+    }
+    assert.equal(requests, 6);
+    return waits;
+  };
+  assert.deepEqual(await run(60_000, prior), [2500, 5000, 10000, 20000, 30000]);
+  assert.deepEqual(await run(Infinity, prior), [2500, 5000, 10000, 20000, 30000]);
+  assert.deepEqual(await run(Infinity, "bad"), [2500, 2500, 2500, 2500, 2500]);
+  assert.deepEqual(await run(0, prior, false), [2500, 2500, 2500, 2500, 2500]);
+});
+
 it("production config forwards the annual price and PostHog project id only when set", () => {
   const bare = buildDeployWranglerConfig(base, env, sha);
   for (const name of ["STRIPE_PRICE_ID_ANNUAL", "POSTHOG_PROJECT_ID", "POSTHOG_PERSONAL_API_KEY"]) {

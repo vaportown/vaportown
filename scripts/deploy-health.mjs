@@ -31,6 +31,7 @@ export async function verifyHealth(appOrigin, sourceSha, options = {}) {
   let lastStatus = null, lastError = null;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let retryDelay = 2500;
     try {
       const res = await fetchImpl(healthUrl, {
         method: 'GET', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10_000),
@@ -42,6 +43,13 @@ export async function verifyHealth(appOrigin, sourceSha, options = {}) {
         throw new Error('Health response must have an application/json content type');
       }
       const payload = await res.json();
+      // A previous version can answer during rollout. Give it more time to drain
+      // without sending extra requests or accepting another version's receipt.
+      if (payload?.service === 'vaportown' && payload.status === 'ok' &&
+          typeof payload.commitSha === 'string' && SHA_RE.test(payload.commitSha) &&
+          payload.commitSha !== sourceSha) {
+        retryDelay = Math.min(30_000, 2500 * 2 ** (attempt - 1));
+      }
       const metadata = validateDeploymentHealth(payload, sourceSha);
       if (options.requireBooking && payload.enterpriseBookingReady !== true) {
         throw new Error('Health response does not confirm Enterprise booking readiness');
@@ -51,7 +59,7 @@ export async function verifyHealth(appOrigin, sourceSha, options = {}) {
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
     }
-    if (attempt < maxAttempts) await delay(2500);
+    if (attempt < maxAttempts) await delay(retryDelay);
   }
   throw new Error(`Health check failed for ${healthUrl} after ${maxAttempts} attempts (lastStatus=${lastStatus}, lastError=${lastError})`);
 }

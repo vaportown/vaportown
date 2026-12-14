@@ -351,12 +351,19 @@ function hasTitleContainmentMatch(
   shortTitleTokens: ReadonlySet<string>,
   fullTokens: ReadonlySet<string>,
 ): boolean {
-  if (shortTitleTokens.size < 2 || shortTitleTokens.size > 6 || fullTokens.size === 0) {
+  // Compare leaf tokens when a hyphenated identifier (e.g. "deepseek-v4.1-flash-1214") was also split into its parts,
+  // so space-separated mentions ("DeepSeek V4.1 Flash 1214") across X or TBPN match cleanly.
+  const leafTokens = [...shortTitleTokens].filter((tok) => {
+    if (!tok.includes("-")) return true;
+    const parts = tok.split("-").filter((p) => p.length >= 3 && !STOPWORDS.has(p) && !/^\d+$/.test(p));
+    return parts.length < 2 || !parts.every((p) => shortTitleTokens.has(p));
+  });
+  if (leafTokens.length < 2 || leafTokens.length > 6 || fullTokens.size === 0) {
     return false;
   }
   let hits = 0;
   let hasAnchorToken = false;
-  for (const tok of shortTitleTokens) {
+  for (const tok of leafTokens) {
     if (fullTokens.has(tok)) {
       hits += 1;
       if (tok.includes(".") || tok.includes("-") || /\d/.test(tok) || tok.length >= 6) {
@@ -364,7 +371,7 @@ function hasTitleContainmentMatch(
       }
     }
   }
-  return hasAnchorToken && hits >= 2 && hits / shortTitleTokens.size >= 0.85;
+  return hasAnchorToken && hits >= 2 && hits / leafTokens.length >= 0.85;
 }
 
 export function clusterNewsCandidates(
@@ -563,6 +570,20 @@ export function selectDiverseNewsShortlist(
   // Normalize intrinsic scores onto [0, 1] so MMR lambda balances quality vs novelty cleanly.
   const maxIntrinsic = Math.max(...clusters.map((c) => c.intrinsicScore), 1);
 
+  // Build canonicalized archive URL set (excluding shared podcast episode wrappers) so already-published artifacts never re-enter the shortlist.
+  const publishedArtifactUrls = new Set<string>();
+  for (const entry of recentArchive) {
+    for (const rawUrl of entry.sourceUrls ?? []) {
+      const canonical = canonicalizeNewsUrl(rawUrl);
+      if (
+        canonical &&
+        !/^https?:\/\/(?:share\.transistor\.fm|youtube\.com|www\.youtube\.com)\b/i.test(canonical)
+      ) {
+        publishedArtifactUrls.add(canonical);
+      }
+    }
+  }
+
   // Drop near-duplicates of already-published archive entries and discussion-only threads lacking a primary artifact URL.
   const eligible = clusters.filter((c) => {
     if (
@@ -571,6 +592,19 @@ export function selectDiverseNewsShortlist(
       )
     ) {
       return false;
+    }
+    const canonicalPrimary = canonicalizeNewsUrl(c.primaryUrl);
+    if (canonicalPrimary && publishedArtifactUrls.has(canonicalPrimary)) {
+      return false;
+    }
+    for (const item of c.items) {
+      for (const candidateUrl of [item.url, item.discussionUrl]) {
+        if (!candidateUrl) continue;
+        const canonicalItem = canonicalizeNewsUrl(candidateUrl);
+        if (canonicalItem && publishedArtifactUrls.has(canonicalItem)) {
+          return false;
+        }
+      }
     }
     for (const hist of windowHistory) {
       const tokSim = jaccardSimilarity(tokenizeNewsText(c.title), tokenizeNewsText(hist.title));

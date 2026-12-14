@@ -286,7 +286,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"615b41077d136e20419824d8a9a1d36d76bea143\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"695a7616e96f3b8a59818feea76d75e8ae1b95ad\" },"
         }
       ],
       "targets": [
@@ -945,7 +945,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"2e781f6a5cba6084c4233fd5540086729d42c79e\" },"
+          "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"8a466c6bba515fb72b6fc4f43159941862a536d2\" },"
         },
         {
           "repository": "vapor",
@@ -1239,7 +1239,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -1430,7 +1430,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -1464,7 +1464,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/missions.md#decide-when-to-return",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/missions.md#decide-when-to-return",
           "range": {
             "start": "## Decide when to return",
             "end": "### Choose where to ask a question"
@@ -1473,7 +1473,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/missions.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/missions.md",
           "range": {
             "start": "### Check why an answer hasn’t started a pass",
             "end": "## Set the pace with fuel"
@@ -1659,7 +1659,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -2140,7 +2140,7 @@
     },
     "mac.install": {
       "statement": "Vapor for Mac runs on Apple silicon with macOS 14 or later. Its installer accepts --with-vapor to add the CLI and daemon. The setup command selects the same Mac version as the disk image. On a new host, --with-vapor selects the pinned CLI and daemon by default. The script keeps a matching pair at the same or a newer stable version. The app goes into Applications before the host step. A partial or mismatched pair stops host setup. The command imports sign-ins only after installation and a successful daemon status check. The commands leave opening the app to you. Open the app from Applications after copying it from the disk image. Setup can import logins automatically. Find on this Mac appears when the setup window sees no harnesses. The menu checklist offers harness discovery after the service and Rex are ready. The welcome window can offer discovery earlier.",
-      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. Replay the command with a matching pair at that release and above it, a mismatch, and a missing daemon. Check which runs start the service and whether the app is present after a host error. Try a partial download, failed installation, and offline daemon with the complete command. Confirm that import requires a working service and that the setup command never launches the app. Check the disk image instructions against the app location warning. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex. Verify that replacing the app preserves a running copy until the person quits it. Compare the Finder instruction with the copied commands.",
+      "review": "Inspect the signed Mac ZIP and bundle minimum. Compare the script tag, --version, and disk image. Check the supported Apple silicon setup, the default CLI release, and how --with-vapor and --start-new-host handle a new host. Replay the command with a matching pair at that release and above it, a mismatch, and a missing daemon. Check which runs start the service and whether the app is present after a host error. Try a partial download, failed installation, and offline daemon with the complete command. Confirm that import requires a working service and that the setup command never launches the app. Check the disk image instructions against the app location warning. An Intel slice in one executable does not establish support for the full installation. Match the displayed default to the literal installer pin and inspect the override path. Follow Install in Terminal through the release helper on a fresh local host. Check when Find on this Mac appears and which logins it imports. Compare the Mac disk image link with the release assets. Compare the menu order with the separate welcome card and the checklist tests. On macOS 14, verify the terminal import path without Rex. Verify that replacing the app preserves a running copy until the person quits it. Compare the Finder instruction with the copied commands. Compare Read the installer with the script version in the setup command.",
       "sources": [
         {
           "repository": "mac",
@@ -2150,7 +2150,8 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "--with-vapor)"
+          "line": "--with-vapor)",
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.41/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2175,7 +2176,7 @@
         {
           "repository": "mac",
           "path": "scripts/install.sh",
-          "line": "VAPOR_PINNED_RELEASE=\"v0.7.33\""
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.34\""
         },
         {
           "repository": "mac",
@@ -2233,11 +2234,11 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_CLI_VERSION = \"0.7.33\";"
+          "line": "export const MAC_CLI_VERSION = \"0.7.34\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.38\";"
+          "line": "export const MAC_VERSION = \"0.14.41\";"
         },
         {
           "repository": "mac",
@@ -2260,7 +2261,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "public static let pinnedRelease = \"v0.7.33\""
+          "line": "public static let pinnedRelease = \"v0.7.34\""
         },
         {
           "repository": "mac",
@@ -2322,7 +2323,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.38\""
+          "line": "public static let current = \"0.14.41\""
         },
         {
           "repository": "mac",
@@ -2507,7 +2508,8 @@
         "Open Vapor from Applications in Finder",
         "{MAC_OPEN_NOTE}",
         "  MAC_OPEN_NOTE,",
-        "Install on a new Mac only"
+        "Install on a new Mac only",
+        "Read the installer"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -3018,7 +3020,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/approvals.rs#L251-L281",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapord/src/approvals.rs#L251-L281",
           "line": ".args([\"record-approvals\", \"--include-text\"])"
         },
         {
@@ -3115,7 +3117,7 @@
             "start": "## Find a slow approval",
             "end": "## Compare builds"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/health.md#find-a-slow-approval"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/health.md#find-a-slow-approval"
         },
         {
           "repository": "vapor",
@@ -3135,7 +3137,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -3936,13 +3938,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/swap.rs#L4193-L4214",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor/src/swap.rs#L4234-L4255",
           "line": "let built_handoff = if active.provider == ProviderKind::Codex {"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/codex.rs#L157-L189",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-providers/src/codex.rs#L157-L189",
           "line": "if line.len() as u64 > RECORD_LIMIT {"
         },
         {
@@ -3955,7 +3957,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         }
       ],
       "targets": [
@@ -4010,8 +4012,8 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/swap.rs#L4193-L4214",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/codex.rs#L157-L189",
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor/src/swap.rs#L4234-L4255",
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-providers/src/codex.rs#L157-L189",
         "can include recent messages and terminal output"
       ],
       "maxAgeDays": 180
@@ -4129,7 +4131,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -4450,7 +4452,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/forge_client.rs#L2927-L2941",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapord/src/forge_client.rs#L2927-L2941",
           "line": "\"Do\": forgejo_merge_do(method),"
         },
         {
@@ -4488,7 +4490,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         }
       ],
       "mentions": [
@@ -4523,7 +4525,7 @@
         "workflow checks",
         "glab",
         "auto-merge is disabled",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/forge_client.rs#L2927-L2941",
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapord/src/forge_client.rs#L2927-L2941",
         "The first two commands run 29",
         "vcr_replays_all_ten_forge_families_offline",
         "The integration job fails and the pipeline requires it",
@@ -5652,7 +5654,7 @@
           "path": "docs/extensions.md",
           "repository": "vapor",
           "line": "macOS applies a Seatbelt profile. Linux on x86-64 or ARM64 requires Landlock ABI 3 or later and seccomp. If the requested sandbox is unavailable, the host fails the invocation before running the plugin. To opt in, add the `sandbox` field to the manifest.",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/extensions.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/extensions.md"
         },
         {
           "repository": "vapor",
@@ -5709,7 +5711,7 @@
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/programmable-routing.md",
           "range": {
             "start": "## Capability hooks",
             "end": "### Move the review to a release window"
@@ -5725,7 +5727,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         }
       ],
       "mentions": [
@@ -6107,7 +6109,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.38\";"
+          "line": "export const MAC_VERSION = \"0.14.41\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6144,7 +6146,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.38\""
+          "line": "public static let current = \"0.14.41\""
         }
       ],
       "mentions": [
@@ -6159,7 +6161,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.38 includes Browser 0.9.2",
+        "0.14.41 includes Browser 0.9.2",
         "the Vapor Browser included with the Mac app"
       ],
       "maxAgeDays": 180,
@@ -6341,7 +6343,15 @@
           "path": "src/policy.rs",
           "range": {
             "start": "pub(crate) fn search_key(word: &[u8], key_bytes: usize) -> &[u8] {",
-            "end": "pub(crate) enum EditImpact {"
+            "end": "start..end"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) struct WatchOrder {",
+            "end": "self.last_marker.is_some_and(|i| i > file) || self.first_literal.is_some_and(|i| i < file)"
           }
         },
         {
@@ -7609,7 +7619,7 @@
             "start": "fn overlapping(db: &SqliteConn, task: &ForumTask, now: u64) -> Result<Vec<String>, String> {",
             "end": "Ok(peers)"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/forum_claims.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-store/src/forum_claims.rs"
         },
         {
           "repository": "vapor",
@@ -7650,7 +7660,7 @@
             "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
             "end": "return Err(\"Send the Forum claim to the host that owns this work item\".into());"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/forum_claims/deadlines.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-store/src/forum_claims/deadlines.rs"
         },
         {
           "repository": "vapor",
@@ -7731,12 +7741,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.38\";"
+          "line": "export const MAC_VERSION = \"0.14.41\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.38\""
+          "line": "public static let current = \"0.14.41\""
         },
         {
           "repository": "mac",
@@ -7764,7 +7774,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -7981,7 +7991,7 @@
             "start": "const EARNED_RESET_MIN_USED_BPS: u16 = 9_800;",
             "end": "const EARNED_RESET_MIN_REMAINING_SECS: u64 = 86_400;"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/claude_usage.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-providers/src/claude_usage.rs"
         },
         {
           "repository": "vapor",
@@ -8425,7 +8435,7 @@
         {
           "repository": "vapor",
           "path": "docs/harness-sign-in.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/harness-sign-in.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/harness-sign-in.md",
           "range": {
             "start": "## How renewal works",
             "end": "## When Vapor cannot renew"
@@ -8441,7 +8451,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         }
       ],
       "mentions": [
@@ -10212,7 +10222,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/state.rs#L2613-L2693",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapord/src/state.rs#L2613-L2693",
           "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
         },
         {
@@ -10225,12 +10235,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/programmable-routing.md",
           "range": {
             "start": "### Where the pane goes",
             "end": "### File format and errors"
@@ -10250,7 +10260,7 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/state.rs#L2613-L2693",
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapord/src/state.rs#L2613-L2693",
         "/v1/routing",
         "the rule can choose the window"
       ],
@@ -10273,7 +10283,7 @@
       ]
     },
     "ios.context": {
-      "statement": "Vapor for iOS previews a reading and a file before dispatch. The file copy has a 256 KiB limit. A Shortcut can stage up to 4 KiB of text on the phone. The contact picker returns a name. The calendar preview reports availability. Photos lose the original metadata. In Sessions the clock opens Session history. Above the list, plus opens New session. In the draft, plus opens attachment options. Collapse the editor to find Recent prompts below Model.",
+      "statement": "Vapor for iOS previews a reading and a file before dispatch. The file copy has a 256 KiB limit. A Shortcut can stage up to 4 KiB of text on the phone. The contact picker returns a name. The calendar preview reports availability. Photos lose the original metadata. In Sessions the clock opens Session history. Above the list, plus opens New session. In the draft, plus opens attachment options. Collapse the editor to find Recent prompts below Model. A typed prompt can open a new Mission brief on a selected online Mac. Back returns to the unsent prompt. After a lost launch reply, Check Sessions opens the list without sending a second copy.",
       "sources": [
         {
           "repository": "mac",
@@ -10416,6 +10426,56 @@
           "repository": "mac",
           "path": "Sources/VaporIOS/IOSTasksView.swift",
           "line": "guard hasOnlineDestination else { return destinationHelp }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "range": {
+            "start": "private var eligibleMission: MissionPromptReview? {",
+            "end": "private func selectDestination(_ host: String?) {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporSubmittedPrompt.swift",
+          "line": "return Button(\"Draft Mission brief…\", action: action)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+          "range": {
+            "start": "fileprivate static func briefFromPrompt(_ prompt: CurrentPromptDraft, projects: [ProjectInfo],",
+            "end": "brief.instructions = body.text"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "ios/UITests/PromptDraftRecoveryTests.swift",
+          "range": {
+            "start": "func testReviewPromptAsMissionAndReturnToNewSession() {",
+            "end": "XCTAssertTrue(app.buttons[\"ios.prompt.send\"].isEnabled)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSPoolStore.swift",
+          "range": {
+            "start": "var launchUnconfirmed: Bool {",
+            "end": "static let unconfirmedMessage = \"Launch unconfirmed. Check Sessions before sending again.\""
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSPoolStore.swift",
+          "line": "!launchUnconfirmed || confirmedRepeat,"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "range": {
+            "start": ".alert(\"Send this prompt again?\", isPresented: Binding(",
+            "end": ".alert(item: $pendingReview) { review in"
+          }
         }
       ],
       "mentions": [
@@ -10446,7 +10506,9 @@
         "Session history (clock)",
         "above the list or",
         "Choose an online Mac, enter a prompt",
-        "if the editor is expanded"
+        "if the editor is expanded",
+        "Draft Mission brief…",
+        "Launch unconfirmed"
       ],
       "terms": [
         "Phone context",
@@ -10456,7 +10518,7 @@
         "256 KiB",
         "24 MiB"
       ],
-      "review": "Match the size limits and file types at the phone and the host. Verify which transfers require confirmation, what stays in the draft, and where the host saves a copy. Check the release tests for attachment size, pairing changes, and inbox recovery. Use synthetic files. Compare the contact name, calendar access and preview, location rounding, and photo metadata with the privacy page. Match the plus button and its accessible name with the attachment options. Replace a pending share before confirming a discard. Verify that the replacement survives. Compare the empty and populated Sessions screens, then the expanded and collapsed draft on a paired phone. Check the online host, project, history, and attachment controls before sending.",
+      "review": "Match the size limits and file types at the phone and the host. Verify which transfers require confirmation, what stays in the draft, and where the host saves a copy. Check the release tests for attachment size, pairing changes, and inbox recovery. Use synthetic files. Compare the contact name, calendar access and preview, location rounding, and photo metadata with the privacy page. Match the plus button and its accessible name with the attachment options. Replace a pending share before confirming a discard. Verify that the replacement survives. Compare the empty and populated Sessions screens, then the expanded and collapsed draft on a paired phone. Check the online host, project, history, and attachment controls before sending. Try Draft Mission brief with Auto and a selected Mac. Check the prompt after Back. Drop a launch reply and verify that Check Sessions keeps the draft without sending it again.",
       "maxAgeDays": 60
     },
     "ios.actions": {
@@ -10764,7 +10826,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-store/src/scrub.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/scrub.rs#L131-L164",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-store/src/scrub.rs#L131-L164",
           "line": "/// Empties the prompt, folder, automatic title, project, headline, terminal session"
         },
         {
@@ -10777,7 +10839,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         }
       ],
       "mentions": [
@@ -10794,7 +10856,7 @@
         "a pending question when the relay",
         "the relay saves or returns",
         "The namespace with an empty object",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/scrub.rs#L131-L164"
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-store/src/scrub.rs#L131-L164"
       ],
       "terms": [
         "session row",
@@ -11539,7 +11601,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -11610,13 +11672,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/approvals.rs#L78-L184",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor/src/approvals.rs#L78-L184",
           "line": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = ["
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/command.rs#L1119-L1187",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor/src/command.rs#L1119-L1187",
           "line": "autopilot.approvals = Some(crate::approvals::ApprovalMode::Off);"
         },
         {
@@ -11701,8 +11763,8 @@
         "These examples use CLI and host",
         "Start Claude Code with manual approvals",
         "client you name starts first",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/approvals.rs#L78-L184",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/command.rs#L1119-L1187",
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor/src/approvals.rs#L78-L184",
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor/src/command.rs#L1119-L1187",
         "For a supervised session",
         "A default launch can approve a folder"
       ],
@@ -13268,7 +13330,7 @@
             "start": "let native = observed.is_some();",
             "end": "return readiness_changed.then_some((idx, account, None, false));"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapord/src/probe.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapord/src/probe.rs"
         },
         {
           "path": "crates/vapord/src/state.rs",
@@ -13317,7 +13379,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         }
       ],
       "mentions": [
@@ -13616,7 +13678,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/host_identity.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/host_identity.rs#L11-L14",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-providers/src/host_identity.rs#L11-L14",
           "line": "home.join(\".config/vapor/host-id\")"
         },
         {
@@ -13629,12 +13691,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/guide.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor/src/guide.md#check-where-you-are",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor/src/guide.md#check-where-you-are",
           "line": "## Check where you are"
         }
       ],
@@ -13654,7 +13716,7 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-providers/src/host_identity.rs#L11-L14",
         "A launch receipt lets you",
         "Rex can open a pane before Vapor",
         "the initial provider even if",
@@ -14328,7 +14390,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         }
       ],
       "mentions": [
@@ -15569,7 +15631,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -15599,7 +15661,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/local_health/report.rs",
           "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-store/src/local_health/report.rs#L519-L526"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-store/src/local_health/report.rs#L524-L531"
         },
         {
           "repository": "vapor",
@@ -15620,7 +15682,7 @@
         {
           "repository": "vapor",
           "path": "docs/health.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/health.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/health.md",
           "range": {
             "start": "## Did the session continue?",
             "end": "## Capture an example"
@@ -15691,11 +15753,11 @@
             "start": "## When a trigger fires",
             "end": "## Commands"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/triggers.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/triggers.md"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -15740,7 +15802,7 @@
         {
           "repository": "vapor",
           "path": "docs/notifications.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/docs/notifications.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/docs/notifications.md",
           "line": "vapor notification show <id>"
         },
         {
@@ -20582,7 +20644,7 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion"
+          "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates"
         },
         {
           "path": ".github/workflows/ci.yml",
@@ -20690,13 +20752,13 @@
       "maxAgeDays": 180
     },
     "ios.file-access": {
-      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. On Vapor 0.7.32 and 0.7.33, the host grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
+      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. On Vapor 0.7.32 through 0.7.34, the host grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
       "maxAgeDays": 60,
-      "review": "Compare import, the per-session grant, and byte reads against crates/vapord/src/files.rs lines 505 to 531 in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055), v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1), v0.7.32 (a4945c8ae5726690ea6cfe529e31756d94e76bbf), and v0.7.33 (2e781f6a5cba6084c4233fd5540086729d42c79e). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
+      "review": "Compare import, the per-session grant, and byte reads against session_may_see and read in crates/vapord/src/files.rs in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055), v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1), v0.7.32 (a4945c8ae5726690ea6cfe529e31756d94e76bbf), v0.7.33 (2e781f6a5cba6084c4233fd5540086729d42c79e), and v0.7.34 (8a466c6bba515fb72b6fc4f43159941862a536d2). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
       "sources": [
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "repository": "vapor",
@@ -20903,7 +20965,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.33\";"
+          "line": "export const CLI_VERSION = \"0.7.34\";"
         },
         {
           "path": "apps/web/src/data/vapor-spec.ts",
@@ -20920,13 +20982,13 @@
           "repository": "vapor",
           "path": "crates/vapor-providers/src/digest.rs",
           "line": "// spec[impl session.title.generated+2] spec[impl session.title.regenerated]",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/digest.rs#L57-L62"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-providers/src/digest.rs#L57-L62"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/digest.rs",
           "line": "// spec[verify session.title.generated+2] spec[verify session.title.not-redundant]",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-providers/src/digest.rs#L230-L266"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-providers/src/digest.rs#L230-L266"
         },
         {
           "path": "scripts/content-examples.mjs",
@@ -21143,7 +21205,7 @@
     },
     "workflow.batch": {
       "statement": "In the pinned batch replay, the engine requests a session for each of x, y, and z. The second round uses x and y. It ignores a late result from the first round and reports x=4, y=3 in input order even though y finishes first.",
-      "review": "Run the t08 engine test at the linked CLI release. Compare the session requests, values in the second round, and notification with both pages and the diagram. Try a duplicate, an out-of-round result, an unsorted list, and a key named constructor. The example uses synthetic entries. Check the caveat again when updating the pinned commit.",
+      "review": "Run both t08 engine tests at the linked CLI release. Compare the session requests, values in the second round, and notification with both pages and the diagram. Try a duplicate, an out-of-round result, an unsorted list, and a key named constructor. Compare all six completion orders. The example uses synthetic entries.",
       "sources": [
         {
           "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
@@ -21158,7 +21220,7 @@
           "repository": "vapor",
           "range": {
             "start": "fn t08_fan_out_and_in_ignores_stale_and_duplicate_results() {",
-            "end": "assert_eq!(state[\"ignored\"], json!(3));"
+            "end": "assert_eq!(state[\"results\"], json!({\"z\": 1, \"constructor\": 2, \"a\": 3}));"
           }
         },
         {
@@ -21203,7 +21265,7 @@
           "repository": "vapor",
           "path": "crates/vapor-program/tests/engine/tasks.rs",
           "line": "fn t08_fan_out_and_in_ignores_stale_and_duplicate_results() {",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-program/tests/engine/tasks.rs#L232"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-program/tests/engine/tasks.rs#L232"
         },
         {
           "path": "apps/web/src/data/systems.ts",
@@ -21459,7 +21521,7 @@
           "repository": "vapor",
           "path": "crates/vapor-program/tests/engine/tasks.rs",
           "line": "fn t12_dependency_scheduler_with_cap_skips_and_cycles() {",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-program/tests/engine/tasks.rs#L404"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.34/crates/vapor-program/tests/engine/tasks.rs#L450"
         },
         {
           "path": "apps/web/src/data/systems.ts",
@@ -21475,7 +21537,7 @@
         },
         {
           "path": "apps/web/src/data/systems.ts",
-          "contains": "[Read the scheduler replay](${program}#L404)"
+          "contains": "[Read the scheduler replay](${program}#L450)"
         },
         {
           "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
@@ -21546,6 +21608,352 @@
         "both checks",
         "scheduler replay"
       ]
+    },
+    "tools.cumulus.unclaimed": {
+      "statement": "Cumulus 0.16 reports the Linux heading as a candidate on line 1 while the four original cases pass. Marking the heading removes the candidate and breaks the title test. Updating that test makes it catch loss of the marker. Candidates leave the exit code unchanged.",
+      "review": "Open the five-file ZIP and compare the guide with an unchanged copy. Add Linux to the heading. Inspect the output and exit status with and without a marker. Replace the title case and remove the marker. Compare both editions of the guide with the binary. Check both sides of a rewrite that removes Linux and verify the copied commands on both page widths.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "src/coverage/candidates.rs"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) fn extra_candidates(",
+            "end": "new_free.saturating_sub(old_free) - lost_passages(old_owned, old_free, new_owned, new_free)"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/coverage.rs",
+          "range": {
+            "start": "pub fn coverage_candidates(mut self, include: bool) -> Self {",
+            "end": "let candidates = index"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "line": "let project = project.coverage_candidates(*candidates);"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "range": {
+            "start": "if let Some(candidates) = report.candidates.as_deref() {",
+            "end": "candidate.current_lines"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "range": {
+            "start": "out.flush()?;",
+            "end": "*status = u8::from(finding);"
+          }
+        },
+        {
+          "path": "AGENTS.md",
+          "line": "After changing prose, run `npm run content:review -- coverage --since origin/main --candidates`. Check added and removed terms in both versions, especially headings. Inspect both ends of each gap and every path outside the registry. The [content review guide](docs/engineering/content-review.md#check-for-lost-coverage) shows how to compare two builds offline."
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "range": {
+            "start": "Stage a renamed document before checking whether it left the registry. From the site root, compare against the pull request base with Cumulus 0.16 or later. Substitute the base commit if it differs from `origin/main`.",
+            "end": "Read `added` candidates for new promises, especially in headings. A rewrite can erase the only matching term. Check `removed` candidates in the old file. Compare the two lines with the diff. A candidate leaves the exit code alone. [Try a heading change](https://vapor.town/cumulus#unmarked-heading)."
+          }
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "line": "npm run --silent content:review -- --candidate coverage --against \"$previous/index\" --candidates --json"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "line": "terms: [\"Linux\", \"Ubuntu\"],"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const headingCommand = \"cumulus coverage --against ../documentation-drift --candidates\";",
+            "end": "expectFailure(\"missed\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifyHeadingExample(extracted, files, run);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "headingCommand, headingResult, headingGuide, headingCase,"
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "range": {
+            "start": "const changeHeading = page.getByRole(\"button\", { name: \"Change a heading\" });",
+            "end": "if (output) await unmarked.screenshot({ path: join(output, \"heading-\" + width + \".png\") });"
+          }
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "range": {
+            "start": "filename: \"retitle-guide in cumulus.tests.json\",",
+            "end": "\"expect\": [\"cli.platforms\"]"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "Compare source text with coverage --since REF. For built pages use --against DIR,",
+            "end": "A candidate alone leaves the exit code unchanged."
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates",
+            "end": "npm run --silent content:review -- --candidate coverage --against ../previous --candidates --json"
+          }
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "id: \"unmarked-heading\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "more: \"Mark the heading and update its test\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "filename: \"retitle-guide in cumulus.tests.json\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"after\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "...(\"followUp\" in file ?",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/DeveloperPages.tsx",
+          "quote": "{step.followUp}",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"before\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"kind\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"path\":",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/developer-tools.ts",
+          "quote": "\"expect\":",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "Change a heading",
+        "Find a promise in a heading",
+        "cumulus coverage --against ../documentation-drift --candidates",
+        "candidate  install.md",
+        "candidate install.md",
+        "Mark the heading and update its test",
+        "The retitle-guide case reports",
+        "heading/install.md",
+        "retitle-guide in cumulus.tests.json",
+        "The heading makes a new promise.",
+        "Test the heading",
+        "> # Install on Linux",
+        "\"before\": \"# Install on Linux\"",
+        "\"after\": \"# Install on Windows\"",
+        "Copy the documentation-drift folder.",
+        "\"expect\": [\"cli.platforms\"]"
+      ],
+      "terms": [
+        "--candidates",
+        "retitle-guide",
+        "unmarked heading",
+        "Change a heading"
+      ],
+      "maxAgeDays": 180
+    },
+    "tools.vlint.workflow": {
+      "statement": "The receipt workflow runs on pull requests with read access to the checkout. It installs dependencies from the lockfile on Node 24, provisions Chromium, and checks the fitted state. The original receipt has a page-scroll finding at 320 pixels. Both states pass after the base rule limits the width.",
+      "review": "Compare the YAML in the two published guides, including indentation. Run actionlint and verify both action commits against their tags. Check the downloaded fixture on narrow and phone. Expect fitted to pass and receipt to exit 1 with page-scroll. Limit the base width and run both again.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "range": {
+            "start": "name: Receipt layout",
+            "end": "- run: npx vlint check fitted"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const workflow = `name: Receipt layout",
+            "end": "assert.deepEqual(blocks(\"in-ci\", \"npx vlint check receipt\", \"npx vlint check\"), [workflow]);"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const blocks = (slug, ...inline) => {",
+            "end": "return code;"
+          }
+        },
+        {
+          "path": "apps/web/public/examples/receipt.config.mjs"
+        },
+        {
+          "path": "apps/web/public/examples/receipt.html.txt",
+          "range": {
+            "start": "<style>",
+            "end": "</style>"
+          }
+        },
+        {
+          "path": "apps/web/public/examples/receipt.html.txt",
+          "line": "<main id=\"fit\" class=\"receipt\">"
+        },
+        {
+          "path": "package-lock.json",
+          "pointer": "/packages/node_modules~1playwright-core/version",
+          "url": "https://playwright.dev/docs/ci"
+        },
+        {
+          "path": "package-lock.json",
+          "pointer": "/packages/node_modules~1@vaportown~1vlint/resolved"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "name: Receipt layout"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "Run a named state in GitHub Actions",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "The lockfile selects the Playwright version.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "in the narrow view and status 1.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": ".github/workflows/receipt.yml",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "on: [",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "contents:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "runs-on:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "actions/checkout@",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "persist-credentials:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "actions/setup-node@",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "node-version:",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "- run: npm",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "- run: npx playwright-core",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/vlint-docs.ts",
+          "quote": "- run: npx vlint",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "Run a named state in GitHub Actions",
+        "a deliberately oversized receipt and a fitted one",
+        "Save this as .github/workflows/receipt.yml",
+        "name: Receipt layout",
+        "The lockfile selects the Playwright version",
+        "in the narrow view and status 1.",
+        "> on: [pull_request]",
+        "> permissions:",
+        "> contents: read",
+        "> jobs:",
+        "> visual:",
+        "> runs-on: ubuntu-latest",
+        "> steps:",
+        "> - uses: actions/checkout",
+        "> with:",
+        "> persist-credentials: false",
+        "> - uses: actions/setup-node",
+        "> node-version: 24",
+        "> - run: npm ci",
+        "> - run: npx playwright-core install --with-deps chromium",
+        "> - run: npx vlint check fitted",
+        "If your project serves compiled files, build them before the check."
+      ],
+      "terms": [
+        "Receipt layout",
+        "npx vlint check fitted",
+        "receipt.yml"
+      ],
+      "maxAgeDays": 90
     }
   }
 }

@@ -24,11 +24,13 @@ Replay one example from the affected guide against the release. Check the path f
 
 ## Check for lost coverage
 
-Stage a renamed document before checking whether it left the registry. From the site root, compare against the pull request base with Cumulus 0.15 or later. Substitute the base commit if it differs from `origin/main`.
+Stage a renamed document before checking whether it left the registry. From the site root, compare against the pull request base with Cumulus 0.16 or later. Substitute the base commit if it differs from `origin/main`.
 
 ```sh
-cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion
+cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates
 ```
+
+Read `added` candidates for new promises, especially in headings. A rewrite can erase the only matching term. Check `removed` candidates in the old file. Compare the two lines with the diff. A candidate leaves the exit code alone. [Try a heading change](https://vapor.town/cumulus#unmarked-heading).
 
 With `--fail-on-loss`, a gap exits 1. Read both locations and compare repeated matches with the diff. Move the marker with the text or give the new passage its own claim.
 
@@ -42,7 +44,7 @@ For generated pages, save the last verified index before rebuilding. The directo
 previous=$(mktemp -d)
 cp -R apps/web/dist/cumulus "$previous/index"
 npm run build
-npm run --silent content:review -- --candidate coverage --against "$previous/index" --json
+npm run --silent content:review -- --candidate coverage --against "$previous/index" --candidates --json
 ```
 
 The comparison exits 0 by default. Add `--fail-on-loss` to fail on gaps in the build. Input errors exit 2.
