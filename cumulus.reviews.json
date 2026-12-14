@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At f65717e4, pressing 3 loads the read-only Forum panel. The store enforces the issuing host for timed claims. Overlap warnings include active parent and child paths in the same project, including undated claims. They expire with the claim and leave files writable. The Apple views at 3c7720f9 distinguish Post reply from Answer on the selected host. Keep as project decision applies to answers.",
-    "fingerprint": "124eed5cec768184a16984a2fa74e8292613cf7ee9eb56c983403b1c44f7c2ee"
+    "evidence": "At f65717e4, pressing 3 loads the read-only Forum panel. The issuing host changes a timed claim. Active claims on overlapping paths within the same project can produce a warning without blocking edits. The Mac and iPhone editors at 4b66245c distinguish Post reply from Answer. Only an answer offers Keep as project decision.",
+    "fingerprint": "bab5ed25c615184392a3b850933b366cb952b3a03b433b534f0c5d738d03e123"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -488,8 +488,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac source pins Browser 0.9.2 build 20 in browser-release.json. The bundle checks compare files, modes, and symlink targets with that release. MainWindowController and AppDelegate bind Command-Shift-B to the Browser panel in View. The standalone Browser has its own release.",
-    "fingerprint": "d1a9cc7ec6921fef4798144254632969fae10361228ce8645d348fafc55108bc"
+    "evidence": "The signed Mac 0.14.37 ZIP contains Vapor Browser 0.9.2 build 20 for arm64. The embedded release matches browser-release.json. AppDelegate handles Command-Shift-B in the panel. MainWindowController assigns that shortcut to Open VaporBrowser in View.",
+    "fingerprint": "c2c8b2b3a19e7022d8934cc0cce3c593c2ddf2aec223a048ce0cc1b4eaa647f8"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -512,8 +512,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both 0.14.36 archive hashes matched the release. Verified the signed ZIP and the script at 3c7720f9. It selects CLI 0.7.29. All 17 host installation tests passed. Replayed ten cases with temporary homes and local service doubles. Fresh, matching, and newer pairs succeeded. Mismatched or partial pairs stopped. Failure of the transfer, service check, or import prevented the next action. Finder opens the app separately.",
-    "fingerprint": "bf789826cb0ad041ccea20e05ecf47031abfb844a3cff1cfbb18eb5a9d3ab6a7"
+    "evidence": "The 0.14.37 ZIP and disk image matched the release digests. The app declares macOS 14.0. The script at 4b66245c selects host 0.7.29. All 17 host installation tests passed. A separate replay with temporary homes and service doubles started a fresh pair once, kept matching and newer pairs, and stopped on partial or mismatched pairs after the app step. A failed daemon status prevented import. The installer directs the reader to Finder.",
+    "fingerprint": "c21254e4f9b2ac8efd95084f32d163165451176ca3f22421098c892ef5f1a67a"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -1232,8 +1232,8 @@
   "work.apps": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "NativeAppsFlowTests used two libraries, previewed the design, and excluded the author’s entry from the signed file. The recipient kept a local entry and favorite through a design update. The 0.7.29 terminal Apps replay recorded six steps from creation through Share and Add app. The recipient’s copy opened with an empty list. After s, Enter opens the path field. Enter again on a new .json path saves the design. The o and a keys open and add it in a second library. The command at f65717e4, lines 371 and 1524, limits the library to a personal terminal on the default local host.",
-    "fingerprint": "2fcee7c5a4b2b4e4b47e5c6339c9f4619fbe4e894e9ce86a7e7ab60dd14b9724"
+    "evidence": "In NativeAppsFlowTests the signed design omitted the author’s book. The second library started empty and kept its own entry and favorite through a design update. Share app and Add app are separate review actions at 4b66245c. The 0.7.29 native Apps terminal replay also transferred a design between two local libraries.",
+    "fingerprint": "597b2a9d37ef77ed948b21fe9ba91f5fcbaa16a140ae936643607e07e5568578"
   },
   "work.field": {
     "assessment": "supported",

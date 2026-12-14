@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac and Browser setup pages and their Markdown editions name Apple silicon and macOS 14 or later. The signed 0.14.36 app and nested 0.9.2 helper both declare 14.0. The helper requires arm64. The separate Rex requirement stays with pane dispatch.",
-    "fingerprint": "2f1974726831218c0ef555787a0d351995583346514ccf8c6ed7f9c38757476e"
+    "evidence": "The signed 0.14.37 app and its bundled Browser 0.9.2 both declare macOS 14.0. The helper requires arm64. The Mac and Browser setup guides in HTML and Markdown specify Apple silicon with macOS 14 or later. Local pane dispatch has a separate Rex requirement on macOS 15.",
+    "fingerprint": "d254c32da698f6a4c342e799dc976e715cc9f35077e5e57ec5d97cd7a54fa62a"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -68,8 +68,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At f65717e4, command.rs passes auto, review, or off to the launch. The approval state machine distinguishes a recommendation from a delivered answer. The two simulated Claude cases counted an answered request separately from a withdrawal after handoff. Reviewed the examples against the host in Mac 0.14.36.",
-    "fingerprint": "9a62f897bf214a46abd21bab9803eab79bdcfe9504f34c94188438132f7e3cda"
+    "evidence": "Compared the setup and approval examples with host 0.7.29 at f65717e4. Explicit client modes take precedence. Review leaves the decision to the person. The example with --no-auto-approve and --approvals off disables recommendations as well as answers.",
+    "fingerprint": "38df7a250bf8d3fd49e7a04c9795f31e4fbe55ad814706f0c1d454d2e2bc69f4"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the CLI, harness, and setup examples with 0.7.29. The palette installs and checks the version. The homepage CLI command includes the service and import steps. The Cargo tab ends at the build. Starting a conversation remains a separate choice.",
-    "fingerprint": "bc026860dd6dde46c04072d409f74089a524a62c8bf508b97ba02669c786ca09"
+    "evidence": "The 0.7.29 parser accepts the named client commands, --version, tui, and doctor --json. The home page and downloadable guides separate installing the CLI, importing sign-ins, and starting a conversation. The Cargo command builds the tools without starting a service.",
+    "fingerprint": "0d59e7bfb776c8e6167d69fe81328c7d45267ce288e84a5f5c48928080ef6271"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Checked the five individual CLI actions on the download page, including their clipboard contents. Managed startup and a foreground process stay separate. The new host command checks daemon status before importing. The service link opens the recovery instructions. Eight Mac examples leave application launch to the reader. The direct service link and Markdown cover status, HTTP health, and the foreground command for each installation path in that order. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
-    "fingerprint": "c7c7511cdfbf2669e45fee0639226e1fd37ae8567aeeed03d7419bfd1fdf2f4c"
+    "evidence": "The Mac blocks select installer 0.14.37 and check daemon status before import. With a fresh mock host the service started once. Matching and newer pairs skipped startup. The service guide separates managed startup from foreground Linux use and shows how to check HTTP health without a systemd unit.",
+    "fingerprint": "57adbdf337f9550812bfb0d60ee61e200ffb67757aae66a69fccd7da860a417a"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At f65717e4, pressing 3 loads the read-only Forum panel. The store enforces the issuing host for timed claims. Overlap warnings include active parent and child paths in the same project, including undated claims. They expire with the claim and leave files writable. The Apple views at 3c7720f9 distinguish Post reply from Answer on the selected host. Keep as project decision applies to answers.",
-    "fingerprint": "3875c3f587a9e1510c22c7ed64a6eb7e11ea7d773c06060c66dae3d7454a26dd"
+    "evidence": "The Forum guide and its Markdown edition match the read-only terminal panel at f65717e4. Mac and iPhone at 4b66245c allow replies and answers on the selected host. The receipt warns about overlapping work without locking either file.",
+    "fingerprint": "f1f7f05dca3878cc55590bbcfbec9dca6a0fafdeb76848dc2dbecee261d26ab7"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -170,8 +170,8 @@
   "cli.harness": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The getting started guide, homepage, CLI page, and generated script put status before import and list the resulting harnesses afterward. The FAQ and example use one directory per extra login. The generated add command follows the successful login and uses that directory. Antigravity has one sign-in per host.",
-    "fingerprint": "adaa572bff66ee3f59207e3ada11799417f4bbc4e4e32355f875e895b3185877"
+    "evidence": "The rendered commands put the local bin directory on PATH, check daemon status, import sign-ins, and list harnesses. In the setup replay a failed status prevented import and a failed import prevented the final listing. The 0.7.29 parser handles import separately from adding a named harness.",
+    "fingerprint": "68445beeae333e39b9cfa0fa6ec4b19a9bfde19591cf93a4f8bc1c72a49b9419"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -488,8 +488,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Read the version and architecture of the helper in the signed 0.14.36 app. It carries Browser 0.9.2 build 20 for arm64. The Browser guide and app setup distinguish the bundled helper and standalone service, including where to open the helper.",
-    "fingerprint": "a19c3f9aa6c1bb6ef4372966ffc8cd5ec7c6a8fa0ffce83f121f7cfdd1560c9c"
+    "evidence": "The Browser guide in HTML, Markdown, and the combined reference names the 0.9.2 helper bundled with Vapor for Mac 0.14.37. The panel shortcut and Open VaporBrowser in View match the app. The standalone installer has its own version.",
+    "fingerprint": "36574f76df102680330083b10e4e98d0b12c7eadf652a99cf12e8cfedefa1b17"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -512,8 +512,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The disk image shortcut returned 302 to the verified 0.14.36 asset. Eight Mac recipes in the published examples matched byte for byte. Exercised each failure boundary with the signed archive and local stand-ins. The examples stop on a failed health check. The app, download, and setup pages direct readers to Finder after installation.",
-    "fingerprint": "eb3ad5b83e1c12d24c0fff092146eb2788bba7fc00951ff0ee5ce49af8f13092"
+    "evidence": "The download shortcut returned 302 for GET and HEAD to the verified 0.14.37 disk image. Eight Markdown examples matched the setup command byte for byte. The app, download, and setup guides leave opening Vapor to Finder. In 13 isolated cases with a local archive and simulated host, failed downloads and service checks stopped the remaining steps.",
+    "fingerprint": "ca48602e38b657f283bf3b64c87923b218c90ce9f49fc05d4fa09e3217d286a4"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -1232,8 +1232,8 @@
   "work.apps": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "NativeAppsFlowTests used two libraries, previewed the design, and excluded the author’s entry from the signed file. The recipient kept a local entry and favorite through a design update. The 0.7.29 terminal Apps replay recorded six steps from creation through Share and Add app. The recipient’s copy opened with an empty list. After s, Enter opens the path field. Enter again on a new .json path saves the design. The o and a keys open and add it in a second library. The command at f65717e4, lines 371 and 1524, limits the library to a personal terminal on the default local host.",
-    "fingerprint": "6ff66c01596959afdd5e07fb6a6aedbe01765bb7e17c3fcf98fc14d056bbb6cb"
+    "evidence": "The plugin guide in HTML and Markdown matches the two-library Mac test and the 0.7.29 terminal replay. On Mac, Share app saves the reviewed design and Add app accepts it. In the local terminal, s and Enter open the path field. The recipient opens the saved file with o and adds it with a. The copy starts empty.",
+    "fingerprint": "b2f7891ba7135331f57a84b88d19eb11be13bc5b6836d8ecb173c1e280a93264"
   },
   "work.field": {
     "assessment": "supported",
