@@ -76,17 +76,17 @@ export const SEASCAPE_BACKDROP_MAX_ALPHA: Record<
   WaveSurfaceKind,
   { readonly light: number; readonly dark: number }
 > = {
-  hero: { light: 0.21, dark: 0.62 },
-  footer: { light: 0.25, dark: 0.58 },
-  dark: { light: 0.21, dark: 0.62 },
-  black: { light: 0.16, dark: 0.7 },
+  hero: { light: 0.86, dark: 0.62 },
+  footer: { light: 0.73, dark: 0.58 },
+  dark: { light: 0.76, dark: 0.62 },
+  black: { light: 0.51, dark: 0.7 },
   // Long articles and guides share paper panels. Leave more room for the ink.
-  paper: { light: 0.20, dark: 0.39 },
-  light: { light: 0.25, dark: 0.58 },
+  paper: { light: 0.50, dark: 0.39 },
+  light: { light: 0.68, dark: 0.58 },
 } as const;
 
 export const SEASCAPE_BACKDROP_TINT_RGB = {
-  light: [134, 219, 245] as const,
+  light: [205, 228, 242] as const,
   dark: [2, 4, 8] as const,
 } as const;
 

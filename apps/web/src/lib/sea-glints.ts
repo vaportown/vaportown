@@ -5,7 +5,9 @@
 // buffer. The panel applies its opacity once, even where several wakes cross.
 export const REFLECTIONS = {
   dark: { sky: [14, 56, 78], sun: [73, 50, 21] },
-  light: { sky: [121, 222, 255], sun: [255, 211, 100] },
+  // Similar brightness keeps the blue and gold legible over light themes.
+  // The white cores of sunlit waves supply the change in brightness.
+  light: { sky: [163, 240, 255], sun: [255, 225, 125] },
 } as const;
 
 export const WAKE_SAMPLES = 8;

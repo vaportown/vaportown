@@ -1027,10 +1027,10 @@ async function mockupOrbit(page) {
   assert.equal(await eraTrigger.getAttribute("aria-expanded"), "false", "Escape must close the story and era popover.");
 }
 
-async function panelReflections(page) {
-  activeState = "panel-reflections";
+async function panelReflections(page, colorScheme) {
+  activeState = "panel-reflections-" + colorScheme;
   await page.setViewportSize({ width: 1024, height: 640 });
-  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
   // A readback on a software GPU can outlast the entire wake. Advance the
   // browser clock only between observations, including the first sample.
   const start = Date.parse("2026-06-01T20:00:00Z");
@@ -1059,27 +1059,43 @@ async function panelReflections(page) {
     ["none", "true"], "The water must leave controls and assistive technology alone.");
 
   // Sample blue water well away from the sun's reflection at the right edge.
-  const read = () => water.evaluate(el => {
+  const read = (left = 400) => water.evaluate((el, { left, light }) => {
     const rect = el.getBoundingClientRect();
-    const x = Math.round((400 - rect.left) * el.width / rect.width);
+    const x = Math.round((left - rect.left) * el.width / rect.width);
     const y = Math.round((220 - rect.top) * el.height / rect.height);
     const pixels = el.getContext("2d").getImageData(x - 36, y - 30, 72, 60).data;
     let gold = 0;
+    let blue = 0;
+    let white = 0;
     let alpha = 0;
     for (let i = 0; i < pixels.length; i += 4) {
-      alpha += pixels[i + 3];
-      if (pixels[i] > pixels[i + 2] + 24 && pixels[i + 3] > 80) gold++;
+      const a = pixels[i + 3];
+      alpha += a;
+      const warmth = pixels[i] - pixels[i + 2];
+      // A saturated color can disappear over paper. Count its contribution
+      // after panel opacity, since getImageData returns unpremultiplied RGB.
+      if (light) {
+        if (warmth * a > 45 * 255) gold++;
+        if (-warmth * a > 25 * 255) blue++;
+        if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 244 && a > 128) white++;
+      } else if (warmth > 24 && a > 80) gold++;
     }
-    return { gold, alpha };
-  });
+    return { gold, blue, white, alpha };
+  }, { left, light: colorScheme === "light" });
   const idle = await read();
   assert.ok(idle.alpha > 0, "The sampled water must be visible.");
   assert.equal(await page.evaluate(() => window.heroUsesWebGL), true, "The hero shader must compile and draw.");
+  if (colorScheme === "light") {
+    const sun = await read(880);
+    const sky = await read(95);
+    assert.ok(sun.gold >= 20 && sun.white >= 10 && sky.blue >= 20,
+      `Expected reflections on paper, saw ${sun.gold} gold, ${sun.white} white, and ${sky.blue} blue pixels.`);
+  }
   await page.mouse.move(400, 220);
   await page.clock.runFor(64);
   assert.deepEqual(await read(), idle, "Reduced motion must leave the water still.");
 
-  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+  await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
   // Media changes arrive on the browser's rendering cycle, independently
   // of the simulated clock. Wait for the listener before moving the mouse.
   await page.waitForFunction(() => window.motionRestored, undefined, { timeout: canvasReadyBudget });
@@ -1170,7 +1186,9 @@ try {
     }
     if (runs("recovery")) await recovery(page);
     if (runs("coastal")) await coastalDemo(page);
-    if (runs("appearance")) await panelReflections(await freshPage());
+    if (runs("appearance")) {
+      for (const scheme of ["dark", "light"]) await panelReflections(await freshPage(), scheme);
+    }
     if (runs("orbit")) {
       activeState = "coarse-pointer-orbit";
       await freshBrowser(activeState);

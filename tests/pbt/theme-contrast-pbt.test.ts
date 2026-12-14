@@ -412,6 +412,7 @@ describe("Multi-theme WCAG AA contrast & semantic blog figure tokens", () => {
             trough: compositeOver([...trough, alpha], base),
             sky: compositeOver([...sky, alpha], base),
             sun: compositeOver([...sun, alpha], base),
+            ...(polarity === "light" ? { glare: compositeOver([255, 255, 255, alpha], base) } : {}),
           };
           for (const [name, background] of Object.entries(endpoints)) {
             const check = (token: string, bg: Rgb, label: string) => {
