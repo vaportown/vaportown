@@ -54,7 +54,7 @@ function buildInstructions(spec, targetCwd) {
     .join("\n\n");
   const workspaceRule =
     spec.missionId === "vaportown-news"
-      ? `Workspace rule: Never modify ${targetCwd} directly (it may hold another branch or uncommitted work). Start every pass by creating a clean temporary git worktree off origin/main (for example \`git fetch origin && git worktree add -b chore/news-$(date -u +%Y%m%d%H%M) /tmp/vaportown-news-$$ origin/main\`), run \`npm ci --ignore-scripts --prefer-offline\`, run the pipeline there, open a PR, land via \`vapor land\`, and remove the worktree when done. If nothing new qualifies for publication, checkpoint immediately without opening a PR.\n\n`
+      ? `Workspace rule: Never modify ${targetCwd} directly (it may hold another branch or uncommitted work). Start every pass by creating a clean temporary git worktree off origin/main (for example \`git fetch origin && git worktree add -b chore/news-$(date -u +%Y%m%d%H%M) /tmp/vaportown-news-$$ origin/main\`), verify \`scripts/news.mjs\` exists on origin/main (checkpoint immediately if the initial /news pull request has not merged yet), run \`npm ci --ignore-scripts --prefer-offline\`, run the pipeline there, open a PR, land via \`vapor land\`, and remove the worktree when done. If nothing new qualifies for publication, checkpoint immediately without opening a PR.\n\n`
       : "";
   return [
     `${workspaceRule}${spec.summary}`,
@@ -86,8 +86,8 @@ function cmdStatus() {
       const wakeDesc =
         live.brief?.wake?.kind === "event"
           ? `event:${live.brief.wake.key}`
-          : live.brief?.wake?.kind === "every"
-            ? `every:${live.brief.wake.seconds}s`
+          : live.brief?.wake?.kind === "interval"
+            ? `interval:${live.brief.wake.every_secs}s`
             : live.brief?.wake?.kind ?? "manual";
       console.log(
         `  [${live.status}] ${spec.missionId} (${spec.targetRoute}) · rev=${live.revision} · class=${live.brief?.work_class} · balance=${balanceFuel} fuel · wake=${wakeDesc}`,
@@ -132,9 +132,6 @@ function cmdSetup(args) {
     const wakeArgs = spec.everySeconds
       ? ["--every", String(spec.everySeconds)]
       : ["--event", spec.wakeEventKey];
-    const wakeObj = spec.everySeconds
-      ? { kind: "every", seconds: spec.everySeconds }
-      : { kind: "event", key: spec.wakeEventKey };
     if (!existing) {
       runVapor([
         "mission",
@@ -160,6 +157,15 @@ function cmdSetup(args) {
       console.log(`  [created] ${spec.missionId} (${spec.targetRoute}) -> cwd=${targetCwd}`);
     } else {
       const current = JSON.parse(runVapor(["mission", "show", spec.missionId, "--json"]));
+      const wakeObj = spec.everySeconds
+        ? {
+            kind: "interval",
+            every_secs: spec.everySeconds,
+            ...(current.brief?.wake?.kind === "interval" && current.brief.wake.next_at_secs
+              ? { next_at_secs: current.brief.wake.next_at_secs }
+              : {}),
+          }
+        : { kind: "event", key: spec.wakeEventKey };
       const nextBrief = {
         ...current.brief,
         title: spec.title,

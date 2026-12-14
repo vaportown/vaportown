@@ -303,6 +303,36 @@ describe("Vapor News ranking, anti-monoculture MMR, and STYLE.md compiler", () =
     assert.ok(harnessCluster, "Expected merged multi-source cluster");
     assert.deepEqual(harnessCluster.channels, ["hacker-news", "tbpn", "x-feed"]);
 
+    // Verify asymmetric concise TBPN title ("Astra 6.3 Launch") merges with verbose X thread mentioning "GPT-6.3 Astra"
+    const asymmetric = clusterNewsCandidates(
+      [
+        {
+          id: "tbpn:astra",
+          channel: "tbpn",
+          title: "Astra 6.3 Launch",
+          summaryText: "TBPN hosts discuss the release timing and computer-use demos.",
+          url: "https://openai.com/index/gpt-6-astra",
+          publishedAt: "2026-12-14T10:00:00Z",
+          metrics: { tbpnDurationSec: 480 },
+        },
+        {
+          id: "x:astra",
+          channel: "x-feed",
+          title: "@SemiAnalysis_: OpenAI said GPT-6.3 Astra comes with 3x the usage of earlier models",
+          summaryText: "OpenAI said GPT-6.3 Astra comes with 3x the usage of earlier Astra models and we benchmarked throughput across 40 runs.",
+          url: "https://x.com/SemiAnalysis_/status/2132309660434571639",
+          publishedAt: "2026-12-14T10:30:00Z",
+          metrics: { xLikes: 1600, xBookmarks: 480, xReposts: 180, xViews: 250_000 },
+        },
+      ],
+      TEST_CONFIG.pillars,
+      nowMs,
+      TEST_CONFIG.diversity,
+    );
+    assert.equal(asymmetric.length, 1, "Expected concise TBPN title and verbose X post on GPT-6.3 Astra to merge");
+    assert.deepEqual(asymmetric[0]!.channels, ["tbpn", "x-feed"]);
+    assert.equal(asymmetric[0]!.primaryUrl, "https://openai.com/index/gpt-6-astra");
+
     const shortlist = selectDiverseNewsShortlist(clusters, [], TEST_CONFIG.diversity, nowMs, 4);
     assert.equal(shortlist.length, 4);
     assert.ok(

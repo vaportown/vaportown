@@ -200,6 +200,13 @@ export function tokenizeNewsText(text: string): ReadonlySet<string> {
     const clean = raw.slice(start, end);
     if (clean.length >= 3 && !STOPWORDS.has(clean) && !/^\d+$/.test(clean)) {
       tokens.add(clean);
+      if (clean.includes("-")) {
+        for (const part of clean.split("-")) {
+          if (part.length >= 3 && !STOPWORDS.has(part) && !/^\d+$/.test(part)) {
+            tokens.add(part);
+          }
+        }
+      }
     }
   }
   return tokens;
@@ -333,10 +340,31 @@ interface InternalCluster {
   readonly clusterId: string;
   readonly items: NewsCandidateItem[];
   readonly urls: Set<string>;
+  readonly titleTokens: Set<string>;
   readonly tokens: Set<string>;
   readonly entities: Set<string>;
   readonly channels: Set<Exclude<NewsSourceChannel, "primary">>;
   readonly authors: Set<string>;
+}
+
+function hasTitleContainmentMatch(
+  shortTitleTokens: ReadonlySet<string>,
+  fullTokens: ReadonlySet<string>,
+): boolean {
+  if (shortTitleTokens.size < 2 || shortTitleTokens.size > 6 || fullTokens.size === 0) {
+    return false;
+  }
+  let hits = 0;
+  let hasAnchorToken = false;
+  for (const tok of shortTitleTokens) {
+    if (fullTokens.has(tok)) {
+      hits += 1;
+      if (tok.includes(".") || tok.includes("-") || /\d/.test(tok) || tok.length >= 6) {
+        hasAnchorToken = true;
+      }
+    }
+  }
+  return hasAnchorToken && hits >= 2 && hits / shortTitleTokens.size >= 0.85;
 }
 
 export function clusterNewsCandidates(
@@ -354,7 +382,9 @@ export function clusterNewsCandidates(
 
   for (const { item } of scored) {
     const canonical = canonicalizeNewsUrl(item.url);
-    const itemTokens = tokenizeNewsText(`${item.title} ${item.summaryText}`);
+    const cleanLeadTitle = item.title.replace(/^@[A-Za-z0-9_]+:\s*/, "");
+    const itemTitleTokens = tokenizeNewsText(cleanLeadTitle);
+    const itemTokens = tokenizeNewsText(`${cleanLeadTitle} ${item.summaryText}`);
     const primaryEntity = extractPrimaryEntity(item.title, item.entities);
     const itemEntities = new Set<string>(
       [primaryEntity, ...(item.entities ?? [])]
@@ -372,7 +402,10 @@ export function clusterNewsCandidates(
         cluster.urls.has(canonical);
       const tokenOverlap = jaccardSimilarity(itemTokens, cluster.tokens);
       const entityOverlap = jaccardSimilarity(itemEntities, cluster.entities);
-      if (sameUrl || tokenOverlap >= 0.42 || (entityOverlap >= 0.5 && tokenOverlap >= 0.24)) {
+      const containment =
+        hasTitleContainmentMatch(cluster.titleTokens, itemTokens) ||
+        hasTitleContainmentMatch(itemTitleTokens, cluster.tokens);
+      if (sameUrl || tokenOverlap >= 0.42 || (entityOverlap >= 0.5 && tokenOverlap >= 0.24) || containment) {
         matched = cluster;
         break;
       }
@@ -388,6 +421,7 @@ export function clusterNewsCandidates(
         clusterId: `cluster-${clusters.length + 1}-${item.id.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24)}`,
         items: [item],
         urls,
+        titleTokens: new Set(itemTitleTokens),
         tokens: new Set(itemTokens),
         entities: new Set(itemEntities),
         channels,

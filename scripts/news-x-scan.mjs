@@ -184,6 +184,116 @@ const EXTRACT_TWEETS_JS = `(() => {
   return { loggedOut, viewerHandle, count: rows.length, rows };
 })()`;
 
+async function fetchJsonWithTimeout(url, timeoutMs = 4_500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "user-agent": "vaportown-news/1.0 (+https://vapor.town/news)",
+        accept: "application/json",
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolvePrimaryArtifactForXPost(post) {
+  const likes = post.metrics?.xLikes ?? 0;
+  const bookmarks = post.metrics?.xBookmarks ?? 0;
+  if (likes < 25 && bookmarks < 8) return null;
+
+  const text = String(post.text ?? "");
+  // 1. Bare owner/repo or domain/path written in tweet text without https://
+  const bareGh = /\bgithub\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/i.exec(text);
+  if (bareGh) return `https://github.com/${bareGh[1]}`;
+  const bareHf = /\bhuggingface\.co\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/i.exec(text);
+  if (bareHf) return `https://huggingface.co/${bareHf[1]}`;
+  const bareArxiv = /\barxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})/i.exec(text);
+  if (bareArxiv) return `https://arxiv.org/abs/${bareArxiv[1]}`;
+
+  // 2. Hyphenated model/release identifier (e.g. DeepSeek-V4.1-Flash-1214, Qwen3-TTS-1.7B) -> Hugging Face Models API
+  const modelIds = text.match(/\b[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9.]+){2,}\b/g) ?? [];
+  for (const candidateId of modelIds.slice(0, 2)) {
+    if (candidateId.length < 8) continue;
+    const hf = await fetchJsonWithTimeout(
+      `https://huggingface.co/api/models?limit=3&search=${encodeURIComponent(candidateId)}`,
+    );
+    if (Array.isArray(hf)) {
+      const exact = hf.find(
+        (m) =>
+          typeof m?.id === "string" &&
+          m.id.toLowerCase().endsWith(`/${candidateId.toLowerCase()}`),
+      );
+      if (exact) return `https://huggingface.co/${exact.id}`;
+    }
+  }
+
+  // 3. Author's own GitHub repositories matching >= 2 specific 4+ char keywords from the tweet
+  const stop = new Set([
+    "this", "that", "with", "from", "have", "just", "into", "your", "been", "more",
+    "than", "some", "what", "when", "here", "make", "made", "running", "using", "model", "models",
+  ]);
+  const kw = [
+    ...new Set(
+      (text.toLowerCase().match(/[a-z0-9]{4,24}/g) ?? []).filter((w) => !stop.has(w) && !/^\d+$/.test(w)),
+    ),
+  ];
+  if (post.authorHandle && kw.length >= 2) {
+    const ghUser = await fetchJsonWithTimeout(
+      `https://api.github.com/users/${encodeURIComponent(post.authorHandle)}/repos?sort=updated&per_page=8`,
+    );
+    if (Array.isArray(ghUser)) {
+      for (const repo of ghUser) {
+        if (!repo?.html_url) continue;
+        const hay = `${repo.name ?? ""} ${repo.description ?? ""}`.toLowerCase();
+        const hits = kw.filter((w) => hay.includes(w)).length;
+        if (hits >= 2) return repo.html_url;
+      }
+    }
+  }
+
+  // 4. Recent Hacker News story matching >= 3 specific keywords from the tweet
+  if (kw.length >= 3) {
+    const query = kw.slice(0, 5).join(" ");
+    const algolia = await fetchJsonWithTimeout(
+      `https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=4&numericFilters=created_at_i>${Math.floor(Date.now() / 1000) - 14 * 86400}&query=${encodeURIComponent(query)}`,
+    );
+    const skippedHosts = new Set([
+      "x.com",
+      "www.x.com",
+      "twitter.com",
+      "www.twitter.com",
+      "techmeme.com",
+      "www.techmeme.com",
+      "news.ycombinator.com",
+    ]);
+    for (const hit of algolia?.hits ?? []) {
+      if (typeof hit?.url !== "string") continue;
+      let hitHost = "";
+      try {
+        const parsedHit = new URL(hit.url);
+        if (parsedHit.protocol !== "https:" && parsedHit.protocol !== "http:") continue;
+        hitHost = parsedHit.hostname.toLowerCase();
+      } catch {
+        continue;
+      }
+      if (skippedHosts.has(hitHost)) continue;
+      const titleLower = String(hit.title ?? "").toLowerCase();
+      const hits = kw.filter((w) => titleLower.includes(w)).length;
+      if (hits >= 3) return hit.url;
+    }
+  }
+
+  return null;
+}
+
 async function resolveShortUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);
@@ -207,7 +317,7 @@ async function resolveShortUrl(rawUrl) {
 
 export async function scanXFeed(options = {}) {
   const profile = options.profile ?? "x";
-  const scrolls = Number.isInteger(options.scrolls) ? options.scrolls : 26;
+  const scrolls = Number.isInteger(options.scrolls) ? options.scrolls : 48;
   const requestHandoff = Boolean(options.handoff);
 
   mkdirSync(STATE_DIR, { recursive: true });
@@ -342,6 +452,19 @@ export async function scanXFeed(options = {}) {
     };
     ingestBatch(initialEval.rows);
 
+    // Offscreen WKWebView tabs suspend requestAnimationFrame when no NSWindow is visible,
+    // which freezes X's VirtualScroller at ~5 mounted cells. Shim rAF to a 16ms timer
+    // inside this disposable read-only tab so virtualized timeline cells mount continuously.
+    runVaporBrowser([
+      "eval",
+      tabId,
+      `(() => {
+        window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
+        window.cancelAnimationFrame = (id) => clearTimeout(id);
+        return true;
+      })()`,
+    ]);
+
     // Deep read-only scroll across current tab ("For you") + switch to "Following" halfway through
     const switchStep = Math.floor(scrolls * 0.6);
     for (let step = 0; step < scrolls; step++) {
@@ -358,15 +481,23 @@ export async function scanXFeed(options = {}) {
               return false;
             })()`,
           ]);
-          sleepMs(1_400);
+          sleepMs(1_200);
         } catch {
           // Continue scrolling active timeline if tab switch unavailable.
         }
       }
 
-      const deltaY = 1_350 + ((step * 173) % 420);
-      runVaporBrowser(["eval", tabId, `(() => { window.scrollBy(0, ${deltaY}); return window.scrollY; })()`]);
-      sleepMs(850 + ((step * 97) % 350));
+      runVaporBrowser([
+        "eval",
+        tabId,
+        `(() => {
+          window.scrollBy(0, Math.round((window.innerHeight || 860) * 1.4));
+          window.dispatchEvent(new Event("scroll"));
+          document.dispatchEvent(new Event("scroll"));
+          return { y: Math.round(window.scrollY), sh: document.documentElement.scrollHeight };
+        })()`,
+      ]);
+      sleepMs(720 + ((step * 67) % 220));
 
       const batchRaw = runVaporBrowser(["eval", tabId, EXTRACT_TWEETS_JS]);
       const parsedBatch = parseJsonSafe(batchRaw);
@@ -374,14 +505,14 @@ export async function scanXFeed(options = {}) {
       ingestBatch(batch?.rows);
     }
 
-    // Resolve t.co external links outside the browser session (max 40 unique t.co URLs)
+    // Resolve t.co external links outside the browser session (max 140 unique t.co URLs)
     const rawPosts = [...byTweetId.values()];
     const tcoCache = new Map();
     for (const post of rawPosts) {
       const resolvedUrls = [];
       for (const u of post.externalUrls ?? []) {
         if (u.includes("://t.co/")) {
-          if (!tcoCache.has(u) && tcoCache.size < 45) {
+          if (!tcoCache.has(u) && tcoCache.size < 140) {
             tcoCache.set(u, await resolveShortUrl(u));
           }
           resolvedUrls.push(tcoCache.get(u) ?? u);
@@ -390,6 +521,18 @@ export async function scanXFeed(options = {}) {
         }
       }
       post.resolvedUrls = resolvedUrls.filter((u) => !u.includes("://t.co/"));
+    }
+
+    // Resolve primary artifact URLs (Hugging Face, GitHub, arXiv, or HN primary link) for top X posts without direct card URLs
+    const topUnlinked = [...rawPosts]
+      .filter((p) => p.resolvedUrls.length === 0 && ((p.metrics?.xLikes ?? 0) >= 25 || (p.metrics?.xBookmarks ?? 0) >= 8))
+      .sort((a, b) => (b.metrics?.xBookmarks ?? 0) * 4 + (b.metrics?.xLikes ?? 0) - ((a.metrics?.xBookmarks ?? 0) * 4 + (a.metrics?.xLikes ?? 0)))
+      .slice(0, 20);
+    for (const post of topUnlinked) {
+      const inferred = await resolvePrimaryArtifactForXPost(post);
+      if (inferred) {
+        post.resolvedUrls.push(inferred);
+      }
     }
 
     const items = rawPosts.map((post) => {
@@ -435,7 +578,7 @@ export async function scanXFeed(options = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const profile = optionValue(args, "--profile") ?? "x";
-  const scrolls = Number.parseInt(optionValue(args, "--scrolls") ?? "26", 10);
+  const scrolls = Number.parseInt(optionValue(args, "--scrolls") ?? "48", 10);
   const handoff = args.includes("--handoff");
   await scanXFeed({ profile, scrolls, handoff });
 }
