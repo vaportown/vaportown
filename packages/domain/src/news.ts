@@ -795,6 +795,13 @@ export interface CompileNewsResult {
   readonly errors: readonly string[];
 }
 
+// Date.parse can roll February 30 into March. Require the same calendar day.
+function isNewsDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
+}
+
 export function compileNewsDataset(
   configFile: NewsConfigFile,
   topicsFile: NewsTopicsFile,
@@ -890,11 +897,11 @@ export function compileNewsDataset(
       serendipityTopics += 1;
     }
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(topic.publishedAt)) {
-      errors.push(`${prefix}.publishedAt: must be YYYY-MM-DD.`);
+    if (!isNewsDate(topic.publishedAt)) {
+      errors.push(`${prefix}.publishedAt must be a calendar date in YYYY-MM-DD format.`);
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(topic.updatedAt)) {
-      errors.push(`${prefix}.updatedAt: must be YYYY-MM-DD.`);
+    if (!isNewsDate(topic.updatedAt)) {
+      errors.push(`${prefix}.updatedAt must be a calendar date in YYYY-MM-DD format.`);
     }
     if (!Number.isSafeInteger(topic.readingMinutes) || topic.readingMinutes < 1 || topic.readingMinutes > 30) {
       errors.push(`${prefix}.readingMinutes: must be integer in [1, 30].`);
@@ -983,6 +990,9 @@ export function compileNewsDataset(
     for (const src of topic.sources) {
       if (sourceIds.has(src.id)) errors.push(`${prefix}.source(${src.id}): duplicate id.`);
       sourceIds.add(src.id);
+      if (!isNewsDate(src.publishedAt)) {
+        errors.push(`${prefix}.source(${src.id}).publishedAt must be a calendar date in YYYY-MM-DD format.`);
+      }
       const canonical = canonicalizeNewsUrl(src.url);
       if (!canonical || !isSafeExternalHttpUrl(canonical)) {
         errors.push(`${prefix}.source(${src.id}): invalid HTTP(S) URL "${src.url}".`);
@@ -1020,8 +1030,8 @@ export function compileNewsDataset(
     if (!topic.review.draftedBy.trim() || !topic.review.reviewer.trim()) {
       errors.push(`${prefix}.review: must record both draftedBy and independent reviewer.`);
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(topic.review.sourceCheckedAt)) {
-      errors.push(`${prefix}.review.sourceCheckedAt: must be YYYY-MM-DD.`);
+    if (!isNewsDate(topic.review.sourceCheckedAt)) {
+      errors.push(`${prefix}.review.sourceCheckedAt must be a calendar date in YYYY-MM-DD format.`);
     }
 
     normalizedTopics.push({

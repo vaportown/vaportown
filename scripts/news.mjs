@@ -30,17 +30,15 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
+import { newsFiles } from "./news-files.mjs";
 import {
   canonicalizeNewsUrl,
   clusterNewsCandidates,
   compileNewsDataset,
   isBlockedPrimarySourceHost,
-  renderNewsIndexMarkdown,
-  renderNewsRssXml,
-  renderNewsTopicMarkdown,
   selectDiverseNewsShortlist,
 } from "../packages/domain/src/news.ts";
 import {
@@ -57,9 +55,8 @@ const TOPICS_PATH = resolve(NEWS_DIR, "topics.json");
 
 const WEB_DATA_OUT = resolve(ROOT, "apps/web/src/data/news.generated.json");
 const WEB_NAV_OUT = resolve(ROOT, "apps/web/src/data/news-nav.ts");
-const PUBLIC_JSON_OUT = resolve(ROOT, "apps/web/public/news.json");
-const PUBLIC_MD_OUT = resolve(ROOT, "apps/web/public/news.md");
-const PUBLIC_NEWS_DIR = resolve(ROOT, "apps/web/public/news");
+const PUBLIC_DIR = resolve(ROOT, "apps/web/public");
+const PUBLIC_NEWS_DIR = resolve(PUBLIC_DIR, "news");
 
 const STATE_DIR =
   process.env.VAPOR_NEWS_STATE_DIR ??
@@ -1382,41 +1379,24 @@ function renderNewsNavModule(dataset) {
   ].join("\n");
 }
 
-export function cmdBuild() {
-  const config = readJson(CONFIG_PATH);
-  const topicsFile = readJson(TOPICS_PATH);
-  const { dataset, errors } = compileNewsDataset(config, topicsFile);
-  if (errors.length > 0) {
-    console.error("News dataset compilation failed:");
-    for (const err of errors) console.error(`  - ${err}`);
-    process.exit(1);
-  }
+function publication() {
+  const { dataset, files } = newsFiles(readJson(CONFIG_PATH), readJson(TOPICS_PATH));
+  const outputs = new Map([
+    [WEB_DATA_OUT, files.get("news.json")],
+    [WEB_NAV_OUT, renderNewsNavModule(dataset)],
+  ]);
+  for (const [name, text] of files) outputs.set(resolve(PUBLIC_DIR, name), text);
+  return { dataset, outputs };
+}
 
-  const jsonBytes = `${JSON.stringify(dataset, null, 2)}\n`;
+export function cmdBuild() {
+  const { dataset, outputs } = publication();
   mkdirSync(dirname(WEB_DATA_OUT), { recursive: true });
   mkdirSync(PUBLIC_NEWS_DIR, { recursive: true });
-
-  writeFileSync(WEB_DATA_OUT, jsonBytes, "utf8");
-  writeFileSync(PUBLIC_JSON_OUT, jsonBytes, "utf8");
-  writeFileSync(WEB_NAV_OUT, renderNewsNavModule(dataset), "utf8");
-  writeFileSync(PUBLIC_MD_OUT, renderNewsIndexMarkdown(dataset), "utf8");
-
-  const rssXml = renderNewsRssXml(dataset);
-  writeFileSync(resolve(PUBLIC_NEWS_DIR, "rss.xml"), rssXml, "utf8");
-  writeFileSync(resolve(PUBLIC_NEWS_DIR, "feed.xml"), rssXml, "utf8");
-
-  const expectedMdNames = new Set(dataset.topics.map((t) => `${t.slug}.md`));
+  for (const [file, text] of outputs) writeFileSync(file, text, "utf8");
   for (const existing of readdirSync(PUBLIC_NEWS_DIR)) {
-    if (existing.endsWith(".md") && !expectedMdNames.has(existing)) {
-      rmSync(resolve(PUBLIC_NEWS_DIR, existing));
-    }
-  }
-  for (const topic of dataset.topics) {
-    writeFileSync(
-      resolve(PUBLIC_NEWS_DIR, `${topic.slug}.md`),
-      renderNewsTopicMarkdown(topic),
-      "utf8",
-    );
+    const file = resolve(PUBLIC_NEWS_DIR, existing);
+    if (existing.endsWith(".md") && !outputs.has(file)) rmSync(file);
   }
 
   console.log(
@@ -1425,38 +1405,14 @@ export function cmdBuild() {
 }
 
 export function cmdCheck() {
-  const config = readJson(CONFIG_PATH);
-  const topicsFile = readJson(TOPICS_PATH);
-  const { dataset, errors } = compileNewsDataset(config, topicsFile);
-  const failures = [...errors];
-
-  const expectedJson = `${JSON.stringify(dataset, null, 2)}\n`;
-  const expectedNav = renderNewsNavModule(dataset);
-  const expectedIndexMd = renderNewsIndexMarkdown(dataset);
-  const expectedRss = renderNewsRssXml(dataset);
-
-  for (const [label, filePath, expected] of [
-    ["apps/web/src/data/news.generated.json", WEB_DATA_OUT, expectedJson],
-    ["apps/web/public/news.json", PUBLIC_JSON_OUT, expectedJson],
-    ["apps/web/src/data/news-nav.ts", WEB_NAV_OUT, expectedNav],
-    ["apps/web/public/news.md", PUBLIC_MD_OUT, expectedIndexMd],
-    ["apps/web/public/news/rss.xml", resolve(PUBLIC_NEWS_DIR, "rss.xml"), expectedRss],
-    ["apps/web/public/news/feed.xml", resolve(PUBLIC_NEWS_DIR, "feed.xml"), expectedRss],
-  ]) {
+  const { dataset, outputs } = publication();
+  const failures = [];
+  for (const [filePath, expected] of outputs) {
+    const label = relative(ROOT, filePath);
     if (!existsSync(filePath)) {
       failures.push(`${label} is missing. Run \`npm run news:build\`.`);
     } else if (readFileSync(filePath, "utf8") !== expected) {
       failures.push(`${label} is out of date. Run \`npm run news:build\`.`);
-    }
-  }
-
-  for (const topic of dataset.topics) {
-    const mdPath = resolve(PUBLIC_NEWS_DIR, `${topic.slug}.md`);
-    const expectedTopicMd = renderNewsTopicMarkdown(topic);
-    if (!existsSync(mdPath)) {
-      failures.push(`apps/web/public/news/${topic.slug}.md is missing.`);
-    } else if (readFileSync(mdPath, "utf8") !== expectedTopicMd) {
-      failures.push(`apps/web/public/news/${topic.slug}.md is out of date.`);
     }
   }
 

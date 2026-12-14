@@ -20,8 +20,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At c044c1f the open command forwards the profile and ephemeral flag. Protocol.swift rejects both options together. WebKit chooses a separate nonpersistent store for a visitor. The template checks the workspace after sign-in and treats a blank page as a failed test.",
-    "fingerprint": "8cc8fd269332b3ccc8856beefe8d0aa66264fcf6c3e68822e3e1f6352d6876d7"
+    "evidence": "Browser c044c1fa and the 0.9.3 help accept open with a named profile and handoff request with a tab ID and message. Protocol.swift rejects ephemeral use with a profile. All 42 selected core tests passed, including stale snapshot references, handoff identity and recovery, MCP dispatch, and passkey scope. The News guide asks for help on the opened tab. The check used fixtures and did not sign into a service.",
+    "fingerprint": "00442e09a4c972e47a569639779b78ae5ab278b5c5a60ec0664e3c2b1fc119fd"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -73,9 +73,9 @@
   },
   "cli.ask": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.7.26 help shows vapor ask --forum followed by the question and specifies the Mission’s Forum. Both workflow editions use a nonempty question about which phone the requester meant. A reply can clarify intent. It cannot confirm a release. In CLI 0.7.26 the Forum path in mission_checkpoint.rs requires the local pass and the agent supplies a question. The owner answers in Forum. Generated both briefs with a stub. The conditional example stopped before invoking the stub on an unset or empty question and preserved a supplied question as one argument.",
-    "fingerprint": "42f44a932c67a287778b6377681f9329e6a256fa9f1e371102e1f8fb34f044af"
+    "date": "2026-12-14",
+    "evidence": "In Vapor 8a466c6b, the parser and mission_checkpoint.rs require a nonempty question and a local Mission pass for Forum delivery. Version 0.7.34 lists --forum and rejects a missing question. The News guide supplies a quoted question during the pass. The workflow examples keep the question in one argument and stop on an empty value. An answer clarifies intent and does not grant release authority.",
+    "fingerprint": "221cdfe80a6747d4e5efe96add35451796be36c35de4fb4104416908ecf8abce"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -331,9 +331,9 @@
   },
   "cli.worktrees": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.7.25 CLI starts the named provider in the working directory. The terminal test allowed a later switch after a limit. The Rex parser accepts the checkout path via --cwd. The examples create the checkout with Git and leave its removal separate. The checkout example ran with a disposable repository. Dispatched work and a local checkout are separate steps. The rendered example quotes the shell working directory after --cwd. The 0.7.25 dispatch parser takes a directory as the next argument.",
-    "fingerprint": "d028f433640bc6bd2254823e7d291264ef32cc3f5d1598b9888641a6d5a20a3c"
+    "date": "2026-12-14",
+    "evidence": "In an isolated Git repository the News worktree command created a new branch at origin/main and left the primary checkout on main. Vapor 0.7.34 lists --cwd with dispatch. The 8a466c6b parser takes a directory. The Vapor workspace tests passed directory validation, the unavailable harness case, and a routed terminal handoff across provider limits. Creating a checkout and dispatching work are separate steps.",
+    "fingerprint": "cd1f3039bb0b7cb911e384efcce1acb91009e43e7d577f30d751334cda66f21e"
   },
   "clients.agent-browser": {
     "assessment": "supported",
@@ -802,6 +802,18 @@
     "date": "2026-12-13",
     "evidence": "The proxy accepts the feature flag event. Neither the Mac nor iOS event list contains it. The Worker fixture returned empty flags. The privacy table describes what the proxy accepts.",
     "fingerprint": "6824afd8653e4bf2dd5c8dade3eb49832656a1902f628c03ae9afb8b8fccfc1f"
+  },
+  "news.provenance": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Compared the archive at 05794f70 with the compiled data, both RSS files, all eight Markdown and HTML briefs, and the NewsArticle records. The 21 source links matched their titles and order. Regeneration left the tracked outputs unchanged. The publication check rejected a changed review date, replaced citation, stale JSON slug, and missing RSS item without replacing the previous index. The check covers publication of the editorial record. Each editor assesses the underlying reporting.",
+    "fingerprint": "1d5b4e5acc6cffbc6176fccd63df42a47539a4d61fce847824c7698f11f053f5"
+  },
+  "news.schedule": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "At 05794f70 the News spec sets everySeconds to 14400. With a recording substitute, setup created an interval and kept the next scheduled time on edit. Status showed 14400 seconds. Signal sent one wake for News and a keyed event for Vision. An interrupted wake failed without a retry and an unknown target sent nothing. In Vapor 8a466c6b the event branch requires the matching key. A wake sets the pending flag.",
+    "fingerprint": "647bbf6e6a4ea9f8af629be86a46bce7156292791c36d9618d85dd07711b8677"
   },
   "plans.auth": {
     "assessment": "supported",
