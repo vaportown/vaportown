@@ -38,16 +38,39 @@ function readLines(root) {
   };
 }
 
+// File and section links need the same passage coverage as numbered links.
+// The pinned guides use headings made of ASCII words. Reject a missing or
+// ambiguous heading, including a heading that survives only in a code block.
+function checkFileLink(url, prefix, path, read) {
+  const base = prefix + path;
+  assert.ok(url === base || url.startsWith(base + "#"), "Invalid pinned source link " + url);
+  const file = read(path);
+  assert.ok(file, "Missing cited file " + url);
+  if (url === base) return;
+  const headings = marked.lexer(file.join("\n")).filter(token =>
+    token.type === "heading" && /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/.test(token.text) &&
+    url === base + "#" + token.text.toLowerCase().replaceAll(" ", "-"));
+  assert.ok(path.endsWith(".md") && headings.length === 1, "Expected one matching heading for " + url);
+}
+
 // Only registered, pinned files can be read. Never use a path from a page.
 // Return the old lines before the temporary checkout switches revisions.
 export function citedLines(alias, tag, root, claims, rows) {
-  const prefix = "https://github.com/vaportown/" + sourceRepos[alias] + "/blob/" + tag + "/";
+  const repo = "https://github.com/vaportown/" + sourceRepos[alias] + "/blob/";
+  const prefix = repo + tag + "/";
   const read = readLines(root);
-  const citations = new Map();
+  const citations = new Map(), links = new Map();
   for (const [id, claim] of Object.entries(claims)) {
     for (const source of claim.sources ?? []) {
       const { url, path, line } = source;
-      if (source.repository !== alias || !url?.includes("#L")) continue;
+      if (source.repository !== alias || !url) continue;
+      if (!url.includes("#L")) {
+        if (!url.startsWith(repo)) continue;
+        checkFileLink(url, prefix, path, read);
+        if (!links.has(url)) links.set(url, new Set());
+        links.get(url).add(id);
+        continue;
+      }
       const match = /#L([1-9]\d{0,7})(?:-L([1-9]\d{0,7}))?$/.exec(url);
       assert.ok(match && url === prefix + path + match[0] && line, "Invalid pinned line citation " + url);
       const start = Number(match[1]), end = Number(match[2] ?? match[1]);
@@ -59,19 +82,22 @@ export function citedLines(alias, tag, root, claims, rows) {
       citations.set(url, { id, path, start, lines, passages: [] });
     }
   }
+  const seen = new Set();
   for (const row of rows) {
     if (!row.document.endsWith(".md") || scopeOf(row.document) !== "current") continue;
     if (!row.text.includes(prefix)) continue;
     marked.walkTokens(marked.lexer(row.text), (token) => {
       if (token.type !== "link" && token.type !== "def") return;
       const url = token.href;
-      if (!url.startsWith(prefix) || !url.includes("#L")) return;
+      if (!url.startsWith(prefix)) return;
       const entry = citations.get(url);
-      assert.ok(entry && row.watches.includes(entry.id), "Register and watch " + url + " in " + row.document);
-      entry.passages.push({ document: row.document, extractedLine: row.extractedLine });
+      const watched = entry ? row.watches.includes(entry.id) : row.watches.some(id => links.get(url)?.has(id));
+      assert.ok(watched, "Register and watch " + url + " in " + row.document);
+      seen.add(url);
+      entry?.passages.push({ document: row.document, extractedLine: row.extractedLine });
     });
   }
-  for (const [url, row] of citations) assert.ok(row.passages.length, "No current guide links to " + url);
+  for (const url of [...links.keys(), ...citations.keys()]) assert.ok(seen.has(url), "No current guide links to " + url);
   return citations;
 }
 

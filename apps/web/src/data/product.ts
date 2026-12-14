@@ -87,7 +87,7 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.28";
+export const CLI_VERSION = "0.7.29";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
 export const MAC_CLI_VERSION = "0.7.27";
 export const MAC_BROWSER_VERSION = "0.9.2";
