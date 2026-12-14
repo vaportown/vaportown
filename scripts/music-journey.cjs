@@ -662,7 +662,9 @@ async function run() {
     await page.waitForSelector('main[data-view=roll]');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'roll');
     await page.locator('.words .scene').first().waitFor();
-    assert.ok(await page.locator('.words .pad').count() + await page.locator('.words .chord').count() >= 1);
+    // A scene can hold its opening chord for several bars without drums.
+    const labels = page.locator('.words .scene > i, .words .chord, .words .pad').filter({visible: true, hasText: /\S/});
+    assert.ok(await labels.count() >= 1, 'The roll names a chord or drum pad');
     await page.locator('#parts button').first().click();
     await image(page, '01-roll.png');
     await tap(page, 'watch');
