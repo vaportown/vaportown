@@ -10,6 +10,7 @@ import {
   redirect,
   useRouterState,
 } from "@tanstack/react-router";
+import { showPage } from "./lib/initial-page";
 import { AppShell } from "./components/AppShell";
 import { AppErrorView, lazyWithRetry } from "./lib/resilient-lazy";
 import { HomePage } from "./routes/HomePage";
@@ -171,6 +172,12 @@ const DevicePage = lazyWithRetry(
 
 const NotFoundPage = lazyWithRetry(() => import("./routes/NotFoundPage"), "NotFoundPage");
 
+// Attach the first route before its layout effects measure or focus elements.
+function InitialPage() {
+  useLayoutEffect(showPage, []);
+  return null;
+}
+
 // Mount inside the outlet’s Suspense boundary. The shell can appear before
 // the article chunk arrives, when its headings have no DOM nodes yet.
 function RouteScroll() {
@@ -183,10 +190,10 @@ function RouteScroll() {
     // During a client navigation the address bar can still contain the previous
     // guide's fragment. Use the destination that rendered this outlet.
     if (!hash) {
+      // A reader can scroll the initial document while its route loads.
+      if (!moved) return;
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      if (moved) {
-        document.querySelector<HTMLElement>(".docs-header h1[tabindex]")?.focus({ preventScroll: true });
-      }
+      document.querySelector<HTMLElement>(".docs-header h1[tabindex]")?.focus({ preventScroll: true });
       return;
     }
     let id = hash;
@@ -204,7 +211,7 @@ function RouteScroll() {
 
 function RootLayout() {
   const notFound = useRouterState({ select: (state) => state.matches[0]?.globalNotFound });
-  const outlet = <Suspense fallback={null}><Outlet /><RouteScroll /></Suspense>;
+  const outlet = <Suspense fallback={null}><InitialPage /><Outlet /><RouteScroll /></Suspense>;
   return notFound ? outlet : <AppShell>{outlet}</AppShell>;
 }
 

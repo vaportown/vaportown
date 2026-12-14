@@ -51,6 +51,16 @@ export interface SiteHeaderProps {
   readonly auxContent?: ReactNode | undefined;
 }
 
+// Fragment navigation can run before a ResizeObserver sees the attached header.
+export function measureSiteHeader(header = document.querySelector<HTMLElement>(".ui-sticky-header")) {
+  if (!header?.isConnected) return;
+  const railInset = header.parentElement
+    ? parseFloat(getComputedStyle(header.parentElement).paddingTop) || 0
+    : 0;
+  const inset = (parseFloat(getComputedStyle(header).top) || 0) + railInset;
+  document.documentElement.style.setProperty("--anchor-offset", `${Math.ceil(header.offsetHeight + inset + 12)}px`);
+}
+
 export function SiteHeader({
   brandName,
   brandSub,
@@ -79,14 +89,7 @@ export function SiteHeader({
     const header = headerRef.current;
     if (!header) return;
     const root = document.documentElement;
-    function updateOffset() {
-      if (!header) return;
-      const railInset = header.parentElement
-        ? parseFloat(getComputedStyle(header.parentElement).paddingTop) || 0
-        : 0;
-      const inset = (parseFloat(getComputedStyle(header).top) || 0) + railInset;
-      root.style.setProperty("--anchor-offset", `${Math.ceil(header.offsetHeight + inset + 12)}px`);
-    }
+    const updateOffset = () => measureSiteHeader(header);
     updateOffset();
     const observer = new ResizeObserver(updateOffset);
     observer.observe(header);

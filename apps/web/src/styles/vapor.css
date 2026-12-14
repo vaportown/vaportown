@@ -30,6 +30,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Finish the initial fragment jump before the interactive page replaces it.
+   An animation on the original document can carry past the new heading. */
+@media (scripting: enabled) {
+  html:has(> body > #root > main:first-child) {
+    scroll-behavior: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

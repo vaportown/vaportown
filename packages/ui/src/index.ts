@@ -60,7 +60,7 @@ export {
   type EmptyStateActionSlot,
   type EmptyStateProps,
 } from "./EmptyState.js";
-export { ModalSheet } from "./primitives.js";
+export { ModalSheet, remapModalReturnFocus } from "./primitives.js";
 export {
   Kbd,
   ShortcutText,
@@ -119,6 +119,7 @@ export {
 } from "./SiteFooter.js";
 export {
   SiteHeader,
+  measureSiteHeader,
   type BrandMenuAction,
   type HeaderNavDropdown,
   type HeaderNavLink,

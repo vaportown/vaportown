@@ -195,7 +195,7 @@ async function desktopDocs(page, size) {
   activeState = `docs-${size.width}`;
   await page.setViewportSize(size);
   await page.goto(`${origin}/harness`);
-  if (size.width === 1440) await checkpoint(page.locator("header"), "00-desktop-navigation.png");
+  if (size.width === 1440) await checkpoint(page.getByRole("banner"), "00-desktop-navigation.png");
   const trigger = page.getByRole("navigation", { name: "Primary navigation" })
     .getByRole("button", { name: "Docs", exact: true });
   await trigger.click();
@@ -299,9 +299,61 @@ async function itemsStyle(page) {
   }));
 }
 
+async function duringStartup(page, path, chunk, inspect) {
+  const matches = url => url.origin === origin && chunk.test(url.pathname);
+  const release = Promise.withResolvers();
+  await page.route(matches, async route => { await release.promise; await route.continue(); }, { times: 1 });
+  try {
+    const requested = page.waitForRequest(request => matches(new URL(request.url())));
+    await page.goto(origin + path, { waitUntil: "domcontentloaded" });
+    await requested;
+    await inspect();
+  } finally {
+    release.resolve();
+  }
+  await page.locator("footer").waitFor();
+}
+
+function headingInView(el) {
+  const bounds = el.getBoundingClientRect();
+  const rail = document.querySelector(".ui-sticky-header-rail").getBoundingClientRect();
+  return bounds.top >= rail.bottom - 1 && bounds.bottom <= innerHeight;
+}
+
+async function searchDuringStartup(page) {
+  const search = page.getByRole("combobox", { name: "Search commands" });
+  await duringStartup(page, "/pricing", /\/PricingPage-[^/]+\.js$/, async () => {
+    await page.getByRole("link", { name: "Choose a plan or manage billing", exact: true }).focus();
+    // Wait for the shortcut handler to take the key before the route loads.
+    await page.waitForFunction(() => !document.activeElement.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true }),
+    ));
+    await search.fill("workflows");
+  });
+  await focusIs(search, "The route must leave Search in control.");
+  assert.equal(await search.inputValue(), "workflows");
+  await page.keyboard.press("Escape");
+  await focusIs(page.getByRole("link", { name: "Open your account", exact: true }),
+    "Escape returns to the same destination after the server link changes wording.");
+
+  const guide = page.getByRole("heading", { name: "Check the public files" });
+  await duringStartup(page, "/workflows/editorial-missions", /\/SystemsPage-[^/]+\.js$/, async () => {
+    await guide.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  });
+  assert.ok(await guide.evaluate(headingInView),
+    "Keep the reading position when loading the interactive guide.");
+
+  await page.goto(origin + "/docs/mac-app#install-app");
+  const heading = page.locator("main:not([data-prerendered-route]) #install-app > h2");
+  await heading.waitFor();
+  assert.ok(await heading.evaluate(headingInView),
+    "Keep the requested heading below the header during startup.");
+}
+
 async function searchAndShortcuts(page, size) {
   activeState = `search-and-shortcuts-${size.width}`;
   await page.setViewportSize(size);
+  await searchDuringStartup(page);
   await page.goto(`${origin}/harness`);
   const trigger = page.getByRole("button", { name: "Open command palette", exact: true });
   await trigger.click();

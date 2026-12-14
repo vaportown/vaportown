@@ -721,12 +721,16 @@ try {
       await checkpoint(page, "download-320.png");
       await windows.locator('a[href="/blog/cross-platform-rust#evidence"]').click();
       await page.waitForURL("**/blog/cross-platform-rust#evidence");
-      await page.waitForFunction(() => {
-        const target = document.querySelector("main:not([data-prerendered-route]) #evidence");
-        const rect = target?.getBoundingClientRect();
-        const header = document.querySelector(".ui-sticky-header")?.getBoundingClientRect();
-        return rect && rect.top >= (header?.bottom ?? 0) && rect.bottom <= innerHeight;
-      });
+      const evidence = page.locator("main:not([data-prerendered-route]) #evidence");
+      await evidence.waitFor();
+      assert.ok(await evidence.evaluate(async target => {
+        // A pending scroll can move the heading after its first visible frame.
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const rect = target.getBoundingClientRect();
+        const header = document.querySelector(".ui-sticky-header").getBoundingClientRect();
+        return rect.top >= header.bottom && rect.bottom <= innerHeight;
+      }), "The Windows link must leave the evidence heading visible below the header.");
       await fits(page);
     }
     if (path === "/forum") {
