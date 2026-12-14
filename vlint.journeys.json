@@ -531,6 +531,11 @@
           "image": "cumulus-1440.png"
         },
         {
+          "action": "Split the download paragraph, follow the gap, and copy the comparison command.",
+          "expect": "The download step moves from line 4 to line 6. The example shows all four words and the blank line that separates them from the claim.",
+          "image": "split-1440.png"
+        },
+        {
           "action": "Open developer tools on a 320px phone.",
           "expect": "The tool list fits the viewport.",
           "image": "developers-320.png"
@@ -539,6 +544,11 @@
           "action": "Repeat the sample change on the phone and follow a legacy linter guide link.",
           "expect": "The sample fits and the link opens the vlint finding reference.",
           "image": "cumulus-320.png"
+        },
+        {
+          "action": "Open the split on a phone and copy the file.",
+          "expect": "The example fits the screen, and the copied Markdown keeps the blank line.",
+          "image": "split-320.png"
         },
         {
           "action": "Change the width of the receipt on the vlint page.",

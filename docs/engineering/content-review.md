@@ -22,6 +22,22 @@ The `citations` list compares the complete excerpt across releases. A `moved` re
 
 Replay one example from the affected guide against the release. Check the path from the option the user supplies through the behavior they observe. Inspect the release diff for changes beyond selected lines, especially defaults, precedence, and newly added clients. Add a narrow source for a miss and replay both commits. Keep one unrelated edit as a control. In site copy, watch the sentence or put a `// claim[id]` marker on its definition. A shared constant’s bare name also matches imports.
 
+## Check for lost coverage
+
+Cumulus 0.14 can find text that survives a move or a paragraph split without its claim. From the project root, compare the source with the pull request base. For generated pages, keep the last verified index in a separate directory before rebuilding.
+
+```sh
+npm run content:review -- coverage --since origin/main --fail-on-loss
+previous=$(mktemp -d)
+cp -R apps/web/dist/cumulus "$previous/index"
+npm run build
+npm run --silent content:review -- --candidate coverage --against "$previous/index" --json
+```
+
+Use the base commit in place of `origin/main` when they differ. The two comparisons run offline. Each gap gives the previous location and the words’ new location. Move the marker with the text, or give the new passage its own claim. For repeated words, check all matching passages against the diff. A rewrite can evade the comparison, so keep the edit cases and review the diff.
+
+A comparison exits 0 by default. With `--fail-on-loss`, a gap exits 1. Input errors exit 2. Review `unregistered` even when there are no gaps. The site’s pull request check also fails when a path leaves the registry but stays tracked in Git. For a rename, check the destination. For a deletion, check where the advice went.
+
 ## Try a proposed edit
 
 Use the pinned Cumulus release to try a change before you edit the file. This example replaces the Mac host setup command with a different install command in memory. It should reopen `mac.install`.

@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import {
-  CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
+  COVERAGE_RESULT, CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
   NOTICE_BODY, NOTICE_COMMAND, NOTICE_FILES, NOTICE_OUTPUT, NOTICE_RUN, NOTICE_TITLE,
   NOTICE_PLAN, NOTICE_PLAN_COMMAND, NOTICE_PLAN_TITLE,
   DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE, UNCOVERED_DOWNLOAD,
@@ -54,6 +54,8 @@ const demoChanges = [
   { button: "Remove a marker", file: "install.md", diff: "- <!-- claim[cli.platforms] -->\n  Download the Linux build." },
   // watch[tools.cumulus.probe]
   { button: "Limit the download", file: "install.md", diff: "- Download the Linux build.\n+ Download the Linux build on x86-64 only." },
+  // watch[tools.cumulus.coverage]
+  { button: "Split a paragraph", file: "install.md", diff: "  <!-- claim[cli.platforms] -->\n+ Choose your platform.\n+\n  Download the Linux build." },
 ] as const;
 
 function ChangeExample() {
@@ -93,6 +95,15 @@ function ChangeExample() {
               <samp>document  cli.platforms</samp>
               <p>Readers with an Arm machine need to know which build they can use.</p>
               <a className="sl-link" href="#preview-edit">Try this edit</a>
+            </>
+          ) : change.button === "Split a paragraph" ? (
+            <>
+              {/* watch[tools.cumulus.coverage] */}
+              <strong>The marker stays. The download step loses its claim.</strong>
+              {/* watch[tools.cumulus.coverage] */}
+              <samp>{COVERAGE_RESULT}</samp>
+              {/* watch[tools.cumulus.coverage] */}
+              <a className="sl-link" href="#lost-coverage">Compare the two folders</a>
             </>
           ) : change.button === "Vendor notice" ? (
             <>
@@ -142,6 +153,8 @@ export function CumulusPage() {
               <p className="dev-exercise">
                 <a className="sl-link" href="/examples/documentation-drift.zip">Download the example (ZIP)</a>
                 <a className="sl-link" href="/blog/documentation-drift#test-the-selector">Run the four tests</a>
+                {/* watch[tools.cumulus.coverage] */}
+                <a className="sl-link" href="#lost-coverage">Catch a paragraph split</a>
                 <a className="sl-link" href="#reviewed-passages">Export reviewed passages</a>
               </p>
             </div>
@@ -155,7 +168,7 @@ export function CumulusPage() {
               </div>
               <div>
                 <CodeBlock title={step.filename} code={step.code} lang={step.language} />
-                {"output" in step && <CodeBlock title="Review this claim" code={step.output} lang="text" />}
+                {"output" in step && <CodeBlock title={"outputTitle" in step ? step.outputTitle : "Review this claim"} code={step.output} lang="text" />}
                 {"files" in step && (
                   <details className="dev-files">
                     <summary>{step.more}</summary>

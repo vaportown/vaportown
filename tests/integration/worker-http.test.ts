@@ -566,6 +566,8 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],
         ["/developers", "cumulus demo", "cumulus spec show trail.identity.one-per-session", "vlint look", "https://vapor.town/cumulus", "https://vapor.town/vlint"],
         ["/cumulus", "cumulus affected --since origin/main --changes-only", "cumulus probe install.md",
+          "https://vapor.town/cumulus#lost-coverage", "cumulus coverage --against ../documentation-drift",
+          "install.md:6  4 words without a claim  cli.platforms at install.md:4",
           "https://vapor.town/cumulus#reviewed-passages", "cumulus chunks cli.platforms --require-reviews --jsonl",
           "--after 'Download the Linux build on x86-64 only.'", "--after '# Download'", "document  cli.platforms",
           "cumulus references https://example.org/downloads --registry-only", "passages=unscanned"],

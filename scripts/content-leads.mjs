@@ -69,6 +69,43 @@ const cues = {
   command: /\b(?:vapor(?:-browser)? --[a-z-]+|trail (?:forecast|baseline|badge|list|turns|--version)|vlint (?:map|walk|doctor)|cumulus (?:record|chunks|candidates|--version))\b/,
   fuel: /\b(?:one|[\d,]+) (?:micro)?fuel (?:=|is\b|represents\b)/i,
 };
+
+// Look for the decision and its object together. A model name, the word
+// "only", or a reference to an account is weak evidence on its own.
+const conditions = Object.entries({
+  selection: [
+    /\b(?:chooses|selects|picks|prefers|requests|uses) (?:(?:the|its) )?(?:highest|lowest|latest|newest|first|last|maximum|minimum|most recent)\b[^.!?\n]{0,36}\b(?:model|effort|provider|tier|profile|engine)\b/i,
+  ],
+  default: [/\b(?:enabled|disabled|on|off|allowed|blocked|required) by default\b/i],
+  handling: [
+    /\b(?:never|does not|doesn['’]t|cannot|can['’]t|will not|won['’]t)\b[^.!?\n]{0,44}\b(?:upload|send|contact|transmit)s?\b[^.,!?\n]{0,34}\b(?:files?|text|data|inputs?|prompts?|provider|server|service|network|cloud)\b/i,
+    /\b(?:reads|uses|checks|processes|scans) (?:only (?:the )?pasted \w+|pasted \w+ only)\b/i,
+    /(?<!\b(?:what|which|whether|where) )\b(?:runs|processed|read|stored|saved|stays?|remains?) (?:entirely )?(?:locally|on (?:this|your) (?:device|machine)|in (?:your|this) browser)\b/i,
+  ],
+  storage: [
+    /\b(?:replace|overwrite|erase|merge|reset)s? (?:my|your|existing|saved|local)\b[^.!?\n]{0,20}\b(?:settings|preferences|files|data|history)\b/i,
+    /\bkeep (?:my|your) (?:settings|preferences)\b[^.!?\n]{0,60}\b(?:import|file|replace)\b/i,
+  ],
+  requirement: [
+    /\b(?:offer|support|work|run|execute)s?\b[^.!?\n]{0,48}\bwithout (?:an? )?(?:account|subscription|model|sign-in|login|connection)\b/i,
+    /\b(?:cannot|can['’]t|must not)\b[^.!?\n]{0,48}\b(?:sign[ -]in|login|same (?:persistent )?profile)\b/i,
+  ],
+  allowance: [
+    /\b(?:plan|subscription|tier)s?\b[^.!?\n]{0,32}\b(?:include|offer|grant|provide|buy|give)s?\b[^.!?\n]{0,32}\b(?:allowance|quota|credit)s?\b/i,
+    /\b(?:increase|raise|reduce|double)s?\b[^.!?\n]{0,32}\b(?:allowance|quota|limit)s?\b/i,
+  ],
+});
+
+const question = /\?\s*\**$/;
+function operatingCondition(text) {
+  // The Markdown extractor can place the title after the fence language.
+  const title = text.replace(/^\x60{3}\w* /, "");
+  if (question.test(title) || /^(?:#{1,6} |[-*] \[|\/\/|\/\*|<)/.test(title)) return;
+  if (/^(?:install|migrate|upgrade|uninstall|reset) (?:on|for|in|to) [^.!?\n]{1,50}\bonly\b|\bonly (?:for|in|on) [^.!?\n]{0,44}\b(?:prefix|installation|host|machine)\b/i.test(title)) return "setup";
+  if (title !== text) return;
+  return conditions.find(([, rules]) => rules.some(rule => rule.test(text)))?.[0];
+}
+
 const actions = {
   removal: "Check what gets removed and how to recover",
   policy: "Check the stated scope of the removal policy",
@@ -78,10 +115,17 @@ const actions = {
   privacy: "Verify the default and the opt-out",
   price: "Check the amount, units, and date",
   license: "Check the license and its scope",
+  selection: "Check selection order and exceptions",
+  default: "Verify the default setting",
+  handling: "Check what data leaves the device",
+  storage: "Check which saved data the operation changes",
+  requirement: "Verify prerequisites and access limits",
+  allowance: "Check which plans include this allowance",
+  setup: "Check where this instruction applies",
   wording: "Check the scope and date",
 };
 
-function classify(text, signals) {
+function classify(text, signals, condition) {
   const has = s => signals.includes(s);
   // The broad version heuristic also matches parts of IPv4 addresses.
   const version = has("version") && /(?<![\d.])\bv?\d+\.\d+\.\d+\b(?!\.\d)/.test(text);
@@ -90,14 +134,18 @@ function classify(text, signals) {
   // command outside the rule, the removal takes precedence.
   const outside = has("removal") ? text.replace(/\bBash\(rm\s+[^()]*\)|\brm -rf or\b/g, " ") : "";
   const topic = has("removal") ? (cues.removal.test(outside) ? "removal" : "policy") : version ? "release" : has("access") ? "access" : has("privacy") ? "privacy"
+    : condition ? condition
     : has("command") || has("procedure") ? "command" : has("license") ? "license"
     : has("fuel") || has("amount") ? "price" : has("compatibility") ? "release" : "wording";
   const navigation = /^(?:- \[|\x60{3}|#{1,6} |[-*] (?:URL|Markdown): )/.test(text);
   const precise = version || has("command") || has("access") || has("privacy") || has("fuel") || has("license")
     || (has("procedure") && /--[\w-]+|\b(?:install|update|upgrade)\b/.test(text))
     || /\$\d[\d,.]*(?:\s*\/|\s+per\b)|\bmacOS \d+/.test(text);
-  const priority = has("removal") ? "high"
-    : navigation || topic === "wording" ? "low" : precise ? "high" : "medium";
+  // A platform name in a link or a percentage in a style is a weak lead.
+  // Keep precise signals ahead of this fallback, even in questions.
+  const weak = question.test(text) || /^(?:[-*] \*\*(?:[\w-]+ )?(?:URL|Markdown):\*\* |:root\b|(?:--)?[a-z][\w-]*:[^;]*;$)/i.test(text);
+  const priority = has("removal") || condition ? "high"
+    : navigation || topic === "wording" ? "low" : precise ? "high" : weak ? "low" : "medium";
   return { priority, action: actions[topic] };
 }
 
@@ -116,6 +164,8 @@ export function collectLeads(rows, { route, all = false, limit } = {}) {
     indexed++;
     if (watches.length) continue;
     const extra = Object.keys(cues).filter(key => cues[key].test(text));
+    const condition = operatingCondition(text);
+    if (condition) extra.push(condition);
     if (!signals.length && !extra.length) continue;
     if (signals.length) unwatched++;
     else added++;
@@ -126,16 +176,16 @@ export function collectLeads(rows, { route, all = false, limit } = {}) {
     // Filter each occurrence before grouping. The same wording may have a
     // watch in a guide but lack one in a template or metadata description.
     const key = scope + "\0" + text;
-    if (!groups.has(key)) groups.set(key, { scope, text, signals: new Set(extra), locations: [] });
+    if (!groups.has(key)) groups.set(key, { scope, text, condition, signals: new Set(extra), locations: [] });
     const group = groups.get(key);
     for (const signal of signals) group.signals.add(signal);
     group.locations.push({ document, extractedLine, line });
   }
   if (route && !indexed) throw new Error("No indexed route matches " + route);
-  const ranked = [...groups.values()].map(({ scope, text, signals, locations }) => {
+  const ranked = [...groups.values()].map(({ scope, text, condition, signals, locations }) => {
     const tags = [...signals].sort();
     locations.sort((a, b) => compare(a.document, b.document) || a.extractedLine - b.extractedLine || a.line - b.line);
-    return { scope, ...classify(text, tags), signals: tags, text, locations };
+    return { scope, ...classify(text, tags, condition), signals: tags, text, locations };
   });
   // Surface the best lead for each review action before another from the same
   // queue. A long price comparison should not crowd a release out of the list.
@@ -158,6 +208,7 @@ function plain(text) {
   return text.replace(/[\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu, " ");
 }
 
+/** @param {ReturnType<typeof collectLeads> & {pending?: string[]}} report */
 export function formatLeads({ summary, groups, pending }) {
   const lines = [
     `Review leads · ${summary.shown} of ${summary.groups} groups · ${summary.matched} unwatched passages`,

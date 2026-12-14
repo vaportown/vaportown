@@ -5,10 +5,11 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, previewRows, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
+import { compareSources, retainedPaths } from "../../scripts/content-coverage.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
 import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CLI_VERSION, CUMULUS_VERSION, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_VERSION, PINNED_CLI_INSTALL } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
@@ -20,6 +21,34 @@ import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../app
 import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
 import { musicReferences, verifyMissionInstall, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
+
+it("blocks withdrawal of tracked source names and leaves renames for review", () => {
+  const base = "c".repeat(40);
+  const make = (unregistered: string[]) => ({ version: 1, base, unregistered, gaps: [] });
+  const none = () => assert.fail("unexpected read of the Git index");
+  assert.deepEqual(retainedPaths(make([]), base, none), []);
+  assert.throws(() => retainedPaths({ ...make([]), version: 2 }, base, none));
+  assert.throws(() => retainedPaths({ ...make([]), base: base.slice(1) }, base, none));
+  for (const field of ["unregistered", "gaps"]) {
+    assert.throws(() => retainedPaths({ ...make([]), [field]: null }, base, none));
+  }
+  for (const invalid of ["", null, 17, "two\0paths"]) {
+    assert.throws(() => retainedPaths({ ...make([]), unregistered: [invalid] }, base, () => ""));
+  }
+  assert.throws(() => retainedPaths(make(["a"]), base, () => "a\0b"), /Incomplete Git index/);
+  assert.throws(() => compareSources(".", "unused", "main"), /full pull request base/);
+  const name = fc.tuple(fc.constantFrom("dup", "angle [1]", "β", "a\tb", "a\nb", "a b", "a", "ab"),
+    fc.integer({ min: 1, max: 6 })).map(([p, n]) => p + "/" + n + ".md");
+  fc.assert(fc.property(fc.uniqueArray(name), fc.uniqueArray(name), (removed, tracked) => {
+    let calls = 0;
+    const matches = retainedPaths(make(removed), base, () => {
+      calls += 1;
+      return tracked.map(s => s + "\0").join("");
+    });
+    assert.deepEqual(matches, removed.filter(s => tracked.includes(s)));
+    assert.equal(calls, Number(removed.length !== 0));
+  }), { numRuns: 300 });
+});
 
 it("keeps the generated workstation commands in order and reviews each line separately", () => {
   const route = "tools/coding-agent-workstation-bootstrap";
@@ -473,7 +502,27 @@ it("uses the candidate for published decisions, even before the first successful
   }
 });
 
-it("forwards reference arguments and exit codes without Git or repository bindings", () => {
+it("resolves build snapshots from the project even inside a temporary candidate", () => {
+  fc.assert(fc.property(fc.constantFrom("--candidate", "--published"), fc.boolean(),
+    fc.constantFrom("snapshots/site", "../prior site", "archive=v1", "/tmp/site", "./--before"),
+    fc.subarray(["--json", "--fail-on-loss"]), (stage, joined, dir, options) => {
+      const compare = joined ? ["--against=" + dir] : ["--against", dir];
+      const args = [stage, "coverage", ...options, ...compare];
+      const before = [...args];
+      const expected = joined ? ["--against=" + resolve(dir)] : ["--against", resolve(dir)];
+      assert.deepEqual(parseQuery(args).args, ["coverage", ...options, ...expected]);
+      assert.deepEqual(args, before);
+    }));
+  for (const stage of ["--candidate", "--published"]) {
+    for (const options of [["--since", "HEAD"], ["--since=main"], ["--against="], ["--against", ""],
+      ["--against"], ["--against", "--json"], ["--repo=x=."]]) {
+      assert.throws(() => parseQuery([stage, "coverage", ...options]));
+    }
+  }
+  assert.throws(() => parseQuery(["coverage", "--repo", "x=.", "--since", "HEAD"]));
+});
+
+it("forwards reference, probe, and coverage arguments and exit codes without checkout bindings", () => {
   const temp = mkdtempSync(join(tmpdir(), "content-references-"));
   try {
     const binary = join(temp, "cumulus");
@@ -489,6 +538,9 @@ it("forwards reference arguments and exit codes without Git or repository bindin
         encoding: "utf8",
       });
     for (const [status, flags, args] of [
+      [0, [], ["coverage", "--since", "HEAD", "--json"]],
+      [1, ["--pinned"], ["coverage", "--since=main", "--fail-on-loss"]],
+      [2, ["--pinned"], ["coverage", "--against", "../incomplete build"]],
       [0, [], ["references", "--json"]],
       [0, [], ["references", "--in", "vapor", "--registry-only", "--json"]],
       [0, ["--pinned"], ["references", "--registry-only", "--in=mac"]],
@@ -528,6 +580,8 @@ it("forwards reference arguments and exit codes without Git or repository bindin
     }
     assert.equal(run(["probe", "guide.md", "--repo=x=."], 0).status, 2);
     assert.equal(run(["--pinned", "probe", "guide.md", "--stdin"], 0, "0.0.0").status, 2);
+    assert.equal(run(["--pinned", "coverage", "--since", "HEAD"], 0, "0.0.0").status, 2);
+    assert.equal(run(["--published", "coverage", "--since", "HEAD"], 0).status, 2);
     const check = run(["check"], 1);
     assert.equal(check.status, 1);
     assert.match(check.stdout, /^check\n--require-reviews\n--repo\n/);
@@ -537,7 +591,7 @@ it("forwards reference arguments and exit codes without Git or repository bindin
 });
 
 it("recognizes review and retrieval commands in passages without a watch", () => {
-  for (const command of ["test", "chunks cli.license", "prepare", "record-batch < answers.json", "references --graph", "probe guide.md --stdin"]) {
+  for (const command of ["test", "chunks cli.license", "prepare", "record-batch < answers.json", "references --graph", "probe guide.md --stdin", "coverage --since HEAD", "coverage --against ../previous"]) {
     assert.ok(passages("docs/index.html", "<p>cumulus " + escapeXml(command) + "</p>")[0].signals.includes("procedure"));
   }
 });

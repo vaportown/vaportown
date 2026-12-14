@@ -5,6 +5,7 @@
     "apps/web/src/data/*.ts",
     "apps/web/blog/landing-prerender.mjs",
     "apps/web/music/player.html",
+    "apps/web/music/transfer/index.html",
     "apps/web/src/lib/vapor-diagrams/catalog.ts",
     "README.md",
     "skills/vapor/SKILL.md",
@@ -27,7 +28,8 @@
     "apps/web/src/data/vocab/design-motion.ts",
     "packages/domain/src/buildlog-foundations.ts",
     "apps/web/src/routes/VocabPages.tsx",
-    "apps/web/src/routes/DeveloperPages.tsx"
+    "apps/web/src/routes/DeveloperPages.tsx",
+    "apps/web/spaces/index.html"
   ],
   "claims": {
     "work.missions": {
@@ -282,7 +284,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"c702c1a18a8727fcd183e84accd6c2471e8471d9\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"f9291e118cacf213839c35a2607faf4ea7363679\" },"
         }
       ],
       "targets": [
@@ -727,12 +729,12 @@
           "repository": "vlint",
           "path": "package.json",
           "pointer": "/version",
-          "equals": "0.9.3"
+          "equals": "0.9.4"
         },
         {
           "path": "package.json",
           "pointer": "/devDependencies/@vaportown~1vlint",
-          "equals": "https://github.com/vaportown/vlint/releases/download/v0.9.3/vaportown-vlint-0.9.3.tgz"
+          "equals": "https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz"
         },
         {
           "path": "apps/web/src/data/vlint-docs.ts",
@@ -1092,7 +1094,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -1283,7 +1285,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -1317,7 +1319,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/missions.md#decide-when-to-return",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/missions.md#decide-when-to-return",
           "range": {
             "start": "## Decide when to return",
             "end": "### Choose where to ask a question"
@@ -1326,7 +1328,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/missions.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/missions.md",
           "range": {
             "start": "### Check why an answer hasn’t started a pass",
             "end": "## Set the pace with fuel"
@@ -1512,7 +1514,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -2338,7 +2340,8 @@
         "On a new Mac, sign in",
         "Open Vapor from Applications in Finder",
         "{MAC_OPEN_NOTE}",
-        "  MAC_OPEN_NOTE,"
+        "  MAC_OPEN_NOTE,",
+        "Install on a new Mac only"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -2849,7 +2852,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/approvals.rs#L251-L281",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/approvals.rs#L251-L281",
           "line": ".args([\"record-approvals\", \"--include-text\"])"
         },
         {
@@ -2946,7 +2949,7 @@
             "start": "## Find a slow approval",
             "end": "## Compare builds"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/health.md#find-a-slow-approval"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/health.md#find-a-slow-approval"
         },
         {
           "repository": "vapor",
@@ -2966,7 +2969,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -3767,13 +3770,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/swap.rs#L4185-L4206",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/swap.rs#L4185-L4206",
           "line": "let built_handoff = if active.provider == ProviderKind::Codex {"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/codex.rs#L157-L189",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/codex.rs#L157-L189",
           "line": "if line.len() as u64 > RECORD_LIMIT {"
         },
         {
@@ -3786,7 +3789,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "targets": [
@@ -3841,8 +3844,8 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/swap.rs#L4185-L4206",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/codex.rs#L157-L189",
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/swap.rs#L4185-L4206",
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/codex.rs#L157-L189",
         "can include recent messages and terminal output"
       ],
       "maxAgeDays": 180
@@ -3960,7 +3963,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -4281,7 +4284,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/forge_client.rs#L2927-L2941",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/forge_client.rs#L2927-L2941",
           "line": "\"Do\": forgejo_merge_do(method),"
         },
         {
@@ -4319,7 +4322,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "mentions": [
@@ -4354,7 +4357,7 @@
         "workflow checks",
         "glab",
         "auto-merge is disabled",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/forge_client.rs#L2927-L2941",
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/forge_client.rs#L2927-L2941",
         "The first two commands run 29",
         "vcr_replays_all_ten_forge_families_offline",
         "The integration job fails and the pipeline requires it",
@@ -4410,6 +4413,232 @@
       ],
       "review": "Compare show, preview taste, and setup with the routing parser. The Missions tutorial pins a version, so review changes to that tutorial in its own context.",
       "maxAgeDays": 180
+    },
+    "mission.families": {
+      "statement": "Vapor tries model families in the default order for each work class, unless you change that order. It selects the newest eligible model in the first available family.",
+      "maxAgeDays": 90,
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "line": "Ok(routes.into_iter().map(|(_, route)| route).collect())"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/mission_routing.rs",
+          "range": {
+            "start": "impl Default for MissionRoutingPreferences {",
+            "end": "WorkClass::Routine => &self.routine,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/mission_routing.rs",
+          "range": {
+            "start": "fn orders_preserve_the_owner_floor_and_taste_exception() {",
+            "end": "assert_eq!(prefs.order(WorkClass::Routine), [Opus, Neon, Sol]);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "line": "let order = prefs.order(class);"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "offers.sort_by(|a, b| {",
+            "end": ".cmp(&a.version)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "routes.sort_by(|(av, a), (bv, b)| {",
+            "end": ".then_with(|| bv.cmp(av))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing/tests.rs",
+          "range": {
+            "start": "let chosen = routes(WorkClass::Taste);",
+            "end": "assert_eq!(chosen[2].model, \"gpt-12.11-astra\");"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "let limited = match o.family {",
+            "end": "if order.contains(&o.family) && !limited && seen.insert(o.family) {"
+          }
+        }
+      ],
+      "mentions": [
+        "Vapor keeps separate model preferences",
+        "By default, taste work tries",
+        "Complex work defaults to",
+        "Routine work defaults to"
+      ],
+      "review": "Read the family order at the CLI release and compare every entry with both guides and the text index. Run the two mission_routing test modules. Check the first eligible family, the order of numeric versions, and a family that has reached its limit. Recheck the release when defaults on main change."
+    },
+    "mission.effort": {
+      "statement": "Vapor requests persistent for Astra when Codex offers it. Otherwise Vapor requests the highest effort it recognizes in the offer.",
+      "maxAgeDays": 90,
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "line": "Ok(routes.into_iter().map(|(_, route)| route).collect())"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "[action, name, options @ ..] if action == \"preview\" => {",
+            "end": "let (project, cwd) = match options {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "&serde_json::json!({\"cwd\":cwd, \"project\":project, \"work_class\":class}),",
+            "end": ".mission_request(\"POST\", \"/v1/routing/preview\", host.as_deref(), Some(&body))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "self.mission_route.replace(Some(route));"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "Some(route) => route.extra_args(),"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "let mut spec = adapter.build_spawn_spec(",
+            "end": "r.bind_spawn(&mut spec)?;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "line": "assert!(second.contains(\"--effort\\nhigh\"));"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "const EFFORTS: [&str; 8] = [",
+            "end": "\"ultra\","
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "fn highest(levels: impl Iterator<Item = impl AsRef<str>>) -> Option<&'static str> {",
+            "end": ".map(|i| EFFORTS[i])"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "fn codex_default_effort(",
+            "end": "offer(ProviderKind::Codex, id, effort, id)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "let effort = highest(",
+            "end": "let o = offer(ProviderKind::Claude, id, effort, id)?;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "line": "highest(std::iter::once(level))?,"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": ".cmp(&a.version)",
+            "end": ".then_with(|| a.model.cmp(&b.model))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": ".then_with(|| bv.cmp(av))",
+            "end": "if routes.is_empty() && !problems.is_empty() {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "line": "effort: o.effort.into(),"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/routing_preview.rs",
+          "range": {
+            "start": "let (routes, _) = state",
+            "end": "Ok(Json(json!({\"host\":host, \"routes\":public})))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/routing_preview.rs",
+          "contains": "\"routes\":[]"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "line": "serde_json::to_string_pretty(&preview).map_err(|e| e.to_string())?"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing.rs",
+          "range": {
+            "start": "pub fn extra_args(&self) -> Vec<String> {",
+            "end": "ProviderKind::Antigravity => vec![\"--effort\".into(), self.effort.clone()],"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing/tests.rs",
+          "range": {
+            "start": "fn codex_astra_defaults_to_persistent_while_effort_order_keeps_max_and_ultra_above() {",
+            "end": "assert_eq!(offers[1].effort, \"max\");"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/mission_routing/tests.rs",
+          "range": {
+            "start": "assert_eq!(chosen[5].model, \"gemini-9-neon-xhigh\");",
+            "end": "assert_eq!(chosen[2].effort, \"ultra\");"
+          }
+        }
+      ],
+      "mentions": [
+        "For Astra, Vapor requests",
+        "Vapor requests the highest effort level"
+      ],
+      "review": "Test Astra with persistent, max, and ultra, then omit persistent. Compare another Codex model and a catalog with no recognized level. Trace the selected value through routing preview and the launch arguments. Compare the request with the paragraph in both public formats."
     },
     "cli.update-restart": {
       "statement": "The daemon waits for 60 seconds with no live sessions or running jobs before restarting into a pending update.",
@@ -5257,7 +5486,7 @@
           "path": "docs/extensions.md",
           "repository": "vapor",
           "line": "macOS applies a Seatbelt profile. Linux on x86-64 or ARM64 requires Landlock ABI 3 or later and seccomp. If the requested sandbox is unavailable, the host fails the invocation before running the plugin. To opt in, add the `sandbox` field to the manifest.",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/extensions.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/extensions.md"
         },
         {
           "repository": "vapor",
@@ -5314,7 +5543,7 @@
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/programmable-routing.md",
           "range": {
             "start": "## Capability hooks",
             "end": "### Move the review to a release window"
@@ -5330,7 +5559,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "mentions": [
@@ -7178,7 +7407,7 @@
             "start": "fn overlapping(db: &SqliteConn, task: &ForumTask, now: u64) -> Result<Vec<String>, String> {",
             "end": "Ok(peers)"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/forum_claims.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/forum_claims.rs"
         },
         {
           "repository": "vapor",
@@ -7219,7 +7448,7 @@
             "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
             "end": "return Err(\"Send the Forum claim to the host that owns this work item\".into());"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/forum_claims/deadlines.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/forum_claims/deadlines.rs"
         },
         {
           "repository": "vapor",
@@ -7333,7 +7562,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "terms": [
@@ -7524,7 +7753,7 @@
             "start": "const EARNED_RESET_MIN_USED_BPS: u16 = 9_800;",
             "end": "const EARNED_RESET_MIN_REMAINING_SECS: u64 = 86_400;"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/claude_usage.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/claude_usage.rs"
         },
         {
           "repository": "vapor",
@@ -7968,7 +8197,7 @@
         {
           "repository": "vapor",
           "path": "docs/harness-sign-in.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/harness-sign-in.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/harness-sign-in.md",
           "range": {
             "start": "## How renewal works",
             "end": "## When Vapor cannot renew"
@@ -7984,7 +8213,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "mentions": [
@@ -8071,7 +8300,7 @@
         },
         {
           "path": "docs/engineering/journeys.md",
-          "line": "`@vaportown/vlint` is pinned to the immutable v0.9.3 release (SHA-256 `40425ee91df3ca9529a0593b97d9203f3a2bc199204b105579e80931a80198b7`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome."
+          "line": "`@vaportown/vlint` is pinned to the immutable v0.9.4 release (SHA-256 `b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome."
         },
         {
           "path": "package-lock.json",
@@ -8219,9 +8448,9 @@
       ]
     },
     "pricing.planner": {
-      "statement": "The planner rounds editable sample fees to whole dollars. The default workload uses 22 days and 1.96 cents per turn. It represents 5,280 turns and $103.49 of API use.",
+      "statement": "The planner starts with fees rounded to whole dollars. It keeps cents in a fee you enter. The default workload uses 22 days and 1.96 cents per turn. It represents 5,280 turns and $103.49 of API use.",
       "maxAgeDays": 30,
-      "review": "Check the personal tiers on the US sites. Sum before rounding. Change the fee separately from turns, days, and API price. Reproduce the five-hour shortfall and the monthly example in both formats. Keep the sample capacity separate from subscription terms.",
+      "review": "Check the personal tiers on the US sites. Add the three list prices before rounding the preset. Enter $599.99 and $0. Confirm the first ratio uses cents and the second shows N/A. Change the fee separately from turns, days, and API price. Reproduce the five-hour shortfall and the monthly example in both formats. Keep the sample capacity separate from subscription terms.",
       "sources": [
         {
           "path": "apps/web/src/data/tools/catalog.ts",
@@ -8261,6 +8490,36 @@
             "start": "const panes = Math.max(1, whole(input.parallelPanes));",
             "end": "const days = Math.max(1, Math.min(31, whole(input.daysPerMonth)));"
           }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "const positive = (value: number) => Number.isFinite(value) ? Math.max(0, value) : 0;"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "const fee = positive(input.monthlyFeeUsd);"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "line": "valuePerFee: fee > 0 ? apiValueUsd / fee : null,"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "const fee = fees[plan.id] ?? String(plan.exampleFeeUsd);",
+            "end": "onChange={(event) => set(event.target.value)} />"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "{quantity(\"pool-fee\", \"Total subscription fees in US dollars\", fee,",
+            "end": "{quantity(\"pool-cost\", \"API cost per turn in US cents\", cost, setCost)}"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "<div className=\"vt-stat-num\">{est.valuePerFee === null ? \"N/A\" : `${est.valuePerFee.toFixed(2)}×`}</div>"
         }
       ],
       "mentions": [
@@ -8914,6 +9173,11 @@
           "path": "apps/web/src/data/docs.ts",
           "line": "heading: \"Remove Claude Code on Windows\",",
           "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "A global npm list covers",
+          "url": "https://docs.npmjs.com/cli/v11/configuring-npm/folders"
         }
       ],
       "mentions": [
@@ -8934,9 +9198,12 @@
         "Remove Claude Code on Windows",
         "For Antigravity, check the path of agy",
         "The Windows steps apply",
-        "On Windows, use the PowerShell steps"
+        "On Windows, use the PowerShell steps",
+        "Only for Codex in the active global npm prefix",
+        "A global npm list covers",
+        "If npm lists"
       ],
-      "review": "Inspect the code blocks and rendered Markdown together. Confirm removal examples affect one package, the backup warning precedes removal, and each sign-out command matches its client. Never reset a user profile to verify this guide.",
+      "review": "Inspect the code blocks and rendered Markdown together. Confirm removal examples affect one package, the backup warning precedes removal, and each sign-out command matches its client. Never reset a user profile to verify this guide. Check the code captions in HTML and Markdown. Install a fixture in two disposable npm prefixes. Remove the active copy and verify the other prefix keeps its copy.",
       "maxAgeDays": 60
     },
     "apple.requirements": {
@@ -8972,7 +9239,7 @@
       "maxAgeDays": 90
     },
     "clients.cowork": {
-      "statement": "Claude Cowork supports web, desktop, and mobile access. Working with local files uses Claude Desktop. OpenClaw can receive messages through a gateway.",
+      "statement": "Cowork works on web, desktop, and mobile. A cloud session can access connected folders on a computer while Claude Desktop is open and online, subject to the permissions for those folders.",
       "sources": [
         {
           "path": "apps/web/src/data/comparisons.ts",
@@ -8981,28 +9248,16 @@
         },
         {
           "path": "apps/web/src/data/comparisons.ts",
-          "contains": "needs a desktop connected to local files",
+          "contains": "cloud session can access a folder",
           "url": "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely"
-        },
-        {
-          "path": "apps/web/src/data/comparisons.ts",
-          "contains": "A session routed by the gateway",
-          "url": "https://docs.openclaw.ai/concepts/architecture"
         }
       ],
       "mentions": [
         "Claude Cowork",
-        "Cowork can work with files",
-        "Cowork handles work",
-        "In Cowork, start",
-        "Local file access goes through Claude Desktop",
-        "OpenClaw can receive requests through",
-        "OpenClaw’s messaging gateway",
-        "A session routed by the gateway",
-        "needs a desktop connected to local files",
-        "A scheduled automation through the gateway"
+        "Use Cowork to work through files",
+        "cloud session can access a folder"
       ],
-      "review": "Check Cowork’s cloud and desktop access to files, then identify which service owns each OpenClaw session and channel connection. Do not connect a service to read the instructions.",
+      "review": "Check which sessions run in the cloud, when the computer must be online, and how folder permissions limit access. Compare the desktop and web instructions.",
       "maxAgeDays": 30
     },
     "templates.cargo": {
@@ -9712,7 +9967,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/state.rs#L2607-L2687",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/state.rs#L2613-L2693",
           "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
         },
         {
@@ -9725,12 +9980,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/programmable-routing.md",
           "range": {
             "start": "### Where the pane goes",
             "end": "### File format and errors"
@@ -9750,7 +10005,7 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/state.rs#L2607-L2687",
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/state.rs#L2613-L2693",
         "/v1/routing",
         "the rule can choose the window"
       ],
@@ -10264,7 +10519,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-store/src/scrub.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/scrub.rs#L131-L164",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/scrub.rs#L131-L164",
           "line": "/// Empties the prompt, folder, automatic title, project, headline, terminal session"
         },
         {
@@ -10277,7 +10532,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "mentions": [
@@ -10294,7 +10549,7 @@
         "a pending question when the relay",
         "the relay saves or returns",
         "The namespace with an empty object",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/scrub.rs#L131-L164"
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/scrub.rs#L131-L164"
       ],
       "terms": [
         "session row",
@@ -10717,6 +10972,40 @@
             "start": "let relay_requested = cfg.relay",
             "end": "let state_file = cfg.state.clone();"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "README.md",
+          "contains": "The host keeps its provider credentials."
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/CompanionAppStore.swift",
+          "range": {
+            "start": "public func permits(_ id: String?) -> Bool {",
+            "end": "return !hasAmbiguity && hosts.contains(where: \\.online)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/CompanionAppStore.swift",
+          "line": "self.visit == visit && CompanionListPlaceholder.hasOnlineMac(state: state, selectedHostId: host)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSPoolStore.swift",
+          "range": {
+            "start": "let poll = try await client.pollDeviceAuth(deviceCode: deviceCode)",
+            "end": "cloudToken = token"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/relay.rs",
+          "range": {
+            "start": "async fn relay_rpc_cannot_reach_local_only_configuration_or_plugins() {",
+            "end": "403"
+          }
         }
       ],
       "mentions": [
@@ -10727,7 +11016,9 @@
         "keeps credentials in its own folder",
         "connect to your host over Vapor Pro Cloud Relay",
         "from a paired device requires",
-        "Pair Macs, Linux hosts, and iPhone"
+        "Pair Macs, Linux hosts, and iPhone",
+        "If the host is missing, check its Cloud Relay connection",
+        "Pairing your iPhone does not sign"
       ],
       "terms": [
         "provider tokens",
@@ -10737,7 +11028,7 @@
         "sign-in on the host",
         "credentials stay"
       ],
-      "review": "Run the mock login and host greeting tests at the Vapor release. Compare the poll response with the saved device configuration. Verify the fields in a host greeting and the ordinary relay message tests. Distinguish sign-ins from arbitrary text, synced fields, and attachments."
+      "review": "Run the mock login and host greeting tests at the Vapor release. Compare the poll response with the saved device configuration. Verify the fields in a host greeting and the ordinary relay message tests. Distinguish sign-ins from arbitrary text, synced fields, and attachments. On iPhone, check what the approval saves and how the host list checks connectivity. Compare device access with the test for a remote request to import provider credentials."
     },
     "pricing.personal-tiers": {
       "statement": "The US examples compare Claude Max and Ultra, ChatGPT Pro tiers, and Google AI Ultra variants. The planner uses one monthly fee per selected tier.",
@@ -10762,13 +11053,31 @@
           "path": "apps/web/src/data/comparisons.ts",
           "contains": "Google lists 5× and 20× variants",
           "url": "https://support.google.com/googleone/answer/16286513?hl=en"
+        },
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "A larger Claude allowance",
+          "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
+        },
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "ChatGPT Pro includes Codex usage",
+          "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits"
+        },
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "Google AI Ultra can raise",
+          "url": "https://antigravity.google/docs/plans/"
         }
       ],
       "mentions": [
         "Five-hour and weekly limits relative to Claude Pro",
         "A separate weekly limit applies",
         "US tiers at $100, $200, and $500 monthly",
-        "Google lists 5× and 20× variants"
+        "Google lists 5× and 20× variants",
+        "A larger Claude allowance",
+        "ChatGPT Pro includes Codex usage",
+        "Google AI Ultra can raise"
       ],
       "terms": [
         "Claude Ultra",
@@ -10985,7 +11294,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -11056,13 +11365,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/approvals.rs#L78-L184",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/approvals.rs#L78-L184",
           "line": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = ["
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/command.rs#L1119-L1187",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/command.rs#L1119-L1187",
           "line": "autopilot.approvals = Some(crate::approvals::ApprovalMode::Off);"
         },
         {
@@ -11131,8 +11440,8 @@
         "These examples use CLI and host",
         "Start Claude Code with manual approvals",
         "client you name starts first",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/approvals.rs#L78-L184",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/command.rs#L1119-L1187",
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/approvals.rs#L78-L184",
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/command.rs#L1119-L1187",
         "For a supervised session",
         "A default launch can approve a folder"
       ],
@@ -12698,7 +13007,7 @@
             "start": "let native = observed.is_some();",
             "end": "return readiness_changed.then_some((idx, account, None, false));"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapord/src/probe.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapord/src/probe.rs"
         },
         {
           "path": "crates/vapord/src/state.rs",
@@ -12747,7 +13056,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "mentions": [
@@ -13046,7 +13355,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/host_identity.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/host_identity.rs#L11-L14",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/host_identity.rs#L11-L14",
           "line": "home.join(\".config/vapor/host-id\")"
         },
         {
@@ -13059,12 +13368,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/guide.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor/src/guide.md#check-where-you-are",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor/src/guide.md#check-where-you-are",
           "line": "## Check where you are"
         }
       ],
@@ -13084,7 +13393,7 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-providers/src/host_identity.rs#L11-L14",
         "A launch receipt lets you",
         "Rex can open a pane before Vapor",
         "the initial provider even if",
@@ -13274,6 +13583,178 @@
         "doctor --json"
       ],
       "maxAgeDays": 90
+    },
+    "music.transfer": {
+      "statement": "Vapor Music reads a Portal history file on the device and waits for confirmation before adding scores. A repeat import keeps one entry per signed revision and preserves unrelated scores.",
+      "maxAgeDays": 180,
+      "sources": [
+        {
+          "path": "apps/web/src/music-route.ts",
+          "line": "if (route === \"/music/transfer\") return \"/music/transfer/\";"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "const transfer = documentPath === \"/music/transfer/\";",
+            "end": "headers.set(\"content-security-policy\", \"script-src 'self'; connect-src 'none'; form-action 'none'\");"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/index.html",
+          "line": "<script type=\"module\" src=\"__MUSIC_ASSETS__/transfer/page.mjs\"></script>"
+        },
+        {
+          "path": "apps/web/music/transfer/page.mjs",
+          "range": {
+            "start": "file.addEventListener('change', async () => {",
+            "end": "selected = preview;"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/page.mjs",
+          "range": {
+            "start": "form.addEventListener('submit', async e => {",
+            "end": "if (!selected || file.disabled) return;"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "range": {
+            "start": "export async function readTransfer(file) {",
+            "end": "return {rows, guides};"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "range": {
+            "start": "const legacyPath = path => path.replace('/music/', '/musicbox/');",
+            "end": "const storageKey = row => journalPrefix + row.path.split('.').at(-1);"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "range": {
+            "start": "function writeRevisions(db, rows, changes, store) {",
+            "end": "tx.onabort = () => reject(failure ?? tx.error ?? Error('The history could not be saved.'));"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "line": "const added = await writeRevisions(db,preview.rows,changes,store);"
+        },
+        {
+          "path": "apps/web/music/transfer/format.mjs",
+          "range": {
+            "start": "export function firstHearing(a, b) {",
+            "end": "return (compare(a.title, b.title) || compare(a.key, b.key) || compare(a.section, b.section)) <= 0 ? a : b;"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/format.mjs",
+          "line": "try { open = indexedDB.open('musicbox-listening-history', 1); }"
+        },
+        {
+          "path": "scripts/navigation-journey.mjs",
+          "line": "await verifyMusicTransfer(page, origin);"
+        },
+        {
+          "path": "scripts/music-transfer.mjs",
+          "line": "previous = { revisions: expected, pieces: expected, guides: settings };"
+        }
+      ],
+      "mentions": [
+        "Bring your saved Portal scores",
+        "Add to my history"
+      ],
+      "terms": [
+        "Portal scores",
+        "listening history file"
+      ],
+      "review": "Run the recovery section of the navigation test on a fresh build. Open the transfer page in an empty context and choose a synthetic export. Read the revisions and piece index before and after confirmation. Try a repeated score, an earlier hearing, and a file containing a bad signature. Check for network requests during import and inspect the Worker policy."
+    },
+    "music.transfer.guides": {
+      "statement": "Vapor Music fills empty guides by default. The replacement option applies the settings in the file. History only imports scores without applying those settings.",
+      "maxAgeDays": 180,
+      "sources": [
+        {
+          "path": "apps/web/music/transfer/index.html",
+          "range": {
+            "start": "<fieldset id=\"preferences\">",
+            "end": "</fieldset>"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/page.mjs",
+          "line": "form.reset(); form.hidden = false;"
+        },
+        {
+          "path": "apps/web/music/transfer/page.mjs",
+          "range": {
+            "start": "const mode = new FormData(form).get('guides');",
+            "end": "const report = await importTransfer(selected, mode);"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/format.mjs",
+          "range": {
+            "start": "export function validGuide(name, value) {",
+            "end": "export function checkedGuides(value) {"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "range": {
+            "start": "function guideChanges(store, incoming, mode) {",
+            "end": "return changes;"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "range": {
+            "start": "for (const {key,before,after} of pending.result.changes) {",
+            "end": "pieces.delete(guideReceipt);"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "line": "if (changes.length) pieces.put({piece:guideReceipt,changes});"
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "range": {
+            "start": "export async function importTransfer(preview, mode = 'missing') {",
+            "end": "if (!['missing','replace','none'].includes(mode)) throw Error('Choose how to import guide settings.');"
+          }
+        },
+        {
+          "path": "apps/web/music/transfer/import.mjs",
+          "range": {
+            "start": "const hasGuides = mode !== 'none' && Object.keys(preview.guides).length > 0;",
+            "end": "const guides = changes.length ? await settleGuides(db,store) : 0;"
+          }
+        },
+        {
+          "path": "scripts/navigation-journey.mjs",
+          "line": "await verifyMusicTransfer(page, origin);"
+        },
+        {
+          "path": "scripts/music-transfer.mjs",
+          "range": {
+            "start": "const guides = { blend: 1, density: 2 };",
+            "end": "await apply([earlier], { blend: 4, harmony: 2 }, \"none\", [local, earlier], [\"1\", \"2\", \"4\", null]);"
+          }
+        }
+      ],
+      "mentions": [
+        "Keep my settings and fill empty guides",
+        "Use the settings in this file",
+        "History only"
+      ],
+      "terms": [
+        "empty guides",
+        "guide settings"
+      ],
+      "review": "Run the recovery section of the navigation test. Start with a saved style and an empty guide. Check the default radio after choosing each file. Confirm each option and compare the saved guide values, including one absent from the file. Under History only, verify that an earlier hearing updates history while guide values stay the same."
     },
     "music.sharing": {
       "statement": "Copy link shares the active score and can include a composition prompt. Save MIDI exports the current editor text, including unapplied edits.",
@@ -13586,7 +14067,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         }
       ],
       "mentions": [
@@ -14827,7 +15308,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -14857,7 +15338,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/local_health/report.rs",
           "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/crates/vapor-store/src/local_health/report.rs#L519-L526"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/crates/vapor-store/src/local_health/report.rs#L519-L526"
         },
         {
           "repository": "vapor",
@@ -14878,7 +15359,7 @@
         {
           "repository": "vapor",
           "path": "docs/health.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/health.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/health.md",
           "range": {
             "start": "## Did the session continue?",
             "end": "## Capture an example"
@@ -14949,11 +15430,11 @@
             "start": "## When a trigger fires",
             "end": "## Commands"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/triggers.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/triggers.md"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.31\";"
+          "line": "export const CLI_VERSION = \"0.7.32\";"
         },
         {
           "repository": "vapor",
@@ -14998,7 +15479,7 @@
         {
           "repository": "vapor",
           "path": "docs/notifications.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.31/docs/notifications.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.32/docs/notifications.md",
           "line": "vapor notification show <id>"
         },
         {
@@ -16948,7 +17429,7 @@
         },
         {
           "path": "scripts/content-review.mjs",
-          "line": "const lookup = import.meta.main && [\"references\", \"probe\"].includes(argv.find((word) => !word.startsWith(\"--\")));"
+          "line": "const lookup = import.meta.main && [\"references\", \"probe\", \"coverage\"].includes(argv.find((word) => !word.startsWith(\"--\")));"
         },
         {
           "path": "scripts/content-review.mjs",
@@ -19078,6 +19559,886 @@
         "local stand-ins for Rex"
       ],
       "maxAgeDays": 180
+    },
+    "tools.local-inputs": {
+      "statement": "The instruction file auditor checks the draft in the browser. The crawler audit reads pasted rules without fetching a sitemap. Entering extra turns changes the subscription estimate without requesting a reset or contacting a provider.",
+      "review": "Run node scripts/tool-inputs.mjs on a fresh build. Compare the three inputs and their handlers with the HTML and Markdown. Paste a link, an instruction file, and a sitemap. Vary the extra turns. Check the visible changes, watch for requests and saved inputs, and verify that the intercepted page views omit the examples. Confirm the test detects an attempted write and a page view containing draft text. Keep browser calculations separate from general site analytics.",
+      "maxAgeDays": 90,
+      "sources": [
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "export function estimateMarkdownTokens(text: string): number {",
+            "end": "const estimatedTokens = estimateMarkdownTokens(raw);"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "export function auditRobotsTxtForAiSearch(rawRobotsTxt: string): RobotsAuditResult {",
+            "end": "hasSitemap = true;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "range": {
+            "start": "const suppliedTurns = input.availableTurns.reduce((sum, n) => sum + whole(n), 0) + whole(input.extraTurns);",
+            "end": "const shortfall = Math.max(0, peakTurns - suppliedTurns);"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "const [content, setContent] = useState<string>(AGENTS_MD_PRESETS[0]!.content);",
+            "end": "function selectPreset(id: string) {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "id=\"agents-md-input\"",
+            "end": "<label className=\"vt-field-head\" htmlFor=\"auditor-model\">"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "const audit = auditRobotsTxtForAiSearch(pastedRobots);"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "id=\"robots-audit-input\"",
+            "end": "onChange={(e) => setPastedRobots(e.target.value)}"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "const [extra, setExtra] = useState(String(sample.extraTurns));",
+            "end": "onChange={(event) => set(event.target.value)} />"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "{quantity(\"pool-extra\", \"Additional turns from a reset during that time\", extra, setExtra, true)}"
+        },
+        {
+          "path": "scripts/tool-inputs.mjs"
+        },
+        {
+          "path": "scripts/navigation-journey.mjs",
+          "line": "await verifyToolInputs(owned.browser);"
+        }
+      ],
+      "mentions": [
+        "Audit CLAUDE.md and AGENTS.md instruction files locally",
+        "Local browser-only auditor",
+        "Paste or select an instruction file (local browser-only)",
+        "This calculation runs in your browser.",
+        "Does this auditor upload my private",
+        "The auditor checks the text locally in this tab.",
+        "The audit reads pasted text only.",
+        "The calculator doesn’t request a reset or contact a provider."
+      ]
+    },
+    "clients.scheduled-reports": {
+      "statement": "Hermes Agent and OpenClaw can schedule scripts without a model. The OpenClaw Gateway can send the result to a configured channel.",
+      "review": "Check Hermes no-agent mode and script output handling. Read the OpenClaw automation payload and delivery rules. Check which jobs can run without a model and which need a configured channel.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "A scheduled agent run or script",
+          "url": "https://hermesagent.com/docs/user-guide/features/cron"
+        },
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "A scheduled automation through the gateway",
+          "url": "https://docs.openclaw.ai/automation/cron-jobs/how-it-works"
+        },
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "OpenClaw’s Gateway can send",
+          "url": "https://docs.openclaw.ai/automation/cron-jobs/payloads"
+        }
+      ],
+      "mentions": [
+        "Hermes Agent and OpenClaw can schedule",
+        "OpenClaw’s Gateway can send",
+        "A scheduled agent run or script",
+        "A scheduled automation through the gateway"
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.playwright-profiles": {
+      "statement": "Playwright MCP supports isolated contexts and separate user data directories. A persistent profile supports one browser instance at a time.",
+      "review": "Read the Playwright MCP profile instructions. Compare concurrent browser instances, isolated sessions, and separate profile directories.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "A browser server for MCP clients",
+          "url": "https://github.com/microsoft/playwright-mcp"
+        }
+      ],
+      "mentions": [
+        "A browser server for MCP clients",
+        "Playwright MCP supports an isolated mode"
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.agent-teams": {
+      "statement": "Claude Code agent teams coordinate through a shared work list and messages. The feature is experimental and off by default.",
+      "review": "Check the documented default, opt-in setting, and distinction between a team and a subagent.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "A lead and communicating teammates",
+          "url": "https://code.claude.com/docs/en/agent-teams"
+        }
+      ],
+      "mentions": [
+        "A lead and communicating teammates",
+        "Anthropic describes agent teams"
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.atuin-threads": {
+      "statement": "Atuin Threads can search captured agent conversations and restore supported sessions on another machine with sync enabled.",
+      "review": "Check capture and import, cross-machine sync, and the supported agent table. Distinguish local search from remote restore.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/compare-groups.ts",
+          "contains": "Agent sessions alongside shell history",
+          "url": "https://docs.atuin.sh/latest/ai/threads/"
+        }
+      ],
+      "mentions": [
+        "Agent sessions alongside shell history"
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.compact": {
+      "statement": "Claude Code and the Codex CLI offer /compact to summarize a conversation.",
+      "review": "Read both CLI manuals. Check the command name and what each client summarizes. Keep the handoff example separate from client behavior.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "Ask for this note before",
+          "url": "https://code.claude.com/docs/en/context-window"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "Codex’s session commands",
+          "url": "https://learn.chatgpt.com/docs/cli/slash-commands"
+        }
+      ],
+      "mentions": [
+        "Ask for this note before"
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.claude-instructions": {
+      "statement": "Supported Claude Code versions can load AGENTS.md directly. A neighboring CLAUDE.md can import it when the project configuration loads only that file.",
+      "review": "Compare the default, version requirements, Project instructions options, and managed settings. Check the relative import in the guide, template, and auditor.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "Recent releases can read",
+          "url": "https://code.claude.com/docs/en/memory"
+        },
+        {
+          "path": "apps/web/src/data/templates.ts",
+          "contains": "Use the import line only",
+          "url": "https://code.claude.com/docs/en/memory"
+        },
+        {
+          "path": "apps/web/src/data/tools/catalog.ts",
+          "contains": "If the project needs it, add",
+          "url": "https://code.claude.com/docs/en/memory"
+        }
+      ],
+      "mentions": [
+        "Recent releases can read",
+        "Skip the import if both files",
+        "Use the import line only",
+        "Check the files shown by /memory",
+        "@AGENTS.md"
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.openclaw-gateway": {
+      "statement": "OpenClaw routes incoming messages through a Gateway with a connection to the configured channel.",
+      "review": "Check the Gateway architecture for the process that owns the channel. Compare the message route in the table with the advice for a new request.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/comparisons.ts",
+          "contains": "A session routed by the gateway",
+          "url": "https://docs.openclaw.ai/concepts/architecture"
+        }
+      ],
+      "mentions": [
+        "A session routed by the gateway",
+        "Use OpenClaw if you want an assistant to receive requests"
+      ],
+      "maxAgeDays": 30
+    },
+    "music.midi-editor": {
+      "statement": "The MIDI editor opens a text score. Its four piano notes start one beat apart. You can save a MIDI file or a WAV. The editor cannot open a MIDI file.",
+      "review": "Check both badges, the directory description, and the default lesson without a prompt. Inspect the score input, URL reader, and editor handlers for file import. Replace C5 with B4 and inspect the MIDI note events. Try opening the file as a score. Follow the WAV button through the export worker.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "path": "apps/web/music/player.html",
+          "range": {
+            "start": "<section id=\"editor\" class=\"panel\" hidden aria-label=\"Score\">",
+            "end": "<section id=\"dj-handoff\" hidden aria-labelledby=\"dj-handoff-title\">"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "const given = scoreFromAddress(location.pathname, location.hash);",
+            "end": "} else if (studioMode === 'tap-tempo') {"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "function editor(show) {",
+            "end": "function start() {"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "sourceEditor.setSource(asLines(text), !editing);"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "$('edit').onclick = () => editor($('editor').hidden);",
+            "end": "addEventListener('pagehide', () => finishExport(''));"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "function downloadScore(kind) {",
+            "end": "const worker = new Worker(new URL('./export-worker.mjs', import.meta.url), {type: 'module'});"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "worker.postMessage({text: score, kind, mobile: matchMedia('(max-width: 720px), (pointer: coarse)').matches});"
+        },
+        {
+          "path": "apps/web/music/open/export-worker.mjs",
+          "line": "self.postMessage({blob: exportFile(data, music)});"
+        },
+        {
+          "path": "apps/web/music/open/export-files.mjs",
+          "range": {
+            "start": "const options = {rate, tail, cache: music.noteCache(mobile ? 16 : 64)};",
+            "end": "if (kind === 'wav') return new Blob([wav], {type: 'audio/wav'});"
+          }
+        },
+        {
+          "path": "apps/web/music/open/text.mjs",
+          "range": {
+            "start": "export function scoreFromAddress(pathname, hash = '') {",
+            "end": "return /^v(?:19|[2-9]\\d|\\d{3,})(?:[./]|$)/.test(score) ? score : null;"
+          }
+        },
+        {
+          "path": "apps/web/music/open/text.mjs",
+          "range": {
+            "start": "export function asScore(lines) {",
+            "end": "return out.join('/').replace(/^(?:https?:\\/\\/[^/]+)?\\/music\\//i, '').replace(/\\?[^#]*/, '');"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "export function scoreStart(text) {",
+            "end": "export function isOpenScore(input) {"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/midi.mjs",
+          "line": "const parts = [chunk('MThd', head), ...tracks], out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));"
+        },
+        {
+          "repository": "music",
+          "path": "track/midi.mjs",
+          "line": "messages.push([on, 2, 0x90 | ch, e.pitch, Math.max(1, Math.min(127, Math.round(e.vel * 127)))], [off, 0, 0x80 | ch, e.pitch, 0]);"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "if (note.name) return 12 * (note.register + 1) + pitchClass(note.name) + note.alter + 12 * note.octave;"
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "line": "steps.forEach((step, s) => placed.push({...step, at: (g + s / count) / groups.length, span: 1 / count / groups.length}));"
+        }
+      ],
+      "mentions": [
+        "v19.End-on-C",
+        "Text score · MIDI export only",
+        "This editor can write .mid files",
+        "The editor opens with C4",
+        "Listen for the ending one piano key below",
+        "Choose Save MIDI for notes you can arrange"
+      ],
+      "terms": [
+        "MIDI editor",
+        "MIDI import",
+        "MIDI export only",
+        "Save WAV"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.chord-lesson": {
+      "statement": "The piano exercise plays C, G, Am, and F for one bar each. Editing the chord names sets the progression. A prompt can produce different chords.",
+      "review": "Compare the starting score with C, Am, F, G. Check the chord symbols and the attacks with x and x-x-. Compare two seeds for the same slow jazz trio prompt through the word list. Inspect how the composer passes the prompt and seed to the generator.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "if (open(asScore($('text').value), {push: true, play: true, recipe: mix, editing: true})) {"
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "range": {
+            "start": "export function splitBars(text) {",
+            "end": "else bars.push(bar);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "range": {
+            "start": "export function readChords(text) {",
+            "end": "return (slots.length ? slots : ['-']).map((symbol, i, all) => ({symbol, at: i / all.length, span: 1 / all.length}));"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "const chordBars = word('chords') ? readChords(word('chords')) : null;",
+            "end": "spans.push({start, end, chord});"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "const at = (bar + step.at) * bq, span = spanAt(at);"
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "line": "steps.forEach((step, s) => placed.push({...step, at: (g + s / count) / groups.length, span: 1 / count / groups.length}));"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "if (wanted.intent && (!initial || wanted.fromAddress)) {",
+            "end": "return {score, recipe: ''};"
+          }
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "try { intent = fallback ? interpret(words) : await readPrompt(words, stop); }"
+        }
+      ],
+      "mentions": [
+        "v19.Four-chords",
+        "C · G · Am · F",
+        "Start with C, G, Am, and F.",
+        "four piano chords, one per bar",
+        "The first chord stays put",
+        "slow jazz trio",
+        "Write your four chord names",
+        "Here x means play the current chord"
+      ],
+      "terms": [
+        "chord progression",
+        "slow jazz trio",
+        "chord generator"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.synth-lesson": {
+      "statement": "The synth lesson plays A4 on a sine wave and a sawtooth four beats apart. Changing bright to square or sine changes the second instrument and keeps both pitches.",
+      "review": "Check the instrument and pitch for each part. Compare the original score with bright:square and bright:sine. Confirm that each version starts A4 on beats zero and four. Change the second A4 to B4 as a control.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "if (open(asScore($('text').value), {push: true, play: true, recipe: mix, editing: true})) {"
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "function readPart(track, id, value, warn) {",
+            "end": "else track.parts.push(part);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "export function seatParts(track, warn = () => {}) {",
+            "end": "return {index, id: part.id, inst: entry.id, entry, params: paramMap(part.params)};"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "if (note.name) return 12 * (note.register + 1) + pitchClass(note.name) + note.alter + 12 * note.octave;"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "const bq = track.meter[0] * 4 / track.meter[1];"
+        }
+      ],
+      "mentions": [
+        "v19.One-pitch-two-tones",
+        "A4 · sine, then sawtooth",
+        "Both parts play the A above middle C",
+        "On the next downbeat, the part named bright",
+        "Only the second instrument changes",
+        "Both parts use the same instrument and pitch",
+        "Switch the second sound to a square wave"
+      ],
+      "terms": [
+        "synthesizer",
+        "bright:square",
+        "sawtooth",
+        "A4"
+      ],
+      "maxAgeDays": 180
+    },
+    "music.tempo-beat": {
+      "statement": "The tap tempo exercise puts one hi-hat hit on each beat for four bars. At 120 BPM the hits start half a second apart.",
+      "review": "Count the hi-hat events on the default score, then apply four taps spaced 500 ms apart. Confirm 16 hits at half-second intervals. Compare drums.h:x... with drums.h:xxxx to distinguish one hit per bar from one per beat.",
+      "sources": [
+        {
+          "path": "apps/web/package.json",
+          "pointer": "/dependencies/vapor-music"
+        },
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "line": "if (track.tempo !== tempo) open(withTempo(text, tempo), {play: playback.playing, recipe: mix});"
+        },
+        {
+          "path": "apps/web/music/open/tempo.mjs",
+          "line": "fields.splice(i < 0 ? 1 : i, i < 0 ? 0 : 1, 'tempo=' + tempo);"
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "line": "else if (c === 'x') steps.push({level: .74});"
+        },
+        {
+          "repository": "music",
+          "path": "track/clips.mjs",
+          "line": "steps.forEach((step, s) => placed.push({...step, at: (g + s / count) / groups.length, span: 1 / count / groups.length}));"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "else if (part.entry.kind === 'kit' && laneId(field.sub)) seat.lanes.set(laneId(field.sub), field.value);"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "for (const [id, text] of laneClips) {",
+            "end": "if (step.flam) push({t: t - .028, d: .028, beat: section.startBeat + at, lane: id, pitch: lanes[id].gm,"
+          }
+        }
+      ],
+      "mentions": [
+        "v19.Tap-tempo",
+        "The hi-hat marks each beat",
+        "play the drum pattern to check your timing"
+      ],
+      "terms": [
+        "hi-hat",
+        "drums.h:xxxx",
+        "tap tempo score"
+      ],
+      "maxAgeDays": 180
+    },
+    "tools.vlint.scroll": {
+      "statement": "The check for covered controls samples up to 80 positions, starting at the top. If it stops short, vlint adds a note. A state with steps or a look with --then requires scroll: true to enable this pass.",
+      "review": "Compare the viewport height and the last scroll position with the release. Check the bottom at the exact boundary and a pixel later. Verify the note on a passing state, a state with findings, and a look. Compare a scripted state before and after enabling the pass.",
+      "sources": [
+        {
+          "repository": "vlint",
+          "path": "src/inspect.ts",
+          "range": {
+            "start": "const limit = () => Math.max(0, scroller.scrollHeight - (inner ? inner.clientHeight : vh));",
+            "end": "const scrollTo = (top: number) => scroller.scrollTo({ top, left: 0, behavior: \"instant\" as ScrollBehavior });"
+          }
+        },
+        {
+          "repository": "vlint",
+          "path": "src/inspect.ts",
+          "range": {
+            "start": "if (options.scroll && limit() > 0) {",
+            "end": "const reach = (maxPositions - 1) * half;"
+          }
+        },
+        {
+          "repository": "vlint",
+          "path": "src/inspect.ts",
+          "range": {
+            "start": "const end = limit();",
+            "end": "testControls(0, vh, true);"
+          }
+        },
+        {
+          "repository": "vlint",
+          "path": "src/observe.ts",
+          "line": "scroll: state.scroll ?? (state.steps === undefined && options.then === undefined),"
+        },
+        {
+          "repository": "vlint",
+          "path": "src/observe.ts",
+          "line": "notes.push(...inspection.notes);"
+        },
+        {
+          "repository": "vlint",
+          "path": "src/report.ts",
+          "range": {
+            "start": "const notes = [...new Set(looks.flatMap((look) => look.notes))].map((note) => `  note: ${note}`);",
+            "end": "passing.push(`✓ ${state.name}${accepted.length === 0 ? \"\" : `  (${accepted.length} accepted)`}`, ...notes);"
+          }
+        },
+        {
+          "repository": "vlint",
+          "path": "src/report.ts",
+          "range": {
+            "start": "failing.push(...notes);",
+            "end": "out.push(...passing);"
+          }
+        },
+        {
+          "repository": "vlint",
+          "path": "src/report.ts",
+          "contains": "for (const note of observation.notes) out.push"
+        }
+      ],
+      "mentions": [
+        "The check for covered controls starts",
+        "A report note tells you if this pass",
+        "set `scroll: true` on the state",
+        "set scroll: true on the state"
+      ],
+      "maxAgeDays": 90
+    },
+    "tools.cumulus.coverage": {
+      "statement": "After a paragraph split, Cumulus 0.14 finds the four words that lost their claim in install.md. Removing the blank line restores coverage.",
+      "review": "Extract the five-file example and copy it to preview. Compare with no change, then insert a separate marked sentence. Verify the old and new lines, word count, claim, and exit status. Remove the blank line and run all four cases. Check the command and copied example on both page widths and in Markdown. Compare the built site with the last published index and inspect unregistered paths.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "src/coverage.rs",
+          "range": {
+            "start": "const WORDS: usize = 6;",
+            "end": "(from, to, n, old_owned > 1 || new_free > 1)"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) fn lost_passages(",
+            "end": "(gap.len() < window).then_some(gap)"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "range": {
+            "start": "if let Coverage {",
+            "end": "report.window_words"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const splitCommand = \"cumulus coverage --against ../documentation-drift\";",
+            "end": "writeFileSync(guide, splitGuide.replace(\"platform.\\n\\n\", \"platform.\\n\") + \"\\n\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifySplitExample(extracted, files, run);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "splitCommand, splitResult, splitGuide,"
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "range": {
+            "start": "await page.getByRole(\"button\", { name: \"Split a paragraph\" }).click();",
+            "end": "if (output) await split.screenshot({ path: join(output, \"split-\" + width + \".png\") });"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (published && command === \"coverage\") {",
+            "end": "else args[i] = \"--against=\" + resolve(root, dir);"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "const inspectOnly = references || args[0] === \"probe\" || args[0] === \"coverage\";"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "if (options.references || localProbe || options.args[0] === \"coverage\") {"
+        },
+        {
+          "path": "scripts/content-coverage.mjs"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "- name: Find passages that lost their claim",
+            "end": "- name: Check source and rendered claims"
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": "run: node scripts/content-coverage.mjs \"$BASE\""
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": "pull_request:"
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "range": {
+            "start": "## Check for lost coverage",
+            "end": "## Try a proposed edit"
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "pull_request:",
+            "end": "workflow_dispatch:"
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "static-core:",
+            "end": "uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08"
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "range": {
+            "start": "run: npm run content:verify",
+            "end": "- name: Exercise the deployable Worker and Durable Object in workerd"
+          }
+        }
+      ],
+      "mentions": [
+        "Catch a paragraph split",
+        "Copy the extracted documentation-drift folder",
+        "cumulus coverage --against",
+        "4 words without a claim",
+        "Choose your platform.",
+        "See the split in preview/install.md",
+        "Split a paragraph",
+        "Compare the two folders",
+        "The download step loses its claim."
+      ],
+      "terms": [
+        "cumulus coverage",
+        "paragraph split",
+        "4 words without a claim",
+        "--fail-on-loss"
+      ],
+      "maxAgeDays": 180
+    },
+    "ios.file-access": {
+      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. Vapor 0.7.32 grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
+      "maxAgeDays": 60,
+      "review": "Compare import, the per-session grant, and byte reads against crates/vapord/src/files.rs lines 505 to 531 in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055) and v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const CLI_VERSION = \"0.7.32\";"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/model_dispatch.rs",
+          "range": {
+            "start": "let mut attached_file = None;",
+            "end": "crate::spawn_background(async move { state.dispatch_routed(req, attached_file).await })"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/files/capture.rs",
+          "range": {
+            "start": "&Caller::Person,",
+            "end": "vapor_os::rusqlite::params![id.as_str(), session_record],"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/state.rs",
+          "range": {
+            "start": "if let Some(file_id) = attached_file {",
+            "end": ".unwrap_or(\"could not grant attached file to session\")"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/files.rs",
+          "range": {
+            "start": "Writer::Session { session } => {",
+            "end": "return error(StatusCode::FORBIDDEN, \"unknown local session\").into_response();"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/files.rs",
+          "range": {
+            "start": "fn session_may_see(",
+            "end": "fn has_uncleared_hold(db: &vapor_os::rusqlite::Connection, id: &FileId) -> io::Result<bool> {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/files.rs",
+          "range": {
+            "start": "async fn read(",
+            "end": "let (file, _) = s.library.read(&row)?;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/files.rs",
+          "range": {
+            "start": "manifest::TrashBy::Person {",
+            "end": "if row.made_by != c.actor() {"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/tests/model_dispatch.rs",
+          "range": {
+            "start": "let (code, body) = call_files(format!(\"/v2/files/{file_id}\"), granted_token.clone()).await;",
+            "end": "shutdown.send(true).unwrap();"
+          }
+        }
+      ],
+      "mentions": [
+        "grants access to the receiving session",
+        "Other sessions need separate permission",
+        "The copy can remain if",
+        "On hosts running Vapor 0.7.29 or 0.7.31"
+      ]
+    },
+    "site.app-recovery": {
+      "statement": "The recovery page exports the original local browser profile without signing keys or items from other sign-ins. An app link includes the signed design and publisher key in a fragment that can stay in browser history. The page runs without analytics and sends no items or backup.",
+      "review": "Run the fragment property tests and npm run test:spaces. Compare the signed file, public key, and private backup. Go back in history. Check a broken link and a missing store. Seed another sign-in and the separate signing database. Inspect the live script list, headers, and requests for the fragment, analytics, and backup data.",
+      "sources": [
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === \"/api/spaces\") return jsonResponse({ ok: false, error: \"disabled\" }, 404);",
+            "end": "return new Response(page.body, { headers });"
+          }
+        },
+        {
+          "path": "apps/web/src/spaces/recovery.ts"
+        },
+        {
+          "path": "apps/web/spaces/index.html"
+        },
+        {
+          "path": "apps/web/vite.config.ts",
+          "line": "spaces: fileURLToPath(new URL(\"./spaces/index.html\", import.meta.url)),"
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/spaces\","
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/spaces/*\","
+        },
+        {
+          "path": "apps/web/src/lib/portable-app.ts",
+          "range": {
+            "start": "export async function sha256Text(value: string): Promise<string> {",
+            "end": "export async function verifyAppProposal(raw: string): Promise<AppProposal> {"
+          }
+        },
+        {
+          "path": "packages/contracts/src/portable-app.ts",
+          "range": {
+            "start": "const definitionKeys = [\"format\", \"id\", \"version\", \"name\", \"itemLabel\", \"query\", \"layout\", \"fields\"];",
+            "end": "layout: member(value.layout, APP_LAYOUTS, \"Unknown app layout.\"), fields: fields(value.fields),"
+          }
+        },
+        {
+          "path": "packages/contracts/src/portable-app.ts",
+          "range": {
+            "start": "function releaseContent(publisher: unknown, definition: unknown, reusable: unknown) {",
+            "end": "definition: validateAppDefinition(definition), reusable,"
+          }
+        },
+        {
+          "path": "packages/contracts/src/portable-app.ts",
+          "range": {
+            "start": "export function decodeAppRelease(raw: string): AppRelease {",
+            "end": "requireValue(JSON.stringify(release) === raw, \"Expected a canonical app release.\");"
+          }
+        }
+      ],
+      "mentions": [
+        "Anyone using this browser profile",
+        "Keep the backup private",
+        "Use the browser profile where you saved your items",
+        "Signing keys stay in the browser",
+        "An app link contains the signed file",
+        "The recovery page runs without analytics",
+        "It does not upload your backup"
+      ],
+      "maxAgeDays": 90,
+      "terms": [
+        "signed file after",
+        "read the design",
+        "recovery page",
+        "signing keys"
+      ]
     }
   }
 }

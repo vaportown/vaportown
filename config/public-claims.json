@@ -425,7 +425,9 @@
     "blog/multi-forge-pr-shepherd-and-btw-messaging/index.html"
   ],
   "cli.routing": [
-    "docs/missions.md"
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
   ],
   "cli.update-restart": [
     "docs/updates.md"
@@ -795,9 +797,7 @@
   ],
   "clients.cowork": [
     "compare/claude-agent-teams-and-cowork-vs-vapor.md",
-    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html",
-    "compare/openclaw-vs-claude-code.md",
-    "compare/openclaw-vs-claude-code/index.html"
+    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html"
   ],
   "templates.cargo": [
     "templates/rust-cargo-and-workspace.md",
@@ -1044,15 +1044,16 @@
   "relay.pairing": [
     "app.md",
     "app/index.html",
-    "pricing.md",
-    "pricing/index.html",
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",
     "docs/faq.md",
     "docs/remote-and-mobile-coding-agents.md",
+    "docs/remote-and-mobile-coding-agents/index.html",
+    "llms-full.txt",
+    "pricing.md",
+    "pricing/index.html",
     "privacy.md",
-    "privacy/index.html",
-    "llms-full.txt"
+    "privacy/index.html"
   ],
   "pricing.personal-tiers": [
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra.md",
@@ -1301,6 +1302,12 @@
     "harness/index.html",
     "download.md",
     "download/index.html"
+  ],
+  "music.transfer": [
+    "music/transfer/index.html"
+  ],
+  "music.transfer.guides": [
+    "music/transfer/index.html"
   ],
   "music.sharing": [
     "studio.md",
@@ -1700,5 +1707,114 @@
     "workflows/check-a-guide/index.html",
     "workflows.md",
     "workflows/index.html"
+  ],
+  "tools.local-inputs": [
+    "directory.md",
+    "directory/index.html",
+    "tools.md",
+    "tools/index.html",
+    "tools/agents-md-token-auditor.md",
+    "tools/agents-md-token-auditor/index.html",
+    "tools/llms-txt-and-ai-crawler-validator.md",
+    "tools/llms-txt-and-ai-crawler-validator/index.html",
+    "tools/subscription-pool-planner.md",
+    "tools/subscription-pool-planner/index.html",
+    "llms.txt",
+    "llms-full.txt"
+  ],
+  "mission.families": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
+  ],
+  "mission.effort": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
+  ],
+  "clients.scheduled-reports": [
+    "compare/openclaw-vs-hermes-agent-vs-vapor.md",
+    "compare/openclaw-vs-hermes-agent-vs-vapor/index.html"
+  ],
+  "clients.playwright-profiles": [
+    "compare/vapor-browser-vs-playwright-mcp.md",
+    "compare/vapor-browser-vs-playwright-mcp/index.html"
+  ],
+  "clients.agent-teams": [
+    "compare/claude-agent-teams-and-cowork-vs-vapor.md",
+    "compare/claude-agent-teams-and-cowork-vs-vapor/index.html"
+  ],
+  "clients.atuin-threads": [
+    "compare.md",
+    "compare/index.html"
+  ],
+  "clients.compact": [
+    "docs/context-engineering-compaction-and-subagents.md",
+    "docs/context-engineering-compaction-and-subagents/index.html"
+  ],
+  "clients.claude-instructions": [
+    "docs/portable-agents-md-and-claude-md.md",
+    "docs/portable-agents-md-and-claude-md/index.html",
+    "templates/karpathy-minimal-claude-md-and-agents-md.md",
+    "templates/karpathy-minimal-claude-md-and-agents-md/index.html",
+    "tools/agents-md-token-auditor.md",
+    "tools/agents-md-token-auditor/index.html"
+  ],
+  "clients.openclaw-gateway": [
+    "compare/openclaw-vs-claude-code.md",
+    "compare/openclaw-vs-claude-code/index.html"
+  ],
+  "music.midi-editor": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/midi-editor.md",
+    "music/midi-editor/index.html"
+  ],
+  "music.chord-lesson": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/chord-generator.md",
+    "music/chord-generator/index.html"
+  ],
+  "music.synth-lesson": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/synth.md",
+    "music/synth/index.html"
+  ],
+  "music.tempo-beat": [
+    "directory.md",
+    "directory/index.html",
+    "llms-full.txt",
+    "llms.txt",
+    "music/tap-tempo.md",
+    "music/tap-tempo/index.html"
+  ],
+  "tools.vlint.scroll": [
+    "vlint/docs/how-it-works.md",
+    "vlint/docs/how-it-works/index.html"
+  ],
+  "tools.cumulus.coverage": [
+    "cumulus.md",
+    "cumulus/index.html"
+  ],
+  "ios.file-access": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "privacy.md",
+    "privacy/index.html",
+    "llms-full.txt"
+  ],
+  "site.app-recovery": [
+    "privacy/index.html",
+    "privacy.md",
+    "llms-full.txt",
+    "spaces/index.html"
   ]
 }

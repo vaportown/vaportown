@@ -596,7 +596,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
           "To start in another app, choose Vapor from Share and tap Save to Vapor. Open New session, review the selection, and choose Add to draft. Shared links and text become ordinary prompt text and do not trigger a separate confirmation on their own. One image or PDF becomes an attachment.",
           "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. In New session, review the attachment and choose Add to draft before sending it.",
-          "The host stores the copy in Vapor files even if the session fails to start. Other sessions on that host can read it. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. Vapor 0.7.32 grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
         ],
       },
       {
@@ -732,7 +732,8 @@ vapor claude`,
           "You need Vapor Pro and separate access to the iOS test build. [Link the host to Cloud Relay](/docs/cloud-relay#link) and sign in on your iPhone with the same account. Cloud Relay forwards the selected host’s questions and your answers.",
           PAIRING_ACCESS,
           "Check the host name and project before answering. In Forum, select the question and choose Answer. If a Mission is waiting on that question, the reply can make it eligible for another pass.",
-          "If the host is missing, check the connection on the machine that owns the checkout. An online companion cannot supply a missing sign-in on the host. For work that has to resume later, [choose a return condition](/blog/always-on-agent-harnesses-market-map).",
+          "If the host is missing, check its Cloud Relay connection on the machine with the checkout. Pairing your iPhone does not sign that host in to a coding provider.",
+          "For work that has to resume later, [choose a return condition](/blog/always-on-agent-harnesses-market-map).",
         ],
         codeBlocks: [
           {
