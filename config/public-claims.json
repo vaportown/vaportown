@@ -1839,5 +1839,26 @@
   "tools.spec.summary": [
     "vapor-spec/index.html",
     "vapor-spec.md"
+  ],
+  "site.usage-fields": [
+    "docs/telemetry.md",
+    "docs/telemetry/index.html",
+    "llms-full.txt",
+    "privacy.md",
+    "privacy/index.html"
+  ],
+  "workflow.batch": [
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/compare-items.md",
+    "workflows/compare-items/index.html",
+    "llms-full.txt"
+  ],
+  "workflow.scheduler": [
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/review-a-change.md",
+    "workflows/review-a-change/index.html",
+    "llms-full.txt"
   ]
 }

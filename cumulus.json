@@ -29,7 +29,9 @@
     "packages/domain/src/buildlog-foundations.ts",
     "apps/web/src/routes/VocabPages.tsx",
     "apps/web/src/routes/DeveloperPages.tsx",
-    "apps/web/spaces/index.html"
+    "apps/web/spaces/index.html",
+    "apps/web/src/data/workflow-diagrams/compare-items.json",
+    "apps/web/src/data/workflow-diagrams/dependency-gate.json"
   ],
   "claims": {
     "work.missions": {
@@ -895,7 +897,7 @@
     },
     "cli.platforms": {
       "statement": "The CLI installer offers Linux x86_64 and ARM64 builds and Apple silicon macOS builds. The install script selects the latest release unless VAPOR_VERSION is set.",
-      "review": "Compare the installer target cases with the release for the listed CPU architectures. Treat app requirements and tutorials pinned to older releases separately.",
+      "review": "Check the targets in release-build.yml, the call and archive glob in release.yml, the installer choices, and the signed archives. Run scripts/test-install-target.py and scripts/test-install-release-choice.py at the release. Compare a Linux host without SQLite, an older glibc, and an explicit target. Treat app requirements and tutorials pinned to older releases separately.",
       "sources": [
         {
           "repository": "vapor",
@@ -944,6 +946,93 @@
         {
           "path": "scripts/content-pins.mjs",
           "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"2e781f6a5cba6084c4233fd5540086729d42c79e\" },"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release-build.yml",
+          "line": "- target: x86_64-unknown-linux-gnu"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release-build.yml",
+          "line": "- target: x86_64-unknown-linux-musl"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release-build.yml",
+          "line": "- target: aarch64-unknown-linux-musl"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release-build.yml",
+          "line": "- target: aarch64-apple-darwin"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release-build.yml",
+          "line": "targets: ${{ matrix.target }}"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release-build.yml",
+          "line": "ARCHIVE=\"vapor-${TAG}-${TARGET}.tar.gz\""
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release-build.yml",
+          "line": "path: dist/*.tar.gz"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release.yml",
+          "line": "uses: ./.github/workflows/release-build.yml"
+        },
+        {
+          "repository": "vapor",
+          "path": ".github/workflows/release.yml",
+          "range": {
+            "start": "files: |",
+            "end": "dist/SHA256SUMS"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "line": "GLIBC_FLOOR=2.39"
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "line": "SQLITE_LIBRARY=libsqlite3.so.0"
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "range": {
+            "start": "linux_x86_64_target() {",
+            "end": "printf '%s\\t%s\\t%s\\n' \"x86_64-unknown-linux-gnu\" sure \"glibc $glibc meets the $GLIBC_FLOOR the glibc build needs\""
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "range": {
+            "start": "Linux/x86_64)",
+            "end": "linux_x86_64_target \"$getconf_output\" \"$ldd_output\" \"$sqlite\""
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "range": {
+            "start": "choice=\"$(detect_target)\"",
+            "end": "base_url=\"https://github.com/${REPO}/releases/download/${version}\""
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "line": "fetch \"${base_url}/${archive}\" \"${tmpdir}/${archive}\""
         }
       ],
       "terms": [
@@ -997,7 +1086,9 @@
         "const PINNED_CLI_INSTALL = ",
         "Connect from Windows",
         "check the Windows port",
-        "latest stable Vapor release"
+        "latest stable Vapor release",
+        "Download Vapor · macOS app, Linux CLI",
+        "For Linux on x86-64 or ARM64 and Apple silicon Macs"
       ],
       "maxAgeDays": 180
     },
@@ -7293,8 +7384,8 @@
       ]
     },
     "cli.crash": {
-      "statement": "A CLI or daemon panic can send a scrubbed relative path or file name to vapor.town. The proxy omits the filename field when forwarding a stack frame and strips directories from module names.",
-      "review": "Inspect the panic producer and scrubber in the pinned CLI. Run the telemetry proxy property tests with a relative path, a base name, and arbitrary text. Compare both privacy pages and both guides with the forwarded frame.",
+      "statement": "A CLI or daemon panic can send a scrubbed relative path or file name to vapor.town. The proxy omits the filename field when forwarding a stack frame and strips directories from module names. The client limits each filtered panic message to 1,024 bytes. The proxy can preserve a grouped page address or a script location.",
+      "review": "Inspect the panic producer and scrubber in the pinned CLI. Run the telemetry proxy property tests with a relative path, a base name, and arbitrary text. Compare both privacy pages and both guides with the forwarded frame. Compare a multibyte message at the client and proxy. Test an address with query parameters and a script location.",
       "maxAgeDays": 180,
       "sources": [
         {
@@ -7330,6 +7421,39 @@
             "start": "it(\"drops CLI source file names while preserving the symbol and line\", () => {",
             "end": "it(\"rejects names with dots, colons, or capitals\", () => {"
           }
+        },
+        {
+          "path": "crates/vapor-telemetry/src/scrub.rs",
+          "range": {
+            "start": "pub const MAX_MESSAGE_BYTES: usize = 1024;",
+            "end": "truncate(text, MAX_MESSAGE_BYTES)"
+          },
+          "repository": "vapor"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "export function scrubText(input: string, max = MAX_TEXT_BYTES): string {",
+            "end": "function sanitizeSiteUrl(value: string): string | undefined {"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "line": "const message = scrubbedString(raw.value, MAX_TEXT_BYTES);"
+        },
+        {
+          "path": "apps/web/src/data/privacy.ts",
+          "range": {
+            "start": "CRASH_FILTERS,",
+            "end": "PROXY_FILTERS,"
+          }
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "range": {
+            "start": "CRASH_FILTERS,",
+            "end": "PROXY_FILTERS,"
+          }
         }
       ],
       "terms": [
@@ -7341,7 +7465,10 @@
         "relative source path",
         "panic fingerprint",
         "panic (message withheld)",
-        "never a file name or path"
+        "never a file name or path",
+        "Crash reports use an",
+        "filtered panic message",
+        "Before forwarding a report"
       ]
     },
     "trail.tiers": {
@@ -8890,7 +9017,7 @@
     "pricing.deepseek": {
       "statement": "DeepSeek Flash and V4 Pro list separate cache hits and misses. Off-peak rates halve all three peak prices, including output.",
       "maxAgeDays": 30,
-      "review": "Check both models and the UTC windows, including weekends and Chinese public holidays. Compare all four rows, subtract the peak hit rate from the Flash miss rate, and verify the simulator default.",
+      "review": "Open the two linked DeepSeek pages. Compare the URLs with the final destinations after redirects. Match cache hits and misses to usage fields, check both models and the UTC windows, including weekends and Chinese public holidays, then compare all four rows. Subtract the peak hit rate from the Flash miss rate and check the simulator default.",
       "sources": [
         {
           "path": "apps/web/src/data/models.ts",
@@ -8911,6 +9038,21 @@
           "path": "apps/web/src/data/models.ts",
           "line": "defaultSimulator: simulator(flash, 20),",
           "url": "https://api-docs.deepseek.com/quick_start/pricing/"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "sources: [[\"DeepSeek API rates and UTC windows\", \"https://api-docs.deepseek.com/quick_start/pricing\"], [\"Context caching\", \"https://api-docs.deepseek.com/guides/kv_cache\"]],",
+          "url": "https://api-docs.deepseek.com/quick_start/pricing"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "contains": "[\"Context caching\", \"https://api-docs.deepseek.com/guides/kv_cache\"]",
+          "url": "https://api-docs.deepseek.com/guides/kv_cache"
+        },
+        {
+          "path": "apps/web/src/data/models.ts",
+          "line": "{ question: \"How much does a cache hit save?\", answer: \"For one million Flash input tokens at peak rates, the difference between all misses and all hits is $0.294. Output costs the same in either case.\" },",
+          "url": "https://api-docs.deepseek.com/guides/kv_cache/"
         }
       ],
       "mentions": [
@@ -8921,7 +9063,9 @@
         "| DeepSeek V4 Pro |",
         "For one million Flash input tokens",
         "The simulator uses peak Flash",
-        "Chinese public holidays"
+        "Chinese public holidays",
+        "DeepSeek API rates and UTC windows",
+        "Context caching"
       ]
     },
     "pricing.reference": {
@@ -16346,7 +16490,7 @@
       "maxAgeDays": 60
     },
     "site.event-forwarding": {
-      "statement": "The telemetry proxy accepts usage and crash events from the CLI, daemon, and apps. It filters events and properties, strips the caller’s IP address, and forwards the batch to PostHog with location lookup disabled.",
+      "statement": "The telemetry proxy filters usage and crash events from the CLI, daemon, and apps. It uses the connection address to limit requests. It forwards the filtered events to PostHog with location lookup disabled and omits the caller’s address.",
       "review": "Send a synthetic batch with a valid event, an unknown event, an extra property, an IP address, and a cookie. Inspect the forwarded headers and body. Verify the accepted app names and the location lookup setting. Compare the two telemetry proxy statements with the Worker and property tests, then run those tests.",
       "sources": [
         {
@@ -16370,7 +16514,8 @@
         },
         {
           "path": "apps/web/src/server/telemetry-proxy.ts",
-          "line": "properties.$geoip_disable = true;"
+          "line": "properties.$geoip_disable = true;",
+          "url": "https://posthog.com/docs/libraries/node"
         },
         {
           "path": "apps/web/src/server/telemetry-proxy.ts",
@@ -16412,7 +16557,7 @@
       "mentions": [
         "The site filters events and properties",
         "Events go to vapor.town, which keeps only",
-        "the proxy drops the address and turns off",
+        "asks PostHog to skip location lookup",
         "PostHog stores usage events and crash reports"
       ],
       "terms": [
@@ -20996,6 +21141,303 @@
         "advisory items"
       ],
       "maxAgeDays": 180
+    },
+    "workflow.batch": {
+      "statement": "In the pinned batch replay, the engine requests a session for each of x, y, and z. The second round uses x and y. It ignores a late result from the first round and reports x=4, y=3 in input order even though y finishes first.",
+      "review": "Run the t08 engine test at the linked CLI release. Compare the session requests, values in the second round, and notification with both pages and the diagram. Try a duplicate, an out-of-round result, an unsorted list, and a key named constructor. The example uses synthetic entries. Check the caveat again when updating the pinned commit.",
+      "sources": [
+        {
+          "path": "crates/vapor-program/tests/programs/tasks/t08_fan_out_in.js",
+          "repository": "vapor",
+          "range": {
+            "start": "if (entry.kind === \"fanout.start\") {",
+            "end": "return { state: { ...state, results }, effects };"
+          }
+        },
+        {
+          "path": "crates/vapor-program/tests/engine/tasks.rs",
+          "repository": "vapor",
+          "range": {
+            "start": "fn t08_fan_out_and_in_ignores_stale_and_duplicate_results() {",
+            "end": "assert_eq!(state[\"ignored\"], json!(3));"
+          }
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+          "pointer": "/ariaLabel",
+          "equals": "Start one session per item, collect the results for this round, and report them in input order.",
+          "url": "https://github.com/vaportown/vapor-diagrams/blob/fc2dfebcc6308a9178d0d678798b729f803c483b/examples/systems/compare-items.json"
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+          "pointer": "/columns/1/cards/0/subtitle",
+          "equals": "One session per item."
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+          "pointer": "/columns/2/cards/0/subtitle",
+          "equals": "Wait for every item."
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+          "pointer": "/columns/2/cards/0/rows/0/label",
+          "equals": "Order by input"
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/compare-items.json",
+          "pointer": "/footer/items/0/detail",
+          "equals": "Ignore duplicates and results from previous rounds."
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "line": "const program = `${CLI_SOURCE}/crates/vapor-program/tests/engine/tasks.rs`;"
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "line": "const review = item.slug === \"review-a-change\";"
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "line": "const fixture = review"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-program/tests/engine/tasks.rs",
+          "line": "fn t08_fan_out_and_in_ignores_stale_and_duplicate_results() {",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-program/tests/engine/tasks.rs#L232"
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "contains": "[Read the batch replay](${program}#L232)"
+        }
+      ],
+      "mentions": [
+        "Collect each result once",
+        "One session per item.",
+        "Wait for every item.",
+        "collect the results for this round",
+        "The batch replay",
+        "Request one session per item.",
+        "The report reads",
+        "Read the batch replay"
+      ],
+      "terms": [
+        "input order",
+        "batch replay"
+      ],
+      "maxAgeDays": 180
+    },
+    "site.usage-fields": {
+      "statement": "The usage event schema has no fields for prompts, transcripts, local paths, repository or branch names, command arguments, or credentials. The CLI can report a command name, its exit class, and a duration range. A campaign label can contain a name. Vapor Browser uses the installation ID for usage events. The proxy accepts optional SDK names and versions for CLI and app events.",
+      "maxAgeDays": 30,
+      "review": "Compare the public list with the fields allowed for each client and event. Run the telemetry property tests with a synthetic command, a tag containing a name, and an extra repository field. Inspect the forwarded batch. Add an extra field to one schema and confirm that the independent list fails. Check how the pinned Browser identifies an event. Review crash and error fields separately. Check the optional SDK fields against both guides and test their scope in the outgoing batch.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/privacy.ts",
+          "range": {
+            "start": "id: \"never\",",
+            "end": "id: \"account\","
+          }
+        },
+        {
+          "path": "apps/web/src/data/privacy.ts",
+          "line": "export const PRIVACY_DESCRIPTION = ROUTE_PAGE_META[\"/privacy\"]!.description;"
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "range": {
+            "start": "command_run: {",
+            "end": "duration_bucket: enumOf(\"<1s\", \"1-10s\", \"10-60s\", \">60s\"),"
+          }
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "range": {
+            "start": "utm_source: { kind: \"utm\" },",
+            "end": "utm_campaign: { kind: \"utm\" },"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "line": "const NAME_RE = /^[a-z0-9_-]{1,32}$/;"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "line": "return typeof value === \"string\" && NAME_RE.test(value) ? value : undefined;"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "line": "return typeof value === \"string\" && UTM_VALUE_RE.test(value) ? value : undefined;"
+        },
+        {
+          "path": "apps/web/src/data/site-attribution.ts",
+          "line": "export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserCore/TelemetryRecorder.swift",
+          "range": {
+            "start": "for (eventName, eventProperties) in pending {",
+            "end": "emit(event, state: state)"
+          }
+        },
+        {
+          "path": "tests/pbt/telemetry-proxy-pbt.test.ts",
+          "range": {
+            "start": "it(\"keeps usage fields within the reviewed client and event scopes\", async () => {",
+            "end": "assert.equal(expected.size, 0);"
+          }
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "line": "if (!spec || !allowed) return null;"
+        },
+        {
+          "path": "apps/web/src/server/telemetry-proxy.ts",
+          "range": {
+            "start": "for (const name of allowed) {",
+            "end": "if (value !== undefined) properties[name] = value;"
+          }
+        },
+        {
+          "path": "apps/web/src/data/telemetry-events.ts",
+          "range": {
+            "start": "$lib: NAME,",
+            "end": "$lib_version: VERSION,"
+          }
+        },
+        {
+          "path": "apps/web/src/data/privacy.ts",
+          "range": {
+            "start": "export function commonPropsLine(clientId: \"native\" | \"web\"): string {",
+            "end": "export const SERVER_EVENT_TABLE: DocTable = {"
+          }
+        },
+        {
+          "path": "apps/web/src/data/privacy.ts",
+          "line": "commonPropsLine(\"native\"),"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "line": "commonPropsLine(\"native\"),"
+        }
+      ],
+      "mentions": [
+        "See what Vapor sends with usage events",
+        "What usage events leave out",
+        "The CLI can report a command name",
+        "Tags can contain names",
+        "Crash reports have separate fields",
+        "Usage events have no fields",
+        "Prompts, model responses, terminal contents",
+        "File paths, repository names, branch names",
+        "Model API keys, OAuth tokens",
+        "Your name or email address.",
+        "Your connection’s IP address.",
+        "to identify an analytics SDK"
+      ],
+      "terms": [
+        "never contains",
+        "prompts, terminal contents",
+        "command arguments",
+        "installation ID",
+        "campaign tags"
+      ]
+    },
+    "workflow.scheduler": {
+      "statement": "After a build, the scheduler example requests two checks. It requires both checks to succeed before starting the summary. A failed check skips the dependent step.",
+      "review": "Run the t12 engine example at the linked release. Compare the two requests and failed result with the diagram. Try both orders with both outcomes for each check. Verify that a summary request waits for both successes. These examples use synthetic results.",
+      "maxAgeDays": 180,
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-program/tests/programs/tasks/t12_scheduler.js",
+          "range": {
+            "start": "function schedule(s) {",
+            "end": "return effects;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-program/tests/engine/tasks.rs",
+          "range": {
+            "start": "fn t12_dependency_scheduler_with_cap_skips_and_cycles() {",
+            "end": "assert_eq!(state[\"status\"][\"e\"], json!(\"skipped\"));"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-program/tests/engine/tasks.rs",
+          "line": "fn t12_dependency_scheduler_with_cap_skips_and_cycles() {",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.33/crates/vapor-program/tests/engine/tasks.rs#L404"
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "line": "const program = `${CLI_SOURCE}/crates/vapor-program/tests/engine/tasks.rs`;"
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "line": "const review = item.slug === \"review-a-change\";"
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "line": "const fixture = review"
+        },
+        {
+          "path": "apps/web/src/data/systems.ts",
+          "contains": "[Read the scheduler replay](${program}#L404)"
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+          "pointer": "/ariaLabel",
+          "equals": "Build a change, then run tests and review it independently. Summarize after both succeed.",
+          "url": "https://github.com/vaportown/vapor-diagrams/blob/fc2dfebcc6308a9178d0d678798b729f803c483b/examples/systems/dependency-gate.json"
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+          "pointer": "/columns/2/cards/0/subtitle",
+          "equals": "Requires both checks."
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+          "pointer": "/footer/items/0/detail",
+          "equals": "Skip its dependents."
+        },
+        {
+          "path": "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+          "pointer": "/arrows",
+          "equals": [
+            {
+              "from": "build",
+              "to": "tests"
+            },
+            {
+              "from": "build",
+              "to": "review"
+            },
+            {
+              "from": "tests",
+              "to": "summarize"
+            },
+            {
+              "from": "review",
+              "to": "summarize"
+            }
+          ]
+        }
+      ],
+      "mentions": [
+        "Summarize when both checks succeed",
+        "Requires both checks.",
+        "Summarize after both succeed.",
+        "Skip its dependents.",
+        "The scheduler replay",
+        "Read the scheduler replay"
+      ],
+      "terms": [
+        "both checks",
+        "scheduler replay"
+      ]
     }
   }
 }

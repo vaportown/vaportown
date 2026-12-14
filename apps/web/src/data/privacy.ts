@@ -5,6 +5,7 @@
  */
 
 import { PAIRING_ACCESS } from "./plan-features";
+import { ROUTE_PAGE_META } from "./route-meta";
 import type { DocSection, DocTable } from "@vaportown/contracts";
 import { SERVER_TELEMETRY_EVENTS, TELEMETRY_CLIENTS, type TelemetryClient } from "./telemetry-events";
 
@@ -20,13 +21,14 @@ export function telemetryEventTable(clientId: "native" | "web"): DocTable {
   };
 }
 
-/** Properties the proxy accepts but no current client of that kind sends. */
-const NOT_SENT: Readonly<Record<"native" | "web", readonly string[]>> = { native: ["$lib", "$lib_version"], web: [] };
-
 export function commonPropsLine(clientId: "native" | "web"): string {
   const client = TELEMETRY_CLIENTS.find((c) => c.id === clientId) as TelemetryClient;
-  const names = Object.keys(client.common).filter((name) => !NOT_SENT[clientId].includes(name));
-  return `Depending on the event and the data available, additional fields can include ${propList(names)}.`;
+  const optional = clientId === "native" ? ["$lib", "$lib_version"] : [];
+  const fields = Object.keys(client.common);
+  const names = fields.filter((name) => !optional.includes(name));
+  const sdk = fields.filter((name) => optional.includes(name));
+  const extra = sdk.length ? ` The proxy also accepts ${propList(sdk)} to identify an analytics SDK.` : "";
+  return `Depending on the event and the data available, additional fields can include ${propList(names)}.${extra}`;
 }
 
 export const SERVER_EVENT_TABLE: DocTable = {
@@ -39,17 +41,23 @@ export const TELEMETRY_OPT_OUT_COMMANDS = `vapor telemetry disable
 export VAPOR_TELEMETRY_DISABLED=1
 export DO_NOT_TRACK=1`;
 
+export const CRASH_FILTERS =
+  "The CLI and `vapord` replace URLs with `[url]`. Absolute paths and paths that start with `~` become `[path]`. They filter email addresses, bearer tokens, API keys, JWTs, `token=` and `password=` values, and AWS keys. They limit each filtered panic message to 1,024 bytes.";
+
+export const PROXY_FILTERS =
+  "Before forwarding a report, vapor.town filters secrets, email addresses, and paths. The proxy can keep a vapor.town address without the query string or fragment. It groups page addresses as it does for page views. For a website error, it can keep a script name under `/assets/` with its line and column.";
+
 export const CRASH_REPORTS = [
   "If crash reporting is enabled, the CLI and `vapord` can send a panic fingerprint to vapor.town in an `$exception` event. A constant panic message can be included. A message composed at runtime becomes `panic (message withheld)`.",
   "A stack frame can include a module, function, line number, and a scrubbed relative source path or file name. The vapor.town proxy drops the `filename` field before forwarding the event to PostHog. For a module that names a file, the proxy keeps only the base name.",
   "Vapor Browser can send a crash type and fingerprint, the version that crashed (`crash_app_version`), and up to 64 frames. A frame can include a module and an offset. The offset appears as `?` when unavailable. The type can be an Objective-C exception name, a Mach exception, or a signal. The message can include the signal name, Mach exception code, and a constant format string. Vapor Browser omits composed exception messages and termination reasons.",
   "Vapor for Mac and Vapor for iOS collect crash and hang reports through Apple's MetricKit. They can send an exception or signal name, a constant format string, or `AppHang` with a duration range. MetricKit frames can include a module, offset, and binary UUID. A separate marker for an uncaught Objective-C exception can include a module and function name. Vapor omits composed messages, termination reasons, paths, and URLs.",
-  "Before sending, Vapor replaces every URL with `[url]` and every absolute or `~` path with `[path]`, removes emails, bearer tokens, API keys, JWTs, `token=` and `password=` values, and AWS keys, and caps the text at 1 KB. vapor.town scrubs secrets, emails, and home paths again before forwarding. For a website error, the proxy can keep the site origin, the name of a script under `/assets/`, and its line and column. It groups page addresses in error text the same way it groups page views.",
+  CRASH_FILTERS,
+  PROXY_FILTERS,
 ] as const;
 
 export const PRIVACY_TITLE = "Privacy and telemetry";
-export const PRIVACY_DESCRIPTION =
-  "What vapor.town, the Vapor CLI, vapord, the Vapor apps, and Cloud Relay collect, what they never collect, and how to turn usage telemetry off.";
+export const PRIVACY_DESCRIPTION = ROUTE_PAGE_META["/privacy"]!.description;
 
 export const PRIVACY_SECTIONS: readonly DocSection[] = [
   {
@@ -63,16 +71,18 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
   },
   {
     id: "never",
-    heading: "What usage telemetry never contains",
+    heading: "What usage events leave out",
     paragraphs: [
-      "This list covers usage events. A CLI crash report can include a relative path to the source file where Vapor failed. See Crash and error reports below. The next section describes what your vapor.town account and Cloud Relay store.",
+      "The CLI can report a command name, how the command ended, and a duration range. Website events can include campaign tags. Tags can contain names, so keep personal details out of campaign links.",
+      "Crash reports have separate fields. A CLI crash report can include a relative path to the source file where Vapor failed.",
+      "Usage events have no fields for the following data.",
     ],
     bullets: [
       "Prompts, model responses, terminal contents, or transcripts.",
       "File paths, repository names, branch names, local machine names, or command arguments.",
       "Model API keys, OAuth tokens, passwords, or the contents of your harness configuration.",
-      "Email addresses or names. When you are signed in, events carry your opaque account id instead.",
-      "Your IP address, or a location derived from it: the proxy drops the address and turns off PostHog's location lookup.",
+      "Your name or email address. Events linked to your account use an opaque ID. Vapor Browser uses its installation ID even when you’re signed in.",
+      "Your connection’s IP address. The proxy uses it to limit requests, drops it before forwarding events, and asks PostHog to skip location lookup.",
     ],
   },
   {

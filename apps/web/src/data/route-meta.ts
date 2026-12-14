@@ -177,7 +177,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/privacy",
     title: "Privacy and telemetry · Vapor",
     description:
-      "What vapor.town, the Vapor CLI, vapord, the Vapor apps, and Cloud Relay collect, what they never collect, and how to turn usage telemetry off.",
+      "See what Vapor sends with usage events and crash reports, what vapor.town and Cloud Relay store, and how to turn telemetry off.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/privacy.md",
