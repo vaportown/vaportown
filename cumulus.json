@@ -16756,8 +16756,8 @@
       "maxAgeDays": 180
     },
     "site.negotiation": {
-      "statement": "On the getting started guide and the crawler tool, the Worker serves HTML by default. An explicit positive Markdown weight wins a tie. Both variants vary on Accept. The HTML response links to the Markdown file.",
-      "review": "Run the Worker and metadata tests. Repeat both curl examples on the guide. Check GET and HEAD with text/html;q=0, text/markdown;q=0.2, */*;q=1 on both routes. Compare Markdown bytes with the direct file and repeat the HTML request. Check the alternate link on HTML and Vary on both responses. Do not infer cache behavior at another host.",
+      "statement": "The getting started guide, crawler tool, developer tools index, and tool pages route through the Worker. It serves HTML by default. An explicit positive Markdown weight wins a tie. Both formats vary on Accept. The HTML response links to the Markdown file.",
+      "review": "Check run_worker_first in the generated deployment and both Worker route lists. Run the deployment and Worker tests. Remove one developer route and repeat. Exercise GET and HEAD on the guide, crawler tool, and developer pages with HTML, Markdown, an explicit tie, and a zero weight. Compare the Markdown bytes with the direct file. Check status without following a redirect, Vary on both responses, and Link on HTML. Repeat on the deployed commit.",
       "sources": [
         {
           "path": "apps/web/src/worker.ts",
@@ -16828,6 +16828,66 @@
           "range": {
             "start": "return new Response(html, { status: assetRes.status, headers });",
             "end": "if (isRead && isPageRequest(request, pathname)) return servePageNotFound(url, method);"
+          }
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/*.md\","
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/developers\","
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/cumulus\","
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/vapor-spec\","
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/vlint\","
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/docs/*\","
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/tools/*\","
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "\"/developers\",",
+            "end": "\"/vlint\","
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "\"/developers.md\",",
+            "end": "\"/vlint.md\","
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "if (MARKETING_MD_ROUTES.has(clean)) return `${clean}.md`;"
+        },
+        {
+          "path": "tests/integration/deploy-config.test.ts",
+          "range": {
+            "start": "it(\"negotiates the guide, crawler tool, and developer pages before static assets can redirect them\", async () => {",
+            "end": "assert.equal(await response.text(), accept === \"text/html\" ? `${page}/` : `${page}.md`);"
+          }
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "range": {
+            "start": "## Check a live page in both formats",
+            "end": "Expect 200 and `Vary: Accept` on both responses. The first includes an alternate link to `/vapor-spec.md`. The last returns `text/markdown`. The two files should match. Confirm the deployed commit at `/api/health` before attributing a result to a release."
           }
         }
       ],
