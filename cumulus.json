@@ -233,7 +233,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"3c78e8550553b1c18371ff492c6244f3d83d47a6\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"c6749e29b9fc4a807e7b35c53edb9b33d9964bd5\" },"
         }
       ],
       "targets": [
@@ -1107,6 +1107,17 @@
             "start": "export const PINNED_CLI_INSTALL = installScript(",
             "end": "`VAPOR_VERSION=v${CLI_VERSION} sh`,"
           }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyMissionInstall(document, source) {",
+            "end": "assert.deepEqual(installs, [expected], document + \" needs one cli.missions install block in order\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyMissionInstall(doc, readFileSync(join(build, doc), \"utf8\"));"
         }
       ],
       "mentions": [
@@ -1131,6 +1142,7 @@
         "When the host and Rex are ready",
         "uses Rex to open the setup conversation",
         "On a new host, install Vapor",
+        "raw.githubusercontent.com/vaportown/vapor/v",
         "VAPOR_VERSION=v",
         "Install on a fresh host",
         "A retry with the same ID",
@@ -6070,16 +6082,41 @@
         {
           "path": "apps/web/package.json",
           "pointer": "/dependencies/vapor-music",
-          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.9.1/vapor-music-2.9.1.tgz"
+          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.10.1/vapor-music-2.10.1.tgz"
         },
         {
           "path": "apps/web/music/build.mjs",
           "contains": ".replaceAll('__MUSIC_PACKAGE__',"
         },
         {
+          "path": "scripts/content-pins.mjs",
+          "line": "commit: \"ddb92c7505e6c2408e81496e08d36c9dde7eb449\","
+        },
+        {
           "path": "scripts/content-examples.mjs",
           "range": {
             "start": "export function verifyMusicExamples(build, source) {",
+            "end": "const documents = [\"skill/SKILL.md\", ...published, \"docs/vocals.md\", \"docs/samples.md\", \"README.md\"];"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "for (const file of [\"package.json\", ...documents, tool, \"bin/pack.mjs\", \"bin/stems.mjs\", \"check.mjs\",",
+            "end": "const recipe = musicSampleRecipe(version, new Map(documents.map(file => [file, read(pkg, file)])));"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const blocks = samples(guide);",
+            "end": "const cli = (args, input = \"\") => execFileSync(process.execPath, [join(pkg, tool), ...args], {"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "cli([\"check\", sample]);",
             "end": "assert.equal(submit(), url.href);"
           }
         },
@@ -6087,6 +6124,17 @@
           "repository": "music",
           "path": "skill/SKILL.md",
           "contains": "--style lofi --seed 29"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/release.links/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/release.links/assessment",
+          "equals": "supported"
         }
       ],
       "mentions": [
@@ -6096,17 +6144,17 @@
         "submit - --context brief.json",
         "vapor-music new --context brief.json"
       ],
-      "review": "Compare the package and skill with the release. Run the club and lofi examples with a local brief. Check both score links and the submission ID on retry without opening a link.",
+      "review": "Compare the installed package and all seven downloads with the pinned release. Follow the links in the skill and stems guide. Run the club and lofi examples with a local brief. Check the score links and retry each submission without opening it.",
       "maxAgeDays": 180
     },
     "music.buses": {
-      "statement": "The Music skill lists five echo divisions. In master=pump55.recover130, each kick triggers a dip in the stereo mix. Recovery is 130 ms from the kick. The controls accept pump from 0 to 100 and recover from 45 to 1600 ms.",
+      "statement": "The Music skill lists five echo divisions. In master=pump55.recover130, the first 8 ms of a kick play before the dip in the stereo mix. Recovery is 130 ms from the kick. The controls accept pump from 0 to 100 and recover from 45 to 1600 ms.",
       "review": "Compare the downloaded skill with the installed Music package. Parse each bus setting. Measure the echo divisions in beats. Compare the stereo output with and without a kick, including the first 8 ms and the end of the recovery interval. Try settings on both sides of the limits.",
       "sources": [
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms."
+          "line": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms."
         },
         {
           "repository": "music",
@@ -6146,6 +6194,11 @@
           "repository": "music",
           "path": "audio/mixer.mjs",
           "line": "if (e.lane === 'k') kicks.push(e.t);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "for (const e of list) if (e.lane === 'k') kicks.push(e.t);"
         },
         {
           "repository": "music",
@@ -6218,6 +6271,17 @@
             "start": "export function parseParams(text) {",
             "end": "else params.push({name: token, args: []});"
           }
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.buses/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.buses/assessment",
+          "equals": "supported"
         }
       ],
       "maxAgeDays": 180,
@@ -6239,7 +6303,7 @@
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds."
+          "line": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm in 4/4, these 10 four-bar scenes last 80 seconds. A longer form with 16 four-bar scenes lasts 128 seconds."
         },
         {
           "repository": "music",
@@ -6316,6 +6380,17 @@
             "start": "let bars = Number(word('bars'));",
             "end": "bars ||= 4;"
           }
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/score.duration/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/score.duration/assessment",
+          "equals": "supported"
         }
       ],
       "maxAgeDays": 180,
@@ -11345,7 +11420,12 @@
         {
           "repository": "music",
           "path": "audio/mixer.mjs",
-          "line": "function mixer(performance, {rate = 44100, tail = 4, solo = null, from = 0, cache = new Map(), voiceBank} = {}, capture) {"
+          "contains": "function mixer(performance, {rate = 44100, tail = 4,"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "const total = Math.ceil((performance.seconds + tail) * rate);"
         },
         {
           "repository": "music",
@@ -14164,7 +14244,7 @@
       "review": "Divide the example increase by the number of interruptions the new plan would prevent. Compare both quotients with the published HTML and Markdown. Keep this example separate from vendor prices."
     },
     "music.reference": {
-      "statement": "With scripts disabled, the Music guide links to the score language and instrument reference from one release.",
+      "statement": "With scripts disabled, the Music guide links to the score language and instrument reference from one release. The site serves the composing, stems, and DJ guides from that release.",
       "sources": [
         {
           "repository": "music",
@@ -14184,12 +14264,27 @@
             "start": "export function musicReferences(html, version) {",
             "end": "return folder;"
           }
+        },
+        {
+          "repository": "music",
+          "path": "docs/composing.md",
+          "line": "# Composing"
+        },
+        {
+          "repository": "music",
+          "path": "docs/dj.md",
+          "line": "# DJ handoffs"
+        },
+        {
+          "repository": "music",
+          "path": "docs/stems.md",
+          "line": "# Export stems for a remix"
         }
       ],
       "mentions": [
         "Read the score language in Markdown"
       ],
-      "review": "Parse the noscript links with scripting disabled. Check that both links use the installed version and the same asset directory. Compare both served files with the pinned sources."
+      "review": "Parse both fallback links with scripting disabled. Check the installed version and asset directory. Compare the five served Markdown guides with the release."
     },
     "cli.quick-install": {
       "statement": "The homepage installer redirects to the Vapor main branch. Both CLI examples add the default bin directory to the shell path, install the service, import logins, and show their status on macOS or Linux with a systemd user session. A failed or empty transfer stops the script. The installer, version check, service installation, and health check must succeed before import.",
@@ -16426,13 +16521,26 @@
         {
           "repository": "cumulus",
           "path": "src/exercise/probe.rs",
-          "url": "https://github.com/vaportown/cumulus/releases"
+          "range": {
+            "start": "pub fn probe(",
+            "end": "Change::literal(before.to_owned(), after.to_owned())?,"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "line": "project.probe(&self.path, before, after, repo)?"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "line": "Edit::Text(edit) => project.probe(&self.path, &edit.before, &edit.after, repo)?,"
         },
         {
           "repository": "cumulus",
           "path": "src/probe_cli.rs",
           "range": {
-            "start": "impl ProbeArgs {",
+            "start": "*status = u8::from(result.affected.is_empty());",
             "end": "#[cfg(test)]"
           }
         },
@@ -16451,10 +16559,26 @@
         },
         {
           "repository": "cumulus",
-          "path": "src/exercise.rs",
+          "path": "src/exercise/change.rs",
           "range": {
-            "start": "fn edit<'a>(&'a self, text: &'a str) -> Result<Edit<'a>> {",
-            "end": "fn apply(&self) -> String {"
+            "start": "pub(super) fn literal(before: String, after: String) -> Result<Self> {",
+            "end": "anchor: Anchor::Literal(before),"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/change.rs",
+          "range": {
+            "start": "pub(super) fn edit<'a>(",
+            "end": "(first, text.rfind(before), before.len())"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/change.rs",
+          "range": {
+            "start": "let span = edit_span(",
+            "end": "suffix: &text[span.end..],"
           }
         },
         {
@@ -16487,13 +16611,13 @@
         },
         {
           "path": "AGENTS.md",
-          "line": "Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply a JSON object with `before` and `after` strings. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit)."
+          "line": "Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply `before` and `after` strings for prose. For a JSON field, supply a `pointer` and a typed `value` instead. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit)."
         },
         {
           "path": "docs/engineering/content-review.md",
           "range": {
             "start": "## Try a proposed edit",
-            "end": "## Start with an external change"
+            "end": "Use a unique literal from the file. The command exits 0 when a review would reopen, 1 when no claim responds, and 2 on an error such as an ambiguous match. Read `source` and `document` separately. The same file can supply evidence and contain a passage. Check `broken` before trusting `affected`. A quiet result can mean the selector missed the edit."
           }
         },
         {
@@ -16517,6 +16641,35 @@
         {
           "path": "scripts/content-review.mjs",
           "line": "return { args, pinned, published, candidate, references, probeAlias };"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "Use probe to preview one edit. Add --in NAME for another repository."
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "line": "Use `--in vapor` with a path relative to Vapor to try an upstream change. Add `--pinned` before `probe` to fetch only the named repository at the release in the site registry. To try a published passage, use `--candidate` after building or `--published` for the last verified index. Use standard input from a private file for sensitive text so the arguments and shell history omit the passage."
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/probe.rs",
+          "range": {
+            "start": "fn probe_change(&self, path: &str, change: Change, repository: Option<&str>) -> Result<Probe> {",
+            "end": "probe.affected.dedup();"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "range": {
+            "start": "impl ProbeArgs {",
+            "end": "let result = match ("
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "line": "pub(crate) before: Option<String>,"
         }
       ],
       "targets": [
@@ -17703,6 +17856,488 @@
         "Their copy starts empty"
       ],
       "maxAgeDays": 90
+    },
+    "music.samples": {
+      "statement": "An emma part in a score link plays a guide voice. The command line can pack a local take, use its words for a second part, and render both parts from the recording. The link does not carry the WAV.",
+      "review": "Check the skill and guide links against the installed package. Run the documented pack, check, and render commands with a left-channel test tone. Confirm both parts use the recording, change a byte in the WAV, and check that the stale pack fails. Open the score in a fresh browser without the pack.",
+      "maxAgeDays": 180,
+      "mentions": [
+        "the score link plays a guide voice",
+        "sample pack example",
+        "The browser synthesizes every note and drum hit from the score",
+        "Use local vocals and samples",
+        "The score URL alone plays the guide",
+        "vapor-music pack - --take",
+        "vapor-music check - --samples",
+        "vapor-music render - --samples",
+        "Keep the [sample pack]",
+        "docs/vocals.md",
+        "play local recordings",
+        "local syllables"
+      ],
+      "terms": [
+        "guide voice",
+        "score URL alone",
+        "local recording",
+        "--samples",
+        "--chop"
+      ],
+      "sources": [
+        {
+          "repository": "music",
+          "path": "README.md",
+          "line": "<h1 align=\"center\">Vapor Music</h1>"
+        },
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.10.1/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
+        },
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "vapor-music pack - --take lead=line.wav --chop bits=lead < song.txt > pack.json"
+        },
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "vapor-music check - --samples pack.json < song.txt"
+        },
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "vapor-music render - --samples pack.json --stems mix < song.txt"
+        },
+        {
+          "repository": "music",
+          "path": "docs/stems.md",
+          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.10.1/docs/vocals.md#build-a-local-bank)."
+        },
+        {
+          "repository": "music",
+          "path": "docs/stems.md",
+          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.10.1/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
+        },
+        {
+          "repository": "music",
+          "path": "docs/samples.md",
+          "line": "printf '%s\\n' 'v19.Flash/tempo=120/key=Am/human=0/auto=off/lead:emma.words=light,night.gate95/bits:emma.words=night,light,night.dly20/d:k909/A=chords:Am,Am;lead:K.1--3---,.;bits:K.,5.7.5---;d.k:Xxxx' > song.txt"
+        },
+        {
+          "repository": "music",
+          "path": "docs/vocals.md",
+          "line": "## Record a connected line"
+        },
+        {
+          "repository": "music",
+          "path": "docs/vocals.md",
+          "line": "## Build a local bank"
+        },
+        {
+          "repository": "music",
+          "path": "bin/pack.mjs",
+          "range": {
+            "start": "function words(performance, source, target, file) {",
+            "end": "return pinSamplePack({version: 1, parts}, process.cwd());"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "samples/files.mjs",
+          "range": {
+            "start": "async function readJson(name) {",
+            "end": "return {readJson, load};"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "samples/wav.mjs",
+          "range": {
+            "start": "export const maxBytes = 256 * 1024 * 1024;",
+            "end": "return {channels, rate, stride, bits, float: tag === 3};"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "samples/index.mjs",
+          "range": {
+            "start": "export function createSamplePack(manifest, files) {",
+            "end": "return registerSamples(attach(layout, recordings));"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/sources.mjs",
+          "range": {
+            "start": "if (binding.take) {",
+            "end": "} else for (const event of events) add(sliceFor(binding, part, event), event);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "sampleVoices(binding, part, list, rate, total, hop, hopEnergy);"
+        },
+        {
+          "repository": "music",
+          "path": "bin/stems.mjs",
+          "range": {
+            "start": "const files = [[join(directory, '0'.repeat(width) + '-returns.wav'), mix.returns]];",
+            "end": "for (const [file, stem] of files) await writeFile(file, floatWav(stem), exclusive);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/wav.mjs",
+          "range": {
+            "start": "view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);",
+            "end": "view.setUint32(24, rate, true); view.setUint32(28, rate * 4, true); view.setUint16(32, 4, true); view.setUint16(34, 16, true);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "check.mjs",
+          "line": "const bindings = sampleBindings(performance, options?.samples);"
+        },
+        {
+          "repository": "music",
+          "path": "track/index.mjs",
+          "line": "export {perform, seatParts, transitionWords, performWords, limits} from './perform.mjs';"
+        },
+        {
+          "repository": "music",
+          "path": "track/source.mjs",
+          "range": {
+            "start": "export function documentPath(source) {",
+            "end": "return {score: path.slice(head, end) + path.slice(next), offsets: offsets.slice(head, end).concat(offsets.slice(next))};"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/index.mjs",
+          "line": "export {createRenderer, renderAll, renderStems, noteCache, roleLevels, familyTrims, kitMix} from './mixer.mjs';"
+        },
+        {
+          "repository": "music",
+          "path": "audio/patches.mjs",
+          "line": "export const engines = {va, fm, modal, string, wave, piano, house, drums, field, emma: {render: guide}};"
+        },
+        {
+          "repository": "music",
+          "path": "audio/engines/guide.mjs",
+          "line": "const out = bank?.render(patch, note, rate) ?? guide(patch, note, rate);"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function musicSampleRecipe(version, documents) {",
+            "end": "return { pack, check, render, score };"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const { encodeWav } = installed(join(pkg, \"audio/wav.mjs\"));",
+            "end": "assert.throws(() => cli(recipe.check, recipe.score), { status: 1, stderr: /SHA-256 mismatch for line\\.wav/ });"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/samples.playback/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/samples.playback/assessment",
+          "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/samples.files/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/samples.files/assessment",
+          "equals": "supported"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.stems/fingerprint"
+        },
+        {
+          "repository": "music",
+          "path": "cumulus.reviews.json",
+          "pointer": "/audio.stems/assessment",
+          "equals": "supported"
+        },
+        {
+          "path": "apps/web/music/open/docs.mjs",
+          "line": "const skillUrl = '/music/skill.md';"
+        },
+        {
+          "path": "scripts/music-journey.cjs",
+          "line": "assert.ok(wav.subarray(58).some(byte => byte !== 0), 'The guide voice must produce audio without a local take');"
+        },
+        {
+          "path": "scripts/music-journey.cjs",
+          "range": {
+            "start": "const pack = page.getByRole('link', {name: 'sample pack example', exact: true});",
+            "end": "assert.match(skill, /vapor-music pack - --take lead=line[.]wav --chop bits=lead/);"
+          }
+        }
+      ]
+    },
+    "music.stems": {
+      "statement": "Save stems uses the current editor text. The ZIP contains a score, MIDI, a mastered WAV, the shared effects, and one WAV for each part. The part files and shared effects start together. Cancel export stops the worker.",
+      "review": "Edit a short score without applying it. Start an export, cancel it, and try again. Inspect the ZIP, compare the score with the draft, and check the MIDI header, separate tracks, channel format, and frame counts. Compare mix.wav with Save WAV.",
+      "maxAgeDays": 180,
+      "mentions": [
+        "Save stems",
+        "Cancel export",
+        "The browser renders the text in the editor",
+        "Import the numbered WAV files",
+        "00-returns.wav",
+        "as the mastered reference",
+        "The ZIP includes",
+        "score.v19",
+        "score.mid"
+      ],
+      "terms": [
+        "Save stems",
+        "shared effects",
+        "mastered reference",
+        "Cancel export"
+      ],
+      "sources": [
+        {
+          "path": "apps/web/music/open/app.mjs",
+          "range": {
+            "start": "function finishExport(message) {",
+            "end": "worker.postMessage({text: score, kind, mobile: matchMedia('(max-width: 720px), (pointer: coarse)').matches});"
+          }
+        },
+        {
+          "path": "apps/web/music/open/export-worker.mjs",
+          "line": "self.postMessage({blob: exportFile(data, music)});"
+        },
+        {
+          "path": "apps/web/music/open/export-files.mjs",
+          "line": "const rate = 44100, tail = 4;"
+        },
+        {
+          "path": "apps/web/music/open/export-files.mjs",
+          "range": {
+            "start": "export function exportFile({text, kind, mobile = false}, music) {",
+            "end": "return zip.finish();"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "range": {
+            "start": "export function renderStems(performance, {rate = 44100, tail = 4, solo = null, from = 0, cache = noteCache(), voiceBank, samples} = {}) {",
+            "end": "return {left, right, rate, stems, returns};"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "capture.returns.left.set(mixL.subarray(0, n), position);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "capture.returns.right.set(mixR.subarray(0, n), position);"
+        },
+        {
+          "repository": "music",
+          "path": "docs/stems.md",
+          "line": "2. Listen with `00-returns.wav` enabled. It carries the shared echo, granular cloud, and room, including their tails. Mute it to replace those effects."
+        },
+        {
+          "repository": "music",
+          "path": "docs/stems.md",
+          "line": "| `01-d.wav`, `02-b.wav`, `03-v.wav` | The drum kit, bass, and voice, each with its own inserts, pan, ducking, and level changes |"
+        },
+        {
+          "path": "scripts/music-journey.cjs",
+          "range": {
+            "start": "assert.equal(entries.get('score.v19').toString(), draft);",
+            "end": "assert.ok((await receive('wav')).equals(entries.get('mix.wav')));"
+          }
+        },
+        {
+          "path": "scripts/music-journey.cjs",
+          "range": {
+            "start": "const draft = 'v19.Draft/tempo=178/v:emma.words=go,night/d:kimpact/A=chords:Am;v:1-5-;d.k:x.xx';",
+            "end": "assert.match(cancelled, /cancelled/);"
+          }
+        }
+      ]
+    },
+    "tools.cumulus.field": {
+      "statement": "Replacing /os in platforms.json with a list containing only macOS reopens cli.platforms. Changing /color alone exits 1. Neither probe writes the file.",
+      "review": "Run both examples from HTML and Markdown in the sample directory with the signed binary. Compare the outputs, exit codes, and file bytes. Try an absent pointer and a value of the wrong shape. Use the site wrapper to change an upstream sample review, its fingerprint, and its date. Compare both field links on a phone and desktop.",
+      "maxAgeDays": 180,
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/change.rs",
+          "range": {
+            "start": "pub(super) fn field(pointer: String, value: Value) -> Result<Self> {",
+            "end": "digest: json::digest(&value),"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/change.rs",
+          "range": {
+            "start": "Anchor::Field { pointer, digest } => {",
+            "end": "(span.start, Some(span.start), span.len())"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/change.rs",
+          "range": {
+            "start": "pub(super) fn can_affect(",
+            "end": "#[cfg(test)]"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise.rs",
+          "range": {
+            "start": "let file_bytes = edited.len();",
+            "end": "let different = value.hash != *hash;"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) fn valid_pointer(bytes: &[u8]) -> bool {",
+            "end": "if escaped && b != b'0' && b != b'1' {"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "line": "escaped = b == b'~';"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "pub(crate) fn pointers_overlap(a: &[u8], b: &[u8]) -> bool {",
+            "end": "long.starts_with(short) && (long.len() == short.len() || long[short.len()] == b'/')"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/probe.rs",
+          "range": {
+            "start": "pub fn probe_pointer(",
+            "end": "self.probe_change(path, Change::field(pointer.to_owned(), value)?, repository)"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/exercise/probe.rs",
+          "range": {
+            "start": "fn probe_change(&self, path: &str, change: Change, repository: Option<&str>) -> Result<Probe> {",
+            "end": "probe.affected.dedup();"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "range": {
+            "start": "pub(crate) pointer: Option<String>,",
+            "end": "pub(crate) value: Option<String>,"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "line": "project.probe_pointer(&self.path, pointer, value, repo)?"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "line": "project.probe_pointer(&self.path, &edit.pointer, edit.value.get(), repo)?"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/probe_cli.rs",
+          "line": "*status = u8::from(result.affected.is_empty());"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const fieldCode = (pointer, value) =>",
+            "end": "fieldCode(\"/os\", [\"macOS\"]), fieldCode(\"/color\", \"sand\"),"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "const field = (pointer, value) =>",
+            "end": "assert.equal(readFileSync(join(dir, \"platforms.json\"), \"utf8\"), platforms);"
+          }
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "range": {
+            "start": "const field = page.locator(\"#preview-field\");",
+            "end": "assert.equal(await result.getByRole(\"link\", { name: \"Compare the two fields\" }).getAttribute(\"href\"), \"#preview-field\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "With --stdin, send before and after strings or a JSON pointer and value."
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json"
+        },
+        {
+          "path": "docs/engineering/content-review.md",
+          "range": {
+            "start": "For JSON, change one field by pointer. This example previews a change to the Music team’s assessment of sample playback. Use the pinned release to test the site even without a Music checkout.",
+            "end": "Expect `music.samples` in `broken`. Try `/samples.playback/date` with `\"2000-01-01\"` as the value. The date alone should reopen nothing. A changed fingerprint asks for another review, even if the producer supports its latest result. Read the new evidence and run the example before updating the site."
+          }
+        },
+        {
+          "path": "AGENTS.md",
+          "line": "Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply `before` and `after` strings for prose. For a JSON field, supply a `pointer` and a typed `value` instead. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit)."
+        }
+      ],
+      "mentions": [
+        "Change one JSON field",
+        "Suppose the next release drops Linux",
+        "cumulus probe platforms.json",
+        "--pointer /os",
+        "source  cli.platforms",
+        "source cli.platforms",
+        "Try changing only the color",
+        "The claim watches /os",
+        "--pointer /color",
+        "Try the field edit",
+        "Compare the two fields",
+        "No passages need review",
+        "Two passages need review"
+      ],
+      "terms": [
+        "--pointer",
+        "JSON pointer",
+        "--value",
+        "operating systems intact"
+      ]
     }
   }
 }

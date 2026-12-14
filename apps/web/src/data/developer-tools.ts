@@ -170,6 +170,30 @@ export const DEMO_STEPS = [
     ],
   },
   {
+    id: "preview-field",
+    // watch[tools.cumulus.field]
+    title: "Change one JSON field",
+    // claim[tools.cumulus.field]
+    body: "Suppose the next release drops Linux. In Cumulus 0.11 or later, use the JSON pointer /os to replace the list in memory. The result names the claim that connects the release file to both instructions.",
+    filename: "Remove Linux",
+    language: "bash",
+    // watch[tools.cumulus.field]
+    code: "cumulus probe platforms.json --pointer /os --value '[\"macOS\"]'",
+    // watch[tools.cumulus.field]
+    output: "source  cli.platforms",
+    // watch[tools.cumulus.field]
+    more: "Try changing only the color",
+    files: [
+      {
+        // watch[tools.cumulus.field]
+        filename: "Exit 1 · The claim watches /os",
+        language: "bash",
+        // watch[tools.cumulus.field]
+        code: "cumulus probe platforms.json --pointer /color --value '\"sand\"'",
+      },
+    ],
+  },
+  {
     title: "Review the change",
     // claim[tools.cumulus.delta]
     body: "Start a branch from origin/main with the four sample files in place. Remove Linux from the list. The two passages appear even if someone reviewed them. With --changes-only, an unrelated review deadline stays out of this report.",

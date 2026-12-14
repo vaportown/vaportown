@@ -338,13 +338,16 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.9.1/vapor-music-2.9.1.tgz\"",
-      "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.9.2/vapor-music-2.9.2.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.10.1/vapor-music-2.10.1.tgz\"",
+      "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.10.2/vapor-music-2.10.2.tgz\"",
       "expect": [
         "music.audio",
         "music.cli",
         "music.first-light",
         "music.lessons"
+      ],
+      "expectBroken": [
+        "music.cli"
       ]
     },
     "privacy.stale-reply": {
@@ -5181,8 +5184,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.10.1\"",
-      "after": "CUMULUS_VERSION = \"0.10.2\"",
+      "before": "CUMULUS_VERSION = \"0.11.1\"",
+      "after": "CUMULUS_VERSION = \"0.11.2\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5199,8 +5202,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.10.1\"",
-      "after": "version = \"0.10.2\"",
+      "before": "version = \"0.11.1\"",
+      "after": "version = \"0.11.2\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5301,64 +5304,64 @@
       ]
     },
     "music-skill.recover-text": {
+      "repository": "music",
       "path": "skill/SKILL.md",
-      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
-      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover325` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover325` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms.",
       "expect": [
         "music.buses"
       ],
       "expectBroken": [
         "music.buses"
-      ],
-      "repository": "music"
+      ]
     },
     "music-skill.recover-limits": {
+      "repository": "music",
       "path": "skill/SKILL.md",
-      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
-      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 40–1800 ms.",
+      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 40–1800 ms.",
       "expect": [
         "music.buses"
       ],
       "expectBroken": [
         "music.buses"
-      ],
-      "repository": "music"
+      ]
     },
     "music-skill.triplets": {
+      "repository": "music",
       "path": "skill/SKILL.md",
-      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
-      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 32`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 32`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms.",
       "expect": [
         "music.buses"
       ],
       "expectBroken": [
         "music.buses"
-      ],
-      "repository": "music"
+      ]
     },
     "music-skill.length-text": {
+      "repository": "music",
       "path": "skill/SKILL.md",
-      "before": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds.",
-      "after": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 64 seconds.",
+      "before": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm in 4/4, these 10 four-bar scenes last 80 seconds. A longer form with 16 four-bar scenes lasts 128 seconds.",
+      "after": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm in 4/4, these 10 four-bar scenes last 80 seconds. A longer form with 16 four-bar scenes lasts 64 seconds.",
       "expect": [
         "music.form"
       ],
       "expectBroken": [
         "music.form"
-      ],
-      "repository": "music"
+      ]
     },
     "music-skill.form": {
+      "repository": "music",
       "path": "skill/SKILL.md",
-      "before": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds.",
-      "after": "5. Set `form=Intro.A.A.B.A.Break.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds.",
+      "before": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm in 4/4, these 10 four-bar scenes last 80 seconds. A longer form with 16 four-bar scenes lasts 128 seconds.",
+      "after": "5. Set `form=Intro.A.A.B.A.Break.Peak.B.Out` and end with `into:fade`. At 120 bpm in 4/4, these 10 four-bar scenes last 80 seconds. A longer form with 16 four-bar scenes lasts 128 seconds.",
       "expect": [
         "music.form"
       ],
       "expectBroken": [
         "music.form"
-      ],
-      "repository": "music"
+      ]
     },
     "music-skill.default-meter": {
       "path": "track/parse.mjs",
@@ -5440,8 +5443,8 @@
     },
     "music-skill.kick-lane": {
       "path": "audio/mixer.mjs",
-      "before": "if (e.lane === 'k') kicks.push(e.t);",
-      "after": "if (e.lane === 's') kicks.push(e.t);",
+      "before": "if (e.lane === 'k') kicks.push(e.t);\n      } else if (part.kind === 'field') {",
+      "after": "if (e.lane === 's') kicks.push(e.t);\n      } else if (part.kind === 'field') {",
       "expect": [
         "music.buses"
       ],
@@ -7468,7 +7471,8 @@
       "before": "const score = asScore($('text').value);\n    const result = check(score);",
       "after": "const score = asScore(text);\n    const result = check(score);",
       "expect": [
-        "music.sharing"
+        "music.sharing",
+        "music.stems"
       ],
       "expectBroken": []
     },
@@ -7528,7 +7532,10 @@
       "path": "apps/web/music/open/app.mjs",
       "before": "$(kind).textContent = 'Cancel export';",
       "after": "$(kind).textContent = 'Stop export';",
-      "expect": []
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": []
     },
     "mcp.diagnostic-stream": {
       "path": "apps/web/src/data/forum-threads.ts",
@@ -10934,7 +10941,7 @@
     },
     "notice.install-action": {
       "path": ".github/workflows/ci.yml",
-      "before": "vaportown/cumulus@40122fe3e96c9fa50ef808e1566023b2bf5873df",
+      "before": "vaportown/cumulus@321bd722b8fc57e8731ea2388dd5a4f6902a23d8",
       "after": "vaportown/cumulus@dev",
       "expect": [
         "tools.cumulus.install"
@@ -10942,7 +10949,7 @@
     },
     "notice.install-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "3c78e8550553b1c18371ff492c6244f3d83d47a6",
+      "before": "c6749e29b9fc4a807e7b35c53edb9b33d9964bd5",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "tools.cumulus.install"
@@ -15166,6 +15173,7 @@
       "before": "output: \"document  cli.platforms\"",
       "after": "output: \"source  cli.platforms\"",
       "expect": [
+        "tools.cumulus.field",
         "tools.cumulus.probe",
         "tools.cumulus.replay"
       ],
@@ -15196,6 +15204,7 @@
       "before": "probe.document = Some(row.affected)",
       "after": "probe.source = Some(row.affected)",
       "expect": [
+        "tools.cumulus.field",
         "tools.cumulus.probe"
       ],
       "repository": "cumulus"
@@ -15205,9 +15214,14 @@
       "before": "u8::from(result.affected.is_empty())",
       "after": "u8::from(!result.affected.is_empty())",
       "expect": [
+        "tools.cumulus.field",
         "tools.cumulus.probe"
       ],
-      "repository": "cumulus"
+      "repository": "cumulus",
+      "expectBroken": [
+        "tools.cumulus.field",
+        "tools.cumulus.probe"
+      ]
     },
     "cumulus-probe.cli-control": {
       "path": "src/probe_cli.rs",
@@ -15221,9 +15235,11 @@
       "before": "probe PATH --stdin --json",
       "after": "probe PATH --json",
       "expect": [
+        "tools.cumulus.field",
         "tools.cumulus.probe"
       ],
       "expectBroken": [
+        "tools.cumulus.field",
         "tools.cumulus.probe"
       ]
     },
@@ -19523,6 +19539,1057 @@
       "before": "Does this host need a service?",
       "after": "Is the service running?",
       "expect": []
+    },
+    "music-proof.release.links.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/release.links/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.release.links.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/release.links/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": [
+        "music.cli"
+      ]
+    },
+    "music-proof.release.links.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/release.links/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.pin": {
+      "path": "scripts/content-pins.mjs",
+      "before": "ddb92c7505e6c2408e81496e08d36c9dde7eb449",
+      "after": "0000000000000000000000000000000000000000",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": [
+        "music.cli"
+      ]
+    },
+    "music.verified-source": {
+      "path": "scripts/content-examples.mjs",
+      "before": "\"audio/describe.mjs\", \"audio/fx.mjs\",",
+      "after": "\"audio/fx.mjs\",",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": []
+    },
+    "music.verify-control": {
+      "path": "scripts/content-examples.mjs",
+      "before": "The executable examples use the installed package.",
+      "after": "Use the package in this checkout.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.guide-composing": {
+      "repository": "music",
+      "path": "docs/composing.md",
+      "before": "# Composing",
+      "after": "# Overview",
+      "expect": [
+        "music.reference"
+      ],
+      "expectBroken": [
+        "music.reference"
+      ]
+    },
+    "music.guide-dj": {
+      "repository": "music",
+      "path": "docs/dj.md",
+      "before": "# DJ handoffs",
+      "after": "# Overview",
+      "expect": [
+        "music.reference"
+      ],
+      "expectBroken": [
+        "music.reference"
+      ]
+    },
+    "music.guide-stems": {
+      "repository": "music",
+      "path": "docs/stems.md",
+      "before": "# Export stems for a remix",
+      "after": "# Overview",
+      "expect": [
+        "music.reference"
+      ],
+      "expectBroken": [
+        "music.reference"
+      ]
+    },
+    "music.render-tail": {
+      "repository": "music",
+      "path": "audio/mixer.mjs",
+      "before": "function mixer(performance, {rate = 44100, tail = 4,",
+      "after": "function mixer(performance, {rate = 44100, tail = 3,",
+      "expect": [
+        "music.audio"
+      ],
+      "expectBroken": [
+        "music.audio"
+      ]
+    },
+    "music.render-length": {
+      "repository": "music",
+      "path": "audio/mixer.mjs",
+      "before": "const total = Math.ceil((performance.seconds + tail) * rate);",
+      "after": "const total = Math.ceil(performance.seconds * rate);",
+      "expect": [
+        "music.audio"
+      ],
+      "expectBroken": [
+        "music.audio"
+      ]
+    },
+    "music.render-control": {
+      "repository": "music",
+      "path": "audio/mixer.mjs",
+      "before": "voiceBank} = {}, bindings, capture) {",
+      "after": "voiceBank } = {}, bindings, capture) {",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.slice-start": {
+      "repository": "music",
+      "path": "audio/play.mjs",
+      "before": "ctx.currentTime + .01;",
+      "after": "ctx.currentTime + .02;",
+      "expect": [
+        "music.audio"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.audio.buses.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.buses/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.audio.buses.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.buses/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ]
+    },
+    "music-proof.audio.buses.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.buses/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.score.duration.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/score.duration/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.score.duration.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/score.duration/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ]
+    },
+    "music-proof.score.duration.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/score.duration/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-skill.kick-start": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 8 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` lets the first 18 ms of each kick through, then ducks the mix. The mix returns to full level 130 ms after the kick starts. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ]
+    },
+    "music-skill.example-duration": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm in 4/4, these 10 four-bar scenes last 80 seconds. A longer form with 16 four-bar scenes lasts 128 seconds.",
+      "after": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm in 4/4, these 10 four-bar scenes last 128 seconds. A longer form with 16 four-bar scenes lasts 128 seconds.",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ]
+    },
+    "music-proof.samples.playback.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/samples.playback/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.samples.playback.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/samples.playback/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-proof.samples.playback.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/samples.playback/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.samples.files.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/samples.files/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.samples.files.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/samples.files/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-proof.samples.files.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/samples.files/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-proof.audio.stems.fingerprint": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.stems/fingerprint",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-proof.audio.stems.assessment": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.stems/assessment",
+      "value": "contradicted",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-proof.audio.stems.date": {
+      "repository": "music",
+      "path": "cumulus.reviews.json",
+      "pointer": "/audio.stems/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-pack.voice": {
+      "repository": "music",
+      "path": "audio/engines/guide.mjs",
+      "before": "?? guide(patch, note, rate);",
+      "after": "?? new Float32Array(rate);",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.take": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "--take lead=line.wav",
+      "after": "--take voice=line.wav",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.chop": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "--chop bits=lead",
+      "after": "--chop bits=other",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.check": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "vapor-music check - --samples pack.json",
+      "after": "vapor-music check -",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.render": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "--samples pack.json --stems mix",
+      "after": "--samples pack.json --out mono.wav",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.browser": {
+      "repository": "music",
+      "path": "skill/SKILL.md",
+      "before": "The score URL alone plays the guide.",
+      "after": "The link carries your recording.",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.target": {
+      "repository": "music",
+      "path": "docs/vocals.md",
+      "before": "## Record a connected line",
+      "after": "## Record a connected vocal",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.bank": {
+      "repository": "music",
+      "path": "docs/vocals.md",
+      "before": "## Build a local bank",
+      "after": "## Build a local table",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.recording": {
+      "repository": "music",
+      "path": "docs/stems.md",
+      "before": "[play local recordings]",
+      "after": "[download recordings]",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.example": {
+      "repository": "music",
+      "path": "docs/samples.md",
+      "before": "v19.Flash/tempo=120",
+      "after": "v19.Flash/tempo=210",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.stems": {
+      "repository": "music",
+      "path": "bin/stems.mjs",
+      "before": "const files = [[join(directory, '0'.repeat(width) + '-returns.wav'), mix.returns]];",
+      "after": "const files = [];",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.pack": {
+      "repository": "music",
+      "path": "bin/pack.mjs",
+      "before": "function words(performance, source, target, file) {",
+      "after": "function words(performance, target, source, file) {",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.mixer": {
+      "repository": "music",
+      "path": "audio/mixer.mjs",
+      "before": "sampleVoices(binding, part, list, rate, total, hop, hopEnergy);",
+      "after": "return;",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.verify-words": {
+      "path": "scripts/content-examples.mjs",
+      "before": "[\"light\", \"night\"]);",
+      "after": "[\"wrong\"]);",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-pack.verify-channels": {
+      "path": "scripts/content-examples.mjs",
+      "before": "right < left / 100",
+      "after": "right < left",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-pack.verify-links": {
+      "path": "scripts/content-examples.mjs",
+      "before": "matches[0].raw.trim() === \"## \" + title",
+      "after": "true",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-pack.verify-bytes": {
+      "path": "scripts/content-examples.mjs",
+      "before": "take[44] ^= 1;",
+      "after": "take[44] ^= 0;",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-pack.verify-control": {
+      "path": "scripts/content-examples.mjs",
+      "before": "The left-only take should be audible",
+      "after": "The input tone should play",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-pack.copy": {
+      "path": "scripts/music-journey.cjs",
+      "before": "assert.equal(skill, await guide.text());",
+      "after": "assert.ok(skill);",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": []
+    },
+    "music-pack.guide-audio": {
+      "path": "scripts/music-journey.cjs",
+      "before": "The guide voice must produce audio without a local take",
+      "after": "A part can be silent",
+      "expect": [
+        "music.samples",
+        "music.stems"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.lookup": {
+      "path": "apps/web/music/open/docs.mjs",
+      "before": "const skillUrl = '/music/skill.md';",
+      "after": "const skillUrl = '/music/missing';",
+      "expect": [
+        "music.samples"
+      ],
+      "expectBroken": [
+        "music.samples"
+      ]
+    },
+    "music-pack.browser-claim": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "The browser synthesizes every note and drum hit from the score.",
+      "after": "The browser downloads every note.",
+      "expect": [
+        "music.samples"
+      ]
+    },
+    "music-export.stems": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "Import the numbered WAV files together at time zero.",
+      "after": "Import parts one bar apart.",
+      "expect": [
+        "music.stems"
+      ]
+    },
+    "music-export.cancel": {
+      "path": "apps/web/music/open/app.mjs",
+      "before": "exporting.worker.terminate();",
+      "after": "return;",
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": []
+    },
+    "music-export.pack": {
+      "path": "apps/web/music/open/export-files.mjs",
+      "before": "zip.add('score.v19', [utf8.encode(score)]);",
+      "after": "zip.add('draft.v19', [utf8.encode(score)]);",
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": []
+    },
+    "music-export.mid": {
+      "path": "apps/web/music/open/export-files.mjs",
+      "before": "zip.add('score.mid', [music.trackMidi(performance)]);",
+      "after": "zip.add('score.mid', []);",
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": []
+    },
+    "music-export.returns": {
+      "path": "apps/web/music/open/export-files.mjs",
+      "before": "'-returns.wav', floatWav(mix.returns)",
+      "after": "'-room.wav', floatWav(mix.returns)",
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": []
+    },
+    "music-export.worker": {
+      "path": "apps/web/music/open/export-worker.mjs",
+      "before": "self.postMessage({blob: exportFile(data, music)});",
+      "after": "self.postMessage({blob: null});",
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": [
+        "music.stems"
+      ]
+    },
+    "music-export.check-zip": {
+      "path": "scripts/music-journey.cjs",
+      "before": "entries.get('score.mid').toString('ascii', 0, 4)",
+      "after": "'MThd'",
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": []
+    },
+    "music-export.control": {
+      "path": "apps/web/music/open/export-files.mjs",
+      "before": "Render the same performance once for all files",
+      "after": "Render the same score for each track",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-export.check-control": {
+      "path": "scripts/music-journey.cjs",
+      "before": "The export belongs to the draft",
+      "after": "This ZIP stores a draft",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-export.fallback": {
+      "repository": "music",
+      "path": "audio/mixer.mjs",
+      "before": "capture.returns.left.set(mixL.subarray(0, n), position);",
+      "after": "capture.returns.left.fill(0);",
+      "expect": [
+        "music.stems"
+      ],
+      "expectBroken": [
+        "music.stems"
+      ]
+    },
+    "music-pack.guide": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "the score link plays a guide voice.",
+      "after": "the link includes your WAV.",
+      "expect": [
+        "music.samples"
+      ]
+    },
+    "music-pack.path": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "href=\"/music/skill.md\">sample pack example",
+      "after": "href=\"/music/missing\">sample pack example",
+      "expect": [
+        "music.samples"
+      ]
+    },
+    "field.field-flag": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "--pointer /os --value",
+      "after": "--pointer /color --value",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.field"
+      ]
+    },
+    "field.control-flag": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "--pointer /color --value",
+      "after": "--pointer /paint --value",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.field"
+      ]
+    },
+    "field.exit-label": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Exit 1 · The claim watches /os",
+      "after": "Exit 0 · The claim watches /color",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.report": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "output: \"source  cli.platforms\"",
+      "after": "output: \"document  cli.platforms\"",
+      "expect": [
+        "tools.cumulus.field",
+        "tools.cumulus.probe",
+        "tools.cumulus.replay"
+      ]
+    },
+    "field.model": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "use the JSON pointer /os",
+      "after": "use the JSON pointer /color",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.more": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "more: \"Try changing only the color\"",
+      "after": "more: \"Try changing the operating systems\"",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.title": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "title: \"Change one JSON field\"",
+      "after": "title: \"Write a JSON file\"",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.affected": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "Two passages need review",
+      "after": "One passage needs review",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.quiet": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "No passages need review",
+      "after": "Two passages need review",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.explainer": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "The claim watches <code>/os</code>.",
+      "after": "The claim watches <code>/color</code>.",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.remove-link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "href=\"#preview-field\">Try the field edit",
+      "after": "href=\"#preview-edit\">Try the field edit",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.control-link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "href=\"#preview-field\">Compare the two fields",
+      "after": "href=\"/downloads\">Compare the two fields",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.selector": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "aria-label=\"Choose a sample change\"",
+      "after": "aria-label=\"Choose an edit\"",
+      "expect": []
+    },
+    "field.read-source": {
+      "repository": "cumulus",
+      "path": "src/exercise/probe.rs",
+      "before": "probe.source = Some(row.affected);",
+      "after": "probe.source = Some(Vec::new());",
+      "expect": [
+        "tools.cumulus.field",
+        "tools.cumulus.probe"
+      ],
+      "expectBroken": []
+    },
+    "field.typed-args": {
+      "repository": "cumulus",
+      "path": "src/probe_cli.rs",
+      "before": "project.probe_pointer(&self.path, pointer, value, repo)?",
+      "after": "project.probe_pointer(&self.path, pointer, \"null\", repo)?",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.typed-stdin": {
+      "repository": "cumulus",
+      "path": "src/probe_cli.rs",
+      "before": "project.probe_pointer(&self.path, &edit.pointer, edit.value.get(), repo)?",
+      "after": "project.probe_pointer(&self.path, &edit.pointer, \"null\", repo)?",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.reject-unchanged": {
+      "repository": "cumulus",
+      "path": "src/exercise/change.rs",
+      "before": "json::digest(prior) != *digest",
+      "after": "true",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": []
+    },
+    "field.literal": {
+      "repository": "cumulus",
+      "path": "src/exercise/change.rs",
+      "before": "let after = storage::normalize(after);",
+      "after": "let after = after.trim().to_owned();",
+      "expect": [
+        "tools.cumulus.probe"
+      ],
+      "expectBroken": []
+    },
+    "field.bounds": {
+      "repository": "cumulus",
+      "path": "src/exercise/change.rs",
+      "before": "cost >= file_bytes || ",
+      "after": "",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": []
+    },
+    "field.path": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "long.starts_with(short) &&",
+      "after": "true &&",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.compare": {
+      "repository": "cumulus",
+      "path": "src/exercise.rs",
+      "before": "let file_bytes = edited.len();",
+      "after": "let file_bytes = 0;",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.field"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.typed-control": {
+      "repository": "cumulus",
+      "path": "src/exercise/change.rs",
+      "before": "fn related_pointers_pay_only_for_the_selection",
+      "after": "fn unrelated_test",
+      "expect": [],
+      "expectBroken": []
+    },
+    "field.walk": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "const field = page.locator(\"#preview-field\");",
+      "after": "const field = page.locator(\"#preview-edit\");",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.walk-control": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "`cumulus-${width}.png`",
+      "after": "`editor-${width}.png`",
+      "expect": [],
+      "expectBroken": []
+    },
+    "field.replay": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const removed = field(\"/os\", [\"macOS\"]);",
+      "after": "const removed = field(\"/os\", [\"Linux\"]);",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.field",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": []
+    },
+    "field.no-write": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.equal(readFileSync(join(dir, \"platforms.json\"), \"utf8\"), platforms);",
+      "after": "assert.ok(platforms);",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.field",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.operator": {
+      "path": "docs/engineering/content-review.md",
+      "before": "\"/samples.playback/assessment\"",
+      "after": "\"/samples.playback/date\"",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": []
+    },
+    "field.guide-control": {
+      "path": "docs/engineering/content-review.md",
+      "before": "# Review claims when products change",
+      "after": "# Check claims after a release",
+      "expect": [],
+      "expectBroken": []
+    },
+    "field.usage": {
+      "path": "scripts/content-review.mjs",
+      "before": "Use probe to preview one edit.",
+      "after": "Use probe to change a file.",
+      "expect": [
+        "tools.cumulus.probe"
+      ],
+      "expectBroken": [
+        "tools.cumulus.probe"
+      ]
+    },
+    "field.input": {
+      "path": "scripts/content-review.mjs",
+      "before": "With --stdin, send before and after strings or a JSON pointer and value.",
+      "after": "Read input from a file.",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.input-guide": {
+      "path": "scripts/content-review.mjs",
+      "before": "--pinned probe cumulus.reviews.json --in music --stdin --json",
+      "after": "--pinned probe cumulus.reviews.json --in vapor --stdin --json",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": [
+        "tools.cumulus.field"
+      ]
+    },
+    "field.escape-control": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "In a valid pointer every slash inside a token is encoded as ~1.",
+      "after": "Each key escapes the slash as ~1.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music-skill.sample-kick-lane": {
+      "path": "audio/mixer.mjs",
+      "before": "for (const e of list) if (e.lane === 'k') kicks.push(e.t);",
+      "after": "for (const e of list) if (e.lane === 's') kicks.push(e.t);",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "field.claim-id": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "output: \"source  cli.platforms\"",
+      "after": "output: \"source  cli.other\"",
+      "expect": [
+        "tools.cumulus.field",
+        "tools.cumulus.replay"
+      ]
+    },
+    "field.clipboard": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);",
+      "after": "assert.ok(expected);",
+      "expect": [
+        "tools.cumulus.field"
+      ],
+      "expectBroken": []
+    },
+    "new-host.pinned-url": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh",
+      "after": "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "new-host.pinned-url-binding": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh",
+      "after": "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
+      "expect": [
+        "cli.missions",
+        "cli.platforms"
+      ],
+      "kind": "document"
+    },
+    "new-host.pin-validator": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const expected = [PINNED_CLI_INSTALL + \" &&\",",
+      "after": "const expected = [PINNED_CLI_INSTALL + \" ||\",",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "new-host.omit-script-check": {
+      "path": "scripts/content-review.mjs",
+      "before": "verifyMissionInstall(doc, readFileSync(join(build, doc), \"utf8\"));",
+      "after": "void doc;",
+      "expect": [
+        "cli.missions"
+      ],
+      "expectBroken": [
+        "cli.missions"
+      ]
+    },
+    "new-host.pinned-url-other-version": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh",
+      "after": "https://raw.githubusercontent.com/vaportown/vapor/v0.7.28/scripts/install.sh",
+      "expect": [
+        "cli.missions"
+      ],
+      "kind": "document"
     }
   }
 }

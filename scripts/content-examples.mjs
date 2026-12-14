@@ -15,7 +15,7 @@ import { parse } from "parse5";
 import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
-import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../apps/web/src/data/product.ts";
+import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, LOCAL_BIN_PATH, PINNED_CLI_INSTALL, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../apps/web/src/data/product.ts";
 
 // Check the entire example before indexing commands separately. A sequence of
 // line matches alone cannot catch an install step moving below its first use.
@@ -408,7 +408,10 @@ export function verifyExamples(build, source, binary = "cumulus") {
   const heading = ["# Install", "# Download"];
   const probeCode = ([before, after]) =>
     "cumulus probe install.md \\\n  --before '" + before + "' \\\n  --after '" + after + "'";
+  const fieldCode = (pointer, value) =>
+    "cumulus probe platforms.json --pointer " + pointer + " --value '" + JSON.stringify(value) + "'";
   for (const code of [install, output, registry, readme, guide, platforms, row, record, probeCode(sentence), probeCode(heading),
+    fieldCode("/os", ["macOS"]), fieldCode("/color", "sand"),
     "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
     "cumulus check --require-reviews\ncumulus chunks cli.platforms", "cumulus affected --since origin/main --changes-only",
     "cumulus check --since origin/main --summary", clone + "\ncd cumulus\n./cumulus demo"]) {
@@ -437,6 +440,13 @@ export function verifyExamples(build, source, binary = "cumulus") {
       assert.ok(html.includes(message) && markdown.includes(message), "Missing probe result: " + message);
     }
     assert.equal(readFileSync(join(dir, "install.md"), "utf8"), guide);
+    const field = (pointer, value) =>
+      run(dir, "probe", "platforms.json", "--pointer", pointer, "--value", JSON.stringify(value)).trimEnd();
+    const removed = field("/os", ["macOS"]);
+    assert.equal(removed, "source  cli.platforms");
+    assert.ok(html.includes(removed) && markdown.includes(removed));
+    assert.throws(() => field("/color", "sand"), (e) => e.status === 1 && e.stdout.trimEnd() === quiet);
+    assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), platforms);
     const initial = JSON.parse(platforms);
     const change = (delta) => writeFileSync(join(dir, "platforms.json"), JSON.stringify({ ...initial, ...delta }));
     const affected = () => run(dir, "affected", "--since", "origin/main", "--changes-only").trimEnd();
@@ -618,19 +628,74 @@ export function musicReferences(html, version) {
   return folder;
 }
 
+// The skill and the stem guide link to different sections of the same file.
+// Resolve only the fixed release paths below, never paths taken from Markdown.
+export function musicSampleRecipe(version, documents) {
+  const blob = REPOS.music + "/blob/v" + version + "/";
+  const links = (path, expected) => {
+    const found = [];
+    marked.walkTokens(marked.lexer(documents.get(path)), token => {
+      if (token.type === "link" && token.href.startsWith(REPOS.music + "/blob/")) {
+        found.push([token.text, token.href]);
+      }
+    });
+    assert.deepEqual(found, expected.map(([label, file]) => [label, blob + file]), path);
+  };
+  links("skill/SKILL.md", [
+    ["the local singer", "docs/vocals.md#record-a-connected-line"],
+    ["sample pack", "docs/samples.md"],
+  ]);
+  links("docs/stems.md", [
+    ["local syllables", "docs/vocals.md#build-a-local-bank"],
+    ["play local recordings", "docs/samples.md"],
+  ]);
+  links("docs/language.md", [["README", "README.md"]]);
+  assert.ok(documents.get("README.md").includes("Vapor Music"));
+  const vocals = marked.lexer(documents.get("docs/vocals.md"));
+  const slug = text => text.toLowerCase().replace(/[^a-z0-9 -]/g, "").replaceAll(" ", "-");
+  for (const title of ["Record a connected line", "Build a local bank"]) {
+    const matches = [];
+    marked.walkTokens(vocals, token => {
+      if (token.type === "heading" && slug(token.text) === slug(title)) matches.push(token);
+    });
+    assert.ok(matches.length === 1 && vocals.includes(matches[0]) && matches[0].raw.trim() === "## " + title,
+      "Missing or ambiguous Music heading: " + title);
+  }
+
+  const pack = ["pack", "-", "--take", "lead=line.wav", "--chop", "bits=lead"];
+  const check = ["check", "-", "--samples", "pack.json"];
+  const render = ["render", "-", "--samples", "pack.json", "--stems", "mix"];
+  const recipe = [pack, check, render].map(args =>
+    "vapor-music " + args.join(" ") + " < song.txt" + (args === pack ? " > pack.json" : "")).join("\n");
+  const shell = file => marked.lexer(documents.get(file))
+    .filter(t => t.type === "code" && t.lang === "sh").map(t => t.text);
+  assert.ok(shell("skill/SKILL.md").includes(recipe), "Expected the complete Music sample recipe");
+  const score = "v19.Flash/tempo=120/key=Am/human=0/auto=off/lead:emma.words=light,night.gate95/"
+    + "bits:emma.words=night,light,night.dly20/d:k909/A=chords:Am,Am;lead:K.1--3---,.;bits:K.,5.7.5---;d.k:Xxxx";
+  assert.ok(shell("docs/samples.md").some(block =>
+    block.split("\n").includes("printf '%s\\n' '" + score + "' > song.txt")), "Expected the Music sample score");
+  return { pack, check, render, score };
+}
+
 // Use the same installed package as the web build. Compare the signed source
 // before running the local CLI. Never execute code scraped from a document.
 export function verifyMusicExamples(build, source) {
   const read = (root, file) => readFileSync(join(root, file), "utf8");
   const installed = createRequire(new URL("../apps/web/package.json", import.meta.url));
   const pkg = dirname(installed.resolve("vapor-music/package.json"));
-  const version = JSON.parse(read(pkg, "package.json")).version;
-  assert.equal(version, JSON.parse(read(source, "package.json")).version);
+  const { version, bin } = JSON.parse(read(pkg, "package.json"));
   const tool = "bin/vapor-music.mjs";
+  assert.equal(bin["vapor-music"], "./" + tool);
+  const published = ["docs/language.md", "docs/reference.md", "docs/composing.md", "docs/dj.md", "docs/stems.md"];
+  // These three destinations are GitHub files, outside the site's asset tree.
+  const documents = ["skill/SKILL.md", ...published, "docs/vocals.md", "docs/samples.md", "README.md"];
   // The executable examples use the installed package. A version number
   // alone cannot bind their results to the files selected by Cumulus.
-  for (const file of [tool, "skill/SKILL.md", "track/parse.mjs", "track/perform.mjs",
-    "audio/describe.mjs", "audio/fx.mjs", "audio/mixer.mjs"]) {
+  for (const file of ["package.json", ...documents, tool, "bin/pack.mjs", "bin/stems.mjs", "check.mjs",
+    "track/index.mjs", "track/source.mjs", "track/parse.mjs", "track/perform.mjs",
+    "samples/index.mjs", "samples/files.mjs", "samples/wav.mjs", "audio/index.mjs", "audio/sources.mjs",
+    "audio/engines/guide.mjs", "audio/patches.mjs", "audio/wav.mjs", "audio/describe.mjs", "audio/fx.mjs",
+    "audio/mixer.mjs"]) {
     assert.ok(readFileSync(join(pkg, file)).equals(readFileSync(join(source, file))),
       "Music package differs from its pinned source in " + file);
   }
@@ -643,9 +708,11 @@ export function verifyMusicExamples(build, source) {
   const folder = musicReferences(guide, version);
   assert.ok(download.equals(readFileSync(join(build, "music-assets", folder, "skill/SKILL.md"))),
     "The versioned Music skill differs from the download");
-  for (const page of ["docs/language.md", "docs/reference.md"]) {
-    assert.equal(read(build, join("music-assets", folder, page)), read(source, page), page);
+  for (const page of published) {
+    assert.ok(readFileSync(join(build, "music-assets", folder, page)).equals(readFileSync(join(pkg, page))),
+      "The versioned Music download differs from the installed " + page);
   }
+  const recipe = musicSampleRecipe(version, new Map(documents.map(file => [file, read(pkg, file)])));
   const blocks = samples(guide);
   assert.ok(skill.includes("vapor-music new --context brief.json --style lofi --seed 29"));
   assert.ok(skill.includes('vapor-music submit "<score or URL>" --context brief.json --id take-29'));
@@ -659,8 +726,50 @@ export function verifyMusicExamples(build, source) {
   const dir = mkdtempSync(join(tmpdir(), "music-site-"));
   const cli = (args, input = "") => execFileSync(process.execPath, [join(pkg, tool), ...args], {
     cwd: dir, input, encoding: "utf8", stdio: "pipe", timeout: 20_000,
+    env: { PATH: process.env.PATH, HOME: dir, TMPDIR: dir, LC_ALL: "C" },
   }).trim();
   try {
+    // The left-only take should be audible in both the lead and the chopped
+    // reply. A fallback to the browser's sine guide would fill both channels.
+    const { encodeWav } = installed(join(pkg, "audio/wav.mjs"));
+    const rate = 24_000;
+    const tone = Float32Array.from({ length: 2 * rate }, (_, i) => 0.15 * Math.sin(2 * Math.PI * 220 * i / rate));
+    const take = Buffer.from(encodeWav(tone, new Float32Array(tone.length), rate));
+    writeFileSync(join(dir, "line.wav"), take);
+    const packed = cli(recipe.pack, recipe.score);
+    const { parts, sha256 } = JSON.parse(packed);
+    assert.equal(sha256["line.wav"], installed("node:crypto").createHash("sha256").update(take).digest("hex"));
+    assert.equal(parts.lead.take, "line.wav");
+    assert.deepEqual(Object.keys(parts.bits.slices).sort(), ["light", "night"]);
+    writeFileSync(join(dir, "pack.json"), packed);
+    assert.match(cli(recipe.check, recipe.score), /parts: lead=emma bits=emma d=k909/);
+    assert.match(cli(recipe.render, recipe.score), /Wrote mix\/mix\.wav and 3 parts plus shared returns in mix/);
+    // Flash has two 4/4 bars at 120 bpm. The renderer adds a four-second tail.
+    const frames = (4 + 4) * 44_100;
+    for (const name of ["01-lead.wav", "02-bits.wav", "03-d.wav", "00-returns.wav", "mix.wav"]) {
+      const wav = readFileSync(join(dir, "mix", name));
+      const master = name === "mix.wav";
+      assert.equal(wav.toString("ascii", 0, 4), "RIFF");
+      assert.equal(wav.readUInt16LE(20), master ? 1 : 3);
+      assert.equal(wav.readUInt16LE(22), 2);
+      assert.equal(wav.readUInt32LE(24), 44_100);
+      assert.equal(wav.readUInt16LE(34), master ? 16 : 32);
+      assert.equal(wav.length, (master ? 44 : 58) + frames * (master ? 4 : 8));
+      if (name === "01-lead.wav" || name === "02-bits.wav") {
+        let left = 0, right = 0;
+        for (let at = 58; at < wav.length; at += 8) {
+          left = Math.max(left, Math.abs(wav.readFloatLE(at)));
+          right = Math.max(right, Math.abs(wav.readFloatLE(at + 4)));
+        }
+        assert.ok(left > 0.01 && right < left / 100, name + " must use the supplied recording");
+      }
+    }
+    assert.throws(() => cli(recipe.render, recipe.score), { status: 1, stderr: /already exists/ });
+    assert.ok(take.equals(readFileSync(join(dir, "line.wav"))));
+    take[44] ^= 1;
+    writeFileSync(join(dir, "line.wav"), take);
+    assert.throws(() => cli(recipe.check, recipe.score), { status: 1, stderr: /SHA-256 mismatch for line\.wav/ });
+
     cli(["check", sample]);
     const inspection = JSON.parse(cli(["inspect", "-"], sample));
     assert.ok(inspection.tokens.length);
@@ -819,4 +928,17 @@ ${header}
   const recipes = blocks("recipes", "npx vlint map --summary", "npx vlint walk estimate");
   checkMap(recipes.find((code) => code.startsWith("{") && code.includes('"journeys"')),
     "estimate", ["vlint", "check", "shipping"], ["vlint.config.mjs", "fixture/receipt.html"], [undefined]);
+}
+
+// A URL and a requested release sit on different lines in Markdown. Check
+// the complete block as well as the passages that lead a reviewer to it.
+export function verifyMissionInstall(document, source) {
+  const expected = [PINNED_CLI_INSTALL + " &&", LOCAL_BIN_PATH + " &&", "vapor --version &&", "vapor trail --version"].join("\n");
+  const commands = document.endsWith(".html")
+    ? samples(source, node => node.tagName === "pre")
+    : marked.lexer(source).filter(token => token.type === "code" &&
+      (document !== "llms-full.txt" || token.lang === "sh Install on a fresh host" ||
+        /VAPOR_VERSION=|vaportown\/vapor\/v/.test(token.text))).map(token => token.text);
+  const installs = commands.filter(text => /installer=\$\(|VAPOR_VERSION=|\/scripts\/install\.sh/.test(text));
+  assert.deepEqual(installs, [expected], document + " needs one cli.missions install block in order");
 }

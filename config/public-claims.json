@@ -137,6 +137,7 @@
     "docs/missions.md",
     "docs/missions/index.html",
     "forum.md",
+    "llms-full.txt",
     "pricing.md",
     "pricing/index.html",
     "workflows/check-a-guide.md"
@@ -1658,5 +1659,16 @@
   "work.apps": [
     "docs/plugins.md",
     "docs/plugins/index.html"
+  ],
+  "music.samples": [
+    "music/docs/index.html",
+    "music/skill.md"
+  ],
+  "music.stems": [
+    "music/docs/index.html"
+  ],
+  "tools.cumulus.field": [
+    "cumulus/index.html",
+    "cumulus.md"
   ]
 }

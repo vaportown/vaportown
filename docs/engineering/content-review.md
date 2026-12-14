@@ -24,7 +24,7 @@ Replay one example from the affected guide against the release. Check the path f
 
 ## Try a proposed edit
 
-With Cumulus 0.10 or later, test a proposed change before you edit the file. This example replaces the Mac host setup command with a different install command in memory. It should reopen `mac.install`.
+Use the pinned Cumulus release to try a change before you edit the file. This example replaces the Mac host setup command with a different install command in memory. It should reopen `mac.install`.
 
 ```sh
 npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json <<'JSON'
@@ -33,6 +33,16 @@ JSON
 ```
 
 Use a unique literal from the file. The command exits 0 when a review would reopen, 1 when no claim responds, and 2 on an error such as an ambiguous match. Read `source` and `document` separately. The same file can supply evidence and contain a passage. Check `broken` before trusting `affected`. A quiet result can mean the selector missed the edit.
+
+For JSON, change one field by pointer. This example previews a change to the Music team’s assessment of sample playback. Use the pinned release to test the site even without a Music checkout.
+
+```sh
+npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json <<'JSON'
+{"pointer":"/samples.playback/assessment","value":"contradicted"}
+JSON
+```
+
+Expect `music.samples` in `broken`. Try `/samples.playback/date` with `"2000-01-01"` as the value. The date alone should reopen nothing. A changed fingerprint asks for another review, even if the producer supports its latest result. Read the new evidence and run the example before updating the site.
 
 Use `--in vapor` with a path relative to Vapor to try an upstream change. Add `--pinned` before `probe` to fetch only the named repository at the release in the site registry. To try a published passage, use `--candidate` after building or `--published` for the last verified index. Use standard input from a private file for sensitive text so the arguments and shell history omit the passage.
 

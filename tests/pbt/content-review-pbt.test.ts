@@ -10,7 +10,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, previewRows, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
-import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CUMULUS_VERSION, MAC_DMG_URL, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CLI_VERSION, CUMULUS_VERSION, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_VERSION, PINNED_CLI_INSTALL } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { verifyRelease } from "../../scripts/content-pins.mjs";
@@ -19,7 +19,7 @@ import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
 import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs";
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
-import { musicReferences, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
+import { musicReferences, verifyMissionInstall, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
 
 it("keeps the generated workstation commands in order and reviews each line separately", () => {
   const route = "tools/coding-agent-workstation-bootstrap";
@@ -61,6 +61,38 @@ it("keeps the generated workstation commands in order and reviews each line sepa
     const shortened = commands.toSpliced(index, 1).join("\n");
     for (const [name, render] of cases) assert.throws(() => passages(name, render(shortened)), /tools\.workstation/);
   }), { numRuns: 80, seed: 3721 });
+});
+
+it("keeps the Mission install URL, requested release, and success chain together", () => {
+  const code = [PINNED_CLI_INSTALL + " &&", LOCAL_BIN_PATH + " &&", "vapor --version &&", "vapor trail --version"].join("\n");
+  const url = "https://raw.githubusercontent.com/vaportown/vapor/v" + CLI_VERSION + "/scripts/install.sh";
+  assert.equal(PINNED_CLI_INSTALL, [
+    "(",
+    "  installer=$(curl -fsSL " + url + ") &&",
+    '  test -n "$installer" &&',
+    "  printf '%s\\n' \"$installer\" | VAPOR_VERSION=v" + CLI_VERSION + " sh",
+    ")",
+  ].join("\n"));
+  const formats = [
+    ["llms-full.txt", (s: string) => "```sh\ninstaller=$(curl -fsSL example)\n```\n\n```sh Install on a fresh host\n" + s + "\n```"],
+    ["docs/missions.md", (s: string) => "```sh Install on a fresh host\n" + s + "\n```"],
+    ["docs/missions/index.html", (s: string) => "<pre><code>" + escapeXml(s) + "</code></pre>"],
+  ] as const;
+  for (const [name, render] of formats) {
+    verifyMissionInstall(name, render(code));
+    const interrupted = code.replace(") &&\n  test", ") ||\n  test");
+    const wrongURL = code.replace(url, url.replace("v" + CLI_VERSION, "main"));
+    const wrongVersion = code.replace("VAPOR_VERSION=v" + CLI_VERSION, "VAPOR_VERSION=latest");
+    for (const stale of [interrupted, wrongURL, wrongVersion]) {
+      assert.notEqual(stale, code);
+      assert.throws(() => verifyMissionInstall(name, render(stale)), /cli\.missions/);
+      assert.throws(() => verifyMissionInstall(name, render(stale) + "\n\n" + render(code)), /cli\.missions/);
+    }
+    const lines = code.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      assert.throws(() => verifyMissionInstall(name, render(lines.toSpliced(i, 1).join("\n"))), /cli\.missions/);
+    }
+  }
 });
 
 it("puts the default CLI in PATH before starting the service in a new shell", () => {

@@ -425,6 +425,9 @@ async function verifyExport(page) {
     const wav = entries.get(name);
     assert.ok(wav, `Missing ${name} in ${[...entries.keys()]}`);
     assert.equal(wav.readUInt16LE(20), 3);
+    if (name === '01-v.wav') {
+      assert.ok(wav.subarray(58).some(byte => byte !== 0), 'The guide voice must produce audio without a local take');
+    }
     assert.equal(wav.readUInt32LE(46), (entries.get('mix.wav').length - 44) / 4);
   }
   assert.ok((await receive('wav')).equals(entries.get('mix.wav')));
@@ -968,6 +971,12 @@ async function run() {
     assert.match(skill, /^---\nname: vapor-music\n/);
     assert.match(skill, /v19\./);
     assert.match(skill, /Write instrumental scores for the browser/);
+    const pack = page.getByRole('link', {name: 'sample pack example', exact: true});
+    assert.equal(await pack.getAttribute('href'), '/music/skill.md');
+    const guide = await page.request.get(base + '/music/skill.md');
+    assert.equal(guide.status(), 200);
+    assert.equal(skill, await guide.text());
+    assert.match(skill, /vapor-music pack - --take lead=line[.]wav --chop bits=lead/);
     await page.locator('.cm-content').fill(pasted);
     assert.equal(await page.locator('#try-open').getAttribute('href'), short.replace('keys:epiano', 'keys:epianoo'));
     await page.locator('#try-warnings button').filter({hasText: 'epianoo'}).waitFor();
