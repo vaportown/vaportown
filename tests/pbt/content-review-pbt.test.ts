@@ -93,6 +93,21 @@ it("keeps the Mission install URL, requested release, and success chain together
       assert.throws(() => verifyMissionInstall(name, render(lines.toSpliced(i, 1).join("\n"))), /cli\.missions/);
     }
   }
+  const doc = "docs/missions/index.html";
+  const rendered = "<pre><code>" + code.split("\n").map(line =>
+    '<span class="line">' + escapeXml(line) + "</span>").join("\n") + "</code></pre>";
+  const needle = "VAPOR_VERSION=v" + CLI_VERSION;
+  const digit = needle.slice(-1);
+  const alter = (html: string) => rendered.replace(needle, needle.slice(0, -1) + html);
+  verifyMissionInstall(doc, "<pre>vapor --version</pre>" + rendered);
+  for (const changed of [
+    alter("<span hidden>" + digit + "</span>"),
+    alter('<span style="display:none">' + digit + "</span>"),
+    alter('<span aria-hidden="true">' + digit + "</span>"),
+    alter("<br>" + digit),
+    "<section hidden>" + rendered + "</section>",
+    '<section style="visibility: hidden">' + rendered + "</section>",
+  ]) assert.throws(() => verifyMissionInstall(doc, changed), /cli\.missions/);
 });
 
 it("puts the default CLI in PATH before starting the service in a new shell", () => {

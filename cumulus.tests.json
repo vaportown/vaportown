@@ -20590,6 +20590,35 @@
         "cli.missions"
       ],
       "kind": "document"
+    },
+    "new-host.install-nest": {
+      "path": "scripts/content-examples.mjs",
+      "before": "node.attrs.every(attr => attr.name === \"class\")",
+      "after": "true",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "new-host.install-ancestor": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.ok(!hidden(node), claim + \" setup script is hidden\");",
+      "after": "void node;",
+      "expect": [
+        "cli.missions"
+      ]
+    },
+    "new-host.install-html-text": {
+      "path": "scripts/content-examples.mjs",
+      "before": "if (select(node, value)) results.push(value);",
+      "after": "if (select(node)) results.push(value);",
+      "expect": [
+        "cli.missions",
+        "tools.cumulus.cases",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": [
+        "cli.missions"
+      ]
     }
   }
 }

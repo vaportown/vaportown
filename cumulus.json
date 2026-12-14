@@ -1118,6 +1118,17 @@
         {
           "path": "scripts/content-review.mjs",
           "line": "verifyMissionInstall(doc, readFileSync(join(build, doc), \"utf8\"));"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "export function verifyInstallBlock(pre, expected, claim) {",
+            "end": "claim + \" HTML differs from the generated install script\");"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "if (select(node, value)) results.push(value);"
         }
       ],
       "mentions": [

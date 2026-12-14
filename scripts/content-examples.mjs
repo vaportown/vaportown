@@ -40,19 +40,23 @@ export function workstationScript(document, source) {
 
 // Check the entire preformatted block. The normal passage walker flushes
 // before a break or nested block, which can discard an extra command.
-export function verifyWorkstationBlock(pre, expected) {
-  const hidden = (node) => node.attrs?.some((attr) => attr.name === "hidden");
+export function verifyInstallBlock(pre, expected, claim) {
+  const hidden = (node) => node.attrs?.some(({ name, value }) =>
+    name === "hidden" || (name === "aria-hidden" && value.toLowerCase() === "true") ||
+    (name === "style" && /(?:^|;)\s*(?:display|visibility|opacity|content-visibility)\s*:/i.test(value)));
   for (let node = pre; node; node = node.parentNode) {
-    assert.ok(!hidden(node), "tools.workstation setup script is hidden");
+    assert.ok(!hidden(node), claim + " setup script is hidden");
   }
   function text(node) {
     if (node.nodeName === "#text") return node.value;
-    assert.ok((node.tagName === "code" || node.tagName === "span") && !hidden(node),
-      "tools.workstation expects visible inline code");
+    // The shell highlighter emits class names on spans. Extra attributes
+    // such as hidden and style can change the command a reader sees.
+    assert.ok((node.tagName === "code" || node.tagName === "span") &&
+      node.attrs.every(attr => attr.name === "class"), claim + " expects visible inline code");
     return node.childNodes.map(text).join("");
   }
   assert.ok(pre.childNodes.map(text).join("") === expected,
-    "tools.workstation HTML differs from the generated install script");
+    claim + " HTML differs from the generated install script");
 }
 
 // Published passages ignore scripts. Check the product offer in its own
@@ -264,7 +268,7 @@ function samples(html, select = node => ["pre", "samp"].includes(node.tagName)) 
   function content(node) {
     if (["script", "style", "svg", "template"].includes(node.tagName)) return "";
     const value = node.value ?? node.childNodes?.map(content).join("") ?? "";
-    if (select(node)) results.push(value);
+    if (select(node, value)) results.push(value);
     return value;
   }
   content(parse(html));
@@ -934,11 +938,16 @@ ${header}
 // the complete block as well as the passages that lead a reviewer to it.
 export function verifyMissionInstall(document, source) {
   const expected = [PINNED_CLI_INSTALL + " &&", LOCAL_BIN_PATH + " &&", "vapor --version &&", "vapor trail --version"].join("\n");
+  const isInstall = text => /installer=\$\(|VAPOR_VERSION=|\/scripts\/install\.sh/.test(text);
   const commands = document.endsWith(".html")
-    ? samples(source, node => node.tagName === "pre")
+    ? samples(source, (node, text) => {
+      if (node.tagName !== "pre" || !isInstall(text)) return false;
+      verifyInstallBlock(node, expected, "cli.missions");
+      return true;
+    })
     : marked.lexer(source).filter(token => token.type === "code" &&
       (document !== "llms-full.txt" || token.lang === "sh Install on a fresh host" ||
         /VAPOR_VERSION=|vaportown\/vapor\/v/.test(token.text))).map(token => token.text);
-  const installs = commands.filter(text => /installer=\$\(|VAPOR_VERSION=|\/scripts\/install\.sh/.test(text));
+  const installs = commands.filter(isInstall);
   assert.deepEqual(installs, [expected], document + " needs one cli.missions install block in order");
 }

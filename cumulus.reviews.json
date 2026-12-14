@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the installer change against the released 0.7.29 source and both rendered versions. A different download tag reopens cli.missions in Markdown, HTML, and the combined reference. Each example selects v0.7.29 twice. The exact shell block ran against local stand-ins. An empty or interrupted transfer never reached the interpreter. A failed install skipped both version commands and a failed first probe skipped the second. Checked the prior setup, fuel, and relay evidence against unchanged inputs.",
-    "fingerprint": "274b8dd8f8aa5294d6f1b428bbd1dcd23df7a06d3eaa37c9ecfb2ac5537df199"
+    "evidence": "Compared the 0.7.29 command in HTML, Markdown, and llms-full.txt. Altering either version, dropping a step, or repeating a stale copy failed. The rendered HTML check also rejected a hidden digit, a break in the version, and a hidden ancestor. An interrupted or empty transfer in the shell fixture never reached the interpreter. Earlier setup and relay inputs are unchanged.",
+    "fingerprint": "274aed0d8f24b158627467be474ad16559bdba151f3856b3fa87ba2fce61a041"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -1016,8 +1016,8 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the five ZIP files and displayed examples in HTML and Markdown. Cumulus 0.11.1 passed all four cases. Dropping /os failed the color control. Removing the install marker let the two source cases pass and made the full suite miss cli.platforms. The uncovered result disappeared without the search term. A source missing the original value returned 2. Restoring the marker restored the second explain location.",
-    "fingerprint": "f70dfa655df64cce698af8da6072c13cf22c59673be47785ce4bc4bcd461b642"
+    "evidence": "Compared the five ZIP files and displayed examples in HTML and Markdown. Cumulus 0.11.1 passed all four cases. Dropping /os failed the color control. Removing the install marker let the two source cases pass and made the full suite miss cli.platforms. The uncovered result disappeared without the search term. A source missing the original value returned 2. Restoring the marker restored the second explain location. Repeated the archive check after the code reader began passing full text to its selector.",
+    "fingerprint": "2743865476d8888fcd2ef124a74b8ab0c8bdf16bcf0f5eb32577a88ec52fd28c"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1058,8 +1058,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Ran the 0.11.1 demo and reproduced its two passages in a temporary Git repository. Editing color alone left the comparison empty. Removing Linux made check --since exit 1 with two occurrences. A misspelled claim returned 2. The full report included an unrelated first review.",
-    "fingerprint": "cc8d54586e836fc5c149569a4962c06182127d9cdbf28b49cbf60adb2785716d"
+    "evidence": "Ran the 0.11.1 demo and reproduced its two passages in a temporary Git repository. Editing color alone left the comparison empty. Removing Linux made check --since exit 1 with two occurrences. A misspelled claim returned 2. The full report included an unrelated first review. Repeated the examples with the shared HTML selector receiving the whole block.",
+    "fingerprint": "221a19d268c7f64dbcd3255ed8e00df94d8ce694627d43d392d89e00cba9427b"
   },
   "tools.permissions": {
     "assessment": "supported",
