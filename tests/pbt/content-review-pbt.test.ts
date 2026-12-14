@@ -217,6 +217,9 @@ it("detects two matching publications that put the study values in the wrong col
   }
   for (const i of rows.keys()) assert.throws(() => check(rows.filter((_, j) => i !== j)), /benchmark/);
   assert.throws(() => check([...rows, rows[1]!]), /benchmark/);
+  const extra = ["Example Plan", "Model Q", "$100", "$7,000"];
+  assert.throws(() => check([...rows, extra]), /benchmark/);
+  assert.throws(() => check([rows[1]!, ...rows]), /benchmark/);
   assert.throws(() => check(rows.map(([plan, model, fee, api]) => [plan!, model!, api!, fee!])), /benchmark/);
 });
 

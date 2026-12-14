@@ -262,7 +262,7 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu lists one session waiting for permission under Needs you and three sessions under Working."
+                alt="The Vapor menu lists one session waiting for permission under Needs you and two sessions under Working."
               />
             }
           >
@@ -299,8 +299,8 @@ export function HomePage() {
                 If the session has a Rex pane, Option-click to open it in Rex.
               </li>
               <li>
-                Run the same dispatch from a shell:{" "}
-                <code>vapor dispatch --project api &quot;fix the flaky sync test&quot;</code>
+                To start a session from a shell, run{" "}
+                <code>vapor dispatch --project api &quot;fix the flaky sync test&quot;</code>.
               </li>
             </ul>
           </FeatureRow>

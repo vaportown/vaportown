@@ -148,7 +148,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                   {section.callout && (
                     <aside className="doc-callout">
                       <NerdGlyph name="info" size="lg" className="glyph-accent" />
-                      <span>{section.callout}</span>
+                      <span>{withGuideLinks(section.callout)}</span>
                     </aside>
                   )}
                 </section>

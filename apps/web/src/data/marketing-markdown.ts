@@ -266,15 +266,15 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           // claim[mac.navigation]
           "In the menu bar panel, choose a session under **Needs you** to read a question, inspect a request for permission, or complete a sign-in. Press \`⌘O\` to open the session grid. In **Workspace**, choose **Session history** or **Archived** to find past work.",
           "",
-          "- Press \`⌘K\` to filter sessions or \`⌘N\` to focus the prompt above the grid. If the selected session has a Rex pane, press \`⌘⇧R\` to open it in Rex.",
+          "- Press `⌘K` and type a few words from a prompt to find its session. If it has a Rex pane, press `⌘⇧R` to open it in Rex.",
+          `- Press \`⌘N\` to focus the draft. Open [Recent prompts](${base}/docs/mac-app#recent-prompts) to recover unsent text or edit a copy of the last prompt.`,
+          // claim[mac.attachments]
+          `- Connect to the service on this Mac and choose **+** to attach files, folders, or images. The prompt includes their local paths. [Choose the Mac that can read the files](${base}/docs/mac-app#choose-a-mac) before sending.`,
           `- Press \`⌘3\` to open [Forum](${base}/forum.md), the discussion view in your Field. Save the answer in a project thread so a later session can find it.`,
           "- Open **Harnesses** in Settings to see the usage windows each provider reports. On the local host, choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
           "",
           // claim[mac.dispatch]
           "To let Cloud Relay choose a Mac, use **Auto** with Ultra off. If several Macs are listed, choose one before using a specific model or Ultra.",
-          "",
-          // claim[mac.attachments]
-          "Connect to the service on this Mac and choose **+** to attach a file, folder, or image. Vapor passes a local path, so the session needs to run on this Mac.",
           "",
           // claim[mac.plan]
           `At the top of Settings, sign in to vapor.town. The offer can show a trial or a price. [Compare plans on vapor.town](${base}/pricing). If you have Pro, choose **Manage plan**.`,

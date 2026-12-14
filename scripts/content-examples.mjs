@@ -147,7 +147,9 @@ export function verifyStudyRows(page, rows) {
   const message = page + ": expected one December 3 benchmark with the published units and values";
   assert.equal(starts.length, 1, message);
   const start = starts[0] + 1;
-  assert.deepEqual(rows.slice(start, start + expected.length), expected, message);
+  // The study closes the tables on all three pages. Reject an extra plan
+  // even if its label appears nowhere in the six inputs.
+  assert.deepEqual(rows.slice(start), expected, message);
   const plans = new Set(expected.map(([plan]) => plan));
   assert.equal(rows.filter(([plan]) => plans.has(plan)).length, expected.length, message);
 }

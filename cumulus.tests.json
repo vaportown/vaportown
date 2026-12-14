@@ -303,8 +303,8 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.27\";",
-      "after": "export const CLI_VERSION = \"0.7.26\";",
+      "before": "export const CLI_VERSION = \"0.7.28\";",
+      "after": "export const CLI_VERSION = \"0.7.27\";",
       "expect": [
         "cli.approvals",
         "cli.commands",
@@ -2164,7 +2164,7 @@
     },
     "routing.fallback": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "This fallback uses saved readings",
       "after": "This fallback uses live readings",
       "expect": [
@@ -2174,7 +2174,7 @@
     },
     "routing.threshold": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "At 90% usage in that window",
       "after": "At 80% usage in that window",
       "expect": [
@@ -2183,7 +2183,7 @@
     },
     "routing.unknown": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "A missing quota reading alone does not rule out",
       "after": "A missing quota reading always rules out",
       "expect": [
@@ -2192,7 +2192,7 @@
     },
     "routing.healthy": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "One has used 35% of its five-hour quota",
       "after": "One has used 99% of its five-hour quota",
       "expect": [
@@ -2352,7 +2352,7 @@
     },
     "recovery.guide": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Asks the host about the original request without opening another pane.",
       "after": "Starts the prompt in a new pane.",
       "expect": [
@@ -2361,7 +2361,7 @@
     },
     "recovery.command": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Makes a new request. The first one may also start.",
       "after": "Cancels the earlier request.",
       "expect": [
@@ -2370,7 +2370,7 @@
     },
     "recovery.quota": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "A second session can spend quota and edit the same files.",
       "after": "A second session never edits the same files.",
       "expect": [
@@ -3724,7 +3724,7 @@
     },
     "probe.guide": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "A failed probe can leave an older reading.",
       "after": "A failed probe always clears the reading.",
       "expect": [
@@ -3901,8 +3901,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3995-L4016",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3996-L4016",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4075-L4096",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L3995-L4016",
       "expect": [
         "cli.handoff"
       ]
@@ -3937,8 +3937,8 @@
     "citation.approvals": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183",
-      "after": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L78-L183",
+      "before": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L78-L184",
+      "after": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183",
       "expect": [
         "cli.approvals",
         "cli.commands"
@@ -3947,15 +3947,15 @@
     "citation.command": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179",
-      "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1112-L1179",
+      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1119-L1187",
+      "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179",
       "expect": [
         "cli.approvals"
       ]
     },
     "citation.scrub": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L131-L164",
       "after": "${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L132-L164",
       "expect": [
@@ -7544,8 +7544,8 @@
     "health.citation": {
       "path": "apps/web/src/data/docs.ts",
       "kind": "document",
-      "before": "report.rs#L409-L416",
-      "after": "report.rs#L408-L415",
+      "before": "report.rs#L471-L478",
+      "after": "report.rs#L409-L416",
       "expect": [
         "cli.switch-report"
       ]
@@ -7598,8 +7598,8 @@
     "mac.conditional-import": {
       "path": "apps/web/src/data/product.ts",
       "kind": "document",
-      "before": "If no harnesses appear after you connect, choose Find on this Mac",
-      "after": "Every time you connect, choose Find on this Mac",
+      "before": "In the welcome window, choose Find on this Mac if your harness list is empty",
+      "after": "In the welcome window, choose Find on this Mac each time",
       "expect": [
         "mac.install"
       ]
@@ -7991,7 +7991,7 @@
     },
     "browser.webkit-limit": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Chrome extensions, and DevTools performance traces are unsupported.",
       "after": "Chrome extensions, and DevTools performance traces are supported.",
       "expect": [
@@ -8082,7 +8082,7 @@
     },
     "browser.passkey-help": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "if it is the only matching passkey",
       "after": "even if several passkeys match",
       "expect": [
@@ -8112,7 +8112,7 @@
     },
     "browser.local-service": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Keep the default loopback listener",
       "after": "Change the default loopback listener",
       "expect": [
@@ -8121,7 +8121,7 @@
     },
     "browser.host-check": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "by rejecting foreign Host headers.",
       "after": "by checking request bodies.",
       "expect": [
@@ -8226,14 +8226,14 @@
     },
     "browser.limits-heading": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Engine trade-offs and limits",
       "after": "Browser engine limits",
       "expect": []
     },
     "browser.guide-title": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "How local profiles stay protected from other websites",
       "after": "How other websites interact with local profiles",
       "expect": []
@@ -8645,7 +8645,7 @@
     },
     "mac-setup.guide": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "an optional nickname. Choose Sign in",
       "after": "a required nickname. Choose Sign in",
       "expect": [
@@ -8705,7 +8705,7 @@
     },
     "mac-meters.docs": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Sessions currently running on this subscription",
       "after": "Sessions ever started on this subscription",
       "expect": [
@@ -8778,7 +8778,7 @@
     },
     "mac-alerts.guide": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "quota limits, session handoffs, available resets, and sessions waiting on you",
       "after": "every new session",
       "expect": [
@@ -8841,7 +8841,7 @@
     },
     "daemon-setup.paired-mac": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Start a managed service after pairing",
       "after": "Start a managed service before pairing",
       "expect": [
@@ -8922,7 +8922,7 @@
     },
     "mac-setup.browser-copy": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Choose Sign in and finish in your browser.",
       "after": "Choose Sign in and finish in Terminal.",
       "expect": [
@@ -8952,7 +8952,7 @@
     },
     "mac-meters.cooldown-copy": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "A session hit a limit. The five-hour and weekly windows can have quota left.",
       "after": "All windows are full.",
       "expect": [
@@ -9866,7 +9866,7 @@
     },
     "mac-meters.ready-copy": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "A harness can appear ready before the first usage reading.",
       "after": "A harness can appear ready only after the first usage reading.",
       "expect": [
@@ -9875,7 +9875,7 @@
     },
     "mac-meters.busy-copy": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "the host reports zero active sessions for it.",
       "after": "the host reports at least one active session for it.",
       "expect": [
@@ -9915,7 +9915,7 @@
         "mac.harnesses"
       ]
     },
-    "mac-setup.pause": {
+    "mac-setup.held": {
       "repository": "mac",
       "path": "Sources/VaporApp/AccountsSection.swift",
       "before": "title: held ? \"Resume routing\"",
@@ -9924,9 +9924,18 @@
         "mac.harnesses"
       ]
     },
+    "mac-setup.pause": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "\"Resume routing\" : \"Pause routing\"",
+      "after": "\"Allow routing\" : \"Pause routing\"",
+      "expect": [
+        "mac.harnesses"
+      ]
+    },
     "mac-setup.row-menu": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Pause routing, Resume routing, or Remove harness",
       "after": "Pause routing, Resume routing, or Remove subscription",
       "expect": [
@@ -9935,7 +9944,7 @@
     },
     "mac-setup.host": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Connect to the host on this Mac.",
       "after": "Connect to any remote host.",
       "expect": [
@@ -11353,7 +11362,7 @@
     },
     "mac.display-guide": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Keep unlocked appears only when Keep awake is on",
       "after": "Keep unlocked appears when Keep awake is off",
       "expect": [
@@ -11415,7 +11424,7 @@
       "repository": "vapor"
     },
     "daemon-setup.service-restart": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "replaces the service definition and restarts",
       "after": "keeps the service definition and never restarts",
       "expect": [
@@ -11441,7 +11450,7 @@
       "repository": "vapor"
     },
     "cli-cloud.code-in-guide": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "two groups of four characters",
       "after": "two groups of six characters",
       "expect": [
@@ -11496,7 +11505,7 @@
       "repository": "vapor"
     },
     "daemon-setup.unpair": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Regenerate the default service without Relay",
       "after": "Restart the old service",
       "expect": [
@@ -11505,7 +11514,7 @@
       "kind": "document"
     },
     "daemon-setup.paired-shell": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "~/.local/bin/vapord --relay --state",
       "after": "vapord --relay --state",
       "expect": [
@@ -13275,7 +13284,7 @@
       "expectBroken": []
     },
     "mac.embedded-version": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
       "before": "includes Vapor Browser ${MAC_BROWSER_VERSION}",
       "after": "includes Vapor Browser 0.9.3",
@@ -13395,7 +13404,7 @@
       ]
     },
     "bind.docs-mac-2": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
       "before": "ands: [...MAC_HOST_SETUP.split(\"\\n",
       "after": "ands: [...INSTALL.mac.split(\"\\n",
@@ -13404,7 +13413,7 @@
       ]
     },
     "bind.docs-browser": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
       "before": "commands: BROWSER_SETUP.split(\"\\n",
       "after": "commands: INSTALL.browser.split(\"\\n",
@@ -13413,7 +13422,7 @@
       ]
     },
     "bind.docs-mac-3": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
       "before": "code: MAC_HOST_SETUP }",
       "after": "code: INSTALL.mac }",
@@ -13422,7 +13431,7 @@
       ]
     },
     "bind.docs-trail": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
       "before": "code: TRAIL_CHECK }",
       "after": "code: CLI_SETUP.install.code }",
@@ -13824,7 +13833,7 @@
     },
     "browser.guide-claude-private": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "the printed command adds the server for you alone",
       "after": "the printed command adds the server for everyone",
       "expect": [
@@ -13833,7 +13842,7 @@
     },
     "browser.guide-truncation": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "exceeds 256 KiB",
       "after": "exceeds 128 KiB",
       "expect": [
@@ -13842,7 +13851,7 @@
     },
     "browser.guide-failure": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "the command exits with status 1",
       "after": "the command exits with status 0",
       "expect": [
@@ -13851,7 +13860,7 @@
     },
     "browser.guide-clear": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "clears its buffer before the CLI saves the result",
       "after": "clears its buffer after the CLI saves the result",
       "expect": [
@@ -13860,7 +13869,7 @@
     },
     "browser.guide-adjacent": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Use the CLI and MCP tools",
       "after": "CLI and MCP commands",
       "expect": []
@@ -14127,6 +14136,7 @@
       "before": "            if key == \"r\", gridKeys { return .openSelected }",
       "after": "            if key == \"s\", gridKeys { return .openSelected }",
       "expect": [
+        "mac.archive",
         "mac.navigation"
       ],
       "repository": "mac",
@@ -14157,10 +14167,13 @@
       "before": "        store.promptFocusRequest &+= 1",
       "after": "        store.promptFocusRequest &+= 0",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "repository": "mac",
-      "expectBroken": []
+      "expectBroken": [
+        "mac.prompts"
+      ]
     },
     "mac.grid-filter": {
       "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
@@ -14189,11 +14202,13 @@
       "before": "        let title = expanded ? \"Collapse prompt\" : \"Expand prompt\"",
       "after": "        let title = expanded ? \"Collapse prompt\" : \"New session\"",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ]
     },
     "mac.grid-recent": {
@@ -14201,7 +14216,8 @@
       "before": "            .accessibilityLabel(\"Recent prompts\")",
       "after": "            .accessibilityLabel(\"Recent drafts\")",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": []
@@ -14223,7 +14239,8 @@
       "before": "        self == Self() ? nil : \"Choose a Mac or use Auto with Ultra off.\"",
       "after": "        self != Self() ? nil : \"Choose a Mac or use Auto with Ultra off.\"",
       "expect": [
-        "mac.dispatch"
+        "mac.dispatch",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": [
@@ -14259,7 +14276,8 @@
       "before": "        guard route.connected, route.host == nil, route.model.route?.relayHostRequirement != nil,",
       "after": "        guard route.connected, route.host != nil, route.model.route?.relayHostRequirement != nil,",
       "expect": [
-        "mac.dispatch"
+        "mac.dispatch",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": []
@@ -14289,11 +14307,13 @@
       "before": "        case \"attach\": self = .add",
       "after": "        case \"attach\": self = .paperclip",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ]
     },
     "mac.attach-help": {
@@ -14301,7 +14321,8 @@
       "before": "                                          hint: \"Choose files, images, or folders.\", disabledReason: attachmentDisabledReason,",
       "after": "                                          hint: \"Choose files, or images.\", disabledReason: attachmentDisabledReason,",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": [
@@ -14313,7 +14334,8 @@
       "before": "                .disabled(!attachment.isEnabled)",
       "after": "                .disabled(attachment.isEnabled)",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": [
@@ -14355,7 +14377,8 @@
       "before": "            if !pending.attachments.isEmpty, destination.mode.isCloudRelay {",
       "after": "            if pending.attachments.isEmpty, destination.mode.isCloudRelay {",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "repository": "mac",
       "expectBroken": []
@@ -14483,39 +14506,43 @@
       "expectBroken": []
     },
     "guide.grid": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "Press ⌘N to focus the prompt",
-      "after": "Press ⌘N to submit the prompt",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "press ⌘N, open **Recent prompts**",
+      "after": "press ⌘N to send, open **Recent prompts**",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.grid-key": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "[\"⌘N\", \"Focus the prompt above the grid\"]",
       "after": "[\"⌘J\", \"Focus the prompt above the grid\"]",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.filter": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "[\"⌘K\", \"Filter sessions",
-      "after": "[\"⌘D\", \"Filter sessions",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "[\"⌘K\", \"Filter by title",
+      "after": "[\"⌘F\", \"Filter by title",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.rex": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "[\"⌘⇧R\", \"Open the selected",
-      "after": "[\"⌘⇧V\", \"Open the selected",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "press ⌘⇧R to work in that terminal",
+      "after": "press ⌘⇧V to work in that terminal",
       "expect": [
         "mac.launcher",
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14524,7 +14551,8 @@
       "before": "keys=\"cmd+n\"",
       "after": "keys=\"cmd+m\"",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14533,7 +14561,8 @@
       "before": "keys=\"cmd+k\"",
       "after": "keys=\"cmd+l\"",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14542,7 +14571,8 @@
       "before": "press ⌘N in the session grid",
       "after": "press ⌘P in the session grid",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14551,7 +14581,8 @@
       "before": "keys=\"cmd+n\"",
       "after": "keys=\"cmd+m\"",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14566,10 +14597,11 @@
     },
     "guide.app-new-md": {
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "or \\`⌘N\\` to focus",
-      "after": "or \\`⌘M\\` to open",
+      "before": "Press \\`⌘N\\` to focus the draft",
+      "after": "Press \\`⌘N\\` to send the draft",
       "expect": [
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14610,30 +14642,34 @@
       "kind": "document"
     },
     "guide.grid-send": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "Press ⌘↩ to send the prompt.",
-      "after": "Press ⌘N to send the prompt.",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Press ⌘↩ to send. Vapor picks",
+      "after": "Press ⌘N to send. Vapor picks",
       "expect": [
         "mac.dispatch",
-        "mac.navigation"
+        "mac.navigation",
+        "mac.prompts",
+        "pool.ranking"
       ],
       "kind": "document"
     },
     "guide.model": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "With one Mac listed, Vapor selects it automatically.",
       "after": "With one Mac listed, Vapor asks first.",
       "expect": [
-        "mac.dispatch"
+        "mac.dispatch",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.host": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "If several Macs are listed, choose one",
-      "after": "If several Macs are listed, choose any model",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "With several Macs connected, choose a Mac",
+      "after": "With several Macs connected, skip the Mac picker",
       "expect": [
-        "mac.dispatch"
+        "mac.dispatch",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14669,25 +14705,29 @@
       "before": "  \"To let Cloud Relay choose a Mac, use **Auto** with Ultra off",
       "after": "  \"To let Cloud Relay choose a Mac, use **Auto** with Ultra on",
       "expect": [
-        "mac.dispatch"
+        "mac.dispatch",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.attach": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "choose + to attach",
-      "after": "choose the paperclip to attach",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The **+** button adds a local path",
+      "after": "The **+** button uploads the file",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.dispatch",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.attach-app": {
       "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "<strong>+</strong> to attach a",
-      "after": "<strong>Attach</strong> to attach a",
+      "before": "<strong>+</strong> to attach files",
+      "after": "<strong>Attach</strong> to attach files",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14696,25 +14736,28 @@
       "before": "choose **+** to attach",
       "after": "choose **Attach** to attach",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.attach-path": {
       "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Vapor passes a local path.",
-      "after": "Vapor copies the whole file.",
+      "before": "The prompt includes their local paths",
+      "after": "The prompt includes their file contents",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "kind": "document"
     },
     "guide.attach-region": {
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "the session needs to run on this Mac.",
-      "after": "the session can run on another Mac.",
+      "before": "Choose the Mac that can read the files",
+      "after": "The files can run on any Mac",
       "expect": [
-        "mac.attachments"
+        "mac.attachments",
+        "mac.prompts"
       ],
       "kind": "document"
     },
@@ -14756,33 +14799,34 @@
     },
     "guide.reset-button": {
       "path": "apps/web/src/data/docs.ts",
-      "before": "On Mac or iPhone, choose Claim reset",
-      "after": "On Mac or iPhone, choose Use",
+      "before": "Choose Claim reset in Vapor for Mac",
+      "after": "Choose Check reset in Vapor for Mac",
       "expect": [
-        "cli.claude-reset"
+        "cli.claude-reset",
+        "ios.access"
       ],
       "kind": "document"
     },
     "guide.ios-context-button": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "the + button (Add attachment)",
-      "after": "the paperclip (Attach)",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "tap **+** (Add attachment)",
+      "after": "tap **+** (Send immediately)",
       "expect": [
         "ios.context"
       ],
       "kind": "document"
     },
     "guide.ios-context-tap": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "Tap + and choose Photos",
-      "after": "Tap Attach and choose Photos",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Choose Photos, Camera, or Files. To include a reading",
+      "after": "Choose only Photos. To include a reading",
       "expect": [
         "ios.context"
       ],
       "kind": "document"
     },
     "guide.recovery-idle": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Finish recording and empty the composer first",
       "after": "Start recording first",
       "expect": [
@@ -14791,7 +14835,7 @@
       "kind": "document"
     },
     "guide.recovery-local": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "appears for a request on this Mac",
       "after": "appears for a request on another Mac",
       "expect": [
@@ -14883,14 +14927,14 @@
       "kind": "document"
     },
     "guide.mac-guide-heading": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "heading: \"Start a session\",\n        paragraphs: [\n          // claim[mac.dispatch]",
       "after": "heading: \"Write a prompt\",\n        paragraphs: [\n          // claim[mac.dispatch]",
       "expect": [],
       "kind": "document"
     },
     "guide.recovery-format": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "id: \"check-launch\",",
       "after": "id:  \"check-launch\",",
       "expect": [],
@@ -15019,7 +15063,7 @@
       "expectBroken": []
     },
     "cooldown.guide-number": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "until the next reset or one hour",
       "after": "until the next reset or one day",
       "expect": [
@@ -15028,7 +15072,7 @@
       "kind": "document"
     },
     "cooldown.guide-reset": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "Vapor uses the latest such reset",
       "after": "Vapor uses the earliest such reset",
       "expect": [
@@ -15037,7 +15081,7 @@
       "kind": "document"
     },
     "cooldown.guide-manual": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "a manual hold can outlast the cooldown",
       "after": "a manual hold expires with the cooldown",
       "expect": [
@@ -15232,7 +15276,7 @@
       "kind": "document"
     },
     "twins.host-rex": {
-      "path": "apps/web/src/data/docs.ts",
+      "path": "apps/web/src/data/host-docs.ts",
       "before": "For Missions and managed panes, install",
       "after": "For every CLI session, install",
       "expect": [
@@ -15542,6 +15586,404 @@
         "tools.spec"
       ],
       "repository": "spec"
+    },
+    "mac-setup.order": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/RexDistribution.swift",
+      "before": "case service\n    case rex",
+      "after": "case rex\n    case service",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.checklist": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/SetupSection.swift",
+      "before": "if isNext || step == .rex",
+      "after": "if !done || step == .rex",
+      "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.install"
+      ]
+    },
+    "mac-setup.next": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/RexDistribution.swift",
+      "before": "SetupStep.allCases.first { !isDone($0) }",
+      "after": "SetupStep.allCases.last { !isDone($0) }",
+      "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.install"
+      ]
+    },
+    "mac-prompts.control": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporDraftHistory.swift",
+      "before": "Button(sent ? \"Use a copy\"",
+      "after": "Button(sent ? \"Send a copy\"",
+      "expect": [
+        "mac.prompts"
+      ]
+    },
+    "mac-prompts.attach": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporActionLabel.swift",
+      "before": "case \"attach\": self = .add",
+      "after": "case \"attach\": self = .paperclip",
+      "expect": [
+        "mac.attachments",
+        "mac.prompts"
+      ],
+      "expectBroken": [
+        "mac.attachments",
+        "mac.prompts"
+      ]
+    },
+    "mac-prompts.retrieve": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/CurrentPromptDraft.swift",
+      "before": "case .unsent: recoverClearedDraft()",
+      "after": "case .unsent: restoreSubmittedDraft()",
+      "expect": [
+        "mac.prompts"
+      ]
+    },
+    "mac-prompts.local": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/PoolStore.swift",
+      "before": "target == nil || SessionIdentity.same(target, thisMac)",
+      "after": "target != nil || SessionIdentity.same(target, thisMac)",
+      "expect": [
+        "mac.attachments",
+        "mac.prompts"
+      ]
+    },
+    "mac-prompts.model": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/SessionModelChoice.swift",
+      "before": "self == Self() ? nil : \"Choose a Mac",
+      "after": "self != Self() ? nil : \"Choose a Mac",
+      "expect": [
+        "mac.dispatch",
+        "mac.prompts"
+      ]
+    },
+    "mac-prompts.search": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/SessionBrowser.swift",
+      "before": ".prompt,",
+      "after": ".title,",
+      "expect": [
+        "mac.prompts"
+      ]
+    },
+    "mac-archive.stop": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/SessionArchive.swift",
+      "before": "label: \"Stop\"",
+      "after": "label: \"Finish\"",
+      "expect": [
+        "mac.archive"
+      ]
+    },
+    "mac-archive.visible": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/SessionArchive.swift",
+      "before": ".state == .launching",
+      "after": ".state == .failed",
+      "expect": [
+        "mac.archive"
+      ]
+    },
+    "mac-archive.restore": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionMarksStore.swift",
+      "before": "$0.archivedAtMs = nil",
+      "after": "$0.archivedAtMs = stamp",
+      "expect": [
+        "mac.archive"
+      ]
+    },
+    "mac-archive.host": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/state/archive.rs",
+      "before": "return Ok(Some(Outcome::Working));",
+      "after": "return Ok(Some(Outcome::Closed));",
+      "expect": [
+        "mac.archive"
+      ]
+    },
+    "ios.attach": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "\"Close attachment options\" : \"Add attachment\"",
+      "after": "\"Close attachment options\" : \"Add a file\"",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "ios.include-reading": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "phoneContext = value",
+      "after": "phoneContext = nil",
+      "expect": [
+        "ios.context"
+      ]
+    },
+    "ios.reset-review": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSPoolView.swift",
+      "before": "Text(\"Open in browser\")",
+      "after": "Text(\"Review reset\")",
+      "expect": [
+        "cli.claude-reset"
+      ]
+    },
+    "forum.reply-target": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/CompanionForum.swift",
+      "before": "hostId: host, project: thread.project",
+      "after": "hostId: nil, project: thread.project",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "clients.remote-codex": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "https://learn.chatgpt.com/docs/mobile",
+      "after": "https://learn.chatgpt.com/docs/mobile-other",
+      "expect": [
+        "clients.remote"
+      ],
+      "expectBroken": [
+        "clients.remote"
+      ]
+    },
+    "clients.remote-claude": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "https://code.claude.com/docs/en/remote-control",
+      "after": "https://code.claude.com/docs/en/remote-control-other",
+      "expect": [
+        "clients.remote"
+      ],
+      "expectBroken": [
+        "clients.remote"
+      ]
+    },
+    "mac-prompts.reuse": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "to resume writing.",
+      "after": "to send the draft.",
+      "expect": [
+        "mac.prompts"
+      ]
+    },
+    "mac-prompts.laptop": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "remove the laptop attachment.",
+      "after": "keep the laptop attachment.",
+      "expect": [
+        "mac.attachments",
+        "mac.prompts"
+      ]
+    },
+    "mac-archive.closed": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The process stays closed.",
+      "after": "The process starts.",
+      "expect": [
+        "mac.archive"
+      ]
+    },
+    "clients.remote-pc": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-above.tsx",
+      "before": "Mac or Windows PC in ChatGPT",
+      "after": "Mac only in ChatGPT",
+      "expect": [
+        "clients.remote"
+      ]
+    },
+    "ios.send-copy": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The phone sends a copy of the file.",
+      "after": "The phone shares a path.",
+      "expect": [
+        "ios.access",
+        "ios.context",
+        "mac.attachments",
+        "mac.prompts"
+      ]
+    },
+    "forum.mac-reply": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
+      "before": "return await store.postForumReply(thread: thread, bodyMd: body)",
+      "after": "return false",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "mac-keys.icon-control": {
+      "path": "apps/web/src/components/vocab/VocabCardGlyph.tsx",
+      "before": "Iconic ⌘K keycap",
+      "after": "Illustrated ⌘K keycap",
+      "expect": [],
+      "kind": "document"
+    },
+    "mac-keys.forum": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "[\"⌘3\", \"Open Forum\"]",
+      "after": "[\"⌘4\", \"Open Forum\"]",
+      "expect": [
+        "cli.forum",
+        "mac.navigation"
+      ],
+      "kind": "document"
+    },
+    "mac-keys.settings": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "[\"⌘,\", \"Open Settings\"]",
+      "after": "[\"⌘.\", \"Open Settings\"]",
+      "expect": [
+        "mac.navigation"
+      ],
+      "kind": "document"
+    },
+    "mac-keys.move": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Move between cells in the grid when",
+      "after": "Move between columns in the sidebar when",
+      "expect": [
+        "mac.navigation"
+      ],
+      "kind": "document"
+    },
+    "mac-keys.return": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Move into the selected session’s panel",
+      "after": "Start a new session",
+      "expect": [
+        "mac.navigation"
+      ],
+      "kind": "document"
+    },
+    "mac-keys.filter-fields": {
+      "path": "crates/vapor-app-core/src/presenter.rs",
+      "before": "task.model.as_deref().unwrap_or_default(),",
+      "after": "\"\",",
+      "expect": [
+        "mac.navigation"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "browser.epoch-article": {
+      "path": "apps/web/src/data/blog/post-agent-browsers.tsx",
+      "before": "If another snapshot advanced the tab to epoch",
+      "after": "If opening a new tab advanced the same tab to epoch",
+      "expect": [
+        "browser.commands"
+      ],
+      "kind": "document"
+    },
+    "approvals.queued-output": {
+      "path": "crates/vapor/src/approvals.rs",
+      "before": "if !output_current {",
+      "after": "if false {",
+      "expect": [
+        "cli.approvals"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "approvals.selection": {
+      "path": "crates/vapor/src/swap.rs",
+      "before": "approver.dispatch_review(step.judge, active.output_current())",
+      "after": "approver.dispatch_review(step.judge, true)",
+      "expect": [
+        "cli.approvals"
+      ],
+      "repository": "vapor",
+      "expectBroken": [
+        "cli.approvals"
+      ]
+    },
+    "approvals.advance-checks": {
+      "path": "crates/vapor/src/swap.rs",
+      "before": "approver.advance_checks(",
+      "after": "approver.skip_checks(",
+      "expect": [
+        "cli.approvals"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "health.new-sessions": {
+      "path": "crates/vapor/src/health.rs",
+      "before": "Vapor measures approvals in new sessions",
+      "after": "Vapor measures approvals in all sessions",
+      "expect": [
+        "cli.switch-report"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "health.neighbor": {
+      "path": "crates/vapor/src/health.rs",
+      "before": "fn approval_change(change: &Comparison) -> Option<String> {",
+      "after": "fn latency_change(change: &Comparison) -> Option<String> {",
+      "expect": [],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "mac-keys.forum-binding": {
+      "path": "specs/ui/workspace.spec.yaml",
+      "before": "\"OpenSearch\": [\"k\"], \"OpenComposer\": [\"n\"],\n    \"SwitchTab.Sessions\": [\"1\"], \"SwitchTab.Pool\": [\"2\"], \"SwitchTab.Forum\": [\"3\"], ",
+      "after": "\"OpenSearch\": [\"k\"], \"OpenComposer\": [\"n\"],\n    \"SwitchTab.Sessions\": [\"1\"], \"SwitchTab.Pool\": [\"2\"], \"SwitchTab.Forum\": [\"5\"], ",
+      "expect": [
+        "mac.navigation"
+      ],
+      "repository": "vapor",
+      "expectBroken": [
+        "mac.navigation"
+      ]
+    },
+    "guide.attach-header-control": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "export interface MarketingMarkdownDoc {",
+      "after": "export interface LandingMarkdownDoc {",
+      "expect": [],
+      "kind": "document"
+    },
+    "guide.attach-import-control": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "import { CodeBlock }",
+      "after": "import { CodeBlock as Example }",
+      "expect": [],
+      "kind": "document"
+    },
+    "mac.attach-multiple": {
+      "path": "Sources/VaporApp/DispatchBar.swift",
+      "before": "chooser.allowsMultipleSelection = true",
+      "after": "chooser.allowsMultipleSelection = false",
+      "expect": [
+        "mac.attachments"
+      ],
+      "repository": "mac",
+      "expectBroken": []
     }
   }
 }

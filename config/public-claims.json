@@ -187,7 +187,8 @@
     "compare/vapor-browser-vs-playwright-mcp.md",
     "compare/vapor-browser-vs-playwright-mcp/index.html",
     "docs/authenticated-browser-workflows-and-human-handoff.md",
-    "docs/vapor-browser/index.html"
+    "docs/vapor-browser/index.html",
+    "blog/agent-browsers-and-vapor-browser/index.html"
   ],
   "mac.install": [
     "app.md",
@@ -594,7 +595,9 @@
     "forum.md",
     "forum/index.html",
     "pricing.md",
-    "pricing/index.html"
+    "pricing/index.html",
+    "docs/mac-app.md",
+    "docs/mac-app/index.html"
   ],
   "mac.transport": [
     "docs/post-quantum-security.md",
@@ -894,7 +897,9 @@
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",
     "privacy.md",
-    "privacy/index.html"
+    "privacy/index.html",
+    "docs/mac-app/index.html",
+    "docs/mac-app.md"
   ],
   "ios.actions": [
     "docs/cloud-relay.md",
@@ -933,7 +938,11 @@
     "studio.md",
     "studio/index.html",
     "download.md",
-    "download/index.html"
+    "download/index.html",
+    "docs/mac-app/index.html",
+    "docs/mac-app.md",
+    "docs/reset-claiming/index.html",
+    "docs/reset-claiming.md"
   ],
   "relay.storage": [
     "docs/cloud-relay.md",
@@ -1553,5 +1562,27 @@
   "spec.ios": [
     "blog/cross-platform-rust.md",
     "blog/cross-platform-rust/index.html"
+  ],
+  "mac.prompts": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md",
+    "app/index.html",
+    "app.md",
+    "compare/claude-code-ui-wrappers-vs-vapor/index.html",
+    "compare/claude-code-ui-wrappers-vs-vapor.md",
+    "docs/cloud-relay/index.html",
+    "docs/cloud-relay.md"
+  ],
+  "mac.archive": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md"
+  ],
+  "clients.remote": [
+    "compare/claude-code-ui-wrappers-vs-vapor/index.html",
+    "compare/claude-code-ui-wrappers-vs-vapor.md",
+    "blog/above-the-harness/index.html",
+    "blog/above-the-harness.md",
+    "docs/remote-and-mobile-coding-agents/index.html",
+    "docs/remote-and-mobile-coding-agents.md"
   ]
 }

@@ -463,27 +463,29 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "[Check the service and Linux logout settings](https://vapor.town/docs/getting-started#install)", "Linux on x86-64 or ARM64",
           "Windows", "Rex", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset", "Vapor Trail version bundled with your host", "check the parser revision"],
         ["/docs/mac-app", macSetup, "Keep awake", "Keep unlocked", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App", "Rex on macOS 15 or later",
-          "| ⌘N | Focus the prompt", "| ⌘K | Filter sessions", "Expand prompt", "Recent prompts", "Session history", "Archived",
-          "one Mac listed, Vapor selects it automatically", "choose +", "local path",
+          "| ⌘N | Focus the prompt", "| ⌘K | Filter by title, prompt", "Expand prompt", "Recent prompts", "Session history", "Archived",
+          "one Mac listed, Vapor selects it automatically", "The **+** button", "local path", "Use draft", "Use a copy",
+          "⌘⌫", "Unarchive", "The process stays closed", "Auto with Ultra off", "remove the laptop attachment", "Once the service and Rex are ready",
           "| Check launch |", "| Retry |", "| Send again |", "| Edit draft |", "empty the composer"],
         ["/docs/getting-started", "# Getting started with Vapor", macSetup, CARGO_NOTE, "the latest stable CLI", WORK.field, "Add harness",
           "`HTTP /v1/health`", "`vapor daemon start`", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", checkedImport,
           'loginctl show-user "$USER" -p Linger', 'loginctl enable-linger "$USER"', "[install with Cargo](/download#cargo)",
           `Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}`,
           `The standalone CLI examples below use ${CLI_VERSION}`],
-        ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "On Mac or iPhone, choose Claim reset", "Check reset via", "Claim reset via", "Reset claimed"],
+        ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Choose Claim reset in Vapor for Mac", "In the iOS test build, the same button", "Check reset via", "Claim reset via", "Reset claimed"],
         ["/docs/vapor-browser", `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}`, ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json",
           "adds the server for you alone", "exceeds 256 KiB", "`spillPath`", "returns `error`", "`logs --clear`",
           "clears its buffer before the CLI saves the result", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
         ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
-        ["/docs/cloud-relay", "+ button (Add attachment)", "one file and one reading", "Photos, Camera, or Files", "Phone context", "Add to preview", "Share and send",
+        ["/docs/cloud-relay", "(Add attachment)", "The phone sends a copy", "one file and one reading", "Photos, Camera, or Files", "Phone context", "Add to preview", "Share and send",
           "Vapor Pro Cloud Relay", "requires access to the iOS test build", "vapor cloud status", "replaces the service definition",
           "Start a paired Linux host in the foreground", "~/.local/bin/vapord --relay --state ~/.config/vapor/pool.json", "Unpair a workstation",
           "Regenerate the default service without Relay", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
-        ["/docs/remote-and-mobile-coding-agents", "Vapor Pro and separate access to the iOS test build", "Cloud Relay forwards the selected host’s questions and your answers."],
+        ["/docs/remote-and-mobile-coding-agents", "https://learn.chatgpt.com/docs/mobile",
+          "https://code.claude.com/docs/en/remote-control", "Vapor Pro and separate access to the iOS test build", "Cloud Relay forwards the selected host’s questions and your answers."],
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
-        ["/app", macSetup, "**Session history**", "**Archived**", "**+**", "local path", "**Manage plan**", "**Check launch**",
+        ["/app", macSetup, "Recent prompts", "to focus the draft", "their local paths", "**Session history**", "**Archived**", "**+**", "local path", "**Manage plan**", "**Check launch**",
           "https://vapor.town/docs/mac-app#check-launch", "](https://vapor.town/pricing)", "If you have access to the iOS test build", "Vapor Pro Cloud Relay",
           "vapor.town/device", "Each paired device gets its own Vapor token.", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
         ["/pricing", "Local Missions with a standing brief"],
@@ -491,6 +493,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
         ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
         ["/tools/coding-agent-workstation-bootstrap", "# Claude Code, Codex, and Antigravity install and account bootstrapper"],
+        ["/compare/claude-code-ui-wrappers-vs-vapor", "Claude Code Remote Control", "Codex on mobile",
+          "https://learn.chatgpt.com/docs/mobile", "T3 Code", "Paseo", "Vapor Pro Cloud Relay", "access to the iOS test build",
+          "four orange kites", "Choosing Cloud runs the work in a separate environment", "the original conversation"],
+        ["/blog/above-the-harness", "https://learn.chatgpt.com/docs/mobile", "https://code.claude.com/docs/en/remote-control",
+          "ChatGPT on iPhone", "a connected Mac or Windows PC"],
         ["/compare/agentic-coding-vs-vibe-coding-platforms", "# Agentic coding vs. vibe coding in an app builder"],
         ["/compare/local-subscription-routing-vs-api-gateways", "# Claude Code Router, LiteLLM, and Vapor subscription routing"],
         ["/compare/coding-agent-memory-and-coordination", "# CLAUDE.md memory, Letta, Entire, and Vapor Forum", "Each work item on a host has one active holder at a time.", "`db/rollback.sql`", "the second receipt can report an overlap", "Either process can write to the file."],
@@ -561,12 +568,17 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           assert.match(body, /Linger=yes[^.\n]*at boot[^.\n]*after logout/);
         }
         if (["/", "/app", "/docs/mac-app"].includes(routePath)) {
-          assert.match(body, /⌘N`? to focus the prompt/, routePath);
           assert.match(body, /\bAuto\b[^.\n]*\bUltra off\b/, routePath);
-          assert.match(body, /several Macs[^.\n]*choose one[^.\n]*model or Ultra/, routePath);
+          if (routePath === "/docs/mac-app") {
+            assert.match(body, /\| ⌘N \| Focus the prompt above the grid \|/);
+            assert.match(body, /several Macs connected, choose a Mac before requesting a specific model or Ultra/);
+          } else {
+            assert.match(body, routePath === "/" ? /⌘N` to focus the prompt/ : /⌘N` to focus the draft/, routePath);
+            assert.match(body, /several Macs[^.\n]*choose one[^.\n]*model or Ultra/, routePath);
+          }
         }
         if (["/", "/app", "/harness", "/docs/mac-app", "/docs/getting-started", "/docs/reset-claiming", "/docs/faq"].includes(routePath)) {
-          assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab/, routePath);
+          assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab|click the paperclip|iPhone button reads Claim Reset/, routePath);
         }
       }
 
