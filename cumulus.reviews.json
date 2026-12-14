@@ -452,7 +452,7 @@
   "ios.context": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In IOSTasksView the Sessions clock opens Session history. Above the list, plus opens New session. In the draft, plus opens attachment options. iPhone captures show Add attachment (+) and Recent prompts below Model with the editor collapsed. Phone context or a file requires Share and send. IOSPhoneContext previews a name or availability. CaptureImport re-encodes photos. ReviewedCapture and the host cap copies at 256 KiB. The Shortcut stages up to 4 KiB of UTF-8 text for review.",
+    "evidence": "On iPhone, the Sessions clock opens Session history. Above the list, plus opens New session. In the draft, plus opens attachment options. iPhone captures show Add attachment (+) and Recent prompts below Model with the editor collapsed. Phone context or a file requires Share and send. IOSPhoneContext previews a name or availability. CaptureImport re-encodes photos. ReviewedCapture and the host cap copies at 256 KiB. The Shortcut stages up to 4 KiB of UTF-8 text for review.",
     "fingerprint": "01c70241e0cb78ca60b9432e9c6f856f33ee78e29142f7fe43b9d85bdbdd343c"
   },
   "ios.update-check": {
