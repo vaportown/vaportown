@@ -71,7 +71,7 @@ function evidence(item: Workflow): string {
   if (item.slug === "editorial-missions") return editorialGuide;
   const review = item.slug === "review-a-change";
   const fixture = review
-    ? `[Read the scheduler replay](${program}#L404)`
+    ? `[Read the scheduler replay](${program}#L450)`
     : `[Read the batch replay](${program}#L232)`;
   return `## Prerequisites and evidence\n\nUse the pinned Vapor program engine and its checked-in inputs. ${review
     ? "The scheduler replay starts two checks after the build. One fails. The other succeeds. The scheduler skips the summary because it requires both checks to succeed."
