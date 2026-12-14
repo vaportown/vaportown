@@ -101,7 +101,7 @@ export interface SpaceReceipt {
   replay: boolean;
 }
 
-export type SpaceError = "invalid" | "unavailable" | "stale" | "limit" | "retry";
+export type SpaceError = "invalid" | "subscription" | "frozen" | "unavailable" | "stale" | "limit" | "retry";
 
 /** Internal authorization facts. The Worker sends only the explicitly selected view to the client. */
 export interface SpaceAuthority {
@@ -121,6 +121,9 @@ export interface SpaceAuthority {
   invites: number;
   items: number;
   offers: number;
+  callerEntitled: boolean;
+  hostEntitled: boolean;
+  hostId?: string | null;
 }
 
 export const SPACE_LIMITS = {
@@ -132,6 +135,7 @@ export const SPACE_LIMITS = {
   writesPerHour: 120,
   invitesPerDay: 20,
   invitationMs: 7 * 24 * 60 * 60_000,
+  graceMs: 7 * 24 * 60 * 60_000,
   reviewMs: 10 * 60_000,
   packageBytes: MAX_APP_BYTES,
   requestBytes: 32 * 1024,

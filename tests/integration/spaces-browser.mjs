@@ -71,7 +71,7 @@ try {
     await route.fulfill({ status: result.status, headers: Object.fromEntries(result.headers), body: Buffer.from(await result.arrayBuffer()) });
   });
 
-  // spec[verify app.revision.signed]
+  // spec[verify app.revision.signed+3]
   await page.goto(url + fragment(signed));
   const filename = release.definition.id + "-v" + release.definition.version + ".vapor-app.json";
   assert.equal(await download(page, filename), signed);

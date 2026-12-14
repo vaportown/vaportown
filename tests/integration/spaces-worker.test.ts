@@ -7,7 +7,7 @@ import worker from "../../apps/web/src/worker.ts";
 
 const origin = "https://spaces.test";
 
-// spec[verify shared-space.separate]
+// spec[verify shared-space.separate+2]
 it("does not expose a Spaces API, even with a stale activation setting or session", async () => {
   const headers = { origin, cookie: "vt_session=sample", "content-type": "application/json" };
   for (const site of [origin, "http://127.0.0.1:3131"]) {
@@ -22,7 +22,7 @@ it("does not expose a Spaces API, even with a stale activation setting or sessio
   }
 });
 
-// spec[verify shared-space.separate]
+// spec[verify shared-space.separate+2]
 it("serves an isolated no-referrer document and prevents uploads from the recovery page", async () => {
   for (const path of ["/spaces", "/spaces/index.html"]) {
     const res = await worker.fetch(new Request(origin + path), {});

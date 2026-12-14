@@ -22,6 +22,7 @@
     "telemetry.proxy.no-address",
     "vapor-pro.active.grace",
     "vapor-pro.enforce.server",
+    "vapor-pro.hosted.required",
     "vapor-pro.ios.us-link-switch",
     "vapor-pro.price.from-billing"
   ]

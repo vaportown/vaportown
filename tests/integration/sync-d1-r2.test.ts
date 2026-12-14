@@ -112,6 +112,7 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
     } finally { raw.close(); }
   });
 
+  // spec[verify vapor-pro.hosted.required+2]
   it("enforces Pro 402 gating, lazy Cloudflare D1 provisioning, WS sync_delta, R2 SHA-256 verification/dedupe, and quota circuit breakers", async () => {
     const { db, d1 } = createSqliteD1Shim();
     const userRawDbs = new Map<string, DatabaseSync>();

@@ -32,7 +32,7 @@ async function nativeFixture() {
 }
 
 // spec[verify shared-space.membership]
-// spec[verify shared-space.separate]
+// spec[verify shared-space.separate+2]
 // spec[verify shared-space.access]
 it("lets two friends join, share a signed app and an item, and end access across devices", async t => {
   const f = await nativeFixture();
@@ -132,4 +132,48 @@ it("bounds lookup traffic before authentication and limits a member across addre
   await value(f.send("a", { headers }, { SPACES_RATE_LIMITER }), 429);
   await value(f.send("", { headers }, { SPACES_RATE_LIMITER }), 429);
   assert.deepEqual(seen, ["spaces:ip:2001:db8:0:0::/64", "spaces:member:" + personId("a"), "spaces:ip:2001:db8:0:0::/64"]);
+});
+
+// spec[verify vapor-pro.hosted.required+2]
+it("meters invited free-member traffic against the host plan and freezes writes atomically on lapse", async t => {
+  const f = await nativeFixture();
+  t.after(() => f.db.close());
+  const freeCreate = f.command("c", { action: "create", name: "Blocked", label: "C" });
+  assert.deepEqual(await value(f.post("c", freeCreate), 402), {
+    ok: false, error: "subscription", upgradeUrl: site + "/pricing", storefrontSafe: true,
+  });
+
+  const { spaceId } = await value<SpaceReceipt>(f.post("a", f.command("a", { action: "create", name: "Hosted", label: "A" })));
+  const owner = await f.view("a", spaceId);
+  const { id: inviteId } = await value<SpaceReceipt>(f.post("a", f.command("a", { action: "invite", recipient: f.codes.c }, owner)));
+  await value<SpaceReceipt>(f.post("c", f.command("c", { action: "accept", inviteId, spaceId, label: "C" })));
+
+  const seen: string[] = [];
+  const SPACES_RATE_LIMITER = { async limit({ key }: { key: string }) {
+    seen.push(key);
+    return { success: true };
+  } };
+  await f.signIn("d", false);
+  assert.deepEqual(await value(f.send("d", {
+    headers: { "X-Vapor-Space": spaceId, "X-Vapor-Space-Reader": f.codes.d! },
+  }, { SPACES_RATE_LIMITER }), 404), hidden);
+  assert.equal(seen.some(k => k.startsWith("spaces:host:")), false);
+
+  seen.length = 0;
+  const memberView = await value<SpaceDetail>(f.send("c", {
+    headers: { "X-Vapor-Space": spaceId, "X-Vapor-Space-Reader": f.codes.c! },
+  }, { SPACES_RATE_LIMITER }));
+  await value<SpaceReceipt>(f.post("c", f.command("c", { action: "add", fields: sample }, memberView), { SPACES_RATE_LIMITER }));
+  assert.equal(seen.filter(k => k === "spaces:host:" + personId("a")).length, 2);
+
+  // If the hosting subscriber's plan lapses right before D1 commits the batch, no item or receipt commits.
+  const latest = await f.view("c", spaceId);
+  const latePost = f.command("c", { action: "add", fields: { ...sample, title: "After lapse" } }, latest);
+  const db = { ...f.d1, batch: (statements: Parameters<typeof f.d1.batch>[0]) => {
+    f.setPlan("a", "canceled");
+    return f.d1.batch(statements);
+  } };
+  assert.deepEqual(await value(f.post("c", latePost, { DB: db }), 402), { ok: false, error: "frozen" });
+  assert.equal((await f.view("c", spaceId)).items.length, 1);
+  assert.equal(f.db.prepare("SELECT count(*) AS n FROM space_requests WHERE request_id = ?").get(latePost.requestId)!.n, 0);
 });

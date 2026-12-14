@@ -604,7 +604,7 @@ interface AuthenticatedActor {
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx?: WaitUntilContext): Promise<Response> {
     const url = new URL(request.url);
-    // spec[impl shared-space.separate]
+    // spec[impl shared-space.separate+2]
     // Never redirect a native request carrying a device token or space address.
     const nativeSpaces = url.pathname === "/api/native/spaces";
     if (nativeSpaces) {
@@ -2110,6 +2110,7 @@ export default {
         const device = await getBearerDevice();
         if (!device) return unauthorized("Valid device Bearer token required.");
 
+        // spec[impl vapor-pro.hosted.required+2]
         // Push alerts are a Vapor Pro feature.
         const pushSub = await billingStore.getSubscriptionByAccountId(device.accountId);
         if (!isEntitled(pushSub, clock.nowMs()) && !relayDevBypass(config.authMode) &&
@@ -2197,6 +2198,7 @@ export default {
     }
 
     // 6. Cloud Relay API & WebSocket Routes (Durable Object: UserPoolDO)
+    // spec[impl vapor-pro.hosted.required+2]
     if (pathname.startsWith("/api/relay/")) {
       const { config, authStore, billingStore, clock, getBearerDevice, unauthorized } = await createApiContext();
       const syncRoute = pathname.startsWith("/api/relay/v1/sync/") || pathname.startsWith("/api/relay/v1/blobs/");

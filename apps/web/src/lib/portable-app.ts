@@ -28,7 +28,7 @@ async function verify(payload: string, key: string, digest: string, signature: s
   }
 }
 
-// spec[impl app.revision.signed]
+// spec[impl app.revision.signed+3]
 // Verification uses only the signed file.
 export async function verifyAppRelease(raw: string): Promise<AppRelease> {
   const file = decodeAppRelease(raw);

@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { SPACE_LIMITS as limits, appReleasePayload, decodeAppRelease, type SpaceReceipt } from "@vaportown/contracts";
+import { PAST_DUE_GRACE_MS } from "../../apps/web/src/server/billing-store.ts";
 import { handleSpaces } from "../../apps/web/src/server/spaces.ts";
 import { sha256Text, verifyAppRelease } from "../../apps/web/src/lib/portable-app.ts";
 import { personId, migration, release, sample, spaceFixture, value } from "../support/spaces.ts";
@@ -100,7 +101,7 @@ it("links, wrong identities, guessed codes, and cancelled or expired invitations
   assert.deepEqual(await value(f.send("b", f.command("b", { action: "remove", memberId: own.members[0]!.id }, own)), 404), hidden);
 });
 
-// spec[verify shared-space.separate]
+// spec[verify shared-space.separate+2]
 // spec[verify shared-space.post.address]
 // spec[verify shared-space.post.preview]
 it("binds writes to the author, destination, exact contribution, version, and membership at the time of review", async t => {
@@ -239,7 +240,7 @@ it("keeps archived history available until the last departure and cannot recreat
   assert.deepEqual(f.db.prepare("SELECT * FROM shared_spaces").all(), []);
 });
 
-// spec[verify app.revision.signed]
+// spec[verify app.revision.signed+3]
 // spec[verify app.share.definition]
 it("offers only signed reusable versions and leaves every other collection and choice alone", async t => {
   const f = await spaceFixture();
@@ -265,7 +266,7 @@ it("offers only signed reusable versions and leaves every other collection and c
   assert.deepEqual((await f.detail("b", id)).offers, []);
 });
 
-// spec[verify app.revision.signed]
+// spec[verify app.revision.signed+3]
 it("rejects a valid signature without reuse permission and two different signed definitions for one version", async t => {
   const f = await spaceFixture();
   t.after(() => f.db.close());
@@ -339,4 +340,87 @@ it("checks request bytes, limits, and prior receipts in the same write transacti
   }
   assert.deepEqual(await value(f.send("a", next), 429), limited);
   assert.equal((await f.detail("a", id)).items.length, limits.items);
+});
+
+// spec[verify vapor-pro.hosted.required+2]
+it("gates hosting on Vapor Pro, sponsors free invited members, meters writes to the host, and freezes past grace", async t => {
+  const f = await spaceFixture();
+  t.after(() => f.db.close());
+  assert.equal(limits.graceMs, PAST_DUE_GRACE_MS);
+  const subscription = {
+    ok: false,
+    error: "subscription",
+    upgradeUrl: "https://vapor.town/pricing",
+    storefrontSafe: true,
+  };
+  const frozen = { ok: false, error: "frozen" };
+
+  // Free vapor.town user "c" cannot create a shared space.
+  const freeCreate = f.command("c", { action: "create", name: "Free Space", label: "Cara" });
+  assert.deepEqual(await value(f.send("c", freeCreate), 402), subscription);
+
+  // Active Vapor Pro subscriber "a" creates a space and invites free member "c" and Pro member "b".
+  const id = await f.create("a", "Studio");
+  const memberC = await f.join(id, "c");
+  const memberB = await f.join(id, "b");
+
+  // Free invited member "c" reads, posts, edits, offers a reusable app, and deletes their own post.
+  const posted = await f.write("c", id, { action: "add", fields: sample });
+  await f.write("c", id, { action: "edit", itemId: posted.id, revision: 1, fields: { ...sample, note: "Free edit" } });
+  await f.write("c", id, { action: "offer", package: release });
+  assert.equal((await f.detail("c", id)).items[0]?.note, "Free edit");
+  assert.equal((await f.detail("c", id)).offers.length, 1);
+
+  // Free member "c" cannot take over hosting ownership via acceptTransfer, while non-target "b" gets 404.
+  await f.write("a", id, { action: "transfer", memberId: memberC.id });
+  assert.deepEqual(await value(f.send("b", await f.change("b", id, { action: "acceptTransfer" })), 404), hidden);
+  assert.deepEqual(await value(f.send("c", await f.change("c", id, { action: "acceptTransfer" })), 402), subscription);
+  await f.write("a", id, { action: "cancelTransfer" });
+
+  // Host "a" remains active during trial and up to 1 ms before the 7-day past_due grace deadline.
+  f.setPlan("a", "trialing");
+  await f.write("c", id, { action: "delete", itemId: posted.id, revision: 2 });
+  f.setPlan("a", "past_due", f.clock.now - PAST_DUE_GRACE_MS + 1);
+  const duringGrace = await f.write("c", id, { action: "add", fields: { ...sample, title: "Within grace" } });
+
+  // Once the 7-day grace window expires, writes freeze for both free/Pro members and the lapsed owner,
+  // while reads, declining invitations, and leaving still succeed, and unauthorized actions still return 404.
+  await f.signIn("d", false);
+  const pendingInvite = await f.invite(id, "d");
+  await f.signIn("e", false);
+  const declineInvite = await f.invite(id, "e");
+  f.setPlan("a", "past_due", f.clock.now - PAST_DUE_GRACE_MS);
+
+  assert.equal((await f.detail("c", id)).items[0]?.id, duringGrace.id);
+  assert.equal((await f.index("c")).spaces[0]?.id, id);
+  assert.deepEqual(await value(f.send("c", await f.change("c", id, { action: "archive" })), 404), hidden);
+  assert.deepEqual(await value(f.send("c", await f.change("c", id, { action: "add", fields: sample })), 402), frozen);
+  assert.deepEqual(await value(f.send("b", await f.change("b", id, { action: "add", fields: sample })), 402), frozen);
+  assert.deepEqual(await value(f.send("d", pendingInvite), 402), frozen);
+  assert.deepEqual(await value(f.send("a", await f.change("a", id, { action: "add", fields: sample })), 402), subscription);
+  await value(f.send("e", f.command("e", { action: "decline", spaceId: id, inviteId: declineInvite.inviteId })));
+
+  // Renewing host "a" unfreezes the space; transferring ownership to Pro subscriber "b" shifts plan and write quota to "b".
+  f.setPlan("a", "active");
+  await value<SpaceReceipt>(f.send("d", pendingInvite));
+  await f.write("a", id, { action: "transfer", memberId: memberB.id });
+  await f.write("b", id, { action: "acceptTransfer" });
+  f.setPlan("a", "canceled");
+  await f.write("c", id, { action: "add", fields: { ...sample, title: "Hosted by B" } });
+
+  // Exhaust host "b"'s hourly write budget using invited free members "c" and "d", while another Pro host stays unaffected.
+  await f.signIn("h", true);
+  const independent = await f.create("h", "Independent");
+  f.clock.now += 3_600_001;
+  for (let i = 0; i < limits.writesPerHour; i++) {
+    const author = i % 2 === 0 ? "c" : "d";
+    await f.write(author, id, { action: "add", fields: { ...sample, title: "Metered " + i } });
+  }
+  assert.deepEqual(await value(f.send("d", await f.change("d", id, { action: "add", fields: sample })), 429), limited);
+  await f.write("h", independent, { action: "add", fields: sample });
+
+  // When new host "b" lapses past grace, free member "d" can still leave the frozen space.
+  f.setPlan("b", "canceled");
+  assert.deepEqual(await value(f.send("c", await f.change("c", id, { action: "add", fields: sample })), 402), frozen);
+  await f.write("d", id, { action: "leave" });
 });
