@@ -467,7 +467,7 @@ export async function review(binary, repos) {
   for (const doc of ["docs/missions.md", "docs/missions/index.html", "llms-full.txt"]) {
     verifyMissionInstall(doc, readFileSync(join(build, doc), "utf8"));
   }
-  verifyExamples(build, repos.cumulus, binary);
+  verifyExamples(build, repos.cumulus, binary, repos.vapor);
   verifyMusicExamples(build, repos.music);
   verifyTrailExamples(build, repos.trail);
   verifyVlintExamples(build, repos.vlint);
@@ -592,13 +592,15 @@ Use probe to preview one edit. Add --in NAME for another repository.
 With --stdin, send before and after strings or a JSON pointer and value.
 Compare source text with coverage --since REF. For built pages use --against DIR,
 relative to the site checkout. Add --fail-on-loss to exit 1 on a possible gap.
+With --since, add --fail-on-exclusion to fail when a tracked file leaves the
+registry under its own name or in an exact staged move.
 An unmatched citation or a probe with no affected claims exits 1. Errors exit 2.
 Queries read the source files by default. --published reads the last verified index.
 --candidate reads the latest build without replacing the index. Published reviews
 use the candidate for prepare, record, and record-batch.
 
 npm run content:review -- --pinned test
-npm run content:review -- coverage --since origin/main
+npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-exclusion
 npm run --silent content:review -- --candidate coverage --against ../previous --json
 npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json
 npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json

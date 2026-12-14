@@ -70,6 +70,15 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "Cumulus maps a Git diff to the passages that need review.",
     markdownHref: "/cumulus.md",
   },
+  "/vapor-spec": {
+    path: "/vapor-spec",
+    title: "vapor-spec · Trace a requirement to its test",
+    description: "Follow a versioned requirement into Rust, find its test, and fix a stale citation. Try the Cumulus commands in one Vapor checkout.",
+    ogImage: "/og/vapor-spec.png",
+    // watch[tools.spec.title]
+    ogAlt: "A session title rule in vapor-spec links the validator to its Rust test.",
+    markdownHref: "/vapor-spec.md",
+  },
   "/developers": {
     path: "/developers",
     title: "Developer tools for documentation, requirements, and UI · Vapor",

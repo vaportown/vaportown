@@ -113,7 +113,7 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.32";
+export const CLI_VERSION = "0.7.33";
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
 export const MAC_CLI_VERSION = "0.7.29";
 export const MAC_BROWSER_VERSION = "0.9.2";
@@ -122,7 +122,7 @@ export const PINNED_CLI_INSTALL = installScript(
   `https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh`,
   `VAPOR_VERSION=v${CLI_VERSION} sh`,
 );
-export const CUMULUS_VERSION = "0.14.0";
+export const CUMULUS_VERSION = "0.15.0";
 // claim[tools.cumulus.install]
 export const CUMULUS_RUST = "1.90";
 // claim[tools.cumulus.install]

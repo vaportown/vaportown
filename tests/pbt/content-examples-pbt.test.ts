@@ -7,7 +7,23 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import { withExampleRepository } from "../../scripts/content-examples.mjs";
+import fc from "fast-check";
+import { verifyCitationLabels, withExampleRepository } from "../../scripts/content-examples.mjs";
+
+it("pairs each citation with the exit code shown above its output", () => {
+  const html = "<summary>Cite version 1<span>Exit 1</span></summary><summary>Cite version 2<span>Exit 0</span></summary>";
+  const markdown = "### Cite version 1\n\nOutput excerpt · exit 1\n\n### Cite version 2\n\nOutput excerpt · exit 0";
+  verifyCitationLabels(html, markdown);
+  fc.assert(fc.property(fc.boolean(), fc.boolean(), fc.boolean(), fc.nat(999), (web, revision, first, other) => {
+    const text = web ? html : markdown;
+    const label = revision ? "Cite version " : web ? "Exit " : "Output excerpt · exit ";
+    const actual = revision ? (first ? 1 : 2) : (first ? 1 : 0);
+    const wrong = other === actual ? actual + 1 : other;
+    const changed = text.replace(label + actual, label + wrong);
+    assert.notEqual(changed, text);
+    assert.throws(() => verifyCitationLabels(web ? changed : html, web ? markdown : changed));
+  }));
+});
 
 it("keeps the Cumulus sample commit out of a Git hook's caller", (t) => {
   const outer = mkdtempSync(join(tmpdir(), "example-caller-"));

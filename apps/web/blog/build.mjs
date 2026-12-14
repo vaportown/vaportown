@@ -1153,7 +1153,7 @@ export async function prepareBlog() {
       ...musicSitemapPaths(),
       "/browser",
       "/browser.md",
-      "/developers", "/developers.md", "/cumulus", "/cumulus.md",
+      "/developers", "/developers.md", "/cumulus", "/cumulus.md", "/vapor-spec", "/vapor-spec.md",
       ...vlintSitemapPaths(),
       ...vocabSitemapPaths(),
       "/compare",

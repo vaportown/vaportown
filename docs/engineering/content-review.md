@@ -24,19 +24,28 @@ Replay one example from the affected guide against the release. Check the path f
 
 ## Check for lost coverage
 
-Cumulus 0.14 can find text that survives a move or a paragraph split without its claim. From the project root, compare the source with the pull request base. For generated pages, keep the last verified index in a separate directory before rebuilding.
+Stage a renamed document before checking whether it left the registry. From the site root, compare against the pull request base with Cumulus 0.15 or later. Substitute the base commit if it differs from `origin/main`.
 
 ```sh
-npm run content:review -- coverage --since origin/main --fail-on-loss
+cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion
+```
+
+With `--fail-on-loss`, a gap exits 1. Read both locations and compare repeated matches with the diff. Move the marker with the text or give the new passage its own claim.
+
+With `--fail-on-exclusion`, the check also exits 1 if a document leaves the registry but keeps its path in Git. It catches a move outside the registry when one staged deletion and one addition have identical file contents. Register the destination and repeat the check.
+
+Use `--json` to inspect `unregistered` even on success. An edit staged with a move or multiple identical files can prevent a unique match. Check deletions and moves to registered paths against the diff. A rewrite can also hide a lost passage.
+
+For generated pages, save the last verified index before rebuilding. The directory comparison checks passages offline and has no Git index for detecting exclusions.
+
+```sh
 previous=$(mktemp -d)
 cp -R apps/web/dist/cumulus "$previous/index"
 npm run build
 npm run --silent content:review -- --candidate coverage --against "$previous/index" --json
 ```
 
-Use the base commit in place of `origin/main` when they differ. The two comparisons run offline. Each gap gives the previous location and the words’ new location. Move the marker with the text, or give the new passage its own claim. For repeated words, check all matching passages against the diff. A rewrite can evade the comparison, so keep the edit cases and review the diff.
-
-A comparison exits 0 by default. With `--fail-on-loss`, a gap exits 1. Input errors exit 2. Review `unregistered` even when there are no gaps. The site’s pull request check also fails when a path leaves the registry but stays tracked in Git. For a rename, check the destination. For a deletion, check where the advice went.
+The comparison exits 0 by default. Add `--fail-on-loss` to fail on gaps in the build. Input errors exit 2.
 
 ## Try a proposed edit
 

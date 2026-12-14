@@ -9,7 +9,6 @@ import { join, resolve } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, previewRows, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
-import { compareSources, retainedPaths } from "../../scripts/content-coverage.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
 import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CLI_VERSION, CUMULUS_VERSION, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_VERSION, PINNED_CLI_INSTALL } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
@@ -22,32 +21,43 @@ import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs"
 import { monthlyPlan } from "../../scripts/content-plans.mjs";
 import { musicReferences, verifyMissionInstall, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
 
-it("blocks withdrawal of tracked source names and leaves renames for review", () => {
-  const base = "c".repeat(40);
-  const make = (unregistered: string[]) => ({ version: 1, base, unregistered, gaps: [] });
-  const none = () => assert.fail("unexpected read of the Git index");
-  assert.deepEqual(retainedPaths(make([]), base, none), []);
-  assert.throws(() => retainedPaths({ ...make([]), version: 2 }, base, none));
-  assert.throws(() => retainedPaths({ ...make([]), base: base.slice(1) }, base, none));
-  for (const field of ["unregistered", "gaps"]) {
-    assert.throws(() => retainedPaths({ ...make([]), [field]: null }, base, none));
+it("runs both coverage checks against a full pull request base and preserves failure codes", () => {
+  // Run only these fixed lines. The property job has Bash but no Cumulus install.
+  const guard = '[[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || exit 2';
+  const compare = 'cumulus coverage --since "$BASE" --fail-on-loss --fail-on-exclusion';
+  const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+  const step = [
+    "        if: github.event_name == 'pull_request'",
+    "        env:",
+    "          BASE: ${{ github.event.pull_request.base.sha }}",
+    "        run: |",
+    "          " + guard,
+    "          " + compare,
+  ].join("\n");
+  const start = workflow.indexOf(step + "\n");
+  const install = workflow.lastIndexOf("uses: vaportown/cumulus@", start);
+  assert.ok(start >= 0 && install >= 0 && !/^  [^ ]/m.test(workflow.slice(install, start)),
+    "Install Cumulus in the same job before comparing the pull request base");
+  const script = ['cumulus() { printf "%s\\n" "$@"; return "$RESULT"; }', guard, compare].join("\n");
+  function run(base: string, result: number) {
+    return spawnSync("bash", ["-e", "-c", script], { encoding: "utf8", env: { BASE: base, RESULT: String(result) } });
   }
-  for (const invalid of ["", null, 17, "two\0paths"]) {
-    assert.throws(() => retainedPaths({ ...make([]), unregistered: [invalid] }, base, () => ""));
+  const sha = fc.uint8Array({ minLength: 20, maxLength: 20 }).map(bytes => Buffer.from(bytes).toString("hex"));
+  fc.assert(fc.property(sha, (base) => {
+    for (const result of [0, 1, 2]) {
+      const accepted = run(base, result);
+      assert.equal(accepted.status, result, accepted.stderr);
+      assert.equal(accepted.stdout, `coverage\n--since\n${base}\n--fail-on-loss\n--fail-on-exclusion\n`);
+    }
+    const short = run(base.slice(1), 0);
+    assert.equal(short.status, 2);
+    assert.equal(short.stdout, "");
+  }), { numRuns: 6 });
+  for (const base of ["", "HEAD", "-".repeat(40), "b".repeat(41), "a".repeat(40) + "\n"]) {
+    const invalid = run(base, 0);
+    assert.equal(invalid.status, 2);
+    assert.equal(invalid.stdout, "");
   }
-  assert.throws(() => retainedPaths(make(["a"]), base, () => "a\0b"), /Incomplete Git index/);
-  assert.throws(() => compareSources(".", "unused", "main"), /full pull request base/);
-  const name = fc.tuple(fc.constantFrom("dup", "angle [1]", "β", "a\tb", "a\nb", "a b", "a", "ab"),
-    fc.integer({ min: 1, max: 6 })).map(([p, n]) => p + "/" + n + ".md");
-  fc.assert(fc.property(fc.uniqueArray(name), fc.uniqueArray(name), (removed, tracked) => {
-    let calls = 0;
-    const matches = retainedPaths(make(removed), base, () => {
-      calls += 1;
-      return tracked.map(s => s + "\0").join("");
-    });
-    assert.deepEqual(matches, removed.filter(s => tracked.includes(s)));
-    assert.equal(calls, Number(removed.length !== 0));
-  }), { numRuns: 300 });
 });
 
 it("keeps the generated workstation commands in order and reviews each line separately", () => {
@@ -454,6 +464,7 @@ it("shows review help without opening an index or running Cumulus", () => {
     assert.ok(help.includes("npm run content:" + name));
     assert.match(help, /--candidate/);
     assert.match(help, /--pinned/);
+    if (name === "review") assert.match(help, /--fail-on-exclusion/);
   }
 });
 
@@ -539,7 +550,7 @@ it("forwards reference, probe, and coverage arguments and exit codes without che
       });
     for (const [status, flags, args] of [
       [0, [], ["coverage", "--since", "HEAD", "--json"]],
-      [1, ["--pinned"], ["coverage", "--since=main", "--fail-on-loss"]],
+      [1, ["--pinned"], ["coverage", "--since=main", "--fail-on-loss", "--fail-on-exclusion"]],
       [2, ["--pinned"], ["coverage", "--against", "../incomplete build"]],
       [0, [], ["references", "--json"]],
       [0, [], ["references", "--in", "vapor", "--registry-only", "--json"]],

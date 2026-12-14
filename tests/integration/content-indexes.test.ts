@@ -47,6 +47,7 @@ it("limits the navigation fallback to a Worker without an asset binding", async 
       const text = await fallback.text();
       assert.ok(text.includes("https://vapor.town/vocab/skill.md"));
       assert.ok(text.includes("https://vapor.town/cumulus.md"));
+      assert.ok(text.includes("https://vapor.town/vapor-spec.md"));
     } else assert.equal(await fallback.text(), "");
     const full = await worker.fetch(new Request("https://vapor.town/llms-full.txt", { method }), {});
     assert.equal(full.status, 503);

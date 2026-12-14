@@ -29,6 +29,7 @@ export { portableMarkdown } from "../../lib/portable-markdown";
 export { ReadingPage } from "./ReadingPage";
 export { DownloadPage } from "../../routes/DownloadPage";
 export { ForgeTable } from "../../components/ForgeTable";
+export { VaporSpecPage } from "../../routes/VaporSpecPage";
 export { CumulusPage, DeveloperPage } from "../../routes/DeveloperPages";
 import { vlintSitemapPaths } from "../vlint-nav";
 import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";

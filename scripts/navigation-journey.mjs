@@ -322,6 +322,30 @@ function headingInView(el) {
   return bounds.top >= rail.bottom - 1 && bounds.bottom <= innerHeight;
 }
 
+// While the route chunk is in flight the reader can already use the
+// disclosure controls in the HTML. Preserve both choices and keyboard focus.
+async function examplesDuringStartup(page) {
+  for (const [path, chunk, selector] of [
+    ["/vapor-spec", /\/VaporSpecPage-[^/]+\.js$/, "#citation details"],
+    ["/cumulus", /\/DeveloperPages-[^/]+\.js$/, "#vendor-notice details"],
+  ]) {
+    const examples = page.locator(selector);
+    const focused = examples.last().locator("summary");
+    const state = () => examples.evaluateAll(nodes => nodes.map(el => el.open));
+    await duringStartup(page, path, chunk, async () => {
+      assert.deepEqual(await state(), [path === "/vapor-spec", false]);
+      if (path === "/vapor-spec") await examples.first().locator("summary").click();
+      await focused.press("Enter");
+      assert.deepEqual(await state(), [false, true]);
+    });
+    await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
+    assert.deepEqual(await state(), [false, true], path);
+    await focusIs(focused, "Keep focus on the selected example when the route loads.");
+    await page.keyboard.press("Space");
+    assert.deepEqual(await state(), [false, false]);
+  }
+}
+
 async function searchDuringStartup(page) {
   const search = page.getByRole("combobox", { name: "Search commands" });
   await duringStartup(page, "/pricing", /\/PricingPage-[^/]+\.js$/, async () => {
@@ -355,6 +379,7 @@ async function searchDuringStartup(page) {
 async function searchAndShortcuts(page, size) {
   activeState = `search-and-shortcuts-${size.width}`;
   await page.setViewportSize(size);
+  await examplesDuringStartup(page);
   await searchDuringStartup(page);
   await page.goto(`${origin}/harness`);
   const trigger = page.getByRole("button", { name: "Open command palette", exact: true });

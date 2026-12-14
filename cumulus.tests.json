@@ -424,7 +424,7 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.32\";",
+      "before": "export const CLI_VERSION = \"0.7.33\";",
       "after": "export const CLI_VERSION = \"0.7.29\";",
       "expect": [
         "cli.approvals",
@@ -445,6 +445,7 @@
         "ios.file-access",
         "relay.storage",
         "rex.rules",
+        "tools.spec.title",
         "trail.approvals"
       ],
       "expectBroken": [
@@ -466,6 +467,7 @@
         "ios.file-access",
         "relay.storage",
         "rex.rules",
+        "tools.spec.title",
         "trail.approvals"
       ]
     },
@@ -3357,10 +3359,11 @@
     "spec.result": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "how many trails a session can have",
-      "after": "how many trails a host can have",
+      "before": "Read the rule for session titles",
+      "after": "Read the rule for browser profiles",
       "expect": [
-        "tools.spec"
+        "tools.spec",
+        "tools.spec.title"
       ]
     },
     "spec.citation": {
@@ -4054,8 +4057,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4185-L4206",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4075-L4096",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4185-L4206",
       "expect": [
         "cli.handoff"
       ]
@@ -5190,8 +5193,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.14.0\"",
-      "after": "CUMULUS_VERSION = \"0.14.1\"",
+      "before": "CUMULUS_VERSION = \"0.15.0\"",
+      "after": "CUMULUS_VERSION = \"0.15.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5208,8 +5211,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.14.0\"",
-      "after": "version = \"0.14.1\"",
+      "before": "version = \"0.15.0\"",
+      "after": "version = \"0.15.1\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -11137,11 +11140,16 @@
       "path": "scripts/content-pins.mjs",
       "before": "tag: \"v\" + CLI_VERSION",
       "after": "tag: \"v\" + (\"preview\" + CLI_VERSION)",
-      "expect": []
+      "expect": [
+        "cli.platforms"
+      ],
+      "expectBroken": [
+        "cli.platforms"
+      ]
     },
     "notice.install-action": {
       "path": ".github/workflows/ci.yml",
-      "before": "vaportown/cumulus@e8c89aa43fce460f4b4edba1c39fe33a9004172b",
+      "before": "vaportown/cumulus@43c55711116632afcaa6f7d65463e7020d6dd1f5",
       "after": "vaportown/cumulus@dev",
       "expect": [
         "tools.cumulus.install"
@@ -11149,7 +11157,7 @@
     },
     "notice.install-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "f9291e118cacf213839c35a2607faf4ea7363679",
+      "before": "615b41077d136e20419824d8a9a1d36d76bea143",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "tools.cumulus.install"
@@ -18173,7 +18181,9 @@
       "path": "apps/web/src/data/docs.ts",
       "before": "See the [latest stable Vapor release]",
       "after": "See the [release]",
-      "expect": [],
+      "expect": [
+        "cli.platforms"
+      ],
       "kind": "document"
     },
     "host-settings.order": {
@@ -21397,10 +21407,11 @@
     "workshop.spec-command.example": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "cumulus spec show trail.identity.one-per-session",
+      "before": "cumulus spec show session.title.generated",
       "after": "cumulus spec show trail.identity.missing",
       "expect": [
-        "tools.spec"
+        "tools.spec",
+        "tools.spec.title"
       ]
     },
     "workshop.spec-command.checkout": {
@@ -21430,7 +21441,8 @@
       "before": "write_statement(sid, stmt, out)?;",
       "after": "write_statement(query, stmt, out)?;",
       "expect": [
-        "tools.spec"
+        "tools.spec",
+        "tools.spec.citation"
       ]
     },
     "workshop.spec-command.query": {
@@ -21439,12 +21451,13 @@
       "before": "let sid = query.split('+').next().unwrap_or(query);",
       "after": "let sid = query;",
       "expect": [
-        "tools.spec"
+        "tools.spec",
+        "tools.spec.citation"
       ]
     },
     "workshop.spec-command.fixture": {
       "path": "scripts/content-examples.mjs",
-      "before": "const show = \"cumulus spec show trail.identity.one-per-session\";",
+      "before": "const show = \"cumulus spec show session.title.generated\";",
       "after": "const show = \"cumulus spec show trail.identity.once\";",
       "expect": [
         "tools.spec"
@@ -23271,11 +23284,12 @@
     "gap.exit": {
       "repository": "cumulus",
       "path": "src/main.rs",
-      "before": "if *fail_on_loss && !report.gaps.is_empty()",
-      "after": "if *fail_on_loss && report.gaps.is_empty()",
+      "before": "*fail_on_loss && !report.gaps.is_empty()",
+      "after": "*fail_on_loss && report.gaps.is_empty()",
       "expect": [
         "tools.cumulus.coverage"
-      ]
+      ],
+      "expectBroken": []
     },
     "gap.origin": {
       "repository": "cumulus",
@@ -23326,36 +23340,44 @@
       ]
     },
     "gap.status": {
-      "path": "scripts/content-coverage.mjs",
-      "before": "if (gaps.length || retained.length)",
-      "after": "if (gaps.length && retained.length)",
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "*fail_on_exclusion && !exclusions.is_empty()",
+      "after": "*fail_on_exclusion && exclusions.is_empty()",
       "expect": [
         "tools.cumulus.coverage"
-      ]
+      ],
+      "expectBroken": []
     },
     "gap.index": {
-      "path": "scripts/content-coverage.mjs",
-      "before": "tracked.has(file)",
-      "after": "!tracked.has(file)",
+      "repository": "cumulus",
+      "path": "src/history/exclusions.rs",
+      "before": "outside.remove(name);",
+      "after": "outside.clear();",
       "expect": [
         "tools.cumulus.coverage"
-      ]
+      ],
+      "expectBroken": []
     },
     "gap.base": {
-      "path": "scripts/content-coverage.mjs",
-      "before": "assert.equal(report.base, base);",
-      "after": "assert.ok(report.base);",
+      "repository": "cumulus",
+      "path": "src/coverage.rs",
+      "before": "history::exclusions(root, &sha,",
+      "after": "history::exclusions(root, \"HEAD\",",
       "expect": [
         "tools.cumulus.coverage"
-      ]
+      ],
+      "expectBroken": []
     },
     "gap.input": {
-      "path": "scripts/content-coverage.mjs",
-      "before": "\"coverage\", \"--since\", base",
-      "after": "\"coverage\", \"--since\", \"main\"",
+      "repository": "cumulus",
+      "path": "src/history/exclusions.rs",
+      "before": "\"--ita-invisible-in-index\",",
+      "after": "\"--ita-visible-in-index\",",
       "expect": [
         "tools.cumulus.coverage"
-      ]
+      ],
+      "expectBroken": []
     },
     "gap.ci-base": {
       "path": ".github/workflows/ci.yml",
@@ -23368,8 +23390,8 @@
     },
     "gap.ci-run": {
       "path": ".github/workflows/ci.yml",
-      "before": "run: node scripts/content-coverage.mjs \"$BASE\"",
-      "after": "run: node scripts/content-coverage.mjs \"$BASE\" || true",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion || true",
       "expect": [
         "tools.cumulus.install",
         "tools.cumulus.coverage"
@@ -23389,12 +23411,13 @@
     },
     "gap.ci-after": {
       "path": ".github/workflows/ci.yml",
-      "before": "run: node scripts/content-coverage.mjs \"$BASE\"",
-      "after": "run: node scripts/content-coverage.mjs \"$BASE\"\n        continue-on-error: true",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion\n        continue-on-error: true",
       "expect": [
         "tools.cumulus.install",
         "tools.cumulus.coverage"
-      ]
+      ],
+      "expectBroken": []
     },
     "gap.ci-trigger": {
       "path": ".github/workflows/ci.yml",
@@ -23941,6 +23964,1398 @@
       "path": "apps/web/src/worker.ts",
       "before": "// Old tabs treat 404 as disabled. Keep recovery independent of sign-in and analytics.",
       "after": "// Serve recovery independently of sign-in.",
+      "expect": []
+    },
+    "browser.ephemeral-flag": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/main.swift",
+      "before": "let isEphemeral = hasFlag([\"--ephemeral\"], in: args)",
+      "after": "let isEphemeral = false",
+      "expect": [
+        "browser.commands"
+      ],
+      "expectBroken": []
+    },
+    "browser.ephemeral-open": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/main.swift",
+      "before": "command: .openTab(url: url, profile: profile, ephemeral: isEphemeral ? true : nil,",
+      "after": "command: .openTab(url: url, profile: profile, ephemeral: nil,",
+      "expect": [
+        "browser.commands"
+      ],
+      "expectBroken": [
+        "browser.commands"
+      ]
+    },
+    "browser.ephemeral-tabs-control": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/main.swift",
+      "before": "command: .listTabs(profile: profile)",
+      "after": "command: .listTabs(profile: nil)",
+      "expect": [],
+      "expectBroken": []
+    },
+    "browser.ephemeral-branch": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "let store: WKWebsiteDataStore\n        if ephemeral {",
+      "after": "let store: WKWebsiteDataStore\n        if false {",
+      "expect": [
+        "browser.commands"
+      ],
+      "expectBroken": []
+    },
+    "browser.ephemeral-handle": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "dataStore: store,",
+      "after": "dataStore: WKWebsiteDataStore.default(),",
+      "expect": [
+        "browser.commands"
+      ],
+      "expectBroken": [
+        "browser.commands"
+      ]
+    },
+    "browser.ephemeral-comment-control": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/WebKitEngine.swift",
+      "before": "// 3. Create ledger record and WebKit data store.",
+      "after": "// Prepare the tab.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "browser.template-profiles": {
+      "path": "apps/web/src/data/templates.ts",
+      "kind": "document",
+      "before": "a named profile and an ephemeral tab",
+      "after": "two tabs in one shared profile",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.template-two-roles": {
+      "path": "apps/web/src/data/templates.ts",
+      "kind": "document",
+      "before": "In Vapor Browser, open the URL with \\`--profile staging\\`, then with \\`--ephemeral\\`.",
+      "after": "In Vapor Browser, open the URL twice with \\`--profile staging\\`.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.template-handoff": {
+      "path": "apps/web/src/data/templates.ts",
+      "kind": "document",
+      "before": "Confirm the workspace again after they return.",
+      "after": "Skip the workspace check after sign-in.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.template-blank": {
+      "path": "apps/web/src/data/templates.ts",
+      "kind": "document",
+      "before": "A blank page is a failed test.",
+      "after": "A blank page is a passing test.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "browser.template-footer-control": {
+      "path": "apps/web/src/data/templates.ts",
+      "kind": "document",
+      "before": "Use a synthetic label that cannot occur in the public footer.",
+      "after": "Use a synthetic label absent from the footer.",
+      "expect": []
+    },
+    "pricing.context-scope": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "kind": "document",
+      "before": "The estimate covers the main conversation only.",
+      "after": "The estimate includes the cost of every search.",
+      "expect": [
+        "pricing.example.context"
+      ]
+    },
+    "pricing.context-interactive": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "The estimate excludes separate searches",
+      "after": "The estimate includes separate searches",
+      "expect": [
+        "pricing.example.context"
+      ],
+      "expectBroken": []
+    },
+    "pricing.context-title-control": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "In Claude Code, say what the summary should preserve",
+      "after": "Choose what to keep in the summary",
+      "expect": [],
+      "expectBroken": []
+    },
+    "forum.reply-project": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "FROM plugin_forum__threads WHERE id = ?1 AND (?2 = '' OR project = ?2)",
+      "after": "FROM plugin_forum__threads WHERE id = ?1 AND (?2 = '' OR project != ?2)",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.snapshot-project": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "let filter_all = project.trim().is_empty() || project == \"*\";",
+      "after": "let filter_all = true;",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.snapshot-threads": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "FROM plugin_forum__threads WHERE project = ?1 ORDER BY",
+      "after": "FROM plugin_forum__threads WHERE project != ?1 ORDER BY",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.snapshot-posts": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "FROM plugin_forum__posts WHERE project = ?1 ORDER BY",
+      "after": "FROM plugin_forum__posts WHERE project != ?1 ORDER BY",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.snapshot-work": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "FROM _vapor_forum_tasks WHERE project = ?1 ORDER BY",
+      "after": "FROM _vapor_forum_tasks WHERE project != ?1 ORDER BY",
+      "expect": [
+        "cli.forum"
+      ],
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.snapshot-limit-control": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "FROM plugin_forum__posts WHERE project = ?1 ORDER BY created_at_secs ASC LIMIT 200",
+      "after": "FROM plugin_forum__posts WHERE project = ?1 ORDER BY created_at_secs ASC LIMIT 250",
+      "expect": [],
+      "expectBroken": []
+    },
+    "forum.comparison-scope": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "kind": "document",
+      "before": "A decision stays in the project.",
+      "after": "A decision appears in every project.",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "forum.comparison-heading-control": {
+      "path": "apps/web/src/data/comparisons.ts",
+      "kind": "document",
+      "before": "Which record will the next agent need?",
+      "after": "Which record is useful here?",
+      "expect": []
+    },
+    "cli.release-checksum-input": {
+      "repository": "vapor",
+      "path": ".github/workflows/release.yml",
+      "before": "sha256sum -- *.tar.gz",
+      "after": "sha256sum -- *.zip",
+      "expect": [
+        "cli.platforms"
+      ],
+      "expectBroken": [
+        "cli.platforms"
+      ]
+    },
+    "cli.release-notes": {
+      "repository": "vapor",
+      "path": ".github/workflows/release.yml",
+      "before": "generate_release_notes: true",
+      "after": "generate_release_notes: false",
+      "expect": [
+        "cli.platforms"
+      ],
+      "expectBroken": [
+        "cli.platforms"
+      ]
+    },
+    "cli.release-checksum-asset": {
+      "repository": "vapor",
+      "path": ".github/workflows/release.yml",
+      "before": "            dist/SHA256SUMS",
+      "after": "            dist/digests.txt",
+      "expect": [
+        "cli.platforms"
+      ],
+      "expectBroken": [
+        "cli.platforms"
+      ]
+    },
+    "cli.release-job-label-control": {
+      "repository": "vapor",
+      "path": ".github/workflows/release.yml",
+      "before": "- name: Compute SHA256SUMS",
+      "after": "- name: Build SHA256SUMS",
+      "expect": [],
+      "expectBroken": []
+    },
+    "cli.release-checksums-guide": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "for release notes and checksums.",
+      "after": "for release notes and an MSI installer.",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "cli.release-latest-url": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "latest stable Vapor release](https://github.com/vaportown/vapor/releases/latest)",
+      "after": "latest stable Vapor release](https://github.com/vaportown/vapor/releases/tag/v0.7.29)",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "cli.release-column-control": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "[\"Tool\", \"Update command\", \"Verify version\"]",
+      "after": "[\"Tool\", \"Update step\", \"Verify version\"]",
+      "expect": []
+    },
+    "pricing.context-question-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Where do the reasoning multipliers come from?",
+      "after": "How are the reasoning multipliers set?",
+      "expect": []
+    },
+    "browser.template-visitor": {
+      "kind": "document",
+      "path": "apps/web/src/data/templates.ts",
+      "before": "Check that the member can see the label and that the visitor cannot.",
+      "after": "Check that both the member and the visitor can see the label.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "gap.registered": {
+      "repository": "cumulus",
+      "path": "src/history/exclusions.rs",
+      "before": "if !registered(to) {",
+      "after": "if registered(to) {",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.pair": {
+      "repository": "cumulus",
+      "path": "src/policy/move_pair.rs",
+      "before": "(Self::Removed(from), false) => Self::Matched(from, file),",
+      "after": "(Self::Removed(from), false) => Self::Ambiguous,",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.pair-control": {
+      "repository": "cumulus",
+      "path": "src/policy/move_pair.rs",
+      "before": "fn one_addition_and_one_deletion_determine_the_same_move_in_either_order",
+      "after": "fn one_move_in_either_order",
+      "expect": [],
+      "expectBroken": []
+    },
+    "gap.ci-guard": {
+      "path": ".github/workflows/ci.yml",
+      "before": "[[ \"$BASE\" =~ ^[0-9a-f]{40}$ ]] || exit 2",
+      "after": "[[ -n \"$BASE\" ]] || exit 2",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.ci-loss": {
+      "path": ".github/workflows/ci.yml",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-exclusion",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-exclusion": {
+      "path": ".github/workflows/ci.yml",
+      "before": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion",
+      "after": "cumulus coverage --since \"$BASE\" --fail-on-loss",
+      "expect": [
+        "tools.cumulus.install",
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "gap.ci-relay-label": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: Check bounded relay protocol",
+      "after": "name: Verify relay protocol",
+      "expect": [],
+      "expectBroken": []
+    },
+    "gap.guide-exclusion": {
+      "path": "docs/engineering/content-review.md",
+      "before": "one staged deletion and one addition have identical file contents",
+      "after": "the staged files have similar names",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "gap.guide-control": {
+      "path": "docs/engineering/content-review.md",
+      "before": "Run this manual check from the site checkout",
+      "after": "From the site checkout, run this manual check",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.product-commit": {
+      "repository": "vapor",
+      "path": ".spec/lock.json",
+      "pointer": "/commit",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.pin-date": {
+      "repository": "vapor",
+      "path": ".spec/lock.json",
+      "pointer": "/date",
+      "value": "2000-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.pinned-version": {
+      "repository": "vapor",
+      "path": ".spec/index.json",
+      "pointer": "/statements/session.title.generated/version",
+      "value": 3,
+      "expect": [
+        "tools.spec.citation",
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.pinned-text": {
+      "repository": "vapor",
+      "path": ".spec/index.json",
+      "pointer": "/statements/session.title.generated/text",
+      "value": "Use a title with 20 words.",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.pinned-neighbor": {
+      "repository": "vapor",
+      "path": ".spec/index.json",
+      "pointer": "/statements/session.title.automatic/version",
+      "value": 5,
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.implementation": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/digest.rs",
+      "before": "line(&self.chapter_title, 96, 12)",
+      "after": "line(&self.chapter_title, 96, 13)",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.word-boundary": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/digest.rs",
+      "before": "s.split_whitespace().count() <= words",
+      "after": "s.chars().count() <= words",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.test": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/digest.rs",
+      "before": "\"long \".repeat(13)",
+      "after": "\"long \".repeat(14)",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.test-marker": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/digest.rs",
+      "before": "spec[verify session.title.generated+2]",
+      "after": "spec[verify session.title.automatic]",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.neighboring-title": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/digest.rs",
+      "before": "line(&finalized.title, 96, 12)",
+      "after": "line(&finalized.title, 96, 13)",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.rule": {
+      "repository": "spec",
+      "path": "behaviour/turns-and-summaries.md",
+      "before": "Vapor MUST generate the session title as a short summary of its latest chapter.",
+      "after": "Vapor MUST take the session title from its first turn.",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.rule-neighbor": {
+      "repository": "spec",
+      "path": "behaviour/turns-and-summaries.md",
+      "before": "MUST NOT offer a way to edit them by hand",
+      "after": "MAY allow manual edits",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.citation-default": {
+      "repository": "cumulus",
+      "path": "src/spec/parse.rs",
+      "before": "return Ok((ident, 1));",
+      "after": "return Ok((ident, 2));",
+      "expect": [
+        "tools.spec.citation"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.citation-stale": {
+      "repository": "cumulus",
+      "path": "src/spec/check.rs",
+      "before": "} else if version < stmt.version {",
+      "after": "} else if version > stmt.version {",
+      "expect": [
+        "tools.spec.citation"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.citation-repair": {
+      "repository": "cumulus",
+      "path": "src/spec/check.rs",
+      "before": "review this code against the new text (cumulus spec show {ident}), then write {}",
+      "after": "write {}",
+      "expect": [
+        "tools.spec.citation"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.summary-flag": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "#[arg(long, conflicts_with = \"all\")]",
+      "after": "#[arg(long)]",
+      "expect": [
+        "tools.spec.summary"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.summary-dispatch": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "Self::Check { summary: true, .. } => Detail::Summary,",
+      "after": "Self::Check { summary: true, .. } => Detail::All,",
+      "expect": [
+        "tools.spec.summary"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.summary-kinds": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "*counts.entry(kind).or_default() += 1;",
+      "after": "*counts.entry(\"other\").or_default() += 1;",
+      "expect": [
+        "tools.spec.summary"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.summary-json": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "obj.insert(\"reportCounts\".into(),",
+      "after": "obj.insert(\"counts\".into(),",
+      "expect": [
+        "tools.spec.summary"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.summary-exit": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "let code = exit_code(&problems);",
+      "after": "let code = 0;",
+      "expect": [
+        "tools.spec.summary"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.summary-error": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "for line in p.text().split(",
+      "after": "for line in p.message.split(",
+      "expect": [
+        "tools.spec.summary"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.summary-pin": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "check_product_with_pin(&root, diff_base, source.as_deref())?",
+      "after": "check_product_with_pin(&root, diff_base, None)?",
+      "expect": [
+        "tools.spec",
+        "tools.spec.summary"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.neighboring-terms": {
+      "repository": "cumulus",
+      "path": "src/spec_cli.rs",
+      "before": "List glossary terms with statuses, retired names, and refused synonyms",
+      "after": "List glossary terms",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.commit-diff": {
+      "repository": "cumulus",
+      "path": "src/spec/check.rs",
+      "before": "if expected != raw {",
+      "after": "if false {",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.web-rollup": {
+      "repository": "cumulus",
+      "path": "src/spec/rollup.rs",
+      "before": "Some(single) => name == single,",
+      "after": "Some(_) => true,",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.critical-filter": {
+      "repository": "cumulus",
+      "path": "src/spec/rollup.rs",
+      "before": "|| (filters.critical && !rule.critical)",
+      "after": "|| filters.critical",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.verify-pin": {
+      "path": "AGENTS.md",
+      "before": "cumulus spec check --verify-pin ../vapor-spec",
+      "after": "cumulus spec check",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.rollup": {
+      "path": "AGENTS.md",
+      "before": "--critical --component web",
+      "after": "--critical --component mac",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.ci-wrapper": {
+      "path": "AGENTS.md",
+      "before": "sh ../vapor-spec/tool/ci-check.sh origin/main",
+      "after": "cumulus spec check",
+      "expect": [
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.heading": {
+      "path": "AGENTS.md",
+      "before": "## Before pushing",
+      "after": "## Push checks",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.verify-public": {
+      "path": "AGENTS.md",
+      "before": "npm run verify:public",
+      "after": "npm run verify:public --silent",
+      "expect": [],
+      "expectBroken": []
+    },
+    "guide.spec.action": {
+      "path": ".github/workflows/ci.yml",
+      "before": "uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619",
+      "after": "uses: vaportown/vapor-spec@main",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.spec"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage",
+        "tools.spec"
+      ]
+    },
+    "guide.spec.labels": {
+      "path": "scripts/content-examples.mjs",
+      "before": "Cite version 2Exit 0",
+      "after": "Cite version 2Exit 1",
+      "expect": [
+        "tools.spec.citation"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.example-pin": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.equal(shown[3], \"evidence: test\");",
+      "after": "assert.equal(shown[3], \"evidence: review\");",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.example-error": {
+      "path": "scripts/content-examples.mjs",
+      "before": "error.stdout.split(\"\\n\")[0] === excerpts[0]",
+      "after": "error.stdout.includes(\"citation\")",
+      "expect": [
+        "tools.spec.citation"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.example-summary": {
+      "path": "scripts/content-examples.mjs",
+      "before": "const check = \"cumulus spec check --summary\";",
+      "after": "const check = \"cumulus spec check\";",
+      "expect": [
+        "tools.spec.summary"
+      ],
+      "expectBroken": [
+        "tools.spec.summary"
+      ]
+    },
+    "guide.spec.hub-example": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "locator(\"#vapor-spec pre\").innerText()).trim(), \"cumulus spec show session.title.generated\"",
+      "after": "locator(\"#vapor-spec pre\").innerText()).trim(), \"cumulus spec show trail.identity.one-per-session\"",
+      "expect": [
+        "tools.spec.citation"
+      ],
+      "expectBroken": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.link": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "href: \"/vapor-spec\",",
+      "after": "href: \"/spec\",",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "guide.spec.markdown-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "[vapor-spec](${base}/vapor-spec)",
+      "after": "[vapor-spec](${base}/spec)",
+      "expect": [
+        "tools.cumulus",
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.alt": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "A session title rule in vapor-spec",
+      "after": "A chapter name in the glossary",
+      "expect": [
+        "tools.spec",
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.lead": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "rejects a 13-word title",
+      "after": "rejects a 14-word title",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.revision": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "TITLE_ID + \"+2\"",
+      "after": "TITLE_ID + \"+3\"",
+      "expect": [
+        "tools.spec.citation",
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.lookup": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "cumulus spec show ",
+      "after": "cumulus spec find ",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.search": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "git grep -nF",
+      "after": "git grep -n",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.source-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "dd70bb046b487e2213669440584db61afd77d98b",
+      "after": "main",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.validator-file": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "/crates/vapor-providers/src/digest.rs",
+      "after": "/crates/vapor-providers/src/display.rs",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.validator": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "12 words",
+      "after": "12 characters",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.test-location": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "L230-L266",
+      "after": "L220-L265",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.setup": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "The release pins its own copy of vapor-spec",
+      "after": "The release ignores vapor-spec",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.test-filter": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "-- --exact",
+      "after": "-- --ignored",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.test-limit": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "takes a reader",
+      "after": "is automatic",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.short-claim": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "leaving off the revision means version 1",
+      "after": "leaving off the revision selects the current version",
+      "expect": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.marker-role": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "[\"ref\", id]",
+      "after": "[\"verify\", id]",
+      "expect": [
+        "tools.spec.citation",
+        "tools.spec.summary"
+      ]
+    },
+    "guide.spec.first-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "code: citation(TITLE_ID)",
+      "after": "code: citation(TITLE_REVISION)",
+      "expect": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.second-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "code: citation(TITLE_REVISION)",
+      "after": "code: citation(TITLE_ID)",
+      "expect": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.status": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "status: 1,",
+      "after": "status: 0,",
+      "expect": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.status-ok": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "status: 0,",
+      "after": "status: 1,",
+      "expect": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.pass": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "result: \"passed\",",
+      "after": "result: \"failed\",",
+      "expect": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.excerpt": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "the pinned spec holds version 2",
+      "after": "the pinned spec holds version 3",
+      "expect": [
+        "tools.spec.citation"
+      ]
+    },
+    "guide.spec.summary": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "keeps every error and suggested fix",
+      "after": "hides all errors",
+      "expect": [
+        "tools.spec.summary"
+      ]
+    },
+    "guide.spec.flags": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "Replace --summary with --all",
+      "after": "Combine --summary with --all",
+      "expect": [
+        "tools.spec.summary"
+      ]
+    },
+    "guide.spec.install": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "Cumulus 0.15 or later",
+      "after": "Cumulus 0.12 or later",
+      "expect": [
+        "tools.spec.summary"
+      ]
+    },
+    "guide.spec.navigation": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "All developer tools",
+      "after": "Browse developer tools",
+      "expect": []
+    },
+    "guide.spec.neighboring-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "Compare spec-driven development tools",
+      "after": "Compare project tooling",
+      "expect": []
+    },
+    "guide.spec.container": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "spec-outcome",
+      "after": "trial-outcome",
+      "expect": []
+    },
+    "guide.spec.clone": {
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "git clone --depth 1 --branch v",
+      "after": "git clone --depth 1 --branch release-v",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.clone-remote": {
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "REPOS.vapor + \".git\"",
+      "after": "REPOS.spec + \".git\"",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": []
+    },
+    "guide.spec.clone-label": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "one clone gives you the requirement",
+      "after": "one clone gives you only a test",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "move.rename": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "git mv install.md install.txt",
+      "after": "cp install.md install.txt",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.staging": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The source check above exits 0",
+      "after": "The source check above exits 1",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.condition": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Inspect the diff for edited moves and duplicate files",
+      "after": "Every edited move fails automatically",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.command": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion",
+      "after": "cumulus coverage --since origin/main --fail-on-loss",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.output": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "install.txt  from install.md",
+      "after": "install.md  from install.txt",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.repair": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "update both test paths",
+      "after": "leave the test paths alone",
+      "expect": [
+        "tools.cumulus.cases",
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.title": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Catch a file that leaves the registry",
+      "after": "Allow a file to leave the registry",
+      "expect": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "[Trace a requirement to its test](${base}/vapor-spec)",
+      "after": "[Trace a requirement to its test](${base}/developers)",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "move.guide-html": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "href=\"/vapor-spec\">Trace a requirement to its test",
+      "after": "href=\"/developers\">Trace a requirement to its test",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "move.guide-control": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DeveloperPages.tsx",
+      "before": "Review a sample release",
+      "after": "Study a sample release",
+      "expect": []
+    },
+    "move.title-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Require review in CI",
+      "after": "Require a review in CI",
+      "expect": []
+    },
+    "move.git": {
+      "path": "scripts/content-examples.mjs",
+      "before": "[\"mv\", \"install.md\", \"install.txt\"]",
+      "after": "[\"mv\", \"install.md\", \"download.md\"]",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "move.check": {
+      "path": "scripts/content-examples.mjs",
+      "before": "coverage, error => error.status === 1",
+      "after": "coverage, error => error.status === 0",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "move.missed-case": {
+      "path": "scripts/content-examples.mjs",
+      "before": "limit-download: expected a registered document",
+      "after": "missing document",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "move.replay": {
+      "path": "scripts/content-examples.mjs",
+      "before": "verifyMoveExample(files, run);",
+      "after": "",
+      "expect": [
+        "tools.cumulus.coverage",
+        "tools.cumulus.cases",
+        "tools.cumulus.export"
+      ],
+      "expectBroken": [
+        "tools.cumulus.coverage"
+      ]
+    },
+    "move.clipboard": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion",
+      "after": "cumulus coverage --since origin/main",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "move.names": {
+      "path": "src/main.rs",
+      "repository": "cumulus",
+      "before": "identical file outside the registry  {}  from {}",
+      "after": "identical file  {}  from {}",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "move.path-qualifier": {
+      "path": "src/main.rs",
+      "repository": "cumulus",
+      "before": "Some(item) if item.current != *path",
+      "after": "Some(item) if item.current == *path",
+      "expect": [
+        "tools.cumulus.coverage"
+      ],
+      "expectBroken": []
+    },
+    "move.guide-check": {
+      "path": "scripts/landing-journey.mjs",
+      "before": "assert.equal(await page.getByRole(\"link\", { name: \"Trace a requirement to its test\" }).getAttribute(\"href\"), \"/vapor-spec\");",
+      "after": "// Detached example",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.spec.impl-marker": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/digest.rs",
+      "before": "spec[impl session.title.generated+2]",
+      "after": "spec[impl session.title.automatic]",
+      "expect": [
+        "tools.spec.title"
+      ],
+      "expectBroken": [
+        "tools.spec.title"
+      ]
+    },
+    "approvals.redraw-epoch": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "Some(epoch) => frame.epoch != epoch,",
+      "after": "Some(epoch) => false,",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.redraw-retain": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "progress.epoch = self.screen.screen_epoch();",
+      "after": "progress.epoch = 0;",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.redraw-whole": {
+      "repository": "vapor",
+      "path": "crates/vapor-vt/src/screen.rs",
+      "before": "self.synchronized_since.is_none() && self.state == ParserState::Ground",
+      "after": "self.state == ParserState::Ground",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": [
+        "cli.approvals"
+      ]
+    },
+    "approvals.redraw-start": {
+      "repository": "vapor",
+      "path": "crates/vapor-vt/src/screen.rs",
+      "before": "self.synchronized_since.get_or_insert(self.screen_epoch);",
+      "after": "self.synchronized_since = Some(self.screen_epoch);",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.redraw-open": {
+      "repository": "vapor",
+      "path": "crates/vapor-vt/src/screen.rs",
+      "before": "*param == 2026",
+      "after": "*param == 2025",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.redraw-close": {
+      "repository": "vapor",
+      "path": "crates/vapor-vt/src/screen.rs",
+      "before": "} else {\n                    self.synchronized_since = None;",
+      "after": "} else {\n                    self.synchronized_since = Some(0);",
+      "expect": [
+        "cli.approvals"
+      ],
+      "expectBroken": []
+    },
+    "approvals.redraw-outside": {
+      "repository": "vapor",
+      "path": "crates/vapor-vt/src/screen.rs",
+      "before": "fn csi_cursor_and_erase()",
+      "after": "fn csi_cursor_and_clear()",
+      "expect": [],
+      "expectBroken": []
+    },
+    "notice.vapor-commit": {
+      "path": "scripts/content-pins.mjs",
+      "before": "2e781f6a5cba6084c4233fd5540086729d42c79e",
+      "after": "a4945c8ae5726690ea6cfe529e31756d94e76bbf",
+      "expect": [
+        "cli.platforms"
+      ],
+      "expectBroken": [
+        "cli.platforms"
+      ]
+    },
+    "notice.vapor-comment": {
+      "path": "scripts/content-pins.mjs",
+      "before": "A temporary, template-free repository only receives literal files.",
+      "after": "Only approved files",
+      "expect": [],
+      "expectBroken": []
+    },
+    "ios.privacy-release": {
+      "kind": "document",
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "On Vapor 0.7.32 and 0.7.33, the host grants access",
+      "after": "On Vapor 0.7.31, the host grants access",
+      "expect": [
+        "cli.files",
+        "ios.file-access"
+      ]
+    },
+    "ios.host-release": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "On Vapor 0.7.32 and 0.7.33, the host grants access",
+      "after": "On Vapor 0.7.31, the host grants access",
+      "expect": [
+        "ios.file-access"
+      ]
+    },
+    "guide.labels.tag": {
+      "kind": "document",
+      "path": "apps/web/src/data/vapor-spec.ts",
+      "before": "\"Vapor tag v\" + CLI_VERSION",
+      "after": "\"Vapor 0.1\"",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.labels.caption": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "<span>{SPEC_TAG}</span>",
+      "after": "<span>Unreleased</span>",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.labels.checkout": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "title={SPEC_TAG}",
+      "after": "title=\"Preview\"",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.labels.rust": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "Optional · Rust and Cargo",
+      "after": "Use Python",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
+    "guide.labels.preview": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "filename: \"Preview /os without Linux\"",
+      "after": "filename: \"Preview /os with Linux\"",
+      "expect": [
+        "tools.cumulus.field"
+      ]
+    },
+    "guide.labels.export": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "filename: \"Only in the fresh example\"",
+      "after": "filename: \"In any project\"",
+      "expect": [
+        "tools.cumulus.export"
+      ]
+    },
+    "guide.labels.display": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VaporSpecPage.tsx",
+      "before": "hero-term-col spec-trace",
+      "after": "hero-term-col spec-path",
+      "expect": []
+    },
+    "guide.labels.analytics-os": {
+      "kind": "document",
+      "path": "apps/web/src/data/site-attribution.ts",
+      "before": "\"Linux\", \"Unknown\"",
+      "after": "\"Linux\", \"Other\"",
       "expect": []
     }
   }

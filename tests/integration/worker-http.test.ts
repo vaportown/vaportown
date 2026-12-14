@@ -307,7 +307,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
-      for (const route of ["/developers", "/cumulus", "/vlint"]) {
+      for (const route of ["/developers", "/cumulus", "/vapor-spec", "/vlint"]) {
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}</loc>`));
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}.md</loc>`));
       }
@@ -564,7 +564,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/blog/measuring-ai-subscription-subsidies", "# What coding agent transcripts hide about token costs and quotas"],
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],
-        ["/developers", "cumulus demo", "cumulus spec show trail.identity.one-per-session", "vlint look", "https://vapor.town/cumulus", "https://vapor.town/vlint"],
+        ["/developers", "cumulus demo", "cumulus spec show session.title.generated", "vlint look", "https://vapor.town/cumulus", "https://vapor.town/vlint", "https://vapor.town/vapor-spec"],
+        ["/vapor-spec", "Trace a requirement to its test", "cumulus spec show session.title.generated",
+          "cumulus spec check --summary", "citation.md:1", "cargo test --locked -p vapor-providers",
+          "https://vapor.town/blog/spec-driven-development-tools"],
         ["/cumulus", "cumulus affected --since origin/main --changes-only", "cumulus probe install.md",
           "https://vapor.town/cumulus#lost-coverage", "cumulus coverage --against ../documentation-drift",
           "install.md:6  4 words without a claim  cli.platforms at install.md:4",

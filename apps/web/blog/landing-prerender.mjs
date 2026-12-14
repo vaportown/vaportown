@@ -26,6 +26,7 @@ export const PRERENDERED_LANDING_ROUTES = new Set([
   "/harness",
   "/developers",
   "/cumulus",
+  "/vapor-spec",
   "/download",
   "/browser",
   "/pricing",
@@ -170,6 +171,7 @@ function renderHome() {
       ["Templates", "/templates"],
       ["Developer tools", "/developers"],
       ["Cumulus", "/cumulus"],
+      ["vapor-spec", "/vapor-spec"],
       ["vlint", "/vlint"],
       ["Vocab", "/vocab"],
       ["Manifesto", "/vision"],
@@ -367,8 +369,13 @@ export function renderLandingRouteHtml(routePath, bundle, download) {
     case "/":
       return renderHome();
     case "/developers":
-    case "/cumulus": {
-      const Page = routePath === "/cumulus" ? bundle.CumulusPage : bundle.DeveloperPage;
+    case "/cumulus":
+    case "/vapor-spec": {
+      const Page = {
+        "/developers": bundle.DeveloperPage,
+        "/cumulus": bundle.CumulusPage,
+        "/vapor-spec": bundle.VaporSpecPage,
+      }[routePath];
       return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(Page)));
     }
     case "/harness":
