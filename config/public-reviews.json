@@ -68,8 +68,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the setup and approval examples with host 0.7.29 at f65717e4. Explicit client modes take precedence. Review leaves the decision to the person. The example with --no-auto-approve and --approvals off disables recommendations as well as answers.",
-    "fingerprint": "38df7a250bf8d3fd49e7a04c9795f31e4fbe55ad814706f0c1d454d2e2bc69f4"
+    "evidence": "The approval guide and setup examples match the 0.7.31 modes. Review recommends a choice. Off suppresses recommendations and automatic answers. The signed terminal sent no key for either a failed Codex review or an approval followed by a failed turn.",
+    "fingerprint": "b3538ed5e425eb9ac7bfbf392e0a98e6abf7c4549a0010462cbe3a97d8a4cdd8"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -80,8 +80,8 @@
   "cli.cargo": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Copied the Cargo tab at four widths. It matched the Markdown and the page without scripts. The command builds vapor and vapord alone. The adjacent link leads to service setup. The download guide explains that the matching Trail executable comes with the installer. From /download#cargo the link landed on the status command at 320, 390, 768, and 1440 pixels with scripts on and off. The guide distinguishes the Cargo bin directory from the standalone path. The text about the bin directory appears with and without the Cargo link markup. Both versions identify the default path.",
-    "fingerprint": "1c97ba16d176ffb71950a7a371be51261a0da3026836319490b1463ca7bdeeb9"
+    "evidence": "The Cargo tab names vapor and vapord and keeps service setup and Trail installation separate. Removing the signed 0.7.31 companion produced the missing-file message and restoring it returned 0.6.7.",
+    "fingerprint": "30063c8ef10cbeaefaa379e70ebf852fa4e6ebc5559a3250a42063e9918961d1"
   },
   "cli.chapters": {
     "assessment": "supported",
@@ -92,8 +92,8 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the 0.7.27 CLI, automatic check, login guard, and reset controls with Mac 0.14.33 and the archived plugin. The two menu actions can submit a claim to the selected host. Reading the meter alone leaves the offer available. Replayed weekly thresholds, offer selection, and renewal with synthetic settings. The automatic claim tests passed, including the three opt-in cases. No offer was redeemed. Checked the Mac control and the iPhone availability condition separately. The 0.7.28 release kept the registered CLI and daemon behavior. For 0.7.29 the threshold in claude_usage.rs and the separate renewal settings agree with the guide. Traced both links to the release and checked that a change to how the Mac finds Vapor Browser reopens this review.",
-    "fingerprint": "4d593108cd6f87d9bd315e83e4f0ae15e9033bca2311ec2212b1cb0f1cfc5701"
+    "evidence": "The guide distinguishes reading usage, requesting a weekly reset, and renewing a login. Both reset actions can send a request on the selected host. The linked 0.7.31 threshold and opt-in checks support those distinctions.",
+    "fingerprint": "9657fd43129b88c4a208f9eee38bfc6082052a25c552f10114bdbfa8cc66673a"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.29 parser accepts the named client commands, --version, tui, and doctor --json. The home page and downloadable guides separate installing the CLI, importing sign-ins, and starting a conversation. The Cargo command builds the tools without starting a service.",
-    "fingerprint": "0d59e7bfb776c8e6167d69fe81328c7d45267ce288e84a5f5c48928080ef6271"
+    "evidence": "The homepage and downloadable guides separate installation, import, and launch. Signed 0.7.31 help lists tui, doctor, claude, codex, and agy. The onboarding replay opened a synthetic Codex session after setup.",
+    "fingerprint": "9d903d152f00aab49c0488ef274136bbde1338684b83222314c54bbbd78545a2"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,14 +122,14 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Mac blocks select installer 0.14.37 and check daemon status before import. With a fresh mock host the service started once. Matching and newer pairs skipped startup. The service guide separates managed startup from foreground Linux use and shows how to check HTTP health without a systemd unit.",
-    "fingerprint": "57adbdf337f9550812bfb0d60ee61e200ffb67757aae66a69fccd7da860a417a"
+    "evidence": "The service guide separates a managed service from a foreground process and its HTTP health check. The Mac setup command checks daemon status before import. In the installer replay a fresh host started once and matching or newer pairs skipped startup.",
+    "fingerprint": "1faa3437389a84131b9732853e30f477c72f89d82c0269eff32027814ea9ef5d"
   },
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the platform article and the Rex guide with the Linux launch sequence. A receipt records a launch. The separate state and matching pane in the second shell show the stand-in ran. The Windows paragraph calls out executable discovery and the Unix environment command. The guide keeps optional dispatch apart from a direct launch.",
-    "fingerprint": "30b9c7649d05d8adc007c02481a23e64353f2da16935b9582629f9993860b590"
+    "evidence": "The Rex and platform guides separate optional pane placement from a direct launch. The 0.7.31 replay submitted one synthetic pane and confirmed its state through the saved request. A changed prompt failed the lookup.",
+    "fingerprint": "5971a2ccdd8f8c4a01462a746cd164e557c88ca7544ff78f44dde5d1589e1248"
   },
   "cli.doctor": {
     "assessment": "supported",
@@ -146,26 +146,26 @@
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared 0.7.27 help and JSON with 29 landing tests, six forge tests, the ten-family offline replay, and the merge mapping test. A disposable GitLab fixture reported integration, then pipeline after allowing the job to fail, then None after setting the head pipeline to success. Restoring both inputs passed. The landing adapter reads one page of jobs. The glab and az read paths can differ from write access. Forgejo sends head_commit_id. Only GitHub, GitLab, and Azure offer recall. The tests issued no merge requests to a live forge. In the 0.7.27 adapter, SourceHut returns an empty list at lines 2707 to 2711 and Tangled classifies Spindle checks at lines 2297 to 2326. Compared the table and named line ranges with each release file. Compared the ten entries again on 0.7.28 and verified the forge_client.rs link at lines 2927 to 2941. At f65717e the complete Forgejo adapter excerpt at lines 2927 to 2941 matches the old release. The 0.7.29 land and prs listings agreed in text and JSON.",
-    "fingerprint": "f43eb180948032b2ba68194f442cb50bfe193df6f0db14cb2296f91728c9011f"
+    "evidence": "The 0.7.31 guide and adapter links distinguish read access from merge credentials. Forgejo sends the expected head. GitLab reads one page of jobs. The offline matrix lists recall for GitHub, GitLab, and Azure DevOps.",
+    "fingerprint": "363a4de05ffeb3b5bb6c93b827ee77c12254184b541bab5a6077b850b347dabe"
   },
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "On 0.7.27, land --forges matched prs forges in text and JSON. The ten rows count Enterprise, Codeberg, and Data Center under their respective families. SourceHut, Phabricator or Phorge, and Tangled only watch. Three rows offer recall. Compared the CLI and article descriptions with the matrix and the adapter tests. Repeated the offline comparison on the signed 0.7.28 build. The two commands gave identical text, identical JSON, and ten entries. Repeated both offline listings on signed 0.7.29. The text matched byte for byte, as did the JSON arrays with ten entries.",
-    "fingerprint": "36d388e6b18561a57e0bc5340d88c4a3d3550054cd10296c02d58a5f8f2b627f"
+    "evidence": "On signed 0.7.31, prs forges --json and land --forges --json produced identical arrays with ten entries. The guide groups Enterprise, Codeberg, and Data Center with their respective families. SourceHut, Phabricator or Phorge, and Tangled only watch.",
+    "fingerprint": "06f38cdda3f58b9e5c11286fe895c72a15a568320ad25aeac08bb5277edf2f6e"
   },
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The Forum guide and its Markdown edition match the read-only terminal panel at f65717e4. Mac and iPhone at 4b66245c allow replies and answers on the selected host. The receipt warns about overlapping work without locking either file.",
-    "fingerprint": "f1f7f05dca3878cc55590bbcfbec9dca6a0fafdeb76848dc2dbecee261d26ab7"
+    "evidence": "The Forum guide and Markdown edition keep key 3 read-only. Mac and iPhone at 4b66245c offer replies and answers on the selected host. A claim overlap warns about work in the same project and leaves files writable.",
+    "fingerprint": "788f3f3fdce356f4468d51a6cc607213402137cd62cb01c600af69c0a6d05215"
   },
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The provider tests and 0.7.27 wrapper distinguish missing, mismatched, and matching conversation IDs. Followed the active Codex log in 0.7.28 at swap.rs lines 4075 to 4096 and the separate destination check. The wrapper can supply 80 terminal lines. The private handoff can include 20 public turns and a source path. The README, skill, and rendered guide describe a new session with conditional context. Compared the full excerpt in both versions and verified the new link in the guide. The active log excerpt moved intact to swap.rs lines 4185 to 4206 at f65717e. The Codex reader excerpt stayed at lines 157 to 189. The release tests covered ambiguous roots, a refused handoff, and identifying the wrapped session.",
-    "fingerprint": "c3f0bfce295e7649d561b5e7e76111ba8a63fffbc842170d26ede1603e7e69e5"
+    "evidence": "The handoff guide links to the active log check and Codex reader at 8e7bd441. The new conversation can receive recent context. The limits of 80 terminal lines and 20 public messages match the wrapper and provider readers.",
+    "fingerprint": "2296aaf6d9a0d72ace6db760ca87721e0dbcb3430bc30fee8b11019bf90ecd5c"
   },
   "cli.harness": {
     "assessment": "supported",
@@ -188,8 +188,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed signed 0.7.27 commands with a simulated host. A new watch, a second caller joining, and explicit permission to merge produced separate requests. A URL kept its target. Omitting it could select the GitHub review on another branch. The lookup uses path and number on a host. Compared the checks, head changes, fallback, cancellation, and withdrawal rules to the 29 decision tests and the rendered article. GitLab reads one page of up to 100 jobs per poll. The checked selectors agree at 0.7.28. Repeated the offline list on the new binary. Permission to merge remains separate from starting the watch. At f65717e the landing parser tests kept watching and authorizing a merge separate. Verified the signed CLI’s ten offline forge entries with both commands. The command guide uses the standalone release.",
-    "fingerprint": "d5fc0e993d33cb9ab35af9673546bba3bdfdcafbbf98245c028c328e1e301006"
+    "evidence": "The landing guide preserves the original target with an explicit URL. Omitting it asks GitHub about the current branch. The 0.7.31 parser distinguishes watching from authorizing a merge. The host checks the head before acting.",
+    "fingerprint": "e56bddf1774bd69077f8f785137d4f7295219071f5a9e7a79fc337652f51d7c0"
   },
   "cli.license": {
     "assessment": "supported",
@@ -206,14 +206,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Matched v0.7.29 in the script address and requested version in the rendered guide and Markdown. The version and companion probes depend on installation success. Readers with a running host skip installation. The project check and the separate creation and lookup steps remain distinct.",
-    "fingerprint": "349afdb9b7b786fde33f1e2245dd32e846a64d58e01f35f59fad375b28aa9209"
+    "evidence": "The versioned setup example uses v0.7.31 twice, for the script and for the requested release. The saved Mission and fuel examples agree with actual usage settlement and the rule for starting another pass. The packaged Mission replay passed.",
+    "fingerprint": "05f4e325b5ff34e26df6409fc949d5e2470c4b8fdb1467e2c8b272913f9b9fca"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The signed 0.7.29 release covers the four CLI archives. The site offers Apple silicon and the two Linux CPU families. Replayed all three setup selections. Only the Mac includes Browser. The Linux managed service note identifies the systemd user session. The Windows page points readers to an available host.",
-    "fingerprint": "f31874b4ca400aff8df02c7352ac5ffd3c273b8590a5132afea1415105bb401d"
+    "evidence": "The 0.7.31 release and download guide agree on Apple silicon, Linux arm64, and Linux x86-64 with GNU or musl. The Windows instructions use SSH to a supported host. The Mac app has its own download.",
+    "fingerprint": "edcd0f4869172437cd0d71ff2ee077390a3e9d91184ed87f156ca05c06f18578"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -224,14 +224,14 @@
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Eject on the 0.7.27 host produced name.sh and plugin.toml. Reload and list reported that the replacement was active. Both quota examples rejected duplicate creation and wrote a single snapshot during the plugin test. The shell tests returned limit_hit and handoff_committed in a scratch directory and left the switch event log empty. The daemon tests cover hook selection and timeout behavior. The release host rejected an append to a sandboxed destination. Compared the generated hook, manifest, and separate paths for events and tests before publishing the example. Checked the generated hook example and versioned result against the same selectors at 0.7.28. The 0.7.29 parser tests cover plugin commands. Compared extensions.md and programmable-routing.md with the hook and event examples. The rendered links point to f65717e. Changing the routing timeout reopened the claim.",
-    "fingerprint": "b3c47edffd0fa4fdbe7ad35a9429e3f2b216719d7dcaf48828b316772fe4f508"
+    "evidence": "The plugin guide links to the 0.7.31 extension and routing documentation. The hook, manifest, and reload examples retain the tagged command names. The guide separates event delivery from requesting a routing suggestion.",
+    "fingerprint": "978533ce3498e09cc85ba6f9153bee9e15aa1db014a4827dd8536f1402f8d584"
   },
   "cli.probe": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the probe and storage rules at 9cbb130 with the release tests and the guide. A miss with unchanged readiness may keep the older observation. A local Claude fallback needs a newer reading at or before the probe. Sign-out or a managed Codex miss can clear usage. The daemon discards a stale enrollment and protects a newer reading during a probe. Compared the same selectors with b9fcb28. The observation rules in the guide agree with both releases. At f65717e, the observation and discard conditions in probe.rs match the previous release. Followed the local client link from both guide formats and checked the sentence about retaining an older reading.",
-    "fingerprint": "d384448079fc063f9fa592392f09920d475b4ad89f51a1fdf6a563453ec4f078"
+    "evidence": "The local client guide links to 0.7.31 and allows an older meter reading after a missed probe. The host checks readiness, enrollment, and the timestamp of any local fallback before using it.",
+    "fingerprint": "bf4d5436726d65bcd277145e027484653b131d27a8e7a7611721bcfe18074e98"
   },
   "cli.protocol-fixtures": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.receipt": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Replayed start and lookup with 0.7.27 against a mock host after a lost response. The saved host, folder, initial provider, ID, and prompt bytes matched. The missing ID, changed provider, reused output path, and in-session cases did not start a new pane. The separate disposable Rex run recovered the original ID and a failed launch. Compared the two checkout paths, the saved session ID, and the lookup command in the guide. Verified the host identity citation at b9fcb28 and compared all receipt selectors with 0.7.27. At f65717e the host ID excerpt is intact at lines 11 to 14. Verified the guide section and ran the parser tests for the original host, request ID, prompt, and provider on a receipt lookup.",
-    "fingerprint": "b106a0a522bcd0c9210426e4f407c5addd8cf631f8b5db94a9ea201a9f63b2b6"
+    "evidence": "The dispatch guide ties a retry to the saved ID, host, checkout, prompt, and initial provider. In the signed 0.7.31 fixture the Astra catalog changed after a Codex version change. Checking and retrying the request kept one pane and changed input was refused.",
+    "fingerprint": "edb80327e3b2743c67e491bcd56bc74e6d794cfeb7e4040711b09efabddd3fef"
   },
   "cli.rollback": {
     "assessment": "supported",
@@ -260,8 +260,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified the 0.7.27 empty-pool launches and provider and wrapper tests. Both synthetic terminal cases yielded to input before a replacement or during a split redraw. The saved observation stayed stale after the writer caught up. A blocked dialog, an edited prompt, or renewed activity on the original can prevent an automatic submission. The guide limits replacement to eligible Claude Code and Codex sessions and describes Antigravity selection at launch. Followed pending input and the final read, write, and flush checks in the tagged wrapper. Compared the release arguments with 0.7.28 and confirmed the provider names on the empty fixture. At f65717e the provider launch tests preserved explicit permissions. Tests also covered eligibility after ranking, a lease check before spawn, and a refused handoff. Compared the default flags with the signed 0.7.29 help.",
-    "fingerprint": "465c0bbc64a97cbd1720dcd5ea9c581ff139c57ba51cc7eb32f416e14f7c942b"
+    "evidence": "The guide separates explicit launch selection from a later switch at a limit. The signed 0.7.31 CLI started no Antigravity process for an unavailable Codex request on isolated hosts running 0.7.21, 0.7.29, and 0.7.31. The linked checks protect drafts and queued input.",
+    "fingerprint": "12fbd5dac68d52d35728484552374f1f4ff8662439a33f343af6a83de1038ffe"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -278,8 +278,8 @@
   "cli.selection": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Ran the 0.7.27 launch test for both drain strategies with the published inputs and five extra boundary cases. A led with 89.99% short use and B with 90%. With B at 80% weekly use, a 25 fuel reserve selected B at Standard and a 10 fuel reserve selected A at Frontier. B qualified at Frontier with 79.99% weekly use and the 10 fuel reserve. Confirmed the table in rendered pages, Markdown, and three feeds. All registered selection inputs matched at b9fcb28. The dated ranking example continues to cite the version used for its measurements. The 0.7.29 release retains the same ranking inputs. Replayed the eligibility and lease tests. The release edit affects the current examples. The price and ranking study keeps its original version.",
-    "fingerprint": "29cc8211302b249e040997016b426219cd527beb8a50bf8b9979884e35e1735c"
+    "evidence": "The dated ranking article keeps its original release. Its table matches the 0.7.31 thresholds at 89.99% and 90% short use and 80% weekly use. Changing the reserve from 25 to 10 with 30 fuel left keeps Frontier available on A.",
+    "fingerprint": "4ce2fadc39077b54a29ceed228cbcc2300722c8300c3a7154ced68150840fa66"
   },
   "cli.sessions": {
     "assessment": "supported",
@@ -290,8 +290,8 @@
   "cli.switch-report": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "In clean homes, 0.7.27 and 0.7.28 started with capture disabled and a null failure percentage. Enabled capture for new sessions and queried session, harness, model, client, and Mission filters. Stopping capture cleared the measurements. Compared the seven-day period and cap of 8,192 observations with the release and checked the denominator in report.rs lines 471 to 478. Three continuations and a failure give 25 percent. Exhausted, withdrawn, and unconfirmed attempts stay separate. The CLI refused both the on and off commands from inside a synthetic session. An outside terminal could turn capture off without clearing the session counters in Trail. The denominator moved intact in 0.7.29 to report.rs lines 519 to 526. Compared the calculation with the example in health.md. Replayed the store tests for capture windows and unconfirmed outcomes.",
-    "fingerprint": "2ac0d7c7605afb42e3bb51d5cd921691e35e03420cead52848971bd8f4276f0f"
+    "evidence": "The Health example gives 25% for one failure among four confirmed outcomes. The 0.7.31 report excludes withdrawals and unresolved attempts. In the temporary host, opting out removed the measurements and left the approval history in Trail.",
+    "fingerprint": "36c5d57ed3aa6734074be44df720ba05a2fa690506e1e2cd786cf43b06827e66"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -308,8 +308,8 @@
   "cli.trigger-test": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "On a temporary 0.7.27 host, acknowledging left one question open and answering cleared it. The disabled trigger returned no_match for the acknowledgement and fire for the reply. Neither test created a firing. One answer after enabling produced one firing. Removed the temporary rule. Verified the event positions and the two guide links in the tagged source. A second run on a fresh host used the event positions from that run. Enabling the rule left the earlier answer alone and fired once on the next one. The 0.7.28 trigger help also lists event order and --emit. The example reports the specific 0.7.27 trial. Vapor 0.7.29 help lists notification show and trigger test. The trigger describes a replay without actions. Verified the two linked guides and ran the trigger argument tests at f65717e.",
-    "fingerprint": "997288e2d1f47113b950efbd44dc005ac4b325d7bfdb1948a0973d19cb72bee1"
+    "evidence": "The trigger guide keeps the recorded run’s version. The 0.7.31 replay path evaluates a prior event without running the action. Acknowledging a question and answering it give different results. Enabling the trigger starts with later events.",
+    "fingerprint": "bbcc41426de73f196e5a61478e65504c94aeea009d8651e66b2e5a29fe464273"
   },
   "cli.update-data": {
     "assessment": "supported",
@@ -332,8 +332,8 @@
   "cli.worktrees": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Used one temporary Git commit to create the two worktrees in the guide. The 0.7.27 CLI kept the requested providers on empty-pool launches. A private Rex server received the guide worktree as the working directory. In a second example, lookup returned the launch ID and the failed state. Changing the folder was refused. The registered worktree source remained identical at b9fcb28. Checked the installer version in the standalone setup example. The 0.7.29 release leaves the worktree implementation used by the example intact. Checked the new setup version and ran the launch tests for the named clients.",
-    "fingerprint": "0fc05741c9dde586511d29e3f039abcbb6d23fc22d811e52fec0ed161caee089"
+    "evidence": "The worktree guide starts each named client from its own checkout. The 0.7.31 dispatch path also accepts a working directory and binds the receipt to it. The guide distinguishes the initial provider from a later eligible switch.",
+    "fingerprint": "63a91f9c93ae36fff5687bf531f0e0f61e1ba3c28955de8eb9bc12f785b809ea"
   },
   "clients.agent-browser": {
     "assessment": "supported",
@@ -512,8 +512,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The download shortcut returned 302 for GET and HEAD to the verified 0.14.37 disk image. Eight Markdown examples matched the setup command byte for byte. The app, download, and setup guides leave opening Vapor to Finder. In 13 isolated cases with a local archive and simulated host, failed downloads and service checks stopped the remaining steps.",
-    "fingerprint": "ca48602e38b657f283bf3b64c87923b218c90ce9f49fc05d4fa09e3217d286a4"
+    "evidence": "The Mac setup blocks retain 0.14.37 and its 0.7.29 host. The versioned standalone command selects 0.7.31. GET and HEAD for the Mac shortcut returned the signed 0.14.37 disk image location. The download and app guides direct the reader to Finder.",
+    "fingerprint": "caf84356aca4357f2819076ed05f7c41a76b46e48fd5d11a25dfbe7d1bc352c3"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -860,8 +860,8 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Compared the 0.7.27 local scrubber and storage tests with the relay fixtures. The relay preserves allowed fields and filters readable ones during writes and on both pull paths. Read filtering leaves the stored row untouched. Removing a reference to a separate upload does not delete that object. The cloud and attachment guides keep these operations separate. The cited scrubber excerpt at lines 131 to 164 matches the version under test at b9fcb28. The complete scrub.rs excerpt matches at f65717e. Verified the current source link at lines 131 to 164 in the relay guide and the separate reference to the local session title.",
-    "fingerprint": "7ff06aa124dead29df3ea800bb95b0a5477d5a65eb60db5a4ccc5fa8b132e379"
+    "evidence": "The relay and attachment guides separate filtering a session title from deleting a file. The host scrubber link points to 0.7.31. Both relay read paths filter output without rewriting the stored row.",
+    "fingerprint": "e9f89d5ce85a2bb55e66278ebce57460e4741aa86488a8a360d0fc81d33ed2a6"
   },
   "rex.placement": {
     "assessment": "supported",
@@ -872,8 +872,8 @@
   "rex.rules": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The 0.7.27 routing selection at state.rs lines 2607 to 2687 matches the routing logic in 0.7.26. The guide gives the route_dispatch hook 1.5 seconds and the harness selection hook one second. The daemon tests compare an explicit provider with an omitted provider. The routing and dispatch cases cover custom buckets, project precedence, and fallback. Confirmed the moved link and the receipt example in the built guide. The provider override remains attached to the full paragraph when the guide renders the flag as inline code. Verified the same excerpt and guide link at 0.7.28. The excerpt in state.rs matches at f65717e. Compared the custom bucket and placement rules with the new guide link. A change to the name order reopened this claim.",
-    "fingerprint": "ae741519757bae374cfd1dad510eec5e3fbd4d51b77e113399eca04c10f30c1b"
+    "evidence": "The Rex guide links to the 0.7.31 placement rules. It gives route_dispatch 1.5 seconds and the harness selection hook one second. The migration example selects the database bucket in my-app. An explicit --provider overrides a rule or plugin.",
+    "fingerprint": "74421a11f2f2c45963fb01c8cbbf094a8ff425a1afc872880e8896a740c23dc4"
   },
   "signin.email": {
     "assessment": "supported",
@@ -1154,8 +1154,8 @@
   "trail.approvals": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Read the guide and trace article and exercised their copy controls. The sample pairs each wait total with the separate answer, withdrawal, or missing-end counts. The timed example labels the 0.7.28 run, then shows after_handoff on the repeated withdrawal with 0.7.29. An unconfirmed write sends readers back to the terminal.",
-    "fingerprint": "ba79731430d4dcc2035363398f42225f8428e37aeace95f5aa84e2b12a1cd0f4"
+    "evidence": "The approval guide and trace article separate answers, withdrawals, and missing outcomes. The signed 0.7.31 example gave 12 seconds for an answer, seven for a withdrawal, and null for an open request. The timed comparisons retain their measured versions.",
+    "fingerprint": "0714a0053ed4376ef09aab94c99c90108358032584cda5beb09cbf80aeb3a396"
   },
   "trail.commands": {
     "assessment": "supported",
@@ -1178,8 +1178,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Verified that the signed 0.7.29 CLI alone reported a missing companion and the full pair returned 0.6.7. The Mac guide specifies the host installed with the app. The CLI install includes the companion. The setup tool’s optional step runs the local index. The Cargo tab names the separate installation path.",
-    "fingerprint": "a4854b34897299a51dd9aa749748a0e7fa9c1f214d5aa82c3177d61248932cec"
+    "evidence": "The download and setup guides distinguish the bundled companion from a Cargo build. All four signed 0.7.31 archives carry Trail 0.6.7. The CLI reported the missing helper when it was withheld. The optional indexing step is separate.",
+    "fingerprint": "3393b15347c7cce789f3a51f0c4cd291480c01ec67890ca4f3923d5699f11863"
   },
   "trail.month": {
     "assessment": "supported",
@@ -1232,8 +1232,8 @@
   "work.apps": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "The plugin guide in HTML and Markdown matches the two-library Mac test and the 0.7.29 terminal replay. On Mac, Share app saves the reviewed design and Add app accepts it. In the local terminal, s and Enter open the path field. The recipient opens the saved file with o and adds it with a. The copy starts empty.",
-    "fingerprint": "b2f7891ba7135331f57a84b88d19eb11be13bc5b6836d8ecb173c1e280a93264"
+    "evidence": "The plugin guide’s local terminal steps matched the 0.7.31 replay. Inside the app, s and Enter led to the saved design file. The recipient opened it with o and added it with a. The new library started empty. The Mac guide names Share app and Add app.",
+    "fingerprint": "731a3f2c5a746d3f9926cb1d2c44f1f4cb37ff5c7023f2b9ac690909ad2c6542"
   },
   "work.field": {
     "assessment": "supported",
