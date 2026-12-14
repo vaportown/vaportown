@@ -16129,7 +16129,7 @@
     },
     "tools.workstation": {
       "statement": "The workstation tool generates a managed install for Apple silicon or a Linux host with a systemd user session. The Mac script names the LaunchAgent. The two Linux scripts name systemd. The browser installer is optional on Mac and absent from Linux scripts. The example signs in to the selected clients before importing profiles. It adds seats for Claude Code and Codex and uses one Antigravity login per host.",
-      "review": "Compare the platform labels, generator inputs, and script for each target. Vary the clients, seats, and optional tools. Check the platform instruction before vapor daemon install and the import that follows. Request the browser on both Linux targets. Read the output without installing anything. Compare the complete install script and command order with the HTML, Markdown, and llms-full.txt examples.",
+      "review": "Compare the platform labels, generator inputs, and script for each target. Vary the clients, seats, and optional tools. Check the platform instruction before vapor daemon install and the import that follows. Request the browser on both Linux targets. Read the output without installing anything. Compare the complete install script and command order with the HTML, Markdown, and llms-full.txt examples. On the Mac, turn the browser option off and on. Check the installer, the separate login directories, and the commands to sign in before adding each seat.",
       "sources": [
         {
           "path": "apps/web/src/routes/ToolsPage.tsx",
@@ -16145,6 +16145,37 @@
         {
           "path": "apps/web/src/routes/ToolsPage.tsx",
           "contains": "const boot = buildWorkstationBootstrap({\n    platform,"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "range": {
+            "start": "const boot = buildWorkstationBootstrap({",
+            "end": "function toggleHarness(id: HarnessId) {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "const [includeBrowser, setIncludeBrowser] = useState<boolean>(true);"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "checked={boot.browserIncluded}"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "onChange={(e) => setIncludeBrowser(e.target.checked)}"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "code={boot.installScript}"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "onChange={(e) => setSeats(Number(e.target.value))}"
+        },
+        {
+          "path": "apps/web/src/routes/ToolsPage.tsx",
+          "line": "onChange={() => toggleHarness(h.id)}"
         },
         {
           "path": "apps/web/src/routes/ToolsPage.tsx",
@@ -16179,7 +16210,15 @@
         "Generate setup commands for a fresh Mac",
         "# Fresh host:",
         "# Start the user LaunchAgent.",
-        "# Use a Linux host with a systemd user session."
+        "# Use a Linux host with a systemd user session.",
+        "# Use one Antigravity login per host.",
+        "# Import default profiles after you finish signing in.",
+        "# Use a fresh folder and an authorized",
+        "mkdir -p -m 700 ~/.claude-seats/",
+        "mkdir -p -m 700 ~/.codex-seats/",
+        "CLAUDE_CONFIG_DIR=~/.claude-seats/seat-",
+        "CODEX_HOME=~/.codex-seats/seat-",
+        "# Install Vapor Browser without changing your agent instructions."
       ],
       "maxAgeDays": 180
     }

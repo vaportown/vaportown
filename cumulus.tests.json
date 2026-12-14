@@ -16351,6 +16351,116 @@
         "cli.updates"
       ],
       "kind": "document"
+    },
+    "host-settings.browser-mac-input": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "includeVaporBrowser: includeBrowser,",
+      "after": "includeVaporBrowser: true,",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "host-settings.browser-change": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "onChange={(e) => setIncludeBrowser(e.target.checked)}",
+      "after": "onChange={() => setIncludeBrowser(true)}",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.browser-state": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "checked={boot.browserIncluded}",
+      "after": "checked={true}",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.setup-output": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "code={boot.installScript}",
+      "after": "code={boot.updateScript}",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.browser-default": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "const [includeBrowser, setIncludeBrowser] = useState<boolean>(true);",
+      "after": "const [includeBrowser, setIncludeBrowser] = useState<boolean>(false);",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.seats-input": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "seatsPerHarness: seats,",
+      "after": "seatsPerHarness: 1,",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "host-settings.client-input": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "    harnesses,\n    seatsPerHarness: seats,",
+      "after": "    harnesses: [\"claude\"],\n    seatsPerHarness: seats,",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": []
+    },
+    "host-settings.seat-change": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "onChange={(e) => setSeats(Number(e.target.value))}",
+      "after": "onChange={() => setSeats(1)}",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.client-change": {
+      "path": "apps/web/src/routes/ToolsPage.tsx",
+      "before": "onChange={() => toggleHarness(h.id)}",
+      "after": "onChange={() => toggleHarness(\"claude\")}",
+      "expect": [
+        "tools.workstation"
+      ],
+      "expectBroken": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.second-login": {
+      "path": "apps/web/src/data/docs.ts",
+      "kind": "document",
+      "before": "CLAUDE_CONFIG_DIR=~/.claude-seats/seat-2 claude auth login &&",
+      "after": "CLAUDE_CONFIG_DIR=~/.claude-seats/seat-2 claude auth logout &&",
+      "expect": [
+        "tools.workstation"
+      ]
+    },
+    "host-settings.seat-mode": {
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "mkdir -p -m 700 ",
+      "after": "mkdir -p -m 777 ",
+      "expect": [
+        "tools.workstation"
+      ]
     }
   }
 }

@@ -1112,8 +1112,8 @@
   "tools.workstation": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Switched from Apple silicon to Linux ARM64 and x86_64 at 1440 and 320 pixels. Each Linux script named its architecture and the systemd user session, omitted Vapor Browser, and disabled its control. The Mac example uses the LaunchAgent. Compared 768 combinations of clients, seats, platforms, and options. Parsed 255 distinct setup and update scripts with sh -n without executing them. Matched the complete default setup script in HTML, Markdown, and llms-full.txt. Reordering import and status failed the comparison. Editing the LaunchAgent note reopened only this review in HTML and Markdown.",
-    "fingerprint": "e247ebef9ec31a090e8a95a977ca258416e0e429593b4f977c46e291b484ec21"
+    "evidence": "Switched from Apple silicon to Linux ARM64 and x86_64 at 1440 and 320 pixels. Each Linux script named its architecture and the systemd user session, omitted Vapor Browser, and disabled its control. The Mac example uses the LaunchAgent. Compared 768 combinations of clients, seats, platforms, and options. Parsed 255 distinct setup and update scripts with sh -n without executing them. Matched the complete default setup script in HTML, Markdown, and llms-full.txt. Reordering import and status failed the comparison. Editing the LaunchAgent note reopened only this review in HTML and Markdown. Toggling the Mac checkbox removed and restored the browser commands at both widths. The site rejected a hidden HTML block, a command before a line break, and conflicting copies in all three editions. Reversing either additional login or weakening its directory mode reopened this review in each edition.",
+    "fingerprint": "62c077a0abe099c7ac3ebd367a8de535e54dfb912b47bc0e890ce4135a292585"
   },
   "trail.approvals": {
     "assessment": "supported",

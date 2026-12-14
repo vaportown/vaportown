@@ -30,9 +30,29 @@ export function workstationScript(document, source) {
     includeVaporTrail: true,
   });
   if (document.endsWith(".html")) return installScript;
-  const matches = marked.lexer(source).filter((token) =>
-    token.type === "code" && token.lang === "sh" && token.text === installScript);
-  assert.equal(matches.length, 1, document + ": tools.workstation needs one generated install script in order");
+  // The combined reference includes other shell examples. Count candidates
+  // before checking their contents so a correct copy cannot hide a stale one.
+  const scripts = marked.lexer(source).filter((token) => token.type === "code" &&
+    (document !== "llms-full.txt" || token.text.includes("# Fresh host:")));
+  assert.ok(scripts.length === 1 && scripts[0].lang === "sh" && scripts[0].text === installScript,
+    document + ": tools.workstation needs one generated install script in order");
+}
+
+// Check the entire preformatted block. The normal passage walker flushes
+// before a break or nested block, which can discard an extra command.
+export function verifyWorkstationBlock(pre, expected) {
+  const hidden = (node) => node.attrs?.some((attr) => attr.name === "hidden");
+  for (let node = pre; node; node = node.parentNode) {
+    assert.ok(!hidden(node), "tools.workstation setup script is hidden");
+  }
+  function text(node) {
+    if (node.nodeName === "#text") return node.value;
+    assert.ok((node.tagName === "code" || node.tagName === "span") && !hidden(node),
+      "tools.workstation expects visible inline code");
+    return node.childNodes.map(text).join("");
+  }
+  assert.ok(pre.childNodes.map(text).join("") === expected,
+    "tools.workstation HTML differs from the generated install script");
 }
 
 // Published passages ignore scripts. Check the product offer in its own

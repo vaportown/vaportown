@@ -1244,8 +1244,8 @@
           "image": "03e-routing-simulator.png"
         },
         {
-          "action": "Switch the workstation from Apple silicon to Linux ARM64, then Linux x86_64.",
-          "expect": "Linux excludes Vapor Browser. Selecting only Antigravity counts one login. A delayed clipboard response for an earlier script cannot mark the selected one copied.",
+          "action": "Toggle the Mac browser installer off and on. Switch to Linux ARM64, then Linux x86_64.",
+          "expect": "The installer follows the Mac checkbox. Both Linux scripts omit Vapor Browser. Selecting only Antigravity counts one login. A delayed clipboard response for an earlier script cannot mark the selected one copied.",
           "image": "03f-workstation-bootstrap.png"
         },
         {

@@ -39,7 +39,20 @@ it("keeps the generated workstation commands in order and reviews each line sepa
     assert.deepEqual(lines.filter((s: string) => !s.startsWith("```")), expected);
     assert.throws(() => passages(name, render(script) + "\n\n" + render(script)), /tools\.workstation/);
     assert.throws(() => passages(name, "No setup example"), /tools\.workstation/);
+    const wrong = render(script.replace("vapor daemon install", "vapor daemon status"));
+    for (const pair of [[wrong, render(script)], [render(script), wrong]]) {
+      assert.throws(() => passages(name, pair.join("\n\n")), /tools\.workstation/);
+    }
   }
+  for (const invalid of [
+    html(script).replace("<code>", "<code>exit 0<br>"),
+    html(script).replace("<code>", "<code><div>exit 0</div>"),
+    html(script).replace("<pre>", "<pre hidden>"),
+    html(script).replace("<span>", "<span hidden>"),
+    "<section hidden>" + html(script) + "</section>",
+  ]) assert.throws(() => passages(route + "/index.html", invalid), /tools\.workstation/);
+  const other = md("echo other example");
+  assert.doesNotThrow(() => passages("llms-full.txt", [other, md(script), other].join("\n\n")));
   assert.deepEqual(extractHtml(html("first\nsecond")), ["first second"]);
   const reversed = script.replace("vapor harness import\nvapor harness status", "vapor harness status\nvapor harness import");
   assert.notEqual(reversed, script);

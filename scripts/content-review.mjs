@@ -11,7 +11,7 @@ import { parse, parseFragment } from "parse5";
 import { marked } from "marked";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
-import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, workstationScript } from "./content-examples.mjs";
+import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, verifyWorkstationBlock, workstationScript } from "./content-examples.mjs";
 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.
@@ -73,7 +73,8 @@ export function extractHtml(html, onMarkdown, workstation) {
       return;
     }
     for (const child of node.childNodes ?? []) visit(child, target);
-    if (node.tagName === "pre" && workstation && parts.join("") === workstation) {
+    if (node.tagName === "pre" && workstation) {
+      verifyWorkstationBlock(node, workstation);
       matchedScripts++;
       target.push(...workstation.split("\n"));
       parts = [];

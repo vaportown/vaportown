@@ -23,6 +23,11 @@ async function checkWorkstationPlatforms(page) {
   const browserInstall = page.getByRole("checkbox", { name: /Install Vapor Browser and its service/ });
   assert.match(await bootstrap.innerText(), /# Fresh host: macos-arm64/);
   assert.match(await bootstrap.innerText(), /Start the user LaunchAgent/);
+  assert.ok(await browserInstall.isChecked());
+  await browserInstall.uncheck();
+  assert.doesNotMatch(await bootstrap.innerText(), /vapor-browser/);
+  await browserInstall.check();
+  assert.match(await bootstrap.innerText(), /vapor-browser service install/);
   const arm = page.getByRole("button", { name: "Linux ARM64", exact: true });
   for (const [button, platform] of [[arm, "linux-arm64"], [linuxBtn, "linux-x64"]]) {
     await button.click();
