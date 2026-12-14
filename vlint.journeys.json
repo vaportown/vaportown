@@ -690,6 +690,11 @@
       "start": "Signed out; real pricing and auth/account views, synthetic email and Stripe responses. Build first and run scripts/serve-cloud-journeys.mjs; pass its VAPOR_JOURNEY_URL to the replay.",
       "steps": [
         {
+          "action": "Send a sign-in link from the sign-in page in a browser without passkeys.",
+          "expect": "The form sends the entered email and displays the inbox confirmation.",
+          "image": "00-signin-email.png"
+        },
+        {
           "action": "Open Pricing.",
           "expect": "$10/month and the primary subscription action are visible.",
           "image": "01-pricing.png"
@@ -717,6 +722,7 @@
         "apps/web/src/routes/AccountPage.tsx",
         "apps/web/src/routes/DevicePage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
+        "apps/web/src/lib/passkey-client.ts",
         "apps/web/src/lib/auth-return.ts"
       ]
     },

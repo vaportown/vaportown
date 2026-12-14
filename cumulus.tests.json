@@ -5300,6 +5300,418 @@
         "music.cli"
       ]
     },
+    "music-skill.recover-text": {
+      "path": "skill/SKILL.md",
+      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover325` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.recover-limits": {
+      "path": "skill/SKILL.md",
+      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 40–1800 ms.",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.triplets": {
+      "path": "skill/SKILL.md",
+      "before": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "after": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 32`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms.",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.length-text": {
+      "path": "skill/SKILL.md",
+      "before": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds.",
+      "after": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 64 seconds.",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.form": {
+      "path": "skill/SKILL.md",
+      "before": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds.",
+      "after": "5. Set `form=Intro.A.A.B.A.Break.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds.",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.default-meter": {
+      "path": "track/parse.mjs",
+      "before": "tempo: 100, key: parseKey('C'), meter: [4, 4], swing: {grid: 8, amount: 50}, human: 12, seed: 1,",
+      "after": "tempo: 100, key: parseKey('C'), meter: [3, 4], swing: {grid: 8, amount: 50}, human: 12, seed: 1,",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.form-cap": {
+      "path": "track/parse.mjs",
+      "before": "track.form = list.slice(0, 1000); track.formWritten = value;",
+      "after": "track.form = list.slice(0, 8); track.formWritten = value;",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.parameters": {
+      "path": "track/parse.mjs",
+      "before": "case 'space': case 'echo': case 'cloud': case 'master': case 'auto': track[name] = parseParams(value); break;",
+      "after": "case 'space': case 'echo': case 'cloud': case 'auto': track[name] = parseParams(value); break;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.settings": {
+      "path": "audio/describe.mjs",
+      "before": "if (Number.isFinite(n)) out[name] = n;",
+      "after": "if (false) out[name] = n;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.echo": {
+      "path": "audio/fx.mjs",
+      "before": "return match[2] === 'd' ? beats * 1.5 : match[2] === 't' ? beats * 2 / 3 : beats;",
+      "after": "return match[2] === 'd' ? beats * 2 : match[2] === 't' ? beats * 2 / 3 : beats;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.recover-clamp": {
+      "path": "audio/fx.mjs",
+      "before": "const recovery = s.recover == null ? null : clamp(s.recover, 45, 1600) / 1000;",
+      "after": "const recovery = s.recover == null ? null : clamp(s.recover, 80, 900) / 1000;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.bypass": {
+      "path": "audio/fx.mjs",
+      "before": "if (pump && ctx?.kicks) {",
+      "after": "if (false) {",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.kick-lane": {
+      "path": "audio/mixer.mjs",
+      "before": "if (e.lane === 'k') kicks.push(e.t);",
+      "after": "if (e.lane === 's') kicks.push(e.t);",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.send": {
+      "path": "audio/mixer.mjs",
+      "before": "master.process(mixL, mixR, n, ctx);",
+      "after": "master.process(mixL, mixR, n);",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.duration": {
+      "path": "track/perform.mjs",
+      "before": "const length = bars * bq * 60 / tempo;",
+      "after": "const length = bars * bq * 30 / tempo;",
+      "expect": [
+        "music.first-light",
+        "music.form",
+        "music.lessons"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.elapsed": {
+      "path": "track/perform.mjs",
+      "before": "seconds += length; beats += bars * bq; barNumber += bars;",
+      "after": "seconds = length; beats += bars * bq; barNumber += bars;",
+      "expect": [
+        "music.first-light",
+        "music.form",
+        "music.lessons"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.returned": {
+      "path": "track/perform.mjs",
+      "before": "track, warnings, seconds: end, beats: sections.reduce((n, sec) => n + sec.bars * sec.bq, 0),",
+      "after": "track, warnings, seconds: end + 4, beats: sections.reduce((n, sec) => n + sec.bars * sec.bq, 0),",
+      "expect": [
+        "music.first-light",
+        "music.form",
+        "music.lessons"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.motif": {
+      "path": "skill/SKILL.md",
+      "before": "two- to five-note motif",
+      "after": "three-note motif",
+      "expect": [],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.bus-control": {
+      "path": "audio/fx.mjs",
+      "before": "does not pump everything",
+      "after": "does not compress the whole mix",
+      "expect": [],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.discovery": {
+      "path": "apps/web/src/music-route.ts",
+      "before": "[Vapor Music skill](${site}/music/skill.md)",
+      "after": "[Vapor Music skill](${site}/music/docs)",
+      "expect": [
+        "music.buses",
+        "music.form"
+      ],
+      "kind": "document"
+    },
+    "music-skill.next-link": {
+      "path": "apps/web/src/music-route.ts",
+      "before": "[Vapor Music guide]",
+      "after": "[Read the Music guide]",
+      "expect": [],
+      "kind": "document"
+    },
+    "music-skill.actual-tempo": {
+      "path": "skill/SKILL.md",
+      "before": "Glass-Hours/tempo=122/",
+      "after": "Glass-Hours/tempo=120/",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.other-score": {
+      "path": "skill/SKILL.md",
+      "before": "Paper-Lanterns/tempo=78/",
+      "after": "Paper-Lanterns/tempo=79/",
+      "expect": [],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.compare-package": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.ok(readFileSync(join(pkg, file)).equals(readFileSync(join(source, file))),",
+      "after": "assert.ok(true || readFileSync(join(pkg, file)).equals(readFileSync(join(source, file))),",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": []
+    },
+    "music-skill.compare-download": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.ok(download.equals(readFileSync(join(pkg, \"skill/SKILL.md\"))),",
+      "after": "assert.ok(true || download.equals(readFileSync(join(pkg, \"skill/SKILL.md\"))),",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": []
+    },
+    "music-skill.compare-versioned": {
+      "path": "scripts/content-examples.mjs",
+      "before": "assert.ok(download.equals(readFileSync(join(build, \"music-assets\", folder, \"skill/SKILL.md\"))),",
+      "after": "assert.ok(true || download.equals(readFileSync(join(build, \"music-assets\", folder, \"skill/SKILL.md\"))),",
+      "expect": [
+        "music.cli"
+      ],
+      "expectBroken": []
+    },
+    "music-skill.clock": {
+      "path": "audio/mixer.mjs",
+      "before": "ctx.time = time;",
+      "after": "ctx.time = 0;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.clock-rate": {
+      "path": "audio/mixer.mjs",
+      "before": "ctx.secondsPerBeat = spb;",
+      "after": "ctx.secondsPerBeat = .5;",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.master-settings": {
+      "path": "audio/fx.mjs",
+      "before": "ceil: -1, gain: 0, ...settings",
+      "after": "ceil: -1, gain: 0",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.echo-feedback": {
+      "path": "audio/fx.mjs",
+      "before": "const feedback = clamp(s.fb / 100, 0, .95)",
+      "after": "const feedback = .4",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
+    "music-skill.form-repeats": {
+      "path": "track/parse.mjs",
+      "before": "const list = value.split('.').filter(Boolean);",
+      "after": "const list = [...new Set(value.split('.').filter(Boolean))];",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.parse-tempo": {
+      "path": "track/parse.mjs",
+      "before": "track.tempo = tempo;",
+      "after": "track.tempo = 120;",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.parse-meter": {
+      "path": "track/parse.mjs",
+      "before": "track.meter = [Number(match[1]), Number(match[2])];",
+      "after": "track.meter = [4, 4];",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.meter-check": {
+      "path": "track/parse.mjs",
+      "before": "[2, 4, 8, 16].includes(Number(match[2]))",
+      "after": "[2, 8, 16].includes(Number(match[2]))",
+      "expect": [
+        "music.form"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.tempo": {
+      "path": "track/perform.mjs",
+      "before": "let key = track.key, tempo = track.tempo;",
+      "after": "let key = track.key, tempo = 120;",
+      "expect": [
+        "music.first-light",
+        "music.form",
+        "music.lessons"
+      ],
+      "expectBroken": [
+        "music.form"
+      ],
+      "repository": "music"
+    },
+    "music-skill.chord-bars": {
+      "path": "track/perform.mjs",
+      "before": "bars = chordBars?.length ?? 0",
+      "after": "bars = 1",
+      "expect": [
+        "music.first-light",
+        "music.form",
+        "music.lessons"
+      ],
+      "expectBroken": [],
+      "repository": "music"
+    },
+    "music-skill.word": {
+      "path": "track/parse.mjs",
+      "before": "else params.push({name: token, args: []});",
+      "after": "else params.push({name: token, args: [1]});",
+      "expect": [
+        "music.buses"
+      ],
+      "expectBroken": [
+        "music.buses"
+      ],
+      "repository": "music"
+    },
     "music.reference-probe": {
       "path": "scripts/content-examples.mjs",
       "before": "The Music fallback needs",
@@ -5942,6 +6354,622 @@
         "cli.cloud"
       ],
       "expectBroken": []
+    },
+    "access.single-use": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Sign in with a single-use email link",
+      "after": "Sign in with a reusable email link",
+      "expect": [
+        "billing.controls",
+        "signin.email",
+        "signin.passkey"
+      ],
+      "kind": "document"
+    },
+    "access.no-passkey": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "or passkey to manage",
+      "after": "or password to manage",
+      "expect": [
+        "billing.controls",
+        "signin.email",
+        "signin.passkey"
+      ],
+      "kind": "document"
+    },
+    "access.verify-link": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Verify your single-use Vapor email sign-in link",
+      "after": "Verify your reusable Vapor email sign-in link",
+      "expect": [
+        "billing.controls",
+        "signin.email"
+      ],
+      "kind": "document"
+    },
+    "access.billing": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Start Vapor Pro, manage billing",
+      "after": "Start Vapor Pro, edit invoices",
+      "expect": [
+        "billing.controls",
+        "pro.enterprise"
+      ],
+      "kind": "document"
+    },
+    "access.book": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "request an Enterprise call",
+      "after": "activate Enterprise immediately",
+      "expect": [
+        "billing.controls",
+        "pro.enterprise"
+      ],
+      "kind": "document"
+    },
+    "access.pairing-code": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Enter the eight characters",
+      "after": "Enter the six digits",
+      "expect": [
+        "cli.cloud",
+        "ios.access"
+      ],
+      "kind": "document"
+    },
+    "access.link-cta": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "Sign in with a passkey or a single-use email link",
+      "after": "Sign in with a password or a reusable email link",
+      "expect": [
+        "signin.email",
+        "signin.passkey"
+      ],
+      "kind": "document"
+    },
+    "access.passkey-button": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "<span>Sign in with a passkey</span>",
+      "after": "<span>Sign in with a password</span>",
+      "expect": [
+        "signin.passkey"
+      ],
+      "kind": "document"
+    },
+    "access.plan-cta": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "Manage billing, start Vapor Pro",
+      "after": "Cancel Enterprise, start Vapor Pro",
+      "expect": [
+        "billing.controls"
+      ],
+      "kind": "document"
+    },
+    "access.code-in-form": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "Confirm the eight characters shown by",
+      "after": "Confirm ten digits from",
+      "expect": [
+        "cli.cloud"
+      ],
+      "kind": "document"
+    },
+    "access.title-sign-in": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "title: \"Sign in · Vapor\",",
+      "after": "title: \"Sign in\",",
+      "expect": [],
+      "kind": "document"
+    },
+    "access.title-verify": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "title: \"Verify sign-in · Vapor\",",
+      "after": "title: \"Verify sign-in\",",
+      "expect": [],
+      "kind": "document"
+    },
+    "access.title-billing": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "and devices · Vapor\",",
+      "after": "and devices\",",
+      "expect": [],
+      "kind": "document"
+    },
+    "access.title-device": {
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "title: \"Approve device pairing · Vapor\",",
+      "after": "title: \"Approve device pairing\",",
+      "expect": [],
+      "kind": "document"
+    },
+    "access.email-consume": {
+      "path": "packages/domain/src/auth-service.ts",
+      "before": "const consumed = await store.consumeMagicLinkAtomic(tokenHash, nowMs);",
+      "after": "const consumed = await store.getMagicLink(tokenHash);",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-replay": {
+      "path": "packages/adapters/src/d1-auth-store.ts",
+      "before": "WHERE token_hash = ?\n             AND consumed_at_ms IS NULL",
+      "after": "WHERE token_hash = ?\n             AND consumed_at_ms IS NOT NULL",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": []
+    },
+    "access.email-post": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (pathname === \"/api/auth/verify\" && method === \"POST\") {",
+      "after": "if (pathname === \"/api/auth/verify\" && method === \"PATCH\") {",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-cookie": {
+      "path": "apps/web/src/worker.ts",
+      "before": "buildSessionCookie(result.value.session.id, maxAgeSeconds, isHttps),",
+      "after": "buildSessionCookie(result.value.session.id, 0, isHttps),",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-form": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "const res = await fetch(\"/api/auth/verify\", {",
+      "after": "const res = await fetch(\"/api/auth/check\", {",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.passkey-gate": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "setCanUsePasskeys(passkeysSupported());",
+      "after": "setCanUsePasskeys(false);",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.passkey-signin": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "const result = await signInWithPasskey();",
+      "after": "const result = await registerPasskey();",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.passkey-start": {
+      "path": "apps/web/src/lib/passkey-client.ts",
+      "before": "const begin = await postJson(\"/api/auth/passkey/authenticate/options\");",
+      "after": "const begin = await postJson(\"/api/auth/passkey/register/options\");",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.passkey-end": {
+      "path": "apps/web/src/lib/passkey-client.ts",
+      "before": "const finish = await postJson(\"/api/auth/passkey/verify\", {",
+      "after": "const finish = await postJson(\"/api/auth/passkey/register\", {",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.passkey-proof": {
+      "path": "apps/web/src/worker.ts",
+      "before": "const verified = await authService.finishPasskeySignIn(body?.[\"credential\"]);",
+      "after": "const verified = await authService.finishPasskeyRegistration(body?.[\"credential\"]);",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": []
+    },
+    "access.passkey-cookie": {
+      "path": "apps/web/src/worker.ts",
+      "before": "buildSessionCookie(verified.value.session.id, maxAgeSeconds, isHttps),",
+      "after": "buildSessionCookie(verified.value.session.id, 0, isHttps),",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.booking-request": {
+      "path": "apps/web/src/worker.ts",
+      "before": "return updateBooking(user, action);",
+      "after": "return bookingStatus(user);",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-link": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "<a href={BOOKING_PATH} className=\"sl-link\">Book an Enterprise call</a>",
+      "after": "<a href={HOME_PATH} className=\"sl-link\">Book an Enterprise call</a>",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.checkout": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "onClick={() => void handleBillingAction(\"/api/billing/checkout\")}>",
+      "after": "onClick={() => void handleBillingAction(\"/api/billing/signup\")}>",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.portal": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "onClick={() => void handleBillingAction(\"/api/billing/portal\")}>",
+      "after": "onClick={() => void handleBillingAction(\"/api/billing/subscription\")}>",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.devices": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "readAccount<{ devices: PublicDevice[] }>(\"/api/devices\", signal),",
+      "after": "readAccount<{ devices: PublicDevice[] }>(\"/api/paired\", signal),",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.normalized-length": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (cleaned.length !== 8) return null;",
+      "after": "if (cleaned.length !== 6) return null;",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": []
+    },
+    "access.validate-code": {
+      "path": "apps/web/src/worker.ts",
+      "before": "const normalized = normalizeUserCode(rawCode);",
+      "after": "const normalized = rawCode;",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": [
+        "cli.cloud"
+      ]
+    },
+    "access.device-endpoint": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "const res = await fetch(\"/api/device/approve\", {",
+      "after": "const res = await fetch(\"/api/device/reset\", {",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": [
+        "cli.cloud"
+      ]
+    },
+    "access.near-code": {
+      "path": "apps/web/src/worker.ts",
+      "before": "interface AuthenticatedActor {",
+      "after": "interface VerifiedActor {",
+      "expect": [],
+      "expectBroken": []
+    },
+    "access.support": {
+      "path": "apps/web/src/lib/passkey-client.ts",
+      "before": "return typeof window !== \"undefined\" && typeof window.PublicKeyCredential === \"function\" && !!navigator.credentials;",
+      "after": "return true;",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.fallback": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "{!canUsePasskeys ? (",
+      "after": "{false ? (",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.unsupported": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "This browser does not support passkeys. Use an email sign-in link instead.",
+      "after": "Passkeys are required here.",
+      "expect": [
+        "signin.email",
+        "signin.passkey"
+      ],
+      "kind": "document"
+    },
+    "access.device-submit": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "body: JSON.stringify({ userCode: code }),",
+      "after": "body: JSON.stringify({ userCode: code.slice(0, 6) }),",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": [
+        "cli.cloud"
+      ]
+    },
+    "access.local-use": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "Browser require no",
+      "after": "Browser require a separate",
+      "expect": [
+        "pro.local"
+      ],
+      "expectBroken": []
+    },
+    "access.pairing-use": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "billing and Cloud Relay pairing.",
+      "after": "billing, local sessions, and Cloud Relay pairing.",
+      "expect": [
+        "pro.local"
+      ],
+      "expectBroken": [
+        "pro.local"
+      ]
+    },
+    "access.previously-enrolled": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "already added to your Vapor",
+      "after": "never added to your Vapor",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.local-icon": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "<NerdGlyph name=\"info\" className=\"glyph-accent\" />\n                <span>\n                  Not signed in.",
+      "after": "<NerdGlyph name=\"user\" className=\"glyph-accent\" />\n                <span>\n                  Not signed in.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "access.dispatch-email": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "<form onSubmit={handleRequestMagicLink} className=\"field\" style={{ gap: 14 }}>",
+      "after": "<form onSubmit={handleLogout} className=\"field\" style={{ gap: 14 }}>",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.capture-email": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "onChange={(e) => setEmail(e.target.value)}",
+      "after": "onChange={(e) => setEmail(\"\")}",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-submit": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "type=\"submit\"\n                className=\"btn btn-primary\"",
+      "after": "type=\"button\"\n                className=\"btn btn-primary\"",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-enabled": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "disabled={busy || !email.trim()}",
+      "after": "disabled={true}",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": []
+    },
+    "access.email-label": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "Send sign-in link</span>",
+      "after": "Send a password</span>",
+      "expect": [
+        "signin.email"
+      ],
+      "expectBroken": [
+        "signin.email"
+      ]
+    },
+    "access.email-hint": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "placeholder=\"you@domain.com\"",
+      "after": "placeholder=\"a@example.org\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "access.device-submit-handler": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "onSubmit={handleApprove}",
+      "after": "onSubmit={handleRequestMagicLink}",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": [
+        "cli.cloud"
+      ]
+    },
+    "access.device-length": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "disabled={busy || code.trim().length < 8}",
+      "after": "disabled={busy || code.trim().length < 10}",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": [
+        "cli.cloud"
+      ]
+    },
+    "access.device-printed": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "Prints an 8-character pairing code",
+      "after": "Prints a 10-character pairing code",
+      "expect": [
+        "cli.cloud"
+      ],
+      "kind": "document"
+    },
+    "access.device-in-app": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Approve devices with an 8-character code",
+      "after": "Approve devices with a 10-character code",
+      "expect": [
+        "cli.cloud"
+      ],
+      "kind": "document"
+    },
+    "access.device-method": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "/api/device/approve\", {\n        method: \"POST\"",
+      "after": "/api/device/approve\", {\n        method: \"GET\"",
+      "expect": [
+        "cli.cloud"
+      ],
+      "expectBroken": []
+    },
+    "access.device-format-hint": {
+      "path": "apps/web/src/routes/DevicePage.tsx",
+      "before": "placeholder=\"ABCD-EFGH\"",
+      "after": "placeholder=\"KLMN-PQRS\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "access.booking-endpoint": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "enterprise\", {\n        method: \"POST\"",
+      "after": "booking\", {\n        method: \"POST\"",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-method": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "enterprise\", {\n        method: \"POST\"",
+      "after": "enterprise\", {\n        method: \"GET\"",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": []
+    },
+    "access.booking-body": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "session?.user?.id, ...action",
+      "after": "session?.user?.id",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-intent": {
+      "path": "apps/web/src/data/enterprise.ts",
+      "before": "?enterprise=1",
+      "after": "",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-wait": {
+      "path": "apps/web/src/components/EnterpriseCall.tsx",
+      "before": "{call?.state === \"idle\" ? (\n",
+      "after": "{call?.state !== \"waiting\" ? (\n",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "pro.enterprise"
+      ]
+    },
+    "access.booking-unknown": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "active={billing?.active} confirming={awaitingPro}",
+      "after": "active={Boolean(billing?.active)} confirming={awaitingPro}",
+      "expect": [
+        "pro.enterprise"
+      ],
+      "expectBroken": []
+    },
+    "access.billing-request": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "fetch(endpoint, {\n        method: \"POST\"",
+      "after": "fetch(endpoint, {\n        method: \"GET\"",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": []
+    },
+    "access.selected-plan": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "body: endpoint === \"/api/billing/checkout\" ? JSON.stringify({ plan: selectedPlan?.id }) : \"{}\",",
+      "after": "body: \"{}\",",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
     },
     "doctor.exit-code": {
       "repository": "vapor",

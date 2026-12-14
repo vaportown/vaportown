@@ -2823,6 +2823,47 @@
         {
           "path": "apps/web/src/server/billing-store.ts",
           "line": "if (!sub || sub.plan !== \"pro\") return false;"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "readAccount<EnterpriseStatus>(\"/api/account/enterprise\", signal),"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "range": {
+            "start": "const enterprise = session?.user && (callFirst || call?.state === \"idle\" || missingCallStatus) && (",
+            "end": "busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll()} />"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "<a href={BOOKING_PATH} className=\"sl-link\">Book an Enterprise call</a>"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "return updateBooking(user, action);"
+        },
+        {
+          "path": "apps/web/src/data/enterprise.ts",
+          "line": "export const PORTAL_PATH = \"/account\";"
+        },
+        {
+          "path": "apps/web/src/data/enterprise.ts",
+          "line": "export const BOOKING_PATH = `${PORTAL_PATH}?enterprise=1`;"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "range": {
+            "start": "const res = await fetch(\"/api/account/enterprise\", {",
+            "end": "body: JSON.stringify({ accountId: session?.user?.id, ...action }),"
+          }
+        },
+        {
+          "path": "apps/web/src/components/EnterpriseCall.tsx",
+          "range": {
+            "start": "{call?.state === \"idle\" ? (",
+            "end": "{active ? \"Email booking link\" : \"Request a call\"}"
+          }
         }
       ],
       "mentions": [
@@ -2833,13 +2874,251 @@
         "{BOOKING_REQUIREMENT}",
         "esc(BOOKING_REQUIREMENT)",
         "{ENTERPRISE_PRICE}",
-        "esc(ENTERPRISE_PRICE)"
+        "esc(ENTERPRISE_PRICE)",
+        "request an Enterprise call",
+        "Book an Enterprise call</a>"
       ],
       "terms": [
         "$5,000/month",
         "booking requires Vapor Pro"
       ],
-      "review": "Check the starting price, small-team qualification, and booking steps on the pricing page and Markdown copy. Run the enterprise booking simulation and billing lifecycle tests. Confirm that checkout alone cannot send a link and that delivery goes to the verified user."
+      "review": "Check the starting price, small-team qualification, and booking steps on the pricing page, its Markdown copy, and Plan and devices. Run the enterprise booking simulation and billing lifecycle tests. Confirm that checkout alone cannot send a link and that delivery goes to the verified user."
+    },
+    "signin.email": {
+      "statement": "Vapor sends a single-use email link. Opening it verifies the link and starts a browser session.",
+      "review": "Compare the sign-in page and the verification page with the email form, the verification request, and the session cookie. Run the HTTP sign-in and replay test against the temporary store. Confirm the first use starts a session and the same link cannot start a second one.",
+      "sources": [
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "const res = await fetch(\"/api/auth/magic-link\", {",
+            "end": "body: JSON.stringify({ email }),"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "void verifyToken(token);"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "const res = await fetch(\"/api/auth/verify\", {",
+            "end": "body: JSON.stringify({ token }),"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "const result = await authService.requestMagicLink(email, intent);"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === \"/api/auth/verify\" && method === \"POST\") {",
+            "end": "emit(\"auth_signed_in\", result.value.user.id, { method: \"magic_link\" });"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "buildSessionCookie(result.value.session.id, maxAgeSeconds, isHttps),"
+        },
+        {
+          "path": "packages/domain/src/auth-service.ts",
+          "line": "const consumed = await store.consumeMagicLinkAtomic(tokenHash, nowMs);"
+        },
+        {
+          "path": "packages/adapters/src/d1-auth-store.ts",
+          "range": {
+            "start": "`UPDATE magic_links",
+            "end": "RETURNING token_hash, email, created_at_ms, expires_at_ms, consumed_at_ms, intent`,"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "<form onSubmit={handleRequestMagicLink} className=\"field\" style={{ gap: 14 }}>"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "id=\"auth-email\"",
+            "end": "required"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "value={email}"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "onChange={(e) => setEmail(e.target.value)}"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "type=\"submit\"",
+            "end": "<span>Send sign-in link</span>"
+          }
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "single-use email link",
+        "single-use Vapor email sign-in link",
+        "Use an email sign-in link instead.",
+        "Send sign-in link</span>"
+      ],
+      "terms": [
+        "email link",
+        "sign-in link",
+        "single-use"
+      ]
+    },
+    "signin.passkey": {
+      "statement": "On a browser that supports passkeys, a person can sign in with a passkey previously added on vapor.town.",
+      "review": "Trace the passkey button from the billing page through sign-in, the browser prompt, and the session cookie. Run the WebAuthn and HTTP lifecycle tests. Try an unsupported browser and replay the same assertion in the test fixture.",
+      "sources": [
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "<Link to=\"/auth\" className=\"sl-link\" onClick={() => rememberAuthReturn(bookingPage ? BOOKING_PATH : \"/account\")}>"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "setCanUsePasskeys(passkeysSupported());"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "const result = await signInWithPasskey();"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "onClick={() => void handlePasskeySignIn()}"
+        },
+        {
+          "path": "apps/web/src/lib/passkey-client.ts",
+          "line": "const begin = await postJson(\"/api/auth/passkey/authenticate/options\");"
+        },
+        {
+          "path": "apps/web/src/lib/passkey-client.ts",
+          "line": "credential = (await navigator.credentials.get({"
+        },
+        {
+          "path": "apps/web/src/lib/passkey-client.ts",
+          "line": "const finish = await postJson(\"/api/auth/passkey/verify\", {"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "if (pathname === \"/api/auth/passkey/authenticate/options\" && method === \"POST\") {"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === \"/api/auth/passkey/verify\" && method === \"POST\") {",
+            "end": "if (!verified.ok) return passkeyFailure(\"sign_in\", verified.error);"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "buildSessionCookie(verified.value.session.id, maxAgeSeconds, isHttps),"
+        },
+        {
+          "path": "packages/domain/src/auth-service.ts",
+          "line": "const consumed = await store.consumeWebAuthnChallengeAtomic(challenge, \"authenticate\", null, nowMs);"
+        },
+        {
+          "path": "packages/domain/src/auth-service.ts",
+          "line": "const verified = await verifyAuthenticationCredential("
+        },
+        {
+          "path": "apps/web/src/lib/passkey-client.ts",
+          "line": "return typeof window !== \"undefined\" && typeof window.PublicKeyCredential === \"function\" && !!navigator.credentials;"
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "{!canUsePasskeys ? ("
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "Sign in with Touch ID, Face ID, or a security key you have",
+            "end": "already added to your Vapor account."
+          }
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "or passkey to manage",
+        "Sign in with a passkey",
+        "This browser does not support passkeys."
+      ],
+      "terms": [
+        "passkey",
+        "WebAuthn"
+      ]
+    },
+    "billing.controls": {
+      "statement": "The Plan and devices page offers Vapor Pro checkout, billing management, a list of paired devices, and instructions for pairing a Mac or Linux host.",
+      "review": "Follow the sign-in descriptions to Plan and devices. Replay billing-signin, billing-recovery, and device-recovery with synthetic responses. Compare the plan and device controls before and after checkout. Check the portal request and the host instructions.",
+      "sources": [
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "readAccount<BillingStatusResponse>(\"/api/billing/status\", signal),"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "readAccount<{ devices: PublicDevice[] }>(\"/api/devices\", signal),"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "onClick={() => void handleBillingAction(\"/api/billing/checkout\")}>"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "onClick={() => void handleBillingAction(\"/api/billing/portal\")}>"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "{billing.active && <Link to=\"/device\" className=\"btn\">Pair a device</Link>}"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "{devices.map((dev) => ("
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "range": {
+            "start": "<div className=\"kv-key\">1. Pair a Mac or Linux host</div>",
+            "end": "<code>vapor login</code>"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "if (pathname === \"/api/billing/checkout\" && method === \"POST\") {"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "if (pathname === \"/api/billing/portal\" && method === \"POST\") {"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "range": {
+            "start": "const res = await fetch(endpoint, {",
+            "end": "body: endpoint === \"/api/billing/checkout\" ? JSON.stringify({ plan: selectedPlan?.id }) : \"{}\","
+          }
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "Start Vapor Pro, manage billing",
+        "Manage billing, start Vapor Pro",
+        "Mac or Linux host through Cloud Relay",
+        "manage your Vapor Pro subscription, Cloud Relay hosts",
+        "manage paired Cloud Relay hosts",
+        "subscription, Cloud Relay hosts, and paired iOS devices."
+      ],
+      "terms": [
+        "manage billing",
+        "account page",
+        "paired devices"
+      ]
     },
     "trail.commands": {
       "statement": "Vapor Trail can index local transcripts, report measured activity, and estimate quota runway. Readers can look up a payer alias before pricing a UTC month with a fee. The payer list groups quota readings. A listed payer can have no matching calls. A priced call can have a payer ID without a quota reading. The list includes observation dates and counts. Read the percentage used on the provider’s meter.",
@@ -4226,6 +4505,32 @@
             "start": "pub fn unlink_cloud_in_home(home: &Path, token: &str) -> Result<bool, String> {",
             "end": "Err(_) => Err(\"failed to remove linked cloud credential\".to_string()),"
           }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "function normalizeUserCode(input: string): string | null {",
+            "end": "return `${cleaned.slice(0, 4)}-${cleaned.slice(4, 8)}`;"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "const normalized = normalizeUserCode(rawCode);"
+        },
+        {
+          "path": "apps/web/src/routes/DevicePage.tsx",
+          "range": {
+            "start": "const res = await fetch(\"/api/device/approve\", {",
+            "end": "body: JSON.stringify({ userCode: code }),"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/DevicePage.tsx",
+          "line": "onSubmit={handleApprove}"
+        },
+        {
+          "path": "apps/web/src/routes/DevicePage.tsx",
+          "line": "disabled={busy || code.trim().length < 8}"
         }
       ],
       "mentions": [
@@ -4235,9 +4540,13 @@
         "two groups of four characters",
         "Check the device list after approval",
         "After logout removes the pairing file",
-        "a newer sign-in remains linked"
+        "a newer sign-in remains linked",
+        "eight characters shown by",
+        "Pairing code (XXXX-XXXX)",
+        "Prints an 8-character pairing code",
+        "Approve devices with an 8-character code"
       ],
-      "review": "Compare the pairing and status commands with the parser. Run the device code and mock login tests. Compare the code format and device list with their labels. Keep sign-in and relay policy separate from command syntax. Exercise a rejected revocation, a device already revoked, and an independent sign-in before unlink.",
+      "review": "Compare the pairing and status commands with the parser. Run the device code and mock login tests. Compare the code format and device list with their labels. Keep sign-in and relay policy separate from command syntax. Exercise a rejected revocation, a device already revoked, and an independent sign-in before unlink. Match the pairing form and device description to the length accepted by the approval endpoint.",
       "maxAgeDays": 180
     },
     "cli.sessions": {
@@ -5704,6 +6013,237 @@
       ],
       "review": "Compare the package and skill with the release. Run the club and lofi examples with a local brief. Check both score links and the submission ID on retry without opening a link.",
       "maxAgeDays": 180
+    },
+    "music.buses": {
+      "statement": "The Music skill lists five echo divisions. In master=pump55.recover130, each kick triggers a dip in the stereo mix. Recovery is 130 ms from the kick. The controls accept pump from 0 to 100 and recover from 45 to 1600 ms.",
+      "review": "Compare the downloaded skill with the installed Music package. Parse each bus setting. Measure the echo divisions in beats. Compare the stereo output with and without a kick, including the first 8 ms and the end of the recovery interval. Try settings on both sides of the limits.",
+      "sources": [
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "- **Buses** include `space=hall.decay34`, `echo=8d.fb40` (time `4 8 8d 8t 16`), and `master=tape25.glue40`. `master=pump55.recover130` ducks the mix after each kick for 130 ms. Use `pump` 0–100 and `recover` 45–1600 ms."
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "line": "case 'space': case 'echo': case 'cloud': case 'master': case 'auto': track[name] = parseParams(value); break;"
+        },
+        {
+          "repository": "music",
+          "path": "audio/describe.mjs",
+          "range": {
+            "start": "export function settings(params, types = {}) {",
+            "end": "else if (name === 'time' && /^\\d+[dt]?$/.test(args[0])) out.time = args[0];"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "range": {
+            "start": "export function divisionBeats(word) {",
+            "end": "return match[2] === 'd' ? beats * 1.5 : match[2] === 't' ? beats * 2 / 3 : beats;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const beats = divisionBeats(s.time) ?? .75, wobble = clamp(s.wow / 100, 0, 1) * rate * .0012;"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "range": {
+            "start": "const pump = clamp((s.pump ?? 0) / 100, 0, 1) * .94;",
+            "end": "L[i] *= g; R[i] *= g;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "if (e.lane === 'k') kicks.push(e.t);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "range": {
+            "start": "const space = createSpace(rate, settings(track.space, spaces));",
+            "end": "const master = createMaster(rate, settings(track.master));"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "const ctx = {kicks, time: 0, beat: 0, beatStep: 0, beatsPerBar: 4, secondsPerBeat: .5, lastKick: -10, nextKick: Infinity,"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "line": "master.process(mixL, mixR, n, ctx);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/mixer.mjs",
+          "range": {
+            "start": "const sec = sections[sectionIndex], spb = 60 / sec.tempo;",
+            "end": "ctx.beatsPerBar = sec.beatsPerBar; ctx.secondsPerBeat = spb;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const s = {glue: 35, sat: 12, air: 0, low: 0, wide: 100, tape: 0, ceil: -1, gain: 0, ...settings};"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const s = {time: '8d', fb: 42, tone: 55, ping: true, wow: 12, lo: 180, ...settings};"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "const feedback = clamp(s.fb / 100, 0, .95), ping = Boolean(s.ping);"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "range": {
+            "start": "export function createSpace(rate, settings = {}) {",
+            "end": "const size = clamp(s.size / 100, .05, 1.2), t60 = clamp(s.decay / 10, .15, 30), damp = clamp(s.damp / 100, 0, .98);"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "space: ['size', 'decay', 'damp', 'pre', 'mod', 'shim', 'lo'],"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "echo: ['fb', 'tone', 'ping', 'wow', 'lo', 'rev'],"
+        },
+        {
+          "repository": "music",
+          "path": "audio/fx.mjs",
+          "line": "master: ['glue', 'sat', 'air', 'low', 'wide', 'tape', 'ceil', 'gain', 'pump', 'recover']"
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "export function parseParams(text) {",
+            "end": "else params.push({name: token, args: []});"
+          }
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "**Buses** include",
+        "[Vapor Music skill]("
+      ],
+      "terms": [
+        "pump55",
+        "recover130",
+        "echo=8d.fb40",
+        "master=tape25"
+      ]
+    },
+    "music.form": {
+      "statement": "At 120 beats per minute in 4/4, the ten entries in the example form take 80 seconds with four bars per scene. Sixteen four-bar scenes take 128 seconds. Both times exclude the audio tail. The Glass Hours link uses that ten-scene form at 122 beats per minute.",
+      "review": "Play the Glass Hours score with the installed Music package at its printed tempo. Change it to 120 beats per minute and count repeated scenes. Compare the last section end with the beat count and tempo. Run the sixteen-scene example separately. Change the meter and tempo as controls.",
+      "sources": [
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "5. Set `form=Intro.A.A.B.A.Break.Peak.Peak.B.Out` and end with `into:fade`. At 120 bpm, 16 four-bar scenes last 128 seconds."
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "line": "tempo: 100, key: parseKey('C'), meter: [4, 4], swing: {grid: 8, amount: 50}, human: 12, seed: 1,"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "const bq = track.meter[0] * 4 / track.meter[1];"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "track.form.slice(0, limits.scenes).forEach((name, index) => {"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "const length = bars * bq * 60 / tempo;",
+            "end": "seconds += length; beats += bars * bq; barNumber += bars;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "const end = sections.at(-1)?.end ?? 0;",
+            "end": "track, warnings, seconds: end, beats: sections.reduce((n, sec) => n + sec.bars * sec.bq, 0),"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "range": {
+            "start": "Deep house, two arpeggios phasing over a Dorian vamp:",
+            "end": "Lo-fi soul, written-out bass, keys, and two answering melodies:"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "case 'tempo': {",
+            "end": "track.tempo = tempo;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "case 'meter': {",
+            "end": "track.meter = [Number(match[1]), Number(match[2])];"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/parse.mjs",
+          "range": {
+            "start": "const list = value.split('.').filter(Boolean);",
+            "end": "track.form = list.slice(0, 1000); track.formWritten = value;"
+          }
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "line": "let key = track.key, tempo = track.tempo;"
+        },
+        {
+          "repository": "music",
+          "path": "track/perform.mjs",
+          "range": {
+            "start": "let bars = Number(word('bars'));",
+            "end": "bars ||= 4;"
+          }
+        }
+      ],
+      "maxAgeDays": 180,
+      "mentions": [
+        "four-bar scenes last",
+        "[Vapor Music skill](",
+        "v19.Glass-Hours/tempo="
+      ],
+      "terms": [
+        "four-bar scenes",
+        "into:fade",
+        "form=Intro.A.A.B"
+      ]
     },
     "tools.vlint.exit": {
       "statement": "A completed look exits 0 even with findings. Unaccepted check findings and unsuccessful walks give exit 1. Invalid input gives exit 2 and a startup failure gives exit 3. A state can accept a finding by kind and matching text. A full check reports unused exceptions.",
@@ -14065,7 +14605,7 @@
     "pro.local": {
       "statement": "Vapor lists the local plan at $0 for one machine. You supply your coding subscriptions.",
       "maxAgeDays": 30,
-      "review": "Compare the local offer in the structured data with the price in the interactive card, static pricing page, and Markdown. Keep provider subscriptions separate from what Vapor charges.",
+      "review": "Compare the local offer in the structured data with the price in the interactive card, static pricing page, and Markdown. Keep provider subscriptions separate from what Vapor charges. Compare the signed-out notice with the local plan and the sign-in requirements for pairing.",
       "sources": [
         {
           "path": "apps/web/blog/build.mjs",
@@ -14085,6 +14625,13 @@
         {
           "path": "apps/web/src/data/marketing-markdown.ts",
           "line": "\"### Local ($0)\","
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "range": {
+            "start": "Not signed in. Local Vapor CLI, Vapor for Mac, and Vapor",
+            "end": "billing and Cloud Relay pairing."
+          }
         }
       ],
       "mentions": [

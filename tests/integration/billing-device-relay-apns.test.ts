@@ -515,14 +515,22 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       );
       assert.equal(approveUnauth.status, 401);
 
-      const approveOk = await worker.fetch(
+      const approve = (userCode: string) => worker.fetch(
         new Request("https://vapor.town/api/device/approve", {
           method: "POST",
           headers: { "content-type": "application/json", origin: "https://vapor.town", cookie },
-          body: JSON.stringify({ userCode: started.userCode }),
+          body: JSON.stringify({ userCode }),
         }),
         env,
       );
+      // The user enters eight characters. The printed hyphen is a separator.
+      const compact = started.userCode.replace("-", "");
+      for (const code of [compact.slice(1), compact + "A"]) {
+        const invalid = await approve(code);
+        assert.equal(invalid.status, 400);
+        assert.equal((await invalid.json() as { error: { code: string } }).error.code, "INVALID_USER_CODE");
+      }
+      const approveOk = await approve(started.userCode);
       assert.equal(approveOk.status, 200);
 
       // 4. Poll after approval -> mints vpt_ token atomically

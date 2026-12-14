@@ -117,6 +117,22 @@ try {
   const cta = () => button('Start your free month');
   const activated = () => page.getByText(/Vapor Pro is active/).waitFor();
   if (goal === 'billing-signin') {
+    await page.addInitScript(() => {
+      if (location.pathname === '/auth') Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true });
+    });
+    await page.goto(`${base}/auth`);
+    await page.getByText('This browser does not support passkeys. Use an email sign-in link instead.', { exact: true }).waitFor();
+    assert.equal(await button('Sign in with a passkey').count(), 0);
+    await page.locator('#auth-email').fill(user.email);
+    const [link] = await Promise.all([
+      page.waitForRequest(`${base}/api/auth/magic-link`),
+      button('Send sign-in link').click(),
+    ]);
+    assert.equal(link.method(), 'POST');
+    assert.deepEqual(link.postDataJSON(), { email: user.email });
+    await page.getByText('Check your inbox for your sign-in link.', { exact: true }).waitFor();
+    await shot('00-signin-email.png');
+
     await page.goto(`${base}/pricing`);
     await cta().waitFor();
     await page.getByText('$10/month', { exact: true }).waitFor();
