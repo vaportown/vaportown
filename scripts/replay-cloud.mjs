@@ -187,6 +187,24 @@ try {
     await button('Upgrade to Vapor Pro').click();
     await page.waitForURL('**/account?checkout=success'); await activated();
     assert.equal(checkoutCalls, 4); await shot('05-checkout-recovered.png');
+    // The adjacent pairing link has its own destination, even within the billing row.
+    await page.setViewportSize({ width: 320, height: 420 });
+    const portal = Promise.withResolvers();
+    await page.route('**/api/billing/portal', route => portal.promise.then(() => route.fulfill({
+      status: 503, json: { ok: false },
+    })), { times: 1 });
+    await button('Manage billing').click();
+    const pair = page.getByRole('link', { name: 'Pair a device' });
+    const position = await pair.evaluate(link => {
+      link.focus({ preventScroll: true });
+      link.scrollIntoView({ block: 'end', behavior: 'instant' });
+      return scrollY;
+    });
+    portal.resolve();
+    await page.getByText('Billing redirect failed.').waitFor();
+    assert.ok(await pair.evaluate((link, y) => document.activeElement === link && scrollY === y, position),
+      'A late billing error must leave the pairing link in place');
+    await page.setViewportSize({ width: 390, height: 844 });
     // Open and dismiss the confirmation with the synthetic subscription intact.
     await button('Delete my Vapor account').click();
     await page.getByText(/Vapor requests cancellation of the Pro subscriptions it finds/).waitFor();
@@ -197,6 +215,9 @@ try {
     assert.equal(await page.locator('#delete-confirm').count(), 0);
     assert.equal(checkoutCalls, 4);
     assert.equal(active, true);
+    await button('Revoke').click();
+    await page.getByText('No devices paired.').waitFor();
+    assert.ok(await page.getByText('Device revoked.').isVisible());
   } else if (booking) {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto(base);
@@ -214,6 +235,7 @@ try {
     await page.goto(`${base}/account`);
     await page.getByText('$10/month or $96/year', { exact: true }).waitFor();
     await page.getByRole('link', { name: 'Book an Enterprise call' }).waitFor();
+    assert.equal(await page.getByRole('region', { name: /Enterprise call|Subscription/ }).count(), 0);
     assert.equal(checkoutCalls, 0);
     await page.setViewportSize({ width: 1280, height: 920 });
     await page.goto(`${base}/pricing`);
@@ -333,11 +355,49 @@ try {
     assert.equal(unavailableReads, 0);
     assert.equal(checkoutCalls, 1);
     assert.deepEqual(actions, [], 'Reloading status must not send another booking email');
+    // A refresh can fail to read devices with or without an available subscription.
+    const failOnce = path => page.route('**/api/' + path,
+      route => route.fulfill({ status: 503, json: { ok: false } }), { times: 1 });
+    const subscription = page.getByRole('region', { name: 'Subscription' });
+    for (const missingPlan of [true, false]) {
+      await failOnce('billing/portal');
+      await button('Manage billing').click();
+      await subscription.getByText('Billing redirect failed.').waitFor();
+      await failOnce('devices');
+      if (missingPlan) await failOnce('billing/status');
+      await delivery.getByRole('button', { name: 'Refresh status' }).click();
+      await page.getByText(/Could not load paired devices|No devices paired/).first().waitFor();
+      const warning = /Could not load paired devices/;
+      assert.equal(await page.getByRole('alert').filter({ hasText: warning }).count(), 1);
+      assert.equal(await subscription.getByText(warning).count(), 0);
+      assert.equal(await page.getByText(/No devices paired|Billing redirect failed/).count(), 0);
+      assert.match(await delivery.innerText(), /Booking link sent/);
+      assert.doesNotMatch(await delivery.innerText(), /subscribe to Vapor Pro/i);
+      await (missingPlan ? subscription.getByRole('button', { name: 'Try again' })
+        : delivery.getByRole('button', { name: 'Refresh status' })).click();
+      await button('Revoke').waitFor();
+      assert.equal(await page.getByText(warning).count(), 0);
+    }
     await button('Manage billing').click();
     await page.waitForURL('**/account?portal=returned');
+    await button('Manage billing').waitFor();
     assert.equal(portalCalls, 1);
-    call = { state: 'idle' };
     await page.setViewportSize({ width: 1100, height: 840 });
+    // Keep a verified request and a known free plan distinct from an unread plan.
+    active = false;
+    for (const requested of [false, true]) {
+      call = enterpriseStatus(requested ? { state: 'waiting', requestedAtMs: now, attemptedAtMs: null } : null, now);
+      await failOnce('billing/status');
+      await page.goto(`${base}/account?enterprise=1`);
+      await subscription.getByText('Could not load your subscription.').waitFor();
+      assert.doesNotMatch(await delivery.innerText(), /subscribe to Vapor Pro|you have Vapor Pro/i);
+      assert.deepEqual(await delivery.getByRole('button').allTextContents(), requested ? ['Cancel request'] : []);
+      if (requested) assert.match(await delivery.innerText(), /Call requested/);
+      await subscription.getByRole('button', { name: 'Try again' }).click();
+      await delivery.getByText(/subscribe to Vapor Pro/i).waitFor();
+    }
+    active = true;
+    call = { state: 'idle' };
     await page.goto(`${base}/account?enterprise=1`);
     await button('Email booking link').waitFor();
     assert.deepEqual(actions, [], 'Navigation must not send mail');
@@ -378,10 +438,12 @@ try {
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       });
       assert.equal(await page.locator('#account-email').isVisible(), true, endpoint);
+      assert.equal(await page.getByText('Signed out.', { exact: true }).isVisible(), true, endpoint);
       assert.equal(await page.getByText(user.email, { exact: true }).count(), 0, endpoint);
       assert.equal(await button('Sign out').count(), 0, endpoint);
       assert.equal(await page.getByText(/Vapor Pro is active/).count(), 0, endpoint);
       assert.equal(await delivery.count(), 0, endpoint);
+      assert.equal(await subscription.count(), 0, endpoint);
     }
     assert.equal(checkoutCalls, 1);
     assert.equal(actions.length, 2);

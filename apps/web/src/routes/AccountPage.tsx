@@ -105,7 +105,7 @@ function PublicProTerms() {
 export function AccountPage() {
   const [session, setSession] = useState<SessionResponse | null>(null);
   const [billing, setBilling] = useState<BillingStatusResponse | null>(null);
-  const [devices, setDevices] = useState<readonly PublicDevice[]>([]);
+  const [devices, setDevices] = useState<readonly PublicDevice[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -134,11 +134,14 @@ export function AccountPage() {
   // A manual refresh can overlap sign-out, including while JSON is decoding.
   // Publish the session and its details together, only for the latest read.
   const refresh = useRef<AbortController | null>(null);
-  async function refreshAll() {
+  async function refreshAll(status: string | null = null) {
     refresh.current?.abort();
     const controller = new AbortController();
     refresh.current = controller;
     const { signal } = controller;
+    setReplyTo(null);
+    setErrorMsg(null);
+    setStatusMsg(status);
     setLoading(true);
     const current = await readAccount<SessionResponse>("/api/auth/session", signal);
     if (signal.aborted) return;
@@ -150,9 +153,8 @@ export function AccountPage() {
       ]);
       if (signal.aborted) return;
       setBilling(plan);
-      setDevices(pairs?.devices ?? []);
+      setDevices(pairs?.devices ?? null);
       setCall(request);
-      if (!pairs) setErrorMsg("Could not load paired devices. Refresh to try again.");
     } else {
       setBilling(null);
       setDevices([]);
@@ -258,8 +260,7 @@ export function AccountPage() {
         setDevPreview(undefined);
         consumeAuthReturn();
         refreshAnalyticsIdentity("signed-in");
-        setStatusMsg("Signed in.");
-        await refreshAll();
+        await refreshAll("Signed in.");
       }
     } catch {
       setErrorMsg("Verification failed. Request a new link and try again.");
@@ -315,8 +316,7 @@ export function AccountPage() {
         const data = (await res.json()) as { error?: { message?: string } };
         setErrorMsg(data.error?.message ?? "Failed to revoke device.");
       } else {
-        setStatusMsg("Device revoked.");
-        await refreshAll();
+        await refreshAll("Device revoked.");
       }
     } catch {
       setErrorMsg("Network error while revoking device.");
@@ -372,8 +372,7 @@ export function AccountPage() {
       setDeleteOpen(false);
       setDeleteConfirm("");
       setEmail("");
-      setStatusMsg("Signed out.");
-      await refreshAll();
+      await refreshAll("Signed out.");
     } catch {
       setLoading(false);
       setErrorMsg("Could not sign out. Try again.");
@@ -398,7 +397,7 @@ export function AccountPage() {
   const callFirst = bookingPage || (call && !["idle", "unavailable"].includes(call.state));
   const pendingRequest = bookingPage && (!call || call.state === "idle" || call.state === "unavailable");
   const enterprise = session?.user && (callFirst || call?.state === "idle" || missingCallStatus) && (
-    <EnterpriseCall call={call} email={session.user.email} active={Boolean(billing?.active)} confirming={awaitingPro}
+    <EnterpriseCall call={call} email={session.user.email} active={billing?.active} confirming={awaitingPro}
       busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll()} />
   );
 
@@ -577,11 +576,15 @@ export function AccountPage() {
             <div className="auth-col-6 top-rule" style={{ paddingTop: 18 }}>
               <div className="meta" style={{ marginBottom: 12 }}>
                 <span>
-                  <strong>Connected devices ({devices.length})</strong>
+                  <strong>Connected devices{devices && <> ({devices.length})</>}</strong>
                 </span>
               </div>
 
-              {devices.length === 0 ? (
+              {devices === null ? (
+                <div className="status-banner status-err" role="alert">
+                  Could not load paired devices. Refresh to try again.
+                </div>
+              ) : devices.length === 0 ? (
                 <div className="status-banner status-banner-icon">
                   <NerdGlyph name="info" className="glyph-accent" />
                   <span>No devices paired.</span>

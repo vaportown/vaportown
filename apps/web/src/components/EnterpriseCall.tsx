@@ -6,7 +6,7 @@ import { EnterpriseOffer } from "./PlanOptions";
 
 export function EnterpriseCall({ call, active, confirming, email, busy, onUpdate, onRefresh }: {
   call: EnterpriseStatus | null;
-  active: boolean;
+  active: boolean | undefined;
   confirming: boolean;
   email: string;
   busy: boolean;
@@ -19,24 +19,30 @@ export function EnterpriseCall({ call, active, confirming, email, busy, onUpdate
       {call?.state === "idle" ? (
         <>
           <EnterpriseOffer />
-          <p>
-            {active ? "You have Vapor Pro. " : "Request a call, then subscribe to Vapor Pro within seven days. "}
-            Ben will email his calendar link to {email}.
-          </p>
-          <button type="button" className="btn" disabled={busy} onClick={() => onUpdate({ action: "request" })}>
-            {active ? "Email booking link" : "Request a call"}
-          </button>
+          {active !== undefined && (
+            <>
+              <p>
+                {active ? "You have Vapor Pro. " : "Request a call, then subscribe to Vapor Pro within seven days. "}
+                Ben will email his calendar link to {email}.
+              </p>
+              <button type="button" className="btn" disabled={busy} onClick={() => onUpdate({ action: "request" })}>
+                {active ? "Email booking link" : "Request a call"}
+              </button>
+            </>
+          )}
         </>
       ) : call?.state === "waiting" ? (
         <>
           <p className="plan-price" role="status">Email verified · Call requested</p>
-          <p>
-            {confirming
-              ? `Ben will email his calendar link to ${email} when Stripe confirms your subscription.`
-              : active
-              ? "Your subscription is active. Ben’s booking email is pending."
-              : `Subscribe to Vapor Pro by ${new Date(call.expiresAtMs).toLocaleString()}. Ben will email his calendar link to ${email} when Pro is active.`}
-          </p>
+          {active !== undefined && (
+            <p>
+              {confirming
+                ? `Ben will email his calendar link to ${email} when Stripe confirms your subscription.`
+                : active
+                ? "Your subscription is active. Ben’s booking email is pending."
+                : `Subscribe to Vapor Pro by ${new Date(call.expiresAtMs).toLocaleString()}. Ben will email his calendar link to ${email} when Pro is active.`}
+            </p>
+          )}
           <div className="cta-row">
             {active && (
               <button className="btn" type="button" disabled={busy} onClick={() => onUpdate({ action: "request" })}>
@@ -66,7 +72,7 @@ export function EnterpriseCall({ call, active, confirming, email, busy, onUpdate
               <p className="plan-note">If the email hasn’t arrived after five minutes, refresh to request another copy.</p>
               <button type="button" className="btn" disabled={busy} onClick={onRefresh}>Refresh status</button>
             </>
-          ) : <p>Subscribe to Vapor Pro to request another copy.</p>}
+          ) : active === false && <p>Subscribe to Vapor Pro to request another copy.</p>}
         </>
       ) : (
         <>

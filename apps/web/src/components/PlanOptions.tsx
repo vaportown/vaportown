@@ -57,7 +57,8 @@ export function PlanFeedback({ status, error }: { status: string | null; error: 
   const reply = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const element = reply.current;
-    const action = element?.previousElementSibling;
+    const previous = element?.previousElementSibling;
+    const action = previous?.matches("form, button") ? previous : previous?.querySelector(":scope > button");
     if (!element || !action) return;
     const focus = document.activeElement;
     if (focus && focus !== document.body && !action.contains(focus)) return;
