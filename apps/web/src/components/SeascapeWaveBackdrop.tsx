@@ -61,6 +61,7 @@ uniform float uPitchRad;
 uniform vec3 uTintRgb;
 uniform vec3 uSkyRgb;
 uniform vec3 uSunRgb;
+uniform bool uLightMode;
 uniform int uCrestCount;
 uniform vec4 uCrests[${WAKE_SAMPLES}];
 
@@ -231,6 +232,14 @@ void main() {
   float fire = (1.27 * warmth * margin + 1.75 * wake) * max(flash, 0.46 * flecks);
   float sparkle = max(fire * 1.4, max(flash * 0.41, flecks * 0.80) * sky);
   vec3 reflected = mix(uSkyRgb, uSunRgb, smoothstep(0.12, 0.56, fire));
+  if (uLightMode) {
+    // Keep the paper visible through the water. The brightest facets
+    // reflect white light at their centers and gold along their edges.
+    alpha *= mix(0.5, 1.0, margin);
+    float sunlightGlare = smoothstep(0.74, 1.40, fire);
+    float skyGlare = 0.61 * smoothstep(0.85, 1.50, sparkle);
+    reflected = mix(reflected, vec3(1.0), max(sunlightGlare, skyGlare));
+  }
   vec3 body = mix(uTintRgb, uSkyRgb, min(1.0, 0.36 * sky));
   vec4 water = vec4(body * alpha, alpha);
   fragColor = mix(water, vec4(reflected, 1.0), min(1.0, sparkle));
@@ -260,6 +269,7 @@ interface GlPipeline {
     readonly uTintRgb: WebGLUniformLocation | null;
     readonly uSkyRgb: WebGLUniformLocation | null;
     readonly uSunRgb: WebGLUniformLocation | null;
+    readonly uLightMode: WebGLUniformLocation | null;
     readonly uCrestCount: WebGLUniformLocation | null;
     readonly uCrests: WebGLUniformLocation | null;
   };
@@ -370,6 +380,7 @@ function createGlPipeline(gl: WebGL2RenderingContext): GlPipeline | null {
       uTintRgb: gl.getUniformLocation(program, "uTintRgb"),
       uSkyRgb: gl.getUniformLocation(program, "uSkyRgb"),
       uSunRgb: gl.getUniformLocation(program, "uSunRgb"),
+      uLightMode: gl.getUniformLocation(program, "uLightMode"),
       uCrestCount: gl.getUniformLocation(program, "uCrestCount"),
       uCrests: gl.getUniformLocation(program, "uCrests[0]"),
     },
@@ -411,7 +422,7 @@ function drawCanvas2dFallbackField(
   ctx.save();
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = `rgb(${SEASCAPE_BACKDROP_TINT_RGB[polarity].join(",")})`;
-  ctx.globalAlpha = 0.50;
+  ctx.globalAlpha = polarity === "light" ? 0.37 : 0.50;
   ctx.fillRect(0, 0, width, height);
   ctx.setTransform(width / vpW, 0, 0, height / winH, 0, -top * height / winH);
 
@@ -452,6 +463,13 @@ function drawCanvas2dFallbackField(
         tilt + 0.1 * Math.sin(phase), 0, 2 * Math.PI,
       );
       ctx.fill();
+      // The fallback measures light per ellipse. Fade the highlight in
+      // without snapping from gold to white as the wave tilts.
+      if (polarity === "light" && fire > 0.26) {
+        ctx.fillStyle = "white";
+        ctx.globalAlpha = Math.min(1, (fire - 0.26) / 0.34);
+        ctx.fill();
+      }
     }
   }
   ctx.restore();
@@ -648,6 +666,7 @@ export function SeascapeWaveField() {
         const { sky, sun } = REFLECTIONS[polarity];
         gl.uniform3f(uniforms.uSkyRgb, sky[0] / 255, sky[1] / 255, sky[2] / 255);
         gl.uniform3f(uniforms.uSunRgb, sun[0] / 255, sun[1] / 255, sun[2] / 255);
+        gl.uniform1i(uniforms.uLightMode, polarity === "light" ? 1 : 0);
         gl.uniform1i(uniforms.uCrestCount, count);
         if (count) gl.uniform4fv(uniforms.uCrests, wake.crests);
 
