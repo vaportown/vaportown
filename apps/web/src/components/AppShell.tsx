@@ -41,9 +41,7 @@ const ShortcutCheatsheet = lazyWithRetry(
 import { trackPageView } from "../lib/analytics";
 import { CoastalWorld } from "./CoastalWorld";
 import { VaporIconMark } from "./VaporMark";
-import { CLI_SETUP } from "../data/terminal-examples";
-
-const INSTALL_CMD = CLI_SETUP.install.code;
+import { CLI_QUICK_SETUP } from "../data/product";
 
 function AppShellInner({ children }: { readonly children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -347,13 +345,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         onTrigger: () => go("/browser"),
       },
       {
-        id: "go-studio",
-        keys: "g s",
-        label: "Go to Vapor Studio",
-        group: "Navigation",
-        onTrigger: () => go("/studio"),
-      },
-      {
         id: "go-download",
         keys: "g i",
         label: "Go to download",
@@ -376,29 +367,15 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
           {
             id: "vapor-docs",
             title: "Documentation",
-            items: DOC_NAV_ITEMS.map((doc) => ({
-              id: `doc-${doc.slug}`,
-              label: doc.navLabel,
-              description: doc.group,
-              href: doc.path,
-            })),
-          },
-          {
-            id: "machine-docs",
-            title: "Machine-readable & chronicles",
             items: [
-              {
-                id: "vision-manifesto",
-                label: "Vision & manifesto",
-                description: "Symbiosis, malleable UI, and cities of intelligence",
-                href: "/vision",
-              },
-              {
-                id: "llms-txt",
-                label: "/llms.txt",
-                description: "Index of all raw Markdown pages",
-                href: "/llms.txt",
-              },
+              ...DOC_NAV_ITEMS.filter(doc =>
+                ["getting-started", "mac-app", "vapor-browser", "in-place-rotation"].includes(doc.slug)
+              ).map(doc => ({
+                id: `doc-${doc.slug}`,
+                label: doc.navLabel,
+                href: doc.path,
+              })),
+              { id: "all-docs", label: "All docs", href: "/directory#docs" },
             ],
           },
         ],
@@ -412,15 +389,16 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       {
         id: "cmd-copy-install",
         label: "Copy Vapor install command",
-        description: "Install the CLI, daemon, and Vapor Trail, then show the CLI version.",
+        description: "Install the CLI and open Vapor in your terminal.",
         group: "Actions",
         glyph: "copy",
         keywords: ["curl", "install", "cli", "setup"],
         onSelect: () =>
           void copyText(
-            INSTALL_CMD,
+            CLI_QUICK_SETUP,
             "Install command copied",
-            "Run in macOS ARM64 or Linux shell.",
+            // claim[cli.platforms]
+            "Paste in Terminal on an Apple silicon Mac or in a Linux shell.",
           ),
       },
       {
@@ -499,12 +477,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             active: pathname === "/browser",
           },
           {
-            id: "nav-studio",
-            label: "Studio",
-            href: "/studio",
-            active: pathname === "/studio" || pathname === "/forum",
-          },
-          {
             id: "nav-blog",
             label: "Blog",
             href: "/blog",
@@ -524,10 +496,10 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         auxContent={
           <button
             type="button"
-            className="sl-pill-cta"
+            className="btn btn-primary btn-compact"
             onClick={() => go("/download")}
           >
-            <span>Download</span>
+            Download
           </button>
         }
       />
@@ -543,7 +515,6 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
             </span>
             <nav className="sl-footer-links" aria-label="Footer navigation">
               {([
-                ["Studio", "/studio"],
                 ["Developer tools", "/developers"],
                 ["Vocab", "/vocab"],
                 ["Blog", "/blog"],

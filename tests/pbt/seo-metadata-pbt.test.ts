@@ -18,6 +18,7 @@ import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
 import { MODEL_NAV_ITEMS } from "../../apps/web/src/data/model-nav.ts";
 import { NEWS_NAV_ITEMS } from "../../apps/web/src/data/news-nav.ts";
 import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
+import { DOWNLOAD } from "../../apps/web/src/data/product.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
@@ -55,6 +56,12 @@ const PUBLIC_DIR = path.join(ROOT, "apps/web/public");
 const DIST_CLIENT_DIR = path.join(ROOT, "apps/web/dist/client");
 
 describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
+  it("describes the same Mac download and free plan before the page opens", () => {
+    assert.equal(ROUTE_PAGE_META["/download"]?.description, DOWNLOAD.summary);
+    assert.match(ROUTE_PAGE_META["/pricing"]!.description, /free on one computer/);
+    assert.doesNotMatch(ROUTE_PAGE_META["/pricing"]!.description, /Missions/);
+  });
+
   it("enforces unique titles, 110-160 char descriptions, <=125 char OG alt text, and valid OG PNG assets", () => {
     const seenTitles = new Set<string>();
     const seenDescriptions = new Set<string>();
@@ -222,6 +229,13 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
   });
 
+  it("leaves retired Studio requests to the Worker after a rebuild", () => {
+    if (!existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) return;
+    for (const file of ["studio.md", "studio/index.html", "og/vapor-studio.png", "og/vapor-studio.mp4"]) {
+      assert.equal(existsSync(path.join(DIST_CLIENT_DIR, file)), false, file);
+    }
+  });
+
   it("verifies built static HTML routes carry single canonicals, OG/Twitter images, and valid JSON-LD", () => {
     if (!existsSync(path.join(DIST_CLIENT_DIR, "index.html"))) return;
 
@@ -235,7 +249,6 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/developers",
       "/vlint",
       "/compare",
-      "/studio",
       "/forum",
       "/pricing",
       "/download",
@@ -1140,7 +1153,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "../../apps/web/blog/landing-prerender.mjs"
     );
 
-    const { BROWSER_COMMANDS } = await import("../../apps/web/src/data/product.ts");
+    const { BROWSER_COMMANDS, MAC_DMG_URL, HOME, CLI_QUICK_SETUP } = await import("../../apps/web/src/data/product.ts");
     const { SPEC_TITLE } = await import("../../apps/web/src/data/vapor-spec.ts");
     const { CUMULUS_TITLE, TOOLS_TITLE } = await import("../../apps/web/src/data/developer-tools.ts");
     const expectations: ReadonlyArray<{
@@ -1152,17 +1165,12 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         route: "/",
         heading: "Run your swarm.",
         mustInclude: ['href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"',
-          'id="mission-introduction"', 'id="field"', "vapor search Lantern", 'href="/forum"', "https://vapor.town/install.sh"],
+          'id="mission-introduction"', 'id="field"', HOME.planned, 'href="/forum"', 'id="menu"', 'id="browser"', MAC_DMG_URL, "https://vapor.town/install.sh"],
       },
       {
         route: "/app",
-        heading: "Run coding agents from the Mac menu bar",
-        mustInclude: ['id="tour"', 'id="missions"', 'href="/docs/missions"', 'id="ios"', 'id="routing"', 'id="install"', "iOS test build", "macOS 15", "vapor harness status"],
-      },
-      {
-        route: "/studio",
-        heading: "Choose a Vapor tool for your work",
-        mustInclude: ['id="apps"', 'id="suite"', 'id="trail"', 'id="music"', 'href="/blog/measuring-ai-subscription-subsidies"', 'href="/developers"'],
+        heading: "See all your sessions on Mac",
+        mustInclude: ['id="tour"', 'id="missions"', 'href="/docs/missions.md"', 'id="ios"', 'id="routing"', 'id="install"', "iOS test build", "macOS 15", "menu bar", MAC_DMG_URL],
       },
       {
         route: "/vlint",
@@ -1191,22 +1199,25 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       },
       {
         route: "/harness",
-        heading: "Keep working in the same terminal pane",
-        mustInclude: [INSTALL.cli, "vapor sessions", "vapor prs", "vapor land", "vapor msg", 'id="forges"', "GITLAB_TOKEN or GL_TOKEN", "SRHT_TOKEN or SOURCEHUT_TOKEN", "AZURE_DEVOPS_EXT_PAT or AZDO_PAT", 'href="/download"'],
+        heading: "Keep working in your terminal",
+        mustInclude: [CLI_QUICK_SETUP, "vapor claude", "vapor codex", "vapor agy", "vapor land --no-merge",
+          'id="install"', 'id="forges"', "GITLAB_TOKEN or GL_TOKEN", "SRHT_TOKEN or SOURCEHUT_TOKEN",
+          "AZURE_DEVOPS_EXT_PAT or AZDO_PAT", 'href="/docs/in-place-rotation"'],
       },
       {
         route: "/download",
-        heading: "Install Vapor and import your sign-ins",
-        mustInclude: [INSTALL.mac, INSTALL.cliShort, INSTALL.browser, INSTALL.cargo, "--with-vapor --start-new-host", "vapor daemon install", "vapor harness import"],
+        heading: "Download Vapor",
+        mustInclude: [MAC_DMG_URL, CLI_QUICK_SETUP, "Vapor Trail", "Vapor Browser", HOME.planned],
       },
       {
         route: "/browser",
-        heading: "Share a staging sign-in across coding agents",
-        mustInclude: [INSTALL.browser, "--no-agent-rules", "vapor-browser health", BROWSER_COMMANDS, "WKWebsiteDataStore", "--epoch", "Return to agent", "Cancel", 'href="/docs/vapor-browser"'],
+        heading: "Give your agents their own browser",
+        mustInclude: [INSTALL.browser, "--no-agent-rules", "vapor-browser health", BROWSER_COMMANDS, "PostHog",
+          "Compare with Chrome", "Return to agent", "Cancel", 'href="/docs/vapor-browser"'],
       },
       {
         route: "/pricing",
-        heading: "Run free locally or connect your devices with Vapor Pro",
+        heading: "Free on one computer",
         mustInclude: ["$0", "Vapor Pro", "Cloud Relay", 'href="/download"', "Vapor Enterprise", "$5,000/month", 'href="/account?enterprise=1"', "Ben Guo"],
       },
     ];

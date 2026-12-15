@@ -217,7 +217,7 @@ These are excerpts. The word counts refer to the full prompts.
 > "this is like the subscription (and device) router... which doesn't need to be used with rex or the rest of the vapor ui because it's all designed to be modular and really meet you where you are and fit into many different shapes of coding agent setup... you can just dispatch freely from one input surface and then vapor will automatically organize it in rex... make sure this is designed so that the routing logic is fully programmable and extensible"
 
 - **How the agents interpreted it** A person should be able to choose a coding client and a subscription without taking on a second interface.
-- **What shipped or entered the spec** The wrapper runs in your terminal on macOS and Linux. On a Mac, Command-Shift-V opens Vapor’s panel by default. Sending work to a managed pane requires Rex.
+- **What shipped or entered the spec** The wrapper runs in your terminal on macOS and Linux. On a Mac, open Vapor from the menu bar or choose Option-Space in Settings. Sending work to a managed pane requires Rex.
 
 ### `vp-06` · Save a person’s attention for decisions
 

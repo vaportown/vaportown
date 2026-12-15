@@ -118,8 +118,8 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
 
         <VaporSuiteCta
           kicker="Vapor suite"
-          title="Try a session on your Mac or Linux host"
-          body="Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind."
+          title="Start a session on your Mac or Linux computer"
+          body="Use the coding subscription you already have."
         />
       </div>
     </section>

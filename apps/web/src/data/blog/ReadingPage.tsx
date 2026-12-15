@@ -4,7 +4,7 @@
 // Build-only. The app replaces this reading view when the router loads.
 import { renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
-import { MAC_SECTIONS, MAC_TITLE, STUDIO_TITLE, SUITE_ITEMS } from "../studio";
+import { MAC_SECTIONS, MAC_TITLE } from "../mac";
 import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
 import { COMPARISON_GROUPS } from "../compare-groups";
@@ -54,7 +54,7 @@ function downloadArticle(path: string, markdown: string) {
       ].join("\n");
       return { title: header[1], description: VOCAB_SKILL_LEAD, body };
     }
-  } else if (["/app", "/studio", "/directory", "/vision", "/news"].includes(path) || path.startsWith("/news/")) {
+  } else if (["/app", "/directory", "/vision", "/news"].includes(path) || path.startsWith("/news/")) {
     body = afterHeader(body, "\n---\n");
     if (path === "/vision") {
       const headings = new Map([["Part IV. How to maintain two different histories", "substrate"]]);
@@ -82,16 +82,12 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
     body: renderVlintSections(guide),
     headings: vlintHeadingIds(guide),
   };
-  if (path === "/app" || path === "/studio" || path === "/vlint") {
+  if (path === "/app" || path === "/vlint") {
     // Keep the public fragments usable on the reading page and after the app loads.
-    const titles = { "/app": MAC_TITLE, "/studio": STUDIO_TITLE, "/vlint": VLINT_TITLE };
+    const titles = { "/app": MAC_TITLE, "/vlint": VLINT_TITLE };
     const headings: Record<string, string> = path === "/app"
       ? Object.fromEntries(Object.entries(MAC_SECTIONS).map(([id, heading]) => [heading, id]))
-      : path === "/studio" ? {
-      "Where to start": "apps",
-      "What each tool does": "suite",
-      ...Object.fromEntries(SUITE_ITEMS.map((item) => [item.name, item.id])),
-    } : {
+      : {
       "Where did the cents go?": "receipt",
       "What the 27 findings mean": "findings",
       "Which test would catch the mistake?": "compare",

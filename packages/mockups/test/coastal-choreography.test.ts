@@ -266,7 +266,7 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
     for (const [time, expected] of [[11020, /sign in/i], [16300, /dashboard/i], [22600, /demonstration/i], [26100, /checks passed/i]] as const) {
       const rec = createRecordingCanvas();
       paintCoastalPhone(rec.canvas, coastalStepAt(time), 0, undefined, time);
-      for (const label of ["Session", "Staging smoke checks", "Copy session info", "Make this a Mission", "Archive session"]) {
+      for (const label of ["Session", "Staging smoke checks", "Rex · web / staging", "Copy", "Draft Mission brief…", "Archive session"]) {
         assert.ok(rec.texts.includes(label), `Missing ${label} at ${time} ms`);
       }
       assert.match(rec.texts.join(" "), expected);
@@ -276,9 +276,14 @@ describe("iOS Authenticator & SpringBoard app switcher choreography", () => {
     const desktop = createRecordingCanvas(1920, 1160);
     const scenario = getScenarioById(COASTAL_SCENARIO_ID);
     renderSceneToCanvas(desktop.canvas, scenario.evaluate(5450), getThemeById("tokyo-night"));
-    for (const label of ["Send", "HARNESSES", "Keep awake", "Open App"]) {
+    for (const label of ["Send", "Provider logins", "0% left", "64% left", "58% left", "Keep awake", "Open App"]) {
       assert.ok(desktop.texts.includes(label), label);
     }
+    // With wide glyphs, the two quota meters leave no room for a session count.
+    assert.ok(!desktop.texts.some(text => /^\d+ active$/.test(text)));
+    const transcript = desktop.texts.join(" ");
+    assert.match(transcript, /Fix the link to the setup guide/);
+    assert.doesNotMatch(transcript, /OSC 7501|HARNESSES|seagull|14% more/);
     assert.ok(!desktop.texts.some(text => ["ACCOUNTS", "Open Vapor", "Activity"].includes(text)));
   });
 

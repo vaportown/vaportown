@@ -48,6 +48,10 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
   Content-Signal: search=yes, ai-input=yes, ai-train=yes
+/examples/receipt/
+  Cache-Control: public, no-cache, no-transform
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'
 /robots.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300

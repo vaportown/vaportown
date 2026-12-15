@@ -51,6 +51,8 @@
       "/templates/*",
       "/directory",
       "/studio",
+      "/studio/*",
+      "/studio.md",
       "/spaces",
       "/spaces/*",
       "/forum",

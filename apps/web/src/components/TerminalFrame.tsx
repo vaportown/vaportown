@@ -10,6 +10,7 @@ export interface TerminalFrameProps {
   readonly commands: readonly string[];
   readonly prompt?: string;
   readonly copyEventTarget?: string;
+  readonly interactive?: boolean;
 }
 
 function groupWords(part: string) {
@@ -63,11 +64,11 @@ function highlightShellLine(line: string): ReactNode {
   });
 }
 
-export function TerminalFrame({ title, commands, prompt = "$", copyEventTarget }: TerminalFrameProps) {
+export function TerminalFrame({ title, commands, prompt = "$", copyEventTarget, interactive = true }: TerminalFrameProps) {
   return (
     <figure className="term-frame code-frame has-caption">
       <figcaption className="code-caption">{title}</figcaption>
-      <CodeCopyButton text={commands.join("\n")} lang="bash" copyEventTarget={copyEventTarget} />
+      {interactive && <CodeCopyButton text={commands.join("\n")} lang="bash" copyEventTarget={copyEventTarget} />}
       <pre className="term-body">
         {commands.map((cmd, idx) => {
           const isComment = cmd.trimStart().startsWith("#");

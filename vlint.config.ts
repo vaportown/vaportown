@@ -164,7 +164,6 @@ export default defineConfig({
     browser: "/browser",
     harness: "/harness",
     app: "/app",
-    studio: { url: "/studio", ready: ".studio-family-strip" },
     developers: {
       url: "/developers",
       ready: ".dev-row .code-copy",

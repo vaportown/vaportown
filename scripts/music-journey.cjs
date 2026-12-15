@@ -635,12 +635,12 @@ async function run() {
     const page = await context.newPage();
     page.on('pageerror', error => { exceptions.push(error.message); console.error(error.message); });
 
-    // 1. Music from the site's navigation: a new piece, written here, with its link in the address bar.
-    await page.goto(base + '/studio');
+    // 1. Open Music from Getting started. The new piece has a link in the address bar.
+    await page.goto(base + '/docs/getting-started#related-tools');
     const musicLink = page.locator('a[href="/music"]').filter({hasText: 'Open Vapor Music'}).first();
     try { await musicLink.click({timeout: 15000}); }
     catch (error) {
-      throw new Error('Studio entry unavailable: ' + (await page.locator('body').innerText()).slice(0, 500), {cause: error});
+      throw new Error('Music link in Getting started unavailable: ' + (await page.locator('body').innerText()).slice(0, 500), {cause: error});
     }
     await page.getByRole('heading', {name: 'Listen and edit'}).waitFor();
     assert.equal(await page.locator('canvas').count(), 0);

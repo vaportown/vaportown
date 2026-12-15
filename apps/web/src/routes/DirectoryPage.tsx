@@ -49,9 +49,8 @@ export function DirectoryPage() {
 
       <section className="panel t-paper">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">1 · Products and engineering blog</div>
           <div className="section-head">
-            <h2 className="section-title">Products, downloads, and essays</h2>
+            <h2 className="section-title">Explore Vapor</h2>
           </div>
           <div className="cols-2">
             <div className="col-card">
@@ -151,11 +150,7 @@ export function DirectoryPage() {
           </div>
           <div className="cols-3" style={{ marginTop: 12 }}>
             <div className="col-card">
-              <h3>
-                <Link to="/docs/$slug" params={{ slug: "getting-started" }} className="sl-link">
-                  Documentation ({DOC_NAV_ITEMS.length})
-                </Link>
-              </h3>
+              <h3 id="docs">Documentation ({DOC_NAV_ITEMS.length})</h3>
               <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
                 {DOC_NAV_ITEMS.map((item) => (
                   <li key={item.slug}>

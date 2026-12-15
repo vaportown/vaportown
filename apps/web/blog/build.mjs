@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -1148,8 +1148,6 @@ export async function prepareBlog() {
       "/harness.md",
       "/app",
       "/app.md",
-      "/studio",
-      "/studio.md",
       "/forum",
       "/forum.md",
       ...forumSitemapPaths(),
@@ -1185,6 +1183,9 @@ export async function prepareBlog() {
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
+  // An earlier build may have left this generated page in Vite's public directory.
+  // Let the Worker redirect both HTML and Markdown requests to Getting started.
+  await rm(path.join(publicDir, "studio.md"), { force: true });
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url).map((doc) => ({
     ...doc, content: download(doc.routePath, doc.content),
   }));
@@ -1296,6 +1297,11 @@ export function emitStaticBlogHtmlPlugin() {
         pickOgSceneVideoPath,
       } = bundle;
       const baseHtml = await readFile(indexHtmlPath, "utf8");
+
+      // Serve the downloadable vlint exercise without the site shell or its styles.
+      const examples = path.join(distClientDir, "examples");
+      await mkdir(path.join(examples, "receipt"), { recursive: true });
+      await copyFile(path.join(examples, "receipt.html.txt"), path.join(examples, "receipt", "index.html"));
 
       const writeRouteHtml = async (routePath, meta) => {
         const targetPath =

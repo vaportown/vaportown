@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
+import { openInteractivePage } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site's origin.");
@@ -24,7 +25,7 @@ const paths = args.filter(arg => arg.startsWith("/"));
 
 const SHOT_PAGES = ["/", "/app", "/browser"];
 const REVIEW_PAGES = [
-  "/", "/app", "/harness", "/studio", "/forum", "/browser", "/compare", "/download", "/pricing",
+  "/", "/app", "/harness", "/forum", "/browser", "/compare", "/download", "/pricing",
   "/docs/getting-started", "/docs/mac-app", "/docs/vapor-browser", "/docs/reset-claiming",
 ];
 
@@ -50,7 +51,8 @@ async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.images].every(image => {
     const box = image.getBoundingClientRect();
-    const near = box.bottom > -200 && box.top < innerHeight + 200;
+    // Hidden zoom dialogs contain lazy captures with no painted rectangle.
+    const near = box.width > 0 && box.height > 0 && box.bottom > -200 && box.top < innerHeight + 200;
     return !near || (image.complete && image.naturalWidth > 0);
   }), undefined, { timeout: 15_000 });
   await page.waitForTimeout(900);
@@ -75,7 +77,7 @@ try {
     ]) {
       const page = await newPage(viewport, scale);
       for (const path of paths.length ? paths : REVIEW_PAGES) {
-        await page.goto(origin + path);
+        await openInteractivePage(page, origin + path);
         await page.locator("h1").first().waitFor();
         const slug = path === "/" ? "home" : path.slice(1).replaceAll("/", "-");
         await scrollThrough(page, index =>
@@ -85,15 +87,11 @@ try {
     }
   } else {
     const page = await newPage({ width: 1440, height: 1000 }, 2);
-    const written = [];
-    for (const path of paths.length ? paths : SHOT_PAGES) {
-      await page.goto(origin + path);
-      await page.locator("h1").first().waitFor();
-      await scrollThrough(page);
-      const figures = page.locator("[data-shot]");
-      for (let index = 0; index < await figures.count(); index += 1) {
-        const figure = figures.nth(index);
+    const written = new Set();
+    const capture = async root => {
+      for (const figure of await root.locator("[data-shot]").all()) {
         const name = await figure.getAttribute("data-shot");
+        if (written.has(name)) continue;
         await figure.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
         await settle(page);
         // A wrapper around a live mockup is captured as its desktop, without the playback controls.
@@ -103,11 +101,25 @@ try {
         const bounds = await target.boundingBox();
         assert.ok(bounds && bounds.width > 200 && bounds.height > 200, `${name} did not render.`);
         await target.screenshot({ path: join(output, `${name}.png`) });
-        written.push(name);
+        written.add(name);
+      }
+    };
+    for (const path of paths.length ? paths : SHOT_PAGES) {
+      await openInteractivePage(page, origin + path);
+      await page.locator("h1").first().waitFor();
+      await scrollThrough(page);
+      await capture(page);
+      // The app tour mounts only the selected device. Visit every panel,
+      // keeping one copy when Home and the app page share a figure.
+      const tour = page.locator(".session-tour");
+      for (const tab of await tour.getByRole("tab").all()) {
+        if (await tab.getAttribute("aria-selected") === "true") continue;
+        await tab.click();
+        await capture(tour);
       }
     }
-    assert.ok(written.length, "No [data-shot] figures were found.");
-    console.log(JSON.stringify({ output, written }));
+    assert.ok(written.size, "No [data-shot] figures were found.");
+    console.log(JSON.stringify({ output, written: [...written] }));
   }
 } finally {
   await owned.close();

@@ -1,0 +1,26 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.browser-intro.section-head { align-items: center; }
+.browser-intro .section-title { text-wrap: balance; }
+.browser-intro .hero-sub, .browser-intro .ps-note { margin: 12px 0 0; }
+.browser-guides {
+  margin: 32px 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.browser-guides details { border-top: 1px solid var(--rule); }
+.browser-guides details[open] { padding-bottom: 16px; }
+.browser-guides summary {
+  padding-block: 18px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+.browser-guides summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+.browser-guides details > p {
+  margin: 0 0 12px;
+  max-width: 76ch;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}

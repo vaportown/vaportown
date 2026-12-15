@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { CLI_VERSION, INSTALL, IMPORT_SIGN_INS, LINUX_FOREGROUND, LOCAL_BIN_PATH, MAC_CLI_VERSION, MAC_VERSION } from "./product";
+import { CLI_VERSION, INSTALL, IMPORT_SIGN_INS, LINUX_FOREGROUND, LOCAL_BIN_PATH } from "./product";
 
 // One copy button or Markdown fence per step. Later steps need a result from
 // the person or the previous command, sometimes in a different terminal.
@@ -47,10 +47,6 @@ export const HOST_STATUS_EXAMPLES = [
   },
 ] as const;
 
-export const CLI_DOCTOR_NOTE = "Check vapord, Rex, and Vapor Browser. Read the service statuses in the JSON. The command can exit successfully even if a service is offline.";
-
-export const HOST_STATUS_NOTE = "If the tunnel closes, the list can come from this machine even when the status says online. Confirm the list on the other host before relying on it. Press Ctrl+C in the first terminal to close the tunnel. Sign in separately on each host where you start clients.";
-
 // claim[cli.daemon]
 // Keep alternatives in separate copy buttons. The foreground process occupies its terminal.
 export const CLI_SETUP = {
@@ -83,21 +79,5 @@ vapor --version`,
   },
 } as const;
 
-export const CLI_SETUP_STEPS = [
-  { ...CLI_SETUP.install, note: "Skip the installer if you have Vapor. The `PATH` change applies to this shell." },
-  { ...CLI_SETUP.check, note: "Read `HTTP /v1/health`. If it says `ok`, skip to import. If it says `unreachable` and the service is installed but stopped, run `vapor daemon start` and check again." },
-  { ...CLI_SETUP.managed, note: "On a new host, choose one startup command. This one installs a LaunchAgent on macOS or a systemd user service on Linux." },
-  { ...CLI_SETUP.foreground, note: "On Linux without a systemd user session, use this command instead. Run it in a second terminal and leave it open." },
-  { ...CLI_SETUP.import, note: "Look for at least one ready harness. If Vapor finds no sign-ins, sign in to your coding client on this host and try again." },
-] as const;
-
-export const CLI_STATUS_COMMANDS = ["vapor --version", "vapor daemon status"] as const;
-export const CLI_VERSION_NOTE = `These examples use CLI and host ${CLI_VERSION}. The Vapor for Mac ${MAC_VERSION} installer selects ${MAC_CLI_VERSION} for both when you pass --with-vapor.`;
 export const CLI_FIRST_SESSION = "vapor claude --no-auto-approve --approvals off --permission-mode default";
 export const CLI_LAUNCH_NOTE = `On a direct launch with CLI and host ${CLI_VERSION}, the client you name starts first. Default settings can approve the working directory and enable automatic permission review.`;
-
-export const LAND_WATCH = "After pushing, start the watch from your Vapor session.";
-export const LAND_MERGE = `With CLI and host ${CLI_VERSION}, you can authorize that watch to merge. Pass the reviewed change’s full URL to`;
-export const LAND_MERGE_COMMAND = "vapor land --merge <url>";
-export const LAND_TARGET_NOTE = "Without a target, Vapor asks GitHub for the pull request on the current branch. If two forges share a repository path and change number, manage those reviews on the forges. They can share one local watch.";
-export const REX_DISPATCH = 'vapor dispatch --provider codex "Check migration 17"';

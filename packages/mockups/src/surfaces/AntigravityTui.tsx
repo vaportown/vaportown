@@ -112,10 +112,7 @@ export function AntigravityTui({ state }: AntigravityTuiProps) {
   const isIdle = /^idle\b/i.test(state.activeTool.trim());
   const modelLabel = formatAgyModel(state.model);
 
-  const syntheticPrompt =
-    state.steps[0]?.title
-      ? `${state.steps[0].title} and verify deterministic OSC 7501 transitions`
-      : "Verify workspace changes and run checks";
+  const syntheticPrompt = state.steps[0]?.title ?? "Check the workspace changes";
 
   return (
     <div className="mk-tui mk-agy">

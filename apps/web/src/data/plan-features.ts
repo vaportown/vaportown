@@ -9,35 +9,28 @@ export const CLI_TERMS = "The Vapor CLI is available under FSL-1.1-MIT.";
 export const TRIAL_SUMMARY = "Eligible first-time subscribers get a 30-day free trial. Checkout asks for a payment method and charges the selected price after 30 days unless you cancel.";
 
 export const FREE_FEATURES = [
-  "Pool Claude Code, Codex, and Antigravity subscriptions.",
-  "Local Missions with a standing brief can run on a schedule. Set a daily fuel allowance for each one.",
-  "When Claude Code or Codex hits a usage limit, Vapor can try another subscription in the same pane.",
-  "At a Codex limit, Vapor can use a banked reset. On Mac, you can request an eligible Claude reset through Vapor Browser.",
-  "Press ⌘⇧V to open Vapor for Mac, or use the Vapor CLI on macOS or Linux.",
-  "Review local usage with the bundled Vapor Trail companion (MIT).",
-  "Run Vapor Browser with CLI and MCP tools to inspect a page or replay a workflow.",
-  "Run vapor plugin reload to pick up local plugin changes.",
+  "Run Claude Code, Codex, or Antigravity from the Mac app or CLI.",
+  "At a Claude Code or Codex limit, switch subscriptions in the same pane.",
+  "Let Vapor ask an agent to continue after a temporary error.",
+  "Check your usage with Vapor Trail.",
+  "Give your agents a separate browser on Mac.",
 ] as const;
 
 export const PRO_FEATURES = [
   {
     title: "Cloud Relay",
-    detail: "Connect Macs and Linux hosts over outbound HTTPS without opening inbound ports.",
+    detail: "Connect your Macs and Linux computers.",
   },
   {
     title: "Workspace sync",
-    detail: "Paired devices can sync supported workspace records through Vapor Pro.",
+    detail: "Share supported project records across paired devices.",
   },
   {
     title: "Sessions on iPhone",
-    detail: "The iOS companion is in testing. If you have access, pair it with a host to check quota or start a session.",
+    detail: "With the iOS test build, start a session or answer a project question in Forum.",
   },
   {
-    title: "Project Forum",
-    detail: "Read and answer a project’s Forum questions on a paired iPhone.",
-  },
-  {
-    title: "Provider credentials",
+    title: "Sign-ins",
     detail: PAIRING_ACCESS + " Cloud Relay carries the workspace data you open or send.",
   },
 ] as const;

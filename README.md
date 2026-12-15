@@ -106,7 +106,7 @@ The [web app](apps/web/) uses React, TanStack Router, and Vite. A Cloudflare Wor
 | [UI](packages/ui/) | Shared controls and accessibility behavior |
 | [Mockups](packages/mockups/) | Repeatable terminal and Rex scenes in 2D and WebGL 2 |
 
-[Vapor Studio](https://vapor.town/studio) shows the design work. [Product figures](scripts/product-shots.mjs) combine native Mac views and terminal mockups. The [TLA+ models](specs/tla/) cover protocols. [Lean proofs](specs/lean/) cover algebraic rules and provide results to compare with TypeScript.
+[Getting started](https://vapor.town/docs/getting-started) helps readers choose an app. [Product figures](scripts/product-shots.mjs) combine native Mac views and terminal mockups. The [TLA+ models](specs/tla/) cover protocols. [Lean proofs](specs/lean/) cover algebraic rules and provide results to compare with TypeScript.
 
 ## Reviewed Sessions on paired iOS devices
 

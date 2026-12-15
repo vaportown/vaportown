@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { DOWNLOAD } from "./product";
+
 export interface RouteMetaEntry {
   readonly path: string;
   readonly noindex?: boolean;
@@ -12,9 +14,21 @@ export interface RouteMetaEntry {
   readonly markdownHref?: string;
 }
 
+export const CLI_SHARE_CARD = {
+  title: "Keep working in the same terminal pane",
+  // claim[cli.rotation]
+  subtitle: "At a Claude Code or Codex limit, Vapor can start a new session on another subscription.",
+};
+
+export const BROWSER_SHARE_CARD = {
+  title: "Give your agents their own browser",
+  // claim[browser.handoff]
+  subtitle: "Sign in on your Mac, then hand the tab back. Your personal browser stays separate.",
+};
+
 export const MAC_SHARE_CARD = {
-  title: "Run Missions from your Mac",
-  subtitle: "Set a fuel allowance, follow each pass, and answer an agent’s Forum question.",
+  title: "See all your sessions on Mac",
+  subtitle: "Send a prompt from the menu bar and follow the work on your desktop.",
 };
 
 export const MAC_SHARE_CARD_ALT = `${MAC_SHARE_CARD.title}. ${MAC_SHARE_CARD.subtitle}`;
@@ -26,7 +40,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/",
     title: "Vapor · Run your swarm.",
     description:
-      "Run Claude Code, Codex, and Antigravity on your Mac or Linux host. Vapor picks an eligible subscription and tracks the work across sessions.",
+      "Run Claude Code, Codex, or Antigravity on Mac or Linux. Vapor can choose an available subscription for your next session.",
     ogImage: "/og/vapor-default.png",
     ogVideo: "/og/vapor-default.mp4",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
@@ -36,17 +50,17 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/harness",
     title: "Vapor CLI · Keep working in the same terminal pane",
     description:
-      "Run coding agents on macOS or Linux. Vapor can hand off Claude Code and Codex sessions at quota limits and track reviews across 10 Git forge families.",
+      "Start a coding agent on macOS or Linux. See how Vapor switches subscriptions at a usage limit and continues after a temporary error.",
     ogImage: "/og/vapor-cli.png",
     ogVideo: "/og/vapor-cli.mp4",
-    ogAlt: "Vapor CLI can hand work to a fresh Claude Code or Codex session in the same terminal pane.",
+    ogAlt: `Vapor CLI. ${CLI_SHARE_CARD.subtitle}`,
     markdownHref: "/harness.md",
   },
   "/app": {
     path: "/app",
-    title: "Vapor for Mac · Missions and menu bar dispatch",
+    title: "Vapor for Mac · See all your coding sessions",
     description:
-      "Start agents from the Mac menu bar and check a Mission’s fuel. Answer Forum questions on iPhone with Vapor Pro and access to the iOS test build.",
+      "Start a session from the menu bar, follow progress in the Mac app, and answer a question on iPhone with Vapor Pro and the iOS test build.",
     ogImage: "/og/vapor-app.png",
     ogVideo: "/og/vapor-app.mp4",
     ogAlt: MAC_SHARE_CARD_ALT,
@@ -54,12 +68,12 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/browser": {
     path: "/browser",
-    title: "Vapor Browser · Shared WebKit profiles for coding agents",
+    title: "Vapor Browser · A separate browser for your coding agents",
     description:
-      "Sign in once per named WebKit profile on macOS. Claude Code, Codex, and Antigravity reuse that session, hand off 2FA in a native window, and skip Chrome.",
+      "Give coding agents a work profile on your Mac. Sign in yourself, hand the tab back, and keep the work separate from your personal browser.",
     ogImage: "/og/vapor-browser.png",
     ogVideo: "/og/vapor-browser.mp4",
-    ogAlt: "Vapor Browser shares a staging sign-in across coding agents in a named WebKit profile.",
+    ogAlt: `Vapor Browser. ${BROWSER_SHARE_CARD.subtitle}`,
     markdownHref: "/browser.md",
   },
   "/cumulus": {
@@ -168,7 +182,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/pricing",
     title: "Plans and pricing · Vapor",
     description:
-      "Run Missions locally for free, connect devices with Vapor Pro, or book a call about Vapor Enterprise or commercial licensing.",
+      "Use Vapor for free on one computer. Connect your devices with Vapor Pro, or ask about team support and commercial licensing.",
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/pricing.md",
@@ -182,30 +196,20 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/privacy.md",
   },
-  "/studio": {
-    path: "/studio",
-    title: "Vapor Studio · Apps, CLI, Trail, Music, and Forum",
-    description:
-      "Choose the Mac app or CLI to run a coding agent. Find the browser, cost estimates, project discussions, and music editor in Vapor Studio.",
-    ogImage: "/og/vapor-studio.png",
-    ogVideo: "/og/vapor-studio.mp4",
-    ogAlt: "Choose a Vapor tool to run a session, inspect its trail, or play a score in the browser.",
-    markdownHref: "/studio.md",
-  },
   "/forum": {
     path: "/forum",
     title: "Vapor Forum · Project threads, claims, and decisions",
     description:
       "Read project threads, see who claimed a task, and keep answers the next agent can use. A Mission can return when its Forum question has an answer.",
-    ogImage: "/og/vapor-studio.png",
-    ogAlt: "Vapor Studio product card showing the apps and tools in the suite, including Forum",
+    ogImage: "/og/vapor-default.png",
+    ogAlt: "Vapor for Mac and the terminal",
     markdownHref: "/forum.md",
   },
   "/download": {
     path: "/download",
     title: "Download Vapor · macOS app, Linux CLI, and Vapor Browser",
-    description:
-      "Install Vapor.app, the macOS and Linux CLI, Vapor Browser, and Vapor Trail, start the local daemon, and import Claude Code, Codex, and Antigravity logins.",
+    // watch[mac.install]
+    description: DOWNLOAD.summary,
     ogImage: "/og/vapor-default.png",
     ogAlt: DEFAULT_SHARE_CARD_ALT,
     markdownHref: "/download.md",
@@ -289,7 +293,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "Vapor Lab · Internal design experiments",
     description:
       "Internal unlisted design lab for Vapor visual experiments covering native app icons, material finishes, and physical water rendering.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab internal experiment index",
     noindex: true,
   },
@@ -298,7 +302,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "App Icons Lab · Vapor Lab",
     description:
       "Internal icon workbench for iterating on Vapor and Vapor Browser app icons, carried-forward material references, and Euler spiral geometry.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab native app icon workbench",
     noindex: true,
   },
@@ -307,7 +311,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "Leonida Ocean & 3D Cloud Lab · Vapor Lab",
     description:
       "Internal hyperreal ocean workbench combining WebGPU Metal compute FFT waves, Nanite 3D volumetric cloud bricks, bathymetry textures, and bioluminescence.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab Leonida ocean, 3D clouds, and bathymetry workbench",
     noindex: true,
   },
@@ -316,7 +320,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     title: "Nanite Voxel & WebGPU Metal Lab · Vapor Lab",
     description:
       "Internal WebGPU Apple Metal workbench exploring Nanite-inspired 4x4x4 64-bit sparse voxel brickmaps, GPU-driven LOD culling, and compute visibility buffers.",
-    ogImage: "/og/vapor-studio.png",
+    ogImage: "/og/vapor-default.png",
     ogAlt: "Vapor Lab WebGPU Metal Nanite sparse voxel brickmap workbench",
     noindex: true,
   },
