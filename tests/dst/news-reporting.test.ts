@@ -164,6 +164,51 @@ it("uses captions first, falls back to the official recording and cleans up audi
   await assert.rejects(transcribeMedia({ audio: "https://attacker.invalid/file" }, { model }), /official/);
 });
 
+it("recovers a looping transcript from the same recording and never promotes a second failed decode", async t => {
+  const state = workspace(t);
+  const model = join(state, "model");
+  writeFileSync(model, "fixture");
+  const ep = { link: "https://www.youtube.com/watch?v=abcdefghijk", youtube: true, duration: 100,
+    guid: "looping", title: "News", publishedAt: timestamp, vtt: "feed" };
+  const time = (i: number) => new Date(i * 1000).toISOString().slice(11, 23);
+  const stuck = Array.from({ length: 25 }, (_, i) => ({
+    start: i * 4, end: (i + 1) * 4, text: "A sentence keeps repeating.",
+  }));
+  const vtt = (healthy: boolean) => "WEBVTT\n\n" + stuck.map(({ start, end, text }, i) =>
+    time(start) + " --> " + time(end) + "\n" + (healthy ? "News item " + i : text)).join("\n\n");
+  const cache = join(state, "episodes", fingerprint(ep.guid), "captions.json");
+  writeState(cache, { link: ep.link, via: "cached", duration: ep.duration, cues: stuck });
+  let fail = true;
+  const calls: string[] = [];
+  const work = new Set<string>();
+  const exec = async (bin: string, args: string[], dir: string) => {
+    work.add(dir);
+    calls.push(bin);
+    if (args.includes("--write-auto-subs")) writeFileSync(join(dir, "show.en.vtt"), vtt(false));
+    else if (bin === "yt-dlp") writeFileSync(join(dir, "recording.webm"), "media");
+    else if (bin === "whisper-cli") {
+      const reset = args.includes("-mc") && args[args.indexOf("-mc") + 1] === "0";
+      writeFileSync(join(dir, args[args.indexOf("-of") + 1] + ".vtt"), vtt(reset && !fail));
+    }
+  };
+  const captions = () => episodeCaptions(ep, async () => ({ text: vtt(false) }), () => transcribeMedia(ep, { exec, model }));
+  const extract = async (cues: typeof stuck) => {
+    assert.equal(cues[12]!.text, "News item 12");
+    return [{ title: "A recovered story", query: "Example release", start: 48, end: 52 }];
+  };
+  const run = () => scanEpisode(ep, { state, captions, extract });
+  await assert.rejects(run, /Repeated transcript/);
+  const attempt = ["yt-dlp", "yt-dlp", "ffmpeg", "whisper-cli", "whisper-cli"];
+  assert.deepEqual(calls, attempt);
+  fail = false;
+  const result = await run();
+  assert.equal(result.items[0].startSeconds, 48);
+  assert.match(result.report.via, /context reset/);
+  assert.deepEqual(await run(), result);
+  assert.deepEqual(calls, [...attempt, ...attempt]);
+  for (const dir of work) assert.equal(existsSync(dir), false);
+});
+
 it("splits a busy HN archive, pages both halves, deduplicates top and new and replays failures", async t => {
   const state = workspace(t);
   const file = join(state, "candidates-hn.json");

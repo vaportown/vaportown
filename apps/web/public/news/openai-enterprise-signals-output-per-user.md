@@ -39,7 +39,7 @@ Counting tokens tells you how much a model generated. It can’t tell you how ma
 
 ## Discussion and episodes
 
-- [TBPN interview at 58:35](https://www.youtube.com/watch?t=3515s&v=KDB5QoP3V3Q) · TBPN · 2026-12-15
+- [TBPN interview at 54:05](https://share.transistor.fm/s/934f5b5f#t=54m5s) · TBPN · 2026-12-15
 - [Discussion of Asana’s estimate](https://news.ycombinator.com/item?id=49370862) · Hacker News
 
 ---
