@@ -46,7 +46,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/app",
     title: "Vapor for Mac · Missions and menu bar dispatch",
     description:
-      "Start agents from the Mac menu bar and check a Mission’s fuel. Reply from iPhone with Vapor Pro and access to the iOS test build.",
+      "Start agents from the Mac menu bar and check a Mission’s fuel. Answer Forum questions on iPhone with Vapor Pro and access to the iOS test build.",
     ogImage: "/og/vapor-app.png",
     ogVideo: "/og/vapor-app.mp4",
     ogAlt: MAC_SHARE_CARD_ALT,

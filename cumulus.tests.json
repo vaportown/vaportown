@@ -473,8 +473,8 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.42\";",
-      "after": "export const MAC_VERSION = \"0.14.41\";",
+      "before": "export const MAC_VERSION = \"0.14.44\";",
+      "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -9999,8 +9999,8 @@
     "mac-setup.settings-title": {
       "repository": "mac",
       "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
-      "before": "case .accounts: return \"Harnesses\"",
-      "after": "case .accounts: return \"Logins\"",
+      "before": "case .accounts: return \"Logins\"",
+      "after": "case .accounts: return \"Harnesses\"",
       "expect": [
         "mac.harnesses"
       ],
@@ -10032,7 +10032,7 @@
     "mac-setup.sync-color": {
       "repository": "mac",
       "path": "Sources/VaporApp/InlineAddAccountSection.swift",
-      "before": "isSyncHovered ? VaporTheme.ink : VaporTheme.inkSubtle",
+      "before": "isSyncHovered ? VaporTheme.ink : VaporTheme.inkMuted",
       "after": "VaporTheme.ink",
       "expect": []
     },
@@ -10056,9 +10056,9 @@
     },
     "mac-meters.active": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
-      "before": "if account.activeSessions > 0 {",
-      "after": "if account.activeSessions > 1 {",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "let count = account.activeSessions",
+      "after": "let count = 0",
       "expect": [
         "mac.meters"
       ],
@@ -10068,9 +10068,19 @@
     },
     "mac-meters.weekly": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
-      "before": "VaporPrecisionMeter(title: \"7d\", window: weekly, nowSecs: now)",
-      "after": "VaporPrecisionMeter(title: \"5h\", window: weekly, nowSecs: now)",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "add(usage.weekly)",
+      "after": "add(usage.fiveHour)",
+      "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": []
+    },
+    "mac-meters.spent": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/AccountInventory.swift",
+      "before": "$0.used >= 10_000 && ($0.resetsAtSecs ?? 0) > now",
+      "after": "$0.used >= 9_000 && ($0.resetsAtSecs ?? 0) > now",
       "expect": [
         "mac.meters"
       ],
@@ -10078,23 +10088,15 @@
         "mac.meters"
       ]
     },
-    "mac-meters.spent": {
-      "repository": "mac",
-      "path": "Sources/VaporMacCore/AccountPresentation.swift",
-      "before": "guard let window, window.used >= 10_000",
-      "after": "guard let window, window.used >= 9_000",
-      "expect": [
-        "mac.meters"
-      ]
-    },
     "mac-meters.no-date": {
       "repository": "mac",
-      "path": "Sources/VaporMacCore/AccountPresentation.swift",
-      "before": "guard let resets = window.resetsAtSecs else { return \"used up\" }",
-      "after": "guard let resets = window.resetsAtSecs else { return \"0m\" }",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "return \"Reset unknown\"",
+      "after": "return \"Resets today\"",
       "expect": [
         "mac.meters"
-      ]
+      ],
+      "expectBroken": []
     },
     "mac-meters.docs": {
       "kind": "document",
@@ -11224,18 +11226,19 @@
     },
     "mac-meters.ready": {
       "repository": "mac",
-      "path": "Sources/VaporMacCore/AccountPresentation.swift",
-      "before": "return ReadinessBadge(tone: usedUp ? .err : .ok, text: nil)",
-      "after": "return ReadinessBadge(tone: (usedUp || !hasUsage) ? .err : .ok, text: nil)",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "case .ready: return exhausted ? \"Limit reached\" : \"Ready\"",
+      "after": "case .ready: return \"Ready\"",
       "expect": [
         "mac.meters"
-      ]
+      ],
+      "expectBroken": []
     },
     "mac-meters.theme": {
       "repository": "mac",
-      "path": "Sources/VaporUI/VaporAppearanceModel.swift",
-      "before": "ok = Color(platform: role { $0.ok })",
-      "after": "ok = Color.green",
+      "path": "Sources/VaporApp/AccountsSection.swift",
+      "before": "Text(meter.remaining)",
+      "after": "Text(meter.reset)",
       "expect": [
         "mac.meters"
       ],
@@ -11245,10 +11248,13 @@
     },
     "mac-meters.busy": {
       "repository": "mac",
-      "path": "Sources/VaporMacCore/AccountPresentation.swift",
-      "before": "text: account.activeSessions > 0 ? nil : \"in use\"",
-      "after": "text: account.activeSessions > 0 ? \"in use\" : nil",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "case \"busy\": return \"In use\"",
+      "after": "case \"busy\": return \"Ready\"",
       "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": [
         "mac.meters"
       ]
     },
@@ -11273,8 +11279,8 @@
     "mac-meters.busy-copy": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "the host reports zero active sessions for it.",
-      "after": "the host reports at least one active session for it.",
+      "before": "The managed Codex profile is busy.",
+      "after": "The managed Codex profile is idle.",
       "expect": [
         "mac.meters"
       ]
@@ -11351,8 +11357,8 @@
     "mac-meters.home": {
       "kind": "document",
       "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "look for a countdown if the provider supplies a reset time.",
-      "after": "look for a countdown whenever you reach a limit.",
+      "before": "Hover over a meter to see when it resets.",
+      "after": "A meter resets every hour.",
       "expect": [
         "mac.meters"
       ]
@@ -14597,10 +14603,11 @@
     "reset.capacity": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "request capacity before the timer runs out",
-      "after": "request capacity after the timer runs out",
+      "before": "request capacity before a window ends",
+      "after": "request capacity after a window ends",
       "expect": [
-        "cli.claude-reset"
+        "cli.claude-reset",
+        "mac.harnesses"
       ]
     },
     "mission.summary": {
@@ -14680,8 +14687,8 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.42\"",
-      "after": "public static let current = \"0.14.41\"",
+      "before": "public static let current = \"0.14.44\"",
+      "after": "public static let current = \"0.14.42\"",
       "expect": [
         "cli.forum",
         "mac.browser",
@@ -14696,8 +14703,8 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"85\"",
-      "after": "static let buildNumber = \"84\"",
+      "before": "static let buildNumber = \"87\"",
+      "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
     },
@@ -15802,9 +15809,9 @@
       "expectBroken": []
     },
     "mac.attach-glyph": {
-      "path": "Sources/VaporUI/VaporActionLabel.swift",
-      "before": "        case \"attach\": self = .add",
-      "after": "        case \"attach\": self = .paperclip",
+      "path": "Sources/VaporApp/DispatchBar.swift",
+      "before": "case attach = \"plus\"",
+      "after": "case attach = \"paperclip\"",
       "expect": [
         "mac.attachments",
         "mac.prompts"
@@ -15830,8 +15837,8 @@
     },
     "mac.attach-enabled": {
       "path": "Sources/VaporApp/DispatchBar.swift",
-      "before": "                .disabled(!attachment.isEnabled)",
-      "after": "                .disabled(attachment.isEnabled)",
+      "before": ".disabled(!attachment.isEnabled)",
+      "after": ".disabled(attachment.isEnabled)",
       "expect": [
         "mac.attachments",
         "mac.prompts"
@@ -15894,8 +15901,8 @@
     },
     "mac.plan-position": {
       "path": "Sources/VaporApp/MainWindow/MainSettingsView.swift",
-      "before": "            account",
-      "after": "            section",
+      "before": "if model.settingsSection == .general || store.isSigningInToCloud ||",
+      "after": "if model.settingsSection == .tools || store.isSigningInToCloud ||",
       "expect": [
         "mac.plan"
       ],
@@ -16262,8 +16269,8 @@
     },
     "guide.plan-top": {
       "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "At the top of Settings, sign in",
-      "after": "At the bottom of Settings, sign in",
+      "before": "In Settings, choose General and sign in",
+      "after": "In Settings, choose Tools and sign in",
       "expect": [
         "mac.plan"
       ],
@@ -16289,8 +16296,8 @@
     },
     "guide.plan-md": {
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "If you have Pro, choose **Manage plan**.",
-      "after": "If you have Pro, choose **Start a trial**.",
+      "before": "If you have Pro, choose **Manage plan**",
+      "after": "If you have Pro, choose **Start a trial**",
       "expect": [
         "mac.plan"
       ],
@@ -17201,17 +17208,14 @@
     },
     "mac-prompts.attach": {
       "repository": "mac",
-      "path": "Sources/VaporUI/VaporActionLabel.swift",
-      "before": "case \"attach\": self = .add",
-      "after": "case \"attach\": self = .paperclip",
+      "path": "Sources/VaporApp/DispatchBar.swift",
+      "before": "PromptToolIcon.attach",
+      "after": "PromptToolIcon.expand",
       "expect": [
         "mac.attachments",
         "mac.prompts"
       ],
-      "expectBroken": [
-        "mac.attachments",
-        "mac.prompts"
-      ]
+      "expectBroken": []
     },
     "mac-prompts.retrieve": {
       "repository": "mac",
@@ -17434,12 +17438,39 @@
     },
     "mac-keys.move": {
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "Move between cells in the grid when",
-      "after": "Move between columns in the sidebar when",
+      "before": "Move between cells when the grid has focus",
+      "after": "Move between cells while typing in the filter",
       "expect": [
         "mac.navigation"
       ],
       "kind": "document"
+    },
+    "mac-keys.arrows": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Use the Up and Down arrows to select a session.",
+      "after": "Use J or K to select a session.",
+      "expect": [
+        "mac.navigation"
+      ],
+      "kind": "document"
+    },
+    "mac-keys.search-down": {
+      "path": "crates/vapor-app-core/src/presenter.rs",
+      "before": "\"Down\" if stroke.mode == InputMode::Search => KeyIntent::SelectNext,",
+      "after": "\"Down\" if stroke.mode == InputMode::Search => KeyIntent::Noop,",
+      "expect": [
+        "mac.navigation"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "mac-keys.filter-control": {
+      "path": "crates/vapor-app-core/src/presenter.rs",
+      "before": "InputMode::ContextMenu => match k {",
+      "after": "InputMode::ContextMenu => match key {",
+      "expect": [],
+      "repository": "vapor",
+      "expectBroken": []
     },
     "mac-keys.return": {
       "path": "apps/web/src/data/host-docs.ts",
@@ -28999,6 +29030,85 @@
       ],
       "expectBroken": [
         "mac.passes"
+      ]
+    },
+    "mac-setup.footer": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+      "before": "let title = Text(\"Logins\").font(VaporFont.regular(12))",
+      "after": "let title = Text(\"Accounts\").font(VaporFont.regular(12))",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.tools": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+      "before": "case .tools: return \"Tools\"",
+      "after": "case .tools: return \"Extensions\"",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "mac-setup.apps": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSettingsView.swift",
+      "before": "Button(\"Open Apps on this Mac\") { model.request(.pane(.apps), store: store) }",
+      "after": "Button(\"Apps\") { model.request(.pane(.apps), store: store) }",
+      "expect": [
+        "mac.harnesses",
+        "work.apps"
+      ],
+      "expectBroken": [
+        "work.apps"
+      ]
+    },
+    "mac-meters.remaining": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "let left = 10_000 - window.used",
+      "after": "let left = window.used",
+      "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": []
+    },
+    "mac-meters.expired": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "if expired { return \"Awaiting new reading\" }",
+      "after": "if expired { return \"Reset unknown\" }",
+      "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": []
+    },
+    "mac-meters.last-reading": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/AccountReading.swift",
+      "before": "usage.observedAtSecs <= 900",
+      "after": "usage.observedAtSecs <= 90",
+      "expect": [
+        "mac.meters"
+      ],
+      "expectBroken": []
+    },
+    "mac.plan-portal": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/Models.swift",
+      "before": "public static let portalURL = URL(string: \"https://vapor.town/account\")!",
+      "after": "public static let portalURL = URL(string: \"https://vapor.town/pricing\")!",
+      "expect": [
+        "mac.plan"
+      ],
+      "expectBroken": [
+        "mac.plan"
       ]
     }
   }

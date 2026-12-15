@@ -4,7 +4,7 @@
 import { NerdGlyph } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
-import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NEXT, CARGO_NOTE, DOWNLOAD, INSTALL, MAC_DMG_URL, MAC_FIRST_RUN, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
+import { BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NEXT, CARGO_NOTE, DOWNLOAD, INSTALL, MAC_DMG_URL, MAC_FIRST_RUN, MAC_LOGINS_PATH, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "../data/product";
 import { CLI_SETUP_STEPS } from "../data/terminal-examples";
 import { trackEvent } from "../lib/analytics";
 
@@ -37,6 +37,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
           <p>{MAC_FIRST_RUN}</p>
           <p>
             <a className="sl-link" href="/docs/mac-app#install-app">Mac setup</a> ·{" "}
+            <a className="sl-link" href={MAC_LOGINS_PATH}>Logins</a> ·{" "}
             <a
               href={RELEASES}
               target="_blank"

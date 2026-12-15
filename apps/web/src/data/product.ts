@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.42";
+export const MAC_VERSION = "0.14.44";
 
 // Wait for curl's exit status before handing any bytes to the interpreter.
 // The subshell keeps the script out of the caller's environment.
@@ -114,6 +114,8 @@ export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. 
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
 export const CLI_VERSION = "0.7.34";
+export const MAC_LOGINS_SECTION = "accounts";
+export const MAC_LOGINS_PATH = `/docs/mac-app#${MAC_LOGINS_SECTION}`;
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
 export const MAC_CLI_VERSION = "0.7.34";
 export const MAC_BROWSER_VERSION = "0.9.2";
