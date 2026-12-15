@@ -38,7 +38,7 @@ function say(message, onScore = false) {
   say.timer = setTimeout(() => { status.textContent = ''; }, 4200);
 }
 
-let sourceEditor, dj, playAttempt = 0;
+let sourceEditor, dj, playAttempt = 0, seekAttempt = 0;
 let shownSection = -1, lastTime = 0, mix = '', live, library, restartTimer;
 let roll, playback, hookEditor, text = '', track = null, performance_ = null, sound = [], changes = [], sounding = [];
 let focus = null, growing = null, grownAt = Infinity, disposed = false, silent = false, raf = 0;
@@ -227,6 +227,7 @@ function showTitle() {
 
 /** Load a score: read it, draw it, hand it to the audio. Returns false (and says why) if it is not a score. */
 function open(next, {push = false, play = false, recipe = '', syncControls = true, editing = false, mixed = null, startAt = 0} = {}) {
+  seekAttempt++;
   const keepDraft = mixed && $('text').value !== asLines(text);
   let result;
   try { result = mixed ?? check(next); } catch (error) { say(error.message); return false; }
@@ -350,10 +351,12 @@ function showWarnings(warnings) {
 }
 
 async function seek(seconds) {
-  if (silent) return;
+  if (silent || !Number.isFinite(seconds)) return;
+  const attempt = ++seekAttempt;
   autoDismissedForPiece = false;
   const at = Math.max(0, Math.min(performance_.seconds - .05, seconds));
   if (autoMode === 'extend') await growFrom(at);
+  if (attempt !== seekAttempt || disposed) return;
   playback.text = text; playback.load(text, at);
 }
 

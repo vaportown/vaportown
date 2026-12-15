@@ -86,7 +86,6 @@ import {
   musicLlmsSection,
   musicSitemapPaths,
 } from "./music-route";
-import musicDemos from "./data/music-demos.json";
 import {
   createD1BillingStore,
   createInMemoryBillingStore,
@@ -733,9 +732,17 @@ export default {
       if (method !== "GET" && method !== "HEAD") {
         return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
       }
-      // The catalog is the entire public store. Only redirect to scores checked at build time.
-      const demo = musicDemos.find(({ sha256 }) => pathname === "/music/s/" + sha256);
-      if (demo) return Response.redirect(new URL("/music/" + demo.score, url.origin), 308);
+      // Keep the score catalog in static assets. A missing file or a fallback HTML response cannot redirect.
+      const demo = /^\/music\/s\/([a-f0-9]{64})$/.exec(pathname);
+      if (demo && env.ASSETS) {
+        const file = await env.ASSETS.fetch(new URL("/music/scores/" + demo[1] + ".txt", url.origin));
+        if (file.ok) {
+          const score = await file.text();
+          if (score.startsWith("v19.") && await createWebCryptoAdapter().sha256Hex(score) === demo[1]) {
+            return Response.redirect(new URL("/music/" + score, url.origin), 308);
+          }
+        }
+      }
       const studioRoute = getMusicStudioRoute(pathname);
       const negotiatedMusicMd = Boolean(studioRoute && !pathname.endsWith(".md") && prefersMarkdown(request));
       const documentPath = negotiatedMusicMd && studioRoute ? studioRoute.mdPath : musicDocument(pathname, url.searchParams);

@@ -617,6 +617,24 @@ async function verifyLessons(browser, watch) {
   }
 }
 
+async function scrub(page, slider, fraction, cancel = false) {
+  await slider.scrollIntoViewIfNeeded();
+  const box = await slider.boundingBox();
+  assert.ok(box.height >= 44, 'A fingertip fits on the score');
+  const x = box.x + box.width * fraction, y = box.y + box.height * .7;
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) {
+    await page.touchscreen.tap(x, y);
+  } else {
+    await page.mouse.move(box.x + 3, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y, {steps: 5});
+    if (cancel) await page.keyboard.press('Escape');
+    await page.mouse.up();
+  }
+}
+
+const progress = async slider => Number(await slider.getAttribute('aria-valuenow')) / Number(await slider.getAttribute('aria-valuemax'));
+
 async function run() {
   const browser = await launchMusicBrowser();
   const exceptions = [], foreign = [];
@@ -646,29 +664,69 @@ async function run() {
     assert.equal(await page.locator('canvas').count(), 0);
     const featured = require('../apps/web/src/data/music-demos.json').filter(demo => !demo.archived);
     assert.ok(featured.length);
-    assert.deepEqual(await page.locator('li button').evaluateAll(rows => rows.map(row => row.dataset.score)),
+    assert.deepEqual(await page.locator('li .listen').evaluateAll(rows => rows.map(row => row.dataset.score)),
       featured.map(demo => demo.score));
     assert.deepEqual(await page.locator('li a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
       featured.map(demo => '/music/s/' + demo.sha256));
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({width, height: 900});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      // Wait for Chromium to repaint the viewport after changing its width.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await image(page, 'music-start-' + width + '.png');
     }
-    for (const row of await page.locator('li').all()) {
-      await row.locator('button').click();
-      await page.waitForFunction(() => parseFloat(document.querySelector('button[aria-pressed=true]')?.style.getPropertyValue('--position')) > 1);
+    assert.deepEqual(await page.locator('.cue').allTextContents(), featured.map(demo => demo.cue));
+    const firstRow = page.locator('li').first(), preview = firstRow.locator('.roll');
+    await scrub(page, preview, .35);
+    await scrub(page, preview, .78, true);
+    assert.ok(Math.abs(await progress(preview) - .35) < .01, 'Escape discards the second drag');
+    assert.equal(await page.locator('button[aria-pressed=true]').count(), 0);
+    await firstRow.locator('.stamp').click();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.ok(copied.startsWith('#01 ' + await firstRow.locator('strong').textContent()));
+    assert.match(copied, / · \d+:[0-5]\d · Bar \d+ /);
+    assert.ok(copied.endsWith('/music/s/' + featured[0].sha256));
+    await preview.press('Space');
+    await sounding(page);
+    await scrub(page, preview, .72);
+    await scrub(page, preview, .16);
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.roll');
+      const ratio = Number(el.getAttribute('aria-valuenow')) / Number(el.getAttribute('aria-valuemax'));
+      return ratio > .162 && ratio < .25;
+    });
+    await sounding(page);
+    for (const row of (await page.locator('li').all()).slice(1)) {
+      await row.locator('.listen').click();
+      await page.waitForFunction(() => Number(document.querySelector('li:has(.listen[aria-pressed=true]) .roll')?.getAttribute('aria-valuenow')) > .15);
       await sounding(page);
       assert.equal(await page.locator('button[aria-pressed=true]').count(), 1);
     }
     await page.locator('button[aria-pressed=true]').click();
     assert.equal(await page.locator('button[aria-pressed=true]').count(), 0);
     const demoTitle = await page.locator('li strong').first().textContent();
+    const demoBars = JSON.parse(await preview.getAttribute('data-bars'));
     await page.locator('li a').first().click();
     await ready(page);
     assert.equal(await page.locator('#title').textContent(), demoTitle);
     assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 0);
     await image(page, 'music-shared.png');
+    const overview = page.locator('#score-seek');
+    await scrub(page, overview, .67);
+    await page.waitForFunction(() => Number(document.querySelector('#field').dataset.time) > 1);
+    assert.ok(Math.abs(await progress(overview) - .67) < .01);
+    assert.equal(await field(page, 'playing'), 'false', 'A paused seek stays paused');
+    const cueAt = Number(await overview.getAttribute('aria-valuenow'));
+    const nextBar = demoBars.find(at => at > cueAt + .01) ?? demoBars.at(-1);
+    await overview.press('ArrowRight');
+    await page.waitForFunction(target => Math.abs(Number(document.querySelector('#field').dataset.time) - target) < .02, nextBar);
+    await overview.press('End');
+    assert.ok(await progress(overview) > .67);
+    await overview.press('Home');
+    await overview.press('Shift+ArrowRight');
+    assert.ok(await progress(overview) > 0);
+    await overview.press('Home');
+    assert.equal(await progress(overview), 0);
     await tap(page, 'more-tools');
     assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 3);
     await tap(page, 'more-tools');
@@ -706,6 +764,11 @@ async function run() {
     assert.ok(await page.locator('#parts button:not(.resting)').count() >= 1);
     // The score view draws scenes and chords on the canvas; the 3D roll, one switch away, names them in words on its floor.
     assert.equal(await field(page, 'view'), 'score', 'The score view is the default picture');
+    await scrub(page, overview, .4);
+    await page.waitForFunction(() => Number(document.getElementById('field').dataset.time) >
+      Number(document.getElementById('score-seek').getAttribute('aria-valuemax')) * .4 + .1);
+    assert.equal(await field(page, 'playing'), 'true');
+    await sounding(page);
     await page.locator('.view-switch [data-view=roll]').click();
     await page.waitForSelector('main[data-view=roll]');
     assert.equal(new URL(page.url()).searchParams.get('view'), 'roll');
@@ -1059,6 +1122,14 @@ async function run() {
     await watch(phone);
     const mobile = await phone.newPage();
     mobile.on('pageerror', error => { exceptions.push(error.message); console.error(error.message); });
+    await mobile.goto(base + '/music');
+    const mini = mobile.locator('.roll').first();
+    await scrub(mobile, mini, .6);
+    assert.ok(Math.abs(await progress(mini) - .6) < .02);
+    await mobile.locator('li a').first().click();
+    await ready(mobile);
+    await scrub(mobile, mobile.locator('#score-seek'), .4);
+    assert.ok(Math.abs(await progress(mobile.locator('#score-seek')) - .4) < .02);
     const lost = '/music/v19.Lost-Song/tempo=100/keys:piano';
     await mobile.goto(base + lost);
     await ready(mobile);
