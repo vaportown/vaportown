@@ -1326,7 +1326,12 @@
           "image": "04-reading.png"
         },
         {
-          "action": "Go back and search for CodeRabbit and then CodexBar. Open the Usage limits result.",
+          "action": "Go back, search for VS Code and open the one matching guide.",
+          "expect": "The editor has its own result. Back restores the query in both the address and the search box.",
+          "image": "04a-editor.png"
+        },
+        {
+          "action": "Search for code rabbit and then CodexBar. Open the Usage limits result.",
           "expect": "A match in a guide shows the product name. A match in a table links to the corresponding view.",
           "image": "04b-table-match.png"
         },

@@ -7,7 +7,7 @@ import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { CompareTable } from "../components/CompareTable";
 import { GuideMarks, toolMark } from "../components/CompareMarks";
-import { COMPARISON_GROUPS, type ComparisonGroup } from "../data/compare-groups";
+import { COMPARE_INDEX_TITLE, COMPARISON_GROUPS, type ComparisonGroup } from "../data/compare-groups";
 import { findComparisons } from "../lib/compare-guides";
 import "@vaportown/ui/primitives.css";
 import "../styles/compare.css";
@@ -145,10 +145,9 @@ export function ComparePage() {
         <div className="panel-inner">
           <header className="compare-header">
             <div className="compare-meta">
-              <span className="eyebrow-quiet">Coding tools</span>
+              <h1 className="section-title">{COMPARE_INDEX_TITLE}</h1>
               <a href="/compare.md" className="sl-link">Read Markdown</a>
             </div>
-            <h1 className="section-title">Where Vapor fits in your coding agent stack</h1>
             <p>Search for a pair of tools, or choose a table to compare how each tool works and when to use it.</p>
           </header>
           <div className="compare-menu">

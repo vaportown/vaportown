@@ -1070,7 +1070,7 @@ try {
   await checkpoint(page, "guide-open-forum.png");
   await fits(page);
   await openInteractivePage(page, `${origin}/compare`);
-  await page.getByRole("heading", { level: 1, name: "Where Vapor fits in your coding agent stack" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Compare coding tools" }).waitFor();
   await page.getByRole("link", { name: "Compare Vapor Browser", exact: true }).click();
   await page.waitForURL("**/browser#compare");
   await checkComparisons(page, "/browser");
@@ -1400,7 +1400,7 @@ try {
     ["/docs/in-place-rotation", "What happens at a 5-hour or weekly limit"],
     ["/docs/getting-started", "Getting started with Vapor"],
     ["/forum", "Keep project decisions where agents can find them"],
-    ["/compare", "Where Vapor fits in your coding agent stack"],
+    ["/compare", "Compare coding tools"],
   ]) {
     await openInteractivePage(page, origin + path);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();

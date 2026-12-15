@@ -4,31 +4,38 @@
 import { COMPARISON_GROUPS, type ComparisonTable } from "../data/compare-groups";
 import { COMPARE_PAGES } from "../data/comparisons";
 
+function searchable(text: string) {
+  // Keep the editor name intact before dropping the comparison word "vs".
+  return text.toLowerCase()
+    .replace(/\bcode[\s-]+rabbit\b/g, "coderabbit")
+    .replace(/\b(?:vs|visual studio)[\s-]+code\b/g, "vscode");
+}
+
 function indexRows(table: ComparisonTable) {
   const names = table.rows.map(([name]) => name);
-  return { names, tools: names.join(" ").toLowerCase() };
+  return { names, tools: names.map(searchable).join(" ") };
 }
 
 const guides = COMPARE_PAGES.map(item => ({
   item,
-  title: item.navLabel.toLowerCase(),
-  text: [item.title, item.navLabel, item.category, item.description].join(" ").toLowerCase(),
+  title: searchable(item.navLabel),
+  text: [item.title, item.navLabel, item.category, item.description].map(searchable).join(" "),
   ...indexRows(item.table),
 }));
 const tables = COMPARISON_GROUPS.map(group => ({
   group,
-  text: [group.label, group.title].join(" ").toLowerCase(),
+  text: [group.label, group.title].map(searchable).join(" "),
   ...indexRows(group),
 }));
 
 export function findComparisons(query: string, order: string) {
   // "Claude vs Codex" and "Codex Claude" should find the same guide first,
   // even when the two products are separated by a CLI name.
-  const words = query.toLowerCase().split(/[^\p{L}\p{N}]+/u)
+  const words = searchable(query).split(/[^\p{L}\p{N}]+/u)
     .filter(word => word && word !== "vs" && word !== "versus" && word !== "and");
   const matches = (text: string) => words.every(word => text.includes(word));
   const hasMatch = ({ text, tools }: { text: string; tools: string }) => matches(text + " " + tools);
-  const related = (names: string[]) => names.filter(name => words.some(word => name.toLowerCase().includes(word)));
+  const related = (names: string[]) => names.filter(name => words.some(word => searchable(name).includes(word)));
   const results = guides.filter(hasMatch);
   if (order === "topic" || order === "name") {
     results.sort(({ item: a }, { item: b }) =>

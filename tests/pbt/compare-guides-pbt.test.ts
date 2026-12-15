@@ -30,6 +30,18 @@ it("finds every table by row name and identifies a match inside a guide", () => 
   assert.deepEqual(findComparisons("", "default").tables, []);
 });
 
+it("distinguishes VS Code from the separator between two product names", () => {
+  for (const query of ["VS Code", "VSCode", "vs-code", "Visual Studio Code"]) {
+    const { guides, tables } = findComparisons(query, "default");
+    assert.deepEqual(guides.map(({ item }) => item.slug), ["claude-code-vs-cursor"]);
+    assert.deepEqual(guides[0]?.tools, ["Claude Code in VS Code"]);
+    assert.deepEqual(tables, []);
+  }
+  assert.equal(findGuides("Codex vs Claude Code", "default")[0]?.slug, "codex-vs-claude-code");
+  assert.deepEqual(findGuides("code rabbit", "default"), findGuides("CodeRabbit", "default"));
+  assert.deepEqual(findGuides("Codex vs code rabbit", "default"), findGuides("Codex CodeRabbit", "default"));
+});
+
 it("finds both products in either order and keeps the same guides under each sort", () => {
   assert.deepEqual(findGuides("", "default"), COMPARE_PAGES);
   for (const guide of COMPARE_PAGES) {
@@ -39,12 +51,18 @@ it("finds both products in either order and keeps the same guides under each sor
   assert.equal(findGuides("Claude vs. Codex", "default")[0]?.slug, "codex-vs-claude-code");
   assert.equal(findGuides("codex versus claude", "default")[0]?.slug, "codex-vs-claude-code");
   assert.deepEqual(findGuides("missing-product-xyz", "name"), []);
+  const product = fc.constantFrom(...COMPARE_PAGES.flatMap(guide => guide.table.rows.map(([name]) => name)));
+  fc.assert(fc.property(product, product, (first, second) => {
+    const forward = findGuides(first + " vs " + second, "default");
+    const reverse = findGuides(second + " versus " + first, "topic");
+    assert.deepEqual(new Set(forward), new Set(reverse));
+  }));
   fc.assert(fc.property(
     fc.oneof(fc.string(), fc.constantFrom(...slugs.flatMap(slug => slug.split("-")))),
     fc.oneof(fc.string(), fc.constantFrom("claude", "code", "cli", "")),
     (first, second) => {
       const byName = findGuides(first + " " + second, "name");
-      const byTopic = findGuides(second + " vs. " + first, "topic");
+      const byTopic = findGuides(first + " " + second, "topic");
       const ordered = findGuides(first + " " + second, "default");
       assert.deepEqual(new Set(byName), new Set(ordered));
       assert.deepEqual(new Set(byTopic), new Set(ordered));

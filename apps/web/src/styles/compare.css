@@ -24,7 +24,7 @@
   flex-wrap: wrap;
 }
 .compare-meta { justify-content: space-between; margin-bottom: 18px; gap: 6px; }
-.compare-meta .eyebrow-quiet { margin-bottom: 0; }
+.compare-meta:has(h1) { margin-bottom: 10px; }
 .compare-meta .sl-link, .compare-links .sl-link { font-size: 13px; padding-block: 4px; }
 .compare-heading { flex-wrap: nowrap; }
 .compare-heading h1 { text-wrap: pretty; }
