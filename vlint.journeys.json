@@ -1337,7 +1337,7 @@
         },
         {
           "action": "Reopen the saved comparison, show all agents and sort twice by cost per problem.",
-          "expect": "The pair and metric survive the reload. Fable moves to the top when the sort reverses.",
+          "expect": "The pair and metric survive the reload. Fable moves to the top when the sort reverses and its frontier label still names the warm turn.",
           "image": "07-rankings.png"
         },
         {

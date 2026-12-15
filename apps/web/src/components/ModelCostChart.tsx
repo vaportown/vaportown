@@ -38,6 +38,10 @@ function labelPoints(points: ChartPoint[], pair: ModelPair, frontier: CodingMode
   const labels: { x: number; y: number; end: number; model: CodingModelRecord }[] = [];
   for (const model of new Set([...pair, ...frontier])) {
     const point = points.find(p => p.model === model)!;
+    // A near tie can hide a whole mark. Label only the visible selection
+    // there so another agent's symbol never carries this model's name.
+    if (points.some(p => p !== point && Math.hypot(p.x - point.x, p.y - point.y) < 11
+      && (!pair.includes(model) || p.model === pair[0]))) continue;
     const length = model.shortLabel.length * 7.3;
     const [dx, dy] = model.labelOffset;
     const right = point.x + 13, left = point.x - length - 13;
@@ -130,7 +134,8 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
               setOpen(open === index ? -1 : index);
             }}>
             {nearby.map(p => (
-              <span className="vt-dot" key={p.model.slug} data-selected={pair.includes(p.model) || undefined}
+              <span className="vt-dot" key={p.model.slug}
+                data-column={pair.includes(p.model) ? pair.indexOf(p.model) : undefined}
                 style={{ left: p.x - x + TARGET_SIZE / 2, top: p.y - y + TARGET_SIZE / 2 }}>
                 <ModelMark harnessId={p.model.harnessId} />
               </span>
@@ -232,6 +237,7 @@ export function ModelCostChart({ models, pair, metric, frontier, onMetric, onSel
       <figcaption>
         <span className="vt-dash" /> The frontier connects the highest pass rates at each budget.
         {" "}Select a point to replace <a className="sl-link" href="#compare-models">{pair[0].name}</a>.
+        {" "}Overlapping points open a list.
         {metric === "warmTurn" && " A warm turn uses 100k input tokens (90% cached) and 1k output tokens."}
       </figcaption>
     </figure>

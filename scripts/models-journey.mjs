@@ -69,6 +69,7 @@ async function desktop() {
   const page = await open(1440, 960);
   const start = ["GPT-6.3 Astra", "Claude Fable 5.2"];
   assert.deepEqual(await pair(page), start);
+  assert.equal(await page.locator("#rankings .vt-frontier").first().innerText(), "Per problem frontier");
   await assertReadableOverlay(page.locator("#comparison"));
   await checkpoint(page, "01-comparison");
 
@@ -110,6 +111,8 @@ async function desktop() {
   await menu.getByRole("option", { name: /Carbon/ }).click();
   assert.deepEqual(await pair(page), ["Gemini 4 Carbon", "GPT-6.2 Sol"]);
   await page.getByRole("radio", { name: "Per problem" }).press("ArrowRight");
+  // The selected Carbon diamond covers the Opus dot at this scale.
+  assert.ok(!(await page.locator(".vt-point-label").allTextContents()).includes("Opus 5.5"));
   const cluster = page.locator(".vt-plot").getByRole("button", { name: /Sonnet/ });
   await cluster.press("Enter");
   const nearby = await checkMenu(page);
@@ -152,7 +155,9 @@ async function desktop() {
   assert.match(await table.locator("tbody tr").first().innerText(), /Luna/);
   await problem.getByRole("button").click();
   assert.equal(await problem.getAttribute("aria-sort"), "descending");
-  assert.match(await table.locator("tbody tr").first().innerText(), /Fable/);
+  // Fable is on the warm-turn frontier even though this sort puts the most
+  // expensive per-problem cost first. Keep the distinction visible in the table.
+  assert.match(await table.locator("tbody tr").first().innerText(), /Fable.*Warm turn frontier/s);
   await checkpoint(page, "07-rankings");
   await table.getByRole("button", { name: /Gemini 4 Hydrogen/ }).click();
   assert.equal(await first(page).innerText(), "Gemini 4 Hydrogen");
@@ -166,6 +171,7 @@ async function desktop() {
   await command("GPT-6.2 Sol").click();
   assert.equal(await lastWrite(page), "vapor codex -m gpt-6.2-sol");
   await table.getByRole("button", { name: /Gemini 4 Argon/ }).click();
+  assert.ok(!(await page.locator(".vt-point-label").allTextContents()).includes("Opus 5.5"));
   await command("Gemini 4 Argon").click();
   assert.equal(await lastWrite(page), "agy models");
   await checkpoint(page, "08-launch");

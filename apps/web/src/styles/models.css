@@ -202,7 +202,8 @@
   border-radius: 50%;
 }
 .vt-chart-point .vt-mark { width: 11px; height: 11px; box-shadow: 0 0 0 1.5px var(--light); }
-.vt-dot[data-selected] { outline: 1.5px solid currentColor; z-index: 1; }
+.vt-dot[data-column] { outline: 1.5px solid currentColor; z-index: 1; }
+.vt-dot[data-column="0"] { z-index: 2; }
 .vt-chart-point:is(:hover, :focus-visible, [aria-expanded=true]) .vt-dot { background: var(--rule); }
 .vt-chart-point:focus-visible { z-index: 2; }
 .vt-point-tip {

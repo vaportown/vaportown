@@ -161,12 +161,13 @@ const orderColumns = [
   ["warmTurnCost", "Warm turn"],
 ] as const;
 
-function Rankings({ harness, pair, frontier, select }: {
-  harness: HarnessFilterId;
-  pair: ModelPair;
+function Rankings({ comparison, frontier, select }: {
+  comparison: ModelComparison;
   frontier: Set<string>;
   select: (model: CodingModelRecord) => void;
 }) {
+  const { harness, pair, metric } = comparison;
+  const frontierLabel = metric === "benchmark" ? "Per problem frontier" : "Warm turn frontier";
   const [sort, setSort] = useState<ComparisonSortKey>("score");
   const [reverse, setReverse] = useState(false);
   const sorted = filterAndSortModels(harness, sort);
@@ -208,7 +209,7 @@ function Rankings({ harness, pair, frontier, select }: {
                   <button type="button" onClick={() => select(model)} aria-pressed={selected === 0}>
                     <ModelMark harnessId={model.harnessId} />
                     <span>{model.name}</span>
-                    {frontier.has(model.slug) && <span className="vt-frontier">Frontier</span>}
+                    {frontier.has(model.slug) && <span className="vt-frontier">{frontierLabel}</span>}
                   </button>
                 </th>
                 <td className="vt-run">{model.harnessLabel} · v{model.terminalBenchVersion} · {model.terminalBenchEffort}</td>
@@ -229,7 +230,7 @@ function Rankings({ harness, pair, frontier, select }: {
         </tbody>
       </table>
       <p className="vt-method">
-        Each provider ran its own agent on 66 problems. Subscription allowances differ from API charges.
+        Each run used the provider’s coding agent on 66 problems. Subscription allowances differ from API charges.
         A warm turn uses 100,000 input tokens with 90% read from cache and 1,000 output tokens.
       </p>
       <div className="vt-sources">
@@ -298,7 +299,7 @@ export function ModelsComparisonExplorer({ comparison }: { comparison: ModelComp
         />
       </div>
       <LaunchCommands pair={pair} />
-      <Rankings harness={harness} pair={pair} frontier={new Set(frontier.map(m => m.slug))}
+      <Rankings comparison={comparison} frontier={new Set(frontier.map(m => m.slug))}
         select={model => {
           update({ ...comparison, pair: chooseModel(pair, 0, model) }, "compare-models");
           inspector.current?.querySelector<HTMLButtonElement>(".ui-select-trigger")?.focus({ preventScroll: true });
