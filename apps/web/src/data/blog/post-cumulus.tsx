@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { CUMULUS_PLATFORMS, DEMO_COMMAND, DEMO_OUTPUT, DEMO_STEPS, UNCOVERED_DOWNLOAD } from "../developer-tools";
+import { CUMULUS_PLATFORMS, DEMO_COMMAND, DEMO_OUTPUT, DEMO_STEPS, DEMO_TEST, UNCOVERED_DOWNLOAD } from "../developer-tools";
 import { CUMULUS_VERSION } from "../product";
 import { essay } from "./essay";
 import { CUMULUS_ARTICLE } from "./manifest";
@@ -121,11 +121,11 @@ ${RELEASE_EXAMPLE["cumulus.tests.json"]}
 From the directory with all five files, run the cases.
 
 \`\`\`sh
-cumulus test
+${DEMO_TEST.command}
 \`\`\`
 
 \`\`\`text
-4 of 4 cases passed
+${DEMO_TEST.result}
 \`\`\`
 
 Each case changes a copy in memory. Open \`platforms.json\` and you’ll find Linux and clay where you left them.

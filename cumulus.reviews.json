@@ -1082,8 +1082,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Ran 53 passing tests across site-attribution-pbt, telemetry-proxy-pbt, and telemetry-update-routes (enforcing parity across vocabSitemapPaths, SYSTEM_PATHS, and all 18 MUSIC_STUDIO_SLUGS routes), plus the rebuilt privacy/index.html and privacy.md tables against CodeCopyButton.tsx:28-43, TerminalFrame.tsx:71, CodeBlock.tsx:107, and the telemetry allowlist. Executed an isolated browser-to-proxy run with mocked clipboard and analytics config: all three Browser examples copied their commands and sent install_command_copied with browser_agent or browser_handoff and bash (omitting the copied text, stripping extra query fields and fragments, and keeping utm_source separately), while a failed copy and a no-target button sent no event. Verified $pageview, $identify, direct/absent-campaign visits, nonexistent /docs slugs keeping shape, unrecognized or nested routes grouping under /other, script failure asset coordinates preserved, and parenthesized Music score URLs collapsing to /music/score in both browser payload and forwarded proxy batch with zero external requests.",
-    "fingerprint": "882090ceae92d650a98441b8ff62ad6a762fdbcd4a0eae22e98b1c3793be5732"
+    "evidence": "The site telemetry tests compared page, identity, error, score, campaign, and privacy fields with the proxy allowlist. In a browser with intercepted requests the Browser example sent browser_agent and bash after copying. Denial and three guide prompts sent no copy event. A late clipboard rejection left the successful retry intact. No clipboard contents, extra query, or fragment reached the event. The route tests covered vocabulary, workflows, and Music lessons.",
+    "fingerprint": "85caf5086a3f94b33c7c6e130b40dfaa71e1db3debe6eac6600008993aee6401"
   },
   "site.usage-fields": {
     "assessment": "supported",
@@ -1160,8 +1160,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 (082eb95) reproduced the HTML and Markdown workshops and the documentation drift article. The example ZIP passed all four cases. A change to /color left cli.platforms untouched. Removing Linux from /os flagged README.md line 2 and install.md line 4. The review time example recorded two samples and one correction before clearing the data.",
-    "fingerprint": "0cd42f4db21c4645381942387d3081e349e6c25e1a2ac212308fcf77bcd9990f"
+    "evidence": "Compared the opening, commands, example, and setup request at Cumulus 9d66c42a with both pages and the full Markdown reference. The signed 0.18.0 demo and the tag at 082eb958 reported README.md line 2 and install.md line 4. Removing Linux reopened both. Editing the color left both alone. Ran the Git search. Compared the link check and suggested edits with the lychee and Detail documentation. Removing any one of the three citations broke the review.",
+    "fingerprint": "c8459a7b863fbce62422917dd3e1daa3652842ad16bceaf65268de395babde0d"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1172,14 +1172,14 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 passed all four edits from the five-file ZIP. Removing the pointer caught the color control. Removing the guide marker left both source cases passing and missed the download sentence. The guide then left the explanation. The uncovered candidate and missing test input matched the article.",
-    "fingerprint": "dafe451452cecc6a63cffd608ffb7d0de398df25a2f7bba3612857e0c916c1f4"
+    "evidence": "Cumulus 0.18.0 passed four edits from the five-file ZIP. Removing the pointer caught the color control. Removing the guide marker missed the sentence while both source cases passed. The example tests compared both article formats, explain, candidates, and a missing before value. The guide starts with the same four-case run.",
+    "fingerprint": "ba2f850c2e05d26c20cfd7a01749e6b636fa14cbea6127e8ed8e84656158a536"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the extracted example with an unchanged copy and a split paragraph. The 0.17.1 output identified the four words at line 6 from line 4. The repaired sample passed the four tests. Moving the guide outside the registry failed the exclusion check. Registering the new path and updating the cases restored both checks. The browser replay copied the comparison commands at both widths.",
-    "fingerprint": "a1ad23c72662e6152253af00fc3625158625ff99421cc8e4f2678fdd54a1404b"
+    "evidence": "Cumulus 0.18.0 on the extracted ZIP caught four words at line 6 split from line 4. Restoring the paragraph passed all four cases. Moving the staged file outside the registry failed the exclusion check. Registering the new file and adjusting the tests restored both checks. Compared the published index across 690 documents with no gaps or exclusions.",
+    "fingerprint": "729b839dd24d1b79a1f42cea91863c003896be6f7b0ba9d377dabdcd4504fe6f"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1190,26 +1190,26 @@
   "tools.cumulus.export": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "With the ZIP and 0.18.0, strict export withheld both passages before review and returned both with the saved decision. A CPU qualifier changed only the README key and blocked export despite four passing edit cases. An unrelated pending claim also blocked the filtered export. Restoring the files restored identical output.",
-    "fingerprint": "735a76579ab0ce88f01386f642d28ebaaaa286f906c33a9599008a4ce885ca58"
+    "evidence": "The 0.18.0 replay in a fresh folder blocked strict output until the saved review covered both passages. The CPU qualification changed the README key and reopened the review. A second pending claim prevented filtered output. Restoring both files restored the complete export.",
+    "fingerprint": "9f4f45f13fa7d9109e5e66a32b64d33d90c4fcd3756342861468360b4dabecbd"
   },
   "tools.cumulus.field": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.15.0 binary read the five files in the ZIP. Changing /os to a one-item array or a scalar reopened cli.platforms. The color probe exited 1 and a missing field exited 2. Every byte stayed intact. Changing the Music review date affected nothing. A different fingerprint reopened music.samples. A contradiction failed it. Both guide links and copies passed at 320 and 1440 pixels.",
-    "fingerprint": "e36e9d34fe3d0ad340a25a69dbdeb137e125bf49392a08471f866b1030588ffb"
+    "date": "2026-12-15",
+    "evidence": "The signed 0.18.0 probes on the example reopened cli.platforms for /os, returned 1 for color and 2 for an absent field or invalid JSON. Neither input file changed. The wrapper reported a broken Music assessment, a review for a fingerprint, and no review for the date. Copied both field commands on desktop and phone.",
+    "fingerprint": "418835cb5f3203ac6493a7c49830033f212c56d3bf4a42e5aa82a183ce4f3b9a"
   },
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Verified release v0.18.0 at 082eb958, all four binary digests, and SHA256SUMS. Cargo installed the tagged source and the manifest specifies Rust 1.90. Action 51726c90 installed the verified Apple silicon bytes. The formula selects the same file and both Linux musl assets.",
-    "fingerprint": "1360a19c6a72fcd37ed665d47c51259555d0148196c65d523ae0d41b7ed6ce15"
+    "evidence": "Cumulus 0.18.0 at 082eb958, Rust 1.90 minimum. The tap and release digests agree. The verified Apple silicon binary and the tagged source demo returned the same two passages. The Homebrew trial stopped at its build tools check. Exercised the documented fallback and simulated failed downloads and verification in three shells. Linux paths had digest and command checks only.",
+    "fingerprint": "f00672fc873c07e2cb8221bdcae4f03a481b9c5e46afc473c688078b9e6de7e5"
   },
   "tools.cumulus.metrics": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The 0.18.0 release supports cli.metrics. In the extracted ZIP, collection started off. After enabling it the weekly report counted one check. Three minutes with zero corrections gave no rate. Five more minutes with one correction gave eight minutes per correction. A miss counted separately. Clearing the totals stopped collection and left the five files intact.",
-    "fingerprint": "49d7f340a12ff9f95d5f223ee4e1d44921ec5be8232d208c9511c0f68d6996cf"
+    "evidence": "Compared the cli.metrics decision at 082eb958 with the signed 0.18.0 ZIP replay in private scratch state. A zero-correction sample had no rate. The second sample brought the total to eight minutes and one correction. The weekly report counted a miss and cleared back to zero. The setup request leaves metrics off unless already enabled.",
+    "fingerprint": "7443dc2f02deb582af30c8a8bdd275d46196e5465210ddcdcc0fdd0f24487589"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
@@ -1220,26 +1220,26 @@
   "tools.cumulus.probe": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.16.0 on the site based on de33bcc. The ZIP, page, and Markdown examples reopened cli.platforms for the x86-64 restriction and left the guide intact. The heading edit exited 1. A duplicate match exited 2 and a missing marker left the edit unclaimed. The site wrapper took the Mac example from standard input and selected mac.install. The coverage path edit reached only the coverage claim. Chromium showed the restriction, the heading result, and the restriction again at 375 and 1440 pixels.",
-    "fingerprint": "6512ae2f29d3e0fe5e6dc029305b718a88b6ad65cca0181a4cc70f055e90f2cb"
+    "evidence": "Cumulus 0.18.0 on the ZIP returned document cli.platforms for the qualifier, 1 for the heading and the unmarked sentence, and 2 for an ambiguous match. File bytes stayed fixed. The site wrapper reopened the archive claims and mac.install for the command in comparisons.ts. The documented probe runs in the content test. Both browser widths showed the qualifier and control.",
+    "fingerprint": "1ab3395c0529028d65b7f533aecde5e944f63f18cd98f7a5e92ab3ffaaab1117"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.16.0 on the site based on de33bcc. The vendor ZIP reported two claims with unscanned passages before extraction. With the guides, the source, summary, fragment, and graph agreed with the HTML and Markdown examples. Removing Linux reached both claims. The color edit reached neither. All nine aliases returned the same IDs in registry and source lookups. The rendered index covered the published subset. Citation tests caught a wrong file, heading, and line range. The sample displayed both claims at 375 and 1440 pixels.",
-    "fingerprint": "ef0e054c2033f30ccd058bfaa6a3215744471b82e39e016fbca260783177ef00"
+    "evidence": "The signed 0.18.0 replay checked the vendor archive without Git. Registry-only lookup left passages unscanned. The five files resolved a direct citation and a dependent guide. Summary, graph, exact URL, missing URL, edit controls, and reference plans matched the guide. The archive link and dependency controls worked at both widths.",
+    "fingerprint": "7da673159ea9120de6e40b3b988c1f9f496b7da48081765b19ad69a81728e386"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In the 0.18.0 example, changing clay to sand produced no report and check exited 0. Removing Linux made affected --by-source report two occurrences. The changes-only report identified both lines. Check with --summary exited 1. Invalid JSON exited 2. Interrupting record-batch with partial input wrote no review.",
-    "fingerprint": "d3226f9c3d689f9e2f27b6f7d87d6c17dcb4cba7d3534920d44e52002e3aa798"
+    "evidence": "The signed 0.18.0 example matched the README files at 9d66c42a and both article formats. Changing clay to sand left the report empty. Dropping Linux printed both locations and grouped two occurrences under the operating systems field. The summary check returned 1 without passage text. The developer index reports both instructions in HTML and Markdown.",
+    "fingerprint": "92f829dd161e06f61cc8753d587e2778d41c1eed4b9174635b60dc98826b333c"
   },
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "In the ZIP, changing the heading to Install on Linux left four cases green. Cumulus 0.16.0 reported line 1. Replacing Linux with Windows before marking it reported the old line alone. The watch removed the suggestion and broke the title test. The revised test passed, then caught a lost marker. Both comparisons kept the default exit code.",
-    "fingerprint": "07981cecb9d7f6de4d15c6ff3235aa9a3b1892a66df4a64cb67b1dd9381ab12f"
+    "date": "2026-12-15",
+    "evidence": "Compared the 0.18.0 ZIP with the edited heading on both site formats. Adding Linux produced an uncovered candidate and left the heading control passing. A direct marker changed the document case. Removing it after changing the expectation caused a missed claim.",
+    "fingerprint": "9a6cf2e0477761cd36a4d71191918106ce7d3cb1dd334f70367778923f700fe2"
   },
   "tools.local-inputs": {
     "assessment": "supported",
@@ -1255,9 +1255,9 @@
   },
   "tools.playwright.install": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Removed README.md offline video renderer section; verified playwright-core 1.65.1 install chromium --dry-run selects Chrome for Testing 159.0.8154.6 (chromium v1255); all six site occurrences unchanged.",
-    "fingerprint": "7843683cd8c5105afe1d697b9a306010b285c28e5762bd2ece3ba0650de682b0"
+    "date": "2026-12-15",
+    "evidence": "Compared the vlint 0.9.4 skill and the Linux job with the npm and Bun guide commands. Both installations used playwright-core 1.65.1. The chromium and --with-deps dry runs selected Chromium 159.0.8154.6 on macOS. Exercised the receipt with the matching build. Linux system dependencies were not installed locally.",
+    "fingerprint": "341061fb291a09da4a2bb4ca72234c700f469533a17543e696be800d1910cccd"
   },
   "tools.scrubber": {
     "assessment": "supported",
@@ -1274,8 +1274,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 found both the title and trail rules at the spec pin bafa013e in Vapor 0.7.37 (4e5a6ea6). The example compared both guides with verifySpecGuide, including the two excerpts, line links, and stale and current title citations with exits 1 and 0. The pull request workflow checks out without saved credentials and runs vapor-spec at 4545ec6b. The 53-rule critical web rollup matched the base.",
-    "fingerprint": "376d20f41bf154410af90434055b3960d7114d2c691bf74e49dccc1554c2d799"
+    "evidence": "Compared the title and trail lookups with the index at bafa013e and the setup request at c843d8bf. The site and CLI returned the same trail rule. An unknown ID failed. A locally rehashed edit passed locally and failed against the trusted checkout. Verified the CI pin, required job, and critical web rollup.",
+    "fingerprint": "88d8791f19e34b29a6872042336906f02ffbf7ced110dc8b2e2c3cae3a316ff5"
   },
   "tools.spec.citation": {
     "assessment": "supported",
@@ -1292,14 +1292,14 @@
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 pins session.title.generated+2 at bafa013e, turns-and-summaries.md line 404. The guide links and git grep matched digest.rs lines 57 and 236. Revision 1 failed and revision 2 passed. The exact providers test passed once on 0.7.37 with the cited digest.rs. Repeating one word 13 times exceeds the 12-word limit. That test cannot judge summary quality.",
-    "fingerprint": "49b152318c3fd9da8ec3389aa890a7e989a1f4dec32d0f1ba38c2f01c9bec7b0"
+    "evidence": "The pinned rule session.title.generated+2 led to digest.rs lines 57 and 236 at Vapor 0.7.37. The named test passed with the 12-word boundary and rejected 13 words. The guide replay failed the stale revision and passed the correction. Both links and the prompt were usable at 320 and 1440 pixels.",
+    "fingerprint": "047cb54b88b2c7155d8a039427cf305d78e48020e1d8d95d08d3b91224298a1b"
   },
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "All 39 installed files matched the 0.9.4 release tarball. Chromium 159 with Playwright Core 1.65.1 opened a loopback URL without a project. check, snap, and diff exited 2 without states. The receipt overflowed by 36px at 320px. The fitted, paper, and shipping states passed at 320px and 390px. snap and diff exited 0. A relative TypeScript import selected the first view by default and both with --at all. Release help and the configuration link matched. Server commands, storage, accepted findings, and timeout rejection behaved as documented. An interrupted check exited 130 and a rerun passed.",
-    "fingerprint": "a812760b75354ef70c99fb3c3a345a9f99888bf010ec54750d233e485abdba13"
+    "evidence": "vlint 0.9.4 at fe7540e0 and the guide at fc00006d matched the hosted receipt, local app, and Bun commands. An unconfigured project refused check, snap, and diff with status 2. The configured snapshot and unchanged diff covered both views. A typed config with a relative import selected narrow by default and both widths with --at all. The paper and shipping recipe passed four looks. Compared the alternatives with the renderlint and axe-core READMEs and the Playwright and Chromatic guides. Removing any one of four citations broke the review. Both editions link the exit status and the build command to their reviews.",
+    "fingerprint": "038cf5fbf72d7bbce7e50fcfc01e3ce62a2170529d8257ca03cf64faf644db08"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1309,15 +1309,15 @@
   },
   "tools.vlint.exit": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "With vlint 0.9.2, look exited 0 on the overflowing receipt. Check exited 1 there and 0 on fitted. A wrong total and a missing replay image each exited 1. A bad flag exited 2 and an absent static directory exited 3. Only the guide’s matching footer.receipt-end exception passed. Changing its selector or kind failed and a full text check reported both unused entries.",
-    "fingerprint": "8ee9fbf93682c21235b8c88943dd7ec4940474a52ea0bbedce6c7f30e61feab9"
+    "date": "2026-12-15",
+    "evidence": "vlint 0.9.4 returned 0 for look on a narrow overflowing page, 1 for check on it, 0 for the fitted page, 2 for an invalid option, and 3 for a missing fixture directory. A missing image failed the walk. The full check accepted the matching page-scroll and named the unused footer exception.",
+    "fingerprint": "57eeba4cb8db8ddf60a42a4ba04b8e3040c7dcc40744753f07f1ecc54c9923a2"
   },
   "tools.vlint.findings": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 27 finding names on both site pages matched the vlint 0.9.4 reference and site vocabulary in order. The summaries agreed across HTML and Markdown. Checked the changed scroll rule and its browser tests. The original receipt produced page-scroll at 320px and the fix passed. Only Third build failed the two contrast views. The stretched PNG and hidden Vite overlay raised image and error-overlay. Exactly 8% stretch, a 24px dimension, SVG, and contain passed. The dialog appeared in the outline and both pictures after expect. An assertion failure retained the picture and a timeout skipped it.",
-    "fingerprint": "70166f91c0b84bc519d876db1967f37d71a56b9cc73e02ac9378454fe779fbe3"
+    "date": "2026-12-15",
+    "evidence": "All 27 finding names in the vlint 0.9.4 reference matched the overview and findings guide in HTML and Markdown. The receipt reproduced page-scroll and the corrected layout passed. The site checks caught a low-contrast copy label and a small touch target. Both passed after correction.",
+    "fingerprint": "c2428b55a9595d4d9cc9569bb737b4d13f989af91e59ea0948fd6c5f6d853754"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
@@ -1333,15 +1333,15 @@
   },
   "tools.vlint.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed vlint 0.9.4 asset matched both lockfile URLs, SHA-512 integrity, the journey guide’s SHA-256 starting b7bd40dd, and all 39 installed files. LICENSE and package.json at fe7540e0 agree on MIT. The manifest requires Node 22.18 or later and lists playwright-core 1.58 or later as an optional peer. The installed CLI printed 0.9.4 and help. The published receipt and delivery replay ran on Chromium 159.0.8154.6 with the project’s Playwright 1.65.1.",
-    "fingerprint": "70848eb6d1aa52e3cb00fdec0af8423a9273a8cc5d98e45717a8fdd3f676b0a2"
+    "date": "2026-12-15",
+    "evidence": "Verified the signed 0.9.4 asset, SHA-256 b7bd40dd, and the lockfile SHA-512. The MIT manifest requires Node 22.18 or later and accepts playwright-core 1.58 or later. Node 24 with npm and Bun installed the guide versions. Both runners used Chromium 159 for the sample receipt and its fix.",
+    "fingerprint": "c193a91aaf5c0cf726f187af0254e295a8f138602be24741c3f7cd9784cd4331"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Mapped the delivery example with 0.9.3. The map reports three steps. The downloaded receipt, configuration, map, and runner match the replay files byte for byte. The replay opened Shipping and closed it with Enter. The test and the journey appear together in the comparison table on both pages. A change to the screenshot summary reopened both rows in the relevant formats.",
-    "fingerprint": "929f9e6d060726e774e1fef04ce38e99e7a30e7401a3eb8e62fbe2a7c93f5882"
+    "date": "2026-12-15",
+    "evidence": "Compared both guide formats with the pinned 0.9.4 map and the fixture files. The map and summary counted three images for one replay and rejected a missing source. The trusted delivery runner saved receipt.png, delivery.png, and closed.png. Requiring an absent checkpoint or changing the total failed the walk. The FAQ identifies the project runner and the images the journey expects.",
+    "fingerprint": "271b4ecc554d6168e8903ff5bcbeb267968355aaa570b07567a2840eb77b73a5"
   },
   "tools.vlint.limits": {
     "assessment": "supported",
@@ -1357,9 +1357,9 @@
   },
   "tools.vlint.receipt": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The four published files matched the vlint 0.9.3 replay. At 320px, the receipt reached 356px and the heading ran 19px past the edge. Fitted widths were 288 and 340px. At 354, 355, 356, and 372px the gaps to the right edge were −2, −1, 0, and 16px. Only 354px triggered page-scroll. All three images showed $18 plus $4 totaling $22.00. Shipping opened the estimate and Enter closed it with visible focus. Changing the total to $21.00 failed the replay. Compared the setup and journey paragraphs with their rendered link labels and verified the four linked example files against the replay.",
-    "fingerprint": "7b5a524b7aee10d53f2e3967c59b03f8c9a094349f1ec5bde734adaa5a76aa7a"
+    "date": "2026-12-15",
+    "evidence": "The 0.9.4 receipt scrolled by 36px at 320px, with the heading 19px past the edge. It fit at 390px and both fitted widths passed. Compared the diagram with the served fixture at the boundary widths. All three delivery images showed $18 plus $4 and the $22 total. A $23 total passed layout and failed the journey.",
+    "fingerprint": "4998bcaf3cc2d71146e937534edd41d7d7d68756dde19c50c635503fd4518045"
   },
   "tools.vlint.requests": {
     "assessment": "supported",

@@ -13,8 +13,8 @@ import { comparisonTablesMarkdown } from "./compare-groups";
 import { FORUM_NAV_ITEMS } from "./forum-nav";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";
-import { specMarkdown } from "./vapor-spec";
-import { cumulusMarkdown, developerMarkdown } from "./developer-tools";
+import { SPEC_TITLE, SPEC_LEAD, specMarkdown } from "./vapor-spec";
+import { CUMULUS_TITLE, CUMULUS_LEAD, TOOLS_TITLE, TOOLS_LEAD, cumulusMarkdown, developerMarkdown } from "./developer-tools";
 import { formatModelsIndexMarkdown } from "./models";
 import { FORGE_ACCESS, FORGE_COLUMNS, FORGE_COVERAGE } from "./forges";
 import { BROWSER_EXAMPLES, CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "./terminal-examples";
@@ -92,9 +92,9 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
   const plans = `[Plans and pricing](${base}/pricing)`;
 
   return [
-    { fileName: "developers.md", routePath: "/developers", content: header("/developers") + developerMarkdown(base) },
-    { fileName: "vapor-spec.md", routePath: "/vapor-spec", content: header("/vapor-spec") + specMarkdown(base) },
-    { fileName: "cumulus.md", routePath: "/cumulus", content: header("/cumulus") + cumulusMarkdown(base) },
+    { fileName: "developers.md", routePath: "/developers", content: header("/developers", { title: TOOLS_TITLE, description: TOOLS_LEAD }) + developerMarkdown(base) },
+    { fileName: "vapor-spec.md", routePath: "/vapor-spec", content: header("/vapor-spec", { title: SPEC_TITLE, description: SPEC_LEAD }) + specMarkdown(base) },
+    { fileName: "cumulus.md", routePath: "/cumulus", content: header("/cumulus", { title: CUMULUS_TITLE, description: CUMULUS_LEAD }) + cumulusMarkdown(base) },
     ...SYSTEM_PATHS.map((path) => ({ fileName: path.slice(1) + ".md", routePath: path, content: systemMarkdown(path) })),
     {
       fileName: "index.md",

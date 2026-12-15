@@ -636,7 +636,7 @@ Run --both record-batch DIRECTORY to get both proposed review files in a new dir
 npm run content:review -- --pinned test
 npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates
 npm run --silent content:review -- --candidate coverage --against ../previous --candidates --json
-npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json
+npm run --silent content:review -- probe apps/web/src/data/comparisons.ts --stdin --json
 npm run --silent content:review -- --pinned probe cumulus.reviews.json --in music --stdin --json
 npm run content:review -- references https://vapor.town/api/billing/plans --summary
 npm run content:review -- references --in vapor --registry-only

@@ -6,6 +6,7 @@ import { trackEvent } from "../lib/analytics";
 
 interface CopyProps {
   readonly text: string;
+  readonly label?: string | undefined;
   readonly lang: string;
   readonly copyEventTarget?: string | undefined;
 }
@@ -57,7 +58,7 @@ export function CodeCopyButton(props: CopyProps) {
       title={copied === false ? "Copy failed. Select the text or try again." : undefined}
       onClick={copy}
     >
-      {copied === false ? "Retry" : copied ? "Copied" : "Copy"}
+      {copied === false ? "Retry" : copied ? "Copied" : props.label ?? "Copy"}
     </button>
   );
 }

@@ -142,3 +142,91 @@
 .spec-outcome samp { display: block; overflow-wrap: anywhere; font: inherit; }
 .spec-outcome p { color: var(--muted); }
 [data-prerendered-route="/vapor-spec"] .code-copy { display: none; }
+
+.guide-hero .hero-grid { margin-block: 0; gap: 32px; }
+.guide-hero .hero-claim-col, .guide-hero .hero-term-col { min-width: 0; grid-column: span 6; }
+.guide-hero .hero-claim { margin-top: 20px; }
+.guide-hero .hero-sub { margin-top: 16px; max-width: 56ch; }
+.guide-byline, .guide-links, .guide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  font-size: 14px;
+}
+.guide-byline { gap: 8px; }
+.guide-nav { margin-block: 18px 24px; }
+.guide-links { margin-top: 4px; font-size: 13px; gap: 2px 16px; }
+.guide-links a, .guide-nav a { display: inline-flex; align-items: center; min-height: 40px; }
+.guide-links a, .guide-index nav a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.guide-start h2 { font-size: 17px; line-height: 1.35; margin: 0; }
+.guide-start p, .guide-outcome, .receipt-demo p {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.guide-outcome { margin: 14px 0 0; }
+.guide-start .code-frame { margin: 0; }
+:is(.guide-start, .guide-alternative, .guide-request, #setting-up, #first-look) pre.shiki code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide-request .code-caption { min-height: 32px; padding-right: 119px; }
+.guide-request .code-copy, .guide-start .code-copy {
+  min-height: 34px;
+  top: 4px;
+  font-size: 12px;
+  border-color: rgba(242, 242, 240, 0.32);
+}
+:is(.guide-request, .guide-start) .code-copy:not([data-failed], [data-copied]) { color: #f2f2f0; }
+:is(.guide-request, .guide-start) .code-copy:is(:hover, :focus-visible) { border-color: currentColor; }
+.guide-request .code-frame { margin: 0; }
+.guide-request .code-body pre.shiki { line-height: 1.65; }
+.dev-example figcaption { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+.dev-example figcaption span { font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+.receipt-demo svg { display: block; margin: 20px 0; }
+.receipt-demo .vt-range { display: block; width: 100%; height: 32px; margin: 0; }
+.receipt-demo .dev-options { margin: 4px 0; }
+.receipt-demo .btn { padding: 9px 10px; }
+.guide-fit { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.guide-fit input { width: 17px; height: 17px; }
+.receipt-demo output { display: block; min-height: 4.6em; padding-top: 16px; border-top: 1px solid var(--rule); }
+.receipt-demo p { margin-bottom: 0; }
+.receipt-demo .sl-link { display: inline-flex; align-items: center; min-height: 40px; }
+.guide-alternative { border-top: 1px solid var(--rule); padding: 12px 0; }
+.guide-alternative summary { cursor: pointer; padding: 12px 0; }
+.guide-compare:not(.panel) { border-top: 1px solid var(--rule); padding-top: 36px; }
+.guide-compare .section-lead { margin: 14px 0 22px; max-width: 78ch; }
+.guide-index { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 6%; margin-bottom: 36px; }
+.guide-index .section-lead { margin: 16px 0 24px; }
+.guide-index .btn { min-height: 44px; }
+.guide-index .code-frame { margin: 18px 0 0; }
+.guide-index nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-content: center; }
+.guide-index nav a { display: flex; align-items: center; padding-block: 9px; min-height: 44px; font-size: 14px; }
+[data-prerendered-route] .guide-request .code-copy,
+[data-prerendered-route] .guide-hero .code-copy,
+[data-prerendered-route] .receipt-controls { display: none; }
+@media (max-width: 900px) {
+  .guide-hero .hero-grid, .guide-index { grid-template-columns: minmax(0, 1fr); }
+  .guide-hero .hero-claim-col, .guide-hero .hero-term-col { grid-column: 1; }
+  .guide-hero .hero-grid { gap: 20px; }
+  .guide-hero .hero-sub { max-width: none; }
+}
+@media (max-width: 620px) {
+  .guide-nav { gap: 0 12px; margin: 12px 0 18px; font-size: 13px; }
+  .guide-nav .btn { padding-inline: 10px; }
+  .guide-byline { font-size: 12px; gap: 6px; }
+  .guide-hero .hero-sub { line-height: 1.55; }
+  .guide-hero .hero-claim { margin-top: 14px; }
+  .guide-index nav { grid-template-columns: minmax(0, 1fr); }
+  .dev-example figcaption { flex-wrap: wrap; }
+  .guide-compare .cmp-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .guide-compare .cmp-table { min-width: 0; }
+  .guide-compare .cmp-table tbody tr { display: grid; border-top: 1px solid var(--rule); padding: 16px 0; }
+  .guide-compare .cmp-table tbody td { display: block; width: auto; white-space: normal; border: 0; padding: 4px 0; }
+  .guide-compare .cmp-table td:first-child { font-weight: bold; }
+}

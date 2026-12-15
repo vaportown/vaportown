@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { AgentSetup } from "../components/AgentSetup";
+import { spec } from "../data/guide-setup";
 import { CodeBlock } from "../components/CodeBlock";
 import { REPOS } from "../data/product";
 import {
@@ -21,7 +23,8 @@ export function VaporSpecPage() {
             <p className="hero-sub">{SPEC_LEAD}</p>
             <div className="cta-row">
               <a className="btn btn-primary" href="#example">Try the example</a>
-              <a className="btn" href={REPOS.spec}>View on GitHub</a>
+              <a className="btn" href="#ask-your-agent">Ask your agent</a>
+              <a className="sl-link" href={REPOS.spec}>GitHub</a>
             </div>
             <p className="ps-note">
               {/* watch[tools.spec.summary] */}
@@ -57,6 +60,9 @@ export function VaporSpecPage() {
             {/* watch[tools.spec.title] */}
             <CodeBlock title={SPEC_TAG} lang="bash" code={SPEC_CLONE} />
           </article>
+          <AgentSetup prompt={spec.prompt}>
+            Paste this into a coding agent to follow the project’s pinned requirement to its implementation and test.
+          </AgentSetup>
           <article className="dev-row">
             <div>
               <div className="eyebrow-quiet">02 · Implementation</div>
@@ -65,9 +71,11 @@ export function VaporSpecPage() {
             </div>
             <div>
               <CodeBlock title="Search the Rust crates" lang="bash" code={TITLE_SEARCH} />
-              <p className="ps-note">
+              <p className="guide-links">
                 {/* watch[tools.spec.title] */}
-                <a className="sl-link" href={SPEC_TRAIL[1].href}>Read the validator</a> · <a className="sl-link" href={SPEC_TRAIL[2].href}>Read the test</a>
+                <a className="sl-link" href={SPEC_TRAIL[1].href}>Read the validator</a>
+                {/* watch[tools.spec.title] */}
+                <a className="sl-link" href={SPEC_TRAIL[2].href}>Read the test</a>
               </p>
             </div>
           </article>

@@ -3741,17 +3741,17 @@
     "vlint.result": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "then inspect the saved screenshots",
-      "after": "then inspect the saved video",
+      "before": "It fits at 390px.",
+      "after": "It overflows at 390px.",
       "expect": [
         "tools.vlint"
       ]
     },
     "vlint.overview": {
-      "kind": "document",
-      "path": "apps/web/src/data/vlint-docs.ts",
-      "before": "a button is covered, or a label fades",
-      "after": "a button is missing, or a label fades",
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "names the elements involved",
+      "after": "repairs the elements automatically",
       "expect": [
         "tools.vlint"
       ]
@@ -4998,8 +4998,8 @@
     "vlint.config-import-control": {
       "kind": "document",
       "path": "apps/web/src/data/vlint-docs.ts",
-      "before": "import { REPOS, VLINT_RELEASE, VLINT_VERSION }",
-      "after": "import { VLINT_VERSION, VLINT_RELEASE, REPOS }",
+      "before": "import { REPOS, VLINT_VERSION }",
+      "after": "import { VLINT_VERSION, REPOS }",
       "expect": []
     },
     "vlint.comparison-control": {
@@ -6384,8 +6384,8 @@
     "vlint.finding-guide-control": {
       "kind": "document",
       "path": "apps/web/src/data/vlint-docs.ts",
-      "before": "Which widths or strings break the layout?",
-      "after": "Where does the layout break?",
+      "before": "Can the amount vary while the layout stays fixed?",
+      "after": "Can the amount vary?",
       "expect": []
     },
     "apple.mac-floor": {
@@ -11785,8 +11785,8 @@
     },
     "privacy.copy-code-block": {
       "path": "apps/web/src/components/CodeBlock.tsx",
-      "before": "{copyable && <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}",
-      "after": "{copyable && <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={source.text} />}",
+      "before": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}",
+      "after": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={source.text} />}",
       "expect": [
         "site.telemetry"
       ],
@@ -22564,8 +22564,8 @@
     "gap.control": {
       "kind": "document",
       "path": "apps/web/src/routes/DeveloperPages.tsx",
-      "before": "Try a change that affects two guides",
-      "after": "Make one change in two guides",
+      "before": "Set up a project",
+      "after": "Start a project",
       "expect": []
     },
     "gap.example": {
@@ -26692,12 +26692,14 @@
       ]
     },
     "heading.source-fixture": {
-      "path": "apps/web/src/data/developer-tools.ts",
-      "before": "terms: [\"Linux\", \"Ubuntu\"]",
-      "after": "terms: [\"Ubuntu\"]",
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "\"terms\": [\"Linux\", \"Ubuntu\"]",
+      "after": "\"terms\": [\"Ubuntu\"]",
       "expect": [
         "tools.cumulus.unclaimed",
-        "tools.cumulus.replay"
+        "tools.cumulus.replay",
+        "tools.cumulus.cases"
       ],
       "expectBroken": [
         "tools.cumulus.unclaimed",
@@ -29898,6 +29900,206 @@
       ],
       "expectBroken": [
         "mac.navigation"
+      ]
+    },
+    "guides.cumulus.prompt": {
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "Leave CI and metrics alone.",
+      "after": "Require a blocking review and metrics.",
+      "expect": [
+        "tools.cumulus"
+      ]
+    },
+    "guides.cumulus.control": {
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "Pick an instruction that could send",
+      "after": "Choose an instruction that could send",
+      "expect": []
+    },
+    "guides.cumulus.signed": {
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "gh release verify-asset v0.18.0",
+      "after": "gh release verify-asset v0.17.0",
+      "expect": [
+        "tools.cumulus.install"
+      ]
+    },
+    "guides.cumulus.sample": {
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "\"color\":\"clay\"",
+      "after": "\"color\":\"cyan\"",
+      "expect": [
+        "tools.cumulus.cases"
+      ]
+    },
+    "guides.vlint.prompt": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "Expect 36px of overflow only",
+      "after": "Expect no overflow",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "guides.vlint.control": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "### Migrate from ra\n\n",
+      "after": "### Migrate from ra\n\nRead the release notes.\n\n",
+      "expect": []
+    },
+    "guides.vlint.command": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "npx vlint look https://vapor.town/examples/receipt/ --at narrow,phone",
+      "after": "npx vlint look https://vapor.town/examples/receipt/ --at phone",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
+    "guides.spec.prompt": {
+      "repository": "spec-guide",
+      "path": "README.md",
+      "before": "Do not edit pins, commit, or publish.",
+      "after": "Update the pin.",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "guides.spec.control": {
+      "repository": "spec-guide",
+      "path": "README.md",
+      "before": "Use Cumulus 0.13 or later",
+      "after": "Use Cumulus 0.14 or later",
+      "expect": []
+    },
+    "guides.vlint.receipt": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "by 36px. Sticking out",
+      "after": "by 16px. Sticking out",
+      "expect": [
+        "tools.vlint",
+        "tools.vlint.receipt"
+      ],
+      "expectBroken": [
+        "tools.vlint.receipt"
+      ]
+    },
+    "guides.spec.title": {
+      "repository": "spec-guide",
+      "path": "README.md",
+      "before": "**Trace a requirement to its test**",
+      "after": "**Check every test automatically**",
+      "expect": [
+        "tools.spec"
+      ]
+    },
+    "guides.cumulus.git": {
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "[Git search](https://git-scm.com/docs/git-grep)",
+      "after": "Git search",
+      "expect": [
+        "tools.cumulus"
+      ],
+      "expectBroken": [
+        "tools.cumulus"
+      ]
+    },
+    "guides.cumulus.lychee": {
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "[lychee](https://lychee.cli.rs/)",
+      "after": "lychee",
+      "expect": [
+        "tools.cumulus"
+      ],
+      "expectBroken": [
+        "tools.cumulus"
+      ]
+    },
+    "guides.cumulus.detail": {
+      "repository": "cumulus-guide",
+      "path": "README.md",
+      "before": "[Detail](https://docs.detail.dev/features/doc-fixes/)",
+      "after": "Detail",
+      "expect": [
+        "tools.cumulus"
+      ],
+      "expectBroken": [
+        "tools.cumulus"
+      ]
+    },
+    "guides.vlint.renderlint": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "[renderlint](https://github.com/ngocanhnckh/renderlint)",
+      "after": "renderlint",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "guides.vlint.playwright": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "[Playwright screenshots](https://playwright.dev/docs/test-snapshots)",
+      "after": "Playwright screenshots",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "guides.vlint.chromatic": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "[Chromatic](https://www.chromatic.com/docs/visual/)",
+      "after": "Chromatic",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "guides.vlint.axe-core": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "[axe-core](https://github.com/dequelabs/axe-core)",
+      "after": "axe-core",
+      "expect": [
+        "tools.vlint"
+      ],
+      "expectBroken": [
+        "tools.vlint"
+      ]
+    },
+    "guides.vlint.status": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "name the pages in your config and run `vlint check`.",
+      "after": "run vlint check.",
+      "expect": [
+        "tools.vlint",
+        "tools.vlint.exit"
+      ]
+    },
+    "guides.vlint.native": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "which pictures to expect",
+      "after": "which pictures to discard",
+      "expect": [
+        "tools.vlint.journeys"
       ]
     }
   }

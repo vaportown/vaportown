@@ -48,8 +48,7 @@ export async function latest(alias, get = request) {
   return { tag, commit };
 }
 
-// The reset guide cites the archived installer to explain overrides. Track
-// the source revision independently of releases or installed artifacts.
+// README wording and the archived reset installer can change separately from releases.
 export async function latestSource(alias, get = request) {
   assert.ok(Object.hasOwn(pins, alias) && pins[alias].branch === "main", "Choose a source branch");
   const api = "https://api.github.com/repos/vaportown/" + sourceRepos[alias];
@@ -174,11 +173,12 @@ export async function compare(alias, pin, candidate, {
   }
 }
 
-// Keep --in trail useful for both release paths. The Vapor release check
-// follows scripts/stage-trail.sh when the host changes its companion.
+// A product query includes the companion release or README tracked separately.
 export function reviewAliases(alias) {
   if (alias === undefined) return Object.keys(pins);
-  return alias === "trail" ? ["trail", "trail-standalone"] : [alias];
+  if (alias === "trail") return ["trail", "trail-standalone"];
+  const guide = alias + "-guide";
+  return Object.hasOwn(pins, guide) ? [alias, guide] : [alias];
 }
 
 export async function inspect(alias, lookup, impact = compare) {

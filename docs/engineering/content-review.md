@@ -28,6 +28,25 @@ Review `changed`, `ambiguous`, and `missing` citations first. Locate the behavio
 
 Replay one example from the affected guide against the release. Check the path from the option the user supplies through the behavior they observe. Inspect the release diff for changes beyond selected lines, especially defaults, precedence, and newly added clients. Add a narrow source for a miss and replay both commits. Keep one unrelated edit as a control. In site copy, watch the sentence or put a `// claim[id]` marker on its definition. A shared constant’s bare name also matches imports.
 
+## Update a developer guide
+
+Edit the product README first. Cumulus and vlint supply the introduction, prerequisites, commands, expected results, comparison table, and setup prompt for their pages. The vapor-spec README supplies the title and prompt. Keep each prompt in one `text` fence under `### Ask your agent`. The site adds interactive examples, navigation, and reference material.
+
+```sh
+npm run content:upstream -- --in cumulus
+```
+
+Review `cumulus-guide` for README changes and `cumulus` for a release. Use `--in vlint` or `--in spec` for the other guides. If a command needs an unreleased feature, wait for the release. For a wording change, update the guide commit in `scripts/content-pins.mjs` and leave the release and spec pins in place.
+
+```sh
+npm run content:guides
+git diff -- apps/web/src/data/tool-guides.json
+npm run build
+npm run content:verify
+```
+
+Inspect the generated text, try the commands on the supported platforms, and check the page with and without JavaScript. If the README structure changed, update the section reader and its tests. The build uses the committed JSON offline. The content check fetches the pinned sources and rejects any difference.
+
 ## Check for lost coverage
 
 Stage a renamed document before checking whether it left the registry. From the site root, compare against the pull request base with Cumulus 0.16 or later. Substitute the base commit if it differs from `origin/main`.
@@ -60,7 +79,7 @@ The comparison exits 0 by default. Add `--fail-on-loss` to fail on gaps in the b
 Use the pinned Cumulus release to try a change before you edit the file. This example replaces the Mac host setup command with a different install command in memory. It should reopen `mac.install`.
 
 ```sh
-npm run --silent content:review -- probe apps/web/src/routes/DownloadPage.tsx --stdin --json <<'JSON'
+npm run --silent content:review -- probe apps/web/src/data/comparisons.ts --stdin --json <<'JSON'
 {"before":"code: MAC_HOST_SETUP,","after":"code: INSTALL.mac,"}
 JSON
 ```

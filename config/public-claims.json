@@ -8,11 +8,15 @@
     "developers/index.html",
     "docs/clawhub-and-agent-skills-browser-automation.md",
     "docs/clawhub-and-agent-skills-browser-automation/index.html",
-    "vision.md"
+    "vision.md",
+    "llms-full.txt"
   ],
   "tools.cumulus.install": [
     "cumulus/index.html",
-    "cumulus.md"
+    "cumulus.md",
+    "developers.md",
+    "developers/index.html",
+    "llms-full.txt"
   ],
   "tools.cumulus.cases": [
     "blog/documentation-drift.md",
@@ -42,7 +46,8 @@
     "developers.md",
     "vision.md",
     "vapor-spec/index.html",
-    "vapor-spec.md"
+    "vapor-spec.md",
+    "llms-full.txt"
   ],
   "tools.vlint": [
     "blog/visual-linting-without-screenshots.md",
@@ -63,7 +68,8 @@
     "vlint/docs/reference/index.html",
     "vlint/docs/setting-up.md",
     "vlint/docs/setting-up/index.html",
-    "vlint/index.html"
+    "vlint/index.html",
+    "llms-full.txt"
   ],
   "pro.monthly": [
     "llms.txt",
@@ -563,7 +569,9 @@
     "vocab/skill/index.html",
     "llms-full.txt",
     "vlint/docs/findings.md",
-    "vlint/docs/findings/index.html"
+    "vlint/docs/findings/index.html",
+    "vlint.md",
+    "vlint/index.html"
   ],
   "tools.vlint.journeys": [
     "vlint.md",
@@ -661,7 +669,10 @@
     "blog/visual-linting-without-screenshots.md",
     "blog/visual-linting-without-screenshots/index.html",
     "vlint/docs/for-coding-agents.md",
-    "vlint/docs/for-coding-agents/index.html"
+    "vlint/docs/for-coding-agents/index.html",
+    "developers.md",
+    "developers/index.html",
+    "llms-full.txt"
   ],
   "plans.auth": [
     "docs/openai-codex-cli-install-config-and-pooling.md",
@@ -1256,7 +1267,10 @@
     "vlint/docs/setting-up/index.html",
     "vlint/docs/user-journeys.md",
     "vlint/docs/user-journeys/index.html",
-    "vlint/index.html"
+    "vlint/index.html",
+    "llms-full.txt",
+    "developers.md",
+    "developers/index.html"
   ],
   "cli.doctor": [
     "docs/mac-app.md",

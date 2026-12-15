@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, REPOS } from "./product";
+import { CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, REPOS } from "./product";
+import { agentMarkdown, cumulus, fenced, setupMarkdown, vlint } from "./guide-setup";
 
 // watch[tools.cumulus.export]
 const REVIEWED_PASSAGES = "cumulus chunks cli.platforms --require-reviews --jsonl";
@@ -18,8 +19,8 @@ export const DEVELOPER_TOOLS = [
     href: "/cumulus",
     source: REPOS.cumulus,
     setup: "Homebrew on Apple silicon Macs or Linux",
-    command: `${INSTALL.cumulus}\ncumulus demo`,
-    result: "Removing Linux from a sample release list flags two passages for review.",
+    command: cumulus.command,
+    result: cumulus.expectation,
   },
   {
     name: "vapor-spec",
@@ -43,44 +44,31 @@ export const DEVELOPER_TOOLS = [
     summary: "Inspect a page in Chromium for clipped text, overlapping controls, and low contrast. The first run works without a baseline screenshot.",
     href: "/vlint",
     source: REPOS.vlint,
-    setup: "With vlint and a local server on port 3000",
-    command: "npx --no-install vlint look http://127.0.0.1:3000/ --at desktop,phone",
-    result: "Compare findings at desktop and phone widths, then inspect the saved screenshots.",
+    setup: "Node 22.18+ in an empty directory on macOS or Linux",
+    command: vlint.command,
+    // watch[tools.vlint]
+    result: "The receipt scrolls sideways at 320px. It fits at 390px.",
   },
 ] as const;
 
 export const TOOLS_TITLE = "Choose a check for your pull request";
 export const TOOLS_LEAD = "A release can change what the docs promise, how a feature works, or what a visitor sees. Pick the tool that checks the part you changed.";
 
-export const CUMULUS_TITLE = "Find the docs to review before you merge";
+export const CUMULUS_TITLE = cumulus.title;
 // claim[tools.cumulus]
-export const CUMULUS_LEAD = "Start with one decision, such as which build to download. Link the README and install guide to your release targets. When a build drops Linux, Cumulus flags both instructions.";
-export const DEMO_COMMAND = DEVELOPER_TOOLS[0].command;
+export const CUMULUS_LEAD = cumulus.lead;
+export const DEMO_COMMAND = cumulus.command;
 export const CUMULUS_PLATFORMS = "Apple silicon Macs and Linux";
-export const DEMO_LEAD = "The demo removes Linux from a sample release in memory. Check whether the build shipped before editing either guide. If the release job dropped Linux by mistake, fix the build.";
+export const DEMO_LEAD = cumulus.result;
 // claim[tools.cumulus.cases]
 export const UNCOVERED_DOWNLOAD = "install.md:3  Download the Linux build.";
 // claim[tools.cumulus.coverage]
 export const COVERAGE_RESULT = "install.md:6  4 words without a claim  cli.platforms at install.md:4";
 // claim[tools.cumulus.unclaimed]
 export const HEADING_RESULT = "candidate  install.md  cli.platforms  added 1  previous []  current [1]";
-export const DEMO_OUTPUT = `review  cli.platforms  platforms.json changed
-  README.md:2  The CLI runs on macOS and Linux.
-  install.md:4  Download the Linux build.`;
-export const DEMO_MARKDOWN = `<!-- claim[cli.platforms] -->
-The CLI runs on macOS and Linux.`;
-export const DEMO_CONFIG = {
-  version: 1,
-  documents: ["README.md", "install.md"],
-  claims: {
-    "cli.platforms": {
-      statement: "The CLI ships for Linux.",
-      sources: [{ path: "platforms.json", pointer: "/os" }],
-      review: "Check the release targets and the files available to download.",
-      terms: ["Linux", "Ubuntu"],
-    },
-  },
-};
+export const DEMO_OUTPUT = cumulus.output;
+export const DEMO_MARKDOWN = cumulus.readme;
+export const DEMO_CONFIG = cumulus.config;
 
 // claim[tools.cumulus.references]
 export const NOTICE_COMMAND = "cumulus references https://example.org/downloads --summary";
@@ -132,8 +120,16 @@ export const NOTICE_FILES = {
   }, null, 2),
 };
 
+// watch[tools.cumulus.cases]
+export const DEMO_TEST = {
+  title: "Run this in the unpacked documentation-drift folder",
+  command: "cumulus test",
+  result: "4 of 4 cases passed",
+} as const;
+
 export const DEMO_STEPS = [
   {
+    id: "first-claim",
     title: "Link both instructions to one claim",
     body: "Put the same comment above the sentence in the README and the download instructions in the install guide. Leave unrelated wording unmarked. Markdown readers see only the prose.",
     filename: "README.md",
@@ -144,12 +140,12 @@ export const DEMO_STEPS = [
       {
         filename: "install.md",
         language: "markdown",
-        code: "# Install\n\n<!-- claim[cli.platforms] -->\nDownload the Linux build.",
+        code: cumulus.install,
       },
       {
         filename: "platforms.json",
         language: "json",
-        code: JSON.stringify({ os: ["macOS", "Linux"], color: "clay" }, null, 2),
+        code: JSON.stringify(cumulus.platforms, null, 2),
       },
     ],
   },
@@ -430,16 +426,22 @@ export const DEMO_STEPS = [
 ] as const;
 
 export function developerMarkdown(base: string) {
-  return [TOOLS_TITLE, "", TOOLS_LEAD, "", ...DEVELOPER_TOOLS.flatMap((tool) => [
+  return DEVELOPER_TOOLS.flatMap((tool) => [
     `## ${tool.name}`, "", tool.job, "", tool.summary, "", tool.setup, "", "```bash", tool.command, "```", "",
-    tool.result, "", `[Read the guide](${new URL(tool.href, base)}) · [Source](${tool.source})`, "",
-  ])].join("\n");
+    tool.result, "", `[Read the guide](${new URL(tool.href, base)}) · [Ask your agent](${new URL(tool.href, base)}#ask-your-agent) · [Source](${tool.source})`, "",
+  ]).join("\n");
 }
 
 export function cumulusMarkdown(base: string) {
-  return [CUMULUS_TITLE, "", CUMULUS_LEAD, "", "## Try the example", "", DEMO_LEAD, "", `Homebrew · ${CUMULUS_PLATFORMS} · [Download binaries](${CUMULUS_RELEASE})`, "",
-    "```bash", DEMO_COMMAND, "```", "", "```text", DEMO_OUTPUT, "```", "",
-    `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [See the pull request report](${base}/cumulus#review-changes) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector) · [Export reviewed passages](${base}/cumulus#reviewed-passages)`, "",
+  return [...setupMarkdown(cumulus),
+    ...agentMarkdown(cumulus.prompt),
+    "## How it compares", "", cumulus.comparison, "",
+    "## Install a pinned release", "", cumulus.before, "", ...fenced(cumulus.binary), cumulus.after, "",
+    `[Download binaries](${CUMULUS_RELEASE})`, "",
+    "## Set up a project", "",
+    `[Download the example (ZIP)](${base}/examples/documentation-drift.zip)`, "",
+    DEMO_TEST.title, "", ...fenced(DEMO_TEST.command), ...fenced(DEMO_TEST.result, "text"),
+    `[See the pull request report](${base}/cumulus#review-changes) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector) · [Export reviewed passages](${base}/cumulus#reviewed-passages)`, "",
     // watch[tools.cumulus.coverage]
     `[Catch a paragraph split](${base}/cumulus#lost-coverage)`, "",
     // watch[tools.cumulus.unclaimed]

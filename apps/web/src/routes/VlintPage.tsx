@@ -3,23 +3,22 @@
 
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { NerdGlyph, Tabs } from "@vaportown/ui";
+import { NerdGlyph } from "@vaportown/ui";
 import "../styles/tools.css";
 import { CodeBlock } from "../components/CodeBlock";
 import { portableMarkdown } from "../lib/portable-markdown";
 import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
-import { TerminalFrame } from "../components/TerminalFrame";
-import { REPOS } from "../data/product";
+import { GuideHero } from "../components/GuideHero";
+import { AgentSetup } from "../components/AgentSetup";
+import { vlint } from "../data/guide-setup";
 import {
-  RECEIPT_FINDING,
   VLINT_COMPARISON,
+  VLINT_STATUS,
   renderVlintSections,
   VLINT_DOC_PAGES,
   VLINT_FAQ_ITEMS,
   VLINT_FINDINGS_GROUPS,
-  VLINT_INSTALL,
-  VLINT_OVERVIEW,
   vlintHeadingIds,
   getAdjacentVlintDocs,
   getVlintDocBySlug,
@@ -43,164 +42,90 @@ function ReceiptWidth() {
       : `The receipt fits with ${width - end}px on the right.`;
 
   return (
-    <section className="panel t-paper" id="receipt">
-      <div className="panel-inner">
-        <div className="eyebrow-quiet">CSS overflow</div>
-        <div className="section-head">
-          <h2 className="section-title">Where did the cents go?</h2>
-          <p className="section-lead">
-            A receipt starts 16 pixels from the left and runs 340 pixels across.
-            The buyer sees $22.00 on a 390px screen. At 320px the last digits fall off the edge.
-            Move the screen edge or let the receipt shrink.
-          </p>
+    <figure className="dev-example receipt-demo" id="receipt">
+      <figcaption>Where did the cents go? <span>{width}px</span></figcaption>
+      <svg viewBox="-2 -2 396 168" width="100%" aria-hidden="true">
+        <rect x="0" y="0" width={width} height="163" rx="4" fill="var(--light)" stroke="currentColor" />
+        <rect x="16" y="16" width={box} height="131" fill="var(--paper)" stroke="currentColor" />
+        <g fill="currentColor" fontSize="16">
+          <text x="33" y="44" fontWeight="bold">Order receipt</text>
+          <text x="33" y="73">Two notebooks</text>
+          <text x={end - 17} y="73" textAnchor="end">$18.00</text>
+          <text x="33" y="96">Shipping</text>
+          <text x={end - 17} y="96" textAnchor="end">$4.00</text>
+          <path d={`M33 106 H${end - 17}`} stroke="currentColor" opacity="0.3" />
+          <text x="33" y="132" fontWeight="bold">Total</text>
+          <text x={end - 17} y="132" textAnchor="end" fontWeight="bold">$22.00</text>
+        </g>
+        {overflow > 0 && <rect x={width} width={overflow} y={16} height={131} fill="var(--paper)" opacity={0.88} />}
+        <path d={`M${width} 0 v163`} stroke="currentColor" strokeDasharray="4 3" strokeWidth={2} />
+      </svg>
+      <div className="receipt-controls">
+        <label htmlFor="receipt-width">Screen width</label>
+        <input type="range" className="vt-range" min={320} max={390} step={1}
+          id="receipt-width" value={width} aria-valuetext={width + " pixels"}
+          onChange={(event) => setWidth(Number(event.currentTarget.value))} />
+        <div className="dev-options" role="group" aria-label="Screen widths">
+          {[320, 355, 356, 372, 390].map((size) => (
+            <button type="button" className="btn" key={size} aria-pressed={size === width}
+              onClick={() => setWidth(size)}>{size}px</button>
+          ))}
         </div>
-        <div className="vt-tool-grid">
-          <div className="vt-card">
-            <div className="vt-field">
-              <label className="vt-field-head" htmlFor="receipt-width">
-                <span>Screen width</span>
-                <span className="vt-field-val">{width}px</span>
-              </label>
-              <input type="range" className="vt-range" min={320} max={390} step={1}
-                id="receipt-width" style={{ height: 28 }} value={width} aria-valuetext={width + " pixels"}
-                onChange={(event) => setWidth(Number(event.currentTarget.value))} />
-              <div className="vt-preset-row">
-                {[320, 355, 356, 372, 390].map((size) => (
-                  <button type="button" key={size} className="vt-chip" aria-pressed={size === width}
-                    onClick={() => setWidth(size)}>{size}px</button>
-                ))}
-              </div>
-            </div>
-            <label style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 36 }}>
-              <input type="checkbox" checked={fit} onChange={(event) => setFit(event.currentTarget.checked)} />
-              <span>Apply <code>max-width: 100%</code></span>
-            </label>
-          </div>
-          <div className="vt-card-paper">
-            <svg viewBox="-2 -2 396 108" width="100%" aria-hidden="true">
-              <rect x={0} y={0} width={width} height={103} fill="var(--light)" stroke="currentColor" />
-              <rect x={16} y={16} width={box} height={71} fill="var(--paper)" stroke="currentColor" />
-              <g fontSize={22} fill="currentColor">
-                <text x={33} y={59}>Total</text>
-                <text x={end - 17} y={59} textAnchor="end">$22.00</text>
-              </g>
-              {overflow > 0 && <rect x={width} width={overflow} y={16} height={71} fill="currentColor" opacity={0.18} />}
-              <path d={`M${width} 0 v103`} stroke="currentColor" strokeDasharray="4 3" strokeWidth={2} />
-            </svg>
-            <output htmlFor="receipt-width" style={{ display: "block", marginTop: 12 }}>
-              The right edge is at 16 + {box} = {end}px. {finding}
-            </output>
-          </div>
-        </div>
-        <p className="section-lead" style={{ marginTop: 20 }}>
-          Try 356px. The box fits, but the right margin is gone. At 372px there’s room for both margins.
-          {" "}<a className="sl-link" href="/vlint/docs/quickstart">Run this receipt in Chromium</a>.
-        </p>
+        <label className="guide-fit">
+          <input type="checkbox" checked={fit} onChange={(event) => setFit(event.currentTarget.checked)} />
+          <span>Apply <code>max-width: 100%</code></span>
+        </label>
       </div>
-    </section>
+      <output htmlFor="receipt-width">The right edge is at 16 + {box} = {end}px. {finding}</output>
+      <p>Try 356px. The box fits, but the right margin is gone. At 372px there’s room for both margins.</p>
+      <a className="sl-link" href="/vlint/docs/quickstart">Run the receipt locally</a>
+    </figure>
   );
 }
 
 export function VlintLandingPage() {
   return (
     <>
-      {/* 1. Hero */}
-      <section className="panel t-dark hero-panel">
+      <GuideHero tool="vlint">
+        <ReceiptWidth />
+      </GuideHero>
+      <section className="panel t-paper">
         <div className="panel-inner">
-          <div className="hero-grid" style={{ marginTop: 8 }}>
-            <div className="hero-claim-col">
-              <div className="eyebrow-quiet"><a className="sl-link" href="/developers">Developer tools</a> · vlint</div>
-              <h1 className="hero-claim">
-                {VLINT_OVERVIEW.title}
-              </h1>
-              <p className="hero-sub">
-                {VLINT_OVERVIEW.description}
-                {" "}Start with your own app on port 3000 or try a sample receipt.
-              </p>
-              <div className="cta-row">
-                <Link
-                  to="/vlint/docs/$slug"
-                  params={{ slug: "quickstart" }}
-                  className="btn btn-primary"
-                >
-                  <span>Run the receipt example</span>
-                  <NerdGlyph name="arrowRight" size="sm" />
-                </Link>
-                <Link
-                  to="/blog/$slug"
-                  params={{ slug: "visual-linting-without-screenshots" }}
-                  className="btn"
-                >
-                  <span>How the checks work</span>
-                </Link>
-                <a
-                  href={REPOS.vlint}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="sl-link"
-                  style={{ alignSelf: "center", marginLeft: 6 }}
-                >
-                  GitHub ↗
-                </a>
-              </div>
-              <p className="ps-note" style={{ marginTop: 10 }}>
-                Node 22.18+ · macOS and Linux · Playwright and Chromium for web checks ·{" "}
-                <a href="/vlint.md" className="sl-link">
-                  Markdown
-                </a>{" "}
-                ·{" "}
-                <a href="/vlint/llms.txt" className="sl-link">
-                  llms.txt
-                </a>
+          <AgentSetup prompt={vlint.prompt}>
+            Paste this into a coding agent to check the receipt first, then a page of your own.
+            The request asks for the findings and pictures before you decide what to change.
+          </AgentSetup>
+          <div className="dev-row" id="first-look">
+            <div>
+              <h2 className="section-title">Read the first result</h2>
+              <p className="section-lead">{vlint.result}</p>
+              <MarkdownView markdown={VLINT_STATUS} />
+              <p className="guide-links">
+                <a href="/examples/receipt/">Open receipt</a>
+                <a href="/examples/receipt/#fit">Open fitted receipt</a>
+                <a href="/blog/visual-linting-without-screenshots">How the checks work</a>
               </p>
             </div>
-
-            <div className="hero-term-col">
-              <Tabs
-                ariaLabel="Install and run vlint"
-                items={[
-                  {
-                    id: "npm",
-                    label: "npm",
-                    content: (
-                      <TerminalFrame
-                        title="Check a local page with npm"
-                        commands={VLINT_INSTALL.npm.split("\n")}
-                      />
-                    ),
-                  },
-                  {
-                    id: "bun",
-                    label: "bun",
-                    content: (
-                      <TerminalFrame
-                        title="Check a local page with Bun"
-                        commands={VLINT_INSTALL.bun.split("\n")}
-                      />
-                    ),
-                  },
-                  {
-                    id: "output",
-                    label: "Example output",
-                    content: (
-                      <figure className="term-frame code-frame has-caption">
-                        <figcaption className="code-caption">vlint look receipt --at narrow,phone</figcaption>
-                        <samp className="term-body" style={{ display: "block", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                          {["receipt at narrow (320×640)", RECEIPT_FINDING, "", "receipt at phone (390×844)", "no findings"].join("\n")}
-                        </samp>
-                      </figure>
-                    ),
-                  },
-                ]}
-              />
+            <div>
+              <CodeBlock title={vlint.expectation} code={vlint.output} copyable={false} />
+              <CodeBlock title="Check the fitted receipt" lang="bash" code={vlint.fit} />
+              <MarkdownView markdown={vlint.fitted} />
+            </div>
+          </div>
+          <div className="dev-row" id="setting-up">
+            <div>
+              <h2 className="section-title">Check your own app</h2>
+              <MarkdownView markdown={vlint.reuse} />
+              <p>{vlint.local}</p>
+            </div>
+            <div>
+              <CodeBlock title="Local app" lang="bash" code={vlint.app} />
+              <CodeBlock title="Try the receipt with Bun and Node in an empty directory" lang="bash" code={vlint.bun} />
             </div>
           </div>
         </div>
       </section>
 
-      <ReceiptWidth />
-
-      {/* 3. Finding kinds */}
       <section className="panel t-light" id="findings">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Visual lint rules</div>
@@ -246,8 +171,7 @@ export function VlintLandingPage() {
         </div>
       </section>
 
-      {/* 4. Comparison table */}
-      <section className="panel t-paper" id="compare">
+      <section className="panel t-paper guide-compare" id="compare">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Tool comparison</div>
           <div className="section-head">
@@ -287,7 +211,6 @@ export function VlintLandingPage() {
         </div>
       </section>
 
-      {/* 5. Documentation index */}
       <section className="panel t-dark" id="docs">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Documentation</div>
@@ -329,7 +252,7 @@ export function VlintLandingPage() {
         </div>
       </section>
 
-      {/* 6. FAQ (paired with FAQPage JSON-LD) */}
+      {/* Matches the FAQPage JSON-LD. */}
       <section className="panel t-light" id="faq">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Frequently asked questions</div>

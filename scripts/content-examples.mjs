@@ -14,6 +14,7 @@ import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
 import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
+import { cumulus, spec as specGuide, vlint } from "../apps/web/src/data/guide-setup.ts";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
 import { CLI_VERSION, CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, LOCAL_BIN_PATH, PINNED_CLI_INSTALL, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../apps/web/src/data/product.ts";
 
@@ -691,11 +692,11 @@ export function verifySpecGuide(html, markdown, vapor, binary) {
   ].join("\n");
   const commands = [clone, "git grep -nF '" + current + "' -- crates", cite(id), cite(current), test];
   const md = marked.lexer(markdown).filter(token => token.type === "code");
-  assert.deepEqual(samples(html, node => node.tagName === "pre"), commands, "Spec guide commands changed");
+  assert.deepEqual(samples(html, node => node.tagName === "pre"), [clone, specGuide.prompt, ...commands.slice(1)], "Spec guide commands changed");
   assert.deepEqual(md.filter(token => token.lang === "bash").map(token => token.text), commands);
   const excerpts = samples(html, node => node.tagName === "samp");
   assert.equal(excerpts.length, 2);
-  assert.deepEqual(md.filter(token => token.lang === "text").map(token => token.text), excerpts);
+  assert.deepEqual(md.filter(token => token.lang === "text").map(token => token.text), [specGuide.prompt, ...excerpts]);
 
   const dir = mkdtempSync(join(tmpdir(), "vapor-spec-guide-"));
   try {
@@ -745,14 +746,21 @@ export function verifyExamples(build, source, binary, vapor) {
   const html = read("cumulus/index.html");
   const markdown = read("cumulus.md");
   const blocks = samples(html);
-  const install = INSTALL.cumulus + "\ncumulus demo";
+  const reference = read("llms-full.txt");
+  for (const [route, guide] of [["cumulus", cumulus], ["vlint", vlint], ["vapor-spec", specGuide]]) {
+    const request = "## Ask your agent\n\n```text\n" + guide.prompt + "\n```";
+    for (const document of [read(route + ".md"), reference]) {
+      assert.equal(document.split(request).length, 2, route + " needs one complete setup prompt per edition");
+    }
+  }
+  const install = INSTALL.cumulus + " &&\n  cumulus demo";
   const clone = "git clone --branch v" + CUMULUS_VERSION + " " + REPOS.cumulus + ".git";
   assert.ok(html.includes(CUMULUS_RELEASE) && markdown.includes(CUMULUS_RELEASE));
   const codeBlocks = (md) => marked.lexer(md).filter(token => token.type === "code").map(token => token.text);
   verifySpecGuide(read("vapor-spec/index.html"), read("vapor-spec.md"), vapor, binary);
   const show = "cumulus spec show session.title.generated";
   for (const codes of [samples(read("developers/index.html")), codeBlocks(read("developers.md"))]) {
-    assert.ok(codes.includes(install) && codes.includes(show), "Missing Cumulus example on the developer tools page");
+    assert.deepEqual(codes, [install, show, vlint.command], "Developer tools commands changed");
   }
   const comparison = "compare/aws-kiro-spec-driven-ide-vs-vapor";
   const trailId = "trail.identity.one-per-session";
@@ -805,8 +813,12 @@ export function verifyExamples(build, source, binary, vapor) {
   // The two identical test-and-export blocks surround the saved review.
   for (const [edition, codes] of [["HTML", blocks], ["Markdown", codeBlocks(markdown)]]) {
     assert.ok(codes.includes(install) && codes.includes(output), edition + " needs the Cumulus demo and its output");
+    for (const sample of [install, cumulus.prompt, cumulus.binary]) {
+      assert.equal(codes.filter(code => code === sample).length, 1, edition + " needs one copy of each setup block");
+    }
     const start = codes.indexOf(readme);
-    assert.ok(start >= 0, edition + " needs the README sample");
+    assert.ok(start >= 2, edition + " needs the README sample");
+    assert.deepEqual(codes.slice(start - 2, start), ["cumulus test", "4 of 4 cases passed"]);
     assert.deepEqual(codes.slice(start, start + workshop.length), workshop, edition + " Cumulus workshop order");
     assert.equal(codes.filter(code => workshop.includes(code)).length, workshop.length, edition + " duplicate workshop block");
   }
@@ -1249,7 +1261,19 @@ jobs:
       - run: npx playwright-core install --with-deps chromium
       - run: npx vlint check fitted`;
   assert.deepEqual(blocks("in-ci", "npx vlint check receipt", "npx vlint check"), [workflow]);
-  assert.deepEqual(blocks(), [install + "\nnpx vlint look http://127.0.0.1:3000/ --at narrow,phone", RECEIPT_FINDING]);
+  const receiptUrl = "https://vapor.town/examples/receipt/";
+  const expected = [
+    ...install.split("\n"), "npx vlint look " + receiptUrl + " --at narrow,phone",
+  ].join(" &&\n  ");
+  const bun = [
+    `bun add -d ${release} playwright-core@${playwright}`,
+    "bunx --no-install playwright-core install chromium",
+    "bunx --no-install vlint look " + receiptUrl + " --at narrow,phone",
+  ].join(" &&\n  ");
+  assert.deepEqual(blocks(), [
+    expected, RECEIPT_FINDING, `npx vlint look '${receiptUrl}#fit' --at narrow,phone`, vlint.prompt,
+    bun, "npx vlint look http://127.0.0.1:3000/ --at narrow,phone",
+  ]);
   const start = [
     "npm init -y", install, "mkdir fixture",
     "curl -fsS https://vapor.town/examples/receipt.html.txt -o fixture/receipt.html",

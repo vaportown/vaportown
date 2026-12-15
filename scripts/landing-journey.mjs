@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION } from "../apps/web/src/data/product.ts";
+import guides from "../apps/web/src/data/tool-guides.json" with { type: "json" };
 import { MAC_TITLE } from "../apps/web/src/data/mac.ts";
 import { TOUR } from "../apps/web/src/data/tour.ts";
 import { verifyBrowserHandoff } from "./browser-handoff-journey.mjs";
@@ -382,6 +383,41 @@ async function copyTerminal(page, frame, button = "Copy") {
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   assert.equal(copied, shown.join("\n"), "Copy only the commands shown in this terminal.");
   return copied;
+}
+
+async function checkGuideBlock(page, frame, expected, button = "Copy") {
+  assert.equal((await frame.locator("pre").textContent()).trim(), expected);
+  await frame.getByRole("button", { name: button, exact: true }).click();
+  await frame.getByRole("button", { name: "Copied", exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
+}
+
+async function checkSetup(page, guide, deny = false) {
+  if (guide.command) await checkGuideBlock(page, page.locator("#example"), guide.command);
+  await page.locator('main a[href="#ask-your-agent"]').click();
+  await page.waitForURL("**#ask-your-agent");
+  const request = page.getByRole("region", { name: "Ask your agent", exact: true });
+  const prompt = request.getByRole("button", { name: "Copy prompt" });
+  await prompt.waitFor();
+  if (deny) {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { async writeText() {
+          delete navigator.clipboard;
+          throw new DOMException("Clipboard denied", "NotAllowedError");
+        } },
+      });
+    });
+    await prompt.press("Enter");
+    const retry = request.getByRole("button", { name: "Retry copy" });
+    await retry.waitFor();
+    assert.ok(await retry.evaluate(button => document.activeElement === button));
+    assert.match(await retry.getAttribute("title"), /Select the text or try again/);
+  }
+  await checkGuideBlock(page, request, guide.prompt, deny ? "Retry copy" : "Copy prompt");
+  assert.equal(await request.locator(".code-copy").getAttribute("title"), null);
+  await fits(page);
 }
 
 async function checkGuideCopy(page, markdown) {
@@ -785,6 +821,7 @@ try {
     await page.locator("main:not([data-prerendered-route]) .spec-trace").waitFor();
     await fits(page);
     await checkpoint(page, `vapor-spec-${width}.png`);
+    await checkSetup(page, guides.spec);
     await page.getByRole("link", { name: "Try the example", exact: true }).click();
     await page.waitForURL("**/vapor-spec#example");
     assert.match(await page.locator("#example pre").innerText(), /cumulus spec show session\.title\.generated/);
@@ -809,7 +846,18 @@ try {
     await page.locator(".sl-footer-wrap").waitFor({ state: "attached" });
     const release = await page.getByRole("link", { name: "Download binaries" }).getAttribute("href");
     assert.match(release, /^https:\/\/github\.com\/vaportown\/cumulus\/releases\/tag\/v\d+\.\d+\.\d+$/);
-    assert.ok((await page.locator("#example pre").first().textContent()).includes("brew install vaportown/tap/cumulus\ncumulus demo"));
+    await checkSetup(page, guides.cumulus, true);
+    await page.getByRole("link", { name: "Signed install", exact: true }).click();
+    const alternative = page.locator("details.guide-alternative");
+    await alternative.locator("pre").waitFor();
+    await checkGuideBlock(page, alternative, guides.cumulus.binary);
+    await alternative.locator("summary").click();
+    await page.locator('main a[href="#compare"]').click();
+    await page.locator("#compare table").waitFor();
+    await page.locator('main a[href="#docs"]').click();
+    await checkGuideBlock(page, page.locator("#docs .guide-index figure"), "cumulus test");
+    await page.locator("#docs a[href='#first-claim']").click();
+    await page.waitForURL("**/cumulus#first-claim");
     const result = page.locator(".dev-result");
     await result.getByText(/README.md:2/).waitFor();
     await fits(page);
@@ -817,12 +865,7 @@ try {
     const field = page.locator("#preview-field");
     await result.getByRole("link", { name: "Try the field edit" }).click();
     await field.getByRole("heading", { name: "Change one JSON field" }).waitFor();
-    const copyProbe = async (frame, expected) => {
-      assert.equal((await frame.locator("pre").textContent()).trim(), expected);
-      await frame.getByRole("button", { name: "Copy", exact: true }).click();
-      await frame.getByRole("button", { name: "Copied", exact: true }).waitFor();
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected);
-    };
+    const copyProbe = (frame, expected) => checkGuideBlock(page, frame, expected);
     await copyProbe(field.locator("figure").first(), `cumulus probe platforms.json --pointer /os --value '["macOS"]'`);
     assert.match(await field.innerText(), /source\s+cli\.platforms/);
     await field.locator("summary").click();
@@ -985,6 +1028,8 @@ try {
   // Check the scaled diagram against Chromium rendering the downloadable receipt.
   await page.setViewportSize({ width: 320, height: 760 });
   await openInteractivePage(page, `${origin}/vlint`);
+  await checkSetup(page, guides.vlint);
+  await checkGuideBlock(page, page.locator("#first-look figure").last(), guides.vlint.fit);
   const demoReceipt = page.locator("#receipt");
   const amount = demoReceipt.locator("output");
   const receipt = await context.newPage();
@@ -1018,7 +1063,7 @@ try {
   await compareReceipt(320);
   const captureReceipt = async (name) => {
     if (!output) return;
-    const controls = demoReceipt.locator(".vt-tool-grid");
+    const controls = demoReceipt;
     await controls.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
     await controls.screenshot({ path: join(output, name) });
   };

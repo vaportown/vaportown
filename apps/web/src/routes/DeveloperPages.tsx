@@ -2,14 +2,18 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useState } from "react";
+import { AgentSetup } from "../components/AgentSetup";
+import { GuideHero } from "../components/GuideHero";
+import { MarkdownView } from "../components/MarkdownView";
+import { cumulus } from "../data/guide-setup";
+import { REPOS } from "../data/product";
 import { CodeBlock } from "../components/CodeBlock";
 import {
-  COVERAGE_RESULT, CUMULUS_LEAD, CUMULUS_PLATFORMS, CUMULUS_TITLE, DEMO_COMMAND, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS,
+  COVERAGE_RESULT, DEMO_LEAD, DEMO_OUTPUT, DEMO_STEPS, DEMO_TEST,
   HEADING_RESULT, NOTICE_BODY, NOTICE_COMMAND, NOTICE_FILES, NOTICE_OUTPUT, NOTICE_RUN, NOTICE_TITLE,
   NOTICE_PLAN, NOTICE_PLAN_COMMAND, NOTICE_PLAN_TITLE,
   DEVELOPER_TOOLS, TOOLS_LEAD, TOOLS_TITLE, UNCOVERED_DOWNLOAD,
 } from "../data/developer-tools";
-import { CUMULUS_RELEASE, REPOS } from "../data/product";
 
 export function DeveloperPage() {
   return (
@@ -27,6 +31,7 @@ export function DeveloperPage() {
               <p className="section-lead">{tool.summary}</p>
               <div className="cta-row">
                 <a className="btn" href={tool.href}>Explore {tool.name}</a>
+                <a className="sl-link" href={tool.href + "#ask-your-agent"}>Ask your agent</a>
                 <a className="sl-link" href={tool.source}>View source</a>
               </div>
             </div>
@@ -64,7 +69,7 @@ function ChangeExample() {
   const [change, setChange] = useState<(typeof demoChanges)[number]>(demoChanges[0]);
   return (
     <figure className="dev-example">
-      <figcaption>Sample release · {change.file}</figcaption>
+      <figcaption>Try a change <span>{change.file}</span></figcaption>
       <div className="dev-options" role="group" aria-label="Choose a sample change">
         {demoChanges.map((item) => (
           <button key={item.button} type="button" className="btn" aria-pressed={item === change}
@@ -139,40 +144,57 @@ function ChangeExample() {
 export function CumulusPage() {
   return (
     <>
-      <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
-      <section className="panel t-dark">
-        <div className="panel-inner hero-grid">
-          <div className="hero-claim-col">
-            <a className="eyebrow-quiet sl-link" href="/developers">Developer tools</a> · Cumulus
-            <h1 className="hero-claim">{CUMULUS_TITLE}</h1>
-            <p className="hero-sub">{CUMULUS_LEAD}</p>
-            <div className="cta-row">
-              <a href="#example" className="btn btn-primary">Run the example</a>
-              <a href={REPOS.cumulus} className="btn">View on GitHub</a>
-            </div>
-            <p className="ps-note">{CUMULUS_PLATFORMS} · <a className="sl-link" href={CUMULUS_RELEASE}>Download binaries</a> · <a className="sl-link" href="/cumulus.md">Markdown</a></p>
+      <GuideHero tool="cumulus">
+        <ChangeExample />
+        <p className="guide-outcome">{cumulus.expectation}</p>
+      </GuideHero>
+
+      <section className="panel t-paper">
+        <div className="panel-inner">
+          <AgentSetup prompt={cumulus.prompt}>
+            Paste this into a coding agent in your project. Start with one instruction, an edit that should flag it,
+            and a nearby edit that should pass. Review the diff before deciding whether to add a pull request check.
+          </AgentSetup>
+          <details className="guide-alternative" data-example="signed-install">
+            <summary>Install a signed binary</summary>
+            <div id="install-a-pinned-release"><MarkdownView markdown={cumulus.before} /></div>
+            <CodeBlock title="GitHub CLI" lang="bash" code={cumulus.binary} />
+            <MarkdownView markdown={cumulus.after} />
+          </details>
+          <div id="compare" className="guide-compare">
+            <h2 className="section-title">Which check would catch a missing download?</h2>
+            <p className="section-lead">{DEMO_LEAD}</p>
+            <MarkdownView markdown={cumulus.comparison} />
           </div>
-          <div className="hero-term-col"><ChangeExample /></div>
         </div>
       </section>
-      <section className="panel t-paper" id="example">
+
+      <section className="panel t-light" id="docs">
         <div className="panel-inner">
-          <div className="dev-row">
+          <div className="guide-index">
             <div>
-              <h2 className="section-title">Try a change that affects two guides</h2>
-              <p className="section-lead">{DEMO_LEAD}</p>
-              <p className="dev-exercise">
-                <a className="sl-link" href="/examples/documentation-drift.zip">Download the example (ZIP)</a>
-                <a className="sl-link" href="#review-changes">See the pull request report</a>
-                <a className="sl-link" href="/blog/documentation-drift#test-the-selector">Run the four tests</a>
-                {/* watch[tools.cumulus.coverage] */}
-                <a className="sl-link" href="#lost-coverage">Catch a paragraph split</a>
-                {/* watch[tools.cumulus.unclaimed] */}
-                <a className="sl-link" href="#unmarked-heading">Find a promise in a heading</a>
-                <a className="sl-link" href="#reviewed-passages">Export reviewed passages</a>
+              <h2 className="section-title">Set up a project</h2>
+              <p className="section-lead">
+                Pick an instruction that could send someone to the wrong build. If a release test already
+                checks the entire instruction, start with that test. Use Cumulus for the parts a person has to read.
               </p>
+              <a className="btn btn-primary" href="/examples/documentation-drift.zip">Download the example (ZIP)</a>
+              <CodeBlock title={DEMO_TEST.title} lang="bash" code={DEMO_TEST.command} />
+              <p className="ps-note">Expect <samp>{DEMO_TEST.result}</samp>.</p>
             </div>
-            <CodeBlock title="Install with Homebrew" code={DEMO_COMMAND} lang="bash" />
+            <nav aria-label="Project guide">
+              <a href="#first-claim">Link a passage</a>
+              <a href="#preview-field">Test one field</a>
+              <a href="/blog/documentation-drift#test-the-selector">Run the four tests</a>
+              <a href="#review-changes">See the pull request report</a>
+              <a href="#measure-review-time">Measure review time</a>
+              {/* watch[tools.cumulus.coverage] */}
+              <a href="#lost-coverage">Catch a paragraph split</a>
+              {/* watch[tools.cumulus.unclaimed] */}
+              <a href="#unmarked-heading">Find a promise in a heading</a>
+              <a href="#reviewed-passages">Export reviewed passages</a>
+              <a href="#vendor-notice">Trace a vendor notice</a>
+            </nav>
           </div>
           {DEMO_STEPS.map(step => (
             <div className="dev-row" key={step.filename} id={"id" in step ? step.id : undefined}>
@@ -182,7 +204,7 @@ export function CumulusPage() {
               </div>
               <div>
                 <CodeBlock title={step.filename} code={step.code} lang={step.language} />
-                {"output" in step && <CodeBlock title={"outputTitle" in step ? step.outputTitle : "Review this claim"} code={step.output} lang="text" />}
+                {"output" in step && <CodeBlock title={"outputTitle" in step ? step.outputTitle : "Review this claim"} code={step.output} lang="text" copyable={false} />}
                 {"files" in step && (
                   <details className="dev-files" data-example={step.filename}>
                     <summary>{step.more}</summary>

@@ -1,11 +1,12 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { agentMarkdown, spec } from "./guide-setup";
 import { CLI_SOURCE, CLI_VERSION, REPOS } from "./product";
 
 // spec[ref spec.describe.only-shipped]
 // spec[ref session.title.generated+2]
-export const SPEC_TITLE = "Trace a requirement to its test";
+export const SPEC_TITLE = spec.title;
 // claim[tools.spec.title]
 export const SPEC_LEAD = "What makes a good session title? Vapor asks for a short summary of the latest chapter. Follow that requirement from vapor-spec to the Rust code that rejects a 13-word title.";
 
@@ -79,11 +80,12 @@ export const SPEC_COMPARISON = "/blog/spec-driven-development-tools";
 export function specMarkdown(base: string) {
   const block = (code: string, language = "bash") => ["```" + language, code, "```", ""];
   return [
-    SPEC_TITLE, "", SPEC_LEAD, "", "## " + TITLE_REVISION, "",
+    "## " + TITLE_REVISION, "",
     // watch[tools.spec.title]
     ...SPEC_TRAIL.flatMap(item => [`**${item.label}** · [${item.location}](${item.href})`, "", item.text, ""]),
     "## Read the rule", "", `Use Git and [Cumulus 0.15 or later](${base}/cumulus).`, "",
     SPEC_START, "", ...block(SPEC_CLONE),
+    ...agentMarkdown(spec.prompt),
     "## Find both markers", "", SPEC_TRACE, "", ...block(TITLE_SEARCH),
     "## Check a citation", "", SPEC_CITE, "",
     ...SPEC_TRIALS.flatMap(trial => ["### " + trial.label, "", ...block(trial.code),
