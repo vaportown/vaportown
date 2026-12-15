@@ -276,11 +276,12 @@ function samples(html, select = node => ["pre", "samp"].includes(node.tagName), 
 
 // A Git hook can pass the caller's worktree, index, and Git directory to
 // child processes. Give Git and Cumulus the same isolated environment.
-function exampleCommand(cwd, command, args, input) {
+function exampleCommand(cwd, command, args, input, stateHome) {
   return execFileSync(command, args, {
     cwd, input, encoding: "utf8", stdio: "pipe",
     env: {
-      PATH: process.env.PATH, LC_ALL: "C", GIT_ALLOW_PROTOCOL: "", GIT_TERMINAL_PROMPT: "0",
+      PATH: process.env.PATH, LC_ALL: "C", XDG_STATE_HOME: stateHome,
+      GIT_ALLOW_PROTOCOL: "", GIT_TERMINAL_PROMPT: "0",
       GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull,
     },
   });
@@ -494,7 +495,7 @@ function verifyReviewedDemo(dir, files, run) {
 
 // Check the extracted text before giving any of it to Cumulus. Use a fixed
 // file list and fixed CLI arguments. Nothing from the archive runs as code.
-function verifyDriftExample(build, article, expected, run) {
+function verifyDriftExample(build, article, expected, binary) {
   const html = readFileSync(join(build, "blog/documentation-drift/index.html"), "utf8");
   const blocks = samples(html).map((block) => block.trimEnd());
   const path = "/examples/documentation-drift.zip";
@@ -538,6 +539,7 @@ function verifyDriftExample(build, article, expected, run) {
 
   const extracted = mkdtempSync(join(tmpdir(), "release-example-"));
   const dir = join(extracted, folder);
+  const run = (cwd, ...args) => exampleCommand(cwd, binary, args, undefined, join(extracted, "state"));
   const put = (name, value) => writeFileSync(join(dir, name), value);
   const test = () => run(dir, "test").trimEnd();
   const uncovered = () => run(dir, "candidates", "--uncovered").trimEnd();
@@ -548,6 +550,7 @@ function verifyDriftExample(build, article, expected, run) {
     for (const name of names) writeFileSync(join(extracted, prefix + name), bundle[prefix + name]);
     assert.throws(() => run(extracted, "test"), (e) => e.status === 2 && /cumulus\.json/.test(e.stderr));
     assert.equal(test(), pass);
+    verifyReviewTime(dir, run);
     verifySplitExample(extracted, files, run);
     verifyHeadingExample(extracted, files, run);
     verifyMoveExample(files, run);
@@ -586,6 +589,31 @@ function verifyDriftExample(build, article, expected, run) {
   } finally {
     rmSync(extracted, { recursive: true, force: true });
   }
+}
+
+const reviewTime = "cumulus metrics enable\ncumulus check\ncumulus metrics sample --minutes 3 --corrections 0\ncumulus metrics sample --minutes 5 --corrections 1\ncumulus metrics";
+const week = "cumulus metrics --days 7 --json";
+
+function verifyReviewTime(dir, run) {
+  const metrics = (...args) => run(dir, "metrics", ...args);
+  const report = () => JSON.parse(metrics("--days", "7", "--json"));
+  assert.equal(report().enabled, false);
+  metrics("enable");
+  run(dir, "check");
+  metrics("sample", "--minutes", "3", "--corrections", "0");
+  assert.equal(report().minutesPerCorrection, null);
+  metrics("sample", "--minutes", "5", "--corrections", "1");
+  assert.match(metrics(), /Minutes per correction 8\.00/);
+  const totals = report();
+  assert.equal(totals.commands.check.runs, 1);
+  assert.equal(totals.samples, 2);
+  assert.equal(totals.zeroCorrectionSamples, 1);
+  assert.equal(totals.minutesPerCorrection, 8);
+  metrics("miss");
+  assert.equal(report().misses, 1);
+  metrics("clear");
+  assert.equal(report().enabled, false);
+  assert.equal(report().samples, 0);
 }
 
 // Repeated URLs can hide a broken action. Check each label with its own target.
@@ -764,6 +792,7 @@ export function verifyExamples(build, source, binary, vapor) {
     probeCode(sentence), "document  cli.platforms", probeCode(heading), remove, "source  cli.platforms", color,
     report, grouped, "cumulus affected --since origin/main --changes-only",
     "cumulus check", "cumulus check --since origin/main --summary",
+    reviewTime, week,
     moveCommand, moveResult,
     splitCommand, splitResult, splitGuide,
     headingCommand, headingResult, headingGuide, headingCase,
@@ -790,7 +819,7 @@ export function verifyExamples(build, source, binary, vapor) {
   verifyVendorNotice(build, html, markdown, blocks, run);
   verifyDriftExample(build, article, {
     "README.md": readme, "install.md": guide, "platforms.json": platforms, "cumulus.json": registry,
-  }, run);
+  }, binary);
   withExampleRepository({ registry, readme, guide, platforms }, (dir) => {
     const probe = ([before, after]) => run(dir, "probe", "install.md", "--before", before, "--after", after).trimEnd();
     const result = probe(sentence);

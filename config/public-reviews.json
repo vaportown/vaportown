@@ -1142,8 +1142,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The 0.17.1 demo printed README.md:2 and install.md:4. The HTML and Markdown workshops matched it. The /os comparison ignored a color change. Dropping Linux listed both instructions in the CLI and the browser example at 320 and 1440 pixels.",
-    "fingerprint": "aea74d6e8ba3a29ce65f72e59444dca1b1177fcedbb1d51494243d8ddc2e80e0"
+    "evidence": "The signed 0.18.0 demo and the source checkout at 082eb958 reported README.md line 2 and install.md line 4. The HTML and Markdown instructions matched both. Editing only the color left the report empty. Removing Linux flagged both passages.",
+    "fingerprint": "48e11a9e25add64ef628e7217e6a3b6081b05edfbfe51e2e7da754aad6c6e5a4"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1154,8 +1154,8 @@
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The signed 0.17.1 binary passed the four edits from the five-file ZIP. Broadening the pointer flagged color. Removing the install marker left the two source cases passing but missed the guide edit. The unmarked download appeared in candidates until its Linux mention was removed. Restoring the files recovered both passages. A missing original value exited 2.",
-    "fingerprint": "20236638fb24c50cea9dee6e05eb3767ce92b6bad563f096b1f7ebf844bf9189"
+    "evidence": "Cumulus 0.18.0 passed all four edits from the five-file ZIP. Removing the pointer caught the color control. Removing the guide marker left both source cases passing and missed the download sentence. The guide then left the explanation. The uncovered candidate and missing test input matched the article.",
+    "fingerprint": "394542851d9f099e175fccd03c02a28d41b31ae2f95d280dce11a03487e1e28b"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
@@ -1166,14 +1166,14 @@
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "With 0.17.1 the report named platforms.json, identified cli.platforms[0], and counted two passages. A color edit was quiet and a missing release file failed the check. Moving the deadline from the download claim to the color claim moved the first review requirement. The source filter omitted the unrelated deadline. The upstream tests covered shared inputs, dependencies, invalid plans, and release comparisons.",
-    "fingerprint": "ff246e455c5a12635878105880e013edee7072c66abf01558ce3e46c8a69ad0d"
+    "evidence": "Cumulus 0.18.0 grouped the two passages under one changed field and exited 0. Moving the deadline changed which claim required initial support. The full check included the unrelated deadline. All six upstream tests passed, including a missing input, invalid registries, and dependent claims.",
+    "fingerprint": "82424620435597d6b2b33893eed059bbdd8f803acc59b1ce43837f9f94f6ae07"
   },
   "tools.cumulus.export": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In the extracted example, 0.17.1 withheld output before review. Saving support produced two lines matching the sample paths and keys. A CPU qualifier blocked export despite four passing cases. A separate pending claim blocked a filtered export. Restoring the inputs recovered both passages. The browser replay copied the inspection and export commands at both widths.",
-    "fingerprint": "e999bba8c5596381ae86591613ef96523156f87afdcc811f43b95415f6cc52d1"
+    "evidence": "With the ZIP and 0.18.0, strict export withheld both passages before review and returned both with the saved decision. A CPU qualifier changed only the README key and blocked export despite four passing edit cases. An unrelated pending claim also blocked the filtered export. Restoring the files restored identical output.",
+    "fingerprint": "3c28483e4ce2900148e7fa134f817f4b50dd3ad681c5d0099ba0f9ca0cccff01"
   },
   "tools.cumulus.field": {
     "assessment": "supported",
@@ -1184,14 +1184,20 @@
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "GitHub verified v0.17.1 at 5c31db47, SHA256SUMS, and all four binaries. Compared the Homebrew formula against all three selected digests. Action 446eeca8 installed the verified Apple silicon bytes. Cargo installed the Git tag, the source demo matched the release, and CI passed the Rust 1.90 check. The release comparison reported the same tag and commit.",
-    "fingerprint": "02b0f1620720ca49098b50274da317283dd27f152e19df887e8113f80bfb8cc9"
+    "evidence": "Verified release v0.18.0 at 082eb958, all four binary digests, and SHA256SUMS. Cargo installed the tagged source and the manifest specifies Rust 1.90. Action 51726c90 installed the verified Apple silicon bytes. The formula selects the same file and both Linux musl assets.",
+    "fingerprint": "58539c74a6125bb668d46c1c863d5ad3c57861db59393cc52239056c7c2143e5"
+  },
+  "tools.cumulus.metrics": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "The 0.18.0 release supports cli.metrics. In the extracted ZIP, collection started off. After enabling it the weekly report counted one check. Three minutes with zero corrections gave no rate. Five more minutes with one correction gave eight minutes per correction. A miss counted separately. Clearing the totals stopped collection and left the five files intact.",
+    "fingerprint": "dc8fa505a04037c6cb299ddb1c93838a0c29a9216922cf2184a4ff06f591eff8"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed CLI retained the approved line and its key after a neighboring edit. A qualifier outside the quote changed both the key and the review. The source checks catch changes to passage boundaries and watch ordering. A change to the threshold for finding a split reaches the coverage claim alone.",
-    "fingerprint": "657e9a41e762780f95dc0bd412f441f85708b7161a2ccc3cbb3e53368384134b"
+    "date": "2026-12-15",
+    "evidence": "With 0.18.0 and the published line target, changing the adjacent bullet kept both reviewed passages identical. Adding a qualifier on the selected line reopened the review and changed only the README key.",
+    "fingerprint": "5412ddeeafca555f2c789d0b8acc59e16a312f5b8f566d31cc16ed711e283dbd"
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
@@ -1208,8 +1214,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Ran the HTML, Markdown, and article examples with 0.17.1. Only the /os edit reached the download claim. The grouped report exited 0 with two occurrences. The optional check against origin/main exited 1 and omitted the passage text. The browser copied each command at 320 and 1440 pixels.",
-    "fingerprint": "da7f35245c83d35543f398caef9f784be905ed9ecb9e2cc2de1ac8a97cefb9d9"
+    "evidence": "Replayed the HTML, Markdown, and article examples with 0.18.0. A color edit was quiet. Dropping Linux produced one source group and two occurrences with exit 0. The optional check against the base returned 1 with a count and no passage text.",
+    "fingerprint": "aaf6479810aa0800d9fae7695a67b4e3acd4eca1ca58968dff7324e12bca4186"
   },
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
