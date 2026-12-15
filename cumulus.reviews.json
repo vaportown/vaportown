@@ -392,8 +392,8 @@
   "clients.codexbar": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Read the CodexBar repository README on December 15, 2026. Its menu bar meters include usage and reset countdowns across more providers than the Vapor 0.7.37 provider list. The app page suggests CodexBar for checking usage and links to its feature list.",
-    "fingerprint": "9c13decd554a26c20cfb1d93b95caeaab39c675ab9e6743a205d572a47b302e3"
+    "evidence": "CodexBar’s README documents menu bar reset countdowns, session and weekly usage for Claude, and daily and weekly quotas for Devin. Vapor’s pinned ProviderKind includes Claude, Codex and Antigravity. The new CodexBar entry selects its icon and makes no claim about switching logins.",
+    "fingerprint": "99f23c044c691918519fa344bd632d77c4af785492fd378c129d79a233a66b15"
   },
   "clients.compact": {
     "assessment": "supported",
@@ -403,9 +403,9 @@
   },
   "clients.cowork": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The Cowork platform and safety guides describe cloud sessions on web, desktop, and mobile. Connected folders on a computer require Claude Desktop to be open and online. Checked folder access separately from general computer use and the cloud session lifetime.",
-    "fingerprint": "4ed6a0cdbe9017d8f449dae0b17ceba31c7ce35bf4ef93ffc9da53520820eccf"
+    "date": "2026-12-15",
+    "evidence": "Anthropic’s Cowork setup and safety guides describe web, mobile and desktop access. The desktop app has to be open and reachable for a cloud session to use local folders, with access limited to folders the user connects. The added mapping pairs Claude Cowork with the Claude icon.",
+    "fingerprint": "b52abefbc8499ce5cb0cdf25c83b895a72cf6260ea8b7a7f44e0b553d37d4ad7"
   },
   "clients.gemini-access": {
     "assessment": "supported",

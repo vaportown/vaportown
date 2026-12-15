@@ -9,7 +9,7 @@ import { MAC_SECTIONS, MAC_TITLE } from "../mac";
 import { PRODUCT_COMPARISONS } from "../product-comparisons";
 import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, VLINT_SECTIONS, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
-import { COMPARISON_GROUPS } from "../compare-groups";
+import { COMPARE_INDEX_TITLE, COMPARISON_GROUPS } from "../compare-groups";
 import { formatDirectoryMarkdown } from "../directory-markdown";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../templates";
@@ -186,7 +186,7 @@ function listing(path: string, posts: readonly BlogPostDocument[]) {
         })),
       };
     case "/compare":
-      return { title: "Where Vapor fits in your coding agent stack", items: COMPARE_PAGES };
+      return { title: COMPARE_INDEX_TITLE, items: COMPARE_PAGES };
     case "/templates":
       return { title: "AGENTS.md, CLAUDE.md, and SKILL.md templates", items: TEMPLATE_PAGES };
     case "/tools":
@@ -231,6 +231,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
             <h1>{index.title}</h1>
             {path === "/blog" && <a href="/blog/rss.xml">RSS feed</a>}
             {path === "/compare" && <>
+              <a href="#deep-dives">Skip to all guides</a>
               {COMPARISON_GROUPS.map((group) => (
                 <section key={group.id} id={group.id}>
                   <h2>{group.title}</h2>

@@ -1301,6 +1301,91 @@
         "scripts/vocab-vlint-verify.mjs"
       ]
     },
+    "compare-coding-tools": {
+      "title": "Find a coding tool comparison and check what happens at a usage limit",
+      "start": "Build with npm run build, run node scripts/serve-cloud-journeys.mjs and set VAPOR_URL to its loopback address. Use the pinned headless Playwright Chromium. The session response is synthetic.",
+      "steps": [
+        {
+          "action": "Open the comparison index at desktop width.",
+          "expect": "Every guide has one named link and locally served product marks. The first guide fits on screen.",
+          "image": "01-guides.png"
+        },
+        {
+          "action": "Search for Claude vs Codex in that order.",
+          "expect": "The Codex CLI and Claude Code guide comes first.",
+          "image": "02-pair.png"
+        },
+        {
+          "action": "Open that guide with Enter.",
+          "expect": "The decision table pairs each tool with the checks to try.",
+          "image": "03-guide.png"
+        },
+        {
+          "action": "Follow Read the guide.",
+          "expect": "The first example clears the site header.",
+          "image": "04-reading.png"
+        },
+        {
+          "action": "Go back, search for VS Code and open the one matching guide.",
+          "expect": "The editor has its own result. Back restores the query in both the address and the search box.",
+          "image": "04a-editor.png"
+        },
+        {
+          "action": "Search for code rabbit and then CodexBar. Open the Usage limits result.",
+          "expect": "A match in a guide shows the product name. A match in a table links to the corresponding view.",
+          "image": "04b-table-match.png"
+        },
+        {
+          "action": "Go back to the search results and enter a nonexistent pair.",
+          "expect": "Back restores the search. The empty result offers Show all guides.",
+          "image": "05-empty.png"
+        },
+        {
+          "action": "Clear the search, sort by name and then sort by topic with the keyboard.",
+          "expect": "The search regains focus on recovery. Each sort keeps all guides in the requested order.",
+          "image": "06-topics.png"
+        },
+        {
+          "action": "Use arrow keys to inspect all five tables. Press Home to return to the guides.",
+          "expect": "Each table has a linkable fragment and named rows. The guide sort survives the switch.",
+          "image": "07-routing.png"
+        },
+        {
+          "action": "Open the index on a 320px phone in dark mode.",
+          "expect": "The first named guide and table selector fit within the viewport.",
+          "image": "08-phone.png"
+        },
+        {
+          "action": "Open the table menu, dismiss it with Escape and reopen it.",
+          "expect": "All options fit. Escape returns focus to the selector.",
+          "image": "09-views.png"
+        },
+        {
+          "action": "Choose Usage limits and reload its link.",
+          "expect": "The limits table returns with labels beside the values.",
+          "image": "10-limits.png"
+        },
+        {
+          "action": "Return to the guides, search for Gitea and open its comparison.",
+          "expect": "The phone shows the Forgejo and Gitea guide with both marks and a readable table.",
+          "image": "11-forges.png"
+        }
+      ],
+      "run": ["node", "--import", "tsx", "scripts/compare-journey.mjs"],
+      "sources": [
+        "apps/web/src/routes/ComparePage.tsx",
+        "apps/web/src/routes/CompareDetailPage.tsx",
+        "apps/web/src/components/CompareTable.tsx",
+        "apps/web/src/components/CompareMarks.tsx",
+        "apps/web/src/data/compare-marks.ts",
+        "apps/web/src/data/compare-nav.ts",
+        "apps/web/src/data/compare-groups.ts",
+        "apps/web/src/data/comparisons.ts",
+        "apps/web/src/lib/compare-guides.ts",
+        "apps/web/src/styles/compare.css",
+        "scripts/compare-journey.mjs"
+      ]
+    },
     "compare-coding-models": {
       "title": "Compare two coding models, save the pair and copy a launch command",
       "start": "Build with npm run build, run node scripts/serve-cloud-journeys.mjs and set VAPOR_URL to the printed loopback address. Use the pinned Playwright Chromium. The clipboard and session responses are synthetic.",
