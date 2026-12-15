@@ -1112,6 +1112,16 @@
         {
           "path": "apps/web/src/data/product.ts",
           "quote": "Free on macOS 14+ (Apple silicon) and Linux"
+        },
+        {
+          "path": "apps/web/src/routes/DocsPage.tsx",
+          "quote": "title=\"Start a session on",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "body = \"Use your Claude Code",
+          "context": "line"
         }
       ],
       "mentions": [
@@ -1208,18 +1218,69 @@
             "start": "function buildRouteJsonLd(routePath, meta) {",
             "end": "if (routePath === \"/\") {"
           }
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "to: \"/pricing\" as const,"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "{item.detail}"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "to={item.to}"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "compact = false,"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "range": {
+            "start": "{!compact && (",
+            "end": "{SUITE_ITEMS.map((item) => ("
+          }
+        },
+        {
+          "path": "apps/web/src/routes/BlogPage.tsx",
+          "range": {
+            "start": "<VaporSuiteCta",
+            "end": "export interface BlogPostViewProps {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "range": {
+            "start": "<VaporSuiteCta",
+            "end": "function NewsTopicDetailView({"
+          }
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "{body}"
+        },
+        {
+          "path": "apps/web/src/routes/DocsPage.tsx",
+          "range": {
+            "start": "<VaporSuiteCta",
+            "end": "body=\"Use your own coding subscription. Local routing and Missions are free. Vapor Pro connects hosts through Cloud Relay for $10 a month.\""
+          }
         }
       ],
       "mentions": [
         "$10/mo",
-        "$10 per month"
+        "$10 per month",
+        "Vapor Pro connects your hosts through Cloud Relay for",
+        "Vapor Pro connects hosts through Cloud Relay for"
       ],
       "terms": [
         "$10 per month",
         "per month for Vapor Pro",
-        "Vapor Pro ($"
+        "Vapor Pro ($",
+        "$10 a month"
       ],
-      "review": "After building, run npm run content:plans. Check the monthly amount, currency, and interval against the live plan before publication. Compare the home page, comparisons, directory, and both LLM exports. Keep dated examples in their original context. Verify the homepage SoftwareApplication offer in JSON-LD against the monthly snapshot, including the plan name, destination, currency, and decimal amount. Change the price only in the metadata and require a failure."
+      "review": "After building, run npm run content:plans. Check the monthly amount, currency, and interval against the live plan before publication. Check the shared card on /blog and /news and the compact card on /docs/missions. Load them in a browser with JavaScript enabled. Compare the home page, directory, and both LLM exports. Keep dated examples in their original context. Verify the homepage SoftwareApplication offer in JSON-LD against the monthly snapshot, including the plan name, destination, currency, and decimal amount. Change the price only in the metadata and require a failure."
     },
     "cli.landing": {
       "statement": "vapor land accepts a URL, a number, or the current branch. --no-merge starts a watch without requesting a merge. --merge can authorize an active watch and --method selects the strategy. The watcher uses the named required checks, or waits for the same complete fallback set twice. Omitting the target looks up the current branch. Local registration and cancellation can share a path and number across forges. GitLab can allow a failed job.",
@@ -1883,6 +1944,11 @@
         {
           "path": "apps/web/src/data/product.ts",
           "quote": "Use these commands to install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later."
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "sign in to a test site once",
+          "context": "line"
         }
       ],
       "mentions": [
@@ -1964,7 +2030,7 @@
       ]
     },
     "browser.commands": {
-      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP.",
+      "statement": "Standalone Vapor Browser checks snapshot epochs before acting on references and offers tab, handoff, and workflow tools over the CLI and MCP. Tabs in the same named profile share site data.",
       "review": "Compare the CLI help and registered tools. Take a snapshot on a local page and change the page before a click. Confirm that the old epoch fails and a fresh snapshot gives usable references. Verify the scope of epoch checks and the distinction between local and phone passkeys.",
       "sources": [
         {
@@ -2196,6 +2262,16 @@
           "path": "vision/manifesto.json",
           "pointer": "/ledger/3/todayDetail",
           "quote": "Vapor Browser shares named WebKit profiles"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "sign in to a test site once",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/BrowserPage.tsx",
+          "quote": "Give separate profiles",
+          "context": "line"
         }
       ]
     },
@@ -4039,6 +4115,11 @@
           "path": "apps/web/src/data/docs.ts",
           "quote": "${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L",
           "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "Choose a subscription at launch.",
+          "context": "line"
         }
       ],
       "terms": [
@@ -4341,6 +4422,11 @@
         {
           "path": "apps/web/src/lib/vapor-diagrams/catalog.ts",
           "quote": "\"Switches if the limit remains\""
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "Choose a subscription at launch.",
+          "context": "line"
         }
       ],
       "terms": [
@@ -11263,7 +11349,19 @@
         "cross-device",
         "sync requires"
       ],
-      "review": "Run the sync integration suite. Verify 402 for push, pull, quota, and blob requests without a plan. With active Pro, pull from a paired device before the first write. Inspect the separate App Review exception and the renewal grace period."
+      "review": "Run the sync integration suite. Verify 402 for push, pull, quota, and blob requests without a plan. With active Pro, pull from a paired device before the first write. Inspect the separate App Review exception and the renewal grace period.",
+      "targets": [
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "Vapor Pro connects",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/directory-markdown.ts",
+          "quote": "Vapor Pro connects",
+          "context": "line"
+        }
+      ]
     },
     "relay.pairing": {
       "statement": "Pairing issues a Vapor device token. The host uses its own provider sign-ins. The relay carries harness labels, usage, and session data, which can include text someone sends.",
@@ -16074,6 +16172,23 @@
         "Run Missions locally for free",
         "Free locally ($0",
         "className=\"plan-price\">$0"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "Vapor Pro connects",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/DocsPage.tsx",
+          "quote": "Vapor Pro connects",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/directory-markdown.ts",
+          "quote": "Vapor Pro connects",
+          "context": "line"
+        }
       ]
     },
     "cli.rollback": {
@@ -22320,6 +22435,132 @@
         "news.refresh"
       ],
       "maxAgeDays": 180
+    },
+    "mac.passes": {
+      "statement": "On the Mac, open Missions in the main window to set fuel and a trigger and to read pass history.",
+      "maxAgeDays": 60,
+      "sources": [
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+          "line": "Button(\"Missions\") { model.request(.missions, store: store) }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+          "range": {
+            "start": "if !showsComposer || writing {",
+            "end": "model.request(.missions, store: store)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
+          "range": {
+            "start": "if model.showsMissions {",
+            "end": "VaporMissionWorkspace(client: store.client, hosts: store.missionHosts, host: store.state.selectedHostId,"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+          "range": {
+            "start": "} else { field(\"Fuel per day\", $model.draft.daily) }",
+            "end": "field(\"Estimated fuel per pass\", $model.draft.estimate)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+          "range": {
+            "start": "choose(\"Trigger\", value: model.draft.wake.rawValue, items: MissionWakeKind.allCases.map { item in",
+            "end": "if model.draft.wake == .interval { field(\"Interval in seconds\", $model.draft.interval) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+          "line": "MissionPassHistory(model: model, mission: m)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+          "range": {
+            "start": "struct MissionPassHistory: View {",
+            "end": "if let result = pass.checkpoint?.result { VaporMarkdown(result) }"
+          }
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "to: \"/app\" as const,"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "hash: \"missions\","
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "to={item.to}"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "{...(\"hash\" in item ? { hash: item.hash } : {})}"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "{item.name}"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "{item.detail}"
+        },
+        {
+          "path": "apps/web/src/routes/AppPage.tsx",
+          "line": "<MissionPreview />"
+        },
+        {
+          "path": "apps/web/src/components/MissionPreview.tsx",
+          "line": "<section className=\"panel t-paper\" id=\"missions\" aria-labelledby=\"mission-intro\" ref={section} tabIndex={-1}>"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "compact = false,"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "range": {
+            "start": "{!compact && (",
+            "end": "{SUITE_ITEMS.map((item) => ("
+          }
+        },
+        {
+          "path": "apps/web/src/routes/BlogPage.tsx",
+          "range": {
+            "start": "<VaporSuiteCta",
+            "end": "export interface BlogPostViewProps {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "range": {
+            "start": "<VaporSuiteCta",
+            "end": "function NewsTopicDetailView({"
+          }
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "quote": "Set a schedule",
+          "context": "line"
+        }
+      ],
+      "terms": [
+        "pass history",
+        "Missions in the Mac app",
+        "review each pass"
+      ],
+      "review": "Compare the Mac labels and the main window at both widths. Confirm where each pass appears. Check manual and timed triggers, the daily allowance, and a pass with a checkpoint. Follow the card to the Missions section from both /blog and /news."
     }
   }
 }

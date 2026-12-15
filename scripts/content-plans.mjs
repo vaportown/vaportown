@@ -24,6 +24,18 @@ export function monthlyPlan(body) {
   return { interval, amountCents, currency: currency.toLowerCase() };
 }
 
+export function planReview(plan, published, references) {
+  const source = references.find(({ id }) => id === published.id);
+  assert.ok(source?.occurrences.length, "Missing source passages for " + published.id);
+  return [
+    published.reasons.join(", "),
+    "Public monthly plan " + JSON.stringify(plan),
+    source.review,
+    ...source.occurrences.map(({ path, line, text }) => path + ":" + line + "  " + text),
+    ...published.occurrences.map(({ path, text }) => path.slice(0, -4) + "  " + text.slice(2)),
+  ].join("\n");
+}
+
 export function comparePlan(plan, binary) {
   const claim = JSON.parse(readFileSync(join(root, "cumulus.json"), "utf8")).claims["pro.monthly"];
   const [source] = claim.sources;
@@ -34,8 +46,12 @@ export function comparePlan(plan, binary) {
     return inventory(join(root, "apps/web/dist/client"), temp, config, (cwd) => {
       const rows = JSON.parse(execFileSync(binary, ["scan", "--json", "--repo", "site=" + root], { cwd, encoding: "utf8" }));
       if (rows[0].status !== "ok") {
-        const passages = rows[0].occurrences.map(({ path, text }) => path.slice(0, -4) + "  " + text.slice(2));
-        throw new Error([rows[0].reasons.join(", "), "Public monthly plan " + JSON.stringify(plan), ...passages].join("\n"));
+        // React adds the plan cards after the static page loads. The source
+        // lookup follows this endpoint without fetching unrelated releases.
+        const references = JSON.parse(execFileSync(binary, ["references", endpoint, "--exact", "--json"], {
+          cwd: root, encoding: "utf8",
+        }));
+        throw new Error(planReview(plan, rows[0], references));
       }
       return rows;
     }, undefined, { subset: true });

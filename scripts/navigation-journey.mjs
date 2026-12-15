@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
 import { assertReadableOverlay, assertSyntaxHighlighting, assertViewport } from "./navigation-assertions.mjs";
@@ -191,6 +191,28 @@ async function scanScroll(page, locator, state) {
     await locator.evaluate(element => { element.scrollTop += Math.max(1, element.clientHeight * 0.8); });
   }
   assert.fail(`${state} needs more than 20 screens of navigation.`);
+}
+
+async function verifySuiteCards(page) {
+  const { monthly } = JSON.parse(await readFile(new URL("../config/public-plans.json", import.meta.url), "utf8"));
+  const amount = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: monthly.currency, minimumFractionDigits: 0,
+  }).format(monthly.amountCents / 100);
+  const price = `${amount} a ${monthly.interval}`;
+  for (const path of ["/docs/missions", "/blog", "/news"]) {
+    activeState = `suite-${path.slice(1).replaceAll("/", "-")}-${page.viewportSize().width}`;
+    await page.goto(origin + path);
+    const suite = page.locator("aside.vs-cta");
+    await suite.waitFor();
+    const compact = path.startsWith("/docs/");
+    const offer = compact ? suite : suite.locator('a[href="/pricing"]');
+    assert.ok(await offer.getByText(price).isVisible(), `${activeState} must show ${price}`);
+    if (!compact) {
+      const mission = suite.locator('a[href="/app#missions"]');
+      assert.ok(await mission.getByText("review each pass").isVisible(), `${activeState} must link to Missions on the Mac`);
+    }
+    receipts.push({ state: activeState, price });
+  }
 }
 
 async function desktopDocs(page, size) {
@@ -1202,6 +1224,11 @@ try {
       await verifyToolInputs(owned.browser);
       await desktopDocs(page, { width: 901, height: 640 });
       await desktopDocs(page, { width: 901, height: 420 });
+      page = await freshPage(true);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await verifySuiteCards(page);
+      page = await freshPage();
+      await verifySuiteCards(page);
     }
     if (runs("search")) await searchAndShortcuts(page, { width: 1440, height: 900 });
     if (runs("mobile") || runs("search")) {
