@@ -367,7 +367,10 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       if (route.startsWith("/news/")) {
         const rawLd = JSON.stringify(parsed);
         assert.ok(rawLd.includes('"NewsArticle"'), `Expected NewsArticle schema on ${route}`);
-        assert.ok(rawLd.includes('"FAQPage"'), `Expected FAQPage schema on ${route}`);
+        const story = NEWS_NAV_ITEMS.find(item => route === "/news/" + item.slug);
+        assert.ok(story);
+        assert.equal(rawLd.includes('"FAQPage"'), story.faqs.length > 0, "Only show structured questions that appear in the story");
+        assert.match(html, /type="application\/rss\+xml"[^>]+href="\/news\/rss\.xml"/);
       }
     }
 

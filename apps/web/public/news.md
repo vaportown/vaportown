@@ -1,63 +1,82 @@
 # Vapor News
 
-> Primary-source technical briefs across coding agents, harnesses, local models, generative media, and systems engineering.
+> Reporting on AI tools, open source and the systems that run them.
 
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-14T17:10:09.069Z
-- Coverage: 8 primary-source topic briefs (1 corroborated across multiple channels, 2 exploration selections)
+- Updated: 2026-12-15T21:58:00.000Z
 
 ---
 
-Each brief links primary repositories, papers, specifications, and vendor releases surfaced across TBPN episodes, Hacker News, and builder timelines.
+[RSS](https://vapor.town/news/rss.xml) · [JSON](https://vapor.town/news.json)
 
-## Topic briefs
+We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.
 
-### [Cross-paper image audit flags 17 top Alzheimer's groups](https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit)
+## Latest stories
 
-2026-12-14 · Exploration · Hacker News · [Raw Markdown](https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit.md)
+### [Skydive uses your Codex allowance even while it listens](https://vapor.town/news/skydive-mac-chatgpt-codex-usage)
 
-On December 10, 2026, Casey Handmer published an automated image audit of Alzheimer's papers that flagged recycled figures in 17 of the top 200 most-cited research groups. Using bulk open-access figures from PubMed Central, the tool matched pixel data across separate papers for under $100 in tokens and a few days on one desktop GPU.
+2026-12-15 · AI agents · [Markdown](https://vapor.town/news/skydive-mac-chatgpt-codex-usage.md)
 
-### [Dropbear SSH CVE-2026-146431 leaks ECDSA keys via timing](https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak)
+OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.
 
-2026-12-14 · Systems and proofs · Hacker News · [Raw Markdown](https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak.md)
+### [Go asks contributors to review their own AI-assisted code](https://vapor.town/news/go-project-ai-contributions-review)
 
-Dropbear SSH 2026.95 fixes CVE-2026-146431, a CWE-208 timing vulnerability rated 8.7 by MITRE that affects releases from 2013.62 until 2026.95. Network attackers observe ECDSA signing timing differences in libtomcrypt to extract host or user authentication private keys. For nistp256, extraction takes about 1,500 connections on 32-bit systems and about 1.5 million on 64-bit systems. Builds linked against libtomcrypt from an OS also require a patched libtomcrypt.
+2026-12-15 · Engineering · [Markdown](https://vapor.town/news/go-project-ai-contributions-review.md)
 
-### [DeepSeek-V4.1-Flash-1214 adds parallel tools and MIT weights](https://vapor.town/news/deepseek-v4-1-flash-1214)
+Go maintainers can close unreviewed submissions. Authors need to understand every line of code they change and explain why a fix matters.
 
-2026-12-14 · Local models · Hacker News + X feed · [Raw Markdown](https://vapor.town/news/deepseek-v4-1-flash-1214.md)
+### [Developer traces 75 MB in a Go binary to two AI libraries](https://vapor.town/news/go-openai-anthropic-sdk-binary-size)
 
-On December 14, 2026, DeepSeek shipped DeepSeek-V4.1-Flash-1214 across its `deepseek-flash` API and an MIT-licensed Hugging Face repository. The update adds parallel tool calling and autonomous computer use while keeping output length near the October 17, 2026 release. Terminal-Bench 4.1 rises from 39.2 to 61.1 and offline OSWorld V2.1 reaches 83.3, though proprietary peers still lead on science and math.
+2026-12-15 · Engineering · [Markdown](https://vapor.town/news/go-openai-anthropic-sdk-binary-size.md)
 
-### [Deterministic BitTorrent infohashes for open-weight models](https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models)
+Joseph Liu says a template package helped keep hundreds of OpenAI and Anthropic methods in his build. His program called only one.
 
-2026-12-14 · Local models · Hacker News · [Raw Markdown](https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models.md)
+### [GitHub says a review backlog delayed Sponsors payouts](https://vapor.town/news/github-sponsors-manual-payout-bug)
 
-The `pirateface_cli` Packing Standard defines a deterministic hybrid BitTorrent format for open-weight model folders. Independent tools generate identical `info` dictionaries with matching v1 SHA-1 and v2 SHA-256 infohashes. It fixes six sorted `info` keys, componentwise UTF-8 path order, BEP 47 padding, 16 KiB BEP 52 merkle blocks, and piece lengths from 256 KiB to 256 MiB.
+2026-12-14 · Business · [Markdown](https://vapor.town/news/github-sponsors-manual-payout-bug.md)
 
-### [GitHub Sponsors bug holds developer payouts on manual review](https://vapor.town/news/github-sponsors-manual-payout-bug)
+GitHub says it is working through pending reviews, including cases where maintainers haven’t contacted support.
 
-2026-12-14 · Exploration · Hacker News · [Raw Markdown](https://vapor.town/news/github-sponsors-manual-payout-bug.md)
+### [A 25 MB Antigravity log and 287 GB of reported writes](https://vapor.town/news/google-antigravity-cli-task-log-write-amplification)
 
-On December 14, 2026, Tadhg Lewis documented a GitHub Sponsors defect affecting at least 13 maintainers. Approved accounts stay stuck on manual Stripe Connect payouts without notice, holding funds past GitHub's 60-day remittance window. Payouts resume only after support removes the manual hold. Lewis tracked over A$5,553 in delayed or unpaid funds, including A$750 held for 131 days.
+2026-12-14 · AI agents · [Markdown](https://vapor.town/news/google-antigravity-cli-task-log-write-amplification.md)
 
-### [Google Antigravity CLI rewrites task logs in full every second](https://vapor.town/news/google-antigravity-cli-task-log-write-amplification)
+A Linux user saw the same log empty and refill seven times in six seconds. Follow-up tests measured how much data reached the drive.
 
-2026-12-14 · Agents and harnesses · Hacker News · [Raw Markdown](https://vapor.town/news/google-antigravity-cli-task-log-write-amplification.md)
+### [DeepSeek updates Flash behind the same API name](https://vapor.town/news/deepseek-v4-1-flash-1214)
 
-In Google Antigravity CLI 1.5.11 through 1.5.30, `agy` truncates and rewrites active `task-*.log` files roughly once per second during output. On November 18, 2026, a background test runner wrote 287 GB in roughly 3.5 hours for a 25 MB log. Users reproduced the bug on Linux, macOS, and Windows 11. A Linux NVMe block-device trace confirmed those rewrites reach flash.
+2026-12-14 · Local AI · [Markdown](https://vapor.town/news/deepseek-v4-1-flash-1214.md)
 
-### [OpenAI GPT-6.3 Astra update and GPT-6 Astra 3D benchmarks](https://vapor.town/news/gpt-6-3-astra-launch)
+The December 14 model can call tools in parallel. Anyone comparing runs across the change needs to record which release served each run.
 
-2026-12-14 · Audio, video, and 3D · TBPN · [Raw Markdown](https://vapor.town/news/gpt-6-3-astra-launch.md)
+### [Gravity Linux brings Vulkan 1.4 to M4 Macs in alpha](https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4)
 
-OpenAI posted the GPT-6.3 Astra update on December 11, 2026 on its GPT-6 Astra announcement page. The model operates desktop apps, browsers, and 3D tools through computer use and an updated Codex harness. OpenAI reports 72.6% on OSWorld 2.0 at roughly 40 minutes per task and 1.9x faster Mind2Web completion for GPT-6 Astra, without separate 6.3 scores.
+2026-12-14 · Engineering · [Markdown](https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4.md)
 
-### [Gravity Linux alpha brings Vulkan 1.4 to M4 Macs and MacBook Neo](https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4)
+The team tested four machines itself. The installer puts other models behind Developer Mode, including every 14-inch MacBook Pro.
 
-2026-12-14 · Systems and proofs · Hacker News · [Raw Markdown](https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4.md)
+### [OpenAI reports 89.6% on a code migration test for GPT-6.3 Astra](https://vapor.town/news/gpt-6-3-astra-launch)
 
-On December 13, 2026, Gravity Linux released its Alpha for M4 Macs and MacBook Neo with Vulkan 1.4 and D3D12. A rewritten GPU kernel driver more than doubles original driver performance. Windows games run via Wine, DXVK, `vkd3d-proton`, FEX, and P3S, reaching 40 to 45 fps in Elden Ring at 1080p on an M4 Mac mini.
+2026-12-14 · Media & 3D · [Markdown](https://vapor.town/news/gpt-6-3-astra-launch.md)
+
+OpenAI’s release puts a price on each benchmark task and describes how one tester used the model to translate graphics code for Apple devices.
+
+### [Dropbear’s signing fix also depends on libtomcrypt](https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak)
+
+2026-12-14 · Engineering · [Markdown](https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak.md)
+
+Most of the fix is in the library. Builds that link to a separate system copy require a patched version of that copy too.
+
+### [Why two torrents of the same model can get different IDs](https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models)
+
+2026-12-14 · Local AI · [Markdown](https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models.md)
+
+Pirateface changed how it names the root of a torrent. That alone can give identical model files a different pair of identifiers.
+
+### [An image audit flags possible reuse across Alzheimer’s papers](https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit)
+
+2026-12-14 · Research · [Markdown](https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit.md)
+
+Casey Handmer says he found matches across papers from 17 groups. Missing images prevented him from testing how often his method misses known cases.

@@ -8,7 +8,8 @@
  *
  * Usage:
  *   node scripts/missions-editorial.mjs status
- *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>] [--only <mission-id>]
+ *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>] [--only <mission-id>] [--update-only]
+ *   node scripts/missions-editorial.mjs next news
  *   node scripts/missions-editorial.mjs signal <buildlog|vision|news> [event-id]
  */
 
@@ -16,6 +17,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const MANIFESTO_PATH = resolve(ROOT, "vision/manifesto.json");
@@ -34,6 +36,7 @@ function runVapor(args, stdinText) {
   return execFileSync("vapor", args, {
     encoding: "utf8",
     input: stdinText,
+    timeout: 20_000,
     stdio: [stdinText !== undefined ? "pipe" : "ignore", "pipe", "pipe"],
   }).trim();
 }
@@ -54,7 +57,13 @@ function buildInstructions(spec, targetCwd) {
     .join("\n\n");
   const workspaceRule =
     spec.missionId === "vaportown-news"
-      ? `Workspace rule: Never modify ${targetCwd} directly (it may hold another branch or uncommitted work). Start every pass by creating a clean temporary git worktree off origin/main (for example \`git fetch origin && git worktree add -b chore/news-$(date -u +%Y%m%d%H%M) /tmp/vaportown-news-$$ origin/main\`), verify \`scripts/news.mjs\` exists on origin/main (checkpoint immediately if the initial /news pull request has not merged yet), run \`npm ci --ignore-scripts --prefer-offline\`, run the pipeline there, open a PR, land via \`vapor land\`, and remove the worktree when done. If nothing new qualifies for publication, checkpoint immediately without opening a PR.\n\n`
+      ? [
+          "Leave the main checkout at " + targetCwd + " untouched. Fetch origin main and use a fresh worktree based on origin/main.",
+          "Install the pinned dependencies there. Read AGENTS.md and news/EDITORIAL.md before the reporting pass.",
+          "Use the approved network path. Keep all captures and search notes outside the worktree.",
+          "If there is nothing to publish, close out with the coverage report. Always remove the clean task worktree once done.",
+          "", "",
+        ].join("\n")
       : "";
   return [
     `${workspaceRule}${spec.summary}`,
@@ -62,8 +71,17 @@ function buildInstructions(spec, targetCwd) {
     "Follow the editorial playbook in the repository (`buildlog/EDITORIAL.md` for `/buildlog`, `vision/EDITORIAL.md` for `/vision`, `news/EDITORIAL.md` for `/news`).",
     stageLines,
     "",
-    `Forum rule: ${spec.forumEscalation}`,
+    spec.forumEscalation,
   ].join("\n");
+}
+
+function dailyWake(spec, now = Date.now()) {
+  if (spec.everySeconds !== 86400 || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(spec.dailyUtc)) {
+    throw new Error("A daily Mission needs a UTC time in HH:MM format and a 24-hour interval.");
+  }
+  const date = new Date(now).toISOString().slice(0, 10);
+  const next = Date.parse(`${date}T${spec.dailyUtc}:00Z`);
+  return { kind: "interval", every_secs: 86400, next_at_secs: (next > now ? next : next + 86400000) / 1000 };
 }
 
 function cmdStatus() {
@@ -82,6 +100,9 @@ function cmdStatus() {
     if (!live) {
       console.log(`  [unregistered] ${spec.missionId} (${spec.targetRoute}) -> run: npm run missions:editorial -- setup`);
     } else {
+      const wake = live.brief?.wake;
+      const due = (wake?.next_at_secs ?? wake?.at_secs) * 1000;
+      const next = Number.isFinite(due) ? new Date(due).toISOString() : "unscheduled";
       const balanceFuel = Number(live.balance_microfuel ?? 0) / 1_000_000;
       const wakeDesc =
         live.brief?.wake?.kind === "event"
@@ -90,8 +111,27 @@ function cmdStatus() {
             ? `interval:${live.brief.wake.every_secs}s`
             : live.brief?.wake?.kind ?? "manual";
       console.log(
-        `  [${live.status}] ${spec.missionId} (${spec.targetRoute}) · rev=${live.revision} · class=${live.brief?.work_class} · balance=${balanceFuel} fuel · wake=${wakeDesc}`,
+        `  [${live.status}] ${spec.missionId} (${spec.targetRoute}) · rev=${live.revision} · class=${live.brief?.work_class} · balance=${balanceFuel} fuel · wake=${wakeDesc} · next=${next}`,
       );
+      if (spec.dailyUtc) {
+        const issues = [];
+        if (live.status !== "active") issues.push("inactive");
+        if (wake?.every_secs !== spec.everySeconds || next.slice(11, 16) !== spec.dailyUtc) issues.push("schedule differs");
+        if (!live.active_run_id && Date.now() > due + 15 * 60_000) issues.push("wake overdue");
+        if (live.active_run_id) {
+          const runs = JSON.parse(runVapor(["mission", "passes", spec.missionId])).passes;
+          const pass = runs.find(p => p.id === live.active_run_id);
+          const age = pass ? Math.floor((Date.now() / 1000 - pass.started_at_secs) / 60) : null;
+          console.log(`    Current pass ${pass?.state ?? "unknown"} (${age ?? "?"} min)`);
+          if (!pass) issues.push("active pass not found");
+          else if (pass.state === "checkpointed" && age > 30) issues.push("checkpointed pass still holds reservation");
+          else if (age > 120) issues.push("pass still reserved after two hours");
+        }
+        if (issues.length) {
+          console.warn(`    Needs attention: ${issues.join(", ")}`);
+          process.exitCode = 2;
+        }
+      }
     }
   }
 }
@@ -117,6 +157,8 @@ function cmdSetup(args) {
   const targetCwd = resolveCanonicalCwd(args);
   const onlyIdx = args.indexOf("--only");
   const onlyTarget = onlyIdx >= 0 ? args[onlyIdx + 1] : null;
+  if (onlyIdx >= 0 && !onlyTarget) throw new Error("Missing --only target.");
+  if (args.includes("--cwd") && !args[args.indexOf("--cwd") + 1]) throw new Error("Missing --cwd path.");
   const specs = loadMissionSpecs().filter(
     (s) =>
       !onlyTarget ||
@@ -124,11 +166,16 @@ function cmdSetup(args) {
       s.targetRoute === `/${onlyTarget}` ||
       s.missionId === `vaportown-${onlyTarget}`,
   );
+  if (!specs.length) throw new Error("No matching editorial Mission.");
   const { byId } = listExistingMissions();
+  if (args.includes("--update-only") && specs.some(s => !byId.has(s.missionId))) {
+    throw new Error("Missing Mission. Update-only setup cannot create one.");
+  }
 
   for (const spec of specs) {
     const instructions = buildInstructions(spec, targetCwd);
     const existing = byId.get(spec.missionId);
+    if (spec.dailyUtc) dailyWake(spec);
     const wakeArgs = spec.everySeconds
       ? ["--every", String(spec.everySeconds)]
       : ["--event", spec.wakeEventKey];
@@ -155,9 +202,13 @@ function cmdSetup(args) {
         ...wakeArgs,
       ]);
       console.log(`  [created] ${spec.missionId} (${spec.targetRoute}) -> cwd=${targetCwd}`);
-    } else {
+    }
+    if (existing || spec.dailyUtc) {
       const current = JSON.parse(runVapor(["mission", "show", spec.missionId, "--json"]));
-      const wakeObj = spec.everySeconds
+      if (spec.dailyUtc && current.active_run_id) throw new Error("Wait for the active News pass to finish before setup.");
+      const wakeObj = spec.dailyUtc
+        ? dailyWake(spec)
+        : spec.everySeconds
         ? {
             kind: "interval",
             every_secs: spec.everySeconds,
@@ -178,6 +229,10 @@ function cmdSetup(args) {
         estimate_microfuel: spec.estimateFuel * 1_000_000,
         wake: wakeObj,
       };
+      if (isDeepStrictEqual(current.brief, nextBrief)) {
+        console.log(`  [unchanged] ${spec.missionId}`);
+        continue;
+      }
       runVapor(["mission", "edit", spec.missionId, "--brief-stdin"], `${JSON.stringify(nextBrief)}\n`);
       console.log(`  [updated] ${spec.missionId} (${spec.targetRoute}) -> rev=${current.revision + 1}`);
     }
@@ -213,10 +268,14 @@ switch (subcommand) {
   case "setup":
     cmdSetup(rest);
     break;
+  case "next":
+    if (rest[0] !== "news") throw new Error("Expected next news.");
+    console.log(JSON.stringify(dailyWake(JSON.parse(readFileSync(NEWS_MISSION_PATH, "utf8")))));
+    break;
   case "signal":
     cmdSignal(rest);
     break;
   default:
-    console.error(`Unknown subcommand "${subcommand}". Expected: status | setup | signal`);
+    console.error(`Unknown subcommand "${subcommand}". Expected: status | setup | signal | next`);
     process.exit(1);
 }

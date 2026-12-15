@@ -27545,8 +27545,7 @@
       "before": "vapor-browser handoff request <tabId>",
       "after": "vapor-browser handoff request <name>",
       "expect": [
-        "browser.commands",
-        "cli.ask"
+        "browser.commands"
       ]
     },
     "news.guide-worktree": {
@@ -27561,8 +27560,8 @@
     "news.schedule-passage": {
       "path": "news/EDITORIAL.md",
       "kind": "document",
-      "before": "a four-hour schedule",
-      "after": "a daily schedule",
+      "before": "runs daily at 23:45 UTC",
+      "after": "runs twice a week",
       "expect": [
         "news.schedule"
       ]
@@ -27789,8 +27788,8 @@
     },
     "news.article-link": {
       "path": "apps/web/src/routes/NewsPage.tsx",
-      "before": "<a href={src.url} target=",
-      "after": "<a href=\"/news\" target=",
+      "before": "<a href={src.url}>",
+      "after": "<a href=\"/news\">",
       "expect": [
         "news.provenance"
       ],
@@ -27847,8 +27846,8 @@
     },
     "news.markdown-link": {
       "path": "packages/domain/src/news.ts",
-      "before": "escapeMarkdownLinkHref(src.url)",
-      "after": "escapeMarkdownLinkHref(siteOrigin)",
+      "before": "escapeMarkdownLinkText(src.title)}](${escapeMarkdownLinkHref(src.url)})",
+      "after": "escapeMarkdownLinkText(src.title)}](${escapeMarkdownLinkHref(siteOrigin)})",
       "expect": [
         "news.provenance"
       ],
@@ -27914,7 +27913,7 @@
     },
     "news.nav": {
       "path": "scripts/news.mjs",
-      "before": "citationUrls: t.sources.map((s) => s.url)",
+      "before": "citationUrls: newsCitations(t).map((s) => s.url)",
       "after": "citationUrls: []",
       "expect": [
         "news.provenance"
@@ -27935,6 +27934,67 @@
       "before": "function scoreNewsCandidate(",
       "after": "function rankNewsCandidate(",
       "expect": [],
+      "expectBroken": []
+    },
+    "news.headline": {
+      "path": "news/topics.json",
+      "pointer": "/topics/0/title",
+      "value": "A changed audit headline",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-clock": {
+      "path": "news/mission.json",
+      "pointer": "/dailyUtc",
+      "value": "03:00",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-boundary": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "next > now ? next : next + 86400000",
+      "after": "next + 3600000",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-summary-control": {
+      "path": "news/mission.json",
+      "pointer": "/summary",
+      "value": "Testing only",
+      "expect": [],
+      "expectBroken": []
+    },
+    "news.citation-ids": {
+      "path": "news/topics.json",
+      "pointer": "/topics/0/sourceIds",
+      "value": [
+        "unknown"
+      ],
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.article-loading-control": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "We couldn’t load the stories.",
+      "after": "Unable to open the news.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "news.source-group": {
+      "path": "packages/domain/src/news.ts",
+      "before": "links: topic.sources.filter(isPrimaryNewsSource)",
+      "after": "links: topic.sources",
+      "expect": [
+        "news.provenance"
+      ],
       "expectBroken": []
     },
     "cards.directory-plan": {

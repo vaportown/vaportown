@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked } from "marked";
 import { parse } from "parse5";
-import { formatNewsProvenanceNote } from "../packages/domain/src/news.ts";
+import { formatNewsProvenanceNote, newsCitations, newsSourceGroups } from "../packages/domain/src/news.ts";
 import { newsFiles } from "./news-files.mjs";
 
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
@@ -46,7 +46,7 @@ function verifyNewsMetadata(document, root, topic, headline) {
   const [article] = articles;
   assert.equal(article.headline, headline, label + " headline differs");
   assert.equal(article.url, "https://vapor.town/news/" + topic.slug, label + " URL differs");
-  assert.deepEqual(article.citation, topic.sources.map(s => s.url), label + " citations differ");
+  assert.deepEqual(article.citation, newsCitations(topic).map(s => s.url), label + " citations differ");
   assert.equal(article.datePublished, topic.publishedAt + "T12:00:00Z", label + " publication date differs");
   assert.equal(article.dateModified, topic.updatedAt + "T12:00:00Z", label + " update date differs");
 }
@@ -63,13 +63,15 @@ export function verifyNewsArticle(document, source, topic) {
   const [body] = bodies;
   const titles = [...elements(body, "h1")].map(h => collapse(text(h)));
   assert.deepEqual(titles, [collapse(headline)], document + ": headline differs");
-  const headings = [...elements(body, "h2")].filter(h => collapse(text(h)) === "Primary sources");
-  assert.equal(headings.length, 1, document + ": expected one primary sources heading");
-  const siblings = children(headings[0].parentNode).filter(node => node.tagName);
-  const list = siblings[siblings.indexOf(headings[0]) + 1];
-  assert.equal(list?.tagName, "ul", document + ": missing primary sources list");
-  const links = [...elements(list, "a")].map(a => [attr(a, "href"), collapse(text(a))]);
-  assert.deepEqual(links, topic.sources.map(s => [s.url, collapse(s.title)]), document + ": primary sources differ");
+  for (const group of newsSourceGroups(topic)) {
+    const headings = [...elements(body, "h2")].filter(h => collapse(text(h)) === group.label);
+    assert.equal(headings.length, 1, document + ": expected one heading for " + group.label);
+    const siblings = children(headings[0].parentNode).filter(node => node.tagName);
+    const list = siblings[siblings.indexOf(headings[0]) + 1];
+    assert.equal(list?.tagName, "ul", document + ": missing sources list for " + group.label);
+    const links = [...elements(list, "a")].map(a => [attr(a, "href"), collapse(text(a))]);
+    assert.deepEqual(links, group.links.map(s => [s.url, collapse(s.title)]), document + ": sources differ for " + group.label);
+  }
   const notes = [...elements(body, "p")].map(p => collapse(text(p)))
     .filter(line => line.includes("Primary sources checked on"));
   assert.deepEqual(notes, [collapse(formatNewsProvenanceNote(topic.review))], document + ": review differs");

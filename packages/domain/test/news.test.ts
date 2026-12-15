@@ -567,7 +567,8 @@ describe("Vapor News ranking, anti-monoculture MMR, and STYLE.md compiler", () =
         ],
       }),
     );
-    assert.ok(md.includes("## Summary"));
+    assert.ok(md.indexOf("Magnet URIs encode") < md.indexOf("## Pipe and bracket escaping"));
+    assert.ok(md.includes("## Primary sources"));
     assert.ok(md.includes("## Limits"));
     assert.ok(md.includes("Gemini 4 Neon"));
     assert.ok(md.includes("urn:btmh:1220&lt;v2>"), "Expected raw <v2> outside code spans to be escaped");

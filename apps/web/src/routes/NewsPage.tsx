@@ -2,21 +2,20 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useParams } from "@tanstack/react-router";
-import type { NewsDataset, NewsPillarId, NewsTopic } from "@vaportown/contracts";
+import { Link, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
+import type { NewsDataset, NewsTopic } from "@vaportown/contracts";
 import {
   formatNewsChannelLabel,
   formatNewsProvenanceNote,
   isNewsDataset,
-  isSafeExternalHttpUrl,
-  isSafeSiteRelativeHref,
+  newsCitations,
+  newsSourceGroups,
 } from "@vaportown/domain";
 import { CodeBlock } from "../components/CodeBlock";
-import { VaporPlume } from "../components/VaporMark";
+import { ROUTE_PAGE_META } from "../data/route-meta";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { applyDocumentMeta } from "../lib/page-meta";
 import newsCaptureUrl from "../data/news.generated.json?url";
-import "../styles/blog.css";
 import "../styles/news.css";
 
 function renderInlineCode(text: string): ReactNode {
@@ -53,27 +52,6 @@ function loadNewsCapture(retry = false): Promise<NewsDataset> {
   return pendingNews;
 }
 
-function NewsRouteLink({
-  to,
-  params,
-  className,
-  children,
-}: {
-  readonly to: "/news" | "/news/$slug";
-  readonly params?: { readonly slug: string };
-  readonly className?: string;
-  readonly children: ReactNode;
-}) {
-  const linkProps = (params ? { to, params } : { to }) as unknown as {
-    readonly to: "/";
-  };
-  return (
-    <Link {...linkProps} className={className}>
-      {children}
-    </Link>
-  );
-}
-
 function useNewsDataset() {
   const [dataset, setDataset] = useState<NewsDataset | null>(cachedNews);
   const [failed, setFailed] = useState(false);
@@ -102,465 +80,327 @@ function useNewsDataset() {
   return { dataset, failed, retry };
 }
 
-export function NewsIndexPage() {
-  const { dataset, failed, retry } = useNewsDataset();
-  const [selectedPillar, setSelectedPillar] = useState<NewsPillarId | "exploration" | null>(null);
+const feedNames = ["tbpn", "hacker-news", "x-feed"] as const;
+const dateFormat = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-  useEffect(() => {
-    document.title = "Technical news & primary-source briefs · Vapor";
-  }, []);
+function DateLine({ value }: { value: string }) {
+  return <time dateTime={value}>{dateFormat.format(new Date(value + "T00:00:00Z"))}</time>;
+}
 
-  const filteredTopics = useMemo(() => {
-    if (!dataset) return [];
-    if (selectedPillar === null) return dataset.topics;
-    if (selectedPillar === "exploration") {
-      return dataset.topics.filter((t) => t.isSerendipity || t.pillar === "serendipity");
-    }
-    return dataset.topics.filter((t) => t.pillar === selectedPillar);
-  }, [dataset, selectedPillar]);
+function NewsFrame({ children }: { children: ReactNode }) {
+  return <section className="panel t-paper vn-page"><div className="vn-shell">{children}</div></section>;
+}
 
-  if (!dataset) {
-    return (
-      <section className="panel t-paper vb-page">
-        <div className="vb-shell">
-          <div className="vb-kicker">
-            <VaporPlume size={14} />
-            <span>Vapor News</span>
-          </div>
-          <h1 className="vb-title">Technical news & primary-source briefs</h1>
-          {failed ? (
-            <div role="alert">
-              <p className="vb-dek">The compiled news archive could not be loaded.</p>
-              <div className="vb-meta-group" style={{ marginTop: 16 }}>
-                <button type="button" className="vn-filter-btn" onClick={retry}>
-                  Retry loading briefs
-                </button>
-                <a className="vb-pill-link" href="/news.md">
-                  Read Markdown edition
-                </a>
-              </div>
-            </div>
-          ) : (
-            <p className="vb-dek" role="status">
-              Opening primary-source briefs…
-            </p>
-          )}
-        </div>
-      </section>
-    );
-  }
-
-  const populatedPillars = dataset.pillars.filter(
-    (p) => p.id !== "serendipity" && (dataset.stats.pillarCounts[p.id] ?? 0) > 0,
-  );
-
+function Loading({ failed, retry, slug }: { failed: boolean; retry: () => void; slug?: string | undefined }) {
   return (
-    <section className="panel t-paper vb-page">
-      <div className="vb-shell">
-        <header className="vb-masthead">
-          <div className="vb-kicker">
-            <VaporPlume size={14} />
-            <span>Multi-source briefs</span>
-          </div>
-          <h1 className="vb-title">{dataset.meta.title}</h1>
-          <p className="vb-dek">{dataset.meta.subtitle}</p>
-          <div className="vb-meta-bar">
-            <div className="vb-meta-group">
-              <span>
-                {dataset.stats.totalTopics}{" "}
-                {dataset.stats.totalTopics === 1 ? "published brief" : "published briefs"}
-              </span>
-              <span className="vb-meta-sep">·</span>
-              <span>
-                {dataset.stats.totalPrimarySources}{" "}
-                {dataset.stats.totalPrimarySources === 1 ? "primary source" : "primary sources"}
-              </span>
-              <span className="vb-meta-sep">·</span>
-              <span>25% exploration quota</span>
-            </div>
-            <div className="vb-meta-group">
-              <a className="vb-pill-link" href="/news.md">
-                /news.md
-              </a>
-              <a className="vb-pill-link" href="/news.json">
-                /news.json
-              </a>
-              <a className="vb-pill-link" href="/news/rss.xml">
-                RSS feed
-              </a>
-            </div>
-          </div>
-        </header>
-
-        <div className="vn-filters" role="group" aria-label="Filter briefs by topic pillar">
-          <button
-            type="button"
-            className="vn-filter-btn"
-            aria-pressed={selectedPillar === null}
-            onClick={() => setSelectedPillar(null)}
-          >
-            All briefs ({dataset.stats.totalTopics})
-          </button>
-          {populatedPillars.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className="vn-filter-btn"
-              aria-pressed={selectedPillar === p.id}
-              onClick={() => setSelectedPillar(p.id)}
-            >
-              {p.shortLabel} ({dataset.stats.pillarCounts[p.id] ?? 0})
-            </button>
-          ))}
-          {dataset.stats.serendipityTopics > 0 && (
-            <button
-              type="button"
-              className="vn-filter-btn"
-              aria-pressed={selectedPillar === "exploration"}
-              onClick={() => setSelectedPillar("exploration")}
-            >
-              Exploration ({dataset.stats.serendipityTopics})
-            </button>
-          )}
+    <NewsFrame>
+      <h1>Vapor News</h1>
+      {failed ? (
+        <div role="alert" className="vn-retry">
+          <p>We couldn’t load the stories. You can try again or read the Markdown edition.</p>
+          <button type="button" onClick={retry}>Try again</button>
+          <a href={slug ? "/news/" + slug + ".md" : "/news.md"}>Read Markdown</a>
         </div>
-
-        <ol className="vb-index-list">
-          {filteredTopics.map((topic) => {
-            const pillarLabel =
-              dataset.pillars.find((p) => p.id === topic.pillar)?.shortLabel ?? topic.pillar;
-            return (
-              <li key={topic.slug} className="vb-index-card">
-                <div className="vb-index-card-meta">
-                  <span className="vb-index-category">{pillarLabel}</span>
-                  <span className="vb-meta-sep">·</span>
-                  <time dateTime={topic.publishedAt}>{topic.publishedAt}</time>
-                  <span className="vb-meta-sep">·</span>
-                  <span>{topic.readingMinutes} min read</span>
-                  <div className="vn-badges">
-                    {topic.channels.map((ch) => (
-                      <span key={ch} className="vn-badge">
-                        {formatNewsChannelLabel(ch)}
-                      </span>
-                    ))}
-                    {(topic.isSerendipity || topic.pillar === "serendipity") && (
-                      <span className="vn-badge vn-badge-explore">Exploration</span>
-                    )}
-                  </div>
-                </div>
-                <h2>
-                  <NewsRouteLink to="/news/$slug" params={{ slug: topic.slug }}>
-                    {renderInlineCode(topic.title)}
-                  </NewsRouteLink>
-                </h2>
-                <p className="vb-index-card-dek">{renderInlineCode(topic.directAnswer)}</p>
-                <div className="vb-index-card-actions">
-                  <NewsRouteLink
-                    to="/news/$slug"
-                    params={{ slug: topic.slug }}
-                    className="vb-read-link"
-                  >
-                    Read brief
-                  </NewsRouteLink>
-                  <a className="vb-pill-link" href={`/news/${topic.slug}.md`}>
-                    Raw .md
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        <VaporSuiteCta
-          kicker="Missions"
-          title="Follow a story on your Mac"
-          body="Ask an agent to check the release notes every Friday and tell you what changed."
-        />
-      </div>
-    </section>
+      ) : <p role="status">Loading {slug ? "story" : "stories"}…</p>}
+    </NewsFrame>
   );
 }
 
-function NewsTopicDetailView({
-  topic,
-  dataset,
-}: {
-  readonly topic: NewsTopic;
-  readonly dataset: NewsDataset;
-}) {
-  const pillarLabel =
-    dataset.pillars.find((p) => p.id === topic.pillar)?.shortLabel ?? topic.pillar;
+type NewsFilters = { q?: string; topic?: string; feed?: string };
 
+function storyResults(dataset: NewsDataset, filters: NewsFilters) {
+  const words = filters.q?.toLowerCase().trim().split(/\s+/).filter(Boolean) ?? [];
+  return dataset.topics.filter(item => {
+    if (filters.topic && item.pillar !== filters.topic) return false;
+    if (filters.feed && !item.channels.some(channel => channel === filters.feed)) return false;
+    if (!words.length) return true;
+    const content = [item.title, item.dek, item.directAnswer, item.primaryEntity, ...item.entities,
+      item.publishedAt, ...item.channels.map(formatNewsChannelLabel), ...item.sources.flatMap(s => [s.publisher, s.title]),
+      ...item.sections.flatMap(s => [s.heading, ...s.paragraphs]), item.limits,
+    ].join(" ").toLowerCase();
+    return words.every(word => content.includes(word));
+  });
+}
+
+function Story({ item, dataset, lead = false }: { item: NewsTopic; dataset: NewsDataset; lead?: boolean }) {
+  const label = dataset.pillars.find(p => p.id === item.pillar)?.shortLabel;
+  const original = newsCitations(item)[0]!;
   return (
-    <article className="panel t-paper vb-page">
-      <div className="vb-shell">
-        <header className="vb-masthead">
-          <div className="vb-kicker">
-            <VaporPlume size={14} />
-            <NewsRouteLink to="/news" className="vb-read-link">
-              News
-            </NewsRouteLink>
-            <span className="vb-meta-sep">·</span>
-            <span>{pillarLabel}</span>
-          </div>
-          <h1 className="vb-title">{renderInlineCode(topic.title)}</h1>
-          <p className="vb-dek">{renderInlineCode(topic.dek)}</p>
-          <div className="vb-meta-bar">
-            <div className="vb-meta-group">
-              <time dateTime={topic.publishedAt}>{topic.publishedAt}</time>
-              {topic.updatedAt !== topic.publishedAt && (
-                <>
-                  <span className="vb-meta-sep">·</span>
-                  <span>Updated {topic.updatedAt}</span>
-                </>
-              )}
-              <span className="vb-meta-sep">·</span>
-              <span>{topic.readingMinutes} min read</span>
-              <div className="vn-badges">
-                {topic.channels.map((ch) => (
-                  <span key={ch} className="vn-badge">
-                    {formatNewsChannelLabel(ch)}
-                  </span>
-                ))}
-                {(topic.isSerendipity || topic.pillar === "serendipity") && (
-                  <span className="vn-badge vn-badge-explore">Exploration</span>
-                )}
-              </div>
-            </div>
-            <div className="vb-meta-group">
-              <a className="vb-pill-link" href={`/news/${topic.slug}.md`}>
-                Raw Markdown (.md)
-              </a>
-              <NewsRouteLink to="/news" className="vb-pill-link">
-                All briefs
-              </NewsRouteLink>
-            </div>
-          </div>
-        </header>
-
-        <nav className="vb-toc" aria-label="On this page">
-          <span className="vb-toc-label">Contents:</span>
-          <a href="#summary">Summary</a>
-          <a href="#evidence">Evidence</a>
-          {topic.sections.map((sec) => (
-            <a key={sec.id} href={`#${sec.id}`}>
-              {renderInlineCode(sec.heading)}
-            </a>
-          ))}
-          <a href="#limits">Limits</a>
-          <a href="#questions">Common questions</a>
-          <a href="#sources">Primary sources</a>
-        </nav>
-
-        <div className="vb-prose">
-          <section id="summary" className="vn-answer-card" aria-labelledby="summary-label">
-            <span id="summary-label" className="vn-answer-label">
-              Summary
-            </span>
-            <p>{renderInlineCode(topic.directAnswer)}</p>
-          </section>
-
-          <section id="evidence" className="vn-table-section" aria-labelledby="evidence-heading">
-            <h2 id="evidence-heading">{renderInlineCode(topic.evidenceTable.caption)}</h2>
-            <div className="vn-table-wrap" tabIndex={0} role="region" aria-labelledby="evidence-heading">
-              <table className="vn-table">
-                <thead>
-                  <tr>
-                    {topic.evidenceTable.headers.map((header) => (
-                      <th key={header} scope="col">
-                        {renderInlineCode(header)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {topic.evidenceTable.rows.map((row, rowIdx) => (
-                    <tr key={`${topic.slug}-r-${rowIdx}`}>
-                      {row.map((cell, cellIdx) => (
-                        <td key={`${topic.slug}-c-${rowIdx}-${cellIdx}`}>{renderInlineCode(cell)}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {topic.sections.map((sec) => (
-            <section key={sec.id} id={sec.id}>
-              <h2>{renderInlineCode(sec.heading)}</h2>
-              {sec.paragraphs.map((p, idx) => (
-                <p key={`${sec.id}-p-${idx}`}>{renderInlineCode(p)}</p>
-              ))}
-              {sec.codeBlock && (
-                <CodeBlock lang={sec.codeBlock.language} code={sec.codeBlock.code} />
-              )}
-            </section>
-          ))}
-
-          <section id="limits">
-            <h2>Limits</h2>
-            <p>{renderInlineCode(topic.limits)}</p>
-          </section>
-
-          <section id="questions">
-            <h2>Common questions</h2>
-            <div className="vn-faq-list">
-              {topic.faqs.map((faq) => (
-                <details key={faq.question} className="vn-faq-item" open>
-                  <summary>{renderInlineCode(faq.question)}</summary>
-                  <p>{renderInlineCode(faq.answer)}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-
-          <section id="sources">
-            <h2>Primary sources</h2>
-            <ul className="vn-source-list">
-              {topic.sources.map((src) => (
-                <li key={src.id} className="vn-source-item">
-                  {isSafeExternalHttpUrl(src.url) ? (
-                    <a href={src.url} target="_blank" rel="noopener noreferrer">
-                      {src.title}
-                    </a>
-                  ) : (
-                    <span>{src.title}</span>
-                  )}
-                  <span className="vn-source-meta">
-                    {src.publisher} · {src.publishedAt} · {formatNewsChannelLabel(src.channel)} ({src.kind})
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {topic.relatedLinks.length > 0 && (
-            <section id="related">
-              <h2>Related on Vapor</h2>
-              <ul className="vn-related-list">
-                {topic.relatedLinks
-                  .filter((rel) => isSafeSiteRelativeHref(rel.href))
-                  .map((rel) => (
-                    <li key={rel.href} className="vn-source-item">
-                      <a href={rel.href}>{rel.label}</a>
-                      <span className="vn-source-meta">{renderInlineCode(rel.reason)}</span>
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          )}
-        </div>
-
-        <footer className="vb-provenance" aria-label="Provenance and feeds">
-          <div className="vb-provenance-card">
-            <p>
-              <strong>Provenance:</strong> {formatNewsProvenanceNote(topic.review)}
-            </p>
-            <div className="vb-meta-group">
-              <a className="vb-pill-link" href={`/news/${topic.slug}.md`}>
-                /news/{topic.slug}.md
-              </a>
-              <a className="vb-pill-link" href="/news/rss.xml">
-                RSS
-              </a>
-              <NewsRouteLink to="/news" className="vb-pill-link">
-                All briefs
-              </NewsRouteLink>
-            </div>
-          </div>
-        </footer>
+    <article className={"vn-story" + (lead ? " vn-lead" : "")}>
+      <div className="vn-eyebrow">
+        <span>{label}</span>
+        <span>{item.readingMinutes} min</span>
       </div>
+      <h3><Link to="/news/$slug" params={{ slug: item.slug }}>{renderInlineCode(item.title)}</Link></h3>
+      <p>{renderInlineCode(item.dek)}</p>
+      {lead && (
+        <div className="vn-lead-links">
+          <Link to="/news/$slug" params={{ slug: item.slug }}>Read story <span aria-hidden="true">→</span></Link>
+          <a href={original.url}>Source · {original.publisher} <span aria-hidden="true">↗</span></a>
+        </div>
+      )}
     </article>
   );
 }
 
-export function NewsTopicPage() {
-  const { slug } = useParams({ strict: false }) as { slug?: string };
-  const { dataset, failed, retry } = useNewsDataset();
-  const topic = useMemo(
-    () => dataset?.topics.find((t) => t.slug === slug),
-    [dataset, slug],
-  );
+function NewsArchive({ dataset }: { dataset: NewsDataset }) {
+  const search = useRouterState({ select: state => state.location.search }) as Record<string, unknown>;
+  const navigate = useNavigate({ from: "/news" });
+  const q = typeof search.q === "string" || typeof search.q === "number" ? String(search.q).slice(0, 140) : "";
+  const topic = dataset.pillars.find(p => p.id === search.topic)?.id ?? "";
+  const feed = feedNames.find(f => f === search.feed) ?? "";
+  const filtered = Boolean(q.trim() || topic || feed);
+  const stories = useMemo(() => storyResults(dataset, { q, topic, feed }), [dataset, q, topic, feed]);
+  const editions = new Map<string, NewsTopic[]>();
+  for (const item of stories) {
+    let list = editions.get(item.publishedAt);
+    if (!list) editions.set(item.publishedAt, list = []);
+    list.push(item);
+  }
+  function update(next: NewsFilters) {
+    void navigate({ replace: true, resetScroll: false, search: {
+      ...(next.q ? { q: next.q } : {}), ...(next.topic ? { topic: next.topic } : {}), ...(next.feed ? { feed: next.feed } : {}),
+    } });
+  }
 
-  useEffect(() => {
-    if (topic) {
-      applyDocumentMeta({
-        title: `${topic.title} · Vapor`,
-        description: topic.seoDescription,
-        canonicalPath: `/news/${topic.slug}`,
-        ogImage: "/og/vapor-blog.png",
-        ogAlt: `${topic.title} technical brief on Vapor News`.slice(0, 125),
-        ogType: "article",
-        markdownHref: `/news/${topic.slug}.md`,
-      });
-    } else if (dataset) {
-      applyDocumentMeta({
-        title: "Brief not found · Vapor",
-        description:
-          "Browse primary-source technical briefs across agents, harnesses, local models, and systems on Vapor.",
-        canonicalPath: slug ? `/news/${slug}` : "/news",
-        ogImage: "/og/vapor-default.png",
-        ogAlt: "Vapor News primary-source technical briefs",
-        ogType: "website",
-      });
-    }
-  }, [topic, dataset, slug]);
+  return (
+    <NewsFrame>
+      <header className="vn-mast">
+        <h1>Vapor News</h1>
+        <nav aria-label="News formats">
+          <a href="#reporting">About</a>
+          <a href="/news/rss.xml" className="vn-rss">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <circle cx="3" cy="13" r="1.7" fill="currentColor" />
+              <path d="M2 7a7 7 0 0 1 7 7M2 2a12 12 0 0 1 12 12" fill="none" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            RSS
+          </a>
+        </nav>
+      </header>
+      <form role="search" aria-label="News" onSubmit={e => e.preventDefault()} className="vn-filter">
+        <label>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="6" /><path d="m13 13 5 5" />
+          </svg>
+          <input type="search" aria-label="Search stories" placeholder="Search stories" value={q} maxLength={140}
+            onChange={e => update({ q: e.target.value, topic, feed })} />
+        </label>
+        <select aria-label="Topic" value={topic} onChange={e => update({ q, topic: e.target.value, feed })}>
+          <option value="">All topics</option>
+          {dataset.pillars.filter(p => dataset.stats.pillarCounts[p.id]).map(p =>
+            <option key={p.id} value={p.id}>{p.shortLabel}</option>)}
+        </select>
+        <select aria-label="Discovery feed" value={feed} onChange={e => update({ q, topic, feed: e.target.value })}>
+          <option value="">All feeds</option>
+          {feedNames.map(f => <option key={f} value={f}>{formatNewsChannelLabel(f)}</option>)}
+        </select>
+      </form>
 
-  if (!dataset) {
-    return (
-      <section className="panel t-paper vb-page">
-        <div className="vb-shell">
-          <div className="vb-kicker">
-            <VaporPlume size={14} />
-            <span>Vapor News</span>
-          </div>
-          <h1 className="vb-title">Opening brief…</h1>
-          {failed && (
-            <div role="alert">
-              <p className="vb-dek">The compiled news archive could not be loaded.</p>
-              <div className="vb-meta-group" style={{ marginTop: 16 }}>
-                <button type="button" className="vn-filter-btn" onClick={retry}>
-                  Retry loading archive
-                </button>
-                {slug && (
-                  <a className="vb-pill-link" href={`/news/${slug}.md`}>
-                    Read Markdown edition
-                  </a>
-                )}
+      {filtered && (
+        <div className="vn-results">
+          <span role="status">{stories.length} {stories.length === 1 ? "story" : "stories"}</span>
+          <button type="button" onClick={() => update({})}>Clear filters</button>
+        </div>
+      )}
+      {!stories.length && <p className="vn-empty">{filtered
+        ? "No matching stories. Try a shorter search or clear the filters."
+        : "There are no published stories yet."}</p>}
+      {[...editions].map(([date, items], i) => {
+        const front = i === 0 && !filtered;
+        const [first, ...rest] = items;
+        const beside = front ? rest.slice(0, 2) : [];
+        const rows = front ? rest.slice(2) : items;
+        return (
+          <section className="vn-edition" key={date} aria-labelledby={"day-" + date}>
+            <h2 id={"day-" + date}><DateLine value={date} /></h2>
+            {front && first && (
+              <div className={"vn-front" + (beside.length ? " vn-split" : "")}>
+                <Story item={first} dataset={dataset} lead />
+                {beside.length > 0 && <div className="vn-also">
+                  {beside.map(item => <Story key={item.slug} item={item} dataset={dataset} />)}
+                </div>}
               </div>
+            )}
+            {rows.length > 0 && <div className="vn-list">
+              {rows.map(item => <Story key={item.slug} item={item} dataset={dataset} />)}
+            </div>}
+          </section>
+        );
+      })}
+      <section className="vn-method" id="reporting">
+        <h2>How we report</h2>
+        <p>{dataset.meta.methodNote}</p>
+        <nav aria-label="Download news">
+          <a href="/news/rss.xml">RSS feed</a>
+          <a href="/news.md">Markdown</a>
+          <a href="/news.json">JSON</a>
+        </nav>
+      </section>
+      <VaporSuiteCta
+        kicker="Missions"
+        title="Follow a story on your Mac"
+        body="Ask an agent to check the release notes every Friday and tell you what changed."
+      />
+    </NewsFrame>
+  );
+}
+
+export function NewsIndexPage() {
+  const { dataset, failed, retry } = useNewsDataset();
+  useEffect(() => {
+    applyDocumentMeta({ ...ROUTE_PAGE_META["/news"]!, canonicalPath: "/news", ogType: "website" });
+  }, []);
+  if (!dataset) return <Loading failed={failed} retry={retry} />;
+  return <NewsArchive dataset={dataset} />;
+}
+
+function Citations({ topic, ids }: { topic: NewsTopic; ids?: readonly string[] | undefined }) {
+  return (
+    <p className="vn-citations">
+      {newsCitations(topic, ids).map(source => (
+        <a key={source.id} href={source.url} title={source.title}>
+          {source.publisher} <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </p>
+  );
+}
+
+function Sources({ topic }: { topic: NewsTopic }) {
+  return (
+    <footer className="vn-sources">
+      {newsSourceGroups(topic).map(group => (
+        <section id={group.id} key={group.id}>
+          <h2>{group.label}</h2>
+          <ul>
+            {group.links.map(src => (
+              <li key={src.id}>
+                <a href={src.url}>{src.title}</a>
+                <span>{src.publisher}{src.publishedAt && <> · <DateLine value={src.publishedAt} /></>}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p>Found via {topic.channels.map(formatNewsChannelLabel).join(" · ")}</p>
+      <p>{formatNewsProvenanceNote(topic.review)}</p>
+    </footer>
+  );
+}
+
+function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: NewsDataset }) {
+  const label = dataset.pillars.find(p => p.id === topic.pillar)?.shortLabel;
+  const table = topic.evidenceTable;
+  const multiple = newsCitations(topic).length > 1;
+  const others = dataset.topics.filter(t => t.slug !== topic.slug);
+  const next = others.find(t => t.pillar === topic.pillar) ?? others[0];
+  return (
+    <NewsFrame>
+      <div className="vn-reading">
+        <nav className="vn-back" aria-label="Story navigation">
+          <Link to="/news"><span aria-hidden="true">←</span> Vapor News</Link>
+          <a href={"/news/" + topic.slug + ".md"}>Markdown</a>
+        </nav>
+        <article>
+          <header className="vn-headline">
+            <div className="vn-eyebrow">
+              <span>{label}</span><DateLine value={topic.publishedAt} />
+              {topic.publishedAt !== topic.updatedAt && <span>Updated <DateLine value={topic.updatedAt} /></span>}
+              <span>{topic.readingMinutes} min</span>
             </div>
-          )}
-        </div>
-      </section>
-    );
-  }
-
-  if (!topic) {
-    return (
-      <section className="panel t-paper vb-page">
-        <div className="vb-shell">
-          <div className="vb-kicker">
-            <VaporPlume size={14} />
-            <span>Vapor News</span>
+            <h1 className="vb-title">{renderInlineCode(topic.title)}</h1>
+            <p>{renderInlineCode(topic.directAnswer)}</p>
+            <Citations topic={topic} ids={topic.sourceIds} />
+          </header>
+          <div className="vn-body">
+            <nav aria-label="In this story" className="vn-toc">
+              <span>In this story</span>
+              {table && <a href="#evidence">{table.caption}</a>}
+              {topic.sections.map(s => <a key={s.id} href={"#" + s.id}>{s.heading}</a>)}
+              <a href="#limits">Limits</a>
+              {topic.faqs.length > 0 && <a href="#questions">Common questions</a>}
+              {topic.correction && <a href="#correction">Correction</a>}
+              {newsSourceGroups(topic).map(group =>
+                <a key={group.id} href={"#" + group.id}>{group.label}</a>)}
+            </nav>
+            <div className="vn-copy">
+              {table && (
+                <section id="evidence">
+                  <h2 id="table-title">{table.caption}</h2>
+                  <table aria-labelledby="table-title" className="vn-table">
+                    <thead><tr>{table.headers.map((h, i) => <th key={i} scope="col">{renderInlineCode(h)}</th>)}</tr></thead>
+                    <tbody>
+                      {table.rows.map((row, i) => (
+                        <tr key={i}>{row.map((cell, j) => (
+                          <td key={j} data-label={table.headers[j]}>{renderInlineCode(cell)}</td>
+                        ))}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {multiple && <Citations topic={topic} ids={table.sourceIds} />}
+                </section>
+              )}
+              {topic.sections.map(section => (
+                <section id={section.id} key={section.id}>
+                  <h2>{renderInlineCode(section.heading)}</h2>
+                  {section.paragraphs.map((p, i) => <p key={i}>{renderInlineCode(p)}</p>)}
+                  {section.codeBlock && <CodeBlock lang={section.codeBlock.language} code={section.codeBlock.code} />}
+                  {multiple && <Citations topic={topic} ids={section.sourceIds} />}
+                </section>
+              ))}
+              <section id="limits">
+                <h2>Limits</h2>
+                <p>{renderInlineCode(topic.limits)}</p>
+              </section>
+              {topic.faqs.length > 0 && (
+                <section id="questions">
+                  <h2>Common questions</h2>
+                  {topic.faqs.map((faq, i) => (
+                    <div key={i}>
+                      <h3>{renderInlineCode(faq.question)}</h3>
+                      <p>{renderInlineCode(faq.answer)}</p>
+                      {multiple && <Citations topic={topic} ids={faq.sourceIds} />}
+                    </div>
+                  ))}
+                </section>
+              )}
+              {topic.correction && <section id="correction"><h2>Correction</h2><p>{topic.correction}</p></section>}
+              <Sources topic={topic} />
+              {topic.relatedLinks.length > 0 && (
+                <section id="related">
+                  <h2>Related on Vapor</h2>
+                  {topic.relatedLinks.map(link => <p key={link.href}><a href={link.href}>{link.label}</a> {link.reason}</p>)}
+                </section>
+              )}
+            </div>
           </div>
-          <h1 className="vb-title">Brief not found</h1>
-          <p className="vb-dek" style={{ marginBottom: 22 }}>
-            Browse the published primary-source briefs on <code>/news</code> or inspect{" "}
-            <code>/llms.txt</code> for every Markdown edition.
-          </p>
-          <div className="vb-meta-group">
-            <NewsRouteLink to="/news" className="vb-pill-link">
-              Browse all briefs
-            </NewsRouteLink>
-            <a className="vb-pill-link" href="/llms.txt">
-              /llms.txt
-            </a>
-          </div>
-        </div>
-      </section>
-    );
-  }
+        </article>
+        <nav aria-label="More news" className="vn-next">
+          <Link to="/news">All stories</Link>
+          {next && <Link to="/news/$slug" params={{ slug: next.slug }}>{renderInlineCode(next.title)} <span aria-hidden="true">→</span></Link>}
+        </nav>
+      </div>
+    </NewsFrame>
+  );
+}
 
+export function NewsTopicPage() {
+  const { slug } = useParams({ strict: false });
+  const { dataset, failed, retry } = useNewsDataset();
+  const topic = dataset?.topics.find(item => item.slug === slug);
+  useEffect(() => {
+    if (topic) applyDocumentMeta({
+      title: topic.title + " · Vapor", description: topic.seoDescription, canonicalPath: "/news/" + topic.slug,
+      ogImage: "/og/vapor-blog.png", ogAlt: topic.title + " on Vapor News", ogType: "article",
+      markdownHref: "/news/" + topic.slug + ".md",
+    });
+    else if (dataset) applyDocumentMeta({
+      ...ROUTE_PAGE_META["/news"]!, title: "Story not found · Vapor", canonicalPath: "/news", ogType: "website",
+    });
+  }, [topic, dataset]);
+  if (!dataset) return <Loading failed={failed} retry={retry} slug={slug} />;
+  if (!topic) return <NewsFrame><h1>Story not found</h1><Link to="/news">Browse all stories</Link></NewsFrame>;
   return <NewsTopicDetailView topic={topic} dataset={dataset} />;
 }
 

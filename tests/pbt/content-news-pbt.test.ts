@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import fc from "fast-check";
-import { formatNewsProvenanceNote } from "@vaportown/domain";
+import { formatNewsProvenanceNote, newsCitations, newsSourceGroups } from "@vaportown/domain";
 import { verifyNewsArticle, verifyNewsPublication } from "../../scripts/content-news.mjs";
 import { newsFiles } from "../../scripts/news-files.mjs";
 import { passages, serialize } from "../../scripts/content-review.mjs";
@@ -39,7 +39,7 @@ const page = (sources: string, footer = note, title = "Sample brief") =>
 it("compares the visible source titles, URLs, and review on the same brief", () => {
   fc.assert(fc.property(fc.uniqueArray(fc.integer({ min: 1, max: 500 }), { minLength: 2, maxLength: 6 }),
     fc.nat(), (ids, n) => {
-      const sources = ids.map(id => ({ title: 'One & "Two" & ' + id, url: "https://example.org/" + id + "?x=1&y=2&z=3" }));
+      const sources = ids.map(id => ({ channel: "primary", kind: "report", title: 'One & "Two" & ' + id, url: "https://example.org/" + id + "?x=1&y=2&z=3" }));
       const html = sources.map(sourceLink);
       const topic = { title: "Sample `brief`", sources, review, slug: "example", publishedAt: "2026-01-03", updatedAt: "2026-01-03" };
       const urls = sources.map(source => source.url);
@@ -85,11 +85,13 @@ it("checks both RSS names, the JSON feed, and Markdown against the archive", () 
   const { files, dataset } = newsFiles(read("news/config.json"), read("news/topics.json"));
   const html = new Map<string, string>();
   for (const topic of dataset.topics) {
-    const links = topic.sources.map(sourceLink);
+    const links = newsSourceGroups(topic).map(group =>
+      "<h2>" + group.label + "</h2><ul>" + group.links.map(sourceLink).join("") + "</ul>").join("");
     const title = topic.title.replace(/`([^`]+)`/g, "$1");
-    const graph = metadata(topic.sources.map((s: { url: string }) => s.url),
+    const graph = metadata(newsCitations(topic).map(s => s.url),
       topic.slug, topic.publishedAt, topic.updatedAt, title);
-    const brief = page(links.join(""), formatNewsProvenanceNote(topic.review), escapeHtml(title));
+    const brief = "<article><h1>" + escapeHtml(title) + "</h1>" + links +
+      "<p>" + formatNewsProvenanceNote(topic.review) + "</p></article>";
     html.set("news/" + topic.slug + "/index.html", graph + brief);
   }
   const check = (changed?: string) => verifyNewsPublication(dataset, files,
@@ -113,8 +115,9 @@ it("rejects impossible calendar dates before emitting a feed or a review note", 
     const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     const valid = year + (leap ? "-02-29" : "-02-28");
     const invalid = year + (leap ? "-02-30" : "-02-29");
-    compile({ updatedAt: valid, review: { ...review, sourceCheckedAt: valid } });
+    compile({ publishedAt: valid, updatedAt: valid, review: { ...review, sourceCheckedAt: valid } });
     assert.throws(() => compile({ review: { ...review, sourceCheckedAt: invalid } }), /sourceCheckedAt/);
+    assert.throws(() => compile({ publishedAt: valid, updatedAt: "1800-01-01" }), /predates publication/);
     assert.throws(() => compile({ publishedAt: invalid }), /publishedAt/);
     assert.throws(() => compile({ updatedAt: invalid }), /updatedAt/);
     assert.throws(() => compile({ sources: [{ ...topic.sources[0], publishedAt: invalid }] }), /publishedAt/);
