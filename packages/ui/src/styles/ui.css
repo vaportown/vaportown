@@ -756,7 +756,9 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 12px;
+  /* Keep the space above the sticky filter outside the scrolling links. */
+  margin-top: 12px;
+  padding: 0 12px 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;

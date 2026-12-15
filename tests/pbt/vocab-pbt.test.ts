@@ -122,6 +122,9 @@ describe("Vocabulary catalog integrity and PBT", () => {
     assert.ok(llmsTxt.includes("https://vapor.town/vocab/skill.md"));
     const skillMd = renderVocabSkillMarkdown(VOCAB_TERMS, VOCAB_COMPARISONS, origin);
     assert.ok(skillMd.includes("name: vapor-design-vocab"));
+    const installable = new URL("../../skills/vapor-design-vocab/SKILL.md", import.meta.url);
+    assert.equal(readFileSync(installable, "utf8"), skillMd,
+      "Rebuild the site and copy apps/web/dist/client/vocab/skill.md to skills/vapor-design-vocab/SKILL.md");
 
     const coverage = computeVlintCoverageMatrix(VOCAB_TERMS);
     assert.ok(coverage.some((r) => r.finding === "page-scroll" && r.status === "enforced"));
