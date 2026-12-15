@@ -1339,9 +1339,9 @@
   },
   "tools.vlint.receipt": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The four rendered example links resolved to the files replayed with vlint 0.9.4 and Playwright 1.65.1. At 320px the receipt reached 356px and the heading ended 19px past the edge. The 390px view passed. The fitted boxes measured 288 and 340px. At 354, 355, 356, and 372px the original right gaps were −2, −1, 0, and 16px. Only 354px triggered page-scroll. The fix left 16px at all four widths. Reviewed the map and all three pictures. Each showed $18 plus $4 totaling $22.00, as in the comparison guide. Shipping opened the estimate. Enter closed it with visible focus. A $21.00 total failed the first capture.",
-    "fingerprint": "b0224ede48407c6402dae0101ad9c264658eb8941f909820646727adff4d32db"
+    "date": "2026-12-15",
+    "evidence": "vlint 0.9.4, Playwright 1.65.1, Chromium 159.0.8154.6. The hosted receipt matches the downloadable HTML byte for byte. The 340px box starts at 16px. The narrow view reports 36px and the phone view fits. Widths 354, 355, 356, and 372 report only the 2px overflow at 354. The receipt check exits 1 and the fitted check exits 0. The delivery walk keeps $18 plus $4 at $22 before, during, and after expanding Shipping. Changing the total to $23 fails the total assertion.",
+    "fingerprint": "cad083b03087a38a787c1e6f2ff18afc7cfeaaa63aa97534a7ce30d698626335"
   },
   "tools.vlint.requests": {
     "assessment": "supported",
