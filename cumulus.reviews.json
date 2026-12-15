@@ -1527,7 +1527,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "Verified the 0.7.12 Apple silicon archive and script hashes, job 149363757465 and script at 35c266f5. Replayed the published binaries on macOS arm64 with local Rex and Claude stand-ins. The sample recovered after a restart, a Forum answer, the repeated request and a fuel overrun. Its sample project and review.published event differ from guide and release.published. HTML and Markdown disclose the stand-ins.",
-    "fingerprint": "1245b4f0ad19070627f465e2bb6af9afa99629086d86f1bd566a39b6dce4c22e"
+    "fingerprint": "9153df0ddcad5762d3ecc31bc17512aec9605c40dd28acc5a9b53403635567cc"
   },
   "workflow.scheduler": {
     "assessment": "supported",
@@ -1539,6 +1539,6 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "At 4e5a6ea6 the released CLI listed the release check and change review. Show and redirected open agreed on all eight step links in a disposable home. An unavailable revision failed. Matched each JSON excerpt and full link to the bundled catalog, both manifest hashes and definition.json at 75e8a9ab. The other two examples have no viewer command. The guide separates Mission creation from the release signal.",
-    "fingerprint": "5b8735ef206e15dc7f30421ad9acd21373865e6e5b593e81c0a9e05733dbcb95"
+    "fingerprint": "7763970fcda8e81adf737c11f6e5265250facd7039b906f0362abf8a8906a4ae"
   }
 }
