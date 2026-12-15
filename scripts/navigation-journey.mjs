@@ -524,10 +524,10 @@ async function mobileDrawer(page, size) {
     "Long lists must scroll independently of Close.");
   await scanScroll(page, destinations, `drawer-${size.width}`);
   assert.ok(await destinations.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1));
-  const gap = await destinations.evaluate(el => el.scrollTop > 0
+  const offset = await destinations.evaluate(el => el.scrollTop > 0
     ? el.querySelector(".ui-menu-filter").getBoundingClientRect().top - el.getBoundingClientRect().top
     : 0);
-  assert.ok(gap <= 1, `A ${gap}px gap above the filter exposes scrolled navigation links.`);
+  assert.ok(Math.abs(offset) <= 1, `The filter is ${offset}px from the top of the scrolled menu.`);
   assert.ok(await close.evaluate(el => {
     const box = el.getBoundingClientRect();
     return box.width >= 44 && box.height >= 44 &&
