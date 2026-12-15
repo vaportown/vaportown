@@ -6,7 +6,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
 import guides from "../apps/web/src/data/tool-guides.json" with { type: "json" };
-import { openInteractivePage, assertNoOverflow, assertSyntaxHighlighting, assertDenseTable, assertReadableOverlay } from "./navigation-assertions.mjs";
+import { openInteractivePage, checkOutline, assertNoOverflow, assertSyntaxHighlighting, assertDenseTable, assertReadableOverlay } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to a fresh build served on a loopback origin.");
@@ -46,8 +46,62 @@ async function inspectApprovalCommands(page) {
   assert.deepEqual(flags, [["--session", true], ["--session", true], ["--json", true]]);
 }
 
+async function inspectArchive(page) {
+  const search = page.getByRole("searchbox", { name: "Search essays" });
+  const posts = page.locator(".vb-index-list h2 a");
+  const total = await posts.count();
+  const lead = page.locator(".essay-lead");
+  if (await posts.first().getAttribute("href") === fieldReport) {
+    const readings = await lead.locator(".essay-track").evaluateAll(tracks => tracks.map(track =>
+      Math.round(100 * track.firstElementChild.getBoundingClientRect().width / track.getBoundingClientRect().width)));
+    assert.deepEqual(readings, [51, 100]);
+    assert.equal(await lead.getByRole("link", { name: "Read essay" }).getAttribute("href"), fieldReport);
+  }
+  assert.ok(await search.evaluate(async input => {
+    await document.fonts.ready;
+    const ctx = document.createElement("canvas").getContext("2d");
+    const style = getComputedStyle(input);
+    ctx.font = style.font;
+    return input.clientWidth >= ctx.measureText(input.placeholder).width + 1.25 * parseFloat(style.fontSize);
+  }), "Leave room for the search hint and the browser’s clear button.");
+  await search.fill("zzz[no matches]");
+  assert.equal(await posts.count(), 0);
+  await page.getByRole("button", { name: "Clear search" }).click();
+  assert.equal(await posts.count(), total);
+  assert.ok(await search.evaluate(el => document.activeElement === el));
+  await search.pressSequentially("Claude Ultra   FABLE");
+  const match = page.locator(`.vb-index-list h2 a[href="${fieldReport}"]`);
+  await match.click();
+  await page.locator(".essay-post").waitFor();
+  await page.goBack();
+  await search.waitFor();
+  assert.equal(await search.inputValue(), "Claude Ultra   FABLE");
+  const matches = await posts.count();
+  assert.ok(matches > 0 && matches < total);
+
+  // Two visits to the archive can have different filters at the same URL.
+  const expectQuery = async (value, count) => {
+    await page.waitForFunction(query => document.querySelector(".essay-filter input")?.value === query, value);
+    assert.equal(await posts.count(), count);
+  };
+  await page.locator('footer a[href="/blog"]').click();
+  await expectQuery("", total);
+  await search.fill("zzz[no matches]");
+  await page.goBack();
+  await expectQuery("Claude Ultra   FABLE", matches);
+  await page.goForward();
+  await expectQuery("zzz[no matches]", 0);
+  await search.fill("");
+  assert.equal(await posts.count(), total);
+}
+
 async function inspectWeeklyMeter(page, image) {
   await openInteractivePage(page, origin + fieldReport);
+  await page.locator(".vb-prose").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(await page.locator(".vb-prose p").first().evaluate(node =>
+    node.getBoundingClientRect().top < innerHeight - 75), "The article opening is below the first screen");
+  await checkOutline(page);
   const meter = page.locator("#weekly-meter");
   await meter.waitFor();
   const feedback = meter.getByRole("status");
@@ -232,6 +286,7 @@ try {
   await page.locator(".vs-cta").getByRole("link", { name: /Download Vapor/ }).first().waitFor();
   await assertNoOverflow(page, "/blog desktop");
   await checkpoint(page, "01-blog-index.png");
+  await inspectArchive(page);
 
   // Verify what changes in the example, including cases that defeat the initial reading.
   async function inspect(figure, label, values, explanation) {
@@ -577,6 +632,7 @@ try {
   await openInteractivePage(page, `${origin}/blog`);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await assertNoOverflow(page, "/blog 320px phone");
+  await inspectArchive(page);
   await inspectWeeklyMeter(page, "weekly-meter-phone.png");
 
   await openInteractivePage(page, origin + drift);

@@ -5,8 +5,51 @@
 .bh-demo + .cta-row { margin-top: 20px; }
 .bh-demo button { font-family: inherit; cursor: pointer; }
 .bh-stage.sl-desktop {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  /* Reserve the taller of the workbook and the paired iPhone during playback. */
+  min-height: calc(600px + 10cqi);
   padding: max(42px, 5.25cqi) 5.5cqi 3.25cqi;
   --desktop-tint: linear-gradient(140deg, #14192e36, #27223b59);
+}
+.bh-stage[data-compact] {
+  grid-template-columns: minmax(0, 1fr) clamp(244px, 24cqi, 274px);
+  padding-inline: 3.75cqi;
+  gap: 3.75cqi;
+}
+.bh-handset {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.bh-handset > span {
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 4px #000a;
+  line-height: 18px;
+  min-height: 36px;
+}
+.bh-handset label {
+  display: grid;
+  align-items: center;
+  cursor: pointer;
+  min-height: 36px;
+  text-underline-offset: 3px;
+}
+.bh-handset label:hover { text-decoration: underline; }
+.bh-devices { display: none; }
+.bh-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  max-width: 86ch;
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 .bh-window { color: #f5f5f5; background: #1e1f22; }
 .bh-window[inert] { visibility: hidden; }
@@ -53,7 +96,7 @@
 .bh-actions .bh-primary { background: #f4f1ea; color: #161514; border-color: #f4f1ea; }
 .bh-actions button:disabled { opacity: .54; cursor: default; }
 .bh-demo .tour-controls { display: flex; flex-direction: column-reverse; padding-top: 8px; }
-.bh-demo .tour-caption { font-size: clamp(14px, 1.5cqi, 16px); }
+.bh-demo .tour-caption { font-size: clamp(14px, 1.5cqi, 16px); min-height: 2lh; }
 .bh-demo[data-step="answer"] .tour-caption { color: inherit; font-weight: 600; }
 .bh-cancelled {
   position: absolute;
@@ -85,6 +128,7 @@
   .bh-primary .bh-cursor { animation-duration: 5.5s; }
   .gs-chooser { animation: bh-pop .2s ease-out; transform-origin: right top; }
   .gs-cells [data-found] { animation: bh-pop .24s ease-out; }
+  .bh-handset { animation: bh-pop .24s ease-out; }
   @keyframes bh-pop { from { opacity: .2; transform: translateY(-3px); } }
   @keyframes bh-select {
     0%, 38% { opacity: 0; transform: translate(-10cqi, 4cqi); }
@@ -97,8 +141,44 @@
 @container (max-width: 760px) {
   .bh-stage.sl-desktop { padding: 36px 2cqi 2cqi; }
 }
+@container (max-width: 625px) {
+  .bh-stage.sl-desktop { min-height: 672px; }
+  .bh-stage[data-compact] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 0;
+  }
+  .bh-handset {
+    width: min(94%, 252px);
+    justify-self: center;
+    gap: 8px;
+  }
+  .bh-stage[data-compact="phone"] .bh-window,
+  .bh-stage[data-compact="mac"] .bh-handset,
+  .bh-stage[data-compact] .bh-actions button:first-child { display: none; }
+  .bh-devices {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .bh-devices button {
+    min-height: 40px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 7px;
+    background: none;
+    color: #fff;
+    border: 0;
+    text-shadow: 0 1px 4px #000a;
+  }
+  .bh-devices button[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 5px; }
+  .bh-devices button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+}
 @container (max-width: 465px) {
-  .bh-stage.sl-desktop { padding: 0; }
+  .bh-stage.sl-desktop { padding: 0; min-height: 630px; }
+  .bh-demo .tour-caption { min-height: 3lh; }
+  .bh-stage[data-compact="phone"] { padding-top: 14px; }
   .bh-stage .sl-menubar { display: none; }
   .bh-footer { font-size: 12px; padding: 12px 10px; }
   .bh-instruction { padding-left: 15px; }
@@ -107,5 +187,5 @@
 
 @media (max-width: 550px) {
   .bh-demo { margin-inline: -14px; }
-  .bh-demo .tour-controls { margin-inline: 12px; }
+  .bh-demo .tour-controls, .bh-demo .bh-note { margin-inline: 12px; }
 }

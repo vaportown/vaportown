@@ -11,7 +11,7 @@ import { verifyBrowserHandoff } from "./browser-handoff-journey.mjs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
-import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
+import { assertNoOverflow, checkOutline, openInteractivePage } from "./navigation-assertions.mjs";
 
 const productGuides = { "/app": guides.mac, "/browser": guides.browser, "/harness": guides.vapor };
 const base = process.env.VAPOR_URL;
@@ -99,7 +99,7 @@ async function checkReadingPages(context, viewport) {
       if (path === "/" || path === "/download") assert.ok(text.includes(HOME.planned), path);
       const shared = [];
       if (path === "/" || path === "/harness") shared.push(TOUR.terminal, TOUR.rotation, TOUR.retry);
-      if (path === "/" || path === "/browser") shared.push(TOUR.browserDemo);
+      if (path === "/" || path === "/browser") shared.push(TOUR.browserDemo, TOUR.browserPhone);
       if (path === "/" || path === "/app") shared.push(TOUR.dispatch, TOUR.sessions, TOUR.phone);
       if (path === "/app") shared.push(TOUR.answer, TOUR.usage);
       if (path in PRODUCT_COMPARISONS) {
@@ -1070,7 +1070,7 @@ try {
   await checkpoint(page, "guide-open-forum.png");
   await fits(page);
   await openInteractivePage(page, `${origin}/compare`);
-  await page.getByRole("heading", { level: 1, name: "Where Vapor fits in your coding agent stack" }).waitFor();
+  await page.getByRole("heading", { level: 1, name: "Compare coding tools" }).waitFor();
   await page.getByRole("link", { name: "Compare Vapor Browser", exact: true }).click();
   await page.waitForURL("**/browser#compare");
   await checkComparisons(page, "/browser");
@@ -1306,6 +1306,31 @@ try {
     await fits(page);
   }
 
+  // The final heading can sit below the usual reading position on a tall screen.
+  await page.setViewportSize({ width: 1440, height: 1050 });
+  await openInteractivePage(page, origin + "/vlint/docs");
+  await checkOutline(page, -1);
+
+  // Visiting a guide first must not change the policy's typography or spacing.
+  const measurePrivacy = async () => {
+    const paragraph = page.locator(".docs-article #summary > p").first();
+    await paragraph.waitFor();
+    await page.locator('.docs-header a[href="/privacy.md"]').waitFor();
+    return paragraph.evaluate(async el => {
+      await document.fonts.ready;
+      const first = el.closest("section").getBoundingClientRect();
+      const header = document.querySelector(".docs-header").getBoundingClientRect();
+      return { gap: first.top - header.bottom, width: getComputedStyle(el).maxWidth };
+    });
+  };
+  await page.locator('footer a[href="/privacy"]').click();
+  await page.waitForURL("**/privacy");
+  const warm = await measurePrivacy();
+  assert.ok(warm.gap >= 22 && warm.width !== "none");
+  await openInteractivePage(page, origin + "/privacy");
+  assert.deepEqual(await measurePrivacy(), warm);
+  await checkOutline(page);
+
   // Check the scaled diagram against Chromium rendering the downloadable receipt.
   await page.setViewportSize({ width: 320, height: 760 });
   await openInteractivePage(page, `${origin}/vlint`);
@@ -1400,7 +1425,7 @@ try {
     ["/docs/in-place-rotation", "What happens at a 5-hour or weekly limit"],
     ["/docs/getting-started", "Getting started with Vapor"],
     ["/forum", "Keep project decisions where agents can find them"],
-    ["/compare", "Where Vapor fits in your coding agent stack"],
+    ["/compare", "Compare coding tools"],
   ]) {
     await openInteractivePage(page, origin + path);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
@@ -1446,6 +1471,7 @@ try {
       assert.equal(await handoff.evaluate(el => el.scrollWidth - el.clientWidth), 0);
       assert.equal(await handoff.locator("td").first().getAttribute("data-label"), "Source and destination");
       assert.doesNotMatch(await guide.innerText(), /last 20 turns|copy of the full transcript|standard Markdown/i);
+      await checkOutline(page);
       const index = page.getByRole("complementary", { name: "Documentation navigation" });
       const start = index.getByRole("link", { name: "Getting started", exact: true });
       const title = page.locator(".docs-article h1");

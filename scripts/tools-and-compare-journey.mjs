@@ -543,8 +543,7 @@ try {
   // 4. Dedicated head-to-head comparison route & unknown comparison recovery.
   await openInteractivePage(page, `${origin}/compare`);
   await page
-    .getByRole("link", { name: "Read comparison →" })
-    .first()
+    .getByRole("link", { name: "Codex CLI vs. Claude Code", exact: true })
     .click();
   await page.waitForURL("**/compare/codex-vs-claude-code");
   await page

@@ -1195,6 +1195,21 @@ a code:not(pre code) {
   line-height: 1.65;
 }
 .reading-page a { text-decoration: underline; }
+
+/* Keep the script-free edition readable while the interactive page loads. */
+:is([data-prerendered-route^="/blog"], [data-prerendered-route^="/docs/"], [data-prerendered-route^="/vlint/docs"]) .reading-page {
+  font-size: clamp(15px, .875rem + .16vw, 17px);
+  line-height: 1.72;
+}
+.reading-page > nav { font-size: 14px; line-height: 2; }
+.reading-page .md-prose { font-size: inherit; }
+.reading-page .md-prose :is(h2, h3)::before { content: none; }
+[data-prerendered-route="/blog"] .reading-page section {
+  padding-block: 22px;
+  border-bottom: 1px solid var(--rule);
+}
+[data-prerendered-route="/blog"] .reading-page section h2 { margin: 0; }
+[data-prerendered-route="/blog"] .reading-page section p { margin: 10px 0 0; color: var(--muted); }
 .md-prose > .md-diagram {
   display: block;
   margin: 16px 0 24px;
@@ -1400,97 +1415,6 @@ a code:not(pre code) {
 /* ==========================================================================
    Docs Layout (Sticky Sidebar + Structured / Markdown Content)
    ========================================================================== */
-
-.docs-shell {
-  display: grid;
-  grid-template-columns: 268px minmax(0, 1fr);
-  gap: 32px;
-  margin-top: 22px;
-  align-items: start;
-}
-
-.docs-sidebar {
-  grid-area: 1 / 1;
-  position: sticky;
-  top: 16px;
-  border-right: 1px solid var(--rule);
-  padding-right: 20px;
-}
-
-.docs-group {
-  margin-bottom: 18px;
-}
-
-.docs-group-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.docs-nav-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.docs-nav-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--muted);
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.docs-nav-link:hover {
-  background: var(--surface-hover);
-  color: inherit;
-}
-
-.docs-nav-link[data-active="true"] {
-  background: var(--ink-dark);
-  color: var(--paper);
-}
-
-@media (min-width: 981px) {
-  .guide-actions { position: relative; }
-  .guide-actions .guide-jump {
-    position: absolute;
-    bottom: calc(100% + 4px);
-    background: var(--paper);
-    color: var(--ink-dark);
-  }
-  .guide-actions .guide-jump:not(:focus) {
-    width: 0;
-    height: 0;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-  }
-}
-
-.docs-article {
-  min-width: 0;
-}
-
-.docs-header {
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: 24px;
-}
 
 .docs-title {
   margin: 8px 0 12px;
@@ -1902,38 +1826,12 @@ span.status-banner-icon {
     border-top: 1px solid var(--rule);
   }
 
-  .docs-shell {
-    grid-template-columns: 1fr;
-  }
-
-  .docs-sidebar {
-    grid-area: auto;
-    position: static;
-    border-right: none;
-    border-top: 1px solid var(--rule);
-    padding: 18px 0 0;
-  }
-
   .lab-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 640px) {
-  .guide-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .guide-actions .sl-chip-btn {
-    min-height: 44px;
-    justify-content: center;
-  }
-
-  .guide-actions > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
   .cols-4 {
     grid-template-columns: 1fr;
   }

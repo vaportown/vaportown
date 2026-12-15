@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { Link } from "@tanstack/react-router";
+import { NerdGlyph } from "@vaportown/ui";
 import { withGuideLinks } from "../components/InlineCode";
 import { CompareTable } from "../components/CompareTable";
+import { GuideMarks, toolMark } from "../components/CompareMarks";
 import { CodeBlock } from "../components/CodeBlock";
-import { NerdGlyph } from "../components/NerdGlyph";
 import { COMPARE_PAGES, getComparisonBySlug } from "../data/comparisons";
-import "../styles/tools.css";
+import "../styles/compare.css";
 
 export function CompareDetailPage({ slug }: { readonly slug: string }) {
   const page = getComparisonBySlug(slug);
@@ -28,132 +29,97 @@ export function CompareDetailPage({ slug }: { readonly slug: string }) {
     );
   }
 
-  const idx = COMPARE_PAGES.findIndex((c) => c.slug === page.slug);
-  const prev = idx > 0 ? COMPARE_PAGES[idx - 1] : undefined;
-  const next =
-    idx >= 0 && idx < COMPARE_PAGES.length - 1
-      ? COMPARE_PAGES[idx + 1]
-      : undefined;
-
+  const index = COMPARE_PAGES.indexOf(page);
+  const prev = COMPARE_PAGES[index - 1];
+  const next = COMPARE_PAGES[index + 1];
   return (
     <>
-      <section className="panel t-dark">
+      <section className="panel t-paper compare">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{page.category} · Reviewed {page.reviewedAt}</div>
-          <div className="section-head">
-            <h1 className="section-title">{page.title}</h1>
-            <p className="section-lead">{withGuideLinks(page.summary)}</p>
-          </div>
-          <div className="cta-row">
-            <Link to="/compare" className="btn">
-              <span>All comparisons</span>
-            </Link>
-            <a href={page.mdPath} className="btn">
-              <span>Read Markdown</span>
-            </a>
-            <a className="btn" href="#matrix">Compare options</a>
-          </div>
-        </div>
-      </section>
-
-      <section className="panel t-paper" id="matrix">
-        <div className="panel-inner">
-          <div className="section-head">
-            <h2 className="section-title">{page.table.title}</h2>
-          </div>
-          <CompareTable {...page.table} />
-        </div>
-      </section>
-
-      {page.sections.map((sec, sIdx) => (
-        <section
-          key={sec.id}
-          id={sec.id}
-          className={sIdx % 2 === 0 ? "panel t-light" : "panel t-paper"}
-        >
-          <div className="panel-inner">
-            <div className="section-head" style={{ marginBottom: 16 }}>
-              <h2 className="section-title">{sec.heading}</h2>
+          <header className="compare-header">
+            <div className="compare-meta">
+              <Link to="/compare" className="sl-link">
+                <NerdGlyph name="arrowLeft" size="sm" /> All comparisons
+              </Link>
+              <a className="sl-link" href={page.mdPath}>Read Markdown</a>
             </div>
-            {sec.paragraphs.map((p, pIdx) => (
-              <p
-                key={pIdx}
-                style={{
-                  maxWidth: "74ch",
-                  fontSize: 15,
-                  lineHeight: 1.7,
-                  marginBottom: 14,
-                }}
-              >
-                {withGuideLinks(p)}
-              </p>
-            ))}
-            {sec.codeBlock && (
-              <div style={{ maxWidth: "78ch", marginTop: 14 }}>
-                <CodeBlock
-                  title={sec.codeBlock.title}
-                  lang={sec.codeBlock.lang}
-                  code={sec.codeBlock.code}
-                />
+            <div className="compare-heading">
+              <GuideMarks slug={page.slug} />
+              <div>
+                <div className="compare-review">
+                  <span>{page.category}</span>
+                  <span>Reviewed <time dateTime={page.reviewedAt}>{page.reviewedAt}</time></span>
+                </div>
+                <h1 className="section-title">{page.title}</h1>
               </div>
-            )}
-            {sec.references && (
-              <ul className="doc-bullets" style={{ marginTop: 16 }}>
-                {sec.references.map(([label, href]) => (
-                  <li key={href}><a href={href} className="sl-link">{label}</a></li>
+            </div>
+            <p>{withGuideLinks(page.summary)}</p>
+            <nav className="compare-links" aria-label="In this comparison">
+              <a href="#matrix" className="sl-link">Compare options</a>
+              <a href="#guide" className="sl-link">Read the guide</a>
+              <a href="#faq" className="sl-link">Questions</a>
+            </nav>
+          </header>
+          <section id="matrix">
+            <h2>{page.table.title}</h2>
+            <CompareTable {...page.table} mark={toolMark} />
+          </section>
+        </div>
+      </section>
+
+      <section className="panel t-paper compare" id="guide">
+        <div className="panel-inner compare-reading">
+          <nav aria-label="Guide sections">
+            <a href="#matrix" className="sl-link">{page.table.title}</a>
+            {page.sections.map(section => (
+              <a key={section.id} href={`#${section.id}`} className="sl-link">{section.heading}</a>
+            ))}
+            <a href="#faq" className="sl-link">Frequently asked questions</a>
+          </nav>
+          <div>
+            {page.sections.map(section => (
+              <section key={section.id} id={section.id}>
+                <h2>{section.heading}</h2>
+                {section.paragraphs.map((paragraph, i) => (
+                  <p key={i}>{withGuideLinks(paragraph)}</p>
                 ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      ))}
-
-      <section className="panel t-paper" id="faq">
-        <div className="panel-inner">
-          <div className="section-head">
-            <h2 className="section-title">Frequently asked questions</h2>
-          </div>
-          <div className="vt-faq-list">
-            {page.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{withGuideLinks(f.answer)}</p>
-              </article>
+                {section.codeBlock && <CodeBlock {...section.codeBlock} />}
+                {section.references && (
+                  <ul className="doc-bullets">
+                    {section.references.map(([label, href]) => (
+                      <li key={href}><a href={href} className="sl-link">{label}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             ))}
+            <section id="faq">
+              <h2>Frequently asked questions</h2>
+              {page.faqs.map(faq => (
+                <article key={faq.question}>
+                  <h3>{faq.question}</h3>
+                  <p>{withGuideLinks(faq.answer)}</p>
+                </article>
+              ))}
+              <nav className="compare-links" aria-label="Related resources">
+                {page.related.map(([label, href]) => (
+                  <a key={href} href={href} className="sl-link">{label}</a>
+                ))}
+              </nav>
+            </section>
           </div>
-
-          <div className="cta-row" style={{ marginTop: 26 }}>
-            {page.related.map(([label, href]) => (
-              <a key={href} href={href} className="btn">{label}</a>
-            ))}
-          </div>
-
-          <nav
-            className="docs-pager"
-            aria-label="Adjacent comparisons"
-            style={{ marginTop: 28 }}
-          >
+          <nav className="docs-pager" aria-label="Adjacent comparisons">
             {prev ? (
-              <Link
-                to="/compare/$slug"
-                params={{ slug: prev.slug }}
-                className="pager-card"
-              >
+              <Link to="/compare/$slug" params={{ slug: prev.slug }} className="pager-card">
                 <span className="pager-dir">
                   <NerdGlyph name="arrowLeft" size="sm" />
                   <span>Previous comparison</span>
                 </span>
                 <span className="pager-title">{prev.navLabel}</span>
               </Link>
-            ) : (
-              <div />
-            )}
+            ) : <div />}
             {next && (
-              <Link
-                to="/compare/$slug"
-                params={{ slug: next.slug }}
-                className="pager-card pager-card-next"
-              >
+              <Link to="/compare/$slug" params={{ slug: next.slug }} className="pager-card pager-card-next">
                 <span className="pager-dir">
                   <span>Next comparison</span>
                   <NerdGlyph name="arrowRight" size="sm" />

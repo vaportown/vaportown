@@ -109,6 +109,37 @@ export async function assertVerticalAlignment(page, scope = null) {
   return offCenter;
 }
 
+// A jump must clear the site header even if collapsing the list shifts the target.
+export async function checkOutline(page, at = 1) {
+  const outline = page.getByRole("navigation", { name: "On this page" });
+  const toggle = outline.getByRole("button", { name: "On this page" });
+  const compact = await toggle.isVisible();
+  assert.equal(await outline.getByRole("link").first().isVisible(), !compact);
+  if (compact) {
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    await toggle.press("Enter");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    assert.ok(await toggle.evaluate(el => document.activeElement === el));
+    await toggle.click();
+  }
+  const section = outline.getByRole("link").nth(at);
+  const fragment = await section.getAttribute("href");
+  await section.press("Enter");
+  await page.waitForURL(url => url.hash === fragment);
+  await page.waitForFunction(hash =>
+    document.querySelector(".page-outline a[aria-current=location]")?.hash === hash, fragment);
+  if (compact) assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  else await assertViewport(page, section);
+  const { top, clamped } = await page.locator(fragment).evaluate(el => ({
+    top: el.getBoundingClientRect().top,
+    clamped: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight,
+  }));
+  const limit = clamped ? page.viewportSize().height - 1 : 120;
+  assert.ok(top >= 72 && top <= limit, fragment + " opened " + top + "px from the top");
+}
+
 // A page can fit horizontally while a long index pushes its title several screens down.
 export async function assertGuide(page, label) {
   await assertSyntaxHighlighting(page, label);

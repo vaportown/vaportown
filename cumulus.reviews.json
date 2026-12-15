@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 workspace_keys and app.rs map 3 to the Forum reader. forum_claims.rs lines 79–181 scope changes to the issuing host and report overlap. In the 0.14.51 iPhone sources, the session detail opens Answer in Mission for an eligible linked question. MissionWorkspaceModel retains the draft until confirmation for that question. A saved project decision needs a separate choice. In the desktop and phone journeys I opened the question from Sessions, edited the answer, changed that choice, and returned to Sessions. All answers stayed in the demo.",
-    "fingerprint": "4b9737f8363b5d6f7ce6f23e991a2430a5f1ba33f615d3fcdbdcfc3ebc9f7051"
+    "evidence": "Vapor 0.7.37 (4e5a6ea) maps 3 to Forum in workspace.spec.yaml and the terminal opens its reader. forum_claims.rs limits changes to the issuing host and reports overlapping paths. In 0.14.51 (1b8c11c) SessionForumQuestion.swift:181 offers Answer in Mission for a linked open question. VaporMissionWorkspace.swift:489 keeps saving a decision optional. MissionWorkspaceModel keeps the draft until a matching answer. Desktop and phone journeys opened the question from Sessions and the alert, rejected blank text, restored the draft after Back, and displayed the submitted reply locally.",
+    "fingerprint": "ad641db962110aacbc552796bd01939a6e1fcab77c108ab9b7d2b9db12773f2a"
   },
   "cli.graphics": {
     "assessment": "supported",
@@ -392,8 +392,8 @@
   "clients.codexbar": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Read the CodexBar repository README on December 15, 2026. Its menu bar meters include usage and reset countdowns across more providers than the Vapor 0.7.37 provider list. The app page suggests CodexBar for checking usage and links to its feature list.",
-    "fingerprint": "9c13decd554a26c20cfb1d93b95caeaab39c675ab9e6743a205d572a47b302e3"
+    "evidence": "CodexBar’s README documents menu bar reset countdowns, session and weekly usage for Claude, and daily and weekly quotas for Devin. Vapor’s pinned ProviderKind includes Claude, Codex and Antigravity. The new CodexBar entry selects its icon and makes no claim about switching logins.",
+    "fingerprint": "99f23c044c691918519fa344bd632d77c4af785492fd378c129d79a233a66b15"
   },
   "clients.compact": {
     "assessment": "supported",
@@ -403,9 +403,9 @@
   },
   "clients.cowork": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The Cowork platform and safety guides describe cloud sessions on web, desktop, and mobile. Connected folders on a computer require Claude Desktop to be open and online. Checked folder access separately from general computer use and the cloud session lifetime.",
-    "fingerprint": "4ed6a0cdbe9017d8f449dae0b17ceba31c7ce35bf4ef93ffc9da53520820eccf"
+    "date": "2026-12-15",
+    "evidence": "Anthropic’s Cowork setup and safety guides describe web, mobile and desktop access. The desktop app has to be open and reachable for a cloud session to use local folders, with access limited to folders the user connects. The added mapping pairs Claude Cowork with the Claude icon.",
+    "fingerprint": "b52abefbc8499ce5cb0cdf25c83b895a72cf6260ea8b7a7f44e0b553d37d4ad7"
   },
   "clients.gemini-access": {
     "assessment": "supported",
@@ -518,8 +518,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac and iPhone 0.14.51 (1b8c11c) ios-testflight.py line 369 targets an internal build. README.md line 246, IOSPoolStore.swift line 610, and the relay check cover Pro, pairing, and an available host. IOSPoolView.swift and the reading model in sources[9] at lines 16–32 show the remaining amounts and resets. The simulator example begins in Sessions and opens the related question. Terminal approvals stay in the terminal.",
-    "fingerprint": "651cc8020796e533c095447b83035c978ddbe31ae44a99fdde7582769a293935"
+    "evidence": "Vapor for Mac and iPhone 0.14.51 (1b8c11c) targets an internal iOS build in ios-testflight.py:369. The README at 246, device pairing in IOSPoolStore, and worker.ts:2142 and 2242 require a paired host and Vapor Pro. The iOS Sessions list at lines 623–627 opens the matching visible session. IOSPoolView shows remaining quota and resets. The home and Browser examples distinguish answering a question on iPhone from using the browser tab on Mac. The simulated answer stays on the page. Terminal approvals stay in the terminal.",
+    "fingerprint": "cb5f2c8d1382554c53836ca4245c864ea253c2196be6c76179a3a3228a6a49d1"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -1022,8 +1022,8 @@
   "relay.alerts": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The synthetic Worker and APNs tests covered a question, a session state change, and a pool change. A question directs the reader to Sessions to review it. The pool alert can name the provider. The payload retains routing identifiers. No notification was delivered to a device.",
-    "fingerprint": "b0c5984282a5c1f70b15bf9d11c9e1b77b2421be2af2f9e0307b5077353ca236"
+    "evidence": "The Worker APNs builder in apns.ts:243–251 and 304–325 selects text by state and reason. The relay and APNs integration suite passed for waiting, failed, ended, and quota events, including the free plan and revoked devices. The host and status appear in the alert, routing identifiers stay in its data, and a quota alert can name the provider. The Cloud Relay guide and privacy page agree. The iPhone Simulator rendered a synthetic waiting alert for the Browser example. No live APNs delivery was tested.",
+    "fingerprint": "7f49cc076c6bc28f5d3ee17ecad2963f03134e3e34c0a17eaa402e9f0cd06411"
   },
   "relay.pairing": {
     "assessment": "supported",
@@ -1466,8 +1466,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The download matched the first edition and six benchmark rows. Nine individual windows and one shared window cover twelve cycles. The meter tests rejected interrupted readings. Projecting $514 over 30 days gives $2,203, about 10.5% below $2,460. Both Astra receipts matched. Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 used December 6 rates. Source ab87c86 used December 13 rates and priced both effort names. An unknown suffix stayed unpriced. Reviewed new /models links and Claude Fable 5.2 note: links the published subsidy essay unchanged and states Fable uses a weekly share on eligible Claude plans without altering study figures.",
-    "fingerprint": "1a5392dd2d012938c23a200845c12625d1a43852b464a0343a24855e4daefa6b"
+    "evidence": "The first edition at 9506aaa6 and subscription-usage.json give two $200 Claude Ultra subscriptions. The Fable limit left the overall meter at 51% used ($514 at API rates). The mixed subscription reached 100% ($2,076). The blog replay measured both bar widths. Five meter tests and the download agree on nine individual windows, one shared window, twelve cycles, both Astra receipts, and six benchmark rows. A reset invalidated the interval. Projecting $514 over 30 days gives $2,203, about 10.5% below $2,460. The pinned Trail downloads in Vapor 0.7.26 through 0.7.29 used December 6 rates. Only the December 13 build at ab87c86 priced both effort suffixes. An unknown suffix stayed unpriced in all three runs.",
+    "fingerprint": "d3cdacbe2c47f05cd3c80fbab1b09144c08bbbe05a54e360d96718412b6b7d7a"
   },
   "vocab.methods": {
     "assessment": "supported",

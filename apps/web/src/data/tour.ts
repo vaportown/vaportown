@@ -21,8 +21,10 @@ export const TOUR = {
   phone: "Check progress and usage on your paired iPhone. You’ll need Vapor Pro, the iOS test build, and a connected computer.",
   // claim[cli.forum]
   answer: "Choose Answer in Mission to reply to a Mission question. You can save your reply as a project decision.",
+  // claim[ios.access,relay.alerts]
+  browserPhone: "The tab stays on your Mac. Session alerts on iPhone require Vapor Pro. Pair the iOS test build with your Mac and allow notifications.",
   // claim[browser.handoff]
   browserDemo: "Choose Work to open a sample Google Sheets file. Return the tab to your agent to find the failed checkout test.",
 } as const;
 
-export const TOUR_TIME = { day: "Tue Dec 15", clock: "9:41 AM" } as const;
+export const TOUR_TIME = { day: "Dec 15", clock: "9:41 AM" } as const;

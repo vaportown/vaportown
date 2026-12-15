@@ -978,6 +978,8 @@
     "docs/mac-app.md",
     "docs/reset-claiming/index.html",
     "docs/reset-claiming.md",
+    "browser.md",
+    "browser/index.html",
     "index.html",
     "index.md"
   ],
@@ -990,6 +992,10 @@
     "pricing/index.html"
   ],
   "relay.alerts": [
+    "browser.md",
+    "browser/index.html",
+    "index.md",
+    "index.html",
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",
     "privacy.md",
@@ -1543,6 +1549,9 @@
     "blog/subscription-yield-measured-locally/index.html"
   ],
   "trail.weekly-study": [
+    "blog/atom.xml",
+    "blog/index.html",
+    "blog/rss.xml",
     "blog/subscription-yield-measured-locally.md",
     "blog/subscription-yield-measured-locally/index.html",
     "docs/coding-agent-pricing-and-quotas.md",
