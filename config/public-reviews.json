@@ -1070,8 +1070,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The current site passed 52 tests across telemetry-update-routes, site-attribution-pbt, and telemetry-proxy-pbt. The rendered /privacy table agrees with CodeCopyButton.tsx:28-43, TerminalFrame.tsx:71, CodeBlock.tsx:107, and the telemetry allowlist. In an isolated run of the copy hook with mocked clipboard and event delivery, each /browser example copied the shown command. Only successful copies with a target sent install_command_copied with browser_agent or browser_handoff and bash. The proxy omitted the command, removed the query and fragment from the page URL, and kept the allowed campaign separately. Synthetic paths confirmed that unknown docs slugs keep their shape, other unknown routes group under /other, and a score with parentheses becomes /music/score. No analytics were sent externally.",
-    "fingerprint": "220d5cc680830cbc1fb264e82b472918d6665be19b9b495679323241bcd7f06f"
+    "evidence": "Ran 53 passing tests across site-attribution-pbt, telemetry-proxy-pbt, and telemetry-update-routes, plus the full 398-test integration suite and rebuilt privacy/index.html and privacy.md. Verified normalizeSitePath and telemetryReferrer keep published /vocab, /vocab/<slug>, /vocab/compare/<slug>, /vocab/defects/<slug>, /workflows, /workflows/<slug>, and all 18 MUSIC_STUDIO_SLUGS routes intact while still grouping unlisted Music score URLs (including parenthesized scores and extra segments) under /music/score and unrecognized or nested routes under /other. Verified page URLs omit query strings and fragments, campaign tags travel separately, and /privacy tables match the telemetry allowlist.",
+    "fingerprint": "65847757a72ca93406869fed47a6d01d9a6c64eaec0818fa0c1c29646c2e99aa"
   },
   "site.usage-fields": {
     "assessment": "supported",

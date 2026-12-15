@@ -6,6 +6,8 @@
  * only these.
  */
 
+import { MUSIC_STUDIO_SLUGS } from "../music-route";
+
 /** posthog-js browser names the site sends (apps/web/src/lib/attribution.ts). */
 export const BROWSER_NAMES = [
   "Bot", "Microsoft Edge", "Opera", "Samsung Internet", "Chrome iOS", "Firefox iOS", "Firefox", "Chrome", "Safari", "Mobile Safari", "Unknown",
@@ -20,11 +22,15 @@ const STATIC_SITE_PATHS = new Set([
   "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
   "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
   "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
-  "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision",
+  "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision", "/vocab", "/workflows",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",
+  ...MUSIC_STUDIO_SLUGS.map((slug) => `/music/${slug}`),
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
-const SLUG_PREFIXES = ["/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/"];
+const SLUG_PREFIXES = [
+  "/blog/", "/compare/", "/docs/", "/forum/", "/models/", "/news/", "/vlint/docs/", "/templates/", "/tools/",
+  "/vocab/", "/vocab/compare/", "/vocab/defects/", "/workflows/",
+];
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
 
 /**

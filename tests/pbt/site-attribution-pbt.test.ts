@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import fc from "fast-check";
 import { UTM_KEYS, landingAttribution, userAgentProperties } from "../../apps/web/src/lib/attribution.ts";
-import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, telemetryReferrer } from "../../apps/web/src/data/telemetry-events.ts";
+import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, normalizeSitePath, telemetryReferrer } from "../../apps/web/src/data/telemetry-events.ts";
+import { MUSIC_STUDIO_SLUGS, musicSitemapPaths } from "../../apps/web/src/music-route.ts";
+import { SYSTEM_PATHS } from "../../apps/web/src/data/system-nav.ts";
 
 const CHROME_MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
@@ -31,6 +33,33 @@ describe("site landing attribution", () => {
     assert.equal(telemetryReferrer("https://vapor.town/music/v19.abc.def?x=1"), "https://vapor.town/music/score");
     assert.equal(telemetryReferrer("https://vapor.town/docs/faq#top"), "https://vapor.town/docs/faq");
     assert.equal(telemetryReferrer("https://vaportown.co/auth/verify/secret"), "https://vaportown.co/other");
+  });
+
+  it("keeps published vocab, workflow, and music lesson routes while collapsing unlisted scores and nested unknowns", () => {
+    const published = [
+      "/vocab",
+      "/vocab/context-menu",
+      "/vocab/skill",
+      "/vocab/compare/drawer-vs-bottom-sheet",
+      "/vocab/defects/uneven-gutter",
+      ...SYSTEM_PATHS,
+      ...musicSitemapPaths().filter((p) => !p.endsWith(".md")),
+    ];
+    for (const route of published) {
+      assert.equal(normalizeSitePath(route), route, route);
+      assert.equal(normalizeSitePath(`${route}/?utm_source=google#section`), route, `${route} with query`);
+      assert.equal(telemetryReferrer(`https://vapor.town${route}?ref=x#top`), `https://vapor.town${route}`, `referrer ${route}`);
+    }
+    for (const slug of MUSIC_STUDIO_SLUGS) {
+      assert.equal(normalizeSitePath(`/MUSIC/${slug.toUpperCase()}`), `/music/${slug}`);
+    }
+    // Unlisted Music paths and malformed/over-nested routes still collapse safely.
+    for (const unlisted of ["/music/my-private-score", "/music/v19.abc.def", "/music/piano-roll/extra"]) {
+      assert.equal(normalizeSitePath(unlisted), "/music/score", unlisted);
+    }
+    for (const unknown of ["/vocab/compare/a/b", "/vocab/defects/a/b", "/vocab/Private_Slug", "/workflows/a/b", "/systems/legacy"]) {
+      assert.equal(normalizeSitePath(unknown), "/other", unknown);
+    }
   });
 
   it("keeps only the origin of every other site, even link sites whose paths name people", () => {
