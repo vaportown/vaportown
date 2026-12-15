@@ -83,6 +83,14 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
       onSelect: () => go("/tools"),
     },
     {
+      id: "cmd-workflows",
+      label: "Workflows (/workflows)",
+      description: "Try a decision or set up a recurring Mission.",
+      group: "Pages",
+      keywords: ["workflows", "missions", "steps", "checks"],
+      onSelect: () => go("/workflows"),
+    },
+    {
       id: "cmd-models",
       label: "Compare coding models (/models)",
       description: "Check pass rates, costs, launch commands, and subscription limits",
@@ -100,8 +108,8 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     },
     {
       id: "cmd-directory",
-      label: "Site Directory (/directory)",
-      description: "Complete flat HTML and Markdown index of every Vapor resource",
+      label: "Site directory (/directory)",
+      description: "Find guides, coding tools, models, and workflows in HTML or Markdown.",
       group: "Pages",
       keywords: ["directory", "sitemap", "index", "all pages"],
       onSelect: () => go("/directory"),
@@ -153,8 +161,8 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     },
     {
       id: "cmd-news",
-      label: "Technical news briefs (/news)",
-      description: "Read primary-source briefs across TBPN, Hacker News, and builder X feeds",
+      label: "Vapor News (/news)",
+      description: "Read developer news and follow original sources.",
       group: "Pages",
       keywords: ["news", "briefs", "tbpn", "hacker news", "benchmarks", "releases"],
       onSelect: () => go("/news"),

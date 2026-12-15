@@ -270,7 +270,21 @@ function buildBreadcrumbs(items) {
   };
 }
 
-function buildRouteJsonLd(routePath, meta, comparisons) {
+function resourceList(entries) {
+  return {
+    "@type": "ItemList",
+    itemListOrder: "https://schema.org/ItemListUnordered",
+    numberOfItems: entries.length,
+    itemListElement: entries.map(({ path, title }, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: title,
+      url: CANONICAL_ORIGIN + path,
+    })),
+  };
+}
+
+function buildRouteJsonLd(routePath, meta, bundle) {
   const org = buildOrgPublisher();
   const fullUrl = meta.canonicalUrl;
   const offers = [
@@ -320,14 +334,16 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
     };
   }
 
-  const crumbName = meta.title.replace(/ · Vapor$/, "");
+  const workflow = bundle.WORKFLOWS.find(item => bundle.workflowPath(item) === routePath);
+  const crumbName = workflow?.title ?? meta.title.replace(/ (?:·|\|) Vapor$/, "");
   const breadcrumbs = buildBreadcrumbs([
     { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
+    ...(workflow ? [{ name: "Workflows", url: CANONICAL_ORIGIN + "/workflows" }] : []),
     { name: crumbName, url: fullUrl },
   ]);
 
   if (routePath === "/vlint") {
-    const faqs = cachedBundle?.VLINT_FAQ_ITEMS ?? [];
+    const faqs = bundle.VLINT_FAQ_ITEMS;
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -341,7 +357,7 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
           operatingSystem: "macOS, Linux",
           description: meta.description,
           url: fullUrl,
-          codeRepository: "https://github.com/vaportown/vlint",
+          isBasedOn: { "@type": "SoftwareSourceCode", codeRepository: "https://github.com/vaportown/vlint" },
           license: "https://github.com/vaportown/vlint/blob/main/LICENSE",
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
           offers: {
@@ -371,7 +387,7 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
   }
 
   if (routePath === "/harness" || routePath === "/app" || routePath === "/browser") {
-    const alternatives = comparisons[routePath];
+    const alternatives = bundle.PRODUCT_COMPARISONS[routePath];
     const appSpec =
       routePath === "/harness"
         ? {
@@ -414,7 +430,7 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
           description: meta.description,
           url: fullUrl,
           downloadUrl: `${CANONICAL_ORIGIN}/download`,
-          codeRepository: appSpec.repo,
+          isBasedOn: { "@type": "SoftwareSourceCode", codeRepository: appSpec.repo },
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
           offers: [offers[0]],
         },
@@ -460,7 +476,7 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
   }
 
   if (routePath === "/vocab") {
-    const terms = cachedBundle?.VOCAB_TERMS ?? [];
+    const terms = bundle.VOCAB_TERMS;
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -485,7 +501,14 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
     };
   }
 
-  if (routePath === "/directory" || routePath === "/models" || routePath === "/templates") {
+  // Use the same entries and titles as the links in the initial HTML.
+  const entries = {
+    "/compare": bundle.COMPARE_PAGES,
+    "/templates": bundle.TEMPLATE_PAGES,
+    "/tools": bundle.TOOL_PAGES,
+    "/workflows": bundle.WORKFLOWS.map(item => ({ title: item.title, path: bundle.workflowPath(item) })),
+  }[routePath];
+  if (routePath === "/directory" || routePath === "/models" || entries) {
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -497,7 +520,8 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
           description: meta.description,
           url: fullUrl,
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-          ...(routePath === "/models" && { mainEntity: cachedBundle.modelDatasetJsonLd(CANONICAL_ORIGIN) }),
+          ...(entries && { mainEntity: resourceList(entries) }),
+          ...(routePath === "/models" && { mainEntity: bundle.modelDatasetJsonLd(CANONICAL_ORIGIN) }),
         },
       ],
     };
@@ -677,7 +701,7 @@ function buildComparisonJsonLd(cmp, imageUrl) {
       image: imageUrl,
       author: { "@id": `${CANONICAL_ORIGIN}/#organization` },
       publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-      mainEntityOfPage: fullUrl,
+      mainEntityOfPage: { "@type": "WebPage", "@id": fullUrl, url: fullUrl, lastReviewed: cmp.reviewedAt },
     },
   ];
   if (Array.isArray(cmp.faqs) && cmp.faqs.length > 0) {
@@ -1203,7 +1227,6 @@ export async function prepareBlog() {
       ...newsSitemapPaths(),
       "/blog.md",
       ...blogSitemapPaths(),
-      "/docs",
       "/llms.txt",
       "/llms-full.txt",
     ],
@@ -1397,7 +1420,7 @@ export function emitStaticBlogHtmlPlugin() {
           jsonLd: null,
         };
         if (!entry.noindex) {
-          meta.jsonLd = buildRouteJsonLd(entry.path, meta, bundle.PRODUCT_COMPARISONS);
+          meta.jsonLd = buildRouteJsonLd(entry.path, meta, bundle);
         }
         await writeRouteHtml(entry.path, meta);
       }

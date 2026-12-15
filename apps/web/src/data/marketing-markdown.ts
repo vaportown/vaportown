@@ -147,7 +147,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- [Keep a project decision](${base}/forum)`,
           `- [Follow a pull request](${base}/harness#forges)`,
           "",
-          `${start} · [Workflows](${base}/workflows) · [Compare tools](${base}/compare)`,
+          `${start} · [Workflows](${base}/workflows) · [Compare tools](${base}/compare) · [Compare models](${base}/models) · [Site directory](${base}/directory)`,
           "",
         ].join("\n"),
     },

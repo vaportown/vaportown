@@ -168,7 +168,7 @@ export function renderVlintStandaloneLlmsTxt(origin: string): string {
 }
 
 export function vlintSitemapPaths(): readonly string[] {
-  const paths: string[] = ["/vlint", "/vlint.md", "/vlint/docs", "/vlint/llms.txt"];
+  const paths: string[] = ["/vlint", "/vlint.md", "/vlint/llms.txt"];
   for (const doc of VLINT_NAV_ITEMS) {
     paths.push(doc.path, doc.mdPath);
   }

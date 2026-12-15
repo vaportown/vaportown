@@ -1115,6 +1115,16 @@
           "image": "02-docs-compact.png"
         },
         {
+          "action": "Enable Show summaries before the directory finishes loading. Search for workflows review.",
+          "expect": "The checkbox keeps focus and stays selected. One workflow appears with its description and Markdown link.",
+          "image": "02a-workflow-summary.png"
+        },
+        {
+          "action": "On a 320 px phone, try an unknown page and choose show all pages. Search for codex-models, press Escape and follow Docs.",
+          "expect": "The full list returns and the search box regains focus. Escape clears the query. The Documentation heading stays below the header.",
+          "image": "02b-directory-empty.png"
+        },
+        {
           "action": "Open Search, press Enter on Close and on a focused Router result, recover an empty query, then open Search over shortcuts with ? and Cmd/Ctrl+K.",
           "expect": "Close does not execute a command, Enter activates the focused result, and a corrected query opens Getting Started. Only the top dialog owns focus and Escape; closing it restores shortcuts with scrolling still locked, and closing the final sheet restores the original focus and scroll state.",
           "image": "03-search-recovery.png"
@@ -1169,6 +1179,10 @@
         "packages/ui/src/primitives.tsx",
         "packages/ui/src/styles/ui.css",
         "apps/web/src/components/AppShell.tsx",
+        "apps/web/src/components/SiteCommandMenu.tsx",
+        "apps/web/src/routes/DirectoryPage.tsx",
+        "apps/web/public/styles/directory.css",
+        "apps/web/src/lib/page-meta.ts",
         "apps/web/src/components/VaporMark.tsx",
         "apps/web/src/components/VaporIconLab.tsx",
         "apps/web/src/components/VaporWatermark.tsx",

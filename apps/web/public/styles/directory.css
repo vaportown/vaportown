@@ -1,0 +1,107 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.directory {
+  --faint: color-mix(in srgb, currentColor 26%, transparent);
+  padding-block: clamp(22px, 3.5vw, 48px);
+  padding-inline: clamp(16px, 5vw, 56px);
+  overflow-wrap: anywhere;
+}
+.directory .panel-inner { max-width: 1120px; }
+.directory :is(h1, h2, p, ul) { margin: 0; }
+.directory h1 { font-size: clamp(26px, 3.7vw, 44px); line-height: 1.12; letter-spacing: -.035em; }
+.directory :is(header, nav, label, .directory-bar) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.directory header { justify-content: space-between; }
+.directory a, .directory button {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: .24em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+.directory button { background: none; border: 0; padding: 0; font: inherit; }
+.directory :is(a, button):hover { text-decoration-color: currentColor; }
+.directory :is(a, button, input[type=checkbox]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.directory :is(nav, .directory-bar, .directory-back, .directory-summary) { font-size: 13px; line-height: 1.6; }
+.directory :is(nav a, .directory-back, label) { display: inline-flex; align-items: center; min-height: 36px; }
+.directory header nav, .directory-bar, .directory-summary { color: var(--muted); }
+.directory .directory-bar { margin-top: clamp(14px, 2.2vw, 24px); gap: 4px 18px; }
+.directory-bar + .directory-section { margin-top: 18px; }
+.directory label { gap: 8px; cursor: pointer; }
+.directory input[type=checkbox] { margin: 0; accent-color: var(--ink-dark); width: 16px; height: 16px; }
+.directory-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding-inline: 14px;
+  color: var(--ink-dark);
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-action);
+  background: color-mix(in srgb, currentColor 3%, transparent);
+}
+.directory-search:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (scripting: enabled) {
+  [data-prerendered-route] .directory-bar::before {
+    content: "";
+    flex: 1 1 18rem;
+    height: 46px;
+    padding-inline: 15px;
+  }
+}
+.directory-search input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+.directory-search input::placeholder { color: var(--muted); opacity: 1; }
+.directory-search input::-webkit-search-cancel-button { display: none; }
+.directory .directory-jumps { margin-block: 10px 20px; gap: 0 clamp(12px, 2vw, 26px); }
+.directory-empty { padding: 44px 0 72px; }
+.directory-empty h2 { font-size: 20px; margin-bottom: 12px; }
+.directory-section {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 4fr);
+  gap: 1.75rem;
+  padding-block: 22px;
+  border-top: 1px solid var(--rule);
+}
+.directory-section h2 { font-size: 16px; line-height: 1.4; padding-top: 5px; text-wrap: balance; }
+.directory :is(h2, header) { scroll-margin-top: var(--anchor-offset); }
+.directory-section small { margin-left: .65em; font-size: 12px; color: var(--muted); font-weight: 400; }
+.directory-section ul {
+  list-style: none;
+  padding: 0;
+  columns: 3 215px;
+  column-gap: clamp(16px, 3vw, 40px);
+}
+.directory-section li { break-inside: avoid; }
+.directory-entry { display: block; width: fit-content; padding: 6px 0; font-size: 14px; line-height: 1.48; }
+.directory-full, .directory-summary { display: none; }
+.directory:has(#directory-summaries:checked) .directory-section ul { columns: 2 300px; }
+.directory:has(#directory-summaries:checked) .directory-short { display: none; }
+.directory:has(#directory-summaries:checked) .directory-full { display: inline; }
+.directory:has(#directory-summaries:checked) .directory-summary { display: block; padding: 0 0 16px; }
+@media (max-width: 760px) {
+  .directory-section { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 16px; }
+  .directory-section h2 { font-size: 18px; }
+  .directory :is(nav a, .directory-back, label, button) { min-height: 44px; }
+  .directory .directory-jumps { margin-block: 0 12px; }
+  .directory-entry { padding-block: 12px; }
+  .directory .directory-bar { justify-content: space-between; }
+}

@@ -1359,7 +1359,7 @@
         {
           "path": "apps/web/blog/build.mjs",
           "range": {
-            "start": "function buildRouteJsonLd(routePath, meta, comparisons) {",
+            "start": "const offers = [",
             "end": "if (routePath === \"/\") {"
           }
         }
@@ -23757,7 +23757,7 @@
         },
         {
           "path": "apps/web/src/data/blog/ReadingPage.tsx",
-          "line": "} else if ([\"/app\", \"/directory\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
+          "line": "} else if ([\"/app\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
         },
         {
           "path": "apps/web/blog/build.mjs",

@@ -422,11 +422,87 @@ async function searchDuringStartup(page) {
     "Keep the requested heading below the header during startup.");
 }
 
+async function directoryNavigation(page, size) {
+  const summaries = page.getByLabel("Show summaries");
+  await duringStartup(page, "/directory", /\/DirectoryPage-[^/]+\.js$/, async () => {
+    await summaries.press("Space");
+    assert.ok(await summaries.isChecked());
+  });
+  await focusIs(summaries, "Keep focus on Show summaries when the directory loads.");
+  assert.ok(await summaries.isChecked());
+  const search = page.getByRole("searchbox", { name: "Find a page" });
+  const entries = page.locator(".directory-entry");
+  const total = await entries.count();
+  await search.fill("workflows review");
+  await page.locator('.directory-section a[href="/workflows/review-a-change.md"]').waitFor();
+  assert.equal(await entries.count(), 1);
+  assert.equal(await entries.getAttribute("href"), "/workflows/review-a-change");
+  if (size.width === 1440) await checkpoint(page.locator(".directory"), "02a-workflow-summary.png");
+  await search.fill("wrokflows");
+  await page.getByRole("heading", { name: "No matching pages" }).waitFor();
+  if (size.width === 320) await checkpoint(page.locator(".directory"), "02b-directory-empty.png");
+  await page.getByRole("button", { name: "show all pages" }).click();
+  await focusIs(search, "Return to the directory search after a miss.");
+  assert.equal(await entries.count(), total);
+  await search.fill("Astra");
+  const codex = page.locator('.directory-entry[href="/models/codex-models"]');
+  await codex.waitFor();
+  const fullTitle = await codex.innerText();
+  const twin = page.locator('.directory-section a[href="/models/codex-models.md"]');
+  assert.ok(await page.getByRole("link", { name: fullTitle.trim() + " Markdown", exact: true }).isVisible());
+  await summaries.uncheck();
+  assert.ok(!await twin.isVisible());
+  assert.notEqual((await codex.innerText()).trim(), fullTitle.trim());
+  await search.fill("codex-models");
+  await codex.waitFor();
+  await search.press("Escape");
+  assert.equal(await search.inputValue(), "");
+  assert.equal(await entries.count(), total);
+  await page.locator('.directory-jumps a[href="#docs"]').click();
+  await page.waitForURL("**/directory#docs");
+  assert.ok(await page.locator("h2#docs").evaluate(headingInView), "Keep the docs heading clear of the header.");
+
+  // A command changes the route in place. Private metadata must stay with
+  // the private page, and a return must restore the original public data.
+  if (size.width !== 1440) return;
+  const go = async path => {
+    await page.getByRole("button", { name: "Open command palette" }).click();
+    await page.getByRole("combobox", { name: "Search commands" }).fill(path);
+    await page.getByRole("option").filter({ hasText: "(" + path + ")" }).press("Enter");
+    await page.waitForURL(origin + path);
+    await page.locator(`link[rel="canonical"][href="https://vapor.town${path}"]`).waitFor({ state: "attached" });
+  };
+  const robots = page.locator('meta[name="robots"]');
+  const markdown = page.locator('link[rel="alternate"][type="text/markdown"]');
+  const structured = page.locator('script[type="application/ld+json"]');
+  const original = await structured.textContent();
+  await go("/account");
+  assert.equal(await robots.getAttribute("content"), "noindex, nofollow");
+  assert.equal(await markdown.count(), 0);
+  assert.equal(await structured.count(), 0);
+  await go("/directory");
+  assert.equal(await robots.count(), 0);
+  assert.equal(await markdown.getAttribute("href"), "/directory.md");
+  assert.equal(await structured.textContent(), original);
+  await openInteractivePage(page, origin + "/auth");
+  await go("/directory");
+  assert.equal(await robots.count(), 0);
+  assert.equal(await markdown.getAttribute("href"), "/directory.md");
+  await go("/news");
+  assert.equal(await page.locator('meta[property="og:type"]').getAttribute("content"), "website");
+  assert.equal(await page.locator('link[href="/news/rss.xml"]').count(), 1);
+  assert.equal(await page.locator('meta[property="og:video"][content$="/vapor-directory.mp4"]').count(), 0);
+  await go("/workflows");
+  assert.equal(await page.locator('link[href="/news/rss.xml"]').count(), 0);
+  assert.equal(await markdown.getAttribute("href"), "/workflows.md");
+}
+
 async function searchAndShortcuts(page, size) {
   activeState = `search-and-shortcuts-${size.width}`;
   await page.setViewportSize(size);
   await examplesDuringStartup(page);
   await searchDuringStartup(page);
+  await directoryNavigation(page, size);
   await page.goto(`${origin}/harness`);
   const trigger = page.getByRole("button", { name: "Open command palette", exact: true });
   await trigger.click();

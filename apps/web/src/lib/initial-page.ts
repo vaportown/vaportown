@@ -44,6 +44,12 @@ export function showPage() {
   // A reader can open a code example while the route is loading. Only the
   // matching example opts in, and either state can override its default.
   const controls = new Map<Element, HTMLElement>();
+  for (const prior of current.querySelectorAll<HTMLInputElement>("input[type=checkbox][id][data-preserve-checked]")) {
+    const control = next.querySelector<HTMLInputElement>(`input[type=checkbox][data-preserve-checked]#${CSS.escape(prior.id)}`);
+    if (!control) continue;
+    control.checked = prior.checked;
+    controls.set(prior, control);
+  }
   for (const prior of current.querySelectorAll<HTMLDetailsElement>("details[data-example]")) {
     const key = CSS.escape(prior.dataset.example!);
     const detail = next.querySelector<HTMLDetailsElement>(`details[data-example="${key}"]`);
