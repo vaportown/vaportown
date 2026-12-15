@@ -6,7 +6,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
 import { ModelMark } from "../components/ModelCostChart";
 import { BENCHMARK_PROBLEMS, HARNESS_META, costPerPass, formatPct, formatShortUsd } from "../data/model-comparison";
-import { RUN_HEADERS, RUN_NOTE, runCells, type ChoiceGuide } from "../data/model-guides";
+import { RUN_HEADERS, RUN_NOTE, antigravityId, runCells, type ChoiceGuide } from "../data/model-guides";
 import { MODEL_DOWNLOADS } from "../data/model-nav";
 
 // spec[impl ui.design.site-and-app]
@@ -61,6 +61,7 @@ export function ModelChoiceGuide({ guide }: { guide: ChoiceGuide }) {
                   <tr key={model.slug}>
                     <th scope="row">
                       <a href={model.terminalBenchSourceUrl} className="sl-link">{model.name}</a>
+                      {guide.agent === "antigravity" && <small> {antigravityId(model)}</small>}
                     </th>
                     {runCells(model).slice(1).map((value, i) => (
                       <td key={i} data-label={RUN_HEADERS[i + 1]}>{value}</td>

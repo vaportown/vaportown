@@ -96,6 +96,12 @@ export type ChoiceGuide = typeof CHOICE_GUIDES[number];
 
 export const RUN_NOTE = "A pass is one successful trial. A solved problem had at least one pass in five attempts. The ranges show 95% confidence intervals. Compare runs on the same benchmark version. Subscription fees are separate. Open a model name for its submission.";
 export const RUN_HEADERS = ["Model", "Benchmark", "Pass rate", "Passes", "Total USD", "Per pass", "Solved"] as const;
+// Antigravity encodes the effort in the ID. Keep it visible alongside the
+// submission so a reader can compare the result with `agy models`.
+export function antigravityId(model: CodingModelRecord) {
+  if (model.harnessId === "antigravity") return model.cliCommand?.replace(/^agy --model /, "") ?? "Check agy models";
+}
+
 export function runCells(model: CodingModelRecord) {
   return [
     model.name,
@@ -119,7 +125,8 @@ export function formatChoiceMarkdown(guide: ChoiceGuide, origin: string) {
     `| ${RUN_HEADERS.join(" | ")} |`, `| ${RUN_HEADERS.map(() => "---").join(" | ")} |`,
     ...guide.rows.map(m => {
       const row = runCells(m);
-      row[0] = `[${m.name}](${m.terminalBenchSourceUrl})`;
+      const id = antigravityId(m);
+      row[0] = `[${m.name}](${m.terminalBenchSourceUrl})` + (id ? " " + id : "");
       return `| ${row.join(" | ")} |`;
     }),
     "", RUN_NOTE, "",

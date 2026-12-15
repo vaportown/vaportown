@@ -369,6 +369,7 @@
 .vt-choice-data :is(th, td) { padding: 12px 0; text-align: right; border-bottom: 1px solid var(--rule); }
 .vt-choice-data thead { color: var(--muted); }
 .vt-choice-data th:first-child { text-align: left; }
+.vt-choice-data th small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 .vt-choice-data td:nth-child(6) { font-weight: 700; }
 .vt-choice .vt-setup-panel { margin-top: 0; gap: 32px 6%; }
 .vt-choice .vt-setup-panel .sl-link { display: inline-block; padding-block: 8px; }
