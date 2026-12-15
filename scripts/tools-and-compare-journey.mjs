@@ -42,8 +42,13 @@ async function checkWorkstationPlatforms(page) {
   return bootstrap;
 }
 
+async function chooseOption(page, id, option) {
+  await page.locator(`button[data-select-for="${id}"]`).click();
+  await page.getByRole("dialog").getByRole("option", { name: option }).click();
+}
+
 async function checkTokenPrices(page) {
-  await page.locator('#calc-model').selectOption('gpt-6.2-sol');
+  await chooseOption(page, "calc-model", "GPT-6.2 Sol");
   const exact = page.locator('#calc-ctx-exact');
   const inputRange = page.locator('#calc-ctx');
   assert.equal(await exact.count(), 1, 'allow one-token changes at the Sol price boundary');
@@ -59,7 +64,12 @@ async function checkTokenPrices(page) {
   assert.equal(await exact.inputValue(), "272001");
   assert.equal(await inputRange.inputValue(), "272001");
   assert.equal(await perTurn.innerText(), "$1.103004");
-  assert.match(await page.locator('#calc-model option:checked').innerText(), /\$4\/\$15/);
+  assert.match(await page.locator("#calc-rates").innerText(), /\$4 fresh input \/ \$15 output/);
+  const picker = page.locator('button[data-select-for="calc-model"]');
+  await picker.click();
+  const menu = page.getByRole("dialog");
+  assert.match(await menu.getByRole("option", { selected: true }).innerText(), /\$4\/\$15/);
+  await page.keyboard.press("Escape");
   await inputRange.press("ArrowLeft");
   assert.equal(await exact.inputValue(), "272000");
   assert.equal(await perTurn.innerText(), "$0.554");
@@ -71,9 +81,9 @@ async function checkTokenPrices(page) {
     await exact.blur();
     assert.equal(await exact.inputValue(), "272001");
   }
-  await page.locator("#calc-model").selectOption("gpt-6.2-astra");
+  await chooseOption(page, "calc-model", "GPT-6.2 Astra");
   assert.equal(await perTurn.innerText(), "$4.412016");
-  await page.locator("#calc-model").selectOption("claude-opus-5-5");
+  await chooseOption(page, "calc-model", "Claude Opus 5.5");
   assert.equal(await perTurn.innerText(), "$1.108004");
 }
 
@@ -128,14 +138,14 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Calculators for coding agent token costs, quotas, and context",
+      name: "Tools for coding agents",
     })
     .waitFor();
   await assertNoOverflow(page, "/tools desktop");
   await assertReadableOverlay(page.locator("main"));
   await checkpoint(page, "01-tools-index.png");
 
-  await page.getByRole("link", { name: "Open calculator" }).first().click();
+  await page.getByRole("link", { name: "Agent cost & quota calculator", exact: true }).click();
   await page.waitForURL("**/tools/agent-cost-calculator");
   await page
     .getByRole("heading", {
@@ -149,7 +159,7 @@ try {
   });
   await parallelBtn.click();
   assert.equal(await parallelBtn.getAttribute("aria-pressed"), "true");
-  await page.locator("#calc-model").selectOption("gpt-6.2-sol");
+  await chooseOption(page, "calc-model", "GPT-6.2 Sol");
   assert.match(
     await page.locator('.vt-card[aria-live="polite"]').innerText(),
     /Trail fuel/,
@@ -159,7 +169,7 @@ try {
   await checkpoint(page, "02-cost-calculator.png");
 
   // Reproduce the pricing article, including cache writes and the monthly fee.
-  await page.locator("#calc-model").selectOption("claude-opus-5-5");
+  await chooseOption(page, "calc-model", "Claude Opus 5.5");
   for (const [field, value] of Object.entries({ ctx: 100000, out: 1000, cache: 90, writes: 5, fee: 100 })) {
     await page.locator("#calc-" + field).fill(String(value));
   }
@@ -197,9 +207,9 @@ try {
   const keyShare = page.locator(".vt-stat-box").filter({ hasText: "Client key share" }).locator(".vt-stat-num");
   await page.locator("#pqc-boxes").press("Home");
   assert.equal(await sampleBoxes.innerText(), "1,576 B");
-  await page.locator("#pqc-encoding").selectOption("binary");
+  await chooseOption(page, "pqc-encoding", "Binary");
   assert.equal(await sampleBoxes.innerText(), "1,180 B");
-  await page.locator("#pqc-encoding").selectOption("hex");
+  await chooseOption(page, "pqc-encoding", "Hexadecimal");
   await page.locator("#pqc-boxes").press("End");
   assert.equal(await sampleBoxes.innerText(), "155,760 B");
   assert.equal(await keyShare.innerText(), "1,216 B");
@@ -293,7 +303,7 @@ try {
       name: "Multi-agent task router and routing.toml generator",
     })
     .waitFor();
-  await page.locator("#route-planning-primary").selectOption("agy");
+  await chooseOption(page, "route-planning-primary", "Google Antigravity");
   assert.match(
     await page.locator('.vt-card[aria-live="polite"]').innerText(),
     /set_provider = "antigravity"/,
@@ -304,7 +314,7 @@ try {
   await page.locator("#route-prompt").fill("[review] Then [PLAN] a fix");
   assert.match(await result.innerText(), /\[plan\] selects the plan window.*Antigravity/);
   await page.locator("#route-prompt").fill("A plan without brackets");
-  await page.locator("#route-default").selectOption("codex");
+  await chooseOption(page, "route-default", "OpenAI Codex CLI");
   assert.match(await result.innerText(), /No tag matched.*Codex/);
   await page.locator("#route-prompt").fill("[plan] Sort orders by time");
   await assertNoOverflow(page, "/tools/routing-toml-simulator desktop");
@@ -556,7 +566,7 @@ try {
   // 5. Verify raw Markdown mirrors for tools, comparisons, and new workflow guides.
   for (const [mdPath, ...markers] of [
     ["/tools/theme-contrast-checker.md", "# Color contrast checker for WCAG 2.2 and APCA", "4.499:1 | Fail", "node --test theme-contrast.test.mjs"],
-    ["/tools.md", "# Calculators for coding agent token costs, quotas, and context"],
+    ["/tools.md", "# Tools for coding agents", "Estimate token costs and quota use."],
     ["/tools/agent-cost-calculator.md", "# Coding agent pricing and subscription cost calculator"],
     ["/tools/agents-md-token-auditor.md", "# CLAUDE.md and AGENTS.md token and portability auditor"],
     ["/tools/subscription-pool-planner.md", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
@@ -784,6 +794,7 @@ try {
         }, flag), flag);
       }
       const faq = page.locator("#faq");
+      for (const question of await faq.locator("summary").all()) await question.click();
       assert.doesNotMatch(await faq.innerText(), /`/);
       assert.ok((await faq.locator("code").allTextContents()).includes("npm install --prefix ~/.local -g @openai/codex"));
       await checkpoint(page, "04f-workstation-phone.png");

@@ -1,10 +1,14 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ToolHeader, ToolQuestions, ToolReadout } from "../components/tools/ToolWorkspace";
+import { TOOL_GROUPS, filterTools, type ToolGroup } from "../data/tools/directory";
+import { isSiteOrigin } from "../lib/tool-origin";
 import { TRAIL_FEE_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../data/product";
 import { TRAIL_BENCHMARKS, rateTierLabel, ratesFor } from "../data/tools/rates";
 import { Link } from "@tanstack/react-router";
+import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -27,6 +31,8 @@ import {
   SUBSCRIPTION_POOL_PORTFOLIOS,
   SUPERVISED_CLAUDE_COMMAND,
   THINKING_EFFORT_LEVELS,
+  TOOL_DIRECTORY_LEAD,
+  TOOL_DIRECTORY_TITLE,
   TOOL_PAGES,
   CODEX_SAMPLE_JSONL,
   TRANSCRIPT_GUIDES,
@@ -55,6 +61,7 @@ import {
   type ToolPageSpec,
 } from "../data/tools/catalog";
 import "../styles/tools.css";
+import "../styles/tool-workspace.css";
 
 function formatUsd(value: number, decimals = 0, precision = decimals): string {
   return `$${value.toLocaleString("en-US", {
@@ -155,6 +162,8 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
     cacheSeedSharePct: writePct,
   });
 
+  const selectedRates = ratesFor(estimate.model, contextTokens);
+
   function applyPreset(id: string) {
     const found = COST_PRESETS.find((p) => p.id === id);
     if (!found) return;
@@ -169,35 +178,13 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: "coding-agent-pricing-and-quotas" }}
-              className="btn"
-            >
-              <span>Pricing &amp; quota guide</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Workload &amp; model inputs
-              </div>
-              <div className="vt-preset-row" role="group" aria-label="Workload presets">
+            <ToolReadout label="Monthly API cost">{formatUsd(estimate.monthlyApiCachedUsd, 2)}</ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Workload &amp; model inputs</h2>
+              <div className="vt-preset-row vt-workloads" role="group" aria-label="Workload presets">
                 {COST_PRESETS.map((preset) => (
                   <button
                     key={preset.id}
@@ -212,26 +199,14 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
 
               <div className="vt-field">
-                <label className="vt-field-head" htmlFor="calc-model">
-                  <span>Model</span>
+                <div className="vt-field-head">
+                  <label htmlFor="calc-model">Model</label>
                   <span className="vt-field-val">{estimate.model.vendor}</span>
-                </label>
-                <select
-                  id="calc-model"
-                  className="vt-select"
-                  value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
-                >
-                  {AGENT_RATE_MODELS.map((m) => {
-                    const rates = ratesFor(m, contextTokens);
-                    return (
-                      <option key={m.id} value={m.id}>
-                        {m.label} (${rates.freshInputPerM}/${rates.outputPerM} per M)
-                      </option>
-                    );
-                  })}
-                </select>
-                <span className="vt-stat-sub">Fresh input / output in USD per million tokens at the selected input size.</span>
+                </div>
+                <ModelPicker id="calc-model" value={modelId} choose={setModelId} contextTokens={contextTokens} />
+                <span className="vt-stat-sub" id="calc-rates">
+                  ${selectedRates.freshInputPerM} fresh input / ${selectedRates.outputPerM} output per million tokens at the selected input size.
+                </span>
               </div>
 
               <div className="vt-field">
@@ -341,32 +316,24 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Estimated API cost
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Estimated API cost</h2>
+              <CostComparison rows={[
+                {
+                  label: `Monthly API estimate (${cacheHitPct}% cached)`,
+                  usd: estimate.monthlyApiCachedUsd,
+                  note: `${Math.round(estimate.monthlyFuel).toLocaleString("en-US")} Trail fuel · ${estimate.totalMonthlyTurns.toLocaleString("en-US")} turns`,
+                  selected: true,
+                },
+                {
+                  label: "Uncached API equivalent",
+                  usd: estimate.monthlyApiUncachedUsd,
+                  note: Math.abs(estimate.monthlyCacheSavingsUsd) < 0.005 ? "Within half a cent of this mix"
+                    : `${formatUsd(Math.abs(estimate.monthlyCacheSavingsUsd), 2)}/mo ${estimate.monthlyCacheSavingsUsd < 0 ? "less" : "more"} without caching`,
+                },
+                { label: "Monthly fee to compare", usd: fee },
+              ]} />
               <div className="vt-stat-grid">
-                <div className="vt-stat-box">
-                  <div className="vt-stat-label">Monthly API estimate ({cacheHitPct}% cached)</div>
-                  <div className="vt-stat-num">
-                    {formatUsd(estimate.monthlyApiCachedUsd, 0)}/mo
-                  </div>
-                  <div className="vt-stat-sub">
-                    {Math.round(estimate.monthlyFuel).toLocaleString("en-US")} Trail fuel ·{" "}
-                    {estimate.totalMonthlyTurns.toLocaleString("en-US")} turns
-                  </div>
-                </div>
-
-                <div className="vt-stat-box">
-                  <div className="vt-stat-label">Uncached API equivalent</div>
-                  <div className="vt-stat-num">
-                    {formatUsd(estimate.monthlyApiUncachedUsd, 0)}/mo
-                  </div>
-                  <div className="vt-stat-sub">
-                    {formatUsd(Math.abs(estimate.monthlyCacheSavingsUsd), 0)}/mo {estimate.monthlyCacheSavingsUsd < 0 ? "less" : "more"} without caching
-                  </div>
-                </div>
-
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Per turn at this mix</div>
                   <div id="calc-turn-price" className="vt-stat-num">
@@ -440,6 +407,12 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "coding-agent-pricing-and-quotas" }}
+            >Pricing &amp; quota guide</Link>
+          </nav>
         </div>
       </section>
 
@@ -527,14 +500,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
             </table>
           </div>
 
-          <div className="vt-faq-list" id="faq">
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
 
           <div className="cta-row" style={{ marginTop: 24 }}>
             <Link to="/download" className="btn btn-primary">
@@ -559,6 +525,68 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
         </div>
       </section>
     </>
+  );
+}
+
+function ModelPicker({ id, value, choose, contextTokens, showTier }: {
+  readonly id: string;
+  readonly value: string;
+  readonly choose: (id: string) => void;
+  readonly contextTokens?: number;
+  readonly showTier?: boolean;
+}) {
+  const vendors = new Set(AGENT_RATE_MODELS.map(m => m.vendor));
+  return (
+    <SearchSelect
+      id={id}
+      value={value}
+      data-search-placeholder="Find a model or provider"
+      onChange={e => choose(e.target.value)}
+    >
+      {[...vendors].map(vendor => (
+        <optgroup key={vendor} label={vendor}>
+          {AGENT_RATE_MODELS.filter(m => m.vendor === vendor).map(m => {
+            let detail;
+            if (contextTokens !== undefined) {
+              const rates = ratesFor(m, contextTokens);
+              detail = `$${rates.freshInputPerM}/$${rates.outputPerM} per 1M`;
+            } else if (showTier) {
+              detail = m.tier ? "Tiered" : "One rate";
+            }
+            return (
+              <option key={m.id} value={m.id} data-description={detail}>
+                {m.label}
+              </option>
+            );
+          })}
+        </optgroup>
+      ))}
+    </SearchSelect>
+  );
+}
+
+function CostComparison({ rows }: {
+  readonly rows: readonly {
+    readonly label: string;
+    readonly usd: number;
+    readonly note?: string;
+    readonly selected?: boolean;
+  }[];
+}) {
+  const peak = Math.max(...rows.map(row => row.usd));
+  return (
+    <dl className="vt-price-list">
+      {rows.map(({ label, usd, note, selected }) => (
+        <div key={label} aria-current={selected || undefined}>
+          <dt>{label}</dt>
+          <dd>{formatUsd(usd, 2)}</dd>
+          <dd className="vt-bar" aria-hidden="true">
+            <span style={{ width: peak ? `${100 * usd / peak}%` : 0 }} />
+          </dd>
+          {note && <dd className="vt-stat-sub">{note}</dd>}
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -591,34 +619,16 @@ function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: "cli-skills-and-mcp-setup" }}
-              className="btn"
-            >
-              <span>CLI skills &amp; MCP setup guide</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Choose example tool groups
-              </div>
+            <ToolReadout label={enabledIds.length && Math.abs(result.differenceUsd) >= 0.005
+              ? `${result.differenceUsd > 0 ? "CLI" : "MCP"} saves per month` : "Monthly input"}>
+              {!enabledIds.length ? "No groups" : Math.abs(result.differenceUsd) < 0.005
+                ? "Within $0.005" : formatUsd(Math.abs(result.differenceUsd), 2)}
+            </ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Choose example tool groups</h2>
               <div className="vt-check-list">
                 {MCP_SERVER_PROFILES.map((server) => {
                   const checked = enabledIds.includes(server.id);
@@ -653,18 +663,7 @@ function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <label className="vt-field-head" htmlFor="mcp-model">
                   <span>Pricing reference model (95% cached)</span>
                 </label>
-                <select
-                  id="mcp-model"
-                  className="vt-select"
-                  value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
-                >
-                  {AGENT_RATE_MODELS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
+                <ModelPicker id="mcp-model" value={modelId} choose={setModelId} />
               </div>
 
               <div className="vt-field">
@@ -702,10 +701,8 @@ function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Compare the same month
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Compare the same month</h2>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">MCP definitions per request</div>
@@ -727,20 +724,13 @@ function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     Add 850 tokens for each invocation in this example
                   </div>
                 </div>
-
-                <div className="vt-stat-box">
-                  <div className="vt-stat-label">MCP input</div>
-                  <div className="vt-stat-num">{formatUsd(result.mcpMonthlyUsd, 2)}</div>
-                  <div className="vt-stat-sub">{result.mcpMonthlyTokensM.toFixed(2)} million tokens</div>
-                </div>
-                <div className="vt-stat-box">
-                  <div className="vt-stat-label">CLI skill input</div>
-                  <div className="vt-stat-num">{formatUsd(result.cliMonthlyUsd, 2)}</div>
-                  <div className="vt-stat-sub">{result.cliMonthlyTokensM.toFixed(2)} million tokens</div>
-                </div>
               </div>
+              <CostComparison rows={[
+                { label: "MCP input", usd: result.mcpMonthlyUsd, note: `${result.mcpMonthlyTokensM.toFixed(2)} million tokens` },
+                { label: "CLI skill input", usd: result.cliMonthlyUsd, note: `${result.cliMonthlyTokensM.toFixed(2)} million tokens` },
+              ]} />
               <p id="mcp-difference">
-                {Math.abs(result.differenceUsd) < 0.005
+                {!enabledIds.length ? "Choose at least one group to compare inputs." : Math.abs(result.differenceUsd) < 0.005
                   ? "The two input estimates are within half a cent."
                   : `${result.differenceUsd > 0 ? "The CLI skill" : "MCP"} costs ${formatUsd(Math.abs(result.differenceUsd), 2)} less in this example.`}
               </p>
@@ -757,15 +747,14 @@ vapor-browser mcp-config --agent codex`}
               />
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "cli-skills-and-mcp-setup" }}
+            >CLI skills &amp; MCP setup guide</Link>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -810,34 +799,12 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/compare/$slug"
-              params={{ slug: "claude-max-vs-chatgpt-pro-vs-google-ai-ultra" }}
-              className="btn"
-            >
-              <span>Max vs. Pro vs. Ultra</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Estimate your busiest hours
-              </div>
+            <ToolReadout label="Busy hours">{validCounts ? `${est.coveragePct}% covered` : "Check counts"}</ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Estimate your busiest hours</h2>
               {([
                 ["pool-panes", "Active panes", panes, 12, setPanes],
                 ["pool-hours", "Active hours per day", hours, 24, setHours],
@@ -852,9 +819,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                     onChange={(e) => set(Number(e.target.value))} />
                 </div>
               ))}
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Pick an example and enter your own counts
-              </div>
+              <h2 className="vt-step">2 · Pick an example and enter your own counts</h2>
               <div className="vt-preset-row" role="group" aria-label="Subscription examples">
                 {SUBSCRIPTION_POOL_PORTFOLIOS.map((p) => (
                   <button key={p.id} type="button" className="vt-chip" aria-pressed={plan.id === p.id}
@@ -872,16 +837,17 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                 available[i]!, (v) => setCounts((old) => ({ ...old, [client]: v })), true))}
               {quantity("pool-extra", "Additional turns from a reset during that time", extra, setExtra, true)}
             </div>
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                3 · Check the gap
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1}>
+              <h2 className="vt-step">3 · Check the gap</h2>
               <div aria-live="polite" id="pool-coverage">
                 {validCounts ? (
                   <div className="vt-stat-grid">
                     <div className="vt-stat-box">
                       <div className="vt-stat-label">{busyHours}-hour coverage</div>
                       <div className="vt-stat-num">{est.coveragePct}%</div>
+                      <div className="vt-bar" aria-hidden="true">
+                        <span style={{ width: `${est.coveragePct}%` }} />
+                      </div>
                       <div className="vt-stat-sub">{est.suppliedTurns.toLocaleString("en-US")} available
                         {" · "}{est.peakTurns.toLocaleString("en-US")} needed</div>
                     </div>
@@ -898,9 +864,7 @@ function SubscriptionPoolPlannerBody({ tool }: { readonly tool: ToolPageSpec }) 
                 This estimate assumes a steady pace and work you can divide among the selected subscriptions.
                 A weekly limit, a longer prompt, or work tied to one client can shrink the available count.
               </p>
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                4 · Compare a month at that pace
-              </div>
+              <h2 className="vt-step">4 · Compare a month at that pace</h2>
               <p className="vt-stat-sub" style={{ marginBottom: 14 }}>
                 {PLAN_FEE_NOTE} Check current prices for{" "}
                 <a href="https://claude.com/pricing">Claude</a>,{" "}
@@ -940,15 +904,14 @@ vapor claude`}
               />
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "claude-max-vs-chatgpt-pro-vs-google-ai-ultra" }}
+            >Max vs. Pro vs. Ultra</Link>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -976,34 +939,12 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: "coding-agent-sandboxing-and-permissions" }}
-              className="btn"
-            >
-              <span>Sandboxing guide</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Ask before running these Claude Code commands
-              </div>
+            <ToolReadout label="Example risk">{policy.riskTier}</ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Ask before running these Claude Code commands</h2>
               <div className="vt-check-list">
                 {SANDBOX_CAPABILITIES.map((cap) => (
                   <label className="vt-check-row" key={cap.id}>
@@ -1023,9 +964,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                 ))}
               </div>
 
-              <div className="eyebrow-quiet" style={{ marginBlock: 16 }}>
-                2 · Choose a checkout and Codex settings
-              </div>
+              <h2 className="vt-step">2 · Choose a checkout and Codex settings</h2>
               <div className="vt-check-list">
                 <label className="vt-check-row">
                   <input
@@ -1060,10 +999,8 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                3 · Review the two examples
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">3 · Review the two examples</h2>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Example risk estimate</div>
@@ -1117,15 +1054,14 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
               <CodeBlock title="Codex · launch command" lang="bash" code={policy.codexCommand} />
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "coding-agent-sandboxing-and-permissions" }}
+            >Sandboxing guide</Link>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -1147,46 +1083,26 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   function selector(id: string, label: string, provider: HarnessId, set: (id: HarnessId) => void) {
     return (
-      <label className="vt-field" key={id}>
-        <span className="vt-field-head">{label}</span>
-        <select id={id} className="vt-select" value={provider}
+      <div className="vt-field" key={id}>
+        <label htmlFor={id} className="vt-field-head">{label}</label>
+        <SearchSelect id={id} className="vt-select" value={provider}
           onChange={(e) => set(e.target.value as HarnessId)}>
           {HARNESS_OPTIONS.map((h) => <option value={h.id} key={h.id}>{h.label}</option>)}
-        </select>
-      </label>
+        </SearchSelect>
+      </div>
     );
   }
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/compare/$slug"
-              params={{ slug: "local-subscription-routing-vs-api-gateways" }}
-              className="btn"
-            >
-              <span>Local routing vs. API gateways</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Choose a client for each tag
-              </div>
+            <ToolReadout label={sim.tag ? `${sim.window} window` : "Default client"}>
+              {sim.provider}
+            </ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Choose a client for each tag</h2>
               {DISPATCH_RULES.map((rule) => selector(
                 `route-${rule.id}-primary`, `${rule.tag} opens in the ${rule.window} window`,
                 assignments[rule.id] ?? rule.provider,
@@ -1203,15 +1119,22 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <textarea className="vt-select" id="route-prompt" rows={3} value={prompt}
                   onChange={(e) => setPrompt(e.target.value)} />
               </label>
+              <div className="vt-tag-options" role="group" aria-label="Add a tag to the prompt">
+                {DISPATCH_RULES.map(({ tag }) => (
+                  <button type="button" key={tag} className="vt-chip"
+                    disabled={prompt.toLowerCase().includes(tag)}
+                    onClick={() => setPrompt(text => text ? `${text} ${tag}` : tag)}>
+                    {tag}
+                  </button>
+                ))}
+              </div>
               <p className="vt-stat-sub">
                 Try adding [plan] after [review]. Rules run in the order shown.
                 The first match wins, regardless of where the tag appears.
               </p>
             </div>
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Preview a dispatch
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Preview a dispatch</h2>
               <p id="route-result">
                 {sim.tag ? `${sim.tag} selects the ${sim.window} window.` : "No tag matched. Vapor chooses a window by topic."}
                 {" "}Client preference is {HARNESS_OPTIONS.find((h) => h.id === sim.provider)?.label}.
@@ -1232,15 +1155,14 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               />
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/compare/$slug"
+              params={{ slug: "local-subscription-routing-vs-api-gateways" }}
+            >Local routing vs. API gateways</Link>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -1248,83 +1170,118 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 }
 
 export function ToolsIndexPage() {
-  return (
-    <>
-      <section className="panel t-dark">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Interactive tools · Vapor</div>
-          <div className="section-head">
-            <h1 className="section-title">
-              Calculators for coding agent token costs, quotas, and context
-            </h1>
-            <p className="section-lead">
-              Enter a workload to estimate API costs and capacity. Inspect a project’s
-              instructions, test dispatch rules, or compare two ways of connecting an agent to its tools.
-            </p>
-          </div>
-          <div className="cta-row">
-            <a href="/tools.md" className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link to="/compare" className="btn">
-              <span>Stack comparisons</span>
-            </Link>
-            <Link to="/buildlog" className="btn">
-              <span>32-hour Buildlog receipts</span>
-            </Link>
-          </div>
-        </div>
-      </section>
+  const [query, setQuery] = useState("");
+  const [group, setGroup] = useState<ToolGroup>("All");
+  const search = useRef<HTMLInputElement>(null);
+  const first = useRef<HTMLAnchorElement>(null);
+  const matches = filterTools(TOOL_PAGES, group, query);
 
-      <section className="panel t-paper">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Select a calculator</div>
-          <div className="vt-hub-grid">
-            {TOOL_PAGES.map((tool) => (
-              <article className="vt-card" key={tool.slug}>
-                <div className="eyebrow-quiet">{tool.category}</div>
-                <h2 style={{ fontSize: 22, margin: "10px 0" }}>{tool.title}</h2>
-                <p
-                  style={{
-                    fontSize: 14,
-                    lineHeight: 1.65,
-                    color: "var(--ink-dark-muted)",
-                    marginBottom: 18,
-                  }}
-                >
-                  {tool.description}
-                </p>
-                <div className="cta-row">
-                  <Link
-                    to="/tools/$slug"
-                    params={{ slug: tool.slug }}
-                    className="btn btn-primary"
-                  >
-                    <span>Open calculator</span>
-                    <NerdGlyph name="arrowRight" size="sm" />
-                  </Link>
-                  <a href={tool.mdPath} className="btn">
-                    <span>Markdown</span>
-                  </a>
-                </div>
-              </article>
+  function clearSearch() {
+    setQuery("");
+    search.current?.focus();
+  }
+
+  return (
+    <section className="panel t-paper vt-directory">
+      <div className="panel-inner">
+        <div className="vt-directory-heading vt-utilities">
+          <h1>{TOOL_DIRECTORY_TITLE}</h1>
+          <a href="/tools.md">Markdown</a>
+        </div>
+        <p className="vt-intro">{TOOL_DIRECTORY_LEAD}</p>
+        <div className="vt-find" role="search" aria-label="Tools">
+          <div className="vt-search">
+            <NerdGlyph name="search" size="sm" />
+            <input
+              type="search"
+              ref={search}
+              aria-label="Search tools"
+              aria-controls="tool-directory"
+              placeholder="Find a tool"
+              autoComplete="off"
+              spellCheck={false}
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              onKeyDown={e => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === "Escape") clearSearch();
+                if (e.key === "Enter" && query.trim()) first.current?.click();
+              }}
+            />
+            {query && (
+              <button type="button" aria-label="Clear search" onClick={clearSearch}>
+                <NerdGlyph name="close" size="sm" />
+              </button>
+            )}
+          </div>
+          <div className="vt-groups" role="group" aria-label="Filter tools by category">
+            {TOOL_GROUPS.map(option => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={group === option}
+                aria-controls="tool-directory"
+                onClick={() => setGroup(option)}
+              >
+                {option}
+              </button>
             ))}
           </div>
+          <span className="vt-count-tools" role="status">
+            {matches.length} {matches.length === 1 ? "tool" : "tools"}
+          </span>
         </div>
-      </section>
-    </>
+        <div id="tool-directory">
+          {matches.map((tool, index) => (
+            <article key={tool.slug}>
+              <h2>
+                <Link
+                  className="vt-tool-link"
+                  ref={index === 0 ? first : undefined}
+                  to="/tools/$slug"
+                  params={{ slug: tool.slug }}
+                >
+                  {tool.navLabel}
+                  <NerdGlyph name="arrowRight" size="sm" />
+                </Link>
+              </h2>
+              <p>{tool.description}</p>
+              <a className="vt-tool-md" href={tool.mdPath} aria-label={tool.navLabel + " Markdown"}>
+                .md
+              </a>
+            </article>
+          ))}
+          {!matches.length && (
+            <div className="vt-nothing">
+              <h2>No matching tools</h2>
+              <button type="button" className="btn" onClick={() => {
+                setGroup("All");
+                clearSearch();
+              }}>
+                Show all tools
+              </button>
+            </div>
+          )}
+        </div>
+        <nav className="vt-further" aria-label="Related pages">
+          <Link to="/compare">Stack comparisons</Link>
+          <Link to="/buildlog">32-hour Buildlog receipts</Link>
+        </nav>
+      </div>
+    </section>
   );
 }
 
 export function ToolDetailPage({ slug }: { readonly slug: string }) {
   const tool = getToolBySlug(slug);
+  const [revision, setRevision] = useState(0);
   if (!tool) {
     return (
       <section className="panel t-paper">
         <div className="panel-inner">
           <h1 className="docs-title">Tool not found.</h1>
           <p className="docs-desc">
-            Choose an interactive engineering calculator from the tools index.
+            Choose a tool from the directory.
           </p>
           <Link to="/tools" className="btn btn-primary">
             Browse all tools
@@ -1334,6 +1291,15 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
     );
   }
 
+  return (
+    <div className="vt-tool-page">
+      <ToolHeader key={slug} tool={tool} onReset={() => setRevision(n => n + 1)} />
+      <ToolBody key={slug + revision} tool={tool} />
+    </div>
+  );
+}
+
+function ToolBody({ tool }: { readonly tool: ToolPageSpec }) {
   if (tool.slug === "agent-cost-calculator") {
     return <AgentCostCalculatorBody tool={tool} />;
   }
@@ -1372,6 +1338,7 @@ export function ToolDetailPage({ slug }: { readonly slug: string }) {
 
 function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
   const [presetId, setPresetId] = useState<string>(AGENTS_MD_PRESETS[0]!.id);
+  const [draft, setDraft] = useState<string | null>(null);
   const [content, setContent] = useState<string>(AGENTS_MD_PRESETS[0]!.content);
   const [turnsPerDay, setTurnsPerDay] = useState<number>(180);
   const [modelId, setModelId] = useState<string>("claude-opus-5-5");
@@ -1387,40 +1354,19 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
   function selectPreset(id: string) {
     const found = AGENTS_MD_PRESETS.find((p) => p.id === id);
     if (!found) return;
+    if (presetId === "custom") setDraft(content);
     setPresetId(found.id);
     setContent(found.content);
   }
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: "portable-agents-md-and-claude-md" }}
-              className="btn"
-            >
-              <span>AGENTS.md &amp; CLAUDE.md guide</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Paste or select an instruction file (local browser-only)
-              </div>
+            <ToolReadout label="Tokens per turn">{audit.estimatedTokens.toLocaleString("en-US")}</ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Paste or select an instruction file (local browser-only)</h2>
               <div className="vt-preset-row" role="group" aria-label="Sample instruction files">
                 {AGENTS_MD_PRESETS.map((p) => (
                   <button
@@ -1433,6 +1379,13 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     {p.label}
                   </button>
                 ))}
+                {draft !== null && presetId !== "custom" && (
+                  <button type="button" className="vt-chip" onClick={() => {
+                    setContent(draft);
+                    setDraft(null);
+                    setPresetId("custom");
+                  }}>Restore my draft</button>
+                )}
               </div>
 
               <div className="vt-field">
@@ -1458,18 +1411,7 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <label className="vt-field-head" htmlFor="auditor-model">
                   <span>Reference pricing model (95% cached, 22 days/mo)</span>
                 </label>
-                <select
-                  id="auditor-model"
-                  className="vt-select"
-                  value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
-                >
-                  {AGENT_RATE_MODELS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
+                <ModelPicker id="auditor-model" value={modelId} choose={setModelId} />
               </div>
 
               <div className="vt-field">
@@ -1490,10 +1432,8 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Token footprint &amp; cross-harness diagnostics
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Token footprint &amp; cross-harness diagnostics</h2>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Estimated tokens / turn</div>
@@ -1544,15 +1484,14 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <CodeBlock title="Optional line inside CLAUDE.md" lang="markdown" code="@AGENTS.md" />
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "portable-agents-md-and-claude-md" }}
+            >AGENTS.md &amp; CLAUDE.md guide</Link>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -1598,36 +1537,12 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/docs/$slug"
-              params={{
-                slug: "install-and-update-claude-code-codex-and-antigravity",
-              }}
-              className="btn"
-            >
-              <span>Installation and updates</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Choose a platform and clients
-              </div>
+            <ToolReadout label="Planned sign-ins">{boot.totalConfiguredSeats}</ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Choose a platform and clients</h2>
               <div
                 className="vt-preset-row"
                 role="group"
@@ -1661,6 +1576,10 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
                   </label>
                 ))}
               </div>
+
+              {harnesses.length === 1 && (
+                <p role="status" className="vt-stat-sub">Select another client before removing the last one.</p>
+              )}
 
               {harnesses.some((id) => id !== "agy") && (
                 <div className="vt-field" style={{ marginTop: 16 }}>
@@ -1709,10 +1628,8 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Review and run the script
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Review and run the script</h2>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Planned sign-ins</div>
@@ -1756,15 +1673,16 @@ function WorkstationBootstrapBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/docs/$slug"
+              params={{
+                slug: "install-and-update-claude-code-codex-and-antigravity",
+              }}
+            >Installation and updates</Link>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{withInlineCode(f.answer)}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -1785,71 +1703,43 @@ function ContextCompactionSimulatorBody({
     useState<CompactionStrategyId>("subagent-forks");
   const [sessionTurns, setSessionTurns] = useState<number>(30);
 
-  const sim = simulateContextCompaction({
-    modelId,
-    rootAgentsMdTokens: agentsMdTokens,
-    mcpSchemaTokens: mcpTokens,
-    turnGrowthTokens: turnGrowth,
-    baseOutputTokens: 2_200,
-    thinkingEffort: thinking,
-    strategy,
-    sessionTurns,
-  });
+  const plans = COMPACTION_STRATEGIES.map(option => ({
+    ...option,
+    result: simulateContextCompaction({
+      modelId,
+      rootAgentsMdTokens: agentsMdTokens,
+      mcpSchemaTokens: mcpTokens,
+      turnGrowthTokens: turnGrowth,
+      baseOutputTokens: 2_200,
+      thinkingEffort: thinking,
+      strategy: option.id,
+      sessionTurns,
+    }),
+  }));
+  const selected = plans.find(plan => plan.id === strategy)!;
+  const sim = selected.result;
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: "context-engineering-compaction-and-subagents" }}
-              className="btn"
-            >
-              <span>Context &amp; compaction guide</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Configure context growth, thinking effort, &amp; compaction
-              </div>
+            <ToolReadout label="Session API cost">{formatUsd(sim.sessionUsd, 2)}</ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Configure context growth, thinking effort, &amp; compaction</h2>
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="ctx-model">
                   <span>Model and context pricing</span>
                 </label>
-                <select
-                  id="ctx-model"
-                  className="vt-select"
-                  value={modelId}
-                  onChange={(e) => setModelId(e.target.value)}
-                >
-                  {AGENT_RATE_MODELS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label} · {m.tier ? "tiered" : "one rate"}
-                    </option>
-                  ))}
-                </select>
+                <ModelPicker id="ctx-model" value={modelId} choose={setModelId} showTier />
               </div>
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="ctx-thinking">
                   <span>Assumed output per request</span>
                 </label>
-                <select
+                <SearchSelect
                   id="ctx-thinking"
                   className="vt-select"
                   value={thinking}
@@ -1862,7 +1752,7 @@ function ContextCompactionSimulatorBody({
                       {lvl.label}
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
                 <p className="ps-note">Try a longer answer or more reasoning tokens. These multipliers are examples. Clients report different amounts of reasoning for the same setting.</p>
               </div>
 
@@ -1885,6 +1775,7 @@ function ContextCompactionSimulatorBody({
                 ))}
               </div>
 
+              <p className="vt-stat-sub">{selected.detail}</p>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="ctx-mcp">
                   <span>Fixed AGENTS.md + MCP schema preamble</span>
@@ -1944,10 +1835,8 @@ function ContextCompactionSimulatorBody({
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Context size and estimated session cost
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Context size and estimated session cost</h2>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Session API cost</div>
@@ -1970,6 +1859,12 @@ function ContextCompactionSimulatorBody({
                 </div>
               </div>
 
+              <CostComparison rows={plans.map(plan => ({
+                label: plan.label,
+                usd: plan.result.sessionUsd,
+                note: `${plan.result.compactCount} ${plan.result.compactCount === 1 ? "summary" : "summaries"} · ${plan.result.peakContextTokens.toLocaleString("en-US")} tokens at peak`,
+                selected: plan.id === strategy,
+              }))} />
               <ul className="vt-diag-list" aria-label="Compaction diagnostics">
                 <li className="vt-diag-item">
                   <span className="vt-diag-badge">
@@ -1995,15 +1890,14 @@ function ContextCompactionSimulatorBody({
               />
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "context-engineering-compaction-and-subagents" }}
+            >Context &amp; compaction guide</Link>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -2022,30 +1916,14 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Sample Markdown</span>
-            </a>
-            <Link to="/blog/$slug" params={{ slug: "agent-tracing-tools" }} className="btn">
-              <span>Compare tracing tools</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Choose the format of your excerpt
-              </div>
+            <ToolReadout label={scrubbed.omittedRecords ? `${scrubbed.omittedRecords} omitted` : "Transcript"}>
+              {scrubbed.turnCount} {scrubbed.turnCount === 1 ? "record" : "records"}
+            </ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Choose the format of your excerpt</h2>
               <div className="vt-preset-row" role="group" aria-label="Excerpt format">
                 <button type="button" className="vt-chip" aria-pressed={format === "jsonl"} onClick={() => setFormat("jsonl")}>
                   JSONL
@@ -2091,10 +1969,8 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Check the remaining text
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Check the remaining text</h2>
               {scrubbed.omittedRecords > 0 && (
                 <p role="status">
                   {scrubbed.omittedRecords} {scrubbed.omittedRecords === 1 ? "record has" : "records have"} no supported
@@ -2115,20 +1991,13 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
               )}
             </div>
           </div>
-
-          <div className="cta-row" style={{ marginTop: 20 }}>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link to="/blog/$slug" params={{ slug: "agent-tracing-tools" }}>Compare tracing tools</Link>
             {TRANSCRIPT_GUIDES.map(({ label, url }) => (
-              <a key={url} className="btn" href={url}>{label}</a>
+              <a key={url} href={url}>{label}</a>
             ))}
-          </div>
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          </nav>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -2150,6 +2019,7 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
     "User-agent: *\nDisallow: /api/\n\nUser-agent: ClaudeBot\nDisallow: /\n\nSitemap: https://vapor.town/sitemap.xml",
   );
 
+  const validOrigin = isSiteOrigin(siteOrigin);
   const policy = buildAiCrawlerPolicy({
     siteOrigin,
     siteName,
@@ -2167,41 +2037,35 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <a href="/llms.txt" className="btn">
-              <span>Inspect live /llms.txt</span>
-            </a>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Draft rules for public pages
-              </div>
+            <ToolReadout label="Crawler rules">
+              {validOrigin ? `${policy.allowedBotCount} of ${AI_CRAWLER_AGENTS.length} allow` : "Check origin"}
+            </ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Draft rules for public pages</h2>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="ai-origin">
                   <span>Canonical site origin</span>
                 </label>
                 <input
                   id="ai-origin"
-                  type="text"
+                  type="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  required
+                  aria-invalid={!validOrigin}
+                  aria-describedby={validOrigin ? undefined : "origin-help"}
                   className="vt-select"
                   value={siteOrigin}
                   onChange={(e) => setSiteOrigin(e.target.value)}
                 />
+                {!validOrigin && (
+                  <span className="vt-stat-sub" role="status" id="origin-help">
+                    Enter an HTTP or HTTPS origin like https://example.com without a path, query or sign-in details.
+                  </span>
+                )}
               </div>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="ai-name">
@@ -2315,10 +2179,8 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               ) : null}
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Sample files
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Sample files</h2>
               <div style={{ marginBottom: 14 }}>
                 Replace the example paths and sitemap with your own before publishing.
                 The rules describe crawler preferences. Require authentication for private pages.
@@ -2342,14 +2204,20 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                 </div>
               </div>
 
-              <CodeBlock
-                title="robots.txt"
-                lang="text"
-                code={policy.robotsTxt}
-              />
-              <div style={{ marginTop: 14 }}>
-                <CodeBlock title="llms.txt" lang="markdown" code={policy.llmsTxt} />
-              </div>
+              {validOrigin ? (
+                <>
+                  <CodeBlock
+                    title="robots.txt"
+                    lang="text"
+                    code={policy.robotsTxt}
+                  />
+                  <div style={{ marginTop: 14 }}>
+                    <CodeBlock title="llms.txt" lang="markdown" code={policy.llmsTxt} />
+                  </div>
+                </>
+              ) : (
+                <p><a href="#ai-origin">Correct the site origin</a> to generate both files.</p>
+              )}
               <h2>Check the provider’s rules</h2>
               <ul>
                 {CRAWLER_SOURCES.map(([label, href]) => (
@@ -2358,15 +2226,11 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </ul>
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <a href="/llms.txt">Inspect live /llms.txt</a>
+          </nav>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>
@@ -2397,46 +2261,19 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All tools</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Markdown</span>
-            </a>
-            <Link
-              to="/docs/$slug"
-              params={{ slug: "post-quantum-security" }}
-              className="btn"
-            >
-              <span>What Vapor verifies</span>
-            </Link>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "post-quantum-readiness" }}
-              className="btn"
-            >
-              <span>Architecture essay</span>
-            </Link>
-          </div>
-
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Choose the systems and fields to inspect
-              </div>
+            <ToolReadout label={hasE2eeBoxes ? "Sample boxes" : hasSignedUpdates ? "Two signatures" : "Client key share"}>
+              {bytes(plan.boxBytes || plan.signatureBytes || plan.clientBytes)}
+            </ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Choose the systems and fields to inspect</h2>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="pqc-stack">
                   <span>Primary runtime stack</span>
                 </label>
-                <select
+                <SearchSelect
                   id="pqc-stack"
                   className="vt-select"
                   value={stack}
@@ -2446,13 +2283,13 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <option value="rust-rustls">Rust CLI / daemon (rustls)</option>
                   <option value="apple-swift">macOS / iOS native (Swift + CryptoKit)</option>
                   <option value="cloudflare-web">Cloudflare Workers / Web API</option>
-                </select>
+                </SearchSelect>
               </div>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="pqc-horizon">
                   <span>How long must the data stay private?</span>
                 </label>
-                <select
+                <SearchSelect
                   id="pqc-horizon"
                   className="vt-select"
                   value={horizon}
@@ -2461,7 +2298,7 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <option value="long-lived">More than ten years</option>
                   <option value="multi-year">One to ten years</option>
                   <option value="ephemeral">Less than one year</option>
-                </select>
+                </SearchSelect>
               </div>
               <div className="vt-check-list" style={{ marginTop: 14 }}>
                 <label className="vt-check-row">
@@ -2507,24 +2344,22 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="pqc-boxes">Number of boxes, including recovery · {boxes}</label>
-                <input id="pqc-boxes" type="range" min={1} max={66} value={boxes} disabled={!hasE2eeBoxes}
-                  style={{ width: "100%" }} onChange={(event) => setBoxes(event.target.valueAsNumber)} />
+                <input id="pqc-boxes" className="vt-range" type="range" min={1} max={66} value={boxes} disabled={!hasE2eeBoxes}
+                  onChange={(event) => setBoxes(event.target.valueAsNumber)} />
               </div>
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="pqc-encoding">Box and signature encoding</label>
-                <select id="pqc-encoding" className="vt-select" value={encoding} disabled={!hasE2eeBoxes && !hasSignedUpdates}
+                <SearchSelect id="pqc-encoding" className="vt-select" value={encoding} disabled={!hasE2eeBoxes && !hasSignedUpdates}
                   onChange={(event) => setEncoding(event.target.value as FieldEncoding)}>
                   <option value="binary">Binary</option>
                   <option value="base64">Base64 with padding</option>
                   <option value="hex">Hexadecimal</option>
-                </select>
+                </SearchSelect>
               </div>
             </div>
 
-            <div className="vt-card" aria-live="polite">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Size of the selected fields
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
+              <h2 className="vt-step">2 · Size of the selected fields</h2>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Client key share</div>
@@ -2570,6 +2405,16 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
               </p>
             </div>
           </div>
+          <nav className="vt-further" aria-label="Related reading">
+            <Link
+              to="/docs/$slug"
+              params={{ slug: "post-quantum-security" }}
+            >What Vapor verifies</Link>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "post-quantum-readiness" }}
+            >Architecture essay</Link>
+          </nav>
         </div>
       </section>
 
@@ -2612,14 +2457,7 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
             </table>
           </div>
 
-          <div className="vt-faq-list" id="faq" style={{ marginTop: 28 }}>
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
         </div>
       </section>
     </>

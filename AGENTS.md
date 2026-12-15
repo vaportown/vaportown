@@ -54,6 +54,10 @@ Before editing a tracked sentence, run `npm run --silent content:review -- probe
 
 For a provider notice, run `npm run content:review -- references URL --summary`. After building, use `npm run content:links -- --url URL` to check for links outside the registry. Follow the [affected passages](docs/engineering/content-review.md#start-with-an-external-change) before changing a review.
 
+### Tools
+
+For `/tools`, [serve a fresh build on loopback](docs/engineering/journeys.md) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk use-vapor-tools`. Inspect the keyboard and 320 px touch checkpoints, including the empty search, invalid origin and canceled reset. The walk uses the pinned headless Chromium and synthetic inputs. It needs no sign-in or dedicated runner. Run `node scripts/tool-inputs.mjs` for the intercepted request and storage checks and `npx --no-install vlint walk explore-vapor-tools-and-comparisons` with the same URL for the detailed output and Markdown checks.
+
 ## Before pushing
 
 Use the names and behavior in the [Vapor spec](https://github.com/vaportown/vapor-spec). Cite each statement you implement or verify with its marker. Keep a clone of the spec beside this checkout and run the pinned check.

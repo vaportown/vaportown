@@ -17,6 +17,7 @@ const routes = [
   "/tools/agents-md-token-auditor",
   "/tools/llms-txt-and-ai-crawler-validator",
   "/tools/subscription-pool-planner",
+  "/tools",
 ];
 
 export async function verifyToolInputs(browser) {
@@ -69,6 +70,13 @@ export async function verifyToolInputs(browser) {
     assert.match(await results.innerText(), /Executable verification commands detected/);
     await content.fill(marker);
     assert.match(await results.innerText(), /No explicit build or test commands found/);
+    await page.getByRole("button", { name: /Long CLAUDE\.md/ }).click();
+    await page.getByRole("button", { name: "Restore my draft" }).click();
+    assert.equal(await content.inputValue(), marker);
+    await page.locator('button[data-select-for="auditor-model"]').click();
+    const picker = page.getByRole("dialog").getByRole("combobox");
+    await picker.fill(marker);
+    await picker.press("Escape");
     await checkStorage();
 
     await openInteractivePage(page, origin + routes[1]);
@@ -87,6 +95,11 @@ export async function verifyToolInputs(browser) {
     await checkStorage();
     await extra.fill("0");
     assert.match(await coverage.innerText(), /80%/);
+    await checkStorage();
+
+    await openInteractivePage(page, origin + routes[3]);
+    await page.getByRole("searchbox", { name: "Search tools" }).fill(marker);
+    await page.getByRole("heading", { name: "No matching tools" }).waitFor();
     await checkStorage();
 
     async function checkStorage() {
