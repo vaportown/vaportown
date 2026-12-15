@@ -56,6 +56,7 @@ function EntryList({ entries, definitions, field }: {
     <div className="vv-entry-list" data-view={definitions ? "definitions" : "visual"}>
       {entries.map((entry) => (
         <Link key={entry.href} to={entry.href} className="vv-result" aria-label={entry.title}
+          aria-description={definitions ? entry.summary : undefined}
           onClick={(event) => {
             if (key && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
               previousResult = { key, href: entry.href };

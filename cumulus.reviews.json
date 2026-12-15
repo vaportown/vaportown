@@ -1483,9 +1483,9 @@
   },
   "vocab.skill": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The downloaded Markdown matched the renderer byte for byte. Its front matter names vapor-design-vocab, and the HTML lists both project paths. The skill requests a failing example and a neighboring control. The popover prompt tests Tab and Escape. The pinned vlint reporter passed accepted findings alone and failed on an unaccepted finding.",
-    "fingerprint": "7863dc3da1b547301c5f1d23f97e8a9b48cd44256bda1427a63daa31480360e4"
+    "date": "2026-12-15",
+    "evidence": "The preview and both clipboard paths matched SKILL.md. The download kept the file name and used the serving origin for links. Codex and Claude Code list .agents/skills and .claude/skills project paths. The skill calls for a failure, a replay and a neighboring case. Tab reached Status and Reset, Escape restored Filter, and the tooltip kept focus on its button. On the broken chart, vlint look exited 0. A configured check exited 1 until both contrast findings were accepted, then exited 0.",
+    "fingerprint": "143be3c51afcb27f034c209acca278416c64bdb4470544bfbf2a98f811860e3f"
   },
   "work.apps": {
     "assessment": "supported",

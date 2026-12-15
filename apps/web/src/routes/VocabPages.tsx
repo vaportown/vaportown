@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   VOCAB_PILLARS, vocabComparisonMdPath, vocabComparisonPath, vocabTermMdPath, vocabTermPath,
@@ -11,9 +11,9 @@ import {
   VOCAB_LOOK_COMMAND, VOCAB_LOOK_NOTE,
   VOCAB_SKILL_TITLE, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP, renderVocabSkillMarkdown, vocabExercises, vocabSources,
 } from "@vaportown/domain";
-import { useToast } from "@vaportown/ui";
 import "@vaportown/ui/primitives.css";
 import { CodeBlock } from "../components/CodeBlock";
+import { useCodeCopy } from "../components/CodeCopyButton";
 import { applyDocumentMeta } from "../lib/page-meta";
 import type { VocabSection } from "../lib/vocab-search";
 import { VocabSpecimenLab } from "../components/vocab/VocabSpecimenLab";
@@ -34,32 +34,22 @@ function VocabNotFound({ slug }: { readonly slug: string }) {
   );
 }
 
-function Copy({ text, label }: { readonly text: string; readonly label: string }) {
-  const toast = useToast();
+function Copy({ text, label }: { readonly text: string; readonly label: "request" | "skill" }) {
   const manual = useRef<HTMLTextAreaElement>(null);
-  const [blocked, setBlocked] = useState(false);
+  const { copy, copied } = useCodeCopy({ text, lang: label === "skill" ? "markdown" : "text", onCopyError: selectText });
   function selectText() {
     manual.current?.focus();
     manual.current?.select();
   }
   useEffect(() => {
-    if (blocked) selectText();
-  }, [blocked]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setBlocked(false);
-      toast.push({ title: `Copied ${label}`, tone: "ok" });
-    } catch {
-      if (blocked) selectText();
-      else setBlocked(true);
-    }
-  }
+    if (copied === false) selectText();
+  }, [copied]);
   return (
     <>
-      <button type="button" className="btn btn-primary" onClick={() => void copy()}>Copy {label}</button>
-      {blocked && (
+      <button type="button" className="btn btn-primary" aria-live="polite" onClick={copy}>
+        {copied ? "Copied" : "Copy"} {label}
+      </button>
+      {copied === false && (
         <label className="vv-copy-recovery">
           Select the text and copy it manually.
           <textarea ref={manual} readOnly value={text} rows={4} />
@@ -78,6 +68,13 @@ function Opening({ section, label, title, summary, md, children }: {
   readonly children?: ReactNode;
 }) {
   const skill = md === "/vocab/skill.md";
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // A reader following a result should reach the example links before the site menu.
+    if (!location.hash && history.state?.__TSR_index > 0 && document.activeElement === document.body) {
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [md]);
   useEffect(() => {
     if (skill) return; // The index and skill have entries in ROUTE_PAGE_META.
     const path = md.slice(0, -3);
@@ -112,7 +109,7 @@ function Opening({ section, label, title, summary, md, children }: {
             {!skill && <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">Coding agent skill</Link>}
           </div>
         </div>
-        <h1>{title}</h1>
+        <h1 ref={heading} tabIndex={-1}>{title}</h1>
         <p className="vv-term-summary">{summary}</p>
         {children}
       </div>

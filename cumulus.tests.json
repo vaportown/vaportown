@@ -1638,6 +1638,15 @@
       ],
       "expectBroken": []
     },
+    "vocab.open-file": {
+      "kind": "document",
+      "path": "apps/web/src/routes/VocabPages.tsx",
+      "before": "<a className=\"sl-link\" href={md}>{skill ? \"Open SKILL.md\" : \"Markdown\"}</a>",
+      "after": "<a className=\"sl-link\" href=\"/vocab.md\">{skill ? \"Open SKILL.md\" : \"Markdown\"}</a>",
+      "expect": [
+        "vocab.skill"
+      ]
+    },
     "vocab.copy-control": {
       "path": "apps/web/src/routes/VocabPages.tsx",
       "before": "Select the text and copy it manually.",

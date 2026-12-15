@@ -61,6 +61,9 @@ async function search(page) {
   await page.locator(".ve-example[data-example=combobox]").waitFor();
   assert.equal(await page.title(), "Combobox · UI design · Vapor");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://vapor.town/vocab/combobox");
+  assert.ok(await focused(page.getByRole("heading", { name: "Combobox", exact: true })));
+  await page.keyboard.press("Tab");
+  assert.ok(await focused(page.getByRole("link", { name: "Try the example" })));
   const width = page.getByRole("radiogroup", { name: "Maximum example width" });
   await width.getByRole("radio", { name: "Full" }).press("End");
   const stage = page.locator(".vv-stage");
