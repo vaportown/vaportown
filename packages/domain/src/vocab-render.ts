@@ -391,7 +391,7 @@ export function renderVocabSkillMarkdown(
     "description: Choose a UI pattern, explain its behavior, and test a change when a request about a control, interaction, or layout is ambiguous.",
     "---", "",
     "# " + VOCAB_SKILL_TITLE, "",
-    "1. Identify the task. Read the affected view, the project’s instructions, and its tests. Find the closest component the project already uses.",
+    "1. Name the action the person wants to take. Read the affected view, the project’s instructions, and its tests. Find the closest component the project already uses.",
     "2. Describe who takes the action, what opens or moves, what persists on dismissal, and where focus belongs. Resolve any ambiguity that would change the outcome.",
     `3. If useful, look up the term in the [index of ${terms.length} entries and ${comparisons.length} comparisons](${joinUrl(origin, "/vocab/llms.txt")}). Keep private text, paths, and screenshots local.`,
     "4. State a test that would fail before the edit. Reproduce the problem, make the change, and repeat the same actions. Also try a neighboring case that should keep working.", "",

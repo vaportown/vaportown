@@ -1489,9 +1489,9 @@
   },
   "vocab.skill": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The downloaded Markdown matched the renderer byte for byte. Its front matter names vapor-design-vocab, and the HTML lists both project paths. The skill requests a failing example and a neighboring control. The popover prompt tests Tab and Escape. The pinned vlint reporter passed accepted findings alone and failed on an unaccepted finding.",
-    "fingerprint": "d145a1b7f4131847ba42feb9bc933ec0c4029c789b5630a19c42f7397c53f1e2"
+    "date": "2026-12-15",
+    "evidence": "Compared the site preview, download, both clipboard paths, and project copies for Codex and Claude Code with the generated skill. At 320 and 1280 pixels, Tab reached Status and Reset. Escape returned to Filter, and the tooltip kept focus on its button. With a contrast finding in vlint 0.9.4, look exited 0 and check exited 1. Accepting that finding changed check to 0.",
+    "fingerprint": "e02510448333471b90732d9a2bc7883cece3e8af002d6383c17dd8d027cb830b"
   },
   "work.apps": {
     "assessment": "supported",

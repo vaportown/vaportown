@@ -1496,8 +1496,8 @@
   "vocab.skill": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The preview and both clipboard paths matched SKILL.md. The download kept the file name and used the serving origin for links. Codex and Claude Code list .agents/skills and .claude/skills project paths. The skill calls for a failure, a replay and a neighboring case. Tab reached Status and Reset, Escape restored Filter, and the tooltip kept focus on its button. On the broken chart, vlint look exited 0. A configured check exited 1 until both contrast findings were accepted, then exited 0.",
-    "fingerprint": "143be3c51afcb27f034c209acca278416c64bdb4470544bfbf2a98f811860e3f"
+    "evidence": "Compared the site preview, download, both clipboard paths, and project copies for Codex and Claude Code with the generated skill. At 320 and 1280 pixels, Tab reached Status and Reset. Escape returned to Filter, and the tooltip kept focus on its button. With a contrast finding in vlint 0.9.4, look exited 0 and check exited 1. Accepting that finding changed check to 0.",
+    "fingerprint": "2aeb57265d0f01451907b1bb813ce09371d29540b15fc9fba7f07f2d94fd7c6e"
   },
   "work.apps": {
     "assessment": "supported",
