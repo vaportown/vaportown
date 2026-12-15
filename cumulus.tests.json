@@ -10246,6 +10246,22 @@
       "after": "guide: \"Read the Relay guide\"",
       "expect": []
     },
+    "pricing.email-label": {
+      "kind": "document",
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "Send sign-in link</span>",
+      "after": "Send a password</span>",
+      "expect": [
+        "signin.email"
+      ]
+    },
+    "pricing.email-hint": {
+      "kind": "document",
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "placeholder=\"you@domain.com\"",
+      "after": "placeholder=\"a@example.org\"",
+      "expect": []
+    },
     "rollback.seed": {
       "repository": "vapor",
       "path": "crates/vapor-update/src/lib.rs",

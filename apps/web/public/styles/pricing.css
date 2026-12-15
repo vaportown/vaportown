@@ -119,6 +119,8 @@
 .pricing .btn {
   min-height: 44px;
   font-size: 13px;
+  text-align: center;
+  text-wrap: balance;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -219,7 +221,6 @@
 }
 
 .pricing summary:focus-visible,
-.pricing-hosting:focus-visible,
 .pricing article:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

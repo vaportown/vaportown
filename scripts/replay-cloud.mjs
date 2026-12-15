@@ -173,6 +173,7 @@ try {
     assert.deepEqual(await features.first().getByRole('listitem').allTextContents(), [...FREE_FEATURES]);
     await shot('01a-comparison.png');
     await compare.click();
+    // spec[verify vapor-pro.plans.monthly-annual]
     await page.getByRole('radio', { name: /Monthly/ }).press('ArrowRight');
     const yearly = page.getByRole('radio', { name: /Yearly/ });
     assert.ok(await yearly.isChecked());
@@ -300,6 +301,7 @@ try {
     await homePlans.screenshot({ path: join(output, '00-home.png'), animations: 'disabled' });
     await pricing.click();
     await page.waitForURL('**/pricing');
+    await cta().waitFor();
     await page.locator('.plans a[href="#enterprise"]').click();
     await page.waitForURL('**/pricing#enterprise');
     const offer = page.locator('#enterprise');

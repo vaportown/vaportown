@@ -56,6 +56,7 @@ export function PricingPage() {
     useState<MagicLinkResponse["devPreview"]>(undefined);
   const [canceledNotice, setCanceledNotice] = useState(false);
   const [plans, setPlans] = useState<readonly BillingPlan[]>([]);
+  // spec[impl vapor-pro.plans.monthly-annual]
   const [planId, setPlanId] = useState<BillingPlan["id"]>("monthly");
   const selected = plans.find((p) => p.id === planId) ?? plans[0];
   // Checkout confirms trial eligibility after the visitor signs in.
@@ -296,7 +297,7 @@ export function PricingPage() {
             </div>
           </article>
 
-          <article className="plan-pro">
+          <article className="plan-pro" id="cloud-relay" tabIndex={-1}>
             <div>
               <h2>Vapor Pro</h2>
               <p>{PRICING.remote}</p>
@@ -332,7 +333,9 @@ export function PricingPage() {
                       <p className="plan-note">Verify your email to continue to Stripe Checkout.</p>
                       <div className="pricing-form-actions">
                         <button type="submit" className="btn btn-primary" disabled={busy || !email.trim()}>
-                          {busy ? "Sending…" : "Send sign-in link"}
+                          {busy ? <span>Sending…</span> : (
+                            <span>Send sign-in link</span>
+                          )}
                         </button>
                         <button type="button" className="btn" onClick={closeEmailForm} disabled={busy}>Back</button>
                       </div>
@@ -353,13 +356,13 @@ export function PricingPage() {
               )}
             </div>
 
-            <div className="pricing-hosting" id="cloud-relay" tabIndex={-1}>
+            <div className="pricing-hosting">
               <p>{PRICING.hosting}</p>
               <Link className="sl-link" to="/docs/$slug" params={{ slug: "cloud-relay" }}>{PRICING.guide}</Link>
             </div>
           </article>
 
-          <details className="pricing-features">
+          <details className="pricing-features" data-example="pricing-features">
             <summary>Compare plan features</summary>
             <div>
               <section>
@@ -385,7 +388,7 @@ export function PricingPage() {
           <article id="enterprise" tabIndex={-1}>
             <h2>Vapor Enterprise</h2>
             <EnterpriseOffer />
-            <details>
+            <details data-example="pricing-booking">
               <summary>How booking works</summary>
               <BookingSteps />
               <p className="plan-note">Booking a call does not start an Enterprise subscription.</p>
