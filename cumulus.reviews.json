@@ -487,9 +487,9 @@
   },
   "identity.deletion": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The guide distinguishes cloud deletion from local sessions. Simulated failure at each step stopped later work. Success ran billing, device revocation, relay closure, sync cleanup, then removal of the sign-in record. The earlier retry replay covers recovery. Stripe retains the marked customer and the Worker requests analytics deletion separately. The deletion handler looks up the user ID and submits delete_events=true for each profile returned. A synthetic two-profile reply produced two deletion requests. Missing configuration, an empty reply, and a failed lookup produced none. The optional deletion event used the user ID and a false profile flag. No provider retention period follows from these requests. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
-    "fingerprint": "46169e39e1b1ff563bb210730758a37206725bf099865053ff01c09507968689"
+    "date": "2026-12-14",
+    "evidence": "The sign-in deletion integration cases and seeded interruption tests exercised billing failure, replay, device revocation, relay closure, tenant and object cleanup, and a late checkout. The Stripe customer mark remains. Simulated analytics requests skipped absent configuration, found zero or two profiles, requested events for both IDs, and returned a lookup failure. The deletion event disables person profiles.",
+    "fingerprint": "1ee4edad4736db1f47c487d85697dd93b7c158edc8d78d835147d952dbe48866"
   },
   "ios.access": {
     "assessment": "supported",
@@ -943,9 +943,9 @@
   },
   "pro.cancellation": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The deletion form and guide describe a cancellation request. Mock Stripe responses covered the 100-item page boundary, marked customers, older and same-second subscriptions, and paid invoices. A charge or payment intent triggered a refund request. An unknown reference did not. The receipt gives a contact for further charges. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
-    "fingerprint": "a7984c52b48da52a86f900b5d1d7f7708ef04bc8665e2d0e1774cd1df5f2be95"
+    "date": "2026-12-14",
+    "evidence": "Compared the Stripe adapter with sign-in deletion and cutoff tests. Simulated subscriptions at and before the mark, a failed refund and retry, an unidentified payment, and a listing with another page. Only a matching subscription on the first page received a cancellation request. An unidentified payment produced no refund request.",
+    "fingerprint": "a1b5f2754cf14708081b23cef0e6778cc2c78328f141b05176b875f86d9d0a20"
   },
   "pro.enterprise": {
     "assessment": "supported",
@@ -1004,8 +1004,8 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Both host tests kept session titles on the originating host, including titles pinned by older clients. All 44 relay cases passed. Filtering a title on write or read does not erase older stored bytes or delete a separate upload. The guide identifies both limits.",
-    "fingerprint": "0f0a8b8fc253e2f87a9b7b5ff3c7fe8c2e489169ced64ac4d8772a5dd256c33e"
+    "evidence": "Vapor 0.7.34 at 8a466c6b replaces the title and clears the pin before sync (scrub.rs, lines 131 to 164). The 49 session, facet, and publication cases compared incoming records with stored and broadcast rows, including older title pins, allowed namespaces, and unknown keys. Both pull paths filtered old rows without rewriting them. The separate upload stayed readable after the reference was filtered. The Cloud Relay guide and privacy page describe those limits.",
+    "fingerprint": "2d8ba91efc148d4a955efa9612fde474f761461e0af464f48f76867dd4e23ed0"
   },
   "rex.placement": {
     "assessment": "supported",

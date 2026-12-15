@@ -1,10 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { StoredBlobObject, UserBlobStorePort } from "@vaportown/contracts";
+import type { StoredBlobObject, StoredBlobProof, UserBlobStorePort } from "@vaportown/contracts";
 
 export interface R2ObjectLike {
   readonly size: number;
+  readonly checksums?: { readonly sha256?: ArrayBuffer | undefined } | undefined;
   readonly httpMetadata?: { readonly contentType?: string | undefined } | undefined;
 }
 
@@ -18,7 +19,7 @@ export interface R2BucketLike {
   put(
     key: string,
     value: Uint8Array | ArrayBuffer,
-    options?: { readonly httpMetadata?: { readonly contentType?: string } },
+    options?: { readonly httpMetadata?: { readonly contentType?: string }; readonly sha256?: string; readonly onlyIf?: Headers },
   ): Promise<unknown>;
   delete(keys: string | string[]): Promise<void>;
   list?(options: { readonly prefix: string; readonly cursor?: string; readonly limit?: number }): Promise<{
@@ -37,6 +38,15 @@ function blobKey(accountId: string, sha256: string): string {
   return `users/${accountId}/blobs/${sha256}`;
 }
 
+function proof(object: R2ObjectLike): StoredBlobProof {
+  const checksum = object.checksums?.sha256;
+  return {
+    size: object.size,
+    contentType: object.httpMetadata?.contentType || "application/octet-stream",
+    ...(checksum && { sha256: Array.from(new Uint8Array(checksum), b => b.toString(16).padStart(2, "0")).join("") }),
+  };
+}
+
 export class R2UserBlobAdapter implements UserBlobStorePort {
   private readonly bucket: R2BucketLike;
 
@@ -47,13 +57,9 @@ export class R2UserBlobAdapter implements UserBlobStorePort {
   async head(
     accountId: string,
     sha256: string,
-  ): Promise<{ readonly size: number; readonly contentType: string } | null> {
+  ): Promise<StoredBlobProof | null> {
     const obj = await this.bucket.head(blobKey(accountId, sha256));
-    if (!obj) return null;
-    return {
-      size: obj.size,
-      contentType: obj.httpMetadata?.contentType || "application/octet-stream",
-    };
+    return obj && proof(obj);
   }
 
   async get(accountId: string, sha256: string): Promise<StoredBlobObject | null> {
@@ -73,10 +79,15 @@ export class R2UserBlobAdapter implements UserBlobStorePort {
     sha256: string,
     bytes: Uint8Array,
     contentType: string,
-  ): Promise<void> {
-    await this.bucket.put(blobKey(accountId, sha256), bytes, {
+  ): Promise<void | StoredBlobProof> {
+    const stored = await this.bucket.put(blobKey(accountId, sha256), bytes, {
+      onlyIf: new Headers({ "If-None-Match": "*" }),
+      sha256: sha256.split("/")[0]!,
       httpMetadata: { contentType: contentType || "application/octet-stream" },
     });
+    if (stored && typeof stored === "object" && "size" in stored && typeof stored.size === "number") {
+      return proof(stored as R2ObjectLike);
+    }
   }
 
   async delete(accountId: string, sha256: string): Promise<void> {

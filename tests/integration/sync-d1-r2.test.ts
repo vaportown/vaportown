@@ -6,10 +6,12 @@ import { createHash } from "node:crypto";
 import { SyncAdmission } from "../../apps/web/src/server/sync-admission.ts";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { createSqliteUserPort } from "../support/tenant-sqlite.ts";
 import { DatabaseSync } from "node:sqlite";
 import { describe, it } from "node:test";
 import {
   createCloudflareD1ProvisionerAdapter,
+  createR2UserBlobAdapter,
   createTenantDirectory,
   createInMemoryUserBlobStore,
 } from "../../packages/adapters/src/index.ts";
@@ -20,9 +22,6 @@ import {
   SYNC_R2_MAX_BYTES,
   type SyncPullResponse,
   type SyncPushResponse,
-  type UserD1DatabasePort,
-  type UserD1PreparedStatementPort,
-  type UserD1ResultPort,
   type UserSyncQuota,
 } from "../../packages/contracts/src/index.ts";
 import { formatHlc, tickHlc } from "../../packages/domain/src/index.ts";
@@ -42,52 +41,6 @@ const { build } = wrangler("esbuild") as typeof import("esbuild");
 
 function sha256Hex(bytes: Uint8Array | string): string {
   return createHash("sha256").update(bytes).digest("hex");
-}
-
-function createSqliteUserPort(): { raw: DatabaseSync; port: UserD1DatabasePort } {
-  const raw = new DatabaseSync(":memory:");
-  const makeStmt = (sql: string, bound: unknown[] = []): UserD1PreparedStatementPort => ({
-    bind(...values: unknown[]) {
-      return makeStmt(sql, values);
-    },
-    async first<T = Record<string, unknown>>(colName?: string): Promise<T | null> {
-      const row = raw.prepare(sql).get(...(bound as never[])) as Record<string, unknown> | undefined;
-      if (!row) return null;
-      return (colName !== undefined ? (row[colName] ?? null) : row) as T | null;
-    },
-    async all<T = Record<string, unknown>>(): Promise<UserD1ResultPort<T>> {
-      const rows = raw.prepare(sql).all(...(bound as never[])) as T[];
-      return { results: rows, success: true, meta: { changes: 0, size_after: Number(raw.prepare("PRAGMA page_count").get()!.page_count) * 4096 } };
-    },
-    async run<T = Record<string, unknown>>(): Promise<UserD1ResultPort<T>> {
-      const res = raw.prepare(sql).run(...(bound as never[]));
-      return {
-        results: [],
-        success: true,
-        meta: { changes: Number(res.changes), last_row_id: Number(res.lastInsertRowid) },
-      };
-    },
-  });
-  return {
-    raw,
-    port: {
-      prepare(q) {
-        return makeStmt(q);
-      },
-      async batch<T = unknown>(stmts: readonly UserD1PreparedStatementPort[]) {
-        raw.exec("BEGIN IMMEDIATE");
-        try {
-          const out: UserD1ResultPort<T>[] = [];
-          for (const s of stmts) out.push(await s.run<T>());
-          raw.exec("COMMIT");
-          return out;
-        } catch (err) {
-          raw.exec("ROLLBACK");
-          throw err;
-        }
-      },
-    },
-  };
 }
 
 describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
@@ -335,6 +288,11 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
       const retryAck = await retry.json() as SyncPushResponse;
       assert.equal(retryAck.accepted, 0);
       assert.equal(retryAck.serverSeq, pushBody.serverSeq);
+      for (const [reply, status] of [[pushBody, "applied"], [retryAck, "identical"]] as const) {
+        assert.deepEqual(reply.outcomes, bigBatch.map(({ localSeq }) => ({
+          localSeq, status, serverSeq: localSeq, fence: 1,
+        })));
+      }
       assert.equal(retryAck.quota.monthlyWriteOps, pushBody.quota.monthlyWriteOps);
       assert.equal((await req("/api/relay/v1/sync/push", "tok-alice-mac", {
         method: "POST", body: JSON.stringify({ deviceId: "alice-ios", ops: [] }),
@@ -535,6 +493,23 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
       assert.equal((await req(`/api/relay/v1/blobs/${pngSha}`, "tok-alice-mac", { method: "PUT", body: pngBytes })).status, 200);
       assert.notEqual(tenantA.prepare("SELECT generation FROM _vapor_blobs_meta WHERE sha256=?").get(pngSha)!.generation, lastGeneration);
 
+      // spec[verify forum.hold.stale-fence]
+      const work = { ...bigBatch[0]!, namespace: "plugin:forum", pk: "claim", fence: 3,
+        localSeq: 101, changedCols: { title: "held" }, envelope: { id: "claim", title: "held" } };
+      const mixedBatch = [work, { ...work, localSeq: 102 },
+        { ...work, localSeq: 103, fence: 2, changedCols: { title: "stale" } },
+        { ...work, localSeq: 104, hlc: "00000000000000000-0000000000000001", changedCols: { title: "superseded" } }];
+      for (const accepted of [1, 0]) {
+        const reply = await (await pushPayload({ ops: mixedBatch })).json() as SyncPushResponse;
+        assert.equal(reply.accepted, accepted);
+        assert.equal(reply.serverSeq, removed.serverSeq + 1);
+        assert.deepEqual(reply.outcomes, [accepted ? "applied" : "identical", "identical", "stale_fence", "superseded"]
+          .map((status, idx) => ({ localSeq: 101 + idx, status, serverSeq: reply.serverSeq, fence: 3 })));
+      }
+      const blocked = await pushPayload({ ops: [work, { ...work, pk: "too-big", localSeq: 105, changedCols: { title: "y".repeat(8193) } }] });
+      assert.equal(blocked.status, 413);
+      assert.deepEqual((await blocked.json() as { error: unknown }).error, { code: "USE_BLOB_STORAGE", localSeq: 105 });
+
       // 8. Quota circuit breakers: push trips cleanly with rejectedQuota: true (HTTP 200, never 500), blob PUT trips 429
       const tenant = userRawDbs.get(aliceDatabaseId!)!;
       const currentLedger = JSON.parse(String(tenant.prepare("SELECT state FROM _vapor_ledger WHERE id=1").get()!.state));
@@ -614,6 +589,8 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
     });
     const mf = new Miniflare(
       convertV4MiniflareOptions({
+        host: "127.0.0.1",
+        port: 0,
         modules: true,
         script: bundled.outputFiles[0]!.text,
         compatibilityDate: "2026-04-01",
@@ -728,6 +705,45 @@ describe("Per-User Isolated D1 + R2 Sync & Quota Integration", () => {
       });
       assert.equal(r2Get.status, 200);
       assert.deepEqual(new Uint8Array(await r2Get.arrayBuffer()), payload);
+
+      const json = JSON.stringify("x".repeat(8500));
+      const digest = sha256Hex(json);
+      const headers = { authorization: "Bearer wk-device-token", "content-type": "application/json" };
+      const body = { _vapor_blob: { sha256: digest, bytes: json.length, mime: "application/json" } };
+      const publish = () => mf.dispatchFetch("https://vapor.town/api/relay/v1/sync/push", {
+        method: "POST", headers, body: JSON.stringify({ ops: [{
+          localSeq: 2, namespace: "core", table: "tasks", pk: "wk-t2", op: "upsert", hlc, fence: 1,
+          changedCols: { body }, envelope: { body },
+        }] }),
+      });
+      assert.equal((await publish()).status, 409);
+      for (let n = 0; n < 2; n++) {
+        const upload = await mf.dispatchFetch(`https://vapor.town/api/relay/v1/blobs/${digest}`, { method: "PUT", headers, body: json });
+        assert.equal(upload.status, 200, await upload.clone().text());
+        assert.equal((await upload.json() as { deduplicated: boolean }).deduplicated, n === 1);
+      }
+      const accepted = await publish();
+      assert.equal(accepted.status, 200, await accepted.clone().text());
+      const tenant = await mf.getD1Database("TENANT_DB");
+      const live = await tenant.prepare("SELECT refs FROM _vapor_blob_refs WHERE sha256=?").bind(digest).first();
+      assert.equal(live?.refs, 1);
+      const active = () => tenant.prepare("SELECT generation FROM _vapor_blobs_meta WHERE sha256=?").bind(digest).first();
+      const old = (await active()).generation;
+      const bucket = await mf.getR2Bucket("USER_BLOBS");
+      const oldKey = `users/wk_user/blobs/${digest}/${old}`;
+      const wrong = JSON.stringify("z".repeat(8500));
+      await bucket.put(oldKey, wrong, { httpMetadata: { contentType: "application/json" } });
+      // Even a stale create following a missed HEAD cannot overwrite the old bytes.
+      await createR2UserBlobAdapter(bucket).put("wk_user", `${digest}/${old}`, new TextEncoder().encode(json), "application/json");
+      assert.equal(await (await bucket.get(oldKey)).text(), wrong);
+      assert.equal((await publish()).status, 409);
+      const repair = await mf.dispatchFetch(`https://vapor.town/api/relay/v1/blobs/${digest}`, { method: "PUT", headers, body: json });
+      assert.equal(repair.status, 200, await repair.clone().text());
+      const next = (await active()).generation;
+      assert.notEqual(next, old);
+      assert.equal(await (await bucket.get(oldKey)).text(), wrong);
+      assert.equal(await (await bucket.get(`users/wk_user/blobs/${digest}/${next}`)).text(), json);
+      assert.equal((await publish()).status, 200);
     } finally {
       await mf.dispose();
     }
@@ -740,10 +756,13 @@ describe("tenant database lookup by name", () => {
     const pages: string[] = [];
     const { formatUserD1DatabaseName } = await import("../../packages/adapters/src/cf-d1-provisioner.ts");
     const name = formatUserD1DatabaseName(accountId);
+    const uuid = "11111111-2222-4333-8444-555555555555";
     const listing = (page: number) => {
       // The name filter matches by substring: page 1 holds only look-alikes.
-      if (page === 1) return { success: true, result: Array.from({ length: 100 }, (_, i) => ({ uuid: `u${i}`, name: `${name}-old${i}` })), result_info: { total_pages: 2 } };
-      return { success: true, result: [{ uuid: "the-one", name }], result_info: { total_pages: 2 } };
+      if (page === 1) return { success: true, result: Array.from({ length: 100 }, (_, i) => ({
+        uuid: `11111111-2222-4333-8444-${String(i).padStart(12, "0")}`, name: `${name}-old${i}`,
+      })), result_info: { total_pages: 2 } };
+      return { success: true, result: [{ uuid, name }], result_info: { total_pages: 2 } };
     };
     const found = createCloudflareD1ProvisionerAdapter({
       cfAccountId: "a".repeat(32), cfApiToken: "t",
@@ -753,7 +772,7 @@ describe("tenant database lookup by name", () => {
         return new Response(JSON.stringify(listing(Number(url.searchParams.get("page")))));
       },
     });
-    assert.equal(await found.findDatabaseId!(accountId), "the-one");
+    assert.equal(await found.findDatabaseId!(accountId), uuid);
     assert.deepEqual(pages, ["1", "2"]);
 
     const missing = createCloudflareD1ProvisionerAdapter({

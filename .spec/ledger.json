@@ -9,6 +9,7 @@
     "app.revision.signed",
     "app.revision.update",
     "app.share.definition",
+    "forum.hold.stale-fence",
     "notification.push.no-agent-text",
     "shared-space.access",
     "shared-space.membership",

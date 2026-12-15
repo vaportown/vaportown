@@ -3,6 +3,7 @@
 
 import { parseSeeds } from "../support/dst-seeds.ts";
 import assert from "node:assert/strict";
+import { createSqliteUserPort } from "../support/tenant-sqlite.ts";
 import { DatabaseSync } from "node:sqlite";
 import { it } from "node:test";
 import { createCloudflareD1ProvisionerAdapter } from "../../packages/adapters/src/index.ts";
@@ -16,61 +17,12 @@ import {
   type SyncOp,
   type SyncPullResponse,
   type SyncPushResponse,
-  type UserD1DatabasePort,
-  type UserD1PreparedStatementPort,
-  type UserD1ResultPort,
   type UserSyncQuota,
 } from "../../packages/contracts/src/index.ts";
 import { observeHlc, tickHlc } from "../../packages/domain/src/index.ts";
 import { createD1BillingStore } from "../../apps/web/src/server/billing-store.ts";
 import { UserPoolDO } from "../../apps/web/src/server/user-pool-do.ts";
 import { createSqliteD1Shim } from "../support/relay-runtime.ts";
-
-function createIsolatedMemoryUserD1(): { raw: DatabaseSync; d1: UserD1DatabasePort } {
-  const raw = new DatabaseSync(":memory:");
-  const makeStmt = (sql: string, bound: unknown[] = []): UserD1PreparedStatementPort => ({
-    bind(...values: unknown[]) {
-      return makeStmt(sql, values);
-    },
-    async first<T = Record<string, unknown>>(colName?: string): Promise<T | null> {
-      const row = raw.prepare(sql).get(...(bound as never[])) as Record<string, unknown> | undefined;
-      if (!row) return null;
-      return (colName !== undefined ? (row[colName] ?? null) : row) as T | null;
-    },
-    async all<T = Record<string, unknown>>(): Promise<UserD1ResultPort<T>> {
-      const rows = raw.prepare(sql).all(...(bound as never[])) as T[];
-      return { results: rows, success: true, meta: { changes: 0, size_after: Number(raw.prepare("PRAGMA page_count").get()!.page_count) * 4096 } };
-    },
-    async run<T = Record<string, unknown>>(): Promise<UserD1ResultPort<T>> {
-      const res = raw.prepare(sql).run(...(bound as never[]));
-      return {
-        results: [],
-        success: true,
-        meta: { changes: Number(res.changes), last_row_id: Number(res.lastInsertRowid) },
-      };
-    },
-  });
-  return {
-    raw,
-    d1: {
-      prepare(q) {
-        return makeStmt(q);
-      },
-      async batch<T = unknown>(stmts: readonly UserD1PreparedStatementPort[]) {
-        raw.exec("BEGIN IMMEDIATE");
-        try {
-          const out: UserD1ResultPort<T>[] = [];
-          for (const s of stmts) out.push(await s.run<T>());
-          raw.exec("COMMIT");
-          return out;
-        } catch (err) {
-          raw.exec("ROLLBACK");
-          throw err;
-        }
-      },
-    },
-  };
-}
 
 interface ReplicaState {
   hlc: HlcStamp | null;
@@ -141,9 +93,9 @@ async function simulateSeed(seed: number): Promise<string> {
 
     const provisioner = createCloudflareD1ProvisionerAdapter({
       localDatabaseFactory: () => {
-        const mem = createIsolatedMemoryUserD1();
+        const mem = createSqliteUserPort();
         userDbs.push(mem.raw);
-        return mem.d1;
+        return mem.port;
       },
     });
 
