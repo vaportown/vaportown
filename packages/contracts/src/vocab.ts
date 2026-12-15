@@ -48,7 +48,7 @@ export interface VocabPillarMeta {
 const findingIds = [
   "page-scroll", "cut-off", "spill", "overlap", "off-center", "uneven-gutter", "edge-sliver",
   "band-alignment", "floating-footer", "detached-heading", "sticky-gap", "covered",
-  "contrast", "small-target", "combobox", "no-name", "image", "blank", "document",
+  "contrast", "small-target", "combobox", "panel", "no-name", "image", "blank", "document",
   "error-overlay", "console", "request", "outside", "load", "busy", "expect", "steps",
 ] as const;
 
