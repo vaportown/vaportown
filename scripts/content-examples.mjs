@@ -590,7 +590,7 @@ function verifyDriftExample(build, article, expected, run) {
 
 // Repeated URLs can hide a broken action. Check each label with its own target.
 export function verifyCitationLinks(html, markdown, [spec, validator, test]) {
-  const trail = [["turns-and-summaries.md", spec], ["digest.rs:57", validator], ["digest.rs:230", test]];
+  const trail = [["turns-and-summaries.md", spec], ["digest.rs:57", validator], ["digest.rs:236", test]];
   const actions = [["Read the validator", validator], ["Read the test", test]];
   verifySpecLinks(html, markdown, trail, actions);
 }
@@ -681,7 +681,7 @@ export function verifySpecGuide(html, markdown, vapor, binary) {
     const digest = "crates/vapor-providers/src/digest.rs";
     const rust = read(digest).split("\n");
     const links = [spec];
-    for (const [role, from, to] of [["impl", 57, 62], ["verify", 230, 266]]) {
+    for (const [role, from, to] of [["impl", 57, 62], ["verify", 236, 272]]) {
       assert.ok(rust[from - 1].includes(marker(current, role)));
       links.push(REPOS.vapor + "/blob/v" + CLI_VERSION + "/" + digest + "#L" + from + "-L" + to);
     }

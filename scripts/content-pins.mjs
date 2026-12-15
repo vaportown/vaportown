@@ -39,7 +39,7 @@ export const pins = {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
     commit: "c044c1fa0e38f311899bc5ad45948445d51298e5",
   },
-  mac: { tag: "v" + MAC_VERSION, commit: "dd9ad4b6d156f108e63f209741edfc500871ade1" },
+  mac: { tag: "v" + MAC_VERSION, commit: "3b67911968faa3237d0b0abd7342feac6995d21d" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "ddb92c7505e6c2408e81496e08d36c9dde7eb449",
@@ -48,7 +48,7 @@ export const pins = {
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "fe7540e00e3a2bec288d6ad61c785813c08812c6" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "8a466c6bba515fb72b6fc4f43159941862a536d2" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "90295b968a874e595e99f0cf4664ae82708d5c19" },
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
@@ -71,6 +71,7 @@ const git = (cwd, ...args) => run("git", ["-c", "http.followRedirects=false", ..
 
 export function literalSourcePath(file) {
   return typeof file === "string" && (/^\w[\w.-]*(?:\/\w[\w.-]*)*$/.test(file)
+    || /^(?:\w[\w.-]*\/)*\w+(?:\+\w+)+\.swift$/.test(file)
     || file === ".spec/index.json" || file === ".spec/lock.json"
     || /^\.github\/workflows\/\w[\w.-]*\.ya?ml$/.test(file));
 }

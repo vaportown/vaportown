@@ -38,7 +38,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
           "In the panel footer, choose Open App or press ⌘O to open the full desktop window. You can also Option-click the menu bar icon.",
           "If `vapor daemon status` reports `unreachable`, the commands stop before import. [Start the service and import your sign-ins](/docs/getting-started#start-service), then open Vapor from Applications.",
           "In the app, choose Start Service in setup if the service is stopped. If it’s missing, choose Install in Terminal and follow the instructions.",
-          "On macOS 15 or later, choose Install Rex in the menu bar checklist to launch sessions from the panel. Once the service and Rex are ready, choose Find on this Mac if the harness list is empty. The welcome window can show this action earlier.",
+          "On macOS 15 or later, choose Install Rex in the menu bar checklist to launch sessions from the panel. Once the service and Rex are ready, choose Find on this Mac if you have no logins yet. The welcome window can show this action earlier.",
           "On macOS 14, use the [terminal commands to import sign-ins](/docs/getting-started#import-sign-ins). Start a session with `vapor claude`, `vapor codex`, or `vapor agy`. You can follow the session from the Mac app.",
         ],
       },
@@ -80,6 +80,22 @@ export const MAC_GUIDES: readonly DocPage[] = [
         ],
       },
       {
+        id: "reply",
+        // claim[mac.session-input]
+        heading: "Continue the same session",
+        paragraphs: [
+          "For a session running on this Mac, Reply and Queue require the default local connection and a host running 0.7.35 or later. They aren’t available over Cloud Relay or for Mission passes. If the controls are missing, reply in the session’s terminal. **Logins** in Settings shows when an installed update is waiting for active sessions or jobs to finish.",
+        ],
+        bullets: [
+          "Open the session in the window, or choose **Reply…** or **Queue…** in the menu bar to open its editor. The prompt above the grid starts a new session.",
+          "Type one line in the session, such as `Which test covers refunds?`. At an empty prompt, choose **Reply** to send it.",
+          "While the agent works, choose **Queue** to wait up to one hour for an empty prompt. Choose **Cancel** while the message is queued.",
+          "If you see **Unconfirmed**, choose **Check status** and check the terminal before sending again.",
+          "In the session window, select the question title to answer it. It may appear under **Request in Vapor** or **Requests in Vapor**. Answer terminal questions in the terminal. For **Request unavailable**, check **Requests** in the Vapor menu.",
+          "For a single permission, return to the terminal that asked. In the session window, **Vapor Approve** controls automatic approvals for that session. Your coding client keeps its own approval settings.",
+        ],
+      },
+      {
         id: "recent-prompts",
         // claim[mac.prompts]
         heading: "Recover a draft or reuse the last prompt",
@@ -89,7 +105,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         bullets: [
           "Under **Unsent draft**, choose **Use draft** to resume writing.",
           "Under **Last sent**, choose **Use a copy** to edit the previous prompt. Check the project, attachments, and destination before sending.",
-          "To follow up on the original answer, [find the session](/docs/mac-app#desktop-window) and return to its pane.",
+          "To follow up on the original answer, [continue the same session](/docs/mac-app#reply).",
         ],
         callout:
           "Opening a draft sends nothing. If you lost the reply after pressing ⌘↩, [check whether the session started](/docs/mac-app#check-launch) before sending another copy.",
@@ -163,7 +179,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         table: {
           headers: ["Indicator", "Meaning"],
           rows: [
-            ["Ready", "A harness can appear ready before the first usage reading."],
+            ["Ready", "A login can be ready before the first usage reading."],
             ["Limit reached", "A usage window has run out of quota."],
             ["Reset time", "Reset times use your Mac’s time zone. In the menu bar panel, hover over a meter to see when it resets."],
             ["Last reading", "The reading may be out of date. Choose Refresh usage when the host is online."],
@@ -171,10 +187,11 @@ export const MAC_GUIDES: readonly DocPage[] = [
             ["Cooldown", "A session hit a limit. The five-hour and weekly windows can have quota left."],
             ["In use", "The managed Codex profile is busy. Vapor shows a count only when it has active sessions."],
             ["Active sessions", "Sessions currently running on this subscription"],
+            ["Previous login", "A signed-out Codex login. It does not count toward the number of logins ready to start a session."],
             ["Claim reset", "Ask the host to redeem a banked Codex reset or an eligible Claude reset"],
             ["Check for reset", "Can redeem a Claude offer. Choose it only when you want to use one."],
-            ["Sign in to claude.ai", "For Claude reset checks, look for this action on a local harness in Settings or in its menu."],
-            ["Manage", "Pause routing, Resume routing, or Remove harness"],
+            ["Sign in to claude.ai", "For Claude reset checks, open Manage in the menu bar panel on the Mac with that login."],
+            ["Manage", "Pause routing, Resume routing, or Remove login"],
           ],
         },
       },
@@ -182,11 +199,11 @@ export const MAC_GUIDES: readonly DocPage[] = [
         id: "add-account",
         heading: "Add a login",
         paragraphs: [
-          "Connect to the host on this Mac. In Settings, choose Logins. If the list is empty, choose Sync harnesses to find local sign-ins or Add harness to sign in.",
-          "If a login is listed, choose Import from Mac to find local sign-ins. For another subscription, choose Add login, select Claude or Codex, and enter an optional nickname. Choose Sign in and finish in your browser.",
+          "Connect to the host on this Mac. In Settings, choose Logins. Choose Find on this Mac to import your Claude Code, Codex, or Antigravity sign-ins.",
+          "For another subscription, choose Add login and select Claude or Codex. You can give the login a name, such as `work`. Choose Sign in and finish in your browser.",
         ],
         callout:
-          "Antigravity keeps one login per Mac. Signing in again with `agy` replaces that login. Choose Import from Mac to use it in Vapor.",
+          "Antigravity keeps one login per Mac. Signing in again with `agy` replaces that login. Choose Find on this Mac to use it in Vapor.",
       },
       {
         id: "activity-and-settings",
@@ -512,7 +529,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
     eyebrow: "Multi-host Cloud Relay",
     title: "Multi-machine Cloud Relay and Vapor for iOS",
     description:
-      "Connect a Mac or Linux host through Vapor Pro Cloud Relay. Replying from an iPhone also requires access to the iOS test build.",
+      "Connect a Mac or Linux host through Vapor Pro Cloud Relay. Answering a Forum question on iPhone also requires access to the iOS test build.",
     sections: [
       {
         id: "what-it-is",
@@ -523,7 +540,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
         ],
         bullets: [
           "Each host opens outbound WebSocket and HTTPS connections to the relay.",
-          "On iPhone, open Sessions to see which sessions need you. Choose Pool to check quota or Forum to answer a project question.",
+          "On iPhone, open Sessions to see which sessions need you. Choose Logins to check quota or Forum to answer a project question.",
           "Paired devices sync supported workspace records. To reply to a Mission question on another machine, select the host where the Mission runs.",
           PAIRING_ACCESS,
         ],
@@ -601,7 +618,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
           "To start in another app, choose Vapor from Share and tap Save to Vapor. Open New session, review the selection, and choose Add to draft. Shared links and text become ordinary prompt text and do not trigger a separate confirmation on their own. One image or PDF becomes an attachment.",
           "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. In New session, review the attachment and choose Add to draft before sending it.",
-          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.34, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.35, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
         ],
       },
       {
@@ -732,11 +749,12 @@ vapor claude`,
       },
       {
         id: "ios-cloud-relay",
-        heading: "Answer without opening a shell",
+        heading: "Answer a Forum question on iPhone",
         paragraphs: [
-          "You need Vapor Pro and separate access to the iOS test build. [Link the host to Cloud Relay](/docs/cloud-relay#link) and sign in on your iPhone with the same account. Cloud Relay forwards the selected host’s questions and your answers.",
+          "You need Vapor Pro and separate access to the iOS test build. [Link the host to Cloud Relay](/docs/cloud-relay#link) and sign in on your iPhone with the same account. For a permission request in a terminal, return to that terminal.",
           PAIRING_ACCESS,
-          "Check the host name and project before answering. In Forum, select the question and choose Answer. If a Mission is waiting on that question, the reply can make it eligible for another pass.",
+          "Check the host and project. In Forum, select the question and choose **Answer**. Your iPhone can save the answer locally until it syncs. If you see **Waiting to sync**, check Forum on the host to confirm delivery.",
+          "You can also open a Mission session and look for **Forum question**. Choose **Read answer** to see a reply. If you see **Answer in Mission**, review the question, type your answer, and choose **Send answer**. The editor clears your draft only after the host confirms an answer to that question. A reply can make the Mission eligible for another pass.",
           "If the host is missing, check its Cloud Relay connection on the machine with the checkout. Pairing your iPhone does not sign that host in to a coding provider.",
           "For work that has to resume later, [choose a return condition](/blog/always-on-agent-harnesses-market-map).",
         ],

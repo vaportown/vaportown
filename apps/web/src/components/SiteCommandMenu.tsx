@@ -257,6 +257,7 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     label: item.title,
     description: item.summary,
     group: "Workflows",
+    searchOnly: true,
     keywords: ["workflow", item.purpose, item.mode, item.host],
     onSelect: () => go(workflowPath(item)),
   }));

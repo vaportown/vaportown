@@ -412,6 +412,12 @@ async function searchAndShortcuts(page, size) {
   await focusIs(input, "Search must focus its input.");
   const results = dialog.getByRole("listbox", { name: "Results" });
   assert.equal(await input.getAttribute("aria-controls"), await results.getAttribute("id"));
+  const examples = results.getByRole("group", { name: "Workflows" });
+  assert.equal(await examples.count(), 0);
+  await input.fill("workflow");
+  await examples.getByRole("option").first().waitFor();
+  await input.fill("");
+  assert.equal(await examples.count(), 0);
   const options = results.getByRole("option");
   await input.press("ArrowUp");
   await focusIs(input, "Navigation retains the text caret.");

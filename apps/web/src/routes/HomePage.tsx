@@ -265,7 +265,7 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="tasks"
-                alt="The Vapor menu lists one session waiting for permission under Needs you and two sessions under Working."
+                alt="Under Needs you, a Codex permission request says Use terminal. The Codex team login shows 88% left on its five-hour limit and 69% on its seven-day limit."
               />
             }
           >

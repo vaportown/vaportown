@@ -498,7 +498,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
-        ["/", "Run your swarm.", macSetup, "`⌘N`", "`⌘↩`", WORK.mission, WORK.session, WORK.field, WORK.workflow, "`vapor search Lantern`"],
+        ["/", "Run your swarm.", macSetup, "`⌘N`", "`⌘↩`", WORK.mission, WORK.session, WORK.field, "`vapor search Lantern`"],
         ["/forum", WORK.field, "**Your answer**", "**Answer**",
           "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision",
           "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
@@ -509,8 +509,12 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "drag Vapor.app to Applications", "choose Install in Terminal if the service is missing", "Install from Terminal", "`HTTP /v1/health`", "`vapor daemon start`", checkedImport,
           "[Check the service and Linux logout settings](https://vapor.town/docs/getting-started#install)", "Linux on x86-64 or ARM64",
           "Windows", "Rex", "answer a Forum question from an iPhone", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset", "Vapor Trail version bundled with your host", "check the parser revision"],
-        ["/docs/mac-app", macSetup, "Keep awake", "Keep unlocked", "⌘⇧R", "Start Service", "Sync harnesses", "Add harness", "Open App",
-          "Workspace", "Logins", "Add login", "Import from Mac", "Manage", "Reset time", "Refresh usage", "Tools", "Rex on macOS 15 or later",
+        ["/docs/mac-app", macSetup, "Continue the same session", "default local connection", "a host running 0.7.35 or later", "Cloud Relay", "Mission passes",
+          "reply in the session’s terminal", "**Logins** in Settings shows when an installed update is waiting for active sessions or jobs to finish",
+          "**Reply…**", "**Queue…**", "**Reply**", "**Queue**", "one hour", "**Check status**",
+          "select the question title to answer it", "It may appear under **Request in Vapor** or **Requests in Vapor**",
+          "Answer terminal questions in the terminal", "**Request unavailable**", "**Requests**", "**Vapor Approve**", "terminal that asked", "Keep awake", "Keep unlocked", "⌘⇧R", "Start Service", "Find on this Mac to import", "Remove login", "Open App",
+          "Workspace", "Logins", "Add login", "Previous login", "open Manage in the menu bar panel", "Reset time", "Refresh usage", "Tools", "Rex on macOS 15 or later",
           "Use the Up and Down arrows to select a session. Press Return", "when the grid has focus",
           "open the session window to check progress", "| ⌘N | Focus the prompt", "| ⌘K | Filter by title, prompt", "Expand prompt", "Recent prompts", "Session history", "Archived",
           "one Mac listed, Vapor selects it automatically", "The **+** button", "local path", "Use draft", "Use a copy",
@@ -527,21 +531,22 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "adds the server for you alone", "exceeds 256 KiB", "`spillPath`", "returns `error`", "`logs --clear`",
           "clears its buffer before the CLI saves the result", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
         ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
-        ["/docs/cloud-relay", "(Add attachment)", "The phone sends a copy", "one file and one reading", "Photos, Camera, or Files", "Phone context", "Add to preview", "Share and send",
+        ["/docs/cloud-relay", "Choose Logins to check quota", "(Add attachment)", "The phone sends a copy", "one file and one reading", "Photos, Camera, or Files", "Phone context", "Add to preview", "Share and send",
           "reopen **New session**", "Launch unconfirmed", "Check Sessions",
           "Vapor Pro Cloud Relay", "requires access to the iOS test build", "vapor cloud status", "replaces the service definition",
           "Start a paired Linux host in the foreground", "~/.local/bin/vapord --relay --state ~/.config/vapor/pool.json", "Unpair a workstation",
           "Regenerate the default service without Relay", "~/.local/bin/vapord --state ~/.config/vapor/pool.json"],
         ["/docs/remote-and-mobile-coding-agents", "https://learn.chatgpt.com/docs/mobile",
-          "https://code.claude.com/docs/en/remote-control", "Vapor Pro and separate access to the iOS test build", "Cloud Relay forwards the selected host’s questions and your answers."],
+          "https://code.claude.com/docs/en/remote-control", "Vapor Pro and separate access to the iOS test build", "For a permission request in a terminal",
+          "**Waiting to sync**", "**Read answer**", "**Answer in Mission**", "**Send answer**", "host confirms"],
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "](https://vapor.town/account)", "](https://vapor.town/pricing#licensing)",
           "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
         ["/app", macSetup, "Recent prompts", "to focus the draft", "their local paths", "**Session history**", "**Archived**", "**+**", "local path", "**Manage plan**", "**Check launch**",
           "Use the Up and Down arrows to select a session. Press `Return`",
-          "**Logins**", "**Tools**", "**Import from Mac**", "**Add login**", "](https://vapor.town/account)",
+          "**Logins**", "**Tools**", "**Find on this Mac**", "**Add login**", "Choose **Logins** to see how much quota remains", "](https://vapor.town/account)",
           "https://vapor.town/docs/mac-app#check-launch", "](https://vapor.town/pricing)", "If you have access to the iOS test build", "Vapor Pro Cloud Relay",
-          "vapor.town/device", "Each paired device gets its own Vapor token.", "[Forum](https://vapor.town/forum.md)", "Needs you", "⌘⇧R", "⌘N"],
+          "vapor.town/device", "Each paired device gets its own Vapor token.", "[Forum](https://vapor.town/forum.md)", "**Forum question**", "**Answer in Mission**", "](https://vapor.town/docs/mac-app#reply)", "Needs you", "⌘⇧R", "⌘N"],
         ["/pricing", "Local Missions with a standing brief", "Discuss licensing](https://vapor.town/account?enterprise=1)", "Booking requires Vapor Pro."],
         ["/compare", "Find out what happened during a run"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
@@ -631,6 +636,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         assert.equal(negotiated.headers.get("content-signal"), "search=yes, ai-input=yes, ai-train=yes");
         assert.ok(Number(negotiated.headers.get("x-markdown-tokens")) > 20);
         const body = await negotiated.text();
+        if (routePath === "/") assert.ok(!body.includes(WORK.workflow));
+        if (routePath === "/app") assert.doesNotMatch(body, /Tools\*\* for Apps/);
+        if (routePath === "/app" || routePath === "/docs/mac-app" || routePath === "/docs/cloud-relay") {
+          assert.doesNotMatch(body, /Sync harnesses|Add harness|Import from Mac|Remove harness|Choose (?:\*\*)?Pool(?:\*\*)? to check quota/);
+        }
         for (const snippet of expectedSnippets) {
           assert.ok(body.includes(snippet), `Missing ${snippet} on ${routePath}`);
         }

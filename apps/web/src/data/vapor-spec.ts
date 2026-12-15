@@ -27,7 +27,7 @@ export const SPEC_TRAIL = [
   // watch[tools.spec.title]
   { label: "Requirement", location: "turns-and-summaries.md", href: TITLE_SOURCE, text: TITLE_RULE },
   { label: "Implementation", location: "digest.rs:57", href: TITLE_FILE + "#L57-L62", text: "The validator caps a chapter title at 12 words." },
-  { label: "Test", location: "digest.rs:230", href: TITLE_FILE + "#L230-L266", text: "The test repeats one word 13 times and expects the validator to reject the title." },
+  { label: "Test", location: "digest.rs:236", href: TITLE_FILE + "#L236-L272", text: "The test repeats one word 13 times and expects the validator to reject the title." },
 ] as const;
 
 // watch[tools.spec.title]
