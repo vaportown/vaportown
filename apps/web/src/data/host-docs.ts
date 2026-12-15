@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
+import { SETUP } from "./guide-setup";
 import { CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
 import { CLI_SOURCE, MAC_LOGINS_SECTION, MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
@@ -20,6 +21,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
       "Send a prompt from the desktop or menu bar. Return to a session, recover a draft, or choose the Mac that can read your files.",
     sections: [
       {
+        setup: [SETUP.mac],
         id: "install-app",
         heading: "Install and launch",
         paragraphs: [
@@ -247,6 +249,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         },
       },
       {
+        setup: [SETUP.browser],
         id: "install-browser",
         heading: "Install and launch",
         paragraphs: [
@@ -796,6 +799,7 @@ export const HOST_DOC: DocPage = {
       ],
     },
     {
+      setup: [SETUP.mac],
       id: "power-and-daemon-setup",
       heading: "Prevent sleep and register vapord as a user LaunchAgent",
       paragraphs: [

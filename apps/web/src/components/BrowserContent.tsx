@@ -3,6 +3,7 @@
 
 import type { ReactNode } from "react";
 import { Tabs } from "@vaportown/ui";
+import { SETUP } from "../data/guide-setup";
 import { TerminalFrame } from "./TerminalFrame";
 import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, REPOS } from "../data/product";
 import { BROWSER_EXAMPLES } from "../data/terminal-examples";
@@ -87,7 +88,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
             commands={[BROWSER_SETUP]}
           />
 
-          <ProductSetup path="/browser" interactive={interactive} />
+          <ProductSetup request={SETUP.browser} interactive={interactive} anchor />
           <div className="browser-guides">
             <details id="agents" open={hash === "agents"}>
               <summary>Try the CLI or connect an MCP client</summary>

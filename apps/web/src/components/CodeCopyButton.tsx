@@ -7,11 +7,12 @@ import { trackEvent } from "../lib/analytics";
 interface CopyProps {
   readonly text: string;
   readonly label?: string | undefined;
+  readonly onCopyError?: () => void;
   readonly lang: string;
   readonly copyEventTarget?: string | undefined;
 }
 
-function useCodeCopy({ text, lang, copyEventTarget }: CopyProps) {
+function useCodeCopy({ text, lang, copyEventTarget, onCopyError }: CopyProps) {
   const source = useMemo(() => ({ text, lang, copyEventTarget }),
     [text, lang, copyEventTarget]);
   const [receipt, setReceipt] = useState<{ source: typeof source; copied: boolean }>();
@@ -34,6 +35,7 @@ function useCodeCopy({ text, lang, copyEventTarget }: CopyProps) {
     } catch {
       if (id !== attempt.current) return;
       setReceipt({ source, copied: false });
+      onCopyError?.();
       return;
     }
     if (id !== attempt.current) return;

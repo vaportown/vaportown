@@ -10,11 +10,15 @@ npm run build
 npm run --silent content:upstream -- --in trail --json
 ```
 
-Matching releases need no build. For a different release, install the [verified native Cumulus CLI](https://github.com/vaportown/cumulus) at the site's pinned version, build the site, and rerun the check. Choose `vapor`, `browser`, `mac`, `trail`, `music`, `vlint`, `reset`, or `cumulus` to inspect one product. Vapor Spec uses its lockfile and reports `locked` separately.
+For a different release or README commit, use the [verified native Cumulus CLI](https://github.com/vaportown/cumulus) at the site's pinned version. Matching releases and unchanged guide text need no build. Build the site and rerun the check when a release or shared section changes.
 
-Use `--in trail` to see the Trail version shipped with the reviewed CLI (`trail`, marked `bundled`) and check the latest independent release (`trail-standalone`). Use `--in vapor` to check for a change to the bundled version. Keep calculator examples tied to the rate table in the CLI release.
+Choose `vapor`, `browser`, `mac`, `trail`, `music`, `vlint`, `reset`, `spec`, or `cumulus` to inspect one product. The vapor-spec query reports the locked spec and checks its README separately.
 
-Cumulus compares the registered files at both commits in a temporary directory. It uses `affected --changes-only` to isolate changes and reports reviews due at the pinned release separately. This preview never replaces the verified index. A missing route or failed selection at the pinned release stops the comparison. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line. Exit 0 means every selected source matches its pin, ships with the reviewed host, or uses a lockfile. Exit 1 means a release or the helper source differs. Exit 2 means the check could not finish, even if another product changed. Review failures before updating any pins or copy.
+Use `--in trail` to see the Trail version shipped with the reviewed CLI (`trail`, marked `bundled`), the independent release (`trail-standalone`), and the README (`trail-guide`). Use `--in vapor` to check for a change to the bundled version. Keep calculator examples tied to the rate table in the CLI release.
+
+Cumulus compares the registered files at both commits in a temporary directory. It uses `affected --changes-only` to isolate changes and reports reviews due at the pinned release separately. This preview never replaces the verified index. A missing route or failed selection at the pinned release stops the comparison. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line.
+
+Exit 0 means the selected releases, shared text, and installer agree with the pins, bundle, or lockfile. Exit 1 means a release, shared passage, or installer source differs. Exit 2 means the check could not finish, even if another product changed. Review failures before updating any pins or copy.
 
 Read a shared source once, then check what each guide says about it. In `Shared` lines, `mac.install[30]` points to `claims["mac.install"].sources[30]` in `cumulus.json`. The index starts at zero. Under a claim, several indices can have the same problem in one file. The number in parentheses counts passages. The example favors a current Markdown guide.
 
@@ -30,13 +34,24 @@ Replay one example from the affected guide against the release. Check the path f
 
 ## Update a developer guide
 
-Edit the product README first. Cumulus and vlint supply the introduction, prerequisites, commands, expected results, comparison table, and setup prompt for their pages. The vapor-spec README supplies the title and prompt. Keep each prompt in one `text` fence under `### Ask your agent`. The site adds interactive examples, navigation, and reference material.
+Edit the product README first. Keep the setup request in one `text` fence under `### Ask your agent`. The site uses these parts of each README.
+
+| Product | Shared text |
+| --- | --- |
+| Cumulus and vlint | Introduction, prerequisites, commands, expected results, comparison table, and setup prompt |
+| vapor-spec | Title and setup prompt |
+| Vapor CLI, Vapor for Mac, Vapor Browser, Vapor Trail, and Vapor Music | Setup prompt under `## Install` |
+
+Check the release and README together, or select only the README.
 
 ```sh
 npm run content:upstream -- --in cumulus
+npm run content:upstream -- --in cumulus-guide
 ```
 
-Review `cumulus-guide` for README changes and `cumulus` for a release. Use `--in vlint` or `--in spec` for the other guides. If a command needs an unreleased feature, wait for the release. For a wording change, update the guide commit in `scripts/content-pins.mjs` and leave the release and spec pins in place.
+If `cumulus-guide` reports `unchanged`, keep the guide pin even if the commit changed. A missing or ambiguous section stops the check. Inspect the heading and its contents before updating the reader.
+
+For a wording change, update the guide commit in `scripts/content-pins.mjs` and leave the release and spec pins in place. If a command needs an unreleased feature, wait for the release.
 
 ```sh
 npm run content:guides

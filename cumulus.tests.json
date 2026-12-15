@@ -29329,8 +29329,8 @@
     "home.cli-install": {
       "kind": "document",
       "path": "apps/web/src/components/CliContent.tsx",
-      "before": "<CliInstall interactive={interactive} />",
-      "after": "<OldInstall />",
+      "before": "<CliInstall interactive",
+      "after": "<OldInstall interactive",
       "expect": [
         "cli.quick-install"
       ]
@@ -29894,6 +29894,104 @@
         "tools.cumulus.cases"
       ]
     },
+    "guides.vapor.prompt": {
+      "repository": "vapor-guide",
+      "path": "README.md",
+      "before": "Leave out --open.",
+      "after": "Add --open.",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "guides.vapor.control": {
+      "repository": "vapor-guide",
+      "path": "README.md",
+      "before": "### CLI only",
+      "after": "### Command line",
+      "expect": []
+    },
+    "guides.mac.prompt": {
+      "repository": "mac-guide",
+      "path": "README.md",
+      "before": "Omit --with-vapor and --start-new-host.",
+      "after": "Include --with-vapor and --start-new-host.",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "guides.mac.control": {
+      "repository": "mac-guide",
+      "path": "README.md",
+      "before": "## Quickstart",
+      "after": "## Get started",
+      "expect": []
+    },
+    "guides.browser.prompt": {
+      "repository": "browser-guide",
+      "path": "README.md",
+      "before": "--from-release --no-agent-rules",
+      "after": "--from-release",
+      "expect": [
+        "browser.install"
+      ]
+    },
+    "guides.browser.control": {
+      "repository": "browser-guide",
+      "path": "README.md",
+      "before": "In Finder, open",
+      "after": "From Finder, open",
+      "expect": []
+    },
+    "guides.trail.prompt": {
+      "repository": "trail-guide",
+      "path": "README.md",
+      "before": "a new temporary database",
+      "after": "my usual database",
+      "expect": [
+        "trail.install"
+      ]
+    },
+    "guides.trail.control": {
+      "repository": "trail-guide",
+      "path": "README.md",
+      "before": "To give Claude Code",
+      "after": "To offer Claude Code",
+      "expect": []
+    },
+    "guides.music.prompt": {
+      "repository": "music-guide",
+      "path": "README.md",
+      "before": "duration, note count, and tempo",
+      "after": "duration only",
+      "expect": [
+        "music.cli"
+      ]
+    },
+    "guides.music.control": {
+      "repository": "music-guide",
+      "path": "README.md",
+      "before": "The [DJ handoff guide]",
+      "after": "This [DJ handoff guide]",
+      "expect": []
+    },
+    "guides.music.label": {
+      "kind": "document",
+      "path": "apps/web/src/data/guide-setup.ts",
+      "before": "Ask your agent to check First Light",
+      "after": "Ask your agent to publish First Light",
+      "expect": [
+        "music.cli"
+      ]
+    },
+    "guides.vlint.title": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "**Find layout bugs on the first render**",
+      "after": "**Find every bug in every state**",
+      "expect": [
+        "tools.vlint"
+      ]
+    },
     "guides.vlint.prompt": {
       "repository": "vlint-guide",
       "path": "README.md",
@@ -30266,38 +30364,46 @@
     },
     "app.install-request": {
       "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "download and verify the Mac disk image",
-      "after": "download a universal Windows installer",
+      "path": "apps/web/src/data/guide-setup.ts",
+      "before": "Ask your agent to install the Mac app alone",
+      "after": "Ask your agent to start a host",
       "expect": [
         "mac.install"
       ]
     },
     "cli.install-request": {
       "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "Run vapor --version and report the result",
-      "after": "Run vapor show-install and report the result",
+      "path": "apps/web/src/data/guide-setup.ts",
+      "before": "Ask your agent to install the CLI",
+      "after": "Ask your agent to import sign-ins",
       "expect": [
-        "cli.commands"
+        "cli.quick-install"
       ]
     },
     "browser.install-request": {
       "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "Run vapor-browser health and report the result",
-      "after": "Run vapor-browser repair and report the result",
+      "path": "apps/web/src/data/guide-setup.ts",
+      "before": "Ask your agent to install Browser and keep your settings",
+      "after": "Ask your agent to replace your settings",
       "expect": [
-        "browser.install",
-        "browser.utilities"
+        "browser.install"
       ]
     },
     "tour.requests-control": {
       "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "Keep the copied",
-      "after": "Keep the selected",
+      "path": "apps/web/src/data/guide-setup.ts",
+      "before": "Regenerate with",
+      "after": "Rebuild with",
       "expect": []
+    },
+    "guides.trail.label": {
+      "kind": "document",
+      "path": "apps/web/src/data/guide-setup.ts",
+      "before": "Ask your agent to try Trail with an empty database",
+      "after": "Ask your agent to index every session",
+      "expect": [
+        "trail.install"
+      ]
     }
   }
 }

@@ -136,6 +136,25 @@ $('try-play').onclick = () => toggle($('try-play'), read());
 addEventListener('pagehide', event => { if (!event.persisted) sourceEditor.destroy(); });
 read();
 
+// The setup request travels with this page. Copying it needs no network request.
+const copyPrompt = $('copy-prompt');
+copyPrompt.hidden = false;
+let restorePrompt;
+copyPrompt.onclick = async () => {
+  clearTimeout(restorePrompt);
+  copyPrompt.disabled = true;
+  try {
+    await navigator.clipboard.writeText($('setup-prompt').textContent);
+    copyPrompt.textContent = 'Copied';
+    restorePrompt = setTimeout(() => { copyPrompt.textContent = 'Copy prompt'; }, 1800);
+  } catch {
+    $('setup-prompt').closest('details').open = true;
+    copyPrompt.textContent = 'Retry copy';
+  } finally {
+    copyPrompt.disabled = false;
+  }
+};
+
 // ---- the skill
 const skillUrl = '/music/skill.md';
 $('copy-skill').onclick = async () => {

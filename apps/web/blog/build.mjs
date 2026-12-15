@@ -925,6 +925,8 @@ export async function prepareBlog() {
     blogLlmsSection,
     blogSitemapPaths,
     buildMarketingMarkdownDocs,
+    SETUP,
+    renderSetupPrompt,
     compareLlmsSection,
     compareSitemapPaths,
     formatModelPageMarkdown,
@@ -1236,16 +1238,18 @@ export async function prepareBlog() {
   ].join("\n");
   await writeFile(path.join(publicDir, "llms.txt"), llmsBody, "utf8");
 
+  // Each standalone page includes the full request. Keep one copy per
+  // product in the combined reference, including the Music HTML guide.
+  const prompts = Object.values(SETUP).map(setup => renderSetupPrompt(setup).join("\n").trimEnd());
+  const withoutPrompts = md => prompts.reduce((text, prompt) => text.replaceAll("\n\n" + prompt, ""), md).trim();
   const fullSections = [
-    "# VAPOR.TOWN · Complete LLM Reference (llms-full.txt)",
-    "",
-    `> ${SITE_META.tagline}`,
-    "",
-    SITE_META.description,
-    "",
-    "---",
-    "",
-    ...marketingDocs.map((m) => m.content.trim()),
+    [
+      "# VAPOR.TOWN · Complete LLM Reference (llms-full.txt)",
+      `> ${SITE_META.tagline}`,
+      SITE_META.description,
+    ].join("\n\n"),
+    ["## Agent setup prompts", ...prompts].join("\n\n"),
+    ...marketingDocs.map((m) => withoutPrompts(m.content)),
     ...(existsSync(path.join(publicDir, "vision.md"))
       ? [(await readFile(path.join(publicDir, "vision.md"), "utf8")).trim()]
       : []),
@@ -1266,7 +1270,7 @@ export async function prepareBlog() {
     ...templateMarkdownList.map((t) => t.md.trim()),
     ...compareMarkdownList.map((c) => c.md.trim()),
     ...forumMarkdownList.map((f) => f.md.trim()),
-    ...docMarkdownList.map((d) => d.md.trim()),
+    ...docMarkdownList.map((d) => withoutPrompts(d.md)),
     ...postMarkdownList
       .filter((p) => p.post.indexable)
       .map((p) => p.md.trim()),

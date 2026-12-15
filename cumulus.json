@@ -2029,6 +2029,14 @@
             "start": "export const BROWSER_SETUP = `${INSTALL.browser} &&",
             "end": "vapor-browser health`;"
           }
+        },
+        {
+          "repository": "browser-guide",
+          "path": "README.md",
+          "range": {
+            "start": "### Ask your agent",
+            "end": "## Quickstart"
+          }
         }
       ],
       "targets": [
@@ -2083,7 +2091,9 @@
         "INSTALL.browserWithoutRules",
         "replace | sh with | sh -s",
         "Install Vapor Browser on its own",
-        "For a separate install, run this command"
+        "For a separate install, run this command",
+        "Set up Vapor Browser from",
+        "Ask your agent to install Browser and keep your settings"
       ],
       "terms": [
         "VaporBrowser.app",
@@ -2662,6 +2672,14 @@
             "start": "export const IMPORT_SIGN_INS = `vapor daemon status &&",
             "end": "vapor harness status`;"
           }
+        },
+        {
+          "repository": "mac-guide",
+          "path": "README.md",
+          "range": {
+            "start": "### Ask your agent",
+            "end": "### Local search model"
+          }
         }
       ],
       "targets": [
@@ -2767,7 +2785,9 @@
         "MAC_DMG_URL}) · Apple silicon",
         "You can also install it from the Mac app.",
         "can install the CLI for you.",
-        "verify the Mac disk image"
+        "Set up Vapor for Mac from",
+        "how to open it in Finder",
+        "Ask your agent to install the Mac app alone"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -3003,6 +3023,14 @@
           "repository": "trail-standalone",
           "path": "src/index.rs",
           "line": "state.insert(\"parser_revision\".into(), Value::from(limits().1));"
+        },
+        {
+          "repository": "trail-guide",
+          "path": "README.md",
+          "range": {
+            "start": "### Ask your agent",
+            "end": "## Quickstart"
+          }
         }
       ],
       "mentions": [
@@ -3038,7 +3066,9 @@
         "  TRAIL_CHECK,",
         "code: TRAIL_CHECK }",
         "The CLI includes Vapor Trail",
-        "Check your usage with Vapor Trail"
+        "Check your usage with Vapor Trail",
+        "Set up Vapor Trail from",
+        "Ask your agent to try Trail with an empty database"
       ],
       "terms": [
         "vaportown/tap/vapor-trail",
@@ -7372,6 +7402,14 @@
           "path": "cumulus.reviews.json",
           "pointer": "/release.links/assessment",
           "equals": "supported"
+        },
+        {
+          "repository": "music-guide",
+          "path": "README.md",
+          "range": {
+            "start": "### Ask your agent",
+            "end": "## Quickstart"
+          }
         }
       ],
       "mentions": [
@@ -7379,7 +7417,10 @@
         "vaportown/vapor-music/releases/download/",
         "inspect - < piece.txt",
         "submit - --context brief.json",
-        "vapor-music new --context brief.json"
+        "vapor-music new --context brief.json",
+        "Try Vapor Music from",
+        "Ask your agent to check First Light",
+        "Run the First Light check from the quickstart"
       ],
       "review": "Compare the installed package and all seven downloads with the pinned release. Follow the links in the skill and stems guide. Run the club and lofi examples with a local brief. Check the score links and retry each submission without opening it.",
       "maxAgeDays": 180
@@ -16424,6 +16465,14 @@
             "start": "pub fn key(&mut self, key: KeyCode) -> Option<Action> {",
             "end": "pub fn draw(&mut self, frame: &mut Frame<'_>) {"
           }
+        },
+        {
+          "repository": "vapor-guide",
+          "path": "README.md",
+          "range": {
+            "start": "### Ask your agent",
+            "end": "### Mac app and CLI"
+          }
         }
       ],
       "mentions": [
@@ -16448,7 +16497,10 @@
         "label: \"CLI only\"",
         "CLI_QUICK_SETUP, \"```\"",
         "choose Find and import to add your sign-ins",
-        "CLI.start"
+        "CLI.start",
+        "Set up the Vapor CLI from",
+        "how to open it. Leave service setup",
+        "Ask your agent to install the CLI"
       ],
       "targets": [
         {

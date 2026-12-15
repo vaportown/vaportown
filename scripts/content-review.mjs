@@ -12,7 +12,7 @@ import { jointReview } from "./content-batch.mjs";
 import { markdownText } from "./content-inline.mjs";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
-import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifyMissionInstall, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, verifyExampleText, workstationScript } from "./content-examples.mjs";
+import { studyPages, verifyStudyRows, verifyCrawlerExample, verifyMacBundlePin, verifyMonthlyOffer, verifyCommandPassage, verifyExamples, verifySetupPrompts, verifyMissionInstall, verifyHandoffPassage, verifyMusicExamples, verifyTrailExamples, verifyVlintExamples, verifyExampleText, workstationScript } from "./content-examples.mjs";
 
 // Load pins and evidence only for commands that use them. An offline
 // lookup can run even when a release is unavailable or a pin is invalid.
@@ -484,6 +484,7 @@ export async function review(binary, repos) {
   for (const doc of ["docs/missions.md", "docs/missions/index.html", "llms-full.txt"]) {
     verifyMissionInstall(doc, readFileSync(join(build, doc), "utf8"));
   }
+  verifySetupPrompts(build);
   verifyExamples(build, repos.cumulus, binary, repos.vapor);
   verifyMusicExamples(build, repos.music);
   verifyTrailExamples(build, repos.trail);

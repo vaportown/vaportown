@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { SETUP, cumulus, spec, vlint } from "../../apps/web/src/data/guide-setup.ts";
 import { CARGO_NOTE, CLI_QUICK_SETUP, CLI_VERSION, HOME, MAC_HOST_SETUP, MAC_BROWSER_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { marked } from "marked";
@@ -285,7 +286,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(llmsFullRes.status, 200);
       assert.match(llmsFullRes.headers.get("content-type") ?? "", /text\/plain/);
       const llmsFullText = await llmsFullRes.text();
-      assert.ok(llmsFullText.includes("Complete LLM Reference (llms-full.txt)"));
+      const [intro, setup] = llmsFullText.split("\n\n---\n\n", 2);
+      assert.ok(intro?.includes("Complete LLM Reference (llms-full.txt)"));
+      assert.ok(setup?.startsWith("## Agent setup prompts\n\n"));
+      for (const { prompt } of Object.values(SETUP)) assert.ok(setup.includes(prompt));
       assert.ok(llmsFullText.includes("Atuin Threads"));
       assert.ok(llmsFullText.includes("Letta Trajectory"));
       assert.ok(llmsFullText.includes("Only the issuing host can change a timed claim"));
@@ -608,10 +612,10 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/blog/always-on-agent-harnesses-market-map", "# Always-on agent harnesses, from OpenClaw and Hermes to Vapor"],
         ["/blog/visual-linting-without-screenshots", "# Visual linting without screenshot baselines in Chromium"],
         ["/developers", "cumulus demo", "cumulus spec show session.title.generated", "vlint look", "https://vapor.town/cumulus", "https://vapor.town/vlint", "https://vapor.town/vapor-spec"],
-        ["/vapor-spec", "# Trace a requirement to its test", "## Ask your agent", "cumulus spec show session.title.generated",
+        ["/vapor-spec", "# " + spec.title, "## Ask your agent", "cumulus spec show session.title.generated",
           "cumulus spec check --summary", "citation.md:1", "cargo test --locked -p vapor-providers",
           "https://vapor.town/blog/spec-driven-development-tools"],
-        ["/cumulus", "# See which docs a code change affects", "## Ask your agent", "cumulus affected --since origin/main --changes-only", "cumulus probe install.md",
+        ["/cumulus", "# " + cumulus.title, "## Ask your agent", "cumulus affected --since origin/main --changes-only", "cumulus probe install.md",
           "https://vapor.town/cumulus#lost-coverage", "cumulus coverage --against ../documentation-drift",
           "install.md:6  4 words without a claim  cli.platforms at install.md:4",
           "https://vapor.town/cumulus#unmarked-heading", "cumulus coverage --against ../documentation-drift --candidates",
@@ -619,7 +623,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "https://vapor.town/cumulus#reviewed-passages", "cumulus chunks cli.platforms --require-reviews --jsonl",
           "--after 'Download the Linux build on x86-64 only.'", "--after '# Download'", "document  cli.platforms",
           "cumulus references https://example.org/downloads --registry-only", "passages=unscanned"],
-        ["/vlint", "# Catch layout bugs on the first render", "## Ask your agent", "vlint look", "vlint check", "36px", "306px wide"],
+        ["/vlint", "# " + vlint.title, "## Ask your agent", "vlint look", "vlint check", "36px", "306px wide"],
         ["/vlint/docs/findings", "uneven-gutter"],
         ["/compare/openclaw-vs-hermes-agent-vs-vapor", "# OpenClaw vs. Nous Hermes Agent vs. Vapor Missions"],
         ["/compare/playwright-tohavescreenshot-vs-visual-linting", "# Playwright toHaveScreenshot vs. visual linting with vlint"],

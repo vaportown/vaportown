@@ -111,6 +111,13 @@ Return a playable link.</code></pre>
             <button id="copy-skill" type="button" class="primary">Copy the skill</button>
             <a id="skill-link" href="/music/skill.md" download="SKILL.md">Download SKILL.md</a>
           </p>
+          <div class="setup-request">
+            <details>
+              <summary>__MUSIC_SETUP_TITLE__</summary>
+              <pre class="score"><code id="setup-prompt">__MUSIC_SETUP__</code></pre>
+            </details>
+            <button id="copy-prompt" type="button" aria-live="polite" hidden>Copy prompt</button>
+          </div>
           <p>Use Node.js 20 or later to check a link or inspect a score saved as <code>piece.txt</code>.</p>
           <pre><code id="check-command">npx -y __MUSIC_PACKAGE__ check "&lt;link&gt;"
 npx -y __MUSIC_PACKAGE__ inspect - &lt; piece.txt</code></pre>

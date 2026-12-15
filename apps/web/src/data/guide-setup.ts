@@ -2,7 +2,16 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // The reviewed source is the product README. Regenerate with npm run content:guides.
+import type { SetupPrompt } from "@vaportown/contracts";
 import guides from "./tool-guides.json";
+
+export const SETUP = {
+  vapor: { title: "Ask your agent to install the CLI", ...guides.vapor },
+  mac: { title: "Ask your agent to install the Mac app alone", ...guides.mac },
+  browser: { title: "Ask your agent to install Browser and keep your settings", ...guides.browser },
+  trail: { title: "Ask your agent to try Trail with an empty database", ...guides.trail },
+  music: { title: "Ask your agent to check First Light", ...guides.music },
+} satisfies Record<string, SetupPrompt>;
 
 export const { cumulus, vlint, spec } = guides;
 

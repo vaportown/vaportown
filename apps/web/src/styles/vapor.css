@@ -549,6 +549,37 @@ a {
   .home-install .ui-tab-panel:not([hidden]) { min-height: 200px; }
 }
 
+/* Leave room for a separate copy button beside the native disclosure. */
+.setup-request {
+  position: relative;
+  width: 100%;
+  max-width: 45rem;
+  margin-top: 12px;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+.home-install-mac .setup-request { margin-top: 0; max-width: 360px; }
+.setup-request summary {
+  cursor: pointer;
+  padding: 18px 0;
+  font: 500 12.5px/1.6 var(--font-mono);
+}
+.setup-request:has(button) summary { margin-right: 101px; }
+.setup-request .code-copy {
+  min-height: 44px;
+  min-width: 95px;
+  top: 6px;
+  right: 0;
+  border-color: var(--rule);
+  background: var(--surface-sub);
+  color: inherit;
+  font-size: 12px;
+}
+.setup-request .code-copy:is(:hover, :focus-visible, [data-copied], [data-failed]) {
+  color: inherit;
+  border-color: currentColor;
+}
+
 .hero-claim {
   margin: 14px 0 20px;
   font-weight: 700;
@@ -1032,6 +1063,10 @@ a code:not(pre code) {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Prompts read as prose. The spec example keeps its command on a separate line. */
+:is(.setup-request, .guide-request) pre.shiki code { text-indent: 0; }
+.setup-request pre.shiki code { white-space: normal; }
 
 .code-body.has-line-numbers pre.shiki code {
   /* Include the line number and its right margin. */

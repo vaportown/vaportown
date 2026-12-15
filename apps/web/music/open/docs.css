@@ -40,6 +40,12 @@ pre { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--rule-on-dark
 pre code { padding: 0; background: none; color: var(--ink-light); font: 500 12.5px/1.6 var(--font-mono); overflow-wrap: normal; }
 pre.score { white-space: pre-wrap; }
 pre.score code { overflow-wrap: anywhere; }
+.setup-request pre.score { white-space: normal; }
+.setup-request { position: relative; margin: 14px 0; border-block: 1px solid var(--rule-on-dark); }
+.setup-request summary { cursor: pointer; padding: 15px 0; font: 550 14px/1.5 var(--font-mono); }
+.setup-request:has(button:not([hidden])) summary { padding-right: 118px; }
+#copy-prompt { position: absolute; top: 4px; right: 0; min-height: 44px; min-width: 105px; }
+#copy-prompt[hidden] { display: none; }
 .open { margin-top: -8px; font: 500 12px/1 var(--font-mono); }
 .table { margin: 0 0 16px; overflow: auto; }
 table { border-collapse: collapse; width: 100%; font: 400 13px/1.45 var(--font-mono); }

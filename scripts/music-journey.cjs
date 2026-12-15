@@ -1103,6 +1103,11 @@ async function run() {
     const docsPeak = await sounding(page);
     await page.locator('#try-play').click();
     assert.match(await page.locator('#try-open').getAttribute('href'), /^\/music\/v19\.First-Light\//);
+    const request = require('../apps/web/src/data/tool-guides.json').music.prompt;
+    assert.equal(await page.locator('#setup-prompt').textContent(), request);
+    await page.locator('#copy-prompt').press('Enter');
+    await page.getByRole('button', {name: 'Copied', exact: true}).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), request);
     await page.locator('#copy-skill').click();
     await page.waitForFunction(() => document.getElementById('copy-skill').textContent === 'Copied');
     const skill = await page.evaluate(() => navigator.clipboard.readText());

@@ -6,7 +6,6 @@ import { CLI, ROTATION_CHECK, HANDOFF_SUMMARY } from "../data/product";
 import { TOUR } from "../data/tour";
 import { CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "../data/terminal-examples";
 import { CliInstall } from "./HomeInstall";
-import { ProductSetup } from "./AgentSetup";
 import { ProductComparisons } from "./ProductComparisons";
 import { ForgeTable } from "./ForgeTable";
 import { TerminalFrame } from "./TerminalFrame";
@@ -25,7 +24,7 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
               <a className="sl-link" href="#commands">Start your first session ↓</a>
             </div>
             <div className="hero-term-col" id="install">
-              <CliInstall interactive={interactive} />
+              <CliInstall interactive={interactive} anchor />
             </div>
           </div>
 
@@ -51,7 +50,6 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
             <article className="col-card"><h3>Antigravity</h3><code>vapor agy</code></article>
           </div>
           <p className="ps-note">{CLI_LAUNCH_NOTE}</p>
-          <ProductSetup path="/harness" interactive={interactive} />
           <details className="product-detail">
             <summary>Answer Claude Code’s permission prompts yourself</summary>
             <TerminalFrame title="Start Claude Code with manual approvals" commands={[CLI_FIRST_SESSION]} interactive={interactive} />
