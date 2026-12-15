@@ -9,6 +9,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { parse } from 'parse5';
 import { AGENT_SKILLS } from '../apps/web/src/data/agent-skills.ts';
 
 const SKILLS_SH_ORIGIN = 'https://www.skills.sh';
@@ -28,11 +29,16 @@ export async function verifySkillsShListing(skillPath, { fetchImpl = fetch } = {
   const html = await response.text();
   // A missing skill can return 200 and include its own name and URL in the page.
   const skillName = skillPath.split('/').at(-1);
-  for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
-    if (!/(?:^|\s)type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue;
+  const nodes = [parse(html)];
+  for (const node of nodes) {
+    if (node.tagName !== 'script') {
+      for (const child of node.childNodes ?? []) nodes.push(child);
+      continue;
+    }
+    if (!node.attrs.some(({ name, value }) => name === 'type' && value.toLowerCase() === 'application/ld+json')) continue;
     let app;
     try {
-      app = JSON.parse(body);
+      app = JSON.parse(node.childNodes.map((child) => child.value).join(''));
     } catch {
       continue;
     }

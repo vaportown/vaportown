@@ -198,6 +198,7 @@ describe('consolidated SEO automation suite', () => {
     });
     for (const body of [
       unavailable + tag('{"@type":"WebSite"}'),
+      unavailable + '<!-- ' + tag(JSON.stringify(app)) + ' -->',
       tag('{broken') + unavailable,
       tag(JSON.stringify({ ...app, name: 'another-skill' })),
       tag(JSON.stringify({ ...app, url: 'https://www.skills.sh/other/repo/maintain-content' })),
