@@ -6,18 +6,24 @@ import {createPlayback} from '../audio/play.mjs';
 
 // The guide and the demo list share the same audio lock as the full player.
 export function createPreview({onActive, onTick, previewStatus, styleNames}) {
-  let playback = null, attempt = 0, active = null;
+  let playback = null, attempt = 0, active = null, offset = 0, loaded = false;
   const preview = createDjSession({styleNames, onEvict: stop});
   function stop() {
     attempt++;
     active = null;
+    loaded = false;
     playback?.pause();
     const context = playback?.context;
     if (context?.state === 'running') void context.suspend().catch(() => {});
     preview.release();
     onActive(null);
   }
-  async function toggle(button, score) {
+  function seek(button, at) {
+    if (button !== active || !Number.isFinite(at) || at < 0) return;
+    offset = at;
+    if (loaded) playback.seek(at);
+  }
+  async function toggle(button, score, at = 0) {
     previewStatus('');
     if (active) {
       const same = active === button;
@@ -27,11 +33,13 @@ export function createPreview({onActive, onTick, previewStatus, styleNames}) {
     if (!score) return;
     const current = ++attempt;
     active = button;
+    offset = at;
     onActive(button);
     try {
       playback ??= createPlayback({
         worker: new Worker(new URL('../audio/worker.mjs', import.meta.url), {type: 'module'}),
-        onEnd: stop, onTick,
+        onEnd() { onTick?.(0); stop(); },
+        onTick(time) { if (loaded) onTick?.(time); },
         onInterrupt: () => stop(),
         onError(error) { stop(); previewStatus(error.message); },
       });
@@ -56,7 +64,8 @@ export function createPreview({onActive, onTick, previewStatus, styleNames}) {
           : 'This browser could not reserve audio for the example.');
         return;
       }
-      playback.load(score, 0);
+      playback.load(score, offset);
+      loaded = true;
       await playback.play();
     } catch {
       if (current === attempt) { stop(); previewStatus('Audio did not start. Press Play to retry.'); }
@@ -68,5 +77,5 @@ export function createPreview({onActive, onTick, previewStatus, styleNames}) {
     playback = null;
     if (!event.persisted) preview.close();
   });
-  return {stop, toggle};
+  return {stop, toggle, seek};
 }

@@ -734,8 +734,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Parsed the built guide with scripting disabled. Both fallback links point to the hashed Music 2.10.1 directory. The five Markdown guides matched the pinned language, reference, composing, stems, and DJ files byte for byte.",
-    "fingerprint": "afb161397fd276449c7f6085ba79c884ae33b6809f2a1539fa034cffbfa18bd0"
+    "evidence": "Parsed the built guide without scripts. Both fallback links resolve in 2.10.1-ea4135f7e570ea6e. The language, reference, composing, stems, and DJ guides served by the preview match the pinned 2.10.1 release byte for byte.",
+    "fingerprint": "e8fc4c02ad1d48f0a872cb4e1193c75577dd1606128923fa0a0ffec215f58c2f"
   },
   "music.samples": {
     "assessment": "supported",

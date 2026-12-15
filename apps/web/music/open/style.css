@@ -26,6 +26,18 @@ main.listening :is(#reroll, #hook-open, #dj-open, .switch:not(:has(:checked)), .
 #field { display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: grab; }
 #field:active { cursor: grabbing; }
 #field[hidden] { display: none; }
+#score-seek:not([hidden]) {
+  display: flex; justify-content: space-between; position: absolute; height: 44px; cursor: ew-resize;
+  font: 500 11px/17px var(--font-mono); color: var(--ink-light-muted); touch-action: none; user-select: none;
+}
+#score-seek .elapsed { color: var(--ink-light); }
+#score-seek:hover, #score-seek:focus-visible { color: var(--ink-light); }
+#score-seek:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#score-seek::before { content: ''; position: absolute; bottom: 0; width: var(--position); height: 2px; background: var(--accent); }
+#score-seek::after {
+  content: ''; position: absolute; left: var(--position); top: 18px; width: 3px; height: 28px;
+  transform: translateX(-50%); border-radius: 2px; background: var(--accent); box-shadow: 0 0 3px #121212;
+}
 /* Words pinned to the floor of the roll. */
 .words { position: absolute; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
 .words span { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; will-change: transform; font: 650 13px/1.15 var(--font-mono); text-shadow: 0 0 4px var(--black), 0 0 2px var(--black); }

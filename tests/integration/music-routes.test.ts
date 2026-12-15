@@ -108,8 +108,19 @@ it("resolves text scores, signed scores, the guide and history transfer to their
 it("resolves only published SHA-256 addresses to the corresponding playable score", async () => {
   const origin = "https://vapor.town";
   const env: WorkerEnv = {
-    ASSETS: { async fetch(input) { return new Response(String(input)); } },
+    ASSETS: { async fetch(input) {
+      const path = new URL(String(input)).pathname;
+      const demo = demos.find(d => path === "/music/scores/" + d.sha256 + ".txt");
+      if (path.startsWith("/music/scores/") && !demo) return new Response(null, { status: 404 });
+      return new Response(demo?.score ?? String(input));
+    } },
   };
+  for (const payload of ["v19.Other", "<html>fallback</html>", "https://invalid.test/"]) {
+    const broken = { ASSETS: { async fetch() { return new Response(payload); } } };
+    const invalid = await worker.fetch(new Request(origin + "/music/s/" + demos[0]!.sha256), broken);
+    assert.equal(invalid.status, 404);
+    assert.equal(invalid.headers.has("location"), false);
+  }
   const hash = (score: string) => createHash("sha256").update(score, "utf8").digest("hex");
   assert.ok(demos.some(demo => demo.archived));
   assert.ok(demos.some(demo => !demo.archived));

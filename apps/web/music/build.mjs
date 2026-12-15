@@ -8,6 +8,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {build} from 'esbuild';
 import demos from '../src/data/music-demos.json' with {type: 'json'};
+import {barStarts, formatTime} from './open/scrubber.mjs';
 import {lessonHtml} from './lesson.mjs';
 import {cssColour, partColours} from './open/part-art.mjs';
 
@@ -311,23 +312,22 @@ export async function musicAssets() {
   return files;
 }
 
-export function demoTime(seconds) {
-  const length = Math.round(seconds);
-  return Math.floor(length / 60) + ':' + String(length % 60).padStart(2, '0');
-}
-
 // Both the thumbnail and the player use the events compiled from the linked score.
 async function demoRows() {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
   const {check} = await import(pathToFileURL(path.join(root, 'index.mjs')));
   const rows = [];
-  for (const {score, sha256, archived} of demos) {
+  const scores = path.join(publicRoot, 'music/scores');
+  await mkdir(scores, {recursive: true});
+  for (const {score, sha256, archived, style, cue} of demos) {
     if (sha(score) !== sha256) throw Error('Demo score changed at ' + sha256);
-    const {track, warnings, performance: {parts, events, seconds}} = check(score);
+    const {track, warnings, performance: {parts, events, seconds, sections}} = check(score);
     const link = '/music/' + score;
-    if (warnings.length || !events.length || new URL(link, CANONICAL_ORIGIN).pathname !== link)
+    if (!score.startsWith('v19.') || warnings.length || !events.length || new URL(link, CANONICAL_ORIGIN).pathname !== link)
       throw Error(`Invalid demo ${sha256}: ${warnings.join(', ')}`);
+    await writeFile(path.join(scores, sha256 + '.txt'), score);
     if (archived) continue;
+    if (!style?.trim() || !cue?.trim()) throw Error('Missing style or cue for ' + sha256);
     if (track.by) throw Error('A named composer conflicts with the generator credit for ' + sha256);
     const lanes = partColours(parts).map((colour, i) => {
       const notes = events.filter(e => e.part === i);
@@ -341,15 +341,32 @@ async function demoRows() {
       return `<path stroke="${cssColour(colour)}" stroke-width="3" d="${path}"/>`;
     });
     const title = escapeXml(track.title);
+    const number = String(rows.length + 1).padStart(2, '0');
+    const bars = barStarts(sections).map(t => Math.round(t * 1000) / 1000);
     rows.push(`<li>
-      <button type="button" disabled aria-pressed="false" aria-label="Play ${title}" data-seconds="${seconds}" data-score="${escapeXml(score)}">
-        <span class="symbol" aria-hidden="true"></span>
-        <span class="track"><strong>${title}</strong><small>${track.tempo} BPM · ${parts.length} parts</small></span>
-        <span class="roll"><svg aria-hidden="true" viewBox="0 0 800 ${parts.length * 14}" preserveAspectRatio="none">${lanes.join('')}</svg></span>
+      <button class="listen" type="button" disabled aria-pressed="false" aria-label="Play ${title}" data-seconds="${seconds}" data-score="${escapeXml(score)}">
+        <span class="number">${number}</span><span class="symbol" aria-hidden="true"></span>
+        <span class="track"><strong>${title}</strong><small>${escapeXml(style)} · ${track.tempo} BPM</small></span>
       </button>
-      <time datetime="PT${Math.round(seconds)}S">${demoTime(seconds)}</time>
-      <a href="/music/s/${sha256}" aria-label="Open score for ${title}">Open score →</a>
+      <div class="score">
+        <div class="roll" role="slider" aria-label="Seek in ${title}" data-bars="[${bars.join(',')}]">
+          <svg aria-hidden="true" viewBox="0 0 800 ${parts.length * 14}" preserveAspectRatio="none">${lanes.join('')}</svg>
+        </div>
+        <span class="cue">${escapeXml(cue)}</span>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="stamp" disabled aria-label="Copy track and time for ${title}" title="Copy track and time">
+          <span class="elapsed">0:00</span> / <time datetime="PT${Math.round(seconds)}S">${formatTime(seconds)}</time>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M10 3V2H2V10H3"/></svg>
+        </button>
+        <a href="/music/s/${sha256}" aria-label="Open score for ${title}">Open score →</a>
+      </div>
     </li>`);
+  }
+  // An incremental build must serve exactly the same addresses as a fresh checkout.
+  const published = new Set(demos.map(demo => demo.sha256 + '.txt'));
+  for (const file of await readdir(scores)) {
+    if (/^[0-9a-f]{64}\.txt$/.test(file) && !published.has(file)) await rm(path.join(scores, file));
   }
   return rows.join('\n');
 }
