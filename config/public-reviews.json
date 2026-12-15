@@ -805,9 +805,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Built the unchanged 05794f70 archive. The 42 published matches span the index, eight article pairs, the JSON feed, both RSS addresses, and llms-full.txt. Compared the visible headlines, ordered source titles and links, and review notes with the archive and the structured dates and citations with each article. The checker rejected a swapped link, a stale feed, a hidden note, a missing item, and a mismatched headline. Reporting remains an editorial review.",
-    "fingerprint": "de5076a1b785cbe39086df909b508206a18c896b90db2c9a95f93aa78cf9a89f"
+    "date": "2026-12-15",
+    "evidence": "The unchanged 28f18d9e archive produced 42 matches in 22 files, including all eight article pairs, the JSON feed, both RSS names, and llms-full.txt. Matched headlines, citations, attribution, and dates against the archive. The verifier rejected a swapped link, a hidden citation or ancestor, a missing feed item, and a wrong headline. This covers how the site publishes the editorial record.",
+    "fingerprint": "cc7f28b9bf826d3225dd4984b6c09916cb4db73d353cbf91ae179ad3010909c1"
   },
   "plans.auth": {
     "assessment": "supported",

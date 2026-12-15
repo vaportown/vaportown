@@ -13,10 +13,16 @@ const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
 const collapse = text => text.replace(/\s+/gu, " ").trim();
 const skip = new Set(["script", "style", "template", "noscript", "svg"]);
 
+// The headline, citations, and review use no inline styling. A style on
+// any ancestor can hide descendants, even when their own text is intact.
 function children(node) {
-  return (node.childNodes ?? []).filter(child =>
-    !skip.has(child.tagName) && attr(child, "hidden") === undefined &&
-    !/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(attr(child, "style") ?? ""));
+  return (node.childNodes ?? []).filter(child => {
+    if (skip.has(child.tagName)) return false;
+    if ((child.tagName === "details" || child.tagName === "dialog") && attr(child, "open") === undefined) return false;
+    return !child.attrs?.some(({ name, value }) =>
+      name === "style" || name === "hidden" || name === "inert" ||
+      (name === "aria-hidden" && value.trim().toLowerCase() === "true"));
+  });
 }
 
 function text(node) {

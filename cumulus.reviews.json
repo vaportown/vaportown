@@ -805,15 +805,15 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared the archive at 05794f70 with the compiled data, both RSS files, all eight Markdown and HTML briefs, and the NewsArticle records. The 21 source links matched their titles and order. Regeneration left the tracked outputs unchanged. The publication check rejected a changed review date, replaced citation, stale JSON slug, and missing RSS item without replacing the previous index. The check covers publication of the editorial record. Each editor assesses the underlying reporting.",
-    "fingerprint": "1d5b4e5acc6cffbc6176fccd63df42a47539a4d61fce847824c7698f11f053f5"
+    "date": "2026-12-15",
+    "evidence": "Compared the archive at 28f18d9e with both RSS files, the compiled JSON, the interactive asset, and all eight Markdown and HTML briefs. All 21 citations matched their titles and order. Swapping a link, hiding an ancestor, making a citation transparent, hiding a note, and changing the title or structured timestamp each stopped publication. Impossible calendar dates failed validation. Equivalent offsets produced the same RSS. Editors assess the reporting separately.",
+    "fingerprint": "2b2456bd445345c302fd7c252e09a4d2afdffc95c49aa4e826b3b0ac4d0d4f35"
   },
   "news.schedule": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At 05794f70 the News spec sets everySeconds to 14400. With a recording substitute, setup created an interval and kept the next scheduled time on edit. Status showed 14400 seconds. Signal sent one wake for News and a keyed event for Vision. An interrupted wake failed without a retry and an unknown target sent nothing. In Vapor 8a466c6b the event branch requires the matching key. A wake sets the pending flag.",
-    "fingerprint": "647bbf6e6a4ea9f8af629be86a46bce7156292791c36d9618d85dd07711b8677"
+    "date": "2026-12-15",
+    "evidence": "At 28f18d9e, news/mission.json sets everySeconds to 14400. With a recording substitute, setup created an interval, an edit kept the next scheduled time, and status reported the interval. An interrupted wake returned failure after one call. Vision used a keyed event. An unknown target sent nothing. Compared the dispatched arguments with the create, signal, and wake branches at Vapor 8a466c6b and the matching event check in the store.",
+    "fingerprint": "f1d0a8e5d2900d3f62012fa08b7c926a5864503405c88977019985033da560f5"
   },
   "plans.auth": {
     "assessment": "supported",

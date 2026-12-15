@@ -18,6 +18,15 @@ const review = {
 const note = formatNewsProvenanceNote(review);
 const heading = "<h2>Primary sources</h2>";
 
+function escapeHtml(text: string) {
+  return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;")
+    .replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function sourceLink({ title, url }: { title: string; url: string }) {
+  return '<li><a href="' + escapeHtml(url) + '">' + escapeHtml(title) + "</a></li>";
+}
+
 function metadata(urls: string[], slug = "example", date = "2026-01-03", updated = date, headline = "Sample brief") {
   const article = { headline, "@type": "NewsArticle", url: "https://vapor.town/news/" + slug, citation: urls,
     datePublished: date + "T12:00:00Z", dateModified: updated + "T12:00:00Z" };
@@ -30,9 +39,8 @@ const page = (sources: string, footer = note, title = "Sample brief") =>
 it("compares the visible source titles, URLs, and review on the same brief", () => {
   fc.assert(fc.property(fc.uniqueArray(fc.integer({ min: 1, max: 500 }), { minLength: 2, maxLength: 6 }),
     fc.nat(), (ids, n) => {
-      const sources = ids.map(id => ({ title: "One & " + id, url: "https://example.org/" + id + "?x=1&y=2" }));
-      const html = sources.map(({ title, url }) =>
-        '<li><a href="' + url.replace("&", "&amp;") + '">' + title.replace("&", "&amp;") + "</a></li>");
+      const sources = ids.map(id => ({ title: 'One & "Two" & ' + id, url: "https://example.org/" + id + "?x=1&y=2&z=3" }));
+      const html = sources.map(sourceLink);
       const topic = { title: "Sample `brief`", sources, review, slug: "example", publishedAt: "2026-01-03", updatedAt: "2026-01-03" };
       const urls = sources.map(source => source.url);
       const check = (markup: string, graph = metadata(urls)) =>
@@ -52,11 +60,19 @@ it("compares the visible source titles, URLs, and review on the same brief", () 
         "", original + original, "<!--" + original + "-->", "<template>" + original + "</template>",
         '<li hidden>' + original.replace("<li>", ""), original.replace("<a ", '<a style="display:none" '),
         original.replace("/" + ids[i] + "?", "/" + ids[other] + "?"),
+        "<details>" + original + "</details>", "<dialog>" + original + "</dialog>",
+        ...['style="opacity:0"', 'style="content-visibility:hidden"', 'aria-hidden="TRUE"', "inert"]
+          .map(attr => original.replace("<a ", "<a " + attr + " ")),
         original.replace("&amp; " + ids[i] + "</a>", "&amp; " + ids[other] + "</a>"),
       ]) {
         const changed = html.slice();
         changed[i] = damaged;
         assert.throws(() => check(page(changed.join(""))), /example.*sources/i);
+      }
+      const complete = page(html.join(""));
+      for (const attr of ['style="opacity:0"', 'style="content-visibility:hidden"', 'aria-hidden="true"', "inert"]) {
+        assert.throws(() => check(complete.replace("<p>", "<p " + attr + ">")), /example.*review/);
+        assert.throws(() => check("<div " + attr + ">" + complete + "</div>"), /example.*one brief/);
       }
       assert.throws(() => check(page(html.join(""), note.replace("01-03", "01-04"))), /example.*review/);
       assert.throws(() => check(page(html.join(""), "<!--" + note + "-->")), /example.*review/);
@@ -69,12 +85,11 @@ it("checks both RSS names, the JSON feed, and Markdown against the archive", () 
   const { files, dataset } = newsFiles(read("news/config.json"), read("news/topics.json"));
   const html = new Map<string, string>();
   for (const topic of dataset.topics) {
-    const links = topic.sources.map((source: { title: string; url: string }) =>
-      '<li><a href="' + source.url + '">' + source.title.replaceAll("&", "&amp;").replaceAll("<", "&lt;") + "</a></li>");
+    const links = topic.sources.map(sourceLink);
     const title = topic.title.replace(/`([^`]+)`/g, "$1");
     const graph = metadata(topic.sources.map((s: { url: string }) => s.url),
       topic.slug, topic.publishedAt, topic.updatedAt, title);
-    const brief = page(links.join(""), formatNewsProvenanceNote(topic.review), title.replaceAll("&", "&amp;").replaceAll("<", "&lt;"));
+    const brief = page(links.join(""), formatNewsProvenanceNote(topic.review), escapeHtml(title));
     html.set("news/" + topic.slug + "/index.html", graph + brief);
   }
   const check = (changed?: string) => verifyNewsPublication(dataset, files,
@@ -118,4 +133,19 @@ it("keeps the list name and source line for a feed value shared with a code samp
     assert.ok(rows.some(row => row.text === '"sourceCheckedAt": "2026-01-03"'));
     assert.ok(!serialize(rows).includes('> "Linux",'));
   }), { numRuns: 30 });
+});
+
+it("uses an unambiguous build time for RSS in every time zone", () => {
+  const config = JSON.parse(readFileSync("news/config.json", "utf8"));
+  const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
+  const rss = (updatedAt: string) => newsFiles(config, {
+    ...archive, meta: { ...archive.meta, updatedAt },
+  }).files.get("news/rss.xml");
+  const utc = rss("2024-02-29T23:59:59.000Z");
+  assert.equal(rss("2024-03-01T04:59:59+05:00"), utc);
+  assert.equal(rss("2024-02-29T19:59:59-04:00"), utc);
+  for (const invalid of [
+    "2026-02-30T00:00:00Z", "2026-02-29T04:00:00-04:00", "2026-04-31T00:00:00+03:00",
+    "2026-02-28T23:59:59", "2026-02-28T24:00:00Z", "2026-02-28T22:00:00+01:79",
+  ]) assert.throws(() => rss(invalid), /meta.updatedAt/, invalid);
 });

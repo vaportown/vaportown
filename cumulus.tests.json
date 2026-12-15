@@ -28150,6 +28150,64 @@
       ],
       "expectBroken": []
     },
+    "news.schedule-status-show": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "fuel · wake=${wakeDesc}",
+      "after": "fuel · wake=manual",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-create-use": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "...wakeArgs,",
+      "after": "\"--manual\",",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": [
+        "news.schedule"
+      ]
+    },
+    "news.schedule-update-use": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "wake: wakeObj,",
+      "after": "wake: current.brief.wake,",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-update-send": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "JSON.stringify(nextBrief)",
+      "after": "JSON.stringify(current.brief)",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": [
+        "news.schedule"
+      ]
+    },
+    "news.schedule-setup-use": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "cmdSetup(rest);",
+      "after": "cmdStatus();",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-dispatch": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "case \"signal\":",
+      "after": "case \"wake\":",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
     "news.schedule-create": {
       "path": "scripts/missions-editorial.mjs",
       "before": "[\"--every\", String(spec.everySeconds)]",
@@ -28187,6 +28245,41 @@
       ],
       "expectBroken": []
     },
+    "news.schedule-action": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "(\"wake\", []) => MissionAction::Wake,",
+      "after": "(\"wake\", []) => MissionAction::Pause,",
+      "expect": [
+        "cli.missions",
+        "news.schedule"
+      ],
+      "expectBroken": [
+        "news.schedule"
+      ]
+    },
+    "news.schedule-action-event": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "event_id: event_id.clone(),",
+      "after": "event_id: key.clone(),",
+      "expect": [
+        "cli.missions",
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-parse": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": ".checked_add(every_secs)",
+      "after": ".checked_add(60)",
+      "expect": [
+        "cli.missions",
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
     "news.article-heading": {
       "path": "apps/web/src/routes/NewsPage.tsx",
       "before": "<h1 className=\"vb-title\">{renderInlineCode(topic.title)}",
@@ -28197,6 +28290,24 @@
       "expectBroken": [
         "news.provenance"
       ]
+    },
+    "news.article-load": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "pendingNews = fetch(newsCaptureUrl,",
+      "after": "pendingNews = fetch(\"/other.json\",",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.article-twin": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean)) {\n    return `${clean}.md`;",
+      "after": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean)) {\n    return \"/news.md\";",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
     },
     "news.article-link": {
       "path": "apps/web/src/routes/NewsPage.tsx",
@@ -28228,6 +28339,15 @@
       "expectBroken": [
         "news.provenance"
       ]
+    },
+    "news.timestamp": {
+      "path": "packages/domain/src/news.ts",
+      "before": "!zoned || !isNewsDate(zoned[1]!) || ",
+      "after": "",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
     },
     "news.calendar": {
       "path": "packages/domain/src/news.ts",

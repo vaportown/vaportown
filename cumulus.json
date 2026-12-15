@@ -22129,7 +22129,10 @@
         },
         {
           "path": "apps/web/src/worker.ts",
-          "line": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean)) {"
+          "range": {
+            "start": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean)) {",
+            "end": "function renderRobotsTxt(origin: string): string {"
+          }
         },
         {
           "path": "apps/web/src/worker.ts",
@@ -22145,6 +22148,13 @@
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
           "line": "import newsCaptureUrl from \"../data/news.generated.json?url\";"
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "range": {
+            "start": "function loadNewsCapture(retry = false): Promise<NewsDataset> {",
+            "end": "return pendingNews;"
+          }
         },
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
@@ -22241,21 +22251,21 @@
           "path": "scripts/missions-editorial.mjs",
           "range": {
             "start": "function cmdStatus() {",
-            "end": "? `interval:${live.brief.wake.every_secs}s`"
+            "end": "function resolveCanonicalCwd(args) {"
           }
         },
         {
           "path": "scripts/missions-editorial.mjs",
           "range": {
             "start": "const wakeArgs = spec.everySeconds",
-            "end": ": [\"--event\", spec.wakeEventKey];"
+            "end": "...wakeArgs,"
           }
         },
         {
           "path": "scripts/missions-editorial.mjs",
           "range": {
             "start": "const wakeObj = spec.everySeconds",
-            "end": ": { kind: \"event\", key: spec.wakeEventKey };"
+            "end": "runVapor([\"mission\", \"edit\", spec.missionId, \"--brief-stdin\"], `${JSON.stringify(nextBrief)}\\n`);"
           }
         },
         {
@@ -22267,7 +22277,26 @@
         },
         {
           "path": "scripts/missions-editorial.mjs",
-          "line": "cmdSignal(rest);"
+          "range": {
+            "start": "const [, , subcommand = \"status\", ...rest] = process.argv;",
+            "end": "console.error(`Unknown subcommand \"${subcommand}\". Expected: status | setup | signal`);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "\"--at\" | \"--every\" | \"--question\" | \"--event\" => {",
+            "end": ".ok_or(\"Interval is too long.\")?,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "(\"signal\", [key, event_id]) => MissionAction::Signal {",
+            "end": "(\"wake\", []) => MissionAction::Wake,"
+          }
         },
         {
           "repository": "vapor",

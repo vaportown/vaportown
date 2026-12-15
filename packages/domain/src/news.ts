@@ -823,8 +823,11 @@ export function compileNewsDataset(
     errors.push(...auditNewsProse(key, val));
   }
 
-  if (!Number.isFinite(Date.parse(topicsFile.meta.updatedAt))) {
-    errors.push(`Invalid meta.updatedAt ISO timestamp: ${topicsFile.meta.updatedAt}`);
+  // RSS lastBuildDate must be independent of the build machine's time zone.
+  const { updatedAt } = topicsFile.meta;
+  const zoned = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.exec(updatedAt);
+  if (!zoned || !isNewsDate(zoned[1]!) || !Number.isFinite(Date.parse(updatedAt))) {
+    errors.push("meta.updatedAt must be an ISO timestamp with a calendar date and time zone.");
   }
 
   const pillarIds = new Set<NewsPillarId>();
