@@ -193,7 +193,7 @@ it("edits each occurrence of repeated and Unicode text in isolation", () => {
   const claims = { guide: { mentions: ["A"] }, faq: { dependsOn: ["guide"] }, price: { dependsOn: ["faq"] } };
   const prefix = "same long heading ".repeat(3);
   const words = fc.constantFrom("한글", "🏔️ prices", "e\u0301", "é", "```", "> quote", "A", "AA", "A > A",
-    prefix + "A", prefix + "B", "quote > " + prefix + "A");
+    prefix + "A", prefix + "B", "quote > " + prefix + "A", "> ".repeat(16) + "A");
   fc.assert(fc.property(fc.array(words, { minLength: 1, maxLength: 72 }), (texts) => {
     const rows = texts.map((text, i) => ({ text, line: i * 2 + 1, watches: text.includes("A") ? ["guide"] : [] }));
     const files = new Map([["guide.txt", rows]]);

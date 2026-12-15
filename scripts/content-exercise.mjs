@@ -37,17 +37,22 @@ export function passageCases(rows, claims) {
   });
 }
 
-// Each edit starts with "> " and includes at least one complete line.
-// An embedded quote can match too. Compare the full text at each candidate.
-function indexPassageStarts(text) {
-  const prefix = (at) => text.slice(at, at + 32).split("\n", 1)[0];
+// Each edit includes its first newline. An embedded "> " can start a
+// duplicate. Skip suffixes whose lengths match no first line before
+// hashing them, since one line can contain many quotes.
+function indexPassageStarts(text, offsets) {
+  const firstLine = (at) => text.slice(at, text.indexOf("\n", at));
+  const lengths = new Set(offsets.map((at) => firstLine(at).length));
   const starts = new Map();
+  let end = -1;
   for (let at = text.indexOf("> "); at >= 0; at = text.indexOf("> ", at + 2)) {
-    const key = prefix(at);
+    if (at > end) end = text.indexOf("\n", at);
+    if (!lengths.has(end - at)) continue;
+    const key = text.slice(at, end);
     if (!starts.has(key)) starts.set(key, []);
     starts.get(key).push(at);
   }
-  return (from, before) => starts.get(prefix(from)).some(
+  return (from, before) => starts.get(firstLine(from)).some(
     (at) => at !== from && text.startsWith(before, at));
 }
 
@@ -92,9 +97,9 @@ export function* passageSuites(files, claims, byteLimit = 6 * 1024 * 1024) {
     page++;
     const text = serialize(rows);
     const size = Buffer.byteLength(text);
-    const repeated = indexPassageStarts(text);
     const offsets = [0];
     for (const row of rows) offsets.push(offsets.at(-1) + row.text.length + 4);
+    const repeated = indexPassageStarts(text, offsets.slice(0, -1));
     for (const [i, row] of rows.entries()) {
       assert.equal(row.line, 2 * i + 1);
       const end = offsets[i] + row.text.length + 2;
