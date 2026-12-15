@@ -17,7 +17,7 @@ import { cumulus, spec, vlint } from "../apps/web/src/data/guide-setup.ts";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
 import { FORUM_NAV_ITEMS } from "../apps/web/src/data/forum-nav.ts";
-import { MODEL_NAV_ITEMS } from "../apps/web/src/data/model-nav.ts";
+import { MODEL_LINKS } from "../apps/web/src/data/model-nav.ts";
 import { BROWSER_SHARE_CARD, CLI_SHARE_CARD, MAC_SHARE_CARD } from "../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../apps/web/src/data/tool-nav.ts";
@@ -328,13 +328,13 @@ const CARDS = [
     pathLabel: `vapor.town${thread.path}`,
     footerRight: "Worked example · Markdown",
   })),
-  ...MODEL_NAV_ITEMS.map((model) => ({
+  ...MODEL_LINKS.map((model) => ({
     file: `model-${model.slug}.png`,
-    eyebrow: `Model pricing · ${model.category}`,
+    eyebrow: `${model.agent ? "Coding models" : "Model pricing"} · ${model.category}`,
     title: model.title,
     subtitle: model.description,
     pathLabel: `vapor.town${model.path}`,
-    footerRight: "Rates and examples · Markdown",
+    footerRight: model.agent ? "Terminal-Bench · CSV and JSON" : "Rates and examples · Markdown",
   })),
   ...TEMPLATE_NAV_ITEMS.map((tmpl) => ({
     file: `template-${tmpl.slug}.png`,

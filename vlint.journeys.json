@@ -1359,11 +1359,23 @@
           "action": "Copy a clean link, switch to warm turns and tap a group of nearby points.",
           "expect": "The chart lets the reader choose Carbon even where Opus covers the same price.",
           "image": "11-phone-chart.png"
+        },
+        {
+          "action": "Read the Codex guide on the phone.",
+          "expect": "The guide shows the trial count, cost per pass and distinct problems solved in five attempts.",
+          "image": "12-guide.png"
+        },
+        {
+          "action": "Copy the first command and follow Compare these models.",
+          "expect": "The command launches Sol. The selector opens Sol and Astra with the Codex filter active.",
+          "image": "13-guide-pair.png"
         }
       ],
       "run": ["node", "scripts/models-journey.mjs"],
       "sources": [
         "apps/web/src/routes/ModelsPage.tsx",
+        "apps/web/src/routes/ModelChoiceGuide.tsx",
+        "apps/web/src/data/model-guides.ts",
         "apps/web/src/components/ModelsComparisonExplorer.tsx",
         "apps/web/src/components/ModelCostChart.tsx",
         "apps/web/src/components/CodeCopyButton.tsx",

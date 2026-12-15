@@ -155,15 +155,16 @@ export function renderSitemapXml(
   site: SiteMeta,
   extraPaths: readonly string[] = [],
   lastmod?: string,
+  modifiedAt?: (path: string) => string | undefined,
 ): string {
   const seen = new Set<string>();
-  const urls: string[] = [];
+  const urls: { url: string; modified: string | undefined }[] = [];
 
   const addPath = (path: string): void => {
     const fullUrl = joinUrl(site.url, path);
     if (!seen.has(fullUrl)) {
       seen.add(fullUrl);
-      urls.push(fullUrl);
+      urls.push({ url: fullUrl, modified: modifiedAt?.(path) ?? lastmod });
     }
   };
 
@@ -175,9 +176,11 @@ export function renderSitemapXml(
     addPath(page.mdPath);
   }
 
-  const lastmodLine = lastmod ? `\n    <lastmod>${escapeXml(lastmod)}</lastmod>` : "";
   const entries = urls
-    .map((url) => `  <url>\n    <loc>${escapeXml(url)}</loc>${lastmodLine}\n  </url>`)
+    .map(({ url, modified }) => {
+      const lastmodLine = modified ? `\n    <lastmod>${escapeXml(modified)}</lastmod>` : "";
+      return `  <url>\n    <loc>${escapeXml(url)}</loc>${lastmodLine}\n  </url>`;
+    })
     .join("\n");
 
   return [

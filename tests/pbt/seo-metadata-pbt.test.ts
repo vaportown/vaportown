@@ -15,7 +15,7 @@ import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
 import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups.ts";
 import { FORUM_THREADS } from "../../apps/web/src/data/forum-threads.ts";
 import { FORUM_NAV_ITEMS } from "../../apps/web/src/data/forum-nav.ts";
-import { MODEL_NAV_ITEMS } from "../../apps/web/src/data/model-nav.ts";
+import { MODEL_LINKS, MODEL_DOWNLOADS, MODEL_GUIDES, modelsSitemapPaths, modelLastModified } from "../../apps/web/src/data/model-nav.ts";
 import { NEWS_NAV_ITEMS } from "../../apps/web/src/data/news-nav.ts";
 import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
 import { DOWNLOAD } from "../../apps/web/src/data/product.ts";
@@ -181,7 +181,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(existsSync(forumOg), `Missing forum OG PNG: forum-${thread.slug}.png`);
     }
 
-    for (const model of MODEL_NAV_ITEMS) {
+    for (const model of MODEL_LINKS) {
       assert.ok(model.title.length <= 68, `Model ${model.slug} title length ${model.title.length} > 68`);
       assert.ok(
         model.description.length >= 110 && model.description.length <= 160,
@@ -279,7 +279,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ...TOOL_NAV_ITEMS.map((t) => t.path),
       ...COMPARE_NAV_ITEMS.map((c) => c.path),
       ...FORUM_NAV_ITEMS.map((f) => f.path),
-      ...MODEL_NAV_ITEMS.map((m) => m.path),
+      ...MODEL_LINKS.map((m) => m.path),
       ...TEMPLATE_NAV_ITEMS.map((t) => t.path),
     ];
 
@@ -341,7 +341,20 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         const source = FORUM_THREADS.find((thread) => thread.path === route)!.reference.url;
         assert.ok(rawLd.includes(source), `Missing reference on ${route}`);
       }
-      if (route.startsWith("/models/")) {
+      if (route === "/models") {
+        const page = parsed["@graph"].find((node: { "@type": string }) => node["@type"] === "CollectionPage");
+        assert.equal(page.mainEntity["@type"], "Dataset");
+        assert.deepEqual(page.mainEntity.distribution, MODEL_DOWNLOADS.map(file => ({
+          "@type": "DataDownload", contentUrl: "https://vapor.town" + file.path, encodingFormat: file.type,
+        })));
+        for (const file of MODEL_DOWNLOADS) assert.ok(html.includes(`href="${file.path}"`));
+      } else if (MODEL_GUIDES.some(guide => guide.path === route)) {
+        const article = parsed["@graph"].find((node: { "@type": string }) => node["@type"] === "TechArticle");
+        assert.equal(article.dateModified, modelLastModified(route));
+        assert.ok(article.citation.length > 2);
+        for (const source of article.citation) assert.ok(html.includes(`href="${source}"`), source);
+        assert.ok(!JSON.stringify(parsed).includes('"FAQPage"'));
+      } else if (route.startsWith("/models/")) {
         const rawLd = JSON.stringify(parsed);
         assert.ok(rawLd.includes('"Dataset"'), `Expected Dataset schema on ${route}`);
         assert.ok(rawLd.includes('"FAQPage"'), `Expected FAQPage schema on ${route}`);
@@ -475,6 +488,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
           "/models",
           "/models/claude-code-pricing-and-token-rates",
+          ...MODEL_GUIDES.map(guide => guide.path),
           "/templates",
           "/templates/typescript-nextjs-and-react",
           "/directory",
@@ -502,6 +516,26 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ),
       { numRuns: 60 },
     );
+
+    for (const path of modelsSitemapPaths()) {
+      for (const host of ["vapor.town", "vaportown.co"]) for (const suffix of [".md", ""]) {
+        const response = await worker.fetch(
+          new Request(`https://${host}${path}${suffix}`, { headers: { accept: "text/markdown" } }), env,
+        );
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get("content-type") ?? "", /^text\/markdown/);
+        assert.ok(response.headers.get("link")?.includes(`<https://vapor.town${path}>; rel="canonical"`));
+      }
+    }
+    for (const file of MODEL_DOWNLOADS) {
+      for (const method of ["GET", "HEAD"]) {
+        const response = await worker.fetch(new Request("https://vapor.town" + file.path, { method }), env);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("content-type"), file.type + "; charset=utf-8");
+        assert.equal(response.headers.get("access-control-allow-origin"), "*");
+        if (method === "HEAD") assert.equal(response.body, null);
+      }
+    }
 
     const browserDefault = await worker.fetch(
       new Request("https://vapor.town/compare", {
@@ -588,6 +622,10 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
     assert.ok(locMatches.some((m) => new URL(m[1]!).pathname === "/models"));
     assert.ok(sitemapText.includes("<lastmod>2026-12-11</lastmod>"));
+    for (const route of modelsSitemapPaths()) {
+      assert.ok(sitemapText.includes(`<loc>https://vapor.town${route}</loc>\n    <lastmod>${modelLastModified(route)}</lastmod>`));
+      assert.ok(!sitemapText.includes(route + ".md</loc>"));
+    }
 
     const mirrorMagicLink = await worker.fetch(
       new Request("https://vaportown.co/api/auth/magic-link", {
@@ -657,7 +695,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     for (const [route, entries] of [
       ["compare", COMPARE_NAV_ITEMS],
       ["tools", TOOL_NAV_ITEMS],
-      ["models", MODEL_NAV_ITEMS],
+      ["models", MODEL_LINKS],
       ["templates", TEMPLATE_NAV_ITEMS],
       ["forum", FORUM_NAV_ITEMS],
     ] as const) {
@@ -666,7 +704,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     }
     for (const route of [
       ...BLOG_NAV_ITEMS.map((item) => "/blog/" + item.slug),
-      ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS, ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...VLINT_NAV_ITEMS].map((item) => item.path),
+      ...[...DOC_NAV_ITEMS, ...TOOL_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_LINKS, ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...VLINT_NAV_ITEMS].map((item) => item.path),
     ]) {
       const page = get(route);
       if (route.startsWith("/blog/")) {
@@ -685,7 +723,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       for (const [name, href] of group.rows) assert.ok(table.includes(`href="${href.replaceAll("&", "&amp;")}"`), name);
     }
     for (const entry of [...BLOG_NAV_ITEMS.filter(({ indexable }) => indexable).map(({ slug }) => ({ path: "/blog/" + slug })),
-      ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...DOC_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_NAV_ITEMS, ...TOOL_NAV_ITEMS]) {
+      ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...DOC_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_LINKS, ...TOOL_NAV_ITEMS]) {
       assert.ok(get("directory").includes(`href="${entry.path}"`), entry.path);
     }
     assert.ok(get("vision").includes('id="substrate"'), "The workflow links to the example briefs before the app loads");

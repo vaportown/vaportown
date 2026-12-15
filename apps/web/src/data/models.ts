@@ -3,7 +3,7 @@
 
 import { AGENT_RATE_MODELS, type AgentRateModel } from "./tools/rates";
 import { TRAIL_CHECK, TRAIL_MONTH, HANDOFF_SUMMARY } from "./product";
-import { MODEL_NAV_ITEMS, type ModelNavItem } from "./model-nav";
+import { MODEL_DOWNLOADS, MODEL_GUIDES, MODEL_NAV_ITEMS, PRICING_VERIFIED_DATE, guideForPricing, type ModelNavItem } from "./model-nav";
 import {
   CODING_MODELS,
   COMPARISON_SNAPSHOT_DATE,
@@ -70,7 +70,7 @@ export interface ModelPageSpec extends ModelNavItem {
 
 // Tables quote standard text rates in USD per million tokens. The simulator
 // uses a row from the same table, with a single rate throughout its range.
-export const VERIFIED_DATE = "2026-12-12";
+export const VERIFIED_DATE = PRICING_VERIFIED_DATE;
 
 type Source = readonly [label: string, href: string];
 type ModelDetail = Omit<ModelPageSpec, keyof ModelNavItem | "verifiedAt" | "relatedDocSlug" | "relatedToolSlug" | "trailSnippet">;
@@ -336,11 +336,17 @@ export function formatModelsIndexMarkdown(origin = "https://vapor.town"): string
       return `| **[${m.name}](${m.aichartsUrl})** | ${m.harnessLabel} | ${formatPct(m.terminalBenchPct)} (v${m.terminalBenchVersion}, ${m.terminalBenchEffort}) | ${formatShortUsd(m.costPerProblemUsd)} | ${formatWarmTurnUsd(computeWarmTurnUsd(m))} | ${apiRates} | ${flag} |`;
     }),
     "",
+    MODEL_DOWNLOADS.map(file => `[All runs in ${file.label}](${base}${file.path})`).join(" · "),
+    "",
+    "Each benchmark cost is the average per attempt. The files include successful trials, total spend, cost per pass, and links to individual submissions.",
+    "",
     "Sources:",
     "",
     ...COMPARISON_SOURCES.map(([label, href, note]) => `- [${label}](${href}): ${note}`),
     "",
     "## Match the model to your workload and subscription limits",
+    "",
+    ...MODEL_GUIDES.map(guide => `- [${guide.title}](${base}${guide.path})`),
     "",
     ...MODEL_DECISION_PATTERNS.flatMap((pattern) => {
       const href = pattern.linkHref.startsWith("/") ? `${base}${pattern.linkHref}` : pattern.linkHref;
@@ -388,6 +394,7 @@ export function formatModelPageMarkdown(
   origin = "https://vapor.town",
 ): string {
   const base = origin.replace(/\/+$/, "");
+  const choice = guideForPricing(page.slug);
   const lines: string[] = [
     `# ${page.title}`,
     "",
@@ -402,6 +409,7 @@ export function formatModelPageMarkdown(
     "",
     page.summary,
     "",
+    ...(choice ? [`[${choice.title}](${base}${choice.path})`, ""] : []),
     page.sources.map(([label, href]) => `[${label}](${href})`).join(" · "),
     "",
     "## Plan fees and API prices",

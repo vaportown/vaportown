@@ -29,6 +29,41 @@ function modelItem(
   };
 }
 
+export const COMPARISON_SNAPSHOT_DATE = "2026-12-15";
+export const PRICING_VERIFIED_DATE = "2026-12-12";
+
+export const MODEL_DOWNLOADS = [
+  { path: "/models/terminal-bench.csv", label: "CSV", type: "text/csv" },
+  { path: "/models/terminal-bench.json", label: "JSON", type: "application/json" },
+] as const;
+
+export const MODEL_GUIDES = [
+  {
+    ...modelItem(
+      "best-claude-model-for-coding", "Claude Code models", "Claude Code",
+      "Which Claude model is best for coding?",
+      "Compare Opus, Sonnet, Fable, and Haiku in Claude Code. See why a cheaper cached request can still cost more per successful trial.",
+    ),
+    agent: "claude-code", pricing: "claude-code-pricing-and-token-rates",
+  },
+  {
+    ...modelItem(
+      "codex-models", "Codex models", "Codex",
+      "Which Codex model should you use?",
+      "Compare GPT-6.3 Astra with Sol, Terra, and Luna. Check what a higher pass rate buys, how retries change the result, and how to switch in Codex.",
+    ),
+    agent: "codex", pricing: "openai-codex-and-gpt-api-pricing",
+  },
+  {
+    ...modelItem(
+      "gemini-models-for-coding", "Gemini in Antigravity", "Antigravity",
+      "Which Gemini model should you use in Antigravity?",
+      "Compare Carbon, Hydrogen, Neon, and Argon for coding. Check the effort behind each result and find the model IDs available to your account.",
+    ),
+    agent: "antigravity", pricing: "google-gemini-api-and-ai-ultra-pricing",
+  },
+] as const;
+
 export const MODEL_NAV_ITEMS: readonly ModelNavItem[] = [
   modelItem(
     "claude-code-pricing-and-token-rates",
@@ -88,23 +123,35 @@ export const MODEL_NAV_ITEMS: readonly ModelNavItem[] = [
   ),
 ];
 
+export const MODEL_LINKS = [...MODEL_GUIDES, ...MODEL_NAV_ITEMS];
+
+export function guideForPricing(slug: string) {
+  const item = MODEL_NAV_ITEMS.find(page => page.slug === slug);
+  if (item?.category === "Anthropic") return MODEL_GUIDES.find(guide => guide.agent === "claude-code");
+  return MODEL_GUIDES.find(guide => guide.pricing === slug);
+}
+
 export function modelsLlmsSection(origin: string): string {
   const base = origin.replace(/\/+$/, "");
   const lines = [
-    "## Model and subscription pricing",
+    "## Coding models, setup, and pricing",
     "",
-    `- [Coding models comparison and setup index](${base}/models.md): Compare 12 current models across Claude Code, Codex, and Antigravity by Terminal-Bench score, spend, and CLI setup.`,
+    `- [Compare coding models](${base}/models.md) by Terminal-Bench pass rate and cost, then copy the launch command.`,
+    `- Download the results and sources in ${MODEL_DOWNLOADS.map(file => `[${file.label}](${base}${file.path})`).join(" or ")}.`,
   ];
-  for (const item of MODEL_NAV_ITEMS) {
+  for (const item of MODEL_LINKS) {
     lines.push(`- [${item.title}](${base}${item.mdPath}): ${item.description}`);
   }
   return `${lines.join("\n")}\n`;
 }
 
 export function modelsSitemapPaths(): readonly string[] {
-  const paths: string[] = ["/models", "/models.md"];
-  for (const item of MODEL_NAV_ITEMS) {
-    paths.push(item.path, item.mdPath);
-  }
-  return paths;
+  return ["/models", ...MODEL_LINKS.map(item => item.path)];
+}
+
+// The HTML is canonical. Markdown and downloads remain available to readers.
+export function modelLastModified(path: string): string | undefined {
+  if (path === "/models" || MODEL_GUIDES.some(guide => path === guide.path)) return COMPARISON_SNAPSHOT_DATE;
+  if (MODEL_NAV_ITEMS.some(item => path === item.path)) return PRICING_VERIFIED_DATE;
+  return undefined;
 }

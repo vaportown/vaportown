@@ -84,10 +84,10 @@ export default function SiteCommandMenu({ go, items, ...props }: Props) {
     },
     {
       id: "cmd-models",
-      label: "Model Token Pricing (/models)",
-      description: "Compare input, cache, and output rates with subscription costs",
+      label: "Compare coding models (/models)",
+      description: "Check pass rates, costs, launch commands, and subscription limits",
       group: "Pages",
-      keywords: ["models", "token pricing", "opus", "sonnet", "codex", "gemini", "cache"],
+      keywords: ["models", "terminal-bench", "token pricing", "opus", "sonnet", "codex", "gemini", "cache"],
       onSelect: () => go("/models"),
     },
     {

@@ -99,7 +99,7 @@ async function desktop() {
   await query.fill("crbn");
   await menu.getByRole("option", { name: /Carbon/ }).locator("small").click();
   assert.deepEqual(await pair(page), ["GPT-6.2 Sol", "Gemini 4 Carbon"]);
-  assert.match(await page.locator(".vt-model-pair-note").innerText(), /3.1 points lower.*\$3.06 less/);
+  assert.match(await page.locator(".vt-model-pair-note").innerText(), /3\.0 points lower.*\$3\.06 less/);
   await page.locator(".vt-model-details summary").click();
   assert.equal(await page.locator(".vt-model-details a").count(), 6);
   await page.locator(".vt-model-details").scrollIntoViewIfNeeded();
@@ -207,6 +207,22 @@ async function touch() {
   await checkpoint(page, "11-phone-chart");
   await page.getByRole("tab", { name: "Antigravity" }).press("End");
   await assertViewport(page, page.getByRole("tab", { name: "Routing", selected: true }));
+
+  await page.locator(".vt-choice-links").getByRole("link", { name: /Codex/ }).tap();
+  const guide = page.locator(".vt-choice");
+  await guide.getByRole("heading", { name: /Which Codex/ }).waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  assert.equal(await guide.locator("tbody tr").count(), 4);
+  assert.match(await guide.locator("tbody").innerText(), /203\/330.*\$1\.72.*48\/66/s);
+  await checkpoint(page, "12-guide");
+  await guide.getByRole("button", { name: "Copy", exact: true }).first().tap();
+  assert.equal(await lastWrite(page), "codex -m gpt-6.2-sol");
+  await guide.getByRole("link", { name: /Compare these models/ }).tap();
+  await first(page).waitFor();
+  assert.deepEqual(await pair(page), ["GPT-6.2 Sol", "GPT-6.3 Astra"]);
+  assert.equal(new URL(page.url()).searchParams.get("harness"), "codex");
+  await assertModelComparison(page);
+  await checkpoint(page, "13-guide-pair");
   await page.context().close();
 }
 
