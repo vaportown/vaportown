@@ -86,6 +86,17 @@ async function desktop() {
   await page.goBack();
   await search.waitFor();
   assert.equal(await search.inputValue(), "claude vs codex");
+  await search.fill("CodeRabbit");
+  await links.first().getByText("CodeRabbit", { exact: true }).waitFor();
+  await search.fill("CodexBar");
+  const tableLink = page.getByRole("link", { name: "Usage limits CodexBar" });
+  await tableLink.waitFor();
+  await capture(page, "04b-table-match");
+  await tableLink.press("Enter");
+  await page.getByRole("rowheader", { name: "CodexBar" }).waitFor();
+  await page.goBack();
+  await search.waitFor();
+  assert.equal(await search.inputValue(), "CodexBar");
   await search.fill("no-such-tool-pair");
   assert.equal(await links.count(), 0);
   await capture(page, "05-empty");

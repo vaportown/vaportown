@@ -1326,6 +1326,11 @@
           "image": "04-reading.png"
         },
         {
+          "action": "Go back and search for CodeRabbit and then CodexBar. Open the Usage limits result.",
+          "expect": "A match in a guide shows the product name. A match in a table links to the corresponding view.",
+          "image": "04b-table-match.png"
+        },
+        {
           "action": "Go back to the search results and enter a nonexistent pair.",
           "expect": "Back restores the search. The empty result offers Show all guides.",
           "image": "05-empty.png"

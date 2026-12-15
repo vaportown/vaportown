@@ -13,22 +13,39 @@ import { findComparisons } from "../../apps/web/src/lib/compare-guides";
 
 const slugs = COMPARE_NAV_ITEMS.map(guide => guide.slug);
 
-it("finds both products in either order and keeps the same guides under each sort", () => {
-  assert.deepEqual(findComparisons("", "default"), COMPARE_NAV_ITEMS);
-  for (const guide of COMPARE_NAV_ITEMS) {
-    assert.ok(findComparisons(guide.navLabel, "default").includes(guide));
-    assert.ok(findComparisons(guide.category, "topic").includes(guide));
+function findGuides(query: string, order: string) {
+  return findComparisons(query, order).guides.map(({ item }) => item);
+}
+
+it("finds every table by row name and identifies a match inside a guide", () => {
+  for (const guide of COMPARE_PAGES) {
+    for (const [name] of guide.table.rows) assert.ok(findGuides(name, "default").includes(guide), name);
   }
-  assert.equal(findComparisons("Claude vs. Codex", "default")[0]?.slug, "codex-vs-claude-code");
-  assert.equal(findComparisons("codex versus claude", "default")[0]?.slug, "codex-vs-claude-code");
-  assert.deepEqual(findComparisons("missing-product-xyz", "name"), []);
+  for (const group of COMPARISON_GROUPS) {
+    for (const [name] of group.rows) {
+      assert.ok(findComparisons(name, "default").tables.some(result => result.group === group), name);
+    }
+  }
+  assert.deepEqual(findComparisons("CodeRabbit", "default").guides[0]?.tools, ["CodeRabbit"]);
+  assert.deepEqual(findComparisons("", "default").tables, []);
+});
+
+it("finds both products in either order and keeps the same guides under each sort", () => {
+  assert.deepEqual(findGuides("", "default"), COMPARE_PAGES);
+  for (const guide of COMPARE_PAGES) {
+    assert.ok(findGuides(guide.navLabel, "default").includes(guide));
+    assert.ok(findGuides(guide.category, "topic").includes(guide));
+  }
+  assert.equal(findGuides("Claude vs. Codex", "default")[0]?.slug, "codex-vs-claude-code");
+  assert.equal(findGuides("codex versus claude", "default")[0]?.slug, "codex-vs-claude-code");
+  assert.deepEqual(findGuides("missing-product-xyz", "name"), []);
   fc.assert(fc.property(
     fc.oneof(fc.string(), fc.constantFrom(...slugs.flatMap(slug => slug.split("-")))),
     fc.oneof(fc.string(), fc.constantFrom("claude", "code", "cli", "")),
     (first, second) => {
-      const byName = findComparisons(first + " " + second, "name");
-      const byTopic = findComparisons(second + " vs. " + first, "topic");
-      const ordered = findComparisons(first + " " + second, "default");
+      const byName = findGuides(first + " " + second, "name");
+      const byTopic = findGuides(second + " vs. " + first, "topic");
+      const ordered = findGuides(first + " " + second, "default");
       assert.deepEqual(new Set(byName), new Set(ordered));
       assert.deepEqual(new Set(byTopic), new Set(ordered));
       assert.deepEqual(byName, [...byName].sort((a, b) => a.navLabel.localeCompare(b.navLabel, "en")));
@@ -36,7 +53,7 @@ it("finds both products in either order and keeps the same guides under each sor
       assert.equal(new Set(ordered).size, ordered.length);
     },
   ));
-  assert.deepEqual(findComparisons("", "default").map(item => item.slug), slugs);
+  assert.deepEqual(findGuides("", "default").map(item => item.slug), slugs);
 });
 
 it("gives every guide local marks and keeps the asset inventory and credits complete", () => {

@@ -25,7 +25,8 @@ function GuideList() {
   const field = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(typeof search.q === "string" ? search.q : "");
   const order = search.order === "name" || search.order === "topic" ? search.order : "default";
-  const results = findComparisons(query, order);
+  const { guides, tables } = findComparisons(query, order);
+  const count = guides.length + tables.length;
 
   function change(text: string, sort: string = order) {
     setQuery(text);
@@ -60,29 +61,46 @@ function GuideList() {
             </button>
           )}
         </div>
-        <span role="status" className="compare-count">{results.length} {results.length === 1 ? "guide" : "guides"}</span>
+        <span role="status" className="compare-count">
+          {count} {query ? (count === 1 ? "result" : "results") : "guides"}
+        </span>
         <SegmentedControl ariaLabel="Sort comparisons" value={order} options={orderOptions}
           onChange={value => change(query, value)} />
       </div>
-      {results.length > 0 ? (
+      {guides.length > 0 && (
         <ul className="compare-results" aria-label="Head-to-head guides">
-          {results.map(item => (
+          {guides.map(({ item, tools }) => (
             <li key={item.slug}>
-              <Link to="/compare/$slug" params={{ slug: item.slug }} aria-label={item.navLabel}>
+              <Link to="/compare/$slug" params={{ slug: item.slug }} aria-label={[item.navLabel, ...tools].join(", ")}>
                 <GuideMarks slug={item.slug} />
                 <div className="compare-name">
                   <span>{item.category}</span>
                   <h2>{item.navLabel}</h2>
                 </div>
-                <p>{item.description}</p>
+                <p>
+                  {tools.length > 0 && <strong>{tools.join(", ")}</strong>}
+                  {item.description}
+                </p>
                 <NerdGlyph name="arrowRight" />
               </Link>
             </li>
           ))}
         </ul>
-      ) : (
+      )}
+      {tables.length > 0 && (
+        <nav className="compare-matches" aria-label="Matching tables">
+          {tables.map(({ group, tools }) => (
+            <Link key={group.id} to="/compare" hash={group.id} search>
+              <strong>{group.label}</strong>
+              <span>{tools.join(", ") || group.title}</span>
+              <NerdGlyph name="arrowRight" />
+            </Link>
+          ))}
+        </nav>
+      )}
+      {count === 0 && (
         <div className="compare-empty">
-          <p>No guides match your search.</p>
+          <p>No comparisons match your search.</p>
           <button type="button" className="btn" onClick={clear}>Show all guides</button>
         </div>
       )}
