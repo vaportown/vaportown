@@ -315,6 +315,10 @@
     "auth/index.html"
   ],
   "access.iphone-beta": [
+    "app.md",
+    "app/index.html",
+    "download.md",
+    "download/index.html",
     "pricing.md",
     "pricing/index.html",
     "privacy.md",

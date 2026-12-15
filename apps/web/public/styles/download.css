@@ -69,7 +69,7 @@
 }
 .dl-hosts .term-frame .code-copy { top: 0; right: 0; padding-inline: 14px; min-height: 44px; }
 .dl-hosts .term-frame .code-copy:focus-visible { outline-offset: -4px; }
-.dl-hosts .term-frame .code-copy:not([data-copied], [data-failed]) { color: #f2f2f0; text-decoration: underline; text-underline-offset: 3px; }
+.dl-hosts .term-frame .code-copy:not([data-copied], [data-failed]) { color: var(--code-fg, #f2f2f0); text-decoration: underline; text-underline-offset: 3px; }
 .dl-guide { padding-block: 16px; font-size: 14px; }
 .dl-guide p + p { margin-top: 8px; }
 .dl-hosts .setup-request { margin-top: auto; }

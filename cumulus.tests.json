@@ -29658,6 +29658,34 @@
       "after": "includes free hosting on every plan.",
       "expect": ["pro.sync"]
     },
+    "download.beta-terms": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Testing is free on any plan.",
+      "after": "Upgrade to test.",
+      "expect": ["access.iphone-beta"]
+    },
+    "download.beta-request": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "href={IPHONE_BETA_PATH}",
+      "after": "href=\"/pricing\"",
+      "expect": ["access.iphone-beta"]
+    },
+    "download.beta-demo": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "href={IPHONE_BETA_PATH}",
+      "after": "href=\"/pricing\"",
+      "expect": ["access.iphone-beta"]
+    },
+    "download.beta-markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "[${DOWNLOAD.betaLabel}](${base}${IPHONE_BETA_PATH})",
+      "after": "[${DOWNLOAD.betaLabel}](${base}/pricing)",
+      "expect": ["access.iphone-beta"]
+    },
     "download.nav-label": {
       "kind": "document",
       "path": "apps/web/src/routes/DownloadPage.tsx",
