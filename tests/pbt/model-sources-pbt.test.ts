@@ -59,6 +59,15 @@ it("opens the named pair and reproduces each decision from comparable trials", (
     }
     assert.deepEqual(readComparison(Object.fromEntries(new URL(guide.pairPath, "https://vapor.town").searchParams)),
       { harness: agent, metric: "benchmark", pair: [first, second] });
+    const path = "apps/web/dist/client" + guide.path;
+    const copies = [formatChoiceMarkdown(guide, "https://vapor.town")];
+    if (existsSync("apps/web/dist/client/models/index.html")) {
+      copies.push(readFileSync(path + ".md", "utf8"), readFileSync(path + "/index.html", "utf8"));
+    }
+    for (const copy of copies) {
+      assert.ok(!copy.includes("${"), guide.slug + " contains an unevaluated price");
+      if (agent === "codex") assert.ok(copy.includes("Sol cost $1.72 per pass and Astra cost $7.35."));
+    }
     fc.assert(fc.property(fc.webUrl(), origin => {
       const markdown = formatChoiceMarkdown(guide, origin);
       assert.ok(markdown.includes(guide.answer));

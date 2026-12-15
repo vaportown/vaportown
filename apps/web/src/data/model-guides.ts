@@ -43,7 +43,7 @@ function advice(agent: typeof MODEL_GUIDES[number]["agent"]) {
         question: "How much do retries change the choice?",
         explanation: [
           `Astra passed ${second.successes} of ${second.terminalBenchTrials} trials in Codex ${second.agentVersion}. Sol passed ${first.successes} in Codex ${first.agentVersion}. A problem counts once if any of its five attempts passed. Astra solved ${second.solvedInFive} of ${BENCHMARK_PROBLEMS} problems and Sol solved ${first.solvedInFive}.`,
-          "At ${passPrice(first)} per pass for Sol and ${passPrice(second)} for Astra, the cost of a retry depends on how you verify it. For a change that needs a long manual review, try Astra first and track review time alongside API cost.",
+          `Sol cost ${passPrice(first)} per pass and Astra cost ${passPrice(second)}. If each retry needs a long manual review, try Astra first and track review time alongside API cost.`,
           "Terra cost more per pass than Sol and solved fewer problems in this sample. Luna ran on an older benchmark. To check a cheaper model, replay a failed migration with a fixed test and count how many attempts reach a reviewable patch.",
         ],
         launch: "Choose a model and effort in Codex",
