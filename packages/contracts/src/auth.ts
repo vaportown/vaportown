@@ -13,7 +13,11 @@ export interface UserRecord {
   readonly id: AccountId;
 }
 
-export type MagicLinkIntent = "account" | "enterprise";
+export type MagicLinkIntent = "account" | "enterprise" | "iphone_beta";
+
+export function isMagicLinkIntent(value: unknown): value is MagicLinkIntent {
+  return value === "account" || value === "enterprise" || value === "iphone_beta";
+}
 
 export interface MagicLinkRecord {
   readonly tokenHash: TokenHash;

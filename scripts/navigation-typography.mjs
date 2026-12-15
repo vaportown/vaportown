@@ -100,6 +100,7 @@ export async function verifySiteTypography(page, origin) {
       });
     }
     if (pathname === "/api/account/enterprise") return route.fulfill({ json: { state: "idle" } });
+    if (pathname === "/api/iphone-beta") return route.fulfill({ json: { userId: "u-fixture", requestedAtMs: null } });
     if (pathname === "/api/devices") {
       return route.fulfill({ json: { devices: [] } });
     }
@@ -109,6 +110,7 @@ export async function verifySiteTypography(page, origin) {
   try {
     await page.goto(`${origin}/account?checkout=success`);
     await page.getByText("No devices paired.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Request iPhone beta access", exact: true }).waitFor();
     await assertVerticalAlignment(page);
     const brokenStyle = await page.addStyleTag({
       content: ".status-banner-icon { display: block !important; } .nf-glyph { vertical-align: baseline !important; }",

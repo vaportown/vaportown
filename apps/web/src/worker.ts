@@ -15,6 +15,7 @@ import {
 import {
   createCloudflareEmailAdapter,
   enterpriseCalls,
+  iphoneBeta,
   createD1AuthStore,
   createSystemClock,
   createWebCryptoAdapter,
@@ -22,7 +23,7 @@ import {
   createWebRng,
   type R2BucketLike,
 } from "@vaportown/adapters";
-import { parseEnterpriseAction, type EnterpriseAction } from "@vaportown/contracts";
+import { IPHONE_BETA_API, isMagicLinkIntent, parseIPhoneBetaAction, parseEnterpriseAction, type EnterpriseAction } from "@vaportown/contracts";
 import { enterpriseReady, type EnterpriseEnv } from "./server/enterprise";
 import type {
   AuthErrorCode,
@@ -1428,7 +1429,7 @@ export default {
       if (pathname === "/api/auth/magic-link" && method === "POST") {
         const body = await parseJsonObject(request);
         const email = typeof body?.["email"] === "string" ? body["email"] : "";
-        const intent = body?.intent === "account" || body?.intent === "enterprise" ? body.intent : undefined;
+        const intent = isMagicLinkIntent(body?.intent) ? body.intent : undefined;
         if (intent === "enterprise" && (!env.USER_POOL_DO || !enterpriseReady(env))) {
           return jsonResponse({ ok: false, error: { code: "BOOKING_UNAVAILABLE",
             message: "Booking email is unavailable. Try again later or sign in from your account." } }, 503);
@@ -1897,6 +1898,28 @@ export default {
         { ok: false, error: { code: "NOT_FOUND", message: "Unknown billing endpoint." } },
         404,
       );
+    }
+
+    if (pathname === IPHONE_BETA_API && (method === "GET" || method === "POST")) {
+      const { getSessionUser, unauthorized, clock } = await createApiContext();
+      const id = readCookie(request, SESSION_COOKIE_NAME);
+      if (!id || request.headers.has("authorization")) return unauthorized();
+      const unavailable = () => jsonResponse({ ok: false, error: { code: "BETA_UNAVAILABLE" } }, 503);
+      if (!env.DB) return unavailable();
+      try {
+        const user = await getSessionUser();
+        if (!user) return unauthorized();
+        const action = method === "POST" ? parseIPhoneBetaAction(await parseJsonObject(request)) : undefined;
+        if (action === null) return jsonResponse({ ok: false, error: { code: "INVALID_ACTION" } }, 400);
+        const expected = action?.userId ?? request.headers.get("x-vapor-user-id");
+        if (expected !== user.id) {
+          return jsonResponse({ ok: false, error: { code: "SESSION_CHANGED" } }, 409);
+        }
+        const status = await iphoneBeta(env.DB, { id, userId: user.id }, clock.nowMs(), action);
+        return status ? jsonResponse(status) : unauthorized();
+      } catch {
+        return unavailable();
+      }
     }
 
     if (pathname === "/api/account/enterprise" && (method === "GET" || method === "POST")) {

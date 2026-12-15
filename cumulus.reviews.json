@@ -1,4 +1,10 @@
 {
+  "access.iphone-beta": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "The Worker and SQLite tests verify that sign-in records no request. A free request stores only a user ID and timestamp. A duplicate keeps the original date. A stale withdrawal cannot remove a newer request, and deletion removes the row even under an earlier Worker. The synthetic desktop and phone journey showed the dated receipt, recovered a lost response and a timed-out withdrawal, masked a switched user, and returned by email and passkey without billing calls. The private query advanced by time and user ID across ties and withdrawals. The privacy page, Markdown and full text agree with the operator lookup. Apple guideline 2.2 and the external testing guide distinguish a free request from an invitation.",
+    "fingerprint": "2d63b771ffd30c2f18e66f20187ba01dbd42c0ff2fdd7c5f1836e3bda248626e"
+  },
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-15",
@@ -8,8 +14,8 @@
   "billing.controls": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The FAQ links to Plan and devices. The Mac tour links to Pricing, which links to Plan and devices. HTML and Markdown agreed. In Chromium at 375 and 1440 pixels, a guest saw email sign-in and both active and past-due members reached the management page. Synthetic billing-signin, billing-recovery, and device-recovery sessions covered checkout, a declined trial, portal failure, a second pairing attempt, and revocation. The page offers host instructions alongside the device list.",
-    "fingerprint": "62320e4c5d6e48771d6b56d9442c1a4a4b7fb137b21d1293aadfdc1d3399a3cf"
+    "evidence": "The Pricing, sign-in and recovery journeys exercised a free plan, trial eligibility changes, active billing, a failed portal redirect and revocation. Plan and devices still offers management and pairing. The desktop and phone checks showed both controls and verified the host command on the clipboard. The dedicated beta route makes no plan request and links back to these controls.",
+    "fingerprint": "129d00c91573f5f351691233c3dfce601e5ecf414edcbd7217911300ec9bb501"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -98,8 +104,8 @@
   "cli.cloud": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The client parses login, cloud status, and logout. Status asks for billing and device lists separately. The Worker generates two groups of four characters for pairing. Logout conditionally removes the matching local configuration. Vapor 0.7.37 passed already_revoked_cloud_device_can_finish_local_logout. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "7e7c7c7cf9413f402971a270dc35e17f8d0747d60a7485ac12222390d740d796"
+    "evidence": "The login client prints a pairing code and URL. The Worker generates two groups of four characters. The clipboard test copied only vapor login, and the pairing journey replaced an expired code, approved a new code and displayed the paired device. The billing recovery journey revoked the device.",
+    "fingerprint": "728ad1e0aec4506b45b84fd6e9af93900561890f4b8dafe0f6fab86327845791"
   },
   "cli.commands": {
     "assessment": "supported",
@@ -512,14 +518,14 @@
   "identity.deletion": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Billing, device, socket, and deletion tests passed with simulated failures. An ambiguous name lookup kept both stores and the route. Deletion and retry after a lost response cleared the two SQL copies, alarm, and uploads for one user only. The processor retained its customer record. Mock analytics covered missing configuration, zero matches, two profiles with event deletion by ID, and lookup failure. The deletion event disabled person profiles. The policies distinguish local copies and processor retention.",
-    "fingerprint": "984055b27497747841f5732e2cc8ee6e9cb086ad11b0830127d9de4aa0a99628"
+    "evidence": "The deletion confirmation, retention note and refund link remain intact. The Worker tests cover a failed payment cancellation and retry, a completed deletion, and an invalidated session. SQLite removed beta consent on profile deletion and on a direct delete by an earlier Worker. The new table keeps only the user ID and request time. Both privacy formats describe removal.",
+    "fingerprint": "561afc57b888fe30e2e38024ece1144c4a9c0e55b057ba8646ff251132bc7209"
   },
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac and iPhone 0.14.51 (1b8c11c) targets an internal iOS build in ios-testflight.py:369. The README at 246, device pairing in IOSPoolStore, and worker.ts:2142 and 2242 require a paired host and Vapor Pro. The iOS Sessions list at lines 623–627 opens the matching visible session. IOSPoolView shows remaining quota and resets. The home and Browser examples distinguish answering a question on iPhone from using the browser tab on Mac. The simulated answer stays on the page. Terminal approvals stay in the terminal.",
-    "fingerprint": "cb5f2c8d1382554c53836ca4245c864ea253c2196be6c76179a3a3228a6a49d1"
+    "evidence": "The paired-device instructions still require the iOS test build. The current release and distribution checks show an internal testing group. Requesting access grants no invitation, device pairing or subscription. The device journey verified code approval. The Worker still checks Pro for Cloud Relay, and no host, approval or iPhone quota behavior changed.",
+    "fingerprint": "0d628ef9d52e59d67296b34546ccfbe26a94eae058b89eb9c5d3279ee82f42d6"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -722,8 +728,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Matched the built disk image and archive URLs to desktop-v0.1.0 and the release script filenames. The Mac app specifies macOS 13.0. The setup link targets Ask for a take in the desktop guide. Inspected links in Chromium without scripts at 320 and 1440 px. Tested keyboard focus at 320 px. A highlight and a score played with scripts on.",
-    "fingerprint": "16d0baf8f6841800e514ff1f84d8b296f2f1d57f2ef4fd403612de2d2ff84be8"
+    "evidence": "Matched the update feed and download links to immutable desktop-v0.1.0 assets. GitHub reports the same byte sizes and SHA-256 values. Chromium rendered and played the Music page at seven widths. Both platforms have icons and accessible text.",
+    "fingerprint": "bdfb0ba24eee868167756992f3960e0456367314f7518f0c625b886a99cd2c4f"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -1021,9 +1027,9 @@
   },
   "pro.trial": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The guide and export qualify the 30-day trial and require a payment method. Six local eligibility cases excluded prior trials and subscriptions. Checkout also suppresses trials on prior email history or lookup failure. The earlier paid checkout replay required a second choice. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
-    "fingerprint": "08dc536132b0b637fdfcef04e5edfebfd6adcb041aef1032f6e847acec262c28"
+    "date": "2026-12-15",
+    "evidence": "The Worker tests allowed the first eligible trial, rejected a second trial after deletion and suppressed the trial for an unavailable or late billing history. The billing recovery journey required another choice before paid checkout. Plan and devices still shows the payment method requirement, monthly or annual amount and the eligible 30-day trial.",
+    "fingerprint": "497e3121d921d28b87ed9d9d0fa4efb43d94374100d9658b54cfda884894809c"
   },
   "relay.alerts": {
     "assessment": "supported",
@@ -1069,9 +1075,9 @@
   },
   "signin.passkey": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Followed the passkey link to sign-in, the credentials request, and the verification handler that starts a session. With passkey support the browser offered sign-in. Without it the page offered an email link and omitted the passkey button at 390 and 1260 pixels. The WebAuthn and Worker HTTP fixtures registered a credential, accepted a signed assertion, and rejected its replay.",
-    "fingerprint": "b75f50b195a0aa5fa5cdf7f0e5a102e89a43ac3c9af84014e749d5c9c277565c"
+    "date": "2026-12-15",
+    "evidence": "The form stores a fixed return destination before entering the passkey page. Exact return checks rejected altered case, extra parameters and foreign paths. The pinned phone replay completed a simulated credential exchange and returned to the beta page with the request still withdrawn. The unsupported-browser replay offered email sign-in. The authentication tests exercise registration, session rotation and revocation.",
+    "fingerprint": "618190757f9792ec658f44accbe49b06e6b009f3bfce48a25a614108bdc41957"
   },
   "site.app-recovery": {
     "assessment": "supported",

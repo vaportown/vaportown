@@ -411,8 +411,23 @@ export async function prepareMusic() {
   }
 
   // The desktop builds and the browser package ship independently.
-  const desktopTag = 'desktop-v0.1.0';
+  const desktop = JSON.parse(await readFile(path.join(source, 'desktop-release.json'), 'utf8'));
+  if (!/^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$/.test(desktop.version))
+    throw new Error('Expected a stable desktop release version');
+  const desktopTag = `desktop-v${desktop.version}`;
   const repo = 'https://github.com/vaportown/vapor-music';
+  function desktopAsset({sha256, size}, name) {
+    if (!/^[a-f0-9]{64}$/.test(sha256) || !Number.isSafeInteger(size) || size < 1 || size > 300 * 1024 * 1024)
+      throw new Error('Expected the desktop asset checksum and byte length');
+    return {url: `${repo}/releases/download/${desktopTag}/${name}`, sha256, size};
+  }
+  const desktopVersion = desktop.version;
+  const updateTo = {version: desktopVersion, ...desktopAsset(desktop.mac, 'Vapor-Music-darwin-arm64.zip')};
+  await writeFile(path.join(publicRoot, 'music-updates.json'), JSON.stringify({
+    currentRelease: desktopVersion,
+    releases: [{version: desktopVersion, updateTo}],
+    linux: desktopAsset(desktop.linux, 'Vapor-Music-linux-x64.tar.gz'),
+  }) + '\n');
   const landing = replaceTokens(await readFile(path.join(source, 'landing.html'), 'utf8'))
     .replaceAll('__DESKTOP_DOWNLOAD__', `${repo}/releases/download/${desktopTag}`)
     .replaceAll('__DESKTOP_GUIDE__', `${repo}/blob/${desktopTag}/desktop/README.md`)
