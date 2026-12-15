@@ -38,8 +38,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The release check on December 15 matched VaporBrowser-0.9.3-macos.zip to the GitHub digest and browser-archive.json. Its arm64 binary and macOS 14 minimum agree with c044c1f Package.swift line 85 and bundle-app.sh lines 217–218. The page and guide distinguish the bundled app, standalone download, and installer. Traced the CLI link, optional agent configuration, and opt-out through scripts/install.sh and AgentSetup.swift. No live profile was changed. The optional setup request uses the installer’s --no-agent-rules option, documented in the README at line 218.",
-    "fingerprint": "e54a6b192e00a6e77988383215d87e45b7fa825a2b4fd01e33529ca43de71acd"
+    "evidence": "The standalone installer at c044c1f matches the one tested from the Browser README at c2306552. Verified the 0.9.3 ZIP against GitHub and the site digest. On Apple silicon, 0.9.4 and 0.9.5 passed signing, stapling, and temporary installs with --from-release --no-agent-rules. Interrupted and corrupt transfers stopped. Preview, install, and removal preserved local preferences. Copying the request leaves service setup to the reader.",
+    "fingerprint": "e0de30285717f2af9b34982345d07dcea2f1889cafdee487f9bb6ffb2ba4adca"
   },
   "browser.output": {
     "assessment": "supported",
@@ -56,8 +56,8 @@
   "browser.utilities": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor Browser 0.9.3 (c044c1f) main.swift lines 1192–1206 and 1997–2024 route health, profiles, skill, and serve. HttpServer.swift line 460 handles GET /health. Lifecycle.swift lines 44–56 and WebKitEngine.swift lines 1390–1412 set the 16-tab and 30-minute defaults and count tabs per profile. The copyable request and the manual installation both use vapor-browser health. The browser illustration sends no command to a local browser service.",
-    "fingerprint": "aad2375514a3e3c00f18e59d7144a38e3566c6d7eb0424c0102d0609eb666a77"
+    "evidence": "Traced health, profiles, skill, and serve in Browser 0.9.3 main.swift, the health handler in HttpServer.swift, and tab limits in Lifecycle.swift. Compared with the released help, --max-tabs, --idle-ttl, and bundled skill. The manual command checks health after service setup. The README request uses --version and leaves profiles untouched.",
+    "fingerprint": "6602545b7eafd487ebb0d36e7a3032e62fc4615f15e9ba4176ae777743de7f3d"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 (4e5a6ea6) command.rs lines 202–211, 286, 356, and 385 handle the provider commands, version, tui, and doctor, including doctor --json. Compared the CLI page, Markdown, installer, and generated examples with those entry points. The native Sessions and Pool captures show the 2 Pool shortcut. The setup request checks vapor --version and leaves interactive setup to the person. The models guide uses the same three provider entry points. Lines 286–297 collect their remaining flags. The parses_provider_commands test includes --model opus.",
-    "fingerprint": "0bde031921f50f006844aa78f075340396c98b42a8cbfb2b303abbe95dccf64c"
+    "evidence": "Compared the 0.7.37 help and command.rs at 4e5a6ea6 with the provider, TUI, doctor, and version examples. The released vapor --version printed 0.7.37 in an isolated home. The CLI request checks the installed binary and leaves first launch and sign-in import to the reader.",
+    "fingerprint": "d94b1443ee855c6f7ac2586c1d9b47e77e6388ed53462497a2eec90c9726f6eb"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -122,8 +122,8 @@
   "cli.daemon": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The parser accepts install, start, status, restart, and uninstall. Status reports a health response separately from the manager and returns zero on reachable health. macOS writes a LaunchAgent. Linux uses a user service or the displayed foreground vapord command. Standard installation can replace the service. First-run setup uses no-clobber writes and checks state again before changes. The guide separates the two startup choices and chains status before import. Vapor 0.7.37 passed renders_valid_launch_agent_plist. Compared crates/vapor/src/command.rs with the generated pages. On Debian 13 ARM64 the published 0.7.37 command offered installation on a fresh host. Quitting left the user unit absent. Accepting installed and started vapord.service before the separate import question. Status succeeded before and after a systemd restart. Reopening the CLI returned to the import step.",
-    "fingerprint": "8e3b58ad708a88a5714ec28b882c06212f25fd12ab54322fbdcd0739e7fc57de"
+    "evidence": "Vapor 0.7.37 command.rs and daemon.rs distinguish installation, startup, service status, and reachable health. Compared the two startup choices, --state, and relay arguments with the guides. The setup and recovery tests covered service consent, a failed status, and resuming before import. The request leaves out --open. The Mac installer fixture requested service setup only with both host flags. Linux logout behavior relies on the earlier Debian service replay.",
+    "fingerprint": "b37e32e3e01d7298494708f0f72f5108e5d6575bbf24ff8a3fcc1da043f9f8d8"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The site command uses /install.sh, which worker.ts line 671 redirects to the main branch. Compared the status and empty-body guards with product.ts, the terminal examples, and install.sh lines 543 and 558. --open requires a terminal and starts the installed binary. The 0.7.37 signed archive check and disposable first-run tests covered quitting before setup, starting the service on return, asking before import, and opening the workspace when no sign-ins were found. The guide keeps the separate manual path.",
-    "fingerprint": "c20a9b0f4a52d24e0ee973c4e1317d13bdadc6210df5fcd3fc2619450f8e3749"
+    "evidence": "The served installer matched the 0.7.37 source. In 18 interactive sh, Bash, and Zsh cases, an empty response, HTTP error, partial transfer, or interruption could not start the installer or an unrelated vapor. The successful manual command preserved stdin and passed --open. The README at dca77253 leaves the first launch to the reader. Tested a fresh install outside PATH, reuse, a damaged archive, and a version check with DO_NOT_TRACK=1.",
+    "fingerprint": "a6a62dddb2b57775fd7694412205f3d036dec402aa0d068d2a9d7f92fa349f97"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -584,8 +584,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "At Vapor for Mac 0.14.51 (1b8c11c), scripts/install.sh lines 16, 140–169, and 184–230 default to host 0.7.35, keep a matching supported pair, and stop on a mismatch. Lines 274–311 place the app before the optional host installation. Compared the new setup request with the Mac README Install section and the direct link on the site. The linked disk image matched its SHA-256 and passed hdiutil verify, codesign, and stapler validation. The request leaves permissions and opening the app to the reader.",
-    "fingerprint": "2132650bcba1b9030f2dde72f50a090ec54d683541cf4bc6c2c6c8e8cc97939d"
+    "evidence": "The signed 0.14.51 app and scripts/install.sh at 1b8c11c agreed with the prompt at cebb0cb2. Installed in a temporary Applications folder with a space in the path, verified the app signature and version, and found no host or LaunchAgent. Corrupt and interrupted transfers stopped. All four combinations of --with-vapor and --start-new-host matched the installer rules. The optional host defaults to 0.7.35. The request omits both flags.",
+    "fingerprint": "d02b519603807e7e1f815e139ed24bcc795cfbdcede9d870d167b9d88ccba7b3"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -715,9 +715,9 @@
   },
   "music.cli": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The installed 2.10.1 package, pinned source bytes, and seven downloads matched. Followed the skill and stems guide links to their release files and anchors. The club example with seed 7 and lofi example with seed 29 passed check and inspect. Verified both score links and retried each submission without opening a tab.",
-    "fingerprint": "e15ca996582959dc6fdaf05a669736981b8c309c9269cbe94ccb18b75f181e4a"
+    "date": "2026-12-15",
+    "evidence": "Vapor Music 2.10.1 matched the installed package, release files, and skill download. Replayed First Light from the README at 03d8c84f in a temporary project. The result was 8.1 seconds, 146 notes, and 118 BPM. Invalid input failed. The club and lofi checks and submission retries passed. The browser walkthrough copied the setup request and the separate skill.",
+    "fingerprint": "323e1247345fcf1549bcc3878f2577f892c7a38778d1a03f3d262a5d78cb0118"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -1076,8 +1076,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15 the built site and Worker with a read-only dist/client asset binding served matching /llms.txt, /llms-full.txt, and /sitemap.xml under the canonical origin and a substituted preview origin. Both text indexes returned empty successful HEAD responses. A missing asset produced 404 and upstream failure produced 503. Markdown negotiation worked on /, /directory, /browser, /docs/getting-started, and /privacy. The 660 sitemap entries included HTML and Markdown for the reviewed sections. No retired Studio destination remained in the indexes, sitemap, or directory. Worker.ts:665-669 passed 20 redirect cases for bookmarked variants, query retention, GET, HEAD, HTML, and Markdown. All 442 local link occurrences inspected across 12 rendered pages resolved to built files. The Getting started guide links each product to its next step.",
-    "fingerprint": "d9582a37af9764391149ec67d5daa6c3feeac1531608267d7b58123367a3a85f"
+    "evidence": "The Worker tests compared the text indexes, HEAD responses, canonical and preview origins, Markdown negotiation, and sitemap entries. The full reference opens with one introduction and five app prompts. The build matched the README excerpts to the HTML and Markdown editions and found each request once in llms-full.txt.",
+    "fingerprint": "82a08f4f87286c984a324d70eac3b850bea5b9d4b109b60d96a42c5247ae7cb4"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1106,8 +1106,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The site telemetry tests compared page, identity, error, score, campaign, and privacy fields with the proxy allowlist. In a browser with intercepted requests the Browser example sent browser_agent and bash after copying. Denial and three guide prompts sent no copy event. A late clipboard rejection left the successful retry intact. No clipboard contents, extra query, or fragment reached the event. The route tests covered vocabulary, workflows, and Music lessons.",
-    "fingerprint": "85caf5086a3f94b33c7c6e130b40dfaa71e1db3debe6eac6600008993aee6401"
+    "evidence": "Analytics and proxy tests covered direct visits, identity, failures, campaign fields, and score privacy. Intercepted requests recorded one browser_agent copy with language bash and none for denials or seven setup prompts. No clipboard text, extra query, or fragment reached the event. Seven delayed rejections left the successful retry intact.",
+    "fingerprint": "a317161225263eb0e5deb4b42a5d854f8f8e3650883af7b963896fbcd53cef39"
   },
   "site.usage-fields": {
     "assessment": "supported",
@@ -1208,8 +1208,8 @@
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 grouped the two passages under one changed field and exited 0. Moving the deadline changed which claim required initial support. The full check included the unrelated deadline. All six upstream tests passed, including a missing input, invalid registries, and dependent claims.",
-    "fingerprint": "2ca74d52804b498f7e08c39ae4b088cabf3dba3a0e1ddc1902455e2227c24491"
+    "evidence": "Cumulus 0.18.0 replayed the grouped report and deadline changes. Eight upstream tests passed. Invalid registries and missing aliases stopped before checkout. Comparing a CLI prompt edit reached cli.quick-install in HTML and Markdown. Changes outside the shared text skipped the build, including the latest Mac, Browser, and Music README comparisons.",
+    "fingerprint": "57813cac9693104927a0e64b8cd816babe381301e9b5f9ae74c8241732cf6fc9"
   },
   "tools.cumulus.export": {
     "assessment": "supported",
@@ -1322,8 +1322,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "vlint 0.9.4 at fe7540e0 and the guide at fc00006d matched the hosted receipt, local app, and Bun commands. An unconfigured project refused check, snap, and diff with status 2. The configured snapshot and unchanged diff covered both views. A typed config with a relative import selected narrow by default and both widths with --at all. The paper and shipping recipe passed four looks. Compared the alternatives with the renderlint and axe-core READMEs and the Playwright and Chromatic guides. Removing any one of four citations broke the review. Both editions link the exit status and the build command to their reviews.",
-    "fingerprint": "038cf5fbf72d7bbce7e50fcfc01e3ce62a2170529d8257ca03cf64faf644db08"
+    "evidence": "The title, setup, and prompt at ee2687dc matched the page, Markdown, and combined reference. The 0.9.4 package reproduced 36px of overflow at 320px only and no findings with #fit. Verified npm and Bun setup, the typed configuration, and the app example. Unconfigured check, snap, and diff exited 2. The configured snapshot and unchanged diff covered both views.",
+    "fingerprint": "0095453e2994e451fbd0da21e32c16e6bf5a7546be45cd7a664d6704259c0606"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1436,8 +1436,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) scripts/bundle-app.sh#L242 embeds install-vapor.sh. The Mac helper under sources[15] at lines 307–322 invokes the host installer on demand. scripts/install.sh#L16,L227 selects 0.7.35 by default. The CLI distribution supplies its matching Trail binary. Standalone licensing and older cursor compatibility belong to the Trail and host sources. On 2026-12-15 the Apple silicon Vapor 0.7.35 archive at 90295b9 and its vapor-trail-0.6.7 matched the SHA-256 digests on their separate immutable GitHub releases. Standalone Trail 0.6.9 also matched its immutable release and SHA256SUMS. Both binaries passed codesign --verify --strict with ad hoc signatures. vapor trail --version returned 0.6.7 and standalone reported 0.6.9. Both Trail Cargo manifests specify MIT. Mac bundle-app.sh:242 embeds install-vapor.sh. The host installer copies the versioned companion. A 0.6.7 sync, 0.6.9 append, and 0.6.7 reread kept parser revision 5 and moved from 1.96 to 3.92 fuel without duplicating rows. Both refused a synthetic revision 6 cursor. No package manager or system installer was run. Each signed 0.7.37 target contained a byte-identical Trail 0.6.7 companion to its 0.7.35 counterpart. Reviewed new /models setup tab: reuses canonical TRAIL_CHECK and TRAIL_MONTH commands from product.ts and does not alter host or standalone Trail installation claims.",
-    "fingerprint": "124f0b4cd9411a8902710512c43e4bb241029b656ab5372aa413a9a3cf9be32f"
+    "evidence": "Verified the signed Vapor 0.7.37 archive and standalone Trail 0.6.9. The bundled reader reported 0.6.7. Both showed zero exchanges on separate empty databases as requested at 55339d6f. On a synthetic source the bundled, standalone, and bundled readers saw one, two, then three exchanges in a shared test database. Repeat syncs added none. Both use parser revision 5. The app-only installation left the host absent.",
+    "fingerprint": "5ff0feeecf752fd8afcb1d1063451ee714da66f26f88d5f7a0674380f7be168b"
   },
   "trail.month": {
     "assessment": "supported",

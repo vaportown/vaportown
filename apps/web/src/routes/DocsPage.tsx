@@ -10,6 +10,7 @@ import { portableMarkdown } from "../lib/portable-markdown";
 import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { NerdGlyph } from "../components/NerdGlyph";
+import { ProductSetup } from "../components/AgentSetup";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
 import { VaporWatermark } from "../components/VaporWatermark";
@@ -147,6 +148,8 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                       commands={section.terminal.commands}
                     />
                   )}
+
+                  {section.setup?.map((request) => <ProductSetup key={request.title} request={request} showProduct />)}
 
                   {section.callout && (
                     <aside className="doc-callout">

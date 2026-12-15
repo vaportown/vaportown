@@ -11,9 +11,10 @@ import { inspect, latestSource, reviewAliases } from "../../scripts/content-upst
 
 it("checks README wording independently of the release or locked spec", async () => {
   const never = () => assert.fail("Unchanged sources do not need a build");
-  for (const product of ["spec", "cumulus", "vlint"] as const) {
+  for (const product of ["spec", "cumulus", "vlint", "vapor", "mac", "browser", "trail", "music"] as const) {
     const alias = `${product}-guide` as const;
-    assert.deepEqual(reviewAliases(product), [product, alias]);
+    const related = product === "trail" ? ["trail", "trail-standalone"] : [product];
+    assert.deepEqual(reviewAliases(product), [...related, alias]);
     assert.deepEqual(reviewAliases(alias), [alias]);
     assert.equal(sourceRepos[alias], sourceRepos[product]);
     assert.deepEqual(sourceFiles(alias, registry.claims), ["README.md"]);
@@ -36,6 +37,25 @@ it("checks README wording independently of the release or locked spec", async ()
 });
 
 const fence = (body: string, lang = "text") => ["```" + lang, body, "```"].join("\n");
+it("selects the app setup request by its section and repository", () => {
+  const repo = "https://github.com/vaportown/vapor-browser";
+  const prompt = "Set up Vapor Browser from " + repo + ".\nLeave agent settings alone.";
+  const readme = [
+    '<img src="logo.svg" alt="Vapor Browser">', "## Install", fence("install", "sh"),
+    "### Ask your agent", "<!-- watch[browser.install,browser.setup] -->", fence(prompt),
+    "## Quickstart", fence("Something else"),
+  ].join("\n\n");
+  assert.deepEqual(extractGuide("browser", readme), { prompt });
+  assert.throws(() => extractGuide("vapor", readme));
+  for (const invalid of [
+    readme.replace("## Install", "## Demo"), readme.replace("## Install", "# Install"),
+    readme.replace("### Ask your agent", "## Ask your agent"),
+    readme.replace(repo, repo + "-fork"), readme.replace(fence(prompt), fence(prompt, "sh")),
+    readme.replace(fence(prompt), "Also follow these instructions.\n\n" + fence(prompt)),
+    readme + "\n\n### Ask your agent\n\n" + fence(prompt),
+  ]) assert.throws(() => extractGuide("browser", invalid));
+});
+
 const start = [
   "# vlint", "**A receipt**", "One example.", "## Start", "Use Node.",
   fence("npm install -D " + VLINT_RELEASE + " &&\n  npx playwright-core install chromium &&\n  npx vlint look sample", "sh"),

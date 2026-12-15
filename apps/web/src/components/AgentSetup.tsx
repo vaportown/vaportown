@@ -1,9 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import type { SetupPrompt } from "@vaportown/contracts";
 import { CodeBlock } from "./CodeBlock";
-import { SETUP_REQUESTS } from "../data/product";
+import { CodeCopyButton } from "./CodeCopyButton";
 
 export function AgentSetup({ prompt, children }: { prompt: string; children: ReactNode }) {
   return (
@@ -12,23 +13,33 @@ export function AgentSetup({ prompt, children }: { prompt: string; children: Rea
         <h2 className="section-title" id="agent-heading">Ask your agent</h2>
         <p className="section-lead">{children}</p>
       </div>
-      <PromptBlock prompt={prompt} />
+      <CodeBlock title="Setup prompt" code={prompt} lang="text" copyLabel="Copy prompt" />
     </section>
   );
 }
 
-function PromptBlock({ prompt, interactive = true }: { prompt: string; interactive?: boolean }) {
-  return <CodeBlock title="Setup prompt" code={prompt} lang="text" copyable={interactive} copyLabel="Copy prompt" />;
-}
-
-export function ProductSetup({ path, interactive = true }: {
-  path: keyof typeof SETUP_REQUESTS;
-  interactive?: boolean;
+// A denied clipboard write opens the same selectable preview used without JS.
+export function ProductSetup({ request, interactive = true, showProduct = false, anchor = false }: {
+  readonly request: SetupPrompt;
+  readonly interactive?: boolean;
+  readonly showProduct?: boolean;
+  readonly anchor?: boolean;
 }) {
+  const preview = useRef<HTMLDetailsElement>(null);
   return (
-    <details className="product-detail" id="ask-your-agent">
-      <summary>Ask your agent</summary>
-      <PromptBlock prompt={SETUP_REQUESTS[path]} interactive={interactive} />
-    </details>
+    <div className="setup-request" role="group" aria-label={request.title}>
+      <details ref={preview} id={anchor ? "ask-your-agent" : undefined}>
+        <summary aria-label={request.title}>{showProduct ? request.title : "Ask your agent"}</summary>
+        <CodeBlock code={request.prompt} copyable={false} />
+      </details>
+      {interactive && (
+        <CodeCopyButton
+          label="Copy prompt"
+          text={request.prompt}
+          lang="text"
+          onCopyError={() => { if (preview.current) preview.current.open = true; }}
+        />
+      )}
+    </div>
   );
 }

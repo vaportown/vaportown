@@ -11,8 +11,7 @@ import { CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, VLINT_VERSION } from "../app
 import { verifyPinnedBinary } from "./content-binary.mjs";
 import { archiveRelease } from "./content-browser.mjs";
 
-export const sourceRepos = {
-  "cumulus-guide": "cumulus", "vlint-guide": "vlint", "spec-guide": "vapor-spec",
+const products = {
   cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", vlint: "vlint",
   reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac",
   trail: "vapor-trail", "trail-standalone": "vapor-trail", music: "vapor-music",
@@ -35,8 +34,13 @@ export function musicTag(url) {
 export const pins = {
   // Editorial changes can ship independently of a binary or a product's spec pin.
   "cumulus-guide": { branch: "main", commit: "9d66c42a6b2683e6ad307e2f85a55a0d2ef4069c" },
-  "vlint-guide": { branch: "main", commit: "fc00006de2b59b0d66826a8fb0170ffa2001e07f" },
+  "vlint-guide": { branch: "main", commit: "ee2687dc30bcf8e7daa0aaf6ac321709f4025982" },
   "spec-guide": { branch: "main", commit: "c843d8bf559e13d4ad5714f2a373e717fd7346fc" },
+  "vapor-guide": { branch: "main", commit: "dca77253e3c4318d1f61caa1333471a367416939" },
+  "mac-guide": { branch: "main", commit: "cebb0cb24f4b8086063873e981d0217c0b3979cd" },
+  "browser-guide": { branch: "main", commit: "c2306552be4f70abc9dcb75570cd4da74e0ed681" },
+  "trail-guide": { branch: "main", commit: "55339d6f57c5027e90c118d2ff12ad7e67a909df" },
+  "music-guide": { branch: "main", commit: "03d8c84f124dd166dc6aecfaf52a5be88ff7ebfb" },
   cumulus: { tag: "v" + CUMULUS_VERSION, commit: "082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
@@ -54,6 +58,15 @@ export const pins = {
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "fe7540e00e3a2bec288d6ad61c785813c08812c6" },
   vapor: { tag: "v" + CLI_VERSION, commit: "4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4" },
+};
+
+// A guide always lives in the same repository as its product.
+export const guideProducts = Object.keys(pins)
+  .filter(key => key.endsWith("-guide"))
+  .map(key => key.slice(0, -"-guide".length));
+export const sourceRepos = {
+  ...products,
+  ...Object.fromEntries(guideProducts.map(name => [name + "-guide", products[name]])),
 };
 export const releaseTag = /^v\d{1,9}\.\d{1,9}\.\d{1,9}$/;
 
@@ -104,8 +117,15 @@ export async function checkout(dir, alias, pin, claims = registry.claims) {
   await git(path, "remote", "add", "origin", "https://github.com/vaportown/" + sourceRepos[alias] + ".git");
   await git(path, "sparse-checkout", "set", "--no-cone", "--", ...files.map((name) => "/" + name));
 
+  // A changed guide compares both revisions twice, first as text and then
+  // with Cumulus. Reuse verified commits from this sparse checkout only.
+  const verified = new Set();
   async function select({ tag, commit }) {
     assert.match(commit, /^[0-9a-f]{40}$/);
+    if (tag === undefined && verified.has(commit)) {
+      await git(path, "checkout", "--quiet", "--detach", commit);
+      return;
+    }
     if (tag !== undefined) assert.match(tag, releaseTag);
     const ref = tag === undefined ? commit : "refs/tags/" + tag;
     await git(path, "fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", ref);
@@ -117,6 +137,7 @@ export async function checkout(dir, alias, pin, claims = registry.claims) {
       assert.ok(files.includes(entry.split("\t")[1]));
     }
     await git(path, "checkout", "--quiet", "--detach", commit);
+    verified.add(commit);
   }
   await select(pin);
   return { path, select };

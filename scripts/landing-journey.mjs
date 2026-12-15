@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION, SETUP_REQUESTS } from "../apps/web/src/data/product.ts";
+import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION } from "../apps/web/src/data/product.ts";
 import guides from "../apps/web/src/data/tool-guides.json" with { type: "json" };
 import { MAC_TITLE } from "../apps/web/src/data/mac.ts";
 import { PRODUCT_COMPARISONS } from "../apps/web/src/data/product-comparisons.ts";
@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
 import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
 
+const productGuides = { "/app": guides.mac, "/browser": guides.browser, "/harness": guides.vapor };
 const base = process.env.VAPOR_URL;
 assert.ok(base, "Set VAPOR_URL to the running site’s origin.");
 const origin = new URL(base).origin;
@@ -103,8 +104,8 @@ async function checkReadingPages(context, viewport) {
       if (path === "/app") shared.push(TOUR.answer, TOUR.usage);
       if (path in PRODUCT_COMPARISONS) {
         const comparison = PRODUCT_COMPARISONS[path];
-        assert.ok(raw.includes("```text\n" + SETUP_REQUESTS[path] + "\n```"), path);
-        assert.ok((await main.locator("pre").allTextContents()).some(code => code.trim() === SETUP_REQUESTS[path]), path);
+        assert.ok(raw.includes("```text\n" + productGuides[path].prompt + "\n```"), path);
+        assert.ok((await main.locator("pre").allTextContents()).some(code => code.trim() === productGuides[path].prompt), path);
         shared.push(comparison.heading, comparison.link);
         assert.ok(raw.includes(comparison.href), url);
         for (const { question, answer, source, url: reference } of comparison.questions) {
@@ -232,6 +233,40 @@ async function checkBookmarks(context, viewport) {
   }
 }
 
+async function denyClipboardOnce(page) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { async writeText() {
+        delete navigator.clipboard;
+        throw new DOMException("Clipboard denied", "NotAllowedError");
+      } },
+    });
+  });
+}
+
+async function checkSetupRequest(page, scope, guide, deny = false) {
+  const box = scope.locator(".setup-request");
+  const toggle = box.locator("summary");
+  const preview = box.locator("pre");
+  assert.equal(await preview.isVisible(), false);
+  if (deny) {
+    await denyClipboardOnce(page);
+    await box.getByRole("button", { name: "Copy prompt" }).press("Enter");
+    await preview.waitFor();
+    await checkGuideBlock(page, box, guide.prompt, "Retry copy");
+  } else {
+    await checkGuideBlock(page, box, guide.prompt, "Copy prompt");
+    assert.equal(await preview.isVisible(), false, "Copying preserves the reading position");
+    await toggle.press("Enter");
+  }
+  await preview.waitFor();
+  assert.equal(await preview.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+  await fits(page);
+  await toggle.press("Space");
+  await preview.waitFor({ state: "hidden" });
+}
+
 async function checkInstaller(page) {
   const install = page.locator(".home-install");
   const tabs = install.getByRole("tablist", { name: "Install Vapor" });
@@ -241,6 +276,7 @@ async function checkInstaller(page) {
   const mac = await checkTabs(tabs, "Mac app");
   const panel = install.getByRole("tabpanel");
   await checkMacDownload(panel);
+  await checkSetupRequest(page, panel, guides.mac);
   assert.match(await panel.innerText(), /Apple silicon, macOS 14\+/);
   assert.equal(await panel.getByRole("link").count(), 1);
   assert.equal(await panel.locator("p").count(), 1);
@@ -256,6 +292,7 @@ async function checkInstaller(page) {
   assert.equal(await panel.locator(".term-prompt").count(), 1);
   const command = await copyTerminal(page, panel.locator("figure"));
   assert.equal(command, CLI_QUICK_SETUP);
+  await checkSetupRequest(page, panel, guides.vapor, true);
   assert.match(command, /https:\/\/vapor\.town\/install\.sh[\s\S]+--open\b/);
   assert.doesNotMatch(command, /export PATH|vapor daemon|vapor harness|cargo|^\s*#/m);
   await fits(page);
@@ -289,13 +326,8 @@ async function checkImage(image, name, retina = false) {
 }
 
 async function checkComparisons(page, path) {
-  const request = page.locator("details#ask-your-agent");
-  assert.equal(await request.evaluate(el => el.open), false);
-  const toggle = request.locator("summary");
-  await toggle.press("Enter");
-  await checkGuideBlock(page, request, SETUP_REQUESTS[path], "Copy prompt");
-  await fits(page);
-  await toggle.press("Enter");
+  await page.locator("details#ask-your-agent").waitFor();
+  await checkSetupRequest(page, page.locator("main"), productGuides[path]);
 
   const { heading, questions, link, href } = PRODUCT_COMPARISONS[path];
   const section = page.locator("#compare");
@@ -688,15 +720,7 @@ async function checkSetup(page, guide, deny = false) {
   const prompt = request.getByRole("button", { name: "Copy prompt" });
   await prompt.waitFor();
   if (deny) {
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "clipboard", {
-        configurable: true,
-        value: { async writeText() {
-          delete navigator.clipboard;
-          throw new DOMException("Clipboard denied", "NotAllowedError");
-        } },
-      });
-    });
+    await denyClipboardOnce(page);
     await prompt.press("Enter");
     const retry = request.getByRole("button", { name: "Retry copy" });
     await retry.waitFor();
@@ -850,7 +874,7 @@ try {
   await page.getByRole("heading", { level: 1, name: CLI.title }).waitFor();
   await checkTerminalTour(page);
   await checkComparisons(page, "/harness");
-  const install = page.locator(".hero-term-col figure");
+  const install = page.locator(".hero-term-col > figure");
   assert.equal(await install.locator(".term-prompt").count(), 1);
   await page.getByRole("link", { name: /Start your first session/ }).press("Enter");
   await page.waitForURL("**/harness#commands");
@@ -871,15 +895,7 @@ try {
   // Keep the same control focused through a denial, retry, and a second denial.
   const retry = install.getByRole("button", { name: "Retry copy" });
   async function denyCopy() {
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "clipboard", {
-        configurable: true,
-        value: { async writeText() {
-          delete navigator.clipboard;
-          throw new DOMException("Clipboard denied", "NotAllowedError");
-        } },
-      });
-    });
+    await denyClipboardOnce(page);
     await page.keyboard.press("Enter");
     await retry.waitFor();
     assert.ok(await retry.evaluate(button => document.activeElement === button));
@@ -1363,6 +1379,7 @@ try {
       assert.equal(await page.locator("#windows").getByRole("button").count(), 0);
       assert.equal(await page.locator("#iphone a").getAttribute("href"), "/app#ios");
       assert.equal(await page.locator("#browser a").getAttribute("href"), "/browser#install");
+      await checkSetupRequest(page, page.locator("#trail"), guides.trail);
       await checkpoint(page, "download-320.png");
       await openInteractivePage(page, origin + "/download#cli");
       const tabs = page.getByRole("tablist", { name: "Install Vapor" });

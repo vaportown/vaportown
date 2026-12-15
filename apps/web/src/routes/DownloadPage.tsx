@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SETUP } from "../data/guide-setup";
+import { ProductSetup } from "../components/AgentSetup";
 import { HomeInstall } from "../components/HomeInstall";
 import { DOWNLOAD, HOME } from "../data/product";
 
@@ -25,11 +27,13 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
               <h2>Vapor Browser</h2>
               <p>Give your agents a browser of their own on your Mac.</p>
               <a className="sl-link" href="/browser#install">Install Vapor Browser on its own →</a>
+              <ProductSetup request={SETUP.browser} interactive={interactive} />
             </article>
             <article className="col-card" id="trail">
               <h2>Vapor Trail</h2>
               <p>The CLI includes Vapor Trail. See how much a session used and compare it with your subscription.</p>
               <a className="sl-link" href="/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling">Review usage →</a>
+              <ProductSetup request={SETUP.trail} interactive={interactive} />
             </article>
           </div>
         </div>

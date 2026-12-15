@@ -1,9 +1,10 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { renderSetupPrompt } from "@vaportown/domain";
+import { SETUP } from "./guide-setup";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
 import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
-import { agentMarkdown } from "./guide-setup";
 import { comparisonMarkdown } from "./product-comparisons";
 import { TOUR } from "./tour";
 import { WORK } from "./work";
@@ -23,7 +24,7 @@ import { BROWSER_EXAMPLES, CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "./terminal
 import {
   BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI, CLI_QUICK_HOSTS,
   CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, FORUM_CLAIM_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL,
-  MAC_VERSION, REPOS, ROTATION_CHECK, SETUP_REQUESTS,
+  MAC_VERSION, REPOS, ROTATION_CHECK,
 } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
@@ -88,7 +89,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
   };
 
   const mac = `[Download Vapor for Mac](${MAC_DMG_URL}) · Apple silicon, macOS 14+ · v${MAC_VERSION}`;
-  const cli = [`### CLI only · ${CLI_QUICK_HOSTS}`, "", "```sh", CLI_QUICK_SETUP, "```"];
+  const cli = [`### CLI only · ${CLI_QUICK_HOSTS}`, "", "```sh", CLI_QUICK_SETUP, "```", "", ...renderSetupPrompt(SETUP.vapor)];
   const start = `[Getting started](${base}/docs/getting-started.md)`;
   const browser = `[Vapor Browser](${base}/browser)`;
   const plans = `[Plans and pricing](${base}/pricing)`;
@@ -110,8 +111,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           mac,
           "",
+          ...renderSetupPrompt(SETUP.mac),
           ...cli,
-          "",
           `## ${TOUR.title}`,
           "",
           `“${TOUR.prompt}”`,
@@ -147,8 +148,6 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         header("/harness", { title: "Vapor CLI · " + CLI.title, description: CLI.summary }) +
         [
           ...cli,
-          "",
-          ...agentMarkdown(SETUP_REQUESTS["/harness"]),
           "## Start your first session",
           "",
           CLI.start + " " + TOUR.terminal,
@@ -196,6 +195,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           mac,
           "",
+          ...renderSetupPrompt(SETUP.mac),
           `## ${MAC_SECTIONS.tour}`,
           "",
           `“${TOUR.prompt}”`,
@@ -214,7 +214,6 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           `Choose a Mac with your project files. Give each project its own [Rex tab](${base}/docs/rex-task-dispatch.md).`,
           "",
-          ...agentMarkdown(SETUP_REQUESTS["/app"]),
           `## ${MAC_SECTIONS.ios}`,
           "",
           TOUR.phone,
@@ -252,7 +251,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "```sh", BROWSER_SETUP, "```",
           "",
-          ...agentMarkdown(SETUP_REQUESTS["/browser"]),
+          ...renderSetupPrompt(SETUP.browser),
           "## Try the CLI or connect an MCP client",
           "",
           BROWSER_COMMANDS,
@@ -365,12 +364,14 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           DOWNLOAD.macRex,
           "",
+          ...renderSetupPrompt(SETUP.mac),
           ...cli,
-          "",
-          `The CLI includes Vapor Trail. [Review usage](${base}/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling).`,
-          "",
           `[Install Vapor Browser on its own](${base}/browser#install)`,
           "",
+          ...renderSetupPrompt(SETUP.browser),
+          `The CLI includes Vapor Trail. [Review usage](${base}/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling).`,
+          "",
+          ...renderSetupPrompt(SETUP.trail),
           "## Work from another device",
           "",
           `[iPhone](${base}/app#ios) · ${DOWNLOAD.phone}`,

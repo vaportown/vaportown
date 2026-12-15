@@ -176,7 +176,8 @@
     "tools/coding-agent-workstation-bootstrap.md",
     "tools/coding-agent-workstation-bootstrap/index.html",
     "download/index.html",
-    "download.md"
+    "download.md",
+    "llms-full.txt"
   ],
   "browser.archive": [
     "compare/vapor-browser-vs-playwright-mcp.md",
@@ -220,7 +221,8 @@
     "download/index.html",
     "index.html",
     "index.md",
-    "app/index.html"
+    "app/index.html",
+    "llms-full.txt"
   ],
   "mac.launcher": [
     "docs/mac-app.md",
@@ -250,7 +252,8 @@
     "download/index.html",
     "download.md",
     "pricing/index.html",
-    "pricing.md"
+    "pricing.md",
+    "llms-full.txt"
   ],
   "trail.fuel": [
     "docs/coding-agent-pricing-and-quotas.md",
@@ -550,7 +553,8 @@
   ],
   "music.cli": [
     "music/docs/index.html",
-    "music/skill.md"
+    "music/skill.md",
+    "llms-full.txt"
   ],
   "music.buses": [
     "music/skill.md",
@@ -1391,7 +1395,12 @@
     "docs/getting-started/index.html",
     "docs/getting-started.md",
     "download/index.html",
-    "download.md"
+    "download.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity.md",
+    "docs/install-and-update-claude-code-codex-and-antigravity/index.html",
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt"
   ],
   "tools.vlint.findings": [
     "vlint.md",

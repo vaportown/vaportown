@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { it } from "node:test";
 import fc from "fast-check";
 import { jointReview } from "../scripts/content-batch.mjs";
-import { compare } from "../scripts/content-upstream.mjs";
+import { compare, inspect } from "../scripts/content-upstream.mjs";
 import { registry, sourceRepos } from "../scripts/content-pins.mjs";
 import { inventory } from "../scripts/content-review.mjs";
 import { readReferenceConfig } from "../scripts/content-binary.mjs";
@@ -231,6 +231,36 @@ it("binds a review to the whole published passage while ignoring unrelated metad
   }
 });
 
+it("leaves a guide alone when a new commit changes only unshared text", async () => {
+  const alias = "browser-guide";
+  const start = [
+    "## Install", "### Ask your agent", "```text",
+    "Use https://github.com/vaportown/vapor-browser. Check the version.", "```",
+  ].join("\n");
+  const latest = () => ({ commit: "f".repeat(40) });
+  const check = (next: string) => inspect(alias, latest, (name: string, pin: unknown, candidate: unknown) =>
+    compare(name, pin, candidate, {
+      build: "absent-build",
+      open: async (path: string) => {
+        const file = join(path, "README.md");
+        writeFileSync(file, start);
+        return { path, select: async () => { writeFileSync(file, next); } };
+      },
+    }));
+  for (const text of [start, start + "\n\n## Credits\n\nThanks."]) {
+    const result = await check(text);
+    assert.equal(result.status, "unchanged");
+    assert.deepEqual(result.release, latest());
+  }
+  // A shared edit must reach the full comparison even when no build is available.
+  const edit = await check(start.replace("Check the version.", "Install a second copy."));
+  assert.equal(edit.status, "unavailable");
+  assert.match(edit.error, /npm run build/);
+  const broken = await check(start.replace("### Ask your agent", "### Prompt"));
+  assert.equal(broken.status, "unavailable");
+  assert.match(broken.error, /Ask your agent/);
+});
+
 it("keeps version leads for unrelated edits and follows a changed selector to published passages", async () => {
   const root = mkdtempSync(join(tmpdir(), "upstream-replay-"));
   try {
@@ -284,6 +314,10 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
     await assert.rejects(compare("trail", base, control, {
       ...guard, registryFile: join(root, "duplicate.json"),
     }), /duplicate JSON key/);
+    await assert.rejects(compare("browser-guide", base, control, {
+      ...guard, registryFile: join(root, "duplicate.json"),
+    }), /duplicate JSON key/);
+    await assert.rejects(compare("browser-guide", base, control, guard), /No registered sources for browser-guide/);
     await assert.rejects(compare("vapor", base, control, guard), /No registered sources for vapor/);
     assert.equal(opens, 0);
     const quiet = await compare("trail", base, control, options);

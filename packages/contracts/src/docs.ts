@@ -22,7 +22,13 @@ export interface DocTable {
   readonly rows: readonly (readonly string[])[];
 }
 
+export interface SetupPrompt {
+  readonly title: string;
+  readonly prompt: string;
+}
+
 export interface DocSection {
+  readonly setup?: readonly SetupPrompt[];
   readonly bullets?: readonly string[];
   readonly callout?: string;
   readonly diagram?: DocDiagramBlock;

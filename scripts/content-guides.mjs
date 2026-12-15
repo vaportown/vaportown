@@ -10,10 +10,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { marked } from "marked";
 import { CUMULUS_VERSION, INSTALL, VLINT_RELEASE } from "../apps/web/src/data/product.ts";
-import { checkout, pins } from "./content-pins.mjs";
+import { checkout, guideProducts as names, pins, sourceRepos } from "./content-pins.mjs";
 
 const snapshot = new URL("../apps/web/src/data/tool-guides.json", import.meta.url);
-const names = ["cumulus", "vlint", "spec"];
 
 // A renamed heading or second candidate needs a decision. Never silently
 // publish whichever command happens to occur first in the document.
@@ -62,6 +61,21 @@ export function extractGuide(name, source) {
     return end === -1 ? tail : tail.slice(0, end);
   }
   assert.ok(names.includes(name), "Unknown guide");
+  const request = section("Ask your agent", 3);
+  const prompt = code(one(request.filter(b => b.type === "code"), "agent prompt"), "text");
+
+  // App READMEs can start with artwork. Only the setup request is shared.
+  if (!["cumulus", "vlint", "spec"].includes(name)) {
+    const position = blocks.indexOf(request[0]);
+    const parent = blocks.slice(0, position).findLast(b => b.type === "heading" && b.depth < 3);
+    assert.equal(parent?.depth, 2);
+    assert.equal(parent.text, "Install");
+    assert.equal(request.length, 1, "Keep the prompt self-contained");
+    const repo = "https://github.com/vaportown/" + sourceRepos[name];
+    assert.ok(prompt.split(/\s+/).some(word => word === repo || word === repo + "."), "Name the product repository");
+    return { prompt };
+  }
+
   const product = { cumulus: "Cumulus", vlint: "vlint", spec: "vapor-spec" }[name];
   assert.equal(one(blocks.filter(b => b.type === "heading" && b.depth === 1), product), blocks[0]);
   assert.equal(blocks[0].text, product);
@@ -70,8 +84,6 @@ export function extractGuide(name, source) {
   const tagline = one(intro.filter(b => b.type === "paragraph" && b.tokens.length === 1 && b.tokens[0].type === "strong"), "tagline").tokens[0];
   assert.ok(tagline.tokens.every(t => t.type === "text"), "Use text for the tagline");
   const title = tagline.text;
-  const request = section("Ask your agent", 3);
-  const prompt = code(one(request.filter(b => b.type === "code"), "agent prompt"), "text");
   if (name === "spec") return { title, prompt };
 
   const lead = one(intro.filter(b => b.type === "paragraph" && b.tokens[0].type === "text"), "intro");

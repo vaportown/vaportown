@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useState } from "react";
+import { SETUP } from "../data/guide-setup";
 import { MacDownload } from "../components/HomeInstall";
 import { MacTour } from "../components/MacTour";
 import { PhoneTour, type Reply } from "../components/PhoneTour";
@@ -27,6 +28,7 @@ export function AppPage() {
             <div className="hero-term-col home-install-mac">
               <p>Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
               <MacDownload location="app_hero" />
+              <ProductSetup request={SETUP.mac} anchor />
             </div>
           </div>
           <div id="tour" tabIndex={-1} className="session-tour" aria-label={MAC_SECTIONS.tour} role="region">
@@ -59,7 +61,6 @@ export function AppPage() {
             <a className="sl-link" href="/docs/mac-app">Mac app guide →</a>
             <a className="sl-link" href="/docs/rex-task-dispatch">Choose a Rex tab →</a>
           </nav>
-          <ProductSetup path="/app" />
         </div>
       </section>
 

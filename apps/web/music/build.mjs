@@ -28,9 +28,11 @@ function escapeXml(value) {
 }
 
 async function loadMusicRoutesModule() {
-  const entry = path.resolve(source, '../src/music-studio-catalog.ts');
   const bundled = await build({
-    entryPoints: [entry],
+    stdin: {
+      contents: "export * from '../src/music-studio-catalog.ts'; export { SETUP } from '../src/data/guide-setup.ts';",
+      resolveDir: source,
+    },
     bundle: true,
     platform: 'node',
     format: 'cjs',
@@ -391,10 +393,14 @@ export async function prepareMusic() {
     await mkdir(path.dirname(target), {recursive: true});
     await writeFile(target, bytes);
   }
+  const catalog = await loadMusicRoutesModule();
+  const {music} = catalog.SETUP;
   const replaceTokens = raw =>
     raw
       .replaceAll('__MUSIC_ASSETS__', base + '/runtime')
       .replaceAll('__MUSIC_BASE__', base)
+      .replaceAll('__MUSIC_SETUP_TITLE__', () => escapeXml(music.title))
+      .replaceAll('__MUSIC_SETUP__', () => escapeXml(music.prompt))
       .replaceAll('__MUSIC_PACKAGE__', `https://github.com/vaportown/vapor-music/releases/download/v${version}/vapor-music-${version}.tgz`);
 
   for (const [from, to] of [['player.html', 'music/play'], ['legacy.html', 'music/legacy'], ['docs.html', 'music/docs'], ['transfer/index.html', 'music/transfer']]) {
@@ -407,7 +413,6 @@ export async function prepareMusic() {
   const landing = replaceTokens(await readFile(path.join(source, 'landing.html'), 'utf8'));
   await writeFile(path.join(publicRoot, 'music', 'index.html'), landing.replace('__DEMOS__', await demoRows()));
 
-  const catalog = await loadMusicRoutesModule();
   const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = catalog;
   const playerTemplate = replaceTokens(await readFile(path.join(source, 'player.html'), 'utf8'));
   for (const studio of MUSIC_STUDIO_CATALOG) {

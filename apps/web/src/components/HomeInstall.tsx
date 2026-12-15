@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { CLI_QUICK_HOSTS, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_VERSION } from "../data/product";
 import { trackEvent } from "../lib/analytics";
+import { SETUP } from "../data/guide-setup";
+import { ProductSetup } from "./AgentSetup";
 import { TerminalFrame } from "./TerminalFrame";
 
 export function MacDownload({ location }: { readonly location: string }) {
@@ -17,14 +19,20 @@ export function MacDownload({ location }: { readonly location: string }) {
   );
 }
 
-export function CliInstall({ interactive = true }: { readonly interactive?: boolean }) {
+export function CliInstall({ interactive = true, anchor = false }: {
+  readonly interactive?: boolean;
+  readonly anchor?: boolean;
+}) {
   return (
-    <TerminalFrame
-      title={CLI_QUICK_HOSTS}
-      commands={[CLI_QUICK_SETUP]}
-      copyEventTarget="cli"
-      interactive={interactive}
-    />
+    <>
+      <TerminalFrame
+        title={CLI_QUICK_HOSTS}
+        commands={[CLI_QUICK_SETUP]}
+        copyEventTarget="cli"
+        interactive={interactive}
+      />
+      <ProductSetup request={SETUP.vapor} interactive={interactive} anchor={anchor} />
+    </>
   );
 }
 
@@ -49,6 +57,7 @@ export function HomeInstall({ interactive = true, download = false }: {
     <div className="home-install-mac">
       <p>Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
       <MacDownload location={download ? "download_mac_option" : "home_hero_mac_card"} />
+      <ProductSetup request={SETUP.mac} interactive={interactive} />
     </div>
   );
   const options = [

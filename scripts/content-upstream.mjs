@@ -7,11 +7,12 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { isDeepStrictEqual, parseArgs } from "node:util";
 import { citedLines, compareCitations } from "./content-citations.mjs";
 import { routeOf, scopeOf } from "./content-leads.mjs";
 import { previewRows, stagePublished } from "./content-review.mjs";
-import { checkout, pins, releaseTag, sourceRepos } from "./content-pins.mjs";
+import { extractGuide } from "./content-guides.mjs";
+import { checkout, guideProducts, pins, releaseTag, sourceRepos } from "./content-pins.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -126,11 +127,15 @@ export async function compare(alias, pin, candidate, {
   build = join(root, "apps/web/dist/client"), open = checkout,
   registryFile = join(root, "cumulus.json"), routes = required,
 } = {}) {
-  assert.ok(existsSync(join(build, "sitemap.xml")), "Run npm run build to compare published passages. " +
-    "Before building, run npm run content:review -- references --in " + alias + " --registry-only");
   const binary = process.env.CUMULUS_BIN ? resolve(process.env.CUMULUS_BIN) : "cumulus";
   const dir = mkdtempSync(join(tmpdir(), "vapor-upstream-"));
   try {
+    const guide = guideProducts.find(name => alias === name + "-guide");
+    function requireBuild() {
+      assert.ok(existsSync(join(build, "sitemap.xml")), "Run npm run build to compare published passages. " +
+        "Before building, run npm run content:review -- references --in " + alias + " --registry-only");
+    }
+    if (!guide) requireBuild();
     const out = join(dir, "published");
     const run = (cwd, ...args) => execFileSync(binary, args, {
       cwd, encoding: "utf8", timeout: 45_000, maxBuffer: 64 * 1024 * 1024, stdio: "pipe",
@@ -149,6 +154,16 @@ export async function compare(alias, pin, candidate, {
     }
     const claims = relatedClaims(JSON.parse(raw.toString("utf8")), plan);
     const { path, select } = await open(dir, alias, pin, claims);
+    // A new commit often leaves the shared sections untouched. Compare
+    // them before requiring a build or opening the other repositories.
+    if (guide) {
+      const readGuide = () => extractGuide(guide, readFileSync(join(path, "README.md"), "utf8"));
+      const before = readGuide();
+      await select(candidate);
+      if (isDeepStrictEqual(before, readGuide())) return { sameGuide: true };
+      requireBuild();
+      await select(pin);
+    }
     const bindings = ["--repo", alias + "=" + path, "--repo", "site=" + root];
     const others = new Set(Object.values(claims).flatMap((c) => (c.sources ?? []).map((s) => s.repository)));
     for (const repo of others) {
@@ -176,9 +191,10 @@ export async function compare(alias, pin, candidate, {
 // A product query includes the companion release or README tracked separately.
 export function reviewAliases(alias) {
   if (alias === undefined) return Object.keys(pins);
-  if (alias === "trail") return ["trail", "trail-standalone"];
+  const sources = alias === "trail" ? [alias, "trail-standalone"] : [alias];
   const guide = alias + "-guide";
-  return Object.hasOwn(pins, guide) ? [alias, guide] : [alias];
+  if (Object.hasOwn(pins, guide)) sources.push(guide);
+  return sources;
 }
 
 export async function inspect(alias, lookup, impact = compare) {
@@ -197,7 +213,7 @@ export async function inspect(alias, lookup, impact = compare) {
       return { alias, pin, release, status: "unchanged" };
     }
     const result = await impact(alias, pin, release);
-    return { alias, pin, release, status: "changed", ...result };
+    return { alias, pin, release, status: result.sameGuide ? "unchanged" : "changed", ...result };
   } catch (error) {
     const detail = error?.stderr?.toString().trim() || error?.message || "Release check failed";
     const message = detail.split("\n")[0].replace(/[\p{C}]/gu, "").slice(0, 240);
@@ -208,7 +224,7 @@ export async function inspect(alias, lookup, impact = compare) {
 export function print(row, write = console.log) {
   const { alias, status, pin, release, error } = row;
   const version = (r) => (r.tag ? r.tag + " " : "") + r.commit;
-  write(alias, status, version(pin) + (release && status !== "unchanged" ? " -> " + version(release) : ""));
+  write(alias, status, version(pin) + (release && (status !== "unchanged" || row.sameGuide) ? " -> " + version(release) : ""));
   if (status === "bundled") write("  Use --in vapor to check for a change to the bundled version.");
   if (error) write("  " + error);
   if (status !== "changed") return;

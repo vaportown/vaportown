@@ -171,14 +171,3 @@ export const TRAIL_PAYER_STEP = "Find your subscription in `meters`. Replace `wo
 export const TRAIL_FORECAST_EXAMPLE = "vapor trail forecast --account work-claude --fuel 150";
 // claim[trail.commands]
 export const TRAIL_FEE_EXAMPLE = `${TRAIL_PAYER_TOTAL} --month 2026-11 --fee 200`;
-
-// These requests belong beside the manual setup paths. Keep the copied
-// request separate from the commands the person runs in a terminal.
-export const SETUP_REQUESTS = {
-  // claim[mac.install]
-  "/app": `Check whether Vapor is installed on this Mac. Follow the Install section at ${REPOS.mac}. Reuse a compatible app. If it’s missing, download and verify the Mac disk image. Tell me which version you found and how to open it. Leave sign-in and system permissions to me.`,
-  // claim[cli.commands]
-  "/harness": `Check this computer for the Vapor CLI. Follow the Install section at ${REPOS.vapor}. Reuse a compatible installation or install the CLI for my user. Run vapor --version and report the result and any changes. I’ll open vapor to set up the service and choose which sign-ins to import.`,
-  // claim[browser.install]
-  "/browser": `Check this Mac for Vapor Browser, including the copy inside Vapor. Follow the Install section at ${REPOS.browser}. Reuse a working copy. If you need the standalone installer, use --no-agent-rules. Run vapor-browser health and report the result and any changes. Leave my sign-ins and browser profiles alone.`,
-} as const;

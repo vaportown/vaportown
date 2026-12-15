@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
+import { SETUP } from "./guide-setup";
 import { CLI_FIRST_SESSION, CLI_SETUP } from "./terminal-examples";
 import { MAC_GUIDES, REX_DOC, REMOTE_GUIDES, HOST_DOC } from "./host-docs";
 import { checkBrowserHandoff } from "./browser-handoff";
@@ -40,6 +41,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         ],
       },
       {
+        setup: [SETUP.vapor, SETUP.mac],
         id: "quickstart",
         heading: "Start your first session",
         paragraphs: [
@@ -198,6 +200,7 @@ ${LOCAL_BIN_PATH}` },
         ],
       },
       {
+        setup: [SETUP.vapor],
         id: "vapor-host",
         heading: "2. Start Vapor on this host",
         paragraphs: [
@@ -280,6 +283,7 @@ ${LOCAL_BIN_PATH}` },
         ],
       },
       {
+        setup: [SETUP.vapor],
         id: "standing-brief",
         heading: "Give the agent a standing brief",
         paragraphs: [
@@ -414,6 +418,7 @@ ${CLI_SETUP.import.code} &&
         markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [December 6, 2026 rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) changes the price of a whole request above 272,000 input tokens for GPT-6.2 Sol and Astra. A model’s maximum context length is a separate limit.\n\nTo reproduce the change in the calculator, choose **GPT-6.2 Sol**. Set the cache hit rate and cache writes to 0%. Type `1000` in the output field and `272000` in the input field. **Per turn at this mix** should read $0.554.\n\nChange only the input to `272001`. The estimate rises to $1.103004. The higher rate applies to the whole call. All 272,001 input tokens move from $2 to $4 per million, and the 1,000 output tokens move from $10 to $15 per million.\n\nThe boundary applies per request. Two shorter calls with 272,001 input tokens between them can both stay below it. If Trail has only an aggregate token change that crosses a tier, it [leaves that amount unpriced](https://github.com/vaportown/vapor-trail/blob/v0.6.7/src/pricing.rs#L116-L144). Check the priced-call count before drawing a conclusion from a total.",
       },
       {
+        setup: [SETUP.trail],
         id: "local-audit-and-pooling",
         heading: "Compare one payer’s usage with the monthly fee",
         paragraphs: [],

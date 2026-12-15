@@ -25,6 +25,7 @@ import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
+import { SETUP } from "../../apps/web/src/data/guide-setup.ts";
 import { CLI_QUICK_SETUP, HOME, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
 
@@ -293,7 +294,9 @@ test("the homepage offers a disk image and one CLI command before the app overvi
   for (const view of [sections[0]!, parseFragment(marked.parse(md.content, { async: false }))]) {
     const urls = elements(view, "a").map(link => link.attrs.find(a => a.name === "href")?.value);
     assert.equal(urls.filter(url => url === MAC_DMG_URL).length, 1);
-    assert.deepEqual(elements(view, "pre").map(node => text(elements(node, "code")[0]!).trim()), [CLI_QUICK_SETUP]);
+    assert.deepEqual(elements(view, "pre").map(node => text(elements(node, "code")[0]!).trim()), [
+      SETUP.mac.prompt, CLI_QUICK_SETUP, SETUP.vapor.prompt,
+    ]);
     assert.ok(text(view).includes(HOME.planned));
     assert.doesNotMatch(text(view), /Install in Terminal|Install via terminal|service setup guide|All releases/);
   }
@@ -355,7 +358,9 @@ test("the download page has working downloads and device links without scripts",
     for (const phrase of ["macOS 14+", "Windows", "iOS test build", "Vapor Pro", "Rex on macOS 15", HOME.planned]) {
       assert.ok(text(view).includes(phrase), phrase);
     }
-    assert.deepEqual(elements(view, "pre").map(pre => text(elements(pre, "code")[0]!).trim()), [CLI_QUICK_SETUP]);
+    assert.deepEqual(elements(view, "pre").map(pre => text(elements(pre, "code")[0]!).trim()), [
+      SETUP.mac.prompt, CLI_QUICK_SETUP, SETUP.vapor.prompt, SETUP.browser.prompt, SETUP.trail.prompt,
+    ]);
     assert.doesNotMatch(text(view), /Cargo|Install via terminal|vapor daemon|vapor harness|All releases|service setup guide/);
   }
   for (const id of ["mac", "cli", "windows", "iphone", "browser", "trail"]) {

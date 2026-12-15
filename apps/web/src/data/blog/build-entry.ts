@@ -1,7 +1,9 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { SETUP } from "../guide-setup";
 import {
+  renderSetupPrompt,
   renderDocMarkdown,
   renderLlmsTxt,
   renderSitemapXml,
@@ -149,6 +151,8 @@ export {
   VOCAB_TERM_MAP,
   blogLlmsSection,
   blogSitemapPaths,
+  SETUP,
+  renderSetupPrompt,
   buildMarketingMarkdownDocs,
   compareLlmsSection,
   compareSitemapPaths,

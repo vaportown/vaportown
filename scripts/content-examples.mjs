@@ -14,7 +14,7 @@ import { readConfig } from "@vaportown/vlint";
 import { parse } from "parse5";
 import { strFromU8, unzipSync } from "fflate";
 import { marked } from "marked";
-import { cumulus, spec as specGuide, vlint } from "../apps/web/src/data/guide-setup.ts";
+import { cumulus, SETUP, spec as specGuide, vlint } from "../apps/web/src/data/guide-setup.ts";
 import { RECEIPT_FINDING } from "../apps/web/src/data/vlint-docs.ts";
 import { CLI_VERSION, CUMULUS_RELEASE, CUMULUS_RUST, CUMULUS_VERSION, INSTALL, LOCAL_BIN_PATH, PINNED_CLI_INSTALL, REPOS, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP } from "../apps/web/src/data/product.ts";
 
@@ -734,6 +734,31 @@ export function verifySpecGuide(html, markdown, vapor, binary) {
   }
 }
 
+
+// Compare the exact text that reaches a clipboard, including line breaks.
+export function verifySetupPrompts(build) {
+  const read = path => readFileSync(join(build, path), "utf8");
+  const reference = read("llms-full.txt");
+  const pages = {
+    vapor: ["index", "harness", "download", "docs/getting-started", "docs/install-and-update-claude-code-codex-and-antigravity", "docs/missions"],
+    mac: ["index", "app", "download", "docs/mac-app", "docs/getting-started", "docs/mac-mini-always-on-coding-agent-host"],
+    browser: ["browser", "download", "docs/vapor-browser"],
+    trail: ["download", "docs/coding-agent-pricing-and-quotas"],
+    music: ["music/docs"],
+  };
+  for (const [name, { prompt }] of Object.entries(SETUP)) {
+    const fence = "```text\n" + prompt + "\n```";
+    assert.equal(reference.split(fence).length, 2, name + " needs one prompt in the complete reference");
+    for (const path of pages[name]) {
+      const html = path === "index" ? "index.html" : path + "/index.html";
+      assert.equal(samples(read(html)).filter(text => text.trimEnd() === prompt).length, 1,
+        html + " needs the " + name + " setup prompt");
+      // Music publishes the package's unmodified SKILL.md as its alternate.
+      if (name !== "music") assert.equal(read(path + ".md").split(fence).length, 2,
+        path + ".md needs the " + name + " setup prompt");
+    }
+  }
+}
 
 // Test the code a reader copies. Treat every block as data and invoke only
 // known arguments, even if a pull request changes the published commands.

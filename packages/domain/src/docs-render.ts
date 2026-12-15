@@ -1,7 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { DocPage, SiteMeta } from "@vaportown/contracts";
+import type { DocPage, SetupPrompt, SiteMeta } from "@vaportown/contracts";
+
+export function renderSetupPrompt({ title, prompt }: SetupPrompt) {
+  return ["### " + title, "", "```text", prompt, "```", ""];
+}
 
 const DOC_GROUP_ORDER: readonly DocPage["group"][] = [
   "Overview",
@@ -98,6 +102,10 @@ export function renderDocMarkdown(page: DocPage, site: SiteMeta): string {
         lines.push(cmd);
       }
       lines.push("```", "");
+    }
+
+    for (const setup of section.setup ?? []) {
+      lines.push(...renderSetupPrompt(setup));
     }
 
     if (section.callout !== undefined && section.callout.trim().length > 0) {

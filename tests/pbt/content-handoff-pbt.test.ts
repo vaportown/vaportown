@@ -48,15 +48,21 @@ test("the CLI page links to the guide that scopes a second host to one status re
 });
 
 test("marketing links to the Mac disk image and keeps manual setup in the host guides", () => {
+  // Only the agent's text block can mention the flag to rule it out.
+  function withoutGuard(page: string) {
+    const guard = "Omit --with-vapor and --start-new-host.";
+    const preview = marked.lexer(page).find(b => b.type === "code" && b.lang === "text" && b.text.includes(guard));
+    return preview ? page.replace(preview.raw, () => preview.raw.replace(guard, "")) : page;
+  }
   for (const route of ["/", "/app", "/browser", "/download", "/docs/getting-started"]) {
     const page = marketing.find(entry => entry.routePath === route)?.content
       ?? renderDocMarkdown(DOC_PAGES.find(entry => entry.path === route)!, SITE_META);
     assert.equal(page.split(MAC_DMG_URL).length, 2, route);
-    assert.doesNotMatch(page, /--start-new-host|⌘⇧V|Install via terminal/i, route);
+    assert.doesNotMatch(withoutGuard(page), /--start-new-host|⌘⇧V|Install via terminal/i, route);
   }
   for (const route of ["/docs/mac-app", "/docs/mac-mini-always-on-coding-agent-host"]) {
     const page = renderDocMarkdown(DOC_PAGES.find(entry => entry.path === route)!, SITE_META);
-    const setup = commands(page).filter(code => code.includes("--start-new-host"));
+    const setup = commands(withoutGuard(page)).filter(code => code.includes("--start-new-host"));
     assert.equal(setup.length, 1);
     assert.equal(setup[0]!.replace(/^#[^\n]+\n/, ""), MAC_HOST_SETUP);
     assert.doesNotMatch(MAC_HOST_SETUP, /^\s*open\s/m);
