@@ -313,6 +313,7 @@ async function checkSessionTour(page) {
         image.naturalWidth === 2 * Number(image.getAttribute("width")) && image.naturalHeight === 2 * Number(image.getAttribute("height"))];
     })));
     assert.deepEqual(images, [window, menu].map(id => ["/product/app-" + id + ".webp", true, true]), label);
+    if (menu === "guide-progress") assert.equal(await tour.locator(".tour-caption").innerText(), TOUR.sessions);
     await fits(page);
   }
   for (const label of ["Desktop window", "Menu bar panel"]) {

@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The normal workspace key map assigns 3 to Forum. The terminal opens the Forum reader. The host owns timed claims, and the receipt can carry overlap notices. The new pages distinguish an iPhone project answer from a local terminal action and mention the test build, Pro, and a connected host. Vapor 0.7.37 passed a_replica_cannot_allocate_a_host_owned_forum_claim_through_the_legacy_writer. Compared specs/ui/workspace.spec.yaml with the generated pages. Mac and iPhone source at 24530d0. VaporForumWorkspaceView.swift#L467-L504 separates replies and answers. ForumDrafts.swift#L33 and VaporForumModels.swift#L158 default Keep as project decision to off, as does SessionTour.tsx#L159,L190. IOSForumPage.swift#L331-L352 supports saving for sync. SessionForumQuestion.swift#L98-L108,L181 opens eligible questions in Mission. MissionWorkspaceModel.swift#L787-L848 retains the draft until the same host confirms the same question and lets Check answer read back without sending. Claim receipts and terminal navigation use separate host and CLI sources.",
-    "fingerprint": "4f6c586d08df18d27dfeb457bd8346a9cac7fe501d7e372478717d8139c44295"
+    "evidence": "In CLI 0.7.37 (4e5a6ea), workspace_keys.rs lines 2-11 and app.rs lines 1320-1324 connect 3 to the Forum reader. forum_claims/deadlines.rs lines 144-170 restrict overlap notices to active work. In Mac 0.14.51 (1b8c11c), VaporMissionWorkspace.swift lines 480-497 place Keep as project decision before Send answer. MissionWorkspaceModel.swift lines 820-859 and 876-881 check the question and confirmation. IOSForumPage.swift lines 331-352 retain the separate paired flow. The built Mission guide shows both paths.",
+    "fingerprint": "c659bac143e0c6ae8a20a25f58d7b45c15e39f0ae5b8827183646fe209cfd0f3"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The CLI parses fuel amounts and sharing commands. The mission store checks available fuel against the next pass estimate. The published example names a versioned installer and applies VAPOR_VERSION to its execution. Vapor 0.7.37 passed partition_conserves_integer_microfuel_and_ties_are_stable. Compared crates/vapor/src/command.rs with the generated pages. Mac 0.14.50 (24530d0) prefers the advertised Mission capability and uses a version fallback for legacy hosts (DaemonFeatures.swift#L140-L147). VaporMissionWorkspace.swift#L483-L500 shows the owner’s open question, Answer, Check answer, and the separate project decision option. The CLI and host determine fuel scheduling and when the next pass starts.",
-    "fingerprint": "851ede0eb24cbe497749f916b2bca331c107f87016288e2322675a2f476ca68f"
+    "evidence": "CLI 0.7.37 (4e5a6ea) mission.rs lines 71-225 and 455-648 parse creation, trigger, allowance, and pass commands. settlement.rs lines 23-34 and docs/missions.md lines 70-78 cover settlement and waiting for fuel. The built guide keeps the CLI example separate from the Mac 0.14.51 path. VaporMissionWorkspace.swift lines 651-679 in 1b8c11c expose the daily allowance, manual and timed triggers, and Create Mission.",
+    "fingerprint": "db5870ba94c703f68e57c2cdb717691bfbf0b78fbe23ba97384101bdac10f3a7"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -524,8 +524,8 @@
   "mac.archive": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In 0.14.44 the Workspace menu leads to Archived. The Mac tests cover stopping a working session, restoring an archived session, and retaining a draft through archive and unarchive. The guide describes a return to the grid without a process restart.",
-    "fingerprint": "7c95df3a222980faf53feb140c5a901d69933b70573c85d93dbea052fda61dad"
+    "evidence": "Mac 0.14.51 (1b8c11c) MainWindowKeys.swift lines 123-125 and 143-144 route the archive shortcuts. PoolStore.swift lines 2428-2448 wait for host closure. MainWindowModel.swift lines 632-655 restore the local row. SessionGridView.swift lines 1085-1108 expose Archive and Unarchive. The grid fixtures cover interrupted closure and restoration. The guide shows Archived in the footer and tells the reader the process stays closed.",
+    "fingerprint": "e4b6bccb92efb445cf93534d031dc906e6a45b285882f4476ba52307a533b7c2"
   },
   "mac.attachments": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) Resources/Builtins/browser-release.json pins Vapor Browser 0.9.2 build 20. KeyChord.swift#L139, AppDelegate.swift#L513-L514, MainWindowKeys.swift#L121, and MainWindowController.swift#L530 wire Command-Shift-B and View → Open VaporBrowser. The signed 0.14.50 disk image contains the expected Browser bundle. Its signature, embedded files, and notarization passed independent checks.",
-    "fingerprint": "07fed3ef2808a6d0a2490aa6b49c07412b577c03ad9c1d6359496d003d99b921"
+    "evidence": "Mac 0.14.51 (1b8c11c) Resources/Builtins/browser-release.json pins Browser 0.9.2 build 20. The site version matched that manifest in verifyMacBundlePin. KeyChord.swift line 139 and AppDelegate.swift lines 513-514 bind Command-Shift-B to opening the browser from the panel. The signed Mac ZIP contains the arm64 helper at 0.9.2 build 20. Its files, modes, and link targets matched the notarized Browser archive with SHA-256 starting 347865b452a9.",
+    "fingerprint": "879b9763653af33afe05cbb4a512974849b9802ce97a81c50467967bf1cbe82d"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -554,14 +554,14 @@
   "mac.harnesses": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) MainWindowModel.swift#L30-L32 and MainSettingsView.swift#L127-L161 put subscriptions under Logins and apps, browser tabs, and extensions under Tools. The add form under sources[3] at lines 69–96 and 191–268 supports Claude and Codex sign-in and one local Antigravity login. ProviderLoginsSection.swift#L155-L158,L202-L205,L326-L340,L570-L579 and MainWindowModel.swift#L788-L795,L827 show the routing and removal actions and carry the draft and attachments into Use any Claude login. Selection happens on send.",
-    "fingerprint": "ec9d41aa300b96f803d6424b6d6b08bfb5135a6bb70295d65d0a4356e057eff9"
+    "evidence": "Mac 0.14.51 (1b8c11c) MainSettingsView.swift lines 127-163 put subscriptions under Logins and apps, tabs, and extensions under Tools. MainWindowView.swift line 271 hides the Logins shortcut in compact layouts. MainSidebarView.swift lines 317-347 keep the Settings gear in the footer. ProviderLoginsSection.swift lines 556-565 and the add form keep discovery and addition separate. See sources[3] and sources[5] through sources[7] at lines 69-96 and 191-218. The synthetic desktop and panel captures show Logins, Manage, Add login, and Find on this Mac.",
+    "fingerprint": "02fda09b67718c9f007484a2ebc6bed071f793f7f01b612dc73a26777b0550c5"
   },
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) lists Apple silicon and macOS 14+ in README.md#L11 and Package.swift#L152. scripts/bundle-app.sh#L242 packages an installer. scripts/install.sh#L16,L140-L169,L201-L230,L274-L310 places the app first, selects CLI and daemon 0.7.35 on a new host with --with-vapor, accepts a matching newer stable pair, rejects partial or mismatched pairs, and leaves opening the app to the user. The installer and its 17 passing fixtures are unchanged from 0.14.49. product.ts#L23-L25,L41-L48,L102 shares the tag between the command and disk image and checks daemon status before importing. OnboardingWindow.swift#L247-L254 and PoolStore.swift#L1727-L1740 allow early discovery. SetupSection.swift#L134-L184 waits for the service and Rex in the checklist. The download preview uses the same optional CLI wording as the page. The published build 93 disk image (SHA-256 1bc6b7eafffea0ad2c04513d33fefb166bf9e8290c8374a75a50140bfedefaf9) and ZIP matched their checksums and contained identical notarized apps. The Sparkle signature verified against the ZIP.",
-    "fingerprint": "188e70ac2865a138d2a8307391cda2d8d06f9a6547f73813a2d351e6f6ee1387"
+    "evidence": "Mac 0.14.51 (1b8c11c) scripts/install.sh lines 16, 140-169, 184-230, and 274-309 select CLI and daemon 0.7.35 by default. The site pin matched. Nine setup fixtures used that installer, a temporary app destination, and simulated downloads, binaries, and service. Fresh setup started the service. Matching and newer pairs stayed in place. Mismatched and incomplete pairs stopped after app installation. A partial download, failed copy, bad digest, or offline service prevented import. No fixture opened the app. The signed app identifies build 94. The ZIP and disk image matched SHA256SUMS, with respective SHA-256 prefixes 393bf430df0b and 981d81864281. Signature, stapling, and Gatekeeper checks passed for the extracted app and disk image.",
+    "fingerprint": "c0ee78d1c05b272b79efe87d03bedda9b0734b0c83ae74d28f47a90d7c0e3307"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -572,14 +572,14 @@
   "mac.meters": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) separates readiness, active sessions, remaining quota, reset time, expired readings, and cooldowns. See sources[0], lines 16–32 and 52–114, and sources[7], lines 113–177. The inventory at sources[6], lines 75–77, and RexDistribution.swift#L210-L212 exclude previous logins from setup readiness. ProviderLoginsSection.swift#L349-L420,L607 exposes the detail and hover states. The rendered login fixture matched the original with 0%, 66%, and 88% left.",
-    "fingerprint": "efc984b9364bbbb09cb5129211b05a6f5734c0ec9f38df8508baba9490a906de"
+    "evidence": "Mac 0.14.51 (1b8c11c) shows remaining quota and reset times separately from login readiness and the age of a reading. See sources[0] through sources[5] at lines 16-32 and 52-114, plus sources[6], sources[8], and sources[14] at lines 75-115. ProviderLoginsSection.swift lines 258-276 and 335-406 render the login list and local reset times. The panel fixture shows a limited login and ready logins with active counts. The built guide directs readers to the age of the last reading.",
+    "fingerprint": "d6ed86462d12c6d4e1639128f66bb1efcaaa2b7e49dc2b162981aa79a926d521"
   },
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) MainWindowKeys.swift#L122-L184, MainWindowController.swift#L401-L411, and MainWindowModel.swift#L872-L880,L903-L907 route Command-N to the composer and Command-K to filtering. MainSidebarView.swift#L344-L365 lists Session history, Archived, and Settings under Workspace. MainWindowKeysTests passed for #391.",
-    "fingerprint": "49bd05e9795691f552bad2175d3a7a1e1af8f3a37cae9470602afb1c0978ac36"
+    "evidence": "Mac 0.14.51 (1b8c11c) bundles app core 0.7.35 (90295b9). Its presenter and workspace key map match CLI 0.7.37. MainWindowKeys.swift lines 122-184 and MainWindowModel.swift lines 929-967 route Command-N and Command-K. MainSidebarView.swift lines 308-347 and OlderSessions.swift lines 25-42 and 125-139 map the footer, connected hosts, and Show older. SessionSummary.swift lines 288-335 and SessionSummaryCache.swift lines 401-409 separate activity from the local summary. Two offscreen runs showed Reading files and Found two broken links in the grid and panel. The tour passed at 320 and 1440 pixels.",
+    "fingerprint": "356b76199e91bba98c6935182ec7b106807836a84e52072a9e9896d6cbf88717"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -596,8 +596,8 @@
   "mac.passes": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) MainSidebarView.swift#L128,L358-L360 and MainWindowView.swift#L143-L144 open Missions from the main window. VaporMissionWorkspace.swift#L457,L645-L664,L731-L749 displays fuel, trigger controls, and past passes.",
-    "fingerprint": "d5fb085ac391e016377d32cfbd1395fe032402f53f45e2be7a6f8e0b059581ad"
+    "evidence": "Mac 0.14.51 (1b8c11c) MainSidebarView.swift lines 123-126 show New Mission outside Archived. VaporMissionWorkspace.swift lines 651-679 and 745-763 cover fuel, triggers, creation, and pass history. MissionGrid.swift lines 235-270 separate ended Missions and match active sessions by host and ID. VaporMissionCell.swift lines 74-85 and SessionGridView.swift lines 544-550 and 589-590 open the conversation from Session. The grid fixtures and both widths of the Mission guide cover these controls.",
+    "fingerprint": "910274b5a944026e333ad9a20bbea4938a39b28e2692edddc95ede7efe88e6a2"
   },
   "mac.plan": {
     "assessment": "supported",
@@ -614,14 +614,14 @@
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) SessionBrowser.swift#L17-L37 and SessionGrid.swift#L519-L527 match prompts in the filter. CurrentPromptDraft.swift#L229-L243,L431-L434,L495-L506 and VaporDraftHistory.swift#L30-L63 reopen recent or unsent drafts without sending. PoolStore.swift#L294-L324 checks the destination for files, model selection, and Ultra.",
-    "fingerprint": "2095141648e2c656c9e406178258cd12252a4947072b4f1dfb71ad1a1db38afb"
+    "evidence": "Mac 0.14.51 (1b8c11c) SessionBrowser.swift lines 17-37 and SessionGrid.swift lines 519-527 match prompt text. DispatchBar.swift lines 276-317 and VaporDraftHistory.swift lines 30-63 expose recent prompts and draft controls. CurrentPromptDraft.swift lines 229-243 and 431-434 and PoolStore.swift lines 323-353 check local attachments and relay model choices. The guide keeps opening a draft separate from sending it.",
+    "fingerprint": "26b800e3278fcfd4180a2bd48d9bcd5847b7e4cac05b72bb2518f4794e958ea5"
   },
   "mac.recovery": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) PendingDispatch.swift#L70-L108, PendingDispatchActions.swift#L33-L49, and PoolStore.swift#L1956-L1991,L2077-L2086,L2279-L2285 distinguish checking an original local receipt from submitting again. Retry or Send again may duplicate a launch after a timeout. Edit draft requires an idle, empty composer.",
-    "fingerprint": "4c67520e6885089696ac8d8a66c3785ffea8ace16abca452b9c1de56660346a1"
+    "evidence": "Mac 0.14.51 (1b8c11c) PendingDispatch.swift lines 70-108, PendingDispatchActions.swift lines 33-49, and PoolStore.swift lines 1988-2023 and 2109-2118 distinguish querying an original host receipt from submitting again. The dispatch and timeout fixtures and the built Mac table distinguish Check launch, Retry, Send again, and Edit draft. The guide warns that an unconfirmed request can start too.",
+    "fingerprint": "d0e052ab327792d07d514dbf88688fcf623d177250ed316869f9b0d351745902"
   },
   "mac.session-input": {
     "assessment": "supported",

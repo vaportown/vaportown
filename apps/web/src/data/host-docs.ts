@@ -61,7 +61,8 @@ export const MAC_GUIDES: readonly DocPage[] = [
           "You asked which test covers a duplicate order. Press ⌘O in the menu bar panel, then ⌘K. Search for `duplicate order`. The session grid can match words in the prompt even when the title says “Checkout tests.”",
           "Use the Up and Down arrows to select a session. Press Return to read the answer or review a permission request. If the session has a Rex pane, press ⌘⇧R to work in that terminal.",
           // claim[mac.navigation]
-          "Select a session in the grid to read its details. Look under Pinned, Sessions, or Recent. To find an older session, open Workspace and choose Session history. For a session you archived, choose Archived.",
+          "Check Pinned, Sessions, and Recent for a match. The grid and menu bar show activity such as “Reading files” alongside the latest turn summary when the local host supplies one.",
+          "For older work, choose Archived in the footer. Under Older sessions, choose Show older to read previews from a connected host. Your filter applies to the previews. Only sessions you archived have an Unarchive action.",
         ],
         table: {
           headers: ["Shortcut", "Action"],
@@ -166,14 +167,14 @@ export const MAC_GUIDES: readonly DocPage[] = [
         paragraphs: [
           "Archiving can close a Rex pane. To keep a test running, leave the session in the grid. When you’re ready to close the session, select it and press ⌘⌫.",
           "If the session is starting or working, Vapor offers **Stop**. Choose it only if you want to interrupt the work. Wait for the session to stop, then press ⌘⌫ again. If the host asks you to answer a question or close the original pane in Rex, do that before retrying.",
-          "Vapor moves the session into **Archived** after the host confirms closure. Press ⌘⇧A to show archived sessions. **Unarchive** restores the entry to the grid on this Mac. The process stays closed.",
+          "Vapor moves the session into **Archived** after the host confirms closure. Choose **Archived** in the footer or press ⌘⇧A. **Unarchive** restores the entry to the grid on this Mac. The process stays closed.",
         ],
       },
       {
         id: MAC_LOGINS_SECTION,
         heading: "Logins and reset times",
         paragraphs: [
-          "In Settings, choose Logins to see the usage windows reported by each provider. Each meter shows the percentage left. In the session grid, click Logins at the bottom left to check usage or add a login.",
+          "Click the gear in the session window footer to open Settings. Choose Logins to see the usage windows reported by each provider. Each meter shows the percentage left.",
           // claim[pool.cooldown]
           "After a session hits a limit, Vapor sets the cooldown from reset times across the harness and its models. If an exhausted window has a future reset, Vapor uses the latest such reset. Otherwise, Vapor waits until the next reset or one hour, whichever comes first. A sign-in problem or a manual hold can outlast the cooldown.",
         ],
@@ -183,7 +184,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
             ["Ready", "A login can be ready before the first usage reading."],
             ["Limit reached", "A usage window has run out of quota."],
             ["Reset time", "Reset times use your Mac’s time zone. In the menu bar panel, hover over a meter to see when it resets."],
-            ["Last reading", "The reading may be out of date. Choose Refresh usage when the host is online."],
+            ["Last reading", "Check the age of the reading. The provider may have reset the limit since then."],
             ["Awaiting new reading", "The previous window ended. Vapor shows Unknown until the next reading."],
             ["Cooldown", "A session hit a limit. The five-hour and weekly windows can have quota left."],
             ["In use", "The managed Codex profile is busy. Vapor shows a count only when it has active sessions."],
@@ -211,7 +212,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         id: "activity-and-settings",
         heading: "Notifications and diagnostics",
         paragraphs: [
-          "Open Workspace and choose Settings. Choose Tools for Apps, browser tabs, and extensions.",
+          "In Settings, choose Tools for Apps, browser tabs, and extensions.",
           "Enable macOS notifications in Settings to hear about quota limits, session handoffs, available resets, and sessions waiting on you, or sign in to Vapor Pro to switch between paired Macs and Linux hosts.",
         ],
         bullets: [
