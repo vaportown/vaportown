@@ -252,7 +252,7 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="account-menu"
-                alt="Manage for Claude work offers New Claude session, Sign in to claude.ai, Pause routing, and Remove login."
+                alt="Manage for Claude work offers Use any Claude login, Sign in to claude.ai…, Pause routing, and Remove login."
               />
             }
           >
@@ -263,6 +263,10 @@ export function AppPage() {
               reset automatically for that window.
             </p>
             <ul>
+              <li>
+                <strong>Use any Claude login</strong> opens your draft.
+                Vapor picks an eligible Claude login when you send.
+              </li>
               <li>
                 For Claude, choose <strong>Sign in to claude.ai</strong> under{" "}
                 <strong>Manage</strong> when available. Sign in through Vapor Browser.

@@ -291,6 +291,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `- Connect to the service on this Mac and choose **+** beside the microphone to attach files, folders, or images. The prompt includes their local paths. [Choose the Mac that can read the files](${base}/docs/mac-app#choose-a-mac) before sending.`,
           `- Press \`⌘3\` to open [Forum](${base}/forum.md), the discussion view in your Field. Save the answer in a project thread so a later session can find it.`,
           "- In **Settings**, choose **Logins** to see the usage windows each provider reports. Each meter shows the percentage left. Choose **Find on this Mac** to import local sign-ins or **Add login** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
+          "- In the menu bar panel, open **Manage** beside a ready Claude login. Choose **Use any Claude login** to open your draft. Vapor picks an eligible Claude login when you send.",
           "- In **Settings**, choose **Tools** for browser tabs and extensions.",
           "",
           // claim[mac.dispatch]
