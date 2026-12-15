@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared Pricing with the 0.14.51 iOS polling, session and Forum views. A paired phone uses the selected online host. The test build link opens a free request, distinct from Pro pairing. The internal release path supplies no public invitation.",
-    "fingerprint": "85e2035c46c1e36ea17b67601a226bf4f95415ef525fea2be200d3d3fb7a0522"
+    "evidence": "The iOS distribution script at 1b8c11c0 selects internal TestFlight groups. The app page and Cloud Relay guide require test access, a paired host, and Vapor Pro. The Logins tab uses the selected host’s quota and reset times. Terminal permissions go to the terminal. The Worker verifies the device and plan before forwarding the phone request. The built Worker passed the device approval, revocation, and paired phone tests. Pricing links to a request for test access. A request grants neither an invitation nor a subscription.",
+    "fingerprint": "5572f9c5bc61249dfda39994ab472dd5bb82d945f4ddcb01c63f464f0b2f84b3"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -1016,8 +1016,8 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the online host requirement and supported project records with relay admission and billing rules. The D1 and R2 integration checks rejected unpaid sync requests with 402 and exercised paired devices with Pro. Pricing identifies hosted Cloud Relay and sync as ongoing costs while execution stays on the host.",
-    "fingerprint": "3c3357c7324858d469cb26a4b2266c6301084d03b9b972a88d451b9654f4d35e"
+    "evidence": "The Worker verifies the paired device. UserPoolDO checks the plan before opening sync storage. The built Worker passed the sync admission and D1 and R2 integration tests. Requests for push, pull, quota, and files returned 402 without a plan. A first pull with Pro returned an empty result without creating a tenant database. The pricing page and Cloud Relay guide describe paired sync for supported records. The pricing comparison specifies the host must be online.",
+    "fingerprint": "8b8c3435169ee0b8108292d0635f87d0eb1fdeca63e421ed7ffe3f207800594f"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -1039,9 +1039,9 @@
   },
   "relay.sessions": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed Vapor 0.7.31 CLI sent no request to the unpaired test relay. A fixture credential authorized one session-list request through the relay. The next request used the local endpoint. The private history path targets the host. The tagged relay tests and the Worker pairing and snapshot tests passed.",
-    "fingerprint": "e86513fd2dcdb3590e0632e62c027080b3d2f626f2afba6dc82079bdcb3392cc"
+    "date": "2026-12-15",
+    "evidence": "Vapor at 4e5a6ea6 requires relay authentication for the session list. The Worker serves the paired list. The CLI uses POST /v1/history/session-summaries on the host for private history. The Cloud Relay guide sets the URL for one command. The built Worker passed the pairing, session list, host replacement, and snapshot tests.",
+    "fingerprint": "2a77ce10d9cab5c908ebaee80e0afff1abb5fd40d97b18920793d3d503d0d75a"
   },
   "relay.storage": {
     "assessment": "supported",
