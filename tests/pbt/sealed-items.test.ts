@@ -8,17 +8,18 @@ import fc from "fast-check";
 import { SealedFileError } from "../../packages/adapters/src/sealed-files/types.ts";
 import { verifyBatch } from "../../packages/adapters/src/sealed-items/wire.ts";
 import { digest, publish, tree } from "../support/sealed-files.ts";
-import { signedJournal } from "../support/sealed-items.ts";
+import { restoreWrongKey, signedJournal } from "../support/sealed-items.ts";
 
 const protocol = "specs/protocols/sealed-items.mjs";
-const action = fc.constantFrom("publish", "full", "room", "stale", "lose-2", "1", "2", "3", "12", "23", "123");
+const action = fc.constantFrom("publish", "full", "room", "stale", "lose-2", "repeat-position", "1", "2", "3", "12", "23", "123");
 
 // spec[verify crypto.sync.opaque-keys-and-blobs]
 test("the journal model agrees with each receipt, committed prefix, and retained attachment", async () => {
   const check = execFileSync(process.execPath, [protocol], {encoding: "utf8"});
-  assert.match(check, /14 states, 6 mutants rejected/);
+  assert.match(check, /16 states, 7 mutants rejected/);
   const cases = [
     ["publish", "123", "lose-2", "2", "23", "full", "1", "stale", "3"],
+    ["publish", "12", "23", "repeat-position", "2", "123", "full", "1", "stale", "3"],
     ["3", "12", "1", "stale", "publish", "full", "1", "23", "room", "12", "23", "full", "123"],
     ...fc.sample(fc.array(action, {minLength: 4, maxLength: 12}), {seed: 98212, numRuns: 24}),
   ];
@@ -33,15 +34,16 @@ test("the journal model agrees with each receipt, committed prefix, and retained
     const log = [first, second, next(second)];
     try {
       h.store.missing(graph.transfer, [graph.root]);
-      let damaged = false;
+      let damaged: false | "lose-2" | "repeat-position" = false;
       for (const [tick, op] of trace.entries()) {
         let reply: string | number[] | null = null;
         if (op === "publish") await publish(h.store, graph);
         else if (op === "room" || op === "full") state.fits = op === "room";
-        else if (op === "lose-2") {
+        else if (op === "lose-2" || op === "repeat-position") {
           if (!damaged && build().pull({since_seq: 0, limit: 3}).head_seq === 3) {
-            h.storage.db.exec("DELETE FROM sj_item WHERE seq=2");
-            damaged = true;
+            if (op === "lose-2") h.storage.db.exec("DELETE FROM sj_item WHERE seq=2");
+            else restoreWrongKey(h.storage.db, "composite");
+            damaged = op;
           }
         } else {
           const items = Array.from(op === "stale" ? "1" : op, (n) => log[Number(n) - 1]!);
@@ -58,9 +60,16 @@ test("the journal model agrees with each receipt, committed prefix, and retained
             state.grant = grant;
           }
         }
-        const {head_seq: head, changes} = build().pull({since_seq: 0, limit: damaged ? 1 : 3});
-        assert.deepEqual(changes.map((row) => row.item), log.slice(0, damaged ? 1 : head));
-        if (damaged) assert.throws(() => build().pull({since_seq: 1, limit: 1}), {code: "storage"});
+        let head: number;
+        if (damaged === "repeat-position") {
+          assert.throws(() => build().pull({since_seq: 0, limit: 1}), {code: "storage"});
+          head = Number(h.storage.db.prepare("SELECT seq FROM sj_head").get()?.seq);
+        } else {
+          const {head_seq, changes} = build().pull({since_seq: 0, limit: damaged ? 1 : 3});
+          head = head_seq;
+          assert.deepEqual(changes.map((row) => row.item), log.slice(0, damaged ? 1 : head));
+          if (damaged) assert.throws(() => build().pull({since_seq: 1, limit: 1}), {code: "storage"});
+        }
         const pins = h.storage.sql.exec("SELECT holder FROM sf_field_pin").toArray();
         const pinned = pins.length > 0;
         if (pinned) assert.deepEqual(pins.map((row) => row.holder), [hash(second)]);

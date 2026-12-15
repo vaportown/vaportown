@@ -36,8 +36,8 @@ type Sql = SealedStorage["sql"];
 // primary key. Check which table owns the name, using a rowid seek on reuse.
 const identify = `SELECT total_changes() AS edits,data_version AS version,
     s.rowid AS catalog,s.rootpage AS page
-  FROM sqlite_schema s,pragma_data_version,pragma_table_info('sj_item') c
-  WHERE s.type='table' AND s.name='sj_item' AND c.name='seq' AND c.type='INTEGER' AND c.pk=1`;
+  FROM sqlite_schema s,pragma_data_version
+  WHERE s.type='table' AND s.name='sj_item'`;
 function position(sql: Sql, group: string, seq: number, catalog?: number) {
   const known = catalog === undefined ? undefined
     : sql.exec(identify + " AND s.rowid=? LIMIT 1", catalog).toArray()[0];
@@ -84,14 +84,23 @@ export class SealedJournal {
     requireFile(grant.legacyOff === true, "denied");
     const db = this.storage.sql;
     for (const statement of schema) db.exec(statement);
-    const head = db.exec("SELECT group_id,seq,bytes FROM sj_head WHERE slot=1").toArray()[0];
-    const last = db.exec("SELECT seq FROM sj_item ORDER BY seq DESC LIMIT 1").toArray()[0];
+    // A row-only restore can lose both the primary key and the slot check.
+    const heads = db.exec("SELECT slot,group_id,seq,bytes FROM sj_head LIMIT 2").toArray();
+    const head = heads[0];
+    requireFile(heads.length <= 1 && (!head || head.slot === 1), "storage");
+    // The endpoint and count prove coverage only if seq is the integer
+    // rowid. pk=1 also describes a composite key's first column. That key,
+    // INTEGER PRIMARY KEY DESC, and WITHOUT ROWID use a separate pk index.
+    const last = db.exec(`SELECT (SELECT seq FROM sj_item ORDER BY seq DESC LIMIT 1) AS seq
+      FROM pragma_table_info('sj_item') WHERE name='seq' AND type='INTEGER' AND pk=1
+      AND NOT EXISTS (SELECT 1 FROM pragma_index_list('sj_item') WHERE origin='pk') LIMIT 1`).toArray()[0];
+    requireFile(last, "storage");
     if (!head) {
-      requireFile(!last, "storage");
+      requireFile(last.seq === null, "storage");
       return {seq: 0, bytes: 0};
     }
     requireFile(grant.groupId === head.group_id && sequence(head.seq) && head.seq > 0 && sequence(head.bytes)
-      && head.seq === last?.seq, "storage");
+      && head.seq === last.seq, "storage");
     return {seq: head.seq, bytes: head.bytes};
   }
 

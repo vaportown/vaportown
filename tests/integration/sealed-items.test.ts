@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { SealedJournal } from "../../packages/adapters/src/sealed-items/index.ts";
 import { publish, tree, digest, Storage } from "../support/sealed-files.ts";
-import { signedJournal } from "../support/sealed-items.ts";
+import { restoreWrongKey, signedJournal } from "../support/sealed-items.ts";
 
 const all = {since_seq: 0, limit: 40};
 
@@ -164,6 +164,49 @@ test("a row-only restore cannot reuse a verified prefix after losing the sequenc
   assert.deepEqual(version(), before);
   await assert.rejects(build().push({items: [c]}), {code: "storage"});
   h.storage.db.close();
+});
+
+// spec[verify crypto.sync.column-sealed]
+for (const [key, moved] of [["composite", 1], ["descending", 1.5], ["without rowid", 1.5]] as const) {
+  test(`a matching count cannot hide a missing position after restore (${key})`, async () => {
+    const {h, build, next} = signedJournal();
+    const db = h.storage.db;
+    try {
+      const a = next(), b = next(a), c = next(b);
+      const saved = await build().push({items: [a, b, c]});
+      assert.equal(saved.receipts[1]!.server_seq, 2);
+      restoreWrongKey(db, key);
+      const positions = () => db.prepare("SELECT seq FROM sj_item ORDER BY seq").all().map(r => r.seq);
+      assert.deepEqual(positions(), [1, moved, 3]);
+      await assert.rejects(build().push({items: [b]}), {code: "storage"});
+      await assert.rejects(build().push({items: [c, next(c)]}), {code: "storage"});
+      assert.throws(() => build().pull({...all, limit: 1}), {code: "storage"});
+      assert.equal(db.prepare("SELECT seq FROM sj_head").get()?.seq, 3);
+      assert.deepEqual(positions(), [1, moved, 3]);
+      db.exec("DROP TABLE sj_item; ALTER TABLE original RENAME TO sj_item");
+      assert.deepEqual(await build().push({items: [a, b, c]}), saved);
+      assert.deepEqual(build().pull(all).changes.map(change => change.item), [a, b, c]);
+    } finally { db.close(); }
+  });
+}
+
+test("an ambiguous journal head after restore cannot select a receipt or serve a page", async () => {
+  const {h, build, next} = signedJournal();
+  const db = h.storage.db;
+  try {
+    const first = next();
+    const saved = await build().push({items: [first]});
+    db.exec(`ALTER TABLE sj_head RENAME TO original;
+      CREATE TABLE sj_head AS SELECT * FROM original;
+      INSERT INTO sj_head SELECT slot,group_id,seq,0 FROM original;`);
+    for (const slot of [1, 2]) {
+      db.prepare("UPDATE sj_head SET slot=? WHERE bytes=0").run(slot);
+      await assert.rejects(build().push({items: [first]}), {code: "storage"});
+      assert.throws(() => build().pull(all), {code: "storage"});
+    }
+    db.exec("DROP TABLE sj_head; ALTER TABLE original RENAME TO sj_head");
+    assert.deepEqual(await build().push({items: [first]}), saved);
+  } finally { db.close(); }
 });
 
 test("a second connection cannot leave a verified prefix valid after a partial restore", async () => {

@@ -2,10 +2,24 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { generateKeyPairSync, sign } from "node:crypto";
+import type { DatabaseSync } from "node:sqlite";
 import { SealedJournal } from "../../packages/adapters/src/sealed-items/index.ts";
 import { type Item, signingBytes, ZERO } from "../../packages/adapters/src/sealed-items/wire.ts";
 import type { GroupGrant } from "../../packages/adapters/src/sealed-groups/types.ts";
 import { digest, host, type Storage } from "./sealed-files.ts";
+
+/** Restore the same packets and endpoints under a key that permits a hole. */
+export function restoreWrongKey(db: DatabaseSync, kind: "composite" | "descending" | "without rowid") {
+  const key = kind === "composite" ? "INTEGER" : kind === "descending" ? "INTEGER PRIMARY KEY DESC" : "INTEGER PRIMARY KEY";
+  const constraint = kind === "composite" ? ", PRIMARY KEY(seq,ictr)" : "";
+  const options = kind === "without rowid" ? " WITHOUT ROWID" : "";
+  db.exec(`ALTER TABLE sj_item RENAME TO original;
+    CREATE TABLE sj_item(seq ${key}, author TEXT NOT NULL, ictr INTEGER NOT NULL,
+      digest TEXT NOT NULL, packet TEXT NOT NULL, stamp TEXT NOT NULL UNIQUE, UNIQUE(author,ictr)${constraint}
+    )${options};
+    INSERT INTO sj_item SELECT CASE seq WHEN 2 THEN ${kind === "composite" ? 1 : 1.5} ELSE seq END,
+      author,ictr,digest,packet,stamp FROM original;`);
+}
 
 export function signedJournal(author = "dev_" + "0".repeat(26), storage?: Storage) {
   const h = host(storage);

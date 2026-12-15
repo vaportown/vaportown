@@ -7,18 +7,21 @@ import { pathToFileURL } from "node:url";
 
 // One signer, three immutable updates. Only the second requires a file.
 // A sender can lose any reply, restart, and resend any contiguous interval.
-const actions = ["publish", "full", "room", "stale", "lose-2", "1", "2", "3", "12", "23", "123"];
+const actions = ["publish", "full", "room", "stale", "lose-2", "repeat-position", "1", "2", "3", "12", "23", "123"];
 const initial = {log: [], ready: false, pinned: false, room: true, damaged: false};
 
 function step(state, action, mutant) {
   const done = (reply, changes = {}) => ({state: {...state, ...changes}, reply});
   if (action === "publish") return done(null, {ready: true});
   if (action === "full" || action === "room") return done(null, {room: action === "room"});
-  // Keep the acknowledged history as an independent record. A restore can
-  // lose the middle row without losing its pin, the head, or the tail.
-  if (action === "lose-2") return done(null, {damaged: state.log.length === 3});
+  // Keep the acknowledged history independent of the restored table. Both
+  // faults leave the pin and tail intact. [1, 1, 3] also preserves the count.
+  if (action === "lose-2" || action === "repeat-position") {
+    return done(null, !state.damaged && state.log.length === 3 ? {damaged: action} : {});
+  }
   if (action === "stale" && mutant !== "stale") return done("denied");
-  if (state.damaged && mutant !== "trust-tail") return done("storage");
+  if (state.damaged === "lose-2" && mutant !== "trust-tail") return done("storage");
+  if (state.damaged === "repeat-position" && mutant !== "trust-count") return done("storage");
   const items = Array.from(action === "stale" ? "1" : action, Number);
   const additions = items.filter((i) => !state.log.includes(i) || mutant === "duplicate");
   if (items[0] > state.log.length + 1 && mutant !== "gap") return done("conflict");
@@ -68,7 +71,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(trace)));
   } else {
     const states = explore();
-    const mutants = ["stale", "gap", "duplicate", "pin", "quota", "trust-tail"];
+    const mutants = ["stale", "gap", "duplicate", "pin", "quota", "trust-tail", "trust-count"];
     for (const mutant of mutants) {
       assert.throws(() => explore(mutant), {name: "AssertionError"}, mutant);
     }
