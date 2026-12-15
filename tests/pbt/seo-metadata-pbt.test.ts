@@ -609,6 +609,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       /<https:\/\/vapor\.town\/compare\.md>; rel="canonical"/,
     );
 
+    for (const body of ["<urlset></urlset>", "Unavailable"]) {
+      const head = await worker.fetch(new Request("https://vapor.town/sitemap.xml", { method: "HEAD" }), {
+        ASSETS: { async fetch() { return new Response(body); } },
+      });
+      assert.equal(head.status, 200);
+      assert.equal(head.headers.get("content-type"), "application/xml; charset=utf-8");
+      assert.equal(head.body, null);
+    }
+
     const mirrorSitemap = await worker.fetch(
       new Request("https://vaportown.co/sitemap.xml"),
       env,

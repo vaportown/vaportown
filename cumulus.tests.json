@@ -8825,6 +8825,22 @@
         "pricing.openai"
       ]
     },
+    "site.sitemap-head": {
+      "path": "apps/web/src/worker.ts",
+      "before": "return new Response(method === \"HEAD\" ? null : xml, {",
+      "after": "return new Response(xml, {",
+      "expect": [
+        "site.discovery"
+      ],
+      "expectBroken": []
+    },
+    "site.sitemap-nearby-download": {
+      "path": "apps/web/src/worker.ts",
+      "before": "const dataset = MODEL_DOWNLOADS.find(file => file.path === pathname);",
+      "after": "const dataset = MODEL_DOWNLOADS.find(download => download.path === pathname);",
+      "expect": [],
+      "expectBroken": []
+    },
     "site.sitemap-read": {
       "path": "apps/web/src/worker.ts",
       "before": "const assetRes = await env.ASSETS.fetch(new URL(\"/sitemap.xml\", url.origin));",

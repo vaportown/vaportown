@@ -943,7 +943,7 @@ export default {
       return new Response(body, { headers });
     }
 
-    if (pathname === "/sitemap.xml" && method === "GET") {
+    if (isRead && pathname === "/sitemap.xml") {
       if (env.ASSETS) {
         const assetRes = await env.ASSETS.fetch(new URL("/sitemap.xml", url.origin));
         if (assetRes.ok) {
@@ -952,7 +952,7 @@ export default {
             if (siteForOrigin.url !== SITE_META.url) {
               xml = xml.replaceAll(SITE_META.url, siteForOrigin.url);
             }
-            return new Response(xml, {
+            return new Response(method === "HEAD" ? null : xml, {
               status: 200,
               headers: {
                 "content-type": "application/xml; charset=utf-8",
@@ -963,7 +963,7 @@ export default {
         }
       }
       return new Response(
-        renderSitemapXml(
+        method === "HEAD" ? null : renderSitemapXml(
           DOC_NAV_ITEMS,
           siteForOrigin,
           [
