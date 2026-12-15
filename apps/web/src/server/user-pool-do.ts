@@ -1887,6 +1887,12 @@ export class UserPoolDO {
     const { pathname } = url;
     const method = request.method.toUpperCase();
 
+    // Only the separate pilot serves these routes. Keep encrypted uploads
+    // out of the default relay's JSON and host dispatch paths.
+    if (pathname.startsWith("/api/relay/v2/sealed/")) {
+      return jsonResponse({ ok: false, error: { code: "NOT_FOUND", message: "Unknown relay endpoint." } }, 404);
+    }
+
     const headerAccountId = request.headers.get("x-vapor-account-id")?.trim();
     if (headerAccountId && this.accountId && this.accountId !== headerAccountId) {
       return jsonResponse({ error: { code: "ACCOUNT_MISMATCH" } }, 403);

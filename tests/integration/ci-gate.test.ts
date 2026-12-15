@@ -13,7 +13,7 @@ it("the required build check reports every failed, cancelled, or skipped prerequ
   assert.match(gate, /^    name: Static, unit & build$/m);
   assert.match(gate, /^    if: always\(\)$/m);
   const needs = gate.match(/^    needs: \[([^\]]+)\]$/m)?.[1]?.split(", ");
-  assert.deepEqual(needs, ["changes", "static-core", "mission-hosts-24", "navigation"]);
+  assert.deepEqual(needs, ["changes", "static-core", "mission-hosts-24", "navigation", "sealed-flight"]);
   assert.match(gate, /^          WEB: \$\{\{ needs\.changes\.outputs\.web \}\}$/m);
   const bindings = [...gate.matchAll(/^          (\w+): \$\{\{ needs\.([\w-]+)\.result \}\}$/gm)];
   assert.deepEqual(bindings.map(match => match[2]), needs);
