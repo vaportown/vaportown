@@ -14,7 +14,10 @@ import {
   MODELS_INDEX_LEAD,
   MODELS_INDEX_TITLE,
 } from "../data/model-comparison";
-import { MODEL_NAV_ITEMS } from "../data/model-nav";
+import { ModelMark } from "../components/ModelCostChart";
+import { CHOICE_GUIDES } from "../data/model-guides";
+import { ModelChoiceGuide } from "./ModelChoiceGuide";
+import { MODEL_GUIDES, MODEL_NAV_ITEMS, guideForPricing } from "../data/model-nav";
 import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { readComparison } from "../lib/model-selection";
@@ -193,6 +196,7 @@ export function ModelsIndexPage() {
               <ComparisonLink comparison={comparison} />
               <nav aria-label="On this page">
                 <a className="sl-link" href="#rankings">Rankings</a>
+                <a className="sl-link" href="#choosing">Guides</a>
                 <a className="sl-link" href="#setup">Setup</a>
                 <a className="sl-link" href="#guides">Pricing</a>
                 <a className="sl-link" href="/models.md">Markdown</a>
@@ -208,6 +212,15 @@ export function ModelsIndexPage() {
       <section className="panel t-light vt-models-section" id="choosing">
         <div className="panel-inner">
           <h2 className="section-title">Match the model to your workload and subscription limits</h2>
+          <nav className="vt-choice-links" aria-label="Model guides by agent">
+            {MODEL_GUIDES.map(guide => (
+              <Link key={guide.slug} to="/models/$slug" params={{ slug: guide.slug }}>
+                <ModelMark harnessId={guide.agent} />
+                <span>{guide.title}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </nav>
           <div className="vt-decisions">
             {MODEL_DECISION_PATTERNS.map((pattern) => (
               <article key={pattern.heading}>
@@ -272,7 +285,7 @@ export function ModelsIndexPage() {
 }
 
 export function ModelDetailPage({ slug }: { readonly slug: string }) {
-  const page = getModelPageBySlug(slug);
+  const page = CHOICE_GUIDES.find(guide => guide.slug === slug) ?? getModelPageBySlug(slug);
   useEffect(() => {
     if (!page) {
       document.title = "Model guide not found · Vapor";
@@ -283,7 +296,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
       description: page.description,
       canonicalPath: page.path,
       ogImage: `/og/model-${page.slug}.png`,
-      ogAlt: `${page.title} token pricing card on Vapor`,
+      ogAlt: "agent" in page ? page.title : `${page.title} token pricing card on Vapor`,
       ogType: "article",
       markdownHref: page.mdPath,
     });
@@ -304,6 +317,8 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
     );
   }
 
+  if ("agent" in page) return <ModelChoiceGuide guide={page} />;
+  const choice = guideForPricing(slug);
   const idx = MODEL_PAGES.findIndex((m) => m.slug === page.slug);
   const prev = idx > 0 ? MODEL_PAGES[idx - 1] : undefined;
   const next = idx >= 0 && idx < MODEL_PAGES.length - 1 ? MODEL_PAGES[idx + 1] : undefined;
@@ -326,6 +341,9 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
             <h1 className="section-title">{page.title}</h1>
             <p className="section-lead">{page.description}</p>
           </div>
+          {choice && (
+            <Link to="/models/$slug" params={{ slug: choice.slug }} className="sl-link">{choice.title}</Link>
+          )}
           <div className="cta-row">
             <Link to="/models" className="btn">
               All model pricing

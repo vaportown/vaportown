@@ -497,6 +497,7 @@ function buildRouteJsonLd(routePath, meta, comparisons) {
           description: meta.description,
           url: fullUrl,
           publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
+          ...(routePath === "/models" && { mainEntity: cachedBundle.modelDatasetJsonLd(CANONICAL_ORIGIN) }),
         },
       ],
     };
@@ -736,20 +737,24 @@ function buildModelPageJsonLd(model, imageUrl) {
     buildOrgPublisher(),
     buildBreadcrumbs([
       { name: "Vapor", url: `${CANONICAL_ORIGIN}/` },
-      { name: "Model Pricing", url: `${CANONICAL_ORIGIN}/models` },
+      { name: "Coding models", url: `${CANONICAL_ORIGIN}/models` },
       { name: model.title, url: fullUrl },
     ]),
-    {
+    ...(model.rateTable ? [{
       "@type": "Dataset",
       name: model.title,
       description: model.description,
       url: fullUrl,
       dateModified: model.verifiedAt,
-      license: "https://opensource.org/licenses/MIT",
       creator: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-    },
+    }] : []),
     {
       "@type": "TechArticle",
+      ...(model.rows && {
+        about: model.rows.map(row => row.name),
+        citation: [...model.rows.map(row => row.terminalBenchSourceUrl), model.source[1]],
+        isBasedOn: { "@id": `${CANONICAL_ORIGIN}/models#terminal-bench` },
+      }),
       headline: model.title,
       description: model.description,
       articleSection: model.category,
@@ -930,6 +935,8 @@ export async function prepareBlog() {
     compareLlmsSection,
     compareSitemapPaths,
     formatModelPageMarkdown,
+    CHOICE_GUIDES, formatChoiceMarkdown,
+    MODEL_DOWNLOADS, modelDatasetFile, modelLastModified,
     formatTemplatePageMarkdown,
     forumLlmsSection,
     forumSitemapPaths,
@@ -1089,9 +1096,13 @@ export async function prepareBlog() {
 
   await rm(publicModelsDir, { recursive: true, force: true });
   await mkdir(publicModelsDir, { recursive: true });
+  for (const file of MODEL_DOWNLOADS) {
+    await writeFile(path.join(publicDir, file.path), modelDatasetFile(file.label), "utf8");
+  }
   const modelMarkdownList = [];
-  for (const model of MODEL_PAGES) {
-    const md = download(model.path, formatModelPageMarkdown(model, SITE_META.url));
+  for (const model of [...CHOICE_GUIDES, ...MODEL_PAGES]) {
+    const format = model.rows ? formatChoiceMarkdown : formatModelPageMarkdown;
+    const md = download(model.path, format(model, SITE_META.url));
     modelMarkdownList.push({ model, md });
     await writeFile(path.join(publicModelsDir, `${model.slug}.md`), md, "utf8");
   }
@@ -1194,6 +1205,7 @@ export async function prepareBlog() {
       "/llms-full.txt",
     ],
     "2026-12-11",
+    modelLastModified,
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
@@ -1635,8 +1647,8 @@ export function emitStaticBlogHtmlPlugin() {
         });
       }
 
-      // 8. Model & Subscription Token Economics Directory (/models/<slug>)
-      for (const model of MODEL_PAGES) {
+      // 8. Coding model guides and pricing (/models/<slug>)
+      for (const model of [...bundle.CHOICE_GUIDES, ...MODEL_PAGES]) {
         const modelImg = `${CANONICAL_ORIGIN}/og/model-${model.slug}.png`;
         await writeRouteHtml(model.path, {
           title: `${model.title} · Vapor`,
@@ -1646,7 +1658,7 @@ export function emitStaticBlogHtmlPlugin() {
           ogType: "article",
           imageUrl: modelImg,
           videoUrl: `${CANONICAL_ORIGIN}${pickOgSceneVideoPath(model.title)}`,
-          imageAlt: `${model.title} token pricing card on Vapor`,
+          imageAlt: model.rows ? model.title : `${model.title} token pricing card on Vapor`,
           noindex: false,
           jsonLd: buildModelPageJsonLd(model, modelImg),
         });

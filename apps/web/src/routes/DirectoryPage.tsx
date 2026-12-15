@@ -7,7 +7,7 @@ import { COMPARE_NAV_ITEMS } from "../data/compare-nav";
 import { DIRECTORY_CORE_ROUTES } from "../data/directory-markdown";
 import { DOC_NAV_ITEMS } from "../data/doc-nav";
 import { FORUM_NAV_ITEMS } from "../data/forum-nav";
-import { MODEL_NAV_ITEMS } from "../data/model-nav";
+import { MODEL_LINKS } from "../data/model-nav";
 import { TEMPLATE_NAV_ITEMS } from "../data/template-nav";
 import { TOOL_NAV_ITEMS } from "../data/tool-nav";
 import { MUSIC_STUDIO_NAV_ITEMS } from "../music-route";
@@ -113,11 +113,11 @@ export function DirectoryPage() {
             <div className="col-card">
               <h3>
                 <Link to="/models" className="sl-link">
-                  Model and plan pricing ({MODEL_NAV_ITEMS.length})
+                  Coding models and pricing ({MODEL_LINKS.length})
                 </Link>
               </h3>
               <ul style={{ lineHeight: 1.7, paddingLeft: 18 }}>
-                {MODEL_NAV_ITEMS.map((item) => (
+                {MODEL_LINKS.map((item) => (
                   <li key={item.slug}>
                     <Link to="/models/$slug" params={{ slug: item.slug }} className="sl-link">
                       {item.navLabel}

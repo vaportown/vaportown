@@ -11970,14 +11970,14 @@
           "path": "apps/web/src/worker.ts",
           "range": {
             "start": "if (isRead && (pathname === \"/llms.txt\" || pathname === \"/llms-full.txt\")) {",
-            "end": "if (pathname === \"/sitemap.xml\" && method === \"GET\") {"
+            "end": "if (isRead && pathname === \"/sitemap.xml\") {"
           }
         },
         {
           "path": "apps/web/src/worker.ts",
           "range": {
-            "start": "if (pathname === \"/sitemap.xml\" && method === \"GET\") {",
-            "end": "renderSitemapXml("
+            "start": "if (isRead && pathname === \"/sitemap.xml\") {",
+            "end": "SITEMAP_LASTMOD,"
           }
         },
         {

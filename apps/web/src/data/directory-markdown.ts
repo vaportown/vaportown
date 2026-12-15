@@ -5,7 +5,7 @@ import { BLOG_NAV_ITEMS } from "./blog/manifest";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { DOC_NAV_ITEMS } from "./doc-nav";
 import { FORUM_NAV_ITEMS } from "./forum-nav";
-import { MODEL_NAV_ITEMS } from "./model-nav";
+import { MODEL_LINKS } from "./model-nav";
 import { TEMPLATE_NAV_ITEMS } from "./template-nav";
 import { TOOL_NAV_ITEMS } from "./tool-nav";
 import { MUSIC_STUDIO_NAV_ITEMS } from "../music-route";
@@ -141,9 +141,9 @@ export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {
       (t) => `- [${t.title}](${base}${t.path}) ([.md](${base}${t.mdPath})): ${t.description}`,
     ),
     "",
-    `## Model and plan pricing (${MODEL_NAV_ITEMS.length})`,
+    `## Coding models and pricing (${MODEL_LINKS.length})`,
     "",
-    ...MODEL_NAV_ITEMS.map(
+    ...MODEL_LINKS.map(
       (m) => `- [${m.title}](${base}${m.path}) ([.md](${base}${m.mdPath})): ${m.description}`,
     ),
     "",

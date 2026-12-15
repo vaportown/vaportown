@@ -27,7 +27,8 @@ import {
 } from "../vocab";
 import { compareSitemapPaths } from "../compare-nav";
 import { forumSitemapPaths } from "../forum-nav";
-import { modelsSitemapPaths } from "../model-nav";
+import { modelDatasetFile, modelDatasetJsonLd } from "../model-dataset";
+import { CHOICE_GUIDES, formatChoiceMarkdown } from "../model-guides";
 export { reviewNote } from "./provenance";
 export { portableMarkdown } from "../../lib/portable-markdown";
 export { ReadingPage } from "./ReadingPage";
@@ -55,7 +56,7 @@ import { FORUM_NAV_ITEMS, forumLlmsSection } from "../forum-nav";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
 import { buildMarketingMarkdownDocs } from "../marketing-markdown";
 import { INSTALL, REPOS } from "../product";
-import { MODEL_NAV_ITEMS, modelsLlmsSection } from "../model-nav";
+import { MODEL_DOWNLOADS, MODEL_NAV_ITEMS, modelLastModified, modelsLlmsSection, modelsSitemapPaths } from "../model-nav";
 import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
 import {
   VLINT_DOC_PAGES,
@@ -135,6 +136,12 @@ export {
   INSTALL,
   MODEL_NAV_ITEMS,
   MODEL_PAGES,
+  MODEL_DOWNLOADS,
+  CHOICE_GUIDES,
+  formatChoiceMarkdown,
+  modelDatasetFile,
+  modelDatasetJsonLd,
+  modelLastModified,
   NEWS_NAV_ITEMS,
   VLINT_DOC_PAGES,
   VLINT_FAQ_ITEMS,

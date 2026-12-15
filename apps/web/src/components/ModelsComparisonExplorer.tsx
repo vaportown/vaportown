@@ -9,8 +9,9 @@ import "@vaportown/ui/primitives.css";
 import { CodeBlock } from "./CodeBlock";
 import { useCodeCopy } from "./CodeCopyButton";
 import { ModelCostChart, ModelMark } from "./ModelCostChart";
+import { MODEL_DOWNLOADS } from "../data/model-nav";
 import {
-  CODING_MODELS, COMPARISON_SOURCES, HARNESS_META, computeCostFrontier,
+  CODING_MODELS, COMPARISON_SOURCES, HARNESS_META, computeCostFrontier, costPerPass,
   computeWarmTurnUsd, filterAndSortModels, formatApiPerM, formatPct, formatShortUsd,
   formatTokenCount, formatWarmTurnUsd, type CodingHarnessId, type CodingModelRecord,
   type ComparisonSortKey, type HarnessFilterId,
@@ -112,7 +113,9 @@ function ModelDetails({ pair }: { pair: ModelPair }) {
       <dl>
         <Values pair={pair} label="Max input" render={m => formatTokenCount(m.maxInputTokens)} />
         <Values pair={pair} label="Output / problem" render={m => formatTokenCount(m.outputTokensPerProblem)} />
-        <Values pair={pair} label="Trials" render={m => m.terminalBenchTrials} />
+        <Values pair={pair} label="Passing trials" render={m => `${m.successes}/${m.terminalBenchTrials}`} />
+        <Values pair={pair} label="Spend per pass" render={m => formatShortUsd(costPerPass(m))} />
+        <Values pair={pair} label="CLI version" render={m => m.agentVersion} />
         <Values pair={pair} label="MirrorCode" render={m => m.mirrorCodePct === null ? "No result" : formatPct(m.mirrorCodePct)} />
         <Values pair={pair} label="Released" render={m => <time>{m.releaseDate}</time>} />
       </dl>
@@ -234,6 +237,7 @@ function Rankings({ comparison, frontier, select }: {
         A warm turn uses 100,000 input tokens with 90% read from cache and 1,000 output tokens.
       </p>
       <div className="vt-sources">
+        {MODEL_DOWNLOADS.map(file => <a key={file.path} href={file.path} download className="sl-link">All runs in {file.label}</a>)}
         {COMPARISON_SOURCES.map(([label, href]) => <a href={href} key={href} className="sl-link">{label}</a>)}
       </div>
     </section>

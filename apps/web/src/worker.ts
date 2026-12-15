@@ -65,7 +65,9 @@ import {
   forumSitemapPaths,
 } from "./data/forum-nav";
 import {
-  MODEL_NAV_ITEMS,
+  MODEL_DOWNLOADS,
+  MODEL_LINKS,
+  modelLastModified,
   modelsLlmsSection,
   modelsSitemapPaths,
 } from "./data/model-nav";
@@ -366,7 +368,7 @@ function resolveMarkdownTwin(pathname: string): string | null {
   }
   if (clean.startsWith("/models/")) {
     const slug = clean.slice("/models/".length);
-    return MODEL_NAV_ITEMS.some((m) => m.slug === slug) ? `/models/${slug}.md` : null;
+    return MODEL_LINKS.some((m) => m.slug === slug) ? `/models/${slug}.md` : null;
   }
   if (clean.startsWith("/templates/")) {
     const slug = clean.slice("/templates/".length);
@@ -941,7 +943,7 @@ export default {
       return new Response(body, { headers });
     }
 
-    if (pathname === "/sitemap.xml" && method === "GET") {
+    if (isRead && pathname === "/sitemap.xml") {
       if (env.ASSETS) {
         const assetRes = await env.ASSETS.fetch(new URL("/sitemap.xml", url.origin));
         if (assetRes.ok) {
@@ -950,7 +952,7 @@ export default {
             if (siteForOrigin.url !== SITE_META.url) {
               xml = xml.replaceAll(SITE_META.url, siteForOrigin.url);
             }
-            return new Response(xml, {
+            return new Response(method === "HEAD" ? null : xml, {
               status: 200,
               headers: {
                 "content-type": "application/xml; charset=utf-8",
@@ -961,7 +963,7 @@ export default {
         }
       }
       return new Response(
-        renderSitemapXml(
+        method === "HEAD" ? null : renderSitemapXml(
           DOC_NAV_ITEMS,
           siteForOrigin,
           [
@@ -1013,6 +1015,7 @@ export default {
             "/llms-full.txt",
           ],
           SITEMAP_LASTMOD,
+          modelLastModified,
         ),
         {
           status: 200,
@@ -1022,6 +1025,23 @@ export default {
           },
         },
       );
+    }
+
+    const dataset = MODEL_DOWNLOADS.find(file => file.path === pathname);
+    if (dataset && (method === "GET" || method === "HEAD")) {
+      if (!env.ASSETS) return new Response("Dataset unavailable\n", { status: 503 });
+      const asset = await env.ASSETS.fetch(new URL(pathname, url.origin));
+      if (!asset.ok) return new Response("Not Found\n", { status: 404 });
+      return new Response(method === "HEAD" ? null : asset.body, {
+        headers: {
+          "content-type": dataset.type + "; charset=utf-8",
+          "cache-control": "public, max-age=300",
+          "access-control-allow-origin": "*",
+          "content-signal": CONTENT_SIGNAL,
+          "x-content-type-options": "nosniff",
+          "link": `<${SITE_META.url}${dataset.path}>; rel="canonical"`,
+        },
+      });
     }
 
     const serveMarkdownAsset = async (
@@ -1053,8 +1073,9 @@ export default {
       });
       if (negotiated) headers.set("vary", "Accept");
       const systemPath = SYSTEM_PATHS.find((path) => path + ".md" === assetPath);
-      if (systemPath) {
-        headers.append("link", `<${SITE_META.url}${systemPath}>; rel="canonical"`);
+      const modelPath = assetPath === "/models.md" ? "/models" : MODEL_LINKS.find(item => item.mdPath === assetPath)?.path;
+      if (systemPath || modelPath) {
+        headers.append("link", `<${SITE_META.url}${systemPath ?? modelPath}>; rel="canonical"`);
       } else if (mirrorHost) {
         headers.append("link", `<${SITE_META.url}${assetPath}>; rel="canonical"`);
       }
@@ -1126,7 +1147,7 @@ export default {
         validMd = TOOL_NAV_ITEMS.some((item) => item.slug === slug);
       } else if (!validMd && pathname.startsWith("/models/")) {
         const slug = pathname.slice("/models/".length, -".md".length);
-        validMd = MODEL_NAV_ITEMS.some((item) => item.slug === slug);
+        validMd = MODEL_LINKS.some((item) => item.slug === slug);
       } else if (!validMd && pathname.startsWith("/templates/")) {
         const slug = pathname.slice("/templates/".length, -".md".length);
         validMd = TEMPLATE_NAV_ITEMS.some((item) => item.slug === slug);

@@ -18,6 +18,7 @@ import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
 import { DOC_PAGES, SITE_META } from "../docs";
 import { ROUTE_PAGE_META } from "../route-meta";
 import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE, renderPrivacyMarkdown } from "../privacy";
+import { CHOICE_GUIDES, formatChoiceMarkdown } from "../model-guides";
 import { MODEL_PAGES, formatModelPageMarkdown, formatModelsIndexMarkdown } from "../models";
 import { COMPARISON_SNAPSHOT_DATE, MODELS_INDEX_LEAD, MODELS_INDEX_TITLE } from "../model-comparison";
 import { TOOL_DIRECTORY_LEAD, TOOL_DIRECTORY_TITLE, TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
@@ -138,6 +139,13 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
     title: MODELS_INDEX_TITLE,
     description: MODELS_INDEX_LEAD,
     body: afterHeader(formatModelsIndexMarkdown(SITE_META.url), "\n---\n").replaceAll("](" + SITE_META.url + "/", "](/"),
+    date: COMPARISON_SNAPSHOT_DATE,
+  };
+  const choice = CHOICE_GUIDES.find((item) => item.path === path);
+  if (choice) return {
+    title: choice.title,
+    description: choice.answer,
+    body: afterHeader(formatChoiceMarkdown(choice, SITE_META.url), "\n---\n").replaceAll("](" + SITE_META.url + "/", "](/"),
     date: COMPARISON_SNAPSHOT_DATE,
   };
   const model = MODEL_PAGES.find((item) => item.path === path);

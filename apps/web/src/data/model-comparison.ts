@@ -21,6 +21,10 @@ export interface CodingModelRecord {
   readonly terminalBenchVersion: "4.0" | "4.1";
   readonly terminalBenchEffort: "high" | "xhigh" | "max";
   readonly terminalBenchTrials: number;
+  readonly successes: number;
+  readonly totalCostUsd: number;
+  readonly solvedInFive: number;
+  readonly agentVersion: string;
   readonly costPerProblemUsd: number;
   readonly outputTokensPerProblem: number;
   readonly mirrorCodePct: number | null;
@@ -49,7 +53,10 @@ export interface HarnessSetupGuide {
   readonly pricingGuideSlug: string | null;
 }
 
-export const COMPARISON_SNAPSHOT_DATE = "2026-12-15";
+export { COMPARISON_SNAPSHOT_DATE } from "./model-nav";
+
+export const BENCHMARK_PROBLEMS = 66;
+const SUBMISSIONS = "https://github.com/harbor-framework/terminal-bench/blob/8d13a232511b6eb7ce4e2b68ec0decd53df72cc5/leaderboard/submissions";
 
 export const MODELS_INDEX_TITLE = "Coding models for Claude Code, Codex, and Antigravity";
 
@@ -113,7 +120,8 @@ export const HARNESS_META: Record<
   },
 };
 
-export const CODING_MODELS: readonly CodingModelRecord[] = [
+// Compute rates from counts and totals so we round once, at display precision.
+const runs: readonly Omit<CodingModelRecord, "terminalBenchPct" | "costPerProblemUsd">[] = [
   {
     slug: "gpt-6-3-astra",
     name: "GPT-6.3 Astra",
@@ -122,12 +130,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "codex",
     harnessLabel: "Codex",
     releaseDate: "2026-12-11",
-    terminalBenchPct: 68.18,
     terminalBenchCi95: 2.1,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 5.01,
+    successes: 225,
+    totalCostUsd: 1653.02,
+    solvedInFive: 49,
+    agentVersion: "0.177.1",
     outputTokensPerProblem: 49_516,
     mirrorCodePct: null,
     inputUsdPerM: 8,
@@ -139,8 +149,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor codex -m gpt-6.3-astra",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
     aichartsUrl: "https://aicharts.io/models/gpt-6-3-astra",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-12-12-4-1-0-openai-gpt-6-3-astra-max-codex.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-12-12-4-1-0-openai-gpt-6-3-astra-max-codex.json",
     labelOffset: [10, -10],
   },
   {
@@ -151,12 +160,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "claude-code",
     harnessLabel: "Claude Code",
     releaseDate: "2026-11-09",
-    terminalBenchPct: 65.76,
     terminalBenchCi95: 2.85,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 49.98,
+    successes: 217,
+    totalCostUsd: 16492.76,
+    solvedInFive: 52,
+    agentVersion: "2.1.321",
     outputTokensPerProblem: 491_352,
     mirrorCodePct: 98.9,
     inputUsdPerM: 8,
@@ -168,8 +179,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor claude --model fable",
     pricingGuideSlug: "claude-code-pricing-and-token-rates",
     aichartsUrl: "https://aicharts.io/models/claude-fable-5-2",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-10-anthropic-claude-fable-5-2-max-claude-code.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-10-anthropic-claude-fable-5-2-max-claude-code.json",
     labelOffset: [-10, -12],
   },
   {
@@ -180,12 +190,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "claude-code",
     harnessLabel: "Claude Code",
     releaseDate: "2026-09-22",
-    terminalBenchPct: 64.85,
     terminalBenchCi95: 3.11,
     terminalBenchVersion: "4.0",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 14.3,
+    successes: 214,
+    totalCostUsd: 4718.65,
+    solvedInFive: 52,
+    agentVersion: "2.1.284",
     outputTokensPerProblem: 269_135,
     mirrorCodePct: 95.6,
     inputUsdPerM: 4,
@@ -197,8 +209,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor claude --model opus",
     pricingGuideSlug: "claude-opus-and-sonnet-api-pricing",
     aichartsUrl: "https://aicharts.io/models/claude-opus-5-5",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-09-30-anthropic-claude-opus-5-5-max-claude-code.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-09-30-anthropic-claude-opus-5-5-max-claude-code.json",
     labelOffset: [10, -8],
   },
   {
@@ -209,12 +220,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "antigravity",
     harnessLabel: "Antigravity",
     releaseDate: "2026-10-28",
-    terminalBenchPct: 64.55,
     terminalBenchCi95: 3.23,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "high",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 4.12,
+    successes: 213,
+    totalCostUsd: 1358.25,
+    solvedInFive: 52,
+    agentVersion: "1.5.7",
     outputTokensPerProblem: 166_082,
     mirrorCodePct: null,
     inputUsdPerM: 4,
@@ -226,8 +239,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor agy --model gemini-4-carbon-high",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
     aichartsUrl: "https://aicharts.io/models/gemini-4-carbon",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-14-4-1-0-gemini-gemini-4-carbon-high-antigravity-cli.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-14-4-1-0-gemini-gemini-4-carbon-high-antigravity-cli.json",
     labelOffset: [-10, 16],
   },
   {
@@ -238,12 +250,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "claude-code",
     harnessLabel: "Claude Code",
     releaseDate: "2026-09-28",
-    terminalBenchPct: 61.82,
     terminalBenchCi95: 2.94,
     terminalBenchVersion: "4.0",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 22.22,
+    successes: 204,
+    totalCostUsd: 7333.64,
+    solvedInFive: 51,
+    agentVersion: "2.1.284",
     outputTokensPerProblem: 565_388,
     mirrorCodePct: 97.8,
     inputUsdPerM: 2,
@@ -255,8 +269,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor claude --model sonnet",
     pricingGuideSlug: "claude-opus-and-sonnet-api-pricing",
     aichartsUrl: "https://aicharts.io/models/claude-sonnet-5-5",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-09-30-anthropic-claude-sonnet-5-5-max-claude-code.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-09-30-anthropic-claude-sonnet-5-5-max-claude-code.json",
     labelOffset: [-10, 16],
   },
   {
@@ -267,12 +280,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "codex",
     harnessLabel: "Codex",
     releaseDate: "2026-11-17",
-    terminalBenchPct: 61.52,
     terminalBenchCi95: 2.75,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 1.06,
+    successes: 203,
+    totalCostUsd: 349.16,
+    solvedInFive: 48,
+    agentVersion: "0.169.0",
     outputTokensPerProblem: 48_561,
     mirrorCodePct: 70.0,
     inputUsdPerM: 2,
@@ -284,8 +299,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor codex -m gpt-6.2-sol",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
     aichartsUrl: "https://aicharts.io/models/gpt-6-2-sol",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-17-4-1-0-gpt-6-2-sol-max-codex.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-17-4-1-0-gpt-6-2-sol-max-codex.json",
     labelOffset: [-10, -10],
   },
   {
@@ -296,12 +310,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "antigravity",
     harnessLabel: "Antigravity",
     releaseDate: "2026-11-18",
-    terminalBenchPct: 61.21,
     terminalBenchCi95: 2.85,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "xhigh",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 5.83,
+    successes: 202,
+    totalCostUsd: 1922.24,
+    solvedInFive: 50,
+    agentVersion: "1.5.12",
     outputTokensPerProblem: 173_583,
     mirrorCodePct: 61.1,
     inputUsdPerM: 3,
@@ -313,8 +329,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor agy --model gemini-4-neon-xhigh",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
     aichartsUrl: "https://aicharts.io/models/gemini-4-neon",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-20-4-1-0-gemini-gemini-4-neon-xhigh-antigravity-cli.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-20-4-1-0-gemini-gemini-4-neon-xhigh-antigravity-cli.json",
     labelOffset: [10, 14],
   },
   {
@@ -325,12 +340,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "antigravity",
     harnessLabel: "Antigravity",
     releaseDate: "2026-11-12",
-    terminalBenchPct: 56.36,
     terminalBenchCi95: 2.97,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "high",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 2.38,
+    successes: 186,
+    totalCostUsd: 784.24,
+    solvedInFive: 46,
+    agentVersion: "1.5.7",
     outputTokensPerProblem: 119_482,
     mirrorCodePct: null,
     inputUsdPerM: 1.5,
@@ -342,8 +359,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor agy --model gemini-4-hydrogen-high",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
     aichartsUrl: "https://aicharts.io/models/gemini-4-hydrogen",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-13-4-1-0-gemini-gemini-4-hydrogen-high-antigravity-cli.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-13-4-1-0-gemini-gemini-4-hydrogen-high-antigravity-cli.json",
     labelOffset: [-10, -8],
   },
   {
@@ -354,12 +370,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "antigravity",
     harnessLabel: "Antigravity",
     releaseDate: "2026-09-30",
-    terminalBenchPct: 55.45,
     terminalBenchCi95: 2.85,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "high",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 3.36,
+    successes: 183,
+    totalCostUsd: 1108.98,
+    solvedInFive: 43,
+    agentVersion: "1.5.2",
     outputTokensPerProblem: 162_988,
     mirrorCodePct: 58.9,
     inputUsdPerM: 4,
@@ -371,8 +389,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: null,
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
     aichartsUrl: "https://aicharts.io/models/gemini-4-argon",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-13-4-1-0-gemini-4-argon-high-antigravity-cli-regrade.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-13-4-1-0-gemini-4-argon-high-antigravity-cli-regrade.json",
     labelOffset: [10, 14],
   },
   {
@@ -383,12 +400,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "codex",
     harnessLabel: "Codex",
     releaseDate: "2026-10-26",
-    terminalBenchPct: 53.33,
     terminalBenchCi95: 3.09,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 2.65,
+    successes: 176,
+    totalCostUsd: 874.44,
+    solvedInFive: 44,
+    agentVersion: "0.164.0",
     outputTokensPerProblem: 100_138,
     mirrorCodePct: 76.7,
     inputUsdPerM: 1,
@@ -400,8 +419,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor codex -m gpt-6.1-terra",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
     aichartsUrl: "https://aicharts.io/models/gpt-6-1-terra",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-12-4-1-0-gpt-6-1-terra-max-codex-regrade.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-12-4-1-0-gpt-6-1-terra-max-codex-regrade.json",
     labelOffset: [10, 14],
   },
   {
@@ -412,12 +430,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "claude-code",
     harnessLabel: "Claude Code",
     releaseDate: "2026-10-07",
-    terminalBenchPct: 40.0,
     terminalBenchCi95: 3.61,
     terminalBenchVersion: "4.1",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 2.89,
+    successes: 132,
+    totalCostUsd: 952.47,
+    solvedInFive: 40,
+    agentVersion: "2.1.311",
     outputTokensPerProblem: 386_483,
     mirrorCodePct: 78.9,
     inputUsdPerM: 0.1,
@@ -429,8 +449,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor claude --model claude-haiku-5-5",
     pricingGuideSlug: "claude-code-pricing-and-token-rates",
     aichartsUrl: "https://aicharts.io/models/claude-haiku-5-5",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-12-4-1-0-haiku-5-5-max-claude-code-regrade.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-11-12-4-1-0-haiku-5-5-max-claude-code-regrade.json",
     labelOffset: [10, 4],
   },
   {
@@ -441,12 +460,14 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     harnessId: "codex",
     harnessLabel: "Codex",
     releaseDate: "2026-09-22",
-    terminalBenchPct: 16.36,
     terminalBenchCi95: 2.72,
     terminalBenchVersion: "4.0",
     terminalBenchEffort: "max",
     terminalBenchTrials: 330,
-    costPerProblemUsd: 0.22,
+    successes: 54,
+    totalCostUsd: 72.14,
+    solvedInFive: 20,
+    agentVersion: "0.159.0",
     outputTokensPerProblem: 137_851,
     mirrorCodePct: 26.7,
     inputUsdPerM: 0.1,
@@ -458,11 +479,20 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     vaporCommand: "vapor codex -m gpt-6-luna",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
     aichartsUrl: "https://aicharts.io/models/gpt-6-luna",
-    terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-09-30-openai-gpt-6-luna-max-codex.json",
+    terminalBenchSourceUrl: SUBMISSIONS + "/2026-09-30-openai-gpt-6-luna-max-codex.json",
     labelOffset: [10, -8],
   },
 ];
+
+export const CODING_MODELS: readonly CodingModelRecord[] = runs.map(run => ({
+  ...run,
+  terminalBenchPct: 100 * run.successes / run.terminalBenchTrials,
+  costPerProblemUsd: Math.round(run.totalCostUsd * 100 / run.terminalBenchTrials) / 100,
+}));
+
+export function costPerPass(model: CodingModelRecord): number {
+  return model.totalCostUsd / model.successes;
+}
 
 export const MODELS_INDEX_LEAD =
   `Compare Terminal-Bench pass rates and API costs for ${CODING_MODELS.length} models. Pick two to check token prices and copy a launch command.`;
@@ -485,7 +515,7 @@ export const MODEL_DECISION_PATTERNS: readonly DecisionPattern[] = [
   {
     heading: "Lowest spend near the top",
     summary:
-      "GPT-6.2 Sol passes 61.5% of Terminal-Bench for $1.06 per problem (48.6k output tokens). Gemini 4 Carbon reaches 64.6% at $4.12 in Antigravity.",
+      "GPT-6.2 Sol passes 61.5% of Terminal-Bench for $1.06 per problem (48.6k output tokens). Gemini 4 Carbon reaches 64.5% at $4.12 in Antigravity.",
     linkLabel: "Compare Sol and Carbon on aicharts",
     linkHref: "https://aicharts.io/compare/gpt-6-2-sol-vs-gemini-4-carbon",
   },

@@ -249,6 +249,11 @@ export default defineConfig({
       url: "/models",
       ready: ".vt-model-picker .ui-select-trigger",
     },
+    "model-choice": {
+      url: "/models/codex-models",
+      ready: ".vt-choice-data tbody",
+      expect: (page) => assertSyntaxHighlighting(page, "model-choice"),
+    },
     "model-detail": {
       url: "/models/claude-code-pricing-and-token-rates",
       expect: (page) => assertSyntaxHighlighting(page, "model-detail"),
