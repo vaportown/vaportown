@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-15T22:45:00.000Z"
+    "updatedAt": "2026-12-15T22:49:00.000Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -400,7 +400,7 @@
           "id": "comparison",
           "heading": "Who can compare usage",
           "paragraphs": [
-            "OpenAI’s December 15 report introduced Enterprise Signals, a comparison tool for selected ChatGPT Enterprise users whose administrators approve access. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change."
+            "On December 15, OpenAI added a way to compare your company’s usage with other firms in Enterprise Signals. Selected ChatGPT Enterprise users can sign in with their administrator’s approval. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change."
           ],
           "sourceIds": [
             "report",
@@ -610,7 +610,7 @@
           "heading": "Which downloads would count",
           "paragraphs": [
             "The proposal covers services based in the US or serving people in the US that offer covered models for download. A transfer of model files or weights through a command line or API counts, as does a download through a website.",
-            "The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model qualifies if it meets a size threshold, receives a Commerce Department designation or its uploader declares that it was trained, tuned or marketed for a use listed in the bill. The definitions also cover certain agents and tools."
+            "The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model in that group qualifies only if it meets a size threshold, receives a Commerce Department designation or its uploader declares that it was trained, tuned or marketed for a use listed in the bill. The definitions also cover certain agents and tools."
           ],
           "sourceIds": [
             "bill"
@@ -905,7 +905,7 @@
           ]
         }
       ],
-      "limits": "The first measurement covered the entire process. It can’t tell us exactly how much of the 287 GB came from the log. The follow-up tests describe two users’ machines.",
+      "limits": "The first measurement covered the entire process. It can’t tell us exactly how much of the 287 GB came from the log. The 1.5.31 retests cover two users’ machines.",
       "faqs": [],
       "sources": [
         {

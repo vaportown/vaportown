@@ -855,7 +855,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "On 2026-12-15 I compared changes with the originals, including the Go policy, H.R. 11301, Enterprise Signals and the Antigravity 1.5.31 release and retest. news:verify passed. verifyNews matched 13 HTML and Markdown reports, interactive data and both RSS files. The lists pair 26 primary and 14 discussion links with titles. NewsArticle cites only originals. Dates, corrections and credits agree. Replacing one primary URL in each of 26 disposable copies failed verification.",
-    "fingerprint": "cde53c011ebb9c843ed15cba7c5477187682bb60dd6a0cd72eb5f2f246901c4a"
+    "fingerprint": "2c24484d3c9d1013a67129711632366c98ee820ec404ffba37df122da24e1fce"
   },
   "plans.auth": {
     "assessment": "supported",

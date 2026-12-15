@@ -15,7 +15,7 @@ In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study gen
 
 ## Who can compare usage
 
-OpenAI’s December 15 report introduced Enterprise Signals, a comparison tool for selected ChatGPT Enterprise users whose administrators approve access. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change.
+On December 15, OpenAI added a way to compare your company’s usage with other firms in Enterprise Signals. Selected ChatGPT Enterprise users can sign in with their administrator’s approval. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change.
 
 [OpenAI data](https://openai.com/signals/enterprise-data) · [OpenAI report](https://openai.com/index/enterprise-ai-in-2027)
 

@@ -39,7 +39,7 @@ The tester measured 69.1 MiB of writes across the whole drive over that interval
 
 ## Limits
 
-The first measurement covered the entire process. It can’t tell us exactly how much of the 287 GB came from the log. The follow-up tests describe two users’ machines.
+The first measurement covered the entire process. It can’t tell us exactly how much of the 287 GB came from the log. The 1.5.31 retests cover two users’ machines.
 
 ## Primary sources
 
