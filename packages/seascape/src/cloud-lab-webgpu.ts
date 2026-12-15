@@ -27,6 +27,7 @@ import {
 import {
   GPU_BUFFER_USAGE,
   GPU_TEXTURE_USAGE,
+  createComputePipelineCompat,
   type GPUBufferLike,
   type GPUCommandEncoderLike,
   type GPUComputePipelineLike,
@@ -572,6 +573,14 @@ export interface CloudLabWebGpuParams {
   readonly ignPhase: number;
 }
 
+interface CloudLabPipelines {
+  readonly noisePipeline: GPUComputePipelineLike;
+  readonly fieldPipeline: GPUComputePipelineLike;
+  readonly lightPipeline: GPUComputePipelineLike;
+  readonly blurPipeline: GPUComputePipelineLike;
+  readonly tracePipeline: GPUComputePipelineLike;
+}
+
 export class CloudLabWebGpuEngine {
   private readonly device: GPUDeviceLike;
   private readonly cellsTex: GPUTextureLike;
@@ -602,7 +611,60 @@ export class CloudLabWebGpuEngine {
   private cachedTraceIsBlanket = false;
   private cachedTraceBg: unknown = null;
 
-  constructor(device: GPUDeviceLike) {
+  static async createAsync(device: GPUDeviceLike): Promise<CloudLabWebGpuEngine> {
+    const [noisePipeline, fieldPipeline, lightPipeline, blurPipeline, tracePipeline] =
+      await Promise.all([
+        createComputePipelineCompat(device, {
+          label: "cloud-lab-noise-bake",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-lab-noise", code: CLOUD_LAB_NOISE_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "cloud-lab-field-bake",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-lab-field", code: CLOUD_LAB_FIELD_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "cloud-lab-light-bake",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-lab-light", code: CLOUD_LAB_LIGHT_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "cloud-lab-light-blur",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-lab-blur", code: CLOUD_LAB_BLUR_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+        createComputePipelineCompat(device, {
+          label: "cloud-lab-trace",
+          layout: "auto",
+          compute: {
+            module: device.createShaderModule({ label: "cloud-lab-trace", code: CLOUD_LAB_TRACE_WGSL }),
+            entryPoint: "main",
+          },
+        }),
+      ]);
+    return new CloudLabWebGpuEngine(device, {
+      noisePipeline,
+      fieldPipeline,
+      lightPipeline,
+      blurPipeline,
+      tracePipeline,
+    });
+  }
+
+  constructor(device: GPUDeviceLike, precompiled?: CloudLabPipelines) {
     this.device = device;
 
     this.cellsTex = device.createTexture({
@@ -681,50 +743,60 @@ export class CloudLabWebGpuEngine {
       usage: GPU_BUFFER_USAGE.UNIFORM | GPU_BUFFER_USAGE.COPY_DST,
     });
 
-    this.noisePipeline = device.createComputePipeline({
-      label: "cloud-lab-noise-bake",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-lab-noise", code: CLOUD_LAB_NOISE_WGSL }),
-        entryPoint: "main",
-      },
-    });
+    this.noisePipeline =
+      precompiled?.noisePipeline ??
+      device.createComputePipeline({
+        label: "cloud-lab-noise-bake",
+        layout: "auto",
+        compute: {
+          module: device.createShaderModule({ label: "cloud-lab-noise", code: CLOUD_LAB_NOISE_WGSL }),
+          entryPoint: "main",
+        },
+      });
 
-    this.fieldPipeline = device.createComputePipeline({
-      label: "cloud-lab-field-bake",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-lab-field", code: CLOUD_LAB_FIELD_WGSL }),
-        entryPoint: "main",
-      },
-    });
+    this.fieldPipeline =
+      precompiled?.fieldPipeline ??
+      device.createComputePipeline({
+        label: "cloud-lab-field-bake",
+        layout: "auto",
+        compute: {
+          module: device.createShaderModule({ label: "cloud-lab-field", code: CLOUD_LAB_FIELD_WGSL }),
+          entryPoint: "main",
+        },
+      });
 
-    this.lightPipeline = device.createComputePipeline({
-      label: "cloud-lab-light-bake",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-lab-light", code: CLOUD_LAB_LIGHT_WGSL }),
-        entryPoint: "main",
-      },
-    });
+    this.lightPipeline =
+      precompiled?.lightPipeline ??
+      device.createComputePipeline({
+        label: "cloud-lab-light-bake",
+        layout: "auto",
+        compute: {
+          module: device.createShaderModule({ label: "cloud-lab-light", code: CLOUD_LAB_LIGHT_WGSL }),
+          entryPoint: "main",
+        },
+      });
 
-    this.blurPipeline = device.createComputePipeline({
-      label: "cloud-lab-light-blur",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-lab-blur", code: CLOUD_LAB_BLUR_WGSL }),
-        entryPoint: "main",
-      },
-    });
+    this.blurPipeline =
+      precompiled?.blurPipeline ??
+      device.createComputePipeline({
+        label: "cloud-lab-light-blur",
+        layout: "auto",
+        compute: {
+          module: device.createShaderModule({ label: "cloud-lab-blur", code: CLOUD_LAB_BLUR_WGSL }),
+          entryPoint: "main",
+        },
+      });
 
-    this.tracePipeline = device.createComputePipeline({
-      label: "cloud-lab-trace",
-      layout: "auto",
-      compute: {
-        module: device.createShaderModule({ label: "cloud-lab-trace", code: CLOUD_LAB_TRACE_WGSL }),
-        entryPoint: "main",
-      },
-    });
+    this.tracePipeline =
+      precompiled?.tracePipeline ??
+      device.createComputePipeline({
+        label: "cloud-lab-trace",
+        layout: "auto",
+        compute: {
+          module: device.createShaderModule({ label: "cloud-lab-trace", code: CLOUD_LAB_TRACE_WGSL }),
+          entryPoint: "main",
+        },
+      });
   }
 
   private uploadFormScaffold(data: Uint8Array): void {

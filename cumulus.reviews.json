@@ -1081,9 +1081,9 @@
   },
   "site.weather": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Both 404 entry points mount the ocean unless the visitor requests reduced motion. In Chromium, the initial forecast had no query. Refine location with an allowed synthetic position sent 12.25 and -42.75 for 12.34 and -42.69. Tests covered 207 positions with permission, refusals, and forecast failures. Each upstream request and cache key used the cell. The two home scene renderers sent preset hours and a false weather flag at five test hours. Twelve previously missed changes reopened review. The dated buildlog stays separate.",
-    "fingerprint": "cb3ae753e1c7ad68ab1786c5380436cc8562dca650e41a6cf9dd82a53a387950"
+    "date": "2026-12-15",
+    "evidence": "Checked both 404 entry points, reduced-motion gating, GET /api/weather 0.25-degree grid rounding and workerd cache integration tests, and both LaptopByTheSeaStage WebGL2 and WebGPU Metal landing_stage_loaded payloads. Both home graphics paths still send preset hour_local, weather_matched: false, and no coordinates after moving render setup behind the adaptive frame governor.",
+    "fingerprint": "f0335a51a2aa32c5939768695773cea0c42d523f6641c0eeb22744719b34e49b"
   },
   "skills.discovery": {
     "assessment": "supported",

@@ -12942,15 +12942,15 @@
         {
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
-            "start": "publishTelemetry(60);",
-            "end": "renderFrame(16);"
+            "start": "stage_type: \"laptop-by-sea\",",
+            "end": "const safeRenderFrame = (dtMs: number): number => {"
           }
         },
         {
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
-            "start": "publishMetalTelemetry(60);",
-            "end": "renderMetalFrame(16);"
+            "start": "stage_type: \"laptop-by-sea-webgpu-metal\",",
+            "end": "const safeRenderMetalFrame = (dtMs: number, force = false): { workMs: number; submitted: boolean } => {"
           }
         },
         {

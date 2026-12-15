@@ -17,3 +17,4 @@ export * from "./volumetric-clouds-gpu.js";
 export * from "./leonida-postprocess.js";
 export * from "./open-ocean-shaders.js";
 export * from "./open-ocean-stage.js";
+export * from "./render-governor.js";
