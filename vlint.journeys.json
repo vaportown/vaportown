@@ -424,7 +424,7 @@
       ]
     },
     "discover-vapor-routing": {
-      "title": "Choose a download, try the Mac and terminal views, and answer an agent on iPhone",
+      "title": "Follow a checkout fix on Mac, in the terminal, on iPhone, and in Vapor Browser",
       "start": "Build with npm run build and serve the result on a loopback origin. Set VAPOR_URL to that origin. npm ci and npx --no-install playwright-core install chromium provision the pinned runner.",
       "steps": [
         {
@@ -433,33 +433,37 @@
           "image": "00-home.png"
         },
         {
-          "action": "Follow Walk through a Mission and read the checkpoint after the synth guide’s first pass.",
-          "expect": "The example shows 500 fuel spent from 400 and names the musician’s question. The guide and Markdown distinguish the Mission, a reusable Workflow, a session, and its trail.",
-          "image": "00-mission-question.png"
+          "action": "Send a prompt in the Mac tour and open Fix mobile checkout.",
+          "expect": "The desktop and menu bar show the same session in progress. Both images have text alternatives and twice their declared dimensions.",
+          "image": "00-mac-session.png"
         },
         {
-          "action": "Answer the question with the keyboard.",
-          "expect": "The answer is kept while the Mission waits for the 300 fuel it needs to cover its next pass.",
-          "image": "00-mission-fuel.png"
+          "action": "Check usage and enlarge both Mac views by keyboard.",
+          "expect": "The app and menu bar show remaining usage. The enlarged view can scroll by keyboard. Closing it restores focus.",
+          "image": "00-mac-usage.png"
         },
         {
-          "action": "Advance 36 hours, then replay the example and open the guide.",
-          "expect": "The next pass reserves 200 fuel and picks up the answer. Replay restores the first checkpoint, and the guide explains the allowance.",
-          "image": "00-mission-resume.png"
+          "action": "Open Fix mobile checkout on iPhone, go back, and open the question again.",
+          "expect": "The iPhone shows the keyboard covering Pay. Answer in Mission receives focus and opens the reply field.",
+          "image": "00-ios-question.png"
         },
         {
-          "action": "Replay the Mission and grant 300 fuel instead of advancing time.",
-          "expect": "A one-time grant admits the next pass on Monday with the saved answer. The host reserves 200 and the balance reaches zero.",
-          "image": "00-mission-grant.png"
+          "action": "Try an empty reply, send a custom answer, and switch to Mac and back.",
+          "expect": "The phone rejects whitespace and keeps the reply across tabs. The Mac shows the agent reviewing it. Replay restores the sample answer.",
+          "image": "00-ios-reply.png"
         },
         {
-          "action": "Follow Explore the CLI, pause and replay the terminal, and copy the installer after a clipboard denial.",
-          "expect": "The example shows a subscription switch and an automatic retry. The installer and manual approval command copy without shell prompts.",
+          "action": "Follow Read the Missions guide and open an old /app#missions bookmark.",
+          "expect": "Both routes open /docs/missions. Back skips the retired bookmark. The guide and its Markdown explain the Mission, Workflow, session, and trail."
+        },
+        {
+          "action": "Follow Explore the CLI, enlarge Sessions and Usage, and copy the installer after a clipboard denial.",
+          "expect": "The terminal shows the subscription switch and retry. The installer and manual approval command copy without shell prompts.",
           "image": "01-cli.png"
         },
         {
-          "action": "Enlarge the Mac window and menu bar, switch to Terminal, and answer a question on the iPhone.",
-          "expect": "The Mac captures have text alternatives and twice their declared dimensions. Escape restores focus. An empty reply is blocked and the saved answer appears on both screens.",
+          "action": "Visit the Mac app page and send the sample reply from its iPhone demo with Keep as project decision selected.",
+          "expect": "The Mac shows the fix in progress. Replay resets the switch. The app guide, Rex setup, iPhone pairing, and comparison links are available.",
           "image": "02-mac-app.png"
         },
         {
@@ -468,8 +472,8 @@
           "image": "03-recovery.png"
         },
         {
-          "action": "Follow the sample PostHog question, cancel once, and finish the example by keyboard. Open the browser comparison.",
-          "expect": "The phone hands the report back to the agent. Friday leads the week with 2,216 views. Replay returns to the question and Compare opens below the examples.",
+          "action": "Choose Work in the sample Google Sheets file, compare Mobile with Desktop, cancel, and return the tab by keyboard.",
+          "expect": "Mobile reports that the keyboard covers Pay. All six desktop checks pass. The comparison links to the source for each answer.",
           "image": "04-browser.png"
         },
         {
@@ -498,9 +502,9 @@
           "image": "06-mac-app-phone.png"
         },
         {
-          "action": "Answer the musician’s question on a 320px phone.",
-          "expect": "The fuel balance, return condition, and next control remain readable. Advancing time and granting fuel both start the next pass with its saved answer.",
-          "image": "06-mission-phone.png"
+          "action": "Open the paired iPhone on a 320 px screen and switch from Sessions to Logins and back.",
+          "expect": "The selected phone image loads at each step. The controls stay in the column and the checkout question opens from Sessions.",
+          "image": "06-iphone-sessions.png"
         },
         {
           "action": "Use the phone layout to switch install tabs, follow a session, and try the Browser demo.",
@@ -508,8 +512,8 @@
           "image": "07-home-phone.png"
         },
         {
-          "action": "Choose the iPhone step after replaying the PostHog example.",
-          "expect": "The sample passkey prompt and Continue demo button fit. No account or input field is required.",
+          "action": "Choose Work and return to the Mobile sheet on a 320 px screen.",
+          "expect": "Only Mobile shows a failed test. The sheet, login choice, and Return to agent action fit the column.",
           "image": "08-handoff-phone.png"
         },
         {
@@ -568,14 +572,14 @@
           "image": "download-320.png"
         },
         {
-          "action": "Open the limit bookmark on a phone with reduced motion, play the terminal example, pause on the Pool, and resume.",
-          "expect": "Pause holds the Pool view. Playback switches subscriptions, retries a temporary failure, and stops with the review complete.",
+          "action": "Open the limit bookmark with reduced motion, replay from Sessions, pause on Usage, and resume.",
+          "expect": "Pause holds the usage view. Claude work takes over, the agent retries after a temporary error, and playback stops at the checkout question.",
           "image": "phone-retry.png"
         },
         {
           "action": "Scroll to the Browser example and start playback from the keyboard.",
-          "expect": "The question waits for Play. The phone confirms the sign-in, the agent receives the report, and Replay appears beside the answer.",
-          "image": "phone-report.png"
+          "expect": "The login choice waits for Play. The Mobile sheet opens, the agent identifies the failed Pay test, and Replay appears beside the answer.",
+          "image": "phone-sheet-result.png"
         }
       ],
       "run": [
@@ -592,6 +596,20 @@
         "apps/web/src/components/HomeInstall.tsx",
         "apps/web/src/components/SessionTour.tsx",
         "apps/web/src/components/session-tour.css",
+        "apps/web/src/components/MacTour.tsx",
+        "apps/web/src/components/PhoneTour.tsx",
+        "apps/web/src/components/phone-tour.css",
+        "apps/web/src/components/TerminalTour.tsx",
+        "apps/web/src/components/terminal-tour.css",
+        "apps/web/src/components/TourControls.tsx",
+        "apps/web/src/components/tour-controls.css",
+        "apps/web/src/components/ProductComparisons.tsx",
+        "apps/web/src/components/CheckoutSheet.tsx",
+        "apps/web/src/components/checkout-sheet.css",
+        "apps/web/src/data/product-comparisons.ts",
+        "packages/mockups/src/CoastalDemo.tsx",
+        "packages/mockups/src/coastal-story.ts",
+        "packages/mockups/src/use-stage-visibility.ts",
         "apps/web/src/data/tour.ts",
         "packages/ui/src/Tabs.tsx",
         "packages/ui/src/styles/ui.css",
@@ -606,7 +624,6 @@
         "apps/web/src/routes/ComparePage.tsx",
         "apps/web/src/routes/DownloadPage.tsx",
         "apps/web/public/styles/download.css",
-        "apps/web/src/components/ProductShot.tsx",
         "apps/web/src/components/TerminalFrame.tsx",
         "apps/web/src/components/CodeBlock.tsx",
         "apps/web/src/components/CodeCopyButton.tsx",
@@ -614,8 +631,6 @@
         "apps/web/src/components/AppShell.tsx",
         "apps/web/src/router.tsx",
         "apps/web/src/components/BrowserHandoffDemo.tsx",
-        "apps/web/src/components/MissionPreview.tsx",
-        "apps/web/src/components/mission-preview.css",
         "apps/web/src/worker.ts",
         "apps/web/src/data/docs.ts",
         "apps/web/src/data/host-docs.ts",

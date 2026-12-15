@@ -30,6 +30,7 @@ export { reviewNote } from "./provenance";
 export { portableMarkdown } from "../../lib/portable-markdown";
 export { ReadingPage } from "./ReadingPage";
 export { DownloadPage } from "../../routes/DownloadPage";
+export { PRODUCT_COMPARISONS } from "../product-comparisons";
 export { CliContent } from "../../components/CliContent";
 export { BrowserContent } from "../../components/BrowserContent";
 export { HomeContent } from "../../components/HomeContent";

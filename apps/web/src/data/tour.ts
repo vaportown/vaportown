@@ -4,17 +4,25 @@
 // Shared by the interactive tour, the reading view, and the Markdown pages.
 export const TOUR = {
   title: "Follow a session",
-  prompt: "Check the setup guide for broken links.",
+  prompt: "Fix the checkout button on mobile.",
   // claim[mac.dispatch]
-  dispatch: "Send a prompt from the desktop window or the menu bar. Starting a local session from the app requires Rex on macOS 15 or later.",
+  dispatch: "Send a prompt from the desktop or the menu bar. Starting a local session from the app requires Rex on macOS 15 or later.",
   // claim[mac.navigation]
-  sessions: "Look for “Reading files” in the grid or menu bar. The latest turn says “Found two broken links.” Open a session to see which pages moved.",
+  sessions: "Look for “Reading files” in the grid or menu bar. Open a session to see the latest update, “Opening checkout on iPhone.”",
+  // claim[mac.meters]
+  usage: "See what’s left on each subscription and when each limit resets.",
   // claim[cli.commands]
-  terminal: "Run Vapor to see your sessions. Press 2 to see which subscriptions are ready.",
+  terminal: "See your sessions with Kitty graphics in a supported terminal. Press 2 to see which subscriptions are ready.",
   // claim[cli.rotation]
-  rotation: "When Claude Code or Codex hits a limit, Vapor can continue the work on another available subscription in the same pane.",
+  rotation: "At a Claude Code or Codex limit, Vapor can continue the work on another available subscription in the same pane.",
   // claim[cli.continuation]
   retry: "After a temporary API error, Vapor can ask the agent to continue. The first wait is 15 seconds. Typing cancels the retry.",
   // claim[ios.access]
-  phone: "Answer a project question in Forum from a paired iPhone. You’ll need Vapor Pro, the iOS test build, and a connected computer.",
+  phone: "Check progress and usage on your paired iPhone. You’ll need Vapor Pro, the iOS test build, and a connected computer.",
+  // claim[cli.forum]
+  answer: "Choose Answer in Mission to reply to a Mission question. You can save your reply as a project decision.",
+  // claim[browser.handoff]
+  browserDemo: "Choose Work to open a sample Google Sheets file. Return the tab to your agent to find the failed checkout test.",
 } as const;
+
+export const TOUR_TIME = { day: "Tue Dec 15", clock: "9:41 AM" } as const;

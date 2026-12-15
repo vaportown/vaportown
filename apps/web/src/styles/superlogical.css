@@ -110,12 +110,8 @@ body:has(.sl-footer-wrap[data-world]) { padding-bottom: 0; }
 
 @media (max-width: 960px) { .sl-cli-layout { grid-template-columns: minmax(0, 1fr); } }
 
-/* Product screenshots on the reading pages and iPhone. */
+/* Product screenshots on the reading pages. */
 .ps-panel { display: block; width: 100%; max-width: 396px; height: auto; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.42)); }
 .ps-settings { max-width: 960px; border-radius: 11px; }
-.ps-phone { max-width: 248px; }
 .ps-coastal-placeholder { aspect-ratio: 2 / 1; }
 .ps-note { margin: 18px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); max-width: 86ch; }
-@media (max-width: 640px) {
-  .ps-phone { max-width: 224px; }
-}

@@ -3,152 +3,88 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
-import { useReducedMotion, useStageVisibility } from "@vaportown/mockups/use-stage-visibility";
-import "@vaportown/phonemock/frame.css";
-import { NerdGlyph } from "@vaportown/ui";
+import { TOUR_TIME } from "../data/tour";
+import { CheckoutSheet, DemoCursor, sheetAnswer, type Sheet } from "./CheckoutSheet";
+import { TourControls, useTour } from "./TourControls";
 import "./browser-handoff.css";
 
-const steps = [
-  { id: "ask", label: "Ask" },
-  { id: "phone", label: "iPhone" },
-  { id: "return", label: "Return" },
-  { id: "answer", label: "Answer" },
+const chapters = [
+  { label: "Choose a login", short: "Login", caption: "Choose Work in the sample Google Sheets file. This demo stays on this page." },
+  { label: "Return the tab", short: "Sheet", caption: "Pick Mobile or Desktop, then choose Return to agent. Your agent checks the sheet you leave open." },
+  { label: "See the result", short: "Result", caption: "The agent reports what it found." },
 ] as const;
-const stepDuration = 4500;
-type Step = (typeof steps)[number]["id"] | "cancelled";
 
-// The chart and the agent's answer use the same seven sample counts.
-const views = [
-  ["Monday", 1376], ["Tuesday", 1504], ["Wednesday", 1720], ["Thursday", 1980],
-  ["Friday", 2216], ["Saturday", 836], ["Sunday", 668],
+const frames = [
+  { chapter: 0, ms: 4800 },
+  { chapter: 1, ms: 5500 },
+  { chapter: 2, ms: 0 },
+  { chapter: -1, ms: 0 },
 ] as const;
-const [peakDay, peakCount] = views.reduce((a, b) => a[1] > b[1] ? a : b);
-const answer = `${peakDay} led with ${peakCount.toLocaleString("en-US")} views.`;
-
-function Report({ answered }: { readonly answered: boolean }) {
-  return <div className="bh-report">
-    <strong>Docs page views</strong>
-    <span>Last week</span>
-    <ul aria-label="Sample page views by day">
-      {views.map(([day, count], index) => (
-        <li key={day} aria-label={`${day}, ${count} views`} data-highlight={answered && day === peakDay || undefined}>
-          <span>{count.toLocaleString("en-US")}</span>
-          <i style={{ height: `${count / peakCount * 70}%`, animationDelay: `${index * 45}ms` }} />
-          <abbr title={day}>{day.slice(0, 3)}</abbr>
-        </li>
-      ))}
-    </ul>
-  </div>;
-}
 
 export default function BrowserHandoffDemo() {
-  const stage = useRef<HTMLElement>(null);
-  const primary = useRef<HTMLButtonElement>(null);
+  const [sheet, setSheet] = useState<Sheet>("Mobile");
+  const playback = useTour(frames, 0, true, () => setSheet("Mobile"));
+  const { index, running, stage, seek } = playback;
   const followAction = useRef(false);
-  const visible = useStageVisibility(stage);
-  const reduced = useReducedMotion();
-  const [step, setStep] = useState<Step>("ask");
-  const [play, setPlay] = useState<boolean | null>(null);
-  const signedIn = step === "return" || step === "answer";
-  const closed = step === "cancelled";
-  const done = step === "answer" || closed;
-  const playing = !done && (play ?? !reduced);
-  const next = steps[steps.findIndex(s => s.id === step) + 1];
+  const choosing = index === 0;
+  const answered = index === 2;
+  const cancelled = index === 3;
+  const step = ["choose", "sheet", "answer", "cancelled"][index];
+  const message = choosing ? "Choose Work so I can check the test results." :
+    answered ? "Control returned. Page stays open." : "Which sheet should I check?";
+  const reply = answered ? "Agent · " + sheetAnswer(sheet) :
+    cancelled ? "You cancelled the handoff. The agent didn’t check the sheet." : undefined;
 
-  useEffect(() => {
-    if (!visible || !playing || !next) return;
-    const timer = setTimeout(() => setStep(next.id), stepDuration);
-    return () => clearTimeout(timer);
-  }, [playing, visible, next]);
-
-  // Move focus between the Mac and iPhone only when following a user's action.
-  useEffect(() => {
-    if (followAction.current) primary.current?.focus();
-    followAction.current = false;
-  }, [step]);
-
-  function choose(id: Step, follow = false) {
-    followAction.current = follow;
-    setPlay(false);
-    setStep(id);
+  function select(next: number, focus = false) {
+    followAction.current = focus;
+    if (next === 0) setSheet("Mobile");
+    seek(next);
   }
 
-  const status = {
-    ask: "Sign in so your agent can check.",
-    phone: "Your agent is waiting.",
-    return: "You’re signed in.",
-    answer,
-    cancelled: "Your agent knows you stopped.",
-  }[step];
+  useEffect(() => {
+    if (followAction.current) stage.current?.querySelector<HTMLButtonElement>("[data-next]:not([inert] *)")?.focus({ preventScroll: true });
+    followAction.current = false;
+  }, [index, stage]);
 
   return (
-    <section className="bh-demo" aria-label="Browser sign-in example" data-shot="browser-handoff"
-      data-step={step} data-running={visible && playing} ref={stage}>
-      <div className="sl-desktop bh-stage" data-wallpaper="indigo" onFocus={() => setPlay(false)}>
-        <MacMenuBar app="Vapor Browser" />
-        <div className="sl-window-wrap bh-window">
-          <MacWindowTitleBar title="PostHog · work" />
-          <div className="bh-site">
-            <div className="bh-brand">
-              <i aria-hidden="true" />
-              <strong>PostHog</strong>
-              <span>Web analytics</span>
-              <small>Demo</small>
-            </div>
-            {signedIn ? <Report answered={step === "answer"} /> :
-              <div className="bh-prompt" key={step}>
-                <NerdGlyph name={closed ? "close" : step === "phone" ? "key" : "graph"} />
-                <strong>{closed ? "Handoff cancelled" : step === "phone" ?
-                  "Confirm the passkey on your iPhone." : "When were the docs busiest last week?"}</strong>
-              </div>}
-          </div>
+    <section className="bh-demo" aria-label="Browser handoff example" data-shot="browser-handoff"
+      data-step={step} data-running={running}>
+      <div className="sl-desktop bh-stage" data-wallpaper="indigo" ref={stage}
+        onFocus={playback.pause} onKeyDown={event => {
+          if (event.key === "Escape" && !answered && !cancelled) select(3, true);
+          if (event.key === "Enter" && event.metaKey && index === 1) select(2, true);
+        }}>
+        <MacMenuBar app="Vapor Browser" time={TOUR_TIME} />
+        <div className="sl-window-wrap bh-window" inert={cancelled}>
+          <MacWindowTitleBar title={choosing ? "Google Sheets" : "Checkout tests - Google Sheets"} />
+          <CheckoutSheet choosing={choosing} sheet={sheet} answered={answered} cursor={running}
+            choose={name => { setSheet(name); select(1); }} onChooseWork={() => select(1, true)} />
           <div className="bh-footer">
-            <div role="status" aria-live={playing ? "off" : "polite"}>
-              {step === "answer" && <NerdGlyph name="check" />}{status}
+            <div className="bh-instruction">
+              <strong>{message}</strong>
+              <small>profile: work · docs.google.com</small>
             </div>
             <div className="bh-actions">
-              {!done && <button type="button" onClick={() => choose("cancelled", true)}>Cancel</button>}
-              {step !== "phone" && <button className="bh-primary" type="button" ref={primary}
-                onClick={() => choose(done ? "ask" : step === "ask" ? "phone" : "answer", true)}>
-                {closed ? "Try again" : step === "answer" ? "Start over" :
-                  step === "ask" ? "Use phone" : "Return to agent"}
-                {visible && playing && <svg className="bh-cursor" aria-hidden="true" viewBox="0 0 26 30"
-                  style={{ animationDuration: `${stepDuration}ms` }}>
-                  <path d="M2 2v21l6-6 5 10 4-2-5-10h9Z" fill="#111" stroke="white" strokeWidth="1.5" />
-                </svg>}
-              </button>}
+              {answered ? <button type="button" data-next onClick={() => select(0, true)}>Start over</button> : (
+                <button type="button" onClick={() => select(3, true)}>Cancel</button>
+              )}
+              <button className="bh-primary" type="button" disabled={choosing || answered}
+                onClick={() => select(2, true)}>
+                {answered ? "Returned" : "Return to agent"}
+                {index === 1 && running && <DemoCursor />}
+              </button>
             </div>
           </div>
         </div>
-        <div className="phonemock-frame bh-phone">
-          <div className="phonemock-frame-body">
-            <div className="bh-screen">
-              <div className="bh-clock" aria-hidden="true">
-                <NerdGlyph name="lock" />
-                <span>Friday, December 4</span>
-                <strong>4:37</strong>
-              </div>
-              {(step === "phone" || signedIn) && <div className="bh-sheet">
-                <div key={step === "phone" ? "pending" : "confirmed"}>
-                  <NerdGlyph name={signedIn ? "check" : "key"} />
-                  <strong>{signedIn ? "Confirmed" : "Passkey demo"}</strong>
-                  <span>PostHog</span>
-                </div>
-                {step === "phone" && <button type="button" ref={primary}
-                  onClick={() => choose("return", true)}>Continue demo</button>}
-              </div>}
-            </div>
+        {cancelled && (
+          <div className="bh-cancelled">
+            <span>Handoff cancelled</span>
+            <button className="btn btn-compact" type="button" onClick={() => select(0, true)} data-next>Try again</button>
           </div>
-        </div>
+        )}
       </div>
-      <div className="bh-controls" role="group" aria-label="Browser demo playback">
-        {steps.map(s => <button type="button" key={s.id} aria-current={step === s.id ? "step" : undefined}
-          onClick={() => choose(s.id)}>{s.label}</button>)}
-        <button type="button" className="btn btn-compact" onClick={() => {
-          if (done) setStep("ask");
-          setPlay(!playing);
-        }}>{done ? "Replay" : playing ? "Pause" : "Play"}</button>
-      </div>
+      <TourControls label="Browser demo playback" chapters={chapters} current={playback.chapter}
+        select={select} playback={playback} caption={reply} />
     </section>
   );
 }

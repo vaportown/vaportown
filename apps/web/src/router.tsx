@@ -210,7 +210,10 @@ function RouteScroll() {
     } catch {
       // A literal percent sign can also be part of an element ID.
     }
-    const target = document.getElementById(id);
+    // The device selectors mount after the home section. On a cold visit,
+    // keep the requested fragment for SessionTour and scroll to its heading.
+    const target = document.getElementById(id) ??
+      (pathname === "/" && ["ios", "resets", "tour"].includes(id) ? document.getElementById("menu") : null);
     target?.scrollIntoView({ block: "start", behavior: "instant" });
     if (target?.matches(".docs-sidebar")) target.focus({ preventScroll: true });
     if (!target) return;
@@ -353,6 +356,11 @@ const forumSlugRoute = createRoute({
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/app",
+  beforeLoad: ({ location }) => {
+    if (location.hash === "missions") {
+      throw redirect({ to: "/docs/$slug", params: { slug: "missions" }, replace: true });
+    }
+  },
   component: AppPage,
 });
 

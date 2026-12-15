@@ -1,0 +1,91 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+.tour-shell {
+  position: relative;
+  min-width: 0;
+  color: #f3efe9;
+  background: #141414;
+  box-shadow: 0 0 0 1px #0005, 0 20px 38px -10px #0009;
+}
+.tour-buffer {
+  box-sizing: border-box;
+  display: block;
+  padding: 1.3cqi 1.45cqi;
+  background: #141414;
+  min-width: 0;
+}
+.tour-buffer img { width: 100%; height: auto; display: block; }
+.tour-enlarge {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: #e6e5e8;
+  border: none;
+  cursor: zoom-in;
+}
+.tour-enlarge > svg { position: absolute; top: 7px; right: 11px; }
+.tour-enlarge:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.tour-enlarge:focus-visible .tour-buffer { outline: 2px solid white; outline-offset: -3px; }
+.tour-zoom .tour-buffer { padding: 12px; }
+.tour-zoom .tour-buffer img { width: 1040px; height: auto; }
+@media (max-width: 800px) {
+  .tour-zoom .tour-buffer img { width: 520px; }
+}
+.tour-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 44.7cqi;
+}
+.tour-log {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: .78em;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 1.8cqi 1.5cqi;
+  border-right: 1px solid #48494c;
+  font-size: clamp(11px, 1.25cqi, 15px);
+  line-height: 1.42;
+  letter-spacing: 0;
+  background: #19191b;
+  color: #efeee9;
+}
+.tour-log-prompt { background: #303035; padding: .34em .5em; }
+.tour-log-read::before { content: "●"; margin-right: 1ch; color: #79cb99; }
+.tour-log-output { padding-left: 2ch; color: #dbdad6; }
+.tour-log-limit { padding-left: 2ch; color: #f2bf7c; }
+.tour-log-error { color: #ff9690; }
+.tour-log-rule { color: #83dcaa; text-align: center; }
+.tour-log-input {
+  border-block: 1px solid #55565c;
+  margin-top: auto;
+  padding: .5em 0;
+}
+.tour-log-input i { display: inline-block; width: 1ch; height: 1.08em; background: #ddd; vertical-align: -.16em; }
+@container (max-width: 980px) {
+  .tour-terminal[data-phase="complete"] .tour-log-start { display: none; }
+}
+@container (max-width: 860px) {
+  .tour-split { display: block; }
+  .tour-split .tour-buffer { display: none; }
+  .tour-log { font-size: 13px; padding: 14px; gap: 8px; min-height: 44.74cqi; border: 0; }
+}
+@media (max-width: 800px) {
+  .tour-terminal .tour-log { min-height: 86.88cqi; }
+}
+@container (max-width: 530px) {
+  .session-tour .tour-terminal { padding: 0; }
+  .tour-terminal .sl-menubar { display: none; }
+  .tour-buffer { padding: 12px 7px; }
+  .tour-terminal .tour-log { font-size: 12px; padding: 10px; gap: 6px; min-height: calc((100cqi - 14px) * 12 / 13 + 24px); }
+  .tour-terminal[data-phase="retry"] .tour-log-start { display: none; }
+}
+@container (max-width: 362px) {
+  .tour-terminal[data-phase="complete"] .tour-log-limit,
+  .tour-terminal[data-phase="error"] .tour-log-start,
+  .tour-terminal:not([data-phase="limited"]) .tour-log-read.tour-log-start { display: none; }
+}

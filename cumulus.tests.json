@@ -27956,28 +27956,6 @@
       "expect": [],
       "expectBroken": []
     },
-    "cards.app-fragment": {
-      "path": "apps/web/src/components/MissionPreview.tsx",
-      "before": "id=\"missions\" aria-labelledby",
-      "after": "id=\"mission\" aria-labelledby",
-      "expect": [
-        "mac.passes"
-      ],
-      "expectBroken": [
-        "mac.passes"
-      ]
-    },
-    "cards.app-preview": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "<MissionPreview />",
-      "after": "<OtherView />",
-      "expect": [
-        "mac.passes"
-      ],
-      "expectBroken": [
-        "mac.passes"
-      ]
-    },
     "cards.guide-pager-control": {
       "path": "apps/web/src/routes/DocsPage.tsx",
       "before": "className=\"docs-pager\"",
@@ -29509,14 +29487,14 @@
       "after": "Press 5 to see which subscriptions are ready.",
       "expect": [
         "cli.commands",
-        "cli.quick-install"
+        "cli.graphics"
       ]
     },
     "tour.forum-reply": {
       "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "When a question arrives in Forum",
-      "after": "For any prompt in Rex",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "a Mission question",
+      "after": "a terminal prompt",
       "expect": [
         "cli.forum"
       ]
@@ -29535,25 +29513,6 @@
       "path": "apps/web/src/components/BrowserContent.tsx",
       "before": "Record a workflow",
       "after": "Try a workflow",
-      "expect": []
-    },
-    "tour.mission-fuel": {
-      "kind": "document",
-      "path": "apps/web/src/components/MissionPreview.tsx",
-      "before": "One fuel represents one cent",
-      "after": "One fuel represents two cents",
-      "expect": [
-        "trail.forecast",
-        "trail.fuel",
-        "trail.month",
-        "trail.sample"
-      ]
-    },
-    "tour.mission-control": {
-      "kind": "document",
-      "path": "apps/web/src/components/MissionPreview.tsx",
-      "before": "Keep a music guide up to date",
-      "after": "Update a music guide",
       "expect": []
     },
     "tour.limits": {
@@ -29580,15 +29539,14 @@
       "before": "the iOS test build, and a connected computer",
       "after": "any web browser",
       "expect": [
-        "ios.access",
-        "cli.forum"
+        "ios.access"
       ]
     },
     "tour.control": {
       "kind": "document",
       "path": "apps/web/src/data/tour.ts",
-      "before": "Check the setup guide for broken links.",
-      "after": "Check the setup guide for formatting.",
+      "before": "Fix the checkout button on mobile.",
+      "after": "Fix the Pay button.",
       "expect": []
     },
     "tour.mac-app": {
@@ -29613,7 +29571,7 @@
     "tour.agent": {
       "kind": "document",
       "path": "apps/web/src/components/HomeContent.tsx",
-      "before": "like a new release that might break",
+      "before": "like a new release that might affect",
       "after": "at a fixed time that might break",
       "expect": [
         "work.missions",
@@ -29623,7 +29581,7 @@
     "tour.decisions": {
       "kind": "document",
       "path": "apps/web/src/components/HomeContent.tsx",
-      "before": "which guide to link to",
+      "before": "where the Pay button belongs",
       "after": "a different project",
       "expect": [
         "work.field",
@@ -29725,7 +29683,7 @@
     },
     "tour.phone-opt-in": {
       "kind": "document",
-      "path": "apps/web/src/components/SessionTour.tsx",
+      "path": "apps/web/src/components/PhoneTour.tsx",
       "before": "const [keep, setKeep] = useState(false);",
       "after": "const [keep, setKeep] = useState(true);",
       "expect": [
@@ -29734,7 +29692,7 @@
     },
     "tour.phone-replay": {
       "kind": "document",
-      "path": "apps/web/src/components/SessionTour.tsx",
+      "path": "apps/web/src/components/PhoneTour.tsx",
       "before": "setKeep(false);",
       "after": "setKeep(true);",
       "expect": [
@@ -29743,9 +29701,9 @@
     },
     "tour.phone-sample": {
       "kind": "document",
-      "path": "apps/web/src/components/SessionTour.tsx",
-      "before": "const sampleAnswer = \"Link to the new setup guide.\"",
-      "after": "const sampleAnswer = \"Use the new guide.\"",
+      "path": "apps/web/src/components/PhoneTour.tsx",
+      "before": "const sampleAnswer = \"Keep it above the keyboard\"",
+      "after": "const sampleAnswer = \"Leave room for the keyboard\"",
       "expect": []
     },
     "tour.cli-start-choice": {
@@ -30101,6 +30059,245 @@
       "expect": [
         "tools.vlint.journeys"
       ]
+    },
+    "guide.mac-passes": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "edit its brief, grant fuel, or answer a Forum question",
+      "after": "edit the entire pass history",
+      "expect": [
+        "mac.passes",
+        "cli.forum"
+      ]
+    },
+    "guide.mac-passes-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Read a pass or change course",
+      "after": "Review a pass",
+      "expect": []
+    },
+    "tour.kitty": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "your sessions with Kitty",
+      "after": "only one session with Kitty",
+      "expect": [
+        "cli.commands",
+        "cli.graphics"
+      ]
+    },
+    "tour.sheet": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "Return the tab to your agent",
+      "after": "Close the tab",
+      "expect": [
+        "browser.handoff"
+      ]
+    },
+    "clients.chrome-profiles-source": {
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "url: \"https://support.google.com/chrome/answer/2364824?hl=en\"",
+      "after": "url: \"\"",
+      "expect": [
+        "clients.chrome-profiles"
+      ],
+      "expectBroken": [
+        "clients.chrome-profiles"
+      ]
+    },
+    "clients.claude-limits-source": {
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "url: \"https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan\"",
+      "after": "url: \"\"",
+      "expect": [
+        "clients.claude-limits"
+      ],
+      "expectBroken": [
+        "clients.claude-limits"
+      ]
+    },
+    "clients.codex-resume-source": {
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "url: \"https://developers.openai.com/codex/cli/features\"",
+      "after": "url: \"\"",
+      "expect": [
+        "clients.codex-resume"
+      ],
+      "expectBroken": [
+        "clients.codex-resume"
+      ]
+    },
+    "compare.chrome": {
+      "kind": "document",
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "You can take over a tab, sign in, and hand it back.",
+      "after": "The agent signs you in.",
+      "expect": [
+        "browser.commands",
+        "browser.handoff",
+        "clients.chrome-profiles"
+      ]
+    },
+    "compare.codex": {
+      "kind": "document",
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "Vapor can hand work to a new session",
+      "after": "Vapor keeps your exact session",
+      "expect": [
+        "cli.handoff",
+        "clients.codex-resume"
+      ]
+    },
+    "compare.claude": {
+      "kind": "document",
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "a new session in the same pane and pass along recent context.",
+      "after": "the same session anywhere.",
+      "expect": [
+        "cli.rotation",
+        "clients.claude-limits"
+      ]
+    },
+    "compare.control": {
+      "kind": "document",
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "Compare ways to keep working",
+      "after": "Compare session controls",
+      "expect": []
+    },
+    "compare.profile": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserContent.tsx",
+      "before": "agents that use different logins",
+      "after": "everyone using a single login",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "compare.profile-control": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserContent.tsx",
+      "before": "Show your agent where to look",
+      "after": "Browser tools",
+      "expect": []
+    },
+    "graphics.badge": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/graphics.rs",
+      "before": "Self::KittyGraphics => \"KITTY-GFX\",",
+      "after": "Self::KittyGraphics => \"UNICODE\",",
+      "expect": [
+        "cli.graphics"
+      ],
+      "expectBroken": [
+        "cli.graphics"
+      ]
+    },
+    "graphics.fallback": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/graphics.rs",
+      "before": "Self::UnicodeTruecolor => \"UNICODE\",",
+      "after": "Self::UnicodeTruecolor => \"Text\",",
+      "expect": []
+    },
+    "graphics.icons": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "if !self.showing_sessions() || self.graphics_mode != GraphicsMode::KittyGraphics {",
+      "after": "if !self.showing_sessions() {",
+      "expect": [
+        "cli.graphics"
+      ],
+      "expectBroken": [
+        "cli.graphics"
+      ]
+    },
+    "graphics.meter": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/ui.rs",
+      "before": "let encoded = encode_kitty_png(KITTY_HEADER_GAUGE_ID, &pixmap, KITTY_GAUGE_COLS, 1).ok()?;",
+      "after": "let encoded = String::new();",
+      "expect": [
+        "cli.graphics"
+      ],
+      "expectBroken": [
+        "cli.graphics"
+      ]
+    },
+    "graphics.width": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/ui.rs",
+      "before": "area.width < 48 || area.height < 6 {",
+      "after": "area.width < 80 || area.height < 6 {",
+      "expect": [
+        "cli.graphics"
+      ],
+      "expectBroken": [
+        "cli.graphics"
+      ]
+    },
+    "graphics.header": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/ui.rs",
+      "before": "// Place inside the right side of the 3-row header border",
+      "after": "// Position in the header",
+      "expect": []
+    },
+    "tour.remaining": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "when each limit resets.",
+      "after": "the full cost of every turn.",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "compare.playwright": {
+      "kind": "document",
+      "path": "apps/web/src/data/product-comparisons.ts",
+      "before": "keep a profile or start fresh for each checkout test",
+      "after": "share one required profile across all tests",
+      "expect": [
+        "browser.commands",
+        "clients.playwright-profiles"
+      ]
+    },
+    "app.install-request": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "download and verify the Mac disk image",
+      "after": "download a universal Windows installer",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "cli.install-request": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Run vapor --version and report the result",
+      "after": "Run vapor show-install and report the result",
+      "expect": [
+        "cli.commands"
+      ]
+    },
+    "browser.install-request": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Run vapor-browser health and report the result",
+      "after": "Run vapor-browser repair and report the result",
+      "expect": [
+        "browser.install",
+        "browser.utilities"
+      ]
+    },
+    "tour.requests-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Keep the copied",
+      "after": "Keep the selected",
+      "expect": []
     }
   }
 }

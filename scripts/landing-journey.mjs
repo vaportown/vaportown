@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION } from "../apps/web/src/data/product.ts";
+import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION, SETUP_REQUESTS } from "../apps/web/src/data/product.ts";
 import guides from "../apps/web/src/data/tool-guides.json" with { type: "json" };
 import { MAC_TITLE } from "../apps/web/src/data/mac.ts";
+import { PRODUCT_COMPARISONS } from "../apps/web/src/data/product-comparisons.ts";
 import { TOUR } from "../apps/web/src/data/tour.ts";
 import { verifyBrowserHandoff } from "./browser-handoff-journey.mjs";
 import { mkdir } from "node:fs/promises";
@@ -95,18 +96,36 @@ async function checkReadingPages(context, viewport) {
         }
       }
       if (path === "/" || path === "/download") assert.ok(text.includes(HOME.planned), path);
-      if (path === "/" || path === "/harness") {
-        assert.ok(text.includes(TOUR.rotation) && text.includes(TOUR.retry), path);
-      }
-      if (path === "/" || path === "/browser") {
-        assert.match(text, /PostHog/);
-        assert.match(raw, /PostHog/);
-      }
-      if (path === "/") {
-        for (const href of ["/app", "/app#ios", "/harness", "/browser", "/forum", "/app#missions"]) {
-          assert.ok(await main.locator('a[href="' + href + '"]').count(), href);
+      const shared = [];
+      if (path === "/" || path === "/harness") shared.push(TOUR.terminal, TOUR.rotation, TOUR.retry);
+      if (path === "/" || path === "/browser") shared.push(TOUR.browserDemo);
+      if (path === "/" || path === "/app") shared.push(TOUR.dispatch, TOUR.sessions, TOUR.phone);
+      if (path === "/app") shared.push(TOUR.answer, TOUR.usage);
+      if (path in PRODUCT_COMPARISONS) {
+        const comparison = PRODUCT_COMPARISONS[path];
+        assert.ok(raw.includes("```text\n" + SETUP_REQUESTS[path] + "\n```"), path);
+        assert.ok((await main.locator("pre").allTextContents()).some(code => code.trim() === SETUP_REQUESTS[path]), path);
+        shared.push(comparison.heading, comparison.link);
+        assert.ok(raw.includes(comparison.href), url);
+        for (const { question, answer, source, url: reference } of comparison.questions) {
+          shared.push(question, answer, source);
+          assert.ok(raw.includes(reference), reference);
+          assert.ok(await main.locator('a[href="' + reference + '"]').count(), reference);
         }
       }
+      for (const phrase of shared) {
+        assert.ok(text.includes(phrase), path + " reading view: " + phrase);
+        assert.ok(raw.includes(phrase), url + ": " + phrase);
+      }
+      if (path === "/") {
+        for (const href of ["/app", "/app#ios", "/harness", "/browser", "/forum", "/docs/missions", "/harness#forges", "/compare"]) {
+          assert.ok(await main.locator('a[href="' + href + '"]').count(), href);
+        }
+        assert.ok(raw.includes("/docs/missions.md"), url);
+        assert.doesNotMatch(raw, /\/app#missions/);
+        await checkImage(main.locator('#menu img[src$="/desktop-draft.webp"]'), "desktop-draft");
+      }
+      if (path === "/harness") await checkImage(main.locator('img[src$="/kitty-transfer-desktop.webp"]'), "kitty-transfer-desktop");
       await fits(page);
     }
   } finally {
@@ -164,6 +183,16 @@ async function checkBookmarks(context, viewport) {
         && rect.bottom < innerHeight && el.contains(document.elementFromPoint(rect.left + 1, rect.top + 1));
     }), "Opening the tour bookmark must leave the heading in view as the hero loads.");
 
+    for (const [id, device] of [["ios", "iPhone"], ["resets", "Terminal"], ["tour", "Mac app"]]) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await openInteractivePage(page, origin + "/#" + id);
+      const tab = await checkTabs(page.getByRole("tablist", { name: "App tour" }), device);
+      await page.waitForFunction(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom < innerHeight;
+      }, await tab.elementHandle());
+    }
+
     // Hold the two lazy chunks until the browser has positioned the bookmark.
     // A warm cache can otherwise hide a phone-sized layout shift.
     const gate = Promise.withResolvers();
@@ -177,12 +206,27 @@ async function checkBookmarks(context, viewport) {
     } finally {
       gate.resolve();
     }
-    await page.getByRole("button", { name: "Start teaching", exact: true }).waitFor();
-    await page.getByText("Loading the PostHog demo…").waitFor({ state: "detached" });
+    await page.getByRole("region", { name: "Browser handoff example" }).waitFor();
+    await page.locator("main [data-route-placeholder]").first().waitFor({ state: "detached" });
     assert.ok(await page.locator("#install h2").evaluate(el => {
       const rect = el.getBoundingClientRect();
       return rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom < innerHeight;
     }), "Late browser demos must leave the installation instructions in view.");
+    await openInteractivePage(page, origin + "/app#ios");
+    const phone = page.locator("#ios .tour-phone");
+    await button(phone, "Open Fix mobile checkout").waitFor();
+    await checkImage(phone.locator("img"), "ios-sessions");
+    await openInteractivePage(page, origin + "/browser#teach");
+    await page.getByRole("region", { name: "Workflow recording example" }).waitFor();
+    assert.ok(await page.locator("#teach details").evaluate(el => el.open));
+
+    // Fragments never reach the server. Replace the retired bookmark in history.
+    await openInteractivePage(page, origin + "/app#missions");
+    await page.waitForURL("**/docs/missions");
+    await page.getByRole("heading", { name: "Running a Mission", exact: true }).waitFor();
+    await page.goBack();
+    await page.waitForURL("**/browser#teach");
+    await page.getByRole("region", { name: "Workflow recording example" }).waitFor();
   } finally {
     await page.close();
   }
@@ -219,29 +263,148 @@ async function checkInstaller(page) {
   assert.ok(await mac.evaluate(el => el === document.activeElement));
 }
 
+function button(container, name) {
+  return container.getByRole("button", { name, exact: true });
+}
+
+async function capture(area, file) {
+  if (!output) return;
+  await area.screenshot({
+    path: join(output, file), animations: "disabled",
+    style: ".ui-sticky-header-rail { visibility: hidden }",
+  });
+}
+
+async function checkImage(image, name, retina = false) {
+  await image.waitFor();
+  await image.scrollIntoViewIfNeeded();
+  const source = await image.evaluate(async (img, retina) => {
+    await img.decode();
+    if (!img.alt.trim() || !img.naturalWidth || !img.naturalHeight) return null;
+    if (retina && (img.naturalWidth !== 2 * Number(img.getAttribute("width")) ||
+        img.naturalHeight !== 2 * Number(img.getAttribute("height")))) return null;
+    return new URL(img.currentSrc).pathname;
+  }, retina);
+  assert.equal(source, "/product/tour/" + name + ".webp", "Decoded " + name);
+}
+
+async function checkComparisons(page, path) {
+  const request = page.locator("details#ask-your-agent");
+  assert.equal(await request.evaluate(el => el.open), false);
+  const toggle = request.locator("summary");
+  await toggle.press("Enter");
+  await checkGuideBlock(page, request, SETUP_REQUESTS[path], "Copy prompt");
+  await fits(page);
+  await toggle.press("Enter");
+
+  const { heading, questions, link, href } = PRODUCT_COMPARISONS[path];
+  const section = page.locator("#compare");
+  await section.getByRole("heading", { level: 2, name: heading, exact: true }).waitFor();
+  await section.scrollIntoViewIfNeeded();
+  const guide = section.getByRole("link", { name: link });
+  assert.equal(await guide.getAttribute("href"), href);
+  assert.ok(await guide.evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = new Set(Array.from(range.getClientRects(), rect => rect.top)).size;
+    return lines > 0 && lines <= (window.innerWidth < 600 ? 2 : 1);
+  }), "The comparison link should fit in two lines on a phone and one on a desktop.");
+  const cards = section.getByRole("article");
+  assert.equal(await cards.count(), 2);
+  for (const [index, { question, answer, source, url }] of questions.entries()) {
+    const card = cards.nth(index);
+    assert.equal(await card.locator("h3").innerText(), question);
+    assert.equal(await card.locator("p").innerText(), answer);
+    assert.equal(await card.getByRole("link", { name: source }).getAttribute("href"), url);
+  }
+  const [first, second] = await cards.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+  if (page.viewportSize().width === 320) assert.ok(second.top >= first.bottom, "Stack comparison answers on a phone.");
+  else assert.ok(second.left >= first.right, "Keep comparison answers side by side on desktop.");
+  await fits(page);
+}
+
+async function checkZoom(page, opener, label, source, escape) {
+  const current = image => image.evaluate(async el => { await el.decode(); return el.currentSrc; });
+  const expected = await current(source);
+  await opener.press("Enter");
+  const zoom = page.getByRole("dialog", { name: label, exact: true });
+  await zoom.waitFor();
+  const preview = zoom.getByRole("region", { name: label + " preview" });
+  assert.equal(await preview.count(), 1, "The enlarged image needs a named, focusable scroll area.");
+  assert.equal(await current(preview.locator("img")), expected);
+  await button(zoom, "Close").press("Tab");
+  assert.ok(await preview.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== "none"));
+  if (await preview.evaluate(el => el.scrollWidth > el.clientWidth)) {
+    assert.equal(await preview.evaluate(el => el.scrollLeft), 0);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(() => document.querySelector(".tour-zoom[open] [role=region]")?.scrollLeft > 0);
+  }
+  if (escape) await page.keyboard.press("Escape");
+  else await button(zoom, "Close").click();
+  await zoom.waitFor({ state: "hidden" });
+  assert.ok(await opener.evaluate(el => el === document.activeElement), label);
+}
+
+async function checkQuickClose(page, terminal, action) {
+  await action("Usage").press("Enter");
+  await button(terminal, "Enlarge Usage").press("Enter");
+  const preview = page.getByRole("dialog", { name: "Usage", exact: true });
+  await preview.waitFor();
+  // The native close event can run after the next chapter has replaced the workspace.
+  await preview.evaluate(dialog => {
+    const next = document.querySelector('.tour-terminal + .tour-controls button[aria-label="At a limit"]');
+    dialog.querySelector("button").click();
+    next.click();
+  });
+  await terminal.and(page.locator('[data-phase="switched"]')).waitFor();
+  await action("Sessions").press("Enter");
+  await terminal.and(page.locator('[data-phase="sessions"]')).waitFor();
+  assert.equal(await page.locator(".tour-zoom[open]").count(), 0, "Returning to Sessions must keep the dismissed preview closed.");
+  assert.ok(await action("Sessions").evaluate(el => el === document.activeElement));
+}
+
 async function checkTerminalTour(page) {
   const controls = page.getByRole("group", { name: "Terminal playback" });
-  const action = name => controls.getByRole("button", { name, exact: true });
+  const action = name => button(controls, name);
   const terminal = page.locator(".tour-terminal");
-  const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const caption = page.locator(".tour-terminal + .tour-controls .tour-caption");
+  const narrow = page.viewportSize().width <= 800;
+  const image = terminal.locator(".tour-buffer img");
   await terminal.scrollIntoViewIfNeeded();
-  if (reduced) await action("Play").waitFor();
+  if (await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)) await action("Play").waitFor();
   else await action("Pause").click();
-  const workspace = terminal.getByRole("img", { name: /terminal workspace/ });
-  assert.ok(await workspace.evaluate(async img => {
-    await img.decode();
-    return img.currentSrc.endsWith(innerWidth <= 760 ? "/terminal-sessions-compact.webp" : "/terminal-sessions.webp");
-  }), "Use a readable terminal capture for the current width.");
+  for (const [label, phase] of [["Sessions", "sessions"], ["Usage", "pool"]]) {
+    await action(label).press("Enter");
+    await terminal.and(page.locator('[data-phase="' + phase + '"][data-running="false"]')).waitFor();
+    assert.equal(await action(label).getAttribute("aria-pressed"), "true");
+    await checkImage(image, "kitty-" + phase + (narrow ? "-narrow" : "-desktop"));
+    if (phase === "sessions") assert.equal(await caption.innerText(), TOUR.terminal);
+    else assert.match(await caption.innerText(), /Claude personal.+98%.+Claude work/);
+    await checkZoom(page, button(terminal, "Enlarge " + label), label, image, phase === "sessions");
+    await fits(page);
+  }
+  await checkQuickClose(page, terminal, action);
+  const focused = terminal.locator(".tour-enlarge");
+  for (const [key, phase] of [["1", "sessions"], ["2", "pool"]]) {
+    await focused.press(key);
+    assert.equal(await terminal.getAttribute("data-phase"), phase);
+    assert.ok(await focused.evaluate(el => el === document.activeElement));
+  }
   await action("At a limit").press("Enter");
-  assert.match(await terminal.innerText(), /five-hour limit.+Claude · Work picked up the review in this pane/s);
-  assert.equal(await page.locator(".tour-caption").innerText(), TOUR.rotation);
+  await terminal.and(page.locator('[data-phase="switched"]')).waitFor();
+  if (!narrow) assert.ok((await terminal.innerText()).includes(TOUR.prompt));
+  assert.match(await terminal.innerText(), /You’ve hit your limit.+Continued on Claude work/s);
+  assert.match(await caption.innerText(), /Claude work.+same pane.+recent context/);
+  if (!narrow) await checkImage(image, "kitty-transfer-narrow");
   await fits(page);
   await action("Auto-continue").click();
-  assert.match(await terminal.innerText(), /temporarily unavailable.+15 seconds.+Continued the review/s);
-  assert.equal(await page.locator(".tour-caption").innerText(), TOUR.retry);
+  await terminal.and(page.locator('[data-phase="complete"]')).waitFor();
+  assert.match(await terminal.innerText(), /503 Service Unavailable.+Continue the interrupted turn.+Where should the button go/s);
+  assert.equal(await caption.innerText(), TOUR.retry);
+  if (!narrow) await checkImage(image, "kitty-question-narrow");
   await action("Replay").press("Space");
   await action("Pause").click();
-  await workspace.waitFor();
+  await terminal.and(page.locator('[data-phase="sessions"][data-running="false"]')).waitFor();
   await action("Play").waitFor();
   await fits(page);
 }
@@ -254,124 +417,248 @@ async function checkTimedPlayback(page) {
   await openInteractivePage(page, origin + "/#limits");
   const center = target => target.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const advance = async target => {
-    await page.clock.fastForward(5000);
+    await page.clock.fastForward(7000);
     await target.waitFor();
   };
-
   const terminal = page.locator(".tour-terminal");
+  const phase = name => terminal.and(page.locator('[data-phase="' + name + '"]'));
   const controls = page.getByRole("group", { name: "Terminal playback" });
-  const action = name => controls.getByRole("button", { name, exact: true });
-  await terminal.getByText(/picked up the review/).waitFor();
+  const action = name => button(controls, name);
+  await phase("switched").waitFor();
   await center(terminal);
-  await action("Workspace").press("Space");
+  await action("Sessions").press("Space");
   await action("Play").waitFor();
   await page.clock.pauseAt(new Date(start + 120_000));
-  await advance(terminal.getByRole("img", { name: /terminal workspace/ }));
+  await advance(phase("sessions"));
   await action("Play").press("Enter");
-  const pool = terminal.getByRole("img", { name: /Pool lists/ });
-  await advance(pool);
-  await action("Pause").press("Space");
-  await advance(pool);
+  await terminal.and(page.locator('[data-running="true"]')).waitFor();
+  await advance(phase("pool"));
+  await button(terminal, "Enlarge Usage").focus();
+  await action("Play").waitFor();
+  await advance(phase("pool"));
+  assert.ok(await button(terminal, "Enlarge Usage").evaluate(el => document.activeElement === el));
   await action("Play").press("Enter");
-  for (const frame of ["five-hour limit", "Starting a session", "picked up the review",
-    "temporarily unavailable", "15 seconds", "Continued the review"]) {
-    await advance(terminal.getByText(frame));
-  }
+  await terminal.and(page.locator('[data-running="true"]')).waitFor();
+  await advance(phase("limited"));
+  assert.match(await terminal.innerText(), /You’ve hit your limit/);
+  assert.doesNotMatch(await terminal.innerText(), /Continued on/);
+  await advance(phase("switched"));
+  assert.match(await terminal.innerText(), /Continued on Claude work/);
+  await advance(phase("error"));
+  assert.match(await terminal.innerText(), /503 Service Unavailable/);
+  assert.doesNotMatch(await terminal.innerText(), /Continue the interrupted turn/);
+  assert.match(await page.locator(".tour-terminal + .tour-controls .tour-caption").innerText(), /15 seconds/);
+  await advance(phase("retry"));
+  assert.match(await terminal.innerText(), /Continue the interrupted turn/);
+  assert.doesNotMatch(await terminal.innerText(), /Where should the button go/);
+  await advance(phase("complete"));
+  assert.match(await terminal.innerText(), /Where should the button go/);
   await action("Replay").waitFor();
   if (output) await page.screenshot({ path: join(output, "phone-retry.png") });
 
-  const demo = page.getByRole("region", { name: "Browser sign-in example" });
+  const demo = page.getByRole("region", { name: "Browser handoff example" });
+  const step = name => demo.and(page.locator('[data-step="' + name + '"]'));
   await center(demo);
-  await demo.getByRole("button", { name: "Play" }).waitFor();
-  await advance(demo.and(page.locator('[data-step="ask"]')));
-  await demo.getByRole("button", { name: "Play" }).press("Space");
+  await button(demo, "Play").waitFor();
+  await advance(step("choose"));
+  assert.equal(await demo.locator("[data-failed]").count(), 0);
+  await button(demo, "Play").press("Space");
   await demo.and(page.locator('[data-running="true"]')).waitFor();
-  for (const step of ["phone", "return", "answer"]) {
-    await advance(demo.and(page.locator('[data-step="' + step + '"]')));
+  await advance(step("sheet"));
+  await demo.getByRole("table", { name: "Mobile checkout tests" }).waitFor();
+  assert.equal(await demo.locator("[data-failed]").count(), 1);
+  assert.equal(await demo.locator("[data-found]").count(), 0);
+  await advance(step("answer"));
+  assert.match(await demo.locator("[data-found]").innerText(), /Tap Pay/);
+  assert.match(await demo.locator(".tour-caption").innerText(), /keyboard covers Pay on iPhone/);
+  await button(demo, "Replay").waitFor();
+  if (output) await page.screenshot({ path: join(output, "phone-sheet-result.png") });
+}
+
+async function checkMacTour(page, wideHome) {
+  const stage = page.locator(".tour-mac");
+  const controls = page.getByRole("group", { name: "Mac views" });
+  const compact = page.viewportSize().width === 320;
+  const windows = stage.getByRole("group", { name: "Mac window" });
+  const select = async surface => {
+    if (compact) {
+      const tab = button(windows, surface === "desktop" ? "Desktop" : "Menu bar");
+      await tab.press("Space");
+      assert.equal(await tab.getAttribute("aria-pressed"), "true");
+      assert.equal(await stage.getAttribute("data-compact"), surface);
+      assert.equal(await stage.locator(".tour-desktop:visible, .tour-menu:visible").count(), 1);
+    }
+    return button(stage, surface === "desktop" ? "Enlarge the desktop window" : "Enlarge the menu bar panel");
+  };
+  await stage.waitFor();
+  if (compact) await button(windows, "Enlarge preview").waitFor();
+  else assert.equal(await windows.count(), 0);
+  assert.equal(await stage.locator(":scope > button > svg:visible").count(), compact ? 0 : 2);
+  for (const [label, shot, caption] of [
+    ["Send a prompt", "draft", TOUR.dispatch],
+    ["Open a session", "started", TOUR.sessions],
+    ["Check usage", "usage", TOUR.usage],
+  ]) {
+    const chapter = button(controls, label);
+    await chapter.press("Enter");
+    assert.equal(await chapter.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".tour-mac + .tour-controls .tour-caption").innerText(), caption);
+    for (const surface of ["desktop", "menu"]) {
+      const target = await select(surface);
+      await checkImage(target.locator("img"), surface + "-" + shot, true);
+    }
+    if (wideHome && shot === "started") await capture(stage, "00-mac-session.png");
+    if (wideHome && shot === "usage") await capture(stage, "00-mac-usage.png");
+    await fits(page);
   }
-  await demo.getByRole("button", { name: "Replay" }).waitFor();
-  if (output) await page.screenshot({ path: join(output, "phone-report.png") });
+  for (const label of ["Desktop window", "Menu bar panel"]) {
+    const desktop = label === "Desktop window";
+    await button(controls, desktop ? "Send a prompt" : "Check usage").click();
+    const window = await select(desktop ? "desktop" : "menu");
+    const opener = compact ? button(windows, "Enlarge preview") : window;
+    await checkZoom(page, opener, label, window.locator("img"), desktop);
+  }
+}
+
+async function checkPhoneTour(page, tabs) {
+  const stage = page.locator(".tour-phone-stage");
+  const controls = page.getByRole("group", { name: "iPhone views" });
+  const caption = page.locator(".tour-phone-stage + .tour-controls .tour-caption");
+  const phone = stage.locator(".tour-phone");
+  const compact = page.viewportSize().width === 320;
+  const screen = async name => {
+    await stage.and(page.locator('[data-screen="' + name + '"]')).waitFor();
+    await checkImage(phone.locator("img"), "ios-" + name);
+    await fits(page);
+  };
+  const receipt = phone.getByRole("status");
+  const draft = phone.getByRole("textbox", { name: "Your answer" });
+  const send = button(phone, "Send answer");
+  const keep = phone.getByRole("switch", { name: "Keep as project decision" });
+  await button(phone, "Open Fix mobile checkout").waitFor();
+  await screen("sessions");
+  if (!tabs && compact) await capture(stage, "06-iphone-sessions.png");
+  assert.equal(await stage.locator(".tour-preview:visible").count(), compact ? 0 : 2);
+  if (!compact) await button(stage, "Preview Logins").click();
+  else await button(phone, "Open Logins").click();
+  await screen("pool");
+  assert.equal(await button(controls, "Check logins").getAttribute("aria-pressed"), "true");
+  await button(phone, "Return to Sessions").press("Enter");
+  await screen("sessions");
+  await button(phone, "Open Fix mobile checkout").press("Enter");
+  await screen("question");
+  assert.equal(await caption.innerText(), TOUR.answer);
+  const open = button(phone, "Answer in Mission");
+  assert.ok(await open.evaluate(el => document.activeElement === el));
+  if (tabs && !compact) await capture(stage, "00-ios-question.png");
+  await button(phone, "Back").click();
+  await screen("sessions");
+  await button(controls, "Open the question").click();
+  await open.press("Enter");
+  await screen("draft");
+  const sample = "Keep it above the keyboard";
+  assert.equal(await draft.inputValue(), sample);
+  assert.ok(await draft.evaluate(el => el === document.activeElement && parseFloat(getComputedStyle(el).fontSize) >= 16));
+  assert.ok(await keep.evaluate(el => el.getBoundingClientRect().height >= 24));
+  await draft.fill("   ");
+  assert.equal(await send.isEnabled(), false);
+  assert.match(await caption.innerText(), /Enter an answer/);
+  const custom = "Move Pay to the top of the form.";
+  await draft.fill("  " + custom + "  ");
+  assert.equal(await keep.getAttribute("aria-checked"), "false");
+  await send.press("Space");
+  await screen("sent");
+  assert.equal(await receipt.innerText(), custom);
+  assert.equal(await phone.locator(".ios-receipt").count(), 1);
+  if (tabs && !compact) await capture(stage, "00-ios-reply.png");
+
+  // A personal reply must never show the result of the sample answer on the Mac.
+  async function viewMac(shot) {
+    if (shot === "reply") {
+      await caption.getByRole("link", { name: "See the reply on Mac" }).press("Enter");
+      await page.waitForFunction(() => document.activeElement?.id === "tour");
+      await page.waitForFunction(() => {
+        const top = document.getElementById("tour").getBoundingClientRect().top;
+        return top >= 0 && top < window.innerHeight / 2;
+      });
+    } else if (tabs) {
+      await tabs.getByRole("tab", { name: "iPhone" }).press("ArrowRight");
+    }
+    if (tabs) {
+      const mac = await checkTabs(tabs, "Mac app");
+      assert.ok(await mac.evaluate(el => el === document.activeElement));
+    }
+    const desktop = page.locator(".tour-mac .tour-desktop img");
+    await checkImage(desktop, "desktop-" + shot, true);
+    if (tabs) {
+      await tabs.getByRole("tab", { name: "Mac app" }).press("End");
+      await checkTabs(tabs, "iPhone");
+    }
+    await screen("sent");
+  }
+  await viewMac("reply");
+  assert.equal(await receipt.innerText(), custom);
+  await button(controls, "Sessions").click();
+  await screen("continued");
+  await button(controls, "Open the session").click();
+  await screen("progress");
+  assert.equal(await open.count(), 0, "An answered question must not offer a second reply.");
+  await button(controls, "Your reply").click();
+  await screen("sent");
+  assert.equal(await receipt.innerText(), custom);
+  await button(controls, "Replay").press("Enter");
+  await button(controls, "Sessions").press("Enter");
+  await screen("sessions");
+  assert.equal(await receipt.count(), 0);
+  await button(controls, "Send a reply").click();
+  await screen("draft");
+  assert.equal(await draft.inputValue(), sample);
+  assert.equal(await keep.getAttribute("aria-checked"), "false");
+  await keep.press("Space");
+  assert.equal(await keep.getAttribute("aria-checked"), "true");
+  await screen("saved");
+  await send.press("Enter");
+  await screen("sent");
+  assert.equal(await receipt.innerText(), sample);
+  assert.match(await caption.innerText(), /project decision/i);
+  await viewMac("answer");
+  assert.equal(await receipt.innerText(), sample);
+  await button(controls, "Replay").click();
+  await button(controls, "Send a reply").click();
+  await screen("draft");
+  assert.equal(await keep.getAttribute("aria-checked"), "false");
+  await button(controls, "Sessions").click();
+  await screen("sessions");
 }
 
 async function checkSessionTour(page) {
   const tabs = page.getByRole("tablist", { name: "App tour" });
-  await tabs.waitFor();
   const mac = await checkTabs(tabs, "Mac app");
-  const tour = page.locator(".session-tour");
-  const controls = tour.getByRole("group", { name: "Mac views" });
-  for (const [label, window, menu] of [
-    ["Send a prompt", "guide", "guide-menu"],
-    ["Open a session", "guide-detail", "guide-progress"],
-    ["Check usage", "guide-detail", "accounts"],
-  ]) {
-    const button = controls.getByRole("button", { name: label, exact: true });
-    await button.press("Enter");
-    assert.equal(await button.getAttribute("aria-pressed"), "true");
-    const images = await tour.locator(".tour-mac img").evaluateAll(images => Promise.all(images.map(async image => {
-      image.loading = "eager";
-      await image.decode();
-      return [image.getAttribute("src"), Boolean(image.alt),
-        image.naturalWidth === 2 * Number(image.getAttribute("width")) && image.naturalHeight === 2 * Number(image.getAttribute("height"))];
-    })));
-    assert.deepEqual(images, [window, menu].map(id => ["/product/app-" + id + ".webp", true, true]), label);
-    if (menu === "guide-progress") assert.equal(await tour.locator(".tour-caption").innerText(), TOUR.sessions);
-    await fits(page);
-  }
-  for (const label of ["Desktop window", "Menu bar panel"]) {
-    await controls.getByRole("button", { name: label === "Desktop window" ? "Send a prompt" : "Check usage" }).click();
-    const button = tour.getByRole("button", { name: "Enlarge the " + label.toLowerCase() });
-    if (page.viewportSize().width === 320) {
-      assert.ok(await button.locator(".tour-enlarge").isVisible(), "Make enlargement discoverable without a pointer.");
-    }
-    await button.press("Enter");
-    const zoom = page.getByRole("dialog", { name: label });
-    await zoom.waitFor();
-    assert.equal(await zoom.locator("img").getAttribute("src"), await button.locator("img").getAttribute("src"));
-    const preview = zoom.getByRole("region", { name: label + " preview" });
-    assert.equal(await preview.count(), 1, "The enlarged image needs a named, focusable scroll area.");
-    await zoom.getByRole("button", { name: "Close", exact: true }).press("Tab");
-    assert.ok(await preview.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== "none"));
-    if (await preview.evaluate(el => el.scrollWidth > el.clientWidth)) {
-      assert.equal(await preview.evaluate(el => el.scrollLeft), 0);
-      await page.keyboard.press("ArrowRight");
-      await page.waitForFunction(() => document.querySelector(".tour-zoom[open] [role=region]")?.scrollLeft > 0);
-    }
-    if (label === "Desktop window") await page.keyboard.press("Escape");
-    else await zoom.getByRole("button", { name: "Close" }).click();
-    await zoom.waitFor({ state: "hidden" });
-    assert.ok(await button.evaluate(el => el === document.activeElement), label);
-  }
+  await checkMacTour(page, page.viewportSize().width > 320);
   await mac.press("ArrowRight");
   const terminal = await checkTabs(tabs, "Terminal");
   await checkTerminalTour(page);
   await terminal.press("End");
-  const phone = await checkTabs(tabs, "iPhone");
-  const draft = tour.getByRole("textbox", { name: "Your answer" });
-  const answer = tour.getByRole("button", { name: "Answer", exact: true });
-  const keep = tour.getByRole("checkbox", { name: "Keep as project decision" });
-  assert.ok(await draft.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16));
-  assert.ok(await keep.evaluate(el => el.closest("label").getBoundingClientRect().height >= 24));
-  await draft.fill("   ");
-  assert.equal(await answer.isEnabled(), false);
-  await draft.fill("  Use the quickstart.  ");
-  assert.equal(await keep.isChecked(), false);
-  await answer.press("Space");
-  const replies = page.viewportSize().width === 320 ? [".tour-phone"] : [".tour-phone", ".tour-thread"];
-  for (const reply of replies) {
-    assert.match(await tour.locator(reply).locator(".tour-reply").innerText(), /Answered\s+Use the quickstart\./);
-  }
-  assert.equal(await tour.getByRole("status").count(), 1, "Announce a reply once across both devices.");
-  await tour.getByRole("button", { name: "Try again" }).click();
-  assert.equal(await keep.isChecked(), false);
-  await keep.check();
-  await answer.press("Enter");
-  assert.equal(await tour.getByRole("status").filter({ hasText: "Kept decision" }).count(), 1);
-  await tour.getByRole("button", { name: "Try again" }).click();
-  assert.equal(await keep.isChecked(), false);
-  assert.equal(await tour.locator(".tour-caption").innerText(), TOUR.phone);
-  await fits(page);
-  await phone.press("ArrowRight");
-  assert.ok(await mac.evaluate(el => el === document.activeElement));
+  await checkTabs(tabs, "iPhone");
+  await checkPhoneTour(page, tabs);
+  await tabs.getByRole("tab", { name: "iPhone" }).press("Home");
+  await checkTabs(tabs, "Mac app");
+}
+
+async function checkAppPage(page) {
+  await checkMacTour(page, false);
+  assert.equal(await page.locator("#install article").count(), 3);
+  assert.match(await page.locator("#routing").innerText(), /Rex on macOS 15 or later/);
+  assert.ok((await page.locator("#install").innerText()).includes(TOUR.usage));
+  await page.locator('#install a[href="/docs/mac-app"]').waitFor();
+  await page.locator('#install a[href="/docs/rex-task-dispatch"]').waitFor();
+  const phoneTour = page.locator("#ios");
+  assert.ok((await phoneTour.innerText()).includes(TOUR.phone));
+  assert.equal(await phoneTour.getByRole("link", { name: "Pair an iPhone" }).getAttribute("href"),
+    "/docs/remote-and-mobile-coding-agents");
+  await phoneTour.locator('a[href="/pricing"]').waitFor();
+  await checkPhoneTour(page);
+  await checkComparisons(page, "/app");
 }
 
 async function copyTerminal(page, frame, button = "Copy") {
@@ -482,7 +769,13 @@ try {
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), CLI_QUICK_SETUP);
 
   const demo = page.locator(".ps-coastal-demo");
-  await demo.getByRole("button", { name: "Sign in", exact: true }).click();
+  assert.deepEqual(await page.locator("main section.panel").evaluateAll(panels =>
+    panels.map(panel => panel.id || panel.classList.contains("hero-panel") && "hero")), ["hero", "menu", "browser", "price", "pieces"]);
+  for (const [label, step] of [["Dispatch", "dispatch"], ["Verify", "verify"], ["Resume", "resume"],
+    ["Teach", "teach"], ["Review", "done"], ["Sign in", "handoff"]]) {
+    await button(demo, label).click();
+    await demo.and(page.locator('[data-step="' + step + '"]')).waitFor();
+  }
   await demo.getByRole("img", { name: /iPhone notification asking you to sign in/ }).waitFor();
   await fits(page);
   await checkpoint(page, "00-home.png");
@@ -516,49 +809,10 @@ try {
   await openInteractivePage(page, origin);
   await page.locator("#mission-introduction").waitFor();
 
-  // Follow the owner’s reason to return, then wait for the allowance.
-  await page.getByRole("link", { name: "Walk through a Mission" }).press("Enter");
-  await page.waitForURL("**/app#missions");
-  const mission = page.getByRole("region", { name: "Mission example" });
-  const missionHeading = name => mission.getByRole("heading", { name, exact: true });
-  const missionAction = name => mission.getByRole("button", { name });
-  const missionCheckpoint = async (file) => {
-    if (output) await mission.screenshot({ path: join(output, file), animations: "disabled" });
-  };
-  await missionHeading("Waiting for the musician").waitFor();
-  assert.equal(await page.locator("#missions").count(), 1);
-  const enteredMission = p => p.waitForFunction(() => {
-    const heading = document.getElementById("mission-intro")?.getBoundingClientRect();
-    return document.activeElement?.id === "missions" && heading && heading.top >= 0 && heading.top < innerHeight;
-  });
-  await enteredMission(page);
-  await page.keyboard.press("Tab");
-  assert.equal(await missionAction("Answer with Lantern").evaluate(button => document.activeElement === button), true);
-  await missionCheckpoint("00-mission-question.png");
-  await page.keyboard.press("Enter");
-  await missionHeading("Answer received. Waiting for fuel.").waitFor();
-  assert.match(await mission.innerText(), /300 fuel short/);
-  assert.equal(await missionAction("Advance 36 hours").evaluate(button => document.activeElement === button), true);
-  await missionCheckpoint("00-mission-fuel.png");
-  await page.keyboard.press("Space");
-  await missionHeading("Back at work on the guide").waitFor();
-  assert.match(await mission.innerText(), /200 available, then 200 reserved/);
-  await missionCheckpoint("00-mission-resume.png");
-  await page.keyboard.press("Enter");
-  await missionHeading("Waiting for the musician").waitFor();
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
-  assert.equal(await missionAction("Grant 300 fuel").evaluate(button => document.activeElement === button), true);
-  await page.keyboard.press("Space");
-  await missionHeading("Back at work with a fuel grant").waitFor();
-  assert.match(await mission.innerText(), /Monday · 09:00/);
-  assert.match(await mission.innerText(), /musician’s choice of Lantern/);
-  assert.match(await mission.innerText(), /−100 \+ 300 granted − 200 reserved/);
-  assert.equal(await missionAction("Replay the example").evaluate(button => document.activeElement === button), true);
-  await missionCheckpoint("00-mission-grant.png");
-  await page.keyboard.press("Tab");
-  assert.equal(await page.getByRole("link", { name: "Read the Missions guide" }).evaluate(link => document.activeElement === link), true);
-  await page.keyboard.press("Enter");
+  const missions = page.locator("#mission-introduction a");
+  assert.equal(await missions.getAttribute("href"), "/docs/missions");
+  assert.equal(await page.locator('a[href="/app#missions"]').count(), 0);
+  await missions.press("Enter");
   await page.waitForURL("**/docs/missions");
   await page.getByRole("heading", { name: "Running a Mission", exact: true }).waitFor();
   await page.getByRole("heading", { name: /^Set the pace with fuel/ }).waitFor();
@@ -583,28 +837,22 @@ try {
   }
   await checkGuideCopy(page, markdown);
   await page.goBack();
-  await page.waitForURL("**/app#missions");
-  await enteredMission(page);
-  const direct = await context.newPage();
-  try {
-    await direct.goto(origin + "/app#missions");
-    await enteredMission(direct);
-  } finally {
-    await direct.close();
-  }
+  await page.waitForURL(origin + "/");
   await openInteractivePage(page, origin);
 
   await page.getByRole("link", { name: /Explore the CLI/ }).press("Enter");
   await page.waitForURL("**/harness");
   await page.getByRole("heading", { level: 1, name: CLI.title }).waitFor();
   await checkTerminalTour(page);
+  await checkComparisons(page, "/harness");
   const install = page.locator(".hero-term-col figure");
   assert.equal(await install.locator(".term-prompt").count(), 1);
   await page.getByRole("link", { name: /Start your first session/ }).press("Enter");
   await page.waitForURL("**/harness#commands");
   const commands = page.locator("#commands");
   assert.deepEqual(await commands.locator("article code").allTextContents(), ["vapor claude", "vapor codex", "vapor agy"]);
-  await commands.locator("summary").press("Enter");
+  await commands.getByText("Answer Claude Code’s permission prompts yourself", { exact: true }).press("Enter");
+  await commands.getByText("vapor claude --no-auto-approve --approvals off --permission-mode default", { exact: true }).waitFor();
   await page.getByText("How Vapor switches subscriptions", { exact: true }).press("Enter");
   await page.getByText(/replacement is ready before stopping/).first().waitFor();
   await page.getByText(/up to 20 recent messages/).first().waitFor();
@@ -660,17 +908,10 @@ try {
   await page.getByRole("heading", { level: 1, name: MAC_TITLE }).waitFor();
   await checkMacDownload(page.locator("main"));
   await roundedMenuBars(page);
-  await checkSessionTour(page);
-  const phoneTour = page.locator("#ios");
-  assert.ok((await phoneTour.innerText()).includes(TOUR.phone));
-  assert.equal(await phoneTour.locator("img.ps-phone-img").count(), 2);
-  assert.equal(await phoneTour.getByRole("link", { name: "Pair an iPhone" }).getAttribute("href"),
-    "/docs/remote-and-mobile-coding-agents");
-  await page.locator('#install a[href="/docs/mac-app#check-launch"]').waitFor();
-  await page.locator('#install a[href="/docs/mac-app#reply"]').waitFor();
+  await checkAppPage(page);
   await fits(page);
   await checkpoint(page, "02-mac-app.png");
-  await page.locator('#routing a[href="/docs/rex-task-dispatch"]').press("Enter");
+  await page.locator('#install a[href="/docs/rex-task-dispatch"]').press("Enter");
 
   await page.waitForURL("**/docs/rex-task-dispatch");
   await page.getByRole("heading", { name: /^Routing rules and capability hooks/ }).waitFor();
@@ -732,12 +973,13 @@ try {
   }
   await page.locator('#teach a[href="/docs/vapor-browser#workflows"]').waitFor();
   await browserTabs.getByRole("tab", { name: "Open a tab", exact: true }).click();
-  await page.locator("#how summary").press("Enter");
+  await checkComparisons(page, "/browser");
   assert.match(await page.locator("#how").innerText(), /one profile share its sign-ins/);
   await verifyBrowserHandoff(page);
   await fits(page);
   await checkpoint(page, "04-browser.png");
 
+  await page.locator("#teach details > summary").press("Enter");
   const workflow = page.getByRole("region", { name: "Workflow recording example" });
   const workflowCheckpoint = async (file) => {
     if (!output) return;
@@ -802,8 +1044,7 @@ try {
   await page.getByRole("heading", { level: 1, name: "Where Vapor fits in your coding agent stack" }).waitFor();
   await page.getByRole("link", { name: "Compare Vapor Browser", exact: true }).click();
   await page.waitForURL("**/browser#compare");
-  await page.locator("#compare table").waitFor();
-  assert.ok(await page.locator("#compare").evaluate(el => el.open));
+  await checkComparisons(page, "/browser");
   await openInteractivePage(page, origin + "/harness#forges");
   await watch.locator("table").waitFor();
   await fits(page);
@@ -1109,7 +1350,7 @@ try {
     await openInteractivePage(page, origin + path);
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
-    if (path === "/" || path === "/app") await checkSessionTour(page);
+    if (path === "/") await checkSessionTour(page);
     if (path === "/" || path === "/download") await checkInstaller(page);
     if (path === "/download") {
       assert.ok((await page.locator("main").innerText()).includes(HOME.planned));
@@ -1183,6 +1424,7 @@ try {
     }
     if (path === "/harness") {
       await checkTerminalTour(page);
+      await checkComparisons(page, "/harness");
       assert.equal(await copyTerminal(page, install), CLI_QUICK_SETUP);
       await page.locator("#forges summary").press("Enter");
       const landing = await watch.innerText();
@@ -1195,29 +1437,7 @@ try {
     }
 
     if (path === "/app") {
-      await missionAction("Answer with Lantern").click();
-      await missionHeading("Answer received. Waiting for fuel.").waitFor();
-      await fits(page);
-      if (output) {
-        const headerBottom = await page.locator(".ui-sticky-header").evaluate(el => el.getBoundingClientRect().bottom);
-        const log = mission.locator(".mission-log");
-        await log.evaluate((el, inset) => scrollTo({ top: scrollY + el.getBoundingClientRect().top - inset - 6, behavior: "instant" }), headerBottom);
-        for (const name of ["Advance 36 hours", "Grant 300 fuel"]) {
-          assert.ok(await missionAction(name).evaluate(el => {
-            const rect = el.getBoundingClientRect();
-            return rect.top >= 0 && rect.bottom <= innerHeight;
-          }), `The phone checkpoint must show the ${name} action.`);
-        }
-        await page.screenshot({ path: join(output, "06-mission-phone.png"), animations: "disabled" });
-      }
-      await missionAction("Advance 36 hours").click();
-      await missionHeading("Back at work on the guide").waitFor();
-      await missionAction("Replay the example").click();
-      await missionAction("Answer with Lantern").click();
-      await missionAction("Grant 300 fuel").click();
-      await missionHeading("Back at work with a fuel grant").waitFor();
-      await fits(page);
-      assert.match(await mission.innerText(), /−100 \+ 300 granted − 200 reserved/);
+      await checkAppPage(page);
       await checkpoint(page, "06-mac-app-phone.png");
     }
     if (path === "/") {
@@ -1232,15 +1452,12 @@ try {
         await browserTabs.getByRole("tab", { name: label, exact: true }).click();
         await fits(page);
       }
-      await page.locator("#compare summary").press("Enter");
-      const table = page.locator("#compare table");
-      assert.equal(await table.locator("tbody tr").count(), 3);
-      assert.equal(await table.locator("td").first().getAttribute("data-label"), "Feature");
-      await fits(page);
+      await checkComparisons(page, "/browser");
       const example = await verifyBrowserHandoff(page);
 
       if (output) await example.screenshot({ path: join(output, "08-handoff-phone.png"), animations: "disabled", style: ".ui-sticky-header-rail { visibility: hidden }" });
       await checkpoint(page, "08-browser-phone.png");
+      await page.locator("#teach details > summary").press("Enter");
       await action("Start teaching").click();
       await action("Staging").click();
       await fits(page);
@@ -1249,7 +1466,7 @@ try {
   }
   await checkTimedPlayback(page);
   assert.deepEqual(errors, [], "Uncaught page errors.");
-  console.log("Home, CLI, Mac app, browser, compare and download passed on desktop and a 320px phone; Mission question, fuel wait, return, docs and unknown-route recovery passed.");
+  console.log("Mac, terminal, iPhone, Browser, comparison, download, Mission guide, and recovery checks passed on desktop and a 320px phone.");
 } finally {
   await owned.close();
 }

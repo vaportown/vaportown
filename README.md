@@ -43,7 +43,7 @@ At a supported Claude Code or Codex limit, Vapor can start a fresh session on an
 
 - **Check what the agent saw.** Open the same page as a signed-in tester and a visitor in [Vapor Browser](https://vapor.town/browser). Choose between [a vlint journey and a screenshot comparison](https://vapor.town/compare/user-journey-verification-vs-visual-regression).
 
-- **Return after a build.** Give an agent a [Mission](https://vapor.town/docs/missions) to revisit the project. [Try answering a question](https://vapor.town/app#missions) and see how that affects the next session.
+- **Return after a build.** Give an agent a [Mission](https://vapor.town/docs/missions) to revisit the project. [Answer a Mission question on iPhone](https://vapor.town/app#ios) with Vapor Pro and the iOS test build.
 
 - **Review the result.** A second push can replace the revision that passed. See [which of ten Git forges let Vapor request the merge](https://vapor.town/blog/multi-forge-pr-shepherd-and-btw-messaging).
 
