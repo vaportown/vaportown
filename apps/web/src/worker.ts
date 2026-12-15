@@ -2272,6 +2272,9 @@ export default {
       const device = await getBearerDevice();
       if (!device) return unauthorized("Valid device Bearer token required.");
 
+      if (pathname === "/api/relay/v2/browser-view" && (device.kind !== "ios" || device.hostId !== null)) {
+        return jsonResponse({ kind: "unavailable" }, 403);
+      }
       if (pathname === "/api/relay/agent/ws") {
         if (!["mac", "host", "linux", "cli"].includes(device.kind) || !agentHostId(url.searchParams, device.hostId)) {
           return jsonResponse({ ok: false, error: { code: "HOST_IDENTITY_MISMATCH", message: "This device is not authorized for that host." } }, 403);

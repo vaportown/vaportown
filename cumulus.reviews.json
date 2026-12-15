@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared Pricing with the 0.14.51 iOS polling, session and Forum views. A paired phone uses the selected online host. The test build link opens a free request, distinct from Pro pairing. The internal release path supplies no public invitation.",
-    "fingerprint": "7a95cbc34d2b01ac7d04fd9ac45df5dfb09fc9cd11a09423761637329bb4b2bd"
+    "evidence": "The iOS distribution script at 1b8c11c0 selects internal TestFlight groups. The app page and Cloud Relay guide require test access, a paired host, and Vapor Pro. The Logins tab uses the selected host’s quota and reset times. Terminal permissions go to the terminal. The Worker verifies the device and plan before forwarding the phone request. The built Worker passed the device approval, revocation, and paired phone tests. Pricing links to a request for test access. A request grants neither an invitation nor a subscription.",
+    "fingerprint": "859083e3ea2fe99ce27a1d05035ec9a01321eb6986b8f8c3ccfd1de8304adefb"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -1022,8 +1022,8 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the online host requirement and supported project records with relay admission and billing rules. The D1 and R2 integration checks rejected unpaid sync requests with 402 and exercised paired devices with Pro. Pricing identifies hosted Cloud Relay and sync as ongoing costs while execution stays on the host.",
-    "fingerprint": "8aa6f644bc4db897f3b0683cb387eaa7f0086bb12f3e6ce62d05fd3b0b42e2fe"
+    "evidence": "The Worker verifies the paired device. UserPoolDO checks the plan before opening sync storage. The built Worker passed the sync admission and D1 and R2 integration tests. Requests for push, pull, quota, and files returned 402 without a plan. A first pull with Pro returned an empty result without creating a tenant database. The pricing page and Cloud Relay guide describe paired sync for supported records. The pricing comparison specifies the host must be online.",
+    "fingerprint": "fbe4a1e96f7614434bcdfbe78538f5385a1e512717bf3b8d1bab544ae605b28a"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -1045,9 +1045,9 @@
   },
   "relay.sessions": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed Vapor 0.7.31 CLI sent no request to the unpaired test relay. A fixture credential authorized one session-list request through the relay. The next request used the local endpoint. The private history path targets the host. The tagged relay tests and the Worker pairing and snapshot tests passed.",
-    "fingerprint": "5a8fdbeecd2dc7f810c95041cef1bb3d87db874a98b5ed6fc270d22aadf00a98"
+    "date": "2026-12-15",
+    "evidence": "Vapor at 4e5a6ea6 requires relay authentication for the session list. The Worker serves the paired list. The CLI uses POST /v1/history/session-summaries on the host for private history. The Cloud Relay guide sets the URL for one command. The built Worker passed the pairing, session list, host replacement, and snapshot tests.",
+    "fingerprint": "94669201b58cfc957fc0249294fc312ce5acb61a380cfff5198152e978cf94c7"
   },
   "relay.storage": {
     "assessment": "supported",
@@ -1496,8 +1496,8 @@
   "vocab.skill": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The preview and both clipboard paths matched SKILL.md. The download kept the file name and used the serving origin for links. Codex and Claude Code list .agents/skills and .claude/skills project paths. The skill calls for a failure, a replay and a neighboring case. Tab reached Status and Reset, Escape restored Filter, and the tooltip kept focus on its button. On the broken chart, vlint look exited 0. A configured check exited 1 until both contrast findings were accepted, then exited 0.",
-    "fingerprint": "143be3c51afcb27f034c209acca278416c64bdb4470544bfbf2a98f811860e3f"
+    "evidence": "Compared the site preview, download, both clipboard paths, and project copies for Codex and Claude Code with the generated skill. At 320 and 1280 pixels, Tab reached Status and Reset. Escape returned to Filter, and the tooltip kept focus on its button. With a contrast finding in vlint 0.9.4, look exited 0 and check exited 1. Accepting that finding changed check to 0.",
+    "fingerprint": "2aeb57265d0f01451907b1bb813ce09371d29540b15fc9fba7f07f2d94fd7c6e"
   },
   "work.apps": {
     "assessment": "supported",
