@@ -776,16 +776,19 @@ export function LaptopByTheSeaStage() {
           ? window.matchMedia("(prefers-reduced-motion: reduce)")
           : null;
       let reducedMotion = reducedMotionMql?.matches ?? false;
-      const env = readBrowserRenderEnvironment({
-        reducedMotion,
-        isSoftwareRenderer: isSoftwareGl,
-      });
-      const initialTier = detectInitialRenderTier(env);
-      const governor = new AdaptiveFrameGovernor({
-        initialTier,
-        isSoftwareRenderer: isSoftwareGl,
-        surface: "stage3d",
-      });
+      const buildGovernor = (forReducedMotion: boolean) => {
+        const env = readBrowserRenderEnvironment({
+          reducedMotion: forReducedMotion,
+          isSoftwareRenderer: isSoftwareGl,
+        });
+        return new AdaptiveFrameGovernor({
+          initialTier: detectInitialRenderTier(env),
+          isSoftwareRenderer: isSoftwareGl,
+          surface: "stage3d",
+        });
+      };
+      let governor = buildGovernor(reducedMotion);
+      const initialTier = governor.initialTier;
 
       const resolveDpr = () => {
         const b = getStage3dTierBudget(governor.tier, isSoftwareGl);
@@ -842,20 +845,16 @@ export function LaptopByTheSeaStage() {
 
       // On software WebGL (SwiftShader/llvmpipe), skip the heavy 3D-volume MRT Cloud Lab bake
       // and use the built-in Hillaire + compact volumetric cloud sky to avoid multi-second stalls.
+      // Create `cloudLab` first so `skipViewportTargets` is only true when `cloudLab` succeeded;
+      // otherwise `LEONIDA_SKY_FRAG` needs `cloudEngine.cloudViewRT` populated.
       const useCloudLab = !isSoftwareGl;
       const compactVolumes = isSoftwareGl || initialTier === "low";
-      const cloudEngine = new VolumetricCloudsGpuEngine(renderer, pixelW, pixelH, {
-        initialFormation: curatedScene.params.cloudFormation,
-        shapeSize: compactVolumes ? 32 : 48,
-        detailSize: compactVolumes ? 16 : 24,
-        weatherSize: compactVolumes ? 128 : 192,
-        envWidth: compactVolumes ? 192 : 256,
-        envHeight: compactVolumes ? 96 : 128,
-        skipViewportTargets: useCloudLab,
-      });
+      const cloudLab = useCloudLab
+        ? createVolumetricClouds(renderer, initialTier === "high" ? "high" : "low", false)
+        : null;
 
       if (!(await yieldToMain(guard))) {
-        cloudEngine.dispose();
+        cloudLab?.dispose();
         fftEngine.dispose();
         pdeEngine.dispose();
         atmosEngine.dispose();
@@ -863,9 +862,15 @@ export function LaptopByTheSeaStage() {
         return;
       }
 
-      const cloudLab = useCloudLab
-        ? createVolumetricClouds(renderer, initialTier === "high" ? "high" : "low", false)
-        : null;
+      const cloudEngine = new VolumetricCloudsGpuEngine(renderer, pixelW, pixelH, {
+        initialFormation: curatedScene.params.cloudFormation,
+        shapeSize: compactVolumes ? 32 : 48,
+        detailSize: compactVolumes ? 16 : 24,
+        weatherSize: compactVolumes ? 128 : 192,
+        envWidth: compactVolumes ? 192 : 256,
+        envHeight: compactVolumes ? 96 : 128,
+        skipViewportTargets: Boolean(cloudLab),
+      });
       const postPipeline = new LeonidaPostPipeline(renderer, pixelW, pixelH);
 
       if (!(await yieldToMain(guard))) {
@@ -1204,10 +1209,10 @@ export function LaptopByTheSeaStage() {
       let targetYawDeg = 0;
       let targetPitchDeg = 10.5;
       let lastNow = performance.now();
-      let lastRenderNow = -Infinity;
+      let lastRenderNow = Number.NaN;
       let simTimeSec = 4.2;
       let frames = 0;
-      let statAccumMs = 0;
+      let statWindowStart = performance.now();
       let firstFrameReported = false;
       let consecutiveErrors = 0;
 
@@ -1291,17 +1296,24 @@ export function LaptopByTheSeaStage() {
       const resizeObserver = new ResizeObserver(syncSize);
       resizeObserver.observe(container);
 
+      let pausedGap = false;
       let inViewport = true;
       let io: IntersectionObserver | null = null;
       if (typeof IntersectionObserver !== "undefined") {
         io = new IntersectionObserver(
           (entries) => {
-            inViewport = entries.some((entry) => entry.isIntersecting);
+            const visibleNow = entries.some((entry) => entry.isIntersecting);
+            if (!visibleNow || !inViewport) pausedGap = true;
+            inViewport = visibleNow;
           },
           { rootMargin: "200px 0px" },
         );
         io.observe(container);
       }
+      const onVisibilityChange = () => {
+        pausedGap = true;
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
 
       const publishTelemetry = (fps: number) => {
         window.__VAPOR_SEASIDE_TELEMETRY__ = {
@@ -1591,17 +1603,18 @@ export function LaptopByTheSeaStage() {
         return performance.now() - t0;
       };
 
-      let pausedGap = false;
       const startLoop = () => {
         if (!mounted || reducedMotion || governor.tier === "static" || contextLost || rafId) return;
         lastNow = performance.now();
+        statWindowStart = lastNow;
+        frames = 0;
+        pausedGap = true;
         const tick = (now: number) => {
           if (!mounted || reducedMotion || governor.tier === "static" || contextLost) {
             rafId = 0;
             return;
           }
           rafId = requestAnimationFrame(tick);
-          const dtMs = Math.min(Math.max(now - lastNow, 1), 50);
           lastNow = now;
           if (!inViewport || document.hidden) {
             pausedGap = true;
@@ -1613,16 +1626,17 @@ export function LaptopByTheSeaStage() {
             stopLoop();
             return;
           }
-          const elapsedSinceRender = lastRenderNow > 0 ? now - lastRenderNow : Infinity;
-          if (!dragging && elapsedSinceRender < 1000 / budget.targetFps - 1) return;
+          const targetIntervalMs = 1000 / budget.targetFps;
+          const elapsedSinceRender = Number.isFinite(lastRenderNow) ? now - lastRenderNow : Infinity;
+          if (!dragging && elapsedSinceRender < targetIntervalMs - 1) return;
 
           const prevRender = lastRenderNow;
           const wasGap = pausedGap;
           pausedGap = false;
           lastRenderNow = now;
           const workMs = safeRenderFrame(Math.min(Math.max(elapsedSinceRender, 1), 50));
-          const frameDeltaMs = !wasGap && prevRender > 0 ? now - prevRender : 0;
-          const step = governor.recordFrame(workMs, frameDeltaMs);
+          const frameDeltaMs = !wasGap && Number.isFinite(prevRender) ? now - prevRender : 0;
+          const step = governor.recordFrame(workMs, frameDeltaMs, targetIntervalMs);
           if (step.tierChanged) {
             syncSize();
             publishTelemetry(frames);
@@ -1633,12 +1647,17 @@ export function LaptopByTheSeaStage() {
             return;
           }
 
+          if (wasGap) {
+            statWindowStart = now;
+            frames = 1;
+            return;
+          }
           frames += 1;
-          statAccumMs += dtMs;
-          if (statAccumMs >= 1000) {
-            publishTelemetry(Math.round((frames * 1000) / statAccumMs));
+          const statElapsed = now - statWindowStart;
+          if (statElapsed >= 1000) {
+            publishTelemetry(Math.round((frames * 1000) / Math.max(statElapsed, 1)));
             frames = 0;
-            statAccumMs = 0;
+            statWindowStart = now;
           }
         };
         rafId = requestAnimationFrame(tick);
@@ -1647,11 +1666,13 @@ export function LaptopByTheSeaStage() {
       const onContextLost = (e: Event) => {
         e.preventDefault();
         contextLost = true;
+        pausedGap = true;
         stopLoop();
         void trackEvent("webgl_context_lost", { stage_type: "laptop-by-sea" });
       };
       const onContextRestored = () => {
         contextLost = false;
+        pausedGap = true;
         scheduleOneShot();
         if (!reducedMotion && governor.tier !== "static") startLoop();
       };
@@ -1660,10 +1681,13 @@ export function LaptopByTheSeaStage() {
 
       const onReducedMotionChange = (e: MediaQueryListEvent) => {
         reducedMotion = e.matches;
-        if (reducedMotion) {
+        governor = buildGovernor(reducedMotion);
+        pausedGap = true;
+        syncSize();
+        if (reducedMotion || governor.tier === "static") {
           stopLoop();
           scheduleOneShot();
-        } else if (governor.tier !== "static") {
+        } else {
           startLoop();
         }
       };
@@ -1685,6 +1709,7 @@ export function LaptopByTheSeaStage() {
         requestRenderRef.current = null;
         stopLoop();
         cancelAnimationFrame(oneShotRafId);
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         reducedMotionMql?.removeEventListener?.("change", onReducedMotionChange);
         io?.disconnect();
         resizeObserver.disconnect();
@@ -1717,20 +1742,23 @@ export function LaptopByTheSeaStage() {
       };
     };
 
-    // Prefer native Apple Metal via WebGPU (async pipeline compile + GPU backpressure + adaptive governor)!
+    // Prefer native Apple Metal via WebGPU (async pipeline compile + GPU backpressure + adaptive governor).
     void (async () => {
       const reducedMotionMql =
         typeof window !== "undefined" && typeof window.matchMedia === "function"
           ? window.matchMedia("(prefers-reduced-motion: reduce)")
           : null;
       let reducedMotion = reducedMotionMql?.matches ?? false;
-      const env = readBrowserRenderEnvironment({ reducedMotion });
-      const initialTier = detectInitialRenderTier(env);
-      const governor = new AdaptiveFrameGovernor({
-        initialTier,
-        isSoftwareRenderer: false,
-        surface: "stage3d",
-      });
+      const buildMetalGovernor = (forReducedMotion: boolean) => {
+        const env = readBrowserRenderEnvironment({ reducedMotion: forReducedMotion });
+        return new AdaptiveFrameGovernor({
+          initialTier: detectInitialRenderTier(env),
+          isSoftwareRenderer: false,
+          surface: "stage3d",
+        });
+      };
+      let governor = buildMetalGovernor(reducedMotion);
+      const initialTier = governor.initialTier;
       const initialBudget = getStage3dTierBudget(initialTier, false);
 
       const initW = Math.max(container.clientWidth || 1280, 64);
@@ -1750,6 +1778,11 @@ export function LaptopByTheSeaStage() {
 
       let metalLost = false;
       let fallbackTriggered = false;
+      const metalBootGuard = {
+        get cancelled() {
+          return guard.cancelled || metalLost || fallbackTriggered;
+        },
+      };
       const triggerWebGlFallback = () => {
         if (guard.cancelled || fallbackTriggered) return;
         fallbackTriggered = true;
@@ -1776,7 +1809,7 @@ export function LaptopByTheSeaStage() {
         },
       );
 
-      if (guard.cancelled) {
+      if (metalBootGuard.cancelled) {
         metalEngine?.dispose();
         return;
       }
@@ -1789,7 +1822,7 @@ export function LaptopByTheSeaStage() {
       container.innerHTML = "";
       container.appendChild(metalCanvas);
 
-      if (!(await yieldToMain(guard))) {
+      if (!(await yieldToMain(metalBootGuard))) {
         metalEngine.dispose();
         return;
       }
@@ -1822,7 +1855,7 @@ export function LaptopByTheSeaStage() {
       macbook.group.position.set(0, DESK_Y, 0.35);
       deskGroup.add(macbook.group);
 
-      if (!(await yieldToMain(guard))) {
+      if (!(await yieldToMain(metalBootGuard))) {
         macbook.dispose();
         dummyScreenTex.dispose();
         woodTex.dispose();
@@ -1839,7 +1872,7 @@ export function LaptopByTheSeaStage() {
         scale: SEASIDE_GLASS_SCALE,
       });
 
-      if (!(await yieldToMain(guard))) {
+      if (!(await yieldToMain(metalBootGuard))) {
         macbook.dispose();
         dummyScreenTex.dispose();
         woodTex.dispose();
@@ -1866,9 +1899,9 @@ export function LaptopByTheSeaStage() {
       let lastPointerY = 0;
       let simTimeSec = 4.2;
       let lastNow = performance.now();
-      let lastRenderNow = -Infinity;
+      let lastRenderNow = Number.NaN;
       let frames = 0;
-      let statAccumMs = 0;
+      let statWindowStart = performance.now();
       let firstReported = false;
 
       const stopLoop = () => {
@@ -1967,6 +2000,7 @@ export function LaptopByTheSeaStage() {
           cloudScale: budget.cloudScale,
           causticIntervalSec: budget.causticIntervalSec,
           enableReadbacks: budget.enableReadbacks,
+          deferResize: true,
         });
         metalEngine.resize(pw, ph);
         if (reducedMotion || governor.tier === "static") scheduleOneShot();
@@ -1975,14 +2009,21 @@ export function LaptopByTheSeaStage() {
       const resizeObserver = new ResizeObserver(syncMetalSize);
       resizeObserver.observe(container);
 
+      let metalPausedGap = false;
       let inViewport = true;
       const io =
         typeof IntersectionObserver !== "undefined"
           ? new IntersectionObserver((entries) => {
-              inViewport = entries[0]?.isIntersecting ?? true;
+              const visibleNow = entries[0]?.isIntersecting ?? true;
+              if (!visibleNow || !inViewport) metalPausedGap = true;
+              inViewport = visibleNow;
             }, { rootMargin: "160px" })
           : null;
       io?.observe(container);
+      const onMetalVisibilityChange = () => {
+        metalPausedGap = true;
+      };
+      document.addEventListener("visibilitychange", onMetalVisibilityChange);
 
       const publishMetalTelemetry = (fps: number) => {
         const mt = metalEngine.getTelemetry();
@@ -2004,8 +2045,10 @@ export function LaptopByTheSeaStage() {
 
       const renderMetalFrame = (dtMs: number, force = false): boolean => {
         if (metalLost) return false;
+        const weatherPending = syncedOverrideRev !== overrideRevisionRef.current;
+        if (!force && !weatherPending && !metalEngine.canAcceptFrame()) return false;
         let weatherChanged = false;
-        if (syncedOverrideRev !== overrideRevisionRef.current) {
+        if (weatherPending) {
           curatedScene = buildCuratedSeasideScene(moodRef.current, cloudRef.current, seaRef.current);
           weatherChanged = true;
           syncedOverrideRev = overrideRevisionRef.current;
@@ -2129,17 +2172,18 @@ export function LaptopByTheSeaStage() {
         }
       };
 
-      let metalPausedGap = false;
       const startLoop = () => {
         if (!mounted || reducedMotion || governor.tier === "static" || metalLost || rafId) return;
         lastNow = performance.now();
+        statWindowStart = lastNow;
+        frames = 0;
+        metalPausedGap = true;
         const tick = (now: number) => {
           if (!mounted || reducedMotion || governor.tier === "static" || metalLost) {
             rafId = 0;
             return;
           }
           rafId = requestAnimationFrame(tick);
-          const dtMs = Math.min(Math.max(now - lastNow, 1), 50);
           lastNow = now;
           if (!inViewport || document.hidden) {
             metalPausedGap = true;
@@ -2151,18 +2195,19 @@ export function LaptopByTheSeaStage() {
             stopLoop();
             return;
           }
-          const elapsedSinceRender = lastRenderNow > 0 ? now - lastRenderNow : Infinity;
-          if (!dragging && elapsedSinceRender < 1000 / budget.targetFps - 1) return;
+          const targetIntervalMs = 1000 / budget.targetFps;
+          const elapsedSinceRender = Number.isFinite(lastRenderNow) ? now - lastRenderNow : Infinity;
+          if (!dragging && elapsedSinceRender < targetIntervalMs - 1) return;
 
           const prevRender = lastRenderNow;
           const wasGap = metalPausedGap;
-          metalPausedGap = false;
           const { workMs, submitted } = safeRenderMetalFrame(Math.min(Math.max(elapsedSinceRender, 1), 50));
           if (!submitted) return;
+          metalPausedGap = false;
           lastRenderNow = now;
 
-          const frameDeltaMs = !wasGap && prevRender > 0 ? now - prevRender : 0;
-          const step = governor.recordFrame(workMs, frameDeltaMs);
+          const frameDeltaMs = !wasGap && Number.isFinite(prevRender) ? now - prevRender : 0;
+          const step = governor.recordFrame(workMs, frameDeltaMs, targetIntervalMs);
           if (step.tierChanged) {
             syncMetalSize();
             publishMetalTelemetry(frames);
@@ -2173,12 +2218,17 @@ export function LaptopByTheSeaStage() {
             return;
           }
 
+          if (wasGap) {
+            statWindowStart = now;
+            frames = 1;
+            return;
+          }
           frames += 1;
-          statAccumMs += dtMs;
-          if (statAccumMs >= 1000) {
-            publishMetalTelemetry(Math.round((frames * 1000) / statAccumMs));
+          const statElapsed = now - statWindowStart;
+          if (statElapsed >= 1000) {
+            publishMetalTelemetry(Math.round((frames * 1000) / Math.max(statElapsed, 1)));
             frames = 0;
-            statAccumMs = 0;
+            statWindowStart = now;
           }
         };
         rafId = requestAnimationFrame(tick);
@@ -2186,10 +2236,13 @@ export function LaptopByTheSeaStage() {
 
       const onReducedMotionChange = (e: MediaQueryListEvent) => {
         reducedMotion = e.matches;
-        if (reducedMotion) {
+        governor = buildMetalGovernor(reducedMotion);
+        metalPausedGap = true;
+        syncMetalSize();
+        if (reducedMotion || governor.tier === "static") {
           stopLoop();
           scheduleOneShot();
-        } else if (governor.tier !== "static") {
+        } else {
           startLoop();
         }
       };
@@ -2214,6 +2267,7 @@ export function LaptopByTheSeaStage() {
         requestRenderRef.current = null;
         stopLoop();
         cancelAnimationFrame(oneShotRafId);
+        document.removeEventListener("visibilitychange", onMetalVisibilityChange);
         reducedMotionMql?.removeEventListener?.("change", onReducedMotionChange);
         io?.disconnect();
         resizeObserver.disconnect();

@@ -58,12 +58,25 @@ export interface Stage3dTierBudget {
   readonly deltaBudgetMs: number;
 }
 
-const SOFTWARE_RENDERER_RE =
-  /swiftshader|llvmpipe|softpipe|software|angle.*basic|microsoft basic render|lavapipe|mesa offscreen|cpu/i;
+const SOFTWARE_RENDERER_TOKENS = [
+  "swiftshader",
+  "llvmpipe",
+  "softpipe",
+  "software",
+  "microsoft basic render",
+  "lavapipe",
+  "mesa offscreen",
+  "cpu",
+] as const;
 
 export function isSoftwareRendererLabel(label: string | null | undefined): boolean {
   if (!label) return false;
-  return SOFTWARE_RENDERER_RE.test(label);
+  const lower = label.toLowerCase();
+  for (const token of SOFTWARE_RENDERER_TOKENS) {
+    if (lower.includes(token)) return true;
+  }
+  const angleIndex = lower.indexOf("angle");
+  return angleIndex !== -1 && lower.indexOf("basic", angleIndex + 5) !== -1;
 }
 
 function tierRank(tier: RenderTier): number {
@@ -394,8 +407,8 @@ export interface GovernorStepResult {
  * intervals (`frameDeltaMs`) after a brief shader-warmup window, ignoring
  * tab-background sleep gaps (`frameDeltaMs > maxTabGapMs`). Sustained budget
  * overruns or severe main-thread stalls monotonically step quality down
- * (`high -> balanced -> low -> static`) and cleanly pause continuous animation
- * before the browser can ever become unresponsive.
+ * (`high -> balanced -> low -> static`) and pause continuous animation
+ * before the browser can become unresponsive.
  */
 export class AdaptiveFrameGovernor {
   readonly initialTier: RenderTier;
@@ -463,12 +476,20 @@ export class AdaptiveFrameGovernor {
   }
 
   /**
-   * Records a completed frame's synchronous main-thread cost (`workMs`) and
-   * inter-frame interval (`frameDeltaMs`). Invalid/NaN/negative readings are
-   * safely sanitized to 0; tab-resume gaps (`> maxTabGapMs`) are excluded from
-   * GPU-lag detection while still counting genuine main-thread `workMs` stalls.
+   * Records a completed frame's synchronous main-thread cost (`workMs`),
+   * inter-frame interval (`frameDeltaMs`), and optional active target cadence
+   * (`targetIntervalMs`, e.g. `1000 / targetFps`) so deliberately throttled
+   * modes such as Canvas 2D fallback or idle pacing are measured relative to
+   * their intended frame spacing rather than false-triggering demotions.
+   * Negative or NaN readings sanitize to 0; `+Infinity` clamps to 60 s;
+   * tab-resume gaps (`> maxTabGapMs`) are excluded from GPU-lag detection
+   * while still counting genuine main-thread `workMs` stalls.
    */
-  recordFrame(workMs: number, frameDeltaMs: number): GovernorStepResult {
+  recordFrame(
+    workMs: number,
+    frameDeltaMs: number,
+    targetIntervalMs?: number,
+  ): GovernorStepResult {
     if (this.tierValue === "static") {
       return {
         tier: "static",
@@ -478,20 +499,33 @@ export class AdaptiveFrameGovernor {
       };
     }
 
-    const safeWork = Number.isFinite(workMs) && workMs > 0 ? Math.min(workMs, 60_000) : 0;
+    const safeWork =
+      workMs === Infinity
+        ? 60_000
+        : Number.isFinite(workMs) && workMs > 0
+          ? Math.min(workMs, 60_000)
+          : 0;
     const rawDelta = Number.isFinite(frameDeltaMs) && frameDeltaMs > 0 ? frameDeltaMs : 0;
     const isTabGap = rawDelta > this.maxTabGapMs;
     const safeDelta = isTabGap ? 0 : rawDelta;
+    const expectedInterval =
+      Number.isFinite(targetIntervalMs) && (targetIntervalMs as number) > 0
+        ? Math.min(targetIntervalMs as number, this.maxTabGapMs * 0.5)
+        : 0;
 
     this.emaWork = this.emaWork === 0 ? safeWork : this.emaWork * 0.8 + safeWork * 0.2;
     if (safeDelta > 0) {
       this.emaDelta = this.emaDelta * 0.8 + safeDelta * 0.2;
     }
 
+    const { workBudgetMs, deltaBudgetMs } = this.currentBudgets();
+    const effectiveDeltaBudget = Math.max(deltaBudgetMs, expectedInterval * 1.45 + 16);
+    const effectiveSevereDelta = Math.max(this.severeDeltaMs, expectedInterval * 2.5 + 80);
+
     // Even during warmup, an extreme main-thread or GPU-process freeze is a real stall.
     const catastrophicWarmupFreeze =
       safeWork >= this.severeWorkMs * 2 ||
-      (!isTabGap && safeDelta >= this.severeDeltaMs * 1.5);
+      (!isTabGap && safeDelta >= effectiveSevereDelta * 1.5);
     if (this.warmupRemaining > 0 && !catastrophicWarmupFreeze) {
       this.warmupRemaining -= 1;
       return {
@@ -502,14 +536,13 @@ export class AdaptiveFrameGovernor {
       };
     }
 
-    const { workBudgetMs, deltaBudgetMs } = this.currentBudgets();
     const isSevere =
       safeWork >= this.severeWorkMs ||
-      (!isTabGap && safeDelta >= this.severeDeltaMs);
+      (!isTabGap && safeDelta >= effectiveSevereDelta);
     const isSlow =
       isSevere ||
       safeWork > workBudgetMs ||
-      (!isTabGap && safeDelta > deltaBudgetMs);
+      (!isTabGap && safeDelta > effectiveDeltaBudget);
 
     if (isSevere) {
       this.consecutiveSevereStalls += 1;
@@ -522,7 +555,8 @@ export class AdaptiveFrameGovernor {
     } else {
       this.consecutiveSevereStalls = 0;
       this.consecutiveSlowFrames = 0;
-      if (safeWork <= workBudgetMs * 0.55 && (!safeDelta || safeDelta <= deltaBudgetMs * 0.6)) {
+      const goodDeltaCap = Math.max(deltaBudgetMs * 0.6, expectedInterval * 1.15 + 8);
+      if (safeWork <= workBudgetMs * 0.55 && (!safeDelta || safeDelta <= goodDeltaCap)) {
         this.consecutiveGoodFrames += 1;
       } else {
         this.consecutiveGoodFrames = 0;

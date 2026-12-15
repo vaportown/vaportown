@@ -1069,9 +1069,9 @@
   },
   "site.weather": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Both 404 entry points mount the ocean unless the visitor requests reduced motion. In Chromium, the initial forecast had no query. Refine location with an allowed synthetic position sent 12.25 and -42.75 for 12.34 and -42.69. Tests covered 207 positions with permission, refusals, and forecast failures. Each upstream request and cache key used the cell. The two home scene renderers sent preset hours and a false weather flag at five test hours. Twelve previously missed changes reopened review. The dated buildlog stays separate.",
-    "fingerprint": "8ba05fb3deb10861ecafa2fe6af93e4348b1feb32f203016b602404ac105dbb4"
+    "date": "2026-12-15",
+    "evidence": "Checked rendered privacy.md and privacy/index.html against the rebuilt site and verified both LaptopByTheSeaStage graphics paths send preset hour_local and weather_matched: false without coordinates, while the 404 ocean routes stay gated on reduced motion and round coordinates to the 0.25-degree grid.",
+    "fingerprint": "f780ce6079a5417e150a7fdcb52e8982c4ff00c3f23b5d1383e0d85da85a739a"
   },
   "skills.discovery": {
     "assessment": "supported",

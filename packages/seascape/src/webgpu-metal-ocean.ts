@@ -3625,10 +3625,17 @@ export class WebGpuMetalOceanEngine {
     }
   }
 
+  canAcceptFrame(): boolean {
+    return !this.disposed && this.inFlightFrames < this.maxInFlightFrames;
+  }
+
+  private qualityResizePending = false;
+
   setQualityOptions(opts: {
     readonly cloudScale?: number | undefined;
     readonly causticIntervalSec?: number | undefined;
     readonly enableReadbacks?: boolean | undefined;
+    readonly deferResize?: boolean | undefined;
   }): void {
     if (this.disposed) return;
     let needResize = false;
@@ -3646,7 +3653,11 @@ export class WebGpuMetalOceanEngine {
       this.enableReadbacks = opts.enableReadbacks;
     }
     if (needResize) {
-      this.resize(this.width, this.height, true);
+      if (opts.deferResize) {
+        this.qualityResizePending = true;
+      } else {
+        this.resize(this.width, this.height, true);
+      }
     }
   }
 
@@ -3780,6 +3791,7 @@ export class WebGpuMetalOceanEngine {
   }
 
   setMeshes(specs: readonly MetalMeshUploadSpec[]): void {
+    if (this.disposed) return;
     for (const m of this.meshes) {
       m.vBuf.destroy();
       m.iBuf.destroy();
@@ -3931,9 +3943,12 @@ export class WebGpuMetalOceanEngine {
   }
 
   resize(width: number, height: number, force = false): void {
+    if (this.disposed) return;
     const w = Math.max(64, Math.round(width));
     const h = Math.max(64, Math.round(height));
-    if (!force && w === this.width && h === this.height && this.hdrTex && this.depthTex && this.cloudRawTex) return;
+    const mustResize = force || this.qualityResizePending;
+    if (!mustResize && w === this.width && h === this.height && this.hdrTex && this.depthTex && this.cloudRawTex) return;
+    this.qualityResizePending = false;
 
     this.hdrTex?.destroy();
     this.depthTex?.destroy();
@@ -4669,8 +4684,9 @@ export class WebGpuMetalOceanEngine {
       enc.copyBufferToBuffer(this.tsResolveBuf, 0, this.tsReadBuf, 0, 16);
     }
 
+    const cmdBuf = enc.finish();
+    this.device.queue.submit([cmdBuf]);
     this.inFlightFrames += 1;
-    this.device.queue.submit([enc.finish()]);
     if (typeof this.device.queue.onSubmittedWorkDone === "function") {
       void this.device.queue
         .onSubmittedWorkDone()

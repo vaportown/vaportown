@@ -265,6 +265,9 @@ export function coastalPhoneRevisionKey(
   if (s.mode === "task-transition") {
     return `tt:${step.id}:${Math.round(s.stepCrossfade * 100)}`;
   }
+  if (s.mode === "verify-vapor") {
+    return `vv:${Math.round(s.homeBarY)}`;
+  }
   return [
     s.mode,
     Math.round(s.homeBarY),

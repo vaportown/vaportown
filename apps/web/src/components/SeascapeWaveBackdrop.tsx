@@ -148,7 +148,7 @@ void main() {
   vec2 capUv = xz * 0.56 - wDir * (calmTime * (0.34 + uWindSpeed * 0.032));
   float capA = noise2D(capUv * 1.65);
   float capB = uFastMode == 1
-    ? fract(capA * 2.13 + sin(xz.x * 0.42 + xz.y * 0.31 + calmTime) * 0.25)
+    ? 0.5 + 0.5 * sin(capA * 6.2831853 + xz.x * 0.42 + xz.y * 0.31 + calmTime)
     : noise2D(capUv * 3.1 + vec2(capA * 0.85, -capA * 0.65));
 
   vec2 slope;
@@ -603,6 +603,14 @@ export function SeascapeWaveField() {
 
     const wake = new PointerWake();
     const surfaces = new Map<HTMLElement, SurfaceEntry>();
+    const surfaceResizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (!disposed && isStaticMode()) {
+              schedulePaint(false);
+            }
+          })
+        : null;
     let dirtySurfaces = true;
 
     const attachSurface = (el: HTMLElement) => {
@@ -646,6 +654,7 @@ export function SeascapeWaveField() {
         lastTransform: "",
         lastHeightStyle: "100%",
       });
+      surfaceResizeObserver?.observe(el);
     };
 
     const scanSurfaces = () => {
@@ -657,6 +666,7 @@ export function SeascapeWaveField() {
           !el.matches(SURFACE_SELECTOR) ||
           el.parentElement?.closest(SURFACE_SELECTOR)
         ) {
+          surfaceResizeObserver?.unobserve(el);
           entry.canvas.remove();
           surfaces.delete(el);
         }
@@ -853,12 +863,28 @@ export function SeascapeWaveField() {
     const isStaticMode = () => reducedMotion || governor.tier === "static";
 
     let scheduledOneShot = 0;
+    let staticScrollTimer = 0;
     let lastStaticScrollPaint = -Infinity;
+    const clearStaticScrollTimer = () => {
+      if (staticScrollTimer) {
+        window.clearTimeout(staticScrollTimer);
+        staticScrollTimer = 0;
+      }
+    };
     const schedulePaint = (fromScroll = false) => {
       if (disposed || frozenHard || !isStaticMode() || scheduledOneShot) return;
-      if (fromScroll && performance.now() - lastStaticScrollPaint < (isSoftwareGl ? 140 : 48)) {
+      const minGap = isSoftwareGl ? 140 : 48;
+      const elapsed = performance.now() - lastStaticScrollPaint;
+      if (fromScroll && elapsed < minGap) {
+        if (!staticScrollTimer) {
+          staticScrollTimer = window.setTimeout(() => {
+            staticScrollTimer = 0;
+            schedulePaint(false);
+          }, Math.max(8, Math.ceil(minGap - elapsed)));
+        }
         return;
       }
+      clearStaticScrollTimer();
       scheduledOneShot = requestAnimationFrame(() => {
         scheduledOneShot = 0;
         lastStaticScrollPaint = performance.now();
@@ -868,12 +894,13 @@ export function SeascapeWaveField() {
 
     let rafId = 0;
     let lastNow = performance.now();
-    let lastPaint = -Infinity;
+    let lastPaint = Number.NaN;
     let lastScroll = window.scrollY;
     let signalDirty = false;
     let resumedFromHidden = false;
     const enterStaticFallback = () => {
       stopLoop();
+      window.removeEventListener("pointermove", onPointerMove);
       window.addEventListener("scroll", onViewportScroll, { passive: true });
       window.addEventListener("resize", onViewportResize, { passive: true });
     };
@@ -903,8 +930,9 @@ export function SeascapeWaveField() {
           enterStaticFallback();
           return;
         }
-        const elapsedSincePaint = lastPaint > 0 ? now - lastPaint : Infinity;
-        const due = elapsedSincePaint >= 1000 / fps - 1;
+        const targetIntervalMs = 1000 / fps;
+        const elapsedSincePaint = Number.isFinite(lastPaint) ? now - lastPaint : Infinity;
+        const due = elapsedSincePaint >= targetIntervalMs - 1;
         const scrollMoved = lastScroll !== window.scrollY;
         const scrollDue = scrollMoved && elapsedSincePaint >= (isSoftwareGl ? 80 : 16);
         if (!due && !scrollDue && !signalDirty) return;
@@ -915,8 +943,8 @@ export function SeascapeWaveField() {
         lastPaint = now;
         lastScroll = window.scrollY;
         const workMs = paint(signal);
-        const frameDeltaMs = !wasHidden && prevPaint > 0 ? now - prevPaint : 0;
-        const step = governor.recordFrame(workMs, frameDeltaMs);
+        const frameDeltaMs = !wasHidden && Number.isFinite(prevPaint) ? now - prevPaint : 0;
+        const step = governor.recordFrame(workMs, frameDeltaMs, targetIntervalMs);
         if (step.shouldPause) {
           enterStaticFallback();
         }
@@ -958,8 +986,10 @@ export function SeascapeWaveField() {
         window.addEventListener("resize", onViewportResize, { passive: true });
         paint(getSeascapeWaveSignal());
       } else {
+        clearStaticScrollTimer();
         cancelAnimationFrame(scheduledOneShot);
         scheduledOneShot = 0;
+        resumedFromHidden = true;
         window.removeEventListener("scroll", onViewportScroll);
         window.removeEventListener("resize", onViewportResize);
         window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -1090,7 +1120,9 @@ export function SeascapeWaveField() {
     return () => {
       disposed = true;
       stopLoop();
+      clearStaticScrollTimer();
       cancelAnimationFrame(scheduledOneShot);
+      surfaceResizeObserver?.disconnect();
       domObserver?.disconnect();
       themeObserver?.disconnect();
       colorSchemeMql?.removeEventListener?.("change", onThemeChange);

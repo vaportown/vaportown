@@ -93,7 +93,7 @@ describe("Adaptive render governor property-based invariants", () => {
             assert.equal(step.shouldPause, step.tier === "static");
           }
 
-          // After enough severe stalls, any governor MUST pause cleanly at "static"
+          // After enough severe stalls, any governor pauses at "static".
           for (let i = 0; i < 20; i += 1) {
             gov.recordFrame(400, 600);
           }
@@ -105,12 +105,21 @@ describe("Adaptive render governor property-based invariants", () => {
     );
   });
 
-  it("keeps coastalPhoneRevisionKey invariant across static dispatch hold windows", () => {
+  it("keeps coastalPhoneRevisionKey invariant across static dispatch and verify-vapor holds", () => {
     const dispatch = COASTAL_STEPS[0]!;
     const baseline = coastalPhoneRevisionKey(dispatch, 0, 0);
     fc.assert(
       fc.property(fc.double({ min: 0, max: 6999, noNaN: true }), (t) => {
         assert.equal(coastalPhoneRevisionKey(dispatch, 0, t), baseline);
+      }),
+      { numRuns: 100 },
+    );
+
+    const verify = COASTAL_STEPS.find((s) => s.id === "verify")!;
+    const verifyBase = coastalPhoneRevisionKey(verify, 0, 14300);
+    fc.assert(
+      fc.property(fc.double({ min: 14220, max: 16200, noNaN: true }), (t) => {
+        assert.equal(coastalPhoneRevisionKey(verify, 0, t), verifyBase);
       }),
       { numRuns: 100 },
     );

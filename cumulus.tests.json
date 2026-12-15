@@ -8372,8 +8372,8 @@
     },
     "weather.stage-match": {
       "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
-      "before": "weather_matched: false,\n          cloud_formation:",
-      "after": "weather_matched: true,\n          cloud_formation:",
+      "before": "weather_matched: false,\n            cloud_formation: p.cloudFormation,",
+      "after": "weather_matched: true,\n            cloud_formation: p.cloudFormation,",
       "expect": [
         "site.weather"
       ],

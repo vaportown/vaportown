@@ -9,6 +9,8 @@
  * (Safari/WebKit and Chromium/Dawn), Vulkan on Linux/Android, and D3D12 on Windows.
  */
 
+import { isSoftwareRendererLabel } from "./render-governor";
+
 export interface MetalWebGpuCapabilities {
   readonly available: boolean;
   readonly isAppleMetal: boolean;
@@ -46,6 +48,7 @@ export interface GPUAdapterLike {
     readonly maxComputeWorkgroupSizeX: number;
   };
   readonly info?: GPUAdapterInfoLike;
+  readonly isFallbackAdapter?: boolean;
   requestDevice(descriptor?: {
     readonly requiredFeatures?: readonly string[];
     readonly requiredLimits?: Record<string, number>;
@@ -266,10 +269,10 @@ export async function acquireMetalWebGpuDevice(): Promise<MetalWebGpuHandle | nu
     const architecture = String(info.architecture || "").trim();
     const description = String(info.description || info.device || "").trim();
 
-    // Detect software WebGPU fallback adapters (SwiftShader/llvmpipe) and skip them on CI
-    // so software-WebGL environments stay on the calibrated WebGL 2 path.
-    const combinedDesc = `${vendor} ${architecture} ${description}`.toLowerCase();
-    if (/swiftshader|llvmpipe|software|microsoft basic render|cpu/i.test(combinedDesc)) {
+    // Detect software WebGPU fallback adapters (SwiftShader/llvmpipe/lavapipe/etc.)
+    // so software environments stay on the calibrated WebGL 2 path.
+    const combinedDesc = `${vendor} ${architecture} ${description}`;
+    if (adapter.isFallbackAdapter || isSoftwareRendererLabel(combinedDesc)) {
       return null;
     }
 

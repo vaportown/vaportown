@@ -87,7 +87,8 @@ export function CoastalDemo() {
       lastNow = now;
       const next = (timeRef.current + dt) % COASTAL_DURATION;
       timeRef.current = next;
-      if (now - lastCommitNow >= minCommitIntervalMs - 1) {
+      const enteringHold = nextCoastalWakeDelayMs(next) > 0;
+      if (enteringHold || now - lastCommitNow >= minCommitIntervalMs - 1) {
         const nextKey = frameVisualKey(next);
         if (nextKey !== lastVisualKey) {
           lastVisualKey = nextKey;

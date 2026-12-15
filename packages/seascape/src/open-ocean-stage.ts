@@ -166,6 +166,7 @@ export function mountOpenOceanStage(
     overrideWeather !== defaultWeather ||
     overrideSeaState !== defaultSeaState;
   let overrideRev = 0;
+  let requestOneShotRepaint: (() => void) | null = null;
   let controlsOpen = false;
   let locBusy = false;
   let disposed = false;
@@ -227,6 +228,7 @@ export function mountOpenOceanStage(
       rangeInput = null;
       panelClockEl = null;
     }
+    requestOneShotRepaint?.();
   };
 
   const renderPanel = (clockLabel: string) => {
@@ -768,13 +770,36 @@ export function mountOpenOceanStage(
     let pitchDeg = initialPitchDeg;
     let targetYawDeg = 0;
     let targetPitchDeg = initialPitchDeg;
+    let pausedGap = false;
+    let oneShotRafId = 0;
+    let rafId = 0;
+    let contextLost = false;
+    const scheduleOneShot = () => {
+      if (disposed || contextLost || oneShotRafId || rafId) return;
+      oneShotRafId = requestAnimationFrame(() => {
+        oneShotRafId = 0;
+        if (disposed || contextLost) return;
+        try {
+          renderFrame(16);
+        } catch {
+          governor.reportFatalGpuEvent();
+        }
+      });
+    };
+    requestOneShotRepaint = scheduleOneShot;
+
     const detachOrbit = attachOrbitListeners(renderer.domElement, (dx, dy) => {
       targetYawDeg = Math.max(-180, Math.min(180, targetYawDeg - dx * 0.16));
       targetPitchDeg = Math.max(1.5, Math.min(26, targetPitchDeg + dy * 0.11));
+      if (reducedMotion || governor.tier === "static") {
+        yawDeg = targetYawDeg;
+        pitchDeg = targetPitchDeg;
+        scheduleOneShot();
+      }
     });
 
     const syncSize = () => {
-      if (disposed) return;
+      if (disposed || contextLost) return;
       const w = Math.max(mountEl.clientWidth || 1280, 64);
       const h = Math.max(mountEl.clientHeight || 520, 64);
       dpr = resolveDpr();
@@ -789,6 +814,7 @@ export function mountOpenOceanStage(
       postPipeline.resize(pw, ph);
       skyUniforms.uViewportSize.value.set(pw, ph);
       starUniforms.uPixelRatio.value = dpr;
+      if (reducedMotion || governor.tier === "static") scheduleOneShot();
     };
     const resizeObserver = new ResizeObserver(syncSize);
     resizeObserver.observe(mountEl);
@@ -798,40 +824,58 @@ export function mountOpenOceanStage(
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
             (entries) => {
-              inViewport = entries[0]?.isIntersecting ?? true;
+              const visibleNow = entries[0]?.isIntersecting ?? true;
+              if (!visibleNow || !inViewport) pausedGap = true;
+              inViewport = visibleNow;
             },
             { rootMargin: "160px" },
           )
         : null;
     io?.observe(container);
+    const onVisibilityChange = () => {
+      pausedGap = true;
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     let simTimeSec = 4.2;
-    let lastNow = performance.now();
-    let lastRenderNow = -Infinity;
+    let lastRenderNow = Number.NaN;
     let frames = 0;
-    let statAccumMs = 0;
-    let rafId = 0;
+    let statWindowStart = performance.now();
     let firstDone = false;
-    let contextLost = false;
     const onContextLost = (e: Event) => {
       e.preventDefault();
       contextLost = true;
+      pausedGap = true;
       cancelAnimationFrame(rafId);
       rafId = 0;
     };
+    const onContextRestored = () => {
+      contextLost = false;
+      pausedGap = true;
+      scheduleOneShot();
+      if (!reducedMotion && governor.tier !== "static" && !rafId) {
+        statWindowStart = performance.now();
+        frames = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
 
     const renderFrame = (dtMs: number) => {
+      if (contextLost || renderer.getContext().isContextLost()) return;
       if (syncedRev !== overrideRev || performance.now() - lastLiveSyncMs > 15_000) {
         liveSummary = evalSummary();
         syncedRev = overrideRev;
         lastLiveSyncMs = performance.now();
       }
-      const p: LeonidaOceanParams = isSoftwareGl
-        ? { ...liveSummary.params, cloudQuality: "fast" as const }
-        : liveSummary.params;
+      const budget = getStage3dTierBudget(governor.tier, isSoftwareGl);
+      const p: LeonidaOceanParams =
+        budget.cloudQuality === "fast"
+          ? { ...liveSummary.params, cloudQuality: "fast" as const }
+          : liveSummary.params;
       const wavePace = 0.56 + Math.min(0.42, Math.max(0, p.windSpeedMps - 4.5) * 0.024);
-      const simDt = reducedMotion ? 0 : dtMs * 0.001 * wavePace;
+      const simDt = reducedMotion || governor.tier === "static" ? 0 : dtMs * 0.001 * wavePace;
       simTimeSec += simDt;
 
       yawDeg += (targetYawDeg - yawDeg) * Math.min(1, dtMs * 0.012);
@@ -854,6 +898,10 @@ export function mountOpenOceanStage(
         atmosEngine.skyViewRT.texture,
         atmosEngine.transmittanceRT.texture,
         atmosDirty,
+        {
+          envRefreshInterval: budget.envRefreshInterval,
+          envMaxSteps: budget.cloudQuality === "fast" ? 18 : 28,
+        },
       );
       if (fftEngine.supported) {
         fftEngine.update(simTimeSec, simDt, toFftEngineParams(p));
@@ -946,18 +994,22 @@ export function mountOpenOceanStage(
         return;
       }
       rafId = requestAnimationFrame(tick);
-      const dtMs = Math.min(50, Math.max(1, now - lastNow));
-      lastNow = now;
-      if (!inViewport || document.hidden) return;
+      if (!inViewport || document.hidden) {
+        pausedGap = true;
+        return;
+      }
       const budget = getStage3dTierBudget(governor.tier, isSoftwareGl);
       if (budget.targetFps <= 0) {
         cancelAnimationFrame(rafId);
         rafId = 0;
         return;
       }
-      const elapsed = lastRenderNow > 0 ? now - lastRenderNow : Infinity;
-      if (elapsed < 1000 / budget.targetFps - 1) return;
+      const targetIntervalMs = 1000 / budget.targetFps;
+      const elapsed = Number.isFinite(lastRenderNow) ? now - lastRenderNow : Infinity;
+      if (elapsed < targetIntervalMs - 1) return;
       const prevRender = lastRenderNow;
+      const wasGap = pausedGap;
+      pausedGap = false;
       lastRenderNow = now;
       const t0 = performance.now();
       try {
@@ -969,7 +1021,8 @@ export function mountOpenOceanStage(
         return;
       }
       const workMs = performance.now() - t0;
-      const step = governor.recordFrame(workMs, prevRender > 0 ? now - prevRender : 0);
+      const frameDeltaMs = !wasGap && Number.isFinite(prevRender) ? now - prevRender : 0;
+      const step = governor.recordFrame(workMs, frameDeltaMs, targetIntervalMs);
       if (step.tierChanged) syncSize();
       if (step.shouldPause) {
         cancelAnimationFrame(rafId);
@@ -977,12 +1030,17 @@ export function mountOpenOceanStage(
         lastFps = 0;
         return;
       }
+      if (wasGap) {
+        statWindowStart = now;
+        frames = 1;
+        return;
+      }
       frames += 1;
-      statAccumMs += dtMs;
-      if (statAccumMs >= 500) {
-        lastFps = Math.round((frames * 1000) / Math.max(statAccumMs, 1));
+      const statElapsed = now - statWindowStart;
+      if (statElapsed >= 500) {
+        lastFps = Math.round((frames * 1000) / Math.max(statElapsed, 1));
         frames = 0;
-        statAccumMs = 0;
+        statWindowStart = now;
       }
     };
 
@@ -993,12 +1051,18 @@ export function mountOpenOceanStage(
       container.setAttribute("aria-busy", "false");
     }
     if (!reducedMotion && governor.tier !== "static") {
+      statWindowStart = performance.now();
+      pausedGap = true;
       rafId = requestAnimationFrame(tick);
     }
 
     activeCleanup = () => {
+      requestOneShotRepaint = null;
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(oneShotRafId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored);
       io?.disconnect();
       resizeObserver.disconnect();
       detachOrbit();
@@ -1059,7 +1123,7 @@ export function mountOpenOceanStage(
     },
   )
     .then((metalEngine) => {
-      if (disposed) {
+      if (disposed || metalLost) {
         metalEngine?.dispose();
         return;
       }
@@ -1079,10 +1143,32 @@ export function mountOpenOceanStage(
       let pitchDeg = initialPitchDeg;
       let targetYawDeg = 0;
       let targetPitchDeg = initialPitchDeg;
+      let metalPausedGap = false;
+      let rafId = 0;
+      let oneShotRafId = 0;
+
+      const scheduleMetalOneShot = () => {
+        if (disposed || metalLost || oneShotRafId || rafId) return;
+        oneShotRafId = requestAnimationFrame(() => {
+          oneShotRafId = 0;
+          if (disposed || metalLost) return;
+          try {
+            renderMetalFrame(16, true);
+          } catch {
+            metalGovernor.reportFatalGpuEvent();
+          }
+        });
+      };
+      requestOneShotRepaint = scheduleMetalOneShot;
 
       const detachOrbit = attachOrbitListeners(metalCanvas, (dx, dy) => {
         targetYawDeg = Math.max(-180, Math.min(180, targetYawDeg - dx * 0.16));
         targetPitchDeg = Math.max(1.5, Math.min(26, targetPitchDeg + dy * 0.11));
+        if (reducedMotion || metalGovernor.tier === "static") {
+          yawDeg = targetYawDeg;
+          pitchDeg = targetPitchDeg;
+          scheduleMetalOneShot();
+        }
       });
 
       const syncMetalSize = () => {
@@ -1101,8 +1187,10 @@ export function mountOpenOceanStage(
           cloudScale: budget.cloudScale,
           causticIntervalSec: budget.causticIntervalSec,
           enableReadbacks: budget.enableReadbacks,
+          deferResize: true,
         });
         metalEngine.resize(pw, ph);
+        if (reducedMotion || metalGovernor.tier === "static") scheduleMetalOneShot();
       };
       const resizeObserver = new ResizeObserver(syncMetalSize);
       resizeObserver.observe(mountEl);
@@ -1112,23 +1200,30 @@ export function mountOpenOceanStage(
         typeof IntersectionObserver !== "undefined"
           ? new IntersectionObserver(
               (entries) => {
-                inViewport = entries[0]?.isIntersecting ?? true;
+                const visibleNow = entries[0]?.isIntersecting ?? true;
+                if (!visibleNow || !inViewport) metalPausedGap = true;
+                inViewport = visibleNow;
               },
               { rootMargin: "160px" },
             )
           : null;
       io?.observe(container);
+      const onMetalVisibilityChange = () => {
+        metalPausedGap = true;
+      };
+      document.addEventListener("visibilitychange", onMetalVisibilityChange);
 
       let simTimeSec = 4.2;
-      let lastNow = performance.now();
-      let lastRenderNow = -Infinity;
+      let lastRenderNow = Number.NaN;
       let frames = 0;
-      let statAccumMs = 0;
-      let rafId = 0;
+      let statWindowStart = performance.now();
       let firstDone = false;
 
       const renderMetalFrame = (dtMs: number, force = false): boolean => {
-        if (syncedRev !== overrideRev || performance.now() - lastLiveSyncMs > 15_000) {
+        if (metalLost) return false;
+        const refreshNeeded = syncedRev !== overrideRev || performance.now() - lastLiveSyncMs > 15_000;
+        if (!force && !refreshNeeded && !metalEngine.canAcceptFrame()) return false;
+        if (refreshNeeded) {
           liveSummary = evalSummary();
           syncedRev = overrideRev;
           lastLiveSyncMs = performance.now();
@@ -1205,18 +1300,21 @@ export function mountOpenOceanStage(
           return;
         }
         rafId = requestAnimationFrame(tick);
-        const dtMs = Math.min(50, Math.max(1, now - lastNow));
-        lastNow = now;
-        if (!inViewport || document.hidden) return;
+        if (!inViewport || document.hidden) {
+          metalPausedGap = true;
+          return;
+        }
         const budget = getStage3dTierBudget(metalGovernor.tier, false);
         if (budget.targetFps <= 0) {
           cancelAnimationFrame(rafId);
           rafId = 0;
           return;
         }
-        const elapsed = lastRenderNow > 0 ? now - lastRenderNow : Infinity;
-        if (elapsed < 1000 / budget.targetFps - 1) return;
+        const targetIntervalMs = 1000 / budget.targetFps;
+        const elapsed = Number.isFinite(lastRenderNow) ? now - lastRenderNow : Infinity;
+        if (elapsed < targetIntervalMs - 1) return;
         const prevRender = lastRenderNow;
+        const wasGap = metalPausedGap;
         const t0 = performance.now();
         let submitted = false;
         try {
@@ -1228,9 +1326,11 @@ export function mountOpenOceanStage(
           return;
         }
         if (!submitted) return;
+        metalPausedGap = false;
         lastRenderNow = now;
         const workMs = performance.now() - t0;
-        const step = metalGovernor.recordFrame(workMs, prevRender > 0 ? now - prevRender : 0);
+        const frameDeltaMs = !wasGap && Number.isFinite(prevRender) ? now - prevRender : 0;
+        const step = metalGovernor.recordFrame(workMs, frameDeltaMs, targetIntervalMs);
         if (step.tierChanged) syncMetalSize();
         if (step.shouldPause) {
           cancelAnimationFrame(rafId);
@@ -1238,25 +1338,42 @@ export function mountOpenOceanStage(
           lastFps = 0;
           return;
         }
+        if (wasGap) {
+          statWindowStart = now;
+          frames = 1;
+          return;
+        }
         frames += 1;
-        statAccumMs += dtMs;
-        if (statAccumMs >= 500) {
-          lastFps = Math.round((frames * 1000) / Math.max(statAccumMs, 1));
+        const statElapsed = now - statWindowStart;
+        if (statElapsed >= 500) {
+          lastFps = Math.round((frames * 1000) / Math.max(statElapsed, 1));
           lastGpuUs = metalEngine.getTelemetry().gpuUs;
           frames = 0;
-          statAccumMs = 0;
+          statWindowStart = now;
         }
       };
 
       // Render 2 warm frames so temporal cloud history stabilizes even under reduced-motion
-      renderMetalFrame(16, true);
-      renderMetalFrame(16, true);
+      try {
+        renderMetalFrame(16, true);
+        renderMetalFrame(16, true);
+      } catch {
+        metalLost = true;
+        metalEngine.dispose();
+        if (!disposed) void startWebGl2();
+        return;
+      }
       if (!reducedMotion && metalGovernor.tier !== "static") {
+        statWindowStart = performance.now();
+        metalPausedGap = true;
         rafId = requestAnimationFrame(tick);
       }
 
       activeCleanup = () => {
+        requestOneShotRepaint = null;
         cancelAnimationFrame(rafId);
+        cancelAnimationFrame(oneShotRafId);
+        document.removeEventListener("visibilitychange", onMetalVisibilityChange);
         io?.disconnect();
         resizeObserver.disconnect();
         detachOrbit();
@@ -1264,7 +1381,7 @@ export function mountOpenOceanStage(
       };
     })
     .catch(() => {
-      if (!disposed) void startWebGl2();
+      if (!disposed && !metalLost) void startWebGl2();
     });
 
   const handle: OpenOceanStageHandle = {
