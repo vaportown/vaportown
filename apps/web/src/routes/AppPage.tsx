@@ -9,6 +9,7 @@ import { AppDevicesHero, FeatureRow, PanelShot, PhoneShot } from "../components/
 import { TerminalFrame } from "../components/TerminalFrame";
 import { MAC_SECTIONS, MAC_TITLE } from "../data/studio";
 import { MAC_HOST_SETUP, MAC_INSTALL_NOTE, MAC_OPEN_NOTE, REPOS } from "../data/product";
+import { PORTAL_PATH } from "../data/enterprise";
 import { PAIRING_ACCESS } from "../data/plan-features";
 
 const NEEDS = [
@@ -67,7 +68,7 @@ export function AppPage() {
               <p className="hero-sub">
                 Press <Kbd keys="cmd+shift+v" platform="mac" /> to open the panel. Enter a prompt
                 and press <Kbd keys="cmd+return" platform="mac" /> to start a session in Rex.
-                Reply from a paired iPhone with Vapor Pro and access to the iOS test build.
+                Answer Forum questions on iPhone with Vapor Pro and access to the iOS test build.
               </p>
               <div className="cta-row">
                 <Link to="/download" className="btn btn-primary">
@@ -117,35 +118,35 @@ export function AppPage() {
             </h2>
             <p className="section-lead">
               Press <Kbd keys="cmd+shift+v" platform="mac" /> from any app to open the menu bar panel.
-              Choose <strong>Open App</strong> in the panel footer to open the full window.
+              Choose <strong>Open App</strong> or press <Kbd keys="cmd+o" platform="mac" /> to open the session grid.
             </p>
           </div>
 
-          <div className="cols-3" style={{ marginBottom: 28 }}>
-            <article className="col-card">
-              <h3>
-                Open App <Kbd keys="cmd+o" platform="mac" />
-              </h3>
-              <p>
-                Use the arrow keys or <Kbd>J</Kbd>/<Kbd>K</Kbd> to select a session. Press <Kbd>Return</Kbd> to read its latest turn or review a request.
-              </p>
-            </article>
-            <article className="col-card">
-              <h3>Find an earlier answer</h3>
-              <p>
-                Press <Kbd keys="cmd+k" platform="mac" /> and type a few words from the prompt.
-                You can also search by title, project, or model.
-              </p>
-            </article>
-            <article className="col-card">
-              <h3>Reuse a prompt</h3>
-              <p>
-                Press <Kbd keys="cmd+n" platform="mac" /> to focus the draft. Click the clock to open{" "}
-                <a className="sl-link" href="/docs/mac-app#recent-prompts">Recent prompts</a>{" "}
-                and recover a draft or edit a copy of your last prompt.
-              </p>
-            </article>
-          </div>
+          <FeatureRow
+            wide
+            flip
+            title="Find an earlier answer"
+            figure={
+              <PanelShot
+                name="window"
+                alt="A draft above four sessions. Upgrade the payments SDK asks for permission to run a migration."
+              />
+            }
+          >
+            <p>
+              Press <Kbd keys="cmd+k" platform="mac" /> and type a few words from the prompt.
+              Use the Up and Down arrows to select a session.
+              Press <Kbd>Return</Kbd> to read its latest turn or review a request.
+            </p>
+            <p>
+              For older work, open <strong>Workspace</strong> and choose <strong>Session history</strong> or <strong>Archived</strong>.
+            </p>
+            <p>
+              Press <Kbd keys="cmd+n" platform="mac" /> to focus the draft. Click the clock to open{" "}
+              <a className="sl-link" href="/docs/mac-app#recent-prompts">Recent prompts</a>{" "}
+              and recover a draft or edit a copy of your last prompt.
+            </p>
+          </FeatureRow>
 
           <FeatureRow
             title={
@@ -204,18 +205,18 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim reset button."
+                alt="Under Provider logins, Claude personal has 0% left in its five-hour window. Claude work has 66% left."
               />
             }
           >
             <p>
-              Each harness shows the usage windows its provider reports. A row
-              shows the session count when at least one session is active. If the
-              provider reports a reset time, look in Settings for the countdown to its next reset.
+              Under <strong>Provider logins</strong>, each meter shows the percentage left.
+              A row shows the session count when at least one session is active.
+              Hover over a meter to see when it resets.
             </p>
             <p>
-              Check a subscription in the menu bar panel or open Settings and
-              choose <strong>Harnesses</strong> in the full window.
+              In <strong>Settings</strong>, choose <strong>Logins</strong> to see the reset times.
+              Reset times use your Mac’s time zone.
             </p>
           </FeatureRow>
 
@@ -224,19 +225,19 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="add-account"
-                alt="The Add harness form has Claude selected, an optional nickname, and a Sign in button."
+                alt="The Add login form has Claude selected, an optional nickname, and a Sign in button."
               />
             }
           >
             <p>
-              Connect to the host on this Mac. Choose <strong>Sync harnesses</strong>
-              to find local sign-ins or <strong>Add harness</strong> to sign in to
+              Connect to the host on this Mac. Choose <strong>Import from Mac</strong>
+              to find local sign-ins or <strong>Add login</strong> to sign in to
               another Claude or Codex subscription. Give it a nickname to tell it
               apart from the others.
             </p>
             <p>
               Antigravity keeps one login per Mac. Signing in again with{" "}
-              <code>agy</code> replaces that login. Choose <strong>Sync harnesses</strong>{" "}
+              <code>agy</code> replaces that login. Choose <strong>Import from Mac</strong>{" "}
               to use it in Vapor.
             </p>
           </FeatureRow>
@@ -247,12 +248,12 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="account-menu"
-                alt="A Claude harness menu offers Sign in to claude.ai, Pause routing, and Remove harness."
+                alt="Manage for Claude work offers Sign in to claude.ai, Pause routing, and Remove harness."
               />
             }
           >
             <p>
-              Choose <strong>Claim reset</strong> to request an available reset.
+              Open <strong>Manage</strong> beside a login. Choose <strong>Claim reset</strong> to request an available reset.
               When a session hits a Codex limit, Vapor can redeem one banked
               reset automatically for that window.
             </p>
@@ -291,10 +292,10 @@ export function AppPage() {
               <Link to="/browser" className="sl-link">
                 Vapor Browser
               </Link>{" "}
-              is running, the panel lists each open agent tab with its profile.
+              has open agent tabs, the panel lists each tab with its profile.
               Click a tab to bring it forward or use its close button. To launch
               Vapor Browser from the full window, press{" "}
-              <Kbd keys="cmd+shift+b" platform="mac" />.
+              <Kbd keys="cmd+shift+b" platform="mac" />. In Settings, choose <strong>Tools</strong> for Apps, browser tabs, and extensions.
             </p>
           </FeatureRow>
 
@@ -305,16 +306,16 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="settings"
-                alt="Vapor Settings on Mac with Explore Vapor Pro above setup status, appearance, and typeface choices."
+                alt="Logins, Tools, and General in Settings. General shows Sign in and Explore Vapor Pro above the setup checklist."
               />
             }
           >
             <p>
-              At the top of Settings, sign in to vapor.town.
+              In Settings, choose General and sign in to vapor.town.
               The offer can show a trial or a price.{" "}
               <Link to="/pricing" className="sl-link">Compare plans on vapor.town</Link>.
-              If you have Pro, choose <strong>Manage plan</strong> to review
-              devices, invoices, and billing.
+              If you have Pro, choose <strong>Manage plan</strong> to open{" "}
+              <Link to={PORTAL_PATH} className="sl-link">billing and devices</Link> in the browser.
             </p>
             <p>
               In <strong>General</strong>, set Vapor to launch at login or check
@@ -331,12 +332,12 @@ export function AppPage() {
           <div className="eyebrow-quiet">iOS companion app</div>
           <div className="section-head" style={{ marginBottom: 10 }}>
             <h2 className="section-title">
-              Follow sessions and answer questions on iPhone
+              Follow sessions and answer Forum questions on iPhone
             </h2>
             <p className="section-lead">
               The iOS companion is in testing. If you have access, sign in with
               Vapor Pro and approve the code at <code>vapor.town/device</code>.
-              Select a paired host to see which sessions need your reply.
+              Select a paired host to see which sessions need attention.
               The host runs the agent and connects to Cloud Relay.
             </p>
           </div>

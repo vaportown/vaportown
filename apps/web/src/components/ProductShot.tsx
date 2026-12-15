@@ -18,6 +18,7 @@ export type AppShotName =
   | "accounts"
   | "first-run"
   | "settings"
+  | "window"
   | "dispatch"
   | "tasks";
 
@@ -33,7 +34,7 @@ export function PanelShot({
   readonly alt: string;
   readonly eager?: boolean;
 }) {
-  const isWindow = name === "settings";
+  const isWindow = name === "settings" || name === "window";
   return (
     <img
       className={isWindow ? "ps-panel ps-settings" : "ps-panel"}
@@ -113,7 +114,7 @@ export function AppDevicesHero({
         <PanelShot
           name="dispatch"
           eager
-          alt="The Vapor menu with a prompt to add retries to a webhook sender, one session waiting for permission, two working sessions, and three harnesses."
+          alt="A webhook draft above a permission request, two working sessions, and two Claude logins."
         />
         <PhoneShot
           name="tasks"
