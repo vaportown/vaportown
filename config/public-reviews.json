@@ -758,8 +758,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Parsed the two fallback links without scripts. Compared the published language, reference, composing, stems, and DJ guides with the 2.10.1 package. The served skill matched the released file byte for byte. Keyboard and clipboard tests distinguished the setup request from the skill.",
-    "fingerprint": "715058e97a3133917d47316ad9bad2d6ddf3d98e2451cc5b90517aca4950ed4e"
+    "evidence": "Parsed the Music guide with scripts disabled. Both fallback links use 2.10.1-07ec5778a8886510 after the shared selector changed. Compared the score language, instrument, composing, stem and DJ guides and the skill with Music 2.10.1 and its pinned source. All six files matched byte for byte.",
+    "fingerprint": "5bd6062b65a20e49e84f770290435215e753b43829f8219de37ddb6d0a98f034"
   },
   "music.samples": {
     "assessment": "supported",

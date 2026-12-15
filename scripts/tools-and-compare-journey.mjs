@@ -637,10 +637,15 @@ try {
       name: "Coding models for Claude Code, Codex, and Antigravity",
     })
     .waitFor();
-  await page.getByRole("button", { name: /^Codex \(/ }).click();
-  await page.getByRole("button", { name: "Warm turn (90% cache)" }).click();
-  await page.getByRole("button", { name: /^All harnesses \(/ }).click();
-  await page.getByRole("button", { name: "Terminal-Bench cost" }).click();
+  const agents = page.getByRole("group", { name: "Filter by coding agent" });
+  await agents.getByRole("button", { name: /^Codex/ }).click();
+  await page.getByRole("radio", { name: "Warm turn" }).click();
+  assert.equal(await page.locator("#rankings tbody tr").count(), 4);
+  assert.match(await page.locator(".vt-x-axis").innerText(), /warm turn/);
+  await agents.getByRole("button", { name: /^All/ }).click();
+  await page.getByRole("radio", { name: "Per problem" }).click();
+  assert.equal(await page.locator("#rankings tbody tr").count(), 12);
+  assert.match(await page.locator(".vt-x-axis").innerText(), /per problem/);
   await assertNoOverflow(page, "/models desktop");
   await openInteractivePage(page, `${origin}/models/claude-code-pricing-and-token-rates`);
   await page

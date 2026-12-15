@@ -17,6 +17,7 @@
 import {
   assertGuide,
   assertDenseTable,
+  assertModelComparison,
   assertNoOverflow,
   assertReadableOverlay,
   assertSyntaxHighlighting,
@@ -215,7 +216,17 @@ export default defineConfig({
     },
     tools: "/tools",
     "tool-detail": "/tools/agent-cost-calculator",
-    models: "/models",
+    models: {
+      url: "/models",
+      ready: ".vt-model-picker .ui-select-trigger",
+      expect: assertModelComparison,
+    },
+    "model-picker": {
+      ...overlayState(".ui-select-popup", page =>
+        page.getByRole("button", { name: /^First model:/ }).click()),
+      url: "/models",
+      ready: ".vt-model-picker .ui-select-trigger",
+    },
     "model-detail": {
       url: "/models/claude-code-pricing-and-token-rates",
       expect: (page) => assertSyntaxHighlighting(page, "model-detail"),

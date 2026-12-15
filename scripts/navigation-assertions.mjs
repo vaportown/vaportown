@@ -288,6 +288,41 @@ export async function assertNoOverflow(page, label) {
   assert.deepEqual(gaps, [], label + " has an unreadable table.");
 }
 
+// spec[verify ui.design.site-and-app]
+// Neither document width nor contrast catches a selector stacked above the
+// wrong column, a covered date, or a model name clipped inside a button.
+export async function assertModelComparison(page) {
+  await assertNoOverflow(page, "Model comparison");
+  const issues = await page.locator("#comparison").evaluate(root => {
+    const failures = [];
+    const boxes = selector => [...root.querySelectorAll(selector)].map(node => node.getBoundingClientRect());
+    const [first, second] = boxes(".vt-model-picker button");
+    if (!first || !second || Math.abs(first.y - second.y) > 1 || first.right > second.left ||
+      Math.abs(first.height - second.height) > 1 || second.bottom > innerHeight) {
+      failures.push("Both selectors must fit side by side in the first screen.");
+    }
+    for (const node of root.querySelectorAll(".vt-model-picker button > span, .vt-agents button, .vt-values dd")) {
+      if (node.scrollWidth > node.clientWidth + 1) failures.push(node.textContent + " is clipped.");
+    }
+    const header = boxes(".vt-models-meta time, .vt-models-meta nav, .vt-share button");
+    for (const a of header) for (const b of header) {
+      if (a !== b && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) {
+        failures.push("The date, links, and share control overlap.");
+      }
+    }
+    const marks = [...root.querySelectorAll(".vt-agents .vt-mark")].map(node => node.style.background);
+    if (marks.join() !== "var(--accent),var(--ok),var(--code-ink-on-light)") {
+      failures.push("Agent symbols must use the shared palette.");
+    }
+    for (const target of root.querySelectorAll(".vt-chart-point")) {
+      const rect = target.getBoundingClientRect();
+      if (rect.width < 24 || rect.height < 24) failures.push("Small chart target.");
+    }
+    return failures;
+  });
+  assert.deepEqual(issues, [], "Comparison layout is unusable.");
+}
+
 // A wide viewport can contain a narrow table. Keep the reader’s original
 // seven headings in this fixture even if the article uses smaller tables.
 export async function assertDenseTable(page) {

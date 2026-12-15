@@ -91,7 +91,8 @@ export function enhanceSelect(select: HTMLSelectElement) {
     const anchor = trigger.getBoundingClientRect(), gap = 6, gutter = 8;
     const sheet = width <= 600 && win.matchMedia("(pointer: coarse)").matches;
     const maxWidth = Math.max(1, width - 2 * gutter);
-    const popWidth = sheet ? maxWidth : Math.min(maxWidth, Math.max(anchor.width, 272));
+    const minWidth = popup.classList.contains("has-descriptions") ? 368 : 272;
+    const popWidth = sheet ? maxWidth : Math.min(maxWidth, Math.max(anchor.width, minWidth));
     const below = top + height - gutter - anchor.bottom - gap, above = anchor.top - gap - top - gutter;
     const flip = below < 260 && above > below;
     const available = sheet ? height - 2 * gutter : flip ? above : below;
@@ -125,6 +126,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
       return {option, label: option.label, group: group?.label ?? "", disabled: option.disabled || !!group?.disabled};
     }).filter(row => !row.option.hidden && !row.option.closest("optgroup[hidden]"));
     rows = matchingChoices(options, input.value);
+    popup.classList.toggle("has-descriptions", options.some(row => row.option.dataset.description));
     const fragment = doc.createDocumentFragment();
     nodes = [];
     let groupName = "", parent: HTMLElement | DocumentFragment = fragment;
@@ -146,13 +148,19 @@ export function enhanceSelect(select: HTMLSelectElement) {
       }
       const node = doc.createElement("div");
       node.setAttribute("role", "option");
-      node.setAttribute("aria-label", row.label);
+      const description = row.option.dataset.description;
+      node.setAttribute("aria-label", description ? row.label + ", " + description : row.label);
       node.setAttribute("aria-selected", String(row.option.selected));
       if (row.disabled) node.setAttribute("aria-disabled", "true");
       node.id = list.id + "-" + row.option.index;
       node.dataset.value = row.option.value;
       node.dataset.index = String(index);
       node.textContent = row.label;
+      if (description) {
+        const detail = doc.createElement("small");
+        detail.textContent = description;
+        node.append(detail);
+      }
       parent.append(node);
       nodes.push(node);
     }
@@ -197,7 +205,7 @@ export function enhanceSelect(select: HTMLSelectElement) {
     input.value = query;
     popup.setAttribute("aria-label", name);
     input.setAttribute("aria-label", name);
-    input.placeholder = "Filter options…";
+    input.placeholder = select.dataset.searchPlaceholder || "Filter options…";
     input.setAttribute("aria-expanded", "true");
     list.setAttribute("aria-label", name);
     trigger.setAttribute("aria-controls", id);
