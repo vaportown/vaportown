@@ -40,7 +40,10 @@ The Worker returns HTTP 404 for `/api/spaces` before looking up a session. The a
 
 Replay the built views on the loopback server with synthetic email, Stripe, and delivery responses. `enterprise-booking` covers the Enterprise and commercial licensing links, the Pro requirement, and recovery after a delivery failure.
 
+On `/pricing`, inspect `01-pricing.png` for both ways to get started and the terms of the selected plan. In `billing-signin`, expand the features, switch to Yearly, then use Escape and Back to check focus and your saved choice. In `billing-recovery`, confirm that the free download works while prices are unavailable and that retry shows only the returned plan. These checks use the pinned headless browser with synthetic sign-in.
+
 ```sh
+npx --no-install vlint check pricing pricing-canceled pricing-unavailable --url "$VAPOR_URL"
 npx --no-install vlint walk enterprise-booking
 npx --no-install vlint walk billing-signin
 npx --no-install vlint walk billing-recovery

@@ -3,7 +3,7 @@
 
 import { renderSetupPrompt } from "@vaportown/domain";
 import { SETUP } from "./guide-setup";
-import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
+import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
 import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
 import { comparisonMarkdown } from "./product-comparisons";
 import { TOUR } from "./tour";
@@ -321,21 +321,35 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/pricing") +
         [
-          "## Plans and pricing",
+          "## Free and Pro",
           "",
-          "### Local ($0)",
+          PRICING.provider,
           "",
-          "Run Vapor on one machine with your own subscriptions. " + CLI_TERMS,
+          "### Free on one computer",
+          "",
+          "$0 · No Vapor sign-in",
+          "",
+          PRICING.local + " " + CLI_TERMS,
+          "",
+          `[Download Vapor](${base}/download)`,
           "",
           ...FREE_FEATURES.map((detail) => "- " + detail),
           "",
           "### Vapor Pro",
           "",
+          PRICING.remote,
+          "",
+          `${PRICING.hosting} [${PRICING.guide}](${base}/docs/cloud-relay).`,
+          "",
           TRIAL_SUMMARY,
           "",
           `[Compare monthly and yearly prices](${base}/pricing) or [manage billing](${base}${PORTAL_PATH}).`,
           "",
-          ...PRO_FEATURES.map(({ title, detail }) => `- **${title}.** ${detail}`),
+          ...PRO_FEATURES.map(({ title, parts }) => {
+            const text = parts.map((part) => typeof part === "string"
+              ? part : `[${part.label}](${base}${part.href})`).join("");
+            return `- **${title}.** ${text}`;
+          }),
           "",
           "### Vapor Enterprise",
           "",
@@ -343,7 +357,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           ...ENTERPRISE_STEPS.map((step, i) => `${i + 1}. ${step}`),
           "",
-          `[Book a call](${base}${BOOKING_PATH})`,
+          `[Book a call](${base}${BOOKING_PATH}). ${BOOKING_REQUIREMENT}`,
           "",
           `### ${COMMERCIAL_LICENSING.title}`,
           "",

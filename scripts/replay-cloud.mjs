@@ -3,12 +3,13 @@
 
 import assert from 'node:assert/strict';
 import { enterpriseStatus, ENTERPRISE_RESEND_DELAY_MS } from '../packages/domain/src/enterprise.ts';
-import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES } from '../apps/web/src/data/plan-features.ts';
+import { tsImport } from 'tsx/esm/api';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
+const { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES } = await tsImport('../apps/web/src/data/plan-features.ts', import.meta.url);
 const { openBrowser, inspectPage } = await import(pathToFileURL(join(dirname(require.resolve('@vaportown/vlint/package.json')), 'dist/index.js')));
 const goal = process.argv[2];
 const base = process.env.VAPOR_JOURNEY_URL;
@@ -152,25 +153,56 @@ try {
 
     await page.goto(`${base}/pricing`);
     await cta().waitFor();
-    await page.getByText('$10/month', { exact: true }).waitFor();
-    const rect = await cta().boundingBox(); assert.ok(rect && rect.y + rect.height <= 844, 'The subscription action must be visible in the initial phone viewport.');
+    await page.evaluate(() => document.fonts.ready);
+    await checkVisible(page.locator('.pricing-free a[href="/download"]'));
+    await checkVisible(page.getByText('$10/month', { exact: true }));
+    await checkVisible(cta());
+    await checkVisible(page.locator('.pricing-billing .plan-note'));
+    for (const copy of Object.values(PRICING)) await page.getByText(copy, { exact: true }).waitFor();
+    assert.equal(await page.getByRole('link', { name: PRICING.guide }).getAttribute('href'), '/docs/cloud-relay');
+    const compare = page.locator('.pricing-features summary');
+    assert.equal(await page.locator('.pricing-features[open]').count(), 0);
+    await shot('01-pricing.png');
+    await compare.press('Enter');
     await page.getByText(CLI_TERMS, { exact: true }).waitFor();
     const features = page.locator('.plan-features');
     assert.equal(await features.count(), 2);
     for (const { title, detail } of PRO_FEATURES) {
-      const row = features.first().getByRole('listitem').filter({ has: page.getByText(title, { exact: true }) });
+      const row = features.last().getByRole('listitem').filter({ has: page.getByText(title + '.', { exact: true }) });
       assert.ok((await row.innerText()).includes(detail), title);
     }
-    const local = await features.last().getByRole('listitem').allTextContents();
-    assert.equal(local.length, FREE_FEATURES.length);
-    for (const [i, line] of FREE_FEATURES.entries()) {
-      // ShortcutText draws the shortcut with keycaps.
-      for (const part of line.split('⌘⇧V')) assert.ok(local[i].includes(part), line);
-    }
-    await shot('01-pricing.png');
+    assert.deepEqual(await features.first().getByRole('listitem').allTextContents(), [...FREE_FEATURES]);
+    const beta = features.last().getByRole('link', { name: 'iOS test build', exact: true });
+    assert.equal(await beta.getAttribute('href'), '/account?ios=1');
+    assert.match(await beta.locator('..').innerText(), /request iPhone beta access for free/);
+    await shot('01a-comparison.png');
+    await beta.click();
+    await page.waitForURL('**/account?ios=1');
+    await page.getByRole('heading', { name: 'Request iPhone beta access', exact: true }).waitFor();
+    await page.getByText(/Testing is free/).first().waitFor();
+    assert.equal(checkoutCalls, 0);
+    await shot('01a-iphone.png');
+    await page.goBack();
+    await cta().waitFor();
+    if (await page.locator('.pricing-features[open]').count()) await compare.click();
+    // spec[verify vapor-pro.plans.monthly-annual]
+    await page.getByRole('radio', { name: /Monthly/ }).press('ArrowRight');
+    const yearly = page.getByRole('radio', { name: /Yearly/ });
+    assert.ok(await yearly.isChecked());
+    await page.getByText(/charges \$96\/year after 30 days/).waitFor();
     await cta().click();
     const email = page.getByLabel('Email address');
+    assert.ok(await email.evaluate(input => document.activeElement === input), 'Focus the email field on entry');
     await email.fill(user.email);
+    await email.press('Escape');
+    assert.ok(await cta().evaluate(button => document.activeElement === button));
+    await cta().press('Enter');
+    await button('Back').click();
+    assert.ok(await yearly.isChecked());
+    await cta().click();
+    assert.equal(await email.inputValue(), user.email);
+    assert.equal(checkoutCalls, 0);
+    await shot('01b-yearly.png');
     await email.press('Enter');
     await checkFeedback('Check your inbox for your sign-in link.');
     assert.ok(await email.evaluate(input => document.activeElement === input), 'Keep keyboard focus in the email field');
@@ -196,9 +228,28 @@ try {
     await page.goto(`${base}/auth/verify?token=fixture-link`);
     await page.waitForURL('**/account?checkout=success');
     await activated();
-    assert.equal(checkoutCalls, 1); await shot('03-account-active.png');
+    assert.equal(checkoutCalls, 1);
+    assert.equal(requestedPlan, 'annual');
+    await shot('03-account-active.png');
     await requestAndRetry();
   } else if (goal === 'billing-recovery') {
+    // spec[verify vapor-pro.price.from-billing]
+    publicPlans = null;
+    await page.goto(`${base}/pricing`);
+    const retryPricing = page.getByRole('link', { name: 'Reload pricing' });
+    await retryPricing.waitFor();
+    assert.equal(await page.locator('.plan-pro button').count(), 0);
+    assert.doesNotMatch(await page.locator('.plan-pro').innerText(), /\$/);
+    await checkVisible(page.locator('.pricing-free a[href="/download"]'));
+    await shot('00-pricing-unavailable.png');
+    publicPlans = [{ ...plans[0], amountCents: 1250 }];
+    await retryPricing.click();
+    await page.getByText('$12.50/month', { exact: true }).waitFor();
+    await page.getByText(/charges \$12\.50\/month after 30 days/).waitFor();
+    assert.equal(await page.getByRole('radio').count(), 0);
+    assert.equal(checkoutCalls, 0);
+    await shot('00a-price-recovered.png');
+    publicPlans = plans;
     await page.goto(`${base}/pricing?checkout=canceled`);
     await page.getByText(/canceled\. No charge was made/).waitFor(); await shot('01-checkout-canceled.png');
     await cta().click();
@@ -262,10 +313,15 @@ try {
     await homePlans.screenshot({ path: join(output, '00-home.png'), animations: 'disabled' });
     await pricing.click();
     await page.waitForURL('**/pricing');
+    await cta().waitFor();
     await page.locator('.plans a[href="#enterprise"]').click();
     await page.waitForURL('**/pricing#enterprise');
     const offer = page.locator('#enterprise');
+    await offer.getByText('Booking requires Vapor Pro.', { exact: true }).waitFor();
+    await offer.locator('summary').click();
     await offer.getByText(/Subscribe to Vapor Pro/).waitFor();
+    assert.equal(await offer.getByRole('listitem').count(), 3);
+    await shot('00a-booking-steps.png');
     const book = offer.getByRole('link', { name: 'Book a call', exact: true });
     assert.equal(await book.getAttribute('href'), '/account?enterprise=1');
     await page.evaluate(() => document.fonts.ready);

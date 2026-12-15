@@ -667,9 +667,14 @@
       "start": "Serve the built site with scripts/serve-cloud-journeys.mjs and pass VAPOR_JOURNEY_URL. The browser uses synthetic sign-in, Stripe, and delivery responses.",
       "steps": [
         {
-          "action": "Follow See pricing from the 320 px homepage, then choose Vapor Enterprise.",
-          "expect": "The offer explains the Pro requirement. Book a call has one focus ring and leads to the booking page.",
+          "action": "Follow See pricing from the 320 px homepage, then choose Enterprise.",
+          "expect": "Booking requires Pro. The call link leads to the booking page.",
           "image": "00-home.png"
+        },
+        {
+          "action": "Open How booking works.",
+          "expect": "Three steps explain verification, Pro and the calendar email. The booking link has one focus ring.",
+          "image": "00a-booking-steps.png"
         },
         {
           "action": "Open Pricing on desktop.",
@@ -736,6 +741,7 @@
         "scripts/replay-cloud.mjs",
         "apps/web/src/components/HomeContent.tsx",
         "apps/web/src/routes/PricingPage.tsx",
+        "apps/web/public/styles/pricing.css",
         "apps/web/src/routes/AuthPage.tsx",
         "apps/web/src/components/EnterpriseCall.tsx",
         "packages/domain/src/enterprise.ts",
@@ -756,9 +762,24 @@
           "image": "00-signin-email.png"
         },
         {
-          "action": "Open Pricing.",
-          "expect": "$10/month and the primary subscription action are visible.",
+          "action": "Open Pricing on a phone.",
+          "expect": "The free download, Pro price, trial action and billing terms fit the first screen. The page explains provider costs and hosted sync.",
           "image": "01-pricing.png"
+        },
+        {
+          "action": "Press Enter on Compare plan features.",
+          "expect": "Local features come first. The Pro list links to the iOS test build and explains that a beta request is free.",
+          "image": "01a-comparison.png"
+        },
+        {
+          "action": "Open the iOS test build link, then go back to the comparison.",
+          "expect": "The free request page asks for sign-in. No checkout starts.",
+          "image": "01a-iphone.png"
+        },
+        {
+          "action": "Choose Yearly with the keyboard. Enter an email, try Escape and Back, then return to the form.",
+          "expect": "Focus follows the active step. Both the address and the yearly price survive. Checkout has not started.",
+          "image": "01b-yearly.png"
         },
         {
           "action": "Press Enter to request a sign-in link, then move to licensing during a delayed retry.",
@@ -767,7 +788,7 @@
         },
         {
           "action": "Open the sign-in link.",
-          "expect": "Sign-in resumes checkout once and returns to an active Pro account.",
+          "expect": "Sign-in resumes yearly checkout once and returns to an active Pro account.",
           "image": "03-account-active.png"
         }
       ],
@@ -780,6 +801,8 @@
         "scripts/replay-cloud.mjs",
         "apps/web/src/components/PlanOptions.tsx",
         "apps/web/src/routes/PricingPage.tsx",
+        "apps/web/public/styles/pricing.css",
+        "apps/web/src/data/plan-features.ts",
         "apps/web/src/routes/AccountPage.tsx",
         "apps/web/src/routes/DevicePage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
@@ -788,9 +811,19 @@
       ]
     },
     "billing-recovery": {
-      "title": "Recover from canceled or unavailable checkout",
-      "start": "Signed in on Pricing after canceling Checkout; first retry simulates a temporary Stripe failure. Build first and run scripts/serve-cloud-journeys.mjs; pass its VAPOR_JOURNEY_URL to the replay.",
+      "title": "Recover from missing prices or canceled checkout",
+      "start": "Open Pricing signed in with synthetic billing responses. Build first and run scripts/serve-cloud-journeys.mjs with its VAPOR_JOURNEY_URL for the replay.",
       "steps": [
+        {
+          "action": "Visit Pricing while the server cannot return a price.",
+          "expect": "The free download stays available. Pro offers a retry and withholds checkout.",
+          "image": "00-pricing-unavailable.png"
+        },
+        {
+          "action": "Reload pricing when the server offers only monthly billing.",
+          "expect": "The single returned price appears in both the offer and trial terms. Checkout waits for a choice.",
+          "image": "00a-price-recovered.png"
+        },
         {
           "action": "Return from canceled checkout.",
           "expect": "No-charge notice and subscription action remain visible.",
@@ -826,6 +859,8 @@
         "scripts/replay-cloud.mjs",
         "apps/web/src/components/PlanOptions.tsx",
         "apps/web/src/routes/PricingPage.tsx",
+        "apps/web/public/styles/pricing.css",
+        "apps/web/src/lib/billing-plans.ts",
         "apps/web/src/routes/AccountPage.tsx",
         "apps/web/src/routes/DevicePage.tsx",
         "apps/web/src/routes/AuthPage.tsx",

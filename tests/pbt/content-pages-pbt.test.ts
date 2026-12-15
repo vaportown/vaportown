@@ -24,7 +24,7 @@ import { FORUM_THREADS, renderForumThreadMarkdown } from "../../apps/web/src/dat
 import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
-import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
+import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
 import { SETUP, vlint } from "../../apps/web/src/data/guide-setup.ts";
 import { CLI_QUICK_SETUP, HOME, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
@@ -55,6 +55,37 @@ import {
 import { VLINT_NAV_ITEMS, getVlintNavItemBySlug, renderVlintStandaloneLlmsTxt } from "../../apps/web/src/data/vlint-nav.ts";
 
 const origin = "https://vapor.town";
+
+test("diffs distinguish edits from context, including a blank addition, before and after highlighting", async () => {
+  const source = "--- a/install.md\n+++ b/install.md\n  <!-- claim[cli.platforms] -->\n- <b>Old</b>\n+ Choose your platform.\n+\n  Download.";
+  for (const lang of ["diff", "patch", "text"]) {
+    for (const html of [escapeFallbackHtml(source, lang), await highlightToHtmlAsync(source, lang)]) {
+      const root = parseFragment(html);
+      assert.equal(text(root), source);
+      assert.equal(elements(root, "b").length, 0);
+      const changed = elements(root, "span").flatMap(span => {
+        const classes = span.attrs.find(attr => attr.name === "class")?.value.split(" ") ?? [];
+        return classes.filter(name => name.startsWith("diff-")).map(name => [name, text(span)]);
+      });
+      assert.deepEqual(changed, lang === "text" ? [] : [
+        ["diff-removed", "- <b>Old</b>"],
+        ["diff-added", "+ Choose your platform."],
+        ["diff-added", "+"],
+      ]);
+    }
+  }
+});
+
+test("the Cumulus reading view shows the first edit as a diff", async () => {
+  const root = parseFragment(renderLandingRouteHtml("/cumulus", await loadBlogBundle()));
+  const edit = elements(root, "pre").find(node => text(node).startsWith('- "os":'));
+  assert.ok(edit);
+  assert.deepEqual(elements(edit, "span").map(node => [node.attrs.find(attr => attr.name === "class")?.value, text(node)]), [
+    ["line diff-removed", '- "os": ["macOS", "Linux"]'],
+    ["line diff-added", '+ "os": ["macOS"]'],
+  ]);
+});
+
 test("shell option names stay grouped without changing pasted text or parsing markup", async () => {
   const cmd = "vapor health --session ID --json\n  --label='<b>👋</b>' && tool\t--no-merge -- x--y\ncurl -fsSL url && npm install -g pkg -1";
   const options = (html: string) => {
@@ -379,6 +410,14 @@ test("the pricing reading view and download carry the same plan limits and featu
     const root = parseFragment(document);
     assert.ok(text(root).includes(CLI_TERMS));
     assert.ok(text(root).includes(TRIAL_SUMMARY));
+    for (const copy of [...Object.values(PRICING), "Free on one computer", "$0 · No Vapor sign-in"]) {
+      assert.ok(text(root).includes(copy), copy);
+    }
+    for (const target of ["/docs/cloud-relay", "/download", "/account", "/account?ios=1"]) {
+      assert.ok(elements(root, "a").some((link) => link.attrs.some(({ name, value }) =>
+        name === "href" && new URL(value, origin).href === new URL(target, origin).href)), target);
+    }
+    assert.ok(text(root).includes("You can request iPhone beta access for free."));
     const groups = elements(root, "ul").map((list) => elements(list, "li").map(text));
     const start = groups.findIndex((items) => items[0] === FREE_FEATURES[0]);
     assert.ok(start >= 0);
