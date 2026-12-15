@@ -20883,6 +20883,15 @@
         "workflow.replay"
       ]
     },
+    "workflow.replay.catalog": {
+      "kind": "document",
+      "path": "apps/web/src/data/workflow-catalog.ts",
+      "before": "The macOS arm64 replay for Vapor 0.7.12 uses local stand-ins for Rex and Claude.",
+      "after": "The macOS arm64 replay for Vapor 0.7.12 uses live clients.",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
     "workflow.replay.stand-ins": {
       "kind": "document",
       "path": "apps/web/src/data/systems.ts",

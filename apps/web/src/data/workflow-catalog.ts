@@ -50,7 +50,9 @@ export const workflowLimits = `## Can I run a workflow?
 
 Run \`vapor workflow list\` to find the two bundled examples, the release check and the change review. Copy a full link and pass it to \`vapor workflow show\` to inspect a step offline. Use \`vapor workflow open\` with the same link to explore the branches in a terminal. Opening a diagram starts no sessions.
 
-To run the release check, create a Mission with the supplied brief and send a release event. The macOS arm64 replay for Vapor 0.7.12 uses local stand-ins for Rex and Claude. The review and batch examples run as tests in the Vapor source tree. The JSON diagrams show how steps connect. Where a package is available, its definition also lists the permissions. The released CLI has no command to install and run those files.`;
+To run the release check, create a Mission with the supplied brief and send a release event. The macOS arm64 replay for Vapor 0.7.12 uses local stand-ins for Rex and Claude.
+
+The review and batch examples run as tests in the Vapor source tree. The JSON diagrams show how steps connect. Where a package is available, its definition also lists the permissions. The released CLI has no command to install and run those files.`;
 
 export function miniDiagram(kind: (typeof useCases)[Workflow["slug"]]["kind"]) {
   const middle = kind === "join" ? [[36, 7], [36, 29]] : [[36, 18]];
