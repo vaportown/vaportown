@@ -214,8 +214,16 @@ export default defineConfig({
       url: "/compare/codex-vs-claude-code",
       expect: (page) => assertSyntaxHighlighting(page, "compare-detail"),
     },
-    tools: "/tools",
-    "tool-detail": "/tools/agent-cost-calculator",
+    tools: {
+      url: "/tools",
+      ready: ".vt-tool-link",
+      expect: page => assertNoOverflow(page, "tools"),
+    },
+    "tool-detail": {
+      url: "/tools/agent-cost-calculator",
+      ready: 'button[data-select-for="calc-model"]',
+      expect: page => assertNoOverflow(page, "tool-detail"),
+    },
     models: {
       url: "/models",
       ready: ".vt-model-picker .ui-select-trigger",

@@ -1267,9 +1267,9 @@
   },
   "tools.local-inputs": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Read the instruction, robots, and planner input handlers and calculations. Replayed all three with analytics enabled and every request intercepted locally. The auditor recognized a test command and then its absence. One literal root exclusion fell to zero. Extra turns raised coverage to 100% and clearing the allowance restored 80%. A synthetic request, a contaminated page view, and three injected input sends were detected. A display-only edit passed.",
-    "fingerprint": "0f958b1fc60787e8bb8736b8f3d20a94232440ececea0ce2ea4a5b8d15dcc6fd"
+    "date": "2026-12-15",
+    "evidence": "Compared the three handlers with built HTML and Markdown. Replayed the auditor, crawler rules and allowance with analytics intercepted. A draft returned after trying a sample, the literal exclusions changed from one to zero, and extra turns moved coverage from 80% to 100% and back. Neither tool inputs nor directory and model searches appeared in requests, URLs or storage. The observer caught both the synthetic write and the contaminated page view.",
+    "fingerprint": "95ed6764e722110506d34210fe3fa96296b779997c985e5be93c0b85187d52a3"
   },
   "tools.permissions": {
     "assessment": "supported",

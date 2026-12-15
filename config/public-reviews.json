@@ -1261,9 +1261,9 @@
   },
   "tools.local-inputs": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared the three tool pages and their Markdown, directory entries, tool index, and both llms feeds. With analytics enabled, each built page made an intercepted page view. No test input appeared in requests, URLs, local storage, or session storage. All eight edits to the four assurances in HTML and Markdown reopened this claim. Six neighboring edits stayed quiet.",
-    "fingerprint": "f769abe4ebc1c49b67c5b98c7c14f47588867dc6baaf2fe1a935eb6da6d561e6"
+    "date": "2026-12-15",
+    "evidence": "Compared the three handlers with built HTML and Markdown. Replayed the auditor, crawler rules and allowance with analytics intercepted. A draft returned after trying a sample, the literal exclusions changed from one to zero, and extra turns moved coverage from 80% to 100% and back. Neither tool inputs nor directory and model searches appeared in requests, URLs or storage. The observer caught both the synthetic write and the contaminated page view.",
+    "fingerprint": "f5fe706fd275ad884ffda828b775f644db485a1fba094e7dbf04d683fe3334a8"
   },
   "tools.permissions": {
     "assessment": "supported",

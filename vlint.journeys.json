@@ -1377,12 +1377,78 @@
         "scripts/models-journey.mjs"
       ]
     },
+    "use-vapor-tools": {
+      "title": "Find a tool and change its inputs without losing your place",
+      "start": "Run npm run build and node scripts/serve-cloud-journeys.mjs. Set VAPOR_URL to the printed loopback address. The pinned headless Chromium uses synthetic examples and needs no sign-in.",
+      "steps": [
+        {
+          "action": "Open the tools directory with a desktop keyboard.",
+          "expect": "Each interactive tool has a separate Markdown link. The directory also lists the tools with JavaScript off.",
+          "image": "01-directory.png"
+        },
+        {
+          "action": "Choose Costs, search for WCAG and press Enter.",
+          "expect": "The empty result leaves the page open. Show all tools clears both filters and returns focus to search.",
+          "image": "02-empty.png"
+        },
+        {
+          "action": "Find the agent cost calculator, press Enter and search its model list for OpenAI.",
+          "expect": "The picker lists Sol and Astra. After choosing Sol, entering a fraction leaves the last valid estimate intact. Escape cancels a reset.",
+          "image": "03-provider.png"
+        },
+        {
+          "action": "Search for agents.md on a 320 px touch screen in dark mode.",
+          "expect": "The matching auditor and its Markdown link fit the phone. Clearing the search brings back the directory.",
+          "image": "04-search.png"
+        },
+        {
+          "action": "Change the monthly fee and input token count, then move to the cache controls.",
+          "expect": "The monthly API estimate stays visible. Results and Inputs move between sections without clearing edits.",
+          "image": "05-live.png"
+        },
+        {
+          "action": "Open Reset, cancel, then confirm a reset. Edit every tool and repeat the reset.",
+          "expect": "Cancel keeps the edit. A confirmed reset restores the original example and its output.",
+          "image": "06-reset.png"
+        },
+        {
+          "action": "Try no MCP groups, restore a draft, repair a negative allowance, switch checkouts, append a tag and switch hosts. Choose compaction at 75%.",
+          "expect": "Each change updates the result. The session estimate compares all three strategies and marks the selection.",
+          "image": "07-strategies.png"
+        },
+        {
+          "action": "Repair a partial transcript record. In the crawler builder, enter a URL with a path.",
+          "expect": "No files are offered for the invalid origin. Entering an origin without a path restores the files and the matching sitemap.",
+          "image": "08-invalid-origin.png"
+        },
+        {
+          "action": "Change one device box to hex. Fix an invalid text color, then infer a pair from CSS.",
+          "expect": "The box uses 2,360 bytes. Black on white has a 21:1 contrast ratio. Both theme checks pass.",
+          "image": "09-colors.png"
+        }
+      ],
+      "run": ["node", "scripts/tools-journey.mjs"],
+      "sources": [
+        "apps/web/src/routes/ToolsPage.tsx",
+        "apps/web/src/components/tools/ToolWorkspace.tsx",
+        "apps/web/src/components/tools/ThemeContrastChecker.tsx",
+        "apps/web/src/data/tool-nav.ts",
+        "apps/web/src/data/tools/catalog.ts",
+        "apps/web/src/data/tools/directory.ts",
+        "apps/web/src/lib/tool-origin.ts",
+        "apps/web/src/styles/tool-workspace.css",
+        "apps/web/src/styles/tool-contrast.css",
+        "packages/ui/src/search-select.ts",
+        "scripts/tool-inputs.mjs",
+        "scripts/tools-journey.mjs"
+      ]
+    },
     "explore-vapor-tools-and-comparisons": {
       "title": "Estimate coding agent token costs and MCP overhead, read head-to-head comparisons, and recover unknown slugs",
       "start": "Build first with npm run build, then start node scripts/serve-cloud-journeys.mjs and pass its loopback address as VAPOR_URL. Run with the pinned Playwright Chromium.",
       "steps": [
         {
-          "action": "Open /tools on desktop and inspect the interactive engineering calculators.",
+          "action": "Open /tools on desktop and inspect the directory.",
           "expect": "The index links to the tools and their Markdown references.",
           "image": "01-tools-index.png"
         },
@@ -1437,6 +1503,11 @@
           "image": "03i-crawler-guidance.png"
         },
         {
+          "action": "Check a pair of colors, swap them, and try an invalid hex value.",
+          "expect": "The ratio and APCA score react to the colors. Incomplete hex input gets a correction hint.",
+          "image": "contrast-desktop.png"
+        },
+        {
           "action": "Follow a dedicated comparison from /compare to /compare/codex-vs-claude-code, recover from /compare/no-such-comparison, and check Markdown mirrors.",
           "expect": "The dedicated comparison renders its side-by-side matrix and FAQs, unknown comparison slugs recover to /compare, and .md mirrors return 200.",
           "image": "04-compare-codex-claude.png"
@@ -1462,13 +1533,18 @@
           "image": "04e-directory.png"
         },
         {
+          "action": "Repeat the contrast checks at 320 px and infer pairs from a sample stylesheet.",
+          "expect": "The preview, sample controls and generated Node test fit the phone.",
+          "image": "contrast-phone.png"
+        },
+        {
           "action": "Switch between all three workstation platforms at 320px.",
           "expect": "The Mac script uses a LaunchAgent. Each Linux script names the selected architecture, requires a systemd user session, and leaves out Vapor Browser.",
           "image": "04f-workstation-phone.png"
         },
         {
           "action": "Open the calculators, dedicated comparisons, and new workflow guides on a 320px phone.",
-          "expect": "Controls, tables, and FAQ cards fit within 320px with zero horizontal overflow.",
+          "expect": "Controls, tables and common questions fit within 320 px without horizontal scrolling.",
           "image": "05-calculator-phone.png"
         }
       ],

@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useMemo, useState } from "react";
+import { ToolQuestions, ToolReadout } from "./ToolWorkspace";
 import { Link } from "@tanstack/react-router";
+import { SearchSelect } from "@vaportown/ui/SearchSelect";
 import { CodeBlock } from "../CodeBlock";
 import { NerdGlyph } from "../NerdGlyph";
 import {
@@ -20,6 +22,7 @@ import {
   type TokenPairSpec,
 } from "../../lib/theme-contrast";
 import type { ToolPageSpec } from "../../data/tools/catalog";
+import "../../styles/tool-contrast.css";
 
 type WcagThresholdId = "aa" | "aa-large" | "aaa";
 type ApcaThresholdId = "body" | "large" | "preferred";
@@ -80,7 +83,10 @@ function ColorPair() {
   return (
     <section className="vt-pair vt-card" aria-labelledby="tc-pair">
       <div className="vt-pair-fields">
-        <h2 id="tc-pair">Check two colors</h2>
+        <div className="vt-pair-title">
+          <h2 id="tc-pair">Check two colors</h2>
+          {ratio !== null && <span aria-hidden="true">{formatWcagRatio(ratio)}:1</span>}
+        </div>
         <p id="tc-hex-help">Choose colors or type hex values like #fff or #01819b.</p>
         <div className="vt-pair-inputs">
           <ColorField name="Text" value={text} update={setText} />
@@ -210,13 +216,13 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
 
   return (
     <>
-      <section className="panel t-paper">
+      <section className="panel t-paper vt-tool-content">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">{tool.eyebrow}</div>
-          <div className="section-head">
-            <h1 className="section-title">{tool.title}</h1>
-            <p className="section-lead">{tool.lead}</p>
-          </div>
+          <nav className="vt-pair-links" aria-label="Contrast checks">
+            <a href="#tc-pair">Colors</a>
+            <a href="#tc-themes">Stylesheet</a>
+            <a href="#contrast-matrix">Pair results</a>
+          </nav>
           <ColorPair />
           <p className="vt-pair-note">
             <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">WCAG AA</a>{" "}
@@ -225,24 +231,17 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
             Select <strong>Gray on black</strong> and swap the colors. The ratio stays the same.
             The separate APCA score changes sign.
           </p>
-          <div className="cta-row" style={{ marginTop: 14 }}>
-            <Link to="/tools" className="btn">
-              <span>All calculators</span>
-            </Link>
-            <a href={tool.mdPath} className="btn">
-              <span>Raw .md</span>
-            </a>
+          <nav className="vt-further" aria-label="Related reading">
             <Link
               to="/blog/$slug"
               params={{ slug: "dark-mode-contrast-linting" }}
-              className="btn"
             >
               <span>Why a label disappears in dark mode</span>
             </Link>
-            <Link to="/vlint" className="btn">
+            <Link to="/vlint">
               <span>vlint visual linter</span>
             </Link>
-          </div>
+          </nav>
 
           <h2 className="section-title vt-theme-heading" id="tc-themes">Test a stylesheet in light and dark mode</h2>
           <p className="section-lead">
@@ -250,10 +249,11 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
             and select <strong>Infer pairs from CSS</strong>. Check the list of pairs before using the result.
           </p>
           <div className="vt-tool-grid">
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                1 · Choose the colors and thresholds
-              </div>
+            <ToolReadout label="Pairs that pass">
+              {audit.parseErrors.length ? "Check CSS" : `${audit.passingChecks} / ${audit.totalChecks}`}
+            </ToolReadout>
+            <div className="vt-card" id="tool-inputs" tabIndex={-1}>
+              <h2 className="vt-step">1 · Choose the colors and thresholds</h2>
               <div
                 className="vt-preset-row"
                 role="group"
@@ -338,7 +338,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                 <label className="vt-field-head" htmlFor="tc-wcag-floor">
                   <span>WCAG 2.1 and 2.2 minimum ratio</span>
                 </label>
-                <select
+                <SearchSelect
                   id="tc-wcag-floor"
                   className="vt-select"
                   value={wcagLevel}
@@ -349,14 +349,14 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                       {spec.label}
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
               </div>
 
               <div className="vt-field">
                 <label className="vt-field-head" htmlFor="tc-apca-floor">
                   <span>Additional APCA target in |Lc|</span>
                 </label>
-                <select
+                <SearchSelect
                   id="tc-apca-floor"
                   className="vt-select"
                   value={apcaLevel}
@@ -367,14 +367,12 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                       {spec.label}
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
               </div>
             </div>
 
-            <div className="vt-card">
-              <div className="eyebrow-quiet" style={{ marginBottom: 10 }}>
-                2 · Inspect each theme
-              </div>
+            <div className="vt-card" id="tool-results" tabIndex={-1}>
+              <h2 className="vt-step">2 · Inspect each theme</h2>
               <div className="vt-stat-grid" role="status" aria-atomic="true">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Pairs meeting both targets</div>
@@ -518,7 +516,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               RGB distance below 12 ({audit.invisibleTrapCount})
             </button>
             {audit.palettes.length > 1 && (
-              <select
+              <SearchSelect
                 aria-label="Filter by palette"
                 className="vt-select"
                 style={{ width: "auto", minWidth: 150 }}
@@ -531,9 +529,9 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
                     Palette: {p}
                   </option>
                 ))}
-              </select>
+              </SearchSelect>
             )}
-            <select
+            <SearchSelect
               aria-label="Filter by polarity"
               className="vt-select"
               style={{ width: "auto", minWidth: 140 }}
@@ -545,9 +543,16 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
               <option value="all">Light + dark</option>
               <option value="light">Light only</option>
               <option value="dark">Dark only</option>
-            </select>
+            </SearchSelect>
           </div>
 
+          {visibleRows.length === 0 && audit.rows.length > 0 && (
+            <button type="button" className="btn" onClick={() => {
+              setPaletteFilter("all");
+              setPolarityFilter("all");
+              setFilterMode("all");
+            }}>Show all pairs</button>
+          )}
           <div className="doc-table-wrap">
             <table className="doc-table cmp-table">
               <thead>
@@ -641,7 +646,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
         </div>
       </section>
 
-      <section className="panel t-paper" id="faq">
+      <section className="panel t-paper">
         <div className="panel-inner">
           <div className="eyebrow-quiet">Reference and common questions</div>
           <div className="section-head">
@@ -655,14 +660,7 @@ export function ThemeContrastCheckerBody({ tool }: { readonly tool: ToolPageSpec
             </p>
           </div>
 
-          <div className="vt-faq-list">
-            {tool.faqs.map((f) => (
-              <article className="vt-faq-item" key={f.question}>
-                <h3>{f.question}</h3>
-                <p>{f.answer}</p>
-              </article>
-            ))}
-          </div>
+          <ToolQuestions tool={tool} />
 
           <div className="cta-row" style={{ marginTop: 24 }}>
             <Link

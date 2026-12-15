@@ -20,7 +20,7 @@ import { ROUTE_PAGE_META } from "../route-meta";
 import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE, renderPrivacyMarkdown } from "../privacy";
 import { MODEL_PAGES, formatModelPageMarkdown, formatModelsIndexMarkdown } from "../models";
 import { COMPARISON_SNAPSHOT_DATE, MODELS_INDEX_LEAD, MODELS_INDEX_TITLE } from "../model-comparison";
-import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
+import { TOOL_DIRECTORY_LEAD, TOOL_DIRECTORY_TITLE, TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
 import { reviewNote } from "./provenance";
 import type { BlogPostDocument } from "./types";
 
@@ -190,7 +190,7 @@ function listing(path: string, posts: readonly BlogPostDocument[]) {
     case "/templates":
       return { title: "AGENTS.md, CLAUDE.md, and SKILL.md templates", items: TEMPLATE_PAGES };
     case "/tools":
-      return { title: "Calculators for coding agent token costs, quotas, and context", items: TOOL_PAGES };
+      return { title: TOOL_DIRECTORY_TITLE, items: TOOL_PAGES };
     default:
       return null;
   }
@@ -229,6 +229,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
         ) : index && (
           <>
             <h1>{index.title}</h1>
+            {path === "/tools" && <p>{TOOL_DIRECTORY_LEAD}</p>}
             {path === "/blog" && <a href="/blog/rss.xml">RSS feed</a>}
             {path === "/compare" && <>
               {COMPARISON_GROUPS.map((group) => (

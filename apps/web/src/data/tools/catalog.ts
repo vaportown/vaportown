@@ -2051,12 +2051,16 @@ export function getToolBySlug(slug: string): ToolPageSpec | undefined {
   return TOOL_PAGES.find((t) => t.slug === slug);
 }
 
+export const TOOL_DIRECTORY_TITLE = "Tools for coding agents";
+export const TOOL_DIRECTORY_LEAD =
+  "Estimate token costs and quota use. Check project files, routing rules, and color contrast.";
+
 export function renderToolsIndexMarkdown(origin: string): string {
   const base = origin.replace(/\/+$/, "");
   return [
-    "# Calculators for coding agent token costs, quotas, and context",
+    "# " + TOOL_DIRECTORY_TITLE,
     "",
-    "> Estimate the cost of a coding session, check which tools fill its context window, and compare ways to run it.",
+    "> " + TOOL_DIRECTORY_LEAD,
     "",
     `- Canonical URL: ${base}/tools`,
     `- Markdown URL: ${base}/tools.md`,
@@ -2068,7 +2072,7 @@ export function renderToolsIndexMarkdown(origin: string): string {
     "",
     ...TOOL_PAGES.map(
       (t) =>
-        `### [${t.title}](${base}${t.path})\n\n${t.description}\n\n- Interactive calculator: ${base}${t.path}\n- Raw Markdown reference: ${base}${t.mdPath}\n`,
+        `### [${t.title}](${base}${t.path})\n\n${t.description}\n\n[Read the Markdown reference](${base}${t.mdPath})\n`,
     ),
   ].join("\n");
 }
