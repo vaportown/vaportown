@@ -6,8 +6,11 @@ import { describe, it } from "node:test";
 import fc from "fast-check";
 import { UTM_KEYS, landingAttribution, userAgentProperties } from "../../apps/web/src/lib/attribution.ts";
 import { BROWSER_NAMES, DEVICE_TYPES, OS_NAMES, normalizeSitePath, telemetryReferrer } from "../../apps/web/src/data/telemetry-events.ts";
+import { maskMusicPaths } from "../../apps/web/src/data/site-attribution.ts";
+import { scrubText } from "../../apps/web/src/server/telemetry-proxy.ts";
 import { MUSIC_STUDIO_SLUGS, musicSitemapPaths } from "../../apps/web/src/music-route.ts";
 import { SYSTEM_PATHS } from "../../apps/web/src/data/system-nav.ts";
+import { vocabSitemapPaths } from "../../apps/web/src/data/vocab/index.ts";
 
 const CHROME_MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
@@ -37,11 +40,7 @@ describe("site landing attribution", () => {
 
   it("keeps published vocab, workflow, and music lesson routes while collapsing unlisted scores and nested unknowns", () => {
     const published = [
-      "/vocab",
-      "/vocab/context-menu",
-      "/vocab/skill",
-      "/vocab/compare/drawer-vs-bottom-sheet",
-      "/vocab/defects/uneven-gutter",
+      ...vocabSitemapPaths().filter((p) => !p.endsWith(".md") && !p.endsWith(".txt")),
       ...SYSTEM_PATHS,
       ...musicSitemapPaths().filter((p) => !p.endsWith(".md")),
     ];
@@ -53,6 +52,11 @@ describe("site landing attribution", () => {
     for (const slug of MUSIC_STUDIO_SLUGS) {
       assert.equal(normalizeSitePath(`/MUSIC/${slug.toUpperCase()}`), `/music/${slug}`);
     }
+    // Published Music lesson routes strip queries in error text while extra segments collapse to /music/score.
+    assert.equal(maskMusicPaths("at https://vapor.town/music/piano-roll?x=1"), "at https://vapor.town/music/piano-roll");
+    assert.equal(maskMusicPaths("at https://vapor.town/music/piano-roll/extra"), "at https://vapor.town/music/score");
+    assert.equal(scrubText("Open https://vapor.town/music/piano-roll?token=secret#part"), "Open https://vapor.town/music/piano-roll");
+    assert.equal(scrubText("Open https://vapor.town/music/piano-roll/extra?x=1"), "Open https://vapor.town/music/score");
     // Unlisted Music paths and malformed/over-nested routes still collapse safely.
     for (const unlisted of ["/music/my-private-score", "/music/v19.abc.def", "/music/piano-roll/extra"]) {
       assert.equal(normalizeSitePath(unlisted), "/music/score", unlisted);

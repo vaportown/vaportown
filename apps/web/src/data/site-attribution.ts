@@ -6,8 +6,6 @@
  * only these.
  */
 
-import { MUSIC_STUDIO_SLUGS } from "../music-route";
-
 /** posthog-js browser names the site sends (apps/web/src/lib/attribution.ts). */
 export const BROWSER_NAMES = [
   "Bot", "Microsoft Edge", "Opera", "Samsung Internet", "Chrome iOS", "Firefox iOS", "Firefox", "Chrome", "Safari", "Mobile Safari", "Unknown",
@@ -18,13 +16,22 @@ export const DEVICE_TYPES = ["Desktop", "Mobile", "Tablet"] as const;
 export const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
 export const UTM_VALUE_RE = /^[A-Za-z0-9._ +-]{1,64}$/;
 
+// Published interactive Music pages (parity with MUSIC_STUDIO_SLUGS enforced by tests).
+const MUSIC_STUDIO_PATHS = [
+  "piano-roll", "midi-editor", "synth", "chord-generator", "circle-of-fifths",
+  "tap-tempo", "808-drum-machine", "minor-pentatonic-scale", "a-minor-pentatonic-scale",
+  "e-minor-pentatonic-scale", "major-pentatonic-scale", "dorian-scale", "piano-scales",
+  "common-chord-progressions", "piano-chords", "sad-chord-progressions",
+  "jazz-chord-progressions", "royal-road-chord-progression",
+].map((slug) => `/music/${slug}`);
+
 const STATIC_SITE_PATHS = new Set([
   "/", "/account", "/app", "/auth", "/auth/verify", "/blog", "/browser", "/buildlog", "/changelog", "/compare",
   "/cumulus", "/vapor-spec", "/developers", "/device", "/directory", "/dispatch", "/docs", "/download", "/forum", "/harness", "/lab", "/lab/icons",
   "/lab/nanite", "/lab/ripple", "/lab/town", "/models", "/news", "/pricing", "/privacy", "/vlint", "/vlint/docs", "/router",
   "/templates", "/tools", "/town", "/updates", "/vapor-browser", "/vision", "/vocab", "/workflows",
   "/music", "/music/docs", "/music/transfer", "/music/legacy",
-  ...MUSIC_STUDIO_SLUGS.map((slug) => `/music/${slug}`),
+  ...MUSIC_STUDIO_PATHS,
 ]);
 // Match the route shape. A slug can pass even when its page is missing.
 const SLUG_PREFIXES = [

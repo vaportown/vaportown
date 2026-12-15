@@ -1082,8 +1082,8 @@
   "site.telemetry": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Ran 53 passing tests across site-attribution-pbt, telemetry-proxy-pbt, and telemetry-update-routes, plus the full 398-test integration suite and rebuilt privacy/index.html and privacy.md. Verified normalizeSitePath and telemetryReferrer keep published /vocab, /vocab/<slug>, /vocab/compare/<slug>, /vocab/defects/<slug>, /workflows, /workflows/<slug>, and all 18 MUSIC_STUDIO_SLUGS routes intact while still grouping unlisted Music score URLs (including parenthesized scores and extra segments) under /music/score and unrecognized or nested routes under /other. Verified page URLs omit query strings and fragments, campaign tags travel separately, and /privacy tables match the telemetry allowlist.",
-    "fingerprint": "9d97a4d2a77930ad1ceec9051761ffa70a1e7b33e992a3d30a36e9c626fc7a4a"
+    "evidence": "Ran 53 passing tests across site-attribution-pbt, telemetry-proxy-pbt, and telemetry-update-routes (enforcing parity across vocabSitemapPaths, SYSTEM_PATHS, and all 18 MUSIC_STUDIO_SLUGS routes), plus the rebuilt privacy/index.html and privacy.md tables against CodeCopyButton.tsx:28-43, TerminalFrame.tsx:71, CodeBlock.tsx:107, and the telemetry allowlist. Executed an isolated browser-to-proxy run with mocked clipboard and analytics config: all three Browser examples copied their commands and sent install_command_copied with browser_agent or browser_handoff and bash (omitting the copied text, stripping extra query fields and fragments, and keeping utm_source separately), while a failed copy and a no-target button sent no event. Verified $pageview, $identify, direct/absent-campaign visits, nonexistent /docs slugs keeping shape, unrecognized or nested routes grouping under /other, script failure asset coordinates preserved, and parenthesized Music score URLs collapsing to /music/score in both browser payload and forwarded proxy batch with zero external requests.",
+    "fingerprint": "882090ceae92d650a98441b8ff62ad6a762fdbcd4a0eae22e98b1c3793be5732"
   },
   "site.usage-fields": {
     "assessment": "supported",
