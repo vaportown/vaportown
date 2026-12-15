@@ -63,7 +63,7 @@ const start = [
   "### Ask your agent", "<!-- watch[setup] -->", fence("Check the receipt."),
   "### Check a page in your app", "Reuse `playwright`.", "Start your server.", fence("npx vlint look local", "sh"),
   "## How it compares", "| Question | Check | Outcome |\n|---|---|---|\n| A | [Tool](https://example.org/) | Text |\n| B | Test | Value |",
-  "## Setting up", fence("bun add -d " + VLINT_RELEASE + " &&\n  bunx playwright-core install chromium &&\n  bunx vlint look sample", "sh"),
+  "## Setting up", "Use `bun` with Node.", fence("bun add -d " + VLINT_RELEASE + " &&\n  bunx playwright-core install chromium &&\n  bunx vlint look sample", "sh"),
 ].join("\n\n");
 
 it("copies a single fenced prompt verbatim, separate from output and commands", () => {
@@ -73,12 +73,14 @@ it("copies a single fenced prompt verbatim, separate from output and commands", 
     assert.equal(guide.prompt, prompt);
     assert.equal(guide.output, "36px");
     assert.equal(guide.fit, "npx vlint look fitted");
+    assert.equal(guide.bunRequirements, "Use `bun` with Node.");
   }));
 });
 
 it("stops on ambiguous sections, changed commands, markup in labels, and unsupported table content", () => {
   for (const invalid of [
     start.replace("# vlint", "# Cumulus"), start + "\n\n# vlint", start + "\n\n## Start",
+    start.replace("Use `bun` with Node.", ""), start.replace("Use `bun` with Node.", "One path.\n\nAnother path."),
     start.replace("### Ask your agent", "## Ask your agent"), start.replace("### Ask your agent", "### Prompt"),
     start.replace(fence("Check the receipt."), fence("run", "sh")),
     start.replace(fence("Check the receipt."), fence("one") + "\n\n" + fence("two")),

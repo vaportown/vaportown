@@ -1172,7 +1172,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     );
 
     const { BROWSER_COMMANDS, MAC_DMG_URL, HOME, CLI_QUICK_SETUP } = await import("../../apps/web/src/data/product.ts");
-    const { cumulus, spec, vlint } = await import("../../apps/web/src/data/guide-setup.ts");
+    const { cumulus, SETUP, spec, vlint } = await import("../../apps/web/src/data/guide-setup.ts");
     const { SPEC_TITLE } = await import("../../apps/web/src/data/vapor-spec.ts");
     const { CUMULUS_TITLE, TOOLS_TITLE } = await import("../../apps/web/src/data/developer-tools.ts");
     const expectations: ReadonlyArray<{
@@ -1190,13 +1190,15 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/app",
         heading: "See all your sessions on Mac",
-        mustInclude: ['id="tour"', 'id="ios"', 'id="routing"', 'id="install"', 'href="/docs/mac-app#check-launch"',
+        mustInclude: ['id="ask-your-agent"', SETUP.mac.prompt, 'id="tour"', 'id="ios"', 'id="routing"', 'id="install"', 'href="/docs/mac-app#check-launch"',
           'href="/docs/remote-and-mobile-coding-agents.md"', TOUR.prompt, TOUR.answer, "iOS test build", "macOS 15", "menu bar", MAC_DMG_URL],
       },
       {
         route: "/vlint",
         heading: vlint.title,
-        mustInclude: ['id="ask-your-agent"', vlint.prompt, vlint.command, 'id="receipt"', 'id="findings"', 'id="compare"', 'id="docs"', "36px", "page-scroll", "playwright-core", 'href="/vlint/docs/quickstart"'],
+        mustInclude: ['id="start"', 'id="example"', 'id="first-look"', 'id="ask-your-agent"', 'id="setting-up"', 'id="check-a-page-in-your-app"',
+          vlint.prompt, vlint.command, vlint.bun, vlint.app,
+          'id="receipt"', 'id="findings"', 'id="compare"', 'id="docs"', 'id="faq"', "36px", "page-scroll", "playwright-core", 'href="/vlint/docs/quickstart"'],
       },
       {
         route: "/developers",
@@ -1221,7 +1223,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/harness",
         heading: "Keep working in your terminal",
-        mustInclude: [CLI_QUICK_SETUP, "vapor claude", "vapor codex", "vapor agy", "vapor land --no-merge",
+        mustInclude: ['id="ask-your-agent"', SETUP.vapor.prompt, CLI_QUICK_SETUP, "vapor claude", "vapor codex", "vapor agy", "vapor land --no-merge",
           'id="install"', 'id="forges"', TOUR.rotation, TOUR.retry, "GITLAB_TOKEN or GL_TOKEN", "SRHT_TOKEN or SOURCEHUT_TOKEN",
           "AZURE_DEVOPS_EXT_PAT or AZDO_PAT", 'href="/docs/in-place-rotation"'],
       },
@@ -1233,7 +1235,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/browser",
         heading: "Give your agents their own browser",
-        mustInclude: [INSTALL.browser, "--no-agent-rules", "vapor-browser health", BROWSER_COMMANDS, TOUR.browserDemo,
+        mustInclude: ['id="ask-your-agent"', SETUP.browser.prompt, INSTALL.browser, "--no-agent-rules", "vapor-browser health", BROWSER_COMMANDS, TOUR.browserDemo,
           MAC_DMG_URL, "Return to agent", "Cancel", 'href="/docs/vapor-browser"'],
       },
       {

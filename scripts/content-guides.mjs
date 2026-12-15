@@ -102,7 +102,8 @@ export function extractGuide(name, source) {
     assert.equal(start.length, 7);
     const bun = section("Setting up");
     const app = section("Check a page in your app", 3);
-    const alternative = code(one(bun.filter(b => b.type === "code"), "Bun command"), "sh");
+    assert.equal(bun.length, 2, "Expected Bun prerequisites and one command");
+    const alternative = code(bun[1], "sh");
     for (const command of [guide.command, alternative]) {
       const steps = command.split(" &&\n");
       assert.equal(steps.length, 3, "Expected package, browser, and receipt commands");
@@ -110,7 +111,7 @@ export function extractGuide(name, source) {
       assert.ok(steps[1].endsWith("playwright-core install chromium"), "Check the browser install");
       assert.ok(steps[2].includes("vlint look "), "Check the receipt");
     }
-    return { ...guide, fit: code(start[5], "sh"), fitted: prose(start[6]), bun: alternative,
+    return { ...guide, fit: code(start[5], "sh"), fitted: prose(start[6]), bunRequirements: prose(bun[0]), bun: alternative,
       app: code(one(app.filter(b => b.type === "code"), "local example"), "sh"), reuse: prose(app[0]), local: plain(app[1]) };
   }
 

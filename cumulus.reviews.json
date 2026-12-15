@@ -1322,8 +1322,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The title, setup, and prompt at ee2687dc matched the page, Markdown, and combined reference. The 0.9.4 package reproduced 36px of overflow at 320px only and no findings with #fit. Verified npm and Bun setup, the typed configuration, and the app example. Unconfigured check, snap, and diff exited 2. The configured snapshot and unchanged diff covered both views.",
-    "fingerprint": "0095453e2994e451fbd0da21e32c16e6bf5a7546be45cd7a664d6704259c0606"
+    "evidence": "The HTML and Markdown match the commands and prompt at ee2687dc. With vlint 0.9.4, the URL showed 36px of overflow at 320px and none after #fit. The TypeScript config loaded a relative import and selected one view by default, both with --at all. Without states, check, snap, and diff exited 2. With states, snap saved both views and diff found no changes.",
+    "fingerprint": "78832da0cb0907ec64f3332ac23f8f3b697546e74bd82a3d9933217a62062751"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1340,8 +1340,8 @@
   "tools.vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "All 27 finding names in the vlint 0.9.4 reference matched the overview and findings guide in HTML and Markdown. The receipt reproduced page-scroll and the corrected layout passed. The site checks caught a low-contrast copy label and a small touch target. Both passed after correction.",
-    "fingerprint": "c2428b55a9595d4d9cc9569bb737b4d13f989af91e59ea0948fd6c5f6d853754"
+    "evidence": "The vlint 0.9.4 reference at fe7540e0 names 27 findings. The HTML and Markdown for the overview and findings guide match all 27 names and descriptions. Changing the shared heading to 28 reopened this review. Editing the nearby result heading left it alone. The sample receipt showed 36px of overflow at 320px and fit at 390px.",
+    "fingerprint": "abbe626c3a602802a63e8f814a478f37496c43c4f9aaf266d1ee86930f056424"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
@@ -1358,8 +1358,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Verified the signed 0.9.4 asset, SHA-256 b7bd40dd, and the lockfile SHA-512. The MIT manifest requires Node 22.18 or later and accepts playwright-core 1.58 or later. Node 24 with npm and Bun installed the guide versions. Both runners used Chromium 159 for the sample receipt and its fix.",
-    "fingerprint": "c193a91aaf5c0cf726f187af0254e295a8f138602be24741c3f7cd9784cd4331"
+    "evidence": "The signed vlint 0.9.4 tarball matched the guide SHA-256 and the lockfile URLs and SHA-512. Verified MIT, Node >=22.18, playwright-core >=1.58, and help. Ran the npm and Bun commands with Node 24 and Chromium 159. The sample overflowed at 320px and fit at 390px. Changing the Bun runtime in the README at ee2687dc reopened only this review. Editing the migration note left it alone.",
+    "fingerprint": "3ebc3d51abb28c45a0ee29344691184b8984dce871c0cdcf01920f2f3f95cde4"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",

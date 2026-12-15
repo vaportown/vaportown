@@ -1316,8 +1316,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The title, setup, and prompt at ee2687dc matched the page, Markdown, and combined reference. The 0.9.4 package reproduced 36px of overflow at 320px only and no findings with #fit. Verified npm and Bun setup, the typed configuration, and the app example. Unconfigured check, snap, and diff exited 2. The configured snapshot and unchanged diff covered both views.",
-    "fingerprint": "9efcfad5e8312f0aeb7f695dd0eb930ff719cf48f09a68710dbb2ee98fae66d9"
+    "evidence": "The HTML and Markdown match the commands and prompt at ee2687dc. With vlint 0.9.4, the URL showed 36px of overflow at 320px and none after #fit. The TypeScript config loaded a relative import and selected one view by default, both with --at all. Without states, check, snap, and diff exited 2. With states, snap saved both views and diff found no changes.",
+    "fingerprint": "572828050b855118beb90098c7032e623b8599c75e2a58c06704d518333408cc"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1352,8 +1352,8 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Verified the signed 0.9.4 asset, SHA-256 b7bd40dd, and the lockfile SHA-512. The MIT manifest requires Node 22.18 or later and accepts playwright-core 1.58 or later. Node 24 with npm and Bun installed the guide versions. Both runners used Chromium 159 for the sample receipt and its fix.",
-    "fingerprint": "6e3ee56c38cf70a53bf59306db857819b5eeeabe00fbc1fa53740bc63bf76d22"
+    "evidence": "The signed vlint 0.9.4 tarball matched the guide SHA-256 and the lockfile URLs and SHA-512. Verified MIT, Node >=22.18, playwright-core >=1.58, and help. Ran the npm and Bun commands with Node 24 and Chromium 159. The sample overflowed at 320px and fit at 390px. Changing the Bun runtime in the README at ee2687dc reopened only this review. Editing the migration note left it alone.",
+    "fingerprint": "b358937e785d31e8ed1463dec9d70871c6f4fb71b05af00e504ff6b72026e2d5"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",

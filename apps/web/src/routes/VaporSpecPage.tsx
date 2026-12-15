@@ -60,7 +60,7 @@ export function VaporSpecPage() {
             {/* watch[tools.spec.title] */}
             <CodeBlock title={SPEC_TAG} lang="bash" code={SPEC_CLONE} />
           </article>
-          <AgentSetup prompt={spec.prompt}>
+          <AgentSetup prompt={spec.prompt} preserveLines>
             Paste this into a coding agent to follow the project’s pinned requirement to its implementation and test.
           </AgentSetup>
           <article className="dev-row">

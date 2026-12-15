@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { REPOS, VLINT_VERSION } from "./product";
-import { agentMarkdown, fenced, setupMarkdown, vlint } from "./guide-setup";
+import { agentMarkdown, fenced, GUIDE_START, setupMarkdown, vlint, VLINT_SETUP } from "./guide-setup";
 import { VLINT_NAV_ITEMS, resolveVlintDocSlug, type VlintNavItem } from "./vlint-nav";
 
 interface VlintGuide {
@@ -26,6 +26,18 @@ export const VLINT_INSTALL = { npm: vlint.command, bun: vlint.bun } as const;
 export const RECEIPT_FINDING = vlint.output;
 // watch[tools.vlint.exit]
 export const VLINT_STATUS = "A completed `vlint look` exits 0 even when it reports a problem. Open the PNGs listed in the report. To fail a build on unaccepted findings, name the pages in your config and run `vlint check`.";
+
+export const VLINT_SECTIONS = {
+  example: GUIDE_START,
+  "first-look": "Read the first result",
+  ...Object.fromEntries(VLINT_SETUP.map(({ id, heading }) => [id, heading])),
+  receipt: "Where did the cents go?",
+  // watch[tools.vlint.findings]
+  findings: "What the 27 findings mean",
+  compare: "Which test would catch the mistake?",
+  docs: "Guides, recipes, and CLI reference",
+  faq: "Visual linting FAQ",
+} as const;
 
 export const VLINT_FINDINGS_GROUPS = [
   {
@@ -762,28 +774,27 @@ export function renderVlintDocMarkdown(doc: VlintDocPage, origin: string): strin
 export function renderVlintOverviewBody(origin: string): string {
   const base = origin.replace(/\/+$/, "");
   return [
-    ...setupMarkdown(vlint), ...fenced(vlint.fit),
+    ...setupMarkdown(vlint, VLINT_SECTIONS["first-look"]), ...fenced(vlint.fit),
     vlint.fitted.replace("(#setting-up)", "(" + base + "/vlint#setting-up)"), "",
     VLINT_STATUS, "", ...agentMarkdown(vlint.prompt),
-    "## Setting up", "", "Use Bun in an empty directory with Node installed.", "",
-    ...fenced(vlint.bun), vlint.reuse, "", vlint.local, "", ...fenced(vlint.app),
-    "## Where did the cents go?", "",
+    ...VLINT_SETUP.flatMap(({ heading, body, command }) => ["## " + heading, "", body, "", ...fenced(command)]),
+    "## " + VLINT_SECTIONS.receipt, "",
     `The [sample receipt](${base}/vlint/docs/quickstart) starts 16 pixels from the left and runs 340 pixels across. Try \`max-width: 100%\` on the receipt. It shrinks to 288px at the narrow width and keeps its full width on the other phone. Use \`vlint look\` to investigate and \`vlint check\` to fail a build.`, "",
-    "## What the 27 findings mean",
+    "## " + VLINT_SECTIONS.findings,
     "",
     VLINT_RULES,
     "",
-    "## Which test would catch the mistake?",
+    "## " + VLINT_SECTIONS.compare,
     "",
     VLINT_COMPARISON,
     "",
-    "## Guides, recipes, and CLI reference",
+    "## " + VLINT_SECTIONS.docs,
     "",
     ...VLINT_DOC_PAGES.map((doc) => `- [${doc.title}](${base}${doc.mdPath}) ([HTML](${base}${doc.path})). ${doc.description}`),
     "",
     `[Read the engineering article](${base}/blog/visual-linting-without-screenshots) · [Browse the Markdown index](${base}/vlint/llms.txt) · [View source](${REPOS.vlint})`,
     "",
-    "## Visual linting FAQ",
+    "## " + VLINT_SECTIONS.faq,
     "",
     ...VLINT_FAQ_ITEMS.flatMap((item) => [`**${item.q}**`, "", item.a, ""]),
   ].join("\n");
