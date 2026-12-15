@@ -437,6 +437,25 @@ test("every template publishes its test command and each file in HTML and Markdo
   }
 });
 
+// A finding can appear on several pages. Offer one example that actually names it.
+function checkFindingLinks(root: Node) {
+  const supported = new Set(VOCAB_TERMS.flatMap(term => term.vlintRules.map(rule => rule.finding)));
+  const links = elements(root, "tr").flatMap(row => {
+    const [name] = elements(row, "td");
+    return name ? elements(name, "a") : [];
+  });
+  assert.deepEqual(new Set(links.map(text)), supported);
+  assert.equal(links.length, supported.size);
+  for (const link of links) {
+    const href = link.attrs.find(attr => attr.name === "href")?.value;
+    assert.ok(href);
+    const page = new URL(href, origin);
+    const term = VOCAB_TERMS.find(term => vocabTermPath(term) === page.pathname);
+    assert.equal(page.origin, origin);
+    assert.ok(term?.vlintRules.some(rule => rule.finding === text(link)), href);
+  }
+}
+
 test("vlint publishes one overview and the same guides in navigation, Markdown, and HTML without JavaScript", async () => {
   const bundle = await loadBlogBundle();
   const markdown = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/vlint")?.content;
@@ -448,6 +467,7 @@ test("vlint publishes one overview and the same guides in navigation, Markdown, 
     assert.deepEqual(elements(root, "h1").map(text), [title]);
     assert.equal(text(root).split(title).length, 2);
     assert.equal(text(root).split(description).length, 2);
+    checkFindingLinks(root);
     for (const paragraph of [vlint.bunRequirements, vlint.reuse, vlint.local]) {
       const expected = text(parseFragment(marked.parse(paragraph, { async: false }))).trim();
       assert.equal(text(root).split(expected).length, 2, paragraph);
@@ -476,6 +496,7 @@ test("vlint publishes one overview and the same guides in navigation, Markdown, 
       const root = parseFragment(document);
       assert.deepEqual(elements(root, "h1").map(text), [doc.title]);
       assert.ok(text(root).includes(doc.lead), doc.slug);
+      if (doc.slug === "findings") checkFindingLinks(root);
     }
     if (doc.slug === "quickstart") {
       for (const document of [marked.parse(raw, { async: false }), rendered]) {

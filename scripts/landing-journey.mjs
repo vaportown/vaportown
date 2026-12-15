@@ -1304,6 +1304,16 @@ try {
     await page.waitForURL("**/vlint/docs/findings?ref=test");
     await page.getByText(/sticky-gap/).first().waitFor();
     await fits(page);
+    await page.locator("main").getByRole("link", { name: "page-scroll", exact: true }).press("Enter");
+    await page.waitForURL("**/vocab/defects/horizontal-overflow");
+    const example = page.locator(".vv-workbench");
+    for (const state of ["Broken", "Fixed"]) {
+      await example.getByRole("radio", { name: state, exact: true }).click();
+      const overflows = await example.locator(".ve-box").evaluate(receipt =>
+        receipt.getBoundingClientRect().right > receipt.parentElement.getBoundingClientRect().right);
+      assert.equal(overflows, state === "Broken", state + " receipt");
+    }
+    await fits(page);
   }
 
   // The final heading can sit below the usual reading position on a tall screen.
@@ -1335,6 +1345,8 @@ try {
   await page.setViewportSize({ width: 320, height: 760 });
   await openInteractivePage(page, `${origin}/vlint`);
   await checkSetup(page, guides.vlint);
+  const footer = page.locator("#findings").getByRole("link", { name: "floating-footer", exact: true });
+  assert.equal(await footer.getAttribute("href"), "/vocab/sticky-footer");
   await page.getByRole("link", { name: "Read the result", exact: true }).click();
   await page.waitForURL("**#first-look");
   await checkSetupBlock(page, page.locator("#first-look figure").last(), guides.vlint.fit);

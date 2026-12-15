@@ -20,6 +20,8 @@ import {
   VLINT_DOC_PAGES,
   VLINT_FAQ_ITEMS,
   VLINT_FINDINGS_GROUPS,
+  VLINT_EXAMPLES,
+  VLINT_EXAMPLE_HINT,
   vlintHeadingIds,
   getAdjacentVlintDocs,
   getVlintDocBySlug,
@@ -133,7 +135,7 @@ export function VlintLandingPage() {
             <p className="section-lead">
               Start with the finding and its view. A clipped control may need more space.
               An intentional ellipsis may need a way to read the full label. The reference
-              explains when a rule stays silent.
+              explains when a rule stays silent. {VLINT_EXAMPLE_HINT}
             </p>
           </div>
 
@@ -146,11 +148,15 @@ export function VlintLandingPage() {
                     <span>{grp.items.length} rules</span>
                   </div>
                   <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 13.5, lineHeight: 1.65 }}>
-                    {grp.items.map((item) => (
-                      <li key={item.kind} style={{ marginBottom: 6 }}>
-                        <code>{item.kind}</code> {item.summary}
-                      </li>
-                    ))}
+                    {grp.items.map(({ kind, summary }) => {
+                      const example = VLINT_EXAMPLES[kind];
+                      const name = <code>{kind}</code>;
+                      return (
+                        <li key={kind} style={{ marginBottom: 6 }}>
+                          {example ? <Link className="sl-link" to={example}>{name}</Link> : name} {summary}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>

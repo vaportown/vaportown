@@ -1321,9 +1321,9 @@
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "In vlint 0.9.2 on Chromium 159 at desktop and phone widths, hidden overflow gave cut-off for 164px of text or one hidden line. The same order number with a horizontal ellipsis or a two-line clamp passed. Both phone screenshots hid the last four digits.",
-    "fingerprint": "fa1a6708621dce05558a3a2405a96a20f3b05a261c12bb5fbe9490958324fa71"
+    "date": "2026-12-15",
+    "evidence": "In Chromium 159 with vlint 0.9.4 at 1440 and 390px, hidden overflow on the order number and on the third line each triggered cut-off. An ellipsis on the number and a two-line clamp on the paragraph each produced zero findings.",
+    "fingerprint": "6a226f2926f2339c9ccea535fbda97928ed4c5399306a83d500d79271cd7ca7c"
   },
   "tools.vlint.exit": {
     "assessment": "supported",
@@ -1334,20 +1334,20 @@
   "tools.vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "All 27 finding names in the vlint 0.9.4 reference matched the overview and findings guide in HTML and Markdown. The receipt reproduced page-scroll and the corrected layout passed. The site checks caught a low-contrast copy label and a small touch target. Both passed after correction.",
-    "fingerprint": "15ed1b06308099722ab31a73caaf77b9ed052fc22c2bf23308123569c0b81c95"
+    "evidence": "All 27 names and descriptions matched the vlint 0.9.4 reference in HTML and Markdown on both pages. Each of the 14 linked examples names its finding and offers two states. In Chromium 159, the ten defect fixtures under test produced their named finding in the broken state and passed in the fixed state.",
+    "fingerprint": "5d992165be689a8c504262520df11de03234ab370c78ae9f51072a67f539533e"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "On vlint 0.9.4 the desktop and phone receipts showed uneven-gutter, edge-sliver, and band-alignment. Removing the margin or the footer padding separately left two findings. Removing both left the alignment finding. The scoped check kept only uneven-gutter. Measured 20 px above the controls and 10 px below, with a 10 px tail.",
-    "fingerprint": "9d4043cb28db1623ce78cfa961b11fdb4edb0eed3f6eeeb273773c667283ea81"
+    "date": "2026-12-15",
+    "evidence": "In Chromium 159 with vlint 0.9.4 at 1440 by 900 and 390 by 844, the gaps stayed 20, 10, and 10px after scrolling. Removing the margin cleared uneven-gutter. Removing body padding cleared edge-sliver. The full-width footer kept band-alignment. Scoping the original to main gave uneven-gutter alone. The guide matches the release thresholds.",
+    "fingerprint": "398b6772d52e6fa44560584f12ccfd7c59c9f640693240620ee0071c2e2d5220"
   },
   "tools.vlint.images": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.9.0 inspector flagged the square PNG at 91 and 109 by 100px and accepted 92 and 108. Either dimension at 24px skipped the shape test. At 25px the padded, bordered example was measured by content size. Stretching the wide PNG with fill triggered a finding. Cover, contain, and the SVG URL did not. A missing 12px image was reported. The findings guide and four glossary entries distinguish these cases.",
-    "fingerprint": "f66b8422c13d9ff50717d0304b466a6dd38ce9b174734988da2fe1e31dd2c79e"
+    "date": "2026-12-15",
+    "evidence": "In Chromium 159 with vlint 0.9.4, a square PNG at 91 and 109 by 100 pixels triggered image. Widths of 92 and 108 passed. The shape test skipped either dimension at 24px and flagged the distortion at 25px. Cover, contain, and an SVG passed. A failed 12px load raised a separate message. The four vocabulary entries describe these limits.",
+    "fingerprint": "5ed91761af344bb53debe45abb2acfe8410819a8d9d87874e1a16da834defb6a"
   },
   "tools.vlint.install": {
     "assessment": "supported",
