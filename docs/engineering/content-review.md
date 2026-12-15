@@ -41,6 +41,7 @@ Edit the product README first. Keep the setup request in one `text` fence under 
 | Cumulus and vlint | Introduction, prerequisites, commands, expected results, comparison table, and setup prompt |
 | vapor-spec | Title and setup prompt |
 | Vapor CLI, Vapor for Mac, Vapor Browser, Vapor Trail, and Vapor Music | Setup prompt under `## Install` |
+| Project skills | Setup prompt under `## Install an agent skill` in [this repository](../../README.md#install-an-agent-skill) |
 
 Check the release and README together, or select only the README.
 
@@ -61,6 +62,20 @@ npm run content:verify
 ```
 
 Inspect the generated text, try the commands on the supported platforms, and check the page with and without JavaScript. If the README structure changed, update the section reader and its tests. The build uses the committed JSON offline. The content check fetches the pinned sources and rejects any difference.
+
+## Verify a published skill
+
+Keep the repository, skill name, and ClawHub publisher in the [skill catalog](../../apps/web/src/data/agent-skills.ts). It supplies the [install guide](https://vapor.town/docs/clawhub-and-agent-skills-browser-automation#choose-a-skill) and the listing check. Keep historical entries outside the guide in [the listing targets](../../config/seo-targets.json).
+
+Test a project install and compare the installed `SKILL.md` with its source. [Skills.sh](https://www.skills.sh/docs/faq) discovers skills through installs. A missing page can return HTTP 200. The check matches the name and repository in the page metadata.
+
+For a [ClawHub release](https://docs.openclaw.ai/clawhub/publishing), confirm the publisher, license, and files with the owner. Preview the upload and check the source commit. Once the version is public, run the read-only check.
+
+```sh
+npm run seo:listings
+```
+
+The check compares each `@vaportown` download with the skill on the repository’s main branch. If they differ, inspect both files before deciding whether to publish a new version. Other publishers can ship different instructions.
 
 ## Check for lost coverage
 

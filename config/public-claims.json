@@ -563,7 +563,8 @@
   ],
   "tools.skills": [
     "docs/clawhub-and-agent-skills-browser-automation.md",
-    "docs/clawhub-and-agent-skills-browser-automation/index.html"
+    "docs/clawhub-and-agent-skills-browser-automation/index.html",
+    "llms-full.txt"
   ],
   "music.desktop": [
     "music/index.html"

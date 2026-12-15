@@ -3,6 +3,7 @@
 
 import type { DocPage } from "@vaportown/contracts";
 import { SETUP } from "./guide-setup";
+import { AGENT_SKILLS } from "./agent-skills";
 import { CLI_FIRST_SESSION, CLI_SETUP } from "./terminal-examples";
 import { MAC_GUIDES, REX_DOC, REMOTE_GUIDES, HOST_DOC } from "./host-docs";
 import { checkBrowserHandoff } from "./browser-handoff";
@@ -1831,7 +1832,7 @@ vapor-browser skill`,
           {
             title: "Inspect a listing before installing",
             lang: "bash",
-            code: "clawhub inspect vapor-browser",
+            code: "clawhub inspect @hraness/vapor-browser",
           },
           {
             title: "Use your test address after signing in to staging",
@@ -1845,21 +1846,39 @@ vapor-browser open https://staging.example.com/workspace --ephemeral`,
         id: "choose-a-skill",
         heading: "Choose a skill for the job",
         paragraphs: [
-          "If the agent already finds the instructions it needs, skip installation. Otherwise, inspect one source and choose the skill for your client. Install the executable on the machine that runs the command.",
-          "Use the [GitHub skill](https://github.com/vaportown/vaportown/blob/main/skills/vapor/SKILL.md) for the Vapor CLI and Missions. The ClawHub copy can differ. Run the list command below and look for `vapor` before adding it.",
-          "After installation, ask your agent to run `vapor harness status`. If the service is online and reports zero harnesses, check the [sign-ins on that host](/docs/getting-started).",
+          "A skill gives your agent instructions. Install the executable separately. If your agent already reads the right instructions, skip installation.",
           "Use [vlint](/vlint) to replay a browser check or [Cumulus](/cumulus) to find guide passages that a source change could affect. Both skills are available from GitHub.",
+          "Choose the [design vocabulary](/vocab/skill) to test keyboard focus and dismissal or [Vapor Music](/music) to edit a score.",
+        ],
+        setup: [SETUP.skills],
+      },
+      {
+        id: "install-one-skill",
+        heading: "Install one skill in your project",
+        paragraphs: [
+          "Follow a skill name to read the file on Skills.sh. For GitHub, run one command from your project with [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-a-skill) and choose your agent.",
+          "Use the [GitHub skill](https://github.com/vaportown/vaportown/blob/main/skills/vapor/SKILL.md) for the Vapor CLI and Missions. The ClawHub copy can differ. For Browser and Trail, check the earlier publisher’s instructions against the release you run.",
         ],
         table: {
           headers: ["Skill", "ClawHub slug", "GitHub install command"],
-          rows: [
-            ["Vapor Browser", "vapor-browser", "`npx skills add vaportown/vapor-browser`"],
-            ["Vapor CLI and Missions", "Use GitHub", "`npx skills add vaportown/vaportown --skill vapor`"],
-            ["Vapor Trail", "vapor-trail", "`npx skills add vaportown/vapor-trail`"],
-            ["vlint", "Use GitHub", "`npx skills add vaportown/vlint`"],
-            ["Cumulus", "Use GitHub", "`npx skills add vaportown/cumulus --skill maintain-content`"],
-          ],
+          commandColumn: 2,
+          rows: AGENT_SKILLS.map(({ label, path, install, clawhub }) => [
+            `[${label}](https://www.skills.sh/${path})`,
+            clawhub
+              ? `[@${clawhub.owner}/${clawhub.slug}](https://clawhub.ai/${clawhub.owner}/skills/${clawhub.slug})`
+              : "Use GitHub",
+            install,
+          ]),
         },
+      },
+      {
+        id: "check-the-skill",
+        heading: "Check the name and publisher",
+        paragraphs: [
+          "The site repository contains two skills. Run the list command and look for `vapor` before installing the CLI skill.",
+          "After installation, ask your agent to run `vapor harness status`. If the service is online and reports zero harnesses, check the [sign-ins on that host](/docs/getting-started).",
+          "In OpenClaw, include the publisher when you inspect and install a skill. For example, the Cumulus listing uses `@vaportown/maintain-content`.",
+        ],
         codeBlocks: [
           {
             title: "List the skills in the Vapor site repository",
@@ -1867,9 +1886,14 @@ vapor-browser open https://staging.example.com/workspace --ephemeral`,
             code: "npx skills add vaportown/vaportown --list",
           },
           {
-            title: "Install the browser skill after inspecting it in ClawHub",
+            title: "Inspect the Cumulus skill in ClawHub",
             lang: "bash",
-            code: "clawhub install vapor-browser",
+            code: "clawhub inspect @vaportown/maintain-content",
+          },
+          {
+            title: "Install the skill in OpenClaw after review",
+            lang: "bash",
+            code: "clawhub install @vaportown/maintain-content",
           },
         ],
       },

@@ -44,8 +44,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The separate install link still targets /browser#install. The signed Browser 0.9.3 and 0.9.5 archives both contain arm64 helpers with a macOS 14 minimum. Their install scripts match. With a synthetic archive in a temporary home, a complete transfer linked the CLI, --no-agent-rules skipped setup, and corrupt or interrupted transfers stopped. The copied script stopped when the service failed. Installing Browser separately is optional for Mac app users.",
-    "fingerprint": "ff1fcd5f6c464bea5bcbf4384df0d0f264d57ba24998360e698aae0eadbcf14b"
+    "evidence": "Verified the 0.9.3 archive against the GitHub digest. The standalone installer at c044c1f matches the tested script at c2306552. The Apple silicon install, agent preview, saved edits, and interrupted download checks passed. The project command installs the GitHub skill. ClawHub inspection returned the earlier vapor-browser 0.1.0 under hraness.",
+    "fingerprint": "554e46f522c44f32673000bd365bc8c677452fad3f4d12179026820589cf411c"
   },
   "browser.output": {
     "assessment": "supported",
@@ -1304,8 +1304,8 @@
   "tools.skills": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "All five skill names matched the sources. The three ClawHub slugs resolved to version 0.1.0 under one publisher. Their files differ from the repository copies. In an empty project, skills 1.10.1 copied the Vapor skill twice for Claude Code and Codex and rejected a missing name. Vapor 0.7.34 reported an offline service, then zero ready harnesses and HTTP 404 for a missing Mission. Browser 0.9.3 previewed both installs and preserved edits.",
-    "fingerprint": "8510c11d977a7fa2aa4a2675a14f27859d401952d1fe9068ed22e0bc2e36478a"
+    "evidence": "Skills 1.11.0 installed all seven project skills. ClawHub 0.28.0 installed the four vaportown skills. Their files match GitHub, including vlint 1.0.1 for the 0.10.0 reference. Verified all seven Skills.sh pages and eight ClawHub listings. Four missing pages returned 200 and failed the metadata check. Matched the copied commands and README prompt at six widths. Vapor 0.7.37 distinguished an offline service from zero ready harnesses. An unknown Mission returned 404.",
+    "fingerprint": "801e326c65e1fa8b1563bd24b7f8753be98cc8093c709c9dfb42627d1600bf4f"
   },
   "tools.spec": {
     "assessment": "supported",
@@ -1496,8 +1496,8 @@
   "vocab.skill": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the site preview, download, both clipboard paths, and project copies for Codex and Claude Code with the generated skill. At 320 and 1280 pixels, Tab reached Status and Reset. Escape returned to Filter, and the tooltip kept focus on its button. With a contrast finding in vlint 0.9.4, look exited 0 and check exited 1. Accepting that finding changed check to 0.",
-    "fingerprint": "2aeb57265d0f01451907b1bb813ce09371d29540b15fc9fba7f07f2d94fd7c6e"
+    "evidence": "Compared the site preview, download, both clipboard paths, and project copies for Codex and Claude Code with the generated skill. At 320 and 1280 pixels, Tab reached Status and Reset. Escape returned to Filter, and the tooltip kept focus on its button. With a contrast finding in vlint 0.9.4, look exited 0 and check exited 1. Accepting that finding changed check to 0. The repository install, the deployed skill, and the ClawHub 1.0.0 download match byte for byte.",
+    "fingerprint": "b18e9e961ee6bef3003ba9f97c833c3c781a84c855909cc6bb88e638939d6e3f"
   },
   "work.apps": {
     "assessment": "supported",

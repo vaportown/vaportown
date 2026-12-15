@@ -69,16 +69,38 @@ curl -fsS -H 'Accept: text/markdown' https://vapor.town/docs/getting-started | s
 
 Use the [direct address](https://vapor.town/docs/getting-started.md), [index](https://vapor.town/llms.txt), or [combined reference](https://vapor.town/llms-full.txt). Articles also ship in [Atom](https://vapor.town/blog/atom.xml) and [RSS](https://vapor.town/blog/rss.xml).
 
-To give an agent [Vapor instructions](skills/vapor/SKILL.md), list the skills in this repository first.
+## Install an agent skill
+
+This repository has two skills. Use [Vapor](skills/vapor/SKILL.md) to check which subscriptions can run a session. Use the [design vocabulary](skills/vapor-design-vocab/SKILL.md) to choose between a popover and a tooltip and test keyboard focus.
+
+List the skills from your project with [Node.js 22.20 or later](https://github.com/vercel-labs/skills#install-a-skill).
 
 ```sh
 npx skills add vaportown/vaportown --list
 ```
 
-Look for `vapor`, then choose which agent should use it. Install the [CLI](https://vapor.town/download) separately.
+Look for `vapor` and `vapor-design-vocab`. Run one of the commands below and select your agent. The Vapor skill needs the [CLI](https://vapor.town/download) on the host where you run it.
 
 ```sh
-npx skills add vaportown/vaportown --skill vapor
+npx skills add vaportown/vaportown --skill vapor --project
+```
+
+```sh
+npx skills add vaportown/vaportown --skill vapor-design-vocab --project
+```
+
+[Compare the Vapor skills](https://vapor.town/docs/clawhub-and-agent-skills-browser-automation#choose-a-skill) and check the ClawHub publisher before installing.
+
+### Ask your agent
+
+```text
+Choose one skill for this project from the table in
+https://vapor.town/docs/clawhub-and-agent-skills-browser-automation.md
+If my goal is unclear, ask me first. Check which skills my agent reads.
+If it has the right instructions, show me where and stop.
+Inspect the matching SKILL.md in the vaportown GitHub repository.
+Install only that skill in this project. Preserve my edits.
+Verify the installed file and tell me if a required command is missing.
 ```
 
 ## Local development

@@ -81,5 +81,8 @@
   },
   "music": {
     "prompt": "Try Vapor Music from https://github.com/vaportown/vapor-music.\nCheck Node.js against engines.node in package.json. Reuse a\nmatching local package or install the README’s pinned tarball\nin a new temporary directory. Leave my project and global\npackages alone.\nRun the First Light check from the quickstart. Compare its\nduration, note count, and tempo with the published output.\nShow the result, the command to repeat it, and the playable link.\nIf setup needs a login or extra permissions, stop and tell me.\nDo not publish anything."
+  },
+  "skills": {
+    "prompt": "Choose one skill for this project from the table in\nhttps://vapor.town/docs/clawhub-and-agent-skills-browser-automation.md\nIf my goal is unclear, ask me first. Check which skills my agent reads.\nIf it has the right instructions, show me where and stop.\nInspect the matching SKILL.md in the vaportown GitHub repository.\nInstall only that skill in this project. Preserve my edits.\nVerify the installed file and tell me if a required command is missing."
   }
 }

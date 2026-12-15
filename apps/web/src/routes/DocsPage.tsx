@@ -114,7 +114,11 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                             {section.table.rows.map((row, rIdx) => (
                               <tr key={rIdx}>
                                 {row.map((cell, cIdx) => (
-                                  <td key={cIdx} data-label={section.table?.headers[cIdx]}>{withGuideLinks(cell)}</td>
+                                  <td key={cIdx} data-label={section.table?.headers[cIdx]}>
+                                    {section.table?.commandColumn === cIdx
+                                      ? <CodeBlock code={cell} lang="bash" />
+                                      : withGuideLinks(cell)}
+                                  </td>
                                 ))}
                               </tr>
                             ))}

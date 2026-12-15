@@ -745,6 +745,7 @@ export function verifySetupPrompts(build) {
     browser: ["browser", "download", "docs/vapor-browser"],
     trail: ["download", "docs/coding-agent-pricing-and-quotas"],
     music: ["music/docs"],
+    skills: ["docs/clawhub-and-agent-skills-browser-automation"],
   };
   for (const [name, { prompt }] of Object.entries(SETUP)) {
     const fence = "```text\n" + prompt + "\n```";

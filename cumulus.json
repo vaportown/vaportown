@@ -7361,8 +7361,20 @@
       "maxAgeDays": 120
     },
     "tools.skills": {
-      "statement": "The setup guide points to ClawHub entries for Vapor Browser and Vapor Trail. It selects GitHub for the Vapor CLI and Missions, vlint, and Cumulus. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
+      "statement": "The guide lists seven project skills on Skills.sh. The vaportown publisher on ClawHub distributes Cumulus, vlint, Vapor Music, and the design vocabulary. Browser and Trail have earlier listings. The guide selects GitHub for the Vapor CLI and Missions. The Vapor skill opens with a check of the CLI, service, and available harnesses.",
       "sources": [
+        {
+          "path": "apps/web/src/data/agent-skills.ts"
+        },
+        {
+          "path": "skills/vapor-design-vocab/SKILL.md",
+          "line": "name: vapor-design-vocab"
+        },
+        {
+          "repository": "music",
+          "path": "skill/SKILL.md",
+          "line": "name: vapor-music"
+        },
         {
           "repository": "vlint",
           "path": "skills/vlint/SKILL.md",
@@ -7376,18 +7388,18 @@
         {
           "path": "skills/vapor/SKILL.md",
           "line": "name: vapor",
-          "url": "https://clawhub.ai/api/v1/skills/vapor"
+          "url": "https://clawhub.ai/api/v1/skills/vapor?ownerHandle=hraness"
         },
         {
           "path": "skills/vapor-trail/SKILL.md",
           "line": "name: vapor-trail",
-          "url": "https://clawhub.ai/api/v1/skills/vapor-trail",
+          "url": "https://clawhub.ai/api/v1/skills/vapor-trail?ownerHandle=hraness",
           "repository": "trail-standalone"
         },
         {
           "path": "skills/vapor-browser/SKILL.md",
           "line": "name: vapor-browser",
-          "url": "https://clawhub.ai/api/v1/skills/vapor-browser",
+          "url": "https://clawhub.ai/api/v1/skills/vapor-browser?ownerHandle=hraness",
           "repository": "browser"
         },
         {
@@ -7409,6 +7421,12 @@
         }
       ],
       "mentions": [
+        "npx skills add vaportown/vapor-music",
+        "@vaportown/maintain-content",
+        "clawhub inspect @hraness/vapor-browser",
+        "Choose one skill for this project from the table in",
+        "Install one skill in your project",
+        "The site repository contains two skills",
         "npx skills add vaportown/vlint",
         "npx skills add vaportown/cumulus",
         "The vlint skill checks",
@@ -7436,7 +7454,7 @@
         "ClawHub slug",
         "maintain-content"
       ],
-      "review": "Check the five skill names in their repositories. Read each registry record, confirm the returned slug and publisher, and compare the install examples. Only list registry names that resolve. Compare each recommended installation with the corresponding file. Install the Vapor skill in an empty project, verify the first commands against the signed CLI, and try an empty pool and a missing Mission ID. A registry listing and a branch can differ.",
+      "review": "Run npm run seo:listings. Check the returned name, publisher, and version. Compare the four vaportown releases with their GitHub files. Test project installs in an empty directory and compare the copied commands and prompt with the README. Run the Vapor skill’s first commands with the signed CLI. Try an empty pool and a missing Mission ID.",
       "maxAgeDays": 30
     },
     "music.desktop": {

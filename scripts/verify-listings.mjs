@@ -9,6 +9,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { AGENT_SKILLS } from '../apps/web/src/data/agent-skills.ts';
 
 const SKILLS_SH_ORIGIN = 'https://www.skills.sh';
 const CLAWHUB_ORIGIN = 'https://clawhub.ai';
@@ -25,24 +26,31 @@ export async function verifySkillsShListing(skillPath, { fetchImpl = fetch } = {
     return { channel: 'skills.sh', target: skillPath, url, ok: false, reason: `HTTP ${response.status}` };
   }
   const html = await response.text();
-  const hasJsonLd = /application\/ld\+json/i.test(html) && /SoftwareApplication/i.test(html);
+  // A missing skill can return 200 and include its own name and URL in the page.
   const skillName = skillPath.split('/').at(-1);
-  if (!hasJsonLd && !html.includes(skillName)) {
-    return {
-      channel: 'skills.sh',
-      target: skillPath,
-      url,
-      ok: false,
-      reason: 'Missing SoftwareApplication metadata or skill title',
-    };
+  for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    if (!/(?:^|\s)type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue;
+    let app;
+    try {
+      app = JSON.parse(body);
+    } catch {
+      continue;
+    }
+    if (app?.['@type'] === 'SoftwareApplication' && app.name === skillName && app.url === url) {
+      return { channel: 'skills.sh', target: skillPath, url, ok: true };
+    }
   }
-  return { channel: 'skills.sh', target: skillPath, url, ok: true };
+  return {
+    channel: 'skills.sh', target: skillPath, url, ok: false,
+    reason: 'No SoftwareApplication entry matches this skill and repository',
+  };
 }
 
-export async function verifyClawhubListing({ owner, slug }, { fetchImpl = fetch } = {}) {
+export async function verifyClawhubListing({ owner, slug, sourceUrl }, { fetchImpl = fetch } = {}) {
   const apiUrl = `${CLAWHUB_ORIGIN}/api/v1/skills/${encodeURIComponent(slug)}`;
+  const publisher = 'ownerHandle=' + encodeURIComponent(owner);
   const pageUrl = `${CLAWHUB_ORIGIN}/${encodeURIComponent(owner)}/skills/${encodeURIComponent(slug)}`;
-  const apiResp = await fetchImpl(apiUrl, {
+  const apiResp = await fetchImpl(`${apiUrl}?${publisher}`, {
     redirect: 'error',
     headers: { accept: 'application/json' },
     signal: AbortSignal.timeout(15_000),
@@ -51,13 +59,14 @@ export async function verifyClawhubListing({ owner, slug }, { fetchImpl = fetch 
     return { channel: 'clawhub', target: `${owner}/${slug}`, url: pageUrl, ok: false, reason: `API HTTP ${apiResp.status}` };
   }
   const data = JSON.parse(await apiResp.text());
-  if (data?.owner?.handle !== owner || !data?.latestVersion?.version) {
+  const version = data?.latestVersion?.version;
+  if (data?.owner?.handle !== owner || data?.skill?.slug !== slug || typeof version !== 'string' || !version.trim()) {
     return {
       channel: 'clawhub',
       target: `${owner}/${slug}`,
       url: pageUrl,
       ok: false,
-      reason: 'Unexpected owner handle or missing published version',
+      reason: 'Unexpected owner or skill name, or missing published version',
     };
   }
   const pageResp = await fetchImpl(pageUrl, {
@@ -74,13 +83,20 @@ export async function verifyClawhubListing({ owner, slug }, { fetchImpl = fetch 
       reason: `Page HTTP ${pageResp.status}`,
     };
   }
-  return {
-    channel: 'clawhub',
-    target: `${owner}/${slug}`,
-    url: pageUrl,
-    version: data.latestVersion.version,
-    ok: true,
-  };
+  const result = { channel: 'clawhub', target: `${owner}/${slug}`, url: pageUrl, version };
+  if (sourceUrl) {
+    const file = `${apiUrl}/file?path=SKILL.md&version=${encodeURIComponent(version)}&${publisher}`;
+    const [published, source] = await Promise.all(
+      [file, sourceUrl].map((url) => fetchImpl(url, { signal: AbortSignal.timeout(15_000) })),
+    );
+    if (!published.ok || !source.ok) {
+      return { ...result, ok: false, reason: `SKILL.md returned ClawHub ${published.status}, GitHub ${source.status}` };
+    }
+    if (!Buffer.from(await published.arrayBuffer()).equals(Buffer.from(await source.arrayBuffer()))) {
+      return { ...result, ok: false, reason: `SKILL.md differs from ${sourceUrl}` };
+    }
+  }
+  return { ...result, ok: true };
 }
 
 export async function verifyMcpRegistryListing(
@@ -134,12 +150,22 @@ export async function verifyMcpRegistryListing(
 }
 
 export async function verifyAllListings(listings, { fetchImpl = fetch } = {}) {
-  const tasks = [
-    ...(listings.skillsSh ?? []).map((p) => verifySkillsShListing(p, { fetchImpl })),
-    ...(listings.clawhub ?? []).map((c) => verifyClawhubListing(c, { fetchImpl })),
-    ...(listings.mcpRegistry ?? []).map((m) => verifyMcpRegistryListing(m, { fetchImpl })),
-  ];
-  return Promise.all(tasks);
+  // Preserve the rest of the readback if one registry times out or sends invalid JSON.
+  function check(channel, target, request) {
+    return request.catch((error) => ({
+      channel, target, ok: false,
+      reason: error instanceof SyntaxError ? 'Invalid JSON response' : error?.name || 'Request failed',
+    }));
+  }
+
+  return Promise.all([
+    ...(listings.skillsSh ?? []).map((path) =>
+      check('skills.sh', path, verifySkillsShListing(path, { fetchImpl }))),
+    ...(listings.clawhub ?? []).map((item) =>
+      check('clawhub', `${item.owner}/${item.slug}`, verifyClawhubListing(item, { fetchImpl }))),
+    ...(listings.mcpRegistry ?? []).map((item) =>
+      check('mcp-registry', item.name, verifyMcpRegistryListing(item, { fetchImpl }))),
+  ]);
 }
 
 async function main(args) {
@@ -147,13 +173,18 @@ async function main(args) {
   const config = JSON.parse(
     await readFile(new URL('../config/seo-targets.json', import.meta.url), 'utf8'),
   );
-  const results = await verifyAllListings(config.listings ?? {});
+  const results = await verifyAllListings({
+    skillsSh: AGENT_SKILLS.map((skill) => skill.path),
+    clawhub: [...AGENT_SKILLS.flatMap((skill) => skill.clawhub || []), ...config.listings.clawhub],
+    mcpRegistry: config.listings.mcpRegistry,
+  });
   if (asJson) {
     console.log(JSON.stringify({ results }, null, 2));
   } else {
     for (const r of results) {
       const ver = r.version ? ` (${r.version})` : '';
-      console.log(`${r.ok ? 'pass' : 'FAIL'} [${r.channel}] ${r.target}${ver} -> ${r.url}${r.ok ? '' : ` (${r.reason})`}`);
+      const link = r.url ? ' -> ' + r.url : '';
+      console.log(`${r.ok ? 'pass' : 'FAIL'} [${r.channel}] ${r.target}${ver}${link}${r.ok ? '' : ` (${r.reason})`}`);
     }
   }
   if (results.some((r) => !r.ok)) process.exitCode = 1;

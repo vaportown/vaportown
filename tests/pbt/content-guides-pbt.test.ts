@@ -3,6 +3,10 @@
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { readFileSync } from "node:fs";
+import { renderDocMarkdown } from "@vaportown/domain";
+import { AGENT_SKILLS } from "../../apps/web/src/data/agent-skills.ts";
+import { DOC_PAGES, SITE_META } from "../../apps/web/src/data/docs.ts";
 import fc from "fast-check";
 import { VLINT_RELEASE } from "../../apps/web/src/data/product.ts";
 import { extractGuide } from "../../scripts/content-guides.mjs";
@@ -37,6 +41,23 @@ it("checks README wording independently of the release or locked spec", async ()
 });
 
 const fence = (body: string, lang = "text") => ["```" + lang, body, "```"].join("\n");
+it("publishes each project install command with the matching directory entries and README prompt", () => {
+  const guide = DOC_PAGES.find(page => page.slug === "clawhub-and-agent-skills-browser-automation")!;
+  const md = renderDocMarkdown(guide, SITE_META);
+  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  assert.ok(md.includes(fence(extractGuide("skills", readme).prompt)));
+  assert.equal(new Set(AGENT_SKILLS.map(skill => skill.path)).size, AGENT_SKILLS.length);
+  for (const { path, install, clawhub } of AGENT_SKILLS) {
+    const [org, repo, name] = path.split("/");
+    const row = md.split("\n").find(line => line.includes(`https://www.skills.sh/${path})`));
+    assert.ok(row, path);
+    assert.equal(install, `npx skills add ${org}/${repo} --skill ${name} --project`);
+    assert.ok(row.includes("`" + install + "`"));
+    if (repo === "vaportown") assert.ok(readme.includes(fence(install, "sh")));
+    if (clawhub) assert.ok(row.includes(`https://clawhub.ai/${clawhub.owner}/skills/${name})`));
+  }
+});
+
 it("selects the app setup request by its section and repository", () => {
   const repo = "https://github.com/vaportown/vapor-browser";
   const prompt = "Set up Vapor Browser from " + repo + ".\nLeave agent settings alone.";

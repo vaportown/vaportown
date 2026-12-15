@@ -11,6 +11,7 @@ export const SETUP = {
   browser: { title: "Ask your agent to install Browser and keep your settings", ...guides.browser },
   trail: { title: "Ask your agent to try Trail with an empty database", ...guides.trail },
   music: { title: "Ask your agent to check First Light", ...guides.music },
+  skills: { title: "Ask your agent to set up one project skill", ...guides.skills },
 } satisfies Record<string, SetupPrompt>;
 
 export const { cumulus, vlint, spec } = guides;
