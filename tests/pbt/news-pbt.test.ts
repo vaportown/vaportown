@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import fc from "fast-check";
+import { extractThreadExternalUrls, normalizeTimelineOpReceipt } from "../../scripts/news-x-scan.mjs";
+import { normalizeAhrefsOpReceipt } from "../../scripts/news-seo.mjs";
 import type { NewsCandidateItem, NewsConfigFile, NewsPillarId } from "@vaportown/contracts";
 import {
   ALL_NEWS_PILLARS,
@@ -169,5 +172,129 @@ describe("Vapor News fast-check property invariants", () => {
       ),
       { numRuns: 80 },
     );
+  });
+
+  it("normalizes vapor-browser X timeline, thread, and Ahrefs capability receipts and never reads personal bookmarks", () => {
+    const timelineOk = normalizeTimelineOpReceipt({
+      state: "ok",
+      rungUsed: "network_tap",
+      handle: "@builder",
+      output: {
+        items: [
+          {
+            id: "2132887961809432888",
+            authorHandle: "alice",
+            createdAt: "Tue Dec 15 17:00:00 +0000 2026",
+            text: "Open-sourced a fast local SQLite tracer for coding agents.",
+            externalUrls: [
+              "https://x.com/alice/status/2132887961809432888",
+              "https://github.com/example/sqlite-tracer",
+            ],
+            metrics: { replies: 4, reposts: 12, likes: 90, bookmarks: 35, views: 8400 },
+          },
+          {
+            id: "2132887961809432888",
+            authorHandle: "alice",
+            createdAt: "Tue Dec 15 17:00:00 +0000 2026",
+            text: "Duplicate entry that should be deduplicated cleanly.",
+            externalUrls: [],
+            metrics: { likes: 5 },
+          },
+          {
+            id: "2132887961809432999",
+            authorHandle: "carol",
+            createdAt: "not-a-valid-date",
+            text: "Invalid timestamp row that must be ignored by normalization.",
+            externalUrls: [],
+            metrics: { likes: 50 },
+          },
+          {
+            id: "999",
+            authorHandle: "bob",
+            createdAt: "2026-12-15T17:05:00Z",
+            text: "Too short",
+            externalUrls: [],
+            metrics: { likes: 1 },
+          },
+        ],
+      },
+    });
+    assert.equal(timelineOk.supported, true);
+    assert.equal(timelineOk.loggedOut, false);
+    assert.equal(timelineOk.viewerHandle, "builder");
+    assert.equal(timelineOk.rows.length, 1);
+    assert.equal(timelineOk.rows[0].tweetId, "2132887961809432888");
+    assert.deepEqual(timelineOk.rows[0].externalUrls, ["https://github.com/example/sqlite-tracer"]);
+    assert.equal(timelineOk.rows[0].metrics.xBookmarks, 35);
+
+    const timelineSignedOut = normalizeTimelineOpReceipt({
+      state: "handoff_required",
+      reason: "signed_out",
+      handoffId: "handoff-x-42",
+    });
+    assert.equal(timelineSignedOut.supported, true);
+    assert.equal(timelineSignedOut.loggedOut, true);
+    assert.equal(timelineSignedOut.handoffId, "handoff-x-42");
+
+    assert.equal(normalizeTimelineOpReceipt({ state: "failed", reason: "error" }).supported, false);
+
+    const threadUrls = extractThreadExternalUrls({
+      state: "ok",
+      output: {
+        externalUrls: ["https://x.com/alice/status/1", "https://arxiv.org/abs/2612.01234"],
+        authorThread: [{ externalUrls: ["https://github.com/example/paper-code"] }],
+      },
+    });
+    assert.deepEqual(threadUrls, [
+      "https://arxiv.org/abs/2612.01234",
+      "https://github.com/example/paper-code",
+    ]);
+
+    const ahrefsOk = normalizeAhrefsOpReceipt(
+      {
+        state: "ok",
+        rungUsed: "network_tap",
+        output: {
+          keywords: [
+            { keyword: "ai coding agent", volume: 2900, difficulty: 52, cpc: 5, clicks: null, parentTopic: null },
+            { keyword: "coding agent", volume: 800, difficulty: 44, cpc: 6, clicks: null, parentTopic: "ai coding agents" },
+          ],
+        },
+      },
+      "coding agent",
+      "us",
+    );
+    assert.equal(ahrefsOk?.source, "ahrefs-vapor-browser");
+    assert.equal(ahrefsOk?.overview?.keyword, "coding agent");
+    assert.equal(ahrefsOk?.overview?.volume, 800);
+    assert.equal(ahrefsOk?.overview?.parent_topic, "ai coding agents");
+    assert.equal(ahrefsOk?.matchingTerms.length, 1);
+
+    const ahrefsAllNull = normalizeAhrefsOpReceipt(
+      {
+        state: "ok",
+        rungUsed: "ui_macro",
+        output: {
+          keywords: [
+            { keyword: "coding agent", volume: null, difficulty: null, cpc: null, clicks: null, parentTopic: "" },
+          ],
+        },
+      },
+      "coding agent",
+      "us",
+    );
+    assert.equal(ahrefsAllNull, null);
+
+    const ahrefsSignedOut = normalizeAhrefsOpReceipt(
+      { state: "handoff_required", handoffId: "handoff-ahrefs-7" },
+      "coding agent",
+      "us",
+    );
+    assert.equal(ahrefsSignedOut?.source, "ahrefs-vapor-browser-signed-out");
+    assert.equal(ahrefsSignedOut?.handoffId, "handoff-ahrefs-7");
+
+    const xScanSource = readFileSync(new URL("../../scripts/news-x-scan.mjs", import.meta.url), "utf8");
+    assert.ok(!xScanSource.includes("x.bookmarks.read"), "news-x-scan must never read personal X bookmarks");
+    assert.ok(!/\/i\/bookmarks\b/.test(xScanSource), "news-x-scan must never navigate to /i/bookmarks");
   });
 });

@@ -5,9 +5,10 @@
 /**
  * Read-only deep X home-feed scanner using Vapor Browser (`--profile x`).
  *
- * Scans both "For you" and "Following" timelines by scrolling and reading DOM
- * state without clicking posts, likes, or bookmarks inside the signed-in tab
- * (preventing feedback-loop distortion of X's recommendation graph).
+ * Prefers the versioned `x.timeline.read@1` capability (`feed: "both"`) and
+ * `x.thread.read@1` for top unlinked self-reply links, falling back to DOM
+ * scrolling when an older `vapor-browser` binary lacks `op`. Personal X
+ * bookmarks are never read by this pipeline.
  *
  * Raw feed captures remain strictly in local private state under:
  *   ~/.local/state/vapor/missions/vaportown-news/candidates-x.json
@@ -38,6 +39,7 @@ function runVaporBrowser(args, timeoutMs = 25_000) {
   return execFileSync("vapor-browser", args, {
     encoding: "utf8",
     timeout: timeoutMs,
+    maxBuffer: 16 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
 }
@@ -359,6 +361,182 @@ async function resolveShortUrl(rawUrl) {
   }
 }
 
+function isNonXExternalUrl(rawUrl) {
+  if (typeof rawUrl !== "string" || !/^https?:\/\//i.test(rawUrl)) return false;
+  try {
+    const u = new URL(rawUrl);
+    const h = u.hostname.toLowerCase();
+    if (h === "x.com" || h.endsWith(".x.com") || h === "twitter.com" || h.endsWith(".twitter.com")) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function normalizeTimelineOpReceipt(receipt) {
+  if (!receipt || typeof receipt !== "object") {
+    return { supported: false };
+  }
+  if (receipt.state === "handoff_required") {
+    return {
+      supported: true,
+      loggedOut: true,
+      reason: String(receipt.reason ?? "signed_out"),
+      handoffId:
+        typeof receipt.handoffId === "string" && receipt.handoffId.trim()
+          ? receipt.handoffId.trim()
+          : null,
+      rows: [],
+    };
+  }
+  if (receipt.state !== "ok" || !Array.isArray(receipt.output?.items)) {
+    return { supported: false };
+  }
+
+  const rows = [];
+  const seen = new Set();
+  for (const item of receipt.output.items) {
+    if (!item || typeof item !== "object") continue;
+    const tweetId = String(item.id ?? "").trim();
+    const authorHandle = String(item.authorHandle ?? "").replace(/^@/, "").trim();
+    const text = String(item.text ?? "").trim();
+    if (!/^\d+$/.test(tweetId) || !authorHandle || text.length < 20 || seen.has(tweetId)) {
+      continue;
+    }
+    const rawDate = String(item.createdAt ?? "").trim();
+    const parsedMs = rawDate ? Date.parse(rawDate) : Number.NaN;
+    if (!Number.isFinite(parsedMs)) continue;
+    seen.add(tweetId);
+
+    const externalUrls = Array.from(
+      new Set((Array.isArray(item.externalUrls) ? item.externalUrls : []).filter(isNonXExternalUrl)),
+    ).slice(0, 4);
+
+    const m = item.metrics && typeof item.metrics === "object" ? item.metrics : {};
+    const likes = Number(m.likes ?? 0) || 0;
+    const replies = Number(m.replies ?? 0) || 0;
+    const reposts = Number(m.reposts ?? 0) || 0;
+    const bookmarks = Number(m.bookmarks ?? 0) || 0;
+    const views = Number(m.views ?? 0) || Math.max(500, likes * 38);
+
+    rows.push({
+      tweetId,
+      authorHandle,
+      publishedAt: new Date(parsedMs).toISOString(),
+      text: text.slice(0, 1400),
+      permalink: `https://x.com/${authorHandle}/status/${tweetId}`,
+      externalUrls,
+      mediaKind: typeof item.mediaKind === "string" && item.mediaKind ? item.mediaKind : "text",
+      metrics: {
+        xReplies: replies,
+        xReposts: reposts,
+        xLikes: likes,
+        xBookmarks: bookmarks,
+        xViews: views,
+      },
+    });
+  }
+
+  return {
+    supported: true,
+    loggedOut: false,
+    viewerHandle: receipt.handle ? String(receipt.handle).replace(/^@/, "").trim() : null,
+    rungUsed: typeof receipt.rungUsed === "string" ? receipt.rungUsed : "network_tap",
+    rows,
+  };
+}
+
+export function extractThreadExternalUrls(receipt) {
+  if (!receipt || receipt.state !== "ok" || !receipt.output || typeof receipt.output !== "object") {
+    return [];
+  }
+  const candidates = [];
+  if (Array.isArray(receipt.output.externalUrls)) {
+    candidates.push(...receipt.output.externalUrls);
+  }
+  if (Array.isArray(receipt.output.authorThread)) {
+    for (const post of receipt.output.authorThread) {
+      if (Array.isArray(post?.externalUrls)) {
+        candidates.push(...post.externalUrls);
+      }
+    }
+  }
+  return Array.from(new Set(candidates.filter(isNonXExternalUrl))).slice(0, 4);
+}
+
+function tryScanViaVaporBrowserOp(profile, scrolls) {
+  const maxItems = Math.min(200, Math.max(40, scrolls * 3));
+  const scrollPages = Math.min(20, Math.max(2, Math.round(scrolls / 4)));
+  try {
+    const raw = runVaporBrowser(
+      [
+        "op",
+        "run",
+        "x.timeline.read@1",
+        "--profile",
+        profile,
+        "--params",
+        JSON.stringify({ feed: "both", maxItems, scrollPages }),
+      ],
+      Math.max(60_000, scrollPages * 6_000),
+    );
+    return normalizeTimelineOpReceipt(parseJsonSafe(raw));
+  } catch {
+    return { supported: false };
+  }
+}
+
+function closeHandoffTab(handoffId) {
+  if (!handoffId || typeof handoffId !== "string") return false;
+  let leakedTabId = null;
+  if (handoffId.startsWith("transient:")) {
+    leakedTabId = handoffId.slice("transient:".length).trim() || null;
+  } else {
+    try {
+      const status = parseJsonSafe(runVaporBrowser(["handoff", "status", handoffId], 8_000));
+      leakedTabId = typeof status?.tabID === "string" && status.tabID.trim() ? status.tabID.trim() : null;
+    } catch {
+      leakedTabId = null;
+    }
+  }
+  if (!leakedTabId) return false;
+  try {
+    runVaporBrowser(["close", leakedTabId], 8_000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function tryReadThreadPrimaryUrls(profile, tweetId) {
+  try {
+    const raw = runVaporBrowser(
+      [
+        "op",
+        "run",
+        "x.thread.read@1",
+        "--profile",
+        profile,
+        "--params",
+        JSON.stringify({ tweetId: String(tweetId), maxReplies: 6 }),
+      ],
+      35_000,
+    );
+    const receipt = parseJsonSafe(raw);
+    if (receipt?.state === "handoff_required") {
+      if (typeof receipt.handoffId === "string" && receipt.handoffId.trim()) {
+        closeHandoffTab(receipt.handoffId.trim());
+      }
+      return { urls: [], signedOut: true };
+    }
+    return { urls: extractThreadExternalUrls(receipt), signedOut: false };
+  } catch {
+    return { urls: [], signedOut: false };
+  }
+}
+
 export async function scanXFeed(options = {}) {
   const profile = options.profile ?? "x";
   const scrolls = Number.isInteger(options.scrolls) ? options.scrolls : 48;
@@ -421,48 +599,71 @@ export async function scanXFeed(options = {}) {
   process.once("SIGTERM", onSigTerm);
 
   try {
-    const opened = parseJsonSafe(
-      runVaporBrowser([
-        "open",
-        "https://x.com/home",
-        "--profile",
-        profile,
-        "--reason",
-        "vaportown-news read-only X home feed scan",
-      ]),
-    );
-    tabId = opened?.tabId ?? null;
-    if (!tabId) {
-      throw new Error("vapor-browser did not return a tabId");
-    }
+    let viewerHandle = null;
+    let usedCapability = false;
+    let rungUsed = "dom_eval";
+    const byTweetId = new Map();
+    const ingestBatch = (rows) => {
+      for (const row of rows ?? []) {
+        if (!row?.tweetId) continue;
+        const prev = byTweetId.get(row.tweetId);
+        if (!prev || (row.metrics?.xLikes ?? 0) >= (prev.metrics?.xLikes ?? 0)) {
+          byTweetId.set(row.tweetId, row);
+        }
+      }
+    };
 
-    try {
-      runVaporBrowser(["wait", tabId, "--selector", 'article[data-testid="tweet"]', "--timeout", "8"]);
-    } catch {
-      // Page may be on login redirect; check state below.
-    }
-
-    const initialEvalRaw = runVaporBrowser(["eval", tabId, EXTRACT_TWEETS_JS]);
-    const parsedInitial = parseJsonSafe(initialEvalRaw);
-    const initialEval = parsedInitial?.value ?? parsedInitial?.result ?? parsedInitial;
-
-    if (!initialEval || initialEval.loggedOut) {
+    const opAttempt = tryScanViaVaporBrowserOp(profile, scrolls);
+    if (opAttempt.supported && opAttempt.loggedOut) {
       let handoffId = null;
       if (requestHandoff) {
-        runVaporBrowser(["navigate", tabId, "https://x.com/i/flow/login"]);
-        const handoff = parseJsonSafe(
-          runVaporBrowser([
-            "handoff",
-            "request",
-            tabId,
-            "--message",
-            `Sign in to your X account in the "${profile}" profile for vaportown-news, then choose Return to agent`,
-          ]),
-        );
-        if (handoff?.id) {
-          handoffId = handoff.id;
-          keepTabForHandoff = true;
-          writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoff, null, 2)}\n`, "utf8");
+        if (opAttempt.handoffId) {
+          handoffId = opAttempt.handoffId;
+          let handoffRecord = { id: handoffId };
+          if (!handoffId.startsWith("transient:")) {
+            try {
+              const liveStatus = parseJsonSafe(runVaporBrowser(["handoff", "status", handoffId], 8_000));
+              if (liveStatus && typeof liveStatus === "object") {
+                handoffRecord = liveStatus;
+              }
+            } catch {
+              // Persist bare handoffId fallback if status query fails.
+            }
+          }
+          writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoffRecord, null, 2)}\n`, "utf8");
+        } else {
+          const opened = parseJsonSafe(
+            runVaporBrowser([
+              "open",
+              "https://x.com/i/flow/login",
+              "--profile",
+              profile,
+              "--reason",
+              "vaportown-news X sign-in handoff",
+            ]),
+          );
+          tabId = opened?.tabId ?? null;
+          if (tabId) {
+            const handoff = parseJsonSafe(
+              runVaporBrowser([
+                "handoff",
+                "request",
+                tabId,
+                "--message",
+                `Sign in to your X account in the "${profile}" profile for vaportown-news, then choose Return to agent`,
+              ]),
+            );
+            if (handoff?.id) {
+              handoffId = handoff.id;
+              keepTabForHandoff = true;
+              writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoff, null, 2)}\n`, "utf8");
+            }
+          }
+        }
+      } else if (opAttempt.handoffId) {
+        const closed = closeHandoffTab(opAttempt.handoffId);
+        if (!closed) {
+          writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify({ id: opAttempt.handoffId }, null, 2)}\n`, "utf8");
         }
       }
       const out = {
@@ -480,81 +681,138 @@ export async function scanXFeed(options = {}) {
       return out;
     }
 
-    const accountHash = initialEval.viewerHandle
-      ? createHash("sha256").update(String(initialEval.viewerHandle).toLowerCase()).digest("hex").slice(0, 12)
-      : "signed-in";
-
-    const byTweetId = new Map();
-    const ingestBatch = (rows) => {
-      for (const row of rows ?? []) {
-        if (!row?.tweetId) continue;
-        const prev = byTweetId.get(row.tweetId);
-        if (!prev || (row.metrics?.xLikes ?? 0) >= (prev.metrics?.xLikes ?? 0)) {
-          byTweetId.set(row.tweetId, row);
-        }
-      }
-    };
-    ingestBatch(initialEval.rows);
-
-    // Offscreen WKWebView tabs suspend requestAnimationFrame when no NSWindow is visible,
-    // which freezes X's VirtualScroller at ~5 mounted cells. Shim rAF to a 16ms timer
-    // inside this disposable read-only tab so virtualized timeline cells mount continuously.
-    runVaporBrowser([
-      "eval",
-      tabId,
-      `(() => {
-        window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
-        window.cancelAnimationFrame = (id) => clearTimeout(id);
-        return true;
-      })()`,
-    ]);
-
-    // Deep read-only scroll across current tab ("For you") + switch to "Following" halfway through
-    const switchStep = Math.floor(scrolls * 0.6);
-    for (let step = 0; step < scrolls; step++) {
-      if (step === switchStep) {
-        // Switch to "Following" timeline tab via read-only tablist click if available so chronological gems surface too
-        try {
-          runVaporBrowser([
-            "eval",
-            tabId,
-            `(() => {
-              const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-              const following = tabs.find((t) => /following/i.test(t.textContent || ""));
-              if (following) { following.click(); window.scrollTo(0, 0); return true; }
-              return false;
-            })()`,
-          ]);
-          sleepMs(1_200);
-        } catch {
-          // Continue scrolling active timeline if tab switch unavailable.
-        }
+    if (opAttempt.supported && !opAttempt.loggedOut && opAttempt.rows.length > 0) {
+      usedCapability = true;
+      viewerHandle = opAttempt.viewerHandle;
+      rungUsed = opAttempt.rungUsed;
+      ingestBatch(opAttempt.rows);
+    } else {
+      const opened = parseJsonSafe(
+        runVaporBrowser([
+          "open",
+          "https://x.com/home",
+          "--profile",
+          profile,
+          "--reason",
+          "vaportown-news read-only X home feed scan",
+        ]),
+      );
+      tabId = opened?.tabId ?? null;
+      if (!tabId) {
+        throw new Error("vapor-browser did not return a tabId");
       }
 
+      try {
+        runVaporBrowser(["wait", tabId, "--selector", 'article[data-testid="tweet"]', "--timeout", "8"]);
+      } catch {
+        // Page may be on login redirect; check state below.
+      }
+
+      const initialEvalRaw = runVaporBrowser(["eval", tabId, EXTRACT_TWEETS_JS]);
+      const parsedInitial = parseJsonSafe(initialEvalRaw);
+      const initialEval = parsedInitial?.value ?? parsedInitial?.result ?? parsedInitial;
+
+      if (!initialEval || initialEval.loggedOut) {
+        let handoffId = null;
+        if (requestHandoff) {
+          runVaporBrowser(["navigate", tabId, "https://x.com/i/flow/login"]);
+          const handoff = parseJsonSafe(
+            runVaporBrowser([
+              "handoff",
+              "request",
+              tabId,
+              "--message",
+              `Sign in to your X account in the "${profile}" profile for vaportown-news, then choose Return to agent`,
+            ]),
+          );
+          if (handoff?.id) {
+            handoffId = handoff.id;
+            keepTabForHandoff = true;
+            writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoff, null, 2)}\n`, "utf8");
+          }
+        }
+        const out = {
+          schemaVersion: 1,
+          scannedAt: new Date().toISOString(),
+          status: "needs_login",
+          profile,
+          handoffId,
+          items: [],
+        };
+        writeFileSync(X_CANDIDATES_PATH, `${JSON.stringify(out, null, 2)}\n`, "utf8");
+        console.log(
+          `[x-scan] Profile "${profile}" is not signed into X.${handoffId ? ` Started handoff ${handoffId}.` : " Pass --handoff to open sign-in window."}`,
+        );
+        return out;
+      }
+
+      viewerHandle = initialEval.viewerHandle;
+      ingestBatch(initialEval.rows);
+
+      // Offscreen WKWebView tabs suspend requestAnimationFrame when no NSWindow is visible,
+      // which freezes X's VirtualScroller at ~5 mounted cells. Shim rAF to a 16ms timer
+      // inside this disposable read-only tab so virtualized timeline cells mount continuously.
       runVaporBrowser([
         "eval",
         tabId,
         `(() => {
-          window.scrollBy(0, Math.round((window.innerHeight || 860) * 1.4));
-          window.dispatchEvent(new Event("scroll"));
-          document.dispatchEvent(new Event("scroll"));
-          return { y: Math.round(window.scrollY), sh: document.documentElement.scrollHeight };
+          window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
+          window.cancelAnimationFrame = (id) => clearTimeout(id);
+          return true;
         })()`,
       ]);
-      sleepMs(720 + ((step * 67) % 220));
 
-      const batchRaw = runVaporBrowser(["eval", tabId, EXTRACT_TWEETS_JS]);
-      const parsedBatch = parseJsonSafe(batchRaw);
-      const batch = parsedBatch?.value ?? parsedBatch?.result ?? parsedBatch;
-      ingestBatch(batch?.rows);
+      // Deep read-only scroll across current tab ("For you") + switch to "Following" halfway through
+      const switchStep = Math.floor(scrolls * 0.6);
+      for (let step = 0; step < scrolls; step++) {
+        if (step === switchStep) {
+          // Switch to "Following" timeline tab via read-only tablist click if available so chronological gems surface too
+          try {
+            runVaporBrowser([
+              "eval",
+              tabId,
+              `(() => {
+                const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+                const following = tabs.find((t) => /following/i.test(t.textContent || ""));
+                if (following) { following.click(); window.scrollTo(0, 0); return true; }
+                return false;
+              })()`,
+            ]);
+            sleepMs(1_200);
+          } catch {
+            // Continue scrolling active timeline if tab switch unavailable.
+          }
+        }
+
+        runVaporBrowser([
+          "eval",
+          tabId,
+          `(() => {
+            window.scrollBy(0, Math.round((window.innerHeight || 860) * 1.4));
+            window.dispatchEvent(new Event("scroll"));
+            document.dispatchEvent(new Event("scroll"));
+            return { y: Math.round(window.scrollY), sh: document.documentElement.scrollHeight };
+          })()`,
+        ]);
+        sleepMs(720 + ((step * 67) % 220));
+
+        const batchRaw = runVaporBrowser(["eval", tabId, EXTRACT_TWEETS_JS]);
+        const parsedBatch = parseJsonSafe(batchRaw);
+        const batch = parsedBatch?.value ?? parsedBatch?.result ?? parsedBatch;
+        ingestBatch(batch?.rows);
+      }
     }
+
+    const accountHash = viewerHandle
+      ? createHash("sha256").update(String(viewerHandle).toLowerCase()).digest("hex").slice(0, 12)
+      : "signed-in";
 
     // Resolve t.co external links outside the browser session (max 140 unique t.co URLs)
     const rawPosts = [...byTweetId.values()];
     const tcoCache = new Map();
-    for (const post of rawPosts) {
+    const resolveExternalList = async (urls) => {
       const resolvedUrls = [];
-      for (const u of post.externalUrls ?? []) {
+      for (const u of urls ?? []) {
         if (u.includes("://t.co/")) {
           if (!tcoCache.has(u) && tcoCache.size < 140) {
             tcoCache.set(u, await resolveShortUrl(u));
@@ -564,15 +822,35 @@ export async function scanXFeed(options = {}) {
           resolvedUrls.push(u);
         }
       }
-      post.resolvedUrls = resolvedUrls.filter((u) => !u.includes("://t.co/"));
+      return resolvedUrls.filter((u) => !u.includes("://t.co/") && isNonXExternalUrl(u));
+    };
+    for (const post of rawPosts) {
+      post.resolvedUrls = await resolveExternalList(post.externalUrls);
     }
 
-    // Resolve primary artifact URLs (Hugging Face, GitHub, arXiv, or HN primary link) for top X posts without direct card URLs
+    // Resolve primary artifact URLs for top X posts without direct card URLs:
+    // 1. Expand author self-reply links via `x.thread.read@1` (top 6 posts when op mode is active).
+    // 2. Fall back to GitHub / Hugging Face / arXiv / HN inference.
     const topUnlinked = [...rawPosts]
       .filter((p) => p.resolvedUrls.length === 0 && ((p.metrics?.xLikes ?? 0) >= 25 || (p.metrics?.xBookmarks ?? 0) >= 8))
       .sort((a, b) => (b.metrics?.xBookmarks ?? 0) * 4 + (b.metrics?.xLikes ?? 0) - ((a.metrics?.xBookmarks ?? 0) * 4 + (a.metrics?.xLikes ?? 0)))
       .slice(0, 20);
+    let threadLookups = 0;
+    let threadSignedOut = false;
     for (const post of topUnlinked) {
+      if (usedCapability && !threadSignedOut && threadLookups < 6) {
+        threadLookups += 1;
+        const threadResult = tryReadThreadPrimaryUrls(profile, post.tweetId);
+        if (threadResult.signedOut) {
+          threadSignedOut = true;
+        } else {
+          const threadUrls = await resolveExternalList(threadResult.urls);
+          if (threadUrls.length > 0) {
+            post.resolvedUrls.push(threadUrls[0]);
+            continue;
+          }
+        }
+      }
       const inferred = await resolvePrimaryArtifactForXPost(post);
       if (inferred) {
         post.resolvedUrls.push(inferred);
@@ -603,13 +881,14 @@ export async function scanXFeed(options = {}) {
       status: "ok",
       profile,
       accountFingerprint: accountHash,
+      transport: usedCapability ? `capability:${rungUsed}` : "dom_eval",
       scrollSteps: scrolls,
       totalCaptured: items.length,
       items,
     };
     writeFileSync(X_CANDIDATES_PATH, `${JSON.stringify(out, null, 2)}\n`, "utf8");
     console.log(
-      `[x-scan] Captured ${items.length} unique X timeline posts across ${scrolls} scroll steps (account=${accountHash}).`,
+      `[x-scan] Captured ${items.length} unique X timeline posts via ${out.transport} (account=${accountHash}).`,
     );
     return out;
   } finally {
