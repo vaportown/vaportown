@@ -628,8 +628,9 @@ An unmatched citation or a probe with no affected claims exits 1. Errors exit 2.
 Queries read the source files by default. --published reads the last verified index.
 --candidate reads the latest build without replacing the index. Published reviews
 use the candidate for prepare, record, and record-batch.
-Use --both prepare [ID ...] for one verdict on matching source and page claims.
-Edit decisions.json in the printed directory. Keep inputs.json unchanged.
+Use --both prepare [ID ...] when the same evidence covers the source and page.
+Open decisions.json in the printed directory. Fill in assessment and evidence.
+Keep the base, claim IDs, and fingerprints unchanged.
 Run --both record-batch DIRECTORY to get both proposed review files in a new directory.
 
 npm run content:review -- --pinned test

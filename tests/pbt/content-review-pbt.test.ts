@@ -467,6 +467,8 @@ it("shows review help without opening an index or running Cumulus", () => {
     if (name === "review") {
       assert.match(help, /--fail-on-exclusion/);
       assert.match(help, /--candidates/);
+      assert.match(help, /\bdecisions\.json\b/);
+      assert.doesNotMatch(help, /\binputs\.json\b/);
     }
   }
 });
