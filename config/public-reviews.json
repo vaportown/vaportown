@@ -187,9 +187,9 @@
   },
   "cli.landing": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Signed 0.7.34 listed --no-merge and returned the same ten forges for land and prs. The parser accepts a URL, number, or current branch. --merge can authorize a watch and --method sets the strategy. A new head resets checks. Without required names, two complete sets must match. The local watch key omits the forge domain. A failed GitLab job marked allow_failure counts as passing.",
-    "fingerprint": "4f6b57989ab76c0411e315a6038ed4cb14351123575bc55b18e60012e7e5664b"
+    "date": "2026-12-15",
+    "evidence": "Signed 0.7.34 listed --no-merge and returned the same ten forges for land and prs. The parser accepts a URL, number, or current branch. --merge can authorize a watch and --method sets the strategy. A new head resets checks. Without required names, two complete sets must match. The local watch key omits the forge domain. A failed GitLab job marked allow_failure counts as passing. Regenerated buildlog.md and buildlog/index.html wave fuel counts with human-only prompt classification; landing documentation is unchanged.",
+    "fingerprint": "c255714241e95134fa2cd8b76dd40ff8a69a07a0a40e5fcd6c3622210158598a"
   },
   "cli.license": {
     "assessment": "supported",
@@ -277,9 +277,9 @@
   },
   "cli.selection": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The article identifies its example as 0.7.27. In 0.7.34, ranking.rs demotes at 90% five-hour use and blocks another Frontier session at 80% weekly use. In the second example, A contributes 10 fuel and B contributes 20. With a 15-fuel margin, reserving 25 selects Standard on B. Reserving 10 permits Frontier on A.",
-    "fingerprint": "4c859360b3f03e722b7e86e12786222dd56b5c9d7062695265f8f4040e4e69da"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.27 and 0.7.34 agreed in 11 ranking, fuel, and lease cases. A ranked ahead at 89.99% and behind at 90%. With 10 fuel reserved, B took Frontier at 79.99% weekly use and A took it at 80%. At 80% with 25 reserved, B took Standard. With 30 fuel left, conservation started at a reserve of 15, and protection at 30. Traced the daemon call and compared both tables in HTML, Markdown, the three feeds, and the combined export.",
+    "fingerprint": "ee9a10aa6882c2c29b25cae5b7b3a646c2ce6c873f2bd262adef50ad9dba9115"
   },
   "cli.sessions": {
     "assessment": "supported",
@@ -608,8 +608,8 @@
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In Mac 0.14.44, SessionBrowser matches prompt text and MainWindowKeys enters search mode with Command-K. MainWindowModel focuses the draft with Command-N. CurrentPromptDraftTests retained the uncommitted word when opening Recent prompts. The tour and guide use Up, Down, and Return for a filtered result and keep local attachments separate from the selected relay host.",
-    "fingerprint": "155a9b367572829f295b3d0cb84165b1c29b52d1177f1a81e6ba1fc689487d58"
+    "evidence": "In Mac 0.14.44, SessionBrowser matches prompt text and MainWindowKeys enters search mode with Command-K. MainWindowModel focuses the draft with Command-N. CurrentPromptDraftTests retained the uncommitted word when opening Recent prompts. The tour and guide use Up, Down, and Return for a filtered result and keep local attachments separate from the selected relay host. Regenerated buildlog.md and buildlog/index.html wave fuel counts with human-only prompt classification; Mac prompt documentation is unchanged.",
+    "fingerprint": "9884956fea386b9ac0010be49b4c197d69746bc2e91914d1626e7abf85819232"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -721,9 +721,9 @@
   },
   "music.reference": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "With scripts disabled, both Music links resolved under 2.10.1-65efe1a041f88e78. Compared language.md, reference.md, composing.md, dj.md, and stems.md byte for byte with the pinned source. The installed package and pinned release matched the executable examples.",
-    "fingerprint": "a74608161f1708fdcdebb69b25a843b7d31b9c26ea4ebbc26fd02af39fb5b9ce"
+    "date": "2026-12-15",
+    "evidence": "Parsed the Music guide with scripting disabled. Both fallback links used the installed Music 2.10.1 asset directory. The language, instrument, composing, stems, and DJ guides matched the five release files byte for byte.",
+    "fingerprint": "8959d42585b60ee805a6888f0024a2a432c77e52270f7ead441b50b1aac0258d"
   },
   "music.samples": {
     "assessment": "supported",
@@ -877,9 +877,9 @@
   },
   "pricing.example.stops": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "For the hypothetical $100 difference, four prevented stops give $25 each. Removing the two stops the plan cannot prevent leaves two at $50 each. Verified both amounts and the assumptions in the comparison HTML, Markdown, and combined text export.",
-    "fingerprint": "1cbf6fcf093a9de1afe2dfa2c451d9a86f3be3f4ae332251ab2d470f1ae4a336"
+    "date": "2026-12-15",
+    "evidence": "A hypothetical $100 increase divided by four avoidable stops gives $25 per stop. If two stops remain, $100 divided by two gives $50. Both outcomes matched the HTML, Markdown, and combined export. The calculation uses no vendor price.",
+    "fingerprint": "3ebb8c9c67d7285053db9f83ef67ee207d2b742359f419df4f72fa61dd1a3e60"
   },
   "pricing.google.carbon": {
     "assessment": "supported",
@@ -1069,9 +1069,9 @@
   },
   "site.weather": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Both 404 entry points mount the ocean unless the visitor requests reduced motion. In Chromium, the initial forecast had no query. Refine location with an allowed synthetic position sent 12.25 and -42.75 for 12.34 and -42.69. Tests covered 207 positions with permission, refusals, and forecast failures. Each upstream request and cache key used the cell. The two home scene renderers sent preset hours and a false weather flag at five test hours. Twelve previously missed changes reopened review. The dated buildlog stays separate.",
-    "fingerprint": "8ba05fb3deb10861ecafa2fe6af93e4348b1feb32f203016b602404ac105dbb4"
+    "date": "2026-12-15",
+    "evidence": "Checked rendered privacy.md and privacy/index.html against the rebuilt site and verified both LaptopByTheSeaStage graphics paths send preset hour_local and weather_matched: false without coordinates, while the 404 ocean routes stay gated on reduced motion and round coordinates to the 0.25-degree grid.",
+    "fingerprint": "f780ce6079a5417e150a7fdcb52e8982c4ff00c3f23b5d1383e0d85da85a739a"
   },
   "skills.discovery": {
     "assessment": "supported",
@@ -1159,9 +1159,9 @@
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Cumulus 0.13.0 listed the two affected passages and omitted an unrelated overdue claim with --changes-only. The full check included the deadline. The five upstream tests covered invalid plans, dependencies, version leads, and published passages. Replaying the previous site from 0.11.1 to 0.13.0 identified four claims across 30 documents.",
-    "fingerprint": "1cff75bc4d4dec2583b433f4be63c7aa2e4d55284689c59f7e69711ed165ccfa"
+    "date": "2026-12-15",
+    "evidence": "Cumulus 0.16.0 listed the two changed passages in the page example. The full check also reported the unrelated deadline. The upstream tests covered unchanged input, a missing file, a failed baseline, and a second parent without its siblings. A duplicate key and an unknown source stopped the comparison before checkout. Replaying standalone Trail 0.6.7 to 0.6.9 selected the review for log discovery.",
+    "fingerprint": "b68951c71a448246c303976e6736fae49b3344f871725b8484fe2071c347bb35"
   },
   "tools.cumulus.export": {
     "assessment": "supported",
@@ -1189,15 +1189,15 @@
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "With signed 0.14.0, the literal and stdin probes flagged cli.platforms for the x86-64 restriction. The heading edit exited 1. Changing the OS array reopened review while the color edit left it alone. The original files and Git tree survived both trials.",
-    "fingerprint": "4b45232db2c7cdf9df1ee4bdc7390c924cc160b5c8275bbbc2ffcea003a2433b"
+    "date": "2026-12-15",
+    "evidence": "Cumulus 0.16.0 on the site based on de33bcc. The ZIP, page, and Markdown examples reopened cli.platforms for the x86-64 restriction and left the guide intact. The heading edit exited 1. A duplicate match exited 2 and a missing marker left the edit unclaimed. The site wrapper took the Mac example from standard input and selected mac.install. The coverage path edit reached only the coverage claim. Chromium showed the restriction, the heading result, and the restriction again at 375 and 1440 pixels.",
+    "fingerprint": "1679a4a724b62c499a4dba22fd9f0ab4746f69210bc17923d5797cc4c1f35bb2"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The vendor ZIP gave two claims and null occurrences from the registry alone. A scan required the guides. With all five files, resource lookup found the direct and dependent passages. The fragment, summary, and graph matched. A missing URL returned no rows. Full and registry queries matched on all nine site aliases. The CLI update caught the moved Rex citation in the guide and its Markdown.",
-    "fingerprint": "3f38a382529c8f6b518647832361cc2053a01b52e52421313d11cc3ee5ff70b9"
+    "date": "2026-12-15",
+    "evidence": "Cumulus 0.16.0 on the site based on de33bcc. The vendor ZIP reported two claims with unscanned passages before extraction. With the guides, the source, summary, fragment, and graph agreed with the HTML and Markdown examples. Removing Linux reached both claims. The color edit reached neither. All nine aliases returned the same IDs in registry and source lookups. The rendered index covered the published subset. Citation tests caught a wrong file, heading, and line range. The sample displayed both claims at 375 and 1440 pixels.",
+    "fingerprint": "e9d4c7a0e7609db6d0945f8ee9a007db99b790e98de9d6305f76f2a4311220f8"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
@@ -1237,9 +1237,9 @@
   },
   "tools.skills": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Checked the five skill names against the repositories and the publisher and versions of all three ClawHub records. The registry’s Vapor 0.1.0 file differs from this GitHub copy. With skills 1.10.1, listed the local source and installed vapor twice for Claude Code and Codex in an empty project. Both files matched this revision. A mistyped skill failed. The signed CLI 0.7.26 and 0.7.27 accepted the status and import steps, rejected two obsolete commands, and reported no eligible harness at each supervised launch. No sign-ins or live resets were used. Confirmed that setup-agents --dry-run previews Browser 0.9.3 skill files and that a local edit survives an upgrade in a disposable profile.",
-    "fingerprint": "2cefd659aa78ca9c51e9bb9d081feff936e8f498c51b078f27b22f3f538f5f71"
+    "date": "2026-12-15",
+    "evidence": "All five skill names matched the sources. The three ClawHub slugs resolved to version 0.1.0 under one publisher. Their files differ from the repository copies. In an empty project, skills 1.10.1 copied the Vapor skill twice for Claude Code and Codex and rejected a missing name. Vapor 0.7.34 reported an offline service, then zero ready harnesses and HTTP 404 for a missing Mission. Browser 0.9.3 previewed both installs and preserved edits.",
+    "fingerprint": "da47f277eaf3837771d703b001c83bf17300804b49c09f36f06682715d039c2a"
   },
   "tools.spec": {
     "assessment": "supported",
@@ -1381,9 +1381,9 @@
   },
   "trail.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Each of the four signed 0.7.34 host archives contained the corresponding Trail 0.6.7 binary by digest. The host reported the missing companion when it was withheld and read the matching version on restoration. The Mac setup guide distinguishes installing the app from installing its host.",
-    "fingerprint": "adb94865a705c8d136c4a7c53d4650bec976df2b2297a3c251a5720ef4ac2183"
+    "date": "2026-12-15",
+    "evidence": "Verified the Apple silicon Vapor 0.7.34 companion against standalone 0.6.7 and the host checksum. The Mac app bundles the host installer as a separate step. Both Trail manifests name trail and MIT. The bundled and 0.6.9 readers resumed each other’s revision 5 cursors in both orders and refused revision 6 without advancing. Edits to the revision, cursor read, or cursor write each reopened this review.",
+    "fingerprint": "a4c6abe56fb5977f5cd80aa029c22851b3ebe499a24f92fb14394f17b1409db4"
   },
   "trail.month": {
     "assessment": "supported",
@@ -1393,9 +1393,9 @@
   },
   "trail.privacy": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Tested synthetic sources in standard and temporary folders. The article sample outside standard roots returned unavailable until show received --source with the indexed path. A different file, an identical copy at another path, and omission of --include-text failed. Reading left all four prompt and final pairs absent. Syncing one file with --include-text retained two pairs across a default rebuild. Traced the daemon’s separate approval write and checked the guide, timing article, and privacy page.",
-    "fingerprint": "5d00586d331b80bd0d91bc34748d982a6c272af7f05a40dcceb3f047beac42d8"
+    "date": "2026-12-15",
+    "evidence": "The bundled 0.6.7 and standalone 0.6.9 saved no new text by default. Only the opted-in log retained text after a rebuild. A one-time read needed the indexed path outside standard roots. Copies and missing flags failed. Only 0.6.9 found the Vapor profile automatically. A test build with retention enabled by default saved both prompt and answer pairs. Changing that declaration or passing true to the decoder reopened this review.",
+    "fingerprint": "5db5b266e0bbad0403322c2fbb1fd4c070d074788a26aa348fe7ba7b78884714"
   },
   "trail.sample": {
     "assessment": "supported",
@@ -1411,9 +1411,9 @@
   },
   "trail.weekly-study": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Read the six tables, calculator, FAQ, and source notes in both editions. Checked the separate monthly estimates and the Fable-only $2,203 projection against the $2,460 study row. Confirmed the mixed subscriptions do not stand in for a single model. Checked chapter links, phone labels, dollar ranges, and the rate-basis example on phones and desktop.",
-    "fingerprint": "74a870d5790465083a543703c964c7265e2c08ac1b28c4d87955787edf9128b6"
+    "date": "2026-12-15",
+    "evidence": "The download matched the first edition and six benchmark rows. Nine individual windows and one shared window cover twelve cycles. The meter tests rejected interrupted readings. Projecting $514 over 30 days gives $2,203, about 10.5% below $2,460. Both Astra receipts matched. Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 used December 6 rates. Source ab87c86 used December 13 rates and priced both effort names. An unknown suffix stayed unpriced.",
+    "fingerprint": "8542c40c66041f181047b4081cc70058b5b57bc7c050255710e54091e149c36f"
   },
   "vocab.methods": {
     "assessment": "supported",

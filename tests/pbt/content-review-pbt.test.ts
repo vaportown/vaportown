@@ -191,7 +191,9 @@ it("checks both Music fallback links against one versioned directory", () => {
 
 it("edits each occurrence of repeated and Unicode text in isolation", () => {
   const claims = { guide: { mentions: ["A"] }, faq: { dependsOn: ["guide"] }, price: { dependsOn: ["faq"] } };
-  const words = fc.constantFrom("한글", "🏔️ prices", "e\u0301", "é", "```", "> quote", "A", "AA", "A > A");
+  const prefix = "same long heading ".repeat(3);
+  const words = fc.constantFrom("한글", "🏔️ prices", "e\u0301", "é", "```", "> quote", "A", "AA", "A > A",
+    prefix + "A", prefix + "B", "quote > " + prefix + "A", "> ".repeat(16) + "A");
   fc.assert(fc.property(fc.array(words, { minLength: 1, maxLength: 72 }), (texts) => {
     const rows = texts.map((text, i) => ({ text, line: i * 2 + 1, watches: text.includes("A") ? ["guide"] : [] }));
     const files = new Map([["guide.txt", rows]]);
@@ -212,6 +214,20 @@ it("edits each occurrence of repeated and Unicode text in isolation", () => {
       assert.deepEqual(expect, texts[i]!.includes("A") ? ["faq", "guide", "price"] : []);
     });
   }), { numRuns: 150, seed: 4719 });
+});
+
+it("agrees with String.includes on overlapping watches and appended text", () => {
+  const word = fc.constantFrom("a", "aa", "aaa", "aaaa", "aba", "bab", "a ", "a (", "> ", "🏔️", "한글", "e\u0301", "é");
+  fc.assert(fc.property(fc.array(word, { minLength: 1, maxLength: 12 }),
+    fc.array(word, { minLength: 1, maxLength: 8 }), (words, phrases) => {
+      const text = words.join("");
+      const claims = Object.fromEntries(phrases.map((phrase, i) => ["word" + i, { mentions: [phrase] }]));
+      const matching = (input: string) => phrases.flatMap((s, i) => input.includes(s) ? ["word" + i] : []).sort();
+      const watches = matching("> " + text);
+      const files = new Map([["guide.txt", [{ text, line: 1, watches }]]]);
+      const [suite] = passageSuites(files, claims);
+      assert.deepEqual(suite!.cases["page.1.line.1"].expect, matching("> " + text + " (limited to the preview)"));
+    }), { numRuns: 250, seed: 8181 });
 });
 
 it("distinguishes completing a new literal from a missed baseline watch", () => {
@@ -467,12 +483,40 @@ it("shows review help without opening an index or running Cumulus", () => {
     if (name === "review") {
       assert.match(help, /--fail-on-exclusion/);
       assert.match(help, /--candidates/);
+      assert.match(help, /\bdecisions\.json\b/);
+      assert.doesNotMatch(help, /\binputs\.json\b/);
     }
   }
 });
 
+it("keeps joint decisions separate from individual queries", () => {
+  fc.assert(fc.property(fc.constantFrom("prepare", "record-batch"), fc.boolean(), fc.boolean(),
+    (command, pinned, first) => {
+      const flags = ["--both", ...(pinned ? ["--pinned"] : [])];
+      if (first) flags.reverse();
+      const args = [command, command === "prepare" ? "cli.commands" : "/tmp/review"];
+      const parsed = parseQuery([...flags, ...args]);
+      assert.equal(parsed.both, true);
+      assert.equal(parsed.pinned, pinned);
+      assert.ok(parsed.candidate && parsed.published);
+      assert.deepEqual(parsed.args, args);
+      for (const other of ["--both", "--candidate", "--published"]) {
+        assert.throws(() => parseQuery([other, ...flags, ...args]));
+      }
+    }));
+  assert.equal(parseQuery(["--both", "prepare"]).both, true);
+  for (const args of [[], ["check"], ["record"], ["record-batch"], ["record-batch", "a", "b"],
+    ["prepare", "--repo", "site=elsewhere"], ["prepare", "--help"]]) {
+    assert.throws(() => parseQuery(["--both", ...args]));
+  }
+});
+
 it("uses the candidate for published decisions, even before the first successful inventory", () => {
-  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references", "probe"];
+  for (const command of ["coverage", "probe", "references"]) {
+    const parsed = parseQuery(["--candidate", command]);
+    assert.ok(parsed.candidate && parsed.published);
+  }
+  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references", "probe", "coverage"];
   const edit = ["record", "prepare", "record-batch"];
   fc.assert(fc.property(fc.constantFrom(...read, ...edit), fc.boolean(), fc.boolean(), fc.boolean(),
     (command, published, pinned, candidate) => {

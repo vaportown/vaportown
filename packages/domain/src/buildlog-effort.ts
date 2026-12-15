@@ -50,7 +50,7 @@ export interface PromptEffortSummary {
 }
 
 export const PROMPT_LENGTH_BANDS: readonly { readonly label: string; readonly min: number; readonly max: number }[] = [
-  { label: "1 word", min: 0, max: 1 },
+  { label: "1 word", min: 1, max: 1 },
   { label: "2–15 words", min: 2, max: 15 },
   { label: "16–40", min: 16, max: 40 },
   { label: "41–100", min: 41, max: 100 },
@@ -138,7 +138,7 @@ export function summarizePromptEffort(
   events: readonly BuildlogPromptEvent[],
   receipts: readonly BuildlogTrailReceipt[],
 ): PromptEffortSummary {
-  const points = promptEffortPoints(events, receipts);
+  const points = promptEffortPoints(events, receipts).filter(point => point.words > 0);
   const median = (values: (number | null)[]) => quantile(values.filter((v): v is number => v !== null), 0.5);
   const bands = PROMPT_LENGTH_BANDS.map(({ label, min, max }) => {
     const inBand = points.filter(point => point.words >= min && point.words <= max);
@@ -198,16 +198,17 @@ export function buildlogDayProfiles(
   return [...dates].sort().map(date => {
     const dayCommits = commits.filter(c => localDay(c.timestampMs, offsetMinutes) === date);
     const dayPoints = points.filter(p => localDay(p.timestampMs, offsetMinutes) === date);
-    const words = dayPoints.map(p => p.words);
-    const turns = dayPoints.flatMap(p => (p.turnMinutes === null ? [] : [p.turnMinutes]));
+    const humanDayPoints = dayPoints.filter(p => p.words > 0);
+    const words = humanDayPoints.map(p => p.words);
+    const turns = humanDayPoints.flatMap(p => (p.turnMinutes === null ? [] : [p.turnMinutes]));
     const providers: Record<BuildlogProvider, number> = { antigravity: 0, codex: 0, claude: 0 };
-    for (const point of dayPoints) providers[point.provider] += 1;
+    for (const point of humanDayPoints) providers[point.provider] += 1;
     return {
       date,
       commits: dayCommits.length,
       changedLines: dayCommits.reduce((sum, c) => sum + c.insertions + c.deletions, 0),
       repos: new Set(dayCommits.map(c => c.repo)).size,
-      prompts: dayPoints.length,
+      prompts: humanDayPoints.length,
       medianWords: quantile(words, 0.5),
       p90Words: quantile(words, 0.9),
       medianTurnMinutes: quantile(turns, 0.5),

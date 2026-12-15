@@ -2712,7 +2712,7 @@
     },
     "trail.install": {
       "statement": "The packaged Vapor CLI ships a matching Vapor Trail companion. Standalone Trail is an MIT-licensed binary. A newer parser can write a cursor an older host cannot resume. The Mac app includes a host installer. Installing the host supplies Trail.",
-      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately. Trace the app-only path and the host installation step separately. Test a scratch index with the bundled reader, the named standalone release, then the bundled reader again. Compare parser revisions.",
+      "review": "Compare the signed host archive with its matching Trail release, run vapor trail --version, and check parser compatibility before recommending standalone upgrades. Verify the names, license, and any package manager versions separately. Trace the app-only path and the host installation step separately. Test a scratch index with the bundled reader, the standalone release in trail-standalone, then the bundled reader again. Compare parser revisions.",
       "sources": [
         {
           "repository": "vapor",
@@ -2803,6 +2803,61 @@
             "start": "if [ -n \"$trail_name\" ]; then",
             "end": "cp \"$extract_dir/$trail_name\" \"$programs/$trail_name\""
           }
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "(LINE_LIMIT, PARSER_REVISION)"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "let was_checked = checked_cursor(&prior_state)?;"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "state.insert(\"parser_revision\".into(), Value::from(limits().1));"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "contains": "A newer Trail parser created this source cursor"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "pub const PARSER_REVISION: i64 = 5;"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "Cargo.toml",
+          "line": "name = \"trail\""
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "Cargo.toml",
+          "line": "license = \"MIT\""
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "if state_number(state, \"parser_revision\").unwrap_or(0.0) > limits().1 as f64 {"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "(LINE_LIMIT, PARSER_REVISION)"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "let was_checked = checked_cursor(&prior_state)?;"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "state.insert(\"parser_revision\".into(), Value::from(limits().1));"
         }
       ],
       "mentions": [
@@ -2953,7 +3008,7 @@
     },
     "trail.privacy": {
       "statement": "By default a new Trail sync indexes metadata and leaves prompt text and final answers out of SQLite. Explicit text retention applies to selected sources. A later default sync can preserve previously retained text. A one-time read can recover missing text from the indexed file without storing it. Outside the usual folders, give show the original path.",
-      "review": "Run the signed binary with a temporary home, a new database, and two synthetic sources. Check prompts and finals before and after opting in for one source, then sync another without the flag. Distinguish local retention from reading a turn with show. Try show with a log under a standard root and one outside it. Compare the indexed path with a copy, a different file, and a missing text flag. Confirm a one-time read leaves the prompt and answer columns empty.",
+      "review": "Run the signed binary with a temporary home, a new database, and two synthetic sources. Check prompts and finals before and after opting in for one source, then sync another without the flag. Distinguish local retention from reading a turn with show. Try show with a log under a standard root and one outside it. Compare the indexed path with a copy, a different file, and a missing text flag. Confirm a one-time read leaves the prompt and answer columns empty. Repeat the sync tests in a Vapor profile folder with the bundled and standalone releases.",
       "sources": [
         {
           "repository": "trail",
@@ -3057,6 +3112,134 @@
             "start": "pub fn cmd_show(db: &Connection, id: &str, include_text: bool, source: Option<&str>, out: &mut dyn Write) -> Result<()> {",
             "end": "writeln!(out, \"{}\", py::dumps(&Value::Object(record), py::DEFAULT.unicode()))?;"
           }
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "let keep_text = opts.keep_text;"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "let mut dec = Decoder::new(db, src.clone(), state, keep_text, retained);"
+        },
+        {
+          "repository": "trail",
+          "path": "src/parser.rs",
+          "line": "capture_all: keep_text,"
+        },
+        {
+          "repository": "trail",
+          "path": "src/parser.rs",
+          "line": "let keep = self.keep_text && !truthy_opt(self.s.get(\"mail\"));"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/cli.rs",
+          "line": ".arg(flag(\"include-text\").help(\"retain local human prompts and terminal answers for selected sources\"))"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/cli.rs",
+          "line": "Arg::new(name).long(name).action(ArgAction::SetTrue)"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/cli.rs",
+          "range": {
+            "start": "\"sync\" => index::cmd_sync(",
+            "end": "\"show\" => index::cmd_show("
+          }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "keep_text: args.include_text,"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "let keep_column = keep_text || retained_nonempty || (resume && prev_i(\"keep_text\") != 0);"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "let keep_prompt = self.capture_all || retained_prompt;"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "if keep_prompt && !blocked {"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "self.keep_text = self.capture_all || retained_final;"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "if keep { opt_text(final_text) } else { Sql::Null },"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/cli.rs",
+          "range": {
+            "start": "sub(\"show\", \"Show one exchange with per-call metering and tool timing\")",
+            "end": ".arg(opt(\"source\").help(\"native indexed transcript file, located automatically in standard roots otherwise\")),"
+          }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/cli.rs",
+          "range": {
+            "start": "\"show\" => index::cmd_show(",
+            "end": "s(m, \"source\").as_deref(),"
+          }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "range": {
+            "start": "pub fn default_roots() -> Vec<(&'static str, PathBuf)> {",
+            "end": "roots"
+          }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "range": {
+            "start": "fn on_demand_text(db: &Connection, record: &Map<String, Value>, source: Option<&str>) -> Result<Option<Map<String, Value>>> {",
+            "end": "return value(\"The selected source does not match this indexed exchange, is unavailable, or is excluded\");"
+          }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "range": {
+            "start": "pub fn cmd_show(db: &Connection, id: &str, include_text: bool, source: Option<&str>, out: &mut dyn Write) -> Result<()> {",
+            "end": "writeln!(out, \"{}\", py::dumps(&Value::Object(record), py::DEFAULT.unicode()))?;"
+          }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "let keep_text = opts.keep_text;"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "let mut dec = Decoder::new(db, src.clone(), state, keep_text, retained);"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "capture_all: keep_text,"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "let keep = self.keep_text && !truthy_opt(self.s.get(\"mail\"));"
         }
       ],
       "mentions": [
@@ -6822,7 +7005,7 @@
           "path": "skills/vapor-trail/SKILL.md",
           "line": "name: vapor-trail",
           "url": "https://clawhub.ai/api/v1/skills/vapor-trail",
-          "repository": "trail"
+          "repository": "trail-standalone"
         },
         {
           "path": "skills/vapor-browser/SKILL.md",
@@ -10858,7 +11041,11 @@
           "line": "self.changed |= parent.affected;"
         },
         {
-          "path": "scripts/content-upstream.mjs"
+          "path": "scripts/content-upstream.mjs",
+          "range": {
+            "start": "export function passagesFor(alias, tag, rows, affected) {",
+            "end": "return { ...impact, ...(links.length ? { citations: links } : {}), ...(pending.length ? { pending } : {}) };"
+          }
         },
         {
           "path": "scripts/content-examples.mjs",
@@ -12942,15 +13129,15 @@
         {
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
-            "start": "publishTelemetry(60);",
-            "end": "renderFrame(16);"
+            "start": "stage_type: \"laptop-by-sea\",",
+            "end": "const safeRenderFrame = (dtMs: number): number => {"
           }
         },
         {
           "path": "apps/web/src/components/LaptopByTheSeaStage.tsx",
           "range": {
-            "start": "publishMetalTelemetry(60);",
-            "end": "renderMetalFrame(16);"
+            "start": "stage_type: \"laptop-by-sea-webgpu-metal\",",
+            "end": "const safeRenderMetalFrame = (dtMs: number, force = false): { workMs: number; submitted: boolean } => {"
           }
         },
         {
@@ -14591,7 +14778,8 @@
         "Tier after the fuel check",
         "The Linux daemon knows the reserve"
       ],
-      "review": "Run the two-subscription example through the release ranking, fuel, and lease functions with equal weekly reset times, healthy idle harnesses, and no scheduled work. Test 89.99% and 90% short usage, then 79.99% and 80% weekly usage at reserves of 25 and 10 fuel. Compare both the tier and the subscription. Check the reserve and margin boundaries, the daemon call, both tables, the Markdown, the feeds, and the page. Keep the cited release distinct from the current release."
+      "review": "Run the two-subscription example through the release ranking, fuel, and lease functions with equal weekly reset times, healthy idle harnesses, and no scheduled work. Test 89.99% and 90% short usage, then 79.99% and 80% weekly usage at reserves of 25 and 10 fuel. Compare both the tier and the subscription. Check the reserve and margin boundaries, the daemon call, both tables, the Markdown, the feeds, and the page. Keep the cited release distinct from the current release.",
+      "maxAgeDays": 180
     },
     "vocab.methods": {
       "statement": "Each UI glossary term and comparison includes a manual test. Terms with a matching vlint finding also name the finding and show how to inspect a rendered state.",
@@ -15516,7 +15704,8 @@
       "mentions": [
         "otherwise unavoidable stops"
       ],
-      "review": "Divide the example increase by the number of interruptions the new plan would prevent. Compare both quotients with the published HTML and Markdown. Keep this example separate from vendor prices."
+      "review": "Divide the example increase by the number of interruptions the new plan would prevent. Compare both quotients with the published HTML and Markdown. Keep this example separate from vendor prices.",
+      "maxAgeDays": 180
     },
     "music.reference": {
       "statement": "With scripts disabled, the Music guide links to the score language and instrument reference from one release. The site serves the composing, stems, and DJ guides from that release.",
@@ -15559,7 +15748,8 @@
       "mentions": [
         "Read the score language in Markdown"
       ],
-      "review": "Parse both fallback links with scripting disabled. Check the installed version and asset directory. Compare the five served Markdown guides with the release."
+      "review": "Parse both fallback links with scripting disabled. Check the installed version and asset directory. Compare the five served Markdown guides with the release.",
+      "maxAgeDays": 180
     },
     "cli.quick-install": {
       "statement": "The homepage installer redirects to the Vapor main branch. Both CLI examples add the default bin directory to the shell path, install the service, import logins, and show their status on macOS or Linux with a systemd user session. A failed or empty transfer stops the script. The installer, version check, service installation, and health check must succeed before import.",
@@ -17067,7 +17257,39 @@
         {
           "path": "scripts/content-review.mjs",
           "range": {
-            "start": "const references = command === \"references\";",
+            "start": "export function parseQuery(argv) {",
+            "end": "if (flags.has(\"--both\")) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (published || command !== undefined) {",
+            "end": "assert.ok(!options.some((arg) => /^--repo(?:=|$)/.test(arg)), \"Omit --repo. The review command supplies repository paths.\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "assert.ok(!published || !options.includes(\"--registry-only\"),",
+            "end": "const candidate = flags.has(\"--candidate\") || (published && [\"record\", \"prepare\", \"record-batch\"].includes(command));"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "contains": "return { args, pinned, published, candidate, references"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "function query(binary, repos, { args, published, candidate, references, probeAlias, both }) {",
+            "end": "if (both) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "const needsSite = !inspectOnly || probeAlias === \"site\";",
             "end": "process.exitCode = result.status ?? (inspectOnly ? 2 : 1);"
           }
         },
@@ -17757,7 +17979,8 @@
         "kept the price lookup from finding a match",
         "Which prices did Trail use",
         "two workloads request by request"
-      ]
+      ],
+      "maxAgeDays": 180
     },
     "mac.power": {
       "statement": "Keep awake requests protection from idle system sleep while the Mac app runs. Keep unlocked appears while Keep awake is enabled. Its default is off. It requests protection from idle display sleep separately. The panel reports unavailable requests.",
@@ -18022,7 +18245,35 @@
         {
           "path": "scripts/content-review.mjs",
           "range": {
-            "start": "function query(binary, repos, { args, published, candidate, references, probeAlias }) {",
+            "start": "export function parseQuery(argv) {",
+            "end": "if (flags.has(\"--both\")) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (published || command !== undefined) {",
+            "end": "assert.ok(!options.some((arg) => /^--repo(?:=|$)/.test(arg)), \"Omit --repo. The review command supplies repository paths.\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (probe) {",
+            "end": "assert.ok(published || probeAlias !== \"site\", \"Use --in site with --candidate or --published.\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "function query(binary, repos, { args, published, candidate, references, probeAlias, both }) {",
+            "end": "if (both) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "const needsSite = !inspectOnly || probeAlias === \"site\";",
             "end": "process.exitCode = result.status ?? (inspectOnly ? 2 : 1);"
           }
         },
@@ -18042,13 +18293,6 @@
           "range": {
             "start": "## Try a proposed edit",
             "end": "Use a unique literal from the file. The command exits 0 when a review would reopen, 1 when no claim responds, and 2 on an error such as an ambiguous match. Read `source` and `document` separately. The same file can supply evidence and contain a passage. Check `broken` before trusting `affected`. A quiet result can mean the selector missed the edit."
-          }
-        },
-        {
-          "path": "scripts/content-review.mjs",
-          "range": {
-            "start": "export function parseQuery(argv) {",
-            "end": "assert.ok(published || probeAlias !== \"site\", \"Use --in site with --candidate or --published.\");"
           }
         },
         {

@@ -459,7 +459,7 @@ function cmdSyncPrompts(args) {
   for (const [key, watermark] of Object.entries(cache.watermarks)) {
     const events = eventsBySession.get(key);
     if (events?.length) {
-      nextWatermarks[key] = { ...watermark, promptCount: events.length, lastTimestampMs: events.at(-1).timestampMs };
+      nextWatermarks[key] = { ...watermark, promptCount: events.filter(event => event.words > 0).length, lastTimestampMs: events.at(-1).timestampMs };
       delete localWatermarks[key];
     }
     else localWatermarks[key] = { mtimeMs: watermark.mtimeMs, parserVersion: watermark.parserVersion };
@@ -586,7 +586,7 @@ function cmdSyncPrompts(args) {
     if (events.length) {
       admitted.add(source.key);
       nextWatermarks[source.key] = { mtimeMs: recoveryOnly ? (previous?.provider ? previous.mtimeMs : Date.parse(recovery.through)) : source.mtimeMs, parserVersion: BUILDLOG_TRANSCRIPT_PARSER_VERSION,
-        provider: source.provider, lastTimestampMs: events.at(-1).timestampMs, promptCount: events.length };
+        provider: source.provider, lastTimestampMs: events.at(-1).timestampMs, promptCount: events.filter(event => event.words > 0).length };
       delete localWatermarks[source.key];
     } else {
       delete nextWatermarks[source.key];
@@ -613,7 +613,7 @@ function cmdSyncPrompts(args) {
   const nextLocal = { schemaVersion: 2, watermarks: localWatermarks, admissions, admittedSessions };
   if (JSON.stringify(localWatermarks) !== JSON.stringify(localCache.watermarks) || JSON.stringify(admissions) !== JSON.stringify(localCache.admissions ?? {}) ||
       JSON.stringify(admittedSessions) !== JSON.stringify(localCache.admittedSessions ?? [])) privateJson(LOCAL_TRANSCRIPTS_CACHE_PATH, nextLocal);
-  console.log(`Prompt cache ready: ${events.length} scoped parent prompts (${scanned} transcripts scanned, ${skippedCached} unchanged cache hits).`);
+  console.log(`Prompt cache ready: ${events.length} scoped parent turns (${scanned} transcripts scanned, ${skippedCached} unchanged cache hits).`);
   console.log(sources.map(source => `${source.provider}: ${source.promptCount} prompts / ${source.sessionCount} sessions (${source.status})`).join("; "));
 }
 
