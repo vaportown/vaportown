@@ -83,7 +83,7 @@ npx skills add vaportown/vaportown --skill vapor
 
 ## Local development
 
-This repository serves vapor.town and runs Cloud Relay. Use the [pinned Node version](.node-version) and the Bun version in [`package.json`](package.json) from the repository root.
+This repository serves vapor.town and runs Cloud Relay. Use the [pinned Node version](.node-version) and [pinned Bun version](package.json) from the repository root.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts

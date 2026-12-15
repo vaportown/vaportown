@@ -54,7 +54,7 @@ def stage(args, work):
     commits = {name: snapshot(source, destination) for name, source, destination in roots}
     fixture = cloud / HERE.relative_to(CLOUD)
     # Repeat the locked install against committed package manifests inside the private checkout.
-    run(["npm", "ci", "--offline"], cwd=cloud)
+    run(["bun", "install", "--frozen-lockfile", "--ignore-scripts", "--offline"], cwd=cloud)
     with (bridge / "crates/vapord/src/command.rs").open("a") as module:
         module.write("\n" + (fixture / "synthetic-host.rs").read_text())
     source = sdk / "crates/vapor-app-core/src/network_session/session_views.rs"

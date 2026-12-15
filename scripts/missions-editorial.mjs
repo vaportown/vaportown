@@ -54,7 +54,7 @@ function buildInstructions(spec, targetCwd) {
     .join("\n\n");
   const workspaceRule =
     spec.missionId === "vaportown-news"
-      ? `Workspace rule: Never modify ${targetCwd} directly (it may hold another branch or uncommitted work). Start every pass by creating a clean temporary git worktree off origin/main (for example \`git fetch origin && git worktree add -b chore/news-$(date -u +%Y%m%d%H%M) /tmp/vaportown-news-$$ origin/main\`), verify \`scripts/news.mjs\` exists on origin/main (checkpoint immediately if the initial /news pull request has not merged yet), run \`bun install --frozen-lockfile --ignore-scripts\`, run the pipeline there, open a PR, land via \`vapor land\`, and remove the worktree when done. If nothing new qualifies for publication, checkpoint immediately without opening a PR.\n\n`
+      ? `Workspace rule: Never modify ${targetCwd} directly (it may hold another branch or uncommitted work). Start every pass by creating a temporary git worktree off origin/main (for example \`git fetch origin && git worktree add -b chore/news-$(date -u +%Y%m%d%H%M) /tmp/vaportown-news-$$ origin/main\`). Verify \`scripts/news.mjs\` exists on origin/main, and checkpoint immediately if the initial /news pull request has not merged yet. Run \`bun install --frozen-lockfile --ignore-scripts\` and the pipeline there, open a PR, land via \`vapor land\`, and remove the worktree when done. If nothing new qualifies for publication, checkpoint immediately without opening a PR.\n\n`
       : "";
   return [
     `${workspaceRule}${spec.summary}`,

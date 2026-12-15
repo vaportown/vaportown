@@ -1232,7 +1232,7 @@
   "tools.playwright.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "AI review: Verified bun.lock pins playwright-core 1.65.1 with bin cli.js matching skills/vlint/SKILL.md. npx and bunx --no-install playwright-core install chromium --dry-run both selected Chrome for Testing 159.0.8154.6 (chromium v1255), headless shell v1255, and FFmpeg v1013; PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 with --with-deps selected Linux x64 archives.",
+    "evidence": "AI review (Gemini 4 Carbon): bun.lock pins playwright-core 1.65.1 with bin cli.js matching skills/vlint/SKILL.md. npx and bunx --no-install playwright-core install chromium --dry-run selected Chrome for Testing 159.0.8154.6 (revision 1255), headless shell 1255, and FFmpeg 1013. PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 with --with-deps selected Linux x64 archives; Ubuntu apt package installation was not exercised on macOS.",
     "fingerprint": "39dd4d3711a24c678f7a53eb6455817972967a7806ae603044edee3cb9c114d0"
   },
   "tools.scrubber": {
@@ -1310,7 +1310,7 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "AI review: Migrated the site lockfile to bun.lock. Both bun.lock entries for @vaportown/vlint match the v0.9.4 release tarball URL, SHA-512 FD0taBHXA..., and the journey guide SHA-256 starting b7bd40dd. The installed package.json declares MIT, Node >=22.18, and optional peer playwright-core >=1.58. npx --no-install vlint --version printed 0.9.4 and --help printed usage.",
+    "evidence": "AI review (Gemini 4 Carbon): Both bun.lock entries match the v0.9.4 release URL, SHA-512 starting FD0taBHXA, and journey guide SHA-256 starting b7bd40dd. The installed package.json declares MIT, Node >=22.18, and optional peer playwright-core >=1.58. npx --no-install vlint --version printed 0.9.4 and --help printed usage.",
     "fingerprint": "a257ffbc1dd58d8fd2d81ab936eb19edd6b1143df51ba0ca936b9612c3a2527d"
   },
   "tools.vlint.journeys": {
@@ -1352,7 +1352,7 @@
   "tools.vlint.workflow": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "AI review: Verified bun.lock pins @vaportown/vlint 0.9.4 and playwright-core 1.65.1. On Node 24.22.3 with Chromium 159.0.8154.6, vlint check fitted passed narrow and phone, vlint check receipt exited 1 with 36px sideways page-scroll at 320px, and adding max-width: 100% to .receipt made both states exit 0. Published workflow YAML in vlint-docs.ts is unchanged.",
+    "evidence": "AI review (Gemini 4 Carbon): bun.lock pins @vaportown/vlint 0.9.4 and playwright-core 1.65.1. On Node 24.22.3 with Chromium 159.0.8154.6, vlint check fitted passed narrow and phone while receipt exited 1 with 36px overflow at 320px. Adding max-width: 100% to .receipt made both states exit 0, and the published workflow YAML in vlint-docs.ts is unchanged.",
     "fingerprint": "d6f8bcc3d7f3ed89e0848bf93dd29ff6c0dd1e771a6845eb4a706e32dbd74cc0"
   },
   "tools.workstation": {
