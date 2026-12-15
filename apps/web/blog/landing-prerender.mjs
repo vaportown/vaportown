@@ -55,7 +55,7 @@ function renderPricing(REPOS) {
     `<p class="pricing-provider">${esc(PRICING.provider)}</p>`,
     `<div class="plan-grid">`,
     `<article class="pricing-free"><div><h2>Free on one computer</h2><p>${esc(PRICING.local)}</p></div>`,
-    `<div class="pricing-download"><p class="plan-price">$0 · No account required</p><a href="/download" class="btn">Download Vapor</a></div></article>`,
+    `<div class="pricing-download"><p class="plan-price">$0 · No Vapor sign-in</p><a href="/download" class="btn">Download Vapor</a></div></article>`,
     `<article class="plan-pro" id="cloud-relay"><div><h2>Vapor Pro</h2><p>${esc(PRICING.remote)}</p></div>`,
     `<div class="pricing-billing"><a class="btn btn-primary" href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a><p class="plan-note">${esc(TRIAL_SUMMARY)}</p></div>`,
     `<div class="pricing-hosting"><p>${esc(PRICING.hosting)}</p><a class="sl-link" href="/docs/cloud-relay">${esc(PRICING.guide)}</a></div></article>`,

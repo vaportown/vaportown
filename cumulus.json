@@ -17158,11 +17158,11 @@
         },
         {
           "path": "apps/web/blog/landing-prerender.mjs",
-          "contains": "<p class=\"plan-price\">$0 · No account required</p>"
+          "contains": "<p class=\"plan-price\">$0 · No Vapor sign-in</p>"
         },
         {
           "path": "apps/web/src/data/marketing-markdown.ts",
-          "line": "\"$0 · No account required\","
+          "line": "\"$0 · No Vapor sign-in\","
         },
         {
           "path": "apps/web/src/routes/AuthPage.tsx",
@@ -17174,7 +17174,7 @@
       ],
       "mentions": [
         "Free on one computer",
-        "$0 · No account required",
+        "$0 · No Vapor sign-in",
         "You pay your AI provider",
         "Run free locally or connect your devices",
         "for free on one machine",

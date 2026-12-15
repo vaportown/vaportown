@@ -379,7 +379,7 @@ test("the pricing reading view and download carry the same plan limits and featu
     const root = parseFragment(document);
     assert.ok(text(root).includes(CLI_TERMS));
     assert.ok(text(root).includes(TRIAL_SUMMARY));
-    for (const copy of [...Object.values(PRICING), "Free on one computer", "$0 · No account required"]) {
+    for (const copy of [...Object.values(PRICING), "Free on one computer", "$0 · No Vapor sign-in"]) {
       assert.ok(text(root).includes(copy), copy);
     }
     for (const target of ["/docs/cloud-relay", "/download", "/account"]) {

@@ -10197,8 +10197,8 @@
     "local.price-markdown": {
       "kind": "document",
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "$0 · No account required",
-      "after": "$15 · No account required",
+      "before": "$0 · No Vapor sign-in",
+      "after": "$15 · No Vapor sign-in",
       "expect": [
         "pro.local"
       ]
@@ -10206,8 +10206,8 @@
     "local.price-static": {
       "kind": "document",
       "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "$0 · No account required",
-      "after": "$5 · No account required",
+      "before": "$0 · No Vapor sign-in",
+      "after": "$5 · No Vapor sign-in",
       "expect": [
         "pro.local"
       ]

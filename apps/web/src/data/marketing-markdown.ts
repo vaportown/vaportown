@@ -327,7 +327,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "### Free on one computer",
           "",
-          "$0 · No account required",
+          "$0 · No Vapor sign-in",
           "",
           PRICING.local + " " + CLI_TERMS,
           "",

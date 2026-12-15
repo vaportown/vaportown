@@ -288,7 +288,7 @@ export function PricingPage() {
               <p>{PRICING.local}</p>
             </div>
             <div className="pricing-download">
-              <p className="plan-price">$0 · No account required</p>
+              <p className="plan-price">$0 · No Vapor sign-in</p>
               <Link to="/download" className="btn"
                 onClick={() => void trackEvent("download_cta_clicked", { cta_location: "pricing_local", cta_target: "download" })}>
                 <span>Download Vapor</span>
