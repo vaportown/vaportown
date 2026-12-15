@@ -54,10 +54,10 @@ export const TOOLS_LEAD = "A release can change what the docs promise, how a fea
 
 export const CUMULUS_TITLE = "Find the docs to review before you merge";
 // claim[tools.cumulus]
-export const CUMULUS_LEAD = "Link the README and install guide to your list of release targets. When a build drops Linux, Cumulus puts both the support statement and the download step in the review.";
+export const CUMULUS_LEAD = "Start with one decision, such as which build to download. Link the README and install guide to your release targets. When a build drops Linux, Cumulus flags both instructions.";
 export const DEMO_COMMAND = DEVELOPER_TOOLS[0].command;
 export const CUMULUS_PLATFORMS = "Apple silicon Macs and Linux";
-export const DEMO_LEAD = "The demo removes Linux from a sample release in memory. Compare the two sentences it finds. One describes support. The other tells someone which file to download.";
+export const DEMO_LEAD = "The demo removes Linux from a sample release in memory. Check whether the build shipped before editing either guide. If the release job dropped Linux by mistake, fix the build.";
 // claim[tools.cumulus.cases]
 export const UNCOVERED_DOWNLOAD = "install.md:3  Download the Linux build.";
 // claim[tools.cumulus.coverage]
@@ -134,8 +134,8 @@ export const NOTICE_FILES = {
 
 export const DEMO_STEPS = [
   {
-    title: "Mark each passage",
-    body: "Put the same comment above the sentence in the README and the download instructions in the install guide. Markdown readers see only the prose.",
+    title: "Link both instructions to one claim",
+    body: "Put the same comment above the sentence in the README and the download instructions in the install guide. Leave unrelated wording unmarked. Markdown readers see only the prose.",
     filename: "README.md",
     language: "markdown",
     code: DEMO_MARKDOWN,
@@ -206,6 +206,59 @@ export const DEMO_STEPS = [
         code: "cumulus probe platforms.json --pointer /color --value '\"sand\"'",
       },
     ],
+  },
+  {
+    id: "review-changes",
+    title: "Start with a report",
+    // claim[tools.cumulus.delta]
+    body: "Start a branch from origin/main with the five sample files committed there. Remove Linux from the list in platforms.json. The report exits with status 0 when it lists the source file and counts both passages. You can stop here without saving a review.",
+    filename: "From the project root",
+    language: "bash",
+    // watch[tools.cumulus.delta]
+    code: "cumulus affected --since origin/main --by-source",
+    outputTitle: "One source, two passages",
+    // watch[tools.cumulus.replay]
+    output: "platforms.json  pointer  changed  cli.platforms[0]\nreview  cli.platforms  occurrences=2",
+    more: "Read the passages for this change",
+    // watch[tools.cumulus.delta]
+    followUp: "Omit --by-source to read both passages. Add --changes-only to leave an unrelated review deadline out of the report. A changed source appears even after review.",
+    files: [{
+      filename: "Only changed sources and their dependents",
+      language: "bash",
+      code: "cumulus affected --since origin/main --changes-only",
+    }],
+  },
+  {
+    title: "Decide when to block a merge",
+    // watch[tools.cumulus.delta]
+    body: 'A missing Linux download could block installation. To require evidence for that claim, add "maxAgeDays": 30 to cli.platforms in cumulus.json. The check exits 1 until you record support. The review expires after 30 days. Remove the field before the next example.',
+    filename: "Require a review for the download",
+    language: "bash",
+    // watch[tools.cumulus.delta]
+    code: "cumulus check",
+    more: "Require evidence for every changed source",
+    // watch[tools.cumulus.replay]
+    followUp: "Use this option when every changed source warrants review. It exits 1 for the unreviewed change. The summary counts passages without printing their text.",
+    files: [{
+      filename: "Optional check for the same branch",
+      language: "bash",
+      // watch[tools.cumulus.replay]
+      code: "cumulus check --since origin/main --summary",
+    }],
+  },
+  {
+    id: "file-move",
+    // watch[tools.cumulus.coverage]
+    title: "Catch a file that leaves the registry",
+    // claim[tools.cumulus.coverage]
+    body: 'Start a fresh branch from origin/main with the five sample files committed there. Run git mv install.md install.txt. In cumulus.json, set documents to ["README.md"]. The source check above exits 0. With Cumulus 0.15 or later, this coverage check exits 1. Add install.txt to documents and update both test paths in cumulus.tests.json. Coverage and all four tests pass. Inspect the diff for edited moves and duplicate files.',
+    filename: "After staging the move",
+    language: "bash",
+    // watch[tools.cumulus.coverage]
+    code: "cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion",
+    outputTitle: "First line of output",
+    // watch[tools.cumulus.coverage]
+    output: "identical file outside the registry  install.txt  from install.md",
   },
   {
     id: "lost-coverage",
@@ -325,47 +378,16 @@ export const DEMO_STEPS = [
   {
     title: "Review a batch",
     // claim[tools.cumulus.batch]
-    body: "Run prepare to list the claims due for review. In decisions.json, keep the IDs you reviewed and fill in assessment and evidence. In this example, use inconclusive until you can verify the new qualifier. A change to the selected text, its sources, or the saved reviews stops the batch before it prints a review map.",
+    body: "Pass the IDs you plan to review, separated by spaces. Without IDs, prepare includes every claim due under check --require-reviews. In decisions.json, fill in assessment and evidence. In this example, use inconclusive until you can verify the new qualifier. A change to the selected text, its sources, or the saved reviews stops the batch before it prints a review map.",
     filename: "Before reading the passages",
     language: "bash",
-    code: "cumulus prepare > decisions.json",
+    code: "cumulus prepare cli.platforms > decisions.json",
     more: "After filling in the decisions",
     files: [{
       filename: "Inspect review.next.json before saving",
       language: "bash",
       code: "cumulus record-batch < decisions.json > review.next.json",
     }],
-  },
-  {
-    title: "Review the change",
-    // claim[tools.cumulus.delta]
-    body: "For this Git example, start a branch from origin/main with the five unmodified sample files already committed there. Remove Linux from the list in platforms.json. The two passages appear even if someone reviewed them. With --changes-only, an unrelated review deadline stays out of this report.",
-    filename: "From the project root",
-    language: "bash",
-    code: "cumulus affected --since origin/main --changes-only",
-  },
-  {
-    title: "Require review in CI",
-    // watch[tools.cumulus.replay]
-    body: "This example assumes origin/main is the branch point. Fetch it before running the check. It exits 1 if a source check fails or a change needs review. The summary counts passages without printing their text.",
-    filename: "In a pull request",
-    language: "bash",
-    // watch[tools.cumulus.replay]
-    code: "cumulus check --since origin/main --summary",
-  },
-  {
-    id: "file-move",
-    // watch[tools.cumulus.coverage]
-    title: "Catch a file that leaves the registry",
-    // claim[tools.cumulus.coverage]
-    body: 'Start a fresh branch from origin/main with the five sample files committed there. Run git mv install.md install.txt. In cumulus.json, set documents to ["README.md"]. The source check above exits 0. With Cumulus 0.15 or later, this coverage check exits 1. Add install.txt to documents and update both test paths in cumulus.tests.json. Coverage and all four tests pass. Inspect the diff for edited moves and duplicate files.',
-    filename: "After staging the move",
-    language: "bash",
-    // watch[tools.cumulus.coverage]
-    code: "cumulus coverage --since origin/main --fail-on-loss --fail-on-exclusion",
-    outputTitle: "First line of output",
-    // watch[tools.cumulus.coverage]
-    output: "identical file outside the registry  install.txt  from install.md",
   },
   {
     title: "Watch a single row",
@@ -395,7 +417,7 @@ export function developerMarkdown(base: string) {
 export function cumulusMarkdown(base: string) {
   return [CUMULUS_TITLE, "", CUMULUS_LEAD, "", "## Try the example", "", DEMO_LEAD, "", `Homebrew · ${CUMULUS_PLATFORMS} · [Download binaries](${CUMULUS_RELEASE})`, "",
     "```bash", DEMO_COMMAND, "```", "", "```text", DEMO_OUTPUT, "```", "",
-    `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector) · [Export reviewed passages](${base}/cumulus#reviewed-passages)`, "",
+    `[Download the example (ZIP)](${base}/examples/documentation-drift.zip) · [See the pull request report](${base}/cumulus#review-changes) · [Run the four tests](${base}/blog/documentation-drift#test-the-selector) · [Export reviewed passages](${base}/cumulus#reviewed-passages)`, "",
     // watch[tools.cumulus.coverage]
     `[Catch a paragraph split](${base}/cumulus#lost-coverage)`, "",
     // watch[tools.cumulus.unclaimed]

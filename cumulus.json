@@ -147,10 +147,7 @@
         {
           "path": "src/main.rs",
           "repository": "cumulus",
-          "range": {
-            "start": "/// Check sources, passages, and evidence. Exit 1 for pending work.",
-            "end": "/// List every claim with its occurrences"
-          }
+          "line": "since: String,"
         },
         {
           "path": "src/main.rs",
@@ -177,7 +174,7 @@
           "path": "src/main.rs",
           "repository": "cumulus",
           "range": {
-            "start": "let require_reviews = match &cli.command {",
+            "start": "} => *require_reviews,",
             "end": "let mut project = Project::open(\".\")?.require_reviews(require_reviews);"
           }
         },
@@ -293,7 +290,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"5030ff2a63953e483a5972aa0a99a3fffc453525\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"5c31db47f6f9fca5874a3927cbdf247d1f5a8ecc\" },"
         }
       ],
       "targets": [
@@ -342,10 +339,7 @@
         {
           "path": "src/main.rs",
           "repository": "cumulus",
-          "range": {
-            "start": "/// Search registered documents, including unmarked lines",
-            "end": "Explain { id: String },"
-          }
+          "line": "uncovered: bool,"
         },
         {
           "path": "src/main.rs",
@@ -456,7 +450,7 @@
       "maxAgeDays": 180
     },
     "tools.cumulus.replay": {
-      "statement": "In the demo, a color edit leaves both instructions alone. Dropping Linux flags two passages. The CI check exits 1 and counts both passages in the summary.",
+      "statement": "In the demo, a color edit leaves both instructions alone. Dropping Linux flags two passages. The optional check against the base exits 1 before review and counts both passages in the summary.",
       "review": "Compare the demo with the guide and the article. Edit color alone, then drop Linux. Verify that check --since exits 1 for the removed platform and that --summary omits the prose.",
       "sources": [
         {
@@ -471,10 +465,7 @@
         {
           "path": "src/main.rs",
           "repository": "cumulus",
-          "range": {
-            "start": "/// Check sources, passages, and evidence. Exit 1 for pending work.",
-            "end": "/// List every claim with its occurrences"
-          }
+          "line": "since: String,"
         },
         {
           "path": "src/main.rs",
@@ -501,7 +492,7 @@
           "path": "src/main.rs",
           "repository": "cumulus",
           "range": {
-            "start": "let require_reviews = match &cli.command {",
+            "start": "} => *require_reviews,",
             "end": "let mut project = Project::open(\".\")?.require_reviews(require_reviews);"
           }
         },
@@ -6803,6 +6794,11 @@
         {
           "repository": "cumulus",
           "path": "src/main.rs",
+          "line": "Prepare { .. } => true,"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
           "line": "let batch = cumulus::ReviewBatch::read(io::stdin().lock())?;"
         },
         {
@@ -6813,7 +6809,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "const packet = JSON.parse(run(dir, \"prepare\"));",
+            "start": "const packet = JSON.parse(run(dir, \"prepare\", \"cli.platforms\"));",
             "end": "assert.equal(readFileSync(join(dir, \"cumulus.reviews.json\"), \"utf8\"), next);"
           }
         }
@@ -11162,12 +11158,30 @@
       "maxAgeDays": 90
     },
     "tools.cumulus.delta": {
-      "statement": "The changes-only filter includes a changed selector and its dependents even after review. An unrelated review deadline stays in the full check.",
+      "statement": "The report can group changed sources and count passages without blocking a merge. The changes-only filter includes changed selections and dependents after review. The full check enforces a deadline on the selected claim and includes unrelated deadlines.",
       "sources": [
         {
           "repository": "cumulus",
           "path": "src/main.rs",
           "line": "changes_only: bool,"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "range": {
+            "start": "for source in lines {",
+            "end": "fn report(out: &mut impl Write, rows: &[&Row], machine: bool, view: ReportView) -> Result<()> {"
+          }
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "contains": "|| view.by_source;"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/main.rs",
+          "line": "print_sources(out, sources)?;"
         },
         {
           "repository": "cumulus",
@@ -11182,6 +11196,19 @@
           "repository": "cumulus",
           "path": "src/policy.rs",
           "line": "self.changed |= parent.affected;"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/lib.rs",
+          "line": ".max_age_days"
+        },
+        {
+          "repository": "cumulus",
+          "path": "src/policy.rs",
+          "range": {
+            "start": "None if interval.is_some() => Self::FirstDue,",
+            "end": "expired: age >= interval.unwrap_or(30),"
+          }
         },
         {
           "path": "scripts/content-upstream.mjs",
@@ -11200,14 +11227,16 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "const withDue = JSON.parse(registry);",
+            "start": "const download = JSON.parse(registry);",
             "end": "assert.throws(check, (error) => error.status === 1 && /color .*first review due/.test(error.stdout));"
           }
         }
       ],
       "mentions": [
         "--changes-only",
+        "--by-source",
         "an unrelated review deadline",
+        "\"maxAgeDays\": 30",
         "The report exits with status 0 when it lists",
         "git merge-base origin/main HEAD"
       ],
@@ -11215,7 +11244,7 @@
         "changes-only",
         "unrelated review"
       ],
-      "review": "Compare two versions with an unreviewed neighbor. Try an unchanged field and a removed file. Run the example on the page and the content-upstream test. Check that failed sources stop the baseline and that check --since includes unrelated deadlines. Trace the plan from the raw registry. Reject duplicate keys and an unknown alias before checkout. Verify a dependency brings in its other parent and leaves out siblings.",
+      "review": "Compare the grouped report with the two passages and confirm exit 0. Move a deadline between two claims and check which one requires initial support. Try an unchanged field, a removed file, and an unreviewed neighbor. Run the example on the page and the content-upstream test. Check that failed sources stop the baseline and that check --since includes unrelated deadlines. Trace the plan from the raw registry. Reject duplicate keys and an unknown alias before checkout. Verify a dependency brings in its other parent and leaves out siblings.",
       "maxAgeDays": 90
     },
     "ios.access": {

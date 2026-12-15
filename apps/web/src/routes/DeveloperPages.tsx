@@ -163,6 +163,7 @@ export function CumulusPage() {
               <p className="section-lead">{DEMO_LEAD}</p>
               <p className="dev-exercise">
                 <a className="sl-link" href="/examples/documentation-drift.zip">Download the example (ZIP)</a>
+                <a className="sl-link" href="#review-changes">See the pull request report</a>
                 <a className="sl-link" href="/blog/documentation-drift#test-the-selector">Run the four tests</a>
                 {/* watch[tools.cumulus.coverage] */}
                 <a className="sl-link" href="#lost-coverage">Catch a paragraph split</a>

@@ -99,7 +99,7 @@ jobs:
         run: npm run build
       - name: Install the verified Cumulus release
         id: cumulus
-        uses: vaportown/cumulus@c31483167270494ec71ba14cdf90fc336ed77d4e # v0.17.0
+        uses: vaportown/cumulus@446eeca8dead5fd7a3736addd656a051948a1bdf # v0.17.1
       - name: Find passages that lost their claim
         if: github.event_name == 'pull_request'
         env:

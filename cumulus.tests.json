@@ -3329,11 +3329,180 @@
         "cli.telemetry"
       ]
     },
+    "demo.report-exit": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "The report exits with status 0 when it lists the source file",
+      "after": "The report exits with status 1 when it lists the source file",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.replay",
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.report-command": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "cumulus affected --since origin/main --by-source",
+      "after": "cumulus check --since origin/main --by-source",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.report-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "title: \"Start with a report\"",
+      "after": "title: \"Read the report\"",
+      "expect": []
+    },
+    "demo.report-output": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "cli.platforms  occurrences=2",
+      "after": "cli.platforms  occurrences=1",
+      "expect": [
+        "tools.cumulus.replay"
+      ]
+    },
+    "demo.article-exit": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-cumulus.tsx",
+      "before": "The report exits with status 0 when it lists the two matches.",
+      "after": "The report exits with status 1 when it lists the two matches.",
+      "expect": [
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.article-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-cumulus.tsx",
+      "before": "Choose what to check in CI",
+      "after": "Decide what to check in CI",
+      "expect": []
+    },
+    "demo.source-flag": {
+      "path": "src/main.rs",
+      "repository": "cumulus",
+      "before": "since: String,",
+      "after": "base: String,",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.replay"
+      ],
+      "expectBroken": [
+        "tools.cumulus",
+        "tools.cumulus.replay"
+      ]
+    },
+    "demo.help-control": {
+      "path": "src/main.rs",
+      "repository": "cumulus",
+      "before": "/// List every claim with its occurrences",
+      "after": "/// List the claims and their passages",
+      "expect": []
+    },
+    "demo.group-source": {
+      "path": "src/main.rs",
+      "repository": "cumulus",
+      "before": "safe(source.path), source.kind",
+      "after": "safe(source.path), \"file\"",
+      "expect": [
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.group-choice": {
+      "path": "src/main.rs",
+      "repository": "cumulus",
+      "before": "|| view.by_source;",
+      "after": "|| false;",
+      "expect": [
+        "tools.cumulus.delta"
+      ],
+      "expectBroken": [
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.candidates-flag": {
+      "path": "src/main.rs",
+      "repository": "cumulus",
+      "before": "uncovered: bool,",
+      "after": "outside: bool,",
+      "expect": [
+        "tools.cumulus.cases"
+      ],
+      "expectBroken": [
+        "tools.cumulus.cases"
+      ]
+    },
+    "demo.deadline": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "add \"maxAgeDays\": 30 to cli.platforms",
+      "after": "remove the deadline from cli.platforms",
+      "expect": [
+        "tools.cumulus.delta",
+        "tools.cumulus.replay"
+      ]
+    },
+    "demo.deadline-label": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Require a review for the download",
+      "after": "Review the download",
+      "expect": []
+    },
+    "demo.deadline-article": {
+      "kind": "document",
+      "path": "apps/web/src/data/blog/post-cumulus.tsx",
+      "before": "to require support for that claim every 30 days.",
+      "after": "to skip reviews for this claim.",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.deadline-field": {
+      "repository": "cumulus",
+      "path": "src/lib.rs",
+      "before": ".max_age_days",
+      "after": ".ignore_deadline",
+      "expect": [
+        "tools.cumulus",
+        "tools.cumulus.delta"
+      ],
+      "expectBroken": [
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.deadline-missing": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "None if interval.is_some() => Self::FirstDue,",
+      "after": "None if interval.is_some() => Self::Optional,",
+      "expect": [
+        "tools.cumulus.batch",
+        "tools.cumulus.delta"
+      ],
+      "expectBroken": [
+        "tools.cumulus.delta"
+      ]
+    },
+    "demo.deadline-neighbor": {
+      "repository": "cumulus",
+      "path": "src/policy.rs",
+      "before": "match record {",
+      "after": "match saved_record {",
+      "expect": [
+        "tools.cumulus.batch"
+      ]
+    },
     "demo.exit": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "It exits 1 if a source check fails",
-      "after": "It exits 0 if a source check fails",
+      "before": "It exits 1 for the unreviewed change",
+      "after": "It exits 0 for the unreviewed change",
       "expect": [
         "tools.cumulus.replay"
       ]
@@ -5249,8 +5418,8 @@
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "CUMULUS_VERSION = \"0.17.0\"",
-      "after": "CUMULUS_VERSION = \"0.17.1\"",
+      "before": "CUMULUS_VERSION = \"0.17.1\"",
+      "after": "CUMULUS_VERSION = \"0.17.2\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -5267,8 +5436,8 @@
     "version.cumulus-package": {
       "repository": "cumulus",
       "path": "Cargo.toml",
-      "before": "version = \"0.17.0\"",
-      "after": "version = \"0.17.1\"",
+      "before": "version = \"0.17.1\"",
+      "after": "version = \"0.17.2\"",
       "expect": [
         "tools.cumulus.install"
       ]
@@ -11229,7 +11398,7 @@
     },
     "notice.install-action": {
       "path": ".github/workflows/ci.yml",
-      "before": "vaportown/cumulus@c31483167270494ec71ba14cdf90fc336ed77d4e",
+      "before": "vaportown/cumulus@446eeca8dead5fd7a3736addd656a051948a1bdf",
       "after": "vaportown/cumulus@dev",
       "expect": [
         "tools.cumulus.install"
@@ -11237,7 +11406,7 @@
     },
     "notice.install-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "5030ff2a63953e483a5972aa0a99a3fffc453525",
+      "before": "5c31db47f6f9fca5874a3927cbdf247d1f5a8ecc",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "tools.cumulus.install"
@@ -21523,14 +21692,14 @@
     "workshop.export.heading": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "title: \"Mark each passage\"",
-      "after": "title: \"Name each passage\"",
+      "before": "title: \"Link both instructions to one claim\"",
+      "after": "title: \"Connect both instructions to one claim\"",
       "expect": []
     },
     "workshop.export.adjacent": {
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "title: \"Mark each passage\"",
-      "after": "title: \"Name each passage\"",
+      "before": "title: \"Link both instructions to one claim\"",
+      "after": "title: \"Connect both instructions to one claim\"",
       "expect": []
     },
     "workshop.export.guard": {
@@ -21720,6 +21889,42 @@
       "expect": [
         "tools.cumulus.passages"
       ]
+    },
+    "workshop.batch.named": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "cumulus prepare cli.platforms > decisions.json",
+      "after": "cumulus prepare > decisions.json",
+      "expect": [
+        "tools.cumulus.batch",
+        "tools.cumulus.replay"
+      ]
+    },
+    "workshop.batch.label": {
+      "kind": "document",
+      "path": "apps/web/src/data/developer-tools.ts",
+      "before": "Before reading the passages",
+      "after": "Before reviewing the passages",
+      "expect": []
+    },
+    "workshop.batch.all-pending": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "Prepare { .. } => true,",
+      "after": "Prepare { .. } => false,",
+      "expect": [
+        "tools.cumulus.batch"
+      ],
+      "expectBroken": [
+        "tools.cumulus.batch"
+      ]
+    },
+    "workshop.batch.help": {
+      "repository": "cumulus",
+      "path": "src/main.rs",
+      "before": "Read completed decisions on stdin.",
+      "after": "Read decisions from standard input.",
+      "expect": []
     },
     "workshop.batch.filter": {
       "path": "scripts/content-examples.mjs",
@@ -23412,8 +23617,8 @@
     "gap.label": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "Mark each passage",
-      "after": "Mark two passages",
+      "before": "Link both instructions to one claim",
+      "after": "Describe one download",
       "expect": []
     },
     "gap.count": {
@@ -25479,8 +25684,8 @@
     "move.title-control": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "Require review in CI",
-      "after": "Require a review in CI",
+      "before": "Decide when to block a merge",
+      "after": "Choose when to block a merge",
       "expect": []
     },
     "move.git": {

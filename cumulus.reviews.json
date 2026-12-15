@@ -1154,38 +1154,38 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Ran the signed 0.17.0 demo and the source demo at 5030ff2a. The guide and article show both affected passages. The /os example ignored a color edit and found the Linux removal. Editing the passage output reached the guides. Changing a selector field in JSON output left the examples alone.",
-    "fingerprint": "3df284fae5df30b77449855c65b6ade206bbc7275b4bb25b2806bf6ea97a2a80"
+    "evidence": "The 0.17.1 demo printed README.md:2 and install.md:4. The HTML and Markdown workshops matched it. The /os comparison ignored a color change. Dropping Linux listed both instructions in the CLI and the browser example at 320 and 1440 pixels.",
+    "fingerprint": "b820270c6e9003cfc193d6a479d4e0beb0813c8a864e1200db16697315fabc8a"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.13.0 workshop printed blank decisions. Submitting inconclusive preserved the prepared fingerprint. Changing the qualifier after preparing made record-batch exit 2 with no output and left the saved review unchanged. The packaged CLI tests also rejected changes to the stored review and dependencies.",
-    "fingerprint": "3359263a0c1c8ae70a680376026b4da8463bdddb9f5ec458a9c71b2f19f8c6f2"
+    "date": "2026-12-15",
+    "evidence": "In both editions the example named cli.platforms. With 0.17.1 the batch contained only that claim and accepted an inconclusive decision. Changing the qualifier before submission exited 2 with empty output and preserved the saved review. The browser copied the named command on phone and desktop.",
+    "fingerprint": "5fa17d7925bf369a43b8104f81684abbf8fc5f8f4d47b55aabbfad1a95db4f52"
   },
   "tools.cumulus.cases": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the extracted ZIP with both article formats and ran all four cases with 0.17.0. Removing /os failed the color control. Removing the guide marker left both source edits green, failed the sentence edit, and dropped install.md from explain. Removing the search term hid the candidate. An absent original value exited 2. Changing the summary count left this explanation alone.",
-    "fingerprint": "fb89f42bd80911a72496533e55132d1931e7cfd2eebb9355a1fd03ea5df02e5e"
+    "evidence": "The signed 0.17.1 binary passed the four edits from the five-file ZIP. Broadening the pointer flagged color. Removing the install marker left the two source cases passing but missed the guide edit. The unmarked download appeared in candidates until its Linux mention was removed. Restoring the files recovered both passages. A missing original value exited 2.",
+    "fingerprint": "ad5c8f7c35889523af06b0de4de1454f235eb48a654621de30d1d45c3c2b27b0"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.16.0 reproduced the four missing words, the repaired four cases, and the staged guide move using the five files in the archive. The omitted guide and exact move failed the coverage check. Edited moves and deletions remained listed with exit zero. The workflow probes caught lost enforcement. Both copy controls worked at 320 and 1440 pixels, and the Markdown commands matched. Comparing 690 built documents found no lost coverage or unregistered paths.",
-    "fingerprint": "374ccc0718614178dd5c679fc7c0bcd202a70b45ba78cac350f5387cb1d3834b"
+    "evidence": "Compared the extracted example with an unchanged copy and a split paragraph. The 0.17.1 output identified the four words at line 6 from line 4. The repaired sample passed the four tests. Moving the guide outside the registry failed the exclusion check. Registering the new path and updating the cases restored both checks. The browser replay copied the comparison commands at both widths.",
+    "fingerprint": "a1ad23c72662e6152253af00fc3625158625ff99421cc8e4f2678fdd54a1404b"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Replayed changes-only with 0.17.0 against the built guide and a temporary Git history. A shared setting reached both owners and a dependent. Another changed setting kept its own index. An unrelated deadline stayed separate. A deleted source failed and a broken baseline stopped comparison. Duplicate keys and an unknown alias stopped before checkout. The graph included prerequisite claims and excluded their unrelated dependents.",
-    "fingerprint": "f97eb43f4f0d04778d8962342c1bc449211be01609b489222c8549591a237e08"
+    "evidence": "With 0.17.1 the report named platforms.json, identified cli.platforms[0], and counted two passages. A color edit was quiet and a missing release file failed the check. Moving the deadline from the download claim to the color claim moved the first review requirement. The source filter omitted the unrelated deadline. The upstream tests covered shared inputs, dependencies, invalid plans, and release comparisons.",
+    "fingerprint": "8ab1f6c9f9e2de3756c5804d89db7323e3c63c18df228cca19c9f64f9d121990"
   },
   "tools.cumulus.export": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Ran the extracted workshop with Cumulus 0.16.0. Before review the strict export withheld both passages. A supported decision admitted both. Adding the CPU qualifier changed one key and blocked the strict export. A different pending claim blocked even the filtered request. Restoring the example restored both passages.",
-    "fingerprint": "eb1b5f6071f978e53a40f306483c24594386bfbdf3016118c09fe3e34fb5bea0"
+    "date": "2026-12-15",
+    "evidence": "In the extracted example, 0.17.1 withheld output before review. Saving support produced two lines matching the sample paths and keys. A CPU qualifier blocked export despite four passing cases. A separate pending claim blocked a filtered export. Restoring the inputs recovered both passages. The browser replay copied the inspection and export commands at both widths.",
+    "fingerprint": "8293fce01a06ad310cac5dd9f281783175788228e3723948690bec786deb070a"
   },
   "tools.cumulus.field": {
     "assessment": "supported",
@@ -1196,8 +1196,8 @@
   "tools.cumulus.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Verified the immutable 0.17.0 release at 5030ff2a, all four assets and SHA256SUMS. The tap formula matched the three supported targets. Action c3148316 installed the same Apple silicon binary. The tagged manifest specifies Rust 1.90. A locked Cargo install and the source launcher ran the demo. The HTML and Markdown link to the same tag.",
-    "fingerprint": "2874594c1f481f681af23cb1d3bc02581231021426a575b493b464007d43dfb6"
+    "evidence": "GitHub verified v0.17.1 at 5c31db47, SHA256SUMS, and all four binaries. Compared the Homebrew formula against all three selected digests. Action 446eeca8 installed the verified Apple silicon bytes. Cargo installed the Git tag, the source demo matched the release, and CI passed the Rust 1.90 check. The release comparison reported the same tag and commit.",
+    "fingerprint": "232bb44de82d92a0ba751cebb56765c3270f854b1de4edb6de96a96cd53c7e3a"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
@@ -1220,8 +1220,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Replayed the guide with Cumulus 0.17.0 at 5030ff2a. Changing color alone left affected and check quiet. Removing Linux reproduced the demo and both locations. The summary exited 1 and counted two passages without their text. Editing the count or removing summary mode reached this example.",
-    "fingerprint": "73a89331a5e203563fcb04fcaa3ee311cbc58f1558f326f1df16a11f221687ff"
+    "evidence": "Ran the HTML, Markdown, and article examples with 0.17.1. Only the /os edit reached the download claim. The grouped report exited 0 with two occurrences. The optional check against origin/main exited 1 and omitted the passage text. The browser copied each command at 320 and 1440 pixels.",
+    "fingerprint": "068bf5f05f84ca5f6b23968c15fefed53ce73a8eed2cabf94c24aea5a69b9386"
   },
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
