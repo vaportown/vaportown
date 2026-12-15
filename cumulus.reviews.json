@@ -719,6 +719,12 @@
     "evidence": "Vapor Music 2.10.1 matched the installed package, release files, and skill download. Replayed First Light from the README at 03d8c84f in a temporary project. The result was 8.1 seconds, 146 notes, and 118 BPM. Invalid input failed. The club and lofi checks and submission retries passed. The browser walkthrough copied the setup request and the separate skill.",
     "fingerprint": "323e1247345fcf1549bcc3878f2577f892c7a38778d1a03f3d262a5d78cb0118"
   },
+  "music.desktop": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Matched the built disk image and archive URLs to desktop-v0.1.0 and the release script filenames. The Mac app specifies macOS 13.0. The setup link targets Ask for a take in the desktop guide. Inspected links in Chromium without scripts at 320 and 1440 px. Tested keyboard focus at 320 px. A highlight and a score played with scripts on.",
+    "fingerprint": "16d0baf8f6841800e514ff1f84d8b296f2f1d57f2ef4fd403612de2d2ff84be8"
+  },
   "music.evolve": {
     "assessment": "supported",
     "date": "2026-12-14",

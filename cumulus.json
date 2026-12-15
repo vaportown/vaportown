@@ -7315,6 +7315,34 @@
       "review": "Check the five skill names in their repositories. Read each registry record, confirm the returned slug and publisher, and compare the install examples. Only list registry names that resolve. Compare each recommended installation with the corresponding file. Install the Vapor skill in an empty project, verify the first commands against the signed CLI, and try an empty pool and a missing Mission ID. A registry listing and a branch can differ.",
       "maxAgeDays": 30
     },
+    "music.desktop": {
+      "statement": "The Music page links the Mac disk image, Linux archive, and in-app agent setup guide to the same desktop release.",
+      "review": "Match the platform labels and agent steps to the tagged guide. Compare both downloads with the release checksums. Open the browser player without downloading the app.",
+      "sources": [
+        {
+          "path": "apps/web/music/build.mjs",
+          "range": {
+            "start": "// The desktop builds and the browser package ship independently.",
+            "end": ".replaceAll('__DESKTOP_RELEASE__', `${repo}/releases/tag/${desktopTag}`);"
+          }
+        },
+        {
+          "path": "scripts/music-journey.cjs",
+          "range": {
+            "start": "async function checkDesktopLinks(page) {",
+            "end": "async function verifyLessons(browser, watch) {"
+          }
+        }
+      ],
+      "mentions": [
+        "Download Vapor Music for",
+        "Loop a bass line",
+        "macOS 13+",
+        "x64 desktop",
+        "__DESKTOP_"
+      ],
+      "maxAgeDays": 180
+    },
     "music.cli": {
       "statement": "The Music docs and downloadable skill use the installed Vapor Music release. Its CLI can check a score, inspect stdin, generate from a DJ brief, and print a submission link.",
       "sources": [

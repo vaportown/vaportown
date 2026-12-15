@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#121212" />
     <title>Vapor Music · Write and share playable scores</title>
-    <meta name="description" content="Hear music made with code. Open a score, change a note, and share your version in a link. Get the desktop source for macOS and Linux." />
+    <meta name="description" content="Download Vapor Music for macOS or Linux. Compare takes with your coding agent beside the score, or play and share music in your browser." />
     <link rel="canonical" href="https://vapor.town/music" />
     <link rel="alternate" type="text/markdown" title="Vapor Music agent skill" href="/music/skill.md" />
-    <link rel="icon" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/brand/vapor-music.svg" />
     <link rel="stylesheet" href="/styles/vapor-foundation.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/landing.css" />
     <meta property="og:type" content="website" />
@@ -29,13 +29,26 @@
     <main>
       <header>
         <div>
-          <h1>Vapor Music</h1>
-          <p>Loop four bars. Ask your coding agent for a second take and switch between versions. Share one part or the whole score.</p>
+          <h1><img src="/brand/vapor-music.svg" width="56" height="56" alt="" />Vapor Music</h1>
+          <p>Loop a bass line and ask your coding agent for a second take. Read the replies beside the score and compare both versions.</p>
+          <div class="links">
+            <a href="/music/play">Play in browser <span aria-hidden="true">→</span></a>
+            <a href="__DESKTOP_GUIDE__#ask-for-a-take">Agent setup <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         <div class="actions">
-          <a class="primary" href="https://github.com/vaportown/vapor-music/actions/workflows/desktop.yml">Find preview builds <span aria-hidden="true">↗</span></a>
-          <small>macOS and Linux · <a href="https://github.com/vaportown/vapor-music/tree/main/desktop">Build from source</a></small>
-          <a href="/music/play">Open browser player →</a>
+          <a class="primary" href="__DESKTOP_DOWNLOAD__/Vapor-Music-darwin-arm64.dmg">
+            Download for Mac
+            <small>Apple silicon <span>macOS 13+</span></small>
+          </a>
+          <a href="__DESKTOP_DOWNLOAD__/Vapor-Music-linux-x64.tar.gz">
+            Download for Linux
+            <small>x64 desktop <span>tar.gz</span></small>
+          </a>
+          <div class="release">
+            <a href="__DESKTOP_GUIDE__">Install guide</a>
+            <a href="__DESKTOP_RELEASE__">Checksums</a>
+          </div>
         </div>
       </header>
       <section aria-labelledby="listen">
