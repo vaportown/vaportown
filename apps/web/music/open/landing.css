@@ -29,6 +29,8 @@ header p { max-width: 47ch; margin-top: 16px; color: var(--ink-light-muted); fon
   font-weight: bold; text-align: center;
 }
 .actions > .primary { background: var(--accent); color: var(--accent-ink); }
+.download-label { display: inline-flex; align-items: center; justify-content: center; gap: .35em; }
+.platform-icon { width: 1.2em; font-size: 1.2em; font-weight: normal; line-height: 1; }
 .actions small { display: block; font-size: .75rem; font-weight: normal; }
 .actions small span::before { content: '· '; }
 .release { display: flex; gap: 28px; justify-content: center; font-size: .8rem; }
@@ -153,5 +155,5 @@ footer a { flex: none; color: var(--ink-light); }
   footer { gap: 12px; }
 }
 @media (max-width: 380px) {
-  .actions > a { font-size: .75rem; }
+  .download-verb { display: none; }
 }

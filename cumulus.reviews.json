@@ -728,8 +728,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Matched the built disk image and archive URLs to desktop-v0.1.0 and the release script filenames. The Mac app specifies macOS 13.0. The setup link targets Ask for a take in the desktop guide. Inspected links in Chromium without scripts at 320 and 1440 px. Tested keyboard focus at 320 px. A highlight and a score played with scripts on.",
-    "fingerprint": "16d0baf8f6841800e514ff1f84d8b296f2f1d57f2ef4fd403612de2d2ff84be8"
+    "evidence": "Matched the update feed and download links to immutable desktop-v0.1.0 assets. GitHub reports the same byte sizes and SHA-256 values. Chromium rendered and played the Music page at seven widths. Both platforms have icons and accessible text.",
+    "fingerprint": "bdfb0ba24eee868167756992f3960e0456367314f7518f0c625b886a99cd2c4f"
   },
   "music.evolve": {
     "assessment": "supported",

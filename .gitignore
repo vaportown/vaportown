@@ -20,6 +20,7 @@ buildlog/.admissions-*/
 # Prepared from the installed vapor-music release and the site-owned player.
 apps/web/public/music/
 apps/web/public/music-assets/
+apps/web/public/music-updates.json
 apps/web/public/blog/
 apps/web/public/examples/documentation-drift.zip
 apps/web/public/examples/vendor-notice.zip
