@@ -32,6 +32,7 @@
   min-height: 44px;
   color: inherit;
   font-size: 14px;
+  text-wrap: balance;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 4px;
@@ -114,6 +115,7 @@
 }
 
 @media (max-width: 360px) {
+  .dl-guides .sl-link { font-size: 13px; }
   .dl-hosts .term-frame { margin-inline: -6px; }
   .dl-hosts .term-body { padding-inline: 6px; font-size: 12px; }
   .dl-hosts .term-prompt { display: none; }

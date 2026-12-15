@@ -400,7 +400,13 @@ async function checkDownload(page) {
     const guide = page.locator("#" + id);
     assert.ok(await guide.evaluate(el => !el.open));
     await guide.locator(":scope > summary").press("Enter");
-    await guide.locator('a[href="' + url + '"]').waitFor();
+    const standalone = guide.locator('a[href="' + url + '"]');
+    await standalone.waitFor();
+    assert.ok(await standalone.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set(Array.from(range.getClientRects(), rect => rect.top)).size === 1;
+    }), "The standalone install link and its arrow fit on one line.");
     await checkSetupRequest(page, guide, guides[id]);
   }
   await fits(page);
