@@ -768,6 +768,12 @@ try {
     assert.equal(await policy.locator("details pre").isVisible(), false);
     await policy.locator("summary").click();
     await copyProbe(policy.locator("details figure"), "cumulus check --since origin/main --summary");
+    const timing = page.locator("#measure-review-time");
+    await copyProbe(timing.locator("figure").first(), "cumulus metrics enable\ncumulus check\ncumulus metrics sample --minutes 3 --corrections 0\ncumulus metrics sample --minutes 5 --corrections 1\ncumulus metrics");
+    await timing.locator("summary").click();
+    await copyProbe(timing.locator("details figure"), "cumulus metrics --days 7 --json");
+    assert.match(await timing.innerText(), /cumulus metrics clear/);
+    await fits(page);
     await copyProbe(step("Review a batch").locator("figure").first(), "cumulus prepare cli.platforms > decisions.json");
     const decisions = page.locator("details.dev-files").filter({ hasText: "After filling in the decisions" });
     await decisions.locator("summary").click();

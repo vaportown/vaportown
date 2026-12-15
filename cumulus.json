@@ -290,7 +290,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"5c31db47f6f9fca5874a3927cbdf247d1f5a8ecc\" },"
+          "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c\" },"
         }
       ],
       "targets": [
@@ -390,7 +390,7 @@
         {
           "path": "scripts/content-examples.mjs",
           "range": {
-            "start": "function verifyDriftExample(build, article, expected, run) {",
+            "start": "function verifyDriftExample(build, article, expected, binary) {",
             "end": "assert.throws(test, (e) => e.status === 2 && /before is absent/.test(e.stderr));"
           }
         },
@@ -11157,6 +11157,43 @@
       "review": "Trace the session list and history requests through the CLI, transport, and Worker. Use the HTTP fixtures to compare a paired list with a local history request and check the route restrictions.",
       "maxAgeDays": 90
     },
+    "tools.cumulus.metrics": {
+      "statement": "Cumulus records local command times and claim counts only after activation in that directory. A three-minute review with no corrections and a five-minute review with one correction give eight minutes per correction.",
+      "sources": [
+        {
+          "repository": "cumulus",
+          "path": "cumulus.reviews.json",
+          "pointer": "/cli.metrics/fingerprint"
+        },
+        {
+          "repository": "cumulus",
+          "path": "cumulus.reviews.json",
+          "pointer": "/cli.metrics/assessment",
+          "equals": "supported"
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "range": {
+            "start": "function verifyReviewTime(dir, run) {",
+            "end": "assert.equal(report().samples, 0);"
+          }
+        },
+        {
+          "path": "scripts/content-examples.mjs",
+          "line": "verifyReviewTime(dir, run);"
+        }
+      ],
+      "mentions": [
+        "cumulus metrics",
+        "eight minutes per correction",
+        "Measure review time"
+      ],
+      "terms": [
+        "cumulus metrics"
+      ],
+      "review": "Check the release review of cli.metrics. Run the commands in a fresh copy of the ZIP. Inspect the rate before and after the first correction, record a miss, and delete the sample. Verify that the weekly report starts empty again.",
+      "maxAgeDays": 90
+    },
     "tools.cumulus.delta": {
       "statement": "The report can group changed sources and count passages without blocking a merge. The changes-only filter includes changed selections and dependents after review. The full check enforces a deadline on the selected claim and includes unrelated deadlines.",
       "sources": [
@@ -20691,7 +20728,7 @@
           "path": "scripts/content-examples.mjs",
           "range": {
             "start": "const sampleEvidence = \"Sample platforms.json lists macOS and Linux.\";",
-            "end": "function verifyDriftExample(build, article, expected, run) {"
+            "end": "function verifyDriftExample(build, article, expected, binary) {"
           }
         },
         {

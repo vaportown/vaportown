@@ -247,6 +247,28 @@ export const DEMO_STEPS = [
     }],
   },
   {
+    id: "measure-review-time",
+    title: "Measure review time",
+    // claim[tools.cumulus.metrics]
+    body: "Suppose you spend three minutes confirming both guides are right. A second review takes five minutes and catches the same wrong download in both guides. Count it once. Expect eight minutes per correction. Try it with Cumulus 0.18 or later. Collection is off by default.",
+    filename: "In a fresh copy of the example",
+    language: "bash",
+    code: [
+      "cumulus metrics enable",
+      "cumulus check",
+      "cumulus metrics sample --minutes 3 --corrections 0",
+      "cumulus metrics sample --minutes 5 --corrections 1",
+      "cumulus metrics",
+    ].join("\n"),
+    more: "Read or delete the sample",
+    followUp: "Cumulus stores command times and claim counts locally for this directory. When you time a review, skip builds and interruptions. Use cumulus metrics miss for a mistake the report missed. Run cumulus metrics clear in the example directory to stop collection and delete the sample.",
+    files: [{
+      filename: "Daily totals for the past week",
+      language: "bash",
+      code: "cumulus metrics --days 7 --json",
+    }],
+  },
+  {
     id: "file-move",
     // watch[tools.cumulus.coverage]
     title: "Catch a file that leaves the registry",
