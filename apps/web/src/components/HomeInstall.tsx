@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useEffect, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { NerdGlyph, Tabs } from "@vaportown/ui";
 import { CLI_QUICK_HOSTS, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_VERSION } from "../data/product";
 import { trackEvent } from "../lib/analytics";
@@ -19,56 +19,57 @@ export function MacDownload({ location }: { readonly location: string }) {
   );
 }
 
-export function CliInstall({ interactive = true, anchor = false }: {
+export function MacInstall({ interactive, location, children }: {
+  readonly interactive: boolean;
+  readonly location: string;
+  readonly children?: ReactNode;
+}) {
+  return (
+    <>
+      <p>Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
+      <MacDownload location={location} />
+      {children}
+      <ProductSetup request={SETUP.mac} interactive={interactive} />
+    </>
+  );
+}
+
+export function CliInstall({ interactive = true, anchor = false, title = CLI_QUICK_HOSTS, children }: {
   readonly interactive?: boolean;
   readonly anchor?: boolean;
+  readonly title?: string;
+  readonly children?: ReactNode;
 }) {
   return (
     <>
       <TerminalFrame
-        title={CLI_QUICK_HOSTS}
+        title={title}
         commands={[CLI_QUICK_SETUP]}
         copyEventTarget="cli"
         interactive={interactive}
       />
+      {children}
       <ProductSetup request={SETUP.vapor} interactive={interactive} anchor={anchor} />
     </>
   );
 }
 
-export function HomeInstall({ interactive = true, download = false }: {
-  readonly interactive?: boolean;
-  readonly download?: boolean;
-}) {
-  const [selected, select] = useState<string>(() =>
-    interactive && download && typeof window !== "undefined" && window.location.hash === "#cli" ? "cli" : "mac",
-  );
-  useEffect(() => {
-    if (!download) return;
-    const useBookmark = () => {
-      const hash = window.location.hash;
-      if (hash === "#mac" || hash === "#cli") select(hash.slice(1));
-    };
-    useBookmark();
-    window.addEventListener("hashchange", useBookmark);
-    return () => window.removeEventListener("hashchange", useBookmark);
-  }, [download]);
+export function HomeInstall({ interactive = true }: { readonly interactive?: boolean }) {
+  const [selected, select] = useState("mac");
   const mac = (
     <div className="home-install-mac">
-      <p>Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
-      <MacDownload location={download ? "download_mac_option" : "home_hero_mac_card"} />
-      <ProductSetup request={SETUP.mac} interactive={interactive} />
+      <MacInstall location="home_hero_mac_card" interactive={interactive} />
     </div>
   );
   const options = [
-    { id: "mac", anchorId: download ? "mac" : undefined, label: "Mac app", content: mac },
-    { id: "cli", anchorId: download ? "cli" : undefined, label: "CLI only", content: <CliInstall interactive={interactive} /> },
+    { id: "mac", label: "Mac app", content: mac },
+    { id: "cli", label: "CLI only", content: <CliInstall interactive={interactive} /> },
   ];
   if (!interactive) {
     return (
       <div className="home-install">
-        {options.map(({ id, anchorId, label, content }) => (
-          <div key={id} id={anchorId}>
+        {options.map(({ id, label, content }) => (
+          <div key={id}>
             <h2 className="eyebrow-quiet">{label}</h2>
             {content}
           </div>

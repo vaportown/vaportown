@@ -2,8 +2,8 @@
   "access.iphone-beta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Followed the iOS test build link from Pricing to the free invitation request. The beta journey verified explicit opt-in, a lost response, withdrawal, and sign-in recovery. Opening the page requests nothing and starts no checkout. The Worker tests cover free and Pro access, isolation and deletion.",
-    "fingerprint": "7bda3731d54ab3d33359736674592fb2419c4898b346e63cd1bc3cdc1b76d59f"
+    "evidence": "The Mac and Download links reach the same free request form as Pricing. Opening the request through all three paths reached sign-in without sending a request or starting billing. Synthetic sessions covered a lost response, withdrawal, a new request, a switched user and profile deletion. The request stores an ID and time. The receipt and privacy notice describe an invitation by email with no guarantee or public download.",
+    "fingerprint": "28730e7774e1d5914f0ed73891d47f099b92618d3c2b6eb82271ef33ccb9c66a"
   },
   "apple.requirements": {
     "assessment": "supported",
@@ -44,8 +44,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The standalone installer at c044c1f matches the one tested from the Browser README at c2306552. Verified the 0.9.3 ZIP against GitHub and the site digest. On Apple silicon, 0.9.4 and 0.9.5 passed signing, stapling, and temporary installs with --from-release --no-agent-rules. Interrupted and corrupt transfers stopped. Preview, install, and removal preserved local preferences. Copying the request leaves service setup to the reader.",
-    "fingerprint": "e0de30285717f2af9b34982345d07dcea2f1889cafdee487f9bb6ffb2ba4adca"
+    "evidence": "The separate install link still targets /browser#install. The signed Browser 0.9.3 and 0.9.5 archives both contain arm64 helpers with a macOS 14 minimum. Their install scripts match. With a synthetic archive in a temporary home, a complete transfer linked the CLI, --no-agent-rules skipped setup, and corrupt or interrupted transfers stopped. The copied script stopped when the service failed. Installing Browser separately is optional for Mac app users.",
+    "fingerprint": "ff1fcd5f6c464bea5bcbf4384df0d0f264d57ba24998360e698aae0eadbcf14b"
   },
   "browser.output": {
     "assessment": "supported",
@@ -224,8 +224,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The installer distinguishes Apple silicon, Linux ARM64, and Linux x86-64. On x86-64 the GNU choice requires glibc 2.39 and SQLite, otherwise the installer prefers musl. The release matrix includes those four archives and SHA256SUMS. The command palette narrows Mac support to Apple silicon and the guide names both Linux architectures. Vapor 0.7.37 passed this_build_names_a_release_target_on_the_released_platforms. Compared scripts/install.sh with the generated pages. The immutable 0.7.37 release passed the updater’s Ed25519 check, all four archive digests, and the negative controls. Every SOURCE_COMMIT named 4e5a6ea6. On Debian 13 ARM64, 0.7.35 reported the available patch without changing its version. The new CLI reported 0.7.37 as current. The guest update from 0.7.35 matched the CLI, daemon, and plugin host of the fresh 0.7.37 installation byte for byte.",
-    "fingerprint": "7df126875391b3e58c5ed64787ba5e832b5cf598fbe3afc4a9d6fe402e3a3531"
+    "evidence": "Verified the four signed CLI 0.7.37 archives against the tagged build matrix and checksums. The installer at 4e5a6ea passed test-install-target.py and test-install-release-choice.py. On x86-64 Linux it chose musl for an older glibc or missing SQLite and GNU for glibc 2.39 with SQLite. The pages offer Apple silicon Mac and x86-64 or ARM64 Linux. Windows connects to a host over SSH.",
+    "fingerprint": "7c68751a978b09a730358e1a1720bb4d847441caa2fb2d85ea664cfc81fcfd17"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -254,8 +254,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The served installer matched the 0.7.37 source. In 18 interactive sh, Bash, and Zsh cases, an empty response, HTTP error, partial transfer, or interruption could not start the installer or an unrelated vapor. The successful manual command preserved stdin and passed --open. The README at dca77253 leaves the first launch to the reader. Tested a fresh install outside PATH, reuse, a damaged archive, and a version check with DO_NOT_TRACK=1.",
-    "fingerprint": "a6a62dddb2b57775fd7694412205f3d036dec402aa0d068d2a9d7f92fa349f97"
+    "evidence": "The live /install.sh redirect returned the 0.7.37 installer byte for byte. The copied command preserved stdin and passed --open in sh, Bash and Zsh. Empty, failed, partial and interrupted transfers stopped without starting an unrelated vapor on PATH. The release tests exercised a launch and retry with synthetic clients. Download, the homepage, Search and the CLI page copied the same command after a clipboard failure.",
+    "fingerprint": "d98ec9f8fd7b879ceda41f6c0b271c2c6614676cfbf637ffbb3c9c59fa8b1b64"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The iOS distribution script at 1b8c11c0 selects internal TestFlight groups. The app page and Cloud Relay guide require test access, a paired host, and Vapor Pro. The Logins tab uses the selected host’s quota and reset times. Terminal permissions go to the terminal. The Worker verifies the device and plan before forwarding the phone request. The built Worker passed the device approval, revocation, and paired phone tests. Pricing links to a request for test access. A request grants neither an invitation nor a subscription.",
-    "fingerprint": "859083e3ea2fe99ce27a1d05035ec9a01321eb6986b8f8c3ccfd1de8304adefb"
+    "evidence": "The iOS release script at 1b8c11c targets internal TestFlight groups. A free beta request in App, Download or Pricing grants no subscription. The guide requires a paired host. The Worker and pairedDevices verify the phone, online host and plan before forwarding a tab request. Sessions uses Needs you and Working. Logins shows the selected host’s quota and reset times. IOSSessionActivity directs terminal permissions to that computer. The phone demo showed progress, usage and a simulated reply.",
+    "fingerprint": "65488bdcd7b3c5a7b60e88df7f2c3781a79892f5d8e9f1b319772c24c7d60745"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -566,8 +566,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) Resources/Builtins/browser-release.json pins Browser 0.9.2 build 20. The site version matched that manifest in verifyMacBundlePin. KeyChord.swift line 139 and AppDelegate.swift lines 513-514 bind Command-Shift-B to opening the browser from the panel. The signed Mac ZIP contains the arm64 helper at 0.9.2 build 20. Its files, modes, and link targets matched the notarized Browser archive with SHA-256 starting 347865b452a9.",
-    "fingerprint": "879b9763653af33afe05cbb4a512974849b9802ce97a81c50467967bf1cbe82d"
+    "evidence": "The signed Mac 0.14.51 ZIP contains VaporBrowser.app under Contents/Helpers. The arm64 helper reports 0.9.2 build 20 on macOS 14. It matches the built-in manifest at 1b8c11c. All 173 files and links, including modes and content, matched the verified 0.9.2 release. KeyChord.browser and the View menu bind Command-Shift-B to the helper. Both download formats distinguish the optional standalone installation.",
+    "fingerprint": "586cfc772ea911f8b2f312eec25381dde985fbc1ad7e1e6ee96893c769e3fa18"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -590,8 +590,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The signed 0.14.51 app and scripts/install.sh at 1b8c11c agreed with the prompt at cebb0cb2. Installed in a temporary Applications folder with a space in the path, verified the app signature and version, and found no host or LaunchAgent. Corrupt and interrupted transfers stopped. All four combinations of --with-vapor and --start-new-host matched the installer rules. The optional host defaults to 0.7.35. The request omits both flags.",
-    "fingerprint": "d02b519603807e7e1f815e139ed24bcc795cfbdcede9d870d167b9d88ccba7b3"
+    "evidence": "Verified the signed 0.14.51 disk image and ZIP. The app requires macOS 14. The release README and setup checklist at 1b8c11c show Applications and Install in Terminal. All 17 host installer tests passed. Synthetic installs covered the app alone, a new host pinned to 0.7.35, explicit service start, equal and newer pairs, a missing daemon, mismatch, corruption and failed transfers. The app remained after a host error. The Mac prompt still asks for the app alone.",
+    "fingerprint": "5266da318f2be763db8d1d76ed8966f0f32e5d448c198e3eda8904d999522867"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -872,8 +872,8 @@
   "platform.plans": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The pinned Vapor spec bafa013e platforms.json lists Windows, Windows x64 and ARM, Linux GNU, musl, and ARM for the desktop app, and Android for mobile under requested. The generated homepage and /download distinguish the available Linux CLI from Windows and Linux desktop plans and Android mobile plans without promising dates. /app, /download, /, and /docs/getting-started identify the iOS test build, paired computer, and Pro requirement. The Windows instructions describe connecting over SSH to a computer running Vapor.",
-    "fingerprint": "a0aba9fbe0d52a348722a8ee954dabf84fb05e33ad7ab5ed8a0cadeeb068664a"
+    "evidence": "The platform inventory at bafa013e still lists Windows and Linux desktop and Android mobile under requested platforms. Vapor 0.7.37 ships the Mac and Linux CLI builds. Mac 0.14.51 offers a desktop app. Its companion build script targets internal iOS testing. Download links Windows users to SSH and separates the free beta request from invitations and host pairing.",
+    "fingerprint": "96dd0273016d35a6e68f98d75e01db488b11a559f7a9064aaa8142929d2b180c"
   },
   "pool.cooldown": {
     "assessment": "supported",
@@ -1010,8 +1010,8 @@
   "pro.local": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The home offer lists local use at zero USD. Pricing, its initial HTML and Markdown agree that Vapor runs locally without a Vapor sign-in. The download link is available before sign-in and the provider expense is separate on both plans.",
-    "fingerprint": "d4310cc892b61a432dc9f6511ef26a5a46dcfdb040357adda2d613528acbccf3"
+    "evidence": "The home offer in structured data lists local use at zero USD. Pricing and its HTML and Markdown list one computer for free. Download offers the Mac app and CLI before sign-in. Pricing and Download distinguish the separate provider bill from what Vapor charges. The sign-in and pairing checks confirmed local use needs no purchase and pairing needs a verified identity and Pro.",
+    "fingerprint": "7e4d04ad2b488662155c3f199c961b605f0366e94e8d89529d4a254d22b91113"
   },
   "pro.monthly": {
     "assessment": "supported",
@@ -1022,8 +1022,8 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker verifies the paired device. UserPoolDO checks the plan before opening sync storage. The built Worker passed the sync admission and D1 and R2 integration tests. Requests for push, pull, quota, and files returned 402 without a plan. A first pull with Pro returned an empty result without creating a tenant database. The pricing page and Cloud Relay guide describe paired sync for supported records. The pricing comparison specifies the host must be online.",
-    "fingerprint": "fbe4a1e96f7614434bcdfbe78538f5385a1e512717bf3b8d1bab544ae605b28a"
+    "evidence": "Pricing and Download explain how Pro helps pay for hosted access and sync of supported records. The Worker verifies the device. UserPoolDO checks the plan before opening storage or forwarding paired requests. Unpaid push, pull, quota and blob operations returned 402. A paired first pull on Pro returned an empty result without provisioning storage. Active and trial subscriptions qualify. Late renewals get seven days of grace. App Review uses a separate configured exception.",
+    "fingerprint": "de04f86895023f4edd8d504ea11b9c3018eb422fcf69306ebd691e0c9d59d555"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -1058,8 +1058,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) README.md line 236 distinguishes local Rex launches on macOS 15 from running the app on macOS 14. Host 0.7.37 dispatch.rs lines 14, 424, and 740 set four panes per tab and try available space, reuse of a finished pane, then a new window. The release test a_finished_pane_gives_up_its_place_before_a_new_group_opens covers the fallback. Compared the guide with the local requirement on the product page.",
-    "fingerprint": "06809c4bea29142560cb006cb184098cc36e409373311978e13e1e7674a7c365"
+    "evidence": "The CLI 0.7.37 and Mac 0.14.51 READMEs distinguish the macOS 14 app from Mac pane launches that require Rex on macOS 15. All 20 vapor-core dispatch tests at 4e5a6ea passed. They cover the four-pane default, smaller limits, use of a free slot, reuse of an exited pane and the fifth dispatch. Download keeps the requirement beside the Mac installation steps.",
+    "fingerprint": "143426181881a0881ef14f777585d79e13f6250561ce3e3e59558462f5a9902a"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -1448,8 +1448,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Verified the signed Vapor 0.7.37 archive and standalone Trail 0.6.9. The bundled reader reported 0.6.7. Both showed zero exchanges on separate empty databases as requested at 55339d6f. On a synthetic source the bundled, standalone, and bundled readers saw one, two, then three exchanges in a shared test database. Repeat syncs added none. Both use parser revision 5. The app-only installation left the host absent.",
-    "fingerprint": "5ff0feeecf752fd8afcb1d1063451ee714da66f26f88d5f7a0674380f7be168b"
+    "evidence": "The signed Vapor 0.7.37 archive contains the exact 0.6.7 Trail release. Running vapor trail --version and standalone 0.6.9 in an isolated home confirmed both versions. Each empty database reported zero exchanges. On one synthetic index, bundled, standalone and bundled readers reported one, two and three exchanges with no repeats after a second sync. Both download editions keep the optional standalone link with the empty database prompt.",
+    "fingerprint": "26632fed1102549d20dc9258da9e18bd381191303dc49368318334f914390359"
   },
   "trail.month": {
     "assessment": "supported",

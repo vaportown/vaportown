@@ -150,10 +150,25 @@ export const DOWNLOAD = {
   title: "Download Vapor",
   // claim[cli.platforms]
   summary: "The Mac app includes Vapor Browser and can install the CLI for you. You can also get the CLI on its own for macOS or Linux.",
+  // claim[pro.local]
+  local: "Use Vapor for free on one computer. You pay for your AI plan separately.",
+  // claim[pro.sync]
+  hosting: "Vapor Pro helps cover the cost of hosting Cloud Relay. Paired devices use it for remote access and to sync supported workspace records.",
+  // claim[mac.install,mac.browser]
+  mac: "Drag Vapor.app from the disk image to Applications and open it. Vapor Browser comes with the app. If you need the CLI, choose Install in Terminal.",
+  cliHosts: "Apple silicon Mac · Linux x86-64 or ARM64",
+  // claim[cli.quick-install,trail.install]
+  cli: "Run the command in your terminal to install and open Vapor. The CLI includes Vapor Trail to track session usage.",
+  // claim[trail.install]
+  trail: "See how much a session used and compare it with your subscription.",
   // claim[cli.platforms]
-  windows: "From Windows, connect over SSH to a Mac or Linux computer running Vapor.",
+  windows: "From Windows, connect over SSH to a Mac or Linux computer running Vapor. Run the CLI on that computer.",
+  // claim[access.iphone-beta]
+  betaLabel: "Request iPhone beta access",
+  // claim[access.iphone-beta]
+  beta: "Testing is free on any plan. Sign in to submit or withdraw your request. Invitations aren’t guaranteed.",
   // claim[ios.access]
-  phone: "Answer project questions from your iPhone with Vapor Pro and the iOS test build. Keep your paired computer awake and connected.",
+  phone: "The iOS test build uses Vapor Pro for remote access. Keep your paired computer awake and online.",
   // claim[rex.placement]
   macRex: "Opening a pane from the menu bar also requires Rex on macOS 15 or later.",
 } as const;

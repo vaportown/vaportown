@@ -318,6 +318,10 @@
     "auth/index.html"
   ],
   "access.iphone-beta": [
+    "app.md",
+    "app/index.html",
+    "download.md",
+    "download/index.html",
     "pricing.md",
     "pricing/index.html",
     "privacy.md",
@@ -1032,6 +1036,8 @@
     "docs/llms-txt-guide/index.html"
   ],
   "pro.sync": [
+    "download.md",
+    "download/index.html",
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",
     "docs/faq.md",
@@ -1454,6 +1460,8 @@
     "models/google-gemini-api-and-ai-ultra-pricing/index.html"
   ],
   "pro.local": [
+    "download.md",
+    "download/index.html",
     "pricing.md",
     "pricing/index.html",
     "index.html",
