@@ -19,9 +19,9 @@
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At c044c1f the open command forwards the profile and ephemeral flag. Protocol.swift rejects both options together. WebKit chooses a separate nonpersistent store for a visitor. The template checks the workspace after sign-in and treats a blank page as a failed test.",
-    "fingerprint": "50e38bfba781fd85afbd09568077738c9abf31eaf5e62a1306aebb47af281058"
+    "date": "2026-12-15",
+    "evidence": "Browser 0.9.3 (c044c1f), Protocol.swift and WebKitEngine.swift. Named profiles share a data store across their tabs. An ephemeral tab gets a nonpersistent store. The protocol rejects combining the named and ephemeral options. The browser command fixtures also check snapshot age, tab selection, and sign-in handoff recovery.",
+    "fingerprint": "ac1eed69b6854561a5f58a2d5faa075be9b5db5de80f06e46248cc84dea2bbd2"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -955,9 +955,9 @@
   },
   "pro.monthly": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The directory quotes $10 per month. The billing snapshot and prior public plan response give 1,000 USD cents per month. The built home offer matched the plan, link, currency, and amount. Changing only its JSON-LD price to $11 failed the comparison.",
-    "fingerprint": "bf51be617d01d2777e709a642853ac9ce7722a93c142d11a2dd6b20993842ad1"
+    "date": "2026-12-15",
+    "evidence": "The monthly snapshot matched the public billing endpoint at 1000 USD cents. The generated home offer, directory in HTML and Markdown, and both LLM exports quote the monthly price. A simulated change to 1200 cents named those five passages and both client components. Chromium confirmed the price on the cards at 375 and 1440 pixels.",
+    "fingerprint": "bd8e7bc4be954dd9ca644fece2a7a6838aadba3d90d73c148f045f21fb31dcaf"
   },
   "pro.sync": {
     "assessment": "supported",

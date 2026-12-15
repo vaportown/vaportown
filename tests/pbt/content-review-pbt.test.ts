@@ -18,7 +18,7 @@ import { buildWorkstationBootstrap, SUBSCRIPTION_POOL_PORTFOLIOS } from "../../a
 import { AGENT_RATE_MODELS, ratesFor } from "../../apps/web/src/data/tools/rates.ts";
 import { ACCOUNT_DELETION_STEPS, accountDeletionFailureMessage } from "../../apps/web/src/server/account-deletion.ts";
 import { passageCases, passageSuites } from "../../scripts/content-exercise.mjs";
-import { monthlyPlan } from "../../scripts/content-plans.mjs";
+import { monthlyPlan, planReview } from "../../scripts/content-plans.mjs";
 import { musicReferences, verifyMissionInstall, verifyMonthlyOffer } from "../../scripts/content-examples.mjs";
 
 it("runs both coverage checks against a full pull request base and preserves failure codes", () => {
@@ -757,6 +757,31 @@ it("catches retired instructions across templates and model pages without editin
     "vapor trail fuel --fee 10 --month 2026-11 --account work", "vapor trail forecast --account work --fuel 1",
     "trail badge --days 30", "The trail forecast shows the remaining budget.", "trail fuel --month 2026-11",
   ]) assert.doesNotThrow(() => check(example));
+});
+
+it("locates browser text and published files when a monthly plan changes", () => {
+  const plan = { amountCents: 1200, interval: "month", currency: "usd" };
+  const published = {
+    id: "pro.monthly", reasons: ["amount changed"],
+    occurrences: [{ path: "index.html.txt", text: "> Monthly offer" }],
+  };
+  const annual = { id: "pro.yearly", review: "Other plan", occurrences: [] };
+  fc.assert(fc.property(fc.integer({ min: 1, max: 100_000 }), fc.boolean(), (line, reverse) => {
+    const price = {
+      id: published.id, review: "Open the browser view.",
+      occurrences: [
+        { path: "Card.tsx", line, text: "Shared price" },
+        { path: "Guide.tsx", line: line + 1, text: "Guide price" },
+      ],
+    };
+    const message = planReview(plan, published, reverse ? [annual, price] : [price, annual]);
+    for (const fragment of [
+      "amount changed", "1200", "index.html  Monthly offer", price.review,
+      `Card.tsx:${line}  Shared price`, `Guide.tsx:${line + 1}  Guide price`,
+    ]) assert.ok(message.includes(fragment), fragment);
+    assert.ok(!message.includes(annual.review));
+  }));
+  assert.throws(() => planReview(plan, published, [annual]), /pro\.monthly/);
 });
 
 it("isolates the monthly amount, currency, and interval from annual changes and response order", () => {
