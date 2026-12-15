@@ -937,9 +937,9 @@
   },
   "pro.enterprise": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Pricing, Markdown, and the reference export start at $5,000 a month for small teams. Delivery requires a verified user with Pro. The booking replay failed the billing read with and without a pending request. The page made neither plan claim until retry and kept cancellation available on the pending request. The billing test sent one link after reconciliation and none on checkout alone.",
-    "fingerprint": "5ce80bb9d763ddbab4069b3bd19a306ccaab6ba1d330d7c3cafeb589a035531d"
+    "date": "2026-12-15",
+    "evidence": "Pricing, its Markdown, and the reference export start at $5,000/month for small teams. The booking and licensing links lead to the same verified Pro flow. At 320 and 390 pixels, the browser replays showed the failed delivery and a single successful retry. The billing lifecycle tests confirmed checkout alone cannot request a call.",
+    "fingerprint": "d513eaa7636ccfe00e7b3f72f1a120418c8a6363b3e4b19cda9962a27e6e0ab1"
   },
   "pro.grace": {
     "assessment": "supported",

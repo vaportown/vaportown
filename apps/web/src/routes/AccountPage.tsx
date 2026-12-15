@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -107,25 +107,29 @@ export function AccountPage() {
   const [billing, setBilling] = useState<BillingStatusResponse | null>(null);
   const [devices, setDevices] = useState<readonly PublicDevice[] | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const busy = submitting || loading;
 
   const [email, setEmail] = useState("");
   const [devPreview, setDevPreview] =
     useState<MagicLinkResponse["devPreview"]>(undefined);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [replyTo, setReplyTo] = useState<"email" | "checkout" | "portal" | null>(null);
+  const [replyTo, setReplyTo] = useState<"email" | "checkout" | "portal" | "call" | null>(null);
   const [call, setCall] = useState<EnterpriseStatus | null>(null);
   const query = new URLSearchParams(window.location.search);
   const checkoutSuccess = query.get("checkout") === "success";
   const bookingPage = query.get("enterprise") === "1";
+  const [callFirst, setCallFirst] = useState(bookingPage);
+  const callPanel = useRef<HTMLElement>(null);
+  const revealCall = useRef(false);
   const [planId, setPlanId] = useState<BillingPlan["id"]>("monthly");
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
   function beginAction(target: typeof replyTo = null) {
-    setBusy(true);
+    setSubmitting(true);
     setErrorMsg(null);
     setStatusMsg(null);
     setReplyTo(target);
@@ -134,17 +138,23 @@ export function AccountPage() {
   // A manual refresh can overlap sign-out, including while JSON is decoding.
   // Publish the session and its details together, only for the latest read.
   const refresh = useRef<AbortController | null>(null);
-  async function refreshAll(status: string | null = null) {
+  async function refreshAll(status: string | null = null, sender: "call" | null = null) {
+    const position = window.scrollY;
     refresh.current?.abort();
     const controller = new AbortController();
     refresh.current = controller;
     const { signal } = controller;
-    setReplyTo(null);
-    setErrorMsg(null);
+    setReplyTo(sender);
+    if (!sender) setErrorMsg(null);
     setStatusMsg(status);
     setLoading(true);
     const current = await readAccount<SessionResponse>("/api/auth/session", signal);
     if (signal.aborted) return;
+    const sameViewer = current?.authenticated && current.user && current.user.id === session?.user?.id;
+    if (!sameViewer) {
+      setReplyTo(null);
+      setErrorMsg(null);
+    }
     if (current?.authenticated) {
       const [plan, pairs, request] = await Promise.all([
         readAccount<BillingStatusResponse>("/api/billing/status", signal),
@@ -154,6 +164,12 @@ export function AccountPage() {
       if (signal.aborted) return;
       setBilling(plan);
       setDevices(pairs?.devices ?? null);
+      // A returning visitor sees a pending call first. Keep the cards in place during a request.
+      if (!sameViewer) setCallFirst(bookingPage || Boolean(request && !["idle", "unavailable"].includes(request.state)));
+      if (sameViewer && sender) {
+        setErrorMsg(null);
+        revealIfReading(position);
+      }
       setCall(request);
     } else {
       setBilling(null);
@@ -176,7 +192,7 @@ export function AccountPage() {
   const missingCallStatus = checkoutSuccess && billing?.active === true && call === null;
   const awaitingMail = missingCallStatus || call?.state === "sending" || (billing?.active && call?.state === "waiting");
   useEffect(() => {
-    if (loading || busy || !session?.user || (!awaitingPro && !awaitingMail)) return;
+    if (busy || !session?.user || (!awaitingPro && !awaitingMail)) return;
     const controller = new AbortController();
     let timer: number;
     let remaining = 10;
@@ -193,10 +209,30 @@ export function AccountPage() {
     }
     timer = window.setTimeout(check, 2000);
     return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [loading, busy, session?.user, awaitingPro, awaitingMail, missingCallStatus]);
+  }, [busy, session?.user, awaitingPro, awaitingMail, missingCallStatus]);
+
+  function revealIfReading(position: number) {
+    // A late response must not pull someone back after they moved on.
+    const focus = document.activeElement;
+    revealCall.current = window.scrollY === position &&
+      (!focus || focus === document.body || callPanel.current?.contains(focus) === true);
+  }
+
+  useLayoutEffect(() => {
+    if (busy || !revealCall.current) return;
+    revealCall.current = false;
+    const notice = callPanel.current?.querySelector<HTMLElement>('[role="alert"], [role="status"]');
+    if (!notice) return;
+    const { top, bottom } = notice.getBoundingClientRect();
+    const header = document.querySelector(".ui-sticky-header")?.getBoundingClientRect().bottom ?? 0;
+    if (top < header || bottom > window.innerHeight) {
+      notice.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [busy, call, errorMsg, statusMsg]);
 
   async function updateCall(action: EnterpriseAction) {
-    beginAction();
+    const position = window.scrollY;
+    beginAction("call");
     try {
       const res = await fetch("/api/account/enterprise", {
         method: "POST",
@@ -211,9 +247,11 @@ export function AccountPage() {
         window.history.replaceState({}, "", "/account");
       }
     } catch {
-      setErrorMsg("Could not confirm your call request. Refresh your account to check its status.");
+      setCall(null);
+      setErrorMsg("Could not confirm your call request. Check its status before trying again.");
     } finally {
-      setBusy(false);
+      revealIfReading(position);
+      setSubmitting(false);
     }
   }
 
@@ -237,7 +275,7 @@ export function AccountPage() {
     } catch {
       setErrorMsg("Network error while requesting sign-in link.");
     } finally {
-      setBusy(false);
+      setSubmitting(false);
     }
   }
 
@@ -265,7 +303,7 @@ export function AccountPage() {
     } catch {
       setErrorMsg("Verification failed. Request a new link and try again.");
     } finally {
-      setBusy(false);
+      setSubmitting(false);
     }
   }
 
@@ -299,7 +337,7 @@ export function AccountPage() {
     } catch {
       setErrorMsg("Network error while contacting billing service.");
     } finally {
-      setBusy(false);
+      setSubmitting(false);
     }
   }
 
@@ -321,7 +359,7 @@ export function AccountPage() {
     } catch {
       setErrorMsg("Network error while revoking device.");
     } finally {
-      setBusy(false);
+      setSubmitting(false);
     }
   }
 
@@ -348,7 +386,7 @@ export function AccountPage() {
     } catch {
       setErrorMsg("Network error while deleting the account. Try again to finish.");
     } finally {
-      setBusy(false);
+      setSubmitting(false);
     }
   }
 
@@ -377,7 +415,7 @@ export function AccountPage() {
       setLoading(false);
       setErrorMsg("Could not sign out. Try again.");
     } finally {
-      setBusy(false);
+      setSubmitting(false);
     }
   }
 
@@ -394,11 +432,13 @@ export function AccountPage() {
   const selectedPlan = plans.find((p) => p.id === planId) ?? plans[0];
 
   const reply = <PlanFeedback status={statusMsg} error={errorMsg} />;
-  const callFirst = bookingPage || (call && !["idle", "unavailable"].includes(call.state));
   const pendingRequest = bookingPage && (!call || call.state === "idle" || call.state === "unavailable");
-  const enterprise = session?.user && (callFirst || call?.state === "idle" || missingCallStatus) && (
-    <EnterpriseCall call={call} email={session.user.email} active={billing?.active} confirming={awaitingPro}
-      busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll()} />
+  const callReply = replyTo === "call" && (statusMsg || (!call && errorMsg)) ? reply : null;
+  const showCall = bookingPage || (call ? call.state !== "unavailable" : missingCallStatus || replyTo === "call");
+  const enterprise = session?.user && showCall && (
+    <EnterpriseCall ref={callPanel} feedback={callReply}
+      call={call} email={session.user.email} active={billing?.active} confirming={awaitingPro}
+      busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll(null, "call")} />
   );
 
   return (
@@ -413,7 +453,7 @@ export function AccountPage() {
           {session?.user ? (
             <div className="section-lead cta-row">
               <span>{session.user.email}</span>
-              <button type="button" className="btn" onClick={() => void handleLogout()} disabled={busy}>
+              <button type="button" className="btn" onClick={() => void handleLogout()} disabled={submitting}>
                 Sign out
               </button>
             </div>
@@ -450,7 +490,7 @@ export function AccountPage() {
         {!replyTo && statusMsg && <div className="status-banner status-ok" role="status">{statusMsg}</div>}
         {!replyTo && errorMsg && <div className="status-banner status-err" role="alert">{errorMsg}</div>}
 
-        {loading ? (
+        {loading && replyTo !== "call" ? (
           <div className="status-banner" role="status">Loading account…</div>
         ) : !session ? (
           <div className="status-banner" role="alert">

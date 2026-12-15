@@ -949,9 +949,9 @@
   },
   "pro.enterprise": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Pricing, Markdown, and the reference export start at $5,000 a month for small teams. Delivery requires a verified user with Pro. The booking replay failed the billing read with and without a pending request. The page made neither plan claim until retry and kept cancellation available on the pending request. The billing test sent one link after reconciliation and none on checkout alone.",
-    "fingerprint": "0b66ef96192cb07af6ecdb88861cad64ec303769784b3f4d5ae721f84158ea64"
+    "date": "2026-12-15",
+    "evidence": "Verified enterprise.ts sets $5,000/month for small teams and the server checks the verified user and Pro before sending. The billing lifecycle tests covered annual activation, the demo exclusion, and one explicit resend. Both the signup and licensing replays kept the failure and retry in view. On the ordinary billing page, a refresh recovered an uncertain result without changing the card order or submitting again. Cancellation kept the receipt visible at 320 and 390 pixels.",
+    "fingerprint": "c2633fd3bbf6ae17780f5e67671257ac42ce624648ee8cbeede73cceea1b739c"
   },
   "pro.grace": {
     "assessment": "supported",
