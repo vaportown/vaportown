@@ -24,7 +24,7 @@ function meta(path: SystemPath, title: string, description: string): RouteMetaEn
     ogAlt: MAC_SHARE_CARD_ALT, markdownHref: path + ".md" };
 }
 export function workflowMeta(path: SystemPath): RouteMetaEntry {
-  if (path === "/workflows") return meta(path, "AI agent workflows for code review and recurring tasks | Vapor", description);
+  if (path === "/workflows") return meta(path, "AI agent workflows for code review and release checks | Vapor", description);
   const { item } = selection(path);
   return meta(path, item.title + " | Vapor Workflows", item.summary);
 }
