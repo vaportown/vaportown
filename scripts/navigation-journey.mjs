@@ -200,6 +200,7 @@ async function verifySuiteCards(page) {
     const suite = page.locator("aside.vs-cta");
     if (path.startsWith("/docs/")) {
       await page.getByRole("navigation", { name: "Adjacent documentation" }).waitFor();
+      await assertViewport(page, page.locator(".docs-article h1"));
       assert.equal(await suite.count(), 0, "Docs should continue to the next guide without a promotion.");
     } else {
       await suite.waitFor();
@@ -523,6 +524,10 @@ async function mobileDrawer(page, size) {
     "Long lists must scroll independently of Close.");
   await scanScroll(page, destinations, `drawer-${size.width}`);
   assert.ok(await destinations.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1));
+  const gap = await destinations.evaluate(el => el.scrollTop > 0
+    ? el.querySelector(".ui-menu-filter").getBoundingClientRect().top - el.getBoundingClientRect().top
+    : 0);
+  assert.ok(gap <= 1, `A ${gap}px gap above the filter exposes scrolled navigation links.`);
   assert.ok(await close.evaluate(el => {
     const box = el.getBoundingClientRect();
     return box.width >= 44 && box.height >= 44 &&
