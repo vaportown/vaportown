@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15 I checked TBPN’s published chapter and timed captions for the Ronnie Chatterji interview at 54:05 after the replay changed length. The Enterprise Signals article and Markdown link to that chapter. The three original documents remain the NewsArticle citations. news:check and verifyNews matched the dates, credits, links, interactive archive and both feeds for 13 reports. Changing each of the 40 links separately in HTML and Markdown failed verification in all 80 copies.",
-    "fingerprint": "216a7b7cd81b7f6202b9666fc1b290c84c20c008cfdf0b92ca5dbcbc235a049d"
+    "evidence": "The revised News links describe developer reporting and original documents. The updated reader selector still covers News. Verified titles, source URLs, review notes, citations, generated data and both feeds for 13 reports. Changing each of the 40 source destinations separately in HTML and Markdown failed all 80 checks.",
+    "fingerprint": "23c73f15240bc11be5d47647c60e23f366e4efd208e36ee39607b07962524143"
   },
   "news.schedule": {
     "assessment": "supported",
@@ -1016,8 +1016,8 @@
   "pro.monthly": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The December 15 public monthly plan and config/public-plans.json agree on US$10 per month. Read the built home JSON-LD after changing buildRouteJsonLd. The monthly offer was 10 USD with /pricing as its destination. With that plan as a fixture, guest pricing displayed $10/month at 375 and 1440 pixels. Both LLM exports list $10/mo. Checked the Download Vapor links on the hydrated blog and news pages.",
-    "fingerprint": "09fea2138ec8bcc9f2735b247a3b27b7ffa3106064bac20bae08c680fe648de1"
+    "evidence": "The public monthly plan returned 1000 USD cents per month. The directory, both LLM exports and homepage offer agree. The JSON-LD check matched the name and pricing link and rejected a metadata-only change to $13. The install and Mission guides had no conflicting price. On both widths the Blog and News download links opened Download Vapor. The Blog figures were dated API examples.",
+    "fingerprint": "1b35aae2ae4965a58a2e6f6e2191e4f9cef5edca9ea12d274234057df2a76a35"
   },
   "pro.sync": {
     "assessment": "supported",
@@ -1088,8 +1088,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the two llms files and sitemap with Worker GET and HEAD on the canonical, mirror and preview origins. All twelve canonical model pages have dated entries. Both privacy formats remain. Direct and negotiated Markdown matched and linked to HTML. The three model guides, directory links and data downloads appeared in the build.",
-    "fingerprint": "54f111f66ab2ef197133ff2f39b3c61eee9f113e0f03b56efd8a2c0024103a72"
+    "evidence": "Compared GET and HEAD with the built sitemap and both LLM files on the canonical, mirror and preview origins. Direct and negotiated Markdown agreed for the directory, privacy and workflows. Both privacy formats remain. The two documentation aliases were removed. The initial HTML links reached all 336 canonical sitemap pages within three clicks.",
+    "fingerprint": "ed324ebbd173546c225f175f4952c07bcb9d1ac247a43aa4badb35a1daacc400"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1214,8 +1214,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and selected the coverage row at six widths from 320 to 1440 pixels. The selection preserved the command output, including spaces.",
-    "fingerprint": "38dab513f31e704d105ccdcceb5bdefe134ee3261d92c4f950504a628f9d3e2c"
+    "evidence": "Replayed the five-file ZIP with Cumulus 0.18.0. Four words moved from line 4 to 6 without their claim. Repair restored all four cases. Omission and an identical move exited 1. Registration, an edited move and deletion exited 0. Checked copied output at 320 and 1440 pixels and in Markdown. The site comparison found no gaps or unregistered paths. Expanded directory titles and summaries stay in the same passage.",
+    "fingerprint": "ac8ae4c7377fde0564dcb879c0b6b4741fe82e7bd88d2b543c313dbc9260840b"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",

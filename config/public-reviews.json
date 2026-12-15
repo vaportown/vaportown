@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor Browser v0.9.3 c044c1f registers tab, snapshot, and window tools plus SessionCommand and WorkflowCommand in Protocol.swift:292-611, exposed over /mcp in HttpServer.swift:487. WebKitEngine.swift:859,1007,1045,1480-1487 separates ephemeral storage, passes action references and epochs to SessionState.validateAction, and reuses the named WebKit store. README.md:135 describes opting into phone passkeys and scanning a QR code. /browser and /docs/vapor-browser present a sample PostHog handoff, separate profiles, and the scope of phone and local passkeys. Source and rendered examples were checked without connecting to PostHog or a live browser service.",
-    "fingerprint": "21bb25850832b79a017d3d6ca952c63b2b9772e2572de31ff22152e99c476b9c"
+    "evidence": "The Browser sign-in handoffs entry opens the same staging guide in HTML and Markdown. The expanded summary asks readers to verify their identity after sign-in and recover when an element reference expires. This matches the reviewed snapshot recovery for Browser 0.9.3.",
+    "fingerprint": "1a103bb540a7f8424d232d8865a5727da609aa80ae1fa35f00a690b451620591"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forges": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "prs forges and land --forges read the same FORGE_COVERAGE_MATRIX. It contains ten families. The exported CLI table has ten provider rows, counting Enterprise, Codeberg, and Phorge under their families. Vapor 0.7.37 passed canonical_urls_always_round_trip_through_parser. Compared crates/vapor-core/src/forge.rs with the generated pages.",
-    "fingerprint": "8dd454f01f8657e926b5ee163041db71a8963d866dbae904782c03c78dccd991"
+    "evidence": "Compared the directory article title and description with the previous text and its linked article. The ten families still match the CLI coverage matrix reviewed for the two forge commands. The summary asks which commit passed and who approved the merge.",
+    "fingerprint": "ce930d9ce22284eb615308a0790c4c7c0e8dbcc56ff74e2e8b71a983028c4624"
   },
   "cli.forum": {
     "assessment": "supported",
@@ -224,8 +224,8 @@
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Verified the four signed CLI 0.7.37 archives against the tagged build matrix and checksums. The installer at 4e5a6ea passed test-install-target.py and test-install-release-choice.py. On x86-64 Linux it chose musl for an older glibc or missing SQLite and GNU for glibc 2.39 with SQLite. The pages offer Apple silicon Mac and x86-64 or ARM64 Linux. Windows connects to a host over SSH.",
-    "fingerprint": "a6b4d2e25c6165bb96c26e6cd445f9009eed9e2a63c6288e9668b2612ed32282"
+    "evidence": "Matched the CLI, setup script and install guide against the previous directory. All three full titles and descriptions survive the compact link labels. Both editions specify macOS and Linux, the platforms in the reviewed CLI 0.7.37 installer matrix. The setup link and installer command worked in the desktop and phone replay.",
+    "fingerprint": "e6b0b1ab7f757e5b95dd43a7c7795b24ab73bb8d243c964918b6b9063ff7b596"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -452,8 +452,8 @@
   "clients.remote": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Read Anthropic’s Claude Code Remote Control and OpenAI’s Codex on mobile on December 15, 2026. The Claude app can connect to the running local session. Codex also supports a connected Mac or Windows PC, subject to availability and workspace settings. The app question links to Remote Control and identifies Vapor Pro, a paired computer, and the iPhone test build separately.",
-    "fingerprint": "e35fabb08e61ff4e1b78333d2d959dba86b7a44eb93bf34198239f9e5a862fe5"
+    "evidence": "The compact Claude Code interfaces link expands to the full comparison title. Both editions retain the same eight products and the question about the reachable checkout and conversation. The comparison keeps the reviewed distinction between a local host and a cloud run.",
+    "fingerprint": "9814ad649e76b3534421ae535d6b24b751bb7e2810ce90f33bfc86566dfde028"
   },
   "clients.remove": {
     "assessment": "supported",
@@ -487,15 +487,15 @@
   },
   "forge.forgejo": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Forgejo’s FAQ separates contributor governance from Codeberg’s domain ownership. The version 9 announcement specifies GPL version 3 or later. The comparison confines that license statement to releases from version 9.",
-    "fingerprint": "bb97ce56a0282ff65f340dadb608038215130d2e8a59a74cfef49385f90adeea"
+    "date": "2026-12-15",
+    "evidence": "The compact comparison link expands to the original self-hosted Git service title and the same governance and migration questions in Markdown. The guide retains the distinction between contributor governance and Codeberg domain ownership in the December 13 source review.",
+    "fingerprint": "b750f56df4e645622f8c811b95e34b8fb90d87ba5aaebac7b1c98b8f99496f24"
   },
   "forge.gitea": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Gitea’s public LICENSE gives the MIT terms. Its product site lists separate commercial and managed offerings. Both formats identify the public repository as the scope of the MIT statement.",
-    "fingerprint": "f69a714056e47278770091e95167c4826d73c74c068c29c8fb544de5f1c92d53"
+    "date": "2026-12-15",
+    "evidence": "The directory links to the same Forgejo and Gitea comparison and migration rehearsal. Checked its full label, summary and text edition. It preserves the reviewed scope of Gitea’s MIT public code, with commercial and hosted offerings treated separately.",
+    "fingerprint": "687caf13359a92c69595b9e5acb717f8eaaf6698b651e836bf0fc32944467283"
   },
   "forge.migration": {
     "assessment": "supported",
@@ -511,9 +511,9 @@
   },
   "hooks.claude": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared the synchronous Claude Code hook contract with both template formats and ran the isolated scripts. PreToolUse returned 2 for the named probe and let the control through. PostToolUse reported malformed JSON. A repeated Stop finished successfully. The fixture resolves the temporary directory before granting Node access to the two files. Neither proposed command ran. Resolved the old links against the original page and compared the rendered downloads, including docs/hooks-and-cross-agent-lifecycle.md. The destinations and text match.",
-    "fingerprint": "d314ec0137710ee45713318f29ea50b8ffb997b26690a1bcad3fbe42466bc116"
+    "date": "2026-12-15",
+    "evidence": "The short hook label now expands to the complete PreToolUse example next to the exit-status-2 explanation. It matches the previous directory and reviewed template in both formats, including the distinction between a reminder and a sandbox.",
+    "fingerprint": "ce967702fa220475be45102193d06ad669e2030ebf0acffe7472751178b6d225"
   },
   "identity.deletion": {
     "assessment": "supported",
@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The iOS release script at 1b8c11c targets internal TestFlight groups. A free beta request in App, Download or Pricing grants no subscription. The guide requires a paired host. The Worker and pairedDevices verify the phone, online host and plan before forwarding a tab request. Sessions uses Needs you and Working. Logins shows the selected host’s quota and reset times. IOSSessionActivity directs terminal permissions to that computer. The phone demo showed progress, usage and a simulated reply.",
-    "fingerprint": "5612061c2dbcac66cfae2f83714f0e7039a630dd6c2585a9ecf42c831726d99f"
+    "evidence": "Compared all three iPhone descriptions in the two directory formats against the previous edition. Each still states the Pro and iOS test-build requirements. The download replay reached the separate beta request and sign-in path on desktop and phone without submitting a request.",
+    "fingerprint": "2fb83a7734501499018f7aa4229f9095b8947bccb91f00f68c9e13c7b1c1c53b"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -572,8 +572,8 @@
   "mac.dispatch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) PoolStore.swift lines 323 and 611 and SessionModelChoice.swift lines 39 and 58 separate an Auto text prompt with Ultra off from a named destination. A sole Mac resolves automatically. MainWindowKeys.swift line 139 handles Command-Return. Verified the same checkout prompt in the desktop and menu captures. The app page describes the local Rex requirement separately.",
-    "fingerprint": "eb41fe18b53d43b813089c6209f4fe608d9c444b501971df0e5e79417fa7c043"
+    "evidence": "The Mac guide entry still offers desktop and menu-bar prompts and asks which Mac can read the files. Checked it against the prior description and the reviewed host selection rules for 0.14.51. The desktop journey showed the same session in the Mac app and the menu bar.",
+    "fingerprint": "409ae05952d03865e7ae66a54df8a0ed75aea1943a9b5537a34307ad0dd98a69"
   },
   "mac.energy": {
     "assessment": "supported",
@@ -644,8 +644,8 @@
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) SessionBrowser.swift lines 17-37 and SessionGrid.swift lines 519-527 match prompt text. DispatchBar.swift lines 276-317 and VaporDraftHistory.swift lines 30-63 expose recent prompts and draft controls. CurrentPromptDraft.swift lines 229-243 and 431-434 and PoolStore.swift lines 323-353 check local attachments and relay model choices. The guide keeps opening a draft separate from sending it.",
-    "fingerprint": "0a65e7895477bb2cf4ed7e92e7ca86ab3da199b0ce515dd7c059ad62c7c89312"
+    "evidence": "The full Mac guide entry links to the same page and Markdown, preserving the reviewed prompt, session return and draft recovery choices. Compared both labels with the Mac session replay and its keyboard navigation.",
+    "fingerprint": "97c29a494941c216a6ca8a5976607013eda7528621a54d66ddd326be3decafd9"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -715,9 +715,9 @@
   },
   "music.chord-lesson": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Music 2.10.1 played C, G, Am, F and then C, Am, F, G with one chord per bar. The x-x- edit doubled the attacks from four to eight. For slow jazz trio the word list and three drafts gave different progressions with seeds 1 and 2. Compared the HTML, Markdown, directory entries, and both llms files.",
-    "fingerprint": "71ebc792ee373e6adab21886b2996221737dd0626728b0f8e32cb1da35bda07b"
+    "date": "2026-12-15",
+    "evidence": "Matched the C, G, Am, F description and generator link to the earlier edition and corresponding Markdown. The installed engine played four distinct attacks in C, Am, F, G order after the chord edit. The x-x- rhythm doubled the attacks to eight.",
+    "fingerprint": "18ef26a8513ac7db2392635ff8f9f0a3d7c461119234152a6847603de0783e09"
   },
   "music.cli": {
     "assessment": "supported",
@@ -764,8 +764,8 @@
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Inspected the directory entries and the Music 2.10.1 starting score. The lesson property verified pitches 60, 64, 67, and 72 and the change to 71. In Chromium, changing C5 to B4 exported a 106-byte end-on-c.mid with the MThd header and note 71. Pasting those bytes as a score produced warnings. The export journey played a score and compared Save WAV to the ZIP mix.",
-    "fingerprint": "324073d94c42be3f5aa38c1e93ae94db35913cbdf0175347020b231eb88f2fe4"
+    "evidence": "Both directory editions retain the text-score starting point, MIDI and WAV export, and explicit inability to open .mid files. The lesson tests exercised the note edit and export behavior against the installed Music package.",
+    "fingerprint": "ce23d8d0a1fc4e41524b66b8b5f6d1009fde573f3572cc8ca110a1aee4318a5d"
   },
   "music.reference": {
     "assessment": "supported",
@@ -799,21 +799,21 @@
   },
   "music.synth-lesson": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Music 2.10.1 returned A4 at beats 0 and 4 on sine and saw. Replacing saw with square or sine changed only the second instrument. Replacing the second A4 with B4 changed its MIDI note number from 69 to 71. Compared the HTML, Markdown, directory entries, and both llms files.",
-    "fingerprint": "aa1a0f29d3ad5af9c5fed2e61ea968f69f6e07e3c589fa27d2b71d5a5d005a20"
+    "date": "2026-12-15",
+    "evidence": "The directory keeps the same A on sine and sawtooth, then changes the second sound to square. The linked editor lesson and the distinct synthesis article retained their respective pitches. The lesson properties checked that the instrument edit preserves pitch.",
+    "fingerprint": "a7b2edcf54e26af960705bab1bba41f30d82329ce93faa82b3a0ec4c988593e5"
   },
   "music.tempo": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The integer oracle matched all 89,972 combinations of interval count and elapsed whole milliseconds. A 2,500 ms gap counted and 2,501 restarted. The browser set 120 after 100, rounded the keyboard’s 112.5 to 113, and showed 240.0 with a score of 200. The pending-edit guard leaves the draft in place. The guide keeps the tempo control among the 18 exercises. The updated phone replay exercises the button and keyboard, including the 112.5 and 240 BPM cases.",
-    "fingerprint": "01574ef0083faf98ddcb3460519d965c183a2dff9f319637dd05983fa48de0ac"
+    "date": "2026-12-15",
+    "evidence": "The tap-tempo entry and its Markdown link still distinguish measured BPM from score tempo. The lesson tests reran the half-BPM rounding and recent-interval limits and confirmed only the applied value changes the score.",
+    "fingerprint": "415edd2ca6bfc4a00b45b98815d3ee786a7bb2e7ac4672765abc124c31953bdb"
   },
   "music.tempo-beat": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Music 2.10.1 gave 16 hi-hat hits on consecutive beats. Four taps 500 ms apart set 120 BPM and put successive hits half a second apart. Changing drums.h:xxxx to drums.h:x... left only beats 0, 4, 8, and 12. Compared the HTML, Markdown, directory entries, and both llms files.",
-    "fingerprint": "caf789fa50131e9f704dca63f82e8fb8444e97ed32ad8a682d94dce19e26a78e"
+    "date": "2026-12-15",
+    "evidence": "The directory still invites the reader to compare a measured tap rate with the applied tempo by playing the drum pattern. Four half-second taps set 120 BPM. The installed engine emitted 16 hi-hat hits on consecutive beats and four with only the first beat of each bar enabled. The full title and summary match both reading formats.",
+    "fingerprint": "611e716d723170e962bb053e04c50f3875caa4c4bbb8f3c1356e4522410ff81b"
   },
   "music.transfer": {
     "assessment": "supported",
@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15 I checked TBPN’s published chapter and timed captions for the Ronnie Chatterji interview at 54:05 after the replay changed length. The Enterprise Signals article and Markdown link to that chapter. The three original documents remain the NewsArticle citations. news:check and verifyNews matched the dates, credits, links, interactive archive and both feeds for 13 reports. Changing each of the 40 links separately in HTML and Markdown failed verification in all 80 copies.",
-    "fingerprint": "1f23b4a6566c341a290b593b4ec30e28b511d66daefb76b43107e0f598ec30d3"
+    "evidence": "The revised News links describe developer reporting and original documents. The updated reader selector still covers News. Verified titles, source URLs, review notes, citations, generated data and both feeds for 13 reports. Changing each of the 40 source destinations separately in HTML and Markdown failed all 80 checks.",
+    "fingerprint": "fffa854ef9bbc11a803ca8e6dd8dcbfdf3b97adf1683b638c0c2d3e0b2dbb570"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -1010,8 +1010,8 @@
   "pro.monthly": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The December 15 public monthly plan and config/public-plans.json agree on US$10 per month. Read the built home JSON-LD after changing buildRouteJsonLd. The monthly offer was 10 USD with /pricing as its destination. With that plan as a fixture, guest pricing displayed $10/month at 375 and 1440 pixels. Both LLM exports list $10/mo. Checked the Download Vapor links on the hydrated blog and news pages.",
-    "fingerprint": "c50f6df86324bb17ca6cb359820d18fd999a26ad9895d2a3ba25120a61242738"
+    "evidence": "The public monthly plan returned 1000 USD cents per month. The directory, both LLM exports and homepage offer agree. The JSON-LD check matched the name and pricing link and rejected a metadata-only change to $13. The install and Mission guides had no conflicting price. On both widths the Blog and News download links opened Download Vapor. The Blog figures were dated API examples.",
+    "fingerprint": "b86770ea8fa1c02dfa1c3f4c81116a6f6058b348a70f54730fe168985136c384"
   },
   "pro.sync": {
     "assessment": "supported",
@@ -1058,8 +1058,8 @@
   "rex.rules": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The loader tries routing.toml, then routing.json if TOML is absent. Custom buckets precede keywords, placement rules can override provider and cap, and an explicit dispatch provider wins. The dispatch routing and harness selection timeouts are 1.5 and 1 second, as shown in the guide. Vapor 0.7.37 passed apply_route_override_sanitizes_labels_and_recalculates_placement. Compared crates/vapor-core/src/dispatch.rs with the generated pages.",
-    "fingerprint": "d6eeb7457e9bc998657a2ef4e94c49cc6b3312ab6d5efd8b5ac47b3e12bfa635"
+    "evidence": "The expanded routing.toml label and summary still describe testing a tagged prompt and generating rules for Claude Code, Codex and Antigravity. They match the existing Markdown and reviewed Rex routing example. The link opens the builder.",
+    "fingerprint": "96691412e0547a32415ef36d5e24f7b02dcdb69dd36376229d00862972e117ef"
   },
   "signin.email": {
     "assessment": "supported",
@@ -1082,8 +1082,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the two llms files and sitemap with Worker GET and HEAD on the canonical, mirror and preview origins. All twelve canonical model pages have dated entries. Both privacy formats remain. Direct and negotiated Markdown matched and linked to HTML. The three model guides, directory links and data downloads appeared in the build.",
-    "fingerprint": "7198fde160d3d5a51aab395e555e5b82e075ff4ed348b1a6c47d0484e9059177"
+    "evidence": "Compared GET and HEAD with the built sitemap and both LLM files on the canonical, mirror and preview origins. Direct and negotiated Markdown agreed for the directory, privacy and workflows. Both privacy formats remain. The two documentation aliases were removed. The initial HTML links reached all 336 canonical sitemap pages within three clicks.",
+    "fingerprint": "691359d8e3bebc838306f3bf731ac3d744691d506e17a1357ab5455e3bdc36e8"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1171,27 +1171,27 @@
   },
   "tools.crawler.agents": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared the eight example tokens with the Anthropic, OpenAI, Google, and Perplexity crawler references. ClaudeBot and GPTBot concern training. Claude-SearchBot, OAI-SearchBot, and PerplexityBot concern search. Claude-User and ChatGPT-User identify requests for a person. OpenAI notes an exception for user requests. Google-Extended controls certain uses outside Google Search. The tool table, FAQs, and both public editions keep those distinctions.",
-    "fingerprint": "bc412e75742a975f3bc979eb00d51ae81bb0e8484de41ab5dde3b70c894f2b57"
+    "date": "2026-12-15",
+    "evidence": "The full builder title and description retain ClaudeBot, GPTBot and the distinction between rules and a guide index. Both directory editions point to the reviewed crawler tool. The 32 policy combinations kept the named agents separate from wildcard rules.",
+    "fingerprint": "799e3a4f4bf60c0d390187dd708f230fc2bb263d360ea357ec37e327ffa3ca17"
   },
   "tools.crawler.audit": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Checked RFC 9309 sections 2.2 and 2.2.1 and the empty group in section 5.1. Replayed an empty final group against a wildcard exclusion. Only the other two search crawlers counted. The tests covered CR, LF, CRLF, repeated and unrelated names, equal root rules, and the separate user-request count. The browser flagged both wildcard and end patterns for review. The result does not resolve a specific nested URL. Traced the text box through the call, returned counts, and warnings. Changing a role, clearing the input, or discarding the results reopened the claim.",
-    "fingerprint": "90f8bf2564b3e278ae808408e8876b478ae3e47461bbb1f878516e1a03ca91e9"
+    "date": "2026-12-15",
+    "evidence": "The builder entry and Markdown still offer a check of which rules cover a homepage. Reran the crawler rule properties for empty groups, repeated names and explicit allows. The summary preserves the earlier scope of the audit.",
+    "fingerprint": "84e073c61686dbbdfcebc26fa7298cf6a691ae6c4560da6d45f16c72a11c5016"
   },
   "tools.crawler.policy": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Checked all 32 combinations against the wildcard and eight named groups. Each enabled group excluded both private paths. The default example enabled search, user requests, and model input. Training and Google-Extended were off. The HTML and Markdown sample checks caught a detached exclusion, duplicated token, changed path rule, reversed signal, and wrong sitemap scheme. The browser journey changed Google-Extended and model input independently. Cloudflare documents the three sample preferences. The deployed site's own header can differ from the example. Changing the URL list reopened the generator claim. Clearing the separate audit input left the example untouched.",
-    "fingerprint": "9244e7b063b6608d0089980fef66c53528c5a9f0d366645ac2e26a2495e63b58"
+    "date": "2026-12-15",
+    "evidence": "The directory retains the crawler builder and homepage rule check in both editions. The 32 policy combinations passed, covering the wildcard group, eight agents and private path exclusions. The compact label points to the same reviewed settings.",
+    "fingerprint": "383461ea466c13f9faa5c1de5a3eb6b25e808af0800e22d9e057fae316b86117"
   },
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the opening, commands, example, and setup request at Cumulus 9d66c42a with both pages and the full Markdown reference. The signed 0.18.0 demo and the tag at 082eb958 reported README.md line 2 and install.md line 4. Removing Linux reopened both. Editing the color left both alone. Ran the Git search. Compared the link check and suggested edits with the lychee and Detail documentation. Removing any one of the three citations broke the review.",
-    "fingerprint": "58ec3d70fe2d5fcd33644fb4037bfffbe21238534652e44c7b5d349280d5ecf9"
+    "evidence": "The Developer tools and Cumulus entries retain the same Git-diff and documentation checks as the previous directory. Compared their destinations with the 0.18.0 example. Both browser widths showed the removed platform while the color control left the OS selection alone.",
+    "fingerprint": "92c462cf6f7c611da8087a24a0e847b921acb1069f5829c161e2a27ec30e9474"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1208,8 +1208,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and selected the coverage row at six widths from 320 to 1440 pixels. The selection preserved the command output, including spaces.",
-    "fingerprint": "ddf637a2cb01b1f2c6e775818abca466b1cc686491c735e88a03f0de88b32f2c"
+    "evidence": "Replayed the five-file ZIP with Cumulus 0.18.0. Four words moved from line 4 to 6 without their claim. Repair restored all four cases. Omission and an identical move exited 1. Registration, an edited move and deletion exited 0. Checked copied output at 320 and 1440 pixels and in Markdown. The site comparison found no gaps or unregistered paths. Expanded directory titles and summaries stay in the same passage.",
+    "fingerprint": "35f533a4fb643c9ee6e1bbed6041517c7a2a147c8a4f301eaa4207280edd9ea9"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1262,8 +1262,8 @@
   "tools.cumulus.replay": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The signed 0.18.0 example matched the README files at 9d66c42a and both article formats. Changing clay to sand left the report empty. Dropping Linux printed both locations and grouped two occurrences under the operating systems field. The summary check returned 1 without passage text. The developer index reports both instructions in HTML and Markdown.",
-    "fingerprint": "98d937be713f5b4a49154fc12c4e4d07315302757da6090fab25bb735afba5ed"
+    "evidence": "Both directory editions use the article title and the reviewed Linux-removal example. Replayed the pinned Cumulus examples. The color change leaves /os alone and the platform change flags the two guides. The example still distinguishes a dropped watch from a change to the release.",
+    "fingerprint": "4aed4359680c85136aab228acbccee671205c088c4a4ae868fdc0a4560969af6"
   },
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
@@ -1274,8 +1274,8 @@
   "tools.local-inputs": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the three handlers with built HTML and Markdown. Replayed the auditor, crawler rules and allowance with analytics intercepted. A draft returned after trying a sample, the literal exclusions changed from one to zero, and extra turns moved coverage from 80% to 100% and back. Neither tool inputs nor directory and model searches appeared in requests, URLs or storage. The observer caught both the synthetic write and the contaminated page view.",
-    "fingerprint": "f5fe706fd275ad884ffda828b775f644db485a1fba094e7dbf04d683fe3334a8"
+    "evidence": "The CLAUDE.md and AGENTS.md auditor entry still describes local checks and names the same per-turn and cross-client comparisons as its Markdown entry. Checked the summary against the previous directory and the reviewed local handlers for the auditor, crawler and allowance tools.",
+    "fingerprint": "8917f2d4eef859ce897d8ea5b22d9106aade39ade345be0e7f8746a389218a04"
   },
   "tools.permissions": {
     "assessment": "supported",
@@ -1291,9 +1291,9 @@
   },
   "tools.scrubber": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared the Claude Code history and /export guides, Codex resume guidance, and Trail’s message and token parsing. The Claude sample has 1,840 fresh tokens, 96,400 cache reads, 4,200 writes, and 1,420 output tokens. Inclusive, separate, invalid, and partial counts have distinct tests. In the browser, two Codex messages survived, the tool result stayed out, and an invalid line and session metadata produced no excerpt. A 120-character path copied intact across visual wraps. The excerpt appeared in the intercepted clipboard and never in the attempted requests. Text and JSONL keep separate inputs and clear together. With a mix of unsupported roles, setup and metadata records, and a valid assistant message, only the answer reached the clipboard at all eight widths. A Codex response_item with payload.usage gave 80 fresh input, 40 cache reads, and eight output tokens. A second usage report on the same line left no counts. The clipboard kept the reply in both cases.",
-    "fingerprint": "b4010ad183a6b798749951b4728c904db58cc92de0a7bd083958619f86fd4017"
+    "date": "2026-12-15",
+    "evidence": "The compact scrubber link retains the complete Claude Code and Codex title and the reviewed browser conversion of JSONL or plain text. Both formats ask the reader to check what the filter leaves visible and point to the same tool.",
+    "fingerprint": "f21f5c90275829fb84713863174b6494b2d8fa475c4768a7e714cc8bb084e062"
   },
   "tools.skills": {
     "assessment": "supported",
@@ -1322,8 +1322,8 @@
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The pinned rule session.title.generated+2 led to digest.rs lines 57 and 236 at Vapor 0.7.37. The named test passed with the 12-word boundary and rejected 13 words. The guide replay failed the stale revision and passed the correction. Both links and the prompt were usable at 320 and 1440 pixels.",
-    "fingerprint": "f7e302f979d63ea1c1763100f09723265e96367cceb6ea61bf3d09f0265e2818"
+    "evidence": "Both directory editions still link to the vapor-spec example for a stale citation. The developer replay followed the session.title.generated lookup and repair on desktop and phone. The pinned example check matched the guide and Markdown commands.",
+    "fingerprint": "42b8d470e8c257568b9bb9165beb971c4c0cc54726c5c487989fb9c6abca16d5"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1472,8 +1472,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The changed Neon submission link identifies the same effort. Compared the download with the first edition and six study rows. Nine single windows and one shared window cover twelve cycles. The $514 weekly observation projects to $2,203 in 30 days, 10.5% below $2,460. The meter rejected incomplete readings. Replayed both Astra receipts and the input boundary in standalone Trail 0.6.7, Vapor 0.7.26 through 0.7.29 and ab87c86. December 6 readers priced the Google base names. December 13 source also priced both effort suffixes. Unknown suffixes stayed unpriced.",
-    "fingerprint": "47fb40aef55d28e81e5bbb0d68d6e706ea4115831326fc443da008eeff11ccf0"
+    "evidence": "The directory retained the exact field report title and question about two subscriptions to one plan. Compared the full HTML passage with the previous directory and Markdown. It still concerns the reported trials and makes no forecast about another subscription.",
+    "fingerprint": "5f1be9ee1120237cc288a616f72ea93a0f2f18e1a1189e9f57028f66b2ab3ca0"
   },
   "vocab.methods": {
     "assessment": "supported",
@@ -1508,14 +1508,14 @@
   "work.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Checked glossary.md and behaviour/missions-and-sessions.md at bafa013e against the Mission and Workflow pages, static entry and Markdown. The guide keeps the one-session example, the reusable procedure and the project’s memory, trigger and allowance separate. The app link and old /app#missions bookmark reached the guide on desktop and phone.",
-    "fingerprint": "8bb60f3d92377c23dd881c3807bf9549c187268e6f8a0df5ce8fa03f96905542"
+    "evidence": "The directory and its Markdown entry retain the reviewed one-prompt start, standing brief, allowance and return choice. The Mission guide journey still reaches the one-session path. The four workflow summaries identify which examples wait for an editorial decision.",
+    "fingerprint": "77f2b1612448b518b9243b2580ea76ad7e0a519f7f4f394c5ccb20e1de606df5"
   },
   "workflow.batch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Both t08 tests passed at 4e5a6ea6. The synthetic second round receives y=3 before x=4 and reports x=4, y=3. Checked all six completion orders with unsorted keys including constructor, late and duplicate results. On desktop and phone the exercise ignored a repeated reply and an earlier round. The diagram, example and Markdown distinguish requests from actual agent sessions.",
-    "fingerprint": "8e716558f479437128c8da29b2d577571f8817ae2336a7b44bc29b7215d04bfb"
+    "evidence": "The new directory row reuses the batch page title and summary. Both editions say a session is requested per item, each result is collected once and the report preserves input order. The 0.7.37 t08 example returns y before x and reports x before y. Checked the linked diagram and revision with the workflow properties.",
+    "fingerprint": "9f36ad7ff3fd4db271d373937cc929cf91176d5808061146b18437b80f7511bf"
   },
   "workflow.replay": {
     "assessment": "supported",
@@ -1526,8 +1526,8 @@
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The t12 scheduler fixture passed at 4e5a6ea6. Exercised both reply orders with all four pairs of outcomes, then a third ready request against the two-request limit. Only two successes allowed a summary. Compared the graph, exercise, Markdown and dependency handler with the Rust fixture at line 450 and t12_scheduler.js. All inputs were simulated.",
-    "fingerprint": "8ecff03d3687f549eb0113cb2fa1918a369eca72b826fbc05d9fdb84a3e12eb4"
+    "evidence": "The new Review a change entry matches the 0.7.37 t12 example and both reading formats. The build precedes the two checks, and the summary depends on success from both. The workflow properties compared the diagram steps with the pinned software-handoff conditions.",
+    "fingerprint": "e1034df5ec68dd2ab677147c093b9386c6492b2ecf20c8e0dc77f8ac1dc19fce"
   },
   "workflow.viewer": {
     "assessment": "supported",
