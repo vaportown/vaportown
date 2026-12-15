@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
+/** @jsxRuntime automatic */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { CodeCopyButton } from "./CodeCopyButton";
 import {
   cleanLangTag,
@@ -21,6 +22,8 @@ export interface CodeBlockProps {
   readonly lineNumbers?: boolean | undefined;
   /** Set false when the surrounding view handles copying or has no script. */
   readonly copyable?: boolean | undefined;
+  /** Let readers finish copying a selection before replacing the fallback. */
+  readonly preserveSelection?: boolean | undefined;
   readonly copyLabel?: string | undefined;
   readonly className?: string | undefined;
   /** Optional allowlisted telemetry target name reported on successful copy. */
@@ -39,12 +42,12 @@ export function CodeBlock({
   title,
   lineNumbers,
   copyable = true,
+  preserveSelection = false,
   copyLabel,
   className,
   copyEventTarget,
 }: CodeBlockProps) {
   const trimmed = code.replace(/\n$/, "");
-  const requestedLang = cleanLangTag(lang) || "text";
   const resolvedLang = normalizeLang(lang);
   const initialState: HighlightState = isPlainTextLang(lang)
     ? "plain"
@@ -68,16 +71,31 @@ export function CodeBlock({
   const lineCount = trimmed.split("\n").length;
   const showLines =
     lineNumbers ?? (lineCount >= 10 && !SHELL_LIKE.has(resolvedLang));
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (initialState !== "loading") return;
 
     let cancelled = false;
+    let stopWatching: (() => void) | undefined;
     void highlightToHtmlAsync(source.text, source.lang).then(
       (highlighted) => {
-        if (!cancelled) {
+        // Replacing the fallback removes the range selected for manual copy.
+        const apply = () => {
+          if (cancelled) return;
+          const body = preserveSelection && bodyRef.current;
+          if (body) {
+            const doc = body.ownerDocument;
+            const selection = doc.getSelection();
+            if (selection && !selection.isCollapsed && selection.containsNode(body, true)) {
+              doc.addEventListener("selectionchange", apply, { once: true });
+              stopWatching = () => doc.removeEventListener("selectionchange", apply);
+              return;
+            }
+          }
           setHighlight({ source, state: "ready", html: highlighted });
-        }
+        };
+        apply();
       },
       () => {
         if (!cancelled) {
@@ -87,9 +105,29 @@ export function CodeBlock({
     );
     return () => {
       cancelled = true;
+      stopWatching?.();
     };
-  }, [source, initialState]);
+  }, [source, initialState, preserveSelection]);
 
+  return (
+    <CodeFrame lang={lang} title={title} className={className} lineNumbers={showLines}
+      highlightState={highlightState} highlightedHtml={html} bodyRef={bodyRef}>
+      {copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}
+    </CodeFrame>
+  );
+}
+
+type CodeFrameProps = Pick<CodeBlockProps, "lang" | "title" | "className" | "lineNumbers"> & {
+  readonly highlightedHtml: string;
+  readonly highlightState: HighlightState;
+  readonly bodyRef?: Ref<HTMLDivElement>;
+  readonly children?: ReactNode;
+};
+
+/** Shared by CodeBlock and prerenderers. Only pass HTML from the site highlighter. */
+export function CodeFrame({
+  lang, title, className, lineNumbers, highlightedHtml, highlightState, bodyRef, children,
+}: CodeFrameProps) {
   const classes = ["code-frame", title ? "has-caption" : "", className ?? ""]
     .filter(Boolean)
     .join(" ");
@@ -97,16 +135,17 @@ export function CodeBlock({
   return (
     <figure
       className={classes}
-      data-code-lang={requestedLang}
-      data-code-resolved-lang={resolvedLang}
+      data-code-lang={cleanLangTag(lang) || "text"}
+      data-code-resolved-lang={normalizeLang(lang)}
       data-highlight-state={highlightState}
     >
       {title && <figcaption className="code-caption">{title}</figcaption>}
       <div
-        className={showLines ? "code-body has-line-numbers" : "code-body"}
-        dangerouslySetInnerHTML={{ __html: html }}
+        ref={bodyRef}
+        className={lineNumbers ? "code-body has-line-numbers" : "code-body"}
+        dangerouslySetInnerHTML={{ __html: highlightedHtml }}
       />
-      {copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}
+      {children}
     </figure>
   );
 }

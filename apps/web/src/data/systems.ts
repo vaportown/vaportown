@@ -6,7 +6,7 @@ import { CLI_SOURCE } from "./product";
 import { MAC_SHARE_CARD_ALT, type RouteMetaEntry } from "./route-meta";
 import { DIAGRAM_REVISION, SYSTEM_PATHS, WORKFLOWS, workflowPath, workflowStepHref, type SystemPath, type Workflow } from "./system-nav";
 import { loopHtml } from "./workflow-loop";
-import { nextLabel, stepNote } from "./workflow-map";
+import { nextLabel, stepNote, workflowMap } from "./workflow-map";
 import { useCases, workflowCatalogHtml, workflowCatalogMarkdown, workflowIntro, workflowConcepts, workflowLimits } from "./workflow-catalog";
 import { stepRehearsalMarkdown } from "./workflow-rehearsal";
 import { definitionSource, packageSource, workflowPreview, viewerCommand } from "./workflow-preview";
@@ -132,7 +132,7 @@ export function systemMarkdown(path: SystemPath): string {
 
 export function workflowEmbedHtml(path: SystemPath): string {
   const { item, graph } = selection(path);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${item.title} | Vapor Workflows</title><link rel="canonical" href="https://vapor.town${path}"><link rel="stylesheet" href="/styles/vapor-foundation.css"><link rel="stylesheet" href="/styles/workflows.css"></head><body class="workflow-embed"><main><h1>${item.title}</h1>${workflowPreview(item, graph, true)}<a href="${path}?rev=${item.revision}">Open full workflow</a></main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${item.title} | Vapor Workflows</title><link rel="canonical" href="https://vapor.town${path}"><link rel="stylesheet" href="/styles/vapor-foundation.css"><link rel="stylesheet" href="/styles/workflows.css"><link rel="stylesheet" href="/styles/workflow-code.css"></head><body class="workflow-embed"><main><h1>${item.title}</h1>${workflowPreview(item, graph, true)}<a href="${path}?rev=${item.revision}">Open full workflow</a></main></body></html>`;
 }
 
 // Only checked-in catalog values enter the HTML. Query values select existing rows.
@@ -142,7 +142,7 @@ export function systemArticleHtml(path: SystemPath, query = new URLSearchParams(
       `<header class="wf-head"><div>${article(workflowIntro)}</div>
         <nav aria-label="Workflow resources"><a href="#improve">Try a sample</a><a href="/docs/missions#repeat">Mission guide</a><a href="/workflows.md">Markdown</a></nav>
       </header>`,
-      "<!--workflow-catalog-->" + workflowCatalogHtml(query) + "<!--/workflow-catalog-->",
+      workflowCatalogHtml(query, item => workflowMap(item, diagrams[item.diagram], true)),
       loopHtml(),
       `<div class="wf-learn"><section>${article(workflowConcepts)}</section><section>${article(workflowLimits)}</section></div>`,
     ].join("\n");

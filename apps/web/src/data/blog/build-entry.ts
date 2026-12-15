@@ -43,6 +43,7 @@ export { VaporSpecPage } from "../../routes/VaporSpecPage";
 export { CumulusPage, DeveloperPage } from "../../routes/DeveloperPages";
 import { vlintSitemapPaths } from "../vlint-nav";
 import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";
+export { highlightWorkflowHtml } from "./workflow-code";
 import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection, workflowPath } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";

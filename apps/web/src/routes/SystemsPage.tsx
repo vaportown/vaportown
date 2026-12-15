@@ -5,8 +5,11 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { CodeBlock } from "../components/CodeBlock";
-import { CodeCopyButton } from "../components/CodeCopyButton";
+import { NerdGlyph } from "@vaportown/ui";
+import { CodeCopyButton, useCodeCopy } from "../components/CodeCopyButton";
 import { WorkflowPractice } from "../components/WorkflowPractice";
+import { dismissFilters, filterCatalog, moveInFilter } from "../lib/workflow-filters";
+import { markWorkflowCommands, workflowCodeTitle } from "../lib/workflow-code";
 import { takeWorkflowArticle } from "../lib/workflow-prerender";
 import { applyDocumentMeta } from "../lib/page-meta";
 import { workflowMeta, systemArticleHtml } from "../data/systems";
@@ -14,15 +17,42 @@ import type { SystemPath } from "../data/system-nav";
 
 function enhance(article: HTMLElement) {
   const blocks = [...article.querySelectorAll<HTMLElement>("pre > code, [data-workflow-brief]")].map(code => {
-    const frame = document.createElement("div");
+    const rendered = code.closest<HTMLElement>(".wf-code");
+    const frame = rendered ?? document.createElement("div");
     frame.className = "wf-code";
-    const lang = code.classList.contains("language-sh") ? "sh" : code.classList.contains("language-json") ? "json" : "text";
+    const lang = code.closest<HTMLElement>("[data-code-lang]")?.dataset.codeLang
+      ?? [...code.classList].find(token => token.startsWith("language-"))?.slice(9) ?? "text";
     const text = code.textContent.trimEnd();
-    (code.closest("pre") ?? code).replaceWith(frame);
-    return { frame, text, lang };
+    if (!rendered) (code.closest("pre") ?? code).replaceWith(frame);
+    return { frame, text, lang, rendered };
   });
   const samples = [...article.querySelectorAll<HTMLElement>("[data-practice]")];
-  return { blocks, samples };
+  const shares = [...article.querySelectorAll<HTMLElement>("[data-copy-step]")].map(frame => {
+    const link = frame.closest("li")!.querySelector<HTMLAnchorElement>(".wf-step-name")!;
+    return { frame, href: link.href };
+  });
+  return { blocks, samples, shares };
+}
+
+function StepLink({ href }: { href: string }) {
+  const { copy, copied } = useCodeCopy({ text: href, lang: "text" });
+  const fallback = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    if (copied === false) {
+      fallback.current?.focus({ preventScroll: true });
+      fallback.current?.select();
+    }
+  }, [copied]);
+  return <>
+    <button className="btn wf-share" type="button" onClick={copy} aria-live="polite">
+      <NerdGlyph name={copied ? "check" : "copy"} size="sm" />
+      {copied ? "Copied" : copied === false ? "Retry copy" : "Copy step link"}
+    </button>
+    {copied === false && <label className="wf-copy-fallback">
+      Select the step link to copy it
+      <input ref={fallback} value={href} readOnly onFocus={event => event.target.select()} />
+    </label>}
+  </>;
 }
 
 function selectCode(frame: HTMLElement) {
@@ -40,7 +70,9 @@ function selectCode(frame: HTMLElement) {
 function selectStep(article: HTMLElement, hash: string, focus: boolean) {
   const steps = [...article.querySelectorAll<HTMLElement>(".workflow-steps > li")];
   const current = steps.find(step => step.id === hash);
-  const active = current ?? steps[0];
+  // Jumping to the instructions or diagram leaves the inspected step in place.
+  const selected = hash && !hash.startsWith("step-") ? steps.find(step => step.hasAttribute("aria-current")) : null;
+  const active = current ?? selected ?? steps[0];
   if (!active) return;
   const name = active.id.slice("step-".length);
   for (const step of steps) {
@@ -74,20 +106,26 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
   const focus = useRef(false);
   useLayoutEffect(() => {
     let article = articleRef.current;
-    if (!article || article.dataset.workflowPath !== path || article.dataset.workflowSearch !== filters) {
+    if (article && article.dataset.workflowPath === path) {
+      if (article.dataset.workflowSearch !== filters) filterCatalog(article, filters);
+    } else {
       article = takeWorkflowArticle(path, location.search);
       if (!article) {
         article = document.createElement("article");
         article.className = "systems-article";
         article.dataset.workflowPath = path;
-        article.innerHTML = systemArticleHtml(path, new URLSearchParams(filters));
+        article.innerHTML = markWorkflowCommands(systemArticleHtml(path, new URLSearchParams(filters)));
       }
-      article.dataset.workflowSearch = filters;
       articleRef.current = article;
       container.current?.replaceChildren(article);
       setContent(enhance(article));
     }
+    article.dataset.workflowSearch = filters;
   }, [path, filters]);
+
+  useEffect(() => {
+    if (path === "/workflows" && articleRef.current) return dismissFilters(articleRef.current);
+  }, [path]);
 
   useLayoutEffect(() => {
     const article = articleRef.current;
@@ -104,6 +142,18 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
   function inspect(event: MouseEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     if (!(event.target instanceof Element)) return;
+    const choice = event.target.closest<HTMLAnchorElement>(".wf-controls a");
+    if (choice) {
+      event.preventDefault();
+      const menu = choice.closest("details");
+      if (menu) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus({ preventScroll: true });
+      }
+      void navigate({ to: "/workflows", search: Object.fromEntries(new URL(choice.href).searchParams),
+        resetScroll: false, hashScrollIntoView: false });
+      return;
+    }
     if (event.target.closest(".wf-map-return")) {
       const node = event.currentTarget.querySelector<HTMLElement>('[aria-current="step"]');
       if (!node) return;
@@ -128,6 +178,11 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const menu = event.target instanceof Element && event.target.closest<HTMLDetailsElement>(".wf-filter");
+    if (menu && moveInFilter(menu, event.key)) {
+      event.preventDefault();
+      return;
+    }
     const nodes = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>("[data-node]")];
     const i = nodes.findIndex(node => node === event.target);
     if (i < 0) return;
@@ -145,16 +200,21 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
   return (
     <>
       <link rel="stylesheet" href="/styles/workflows.css" />
-      <div ref={container} onClick={inspect} onKeyDown={move} />
-      {content?.blocks.map(({ frame, text, lang }, i) => createPortal(
-        <>
-          <CodeBlock code={text} lang={lang} lineNumbers={false} copyable={false} />
-          <CodeCopyButton text={text} lang={lang}
-            label={lang === "text" ? "Copy brief" : lang === "json" ? "Copy JSON" : "Copy"} onCopyError={() => selectCode(frame)} />
-        </>,
-        frame, String(i),
-      ))}
-      {content?.samples.map(el => createPortal(<WorkflowPractice name={el.dataset.practice!} />, el, el.dataset.practice))}
+      <link rel="stylesheet" href="/styles/workflow-code.css" />
+      {/* Result links inside the portals must bubble through the same handler as map links. */}
+      <div ref={container} onClick={inspect} onKeyDown={move}>
+        {content?.blocks.map(({ frame, text, lang, rendered }, i) => createPortal(
+          <>
+            {!rendered && <CodeBlock code={text} lang={lang} title={workflowCodeTitle(lang)}
+              lineNumbers={false} copyable={false} preserveSelection />}
+            <CodeCopyButton text={text} lang={lang}
+              label={lang === "text" ? "Copy brief" : lang === "json" ? "Copy JSON" : "Copy"} onCopyError={() => selectCode(frame)} />
+          </>,
+          frame, String(i),
+        ))}
+        {content?.shares.map(({ frame, href }) => createPortal(<StepLink href={href} />, frame, href))}
+        {content?.samples.map(el => createPortal(<WorkflowPractice name={el.dataset.practice!} />, el, el.dataset.practice))}
+      </div>
     </>
   );
 }

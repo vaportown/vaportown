@@ -22,7 +22,13 @@ Try changing one sentence in \`apps/web/public/vision.md\` in a disposable check
 
 The [example briefs](/vision#substrate) use separate Missions. One listens for \`buildlog.refresh\`. It groups commits and compares merge times with the work recorded in each turn. The other listens for \`vision.refresh\`. It checks a proposed interpretation against the founder’s words and the project sources.
 
-When two readings would lead to different promises, an agent working on a Mission can ask the owner in Forum. For instance, \`vapor ask --forum "Did you mean any phone or the iPhone in the test?"\` sends a question to that Mission’s Forum. Keep the question ID so the next pass can find the answer. A reply settles what the author meant. Check release evidence separately.
+When two readings would lead to different promises, an agent working on a Mission can ask the owner in Forum. During a Mission pass, \`vapor ask --forum\` sends a question to that Mission’s Forum. Keep the question ID so the next pass can find the answer. A reply settles what the author meant. Check release evidence separately.
+
+Run this example only if you want to send the question.
+
+\`\`\`sh
+vapor ask --forum "Did you mean any phone or the iPhone in the test?"
+\`\`\`
 
 ## Inspect a configured host
 

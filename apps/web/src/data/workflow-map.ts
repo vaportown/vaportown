@@ -5,10 +5,18 @@ import { escapeXml as esc } from "../lib/vapor-diagrams/render";
 import type { DiagramSpec } from "../lib/vapor-diagrams/types";
 import { workflowStepHref, type Workflow } from "./system-nav";
 
+// Short captions for the same steps in the library's small, non-interactive maps.
+const shortName: Record<string, string> = {
+  release: "Release", check: "Check", wait: "Wait", ask: "Ask",
+  build: "Build", tests: "Test", review: "Review", summarize: "Summary",
+  round: "Start", map: "Map", join: "Collect",
+  buildlog: "Changes", vision: "Vision", publish: "Publish",
+};
+
 // spec[impl workflow.diagram]
 // The current corpus has three stages and at most two steps per stage. The
 // diagram rotates on narrow screens. Keep real links and one DOM reading order.
-export function workflowMap(item: Workflow, graph: DiagramSpec) {
+export function workflowMap(item: Workflow, graph: DiagramSpec, compact = false) {
   if (graph.columns.length !== 3 || graph.columns.some(c => c.cards.length < 1 || c.cards.length > 2)) {
     throw new Error("Check the layout of " + item.slug);
   }
@@ -38,13 +46,22 @@ export function workflowMap(item: Workflow, graph: DiagramSpec) {
     }).join("");
   };
   const links = points.map((card, index) => {
+    const style = `--stage:${card.x}%;--lane:${card.y}%`;
+    if (compact) {
+      const label = shortName[card.id];
+      if (!label) throw new Error("Missing workflow caption for " + card.id);
+      return `<span class="wf-mini-node" style="${style}">${esc(label)}</span>`;
+    }
     const dual = graph.columns[card.stage]!.cards.length > 1;
     return `<a class="wf-node${dual ? " wf-dual" : ""}" data-node="${esc(card.id)}"
-      href="${esc(workflowStepHref(item, card.id))}" aria-label="Inspect ${esc(card.title)}"
-      style="--stage:${card.x}%;--lane:${card.y}%">
-      <span>0${index + 1}</span>${esc(card.title)}
+      href="${esc(workflowStepHref(item, card.id))}" aria-label="Inspect ${esc(card.title)}" aria-describedby="sample-${esc(card.id)}"
+      style="${style}">
+      <span class="wf-node-top">0${index + 1}<span class="wf-node-state" id="sample-${esc(card.id)}"></span></span>${esc(card.title)}
     </a>`;
   });
+  if (compact) return `<div class="wf-mini" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">${arrows(false)}</svg>${links.join("")}
+  </div>`;
   return `<div class="wf-diagram" id="diagram">
     <div class="wf-surface" role="group" aria-label="Inspect a step">
       <svg class="wf-across" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${arrows(false)}</svg>
