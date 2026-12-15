@@ -211,7 +211,7 @@ export const DEMO_STEPS = [
     id: "review-changes",
     title: "Start with a report",
     // claim[tools.cumulus.delta]
-    body: "Start a branch from origin/main with the five sample files committed there. Remove Linux from the list in platforms.json. The report exits with status 0 when it lists the changed field and counts both passages. You can stop here without saving a review.",
+    body: "Start a branch from origin/main with the five sample files committed there. Remove Linux from the list in platforms.json. The report exits with status 0 when it lists the source file and counts both passages. You can stop here without saving a review.",
     filename: "From the project root",
     language: "bash",
     // watch[tools.cumulus.delta]

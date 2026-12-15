@@ -1155,7 +1155,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "The 0.17.1 demo printed README.md:2 and install.md:4. The HTML and Markdown workshops matched it. The /os comparison ignored a color change. Dropping Linux listed both instructions in the CLI and the browser example at 320 and 1440 pixels.",
-    "fingerprint": "7d71531cb0136723dc33e11e1df63e66d533f03d8b624fb4e2e9f7c0d0c4d1b8"
+    "fingerprint": "b820270c6e9003cfc193d6a479d4e0beb0813c8a864e1200db16697315fabc8a"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1178,8 +1178,8 @@
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "With 0.17.1 the report grouped one changed field and counted two passages. A color edit was quiet and a missing release file failed the check. Moving the deadline from the download claim to the color claim moved the first review requirement. The source filter omitted the unrelated deadline. The upstream tests covered shared inputs, dependencies, invalid plans, and release comparisons.",
-    "fingerprint": "de1c6d54ab4ab29c4f9c495cc800ffab7e0138a5574e8ed4e7144c8f02dceee8"
+    "evidence": "With 0.17.1 the report named platforms.json, identified cli.platforms[0], and counted two passages. A color edit was quiet and a missing release file failed the check. Moving the deadline from the download claim to the color claim moved the first review requirement. The source filter omitted the unrelated deadline. The upstream tests covered shared inputs, dependencies, invalid plans, and release comparisons.",
+    "fingerprint": "8ab1f6c9f9e2de3756c5804d89db7323e3c63c18df228cca19c9f64f9d121990"
   },
   "tools.cumulus.export": {
     "assessment": "supported",
@@ -1221,7 +1221,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "Ran the HTML, Markdown, and article examples with 0.17.1. Only the /os edit reached the download claim. The grouped report exited 0 with two occurrences. The optional check against origin/main exited 1 and omitted the passage text. The browser copied each command at 320 and 1440 pixels.",
-    "fingerprint": "be28b50643b8e707495ae76d399fe681c1dfca62b89069580899a0193ef89402"
+    "fingerprint": "068bf5f05f84ca5f6b23968c15fefed53ce73a8eed2cabf94c24aea5a69b9386"
   },
   "tools.cumulus.unclaimed": {
     "assessment": "supported",

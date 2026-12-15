@@ -3332,8 +3332,8 @@
     "demo.report-exit": {
       "kind": "document",
       "path": "apps/web/src/data/developer-tools.ts",
-      "before": "The report exits with status 0 when it lists the changed field",
-      "after": "The report exits with status 1 when it lists the changed field",
+      "before": "The report exits with status 0 when it lists the source file",
+      "after": "The report exits with status 1 when it lists the source file",
       "expect": [
         "tools.cumulus",
         "tools.cumulus.replay",
