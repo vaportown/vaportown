@@ -21,6 +21,12 @@ Run the visual check after changing shared UI, navigation, or layout. To check t
 
 `@vaportown/vlint` is pinned to the immutable v0.9.4 release (SHA-256 `b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome.
 
+## Read Vapor News
+
+Run `npm run news:build` before the site build. With the loopback server and pinned Chromium from above, run `npx --no-install vlint walk read-vapor-news`. The test needs no sign-in, live feed or model. The walk uses the built archive, blocks remote requests and injects malformed data once for the retry.
+
+Inspect the first screen, a search with no matches, a saved filter, the first supporting document and the timed TBPN link. Check the 320 px phone in dark mode. The table must show each value with its column label, and the lead headline must fit above the fold.
+
 ## Recover browser files
 
 Check an old app link and download saved items from a temporary browser profile.

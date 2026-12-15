@@ -246,9 +246,20 @@ describe("Vapor News fast-check property invariants", () => {
       },
     });
     assert.deepEqual(threadUrls, [
-      "https://arxiv.org/abs/2612.01234",
       "https://github.com/example/paper-code",
     ]);
+    const hidden = "https://example.org/private";
+    const publicUrl = "https://example.org/public";
+    for (const flag of [{ protected: true }, { isProtected: true }, { author: { protected: true } },
+      { author: { isProtected: true } }]) {
+      const post = { id: "7", authorHandle: "example", text: "Protected example for the parser.",
+        createdAt: "2026-12-15T17:05:00Z", externalUrls: [hidden], ...flag };
+      const output = { externalUrls: [hidden, publicUrl], authorThread: [post, { externalUrls: [publicUrl] }] };
+      assert.deepEqual(extractThreadExternalUrls({ state: "ok", output }), [publicUrl]);
+      assert.deepEqual(extractThreadExternalUrls({ state: "ok", output: { ...output, ...flag } }), []);
+      assert.deepEqual(normalizeTimelineOpReceipt({ state: "ok", output: { items: [post] } }).rows, []);
+    }
+    assert.deepEqual(extractThreadExternalUrls({ state: "ok", output: { externalUrls: [hidden] } }), []);
 
     const ahrefsOk = normalizeAhrefsOpReceipt(
       {

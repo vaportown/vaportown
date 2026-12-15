@@ -19,6 +19,7 @@ export type NewsSourceKind =
   | "benchmark"
   | "documentation"
   | "transcript"
+  | "report"
   | "discussion";
 
 export interface NewsPillarMeta {
@@ -47,6 +48,9 @@ export interface NewsCandidateItem {
   readonly summaryText: string;
   readonly url: string;
   readonly discussionUrl?: string;
+  readonly searchQuery?: string;
+  readonly startSeconds?: number;
+  readonly episodeGuid?: string;
   readonly authorHandle?: string;
   readonly publishedAt: string;
   readonly metrics: NewsCandidateMetrics;
@@ -101,42 +105,31 @@ export interface NewsConfigFile {
   readonly pillars: readonly NewsPillarMeta[];
 }
 
-export interface NewsWatermarksFile {
-  readonly schemaVersion: 1;
-  readonly updatedAt: string;
-  readonly tbpn: {
-    readonly feedUrl: string;
-    readonly youtubeChannelId: string;
-    readonly lastEpisodeGuid: string | null;
-    readonly lastPublishedAt: string | null;
-  };
-  readonly hackerNews: {
-    readonly lastWindowEnd: string | null;
-  };
-}
-
 export interface NewsPrimarySource {
   readonly id: string;
   readonly title: string;
   readonly url: string;
   readonly publisher: string;
-  readonly publishedAt: string;
+  readonly publishedAt?: string;
   readonly channel: NewsSourceChannel;
   readonly kind: NewsSourceKind;
 }
 
 export interface NewsEvidenceTable {
+  readonly sourceIds?: readonly string[];
   readonly caption: string;
   readonly headers: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }
 
 export interface NewsFaqItem {
+  readonly sourceIds?: readonly string[];
   readonly question: string;
   readonly answer: string;
 }
 
 export interface NewsSection {
+  readonly sourceIds?: readonly string[];
   readonly id: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
@@ -161,6 +154,7 @@ export interface NewsReviewProvenance {
 }
 
 export interface NewsTopic {
+  readonly sourceIds?: readonly string[];
   readonly slug: string;
   readonly title: string;
   readonly dek: string;
@@ -176,9 +170,10 @@ export interface NewsTopic {
   readonly primaryEntity: string;
   readonly entities: readonly string[];
   readonly authorHandles?: readonly string[];
-  readonly evidenceTable: NewsEvidenceTable;
+  readonly evidenceTable?: NewsEvidenceTable;
   readonly sections: readonly NewsSection[];
   readonly limits: string;
+  readonly correction?: string;
   readonly faqs: readonly NewsFaqItem[];
   readonly sources: readonly NewsPrimarySource[];
   readonly relatedLinks: readonly NewsRelatedVaporLink[];

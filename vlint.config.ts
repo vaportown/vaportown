@@ -199,11 +199,11 @@ export default defineConfig({
     },
     news: {
       url: "/news",
-      ready: ".vb-index-list .vb-index-card",
+      ready: ".vn-edition .vn-story",
       expect: (page) => assertNoOverflow(page, "news"),
     },
     "news-brief": {
-      url: "/news/gpt-6-3-astra-launch",
+      url: "/news/gravity-linux-m4-macs-vulkan-1-4",
       ready: ".vn-table",
       expect: (page) => assertNoOverflow(page, "news-brief"),
     },

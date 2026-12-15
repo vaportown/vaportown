@@ -9,7 +9,7 @@
  * 1. Inventories existing vapor.town routes (/blog, /compare, /tools, /docs) so
  *    each brief links relevant pages and avoids cannibalizing existing targets.
  * 2. Checks Google Search Console 28-day search analytics via search-lift.mjs.
- * 3. Queries Ahrefs Keywords Explorer using a 14-day local cache + dual transport:
+ * 3. Queries Ahrefs Keywords Explorer using a one-day local cache + dual transport:
  *    - Primary: `ahrefs` CLI (`ahrefs keywords overview` & `matching-terms`) when
  *      remaining API key units >= 50.
  *    - Fallback: Signed-in `vapor-browser --profile ahrefs` Keywords Explorer read
@@ -19,8 +19,9 @@
  *   ~/.local/state/vapor/missions/vaportown-news/
  */
 
+import { writeState } from "./news-state.mjs";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -31,7 +32,7 @@ const STATE_DIR =
   resolve(homedir(), ".local/state/vapor/missions/vaportown-news");
 const AHREFS_CACHE_PATH = resolve(STATE_DIR, "ahrefs-cache.json");
 const BRIEFS_DIR = resolve(STATE_DIR, "briefs");
-const CACHE_TTL_MS = 14 * 86_400_000;
+const CACHE_TTL_MS = 24 * 3_600_000;
 const MIN_API_UNIT_RESERVE = 50;
 
 function readJsonSafe(filePath, fallback) {
@@ -57,26 +58,13 @@ function runCmd(bin, args, timeoutMs = 25_000) {
 
 export function checkAhrefsApiHeadroom() {
   try {
-    const raw = runCmd("ahrefs", ["account", "limits"], 10_000);
-    // Strip ANSI escape codes from table borders before matching.
-    const out = raw.replace(/\x1b\[[0-9;]*m/g, "");
-    const wsLimitMatch = /units_limit_workspace\D+([\d,]+)/.exec(out);
-    const wsUsageMatch = /units_usage_workspace\D+([\d,]+)/.exec(out);
-    const keyLimitLine = /units_limit_api_key\s*│\s*([^\n│]+)/.exec(out)?.[1]?.trim() ?? "";
-    const keyUsageMatch = /units_usage_api_key\D+([\d,]+)/.exec(out);
-    const resetMatch = /usage_reset_date\D+([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]+Z)/.exec(out);
-
-    if (!wsLimitMatch || !wsUsageMatch) {
-      return { available: false, remainingUnits: 0, resetDate: null, reason: "unparsed_limits" };
+    const { limits_and_usage: limits } = JSON.parse(runCmd("ahrefs", ["account", "limits", "--json"], 12_000));
+    const { units_limit_workspace: wsLimit, units_usage_workspace: wsUsed,
+      units_limit_api_key: keyLimitNum, units_usage_api_key: keyUsed } = limits;
+    if (![wsLimit, wsUsed, keyUsed].every(Number.isFinite) || !(keyLimitNum === null || Number.isFinite(keyLimitNum))) {
+      return { available: false, remainingUnits: null, resetDate: null, reason: "unparsed_limits" };
     }
-    const wsLimit = Number(wsLimitMatch[1].replace(/,/g, ""));
-    const wsUsed = Number(wsUsageMatch[1].replace(/,/g, ""));
     const wsRemaining = Math.max(0, wsLimit - wsUsed);
-
-    const keyLimitNum = /^[\d,]+$/.test(keyLimitLine)
-      ? Number(keyLimitLine.replace(/,/g, ""))
-      : null;
-    const keyUsed = keyUsageMatch ? Number(keyUsageMatch[1].replace(/,/g, "")) : 0;
     const keyRemaining = keyLimitNum !== null ? Math.max(0, keyLimitNum - keyUsed) : wsRemaining;
     const remainingUnits = Math.min(wsRemaining, keyRemaining);
 
@@ -86,7 +74,7 @@ export function checkAhrefsApiHeadroom() {
       workspaceRemaining: wsRemaining,
       keyLimit: keyLimitNum,
       keyUsed,
-      resetDate: resetMatch?.[1] ?? null,
+      resetDate: limits.usage_reset_date ?? null,
       reason: remainingUnits >= MIN_API_UNIT_RESERVE ? "ok" : "api_unit_cap_near_limit",
     };
   } catch (err) {
@@ -107,7 +95,7 @@ function queryAhrefsCli(seedKeyword, country = "us") {
     "--country",
     country,
     "--select",
-    "keyword,volume,difficulty,traffic_potential,parent_topic,serp_features",
+    "keyword,volume,difficulty,traffic_potential,parent_topic,intents,serp_features",
     "--json",
     seedKeyword,
   ]);
@@ -438,7 +426,7 @@ export function lookupAhrefsKeyword(seedKeyword, country = "us") {
       cachedAt: new Date().toISOString(),
       payload,
     };
-    writeFileSync(AHREFS_CACHE_PATH, `${JSON.stringify(cache, null, 2)}\n`, "utf8");
+    writeState(AHREFS_CACHE_PATH, cache);
   }
   return payload;
 }
@@ -508,11 +496,6 @@ export function buildPrivateSeoBrief(candidate, gscSnapshot = null) {
     .slice(0, 3)
     .map(({ href, label }) => ({ href, label }));
 
-  const fallbackLinks =
-    matchedInternalLinks.length > 0
-      ? matchedInternalLinks
-      : [{ href: "/harness", label: "Vapor CLI session router" }];
-
   const brief = {
     schemaVersion: 1,
     recordedAt: new Date().toISOString(),
@@ -525,20 +508,20 @@ export function buildPrivateSeoBrief(candidate, gscSnapshot = null) {
       ? {
           status: gscSnapshot.segments?.all?.status ?? gscSnapshot.status ?? "unknown",
           topPages: (gscSnapshot.topPages ?? []).slice(0, 5),
-          topQueries: (gscSnapshot.nonbrandQueries ?? gscSnapshot.queries ?? []).slice(0, 8),
+          topQueries: (gscSnapshot.topNonBrandQueries ?? gscSnapshot.nonbrandQueries ?? gscSnapshot.queries ?? []).slice(0, 8),
         }
       : { status: "skipped" },
-    recommendedInternalLinks: fallbackLinks,
+    recommendedInternalLinks: matchedInternalLinks,
     optimizationChecklist: {
       seo: "Title <= 68 chars with primary entity/query early; unique meta description 110-160 chars; non-cannibalizing /news/<slug> URL.",
-      aeo: "Direct-answer lede (45-65 words) naming actor, mechanism, and numbers; 2-6 column comparison/evidence table; 2-3 specific technical Q&As.",
+      aeo: "Name the change and its consequence. Include a table or questions only if they add information.",
       geo: "Denominated primary-source measurements, explicit limits section, NewsArticle + FAQPage JSON-LD citation URLs, and 1:1 /news/<slug>.md twin.",
     },
   };
 
   const today = new Date().toISOString().slice(0, 10);
   const briefPath = resolve(BRIEFS_DIR, `${today}-${candidate.clusterId}.json`);
-  writeFileSync(briefPath, `${JSON.stringify(brief, null, 2)}\n`, "utf8");
+  writeState(briefPath, brief);
   return { brief, briefPath };
 }
 

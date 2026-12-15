@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor Browser 0.9.3 (c044c1f) Protocol.swift and SessionCommands.swift register snapshot, window, handoff, and workflow commands. HttpServer.swift line 487 serves MCP. SessionState.swift line 317 and WebKitEngine.swift lines 1007, 1045, and 1484 validate references against their page and reuse storage for a named WebKit profile. Compared the Browser page and sample workbook with the profile and handoff guide. The illustration runs locally without Google access.",
-    "fingerprint": "fb062717e7f7e3ba887d8e8f6a3067a4876e659ba1bf40a267387d63d9cb9751"
+    "evidence": "Vapor Browser 0.9.3 (c044c1f) registers session commands in SessionCommands.swift. SessionState.swift line 317 checks page epochs and WebKitEngine.swift resolves named profile storage. The revised News guide uses the read-only scan with a named profile. I ran that scan on the reporting host. It returned leads without opening a sign-in handoff. The page interaction examples are unchanged.",
+    "fingerprint": "2420b1e33121bee50dc89836ddaccad27ad20311b8da4a2def17587e7af65a26"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -79,9 +79,9 @@
   },
   "cli.ask": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "In Vapor 8a466c6b, the parser and mission_checkpoint.rs require a nonempty question and a local Mission pass for Forum delivery. Version 0.7.34 lists --forum and rejects a missing question. The News guide supplies a quoted question during the pass. The workflow examples keep the question in one argument and stop on an empty value. An answer clarifies intent and does not grant release authority.",
-    "fingerprint": "221cdfe80a6747d4e5efe96add35451796be36c35de4fb4104416908ecf8abce"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.37 at 4e5a6ea parses the Forum flag and rejects an empty question in notification_cli.rs lines 257–268. mission_checkpoint.rs lines 92–99 require a Mission pass to deliver the question. The revised News guide removed the previous sign-in question. The remaining examples keep a question in a single argument and the workflow name still refers to the command.",
+    "fingerprint": "42f44a932c67a287778b6377681f9329e6a256fa9f1e371102e1f8fb34f044af"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -218,8 +218,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Checked mission.rs and settlement.rs at 4e5a6ea6 and ran the built commands on a clean host. An unknown folder failed. A checkout started at 90 fuel, duplicate creation returned 409, and replaying v1.8.0 kept one wake. Accounted for a 30 fuel reservation, pause, refund and recovery. The Forum, folder, restart and overrun fixtures passed. Relay passed with 0.7.0, 0.7.2, 0.7.3, 0.7.4 and 0.7.37. The pinned install ran in sh, zsh and bash with a verified local archive. All three refused a partial transfer.",
-    "fingerprint": "5aba023cec96f68f343904e48b1e88cd4f2a66e9dad3c8534bb51351290f268e"
+    "evidence": "Checked mission.rs and settlement.rs at 4e5a6ea6, then ran the guide commands on an isolated 0.7.37 host. An unknown folder failed. A checkout started at 90 fuel, duplicate creation returned 409 and replaying v1.8.0 kept one wake. Verified reservation, pause, refund, restart, Forum and overrun handling. Relay passed with 0.7.0, 0.7.2, 0.7.3, 0.7.4 and 0.7.37. Three shells installed from a verified archive and rejected a partial transfer. The News fixture confirmed a daily interval at 23:45 UTC, fresh setup, update only, status, wake and protection for a reserved pass.",
+    "fingerprint": "aac65c62f8b15bf2970854b4b5227dd9270ae8ea391c7fab77cffaa69e7db0bf"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -344,8 +344,8 @@
   "cli.worktrees": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Direct commands use the current checkout and pin the initial provider. Dispatch can supply its own working directory. A later limit may allow a different provider. Vapor 0.7.37 passed the dispatch argument test in command.rs at line 4708. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "495882b4d3f6aa169f16672b3f99f026398d02bae24f34bdbf94475901515359"
+    "evidence": "Vapor 0.7.37 command.rs at 4e5a6ea dispatches with a requested working directory. Direct runs take the current directory and pin the initial provider at lines 2563–2568. The revised News guide uses Git to create a separate checkout from origin/main and changes to it before running npm. I built and verified the site from a sibling worktree. No provider handoff changed.",
+    "fingerprint": "4145b91f15079529333ca6fc6383ea8470f9ebaa32e2082b4af9694d11e723b5"
   },
   "clients.agent-browser": {
     "assessment": "supported",
@@ -854,14 +854,14 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15 scripts/news.mjs check passed against the current archive. newsFiles and verifyNewsPublication matched 8 briefs and 21 source citations across generated HTML and Markdown, including source titles, links, review attribution and dates, NewsArticle metadata, JSON, and both RSS files. An in-memory change to a primary source URL failed the same review. The local Worker returned RSS for /news/rss.xml and /news/feed.xml. No archive entries changed in the site edits.",
-    "fingerprint": "38aa0674d78de217d97ad4f7ef237bfd1f92e9f2053d50cbd5eff8bf0d437039"
+    "evidence": "On 2026-12-15 I compared changes with the originals, including the Go policy, H.R. 11301, Enterprise Signals and the Antigravity 1.5.31 release and retest. news:verify passed. verifyNews matched 13 HTML and Markdown reports, interactive data and both RSS files. The lists pair 26 primary and 14 discussion links with titles. NewsArticle cites only originals. Dates, corrections and credits agree. Replacing one primary URL in each of 26 disposable copies failed verification.",
+    "fingerprint": "54da69252fbc0d3ee345144b8e9c919dd4f203e612032c613cc8b3c52f9572e7"
   },
   "news.schedule": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "At 28f18d9e, news/mission.json sets everySeconds to 14400. With a recording substitute, setup created an interval, an edit kept the next scheduled time, and status reported the interval. An interrupted wake returned failure after one call. Vision used a keyed event. An unknown target sent nothing. Compared the dispatched arguments with the create, signal, and wake branches at Vapor 8a466c6b and the matching event check in the store.",
-    "fingerprint": "f1d0a8e5d2900d3f62012fa08b7c926a5864503405c88977019985033da560f5"
+    "evidence": "The recording CLI integration tests exercised vaportown-news creation and editing, verified idempotent updates and refusal to overwrite an active pass, and sent wake instead of an event signal. The interval is 86400 seconds. Tests checked the next 23:45 UTC before and at the boundary, after midnight and at year-end. In 0.7.37 mission.rs lines 163–186 and 594–607 distinguish interval, wake and signal. The store matches signals to an event key.",
+    "fingerprint": "22f0bdb53ebf050f3c122042cd0155cf5585b20f336b4cf690e2dc6366c1a484"
   },
   "plans.auth": {
     "assessment": "supported",

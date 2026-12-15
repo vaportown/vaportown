@@ -1,0 +1,140 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { it } from "node:test";
+import fc from "fast-check";
+import { canonicalizeNewsUrl, classifyCandidatePillar, clusterNewsCandidates, compileNewsDataset, isNewsDataset,
+  newsCitationLabel, newsCitations, renderNewsTopicMarkdown } from "@vaportown/domain";
+import { candidateUrl, matchLinks, rssLinks } from "../../scripts/news-sources.mjs";
+import { checkCoverage, episodesFromFeed, parseCaptions, transcriptWindows } from "../../scripts/news-tbpn.mjs";
+import { linkedArtifact } from "../../scripts/news-x-scan.mjs";
+
+const config = JSON.parse(readFileSync("news/config.json", "utf8"));
+const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
+const { dataset } = compileNewsDataset(config, archive);
+
+it("reads every timed caption, including the last and both sides of every window cut", () => {
+  const time = (s: number) => new Date(s * 1000).toISOString().slice(11, 23);
+  fc.assert(fc.property(fc.array(fc.integer({ min: 1, max: 60 }), { minLength: 1, maxLength: 100 }),
+    fc.integer({ min: 100, max: 2500 }), (lengths, cap) => {
+      let end = 0;
+      const entries = lengths.map((duration, i) => {
+        const start = end;
+        end += duration;
+        return i + "\n" + time(start) + " --> " + time(end) + " align:start\n<v Host>Story " + i + " &amp; details</v>";
+      });
+      const cues = parseCaptions("WEBVTT\n\n" + entries.join("\r\n\r\n"));
+      assert.equal(checkCoverage(cues, end).length, lengths.length);
+      const batches = transcriptWindows(cues, cap);
+      assert.deepEqual([...new Set(batches.flat())], cues);
+      assert.equal(batches.at(-1).at(-1).text, "Story " + (lengths.length - 1) + " & details");
+      assert.throws(() => checkCoverage(cues, end + 120), /Incomplete/);
+      assert.throws(() => checkCoverage([...cues, { start: end + 91, end: end + 92, text: "tail" }], end + 92), /gap/);
+    }), { numRuns: 60 });
+});
+
+it("reads WebVTT once, skips markup and keeps encoded text literal", () => {
+  const captions = "WEBVTT\n\n00:00:00.000 --> 00:00:04.000\n" +
+    "<v Speaker><c>Costs</c><00:00:01.000> &lt; 5 &amp;amp; &amp; profit &#62; 0</v>" +
+    "<script>ignore this</script><style>ignore this too</style>\n";
+  assert.deepEqual(parseCaptions(captions), [{ start: 0, end: 4, text: "Costs < 5 &amp; & profit > 0" }]);
+});
+
+it("rejects unsafe enclosures, duplicate entries, short recaps, future uploads and doctypes", () => {
+  const date = Date.parse("2026-12-14T20:00:00Z");
+  const item = (time: number, name: string, guid: string, host: string) =>
+    "<item><title><![CDATA[" + name + "]]></title><guid>" + guid + "</guid><pubDate>" +
+    new Date(time).toUTCString() + "</pubDate><link>https://share.transistor.fm/s/episode</link>" +
+    '<enclosure type="audio/mpeg" url="https://' + host + '/file.mp3"/>' +
+    '<podcast:transcript type="text/vtt" url="https://share.transistor.fm/file.vtt"/>' +
+    "<itunes:duration>1:02:03</itunes:duration></item>";
+  fc.assert(fc.property(fc.integer({ min: 1, max: 9000 }), offset => {
+    const ep = item(date, "Interview & releases", "one", "media.transistor.fm.example.org");
+    const clip = item(date, "Quick interview", "clip", "media.transistor.fm").replace("1:02:03", "60");
+    const xml = "<rss><channel>" + clip + ep + ep + item(date, "Diet TBPN", "two", "media.transistor.fm") +
+      item(date + offset * 1000, "Future", "three", "media.transistor.fm") + "</channel></rss>";
+    const episodes = episodesFromFeed(xml, date);
+    assert.equal(episodes.length, 1);
+    assert.equal(episodes[0].title, "Interview & releases");
+    assert.equal(episodes[0].duration, 3723);
+    assert.equal(episodes[0].audio, null);
+    assert.throws(() => episodesFromFeed("<!DOCTYPE rss>" + xml, date), /doctype/);
+  }), { numRuns: 12 });
+});
+
+it("retains a source timestamp without counting repeated mentions as extra corroboration", () => {
+  const now = Date.parse("2026-12-15T21:00:00Z");
+  const story = { id: "one", channel: "tbpn" as const, title: "New open compiler", summaryText: "Compiler project",
+    url: "https://example.org/release", publishedAt: new Date(now).toISOString(), metrics: { tbpnDurationSec: 75 } };
+  const rank = (n: number) => clusterNewsCandidates(Array.from({ length: n }, (_, i) =>
+    ({ ...story, id: String(i) })), config.pillars, now, config.diversity)[0]!.intrinsicScore;
+  fc.assert(fc.property(fc.integer({ min: 2, max: 22 }), n => {
+    const anchor = "#t=" + n + "m1s";
+    const episode = "https://share.transistor.fm/s/episode";
+    assert.equal(canonicalizeNewsUrl(episode + "?utm_content=planted" + anchor), episode + anchor);
+    assert.equal(rank(n), rank(1));
+  }), { numRuns: 12 });
+});
+
+it("rejects fabricated citations, repeated URLs, malformed data and a discovery-only story", () => {
+  const lead = dataset.topics.find(t => newsCitations(t).length > 1)!;
+  const compile = (fields: object) => compileNewsDataset(config, { ...archive, topics: [{ ...lead, ...fields }] }).errors;
+  const originals = newsCitations(lead);
+  const discussion = lead.sources.find(s => s.channel !== "primary")!;
+  assert.deepEqual(compile({}), []);
+  for (const fields of [
+    { sourceIds: [discussion.id] }, { sourceIds: [] }, { sourceIds: undefined },
+    { review: { ...lead.review, sourceCheckedAt: "2001-01-01" } },
+    { sources: lead.sources.map(s => s === originals[0] ? { ...s, kind: "invalid" } : s) },
+    { sources: lead.sources.map(s => s === discussion ? { ...s, url: "https://example.org/forum" } : s) },
+    { sources: [{ ...discussion, channel: "primary", kind: "report" }] },
+    { sources: [...lead.sources, { ...originals[0], id: "again", url: originals[0]!.url + "?utm_source=x" }] },
+    { sections: [{ ...lead.sections[0], sourceIds: ["guess"] }] },
+  ]) assert.ok(compile(fields).length > 0);
+  assert.equal(isNewsDataset(dataset), true);
+  for (const fields of [{ sections: null }, { sections: [null] }, { entities: [null] }, { sourceIds: ["wrong"] },
+    { evidenceTable: { caption: "A", headers: ["A"], rows: [[{}]] } }, { sources: [null] }, { review: {} }]) {
+    assert.equal(isNewsDataset({ ...dataset, topics: [{ ...lead, ...fields }] }), false);
+  }
+  const md = renderNewsTopicMarkdown(lead);
+  assert.ok(md.indexOf(originals[0]!.url) < md.indexOf("## Primary sources"));
+  assert.ok(md.indexOf(discussion.url) > md.indexOf("## Discussion and episodes"));
+});
+
+it("distinguishes public artifacts from search, discovery and local hosts", () => {
+  const unsafe = ["https://localhost/", "https://127.1", "https://192.168.5.2/", "https://[::1]",
+    "https://x.com/name", "https://news.ycombinator.com/item?id=1", "https://youtube.com/live/x",
+    "https://a.b.internal", "https://bing.com/search?q=x", "https://example.com:3210/foo", "file:///example",
+    "https://account:token@public.example"];
+  for (const url of unsafe) assert.equal(candidateUrl(url), null, url);
+  const hits = rssLinks("<rss><item><title>River SDK &amp; compiler release</title>" +
+    "<link>https://river.example/sdk</link></item></rss>");
+  assert.equal(matchLinks("River SDK release", hits).length, 1);
+  assert.equal(matchLinks("River browser storage", hits).length, 0);
+  assert.equal(linkedArtifact({ text: "A private conversation about a new SDK" }), null);
+  assert.equal(linkedArtifact({ text: "See github.com/team/tools" }), "https://github.com/team/tools");
+});
+
+it("distinguishes links from the same publisher and preserves valid time offsets", () => {
+  const topic = dataset.topics.find(t => newsCitations(t).length > 1)!;
+  const pair = newsCitations(topic).slice(0, 2).map((s, i) => ({ ...s, publisher: "Example",
+    kind: i === 0 ? "report" : "benchmark", title: "Report " + i }));
+  const story = { ...topic, sources: pair };
+  assert.equal(newsCitationLabel(story, pair[0]!), "Example report");
+  assert.equal(newsCitationLabel(story, pair[1]!), "Example data");
+  fc.assert(fc.property(fc.integer({ min: 0, max: 18000 }), seconds => {
+    const suffix = "t=" + seconds + "s";
+    const url = "https://www.youtube.com/watch?v=abcdefghijk&" + suffix + "&utm_source=sharing";
+    assert.equal(canonicalizeNewsUrl(url), "https://www.youtube.com/watch?" + suffix + "&v=abcdefghijk");
+  }));
+});
+
+it("matches a named topic in a brief mention without finding Rust inside trust", () => {
+  const pillar = (title: string) => classifyCandidatePillar({ title, summaryText: "", url: "https://example.org" }, config.pillars);
+  assert.equal(pillar("Rust"), "systems-and-verification");
+  assert.equal(pillar("trust fund"), "serendipity");
+  assert.equal(pillar("Apple ships a Mac mini"), "local-and-edge-models");
+  assert.equal(pillar("Codex"), "agents-and-harnesses");
+});

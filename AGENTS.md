@@ -48,6 +48,8 @@ For `/compare`, [serve a fresh build on loopback](docs/engineering/journeys.md) 
 
 For `/workflows`, use the same [loopback build](docs/engineering/journeys.md) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk read-work-systems`. Inspect the diagram and step on desktop and a 320 px phone. Verify a failed check, an unavailable clipboard, and filtering without JavaScript. The pinned headless Chromium needs no sign-in or dedicated runner.
 
+For `/news`, [serve a fresh build on loopback](docs/engineering/journeys.md#read-vapor-news) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk read-vapor-news`. Use the pinned headless Chromium with the synthetic failure. Inspect both layouts and check the sources, filter history and recovery. Keep all editorial captures out of git.
+
 For `/models`, [serve a fresh build on loopback](docs/engineering/journeys.md) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk compare-coding-models`. Use the pinned headless Playwright Chromium. Review the desktop and touch screenshots, including the empty search, clipboard recovery, and the pair opened from a model guide. The replay uses a synthetic clipboard and needs no sign-in or dedicated runner.
 
 Use fresh Ahrefs research for each content or marketing brief and Search Console for pages with search history or competing URLs. Keep research in private GTM notes. Record unavailable evidence and the fallback used. Ask a different agent to review the pushed revision for technical accuracy and first-read comprehension before publication.

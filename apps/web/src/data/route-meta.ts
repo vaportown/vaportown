@@ -245,11 +245,11 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
   },
   "/news": {
     path: "/news",
-    title: "Technical news & primary-source briefs · Vapor",
+    title: "Vapor News · AI tools, open source and systems",
     description:
-      "Read primary-source technical briefs corroborated across TBPN, Hacker News, and builder X feeds, with denominated benchmarks, limits, and Markdown twins.",
+      "Read developer news about AI tools, open source and systems. See what changed, who it affects and the original documents behind each story.",
     ogImage: "/og/vapor-blog.png",
-    ogAlt: "Primary-source technical briefs corroborated across TBPN, Hacker News, and builder X feeds.",
+    ogAlt: "Vapor News on AI tools, open source and systems.",
     markdownHref: "/news.md",
   },
   "/auth": {
