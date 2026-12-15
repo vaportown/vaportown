@@ -1147,9 +1147,9 @@
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Cumulus 0.16.0 found the split on line 6. Removing the blank line restored coverage. An omitted tracked path and an exact staged move to install.txt failed strict coverage. An edited move, deletion, and registered move stayed available for inspection. The registered path needed two updated case paths. No gaps or exclusions appeared in 212 source documents.",
-    "fingerprint": "89a2aa26aff96b208bd0661310b33c49557728ee2caf6cf4675bd43a9feade32"
+    "date": "2026-12-15",
+    "evidence": "Cumulus 0.16.0 found the split on line 6. Removing the blank line restored coverage. An omitted tracked path and an exact staged move to install.txt failed strict coverage. An edited move, deletion, and registered move stayed available for inspection. The registered path needed two updated case paths. No gaps or exclusions appeared in 212 source documents. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
+    "fingerprint": "03a2effb6999dd80ce74ab09ae43b41e6068a35601002f4bd54e49d53e011dd9"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1237,9 +1237,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay.",
-    "fingerprint": "6ee3d50e877b0c45023ab3356abd47098e9cf929a5be5396ce7acfe927715276"
+    "date": "2026-12-15",
+    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
+    "fingerprint": "8278e3b956eca01284add671407c37ac010b9a8f60732c8311eb53bd079d4234"
   },
   "tools.spec.citation": {
     "assessment": "supported",
