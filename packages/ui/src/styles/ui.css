@@ -147,8 +147,8 @@
   align-items: center;
 }
 
-.ui-brand-btn,
-.ui-nav-btn,
+/* Let .nav-brand and .nav-link set type and spacing for every destination. */
+:where(.ui-brand-btn, .ui-nav-btn),
 .ui-footer-link-btn {
   border: none;
   background: transparent;
@@ -156,10 +156,6 @@
   cursor: pointer;
   padding: 0;
   font: inherit;
-}
-
-.ui-nav-btn {
-  padding: 7px 12px;
 }
 
 .ui-footer-link-btn {
@@ -795,7 +791,8 @@
 }
 
 /* ==========================================================================
-   Tabs (React Aria)
+   Tabs share a baseline. The underline identifies the selected panel.
+   spec[ref ui.design.site-and-app]
    ========================================================================== */
 
 .ui-tabs {
@@ -807,46 +804,41 @@
 .ui-tab-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 10px;
+  column-gap: 12px;
   border-bottom: 1px solid var(--rule);
 }
 
 .ui-tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 7px 13px;
-  border-radius: 7px;
-  border: 1px solid var(--rule);
+  min-height: 42px;
+  margin-bottom: -1px;
+  padding: 10px 6px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
-  outline: none;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
-.ui-tab:hover,
-.ui-tab[data-hovered="true"] {
-  background: var(--surface-hover);
+.ui-tab:hover {
   color: inherit;
+  border-bottom-color: var(--muted);
 }
 
-.ui-tab[data-selected="true"] {
-  background: var(--ink-light);
-  color: var(--black);
-  border-color: var(--ink-light);
+.ui-tab[aria-selected="true"] {
+  color: inherit;
+  border-bottom-color: currentColor;
 }
 
-.t-paper .ui-tab[data-selected="true"],
-.t-light .ui-tab[data-selected="true"] {
-  background: var(--ink-dark);
-  color: var(--paper);
-  border-color: var(--ink-dark);
+.ui-tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
 }
 
 .ui-tab-badge {
@@ -1144,6 +1136,13 @@
 }
 
 @media (max-width: 420px) {
+  .ui-cmd-trigger {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
   .ui-cmd-trigger .ui-kbd-group {
     display: none;
   }

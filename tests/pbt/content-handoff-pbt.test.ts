@@ -12,7 +12,7 @@ import { COMPARE_PAGES, renderComparisonMarkdown } from "../../apps/web/src/data
 import { DOC_PAGES, SITE_META } from "../../apps/web/src/data/docs.ts";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../../apps/web/src/data/forum-threads.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
-import { CLI_VERSION, MAC_CLI_VERSION, MAC_HOST_SETUP, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CLI_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, MAC_HOST_SETUP, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 
 const marketing = buildMarketingMarkdownDocs(SITE_META.url);
 const browser = marketing.find((page) => page.routePath === "/browser")!.content;
@@ -33,36 +33,37 @@ test("each browser handoff step has a separate command and uses the returned tab
   assert.match(browser, /\/docs\/vapor-browser#workflows/);
 });
 
-test("the second host example matches the guide and scopes the override to one status read", () => {
+test("the CLI page links to the guide that scopes a second host to one status read", () => {
   const guide = DOC_PAGES.find((page) => page.path === "/docs/pool-and-rex")!;
   const section = guide.sections.find((item) => item.id === "two-machines")!;
-  const steps = commands(harness).filter((code) => /\bssh |VAPOR_DAEMON_URL=/.test(code));
+  const md = renderDocMarkdown(guide, SITE_META);
+  const steps = commands(md).filter((code) => /\bssh |VAPOR_DAEMON_URL=/.test(code));
   assert.equal(steps.length, 2);
   assert.deepEqual(steps, section.codeBlocks!.map((block) => block.code));
   assert.equal(steps[0], "ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:17845:127.0.0.1:7845 user@primary-host");
   assert.equal(steps[1], "VAPOR_DAEMON_URL=http://127.0.0.1:17845 vapor harness status");
-  assert.match(harness, /this machine.+online.+other host/);
-  assert.match(harness, /Ctrl\+C/);
+  assert.match(md, /local data.+online.+other host/);
+  assert.match(md, /Ctrl\+C/);
   assert.match(harness, /\/docs\/pool-and-rex#two-machines/);
 });
 
-test("Mac setup leaves the app launch to Finder", () => {
-  for (const route of ["/", "/app", "/download", "/docs/mac-app", "/docs/getting-started", "/docs/mac-mini-always-on-coding-agent-host"]) {
-    const page = marketing.find((entry) => entry.routePath === route)?.content
-      ?? renderDocMarkdown(DOC_PAGES.find((entry) => entry.path === route)!, SITE_META);
-    const setup = commands(page).filter((code) => code.includes("--start-new-host"));
+test("marketing links to the Mac disk image and keeps manual setup in the host guides", () => {
+  for (const route of ["/", "/app", "/browser", "/download", "/docs/getting-started"]) {
+    const page = marketing.find(entry => entry.routePath === route)?.content
+      ?? renderDocMarkdown(DOC_PAGES.find(entry => entry.path === route)!, SITE_META);
+    assert.equal(page.split(MAC_DMG_URL).length, 2, route);
+    assert.doesNotMatch(page, /--start-new-host|⌘⇧V|Install via terminal/i, route);
+  }
+  for (const route of ["/docs/mac-app", "/docs/mac-mini-always-on-coding-agent-host"]) {
+    const page = renderDocMarkdown(DOC_PAGES.find(entry => entry.path === route)!, SITE_META);
+    const setup = commands(page).filter(code => code.includes("--start-new-host"));
     assert.equal(setup.length, 1);
     assert.equal(setup[0]!.replace(/^#[^\n]+\n/, ""), MAC_HOST_SETUP);
     assert.doesNotMatch(MAC_HOST_SETUP, /^\s*open\s/m);
-    const section = page.split("\n## ").find((part) => part.includes(MAC_HOST_SETUP))!;
+    const section = page.split("\n## ").find(part => part.includes(MAC_HOST_SETUP))!;
     const open = section.indexOf("Applications in Finder");
-    if (route.startsWith("/docs/")) {
-      const action = section.search(/⌘⇧V|leave Keep unlocked off/);
-      assert.ok(open >= 0 && open < action, route);
-    } else {
-      assert.ok(open > section.indexOf(MAC_HOST_SETUP), route);
-    }
-    if (route === "/app" || route === "/docs/mac-app") assert.match(page, /quit (?:Vapor|the app)/i);
+    assert.ok(open >= 0 && open < section.search(/Click Vapor in the menu bar|leave Keep unlocked off/), route);
+    if (route === "/docs/mac-app") assert.match(page, /quit (?:Vapor|the app)/i);
   }
 });
 
@@ -78,21 +79,20 @@ test("the plugin guide shows what a shared app file gives the recipient", () => 
   }
 });
 
-test("session examples distinguish the CLI and host versions and include the dispatch prompt", () => {
-  for (const version of [CLI_VERSION, MAC_CLI_VERSION, MAC_VERSION]) assert.ok(harness.includes(version), version);
-  assert.ok(commands(harness).includes("vapor --version\nvapor daemon status\nvapor harness ls\nvapor harness status"));
-  const firstSession = commands(harness).filter((code) => /\bvapor claude\b/.test(code));
-  assert.deepEqual(firstSession, ["vapor claude --no-auto-approve --approvals off --permission-mode default"]);
-  const launch = harness.split("\n").find((line) => line.includes("vapor agy"))!;
-  assert.ok(launch.includes(CLI_VERSION));
-  assert.match(harness, /vapor dispatch --provider codex "[^"\n]+"/);
-  const land = harness.split("\n").find((line) => line.includes("vapor land --no-merge"))!;
-  assert.match(land, /after pushing/i);
-  assert.match(land, /Vapor session/);
-  assert.match(land, /vapor land --merge <url>.+--method/);
-  assert.match(land, /pull request on the current branch/);
-  assert.match(land, /share one local watch/);
-  assert.ok(land.includes(CLI_VERSION));
+test("the CLI shows the first session and keeps manual approvals and a watch without merge available", () => {
+  const mac = renderDocMarkdown(DOC_PAGES.find(page => page.slug === "mac-app")!, SITE_META);
+  assert.ok(mac.includes("Vapor for Mac " + MAC_VERSION + " installer selects CLI and daemon " + MAC_CLI_VERSION));
+  assert.ok(harness.includes("CLI and host " + CLI_VERSION));
+  for (const cmd of ["vapor claude", "vapor codex", "vapor agy"]) assert.ok(harness.includes("`" + cmd + "`"));
+  assert.match(harness, /automatic permission review/);
+  assert.deepEqual(commands(harness).filter(code => /\bvapor claude\b/.test(code)), [
+    "vapor claude --no-auto-approve --approvals off --permission-mode default",
+  ]);
+  const watch = harness.split("\n").find(line => line.includes("vapor land --no-merge"))!;
+  assert.match(watch, /after pushing/i);
+  assert.match(watch, /from your Vapor session/);
+  assert.doesNotMatch(watch, /vapor land --merge/);
+  assert.ok(commands(harness).includes("vapor land --forges\nvapor land --list"));
 });
 
 // Only run this fixed predicate with generated input. Never send a published

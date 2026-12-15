@@ -229,16 +229,6 @@
         "mac.install"
       ]
     },
-    "install.mac-app-note": {
-      "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "On a new Mac, sign in to your coding agent first.",
-      "after": "Use this to restart a running managed host.",
-      "expect": [
-        "mac.browser",
-        "mac.install"
-      ]
-    },
     "install.mac-usage-label": {
       "path": "scripts/install.sh",
       "before": "--start-new-host  Start the service only",
@@ -446,7 +436,7 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.35\";",
+      "before": "export const CLI_VERSION = \"0.7.37\";",
       "after": "export const CLI_VERSION = \"0.7.33\";",
       "expect": [
         "cli.approvals",
@@ -495,7 +485,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.48\";",
+      "before": "export const MAC_VERSION = \"0.14.50\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "cli.forum",
@@ -2313,32 +2303,39 @@
       ],
       "repository": "vapor"
     },
-    "routing.home": {
-      "kind": "document",
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "Vapor picks an eligible harness, tiles",
-      "after": "Vapor picks the first harness, tiles",
-      "expect": [
-        "pool.ranking"
-      ]
-    },
     "routing.meta": {
       "kind": "document",
       "path": "apps/web/src/data/route-meta.ts",
-      "before": "Vapor picks an eligible subscription and tracks",
-      "after": "Vapor always picks the first subscription and tracks",
+      "before": "Vapor can choose an available subscription",
+      "after": "Vapor always chooses the first subscription",
       "expect": [
         "pool.ranking"
       ]
     },
-    "routing.first": {
+    "download-meta.optional": {
       "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
-      "before": "uses the latest quota readings it has to help choose",
-      "after": "uses the first sign-in to choose",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "description: DOWNLOAD.summary,",
+      "after": "description: \"The Mac installer always adds the CLI.\",",
       "expect": [
-        "pool.ranking"
+        "mac.install"
       ]
+    },
+    "pricing-meta.local": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Use Vapor for free on one computer.",
+      "after": "Pay to use Vapor on one computer.",
+      "expect": [
+        "pro.local"
+      ]
+    },
+    "pricing-meta.title": {
+      "kind": "document",
+      "path": "apps/web/src/data/route-meta.ts",
+      "before": "Plans and pricing · Vapor",
+      "after": "Vapor plans and pricing",
+      "expect": []
     },
     "routing.fallback": {
       "kind": "document",
@@ -2443,16 +2440,6 @@
       "after": "Assume that the offer was applied.",
       "expect": [
         "cli.claude-reset"
-      ]
-    },
-    "reset.cli": {
-      "kind": "document",
-      "path": "apps/web/src/routes/HarnessPage.tsx",
-      "before": "vapor harness claim-reset <id>",
-      "after": "vapor harness claim-reset --all",
-      "expect": [
-        "cli.claude-reset",
-        "cli.harness"
       ]
     },
     "turn.wait-ms": {
@@ -3996,15 +3983,6 @@
         "relay.sessions"
       ]
     },
-    "sessions.markdown": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "lists sessions you started in the app or from a terminal.",
-      "after": "lists terminal sessions only.",
-      "expect": [
-        "cli.sessions"
-      ]
-    },
     "missions.reset-window": {
       "repository": "vapor",
       "path": "crates/vapor/src/mission.rs",
@@ -4289,6 +4267,40 @@
       ],
       "expectBroken": []
     },
+    "continuation.reset-after-pause": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "continuation.client_replaced(now_ms);",
+      "after": "continuation.client_replaced(0);",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": [
+        "cli.continuation"
+      ]
+    },
+    "continuation.ignore-followup-flag": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "\"--no-auto-followup\" if !passthrough => autopilot.followup_turns = false,",
+      "after": "\"--no-auto-followup\" if !passthrough => autopilot.followup_turns = true,",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": [
+        "cli.continuation"
+      ]
+    },
+    "continuation.ignore-approval-mode": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap.rs",
+      "before": "&& self.config.approvals.mode == crate::approvals::ApprovalMode::Auto",
+      "after": "&& self.config.approvals.mode != crate::approvals::ApprovalMode::Off",
+      "expect": [
+        "cli.continuation"
+      ],
+      "expectBroken": []
+    },
     "continuation.stale-write": {
       "repository": "vapor",
       "path": "crates/vapor/src/swap.rs",
@@ -4386,7 +4398,7 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4377-L4398",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4708-L4729",
       "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
       "expect": [
         "cli.handoff"
@@ -4422,7 +4434,7 @@
     "citation.approvals": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L44-L151",
+      "before": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L44-L145",
       "after": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183",
       "expect": [
         "cli.approvals",
@@ -4432,7 +4444,7 @@
     "citation.command": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1120-L1188",
+      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1127-L1200",
       "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179",
       "expect": [
         "cli.approvals"
@@ -4479,33 +4491,6 @@
         "cli.landing"
       ],
       "expectBroken": []
-    },
-    "land.branch-note": {
-      "kind": "document",
-      "path": "apps/web/src/data/terminal-examples.ts",
-      "before": "Vapor asks GitHub for the pull request",
-      "after": "Vapor asks every forge for the pull request",
-      "expect": [
-        "cli.landing"
-      ]
-    },
-    "land.shared-watch": {
-      "kind": "document",
-      "path": "apps/web/src/data/terminal-examples.ts",
-      "before": "They can share one local watch.",
-      "after": "Each has its own local watch.",
-      "expect": [
-        "cli.landing"
-      ]
-    },
-    "land.full-url": {
-      "kind": "document",
-      "path": "apps/web/src/data/terminal-examples.ts",
-      "before": "vapor land --merge <url>",
-      "after": "vapor land --merge <number>",
-      "expect": [
-        "cli.landing"
-      ]
     },
     "selection.terminal": {
       "repository": "vapor",
@@ -5510,15 +5495,6 @@
       ],
       "expectBroken": []
     },
-    "rex.getting-started": {
-      "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
-      "before": "Opens a Rex pane from the Mac app on macOS 15",
-      "after": "Opens a Rex pane from the Mac app on macOS 14",
-      "expect": [
-        "rex.placement"
-      ]
-    },
     "version.cumulus": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
@@ -6070,37 +6046,8 @@
     "home.short-url": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "https://vapor.town/install.sh",
-      "after": "https://vapor.town/stale.sh",
-      "expect": [
-        "cli.daemon",
-        "cli.quick-install"
-      ]
-    },
-    "home.caption": {
-      "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "macOS or Linux with a systemd user session\";",
-      "after": "macOS or any Linux host\";",
-      "expect": [
-        "cli.quick-install"
-      ]
-    },
-    "home.hydrated": {
-      "kind": "document",
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "commands={[CLI_QUICK_SETUP]}",
-      "after": "commands={[CLI_HOST_SETUP]}",
-      "expect": [
-        "cli.daemon",
-        "cli.quick-install"
-      ]
-    },
-    "home.static": {
-      "kind": "document",
-      "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "renderTerminal(CLI_QUICK_HOSTS, [CLI_QUICK_SETUP])",
-      "after": "renderTerminal(CLI_QUICK_HOSTS, [CLI_HOST_SETUP])",
+      "before": "cliShort: installScript(\"https://vapor.town/install.sh\")",
+      "after": "cliShort: installScript(\"https://vapor.town/stale.sh\")",
       "expect": [
         "cli.daemon",
         "cli.quick-install"
@@ -6140,17 +6087,6 @@
       "path": "apps/web/src/data/product.ts",
       "before": "export PATH=\"$HOME/.local/bin:$PATH\"",
       "after": "export PATH=\"$HOME/bin:$PATH\"",
-      "expect": [
-        "cli.quick-install"
-      ],
-      "expectBroken": [
-        "cli.quick-install"
-      ]
-    },
-    "home.order": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "${LOCAL_BIN_PATH} &&\nvapor --version &&\nvapor daemon install",
-      "after": "vapor daemon install &&\n${LOCAL_BIN_PATH}",
       "expect": [
         "cli.quick-install"
       ],
@@ -6676,8 +6612,8 @@
     "mac.launcher-key": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/PanelShortcut.swift",
-      "before": "ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command, .shift], key: \"V\")",
-      "after": "ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command, .option], key: \"V\")",
+      "before": "ShortcutBinding(keyCode: ShortcutKeys.space, modifiers: [.option])",
+      "after": "ShortcutBinding(keyCode: ShortcutKeys.space, modifiers: [.command])",
       "expect": [
         "mac.launcher"
       ],
@@ -7209,15 +7145,6 @@
       "path": "apps/web/src/routes/AccountPage.tsx",
       "before": "Prints an 8-character pairing code",
       "after": "Prints a 10-character pairing code",
-      "expect": [
-        "cli.cloud"
-      ],
-      "kind": "document"
-    },
-    "access.device-in-app": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Approve devices with an 8-character code",
-      "after": "Approve devices with a 10-character code",
       "expect": [
         "cli.cloud"
       ],
@@ -8915,14 +8842,6 @@
         "cli.forum"
       ]
     },
-    "home.status": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "vapor daemon install &&\n${IMPORT_SIGN_INS}`",
-      "after": "vapor daemon install`",
-      "expect": [
-        "cli.quick-install"
-      ]
-    },
     "health.switch-denominator": {
       "repository": "vapor",
       "path": "crates/vapor-store/src/local_health/report.rs",
@@ -9332,15 +9251,6 @@
         "mac.install"
       ]
     },
-    "mac.conditional-import": {
-      "path": "apps/web/src/data/product.ts",
-      "kind": "document",
-      "before": "In the welcome window, choose Find on this Mac if you have no logins yet",
-      "after": "In the welcome window, choose Find on this Mac each time",
-      "expect": [
-        "mac.install"
-      ]
-    },
     "mac.rex-label": {
       "repository": "mac",
       "path": "Sources/VaporApp/OnboardingWindow.swift",
@@ -9696,15 +9606,6 @@
         "rex.rules"
       ]
     },
-    "commands.default-ui": {
-      "kind": "document",
-      "path": "apps/web/src/data/docs.ts",
-      "before": "with no arguments to open the full-screen",
-      "after": "with --help to open the full-screen",
-      "expect": [
-        "cli.commands"
-      ]
-    },
     "platforms.getting-started": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
@@ -9717,7 +9618,7 @@
     "commands.no-args": {
       "repository": "vapor",
       "path": "crates/vapor/src/command.rs",
-      "before": "return Ok(Command::Tui {\n            override_graphics: None,\n        });",
+      "before": "return Ok(Command::Tui {\n            override_graphics: None,\n            first_run: true,\n        });",
       "after": "return Ok(Command::Help);",
       "expect": [
         "cli.commands"
@@ -9775,24 +9676,6 @@
       ],
       "expectBroken": [
         "browser.install"
-      ]
-    },
-    "browser.share-session": {
-      "kind": "document",
-      "path": "apps/web/src/data/route-meta.ts",
-      "before": "reuse that session, hand off 2FA",
-      "after": "each get a new session, hand off 2FA",
-      "expect": [
-        "browser.commands"
-      ]
-    },
-    "browser.profile-summary": {
-      "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "Agents can share that sign-in across tabs",
-      "after": "Agents must sign in separately in each tab",
-      "expect": [
-        "browser.commands"
       ]
     },
     "browser.private-store": {
@@ -10144,15 +10027,6 @@
         "pro.local"
       ]
     },
-    "sync.download-plan": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Link Macs and Linux hosts with [Vapor Pro]",
-      "after": "Link Macs and Linux hosts with [Vapor Enterprise]",
-      "expect": [
-        "pro.sync"
-      ]
-    },
     "rollback.seed": {
       "repository": "vapor",
       "path": "crates/vapor-update/src/lib.rs",
@@ -10390,15 +10264,6 @@
         "mac.harnesses"
       ]
     },
-    "mac-setup.app": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "For another Claude or Codex subscription,",
-      "after": "For another Claude or Antigravity subscription,",
-      "expect": [
-        "mac.harnesses"
-      ]
-    },
     "mac-meters.active": {
       "repository": "mac",
       "path": "Sources/VaporUI/AccountReading.swift",
@@ -10450,16 +10315,6 @@
       "before": "Sessions currently running on this subscription",
       "after": "Sessions ever started on this subscription",
       "expect": [
-        "mac.meters"
-      ]
-    },
-    "mac-meters.markdown": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "the usage windows each provider reports",
-      "after": "the usage windows of all providers",
-      "expect": [
-        "mac.harnesses",
         "mac.meters"
       ]
     },
@@ -10589,15 +10444,6 @@
         "cli.daemon"
       ]
     },
-    "daemon-setup.title": {
-      "kind": "document",
-      "path": "apps/web/src/routes/HarnessPage.tsx",
-      "before": "New host on macOS or Linux with systemd",
-      "after": "New host on macOS or Linux without systemd",
-      "expect": [
-        "cli.daemon"
-      ]
-    },
     "platform-setup.mac-default": {
       "repository": "vapor",
       "path": "scripts/install.sh",
@@ -10619,15 +10465,6 @@
         "cli.platforms"
       ],
       "expectBroken": [
-        "cli.platforms"
-      ]
-    },
-    "platform-setup.nav": {
-      "kind": "document",
-      "path": "apps/web/src/data/doc-nav.ts",
-      "before": "Install Vapor on a Mac or Linux host",
-      "after": "Install Vapor on a Windows host",
-      "expect": [
         "cli.platforms"
       ]
     },
@@ -10718,15 +10555,6 @@
       "path": "Sources/VaporApp/SetupSection.swift",
       "before": "store.isInlineAddExpanded = true",
       "after": "store.isInlineAddExpanded = false",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "mac-setup.alt": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Find on this Mac or Add login to finish",
-      "after": "Find on this Mac or Add profile to finish",
       "expect": [
         "mac.install"
       ]
@@ -11634,15 +11462,6 @@
         "mac.meters"
       ]
     },
-    "mac-meters.app": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "shows the session count when at least one session is active.",
-      "after": "shows the session count even when no session is active.",
-      "expect": [
-        "mac.meters"
-      ]
-    },
     "mac-setup.remote": {
       "repository": "mac",
       "path": "Sources/VaporApp/InlineAddAccountSection.swift",
@@ -11699,24 +11518,6 @@
       "path": "apps/web/src/data/host-docs.ts",
       "before": "Connect to the host on this Mac.",
       "after": "Connect to any remote host.",
-      "expect": [
-        "mac.harnesses"
-      ]
-    },
-    "mac-meters.home": {
-      "kind": "document",
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "Hover over a meter to see when it resets.",
-      "after": "A meter resets every hour.",
-      "expect": [
-        "mac.meters"
-      ]
-    },
-    "mac-setup.home": {
-      "kind": "document",
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "Choose Sign in and finish in your browser.",
-      "after": "Choose Sign in and finish in Terminal.",
       "expect": [
         "mac.harnesses"
       ]
@@ -11986,40 +11787,6 @@
       "path": "apps/web/src/components/CodeCopyButton.tsx",
       "before": "aria-live=\"polite\"",
       "after": "aria-live=\"assertive\"",
-      "expect": []
-    },
-    "privacy.copy-browser": {
-      "path": "apps/web/src/routes/BrowserPage.tsx",
-      "before": "copyEventTarget={copyEventTarget}",
-      "after": "copyEventTarget={command}",
-      "expect": [
-        "site.telemetry"
-      ],
-      "expectBroken": [
-        "site.telemetry"
-      ]
-    },
-    "privacy.copy-browser-neighbor": {
-      "path": "apps/web/src/routes/BrowserPage.tsx",
-      "before": "margin: \"0 0 12px\"",
-      "after": "margin: \"0 0 14px\"",
-      "expect": []
-    },
-    "privacy.copy-download": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "copyEventTarget={option.target}",
-      "after": "copyEventTarget={option.cmd}",
-      "expect": [
-        "site.telemetry"
-      ],
-      "expectBroken": [
-        "site.telemetry"
-      ]
-    },
-    "privacy.copy-download-neighbor": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "key={option.title}",
-      "after": "key={option.target}",
       "expect": []
     },
     "notice.native-config": {
@@ -13082,8 +12849,8 @@
     "daemon-setup.start": {
       "repository": "vapor",
       "path": "crates/vapor/src/systemd.rs",
-      "before": "systemctl_ok(&[\"start\", UNIT])?;",
-      "after": "systemctl_ok(&[\"restart\", UNIT])?;",
+      "before": "systemctl_ok(&[\"start\", UNIT])",
+      "after": "systemctl_ok(&[\"restart\", UNIT])",
       "expect": [
         "cli.daemon"
       ]
@@ -13102,6 +12869,18 @@
       "path": "Sources/VaporApp/KeepAwakeController.swift",
       "before": "keepUnlockedPreferenceKey) as? Bool ?? false",
       "after": "keepUnlockedPreferenceKey) as? Bool ?? true",
+      "expect": [
+        "mac.power"
+      ],
+      "expectBroken": [
+        "mac.power"
+      ]
+    },
+    "mac.power-lifetime": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/KeepAwakeController.swift",
+      "before": "if running && isEnabled && !systemPoweringOff {",
+      "after": "if isEnabled && !systemPoweringOff {",
       "expect": [
         "mac.power"
       ],
@@ -13771,8 +13550,8 @@
     "release.approvals.buffered-key": {
       "repository": "vapor",
       "path": "crates/vapor/src/approvals.rs",
-      "before": "if input.current > first {",
-      "after": "if input.current != first {",
+      "before": "self.menu_input(now, now_secs, input.current > first, step);",
+      "after": "self.menu_input(now, now_secs, input.current != first, step);",
       "expect": [
         "cli.approvals"
       ]
@@ -13956,24 +13735,6 @@
         "cli.commands",
         "cli.daemon",
         "cli.missions"
-      ]
-    },
-    "daemon.download-route": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "<a className=\"sl-link\" href=\"/docs/getting-started#install\">Check the service and Linux logout settings",
-      "after": "<a className=\"sl-link\" href=\"/docs/getting-started#install\">Skip the service check",
-      "expect": [
-        "cli.daemon"
-      ]
-    },
-    "daemon.download-markdown": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "[Check the service and Linux logout settings](${base}/docs/getting-started#install)",
-      "after": "[Choose a host](${base}/docs/getting-started#install)",
-      "expect": [
-        "cli.daemon"
       ]
     },
     "forge.codecommit-builds": {
@@ -14738,29 +14499,10 @@
       ],
       "expectBroken": []
     },
-    "cargo.tab": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "Stable Rust · CLI without Trail",
-      "after": "Stable Rust · CLI without Trail on macOS",
-      "expect": [
-        "cli.cargo"
-      ],
-      "kind": "document"
-    },
     "cargo.note": {
       "path": "apps/web/src/data/product.ts",
       "before": "Cargo skips Vapor Trail.",
       "after": "Cargo skips Vapor Trail on macOS.",
-      "expect": [
-        "cli.cargo",
-        "trail.install"
-      ],
-      "kind": "document"
-    },
-    "cargo.packaged": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "With the packaged CLI, index local usage",
-      "after": "With the packaged CLI, index local usage and commands",
       "expect": [
         "cli.cargo",
         "trail.install"
@@ -14857,7 +14599,7 @@
     },
     "approval.placement": {
       "path": "apps/web/src/data/docs.ts",
-      "before": "crates/vapord/src/approvals.rs#L316-L346",
+      "before": "crates/vapord/src/approvals.rs#L317-L347",
       "after": "crates/vapord/src/approvals.rs#L246-L276",
       "expect": [
         "trail.approvals"
@@ -14939,25 +14681,6 @@
       "after": "Trail version bundled with Vapor for subscribers",
       "expect": [
         "trail.install"
-      ],
-      "kind": "document"
-    },
-    "browser.mac-download": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "Vapor Browser included with the Mac app",
-      "after": "Vapor Browser included with the Mac app on request",
-      "expect": [
-        "mac.browser"
-      ],
-      "kind": "document"
-    },
-    "browser.mac-markdown": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Vapor Browser included with the Mac app",
-      "after": "Vapor Browser included with the Mac app on request",
-      "expect": [
-        "cli.claude-reset",
-        "mac.browser"
       ],
       "kind": "document"
     },
@@ -15079,7 +14802,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.48\"",
+      "before": "public static let current = \"0.14.50\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "cli.forum",
@@ -15095,7 +14818,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"91\"",
+      "before": "static let buildNumber = \"93\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -15107,42 +14830,6 @@
       "after": "includes Vapor Browser 0.9.3",
       "expect": [
         "mac.browser"
-      ]
-    },
-    "bind.landing-prerender-import": {
-      "path": "apps/web/blog/landing-prerender.mjs",
-      "kind": "document",
-      "before": "import { BROWSER, ",
-      "after": "import { EMPTY, BROWSER, ",
-      "expect": []
-    },
-    "bind.landing-prerender-mac": {
-      "path": "apps/web/blog/landing-prerender.mjs",
-      "kind": "document",
-      "before": "ef=\"${esc(MAC_DMG_URL)}\" class=",
-      "after": "ef=\"${esc(REPOS.mac)}\" class=",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.landing-prerender-host": {
-      "path": "apps/web/blog/landing-prerender.mjs",
-      "kind": "document",
-      "before": "with systemd\", [CLI_HOST_SETUP]",
-      "after": "with systemd\", [INSTALL.cli]",
-      "expect": [
-        "cli.daemon",
-        "cli.quick-install"
-      ]
-    },
-    "bind.landing-prerender-browser": {
-      "path": "apps/web/blog/landing-prerender.mjs",
-      "kind": "document",
-      "before": "cOS 14+\", [BROWSER_SETUP]",
-      "after": "cOS 14+\", [INSTALL.browser]",
-      "expect": [
-        "apple.requirements",
-        "browser.install"
       ]
     },
     "bind.post-always-on-harnesses-import": {
@@ -15192,15 +14879,6 @@
       "before": "import { REPOS, CL",
       "after": "import { EMPTY, REPOS, CL",
       "expect": []
-    },
-    "bind.docs-mac": {
-      "path": "apps/web/src/data/docs.ts",
-      "kind": "document",
-      "before": "    code: MAC_HOST_SETUP,\n",
-      "after": "    code: INSTALL.mac,\n",
-      "expect": [
-        "mac.install"
-      ]
     },
     "bind.docs-host": {
       "path": "apps/web/src/data/docs.ts",
@@ -15257,103 +14935,6 @@
         "trail.install"
       ]
     },
-    "bind.marketing-markdown-import": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "import { CLI_VERSI",
-      "after": "import { EMPTY, CLI_VERSI",
-      "expect": []
-    },
-    "bind.marketing-markdown-mac": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "or Mac](${MAC_DMG_URL}) for App",
-      "after": "or Mac](${REPOS.mac}) for App",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.marketing-markdown-mac-2": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "s.\",\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"For ",
-      "after": "s.\",\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"For ",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.marketing-markdown-host": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "          CLI_HOST_SETUP,",
-      "after": "          INSTALL.cli,",
-      "expect": [
-        "cli.quick-install"
-      ]
-    },
-    "bind.marketing-markdown-mac-3": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "MAC_INSTALL_NOTE,\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,",
-      "after": "MAC_INSTALL_NOTE,\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.marketing-markdown-browser": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "OTE,\n          \"\",\n          \"```sh\",\n          BROWSER_SETUP,\n          \"```\",\n          \"\",\n        ].join(",
-      "after": "OTE,\n          \"\",\n          \"```sh\",\n          INSTALL.browser,\n          \"```\",\n          \"\",\n        ].join(",
-      "expect": [
-        "browser.install"
-      ]
-    },
-    "bind.marketing-markdown-mac-4": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          MAC_HOST_SETUP,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"### ",
-      "after": "DOWNLOAD.mac,\n          \"\",\n          \"```sh\",\n          INSTALL.mac,\n          \"```\",\n          \"\",\n          MAC_OPEN_NOTE,\n          \"\",\n          \"### ",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.marketing-markdown-host-2": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "...CLI_SETUP_STEPS.flatMap",
-      "after": "...OTHER_STEPS.flatMap",
-      "expect": [
-        "cli.daemon"
-      ]
-    },
-    "bind.marketing-markdown-browser-2": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "OTE,\n          \"\",\n          \"```sh\",\n          BROWSER_SETUP,\n          \"```\",\n          \"\",\n          \"### ",
-      "after": "OTE,\n          \"\",\n          \"```sh\",\n          INSTALL.browser,\n          \"```\",\n          \"\",\n          \"### ",
-      "expect": [
-        "browser.install"
-      ]
-    },
-    "bind.marketing-markdown-host-3": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "          INSTALL.cargo,\n          \"```\",\n          \"\",\n          `[${CARGO_NEXT}](${base}/docs/getting-started#start-service)`,\n          \"\",\n          \"## After installation\"",
-      "after": "          INSTALL.cli,",
-      "expect": [
-        "cli.cargo"
-      ]
-    },
-    "bind.marketing-markdown-trail": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "kind": "document",
-      "before": "          TRAIL_CHECK,\n",
-      "after": "          INSTALL.cli,\n",
-      "expect": [
-        "trail.install"
-      ]
-    },
     "bind.models-import": {
       "path": "apps/web/src/data/models.ts",
       "kind": "document",
@@ -15386,81 +14967,6 @@
         "trail.install"
       ]
     },
-    "bind.apppage-import": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "kind": "document",
-      "before": "import { MAC_HOST_",
-      "after": "import { EMPTY, MAC_HOST_",
-      "expect": []
-    },
-    "bind.apppage-mac": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "kind": "document",
-      "before": "commands={[MAC_HOST_SETUP]}",
-      "after": "commands={[INSTALL.mac]}",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.browserpage-import": {
-      "path": "apps/web/src/routes/BrowserPage.tsx",
-      "kind": "document",
-      "before": "import { BROWSER, ",
-      "after": "import { EMPTY, BROWSER, ",
-      "expect": []
-    },
-    "bind.browserpage-browser": {
-      "path": "apps/web/src/routes/BrowserPage.tsx",
-      "kind": "document",
-      "before": "commands={[BROWSER_SETUP]}",
-      "after": "commands={[INSTALL.browser]}",
-      "expect": [
-        "browser.install"
-      ]
-    },
-    "bind.downloadpage-import": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "kind": "document",
-      "before": "import { BROWSER_I",
-      "after": "import { EMPTY, BROWSER_I",
-      "expect": []
-    },
-    "bind.downloadpage-mac": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "kind": "document",
-      "before": "     code: MAC_HOST_SETUP,\n",
-      "after": "     code: INSTALL.mac,\n",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.mac-download-image": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "href={MAC_DMG_URL}",
-      "after": "href={RELEASES}",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.mac-download-welcome": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "<p>{MAC_FIRST_RUN}</p>",
-      "after": "<p>Open the app.</p>",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.mac-download-installer": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "note: DOWNLOAD.mac,",
-      "after": "note: DOWNLOAD.browser,",
-      "expect": [
-        "mac.install"
-      ]
-    },
     "bind.mac-download-rex": {
       "kind": "document",
       "path": "apps/web/src/routes/DownloadPage.tsx",
@@ -15470,15 +14976,6 @@
         "rex.placement"
       ]
     },
-    "bind.mac-download-image-markdown": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "[Download Vapor for Mac (.dmg)](${MAC_DMG_URL})",
-      "after": "[Download Vapor for Mac (.dmg)](${REPOS.mac})",
-      "expect": [
-        "mac.install"
-      ]
-    },
     "bind.mac-download-image-missions": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
@@ -15486,98 +14983,6 @@
       "after": "[Download Vapor for Mac (.dmg)](${REPOS.mac})",
       "expect": [
         "mac.install"
-      ]
-    },
-    "bind.mac-download-releases-label": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "[Mac releases]",
-      "after": "[More releases]",
-      "expect": []
-    },
-    "bind.mac-download-title": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "title: \"Mac app and CLI\"",
-      "after": "title: \"Get Vapor for Mac\"",
-      "expect": []
-    },
-    "bind.downloadpage-host": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "kind": "document",
-      "before": "steps: CLI_SETUP_STEPS,",
-      "after": "steps: OTHER_STEPS,",
-      "expect": [
-        "cli.daemon"
-      ]
-    },
-    "bind.downloadpage-browser": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "kind": "document",
-      "before": "     cmd: BROWSER_SETUP,\n",
-      "after": "     cmd: INSTALL.browser,\n",
-      "expect": [
-        "browser.install"
-      ]
-    },
-    "bind.downloadpage-host-2": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "kind": "document",
-      "before": " INSTALL.cargo,\n",
-      "after": " INSTALL.cli,\n",
-      "expect": [
-        "cli.cargo"
-      ]
-    },
-    "bind.downloadpage-trail": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "kind": "document",
-      "before": "ve} code={TRAIL_CHECK} lang=\"ba",
-      "after": "ve} code={INSTALL.cli} lang=\"ba",
-      "expect": [
-        "trail.install"
-      ]
-    },
-    "bind.harnesspage-import": {
-      "path": "apps/web/src/routes/HarnessPage.tsx",
-      "kind": "document",
-      "before": "import { CLI, CLI_",
-      "after": "import { EMPTY, CLI, CLI_",
-      "expect": []
-    },
-    "bind.harnesspage-host": {
-      "path": "apps/web/src/routes/HarnessPage.tsx",
-      "kind": "document",
-      "before": "commands={[CLI_HOST_SETUP]}",
-      "after": "commands={[INSTALL.cli]}",
-      "expect": [
-        "cli.daemon",
-        "cli.quick-install"
-      ]
-    },
-    "bind.homepage-import": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "kind": "document",
-      "before": "import { CLI_QUICK",
-      "after": "import { EMPTY, CLI_QUICK",
-      "expect": []
-    },
-    "bind.homepage-mac": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "kind": "document",
-      "before": "    href={MAC_DMG_URL}\n",
-      "after": "    href={REPOS.mac}\n",
-      "expect": [
-        "mac.install"
-      ]
-    },
-    "bind.homepage-host": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "kind": "document",
-      "before": "commands={[INSTALL.cargo]}",
-      "after": "commands={[INSTALL.cli]}",
-      "expect": [
-        "cli.cargo"
       ]
     },
     "browser.release-upstream": {
@@ -15905,12 +15310,6 @@
         "tools.cumulus.probe"
       ]
     },
-    "cumulus-probe.journey-control": {
-      "path": "scripts/landing-journey.mjs",
-      "before": "await openInteractivePage(page, `${origin}${path}`);",
-      "after": "await page.goto(`${origin}${path}`);",
-      "expect": []
-    },
     "cumulus-probe.example": {
       "path": "scripts/content-examples.mjs",
       "before": "assert.equal(result, \"document  cli.platforms\");",
@@ -16157,8 +15556,8 @@
     },
     "mac.model-host": {
       "path": "Sources/VaporApp/PoolStore.swift",
-      "before": "        state.selectedHostId ?? (state.hosts.count == 1 ? state.hosts[0].hostId : nil)",
-      "after": "        state.selectedHostId ?? (state.hosts.count > 1 ? state.hosts[0].hostId : nil)",
+      "before": "        gridPresentation.selectedHostId ?? (gridPresentation.hosts.count == 1 ? gridPresentation.hosts[0].hostId : nil)",
+      "after": "        gridPresentation.selectedHostId ?? (gridPresentation.hosts.count > 1 ? gridPresentation.hosts[0].hostId : nil)",
       "expect": [
         "mac.dispatch"
       ],
@@ -16442,101 +15841,6 @@
       ],
       "kind": "document"
     },
-    "guide.home-new": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "keys=\"cmd+n\"",
-      "after": "keys=\"cmd+m\"",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.home-filter": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "keys=\"cmd+k\"",
-      "after": "keys=\"cmd+l\"",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.home-manual": {
-      "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "press ⌘N in the session grid",
-      "after": "press ⌘P in the session grid",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.app-new": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "keys=\"cmd+n\"",
-      "after": "keys=\"cmd+m\"",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.app-panel": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "keys=\"cmd+shift+r\"",
-      "after": "keys=\"cmd+shift+d\"",
-      "expect": [
-        "mac.navigation"
-      ],
-      "kind": "document"
-    },
-    "guide.app-new-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Press \\`⌘N\\` to focus the draft",
-      "after": "Press \\`⌘N\\` to send the draft",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.app-send": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Start a session with <Kbd keys=\"cmd+return\"",
-      "after": "Start a session with <Kbd keys=\"cmd+enter\"",
-      "expect": [
-        "mac.dispatch"
-      ],
-      "kind": "document"
-    },
-    "guide.app-send-menu": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "and press <Kbd keys=\"cmd+return\"",
-      "after": "and press <Kbd keys=\"cmd+o\"",
-      "expect": [
-        "mac.dispatch"
-      ],
-      "kind": "document"
-    },
-    "guide.home-send": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "Enter a prompt and press <Kbd keys=\"cmd+return\"",
-      "after": "Enter a prompt and press <Kbd keys=\"cmd+m\"",
-      "expect": [
-        "mac.dispatch"
-      ],
-      "kind": "document"
-    },
-    "guide.home-enter": {
-      "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "Press ⌘↩ to send it.",
-      "after": "Press ⌘↵ to launch it.",
-      "expect": [
-        "mac.dispatch"
-      ],
-      "kind": "document"
-    },
     "guide.grid-send": {
       "path": "apps/web/src/data/host-docs.ts",
       "before": "Press ⌘↩ to send. Vapor picks",
@@ -16569,43 +15873,6 @@
       ],
       "kind": "document"
     },
-    "guide.app-host": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "with Ultra off",
-      "after": "with Ultra on",
-      "expect": [
-        "mac.dispatch"
-      ],
-      "kind": "document"
-    },
-    "guide.app-mode": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "using a specific model or Ultra.",
-      "after": "using any model.",
-      "expect": [
-        "mac.dispatch"
-      ],
-      "kind": "document"
-    },
-    "guide.home-mode": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "using a specific model or Ultra.",
-      "after": "using any model.",
-      "expect": [
-        "mac.dispatch"
-      ],
-      "kind": "document"
-    },
-    "guide.md-model": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "  \"To let Cloud Relay choose a Mac, use **Auto** with Ultra off",
-      "after": "  \"To let Cloud Relay choose a Mac, use **Auto** with Ultra on",
-      "expect": [
-        "mac.dispatch",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
     "guide.attach": {
       "path": "apps/web/src/data/host-docs.ts",
       "before": "The **+** button adds a local path",
@@ -16614,82 +15881,6 @@
         "mac.attachments",
         "mac.dispatch",
         "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.attach-app": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "<strong>+</strong> beside the microphone to attach files",
-      "after": "<strong>Attach</strong> beside the microphone to attach files",
-      "expect": [
-        "mac.attachments",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.attach-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "choose **+** beside the microphone to attach",
-      "after": "choose **Attach** beside the microphone to attach",
-      "expect": [
-        "mac.attachments",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.attach-path": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "The prompt includes their local paths",
-      "after": "The prompt includes their file contents",
-      "expect": [
-        "mac.attachments",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.attach-region": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Choose the Mac that can read the files",
-      "after": "The files can run on any Mac",
-      "expect": [
-        "mac.attachments",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.plan-top": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "In Settings, choose General and sign in",
-      "after": "In Settings, choose Tools and sign in",
-      "expect": [
-        "mac.plan"
-      ],
-      "kind": "document"
-    },
-    "guide.plan-manage": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "choose <strong>Manage plan</strong>",
-      "after": "choose <strong>Upgrade</strong>",
-      "expect": [
-        "mac.plan"
-      ],
-      "kind": "document"
-    },
-    "guide.plan-href": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "to=\"/pricing\" className=\"sl-link\">Compare plans",
-      "after": "to=\"/signin\" className=\"sl-link\">Compare plans",
-      "expect": [
-        "mac.plan"
-      ],
-      "kind": "document"
-    },
-    "guide.plan-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "If you have Pro, choose **Manage plan**",
-      "after": "If you have Pro, choose **Start a trial**",
-      "expect": [
-        "mac.plan"
       ],
       "kind": "document"
     },
@@ -16739,15 +15930,6 @@
       ],
       "kind": "document"
     },
-    "guide.recovery-app": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "For a lost reply on this Mac",
-      "after": "For a lost reply on any Mac",
-      "expect": [
-        "mac.recovery"
-      ],
-      "kind": "document"
-    },
     "guide.forum-reply": {
       "path": "apps/web/src/data/docs.ts",
       "before": "type your reply in `Your answer",
@@ -16773,54 +15955,6 @@
       "after": "type in **Reply**",
       "expect": [
         "cli.forum"
-      ],
-      "kind": "document"
-    },
-    "guide.cargo-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "\"### 4. Build the CLI and daemon from source\",\n          \"\",\n          CARGO_NOTE,",
-      "after": "\"### 4. Build the CLI and daemon from source\",\n          \"\",\n          \"Use cargo\",",
-      "expect": [
-        "cli.cargo"
-      ],
-      "kind": "document"
-    },
-    "guide.cargo-card": {
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "body: <p>{CARGO_NOTE} <a",
-      "after": "body: <p>Build a CLI <a",
-      "expect": [
-        "cli.cargo"
-      ],
-      "kind": "document"
-    },
-    "guide.quick-daemon": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "`${INSTALL.cliShort} &&\n${HOST_FIRST_RUN}`",
-      "after": "`${INSTALL.cliShort}`",
-      "expect": [
-        "cli.daemon",
-        "cli.platforms",
-        "cli.quick-install"
-      ],
-      "kind": "document"
-    },
-    "guide.daemon-import": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "vapor daemon install &&\n${IMPORT_SIGN_INS}",
-      "after": "vapor daemon install &&\nvapor harness import",
-      "expect": [
-        "cli.daemon",
-        "cli.harness"
-      ],
-      "kind": "document"
-    },
-    "guide.daemon-note": {
-      "path": "apps/web/src/data/terminal-examples.ts",
-      "before": "On a new host, choose one startup command.",
-      "after": "Always run both commands.",
-      "expect": [
-        "cli.daemon"
       ],
       "kind": "document"
     },
@@ -17134,42 +16268,6 @@
       "expect": [
         "trail.commands",
         "trail.privacy"
-      ],
-      "kind": "document"
-    },
-    "twins.setup-link": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "For a terminal on Linux or macOS,",
-      "after": "For a terminal on macOS,",
-      "expect": [
-        "apple.requirements",
-        "cli.daemon",
-        "cli.platforms",
-        "mac.install"
-      ],
-      "kind": "document"
-    },
-    "twins.setup-qualifier": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "macOS 14 or later. Install Vapor",
-      "after": "macOS 15 or later. Install Vapor",
-      "expect": [
-        "apple.requirements",
-        "cli.daemon",
-        "cli.platforms",
-        "mac.install"
-      ],
-      "kind": "document"
-    },
-    "twins.setup-skip": {
-      "path": "apps/web/src/data/docs.ts",
-      "before": "keep its service and skip the installer",
-      "after": "replace its service with the installer",
-      "expect": [
-        "apple.requirements",
-        "cli.daemon",
-        "cli.platforms",
-        "mac.install"
       ],
       "kind": "document"
     },
@@ -17509,15 +16607,6 @@
         "mac.install"
       ]
     },
-    "mac-setup.install-location": {
-      "kind": "document",
-      "path": "apps/web/src/data/product.ts",
-      "before": "drag Vapor.app to Applications",
-      "after": "run Vapor.app from there",
-      "expect": [
-        "mac.install"
-      ]
-    },
     "mac-setup.dmg-copy": {
       "repository": "mac",
       "path": "README.md",
@@ -17835,15 +16924,6 @@
       ],
       "kind": "document"
     },
-    "mac-keys.arrows": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Use the Up and Down arrows to select a session.",
-      "after": "Use J or K to select a session.",
-      "expect": [
-        "mac.navigation"
-      ],
-      "kind": "document"
-    },
     "mac-keys.search-down": {
       "path": "crates/vapor-app-core/src/presenter.rs",
       "before": "\"Down\" if stroke.mode == InputMode::Search => KeyIntent::SelectNext,",
@@ -17956,13 +17036,6 @@
       "path": "apps/web/src/data/marketing-markdown.ts",
       "before": "export interface MarketingMarkdownDoc {",
       "after": "export interface LandingMarkdownDoc {",
-      "expect": [],
-      "kind": "document"
-    },
-    "guide.attach-import-control": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "import { CodeBlock }",
-      "after": "import { CodeBlock as Example }",
       "expect": [],
       "kind": "document"
     },
@@ -19826,62 +18899,6 @@
         "mac.install"
       ]
     },
-    "guide.clock-app": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Click the clock to open",
-      "after": "Click the microphone to open",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.new-session-app": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Choose an online Mac, enter a prompt",
-      "after": "Choose an offline Mac, enter a prompt",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
-    "guide.clock-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Click the clock to open",
-      "after": "Click the microphone to open",
-      "expect": [
-        "mac.navigation",
-        "mac.prompts"
-      ],
-      "kind": "document"
-    },
-    "guide.new-session-md": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Choose an online Mac, enter a prompt",
-      "after": "Choose an offline Mac, enter a prompt",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
-    "guide.new-session-button": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Tap <strong>+</strong> above the list",
-      "after": "Tap <strong>History</strong> above the list",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
-    "guide.phone-recent": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "tap **Collapse** if the editor is expanded",
-      "after": "tap **Expand** if the editor is expanded",
-      "expect": [
-        "ios.context"
-      ],
-      "kind": "document"
-    },
     "guide.phone-history": {
       "path": "Sources/VaporIOS/IOSTasksView.swift",
       "before": "IOSIconButton(glyph: .history, label: \"Session history\") { store.showReader(.history) }",
@@ -19973,37 +18990,6 @@
         "tools.workstation"
       ]
     },
-    "new-host.cli-copy": {
-      "path": "apps/web/src/components/AppShell.tsx",
-      "before": "const INSTALL_CMD = CLI_SETUP.install.code;",
-      "after": "const INSTALL_CMD = INSTALL.cliShort;",
-      "expect": [
-        "cli.quick-install"
-      ],
-      "expectBroken": [
-        "cli.quick-install"
-      ]
-    },
-    "new-host.cli-copy-binding": {
-      "path": "apps/web/src/components/AppShell.tsx",
-      "before": "const INSTALL_CMD = CLI_SETUP.install.code;",
-      "after": "const INSTALL_CMD = INSTALL.cliShort;",
-      "expect": [
-        "cli.quick-install"
-      ],
-      "kind": "document"
-    },
-    "new-host.cli-action": {
-      "path": "apps/web/src/components/AppShell.tsx",
-      "before": "INSTALL_CMD,",
-      "after": "\"echo\",",
-      "expect": [
-        "cli.quick-install"
-      ],
-      "expectBroken": [
-        "cli.quick-install"
-      ]
-    },
     "new-host.cli-step": {
       "path": "apps/web/src/data/terminal-examples.ts",
       "before": "${INSTALL.cliShort} &&",
@@ -20018,24 +19004,6 @@
       "after": "${INSTALL.cliShort}",
       "expect": [
         "cli.platforms"
-      ],
-      "kind": "document"
-    },
-    "new-host.service": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "vapor --version &&\nvapor daemon install &&",
-      "after": "vapor daemon install",
-      "expect": [
-        "cli.quick-install"
-      ]
-    },
-    "new-host.service-binding": {
-      "path": "apps/web/src/data/product.ts",
-      "before": "vapor --version &&\nvapor daemon install &&",
-      "after": "vapor daemon install",
-      "expect": [
-        "cli.commands",
-        "cli.daemon"
       ],
       "kind": "document"
     },
@@ -20091,15 +19059,6 @@
       "expect": [
         "cli.missions",
         "cli.platforms"
-      ],
-      "kind": "document"
-    },
-    "new-host.cargo-next-binding": {
-      "path": "apps/web/src/routes/HomePage.tsx",
-      "before": "href=\"/docs/getting-started#start-service\">{CARGO_NEXT}</a>",
-      "after": "href=\"/download\">{CARGO_NEXT}</a>",
-      "expect": [
-        "cli.cargo"
       ],
       "kind": "document"
     },
@@ -20171,16 +19130,6 @@
       "expect": [
         "cli.daemon",
         "cli.cargo"
-      ]
-    },
-    "new-host.cargo-status-md": {
-      "path": "apps/web/src/data/docs.ts",
-      "kind": "document",
-      "before": "If you [built with Cargo](/download#cargo), put its bin directory on your `PATH` in both terminals. The default is `~/.cargo/bin`.",
-      "after": "Check your path.",
-      "expect": [
-        "cli.cargo",
-        "cli.daemon"
       ]
     },
     "new-host.cargo-near": {
@@ -21344,56 +20293,6 @@
       "path": "apps/web/src/data/host-docs.ts",
       "before": "Check the session list from another device",
       "after": "Inspect the session list from another device",
-      "expect": []
-    },
-    "windows-page.title": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "Connect from Windows",
-      "after": "Install on Windows",
-      "expect": [
-        "cli.platforms"
-      ]
-    },
-    "windows-page.link": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "check the Windows port",
-      "after": "download the Windows installer",
-      "expect": [
-        "cli.platforms"
-      ]
-    },
-    "windows-page.section": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DownloadPage.tsx",
-      "before": "From another device",
-      "after": "Using another device",
-      "expect": []
-    },
-    "windows-guide.title": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Connect from Windows",
-      "after": "Install on Windows",
-      "expect": [
-        "cli.platforms"
-      ]
-    },
-    "windows-guide.link": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "check the Windows port",
-      "after": "download the Windows installer",
-      "expect": [
-        "cli.platforms"
-      ]
-    },
-    "windows-guide.section": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "From another device",
-      "after": "Using another device",
       "expect": []
     },
     "markdown.index-url": {
@@ -25425,16 +24324,6 @@
         "tools.spec"
       ]
     },
-    "guide.spec.markdown-link": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "[vapor-spec](${base}/vapor-spec)",
-      "after": "[vapor-spec](${base}/spec)",
-      "expect": [
-        "tools.cumulus",
-        "tools.spec.title"
-      ]
-    },
     "guide.spec.alt": {
       "kind": "document",
       "path": "apps/web/src/data/route-meta.ts",
@@ -25956,7 +24845,7 @@
     },
     "notice.vapor-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "90295b968a874e595e99f0cf4664ae82708d5c19",
+      "before": "4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4",
       "after": "2e781f6a5cba6084c4233fd5540086729d42c79e",
       "expect": [
         "cli.platforms"
@@ -25975,7 +24864,7 @@
     "ios.privacy-release": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "On Vapor 0.7.32 through 0.7.35, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.37, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "cli.files",
@@ -25985,7 +24874,7 @@
     "ios.host-release": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "On Vapor 0.7.32 through 0.7.35, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.37, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "ios.file-access"
@@ -28342,15 +27231,6 @@
       ],
       "expectBroken": []
     },
-    "ios.forum-question": {
-      "path": "apps/web/src/data/product.ts",
-      "kind": "document",
-      "before": "answer a Forum question from an iPhone",
-      "after": "answer any session request from an iPhone",
-      "expect": [
-        "ios.access"
-      ]
-    },
     "mac.session-window": {
       "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
@@ -28914,118 +27794,6 @@
       "expect": [],
       "expectBroken": []
     },
-    "cards.amount": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "$10 a month",
-      "after": "$20 a month",
-      "expect": [
-        "pro.local",
-        "pro.monthly",
-        "pro.sync"
-      ]
-    },
-    "cards.amount-docs": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DocsPage.tsx",
-      "before": "$10 a month",
-      "after": "$20 a month",
-      "expect": [
-        "pro.local",
-        "pro.monthly",
-        "pro.sync"
-      ]
-    },
-    "cards.free": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "Run locally for free.",
-      "after": "Pay to run locally.",
-      "expect": [
-        "pro.local",
-        "pro.monthly",
-        "pro.sync"
-      ]
-    },
-    "cards.free-docs": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DocsPage.tsx",
-      "before": "Local routing and Missions are free.",
-      "after": "Local routing and Missions cost extra.",
-      "expect": [
-        "pro.local",
-        "pro.monthly",
-        "pro.sync"
-      ]
-    },
-    "cards.cloud": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "connects your hosts through Cloud Relay",
-      "after": "connects your hosts locally",
-      "expect": [
-        "pro.local",
-        "pro.monthly",
-        "pro.sync"
-      ]
-    },
-    "cards.cloud-docs": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DocsPage.tsx",
-      "before": "connects hosts through Cloud Relay",
-      "after": "connects hosts locally",
-      "expect": [
-        "pro.local",
-        "pro.monthly",
-        "pro.sync"
-      ]
-    },
-    "cards.handoff": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "a Claude Code or Codex handoff",
-      "after": "an Antigravity handoff",
-      "expect": [
-        "cli.handoff",
-        "cli.rotation"
-      ]
-    },
-    "cards.browser": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "On an Apple silicon Mac",
-      "after": "On an Intel Mac",
-      "expect": [
-        "browser.commands",
-        "browser.install"
-      ]
-    },
-    "cards.shared": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "let agents share that browser profile",
-      "after": "let everyone share that browser profile",
-      "expect": [
-        "browser.commands",
-        "browser.install"
-      ]
-    },
-    "cards.docs": {
-      "kind": "document",
-      "path": "apps/web/src/routes/DocsPage.tsx",
-      "before": "title=\"Start a session on macOS or Linux\"",
-      "after": "title=\"Start a session on Windows\"",
-      "expect": [
-        "cli.platforms"
-      ]
-    },
-    "cards.label": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "primaryLabel = \"Download Vapor\"",
-      "after": "primaryLabel = \"Get Vapor\"",
-      "expect": []
-    },
     "cards.directory-plan": {
       "kind": "document",
       "path": "apps/web/src/data/directory-markdown.ts",
@@ -29037,110 +27805,19 @@
         "pro.sync"
       ]
     },
-    "cards.browser-signin": {
-      "kind": "document",
-      "path": "apps/web/src/routes/BrowserPage.tsx",
-      "before": "Agents using one profile share its sign-ins.",
-      "after": "Agents using one profile need separate sign-ins.",
-      "expect": [
-        "browser.commands"
-      ]
-    },
-    "cards.docs-platform": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "from a terminal on macOS or Linux.",
-      "after": "from a terminal on Windows.",
-      "expect": [
-        "cli.platforms"
-      ]
-    },
-    "cards.price-link": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "to: \"/pricing\" as const",
-      "after": "to: \"/billing\" as const",
-      "expect": [
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "pro.monthly"
-      ]
-    },
-    "cards.compact": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "compact = false",
-      "after": "compact = true",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
-    },
     "cards.blog": {
       "path": "apps/web/src/routes/BlogPage.tsx",
       "before": "<VaporSuiteCta",
       "after": "<VaporSuiteCta compact",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
+      "expect": [],
+      "kind": "document"
     },
     "cards.news": {
       "path": "apps/web/src/routes/NewsPage.tsx",
       "before": "<VaporSuiteCta",
       "after": "<VaporSuiteCta compact",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
-    },
-    "cards.hide-plans": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "{!compact && (",
-      "after": "{compact && (",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
-    },
-    "cards.render-detail": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "{item.detail}",
-      "after": "{item.name}",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
-    },
-    "cards.compact-guide": {
-      "path": "apps/web/src/routes/DocsPage.tsx",
-      "before": "<VaporSuiteCta",
-      "after": "<Banner",
-      "expect": [
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "pro.monthly"
-      ]
+      "expect": [],
+      "kind": "document"
     },
     "cards.guide-control": {
       "kind": "document",
@@ -29148,31 +27825,6 @@
       "before": "aria-label=\"Adjacent documentation\"",
       "after": "aria-label=\"More guides\"",
       "expect": []
-    },
-    "cards.label-control": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "kicker = \"Vapor\"",
-      "after": "kicker = \"More\"",
-      "expect": [],
-      "expectBroken": []
-    },
-    "cards.missions": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "schedule and fuel allowance",
-      "after": "schedule without a fuel allowance",
-      "expect": [
-        "mac.passes"
-      ]
-    },
-    "cards.mac-copy": {
-      "kind": "document",
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "Open Missions in the Mac app to review each pass.",
-      "after": "Review each pass from the Mac menu bar.",
-      "expect": [
-        "mac.passes"
-      ]
     },
     "cards.mac-main": {
       "repository": "mac",
@@ -29273,63 +27925,6 @@
       "expect": [],
       "expectBroken": []
     },
-    "cards.app-link": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "to: \"/app\" as const,",
-      "after": "to: \"/home\" as const,",
-      "expect": [
-        "mac.passes"
-      ],
-      "expectBroken": [
-        "mac.passes"
-      ]
-    },
-    "cards.app-section": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "hash: \"missions\",",
-      "after": "hash: \"sessions\",",
-      "expect": [
-        "mac.passes"
-      ],
-      "expectBroken": [
-        "mac.passes"
-      ]
-    },
-    "cards.card-link": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "to={item.to}",
-      "after": "to=\"/download\"",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
-    },
-    "cards.card-section": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "{ hash: item.hash }",
-      "after": "{ hash: \"sessions\" }",
-      "expect": [
-        "mac.passes"
-      ],
-      "expectBroken": [
-        "mac.passes"
-      ]
-    },
-    "cards.card-title": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "{item.name}\n              </strong>",
-      "after": "{item.detail}\n              </strong>",
-      "expect": [
-        "mac.passes"
-      ],
-      "expectBroken": [
-        "mac.passes"
-      ]
-    },
     "cards.app-fragment": {
       "path": "apps/web/src/components/MissionPreview.tsx",
       "before": "id=\"missions\" aria-labelledby",
@@ -29357,78 +27952,14 @@
       "before": "className=\"docs-pager\"",
       "after": "className=\"more\"",
       "expect": [],
-      "expectBroken": []
-    },
-    "cards.other-link-control": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "<Link to=\"/compare\" className=\"btn\">",
-      "after": "<Link to=\"/docs\" className=\"btn\">",
-      "expect": [],
-      "expectBroken": []
-    },
-    "cards.action-control": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "{primaryLabel}",
-      "after": "Continue",
-      "expect": [],
-      "expectBroken": []
+      "kind": "document"
     },
     "cards.render-body": {
       "path": "apps/web/src/components/VaporSuiteCta.tsx",
       "before": "{body}",
       "after": "{title}",
-      "expect": [
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "pro.monthly"
-      ]
-    },
-    "cards.slice-items": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "{SUITE_ITEMS.map((item) => (",
-      "after": "{SUITE_ITEMS.slice(0, 3).map((item) => (",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
-    },
-    "cards.filter-items": {
-      "path": "apps/web/src/components/VaporSuiteCta.tsx",
-      "before": "{SUITE_ITEMS.map((item) => (",
-      "after": "{SUITE_ITEMS.filter(item => item.to !== \"/app\").map((item) => (",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": [
-        "mac.passes",
-        "pro.monthly"
-      ]
-    },
-    "cards.blog-compact-end": {
-      "path": "apps/web/src/routes/BlogPage.tsx",
-      "before": "body=\"Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind.\"\n        />",
-      "after": "body=\"Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind.\"\n          compact\n        />",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": []
-    },
-    "cards.news-compact-end": {
-      "path": "apps/web/src/routes/NewsPage.tsx",
-      "before": "body=\"Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity.\"\n        />",
-      "after": "body=\"Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity.\"\n          compact\n        />",
-      "expect": [
-        "mac.passes",
-        "pro.monthly"
-      ],
-      "expectBroken": []
+      "expect": [],
+      "kind": "document"
     },
     "cards.mac-compact-condition": {
       "repository": "mac",
@@ -30008,38 +28539,6 @@
       "expect": [],
       "expectBroken": []
     },
-    "app.history-menu": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "open <strong>Workspace</strong> and choose <strong>Session history</strong>",
-      "after": "open <strong>Downloads</strong> and choose <strong>Session history</strong>",
-      "expect": [
-        "mac.navigation"
-      ]
-    },
-    "app.history-caption": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "A draft above four sessions.",
-      "after": "A draft above five sessions.",
-      "expect": []
-    },
-    "app.iphone-answer": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "answer Forum questions on iPhone",
-      "after": "read Forum questions only on Mac",
-      "expect": [
-        "cli.forum"
-      ]
-    },
-    "app.iphone-heading": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "title=\"See which sessions need you\"",
-      "after": "title=\"See pending sessions\"",
-      "expect": []
-    },
     "access.faq-sign-in": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
@@ -30213,53 +28712,6 @@
       "after": "\"### Enterprise options\"",
       "expect": []
     },
-    "access.app-link": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "to={PORTAL_PATH} className=\"sl-link\">billing and devices",
-      "after": "to=\"/docs/faq\" className=\"sl-link\">billing and devices",
-      "expect": [
-        "billing.controls"
-      ]
-    },
-    "app.paired-host": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Select a paired host to see",
-      "after": "Select any host to see",
-      "expect": [
-        "cli.forum"
-      ]
-    },
-    "app.host-choice": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "If you have several hosts, select the",
-      "after": "If you have several hosts, avoid the",
-      "expect": [
-        "cli.forum"
-      ]
-    },
-    "app.answer-host": {
-      "kind": "document",
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "<strong>Forum</strong> on that host",
-      "after": "<strong>Forum</strong> on another host",
-      "expect": [
-        "cli.forum"
-      ]
-    },
-    "app.answer-host-guide": {
-      "kind": "document",
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "**Forum** on that host",
-      "after": "**Forum** on another host",
-      "expect": [
-        "cli.forum",
-        "ios.access",
-        "ios.context"
-      ]
-    },
     "mac-setup.find": {
       "path": "Sources/VaporMacCore/RexDistribution.swift",
       "repository": "mac",
@@ -30273,13 +28725,6 @@
         "mac.harnesses",
         "mac.install"
       ]
-    },
-    "mac-setup.heading": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "kind": "document",
-      "before": "title=\"Tell subscriptions apart\"",
-      "after": "title=\"Tell your subscriptions apart\"",
-      "expect": []
     },
     "mac-meters.previous-login": {
       "path": "apps/web/src/data/host-docs.ts",
@@ -30311,15 +28756,6 @@
         "ios.access"
       ]
     },
-    "ios.logins-meter": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "kind": "document",
-      "before": "66% left in its five-hour window and 42% left",
-      "after": "34% left in its five-hour window and 58% left",
-      "expect": [
-        "ios.access"
-      ]
-    },
     "mac-setup.guide-heading": {
       "path": "apps/web/src/data/host-docs.ts",
       "kind": "document",
@@ -30327,62 +28763,62 @@
       "after": "heading: \"Add another login\"",
       "expect": []
     },
-      "ios.terminal": {
-        "repository": "mac",
-        "path": "Sources/VaporIOS/IOSSessionActivity.swift",
-        "before": "guidance = \"To respond, use the session’s terminal on \\(mac).\"",
-        "after": "guidance = \"Tap Request to respond.\"",
-        "expect": [
-          "ios.access"
-        ],
-        "expectBroken": []
-      },
-      "ios.terminal-control": {
-        "repository": "mac",
-        "path": "Sources/VaporIOS/IOSSessionActivity.swift",
-        "before": "heading = \"Current turn\"",
-        "after": "heading = \"Current activity\"",
-        "expect": [],
-        "expectBroken": []
-      },
-      "ios.permission": {
-        "repository": "mac",
-        "path": "ios/UITests/SessionRowActionTests.swift",
-        "before": "XCTAssertFalse(app.buttons[\"Allow once\"].exists)",
-        "after": "XCTAssertTrue(app.buttons[\"Allow once\"].exists)",
-        "expect": [
-          "ios.access"
-        ],
-        "expectBroken": [
-          "ios.access"
-        ]
-      },
-      "ios.permission-control": {
-        "repository": "mac",
-        "path": "ios/UITests/SessionRowActionTests.swift",
-        "before": "XCTAssertEqual(heading.label, \"Question\")",
-        "after": "XCTAssertEqual(heading.label, \"Request\")",
-        "expect": [],
-        "expectBroken": []
-      },
-      "reply.relay": {
-        "repository": "vapor",
-        "path": "crates/vapord/src/session_approval/input.rs",
-        "before": "!relay",
-        "after": "relay",
-        "expect": [
-          "mac.session-input"
-        ],
-        "expectBroken": []
-      },
-      "reply.relay-control": {
-        "repository": "vapor",
-        "path": "crates/vapord/src/session_approval/input.rs",
-        "before": "async fn session_input_routes_separate_the_person_from_both_agent_and_wrapper()",
-        "after": "async fn session_input_routes_have_separate_roles()",
-        "expect": [],
-        "expectBroken": []
-      },
+    "ios.terminal": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSSessionActivity.swift",
+      "before": "guidance = \"To respond, use the session’s terminal on \\(mac).\"",
+      "after": "guidance = \"Tap Request to respond.\"",
+      "expect": [
+        "ios.access"
+      ],
+      "expectBroken": []
+    },
+    "ios.terminal-control": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSSessionActivity.swift",
+      "before": "heading = \"Current turn\"",
+      "after": "heading = \"Current activity\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "ios.permission": {
+      "repository": "mac",
+      "path": "ios/UITests/SessionRowActionTests.swift",
+      "before": "XCTAssertFalse(app.buttons[\"Allow once\"].exists)",
+      "after": "XCTAssertTrue(app.buttons[\"Allow once\"].exists)",
+      "expect": [
+        "ios.access"
+      ],
+      "expectBroken": [
+        "ios.access"
+      ]
+    },
+    "ios.permission-control": {
+      "repository": "mac",
+      "path": "ios/UITests/SessionRowActionTests.swift",
+      "before": "XCTAssertEqual(heading.label, \"Question\")",
+      "after": "XCTAssertEqual(heading.label, \"Request\")",
+      "expect": [],
+      "expectBroken": []
+    },
+    "reply.relay": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/session_approval/input.rs",
+      "before": "!relay",
+      "after": "relay",
+      "expect": [
+        "mac.session-input"
+      ],
+      "expectBroken": []
+    },
+    "reply.relay-control": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/session_approval/input.rs",
+      "before": "async fn session_input_routes_separate_the_person_from_both_agent_and_wrapper()",
+      "after": "async fn session_input_routes_have_separate_roles()",
+      "expect": [],
+      "expectBroken": []
+    },
     "reply.lifetime": {
       "path": "crates/vapor-store/src/session_input.rs",
       "before": "Timing::Queue => 3600,",
@@ -30465,17 +28901,6 @@
       ],
       "kind": "document"
     },
-    "forum.nearby": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "a synth tutorial asks which preset to use",
-      "after": "a synth tutorial asks which sound to use",
-      "expect": [
-        "cli.commands",
-        "cli.forum",
-        "cli.search"
-      ],
-      "kind": "document"
-    },
     "reply.editor": {
       "path": "apps/web/src/data/host-docs.ts",
       "before": "to open its editor",
@@ -30485,103 +28910,103 @@
       ],
       "kind": "document"
     },
-      "reply.question": {
-        "path": "apps/web/src/data/host-docs.ts",
-        "before": "Answer terminal questions in the terminal.",
-        "after": "Answer terminal questions in Requests.",
-        "expect": [
-          "mac.session-input"
-        ],
-        "kind": "document"
-      },
-      "reply.terminal": {
-        "repository": "mac",
-        "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
-        "before": "canOpen ? \"Answer in Rex\" : \"This session runs in a terminal outside Rex. Answer it there.\"",
-        "after": "return \"Answer here\"",
-        "expect": [
-          "mac.session-input"
-        ],
-        "expectBroken": [
-          "mac.session-input"
-        ]
-      },
-      "reply.terminal-control": {
-        "repository": "mac",
-        "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
-        "before": "var terminalDirection: String {",
-        "after": "var direction: String {",
-        "expect": [],
-        "expectBroken": []
-      },
-      "reply.running-host": {
-        "path": "apps/web/src/data/host-docs.ts",
-        "before": "a host running 0.7.35 or later",
-        "after": "an installer for 0.7.35 or later",
-        "expect": [
-          "mac.session-input"
-        ],
-        "kind": "document"
-      },
-      "reply.pending": {
-        "repository": "mac",
-        "path": "Sources/VaporMacCore/DaemonFeatures.swift",
-        "before": "if let jobs = features.runningJobs, jobs > 0",
-        "after": "if let jobs = features.runningJobs, jobs > 1",
-        "expect": [
-          "mac.session-input"
-        ],
-        "expectBroken": []
-      },
-      "reply.pending-control": {
-        "repository": "mac",
-        "path": "Sources/VaporMacCore/DaemonFeatures.swift",
-        "before": "if pendingVersion != nil { return false }",
-        "after": "if pendingVersion != nil { return true }",
-        "expect": [],
-        "expectBroken": []
-      },
-      "reply.logins": {
-        "repository": "mac",
-        "path": "Sources/VaporApp/ProviderLoginsSection.swift",
-        "before": "if let update = store.daemonUpdateMessage {",
-        "after": "if let update = Optional(\"Ready\") {",
-        "expect": [
-          "mac.session-input"
-        ],
-        "expectBroken": [
-          "mac.session-input"
-        ]
-      },
-      "reply.title": {
-        "path": "apps/web/src/data/host-docs.ts",
-        "before": "select the question title to answer it",
-        "after": "select the section heading to answer it",
-        "expect": [
-          "mac.session-input"
-        ],
-        "kind": "document"
-      },
-      "reply.heading": {
-        "repository": "mac",
-        "path": "Sources/VaporApp/SessionRequests.swift",
-        "before": "if task.needsYou && !rows.isEmpty {",
-        "after": "if !rows.isEmpty {",
-        "expect": [
-          "mac.session-input"
-        ],
-        "expectBroken": [
-          "mac.session-input"
-        ]
-      },
-      "reply.heading-control": {
-        "repository": "mac",
-        "path": "Sources/VaporApp/SessionRequests.swift",
-        "before": ".accessibilityLabel(\"Review request, \" + row.title)",
-        "after": ".accessibilityLabel(\"Review this request, \" + row.title)",
-        "expect": [],
-        "expectBroken": []
-      },
+    "reply.question": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Answer terminal questions in the terminal.",
+      "after": "Answer terminal questions in Requests.",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+    "reply.terminal": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
+      "before": "canOpen ? \"Answer in Rex\" : \"This session runs in a terminal outside Rex. Answer it there.\"",
+      "after": "return \"Answer here\"",
+      "expect": [
+        "mac.session-input"
+      ],
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
+    "reply.terminal-control": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
+      "before": "var terminalDirection: String {",
+      "after": "var direction: String {",
+      "expect": [],
+      "expectBroken": []
+    },
+    "reply.running-host": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "a host running 0.7.35 or later",
+      "after": "an installer for 0.7.35 or later",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+    "reply.pending": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/DaemonFeatures.swift",
+      "before": "if let jobs = features.runningJobs, jobs > 0",
+      "after": "if let jobs = features.runningJobs, jobs > 1",
+      "expect": [
+        "mac.session-input"
+      ],
+      "expectBroken": []
+    },
+    "reply.pending-control": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/DaemonFeatures.swift",
+      "before": "if pendingVersion != nil { return false }",
+      "after": "if pendingVersion != nil { return true }",
+      "expect": [],
+      "expectBroken": []
+    },
+    "reply.logins": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
+      "before": "if let update = store.daemonUpdateMessage {",
+      "after": "if let update = Optional(\"Ready\") {",
+      "expect": [
+        "mac.session-input"
+      ],
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
+    "reply.title": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "select the question title to answer it",
+      "after": "select the section heading to answer it",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+    "reply.heading": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/SessionRequests.swift",
+      "before": "if task.needsYou && !rows.isEmpty {",
+      "after": "if !rows.isEmpty {",
+      "expect": [
+        "mac.session-input"
+      ],
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
+    "reply.heading-control": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/SessionRequests.swift",
+      "before": ".accessibilityLabel(\"Review request, \" + row.title)",
+      "after": ".accessibilityLabel(\"Review this request, \" + row.title)",
+      "expect": [],
+      "expectBroken": []
+    },
     "reply.local": {
       "path": "apps/web/src/data/host-docs.ts",
       "before": "the default local connection",
@@ -30666,47 +29091,10 @@
       ],
       "expectBroken": []
     },
-    "menu.art": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Manage for Claude work offers Use any Claude login",
-      "after": "Manage for Claude work offers Use this Claude login",
-      "expect": [
-        "cli.claude-reset",
-        "mac.harnesses"
-      ],
-      "kind": "document"
-    },
-    "menu.nearby": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Claim resets and pause routing",
-      "after": "Claim a reset or pause routing",
-      "expect": [
-        "cli.claude-reset"
-      ],
-      "kind": "document"
-    },
-    "menu.draft": {
-      "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "<strong>Use any Claude login</strong> opens your draft.",
-      "after": "<strong>Use any Claude login</strong> starts a session.",
-      "expect": [
-        "mac.harnesses"
-      ],
-      "kind": "document"
-    },
     "menu.guide": {
       "path": "apps/web/src/data/host-docs.ts",
       "before": "Choose this under Manage to open your draft with its attachments.",
       "after": "Choose this under Manage to send your draft with its attachments.",
-      "expect": [
-        "mac.harnesses"
-      ],
-      "kind": "document"
-    },
-    "menu.export": {
-      "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "Choose **Use any Claude login** to open your draft.",
-      "after": "Choose **Use any Claude login** to send your draft.",
       "expect": [
         "mac.harnesses"
       ],
@@ -30787,6 +29175,597 @@
       "repository": "mac",
       "expectBroken": [
         "mac.session-input"
+      ]
+    },
+    "plans.desktop": {
+      "repository": "spec",
+      "path": "platforms.json",
+      "pointer": "/features/desktop/requested",
+      "value": [
+        "mac"
+      ],
+      "expect": [
+        "platform.plans"
+      ],
+      "expectBroken": []
+    },
+    "plans.mobile": {
+      "repository": "spec",
+      "path": "platforms.json",
+      "pointer": "/features/mobile/requested",
+      "value": [
+        "ios",
+        "ios-sim"
+      ],
+      "expect": [
+        "platform.plans"
+      ],
+      "expectBroken": []
+    },
+    "plans.desktop-words": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "We plan to bring the desktop app",
+      "after": "Download the desktop app",
+      "expect": [
+        "platform.plans"
+      ]
+    },
+    "plans.android-words": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "and the mobile app to Android",
+      "after": "and the mobile app to ChromeOS",
+      "expect": [
+        "platform.plans"
+      ]
+    },
+    "plans.home": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeContent.tsx",
+      "before": "{HOME.terms} {HOME.planned}",
+      "after": "{HOME.terms}",
+      "expect": [
+        "platform.plans"
+      ]
+    },
+    "plans.download": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "{HOME.planned}",
+      "after": "Available everywhere",
+      "expect": [
+        "platform.plans"
+      ]
+    },
+    "plans.control": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "title: \"Run your swarm.\"",
+      "after": "title: \"Run a session.\"",
+      "expect": []
+    },
+    "home.cli-tab": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeInstall.tsx",
+      "before": "label: \"CLI only\"",
+      "after": "label: \"Cargo\"",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.app-tab": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeInstall.tsx",
+      "before": "label: \"Mac app\"",
+      "after": "label: \"Windows\"",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "home.dmg": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeInstall.tsx",
+      "before": "<a href={MAC_DMG_URL}",
+      "after": "<a download={false} href={MAC_DMG_URL}",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "home.dmg-platform": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeInstall.tsx",
+      "before": "Apple silicon, macOS 14+ · v{MAC_VERSION}",
+      "after": "Apple silicon, macOS 14+ · v1",
+      "expect": [
+        "mac.install",
+        "apple.requirements"
+      ]
+    },
+    "home.app-route": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "<MacDownload location=\"app_hero\" />",
+      "after": "<OtherDownload />",
+      "expect": [
+        "mac.install"
+      ]
+    },
+    "home.macos-twin": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "[Download Vapor for Mac](${MAC_DMG_URL})",
+      "after": "[Download Vapor for Mac](${REPOS.mac})",
+      "expect": [
+        "mac.install",
+        "apple.requirements"
+      ]
+    },
+    "home.macos-setup": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "On an Apple silicon Mac with macOS 14 or later",
+      "after": "On an Intel Mac with macOS 13",
+      "expect": [
+        "mac.install",
+        "apple.requirements",
+        "rex.placement"
+      ]
+    },
+    "home.mac-icon-control": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeInstall.tsx",
+      "before": "name=\"apple\"",
+      "after": "name=\"copy\"",
+      "expect": []
+    },
+    "home.cli-install": {
+      "kind": "document",
+      "path": "apps/web/src/components/CliContent.tsx",
+      "before": "<CliInstall interactive={interactive} />",
+      "after": "<OldInstall />",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.cli-order": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeInstall.tsx",
+      "before": "commands={[CLI_QUICK_SETUP]}",
+      "after": "title=\"Open\" commands={[CLI_QUICK_SETUP]}",
+      "expect": [
+        "cli.quick-install",
+        "cli.daemon"
+      ]
+    },
+    "home.cli-copy": {
+      "kind": "document",
+      "path": "apps/web/src/components/AppShell.tsx",
+      "before": "            CLI_QUICK_SETUP,",
+      "after": "            INSTALL.cliShort,",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.cli-words": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "and helps you find your sign-ins",
+      "after": "and imports sign-ins without asking",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.cli-docs": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "code: CLI_QUICK_SETUP",
+      "after": "code: INSTALL.cliShort",
+      "expect": [
+        "cli.quick-install",
+        "cli.platforms"
+      ]
+    },
+    "home.cli-twin": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "CLI_QUICK_SETUP, \"```\"",
+      "after": "INSTALL.cliShort, \"```\"",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "home.cli-pass": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "sh -c \"\\${setup:?}\" sh --open)",
+      "after": "sh -c \"\\${setup:?}\" sh)",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "install.open-mode": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "sh -c \"\\${setup:?}\" sh --open)",
+      "after": "sh -c \"\\${setup:?}\" sh)",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "install.terminal": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "[ -t 0 ] && [ -t 1 ] || err",
+      "after": "[ -t 1 ] || err",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "install.installed-path": {
+      "repository": "vapor",
+      "path": "scripts/install.sh",
+      "before": "exec \"$INSTALL_DIR/vapor\"",
+      "after": "exec vapor",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "install.first-run-offer": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/onboarding.rs",
+      "before": "pool.accounts.is_empty() || client.standalone_path()",
+      "after": "false || client.standalone_path()",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "install.first-run-choice": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/onboarding.rs",
+      "before": "(Step::AddHarnesses | Step::SignIn | Step::Unavailable, Char('f'))",
+      "after": "(Step::AddHarnesses | Step::SignIn | Step::Unavailable, Enter)",
+      "expect": [
+        "cli.quick-install"
+      ]
+    },
+    "install.first-run-control": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/onboarding.rs",
+      "before": "fn first_run_waits_for_the_local_antigravity_observation()",
+      "after": "fn first_run_fixture()",
+      "expect": []
+    },
+    "start.first": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "The CLI also runs on Linux",
+      "after": "The CLI also runs on Windows",
+      "expect": [
+        "cli.platforms",
+        "pro.local"
+      ]
+    },
+    "start.switch": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Vapor can switch subscriptions in the same terminal",
+      "after": "Vapor sends the request to a new terminal",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "tour.dispatch": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "a local session from the app requires Rex on macOS 15",
+      "after": "a local session from the app requires Rex on macOS 14",
+      "expect": [
+        "mac.dispatch",
+        "rex.placement"
+      ]
+    },
+    "tour.menu": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "which sessions need your attention",
+      "after": "only the most recent session",
+      "expect": [
+        "mac.navigation"
+      ]
+    },
+    "tour.workspace": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "Press 2 to see which subscriptions are ready.",
+      "after": "Press 5 to see which subscriptions are ready.",
+      "expect": [
+        "cli.commands",
+        "cli.quick-install"
+      ]
+    },
+    "tour.forum-reply": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "When a question arrives in Forum",
+      "after": "For any prompt in Rex",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "tour.workflow": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserContent.tsx",
+      "before": "Choose <strong>Start teaching</strong>",
+      "after": "Skip <strong>Start teaching</strong>",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "tour.workflow-control": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserContent.tsx",
+      "before": "Record a workflow",
+      "after": "Try a workflow",
+      "expect": []
+    },
+    "tour.mission-fuel": {
+      "kind": "document",
+      "path": "apps/web/src/components/MissionPreview.tsx",
+      "before": "One fuel represents one cent",
+      "after": "One fuel represents two cents",
+      "expect": [
+        "trail.forecast",
+        "trail.fuel",
+        "trail.month",
+        "trail.sample"
+      ]
+    },
+    "tour.mission-control": {
+      "kind": "document",
+      "path": "apps/web/src/components/MissionPreview.tsx",
+      "before": "Keep a music guide up to date",
+      "after": "Update a music guide",
+      "expect": []
+    },
+    "tour.limits": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "continue the work on another available subscription",
+      "after": "continue the work on any subscription",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "tour.continue": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "The first wait is 15 seconds",
+      "after": "The first wait is five minutes",
+      "expect": [
+        "cli.continuation"
+      ]
+    },
+    "tour.phone": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "the iOS test build, and a connected computer",
+      "after": "any web browser",
+      "expect": [
+        "ios.access",
+        "cli.forum"
+      ]
+    },
+    "tour.control": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "Check the setup guide for broken links.",
+      "after": "Check the setup guide for formatting.",
+      "expect": []
+    },
+    "tour.mac-app": {
+      "kind": "document",
+      "path": "apps/web/src/data/mac.ts",
+      "before": "see who needs an answer",
+      "after": "stop an active session",
+      "expect": [
+        "mac.dispatch",
+        "mac.navigation"
+      ]
+    },
+    "tour.sign-in": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "take the tab and hand it back",
+      "after": "the agent handles your login",
+      "expect": [
+        "browser.handoff"
+      ]
+    },
+    "tour.agent": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeContent.tsx",
+      "before": "like a new release that might break",
+      "after": "at a fixed time that might break",
+      "expect": [
+        "work.missions",
+        "mac.passes"
+      ]
+    },
+    "tour.decisions": {
+      "kind": "document",
+      "path": "apps/web/src/components/HomeContent.tsx",
+      "before": "which guide to link to",
+      "after": "a different project",
+      "expect": [
+        "work.field",
+        "cli.forum"
+      ]
+    },
+    "guide.launcher": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "If another launcher uses Option-Space",
+      "after": "If your browser uses a paste shortcut",
+      "expect": [
+        "mac.launcher"
+      ]
+    },
+    "guide.launcher-vision": {
+      "kind": "document",
+      "path": "vision/prompts.json",
+      "before": "or choose Option-Space in Settings",
+      "after": "or press Command-Shift-V",
+      "expect": [
+        "mac.launcher"
+      ]
+    },
+    "guide.plan-route": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "to open billing and devices in your browser",
+      "after": "to open billing inside the app",
+      "expect": [
+        "mac.plan"
+      ]
+    },
+    "guide.landing": {
+      "kind": "document",
+      "path": "apps/web/src/components/CliContent.tsx",
+      "before": "to follow checks without authorizing a merge",
+      "after": "to merge a branch",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "guide.landing-twin": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "vapor land --no-merge",
+      "after": "vapor land --merge",
+      "expect": [
+        "cli.landing"
+      ]
+    },
+    "guide.forum": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "vapor search Lantern",
+      "after": "vapor search --every-host Lantern",
+      "expect": [
+        "cli.search",
+        "work.field"
+      ]
+    },
+    "guide.sessions": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Run `vapor sessions` to see which agents",
+      "after": "Run `vapor search` to see which agents",
+      "expect": [
+        "cli.sessions",
+        "cli.search"
+      ]
+    },
+    "guide.message": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "--mode btw --expect-reply",
+      "after": "--mode unknown",
+      "expect": [
+        "cli.messaging",
+        "cli.sessions"
+      ]
+    },
+    "guide.answer": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "vapor msg reply <correlation-id>",
+      "after": "vapor msg reply <session-id>",
+      "expect": [
+        "cli.messaging"
+      ]
+    },
+    "guide.plan-action": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "If you have Pro, choose **Manage plan**",
+      "after": "If you have Pro, choose **Upgrade**",
+      "expect": [
+        "mac.plan"
+      ]
+    },
+    "tour.phone-opt-in": {
+      "kind": "document",
+      "path": "apps/web/src/components/SessionTour.tsx",
+      "before": "const [keep, setKeep] = useState(false);",
+      "after": "const [keep, setKeep] = useState(true);",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "tour.phone-replay": {
+      "kind": "document",
+      "path": "apps/web/src/components/SessionTour.tsx",
+      "before": "setKeep(false);",
+      "after": "setKeep(true);",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "tour.phone-sample": {
+      "kind": "document",
+      "path": "apps/web/src/components/SessionTour.tsx",
+      "before": "const sampleAnswer = \"Link to the new setup guide.\"",
+      "after": "const sampleAnswer = \"Use the new guide.\"",
+      "expect": []
+    },
+    "tour.cli-start-choice": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "choose Find and import to add your sign-ins",
+      "after": "Vapor adds your sign-ins automatically",
+      "expect": [
+        "cli.commands",
+        "cli.quick-install"
+      ]
+    },
+    "tour.cli-title": {
+      "kind": "document",
+      "path": "apps/web/src/components/CliContent.tsx",
+      "before": "Start your first session</h2>",
+      "after": "Start a session</h2>",
+      "expect": []
+    },
+    "tour.host-setup": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "You can also install it from the Mac app.",
+      "after": "It comes with the Mac app.",
+      "expect": [
+        "cli.platforms",
+        "mac.install"
+      ]
+    },
+    "tour.app-includes": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "can install the CLI for you.",
+      "after": "always installs the CLI.",
+      "expect": [
+        "cli.platforms",
+        "mac.browser",
+        "mac.install"
+      ]
+    },
+    "home.cli-hosts": {
+      "path": "apps/web/src/data/product.ts",
+      "before": "export const CLI_QUICK_HOSTS = \"Apple silicon Mac or Linux\";",
+      "after": "export const CLI_QUICK_HOSTS = \"Windows\";",
+      "expect": [
+        "cli.quick-install"
+      ],
+      "expectBroken": [
+        "cli.quick-install"
       ]
     }
   }

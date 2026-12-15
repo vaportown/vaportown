@@ -167,9 +167,18 @@ test("the reply's JSON survives a leading think block, and a compact plan has no
     const plan = normalizePlan(raw);
     const text = JSON.stringify(compactPlan(plan));
     assert.equal(JSON.stringify(readReply(lead + text)), text);
-    assert.ok(!/null|\[\]|"title":""/.test(text), text);
-    assert.deepEqual(normalizePlan(JSON.parse(text)).sections.map((s: { role: string }) => s.role), plan.sections.map((s: { role: string }) => s.role));
-  }), { numRuns: 80 });
+    // A title can contain the letters “null”. Inspect the parsed values.
+    const decoded = JSON.parse(text, (key, value: unknown) => {
+      assert.notEqual(value, null, text);
+      if (Array.isArray(value)) assert.notEqual(value.length, 0, text);
+      if (key === "title") assert.notEqual(value, "", text);
+      return value;
+    });
+    assert.deepEqual(normalizePlan(decoded).sections.map((s: { role: string }) => s.role), plan.sections.map((s: { role: string }) => s.role));
+  }), {
+    numRuns: 80,
+    examples: [[{ ...sample, title: "anull" }, ""]],
+  });
 });
 
 test("a continuation keeps every note before the plan's last section, so Extend can append it while playing", () => {

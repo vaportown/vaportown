@@ -39,6 +39,9 @@
   --code-ink-on-dark: #d39aa4;
 
   --radius: 12px;
+  /* spec[ref ui.design.site-and-app]
+     Primary and secondary actions share a radius. Compact buttons change size only. */
+  --radius-action: 8px;
   --gutter: 10px;
 
   --font-mono: "OpenMono Nerd", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;

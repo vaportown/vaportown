@@ -1148,8 +1148,6 @@ export async function prepareBlog() {
       "/harness.md",
       "/app",
       "/app.md",
-      "/studio",
-      "/studio.md",
       "/forum",
       "/forum.md",
       ...forumSitemapPaths(),
@@ -1185,6 +1183,9 @@ export async function prepareBlog() {
   );
   await writeFile(path.join(publicDir, "sitemap.xml"), sitemapXml, "utf8");
 
+  // An earlier build may have left this generated page in Vite's public directory.
+  // Let the Worker redirect both HTML and Markdown requests to Getting started.
+  await rm(path.join(publicDir, "studio.md"), { force: true });
   const marketingDocs = buildMarketingMarkdownDocs(SITE_META.url).map((doc) => ({
     ...doc, content: download(doc.routePath, doc.content),
   }));

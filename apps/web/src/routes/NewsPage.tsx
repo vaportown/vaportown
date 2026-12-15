@@ -271,9 +271,9 @@ export function NewsIndexPage() {
         </ol>
 
         <VaporSuiteCta
-          kicker="Standing Missions"
-          title="Run multi-source research loops on your own Mac"
-          body="Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity."
+          kicker="Missions"
+          title="Follow a story on your Mac"
+          body="Ask an agent to check the release notes every Friday and tell you what changed."
         />
       </div>
     </section>

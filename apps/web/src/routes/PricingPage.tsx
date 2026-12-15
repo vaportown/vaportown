@@ -5,7 +5,6 @@ import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ShortcutText } from "@vaportown/ui";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { trackEvent } from "../lib/analytics";
 import { type BillingPlan, fetchBillingPlans } from "../lib/billing-plans";
@@ -244,10 +243,10 @@ export function PricingPage() {
         <div className="eyebrow-quiet">Plans and pricing</div>
         <div className="section-head">
           <h1 className="section-title">
-            Run free locally or connect your devices with Vapor Pro
+            Free on one computer
           </h1>
           <p className="section-lead">
-            Explore <a className="sl-link" href="#enterprise">Vapor Enterprise</a> for team support
+            Connect your devices with Vapor Pro. See <a className="sl-link" href="#enterprise">Vapor Enterprise</a> for team support
             or <a className="sl-link" href="#licensing">commercial licensing</a> for your product.{" "}
             <Link className="sl-link" to="/account">Open your account</Link> to manage billing and devices.
           </p>
@@ -263,7 +262,7 @@ export function PricingPage() {
         <div className="plan-grid">
           <article className="plan plan-pro">
             <h2>Vapor Pro</h2>
-            <p>Run agents on a Mac or Linux host. Connect a second device through Cloud Relay.</p>
+            <p>Start a session on one computer and follow it from another.</p>
             {manageBilling ? (
               <>
                 <p className="plan-price">
@@ -332,7 +331,7 @@ export function PricingPage() {
           <article className="plan">
             <h2>Local</h2>
             <p className="plan-price">$0 · No account required</p>
-            <p>Run Missions and switch between your own subscriptions for free on one machine.</p>
+            <p>Use your own coding subscriptions on your Mac or Linux computer.</p>
             <Link to="/download" className="btn"
               onClick={() => void trackEvent("download_cta_clicked", { cta_location: "pricing_local", cta_target: "download" })}>
               <span>Download Vapor</span>
@@ -342,7 +341,7 @@ export function PricingPage() {
               {FREE_FEATURES.map((feature) => (
                 <li key={feature}>
                   <NerdGlyph name="check" className="glyph-accent" />
-                  <span><ShortcutText text={feature} /></span>
+                  <span>{feature}</span>
                 </li>
               ))}
             </ul>

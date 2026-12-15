@@ -77,12 +77,6 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     summary: "Give an agent a behavior to preserve and a way to test it.",
   },
   {
-    path: "/studio",
-    mdPath: "/studio.md",
-    label: "Vapor Studio",
-    summary: "Find the app or command for starting a session, reviewing usage, or making music.",
-  },
-  {
     path: "/pricing",
     mdPath: "/pricing.md",
     label: "Plans and pricing",
@@ -92,7 +86,8 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     path: "/download",
     mdPath: "/download.md",
     label: "Downloads",
-    summary: "Choose the installer for your operating system and processor.",
+    // claim[cli.platforms]
+    summary: "Download the Mac app or install the CLI on macOS or Linux.",
   },
   {
     path: "/buildlog",

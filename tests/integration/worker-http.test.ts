@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { CARGO_NOTE, CLI_VERSION, INSTALL, MAC_HOST_SETUP, MAC_BROWSER_VERSION, MAC_CLI_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { CARGO_NOTE, CLI_QUICK_SETUP, CLI_VERSION, HOME, MAC_HOST_SETUP, MAC_BROWSER_VERSION, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { marked } from "marked";
 import { resolve, sep } from "node:path";
@@ -84,6 +84,10 @@ it("canonicalizes page names and serves the ocean page only for missing document
     ["/MuSic/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC", "/music/v19.Glass-Hours/key=D.dor/A=chords:C;pad:x?mix=AbC"],
     ["/MUSIC/v18.AbCd.EfGh", "/music/v18.AbCd.EfGh"],
     ["/Docs/Getting-Started", "/docs/getting-started"],
+    ["/studio?from=bookmark", "/docs/getting-started?from=bookmark"],
+    ["/Studio/", "/docs/getting-started"],
+    ["/studio/index.html", "/docs/getting-started"],
+    ["/studio.md", "/docs/getting-started.md"],
     ["/VoCaB/CuRsOr", "/vocab/cursor"],
     ["/NeWs", "/news"],
     ["/NeWs/GpT-6-3-AsTrA-LaUnCh", "/news/gpt-6-3-astra-launch"],
@@ -96,6 +100,9 @@ it("canonicalizes page names and serves the ocean page only for missing document
   const headRedirect = await worker.fetch(new Request(origin + "/MUSIC", { method: "HEAD" }), env);
   assert.equal(headRedirect.status, 308);
   assert.equal(await headRedirect.text(), "");
+  const savedGuide = await worker.fetch(new Request(origin + "/studio", { method: "HEAD", headers: { Accept: "text/markdown" } }), env);
+  assert.equal(savedGuide.headers.get("location"), origin + "/docs/getting-started.md");
+  assert.equal(await savedGuide.text(), "");
 
   for (const path of ["/Missing-Page", "/docs/absent", "/News/Absent-Slug", "/404"]) {
     const page = await worker.fetch(new Request(origin + path), env);
@@ -334,7 +341,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(unknownSystem.headers.get("location"), null);
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/harness</loc>"));
       assert.ok(sitemapXml.includes("<loc>https://vapor.town/app</loc>"));
-      assert.ok(sitemapXml.includes("<loc>https://vapor.town/studio</loc>"));
+      assert.doesNotMatch(sitemapXml, /<loc>https:\/\/vapor\.town\/studio(?:\.md)?<\/loc>/);
       for (const route of ["/developers", "/cumulus", "/vapor-spec", "/vlint"]) {
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}</loc>`));
         assert.ok(sitemapXml.includes(`<loc>https://vapor.town${route}.md</loc>`));
@@ -498,17 +505,14 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
 
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
-        ["/", "Run your swarm.", macSetup, "`⌘N`", "`⌘↩`", WORK.mission, WORK.session, WORK.field, "`vapor search Lantern`"],
+        ["/", "Run your swarm.", CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
+          "Mac app and menu bar", "PostHog", "iOS test build", "Check again after a release", "Keep a project decision"],
         ["/forum", WORK.field, "**Your answer**", "**Answer**",
           "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision",
           "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
-        ["/studio", "[Forum](https://vapor.town/forum.md)", "discussion view in your Field"],
-        ["/harness", "`vapor sessions`", "`vapor harness claim-reset <id>`", "Check your usage after submitting a request"],
-        ["/download", macSetup, CARGO_NOTE, INSTALL.cargo, "[Logins](https://vapor.town/docs/mac-app#accounts)",
-          `[Download Vapor for Mac (.dmg)](${macDmgRes.headers.get("location")})`,
-          "drag Vapor.app to Applications", "choose Install in Terminal if the service is missing", "Install from Terminal", "`HTTP /v1/health`", "`vapor daemon start`", checkedImport,
-          "[Check the service and Linux logout settings](https://vapor.town/docs/getting-started#install)", "Linux on x86-64 or ARM64",
-          "Windows", "Rex", "answer a Forum question from an iPhone", "iOS test build", "vapor doctor", "vapor trail status", "Check for reset", "Vapor Trail version bundled with your host", "check the parser revision"],
+        ["/harness", CLI_QUICK_SETUP, "`vapor claude`", "`vapor codex`", "`vapor agy`", "vapor land --no-merge", "Typing cancels the retry"],
+        ["/download", CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
+          "Windows", "Rex", "iOS test build", "Vapor Pro", "Vapor Trail", "browser#install"],
         ["/docs/mac-app", macSetup, "Continue the same session", "default local connection", "a host running 0.7.35 or later", "Cloud Relay", "Mission passes",
           "reply in the session’s terminal", "**Logins** in Settings shows when an installed update is waiting for active sessions or jobs to finish",
           "**Reply…**", "**Queue…**", "**Reply**", "**Queue**", "one hour", "**Check status**",
@@ -520,11 +524,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "one Mac listed, Vapor selects it automatically", "The **+** button", "local path", "Use draft", "Use a copy",
           "⌘⌫", "Unarchive", "The process stays closed", "Auto with Ultra off", "remove the laptop attachment", "Once the service and Rex are ready",
           "| Check launch |", "| Retry |", "| Send again |", "| Edit draft |", "empty the composer"],
-        ["/docs/getting-started", "# Getting started with Vapor", macSetup, CARGO_NOTE, "the latest stable CLI", WORK.field, "Add login",
+        ["/docs/getting-started", "# Getting started with Vapor", CLI_QUICK_SETUP, CARGO_NOTE, "the latest stable CLI",
+          macDmgRes.headers.get("location")!, "[Vapor Browser](https://vapor.town/browser)", "Open Vapor Music", "Vapor for iPhone",
           "`HTTP /v1/health`", "`vapor daemon start`", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", checkedImport,
-          'loginctl show-user "$USER" -p Linger', 'loginctl enable-linger "$USER"', "[built with Cargo](https://vapor.town/download#cargo)",
+          'loginctl show-user "$USER" -p Linger', 'loginctl enable-linger "$USER"', "If you built with Cargo",
           "put its bin directory on your `PATH` in both terminals", "`~/.cargo/bin`", "For a Cargo build, run `vapord --state ~/.config/vapor/pool.json`",
-          `Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION}`,
           `The standalone CLI examples below use ${CLI_VERSION}`],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Choose Claim reset in Vapor for Mac", "In the iOS test build, the same button", "Check reset via", "Claim reset via", "Reset claimed"],
         ["/docs/vapor-browser", `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}`, ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json",
@@ -542,12 +546,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "](https://vapor.town/account)", "](https://vapor.town/pricing#licensing)",
           "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
-        ["/app", macSetup, "Recent prompts", "to focus the draft", "their local paths", "**Session history**", "**Archived**", "**+**", "local path", "**Manage plan**", "**Check launch**",
-          "Use the Up and Down arrows to select a session. Press `Return`",
-          "**Logins**", "**Tools**", "**Find on this Mac**", "**Add login**", "Choose **Logins** to see how much quota remains", "](https://vapor.town/account)",
-          "https://vapor.town/docs/mac-app#check-launch", "](https://vapor.town/pricing)", "If you have access to the iOS test build", "Vapor Pro Cloud Relay",
-          "vapor.town/device", "Each paired device gets its own Vapor token.", "[Forum](https://vapor.town/forum.md)", "**Forum question**", "**Answer in Mission**", "](https://vapor.town/docs/mac-app#reply)", "Needs you", "⌘⇧R", "⌘N"],
-        ["/pricing", "Local Missions with a standing brief", "Discuss licensing](https://vapor.town/account?enterprise=1)", "Booking requires Vapor Pro."],
+        ["/app", macDmgRes.headers.get("location")!, "desktop", "menu bar", "Open a session", "iOS test build", "Vapor Pro",
+          "https://vapor.town/docs/mac-app#check-launch", "](https://vapor.town/pricing)", "](https://vapor.town/docs/mac-app#reply)"],
+        ["/pricing", "switch subscriptions in the same pane", "Cloud Relay", "Discuss licensing](https://vapor.town/account?enterprise=1)", "Booking requires Vapor Pro."],
         ["/compare", "Find out what happened during a run"],
         ["/tools/agents-md-token-auditor", "# CLAUDE.md and AGENTS.md token and portability auditor"],
         ["/tools/subscription-pool-planner", "# Claude Max, ChatGPT Pro, and AI Ultra subscription pool planner"],
@@ -649,15 +650,14 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           assert.match(body, /Linger=no[^.\n]*can stop after the last session/);
           assert.match(body, /Linger=yes[^.\n]*at boot[^.\n]*after logout/);
         }
-        if (["/", "/app", "/docs/mac-app"].includes(routePath)) {
-          assert.match(body, /\bAuto\b[^.\n]*\bUltra off\b/, routePath);
-          if (routePath === "/docs/mac-app") {
-            assert.match(body, /\| ⌘N \| Focus the prompt above the grid \|/);
-            assert.match(body, /several Macs connected, choose a Mac before requesting a specific model or Ultra/);
-          } else {
-            assert.match(body, routePath === "/" ? /⌘N` to focus the prompt/ : /⌘N` to focus the draft/, routePath);
-            assert.match(body, /several Macs[^.\n]*choose one[^.\n]*model or Ultra/, routePath);
-          }
+        if (routePath === "/docs/mac-app") {
+          assert.match(body, /\bAuto\b[^.\n]*\bUltra off\b/);
+          assert.match(body, /\| ⌘N \| Focus the prompt above the grid \|/);
+          assert.match(body, /several Macs connected, choose a Mac before requesting a specific model or Ultra/);
+          assert.match(body, /Settings, then General, and find Shortcut\. Choose Option-Space, record a shortcut, or use the menu bar alone/);
+        }
+        if (["/", "/app", "/harness", "/download", "/browser", "/pricing", "/docs/mac-app"].includes(routePath)) {
+          assert.doesNotMatch(body, /⌘⇧V|\/studio\b|Fernhill/);
         }
         if (["/", "/app", "/harness", "/docs/mac-app", "/docs/getting-started", "/docs/reset-claiming", "/docs/faq"].includes(routePath)) {
           assert.doesNotMatch(body, /⌘R|vapor tasks|vapor sessions rename|Start Daemon|Sync Local Logins|Add account|Connect Reset Browser|Tasks tab|click the paperclip|iPhone button reads Claim Reset|Open Harnesses in Settings|choose Harnesses|Reset countdown|At the top of Settings|Reply from a paired iPhone/, routePath);

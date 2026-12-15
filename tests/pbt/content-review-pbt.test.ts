@@ -10,7 +10,7 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { attachWatches, extractHtml, inventory, parseQuery, previewPassages, previewRows, passages, serialize, sitemapFiles, verifyCatalogRows, verifyPublishedRegistry, verifyWatchScope } from "../../scripts/content-review.mjs";
 import { archiveRelease, unpackedBytes } from "../../scripts/content-browser.mjs";
-import { CLI_HOST_SETUP, CLI_QUICK_SETUP, CLI_VERSION, CUMULUS_VERSION, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_VERSION, PINNED_CLI_INSTALL } from "../../apps/web/src/data/product.ts";
+import { CLI_QUICK_SETUP, CLI_VERSION, CUMULUS_VERSION, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_VERSION, PINNED_CLI_INSTALL } from "../../apps/web/src/data/product.ts";
 import { HOW_VAPOR_WORKS_DIAGRAM_SPEC, VAPOR_DIAGRAM_SPEC } from "../../apps/web/src/lib/vapor-diagrams/catalog.ts";
 import { escapeXml, renderDiagram } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { verifyRelease } from "../../scripts/content-pins.mjs";
@@ -149,25 +149,14 @@ it("keeps the Mission install URL, requested release, and success chain together
   ]) assert.throws(() => verifyMissionInstall(doc, changed), /cli\.missions/);
 });
 
-it("puts the default CLI in PATH before starting the service in a new shell", () => {
-  // The installer runs in a child shell. Its message cannot update the caller.
+it("opens the installed CLI with the terminal attached after a complete download", () => {
   assert.deepEqual(CLI_QUICK_SETUP.split("\n"), [
-    "(",
-    "  installer=$(curl -fsSL https://vapor.town/install.sh) &&",
-    '  test -n "$installer" &&',
-    "  printf '%s\\n' \"$installer\" | sh",
-    ") &&",
-    'export PATH="$HOME/.local/bin:$PATH" &&',
-    "vapor --version &&",
-    "vapor daemon install &&",
-    "vapor daemon status &&",
-    "  vapor harness import &&",
-    "  vapor harness status",
+    "(setup=$(curl -fsSL https://vapor.town/install.sh) &&",
+    '  sh -c "${setup:?}" sh --open)',
   ]);
-  assert.equal(CLI_HOST_SETUP, CLI_QUICK_SETUP.replace("https://vapor.town/install.sh",
-    "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh"));
+  assert.doesNotMatch(CLI_QUICK_SETUP, /\|\s*sh|vapor daemon|vapor harness|export PATH/);
   // A fresh interactive zsh treats a pasted # as a command.
-  for (const script of [CLI_QUICK_SETUP, CLI_HOST_SETUP]) assert.doesNotMatch(script, /^\s*#/m);
+  assert.doesNotMatch(CLI_QUICK_SETUP, /^\s*#/m);
   assert.equal(MAC_DMG_URL, "https://github.com/vaportown/vapor-mac/releases/download/v" +
     MAC_VERSION + "/Vapor-" + MAC_VERSION + "-macos.dmg");
 });

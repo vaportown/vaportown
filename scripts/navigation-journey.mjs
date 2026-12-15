@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
-import { assertReadableOverlay, assertSyntaxHighlighting, assertViewport } from "./navigation-assertions.mjs";
+import { assertReadableOverlay, assertSyntaxHighlighting, assertViewport, openInteractivePage } from "./navigation-assertions.mjs";
 import { verifyMusicTransfer } from "./music-transfer.mjs";
 import { verifyToolInputs } from "./tool-inputs.mjs";
 import { verifySiteTypography } from "./navigation-typography.mjs";
@@ -194,31 +194,49 @@ async function scanScroll(page, locator, state) {
 }
 
 async function verifySuiteCards(page) {
-  const { monthly } = JSON.parse(await readFile(new URL("../config/public-plans.json", import.meta.url), "utf8"));
-  const amount = new Intl.NumberFormat("en-US", {
-    style: "currency", currency: monthly.currency, minimumFractionDigits: 0,
-  }).format(monthly.amountCents / 100);
-  const price = `${amount} a ${monthly.interval}`;
   for (const path of ["/docs/missions", "/blog", "/news"]) {
-    activeState = `suite-${path.slice(1).replaceAll("/", "-")}-${page.viewportSize().width}`;
-    await page.goto(origin + path);
+    activeState = "suite-" + path.slice(1).replaceAll("/", "-") + "-" + page.viewportSize().width;
+    await openInteractivePage(page, origin + path);
     const suite = page.locator("aside.vs-cta");
-    await suite.waitFor();
-    const compact = path.startsWith("/docs/");
-    const offer = compact ? suite : suite.locator('a[href="/pricing"]');
-    assert.ok(await offer.getByText(price).isVisible(), `${activeState} must show ${price}`);
-    if (!compact) {
-      const mission = suite.locator('a[href="/app#missions"]');
-      assert.ok(await mission.getByText("review each pass").isVisible(), `${activeState} must link to Missions on the Mac`);
+    if (path.startsWith("/docs/")) {
+      await page.getByRole("navigation", { name: "Adjacent documentation" }).waitFor();
+      assert.equal(await suite.count(), 0, "Docs should continue to the next guide without a promotion.");
+    } else {
+      await suite.waitFor();
+      assert.equal(await suite.getByRole("link").count(), 1, activeState);
+      const link = suite.getByRole("link", { name: "Download Vapor" });
+      assert.equal(await link.getAttribute("href"), "/download");
+      assert.ok(await suite.evaluate(el => el.scrollWidth <= el.clientWidth), activeState);
     }
-    receipts.push({ state: activeState, price });
+    receipts.push({ state: activeState, promotions: await suite.count() });
   }
+}
+
+async function assertHeaderLayout(page) {
+  const header = page.getByRole("banner");
+  const aligned = await header.evaluate(async element => {
+    await document.fonts.ready;
+    const bar = element.getBoundingClientRect();
+    return Array.from(element.querySelectorAll("button, a")).every(control => {
+      const box = control.getBoundingClientRect();
+      if (!box.width) return true;
+      return box.left >= bar.left && box.right <= bar.right &&
+        Math.abs(box.y + box.height / 2 - (bar.y + bar.height / 2)) < 1;
+    });
+  });
+  assert.ok(aligned, `Keep header controls on one row at ${page.viewportSize().width}px.`);
 }
 
 async function desktopDocs(page, size) {
   activeState = `docs-${size.width}`;
   await page.setViewportSize(size);
-  await page.goto(`${origin}/harness`);
+  await openInteractivePage(page, `${origin}/app`);
+  await assertHeaderLayout(page);
+  // spec[ref ui.design.site-and-app]
+  const download = page.getByRole("banner").getByRole("button", { name: "Download", exact: true });
+  const radius = element => getComputedStyle(element).borderRadius;
+  assert.equal(await download.evaluate(radius), await page.getByRole("link", { name: "Download Vapor for Mac", exact: true }).evaluate(radius),
+    "The header Download button must share the primary action radius.");
   if (size.width === 1440) await checkpoint(page.getByRole("banner"), "00-desktop-navigation.png");
   const trigger = page.getByRole("navigation", { name: "Primary navigation" })
     .getByRole("button", { name: "Docs", exact: true });
@@ -268,7 +286,9 @@ async function desktopDocs(page, size) {
   }
   if (contrastOnly) return;
   const items = menu.getByRole("menuitem");
-  assert.ok(await items.count() > 1, "Docs must offer direct guide selection.");
+  const links = await items.evaluateAll(rows => rows.map(row => row.getAttribute("href")));
+  assert.deepEqual(links, ["/docs/getting-started", "/docs/mac-app", "/docs/vapor-browser",
+    "/docs/in-place-rotation", "/directory#docs"], "Keep a short guide list with a way to reach every guide.");
   const filter = popover.getByRole("searchbox", { name: "Filter Docs", exact: true });
   await filter.fill("zz-no-guide");
   await popover.getByRole("status").getByText("No matches").waitFor();
@@ -489,6 +509,7 @@ async function mobileDrawer(page, size) {
   activeState = `drawer-${size.width}`;
   await page.setViewportSize(size);
   await page.goto(`${origin}/harness`);
+  await assertHeaderLayout(page);
   const trigger = page.getByRole("button", { name: "Open navigation menu", exact: true });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Mobile navigation", exact: true });
@@ -497,8 +518,9 @@ async function mobileDrawer(page, size) {
   await focusIs(close, "Opening mobile navigation must focus its close control.");
   const destinations = dialog.locator(".ui-drawer-body");
   await inspect(page, page.locator(".ui-drawer"), `drawer-${size.width}-open`);
-  assert.ok(await destinations.evaluate(el => el.scrollHeight > el.clientHeight),
-    "The list must scroll independently of Close.");
+  assert.ok(await destinations.evaluate(el =>
+    el.scrollHeight <= el.clientHeight || ["auto", "scroll"].includes(getComputedStyle(el).overflowY)),
+    "Long lists must scroll independently of Close.");
   await scanScroll(page, destinations, `drawer-${size.width}`);
   assert.ok(await destinations.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1));
   assert.ok(await close.evaluate(el => {
@@ -686,7 +708,7 @@ async function coastalDemo(page) {
   });
   assert.deepEqual(cornerAlpha, [0, 0], "The desktop mask must clear both top corners.");
   await demo.getByText("Read the example prompt").click();
-  assert.match(await demo.locator("blockquote").innerText(), /tell me if the site is ready to ship/);
+  assert.match(await demo.locator("blockquote").innerText(), /Open Atlas in my work profile.+Did the latest build pass\?/);
   await demo.getByText("Read the example prompt").click();
 
   for (const [button, step, phoneLabel, image] of [

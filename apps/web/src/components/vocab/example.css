@@ -353,6 +353,8 @@
 
 .ve-article-frame { grid-template-columns: 1fr; }
 .ve-article-frame .code-frame { width: max-content; max-width: 100%; }
+/* The example compares scrolling one long line with scrolling the whole grid. */
+.ve-article-frame .code-body pre.shiki code { white-space: pre; overflow-wrap: normal; }
 .ve-article-frame > * { padding: 10px; background: var(--ve-card); }
 .ve-article-frame > :is(:first-child,:last-child) { grid-column: 1 / -1; }
 .ve-tile {

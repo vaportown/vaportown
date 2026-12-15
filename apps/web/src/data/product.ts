@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.48";
+export const MAC_VERSION = "0.14.50";
 
 // Wait for curl's exit status before handing any bytes to the interpreter.
 // The subshell keeps the script out of the caller's environment.
@@ -47,36 +47,19 @@ export const MAC_HOST_SETUP = `${INSTALL.mac} &&
 ${LOCAL_BIN_PATH} &&
 ${IMPORT_SIGN_INS}`;
 
+// Leave stdin attached to the terminal for Vapor. A failed or empty download
+// must stop here, even when an older executable is on PATH.
 // claim[cli.quick-install]
-export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH} &&
-vapor --version &&
-vapor daemon install &&
-${IMPORT_SIGN_INS}`;
+export const CLI_QUICK_SETUP = `(setup=$(curl -fsSL https://vapor.town/install.sh) &&
+  sh -c "\${setup:?}" sh --open)`;
 
-// claim[cli.commands]
-export const CLI_HOST_SETUP = `${INSTALL.cli} &&
-${HOST_FIRST_RUN}`;
-
-// claim[cli.daemon]
-export const CLI_QUICK_SETUP = `${INSTALL.cliShort} &&
-${HOST_FIRST_RUN}`;
-
-export const CLI_QUICK_HOSTS = "macOS or Linux with a systemd user session";
-export const CLI_QUICK_NOTE = "Sign in to your coding client first. On a new host, this command installs Vapor, starts the service, and imports your sign-ins.";
-export const CLI_RECOVERY = "If the health check fails, follow the service setup guide.";
-export const CARGO_NEXT = "Start the service and import your sign-ins";
+export const CLI_QUICK_HOSTS = "Apple silicon Mac or Linux";
 
 // claim[cli.cargo]
 export const CARGO_NOTE = "With stable Rust, build the CLI and daemon from the default branch. Cargo skips Vapor Trail. Use the CLI installer if you want the matching Trail companion.";
 
 // claim[mac.install]
-export const MAC_INSTALL_NOTE = "On a new Mac, sign in to your coding agent first. This command installs the app and CLI, starts the local service, and imports your sign-ins. Vapor for Mac includes Vapor Browser.";
-
-// claim[mac.install]
 export const MAC_OPEN_NOTE = "If Vapor is running, finish dictation, save your work, and quit Vapor. Open Vapor from Applications in Finder.";
-
-// claim[mac.install]
-export const MAC_FIRST_RUN = "Open the disk image and drag Vapor.app to Applications. Open Vapor from there and choose Install in Terminal if the service is missing. In the welcome window, choose Find on this Mac if you have no logins yet.";
 
 // claim[browser.install]
 export const BROWSER_SETUP = `${INSTALL.browser} &&
@@ -113,7 +96,7 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.35";
+export const CLI_VERSION = "0.7.37";
 export const MAC_LOGINS_SECTION = "accounts";
 export const MAC_LOGINS_PATH = `/docs/mac-app#${MAC_LOGINS_SECTION}`;
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
@@ -145,34 +128,32 @@ export const ROTATION_CHECK = "Vapor checks that the replacement is ready before
 
 export const HOME = {
   title: "Run your swarm.",
-  summary: "Run Claude Code, Codex, and Antigravity across your subscriptions. When Claude Code or Codex hits a usage limit, Vapor can start a fresh session in the same terminal pane.",
-  terms: "Free on macOS 14+ (Apple silicon) and Linux · Source available under FSL-1.1-MIT",
+  summary: "Run Claude Code, Codex, and Antigravity with your own subscriptions. At a Claude Code or Codex limit, Vapor can switch subscriptions in the same terminal.",
+  terms: "Free Mac app and CLI. The CLI also runs on Linux.",
+  // spec[ref platform.tier.one-table]
+  // claim[platform.plans]
+  planned: "We plan to bring the desktop app to Windows and Linux and the mobile app to Android.",
 } as const;
 
 export const CLI = {
-  title: "Keep working in the same terminal pane",
-  summary: "Vapor starts Claude Code, Codex, or Antigravity on an eligible subscription. At a Claude Code or Codex limit, a replacement session can pick up the work in your terminal.",
+  title: "Keep working in your terminal",
+  start: "When Vapor asks, choose Find and import to add your sign-ins. Then start your agent from your project folder.",
+  summary: "Run Claude Code, Codex, or Antigravity from your project folder. Vapor can switch subscriptions at a Claude Code or Codex limit and keep the work in the same pane.",
 } as const;
 
 export const BROWSER = {
-  title: "Share a staging sign-in across coding agents",
-  summary: "Sign in to a named WebKit profile on your Mac. Agents can share that sign-in across tabs, and you can take over for two-factor authentication.",
+  title: "Give your agents their own browser",
+  summary: "Ask an agent to check a site on your Mac. When it needs you to sign in, take the tab and hand it back.",
 } as const;
 
 export const DOWNLOAD = {
-  title: "Install Vapor and import your sign-ins",
+  title: "Download Vapor",
   // claim[cli.platforms]
-  summary: "Install Vapor on the machine that will run Claude Code, Codex, or Antigravity. Sign in to the agent on that machine first. If Vapor runs there, keep its service and update through your original installer.",
+  summary: "The Mac app includes Vapor Browser and can install the CLI for you. You can also get the CLI on its own for macOS or Linux.",
   // claim[cli.platforms]
-  windows: `Vapor ${CLI_VERSION} has no native Windows installer. From Windows, connect over SSH to an Apple silicon Mac or a Linux host and run the CLI commands there.`,
+  windows: "From Windows, connect over SSH to a Mac or Linux computer running Vapor.",
   // claim[ios.access]
-  phone: "To answer a Forum question from an iPhone, you need access to the iOS test build and Vapor Pro. Leave the paired host awake and connected.",
-  // claim[cli.doctor]
-  doctor: "Read the service status and harness counts in the report. The command can exit successfully when a service is offline.",
-  // claim[mac.browser]
-  browser: "Vapor for Mac includes Vapor Browser. Use these commands to install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later.",
-  // claim[mac.install]
-  mac: "On a new host, this command installs the app and CLI, starts the local service, and imports your sign-ins.",
+  phone: "Answer project questions from your iPhone with Vapor Pro and the iOS test build. Keep your paired computer awake and connected.",
   // claim[rex.placement]
   macRex: "Opening a pane from the menu bar also requires Rex on macOS 15 or later.",
 } as const;

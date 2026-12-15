@@ -124,7 +124,7 @@
       "start": "Run npm run build, then serve the app on a loopback origin with npm --workspace @vaportown/web run preview. Set VAPOR_URL to that origin. The project's pinned Playwright Chromium with WebGL 2 is required; output is muted and the audio is measured at the master.",
       "steps": [
         {
-          "action": "Open Music from Vapor Town and press Play.",
+          "action": "Open Vapor Music from Getting started and press Play.",
           "expect": "A new piece is written on the spot and its text becomes the address. The roll draws every part in its own colour with scene, chord and drum-lane names; the legend names each part and the effects on it; the master produces audio. Selecting a part dims the others. Pause holds the clock.",
           "image": "01-playing.png"
         },
@@ -314,6 +314,7 @@
         "scripts/music-journey.cjs"
       ],
       "sources": [
+        "apps/web/src/data/docs.ts",
         "apps/web/music/player.html",
         "apps/web/music/open/app.mjs",
         "apps/web/music/open/roll.mjs",
@@ -409,6 +410,7 @@
         "scripts/music-legacy-journey.cjs"
       ],
       "sources": [
+        "apps/web/src/data/docs.ts",
         "apps/web/music/legacy.html",
         "apps/web/music/musicbox/app.mjs",
         "apps/web/music/musicbox/player.mjs",
@@ -422,12 +424,12 @@
       ]
     },
     "discover-vapor-routing": {
-      "title": "Find out what Vapor is and pick the menu bar app, the CLI or the browser",
+      "title": "Choose a download, try the Mac and terminal views, and answer an agent on iPhone",
       "start": "Build with npm run build and serve the result on a loopback origin. Set VAPOR_URL to that origin. npm ci and npx --no-install playwright-core install chromium provision the pinned runner.",
       "steps": [
         {
-          "action": "Open the homepage and read the opening.",
-          "expect": "The hero replays Mac dispatch. Static and interactive text agree on a one-prompt Mission. A project discussion links to Forum, where published examples stay separate from answers on the host.",
+          "action": "Switch between the Mac and CLI tabs, copy the command from Search, and explore the homepage.",
+          "expect": "The Mac link downloads the disk image. The CLI tab and Search copy one installer command. Platform plans match the reading view.",
           "image": "00-home.png"
         },
         {
@@ -451,13 +453,13 @@
           "image": "00-mission-grant.png"
         },
         {
-          "action": "Follow The CLI; use arrow keys across its terminal examples and copy the two-machine commands.",
-          "expect": "The CLI lists vapor sessions once. Keyboard tabs reveal harness and SSH examples. If the clipboard refuses a write, the reader can retry and copy the SSH commands without a shell prompt.",
+          "action": "Follow Explore the CLI, pause and replay the terminal, and copy the installer after a clipboard denial.",
+          "expect": "The example shows a subscription switch and an automatic retry. The installer and manual approval command copy without shell prompts.",
           "image": "01-cli.png"
         },
         {
-          "action": "Follow The app, inspect the Mac and iOS screens plus the routing and plugin examples, and copy both.",
-          "expect": "The tour gives the Mac shortcuts for filtering, starting a session, and opening Rex. All eight Mac captures decode at twice their declared dimensions with text alternatives. The iOS views appear, the copied rules are valid TOML, and the plugin imports node:fs.",
+          "action": "Enlarge the Mac window and menu bar, switch to Terminal, and answer a question on the iPhone.",
+          "expect": "The Mac captures have text alternatives and twice their declared dimensions. Escape restores focus. An empty reply is blocked and the saved answer appears on both screens.",
           "image": "02-mac-app.png"
         },
         {
@@ -466,33 +468,33 @@
           "image": "03-recovery.png"
         },
         {
-          "action": "Open Vapor Browser. Cancel a sign-in, retry, verify the sample authenticator code and return the signed-in window. Visit Studio, Forum and the browser comparison.",
-          "expect": "The interactive handoff recovers to sign-in, retains the signed-in page on return, and can be replayed. The How section shows full-resolution native captures. Studio loads the Trail and Music marks, links to the Trail repository, and leads to Forum and the browser comparison.",
+          "action": "Follow the sample PostHog question, cancel once, and finish the example by keyboard. Open the browser comparison.",
+          "expect": "The phone hands the report back to the agent. Friday leads the week with 2,216 views. Replay returns to the question and Compare opens below the examples.",
           "image": "04-browser.png"
         },
         {
-          "action": "Open Studio and inspect the app icons.",
-          "expect": "Vapor and Vapor Browser appear in the native app strip. The Browser mark uses a solid sky.",
-          "image": "studio-family.png"
+          "action": "Open an old Studio bookmark and choose a product from Getting started.",
+          "expect": "HTML and Markdown open the guide in the requested format. The guide links to Mac, terminal, iPhone, Browser, Trail, Music, Forum, and developer tools.",
+          "image": "getting-started-products.png"
         },
         {
-          "action": "Open Forum from Studio and follow the terminal and Mac instructions.",
-          "expect": "The Studio card leads to Forum in the Field. The page shows how to read a project question, answer it on Mac, and find the decision on the host with vapor search Lantern.",
-          "image": "studio-open-forum.png"
+          "action": "Open Forum from Getting started and follow the terminal and Mac instructions.",
+          "expect": "The guide leads to Forum in the Field. The page shows how to read a project question, answer it on Mac, and find the decision on the host with vapor search Lantern.",
+          "image": "guide-open-forum.png"
         },
         {
-          "action": "In the Fernhill example, discard one recording. Start again, select Staging, inspect deployment #184 and save. Replay both clicks with per-action approval.",
+          "action": "In Atlas, discard one recording. Start again, choose Staging, inspect deployment #184, and save. Replay both actions with per-action approval.",
           "expect": "Cancel clears the draft. The saved workflow contains the two demonstrated actions in order. A replay requires the visible target click and verifies all four staging checks.",
           "image": "04-workflow-saved.png"
         },
         {
-          "action": "Open the CLI page on a 320px phone viewport.",
-          "expect": "The heading, examples and setup cards fit without page overflow; setup text has a readable column width.",
+          "action": "Use the CLI example on a 320px phone with reduced motion enabled.",
+          "expect": "The terminal starts paused. The compact capture, installer, and forge table fit the column.",
           "image": "05-cli-phone.png"
         },
         {
-          "action": "Open the Mac app page on the phone and select the routing plugin tab.",
-          "expect": "The page and its example tabs remain usable without horizontal overflow.",
+          "action": "On the Mac app page, inspect the desktop and menu bar captures and reply in the iPhone demo.",
+          "expect": "Each view fits the small screen. Closing a capture restores focus and the iPhone accepts a reply.",
           "image": "06-mac-app-phone.png"
         },
         {
@@ -501,18 +503,18 @@
           "image": "06-mission-phone.png"
         },
         {
-          "action": "Open the homepage on the phone.",
-          "expect": "The Mac animation and iPhone fit the column and the demo controls and full sample prompt remain available.",
+          "action": "Use the phone layout to switch install tabs, follow a session, and try the Browser demo.",
+          "expect": "Both demos start paused with reduced motion. The installer, demo steps, and phone controls fit the column.",
           "image": "07-home-phone.png"
         },
         {
-          "action": "Continue to two-step verification on a phone.",
-          "expect": "The sign-in window fits and the Authenticator name stays on one line.",
+          "action": "Choose the iPhone step after replaying the PostHog example.",
+          "expect": "The sample passkey prompt and Continue demo button fit. No account or input field is required.",
           "image": "08-handoff-phone.png"
         },
         {
-          "action": "Open the browser page on the phone.",
-          "expect": "The interactive sign-in and authenticator fit the column, the comparison reads as stacked cards, and the page has no uncaught error.",
+          "action": "Open the browser guide sections on a 320px screen.",
+          "expect": "The sample handoff fits the column, the comparison reads as stacked cards, and the page has no uncaught error.",
           "image": "08-browser-phone.png"
         },
         {
@@ -561,9 +563,19 @@
           "image": "receipt-fit-320.png"
         },
         {
-          "action": "Follow all six download links on a 320px phone, copy each CLI step, and open the Windows port details.",
-          "expect": "The CLI installer URL, flags, and paths stay intact with Copy visible. Each button copies the commands in its block. The foreground command skips service installation. Windows offers SSH. The support table opens below the header.",
+          "action": "Use the Mac and CLI tabs on a 320px phone, revisit their bookmarks, and follow the Windows link.",
+          "expect": "The Mac download has an Apple icon. Copy gives the same command as the homepage. Both bookmarks restore their tabs, and Windows links to the SSH guide.",
           "image": "download-320.png"
+        },
+        {
+          "action": "Open the limit bookmark on a phone with reduced motion, play the terminal example, pause on the Pool, and resume.",
+          "expect": "Pause holds the Pool view. Playback switches subscriptions, retries a temporary failure, and stops with the review complete.",
+          "image": "phone-retry.png"
+        },
+        {
+          "action": "Scroll to the Browser example and start playback from the keyboard.",
+          "expect": "The question waits for Play. The phone confirms the sign-in, the agent receives the report, and Replay appears beside the answer.",
+          "image": "phone-report.png"
         }
       ],
       "run": [
@@ -574,14 +586,23 @@
         "apps/web/src/routes/HomePage.tsx",
         "apps/web/src/routes/HarnessPage.tsx",
         "apps/web/src/routes/AppPage.tsx",
-        "apps/web/src/routes/StudioPage.tsx",
+        "apps/web/src/components/HomeContent.tsx",
+        "apps/web/src/components/BrowserContent.tsx",
+        "apps/web/src/components/CliContent.tsx",
+        "apps/web/src/components/HomeInstall.tsx",
+        "apps/web/src/components/SessionTour.tsx",
+        "apps/web/src/components/session-tour.css",
+        "apps/web/src/data/tour.ts",
+        "packages/ui/src/Tabs.tsx",
+        "packages/ui/src/styles/ui.css",
         "apps/web/src/routes/DeveloperPages.tsx",
         "apps/web/src/routes/VlintPage.tsx",
         "apps/web/src/data/vlint-docs.ts",
         "apps/web/public/examples/receipt.html.txt",
-        "apps/web/src/data/studio.ts",
+        "apps/web/src/data/mac.ts",
         "apps/web/src/routes/ForumPage.tsx",
         "apps/web/src/routes/BrowserPage.tsx",
+        "apps/web/src/routes/browser-page.css",
         "apps/web/src/routes/ComparePage.tsx",
         "apps/web/src/routes/DownloadPage.tsx",
         "apps/web/public/styles/download.css",
@@ -595,12 +616,14 @@
         "apps/web/src/components/BrowserHandoffDemo.tsx",
         "apps/web/src/components/MissionPreview.tsx",
         "apps/web/src/components/mission-preview.css",
+        "apps/web/src/worker.ts",
         "apps/web/src/data/docs.ts",
         "apps/web/src/data/host-docs.ts",
         "apps/web/src/data/work.ts",
         "apps/web/src/data/marketing-markdown.ts",
         "apps/web/blog/landing-prerender.mjs",
         "apps/web/src/components/WorkflowDemo.tsx",
+        "apps/web/src/components/workflow-demo.css",
         "apps/web/src/styles/vapor.css",
         "apps/web/src/styles/superlogical.css",
         "apps/web/src/components/browser-handoff.css",
@@ -608,6 +631,7 @@
         "apps/web/src/lib/initial-page.ts",
         "apps/web/src/lib/resilient-lazy.tsx",
         "scripts/navigation-assertions.mjs",
+        "scripts/browser-handoff-journey.mjs",
         "scripts/landing-journey.mjs"
       ]
     },
@@ -616,8 +640,8 @@
       "start": "Serve the built site with scripts/serve-cloud-journeys.mjs and pass VAPOR_JOURNEY_URL. The browser uses synthetic sign-in, Stripe, and delivery responses.",
       "steps": [
         {
-          "action": "Focus Book a call on the 320 px home page.",
-          "expect": "The link has one focus ring. The offer names the Pro requirement before the link.",
+          "action": "Follow See pricing from the 320 px homepage, then choose Vapor Enterprise.",
+          "expect": "The offer explains the Pro requirement. Book a call has one focus ring and leads to the booking page.",
           "image": "00-home.png"
         },
         {
@@ -683,7 +707,7 @@
       ],
       "sources": [
         "scripts/replay-cloud.mjs",
-        "apps/web/src/routes/HomePage.tsx",
+        "apps/web/src/components/HomeContent.tsx",
         "apps/web/src/routes/PricingPage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
         "apps/web/src/components/EnterpriseCall.tsx",
@@ -909,7 +933,7 @@
         },
         {
           "action": "Inspect desktop navigation, open Docs on roomy and compact desktops, inspect untouched rows, hover a guide, and reach the final row with the keyboard.",
-          "expect": "Every visible label and description meets WCAG AA against its computed background, the menu fits the viewport, and all guides are reachable without page overflow.",
+          "expect": "The menu offers four guides and All docs. The visible labels meet WCAG AA against their background and fit the viewport.",
           "image": "01-docs-open.png"
         },
         {
@@ -933,7 +957,7 @@
           "image": "03-search-recovery.png"
         },
         {
-          "action": "Open phone navigation, scroll every destination, wrap focus both ways, open Search over the drawer with Cmd/Ctrl+K, then dismiss each layer and use Download and Router.",
+          "action": "Open phone navigation, reach the final destination, wrap focus both ways, and open Search over the drawer with Cmd/Ctrl+K. Dismiss each layer and use Download and CLI.",
           "expect": "The drawer fits the screen and all text is readable. Covered navigation is inert and hidden from assistive technology; Search returns focus to the drawer, final dismissal restores the opener, and navigation closes the drawer.",
           "image": "04-phone-navigation.png"
         },

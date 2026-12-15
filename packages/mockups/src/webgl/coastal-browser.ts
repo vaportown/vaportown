@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { drawMacWindowButtons, MAC_SYSTEM_FONT } from "../macos-chrome.js";
-import { fernhillDeployments } from "../fernhill.js";
+import { deployments } from "../staging.js";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 import type { CoastalStep } from "../coastal-story.js";
 
@@ -316,7 +316,7 @@ function text(
   weight = 400,
   mono = false,
 ): void {
-  // Fernhill is the third-party site; the native handoff uses Vapor's own face.
+  // Atlas is the third-party site; the native handoff uses Vapor's own face.
   ctx.font = `${weight} ${size}px ${mono ? VAPOR_FONT_FAMILY : `system-ui, ${VAPOR_FONT_FAMILY}`}`;
   ctx.fillStyle = color;
   ctx.fillText(value, x, y);
@@ -357,13 +357,13 @@ function dot(ctx: Context, x: number, y: number, r: number, color: string): void
   ctx.fill();
 }
 
-function fernhillHeader(ctx: Context, signedIn = false): void {
+function stagingHeader(ctx: Context, signedIn = false): void {
   box(ctx, 0, 37, WIDTH, 39, 0, "#fff");
   box(ctx, 0, 75, WIDTH, 1, 0, rule);
   box(ctx, 20, 49, 16, 16, 4, green);
   dot(ctx, 28, 57, 3.1, "#fff");
-  text(ctx, "Fernhill", 43, 57, 12, ink, 650);
-  text(ctx, signedIn ? "Console / atlas" : "Console", 91, 57, 12, muted);
+  text(ctx, "Atlas", 43, 57, 12, ink, 650);
+  text(ctx, signedIn ? "Deployments" : "Demo workspace", 82, 57, 12, muted);
   if (signedIn) {
     ctx.textAlign = "right";
     text(ctx, "dev@atlas-team.example", WIDTH - 20, 57, 10.5, muted);
@@ -373,7 +373,7 @@ function fernhillHeader(ctx: Context, signedIn = false): void {
 
 function authPage(ctx: Context, verify: boolean, state: CoastalBrowserVisualState): void {
   box(ctx, 0, 37, WIDTH, FOOTER - 37, 0, "#f6f6f4");
-  fernhillHeader(ctx);
+  stagingHeader(ctx);
   ctx.save();
   const reveal = verify ? state.authRevealProgress : 1;
   ctx.globalAlpha *= 0.25 + 0.75 * reveal;
@@ -420,7 +420,7 @@ function authPage(ctx: Context, verify: boolean, state: CoastalBrowserVisualStat
     button(ctx, "Use a recovery code", x, 294, w, 29, "#fff", ink, rule);
   } else {
     box(ctx, x - 22, 84, w + 44, 279, 9, "#fff", rule);
-    text(ctx, "Sign in to Fernhill", x, 105, 19, ink, 650);
+    text(ctx, "Sign in to Atlas", x, 105, 19, ink, 650);
     text(ctx, "Use your work account to open the", x, 126, 11.5, muted);
     text(ctx, "deployment console.", x, 141, 11.5, muted);
     text(ctx, "Work email", x, 159, 11.5, ink, 600);
@@ -538,8 +538,8 @@ function drawDeploymentsTable(
   row184Hovered: boolean,
 ): void {
   const visibleRows = selected
-    ? fernhillDeployments.filter((row) => row.target === "Staging")
-    : fernhillDeployments;
+    ? deployments.filter((row) => row.target === "Staging")
+    : deployments;
   box(ctx, 35, 206, 738, 31 + visibleRows.length * 40, 8, "#fff", rule);
   for (const [title, x] of [
     ["Deployment", 52],
@@ -575,7 +575,7 @@ function dashboard(ctx: Context, teaching: boolean, state: CoastalBrowserVisualS
     ctx.translate(0, (1 - p) * 6);
   }
 
-  fernhillHeader(ctx, true);
+  stagingHeader(ctx, true);
 
   const selected = teaching && state.stagingProgress > 0.35;
   text(ctx, "Deployments", 35, 114, 26, ink, 650);
@@ -643,7 +643,7 @@ function teachingSheet(ctx: Context, state: CoastalBrowserVisualState): void {
   box(ctx, 198, 51, 412, 194, 12, "#272829", "#565856");
   text(ctx, "Teach a workflow", 218, 81, 17, "#f5f5f2", 650, true);
   text(ctx, "staging.checks · work", 218, 109, 12, "#e2e4df", 450, true);
-  text(ctx, "console.fernhill.example", 218, 128, 12, "#b6bbb6", 400, true);
+  text(ctx, "atlas.example", 218, 128, 12, "#b6bbb6", 400, true);
   text(ctx, "Demonstrate clicks on this page.", 218, 157, 12, "#e2e4df", 400, true);
   text(ctx, "Field contents are omitted.", 218, 175, 12, "#e2e4df", 400, true);
   button(ctx, "Cancel", 382, 197, 69, 30, "#363739", "#f0f0ef", "#545657", true);
@@ -673,14 +673,14 @@ function footer(ctx: Context, stage: BrowserStep, state: CoastalBrowserVisualSta
       : stage === "teach" && returned
         ? "Workflow saved. Returning to Rex…"
         : {
-            handoff: "Sign in to Fernhill in your work profile.",
+            handoff: "Sign in to Atlas in your work profile.",
             verify: "Enter the code from your authenticator.",
             teach: "Demonstrate the checks, then return to save.",
           }[stage];
   box(ctx, 0, FOOTER, WIDTH, HEIGHT - FOOTER, 0, "#1e1f22");
   dot(ctx, 17, FOOTER + 27, 3.4, returned ? "#8e9198" : "#e85d2a");
   text(ctx, instruction, 30, FOOTER + 19, 12.5, "#f1f1ef", 600, true);
-  text(ctx, "profile: work · console.fernhill.example", 30, FOOTER + 37, 10.5, "#b4b7bc", 400, true);
+  text(ctx, "profile: work · atlas.example", 30, FOOTER + 37, 10.5, "#b4b7bc", 400, true);
   button(ctx, returned ? "Hide" : "Cancel", 581, FOOTER + 12, 67, 30, "#313235", "#d9dadd", "#515254", true);
   const returnFill = returned
     ? "#393b3b"
@@ -736,7 +736,7 @@ export function drawCoastalBrowser(ctx: Context, stage: BrowserStep, timeOrBeat?
   ctx.textAlign = "center";
   ctx.font = `600 13px ${MAC_SYSTEM_FONT}`;
   ctx.fillStyle = "#e0e0e1";
-  ctx.fillText("Fernhill Console — work [tab_1]", WIDTH / 2, 18);
+  ctx.fillText("Atlas demo · work", WIDTH / 2, 18);
   ctx.textAlign = "left";
 
   if (stage === "handoff" || stage === "verify") {

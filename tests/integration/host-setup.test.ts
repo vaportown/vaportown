@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { DOC_PAGES } from "../../apps/web/src/data/docs.ts";
-import { BROWSER_SETUP, CLI_HOST_SETUP, CLI_QUICK_SETUP, MAC_HOST_SETUP, MAC_VERSION } from "../../apps/web/src/data/product.ts";
+import { BROWSER_SETUP, CLI_QUICK_SETUP, MAC_HOST_SETUP, MAC_VERSION } from "../../apps/web/src/data/product.ts";
 import { CLI_SETUP } from "../../apps/web/src/data/terminal-examples.ts";
 import { buildWorkstationBootstrap } from "../../apps/web/src/data/tools/catalog.ts";
 
@@ -64,7 +64,8 @@ curl() {
     *) return 2 ;;
   esac
   test "$FAIL" = "$app empty" && return 0
-  printf '%s\\n' "echo '$app installer'" "test \\"\\$FAIL\\" != '$app installer'"
+  printf '%s\\n' "echo '$app installer'" "test \\"\\$FAIL\\" != '$app installer' || exit 1"
+  printf '%s\\n' 'case "$*" in "") ;; --no-agent-rules) : ;; --open) echo "open vapor" && test "$FAIL" != "open vapor" ;; *) exit 2 ;; esac'
   test "$FAIL" != "$app download"
 }
 step() {
@@ -102,8 +103,8 @@ test("CLI setup verifies the download and service before importing any sign-ins"
   const full = [...cli, "vapor daemon install", "vapor daemon status", "vapor harness import", "vapor harness status"];
   for (const [command, order] of [
     [CLI_SETUP.install.code, cli],
-    [CLI_QUICK_SETUP, full],
-    [CLI_HOST_SETUP, full],
+    [CLI_QUICK_SETUP, ["cli installer", "open vapor"]],
+    [[CLI_SETUP.install, CLI_SETUP.managed, CLI_SETUP.import].map(step => step.code).join(" &&\n"), full],
     [BROWSER_SETUP, ["browser installer", "browser service install", "browser health"]],
   ] as const) {
     for (const failure of ["empty", "download"]) {

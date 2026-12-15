@@ -67,6 +67,7 @@
 .mission-log .mission-grant { --surface-hover: #e0eadf; background: transparent; color: #254942; }
 .mission-log .btn:focus-visible { outline: 3px solid #ba5d2e; outline-offset: 3px; }
 .mission-foot { margin: 16px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.mission-foot + .mission-example { margin-top: 16px; }
 .mission-foot a { white-space: normal; }
 @media (max-width: 640px) {
   .mission-example { grid-template-columns: minmax(0, 1fr); }

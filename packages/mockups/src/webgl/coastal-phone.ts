@@ -15,7 +15,7 @@ import {
 } from "@vaportown/phonemock";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 import { COASTAL_PROMPT, COASTAL_TIME, coastalNotification, type CoastalStep } from "../coastal-story.js";
-import { authenticatorIconUrl } from "../fernhill.js";
+import { authenticatorIconUrl } from "../staging.js";
 import { drawAuthenticatorApp } from "./ios-authenticator.js";
 
 export { PHONE_HEIGHT, PHONE_WIDTH };
@@ -354,19 +354,15 @@ function drawSession(ctx: CanvasRenderingContext2D, step: SessionStepId): void {
   }
   const prompt = paragraph(status, 199, "STATUS");
   const rex = paragraph(COASTAL_PROMPT, prompt, "PROMPT");
-  label("REX SESSION", left + 4, rex, 11.5, muted);
-  box(left, rex + 14, content, 92, group);
-  label("web / staging", left + 14, rex + 38);
-  ctx.fillStyle = "#383633";
-  ctx.fillRect(left + 14, rex + 62, content - 14, 1);
-  label("Copy session info", left + 14, rex + 84, 14, ink, true);
-  label("In Rex, connect to Mac Studio and select", left + 4, rex + 126, 12.5, muted);
-  label("this session.", left + 4, rex + 144, 12.5, muted);
-  ["Make this a Mission", "Archive session"].forEach((action, index) => {
-    const y = rex + 168 + index * 54;
-    box(left, y, content, 44, "#302d2a");
-    label(action, center, y + 22, 14, ink, true, true);
-  });
+  box(left, rex, content, 48, group);
+  label("Rex · web / staging", left + 14, rex + 24);
+  label("Copy", left + content - 52, rex + 24, 14, muted);
+  const firstWidth = Math.round(content * 0.55);
+  const secondWidth = content - firstWidth - 8;
+  box(left, rex + 64, firstWidth, 44, "#302d2a");
+  label("Draft Mission brief…", left + firstWidth / 2, rex + 86, 13, ink, true, true);
+  box(left + firstWidth + 8, rex + 64, secondWidth, 44, "#302d2a");
+  label("Archive session", left + content - secondWidth / 2, rex + 86, 13, ink, true, true);
   ctx.restore();
 }
 

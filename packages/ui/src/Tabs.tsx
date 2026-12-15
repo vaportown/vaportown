@@ -5,6 +5,8 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import { NerdGlyph, type NerdGlyphName } from "./NerdGlyph.js";
 
 export interface TabItem {
+  /** A stable fragment for a tab that has its own public link. */
+  readonly anchorId?: string | undefined;
   readonly badge?: string | undefined;
   readonly glyph?: NerdGlyphName | undefined;
   readonly id: string;
@@ -14,6 +16,8 @@ export interface TabItem {
 
 export interface TabsProps {
   readonly defaultSelectedKey?: string | undefined;
+  readonly selectedKey?: string | undefined;
+  readonly onSelectionChange?: ((id: string) => void) | undefined;
   readonly ariaLabel: string;
   readonly className?: string | undefined;
   readonly items: readonly TabItem[];
@@ -23,12 +27,20 @@ export function Tabs({
   ariaLabel,
   items,
   defaultSelectedKey,
+  selectedKey,
+  onSelectionChange,
   className,
 }: TabsProps) {
   const baseId = useId();
-  const [selectedId, setSelectedId] = useState<string>(
+  const tabId = (item: TabItem) => item.anchorId ?? `${baseId}-tab-${item.id}`;
+  const [localId, setLocalId] = useState<string>(
     () => defaultSelectedKey ?? items[0]?.id ?? "",
   );
+  const selectedId = selectedKey ?? localId;
+  function select(id: string) {
+    if (selectedKey === undefined) setLocalId(id);
+    onSelectionChange?.(id);
+  }
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   function handleKeyDown(e: KeyboardEvent, idx: number) {
@@ -42,7 +54,7 @@ export function Tabs({
       e.preventDefault();
       const target = items[nextIdx];
       if (target) {
-        setSelectedId(target.id);
+        select(target.id);
         tabRefs.current[nextIdx]?.focus();
       }
     }
@@ -59,7 +71,7 @@ export function Tabs({
               ref={(el) => {
                 tabRefs.current[idx] = el;
               }}
-              id={`${baseId}-tab-${item.id}`}
+              id={tabId(item)}
               type="button"
               role="tab"
               aria-selected={isSelected}
@@ -67,7 +79,7 @@ export function Tabs({
               tabIndex={isSelected ? 0 : -1}
               data-selected={isSelected ? "true" : undefined}
               className="ui-tab"
-              onClick={() => setSelectedId(item.id)}
+              onClick={() => select(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
             >
               {item.glyph && <NerdGlyph name={item.glyph} />}
@@ -78,21 +90,18 @@ export function Tabs({
         })}
       </div>
 
-      {items.map((item) => {
-        const isSelected = item.id === selectedId;
-        if (!isSelected) return null;
-        return (
-          <div
-            key={item.id}
-            id={`${baseId}-panel-${item.id}`}
-            role="tabpanel"
-            aria-labelledby={`${baseId}-tab-${item.id}`}
-            className="ui-tab-panel"
-          >
-            {item.content}
-          </div>
-        );
-      })}
+      {items.map((item) => (
+        <div
+          key={item.id}
+          id={`${baseId}-panel-${item.id}`}
+          role="tabpanel"
+          aria-labelledby={tabId(item)}
+          className="ui-tab-panel"
+          hidden={item.id !== selectedId}
+        >
+          {item.id === selectedId && item.content}
+        </div>
+      ))}
     </div>
   );
 }

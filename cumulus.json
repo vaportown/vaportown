@@ -33,7 +33,18 @@
     "apps/web/src/data/workflow-diagrams/compare-items.json",
     "apps/web/src/data/workflow-diagrams/dependency-gate.json",
     "news/topics.json",
-    "news/EDITORIAL.md"
+    "news/EDITORIAL.md",
+    "apps/web/src/components/HomeContent.tsx",
+    "apps/web/src/components/HomeInstall.tsx",
+    "apps/web/src/components/CliContent.tsx",
+    "apps/web/src/components/SessionTour.tsx",
+    "apps/web/src/components/BrowserContent.tsx",
+    "apps/web/src/components/BrowserHandoffDemo.tsx",
+    "apps/web/src/components/VaporSuiteCta.tsx",
+    "apps/web/src/components/SiteCommandMenu.tsx",
+    "apps/web/src/components/AppShell.tsx",
+    "apps/web/src/components/MissionPreview.tsx",
+    "apps/web/src/components/ForgeTable.tsx"
   ],
   "claims": {
     "work.missions": {
@@ -88,7 +99,10 @@
         "portable record of that conversation",
         "standing brief",
         "one prompt and continue",
-        "each new sound pack"
+        "each new sound pack",
+        "Give a Mission a reason to return",
+        "Check again after a release",
+        "Follow a Mission across sessions"
       ],
       "terms": [
         "A Mission is a unit of work",
@@ -127,7 +141,9 @@
         "A Field view",
         "project thread",
         "An app is a reusable interface",
-        "A Workflow describes steps to follow"
+        "A Workflow describes steps to follow",
+        "Keep a project decision",
+        "Save your answer in Forum"
       ],
       "terms": [
         "discussion view in your Field",
@@ -1007,7 +1023,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"90295b968a874e595e99f0cf4664ae82708d5c19\" },"
+          "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4\" },"
         },
         {
           "repository": "vapor",
@@ -1103,25 +1119,23 @@
       ],
       "targets": [
         {
-          "path": "apps/web/src/routes/HomePage.tsx",
-          "quote": "macOS (Apple silicon) and Linux (x86_64, ARM64)"
-        },
-        {
-          "path": "apps/web/src/routes/HarnessPage.tsx",
-          "quote": "Linux x86_64 and ARM64"
-        },
-        {
           "path": "apps/web/src/data/product.ts",
-          "quote": "Free on macOS 14+ (Apple silicon) and Linux"
-        },
-        {
-          "path": "apps/web/src/routes/DocsPage.tsx",
-          "quote": "title=\"Start a session on",
+          "quote": "Free Mac app and CLI.",
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "quote": "body = \"Use your Claude Code",
+          "path": "apps/web/src/data/product.ts",
+          "quote": "export const CLI_QUICK_HOSTS",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/HomeContent.tsx",
+          "quote": "Vapor for Mac and CLI",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "[Vapor CLI](/harness) lets you",
           "context": "line"
         }
       ],
@@ -1160,7 +1174,13 @@
         "check the Windows port",
         "latest stable Vapor release",
         "Download Vapor · macOS app, Linux CLI",
-        "For Linux on x86-64 or ARM64 and Apple silicon Macs"
+        "For Linux on x86-64 or ARM64 and Apple silicon Macs",
+        "The CLI also runs on Linux",
+        "From Windows, connect over SSH",
+        "CLI only · Apple silicon Mac or Linux",
+        "the CLI on its own for macOS or Linux",
+        "Install and open Vapor on macOS or Linux",
+        "Start a coding agent on macOS or Linux"
       ],
       "maxAgeDays": 180
     },
@@ -1219,54 +1239,6 @@
             "start": "function buildRouteJsonLd(routePath, meta) {",
             "end": "if (routePath === \"/\") {"
           }
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "to: \"/pricing\" as const,"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "{item.detail}"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "to={item.to}"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "compact = false,"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "range": {
-            "start": "{!compact && (",
-            "end": "{SUITE_ITEMS.map((item) => ("
-          }
-        },
-        {
-          "path": "apps/web/src/routes/BlogPage.tsx",
-          "range": {
-            "start": "<VaporSuiteCta",
-            "end": "export interface BlogPostViewProps {"
-          }
-        },
-        {
-          "path": "apps/web/src/routes/NewsPage.tsx",
-          "range": {
-            "start": "<VaporSuiteCta",
-            "end": "function NewsTopicDetailView({"
-          }
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "{body}"
-        },
-        {
-          "path": "apps/web/src/routes/DocsPage.tsx",
-          "range": {
-            "start": "<VaporSuiteCta",
-            "end": "body=\"Use your own coding subscription. Local routing and Missions are free. Vapor Pro connects hosts through Cloud Relay for $10 a month.\""
-          }
         }
       ],
       "mentions": [
@@ -1281,7 +1253,7 @@
         "Vapor Pro ($",
         "$10 a month"
       ],
-      "review": "After building, run npm run content:plans. Check the monthly amount, currency, and interval against the live plan before publication. Check the shared card on /blog and /news and the compact card on /docs/missions. Load them in a browser with JavaScript enabled. Compare the home page, directory, and both LLM exports. Keep dated examples in their original context. Verify the homepage SoftwareApplication offer in JSON-LD against the monthly snapshot, including the plan name, destination, currency, and decimal amount. Change the price only in the metadata and require a failure."
+      "review": "After building, run npm run content:plans. Check the monthly amount, currency, and interval against the live plan before publication. Open /blog and /news with JavaScript enabled. Check that their download links work and compare any price on those pages or the Mission and getting started guides with the monthly plan. Compare the home page, directory, and both LLM exports. Keep dated examples in their original context. Verify the homepage SoftwareApplication offer in JSON-LD against the monthly snapshot, including the plan name, destination, currency, and decimal amount. Change the price only in the metadata and require a failure."
     },
     "cli.landing": {
       "statement": "vapor land accepts a URL, a number, or the current branch. --no-merge starts a watch without requesting a merge. --merge can authorize an active watch and --method selects the strategy. The watcher uses the named required checks, or waits for the same complete fallback set twice. Omitting the target looks up the current branch. Local registration and cancellation can share a path and number across forges. GitLab can allow a failed job.",
@@ -1362,7 +1334,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -1439,7 +1411,9 @@
         "Both fail. Which job blocks the merge?",
         "allow_failure counts as passing",
         "They can share one local watch",
-        "can upgrade a watch"
+        "can upgrade a watch",
+        "Ask Vapor to watch the fix",
+        "Follow a pull request"
       ],
       "review": "Compare land --help with the parser and registrations. Check a fresh watch, a second session joining, and an explicit upgrade. Replay required and fallback check sets with the release fixtures. Compare notes on cancellation with the stored state. Check the path and number used to join or cancel a watch, branch lookup without a target, and the treatment of jobs marked allow_failure on GitLab.",
       "maxAgeDays": 180
@@ -1553,7 +1527,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -1587,7 +1561,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/missions.md#decide-when-to-return",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/missions.md#decide-when-to-return",
           "range": {
             "start": "## Decide when to return",
             "end": "### Choose where to ask a question"
@@ -1596,7 +1570,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/missions.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/missions.md",
           "range": {
             "start": "### Check why an answer hasn’t started a pass",
             "end": "## Set the pace with fuel"
@@ -1743,7 +1717,9 @@
         }
       ],
       "mentions": [
-        "vapor msg"
+        "vapor msg",
+        "Use the correlation ID",
+        "From your session, run"
       ],
       "review": "Compare complete send and reply examples with the argument parser. Check which mode names and correlation IDs apply to each operation.",
       "maxAgeDays": 180
@@ -1782,7 +1758,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -1805,7 +1781,10 @@
         "the standalone CLI examples below",
         "The standalone CLI examples below",
         "Run Claude Code, Codex, and Antigravity across your subscriptions.",
-        "with no arguments to open"
+        "with no arguments to open",
+        "Run Claude Code, Codex, or Antigravity from the Mac app or CLI",
+        "choose Find and import to add your sign-ins",
+        "CLI.start"
       ],
       "review": "Compare provider entry points, terminal UI, and doctor flags with the released parser. Provider flags pass to their client. Check launch and harness registration separately.",
       "maxAgeDays": 180
@@ -1931,24 +1910,18 @@
           "quote": "vapor-browser/main/scripts/install.sh"
         },
         {
-          "path": "apps/web/src/routes/BrowserPage.tsx",
-          "quote": "[\"Supported OS\", \"Apple silicon Macs, macOS 14+\""
+          "path": "apps/web/src/components/BrowserContent.tsx",
+          "quote": "[\"Supported OS\", \"Apple silicon Macs, macOS 14+\"",
+          "context": "line"
         },
         {
-          "path": "apps/web/src/routes/BrowserPage.tsx",
-          "quote": "title=\"Apple silicon, macOS 14+\""
+          "path": "apps/web/src/components/BrowserContent.tsx",
+          "quote": "Vapor for Mac includes Vapor Browser.",
+          "context": "line"
         },
         {
-          "path": "apps/web/src/routes/HomePage.tsx",
-          "quote": "Apple silicon Mac, macOS 14+ · Bundled or standalone"
-        },
-        {
-          "path": "apps/web/src/data/product.ts",
-          "quote": "Use these commands to install the standalone app and start its service on an Apple silicon Mac with macOS 14 or later."
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "quote": "sign in to a test site once",
+          "path": "apps/web/src/routes/DownloadPage.tsx",
+          "quote": "Install Vapor Browser on its own",
           "context": "line"
         }
       ],
@@ -1981,7 +1954,9 @@
         "[BROWSER_SETUP]",
         "${INSTALL.browser}",
         "INSTALL.browserWithoutRules",
-        "replace | sh with | sh -s"
+        "replace | sh with | sh -s",
+        "Install Vapor Browser on its own",
+        "For a separate install, run this command"
       ],
       "terms": [
         "VaporBrowser.app",
@@ -2265,13 +2240,13 @@
           "quote": "Vapor Browser shares named WebKit profiles"
         },
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "quote": "sign in to a test site once",
+          "path": "apps/web/src/components/BrowserContent.tsx",
+          "quote": "Give separate profiles",
           "context": "line"
         },
         {
-          "path": "apps/web/src/routes/BrowserPage.tsx",
-          "quote": "Give separate profiles",
+          "path": "apps/web/src/components/BrowserContent.tsx",
+          "quote": "Start teaching",
           "context": "line"
         }
       ]
@@ -2289,7 +2264,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.48/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.50/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2376,7 +2351,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.48\";"
+          "line": "export const MAC_VERSION = \"0.14.50\";"
         },
         {
           "repository": "mac",
@@ -2461,7 +2436,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.48\""
+          "line": "public static let current = \"0.14.50\""
         },
         {
           "repository": "mac",
@@ -2511,7 +2486,7 @@
           "path": "apps/web/src/data/product.ts",
           "range": {
             "start": "export const MAC_HOST_SETUP = `${INSTALL.mac} &&",
-            "end": "// claim[cli.quick-install]"
+            "end": "// Leave stdin attached to the terminal for Vapor. A failed or empty download"
           }
         },
         {
@@ -2564,23 +2539,28 @@
         },
         {
           "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "Apple silicon Mac with macOS 14 or later"
+          "quote": "Apple silicon, macOS 14+",
+          "context": "line"
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "Apple silicon, macOS 14+ for meters"
+          "path": "apps/web/src/components/HomeInstall.tsx",
+          "quote": "Apple silicon, macOS 14+",
+          "context": "line"
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "title=\"Apple silicon, macOS 14+\""
+          "path": "apps/web/src/components/HomeInstall.tsx",
+          "quote": "href={MAC_DMG_URL}",
+          "context": "line"
         },
         {
-          "path": "apps/web/src/routes/HomePage.tsx",
-          "quote": "Local dispatch needs Rex on macOS 15+."
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "[download Vapor for Mac]",
+          "context": "line"
         },
         {
-          "path": "apps/web/src/routes/DownloadPage.tsx",
-          "quote": "For Apple silicon Macs on macOS 14 or later."
+          "path": "apps/web/src/data/marketing-markdown.ts",
+          "quote": "[Download Vapor for Mac]",
+          "context": "line"
         }
       ],
       "mentions": [
@@ -2647,7 +2627,14 @@
         "{MAC_OPEN_NOTE}",
         "  MAC_OPEN_NOTE,",
         "Install on a new Mac only",
-        "Read the installer"
+        "Read the installer",
+        "<MacDownload location",
+        "label: \"Mac app\", content: mac",
+        "MAC_DMG_URL} className=\"btn btn-primary\"",
+        "Download Vapor for Mac",
+        "MAC_DMG_URL}) · Apple silicon",
+        "You can also install it from the Mac app.",
+        "can install the CLI for you."
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -2656,13 +2643,13 @@
       "maxAgeDays": 180
     },
     "mac.launcher": {
-      "statement": "The default shortcut for the Vapor menu bar launcher is Command-Shift-V.",
-      "review": "Check the default binding and its registration. Verify the instructions describe the default and allow a user-selected shortcut. Compare generated Mac keycaps on macOS and Linux and check that a browser can adapt an explicit cross-platform binding.",
+      "statement": "Vapor for Mac registers no panel shortcut on a new installation. A person can choose Option-Space, record a shortcut, or use the menu bar alone. Saved shortcuts and an explicit Off survive updates.",
+      "review": "Check the first launch, the saved settings decoder, and registration after a failure. Compare menu-only, suggested and custom shortcuts. Verify a paste key needs confirmation on different keyboard layouts and appears in instructions only when selected.",
       "sources": [
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/PanelShortcut.swift",
-          "contains": "ShortcutBinding(keyCode: ShortcutKeys.v, modifiers: [.command, .shift], key: \"V\")"
+          "line": "public static let suggested = ShortcutBinding(keyCode: ShortcutKeys.space, modifiers: [.option])"
         },
         {
           "repository": "mac",
@@ -2671,7 +2658,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/PanelShortcut.swift",
-          "line": "public static let `default` = PanelShortcutSetting.binding(.default)"
+          "line": "public static let `default` = PanelShortcutSetting.off"
         },
         {
           "repository": "mac",
@@ -2696,6 +2683,14 @@
             "start": "function mapNamedPart(part: string, isMac: boolean): string {",
             "end": "lastIndex = idx + raw.length;"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PanelShortcutController.swift"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/ShortcutSettingsSection.swift"
         }
       ],
       "mentions": [
@@ -2703,13 +2698,29 @@
         "Command-Shift-V",
         "⌘ Shift V",
         "keys=\"cmd+shift+v\"",
-        "Cmd+Shift+V"
+        "Cmd+Shift+V",
+        "Choose Option-Space",
+        "menu bar alone",
+        "Click Vapor in the menu bar",
+        "choose Option-Space",
+        "⌥Space",
+        "Choose Option-Space, record a shortcut",
+        "from the menu bar or choose Option-Space",
+        "If another launcher uses Option-Space"
       ],
       "terms": [
         "⌘⇧V",
-        "Command-Shift-V"
+        "Command-Shift-V",
+        "Option-Space"
       ],
-      "maxAgeDays": 180
+      "maxAgeDays": 180,
+      "targets": [
+        {
+          "path": "apps/web/src/data/host-docs.ts",
+          "quote": "Choose Option-Space, record a shortcut",
+          "context": "line"
+        }
+      ]
     },
     "trail.install": {
       "statement": "The packaged Vapor CLI ships a matching Vapor Trail companion. Standalone Trail is an MIT-licensed binary. A newer parser can write a cursor an older host cannot resume. The Mac app includes a host installer. Installing the host supplies Trail.",
@@ -2892,7 +2903,9 @@
         "${TRAIL_CHECK}",
         "code={TRAIL_CHECK}",
         "  TRAIL_CHECK,",
-        "code: TRAIL_CHECK }"
+        "code: TRAIL_CHECK }",
+        "The CLI includes Vapor Trail",
+        "Check your usage with Vapor Trail"
       ],
       "terms": [
         "vaportown/tap/vapor-trail",
@@ -3341,7 +3354,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapord/src/approvals.rs#L316-L346",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapord/src/approvals.rs#L317-L347",
           "line": ".args([\"record-approvals\", \"--include-text\"])"
         },
         {
@@ -3438,7 +3451,7 @@
             "start": "## Find a slow approval",
             "end": "## Compare builds"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/health.md#find-a-slow-approval"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/health.md#find-a-slow-approval"
         },
         {
           "repository": "vapor",
@@ -3458,7 +3471,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -3513,7 +3526,7 @@
         "The search transcript has no approval record",
         "4,096 approval records",
         "A missing record can mean the write failed",
-        "crates/vapord/src/approvals.rs#L316-L346",
+        "crates/vapord/src/approvals.rs#L317-L347",
         "independently of sync",
         "person_ms",
         "withdrawn_ms",
@@ -3879,7 +3892,7 @@
     },
     "billing.controls": {
       "statement": "After you sign in, the Plan and devices page offers Vapor Pro checkout, billing management, a list of paired devices, and instructions for pairing a Mac or Linux host. Pricing links to the page for active and past-due subscriptions.",
-      "review": "Follow the billing links in the FAQ, Mac tour, and pricing page. Check the HTML and Markdown, then open Pricing with active and past-due plans. Check that a guest sees sign-in and a member sees Plan and devices. Replay billing-signin, billing-recovery, and device-recovery with synthetic responses. Compare the plan and device controls before and after checkout. Check the portal request and the host instructions.",
+      "review": "Follow the billing link from the FAQ and the pricing link from the Mac tour. Check the link to Plan and devices on the pricing page. Check the HTML and Markdown, then open Pricing with active and past-due plans. Check that a guest sees sign-in and a member sees Plan and devices. Replay billing-signin, billing-recovery, and device-recovery with synthetic responses. Compare the plan and device controls before and after checkout. Check the portal request and the host instructions.",
       "sources": [
         {
           "path": "apps/web/src/routes/AccountPage.tsx",
@@ -3980,8 +3993,8 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": ">billing and devices</Link>",
+          "path": "apps/web/src/routes/PricingPage.tsx",
+          "quote": "to=\"/account\" className=\"btn btn-primary\"",
           "context": "line"
         }
       ]
@@ -4302,13 +4315,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor/src/swap.rs#L4377-L4398",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor/src/swap.rs#L4708-L4729",
           "line": "let built_handoff = if active.provider == ProviderKind::Codex {"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-providers/src/codex.rs#L157-L189",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-providers/src/codex.rs#L157-L189",
           "line": "if line.len() as u64 > RECORD_LIMIT {"
         },
         {
@@ -4321,7 +4334,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         }
       ],
       "targets": [
@@ -4344,8 +4357,8 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "quote": "Choose a subscription at launch.",
+          "path": "apps/web/src/components/CliContent.tsx",
+          "quote": "{ROTATION_CHECK} {HANDOFF_SUMMARY}",
           "context": "line"
         }
       ],
@@ -4381,8 +4394,8 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor/src/swap.rs#L4377-L4398",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-providers/src/codex.rs#L157-L189",
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor/src/swap.rs#L4708-L4729",
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-providers/src/codex.rs#L157-L189",
         "can include recent messages and terminal output"
       ],
       "maxAgeDays": 180
@@ -4500,7 +4513,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -4651,8 +4664,23 @@
           "quote": "\"Switches if the limit remains\""
         },
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "quote": "Choose a subscription at launch.",
+          "path": "apps/web/src/data/product.ts",
+          "quote": "At a Claude Code or Codex limit,",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "Vapor can switch subscriptions at a Claude Code or Codex limit",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/plan-features.ts",
+          "quote": "At a Claude Code or Codex limit,",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/SessionTour.tsx",
+          "quote": "Claude · Work picked up",
           "context": "line"
         }
       ],
@@ -4684,7 +4712,12 @@
         "At a supported Claude Code or Codex limit",
         "Antigravity uses subscription selection at launch",
         "Antigravity supports subscription selection at launch",
-        "A decision made while that input was waiting"
+        "A decision made while that input was waiting",
+        "Claude Code or Codex hits a limit",
+        "At a Claude Code or Codex limit",
+        "Vapor can switch subscriptions at a Claude Code",
+        "on another available subscription in the same pane",
+        "Vapor can switch subscriptions"
       ],
       "maxAgeDays": 180
     },
@@ -4742,12 +4775,9 @@
       "maxAgeDays": 180,
       "targets": [
         {
-          "path": "apps/web/src/data/route-meta.ts",
-          "quote": "track reviews across 10 Git forge families"
-        },
-        {
-          "path": "apps/web/src/routes/HarnessPage.tsx",
-          "quote": "Check support across 10 Git forge families"
+          "path": "apps/web/src/components/CliContent.tsx",
+          "quote": "<ForgeTable />",
+          "context": "line"
         }
       ]
     },
@@ -4826,7 +4856,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapord/src/forge_client.rs#L2927-L2941",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapord/src/forge_client.rs#L2927-L2941",
           "line": "\"Do\": forgejo_merge_do(method),"
         },
         {
@@ -4864,7 +4894,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         }
       ],
       "mentions": [
@@ -4899,7 +4929,7 @@
         "workflow checks",
         "glab",
         "auto-merge is disabled",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapord/src/forge_client.rs#L2927-L2941",
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapord/src/forge_client.rs#L2927-L2941",
         "The first two commands run 29",
         "vcr_replays_all_ten_forge_families_offline",
         "The integration job fails and the pipeline requires it",
@@ -4923,12 +4953,13 @@
       "maxAgeDays": 180,
       "targets": [
         {
-          "path": "apps/web/src/routes/HarnessPage.tsx",
-          "quote": "Run vapor land --forges to check support."
-        },
-        {
           "path": "apps/web/src/data/comparisons.ts",
           "quote": "${CLI_SOURCE}/crates/vapord/src/forge_client.rs#L",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/CliContent.tsx",
+          "quote": "commands={[\"vapor land --forges\"",
           "context": "line"
         }
       ]
@@ -5413,7 +5444,7 @@
           "repository": "vapor",
           "path": "crates/vapor/src/systemd.rs",
           "range": {
-            "start": "systemctl_ok(&[\"daemon-reload\"])?;",
+            "start": "pub fn install(unit_path: &Path, unit: &str) -> Result<(), String> {",
             "end": "systemctl_ok(&[\"restart\", UNIT])"
           }
         },
@@ -5442,8 +5473,8 @@
           "repository": "vapor",
           "path": "crates/vapor/src/systemd.rs",
           "range": {
-            "start": "pub fn start() -> Result<(), String> {",
-            "end": "systemctl_ok(&[\"start\", UNIT])?;"
+            "start": "pub(crate) fn start_for_setup() -> Result<(), String> {",
+            "end": "systemctl_ok(&[\"start\", UNIT])"
           }
         },
         {
@@ -5456,7 +5487,7 @@
           "path": "crates/vapor/src/daemon.rs",
           "range": {
             "start": "pub fn start_daemon() -> Result<(), String> {",
-            "end": "start_launch_agent(restart::ServiceAction::Start)"
+            "end": "start_launch_agent(restart::ServiceAction::Start, announce)"
           }
         },
         {
@@ -5472,7 +5503,7 @@
           "path": "crates/vapor/src/daemon.rs",
           "range": {
             "start": "pub async fn restart_daemon(force: bool) -> Result<(), String> {",
-            "end": "start_launch_agent(action)"
+            "end": "start_launch_agent(action, true)"
           }
         },
         {
@@ -5514,6 +5545,11 @@
             "start": "export const IMPORT_SIGN_INS = `vapor daemon status &&",
             "end": "vapor harness status`;"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/systemd.rs",
+          "line": "start_for_setup()?;"
         }
       ],
       "mentions": [
@@ -6028,7 +6064,7 @@
           "path": "docs/extensions.md",
           "repository": "vapor",
           "line": "macOS applies a Seatbelt profile. Linux on x86-64 or ARM64 requires Landlock ABI 3 or later and seccomp. If the requested sandbox is unavailable, the host fails the invocation before running the plugin. To opt in, add the `sandbox` field to the manifest.",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/extensions.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/extensions.md"
         },
         {
           "repository": "vapor",
@@ -6085,7 +6121,7 @@
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/programmable-routing.md",
           "range": {
             "start": "## Capability hooks",
             "end": "### Move the review to a release window"
@@ -6101,7 +6137,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         }
       ],
       "mentions": [
@@ -6483,7 +6519,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.48\";"
+          "line": "export const MAC_VERSION = \"0.14.50\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6520,7 +6556,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.48\""
+          "line": "public static let current = \"0.14.50\""
         }
       ],
       "mentions": [
@@ -6535,13 +6571,21 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.48 includes Browser 0.9.2",
-        "the Vapor Browser included with the Mac app"
+        "0.14.50 includes Browser 0.9.2",
+        "the Vapor Browser included with the Mac app",
+        "The Mac app includes Vapor Browser"
       ],
       "maxAgeDays": 180,
       "terms": [
         "bundled Vapor Browser",
         "⌘⇧B"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "The Mac app includes Vapor Browser",
+          "context": "line"
+        }
       ]
     },
     "browser.telemetry": {
@@ -6961,7 +7005,7 @@
           "path": "crates/vapor/src/daemon.rs",
           "range": {
             "start": "if loaded && !restart && state.pid.is_some_and(|pid| pid > 0) {",
-            "end": "let reconfigure = (!loaded || restart) && upgrade_installed_launch_agent(&plist_path)?;"
+            "end": "announce && (!loaded || restart) && upgrade_installed_launch_agent(&plist_path)?;"
           }
         },
         {
@@ -7918,7 +7962,7 @@
       ]
     },
     "cli.forum": {
-      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host. A timed claim changes only on its issuing host. The receipt can report overlapping paths. A Mission session can display its linked question. Answer in Mission opens a review for an unanswered question directed to you. Forum can save an answer on iPhone for sync. The Mission editor waits for the host to confirm an answer to the same question before clearing the draft. After a missing confirmation, Check answer reads the host’s answer and keeps the draft.",
+      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host. A timed claim changes only on its issuing host. The receipt can report overlapping paths. A Mission session can display its linked question. Answer in Mission opens a review for an unanswered question directed to you. Forum can save an answer on iPhone for sync. The Mission editor waits for the host to confirm an answer to the same question before clearing the draft. After a missing confirmation, Check answer reads the host’s answer and keeps the draft. Keeping an answer as a project decision requires a separate choice.",
       "review": "Trace the workspace key and Forum load in the terminal. Check the read-only panel and both reply and answer actions in the Mac and iOS clients. Compare the guide, template, and article. Test a timed claim on its issuing host and another device. Check whether the receipt can list the ID of a work item that covers a parent directory and whether a second edit remains possible. Check path warnings at expiry, across projects, and for claims without a deadline. Check an answered question, a different project, a stale pass, and a newly changed question on Mac and iPhone. Compare the saved answer and pending sync notice with a Mission answer. Try a response for another project or question. Lose the confirmation, then check the saved answer, an unanswered question, and a changed Mission without sending again.",
       "maxAgeDays": 120,
       "sources": [
@@ -7998,7 +8042,7 @@
             "start": "fn overlapping(db: &SqliteConn, task: &ForumTask, now: u64) -> Result<Vec<String>, String> {",
             "end": "Ok(peers)"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-store/src/forum_claims.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-store/src/forum_claims.rs"
         },
         {
           "repository": "vapor",
@@ -8039,7 +8083,7 @@
             "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
             "end": "return Err(\"Send the Forum claim to the host that owns this work item\".into());"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-store/src/forum_claims/deadlines.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-store/src/forum_claims/deadlines.rs"
         },
         {
           "repository": "vapor",
@@ -8120,12 +8164,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.48\";"
+          "line": "export const MAC_VERSION = \"0.14.50\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.48\""
+          "line": "public static let current = \"0.14.50\""
         },
         {
           "repository": "mac",
@@ -8153,7 +8197,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -8249,6 +8293,11 @@
             "start": "func matchesOwnerQuestion(_ original: ForumQuestion) -> Bool {",
             "end": "&& createdAt == original.createdAt && responder == \"owner\" && original.responder == \"owner\""
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/ForumDrafts.swift",
+          "line": "var keepDecision = false"
         }
       ],
       "terms": [
@@ -8290,7 +8339,10 @@
         "Answer in Mission",
         "For a permission request in a terminal",
         "Answer a Forum question on iPhone",
-        "Your iPhone can save the answer"
+        "Your iPhone can save the answer",
+        "answer a project question in Forum",
+        "Answer a project question in Forum",
+        "answer project questions from your iPhone"
       ],
       "targets": [
         {
@@ -8304,18 +8356,28 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "Follow sessions and",
+          "path": "apps/web/src/components/HomeContent.tsx",
+          "quote": "Save your answer in Forum",
           "context": "line"
         },
         {
           "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "to see which sessions need attention.",
+          "quote": "reply from your phone",
           "context": "line"
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "to read its latest update.",
+          "path": "apps/web/src/components/SessionTour.tsx",
+          "quote": "Keep as project decision",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/SessionTour.tsx",
+          "quote": "const [keep, setKeep]",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/SessionTour.tsx",
+          "quote": "setDraft(sampleAnswer);",
           "context": "line"
         }
       ]
@@ -8460,7 +8522,7 @@
             "start": "const EARNED_RESET_MIN_USED_BPS: u16 = 9_800;",
             "end": "const EARNED_RESET_MIN_REMAINING_SECS: u64 = 86_400;"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-providers/src/claude_usage.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-providers/src/claude_usage.rs"
         },
         {
           "repository": "vapor",
@@ -8904,7 +8966,7 @@
         {
           "repository": "vapor",
           "path": "docs/harness-sign-in.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/harness-sign-in.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/harness-sign-in.md",
           "range": {
             "start": "## How renewal works",
             "end": "## When Vapor cannot renew"
@@ -8920,7 +8982,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         }
       ],
       "mentions": [
@@ -9957,7 +10019,8 @@
       "mentions": [
         "Apple silicon, macOS 14+",
         "For the menu bar app, sign in to Claude Code",
-        "Vapor for Mac requires Apple silicon and macOS"
+        "Vapor for Mac requires Apple silicon and macOS",
+        "On an Apple silicon Mac with macOS 14 or later"
       ],
       "review": "Compare Package.swift and the supported setup in each tagged README. Check the app and its bundled browser separately before listing another architecture.",
       "maxAgeDays": 90
@@ -10629,7 +10692,11 @@
         "each tab has room for four panes",
         "choose Install Rex in the menu bar checklist",
         "{DOWNLOAD.macRex}",
-        "  DOWNLOAD.macRex,"
+        "  DOWNLOAD.macRex,",
+        "requires Rex on macOS 15",
+        "Starting a session from the Mac app uses Rex",
+        "uses Rex on macOS 15",
+        "you’ll need Rex and macOS 15"
       ],
       "terms": [
         "four panes",
@@ -10691,7 +10758,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapord/src/state.rs#L2664-L2744",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapord/src/state.rs#L2664-L2744",
           "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
         },
         {
@@ -10704,12 +10771,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/programmable-routing.md",
           "range": {
             "start": "### Where the pane goes",
             "end": "### File format and errors"
@@ -10729,7 +10796,7 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapord/src/state.rs#L2664-L2744",
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapord/src/state.rs#L2664-L2744",
         "/v1/routing",
         "the rule can choose the window"
       ],
@@ -11399,7 +11466,11 @@
         "Choose Logins to check quota",
         "Logins on Mac Studio",
         "to see active sessions, how much quota",
-        "to see how much quota remains and when it resets"
+        "to see how much quota remains and when it resets",
+        "With the iOS test build",
+        "Vapor Pro, the iOS test build",
+        "Answer project questions from your iPhone",
+        "the iOS test build, Vapor Pro"
       ],
       "terms": [
         "in testing",
@@ -11408,7 +11479,24 @@
         "iOS companion"
       ],
       "review": "Read the release distribution instructions and check for a public app listing or an invitation. Compare the sign-in, device code, host picker, and subscription requirement in the app page, its HTML, the Markdown, and the Cloud Relay guide. An invitation gives access to a build and does not activate a subscription. Follow the Sessions section names through the Swift header function to the shared labels. Compare the Logins tab and the quota left in the iPhone example with the usage reported by the selected Mac. Check where the phone directs a terminal request and which actions it offers.",
-      "maxAgeDays": 30
+      "maxAgeDays": 30,
+      "targets": [
+        {
+          "path": "apps/web/src/components/HomeContent.tsx",
+          "quote": "Vapor Pro connects your computers",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "[Vapor for iPhone](/app#ios)",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/plan-features.ts",
+          "quote": "With the iOS test build",
+          "context": "line"
+        }
+      ]
     },
     "relay.storage": {
       "statement": "The host replaces titles before sync. The relay filters session rows on writes and on reads, including titles pinned by older clients. Live traffic, stored bytes in older rows, and uploads can carry additional fields.",
@@ -11455,7 +11543,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-store/src/scrub.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-store/src/scrub.rs#L131-L164",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-store/src/scrub.rs#L131-L164",
           "line": "/// Empties the prompt, folder, automatic title, project, headline, terminal session"
         },
         {
@@ -11468,7 +11556,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         }
       ],
       "mentions": [
@@ -11485,7 +11573,7 @@
         "a pending question when the relay",
         "the relay saves or returns",
         "The namespace with an empty object",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-store/src/scrub.rs#L131-L164"
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-store/src/scrub.rs#L131-L164"
       ],
       "terms": [
         "session row",
@@ -11796,7 +11884,10 @@
         "Cloud Relay requires an active Vapor Pro subscription.",
         "Connect Macs and Linux hosts over outbound HTTPS",
         "Remote access through Cloud Relay",
-        "Link Macs and Linux hosts with"
+        "Link Macs and Linux hosts with",
+        "Connect your Macs and Linux computers",
+        "Share supported project records",
+        "Vapor Pro connects your computers"
       ],
       "terms": [
         "workspace sync",
@@ -11808,13 +11899,13 @@
       "review": "Run the sync integration suite. Verify 402 for push, pull, quota, and blob requests without a plan. With active Pro, pull from a paired device before the first write. Inspect the separate App Review exception and the renewal grace period.",
       "targets": [
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "path": "apps/web/src/data/directory-markdown.ts",
           "quote": "Vapor Pro connects",
           "context": "line"
         },
         {
-          "path": "apps/web/src/data/directory-markdown.ts",
-          "quote": "Vapor Pro connects",
+          "path": "apps/web/src/data/plan-features.ts",
+          "quote": "Share supported project records",
           "context": "line"
         }
       ]
@@ -12200,7 +12291,7 @@
           "path": "crates/vapor/src/approvals.rs",
           "range": {
             "start": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = [",
-            "end": "ProviderKind::Antigravity => default_antigravity_permissions(args),"
+            "end": "args.splice(0..0, defaults.map(str::to_owned));"
           }
         },
         {
@@ -12242,7 +12333,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -12265,13 +12356,16 @@
           "path": "crates/vapor/src/approvals.rs",
           "range": {
             "start": "pub(crate) fn apply_session_policy(",
-            "end": "\"Vapor Approve was switched off for this session.\","
+            "end": "self.leave_to_person(ReviewCause::Disabled, SESSION_DISABLED, now_secs)"
           }
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "line": "self.session_enabled && !matches!(self.mode, ApprovalMode::Off) && !self.hook_owned"
+          "range": {
+            "start": "pub const fn handles_requests(&self) -> bool {",
+            "end": "&& matches!(self.route, ReviewRoute::Terminal)"
+          }
         },
         {
           "repository": "vapor",
@@ -12290,7 +12384,7 @@
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
           "range": {
-            "start": "approver.keep_selection(",
+            "start": "let visible = matches!(frame, ApprovalFrame::Visible(..));",
             "end": "active.send_approval_key(key, || selection.current(), &mut approver);"
           }
         },
@@ -12313,13 +12407,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor/src/approvals.rs#L44-L151",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor/src/approvals.rs#L44-L145",
           "line": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = ["
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor/src/command.rs#L1120-L1188",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor/src/command.rs#L1127-L1200",
           "line": "autopilot.approvals = Some(crate::approvals::ApprovalMode::Off);"
         },
         {
@@ -12327,7 +12421,7 @@
           "path": "crates/vapor/src/approvals.rs",
           "range": {
             "start": "pub(crate) fn input_before_display(&mut self, now: Instant, generation: u64) {",
-            "end": "\"You used the previous menu. Choose an answer in the terminal.\","
+            "end": "self.leave_to_person(ReviewCause::PersonTookOver, MENU_INPUT, now_secs)"
           }
         },
         {
@@ -12404,8 +12498,8 @@
         "These examples use CLI and host",
         "Start Claude Code with manual approvals",
         "client you name starts first",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor/src/approvals.rs#L44-L151",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor/src/command.rs#L1120-L1188",
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor/src/approvals.rs#L44-L145",
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor/src/command.rs#L1127-L1200",
         "For a supervised session",
         "A default launch can approve a folder"
       ],
@@ -12480,7 +12574,11 @@
         "Stop unless the status is done",
         "verify the site and signed-in identity",
         "open returned tab_1",
-        "vapor-browser show TAB_ID --wait"
+        "vapor-browser show TAB_ID --wait",
+        "When it needs you to sign in",
+        "A sample PostHog report",
+        "In the PostHog example",
+        "Try the sample PostHog report"
       ],
       "terms": [
         "vapor-browser login",
@@ -12488,7 +12586,24 @@
         "vapor-browser teach",
         "--wait --message"
       ],
-      "maxAgeDays": 60
+      "maxAgeDays": 60,
+      "targets": [
+        {
+          "path": "apps/web/src/components/HomeContent.tsx",
+          "quote": "A sample PostHog report",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserContent.tsx",
+          "quote": "In the PostHog example",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "Ask an agent to check a site on your Mac.",
+          "context": "line"
+        }
+      ]
     },
     "tools.scrubber": {
       "statement": "The transcript example keeps fresh input, cache reads, cache writes, and output separate. It distinguishes inclusive inputs from separate counts and flags incomplete or unsupported usage records. The browser converts recognized JSONL messages or a selected text excerpt. Unrecognized JSONL records contribute no body text. Only some credential and home path patterns are masked.",
@@ -13030,8 +13145,8 @@
       "maxAgeDays": 180
     },
     "cli.continuation": {
-      "statement": "Vapor can request one continuation after an eligible transient failure. Input after the failure can cancel that attempt. A launch flag and an environment variable can disable retries.",
-      "review": "Simulate a transient failure, a replacement draft, and a limit with mock clients. Inspect the delay, form of the retry, matching editor text before Enter, and launch opt-outs. Compare getting started, the CLI page, and the outage guide. Disable and re-enable session approvals with a retry queued. Verify the earlier attempt cannot submit.",
+      "statement": "Vapor can request one continuation after an eligible transient failure. Input after the failure can cancel that attempt. A launch flag and an environment variable can disable retries. With automatic approvals, Vapor can check a finished reply and ask the agent to finish the request. Turning off retries also stops automatic follow-ups. The separate follow-up switch can leave retries enabled.",
+      "review": "Simulate a transient failure, a replacement draft, and a limit with mock clients. Inspect the delay, form of the retry, matching editor text before Enter, and launch opt-outs. Compare getting started, the CLI page, and the outage guide. Disable and re-enable session approvals with a retry queued. Verify the earlier attempt cannot submit. Compare the two launch switches and the auto approval requirement in the wrapper, the manual, and the guide.",
       "sources": [
         {
           "repository": "vapor",
@@ -13109,7 +13224,10 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "line": "continuation.client_replaced(unix_ms(SystemTime::now()));"
+          "range": {
+            "start": "if interrupted {",
+            "end": "continuation.client_replaced(now_ms);"
+          }
         },
         {
           "repository": "vapor",
@@ -13134,6 +13252,32 @@
             "start": "let draft_shown = |text: &str| {",
             "end": "match next_action {"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "line": "\"--no-auto-followup\" if !passthrough => autopilot.followup_turns = false,"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "line": "config.auto_followup = autopilot.followup_turns;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "if !autopilot.continue_turns || !autopilot.approve_folder {",
+            "end": "autopilot.followup_turns = false;"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "let followup_enabled = self.config.mission_run_id.is_none()",
+            "end": "&& allow_live_followup;"
+          }
         }
       ],
       "mentions": [
@@ -13141,15 +13285,32 @@
         "VAPOR_AUTO_CONTINUE",
         "transient API",
         "Typing after the failure cancels",
-        "when to retry an interrupted turn"
+        "when to retry an interrupted turn",
+        "After a temporary API error",
+        "Typing cancels the retry",
+        "Let Vapor ask an agent to continue",
+        "--no-auto-followup"
       ],
       "terms": [
         "retry a turn",
         "transient API",
         "--no-auto-continue",
-        "VAPOR_AUTO_CONTINUE"
+        "VAPOR_AUTO_CONTINUE",
+        "--no-auto-followup"
       ],
-      "maxAgeDays": 45
+      "maxAgeDays": 45,
+      "targets": [
+        {
+          "path": "apps/web/src/data/plan-features.ts",
+          "quote": "Let Vapor ask an agent to continue",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/SessionTour.tsx",
+          "quote": "Vapor will ask Claude to continue",
+          "context": "line"
+        }
+      ]
     },
     "site.identity": {
       "statement": "The website can link a tab ID to a signed-in user after sign-in. A sign-out in the same tab separates later activity, including a late reply from the earlier session. Do Not Track or Global Privacy Control disables website analytics.",
@@ -13329,7 +13490,7 @@
         },
         {
           "path": "apps/web/src/components/TerminalFrame.tsx",
-          "line": "<CodeCopyButton text={commands.join(\"\\n\")} lang=\"bash\" copyEventTarget={copyEventTarget} />"
+          "line": "{interactive && <CodeCopyButton text={commands.join(\"\\n\")} lang=\"bash\" copyEventTarget={copyEventTarget} />}"
         },
         {
           "path": "apps/web/src/components/CodeBlock.tsx",
@@ -13340,12 +13501,12 @@
           "line": "const { copy, copied } = useCodeCopy(props);"
         },
         {
-          "path": "apps/web/src/routes/BrowserPage.tsx",
+          "path": "apps/web/src/components/BrowserContent.tsx",
           "line": "<TerminalFrame title={title} copyEventTarget={copyEventTarget} commands={[command]} />"
         },
         {
-          "path": "apps/web/src/routes/DownloadPage.tsx",
-          "line": "copyEventTarget={option.target}"
+          "path": "apps/web/src/components/HomeInstall.tsx",
+          "line": "copyEventTarget=\"cli\""
         }
       ],
       "mentions": [
@@ -13971,7 +14132,7 @@
             "start": "let native = observed.is_some();",
             "end": "return readiness_changed.then_some((idx, account, None, false));"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapord/src/probe.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapord/src/probe.rs"
         },
         {
           "path": "crates/vapord/src/state.rs",
@@ -14020,7 +14181,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         }
       ],
       "mentions": [
@@ -14319,7 +14480,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/host_identity.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-providers/src/host_identity.rs#L11-L14",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-providers/src/host_identity.rs#L11-L14",
           "line": "home.join(\".config/vapor/host-id\")"
         },
         {
@@ -14332,12 +14493,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/guide.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor/src/guide.md#check-where-you-are",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor/src/guide.md#check-where-you-are",
           "line": "## Check where you are"
         }
       ],
@@ -14357,7 +14518,7 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-providers/src/host_identity.rs#L11-L14",
         "A launch receipt lets you",
         "Rex can open a pane before Vapor",
         "the initial provider even if",
@@ -15031,7 +15192,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         }
       ],
       "mentions": [
@@ -15491,7 +15652,7 @@
         }
       ],
       "mentions": [
-        "Vapor picks an eligible subscription",
+        "Vapor can choose an available subscription",
         "Vapor picks an eligible harness",
         "Chooses an eligible subscription",
         "uses the latest quota readings",
@@ -16022,7 +16183,7 @@
       "maxAgeDays": 180
     },
     "cli.quick-install": {
-      "statement": "The homepage installer redirects to the Vapor main branch. Both CLI examples add the default bin directory to the shell path, install the service, import logins, and show their status on macOS or Linux with a systemd user session. A failed or empty transfer stops the script. The installer, version check, service installation, and health check must succeed before import.",
+      "statement": "The site fetches the installer from Vapor’s main branch. A failed or empty download stops the command. With --open, the installer requires a terminal and opens the CLI at the installed path. An interactive first run on a new personal host offers service setup and sign-in import. Manual installation in the guide uses separate service and import steps.",
       "sources": [
         {
           "path": "apps/web/src/worker.ts",
@@ -16038,8 +16199,8 @@
         {
           "path": "apps/web/src/data/product.ts",
           "range": {
-            "start": "export const HOST_FIRST_RUN = `${LOCAL_BIN_PATH} &&",
-            "end": "export const CLI_QUICK_HOSTS = \"macOS or Linux with a systemd user session\";"
+            "start": "export const CLI_QUICK_SETUP = `(setup=$(curl -fsSL https://vapor.town/install.sh) &&",
+            "end": "export const CLI_QUICK_HOSTS = \"Apple silicon Mac or Linux\";"
           }
         },
         {
@@ -16083,42 +16244,93 @@
         },
         {
           "path": "apps/web/src/components/AppShell.tsx",
-          "line": "const INSTALL_CMD = CLI_SETUP.install.code;"
+          "line": "CLI_QUICK_SETUP,"
         },
         {
-          "path": "apps/web/src/components/AppShell.tsx",
-          "line": "INSTALL_CMD,"
+          "repository": "vapor",
+          "path": "scripts/install.sh",
+          "range": {
+            "start": "main() {",
+            "end": "main \"$@\""
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/command.rs",
+          "range": {
+            "start": "let first_run = first_run",
+            "end": "first_run: first_run.then_some(crate::onboarding::request),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/onboarding.rs",
+          "range": {
+            "start": "pub(crate) fn eligible(client: &VaporClient, personal: bool, daemon: &str) -> bool {",
+            "end": "#[cfg(test)]"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/onboarding.rs",
+          "range": {
+            "start": "pub fn key(&mut self, key: KeyCode) -> Option<Action> {",
+            "end": "pub fn draw(&mut self, frame: &mut Frame<'_>) {"
+          }
         }
       ],
       "mentions": [
         "vapor.town/install.sh",
         "macOS or Linux with a systemd user session",
-        "cmd: CLI_HOST_SETUP",
-        "code: CLI_HOST_SETUP",
-        "  CLI_HOST_SETUP,",
         "[CLI_QUICK_SETUP]",
-        "[CLI_HOST_SETUP]",
         "  CLI_QUICK_SETUP,",
         "code: IMPORT_SIGN_INS",
-        "If the health check fails, follow",
         "If Vapor runs on this host, skip the installer",
+        "--open)",
+        "install and open Vapor",
+        "Install and open Vapor",
+        "Vapor opens in the terminal",
+        "The installer opens Vapor",
+        "Install the CLI and open Vapor",
+        "sh --open",
         "CLI_SETUP.install.code",
-        "{CLI_QUICK_NOTE}",
-        "esc(CLI_QUICK_NOTE)",
-        "  CLI_QUICK_NOTE,",
-        "{CLI_RECOVERY}",
-        "esc(CLI_RECOVERY)",
-        "const CLI_QUICK_NOTE = ",
-        "const CLI_RECOVERY = "
+        "Run Vapor to see your sessions",
+        "sh --open)",
+        "code: CLI_QUICK_SETUP",
+        "<CliInstall interactive",
+        "label: \"CLI only\"",
+        "CLI_QUICK_SETUP, \"```\"",
+        "choose Find and import to add your sign-ins",
+        "CLI.start"
       ],
       "targets": [
         {
           "path": "apps/web/src/data/product.ts",
           "quote": "export const CLI_QUICK_SETUP",
           "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "Vapor opens in the terminal",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/CliContent.tsx",
+          "quote": "{CLI.start}",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/HomeInstall.tsx",
+          "quote": "commands={[CLI_QUICK_SETUP]}",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/marketing-markdown.ts",
+          "quote": "const cli = [",
+          "context": "line"
         }
       ],
-      "review": "Compare the Worker redirect with the published shortcut. Read the installer at the pinned commit. Test discovery from a new shell with a temporary home. Check the rendered and copied command order in a stock interactive zsh. Never run downloaded text from a page. Use an empty and a failed partial transfer with a CLI already on the path. Fail each setup step in turn. Test a home directory with spaces, the palette command, and the service recovery link.",
+      "review": "Compare the Worker redirect with the published installer and the version it downloads. Exercise the copied command in an interactive shell, including partial and empty transfers and a different executable on PATH. Verify service and sign-in choices, retry, interruption, and a configured host. Check the command palette and the guide’s manual alternative.",
       "maxAgeDays": 30
     },
     "tools.vlint.findings": {
@@ -16275,7 +16487,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -16305,7 +16517,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/local_health/report.rs",
           "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-store/src/local_health/report.rs#L610-L617"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-store/src/local_health/report.rs#L610-L617"
         },
         {
           "repository": "vapor",
@@ -16326,7 +16538,7 @@
         {
           "repository": "vapor",
           "path": "docs/health.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/health.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/health.md",
           "range": {
             "start": "## Did the session continue?",
             "end": "## Capture an example"
@@ -16397,11 +16609,11 @@
             "start": "## When a trigger fires",
             "end": "## Commands"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/triggers.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/triggers.md"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -16446,7 +16658,7 @@
         {
           "repository": "vapor",
           "path": "docs/notifications.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/docs/notifications.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/notifications.md",
           "line": "vapor notification show <id>"
         },
         {
@@ -16628,24 +16840,31 @@
         "Local ($0)",
         "Run free locally or connect your devices",
         "for free on one machine",
-        "Run Missions locally for free",
+        "Use Vapor for free on one computer",
         "Free locally ($0",
-        "className=\"plan-price\">$0"
+        "className=\"plan-price\">$0",
+        "Start for free on your computer",
+        "Free Mac app and CLI"
       ],
       "targets": [
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "quote": "Vapor Pro connects",
-          "context": "line"
-        },
-        {
-          "path": "apps/web/src/routes/DocsPage.tsx",
-          "quote": "Vapor Pro connects",
-          "context": "line"
-        },
-        {
           "path": "apps/web/src/data/directory-markdown.ts",
           "quote": "Vapor Pro connects",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/HomeContent.tsx",
+          "quote": "Start for free on your computer",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/PricingPage.tsx",
+          "quote": "Free on one computer",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "quote": "Free Mac app and CLI.",
           "context": "line"
         }
       ]
@@ -16985,7 +17204,8 @@
         "Tools for Apps, browser tabs, and extensions",
         "keeps a login out of automatic",
         "Pause routing, and Remove login",
-        "Use any Claude login"
+        "Use any Claude login",
+        "Vapor can find your sign-ins on this Mac"
       ],
       "review": "Open Logins with zero and several subscriptions. Compare the labels and actions on local and remote hosts. Follow the optional nickname, Sign in button, browser handoff, and single Antigravity login. Inspect Manage and check the Tools tab. Try both rows with two ready Claude logins. Check the draft, attachments, and provider before sending. Compare the guide and both versions of the app page. Use fixture logins only.",
       "maxAgeDays": 180
@@ -18329,7 +18549,7 @@
           "repository": "mac",
           "path": "Sources/VaporApp/KeepAwakeController.swift",
           "range": {
-            "start": "if running && isEnabled {",
+            "start": "if running && isEnabled && !systemPoweringOff {",
             "end": "self.displayAssertionID = nil"
           }
         },
@@ -18360,8 +18580,8 @@
       "maxAgeDays": 180
     },
     "cli.cargo": {
-      "statement": "The Cargo command builds Vapor and its daemon from the default branch. Cargo does not install the versioned Trail companion beside the CLI. The release installer includes it. The Cargo tab copies the build alone and links to service setup.",
-      "review": "Compare the command with the source instructions and the staging script. From a temporary directory, run the release CLI with and without the matching companion. Verify vapor trail --version in both cases and check the Cargo tab and download guide. Compare the homepage tab with the static page and Markdown. Check the anchor, the copied bytes, and the absence of launch or import. Open the service link directly. Check the status command and the foreground invocation with the Cargo installation directory on PATH and no standalone installation.",
+      "statement": "Cargo builds Vapor and its daemon from the default branch. The release installer also includes the matching Vapor Trail companion.",
+      "review": "Compare the Cargo command in product.ts with the source instructions and staging script. Run the release CLI with and without the matching companion in a temporary directory. Verify vapor trail --version in both cases. Compare the manual setup notes in Getting started in HTML and Markdown. Check the status command and foreground invocation with only the Cargo installation directory on PATH.",
       "sources": [
         {
           "path": "apps/web/src/data/product.ts",
@@ -18413,17 +18633,11 @@
       ],
       "mentions": [
         "Cargo skips Vapor Trail",
-        "Stable Rust · CLI without Trail",
         "With the packaged CLI, index local usage",
         "With the packaged Vapor CLI, run",
         "cargo install --git https://github.com/vaportown/vapor.git",
         "INSTALL.cargo",
         "  CARGO_NOTE,",
-        "{CARGO_NOTE}",
-        "Start the service and import your sign-ins",
-        "Build with Cargo",
-        "{CARGO_NEXT}",
-        "esc(CARGO_NEXT)",
         "put its bin directory on your",
         "For a Cargo build, run"
       ],
@@ -18868,7 +19082,11 @@
         "then ⌘K. Search",
         "a few words from the prompt",
         "a few words from a prompt",
-        "to focus the draft"
+        "to focus the draft",
+        "Open a session to read the latest update",
+        "Open a session to see its latest message",
+        "the menu bar shows which sessions",
+        "shows all your sessions in one window"
       ],
       "maxAgeDays": 90,
       "terms": [
@@ -18878,7 +19096,12 @@
       "targets": [
         {
           "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "For older work,",
+          "quote": "Open a session to see its latest message",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/mac.ts",
+          "quote": "Send a prompt from the desktop",
           "context": "line"
         }
       ]
@@ -18924,7 +19147,7 @@
           "path": "Sources/VaporApp/PoolStore.swift",
           "range": {
             "start": "private var dispatchHost: String? {",
-            "end": "state.selectedHostId ?? (state.hosts.count == 1 ? state.hosts[0].hostId : nil)"
+            "end": "gridPresentation.selectedHostId ?? (gridPresentation.hosts.count == 1 ? gridPresentation.hosts[0].hostId : nil)"
           }
         }
       ],
@@ -18946,12 +19169,27 @@
         "Press \\`⌘↩\\` to send",
         "Type or dictate a prompt. For example",
         "With several Macs connected",
-        "Cloud Relay can route that prompt back to this Mac"
+        "Cloud Relay can route that prompt back to this Mac",
+        "Send a prompt from the desktop",
+        "Starting a session from the Mac app",
+        "Choose a Mac with your project files"
       ],
       "maxAgeDays": 90,
       "terms": [
         "Ultra off",
         "specific model"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/routes/AppPage.tsx",
+          "quote": "Starting a session from the Mac app",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/mac.ts",
+          "quote": "Send a prompt from the desktop",
+          "context": "line"
+        }
       ]
     },
     "mac.attachments": {
@@ -19083,7 +19321,9 @@
         "If you have Pro, choose",
         "Manage plan",
         "The offer can show",
-        "Compare plans on vapor.town"
+        "Compare plans on vapor.town",
+        "On your Mac, open Settings and choose General",
+        "If you have Pro, choose **Manage plan**"
       ],
       "maxAgeDays": 90
     },
@@ -21634,13 +21874,13 @@
       "maxAgeDays": 180
     },
     "ios.file-access": {
-      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. On Vapor 0.7.32 through 0.7.35, the host grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
+      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. On Vapor 0.7.32 through 0.7.37, the host grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
       "maxAgeDays": 60,
-      "review": "Compare import, the per-session grant, and byte reads against session_may_see and read in crates/vapord/src/files.rs in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055), v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1), v0.7.32 (a4945c8ae5726690ea6cfe529e31756d94e76bbf), v0.7.33 (2e781f6a5cba6084c4233fd5540086729d42c79e), v0.7.34 (8a466c6bba515fb72b6fc4f43159941862a536d2), and v0.7.35 (90295b968a874e595e99f0cf4664ae82708d5c19). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
+      "review": "Compare import, the per-session grant, and byte reads against session_may_see and read in crates/vapord/src/files.rs in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055), v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1), v0.7.32 (a4945c8ae5726690ea6cfe529e31756d94e76bbf), v0.7.33 (2e781f6a5cba6084c4233fd5540086729d42c79e), v0.7.34 (8a466c6bba515fb72b6fc4f43159941862a536d2), v0.7.35 (90295b968a874e595e99f0cf4664ae82708d5c19), and v0.7.37 (4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4). Compare the untagged 0.7.36 source at 7fb441ff separately. Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
       "sources": [
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "repository": "vapor",
@@ -21847,7 +22087,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.35\";"
+          "line": "export const CLI_VERSION = \"0.7.37\";"
         },
         {
           "path": "apps/web/src/data/vapor-spec.ts",
@@ -21864,13 +22104,13 @@
           "repository": "vapor",
           "path": "crates/vapor-providers/src/digest.rs",
           "line": "// spec[impl session.title.generated+2] spec[impl session.title.regenerated]",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-providers/src/digest.rs#L57-L62"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-providers/src/digest.rs#L57-L62"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/digest.rs",
           "line": "// spec[verify session.title.generated+2] spec[verify session.title.not-redundant]",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-providers/src/digest.rs#L236-L272"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-providers/src/digest.rs#L236-L272"
         },
         {
           "path": "scripts/content-examples.mjs",
@@ -21902,7 +22142,6 @@
           }
         }
       ],
-      "targets": [],
       "mentions": [
         "Trace a requirement to its test",
         "Read the rule for session titles",
@@ -22076,7 +22315,6 @@
           "line": "verifyExamples(build, repos.cumulus, binary, repos.vapor);"
         }
       ],
-      "targets": [],
       "mentions": [
         "Git and Cumulus 0.15 or later",
         "Git and [Cumulus 0.15 or later]",
@@ -22154,7 +22392,7 @@
           "repository": "vapor",
           "path": "crates/vapor-program/tests/engine/tasks.rs",
           "line": "fn t08_fan_out_and_in_ignores_stale_and_duplicate_results() {",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-program/tests/engine/tasks.rs#L232"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-program/tests/engine/tasks.rs#L232"
         },
         {
           "path": "apps/web/src/data/systems.ts",
@@ -22410,7 +22648,7 @@
           "repository": "vapor",
           "path": "crates/vapor-program/tests/engine/tasks.rs",
           "line": "fn t12_dependency_scheduler_with_cap_skips_and_cycles() {",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.35/crates/vapor-program/tests/engine/tasks.rs#L450"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/crates/vapor-program/tests/engine/tasks.rs#L450"
         },
         {
           "path": "apps/web/src/data/systems.ts",
@@ -22940,7 +23178,7 @@
         },
         {
           "path": "apps/web/src/data/blog/ReadingPage.tsx",
-          "line": "} else if ([\"/app\", \"/studio\", \"/directory\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
+          "line": "} else if ([\"/app\", \"/directory\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
         },
         {
           "path": "apps/web/blog/build.mjs",
@@ -23143,67 +23381,23 @@
           }
         },
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "to: \"/app\" as const,"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "hash: \"missions\","
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "to={item.to}"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "{...(\"hash\" in item ? { hash: item.hash } : {})}"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "{item.name}"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "{item.detail}"
-        },
-        {
           "path": "apps/web/src/routes/AppPage.tsx",
           "line": "<MissionPreview />"
         },
         {
           "path": "apps/web/src/components/MissionPreview.tsx",
           "line": "<section className=\"panel t-paper\" id=\"missions\" aria-labelledby=\"mission-intro\" ref={section} tabIndex={-1}>"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "compact = false,"
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "range": {
-            "start": "{!compact && (",
-            "end": "{SUITE_ITEMS.map((item) => ("
-          }
-        },
-        {
-          "path": "apps/web/src/routes/BlogPage.tsx",
-          "range": {
-            "start": "<VaporSuiteCta",
-            "end": "export interface BlogPostViewProps {"
-          }
-        },
-        {
-          "path": "apps/web/src/routes/NewsPage.tsx",
-          "range": {
-            "start": "<VaporSuiteCta",
-            "end": "function NewsTopicDetailView({"
-          }
         }
       ],
       "targets": [
         {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "quote": "Set a schedule",
+          "path": "apps/web/src/routes/AppPage.tsx",
+          "quote": "<MissionPreview />",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/HomeContent.tsx",
+          "quote": "Give a Mission a reason to return",
           "context": "line"
         }
       ],
@@ -23366,9 +23560,35 @@
         "Answer terminal questions in the terminal",
         "/docs/mac-app#reply",
         "in a running session.",
-        "For a single permission"
+        "For a single permission",
+        "Continue a session",
+        "Reply when the agent needs your input"
       ],
       "maxAgeDays": 60
+    },
+    "platform.plans": {
+      "statement": "The platform inventory lists desktop apps for Windows and Linux and an Android mobile app as requested. These plans carry no release date.",
+      "review": "Compare desktop and mobile requests with the platform evidence and public release assets. Check that the marketing pages distinguish the Linux CLI from a future desktop app and the iOS test build from a public download.",
+      "sources": [
+        {
+          "repository": "spec",
+          "path": "platforms.json",
+          "pointer": "/features/desktop/requested",
+          "url": "https://github.com/vaportown/vapor-spec/blob/main/platforms.json"
+        },
+        {
+          "repository": "spec",
+          "path": "platforms.json",
+          "pointer": "/features/mobile/requested"
+        }
+      ],
+      "mentions": [
+        "We plan to bring the desktop app",
+        "Windows and Linux and the mobile app to Android",
+        "HOME.planned",
+        "the desktop app to Windows and Linux"
+      ],
+      "maxAgeDays": 30
     }
   }
 }

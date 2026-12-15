@@ -24,8 +24,23 @@ import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
-import { BROWSER_SETUP, INSTALL, LOCAL_BIN_PATH, MAC_HOST_SETUP, TRAIL_CHECK } from "../../apps/web/src/data/product.ts";
+import { CLI_QUICK_SETUP, HOME, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
+
+test("Getting started links each product to its next step without a Studio directory", () => {
+  const docs = buildMarketingMarkdownDocs("https://vapor.town");
+  assert.ok(!("/studio" in ROUTE_PAGE_META));
+  assert.ok(!docs.some(({ routePath, content }) => routePath === "/studio" || /vapor\.town\/studio\b/.test(content)));
+  const guide = DOC_PAGES.find(page => page.slug === "getting-started")!;
+  const choices = guide.sections.filter(section => ["what-vapor-does", "related-tools"].includes(section.id));
+  const copy = choices.flatMap(section => [...(section.bullets ?? []), ...(section.paragraphs ?? [])]).join("\n");
+  for (const url of ["/app", "/app#ios", "/harness", "/browser", "/forum", "/music", "/developers", "/vision", "/blog/measuring-ai-subscription-subsidies"]) {
+    assert.ok(copy.includes("](" + url + ")"), url);
+  }
+  assert.match(copy, /iOS test build/);
+  assert.match(copy, /Vapor Pro/);
+  assert.ok(!/Missions|Field|reset|daemon|vapord/.test(JSON.stringify(guide.sections[0])));
+});
 import {
   RECEIPT_FINDING,
   VLINT_DOC_PAGES,
@@ -252,48 +267,70 @@ test("unpairing replaces the default service definition before checking the host
 
 test("the setup guides explain opening Vapor before using the menu bar", async () => {
   const bundle = await loadBlogBundle();
-  for (const path of ["/docs/getting-started", "/docs/mac-mini-always-on-coding-agent-host"]) {
+  for (const path of ["/docs/mac-app", "/docs/mac-mini-always-on-coding-agent-host"]) {
     const html = renderLandingRouteHtml(path, bundle);
     assert.ok(html);
     const copy = text(parseFragment(html));
     const open = copy.indexOf("Applications in Finder");
-    assert.ok(open >= 0 && open < copy.search(/⌘⇧V|leave Keep unlocked off/), path);
+    assert.ok(open >= 0 && open < copy.search(/Click Vapor in the menu bar|leave Keep unlocked off/), path);
   }
 });
 
-test("the download page offers every platform and command before JavaScript loads", async () => {
-  const bundle = await loadBlogBundle();
-  const html = renderLandingRouteHtml("/download", bundle);
-  const md = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/download");
+test("the homepage offers a disk image and one CLI command before the app overviews", async () => {
+  const html = renderLandingRouteHtml("/", await loadBlogBundle());
+  const md = buildMarketingMarkdownDocs(origin).find((doc) => doc.routePath === "/");
   assert.ok(html && md);
   const page = parseFragment(html);
-  const source = parseFragment(marked.parse(md.content, { async: false }));
-  for (const view of [page, source]) {
-    const setup = text(view).indexOf(MAC_HOST_SETUP);
-    assert.ok(setup >= 0 && text(view).indexOf("Applications in Finder") > setup);
-    for (const phrase of ["HTTP /v1/health", "skip to import", "unreachable", "vapor daemon start", "no native Windows installer", "iOS test build", "Vapor Pro", "Rex on macOS 15", "without a systemd user session", "~/.local/bin/vapord --state ~/.config/vapor/pool.json", "vapor trail status"]) {
+  const sections = elements(page, "section");
+  const ids = sections.map(section => section.attrs.find(a => a.name === "id")?.value);
+  assert.deepEqual(ids.slice(1), ["menu", "browser", "price", "pieces"]);
+  for (const id of ["mission-introduction", "field"]) {
+    assert.ok(elements(sections.at(-1)!, "article").some(el => el.attrs.some(a => a.name === "id" && a.value === id)));
+  }
+  const overview = md.content.indexOf("/app)");
+  assert.ok(overview > 0 && overview < md.content.indexOf("## More ways to work"));
+  for (const view of [sections[0]!, parseFragment(marked.parse(md.content, { async: false }))]) {
+    const urls = elements(view, "a").map(link => link.attrs.find(a => a.name === "href")?.value);
+    assert.equal(urls.filter(url => url === MAC_DMG_URL).length, 1);
+    assert.deepEqual(elements(view, "pre").map(node => text(elements(node, "code")[0]!).trim()), [CLI_QUICK_SETUP]);
+    assert.ok(text(view).includes(HOME.planned));
+    assert.doesNotMatch(text(view), /Install in Terminal|Install via terminal|service setup guide|All releases/);
+  }
+  assert.doesNotMatch(text(sections[0]!), /See the Mac app|manifesto|Cargo/);
+});
+
+test("the Browser reading view describes the workflow and links to the guide without assuming controls", async () => {
+  const html = renderLandingRouteHtml("/browser", await loadBlogBundle());
+  const md = buildMarketingMarkdownDocs(origin).find(doc => doc.routePath === "/browser");
+  assert.ok(html && md);
+  const teach = elements(parseFragment(html), "section").find(el => el.attrs.some(a => a.name === "id" && a.value === "teach"));
+  assert.ok(teach);
+  assert.doesNotMatch(text(teach), /Choose Start teaching/);
+  assert.match(text(teach), /Deployment #184/);
+  assert.ok(elements(teach, "a").some(a => a.attrs.some(attr => attr.value === "/docs/vapor-browser#workflows")));
+  assert.ok(md.content.includes(origin + "/browser#teach"));
+});
+
+test("the download page has working downloads and device links without scripts", async () => {
+  const html = renderLandingRouteHtml("/download", await loadBlogBundle());
+  const md = buildMarketingMarkdownDocs(origin).find(doc => doc.routePath === "/download");
+  assert.ok(html && md);
+  const page = parseFragment(html);
+  for (const view of [page, parseFragment(marked.parse(md.content, { async: false }))]) {
+    const links = elements(view, "a").map(a => a.attrs.find(attr => attr.name === "href")?.value);
+    assert.equal(links.filter(url => url === MAC_DMG_URL).length, 1);
+    for (const href of ["/browser#install", "/app#ios", "/docs/remote-and-mobile-coding-agents#ssh-and-tmux"]) {
+      assert.ok(links.some(url => url?.endsWith(href)), href);
+    }
+    for (const phrase of ["macOS 14+", "Windows", "iOS test build", "Vapor Pro", "Rex on macOS 15", HOME.planned]) {
       assert.ok(text(view).includes(phrase), phrase);
     }
+    assert.deepEqual(elements(view, "pre").map(pre => text(elements(pre, "code")[0]!).trim()), [CLI_QUICK_SETUP]);
+    assert.doesNotMatch(text(view), /Cargo|Install via terminal|vapor daemon|vapor harness|All releases|service setup guide/);
   }
-  const commands = (view: Node) => elements(view, "pre").map(node => text(node).trim());
-  assert.deepEqual(commands(source), [
-    MAC_HOST_SETUP,
-    `${INSTALL.cliShort} &&\n${LOCAL_BIN_PATH} &&\nvapor --version`,
-    "vapor daemon status",
-    "vapor daemon install",
-    "~/.local/bin/vapord --state ~/.config/vapor/pool.json",
-    "vapor daemon status &&\n  vapor harness import &&\n  vapor harness status",
-    BROWSER_SETUP, INSTALL.cargo, "vapor doctor", TRAIL_CHECK, "vapor login",
-  ]);
-  for (const view of [page, source]) {
-    assert.match(text(view), /Both Check for reset and Claim reset can redeem an offer/);
-    assert.doesNotMatch(text(view), /vapor-plugin-claude-reset/);
+  for (const id of ["mac", "cli", "windows", "iphone", "browser", "trail"]) {
+    assert.equal(html.split('id="' + id + '"').length, 2);
   }
-  assert.deepEqual(commands(page), commands(source));
-  const targets = elements(page, "article").flatMap(el => el.attrs.filter(a => a.name === "id").map(a => "#" + a.value));
-  const choices = elements(page, "nav").flatMap(nav => elements(nav, "a").map(link => link.attrs.find(a => a.name === "href")?.value));
-  assert.deepEqual(choices, ["#mac", "#cli", "#windows", "#iphone", "#browser", "#trail"]);
-  for (const id of choices) assert.equal(targets.filter(href => href === id).length, 1);
   assert.equal(elements(page, "button").length, 0, "Copy requires JavaScript");
 });
 
