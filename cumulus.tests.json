@@ -10197,8 +10197,8 @@
     "local.price-markdown": {
       "kind": "document",
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "### Local ($0)",
-      "after": "### Local ($15)",
+      "before": "$0 · No Vapor sign-in",
+      "after": "$15 · No Vapor sign-in",
       "expect": [
         "pro.local"
       ]
@@ -10206,10 +10206,96 @@
     "local.price-static": {
       "kind": "document",
       "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "<h2>Local · $0</h2>",
-      "after": "<h2>Local · $5</h2>",
+      "before": "$0 · No Vapor sign-in",
+      "after": "$5 · No Vapor sign-in",
       "expect": [
         "pro.local"
+      ]
+    },
+    "pricing.provider": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "You pay your AI provider separately on either plan.",
+      "after": "You pay your AI provider only with Vapor Pro.",
+      "expect": [
+        "pro.local"
+      ]
+    },
+    "pricing.relay": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "syncing supported project records across devices",
+      "after": "syncing every file on your computer",
+      "expect": [
+        "pro.sync"
+      ]
+    },
+    "pricing.remote": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "while your computer stays online.",
+      "after": "even when your computer is offline.",
+      "expect": [
+        "pro.sync"
+      ]
+    },
+    "pricing.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "guide: \"How Cloud Relay works\"",
+      "after": "guide: \"Read the Relay guide\"",
+      "expect": []
+    },
+    "pricing.email-label": {
+      "kind": "document",
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "Send sign-in link</span>",
+      "after": "Send a password</span>",
+      "expect": [
+        "signin.email"
+      ]
+    },
+    "pricing.email-hint": {
+      "kind": "document",
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "placeholder=\"you@domain.com\"",
+      "after": "placeholder=\"a@example.org\"",
+      "expect": []
+    },
+    "pricing.iphone-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "href: IPHONE_BETA_PATH",
+      "after": "href: \"/pricing\"",
+      "expect": [
+        "access.iphone-beta",
+        "ios.access"
+      ]
+    },
+    "pricing.iphone-cost": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "You can request iPhone beta access for free.",
+      "after": "You need Pro to request iPhone beta access.",
+      "expect": [
+        "access.iphone-beta"
+      ]
+    },
+    "pricing.iphone-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "title: \"Sessions on iPhone\"",
+      "after": "title: \"On iPhone\"",
+      "expect": []
+    },
+    "pricing.iphone-session": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "start a session or answer a project question in Forum.",
+      "after": "start a session or join without pairing.",
+      "expect": [
+        "cli.forum",
+        "ios.access"
       ]
     },
     "rollback.seed": {
@@ -28785,8 +28871,8 @@
     "access.pricing-guest": {
       "kind": "document",
       "path": "apps/web/src/routes/PricingPage.tsx",
-      "before": "</Link> to manage billing and devices.",
-      "after": "</Link> to manage billing and devices without signing in.",
+      "before": "\" aria-label=\"Open your",
+      "after": "?enterprise=1\" aria-label=\"Open your",
       "expect": [
         "billing.controls"
       ]
@@ -28794,8 +28880,8 @@
     "access.pricing-title": {
       "kind": "document",
       "path": "apps/web/src/routes/PricingPage.tsx",
-      "before": "<div className=\"eyebrow-quiet\">Plans and pricing</div>",
-      "after": "<div className=\"eyebrow-quiet\">Compare plans</div>",
+      "before": "<h1>Plans and pricing</h1>",
+      "after": "<h1>Compare plans</h1>",
       "expect": []
     },
     "access.portal-path": {

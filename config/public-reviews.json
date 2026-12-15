@@ -2,8 +2,8 @@
   "access.iphone-beta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker and SQLite tests verify that sign-in records no request. A free request stores only a user ID and timestamp. A duplicate keeps the original date. A stale withdrawal cannot remove a newer request, and deletion removes the row even under an earlier Worker. The synthetic desktop and phone journey showed the dated receipt, recovered a lost response and a timed-out withdrawal, masked a switched user, and returned by email and passkey without billing calls. The private query advanced by time and user ID across ties and withdrawals. The privacy page, Markdown and full text agree with the operator lookup. Apple guideline 2.2 and the external testing guide distinguish a free request from an invitation.",
-    "fingerprint": "59c3716e63ee5681711f34a83b0a1bcfd1f1a9f8da55295043f7cd87747b27f9"
+    "evidence": "Followed the iOS test build link from Pricing to the free invitation request. The beta journey verified explicit opt-in, a lost response, withdrawal, and sign-in recovery. Opening the page requests nothing and starts no checkout. The Worker tests cover free and Pro access, isolation and deletion.",
+    "fingerprint": "b0b4e9676df2a88a1791b700abca0a83d4fd467c429bdf05ad961c6e2be15cf9"
   },
   "apple.requirements": {
     "assessment": "supported",
@@ -14,8 +14,8 @@
   "billing.controls": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Pricing, sign-in and recovery journeys exercised a free plan, trial eligibility changes, active billing, a failed portal redirect and revocation. Plan and devices still offers management and pairing. The desktop and phone checks showed both controls and verified the host command on the clipboard. The dedicated beta route makes no plan request and links back to these controls.",
-    "fingerprint": "f8317f9d40081f1b1d74773de5fcbd94a117dab15735aaf6ffaa1d72b2311300"
+    "evidence": "Replayed guest, active and past-due visits at phone and desktop widths. Plan and devices showed the matching subscription controls. A failed portal handoff left a clear retry and pairing stayed available only for the active plan. Billing recovery also exercised cancellation and a failed checkout.",
+    "fingerprint": "6c9cf10603f0e7545c1dc85f857b99c9ad83cf806111a2a9be0fd797e3636d72"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -164,8 +164,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 workspace_keys and app.rs map 3 to the Forum reader. forum_claims.rs lines 79–181 scope changes to the issuing host and report overlap. In the 0.14.51 iPhone sources, the session detail opens Answer in Mission for an eligible linked question. MissionWorkspaceModel retains the draft until confirmation for that question. A saved project decision needs a separate choice. In the desktop and phone journeys I opened the question from Sessions, edited the answer, changed that choice, and returned to Sessions. All answers stayed in the demo.",
-    "fingerprint": "3834ffa3e8fe6be7bf132bf03d61c524c316f8bceb01e00b10fe070e8813cc86"
+    "evidence": "Compared the Forum example with the 0.7.37 project view and the 0.14.51 iOS answer action. The companion scopes the receipt to the project and question. The workspace checks for an existing answer before sending again. Pricing links to the test build request and keeps the online host requirement.",
+    "fingerprint": "405b47c963e886f6fecd02bb19fff6187015be70121a321259b5fbae122c9c75"
   },
   "cli.graphics": {
     "assessment": "supported",
@@ -206,8 +206,8 @@
   "cli.license": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 LICENSE lines 1 through 5 specify FSL-1.1-MIT. Lines 87 through 92 grant MIT terms two years after distribution. The source link on the homepage and its Markdown export name FSL-1.1-MIT.",
-    "fingerprint": "03486e046f90b542b3681f5b0159623eaa1fc130ba1da097e5a9a7db05c89a89"
+    "evidence": "Checked the pricing link and Markdown against the CLI LICENSE at 4e5a6ea. It names FSL-1.1-MIT with a future MIT grant on the second anniversary. The plan comparison limits this statement to the CLI and separates additional commercial rights from Enterprise support.",
+    "fingerprint": "2a01d86dd2007fc78fe5b293fef5aa952a02ab4600d17b08a3ce9e08cf583ec4"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The iOS distribution script at 1b8c11c0 selects internal TestFlight groups. The app page and Cloud Relay guide require test access, a paired host, and Vapor Pro. The Logins tab uses the selected host’s quota and reset times. Terminal permissions go to the terminal. The Worker verifies the device and plan before forwarding the phone request. The built Worker passed the device approval, revocation, and paired phone tests.",
-    "fingerprint": "9d51624995fce2bcfabf06283751b7221e68c281b2c5d4414b2979bec78e623c"
+    "evidence": "The iOS distribution script at 1b8c11c0 selects internal TestFlight groups. The app page and Cloud Relay guide require test access, a paired host, and Vapor Pro. The Logins tab uses the selected host’s quota and reset times. Terminal permissions go to the terminal. The Worker verifies the device and plan before forwarding the phone request. The built Worker passed the device approval, revocation, and paired phone tests. Pricing links to a request for test access. A request grants neither an invitation nor a subscription.",
+    "fingerprint": "5572f9c5bc61249dfda39994ab472dd5bb82d945f4ddcb01c63f464f0b2f84b3"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -992,8 +992,8 @@
   "pro.enterprise": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Pricing HTML, Markdown, and Plan and devices give a starting price of $5,000 per month for small teams. The mobile booking journey followed See pricing from home, opened the offer, and reached the booking form with enterprise=1. The 12-step replay and billing lifecycle tests covered unavailable prices, failed email, retry, and sign-out during a refresh. Delivery requires a booking request, a verified recipient, and Pro. Checkout alone sends no booking link.",
-    "fingerprint": "4991a66e37f4dbaa1f697e139a0dfa314a2eddbe9d3e236326b5a028e82b36c7"
+    "evidence": "Checked the starting price of $5,000 per month for small teams and replayed the Enterprise and licensing links. Booking required Pro and a verified address. A delayed webhook and link retry both recovered. Checkout alone sent no booking email or Enterprise subscription.",
+    "fingerprint": "833e7ef76f695c643205b7057127e3c151e04e9d4cb594475f647fede33b4248"
   },
   "pro.grace": {
     "assessment": "supported",
@@ -1004,8 +1004,8 @@
   "pro.local": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The homepage structured data lists USD 0 for the local plan and points to /download. Pricing HTML, Markdown, and the interactive Local card agreed at 375 and 1440 pixels. The FAQ and guide separate the person's coding subscriptions from Vapor's price. The guest view allows local use and requests sign-in for pairing with Pro.",
-    "fingerprint": "af16462084b0b29abe1e198b79b218c766c983e38155f6ec7d5daec30ad65906"
+    "evidence": "The home offer lists local use at zero USD. Pricing, its initial HTML and Markdown agree that Vapor runs locally without a Vapor sign-in. The download link is available before sign-in and the provider expense is separate on both plans.",
+    "fingerprint": "f6fa256117ddc012d7df914119d3e7cb849a69221d725bbd10c0ad6388b2b42e"
   },
   "pro.monthly": {
     "assessment": "supported",
@@ -1016,14 +1016,14 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker verifies the paired device. UserPoolDO checks the plan before opening sync storage. The built Worker passed the sync admission and D1 and R2 integration tests. Requests for push, pull, quota, and files returned 402 without a plan. A first pull with Pro returned an empty result without creating a tenant database. The pricing page and Cloud Relay guide describe paired sync for supported records.",
-    "fingerprint": "0d9b0d7e6ea4a61494f41bbbecb5eabf0a8cc8d66523d68ba8d1ea2f6b0d959f"
+    "evidence": "The Worker verifies the paired device. UserPoolDO checks the plan before opening sync storage. The built Worker passed the sync admission and D1 and R2 integration tests. Requests for push, pull, quota, and files returned 402 without a plan. A first pull with Pro returned an empty result without creating a tenant database. The pricing page and Cloud Relay guide describe paired sync for supported records. The pricing comparison specifies the host must be online.",
+    "fingerprint": "8b8c3435169ee0b8108292d0635f87d0eb1fdeca63e421ed7ffe3f207800594f"
   },
   "pro.trial": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The guide and export qualify the 30-day trial and require a payment method. Six local eligibility cases excluded prior trials and subscriptions. Checkout also suppresses trials on prior email history or lookup failure. The earlier paid checkout replay required a second choice.",
-    "fingerprint": "c971d6d2694f69a0370ad974105ab2832803c3d4dd71b2851f51c5c315d8e0a0"
+    "date": "2026-12-15",
+    "evidence": "Verified the live monthly snapshot against the plan endpoint. The billing lifecycle tests cover the 30-day trial, required payment method and returning subscribers. The annual choice survived sign-in. When eligibility changed, both checkout paths waited for a new paid confirmation.",
+    "fingerprint": "230852392d040a719d795345d3ba7ae8b53c897410889a8d267021b5c6e864b2"
   },
   "relay.alerts": {
     "assessment": "supported",
@@ -1040,7 +1040,7 @@
   "relay.sessions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor at 4e5a6ea6 requires relay authentication for the session list. The Worker serves GET /api/relay/v1/tasks. The CLI uses POST /v1/history/session-summaries on the host for private history. The Cloud Relay guide sets the URL for one command. The built Worker passed the pairing, session list, host replacement, and snapshot tests.",
+    "evidence": "Vapor at 4e5a6ea6 requires relay authentication for the session list. The Worker serves the paired list. The CLI uses POST /v1/history/session-summaries on the host for private history. The Cloud Relay guide sets the URL for one command. The built Worker passed the pairing, session list, host replacement, and snapshot tests.",
     "fingerprint": "2a77ce10d9cab5c908ebaee80e0afff1abb5fd40d97b18920793d3d503d0d75a"
   },
   "relay.storage": {
@@ -1208,8 +1208,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 on the extracted ZIP caught four words at line 6 split from line 4. Restoring the paragraph passed all four cases. Moving the staged file outside the registry failed the exclusion check. Registering the new file and adjusting the tests restored both checks. Compared the published index across 690 documents with no gaps or exclusions.",
-    "fingerprint": "157457bbb2b9ebdb0e992676e611d322e0907e12fbbd9e20a3583bc8bb65d34e"
+    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and selected the coverage row at six widths from 320 to 1440 pixels. The selection preserved the command output, including spaces.",
+    "fingerprint": "ddf637a2cb01b1f2c6e775818abca466b1cc686491c735e88a03f0de88b32f2c"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1268,8 +1268,8 @@
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the 0.18.0 ZIP with the edited heading on both site formats. Adding Linux produced an uncovered candidate and left the heading control passing. A direct marker changed the document case. Removing it after changing the expectation caused a missed claim.",
-    "fingerprint": "094f3159cde1ed6deb0ee84c141e25fab28267b4585b16a4b287154822306867"
+    "evidence": "Replayed the ZIP with Cumulus 0.18.0. Adding Linux to the heading left all four cases passing and produced the candidate on line 1. Adding a watch changed the expected document case. Removing it after updating the case produced a missed claim. Selected the full candidate row at six widths from 320 to 1440 pixels. It matched the HTML and Markdown examples, including the separators.",
+    "fingerprint": "5826c2ae4d765ea9839386f7c8d77316f3227ebfa0855523e87962fb9b826918"
   },
   "tools.local-inputs": {
     "assessment": "supported",

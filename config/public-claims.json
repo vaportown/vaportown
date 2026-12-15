@@ -315,6 +315,8 @@
     "auth/index.html"
   ],
   "access.iphone-beta": [
+    "pricing.md",
+    "pricing/index.html",
     "privacy.md",
     "privacy/index.html",
     "llms-full.txt"

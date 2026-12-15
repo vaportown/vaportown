@@ -12,7 +12,7 @@
  * subtree on mount with zero duplicate H1s or hydration warnings.
  */
 
-import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
+import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "../src/data/plan-features.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS, ENTERPRISE_SUPPORT } from "../src/data/enterprise.ts";
@@ -47,26 +47,39 @@ function renderLinksNav(ariaLabel, links) {
 
 function renderPricing(REPOS) {
   return [
+    `<link rel="stylesheet" href="/styles/pricing.css" data-precedence="page" />`,
     `<main data-prerendered-route="/pricing">`,
-    `<section class="panel t-dark"><div class="panel-inner">`,
-    `<div class="eyebrow-quiet">Plans and pricing</div>`,
-    `<div class="section-head">`,
-    `<h1 class="section-title">Free on one computer</h1>`,
-    `<p class="section-lead">Use your own coding subscriptions on your Mac or Linux computer. Connect your devices with Vapor Pro.</p>`,
-    `</div>`,
-    `<div class="cols-3">`,
-    `<article class="col-card"><h2>Local · $0</h2><p>No sign-up required. ${esc(CLI_TERMS)}</p><ul>`,
+    `<section class="panel t-dark plans pricing"><div class="panel-inner">`,
+    `<div class="pricing-heading"><h1>Plans and pricing</h1>`,
+    `<nav aria-label="Pricing sections"><a class="sl-link" href="#enterprise">Enterprise</a><a class="sl-link" href="#licensing">Licensing</a></nav></div>`,
+    `<p class="pricing-provider">${esc(PRICING.provider)}</p>`,
+    `<div class="plan-grid">`,
+    `<article class="pricing-free"><div><h2>Free on one computer</h2><p>${esc(PRICING.local)}</p></div>`,
+    `<div class="pricing-download"><p class="plan-price">$0 · No Vapor sign-in</p><a href="/download" class="btn">Download Vapor</a></div></article>`,
+    `<article class="plan-pro" id="cloud-relay"><div><h2>Vapor Pro</h2><p>${esc(PRICING.remote)}</p></div>`,
+    `<div class="pricing-billing"><a class="btn btn-primary" href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a><p class="plan-note">${esc(TRIAL_SUMMARY)}</p></div>`,
+    `<div class="pricing-hosting"><p>${esc(PRICING.hosting)}</p><a class="sl-link" href="/docs/cloud-relay">${esc(PRICING.guide)}</a></div></article>`,
+    `<details class="pricing-features" data-example="pricing-features"><summary>Compare plan features</summary><div>`,
+    `<section><h3>Included with both plans</h3><ul class="plan-features">`,
     ...FREE_FEATURES.map((detail) => `<li>${esc(detail)}</li>`),
-    `</ul><div class="cta-row"><a href="/download" class="btn">Download Vapor</a></div></article>`,
-    `<article class="col-card"><h2>Vapor Pro</h2><p>${esc(TRIAL_SUMMARY)} <a href="${esc(PORTAL_PATH)}">Choose a plan or manage billing</a>.</p><ul>`,
-    ...PRO_FEATURES.map(({ title, detail }) => `<li><strong>${esc(title)}.</strong> ${esc(detail)}</li>`),
-    `</ul><div class="cta-row"><a href="/docs/cloud-relay" class="btn btn-primary">Read Cloud Relay guide</a><a href="/app" class="sl-link">See Mac and iOS apps</a></div></article>`,
-    `<article class="col-card" id="enterprise"><h2>Vapor Enterprise</h2><p>${esc(ENTERPRISE_PRICE)}. Vapor creator <a href="${esc(ENTERPRISE_BEN)}">Ben Guo</a> ${esc(ENTERPRISE_SUPPORT)}</p>`,
-    `<p>${esc(ENTERPRISE_STEPS.join(" "))}</p><a class="btn" href="${esc(BOOKING_PATH)}">Book a call</a></article>`,
-    `</div>`,
-    `<article class="col-card" id="licensing"><h2>${esc(COMMERCIAL_LICENSING.title)}</h2>`,
-    `<p>${esc(COMMERCIAL_LICENSING.description)} <a href="${esc(REPOS.vapor)}/blob/main/LICENSE">${esc(COMMERCIAL_LICENSING.source)}</a>.</p>`,
-    `<p>${esc(BOOKING_REQUIREMENT)}</p><a class="btn" href="${esc(BOOKING_PATH)}">${esc(COMMERCIAL_LICENSING.action)}</a></article>`,
+    `</ul><p class="plan-note">${esc(CLI_TERMS)}</p></section>`,
+    `<section><h3>Vapor Pro adds</h3><ul class="plan-features">`,
+    ...PRO_FEATURES.map(({ title, parts }) => {
+      const text = parts.map((part) => typeof part === "string"
+        ? esc(part) : `<a class="sl-link" href="${esc(part.href)}">${esc(part.label)}</a>`).join("");
+      return `<li><strong>${esc(title)}.</strong> ${text}</li>`;
+    }),
+    `</ul><a href="/app" class="sl-link">See Mac and iOS apps</a></section></div></details></div>`,
+    `<div class="pricing-services">`,
+    `<article id="enterprise"><h2>Vapor Enterprise</h2><p class="plan-price">${esc(ENTERPRISE_PRICE)}</p>`,
+    `<p>Vapor creator <a class="sl-link" href="${esc(ENTERPRISE_BEN)}">Ben Guo</a> ${esc(ENTERPRISE_SUPPORT)}</p>`,
+    `<details data-example="pricing-booking"><summary>How booking works</summary><ol class="plan-steps">`,
+    ...ENTERPRISE_STEPS.map((step) => `<li>${esc(step)}</li>`),
+    `</ol><p class="plan-note">Booking a call does not start an Enterprise subscription.</p></details>`,
+    `<div class="pricing-booking"><a class="btn" href="${esc(BOOKING_PATH)}">Book a call</a><p class="plan-note">${esc(BOOKING_REQUIREMENT)}</p></div></article>`,
+    `<article id="licensing"><h2>${esc(COMMERCIAL_LICENSING.title)}</h2>`,
+    `<p>${esc(COMMERCIAL_LICENSING.description)} <a class="sl-link" href="${esc(REPOS.vapor)}/blob/main/LICENSE">${esc(COMMERCIAL_LICENSING.source)}</a>.</p>`,
+    `<div class="pricing-booking"><a class="btn" href="${esc(BOOKING_PATH)}">${esc(COMMERCIAL_LICENSING.action)}</a><p class="plan-note">${esc(BOOKING_REQUIREMENT)}</p></div></article></div>`,
     renderLinksNav("Pricing links", [
       ["Download", "/download"],
       ["Vapor for Mac", "/app"],
