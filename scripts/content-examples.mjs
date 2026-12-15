@@ -757,16 +757,19 @@ export function verifyExamples(build, source, binary, vapor) {
   ];
   const strict = "cumulus chunks cli.platforms --require-reviews --jsonl";
   const testAndExport = "cumulus test\n" + strict;
+  const report = "cumulus affected --since origin/main --by-source";
+  const grouped = "platforms.json  pointer  changed  cli.platforms[0]\nreview  cli.platforms  occurrences=2";
   const workshop = [
     readme, guide, platforms, registry,
     probeCode(sentence), "document  cli.platforms", probeCode(heading), remove, "source  cli.platforms", color,
+    report, grouped, "cumulus affected --since origin/main --changes-only",
+    "cumulus check", "cumulus check --since origin/main --summary",
+    moveCommand, moveResult,
     splitCommand, splitResult, splitGuide,
     headingCommand, headingResult, headingGuide, headingCase,
     testAndExport, record, "cat review.next.json", "mv review.next.json cumulus.reviews.json\n" + strict, testAndExport,
     "cumulus check --require-reviews\ncumulus chunks cli.platforms",
-    "cumulus prepare > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
-    "cumulus affected --since origin/main --changes-only", "cumulus check --since origin/main --summary",
-    moveCommand, moveResult,
+    "cumulus prepare cli.platforms > decisions.json", "cumulus record-batch < decisions.json > review.next.json",
     row, clone + "\ncd cumulus\n./cumulus demo",
   ];
   // The hero orders the install and sample output differently in each edition.
@@ -810,14 +813,17 @@ export function verifyExamples(build, source, binary, vapor) {
     assert.equal(readFileSync(join(dir, "platforms.json"), "utf8"), platforms);
     const initial = JSON.parse(platforms);
     const change = (delta) => writeFileSync(join(dir, "platforms.json"), JSON.stringify({ ...initial, ...delta }));
+    const bySource = () => run(dir, "affected", "--since", "origin/main", "--by-source").trimEnd();
     const affected = () => run(dir, "affected", "--since", "origin/main", "--changes-only").trimEnd();
     const check = () => run(dir, "check", "--since", "origin/main", "--summary");
     assert.deepEqual(initial, { os: ["macOS", "Linux"], color: "clay" });
     change({ color: "sand" });
+    assert.equal(bySource(), "");
     assert.equal(affected(), "", "Editing the color must leave the /os claim alone.");
     assert.equal(check(), "");
     assert.equal(run(dir, "affected", "--since", "HEAD"), "");
     change({ os: ["macOS"] });
+    assert.equal(bySource(), grouped);
     assert.equal(affected(), output, "Removing Linux must flag both displayed passages.");
     assert.equal(run(dir, "affected", "--since", "HEAD").trimEnd(), output);
     assert.throws(check, (error) => error.status === 1 && /cli\.platforms .*occurrences=2/.test(error.stdout));
@@ -828,11 +834,18 @@ export function verifyExamples(build, source, binary, vapor) {
     assert.throws(() => run(dir, "check"), (error) => error.status === 2 && /unknown claim cli\.downloads/.test(error.stderr));
     writeFileSync(join(dir, "install.md"), guide);
 
+    const download = JSON.parse(registry);
+    download.claims["cli.platforms"].maxAgeDays = 30;
+    writeFileSync(join(dir, "cumulus.json"), JSON.stringify(download));
+    assert.throws(() => run(dir, "check"), (error) => error.status === 1 && /cli\.platforms .*first review due/.test(error.stdout));
     const withDue = JSON.parse(registry);
     withDue.claims.color = { statement: "The color is clay.", review: "Read the color.", maxAgeDays: 1,
       sources: [{ path: "platforms.json", pointer: "/color" }], mentions: ["Linux"] };
     writeFileSync(join(dir, "cumulus.json"), JSON.stringify(withDue));
+    assert.throws(() => run(dir, "check"), (error) =>
+      error.status === 1 && /color .*first review due/.test(error.stdout) && !error.stdout.includes("cli.platforms"));
     assert.equal(affected(), output);
+    assert.match(bySource(), /review  color  first review due  occurrences=/);
     assert.match(run(dir, "affected", "--since", "origin/main"), /color .*first review due/);
     assert.throws(check, (error) => error.status === 1 && /color .*first review due/.test(error.stdout));
     writeFileSync(join(dir, "cumulus.json"), registry);
@@ -866,7 +879,7 @@ export function verifyExamples(build, source, binary, vapor) {
     assert.ok(after.every(({ status }) => status === "review"));
     assert.notEqual(after.find(({ path }) => path === "README.md").key, current.key);
     assert.equal(after.find(({ path }) => path === "install.md").key, before.find(({ path }) => path === "install.md").key);
-    const packet = JSON.parse(run(dir, "prepare"));
+    const packet = JSON.parse(run(dir, "prepare", "cli.platforms"));
     assert.deepEqual(Object.keys(packet.decisions), ["cli.platforms"]);
     const decision = packet.decisions["cli.platforms"];
     assert.equal(decision.assessment, null);

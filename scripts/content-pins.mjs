@@ -32,7 +32,7 @@ export function musicTag(url) {
 // Local queries and CI use the same release commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
-  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "5030ff2a63953e483a5972aa0a99a3fffc453525" },
+  cumulus: { tag: "v" + CUMULUS_VERSION, commit: "5c31db47f6f9fca5874a3927cbdf247d1f5a8ecc" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
   browser: {

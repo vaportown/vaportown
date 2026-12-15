@@ -228,7 +228,7 @@ To repeat the exercise, copy the original five files from the ZIP back into the 
     id: "decide-what-deserves-a-recurring-check",
     label: "Choose what to check in CI",
     // claim[tools.cumulus.delta]
-    body: `Run \`cumulus test\` in CI to make sure the example edits reach the right instructions. There’s a separate question for the pull request. Which instructions does *this* change affect? Comparing a fresh checkout with itself would miss them all.
+    body: `Start with a report on the pull request. Review the instructions a reader could act on. Leave a mention of Ubuntu unmarked if the source build works independently of the download. If you keep the sample edits, use \`cumulus test\` to replay them separately.
 
 In a project where the pull request targets \`origin/main\`, fetch enough Git history for [git merge-base](https://git-scm.com/docs/git-merge-base) to find the common ancestor. Compare against that commit.
 
@@ -236,7 +236,9 @@ In a project where the pull request targets \`origin/main\`, fetch enough Git hi
 base=$(git merge-base origin/main HEAD) && cumulus affected --since "$base"
 \`\`\`
 
-Put the two passages beside the diff so the reviewer can decide whether to fix the release or edit the guides. The report exits with status 0 when it lists the two matches. For a check that can stop the build, use \`cumulus check --since "$base" --summary\`. On the unreviewed sample change it exits 1. Restoring Linux resolves the discrepancy. If you meant to drop Linux, update the two guides, the claim, and the tests before you [record the review](/cumulus#example).
+The report exits with status 0 when it lists the two matches. You can [group findings by source](/cumulus#review-changes) if several claims use the same release list. If Linux disappeared by mistake, restore the build. If you meant to drop Linux, update the guides, the claim, and the tests.
+
+Require evidence when a mistake would change a reader’s decision. A missing download could block installation. Put \`"maxAgeDays": 30\` on the download claim and run \`cumulus check\` to require support for that claim every 30 days. For a registry where every changed source deserves review, use \`cumulus check --since "$base" --summary\`. It exits 1 on the unreviewed sample change. Before requiring more reviews, compare the time spent reading reports with the number of distinct instructions you corrected. Include reviews that led to no corrections.
 
 A vendor can also remove a build without changing your repository. [Look up the vendor’s release page](/cumulus#vendor-notice) to find the two guides that depend on it, then compare the upstream downloads with your saved list.
 
