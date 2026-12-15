@@ -24,7 +24,7 @@ import { FORUM_THREADS, renderForumThreadMarkdown } from "../../apps/web/src/dat
 import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
-import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
+import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
 import { SETUP, vlint } from "../../apps/web/src/data/guide-setup.ts";
 import { CLI_QUICK_SETUP, HOME, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
@@ -379,6 +379,13 @@ test("the pricing reading view and download carry the same plan limits and featu
     const root = parseFragment(document);
     assert.ok(text(root).includes(CLI_TERMS));
     assert.ok(text(root).includes(TRIAL_SUMMARY));
+    for (const copy of [...Object.values(PRICING), "Free on one computer", "$0 · No account required"]) {
+      assert.ok(text(root).includes(copy), copy);
+    }
+    for (const target of ["/docs/cloud-relay", "/download", "/account"]) {
+      assert.ok(elements(root, "a").some((link) => link.attrs.some(({ name, value }) =>
+        name === "href" && new URL(value, origin).pathname === target)), target);
+    }
     const groups = elements(root, "ul").map((list) => elements(list, "li").map(text));
     const start = groups.findIndex((items) => items[0] === FREE_FEATURES[0]);
     assert.ok(start >= 0);

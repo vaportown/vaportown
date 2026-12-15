@@ -10197,8 +10197,8 @@
     "local.price-markdown": {
       "kind": "document",
       "path": "apps/web/src/data/marketing-markdown.ts",
-      "before": "### Local ($0)",
-      "after": "### Local ($15)",
+      "before": "$0 · No account required",
+      "after": "$15 · No account required",
       "expect": [
         "pro.local"
       ]
@@ -10206,11 +10206,45 @@
     "local.price-static": {
       "kind": "document",
       "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "<h2>Local · $0</h2>",
-      "after": "<h2>Local · $5</h2>",
+      "before": "$0 · No account required",
+      "after": "$5 · No account required",
       "expect": [
         "pro.local"
       ]
+    },
+    "pricing.provider": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "You pay your AI provider separately on either plan.",
+      "after": "You pay your AI provider only with Vapor Pro.",
+      "expect": [
+        "pro.local"
+      ]
+    },
+    "pricing.relay": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "syncing supported project records across devices",
+      "after": "syncing every file on your computer",
+      "expect": [
+        "pro.sync"
+      ]
+    },
+    "pricing.remote": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "while your computer stays online.",
+      "after": "even when your computer is offline.",
+      "expect": [
+        "pro.sync"
+      ]
+    },
+    "pricing.guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "guide: \"How Cloud Relay works\"",
+      "after": "guide: \"Read the Relay guide\"",
+      "expect": []
     },
     "rollback.seed": {
       "repository": "vapor",

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
@@ -10,7 +10,7 @@ import { trackEvent } from "../lib/analytics";
 import { type BillingPlan, fetchBillingPlans } from "../lib/billing-plans";
 import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanFeedback, PlanOptions } from "../components/PlanOptions";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING } from "../data/enterprise";
-import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES } from "../data/plan-features";
+import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES } from "../data/plan-features";
 import { REPOS } from "../data/product";
 
 interface SessionResponse {
@@ -45,6 +45,9 @@ export function PricingPage() {
   const [billing, setBilling] = useState<BillingStatusResponse | null>(null);
   const [plansLoaded, setPlansLoaded] = useState(false);
   const [showSignIn, setShowSignIn] = useState(false);
+  const subscribe = useRef<HTMLButtonElement>(null);
+  const emailField = useRef<HTMLInputElement>(null);
+  const restoreSubscribe = useRef(false);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -61,6 +64,25 @@ export function PricingPage() {
   const manageBilling = billing && (billing.active || billing.status === "past_due");
   const missingBilling = session?.authenticated && !billing;
   const trialOffered = !trialDeclined && (billing ? billing.trialEligible : true);
+
+  useLayoutEffect(() => {
+    if (showSignIn) {
+      emailField.current?.focus();
+      emailField.current?.form?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    } else if (restoreSubscribe.current) {
+      subscribe.current?.focus();
+    }
+    restoreSubscribe.current = false;
+  }, [showSignIn]);
+
+  function closeEmailForm() {
+    if (busy) return;
+    setStatusMsg(null);
+    setErrorMsg(null);
+    setDevPreview(undefined);
+    restoreSubscribe.current = true;
+    setShowSignIn(false);
+  }
 
   async function loadState(): Promise<{
     authenticated: boolean;
@@ -94,7 +116,7 @@ export function PricingPage() {
   useEffect(() => {
     // Pricing can mount after the browser and app shell look for the fragment.
     const { hash } = window.location;
-    if (hash === "#enterprise" || hash === "#licensing") {
+    if (hash === "#enterprise" || hash === "#licensing" || hash === "#cloud-relay") {
       const offer = document.getElementById(hash.slice(1));
       offer?.focus({ preventScroll: true });
       offer?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -238,19 +260,18 @@ export function PricingPage() {
   }
 
   return (
-    <section className="panel t-dark plans">
+    <section className="panel t-dark plans pricing">
+      <link rel="stylesheet" href="/styles/pricing.css" precedence="page" />
       <div className="panel-inner">
-        <div className="eyebrow-quiet">Plans and pricing</div>
-        <div className="section-head">
-          <h1 className="section-title">
-            Free on one computer
-          </h1>
-          <p className="section-lead">
-            Connect your devices with Vapor Pro. See <a className="sl-link" href="#enterprise">Vapor Enterprise</a> for team support
-            or <a className="sl-link" href="#licensing">commercial licensing</a> for your product.{" "}
-            <Link className="sl-link" to="/account">Open your account</Link> to manage billing and devices.
-          </p>
+        <div className="pricing-heading">
+          <h1>Plans and pricing</h1>
+          <nav aria-label="Pricing links">
+            <a className="sl-link" href="#enterprise">Enterprise</a>
+            <a className="sl-link" href="#licensing">Licensing</a>
+            <Link className="sl-link" to="/account" aria-label="Open your account">Account</Link>
+          </nav>
         </div>
+        <p className="pricing-provider">{PRICING.provider}</p>
 
         {canceledNotice && (
           <div className="status-banner" role="status">
@@ -260,103 +281,131 @@ export function PricingPage() {
         )}
 
         <div className="plan-grid">
-          <article className="plan plan-pro">
-            <h2>Vapor Pro</h2>
-            <p>Start a session on one computer and follow it from another.</p>
-            {manageBilling ? (
-              <>
-                <p className="plan-price">
-                  {billing.status === "past_due" ? "Payment due" : "Vapor Pro is active"} · {session?.user?.email}
-                </p>
-                <Link to="/account" className="btn btn-primary">Manage billing and devices</Link>
-              </>
-            ) : missingBilling ? (
-              <Link to="/account" className="btn">Check your subscription</Link>
-            ) : selected ? (
-              <>
-                <PlanOptions plans={plans} selected={selected} onSelect={setPlanId} disabled={busy} />
-                {!showSignIn || session?.authenticated ? (
-                  <button type="button" className="btn btn-primary" disabled={busy || !session}
-                    onClick={() => void handlePrimaryCta()}>
-                    <span>{busy ? "Preparing checkout…" : trialOffered ? "Start your free month" : "Start Vapor Pro"}</span>
-                    <NerdGlyph name="arrowRight" />
-                  </button>
-                ) : (
-                  <form onSubmit={handleRequestMagicLink} className="field">
-                    <label htmlFor="pricing-email">Email address</label>
-                    <input id="pricing-email" type="email" required className="input"
-                      placeholder="you@domain.com" autoComplete="email" value={email}
-                      onChange={(e) => setEmail(e.target.value)} />
-                    <p className="plan-note">Verify your email to continue to Stripe Checkout.</p>
-                    <button type="submit" className="btn btn-primary" disabled={busy || !email.trim()}>
-                      <span>Send sign-in link</span>
+          <article className="pricing-free">
+            <div>
+              <h2>Free on one computer</h2>
+              <p>{PRICING.local}</p>
+            </div>
+            <div className="pricing-download">
+              <p className="plan-price">$0 · No account required</p>
+              <Link to="/download" className="btn"
+                onClick={() => void trackEvent("download_cta_clicked", { cta_location: "pricing_local", cta_target: "download" })}>
+                <span>Download Vapor</span>
+                <NerdGlyph name="arrowRight" />
+              </Link>
+            </div>
+          </article>
+
+          <article className="plan-pro">
+            <div>
+              <h2>Vapor Pro</h2>
+              <p>{PRICING.remote}</p>
+            </div>
+            <div className="pricing-billing">
+              {manageBilling ? (
+                <>
+                  <p className="plan-price">
+                    {billing.status === "past_due" ? "Payment due" : "Vapor Pro is active"} · {session?.user?.email}
+                  </p>
+                  <Link to="/account" className="btn btn-primary">Manage billing and devices</Link>
+                </>
+              ) : missingBilling ? (
+                <Link to="/account" className="btn">Check your subscription</Link>
+              ) : selected ? (
+                <>
+                  <PlanOptions plans={plans} selected={selected} onSelect={setPlanId} disabled={busy} />
+                  {!showSignIn || session?.authenticated ? (
+                    <button type="button" ref={subscribe} className="btn btn-primary" disabled={busy || !session}
+                      onClick={() => void handlePrimaryCta()}>
+                      <span>{busy ? "Preparing checkout…" : trialOffered ? "Start your free month" : "Start Vapor Pro"}</span>
                       <NerdGlyph name="arrowRight" />
                     </button>
-                  </form>
-                )}
-              </>
-            ) : plansLoaded ? (
-              <p role="alert">Pricing is unavailable. <a className="sl-link" href="/pricing">Reload pricing</a></p>
-            ) : <p role="status">Loading pricing…</p>}
+                  ) : (
+                    <form onSubmit={handleRequestMagicLink} className="field"
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape" && !event.nativeEvent.isComposing) closeEmailForm();
+                      }}>
+                      <label htmlFor="pricing-email">Email address</label>
+                      <input ref={emailField} id="pricing-email" type="email" required className="input"
+                        placeholder="you@domain.com" autoComplete="email" value={email}
+                        onChange={(e) => setEmail(e.target.value)} />
+                      <p className="plan-note">Verify your email to continue to Stripe Checkout.</p>
+                      <div className="pricing-form-actions">
+                        <button type="submit" className="btn btn-primary" disabled={busy || !email.trim()}>
+                          {busy ? "Sending…" : "Send sign-in link"}
+                        </button>
+                        <button type="button" className="btn" onClick={closeEmailForm} disabled={busy}>Back</button>
+                      </div>
+                    </form>
+                  )}
+                </>
+              ) : plansLoaded ? (
+                <p role="alert">Pricing is unavailable. <a className="sl-link" href="/pricing">Reload pricing</a></p>
+              ) : <p role="status">Loading pricing…</p>}
 
-            <PlanFeedback status={statusMsg} error={errorMsg} />
-            {selected && !manageBilling && !missingBilling && <BillingTerms selected={selected} trial={trialOffered} />}
-            {devPreview && (
-              <button type="button" className="btn" disabled={busy}
-                onClick={() => void verifyAndCheckout(devPreview.token)}>
-                Verify and start checkout
-              </button>
-            )}
-            <ul className="plan-features">
-              {PRO_FEATURES.map((item) => (
-                <li key={item.title}>
-                  <NerdGlyph name="check" className="glyph-accent" />
-                  <span><strong>{item.title}</strong>{" "}{item.detail}</span>
-                </li>
-              ))}
-            </ul>
+              <PlanFeedback status={statusMsg} error={errorMsg} />
+              {selected && !manageBilling && !missingBilling && <BillingTerms selected={selected} trial={trialOffered} />}
+              {devPreview && (
+                <button type="button" className="btn" disabled={busy}
+                  onClick={() => void verifyAndCheckout(devPreview.token)}>
+                  Verify and start checkout
+                </button>
+              )}
+            </div>
+
+            <div className="pricing-hosting" id="cloud-relay" tabIndex={-1}>
+              <p>{PRICING.hosting}</p>
+              <Link className="sl-link" to="/docs/$slug" params={{ slug: "cloud-relay" }}>{PRICING.guide}</Link>
+            </div>
           </article>
 
-          <article className="plan" id="enterprise" tabIndex={-1}>
+          <details className="pricing-features">
+            <summary>Compare plan features</summary>
+            <div>
+              <section>
+                <h3>Included with both plans</h3>
+                <ul className="plan-features">
+                  {FREE_FEATURES.map((feature) => <li key={feature}>{feature}</li>)}
+                </ul>
+                <p className="plan-note">{CLI_TERMS}</p>
+              </section>
+              <section>
+                <h3>Vapor Pro adds</h3>
+                <ul className="plan-features">
+                  {PRO_FEATURES.map((item) => (
+                    <li key={item.title}><strong>{item.title}.</strong>{" "}{item.detail}</li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+          </details>
+        </div>
+
+        <div className="pricing-services">
+          <article id="enterprise" tabIndex={-1}>
             <h2>Vapor Enterprise</h2>
             <EnterpriseOffer />
-            <a className="btn" href={BOOKING_PATH}>
-              <span>Book a call</span>
-              <NerdGlyph name="arrowRight" />
-            </a>
-            <BookingSteps />
-            <p className="plan-note">Booking a call does not start an Enterprise subscription.</p>
-          </article>
-
-          <article className="plan">
-            <h2>Local</h2>
-            <p className="plan-price">$0 · No account required</p>
-            <p>Use your own coding subscriptions on your Mac or Linux computer.</p>
-            <Link to="/download" className="btn"
-              onClick={() => void trackEvent("download_cta_clicked", { cta_location: "pricing_local", cta_target: "download" })}>
-              <span>Download Vapor</span>
-              <NerdGlyph name="arrowRight" />
-            </Link>
-            <ul className="plan-features">
-              {FREE_FEATURES.map((feature) => (
-                <li key={feature}>
-                  <NerdGlyph name="check" className="glyph-accent" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="plan-note">{CLI_TERMS}</p>
-          </article>
-
-          <article className="plan plan-licensing" id="licensing" tabIndex={-1}>
-            <div>
-              <h2>{COMMERCIAL_LICENSING.title}</h2>
-              <p>
-                {COMMERCIAL_LICENSING.description}{" "}
-                <a className="sl-link" href={`${REPOS.vapor}/blob/main/LICENSE`}>{COMMERCIAL_LICENSING.source}</a>.
-              </p>
+            <details>
+              <summary>How booking works</summary>
+              <BookingSteps />
+              <p className="plan-note">Booking a call does not start an Enterprise subscription.</p>
+            </details>
+            <div className="pricing-booking">
+              <a className="btn" href={BOOKING_PATH} aria-describedby="enterprise-requirement">
+                <span>Book a call</span>
+                <NerdGlyph name="arrowRight" />
+              </a>
+              <p className="plan-note" id="enterprise-requirement">{BOOKING_REQUIREMENT}</p>
             </div>
-            <div>
+          </article>
+
+          <article id="licensing" tabIndex={-1}>
+            <h2>{COMMERCIAL_LICENSING.title}</h2>
+            <p>
+              {COMMERCIAL_LICENSING.description}{" "}
+              <a className="sl-link" href={`${REPOS.vapor}/blob/main/LICENSE`}>{COMMERCIAL_LICENSING.source}</a>.
+            </p>
+            <div className="pricing-booking">
               <a className="btn" href={BOOKING_PATH} aria-describedby="licensing-requirement">
                 <span>{COMMERCIAL_LICENSING.action}</span>
                 <NerdGlyph name="arrowRight" />

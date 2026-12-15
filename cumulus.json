@@ -12196,7 +12196,9 @@
         "Link Macs and Linux hosts with",
         "Connect your Macs and Linux computers",
         "Share supported project records",
-        "Vapor Pro connects your computers"
+        "Vapor Pro connects your computers",
+        "hosting Cloud Relay",
+        "from a paired device while your computer stays online"
       ],
       "terms": [
         "workspace sync",
@@ -12215,6 +12217,16 @@
         {
           "path": "apps/web/src/data/plan-features.ts",
           "quote": "Share supported project records",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/plan-features.ts",
+          "quote": "hosting Cloud Relay",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/plan-features.ts",
+          "quote": "from a paired device",
           "context": "line"
         }
       ]
@@ -17146,11 +17158,11 @@
         },
         {
           "path": "apps/web/blog/landing-prerender.mjs",
-          "contains": "<h2>Local · $0</h2>"
+          "contains": "<p class=\"plan-price\">$0 · No account required</p>"
         },
         {
           "path": "apps/web/src/data/marketing-markdown.ts",
-          "line": "\"### Local ($0)\","
+          "line": "\"$0 · No account required\","
         },
         {
           "path": "apps/web/src/routes/AuthPage.tsx",
@@ -17161,8 +17173,9 @@
         }
       ],
       "mentions": [
-        "Local · $0",
-        "Local ($0)",
+        "Free on one computer",
+        "$0 · No account required",
+        "You pay your AI provider",
         "Run free locally or connect your devices",
         "for free on one machine",
         "Use Vapor for free on one computer",
@@ -17190,6 +17203,11 @@
         {
           "path": "apps/web/src/data/product.ts",
           "quote": "Free Mac app and CLI.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/plan-features.ts",
+          "quote": "You pay your AI provider",
           "context": "line"
         }
       ]

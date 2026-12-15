@@ -8,6 +8,14 @@ export const PAIRING_ACCESS = "Each paired device gets its own Vapor token. Your
 export const CLI_TERMS = "The Vapor CLI is available under FSL-1.1-MIT.";
 export const TRIAL_SUMMARY = "Eligible first-time subscribers get a 30-day free trial. Checkout asks for a payment method and charges the selected price after 30 days unless you cancel.";
 
+export const PRICING = {
+  provider: "You pay your AI provider separately on either plan.",
+  local: "Run coding agents locally on Mac or Linux.",
+  remote: "Check a session or answer a question from a paired device while your computer stays online.",
+  hosting: "Your subscription helps cover the cost of hosting Cloud Relay and syncing supported project records across devices.",
+  guide: "How Cloud Relay works",
+} as const;
+
 export const FREE_FEATURES = [
   "Run Claude Code, Codex, or Antigravity from the Mac app or CLI.",
   "At a Claude Code or Codex limit, switch subscriptions in the same pane.",
