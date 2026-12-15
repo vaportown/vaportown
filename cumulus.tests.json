@@ -7935,6 +7935,26 @@
       "expect": [],
       "expectBroken": []
     },
+    "music.desktop-release": {
+      "path": "apps/web/music/build.mjs",
+      "before": "const desktopTag = 'desktop-v",
+      "after": "const desktopTag = 'preview-v",
+      "expect": ["music.desktop"]
+    },
+    "music.desktop-platform": {
+      "kind": "document",
+      "path": "apps/web/music/landing.html",
+      "before": "Apple silicon <span>macOS 13+",
+      "after": "Intel <span>macOS 13+",
+      "expect": ["music.desktop"]
+    },
+    "music.desktop-control": {
+      "kind": "document",
+      "path": "apps/web/music/landing.html",
+      "before": "Play in browser",
+      "after": "Open the player",
+      "expect": []
+    },
     "music.landing-share": {
       "kind": "document",
       "path": "apps/web/music/landing.html",

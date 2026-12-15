@@ -410,7 +410,13 @@ export async function prepareMusic() {
     await writeFile(path.join(directory, 'index.html'), replaceTokens(template));
   }
 
-  const landing = replaceTokens(await readFile(path.join(source, 'landing.html'), 'utf8'));
+  // The desktop builds and the browser package ship independently.
+  const desktopTag = 'desktop-v0.1.0';
+  const repo = 'https://github.com/vaportown/vapor-music';
+  const landing = replaceTokens(await readFile(path.join(source, 'landing.html'), 'utf8'))
+    .replaceAll('__DESKTOP_DOWNLOAD__', `${repo}/releases/download/${desktopTag}`)
+    .replaceAll('__DESKTOP_GUIDE__', `${repo}/blob/${desktopTag}/desktop/README.md`)
+    .replaceAll('__DESKTOP_RELEASE__', `${repo}/releases/tag/${desktopTag}`);
   await writeFile(path.join(publicRoot, 'music', 'index.html'), landing.replace('__DEMOS__', await demoRows()));
 
   const {MUSIC_STUDIO_CATALOG, renderMusicStudioMarkdown} = catalog;

@@ -719,6 +719,12 @@
     "evidence": "Vapor Music 2.10.1 matched the installed package, release files, and skill download. Replayed First Light from the README at 03d8c84f in a temporary project. The result was 8.1 seconds, 146 notes, and 118 BPM. Invalid input failed. The club and lofi checks and submission retries passed. The browser walkthrough copied the setup request and the separate skill.",
     "fingerprint": "3ed4d0b7be061021e6b747ab3b94744eaafeb6ea84c3a38f1057d2957e2ec0a4"
   },
+  "music.desktop": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Matched the built disk image and archive URLs to desktop-v0.1.0 and the release script filenames. The Mac app specifies macOS 13.0. The setup link targets Ask for a take in the desktop guide. Inspected links in Chromium without scripts at 320 and 1440 px. Tested keyboard focus at 320 px. A highlight and a score played with scripts on.",
+    "fingerprint": "915e52fff2d30215212a57b49d5cc726e1bc67d0e8bde6147ade800738baca25"
+  },
   "music.evolve": {
     "assessment": "supported",
     "date": "2026-12-14",
@@ -758,8 +764,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Parsed the Music guide with scripts disabled. Both fallback links use 2.10.1-07ec5778a8886510 after the shared selector changed. Compared the score language, instrument, composing, stem and DJ guides and the skill with Music 2.10.1 and its pinned source. All six files matched byte for byte.",
-    "fingerprint": "5bd6062b65a20e49e84f770290435215e753b43829f8219de37ddb6d0a98f034"
+    "evidence": "Both Music guide links for browsers without scripts resolve under 2.10.1-3370c375ee5ba942. Compared the served language, reference, composing, stems, and DJ guides and the skill with the pinned Music 2.10.1 files. All six matched byte for byte.",
+    "fingerprint": "e55b69606eafc1d9faae3f3bec9efcaba2429f6716091ab962fdebad4a9b0e99"
   },
   "music.samples": {
     "assessment": "supported",

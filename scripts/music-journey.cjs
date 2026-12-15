@@ -458,6 +458,25 @@ async function checkLessonCues(page, current, upcoming) {
   assert.deepEqual(await layout.jsonValue(), {clipped: [], overlap: false});
 }
 
+async function checkDesktopLinks(page) {
+  // The desktop app has its own release tag, independent of the browser synth.
+  const repo = 'https://github.com/vaportown/vapor-music';
+  const release = await page.locator('header a[href*="/releases/tag/"]').getAttribute('href');
+  const tag = release.split('/').at(-1);
+  assert.match(tag, /^desktop-v\d+\.\d+\.\d+$/);
+  assert.equal(release, repo + '/releases/tag/' + tag);
+  const download = repo + '/releases/download/' + tag + '/Vapor-Music-';
+  const guide = repo + '/blob/' + tag + '/desktop/README.md';
+  for (const [suffix, url] of [
+    ['.dmg', download + 'darwin-arm64.dmg'], ['.tar.gz', download + 'linux-x64.tar.gz'],
+    ['README.md', guide], ['#ask-for-a-take', guide + '#ask-for-a-take'],
+  ]) {
+    const link = page.locator('header a[href$="' + suffix + '"]');
+    assert.equal(await link.getAttribute('href'), url);
+    assert.ok(await link.isVisible());
+  }
+}
+
 async function verifyLessons(browser, watch) {
   const mobile = {viewport: {width: 320, height: 700}, hasTouch: true};
   const context = await browser.newContext(mobile);
@@ -662,6 +681,7 @@ async function run() {
     }
     await page.getByRole('heading', {name: 'Style library'}).waitFor();
     assert.equal(await page.locator('canvas').count(), 0);
+    await checkDesktopLinks(page);
     const featured = require('../apps/web/src/data/music-demos.json').filter(demo => !demo.archived);
     assert.ok(featured.length);
     assert.deepEqual(await page.locator('li').evaluateAll(rows => rows.map(row => row.dataset.genre)),
