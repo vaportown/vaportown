@@ -54,7 +54,7 @@ jobs:
           else
             echo "formal=false" >> "$GITHUB_OUTPUT"
           fi
-          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|vision/|vlint\.|\.vlint/|scripts/(navigation-journey|vlint-shard|serve-cloud-journeys)|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
+          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vision/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -215,17 +215,20 @@ jobs:
       - name: Require each prerequisite to pass
         env:
           WEB: ${{ needs.changes.outputs.web }}
+          CHANGES: ${{ needs.changes.result }}
           CORE: ${{ needs.static-core.result }}
           HOSTS: ${{ needs.mission-hosts-24.result }}
           NAVIGATION: ${{ needs.navigation.result }}
         run: |
-          echo "web=$WEB static-core=$CORE mission-hosts-24=$HOSTS navigation=$NAVIGATION"
-          test "$CORE" = success && test "$HOSTS" = success
+          echo "changes=$CHANGES web=$WEB static-core=$CORE mission-hosts-24=$HOSTS navigation=$NAVIGATION"
           if [ "$WEB" = true ]; then
             test "$NAVIGATION" = success
-          else
+          elif [ "$WEB" = false ]; then
             test "$NAVIGATION" = skipped
+          else
+            exit 1
           fi
+          test "$CHANGES" = success && test "$CORE" = success && test "$HOSTS" = success
 
   visual-lint:
     name: Visual lint (vlint check ${{ matrix.shard }})
