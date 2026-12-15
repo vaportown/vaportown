@@ -122,4 +122,36 @@ const deletion = explore({
     assert.ok(s.marked, 'a deleted account always carries the deletion mark');
   }
 });
-console.log(`Relay admission: ${billing + pairing + sync + deletion} states checked.`);
+// Only a reply to the live request from its original socket may reach the
+// requesting phone. A new connection for the very same host is a new peer.
+// Two requests exercise overlap, late replies, and expiry during each read.
+const browser = explore({
+  host: 1, granted: true, phone: true, request: 0, socket: 0, stage: 'free', releases: [],
+}, (s) => {
+  const next = [];
+  if (s.phone) next.push({ ...s, phone: false });
+  if (s.granted) next.push({ ...s, granted: false });
+  if (s.host === 1) next.push({ ...s, host: 2 });
+  if (s.stage === 'free') {
+    if (s.request < 2) next.push({ ...s, request: s.request + 1, socket: s.host, stage: 'checking' });
+    return next;
+  }
+  // Disconnect, timeout, refusal, and caller cancellation all retire the ticket.
+  next.push({ ...s, stage: 'free' });
+  if (!s.phone || !s.granted || s.socket !== s.host) return next;
+  if (s.stage === 'checking') next.push({ ...s, stage: 'sent' });
+  if (s.stage === 'sent') {
+    for (const host of [1, 2]) for (const request of [1, 2]) {
+      if (host === s.socket && request === s.request) next.push({ ...s, stage: 'received' });
+    }
+  }
+  if (s.stage === 'received') {
+    next.push({ ...s, stage: 'free', releases: [...s.releases, s.request] });
+  }
+  return next;
+}, (s) => {
+  assert.equal(new Set(s.releases).size, s.releases.length, 'one reply per request');
+  assert.ok(s.releases.every(id => id <= s.request), 'a reply needs a prior request');
+  if (s.stage !== 'free') assert.ok(!s.releases.includes(s.request), 'no ticket reuse');
+});
+console.log(`Relay admission: ${billing + pairing + sync + deletion + browser} states checked.`);

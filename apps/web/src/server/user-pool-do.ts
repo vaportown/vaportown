@@ -50,6 +50,9 @@ import {
   isModelDispatch,
   hostCapabilities,
   validTaskHistoryPage,
+  browserViewFeature,
+  browserViewRequest,
+  maxBrowserRequest,
   pairedSessionRead,
   pairedSessionSubscriptions,
   sessionViewRead,
@@ -66,7 +69,8 @@ import {
   type UserBlobStorePort,
 } from "@vaportown/contracts";
 
-import { PairedSessionViews, pairedResponse } from "./paired-session-views";
+import { PairedSessionViews, pairedResponse, type PairedSources } from "./paired-session-views";
+import { BrowserViews } from "./browser-view";
 import {
   blankStoredSessionEnvelope,
   containsBlobSecret,
@@ -400,7 +404,7 @@ export class UserPoolDO {
   private readonly ctx: DurableObjectStateLike;
   private readonly env: UserPoolEnv;
   private readonly hosts = new Map<string, HostConnection>();
-  private readonly pairedViews = new PairedSessionViews({
+  private readonly pairedSources: PairedSources = {
     host: id => {
       const host = this.hosts.get(id);
       return host && !this.isDemoHost(host) ? host : undefined;
@@ -409,8 +413,10 @@ export class UserPoolDO {
       const row = await this.resolveStore()?.getDeviceById(id);
       return row?.accountId === account && isDeviceTokenLive(row, this.nowMs()) ? row : null;
     },
-    entitled: async account => !this.accountDeleted && await this.syncAuthorized(account),
-  });
+    entitled: async account => !this.accountDeleted && await this.syncAuthorized(account) && !this.accountDeleted,
+  };
+  private readonly pairedViews = new PairedSessionViews(this.pairedSources);
+  private readonly browserViews = new BrowserViews(this.pairedSources, () => this.nowMs());
   private readonly clients = new Set<WebSocketLike>();
   private readonly clientDeviceIds = new Map<WebSocketLike, string>();
   private readonly pendingRpcs = new Map<string, PendingRpc>();
@@ -1225,7 +1231,7 @@ export class UserPoolDO {
     host.pendingMessages = host.pendingMessages.then(async () => {
       if (this.hosts.get(host.hostId) !== host) return;
       // Paired results enforce their own two-endpoint authorization.
-      if (this.pairedViews.acceptWire(host, data)) return;
+      if (this.browserViews.acceptWire(host, data) || this.pairedViews.acceptWire(host, data)) return;
       if (!await this.revalidateConnections(host.deviceId)) {
         this.removeHost(host.hostId, host.ws, false);
         host.ws.close(1008, "Relay frame limit reached");
@@ -1557,7 +1563,7 @@ export class UserPoolDO {
             !["accounts", "leases", "tasks", "projects"].every(key => Array.isArray(msg[key])))) return;
       const features = msg["sessionViewFeatures"];
       host.sessionViewFeatures = Array.isArray(features)
-        ? [pairedSessionRead, pairedSessionSubscriptions].filter(feature => features.includes(feature)) : [];
+        ? [pairedSessionRead, pairedSessionSubscriptions, browserViewFeature].filter(feature => features.includes(feature)) : [];
       const name = asStr(msg["host_name"]) ?? asStr(msg["hostName"]);
       if (name) host.hostName = name;
       host.version = typeof msg["version"] === "string" ? msg["version"] : "unknown";
@@ -1652,6 +1658,7 @@ export class UserPoolDO {
     if (!existing || existing.ws !== ws) return;
     this.sockets.retire(ws);
     this.pairedViews.disconnected(existing);
+    this.browserViews.disconnected(existing);
     this.hosts.delete(hostId);
 
     for (const [reqId, pending] of Array.from(this.pendingRpcs.entries())) {
@@ -1813,6 +1820,7 @@ export class UserPoolDO {
     const account = this.accountId;
     const attached = new Set<string>();
     this.pairedViews.addDevices(attached);
+    this.browserViews.addDevices(attached);
     for (const client of clients) attached.add(this.clientDeviceIds.get(client) ?? "");
     for (const host of hosts) if (!this.isDemoHost(host)) attached.add(host.deviceId);
     for (const ws of syncSockets) attached.add(asStr(asObj(ws.deserializeAttachment?.())?.["deviceId"]) ?? "");
@@ -1826,6 +1834,7 @@ export class UserPoolDO {
     const byId = new Map(live.map(device => [device.id, device]));
     const deviceIds = new Set(byId.keys());
     this.pairedViews.revalidate(deviceIds, active);
+    this.browserViews.revalidate(deviceIds, active, attached);
     // An open socket is authenticated use: keep its token's idle clock fresh (at most hourly).
     await Promise.all(live.filter(device => shouldRefreshLastSeen(device, nowMs)).map(device => store.touchDeviceLastSeen(device.id, nowMs)));
     for (const ws of syncSockets) {
@@ -1916,7 +1925,8 @@ export class UserPoolDO {
     }
     // Device lookup at the Worker authenticates each HTTP request. Revalidate attached
     // sockets immediately before a broadcast or when a device/subscription is revoked.
-    if (pathname === "/api/relay/v2/queries/read" || pathname === "/api/relay/v2/subscriptions"
+    const browserView = pathname === "/api/relay/v2/browser-view";
+    if (browserView || pathname === "/api/relay/v2/queries/read" || pathname === "/api/relay/v2/subscriptions"
         || pathname === "/api/relay/v2/session-views/recipient") {
       const denied = (status: number) => pairedResponse({ kind: "unavailable" }, status);
       const device = request.headers.get("x-vapor-device-id");
@@ -1941,13 +1951,18 @@ export class UserPoolDO {
       if (method !== "POST") return denied(405);
       const mediaType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
       if (url.search || mediaType !== "application/json") return denied(400);
-      const bytes = await readLimitedBody(request, 4096);
+      const bytes = await readLimitedBody(request, browserView ? maxBrowserRequest : 4096);
       if (!bytes) return denied(413);
       let query: unknown;
       try {
         query = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
       } catch {
         return denied(400);
+      }
+      if (browserView) {
+        if (!browserViewRequest(query)) return denied(400);
+        if (!await this.freshSnapshots(query.host_id)) return denied(503);
+        return this.browserViews.exchange(headerAccountId, device, query, request.signal);
       }
       if (!sessionViewRead(query)) return denied(400);
       if (!await this.freshSnapshots(query.host_id)) return denied(503);
