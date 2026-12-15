@@ -93,5 +93,5 @@ body:has(.tour-zoom[open]) { overflow: hidden; }
 
 @media (max-width: 550px) {
   .session-tour { margin-inline: -14px; }
-  .session-tour .tour-controls { margin-inline: 12px; }
+  .session-tour .tour-controls, .session-tour .ps-note { margin-inline: 12px; }
 }

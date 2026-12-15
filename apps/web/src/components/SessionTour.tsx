@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { Tabs } from "@vaportown/ui";
+import { TOUR } from "../data/tour";
 import { MacTour } from "./MacTour";
 import { PhoneTour, type Reply } from "./PhoneTour";
 import { TerminalTour } from "./TerminalTour";
@@ -33,7 +34,13 @@ export function SessionTour({ initial = "mac" }: { readonly initial?: Device }) 
       items={[
         { id: "mac", anchorId: "tour", label: "Mac app", content: <MacTour reply={reply} /> },
         { id: "terminal", label: "Terminal", content: <TerminalTour key={window.location.hash} initial={window.location.hash === "#limits" ? 1 : 0} /> },
-        { id: "phone", label: "iPhone", keepMounted: true, content: <PhoneTour onReply={setReply} onViewMac={() => select("mac")} /> },
+        {
+          id: "phone", label: "iPhone", keepMounted: true,
+          content: <>
+            <PhoneTour onReply={setReply} onViewMac={() => select("mac")} />
+            <p className="ps-note">{TOUR.phone}</p>
+          </>,
+        },
       ]}
     />
   );

@@ -10,7 +10,7 @@ import "./browser-handoff.css";
 
 const chapters = [
   { label: "Choose a login", short: "Login", caption: "Choose Work in the sample Google Sheets file. This demo stays on this page." },
-  { label: "Return the tab", short: "Sheet", caption: "Pick Mobile or Desktop, then choose Return to agent. Your agent checks the sheet you leave open." },
+  { label: "Return the tab", short: "Return", caption: "Pick Mobile or Desktop, then choose Return to agent. Your agent checks the sheet you leave open." },
   { label: "See the result", short: "Result", caption: "The agent reports what it found." },
 ] as const;
 

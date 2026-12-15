@@ -537,6 +537,7 @@ async function checkPhoneTour(page, tabs) {
   const keep = phone.getByRole("switch", { name: "Keep as project decision" });
   await button(phone, "Open Fix mobile checkout").waitFor();
   await screen("sessions");
+  if (tabs) assert.ok((await page.getByRole("tabpanel", { name: "iPhone" }).innerText()).includes(TOUR.phone));
   if (!tabs && compact) await capture(stage, "06-iphone-sessions.png");
   assert.equal(await stage.locator(".tour-preview:visible").count(), compact ? 0 : 2);
   if (!compact) await button(stage, "Preview Logins").click();
@@ -720,6 +721,10 @@ async function checkGuideCopy(page, markdown) {
 
 async function fits(page) {
   await assertNoOverflow(page, new URL(page.url()).pathname);
+  const unnamed = await page.locator(".tour-steps button:visible").evaluateAll(buttons => buttons
+    .filter(el => !el.ariaLabel?.toLowerCase().includes(el.innerText.trim().toLowerCase()))
+    .map(el => [el.innerText, el.ariaLabel]));
+  assert.deepEqual(unnamed, [], "Each chapter’s accessible name must include its visible label.");
   if (page.viewportSize().width === 320) {
     const examples = page.locator(".term-body, .code-frame[data-code-resolved-lang='bash'] pre.shiki, #forges .doc-table-wrap, #commands .doc-table-wrap");
     const clipped = await examples.evaluateAll(nodes => nodes.filter(el =>
