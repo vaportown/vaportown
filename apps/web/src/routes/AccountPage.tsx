@@ -120,7 +120,7 @@ export function AccountPage() {
   const query = new URLSearchParams(window.location.search);
   const checkoutSuccess = query.get("checkout") === "success";
   const bookingPage = query.get("enterprise") === "1";
-  const [callFirst, setCallFirst] = useState(bookingPage);
+  const [callPosition, setCallPosition] = useState<"first" | "last" | null>(null);
   const callPanel = useRef<HTMLElement>(null);
   const revealCall = useRef(false);
   const [planId, setPlanId] = useState<BillingPlan["id"]>("monthly");
@@ -145,7 +145,7 @@ export function AccountPage() {
     refresh.current = controller;
     const { signal } = controller;
     setReplyTo(sender);
-    if (!sender) setErrorMsg(null);
+    if (!sender || sender !== replyTo) setErrorMsg(null);
     setStatusMsg(status);
     setLoading(true);
     const current = await readAccount<SessionResponse>("/api/auth/session", signal);
@@ -165,8 +165,12 @@ export function AccountPage() {
       setBilling(plan);
       setDevices(pairs?.devices ?? null);
       // A returning visitor sees a pending call first. Keep the cards in place during a request.
-      if (!sameViewer) setCallFirst(bookingPage || Boolean(request && !["idle", "unavailable"].includes(request.state)));
+      if (!sameViewer) {
+        const pending = request && request.state !== "idle" && request.state !== "unavailable";
+        setCallPosition(bookingPage || pending ? "first" : null);
+      }
       if (sameViewer && sender) {
+        setCallPosition(slot => slot ?? "last");
         setErrorMsg(null);
         revealIfReading(position);
       }
@@ -233,6 +237,7 @@ export function AccountPage() {
   async function updateCall(action: EnterpriseAction) {
     const position = window.scrollY;
     beginAction("call");
+    setCallPosition(slot => slot ?? "last");
     try {
       const res = await fetch("/api/account/enterprise", {
         method: "POST",
@@ -434,7 +439,7 @@ export function AccountPage() {
   const reply = <PlanFeedback status={statusMsg} error={errorMsg} />;
   const pendingRequest = bookingPage && (!call || call.state === "idle" || call.state === "unavailable");
   const callReply = replyTo === "call" && (statusMsg || (!call && errorMsg)) ? reply : null;
-  const showCall = bookingPage || (call ? call.state !== "unavailable" : missingCallStatus || replyTo === "call");
+  const showCall = bookingPage || callPosition !== null || (call ? call.state !== "unavailable" : missingCallStatus);
   const enterprise = session?.user && showCall && (
     <EnterpriseCall ref={callPanel} feedback={callReply}
       call={call} email={session.user.email} active={billing?.active} confirming={awaitingPro}
@@ -495,7 +500,7 @@ export function AccountPage() {
         ) : !session ? (
           <div className="status-banner" role="alert">
             Could not load your account.{" "}
-            <button type="button" className="btn" onClick={() => void refreshAll()}>Try again</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => void refreshAll()}>Try again</button>
           </div>
         ) : !session.authenticated ? (
           <div className="auth-grid">
@@ -549,19 +554,19 @@ export function AccountPage() {
           </div>
         ) : (
           <div className="auth-grid">
-            {callFirst && enterprise}
+            {callPosition === "first" && enterprise}
             <section className={enterprise ? "auth-col-6" : "auth-col-12"} aria-label="Subscription">
               <h2>{awaitingPro ? "Confirming Vapor Pro" : billing ? subBadge : "Subscription"}</h2>
               {!billing ? (
                 <>
                   <p role="alert">Could not load your subscription.</p>
-                  <button className="btn" type="button" onClick={() => void refreshAll()}>Try again</button>
+                  <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Try again</button>
                 </>
               ) : awaitingPro ? (
                 <>
                   <p role="status">Waiting for Stripe to confirm your subscription. We’ll check for 30 seconds.</p>
                   <div className="cta-row">
-                    <button className="btn" type="button" onClick={() => void refreshAll()}>Refresh status</button>
+                    <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Refresh status</button>
                     <a className="sl-link" href="/account">Return to account</a>
                   </div>
                 </>
@@ -589,7 +594,7 @@ export function AccountPage() {
                       ) : (
                         <>
                           <p role="alert">Pricing is unavailable.</p>
-                          <button className="btn" type="button" onClick={() => void refreshAll()}>Reload pricing</button>
+                          <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Reload pricing</button>
                         </>
                       )}
                     </>
@@ -611,7 +616,7 @@ export function AccountPage() {
                 </>
               )}
             </section>
-            {!callFirst && enterprise}
+            {callPosition !== "first" && enterprise}
 
             <div className="auth-col-6 top-rule" style={{ paddingTop: 18 }}>
               <div className="meta" style={{ marginBottom: 12 }}>

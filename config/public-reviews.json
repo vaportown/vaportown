@@ -938,8 +938,8 @@
   "pro.enterprise": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Pricing, its Markdown, and the reference export start at $5,000/month for small teams. The booking and licensing links lead to the same verified Pro flow. At 320 and 390 pixels, the browser replays showed the failed delivery and a single successful retry. The billing lifecycle tests confirmed checkout alone cannot request a call.",
-    "fingerprint": "d513eaa7636ccfe00e7b3f72f1a120418c8a6363b3e4b19cda9962a27e6e0ab1"
+    "evidence": "Pricing, its Markdown, and the reference export start at $5,000/month for small teams. The booking and licensing links lead to the same verified Pro flow. At 320 and 390 pixels, the browser replays showed the failed delivery and a single successful retry. The billing lifecycle tests confirmed checkout alone cannot request a call. The outage replay preserved the status check through a separate billing portal error.",
+    "fingerprint": "507b4d529e41b51f96604b57cdc02fce31de496698cf87059af3303cd8240655"
   },
   "pro.grace": {
     "assessment": "supported",

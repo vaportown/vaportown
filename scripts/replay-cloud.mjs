@@ -427,28 +427,52 @@ try {
       await subscription.getByRole('button', { name: 'Try again' }).click();
       await delivery.getByText(/subscribe to Vapor Pro/i).waitFor();
     }
-    active = true;
+    // Lose a reply after the request has left the page.
+    const holdSubmission = async (name) => {
+      const submitted = Promise.withResolvers();
+      const respond = Promise.withResolvers();
+      const outage = async route => {
+        if (route.request().method() !== 'POST') return route.fallback();
+        submitted.resolve();
+        await respond.promise;
+        await route.fulfill({ status: 503, json: { state: 'unavailable' } });
+      };
+      await page.route('**/api/account/enterprise', outage);
+      await button(name).click();
+      await submitted.promise;
+      return async () => {
+        respond.resolve();
+        await delivery.getByRole('alert').waitFor();
+        await page.unroute('**/api/account/enterprise', outage);
+      };
+    };
+    // A pending call must finish before a subscription refresh can switch viewers.
     call = { state: 'idle' };
+    await page.goto(`${base}/account?checkout=success`);
+    await button('Request a call').waitFor();
+    const finish = await holdSubmission('Request a call');
+    assert.ok(await subscription.getByRole('button', { name: 'Refresh status' }).isDisabled());
+    await finish();
+    active = true;
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(`${base}/account`);
     await button('Email booking link').waitFor();
     assert.deepEqual(actions, [], 'Navigation must not send mail');
     // An uncertain reply calls for a status read, never another submission.
-    const submitted = Promise.withResolvers();
-    const respond = Promise.withResolvers();
-    await page.route('**/api/account/enterprise', async route => {
-      assert.equal(route.request().method(), 'POST');
-      submitted.resolve();
-      await respond.promise;
-      await route.fulfill({ status: 503, json: { ok: false } });
-    }, { times: 1 });
-    await button('Email booking link').click();
-    await submitted.promise;
+    const release = await holdSubmission('Email booking link');
     const other = page.getByRole('link', { name: 'Pair a device' });
     await other.focus();
-    respond.resolve();
-    await delivery.getByRole('alert').waitFor();
+    await release();
     assert.ok(await other.evaluate(node => document.activeElement === node), 'A late result must preserve focus.');
+    assert.deepEqual(await delivery.getByRole('button').allTextContents(), ['Refresh status']);
+    // An unavailable mail service returns 503 on submit, then 200 unavailable on read.
+    call = { state: 'unavailable' };
+    await delivery.getByRole('button', { name: 'Refresh status' }).click();
+    await subscription.locator('button:enabled').waitFor();
+    await checkVisible(delivery.getByText('Booking email is unavailable. Try again later.'));
+    await failOnce('billing/portal');
+    await button('Manage billing').click();
+    await subscription.getByText('Billing redirect failed.').waitFor();
     assert.deepEqual(await delivery.getByRole('button').allTextContents(), ['Refresh status']);
     call = enterpriseStatus({ state: 'sent', requestedAtMs: now, attemptedAtMs: now }, now);
     await delivery.getByRole('button', { name: 'Refresh status' }).click();

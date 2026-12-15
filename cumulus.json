@@ -3470,7 +3470,7 @@
         {
           "path": "apps/web/src/routes/AccountPage.tsx",
           "range": {
-            "start": "const showCall = bookingPage || (call ? call.state !== \"unavailable\" : missingCallStatus || replyTo === \"call\");",
+            "start": "const showCall = bookingPage || callPosition !== null || (call ? call.state !== \"unavailable\" : missingCallStatus);",
             "end": "busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll(null, \"call\")} />"
           }
         },

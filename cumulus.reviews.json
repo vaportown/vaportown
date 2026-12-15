@@ -950,8 +950,8 @@
   "pro.enterprise": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Verified enterprise.ts sets $5,000/month for small teams and the server checks the verified user and Pro before sending. The billing lifecycle tests covered annual activation, the demo exclusion, and one explicit resend. Both the signup and licensing replays kept the failure and retry in view. On the ordinary billing page, a refresh recovered an uncertain result without changing the card order or submitting again. Cancellation kept the receipt visible at 320 and 390 pixels.",
-    "fingerprint": "c2633fd3bbf6ae17780f5e67671257ac42ce624648ee8cbeede73cceea1b739c"
+    "evidence": "Verified enterprise.ts sets $5,000/month for small teams and the server checks the verified user and Pro before sending. The billing lifecycle tests covered annual activation, the demo exclusion, and one explicit resend. Both the signup and licensing replays kept the failure and retry in view. On the ordinary billing page, a refresh recovered an uncertain result without changing the card order or submitting again. Cancellation kept the receipt visible at 320 and 390 pixels. An outage left the call and Refresh status available. A pending request disabled the separate subscription refresh.",
+    "fingerprint": "42271f88b05559a5d4da356c9210d7b13301fd23adbd54a31137b1ade072cb0f"
   },
   "pro.grace": {
     "assessment": "supported",
