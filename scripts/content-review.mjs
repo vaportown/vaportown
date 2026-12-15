@@ -8,6 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse } from "parse5";
+import { jointReview } from "./content-batch.mjs";
 import { markdownText } from "./content-inline.mjs";
 import { SaxesParser } from "saxes";
 import { readReferenceConfig, verifyPinnedBinary } from "./content-binary.mjs";
@@ -513,13 +514,20 @@ export function parseQuery(argv) {
   const flags = new Set();
   while (args[0]?.startsWith("--")) {
     const flag = args.shift();
-    assert.ok(["--pinned", "--published", "--candidate"].includes(flag) && !flags.has(flag),
+    assert.ok(["--pinned", "--published", "--candidate", "--both"].includes(flag) && !flags.has(flag),
       "Unexpected or repeated review option " + flag);
     flags.add(flag);
   }
   const pinned = flags.has("--pinned");
   const published = flags.has("--published") || flags.has("--candidate");
   const command = args[0];
+  if (flags.has("--both")) {
+    assert.ok(!published, "Choose --both on its own or with --pinned.");
+    assert.ok((command === "prepare" && args.slice(1).every((id) => !id.startsWith("-"))) ||
+      (command === "record-batch" && args.length === 2 && args[1] && !args[1].startsWith("-")),
+      "Use --both prepare [ID ...] or --both record-batch DIRECTORY.");
+    return { args, pinned, published: true, candidate: true, both: true };
+  }
   if (published || command !== undefined) {
     assert.ok((!published && command === "test") ||
       ["affected", "candidates", "check", "scan", "chunks", "explain", "find", "references", "probe", "coverage", "record", "prepare", "record-batch"].includes(command),
@@ -562,7 +570,7 @@ export function parseQuery(argv) {
   return { args, pinned, published, candidate, references, probeAlias };
 }
 
-function query(binary, repos, { args, published, candidate, references, probeAlias }) {
+function query(binary, repos, { args, published, candidate, references, probeAlias, both }) {
   if (!args.length) return review(binary, repos);
   const inspectOnly = references || args[0] === "probe" || args[0] === "coverage";
   const dist = join(root, "apps/web/dist");
@@ -586,6 +594,10 @@ function query(binary, repos, { args, published, candidate, references, probeAli
         }
       }
     }
+    if (both) {
+      console.log(jointReview(binary, root, cwd, repos, args));
+      return;
+    }
     const needsSite = !inspectOnly || probeAlias === "site";
     const sources = published && needsSite ? { ...repos, site: root } : repos;
     const bindings = Object.entries(sources).flatMap(([alias, path]) => ["--repo", alias + "=" + path]);
@@ -597,7 +609,7 @@ function query(binary, repos, { args, published, candidate, references, probeAli
   }
 }
 
-const usage = `npm run content:review -- [--pinned] [--published | --candidate] [command]
+const usage = `npm run content:review -- [--pinned] [--published | --candidate | --both] [command]
 
 Run without a command to check source and built pages and save the passage index.
 Use --pinned to fetch the exact source revisions. Otherwise use sibling checkouts.
@@ -616,6 +628,9 @@ An unmatched citation or a probe with no affected claims exits 1. Errors exit 2.
 Queries read the source files by default. --published reads the last verified index.
 --candidate reads the latest build without replacing the index. Published reviews
 use the candidate for prepare, record, and record-batch.
+Use --both prepare [ID ...] for one verdict on matching source and page claims.
+Edit decisions.json in the printed directory. Keep inputs.json unchanged.
+Run --both record-batch DIRECTORY to get both proposed review files in a new directory.
 
 npm run content:review -- --pinned test
 npm run content:review -- coverage --since origin/main --fail-on-loss --fail-on-exclusion --candidates

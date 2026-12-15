@@ -17067,7 +17067,39 @@
         {
           "path": "scripts/content-review.mjs",
           "range": {
-            "start": "const references = command === \"references\";",
+            "start": "export function parseQuery(argv) {",
+            "end": "if (flags.has(\"--both\")) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (published || command !== undefined) {",
+            "end": "assert.ok(!options.some((arg) => /^--repo(?:=|$)/.test(arg)), \"Omit --repo. The review command supplies repository paths.\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "assert.ok(!published || !options.includes(\"--registry-only\"),",
+            "end": "const candidate = flags.has(\"--candidate\") || (published && [\"record\", \"prepare\", \"record-batch\"].includes(command));"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "contains": "return { args, pinned, published, candidate, references"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "function query(binary, repos, { args, published, candidate, references, probeAlias, both }) {",
+            "end": "if (both) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "const needsSite = !inspectOnly || probeAlias === \"site\";",
             "end": "process.exitCode = result.status ?? (inspectOnly ? 2 : 1);"
           }
         },
@@ -18022,7 +18054,35 @@
         {
           "path": "scripts/content-review.mjs",
           "range": {
-            "start": "function query(binary, repos, { args, published, candidate, references, probeAlias }) {",
+            "start": "export function parseQuery(argv) {",
+            "end": "if (flags.has(\"--both\")) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (published || command !== undefined) {",
+            "end": "assert.ok(!options.some((arg) => /^--repo(?:=|$)/.test(arg)), \"Omit --repo. The review command supplies repository paths.\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "if (probe) {",
+            "end": "assert.ok(published || probeAlias !== \"site\", \"Use --in site with --candidate or --published.\");"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "function query(binary, repos, { args, published, candidate, references, probeAlias, both }) {",
+            "end": "if (both) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "const needsSite = !inspectOnly || probeAlias === \"site\";",
             "end": "process.exitCode = result.status ?? (inspectOnly ? 2 : 1);"
           }
         },
@@ -18042,13 +18102,6 @@
           "range": {
             "start": "## Try a proposed edit",
             "end": "Use a unique literal from the file. The command exits 0 when a review would reopen, 1 when no claim responds, and 2 on an error such as an ambiguous match. Read `source` and `document` separately. The same file can supply evidence and contain a passage. Check `broken` before trusting `affected`. A quiet result can mean the selector missed the edit."
-          }
-        },
-        {
-          "path": "scripts/content-review.mjs",
-          "range": {
-            "start": "export function parseQuery(argv) {",
-            "end": "assert.ok(published || probeAlias !== \"site\", \"Use --in site with --candidate or --published.\");"
           }
         },
         {

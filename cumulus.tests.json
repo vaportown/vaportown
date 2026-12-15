@@ -13164,11 +13164,54 @@
         "tools.cumulus.delta"
       ]
     },
+    "joint-prepare-control": {
+      "path": "scripts/content-review.mjs",
+      "before": "Use --both prepare [ID ...] or --both record-batch DIRECTORY.",
+      "after": "Check both reviews in DIRECTORY.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "joint-record-control": {
+      "path": "scripts/content-review.mjs",
+      "before": "jointReview(binary, root, cwd, repos, args)",
+      "after": "jointReview(binary, root, cwd, repos, [])",
+      "expect": [],
+      "expectBroken": []
+    },
+    "joint-dispatch": {
+      "path": "scripts/content-review.mjs",
+      "before": "if (both) {",
+      "after": "if (true) {",
+      "expect": [
+        "tools.cumulus.probe",
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.probe",
+        "tools.cumulus.references"
+      ]
+    },
+    "notice.return-flag": {
+      "path": "scripts/content-review.mjs",
+      "before": "return { args, pinned, published, candidate, references, probeAlias };",
+      "after": "return { args, pinned, published, candidate, probeAlias };",
+      "expect": [
+        "tools.cumulus.probe",
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
+        "tools.cumulus.probe",
+        "tools.cumulus.references"
+      ]
+    },
     "notice.preview.no-build": {
       "path": "scripts/content-review.mjs",
       "before": "!published || !options.includes(\"--registry-only\")",
       "after": "true",
       "expect": [
+        "tools.cumulus.references"
+      ],
+      "expectBroken": [
         "tools.cumulus.references"
       ]
     },
@@ -15549,8 +15592,7 @@
       "before": "assert.equal(probeAlias, undefined,",
       "after": "assert.notEqual(probeAlias, undefined,",
       "expect": [
-        "tools.cumulus.probe",
-        "tools.cumulus.references"
+        "tools.cumulus.probe"
       ]
     },
     "cumulus-probe.sibling": {
@@ -15571,8 +15613,7 @@
       "before": "published, candidate, references, probeAlias };",
       "after": "published, candidate, references };",
       "expect": [
-        "tools.cumulus.probe",
-        "tools.cumulus.references"
+        "tools.cumulus.probe"
       ],
       "expectBroken": [
         "tools.cumulus.probe"
@@ -23405,9 +23446,7 @@
       "before": "if (separate) args[i + 1] = resolve(root, dir);",
       "after": "if (separate) args[i + 1] = dir;",
       "expect": [
-        "tools.cumulus.coverage",
-        "tools.cumulus.references",
-        "tools.cumulus.probe"
+        "tools.cumulus.coverage"
       ]
     },
     "gap.status": {
