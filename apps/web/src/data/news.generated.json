@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-15T22:43:00.000Z"
+    "updatedAt": "2026-12-15T22:45:00.000Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -848,7 +848,7 @@
       "title": "Antigravity CLI 1.5.31 fixes repeated log rewrites",
       "dek": "One user reported 287 GB of writes while a log grew to 25 MB. A Mac tester explains why the problem seemed to persist after the update.",
       "seoDescription": "Google’s Antigravity CLI 1.5.31 appends new output to background logs. A macOS test shows why an older process kept rewriting the file after an update.",
-      "directAnswer": "Google released Antigravity CLI 1.5.31 on December 15. Long-running background commands now append new output to the log. Older versions could rewrite the entire file every second. If you updated during a session, the running process may still be using the old version.",
+      "directAnswer": "Google’s December 15 release appends new output to background logs. Older versions could rewrite the whole file every second. If you updated during a session, the old version may still be running.",
       "sourceIds": [
         "release",
         "retest"

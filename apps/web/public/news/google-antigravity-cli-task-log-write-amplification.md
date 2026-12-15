@@ -9,7 +9,7 @@
 
 ---
 
-Google released Antigravity CLI 1.5.31 on December 15. Long-running background commands now append new output to the log. Older versions could rewrite the entire file every second. If you updated during a session, the running process may still be using the old version.
+Google’s December 15 release appends new output to background logs. Older versions could rewrite the whole file every second. If you updated during a session, the old version may still be running.
 
 [Google](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.31) · [noobjun on GitHub](https://github.com/google-antigravity/antigravity-cli/issues/1641#issuecomment-7723318890)
 

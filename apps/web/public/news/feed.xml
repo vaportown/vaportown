@@ -6,7 +6,7 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 22:43:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 22:45:00 GMT</lastBuildDate>
     <item>
       <title>Skydive uses your Codex allowance even while it listens</title>
       <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>
@@ -61,7 +61,7 @@
       <guid isPermaLink="true">https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
       <category>agents-and-harnesses</category>
-      <description>Google released Antigravity CLI 1.5.31 on December 15. Long-running background commands now append new output to the log. Older versions could rewrite the entire file every second. If you updated during a session, the running process may still be using the old version.</description>
+      <description>Google’s December 15 release appends new output to background logs. Older versions could rewrite the whole file every second. If you updated during a session, the old version may still be running.</description>
     </item>
     <item>
       <title>DeepSeek updates Flash behind the same API name</title>
