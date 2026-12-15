@@ -40,6 +40,7 @@
   box-shadow: 0 12px 30px -5px #0008;
 }
 .tour-mac .tour-menu { align-self: start; }
+.tour-enlarge { display: none; }
 .tour-zoom {
   padding: 0;
   border: 0;
@@ -53,6 +54,7 @@
 .tour-zoom > div:first-child { display: flex; justify-content: end; margin-bottom: 10px; }
 .tour-zoom .btn { background: #181b21; color: white; }
 .tour-zoom-scroll { border-radius: var(--radius); overflow: auto; max-height: calc(95dvh - 56px); }
+.tour-zoom-scroll:focus-visible { outline: 2px solid white; outline-offset: -2px; }
 .tour-zoom img { display: block; max-width: none; }
 body:has(.tour-zoom[open]) { overflow: hidden; }
 .tour-steps {
@@ -174,6 +176,7 @@ body:has(.tour-zoom[open]) { overflow: hidden; }
 @container (max-width: 600px) {
   .session-tour .tour-mac { grid-template-columns: minmax(0, 1fr); padding: 36px 12px 15px; }
   .tour-mac:not([data-view="2"]) .tour-menu, .tour-mac[data-view="2"] .tour-window { display: none; }
+  .tour-enlarge { display: block; margin-top: 12px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
   .tour-mac .tour-menu { width: min(100%, 270px); justify-self: center; }
   .session-tour .tour-phone-stage { grid-template-columns: 1fr; justify-items: center; padding: 38px 6px 18px; }
   .tour-phone { max-width: 250px; }

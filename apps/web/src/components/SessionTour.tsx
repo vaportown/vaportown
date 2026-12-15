@@ -39,7 +39,12 @@ function MacTour() {
   const [index, select] = useState(0);
   const view = macViews[index]!;
   const zoom = useRef<HTMLDialogElement>(null);
-  const [detail, setDetail] = useState<"desktop" | "menu">("desktop");
+  const [detail, setDetail] = useState<"desktop" | "menu" | null>(null);
+  const title = detail === "desktop" ? "Desktop window" : "Menu bar panel";
+  // Set the image and accessible name before the browser moves focus into the dialog.
+  useEffect(() => {
+    if (detail) zoom.current?.showModal();
+  }, [detail]);
   const desktop = (
     <img src={"/product/app-" + view.window + ".webp"} alt={view.desktopAlt}
       width={960} height={620} decoding="async" loading="lazy" />
@@ -52,9 +57,13 @@ function MacTour() {
     <div className="sl-desktop tour-mac" data-wallpaper="indigo" data-shot="desktop-and-menu" data-view={index}>
       <MacMenuBar app="Vapor" activeVapor />
       <button className="tour-window" type="button" aria-label="Enlarge the desktop window" aria-haspopup="dialog"
-        onClick={() => { setDetail("desktop"); zoom.current?.showModal(); }}>{desktop}</button>
+        onClick={() => setDetail("desktop")}>
+        {desktop}<span className="tour-enlarge">Enlarge the desktop window</span>
+      </button>
       <button className="tour-menu" type="button" aria-label="Enlarge the menu bar panel" aria-haspopup="dialog"
-        onClick={() => { setDetail("menu"); zoom.current?.showModal(); }}>{menu}</button>
+        onClick={() => setDetail("menu")}>
+        {menu}<span className="tour-enlarge">Enlarge the menu bar panel</span>
+      </button>
     </div>
     <div className="tour-steps" role="group" aria-label="Mac views">
       {macViews.map((item, i) => (
@@ -63,11 +72,15 @@ function MacTour() {
       ))}
     </div>
     <p className="tour-caption" aria-live="polite">{view.caption}</p>
-    <dialog ref={zoom} className="tour-zoom" aria-label={detail === "desktop" ? "Desktop window" : "Menu bar panel"}
-      onClick={event => { if (event.target === zoom.current) zoom.current.close(); }}>
-      <div><button type="button" onClick={() => zoom.current?.close()} className="btn btn-compact">Close</button></div>
-      <div className="tour-zoom-scroll">{detail === "desktop" ? desktop : menu}</div>
-    </dialog>
+    {detail && (
+      <dialog ref={zoom} className="tour-zoom" aria-label={title} onClose={() => setDetail(null)}
+        onClick={event => { if (event.target === zoom.current) zoom.current.close(); }}>
+        <div><button type="button" onClick={() => zoom.current?.close()} className="btn btn-compact">Close</button></div>
+        <div className="tour-zoom-scroll" role="region" aria-label={title + " preview"} tabIndex={0}>
+          {detail === "desktop" ? desktop : menu}
+        </div>
+      </dialog>
+    )}
   </>;
 }
 

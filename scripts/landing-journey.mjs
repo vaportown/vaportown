@@ -318,10 +318,22 @@ async function checkSessionTour(page) {
   for (const label of ["Desktop window", "Menu bar panel"]) {
     await controls.getByRole("button", { name: label === "Desktop window" ? "Send a prompt" : "Check usage" }).click();
     const button = tour.getByRole("button", { name: "Enlarge the " + label.toLowerCase() });
+    if (page.viewportSize().width === 320) {
+      assert.ok(await button.locator(".tour-enlarge").isVisible(), "Make enlargement discoverable without a pointer.");
+    }
     await button.press("Enter");
     const zoom = page.getByRole("dialog", { name: label });
     await zoom.waitFor();
     assert.equal(await zoom.locator("img").getAttribute("src"), await button.locator("img").getAttribute("src"));
+    const preview = zoom.getByRole("region", { name: label + " preview" });
+    assert.equal(await preview.count(), 1, "The enlarged image needs a named, focusable scroll area.");
+    await zoom.getByRole("button", { name: "Close", exact: true }).press("Tab");
+    assert.ok(await preview.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== "none"));
+    if (await preview.evaluate(el => el.scrollWidth > el.clientWidth)) {
+      assert.equal(await preview.evaluate(el => el.scrollLeft), 0);
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(() => document.querySelector(".tour-zoom[open] [role=region]")?.scrollLeft > 0);
+    }
     if (label === "Desktop window") await page.keyboard.press("Escape");
     else await zoom.getByRole("button", { name: "Close" }).click();
     await zoom.waitFor({ state: "hidden" });
