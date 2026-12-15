@@ -118,7 +118,7 @@ export async function seedWide(t: ReturnType<typeof tenant>) {
   const rows = ["a", "b"].map((pk, i) => {
     const hlc = "1900000000000000" + (i + 6) + "-0123456789abcdef";
     const envelope = {field63: i ? "w" : "z"};
-    return { namespace:"plugin:demo", table:"wide", pk, hlc, envelope, fence:4, colHlcs:{field63:hlc},
+    return { namespace:"plugin:demo" as const, table:"wide", pk, hlc, envelope, fence:4, colHlcs:{field63:hlc},
       updatedSeq:i+6, deleted:false, bytes:JSON.stringify(envelope).length };
   });
   await createUserD1Store(t.db).commitSyncBatch({ledger:ledger(7),entities:rows,

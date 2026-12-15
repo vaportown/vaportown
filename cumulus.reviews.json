@@ -19,9 +19,9 @@
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Browser c044c1fa and the 0.9.3 help accept open with a named profile and handoff request with a tab ID and message. Protocol.swift rejects ephemeral use with a profile. All 42 selected core tests passed, including stale snapshot references, handoff identity and recovery, MCP dispatch, and passkey scope. The News guide asks for help on the opened tab. The check used fixtures and did not sign into a service.",
-    "fingerprint": "00442e09a4c972e47a569639779b78ae5ab278b5c5a60ec0664e3c2b1fc119fd"
+    "date": "2026-12-15",
+    "evidence": "At Browser 0.9.3 (c044c1f), open passes the named profile to WebKitEngine. Persistent tabs sharing a profile reuse its data store. Ephemeral tabs use a nonpersistent one. Protocol.swift rejects combining those flags. The 42 core tests cover handoffs, snapshots, MCP dispatch, and recovery. Both browser cards on /news and /blog reached /browser.",
+    "fingerprint": "7150e705bed05434775cc93cddc25abe8bf62d78942adf74620d375dd7ea0e1d"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -37,9 +37,9 @@
   },
   "browser.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Read the 0.9.3 installer alongside the prior signed build 21 and setup preview results. The standalone installer sets up agent rules unless given --no-agent-rules. The generated Mac script passes that flag. A failed or empty download stopped before installation in sh, Bash, Dash, and Zsh. A failed service installation stopped the health check. The bundled Mac helper follows a separate path.",
-    "fingerprint": "200371fe203c6bf79c0b00597f223cabb4debfd465ee45d0ec7a847a223450f1"
+    "date": "2026-12-15",
+    "evidence": "Vapor Browser 0.9.3, Package.swift, the distribution script, and the signed release archive identify macOS 14 and Apple silicon. The two shared cards describe the Mac prerequisite. The installer accepts --no-agent-rules, which the Mac helper supplies. The prior installer fixture refused a failed or empty download.",
+    "fingerprint": "58f77927526bf13ed2f717f0769df3cef271b4a30ae288d26a382de76b01597d"
   },
   "browser.output": {
     "assessment": "supported",
@@ -163,9 +163,9 @@
   },
   "cli.handoff": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "In 0.7.34, swap.rs lines 4234 to 4255 pass up to 80 screen lines and the active Codex log. The private JSON can hold 20 messages and local paths. Codex skips records over 2 MiB when extracting messages but can copy them to another Codex session. Managed profiles omit the source watermark. Claude can stage a transcript across providers. Integration fixtures excluded side chats and subagents.",
-    "fingerprint": "ad867c6d6f3fed7f898b5fe5dc525dda8a5204db1643a82329133c77de570a9c"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.34, swap.rs, codex.rs, and the private handoff fixtures. The wrapper can send up to 80 screen lines and 20 messages with local paths. Claude can stage a transcript across providers. Codex needs an identified log for messages and a Codex destination for a copy. The cards name both clients and link to /harness. They make no promise to copy all native history.",
+    "fingerprint": "c8f63032c78dcbee998a339062ce560999a989a0273dae7f2737a097b2e07a2a"
   },
   "cli.harness": {
     "assessment": "supported",
@@ -211,9 +211,9 @@
   },
   "cli.platforms": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "All four 0.7.34 archives matched the release manifest. The CLI targets are Apple silicon, Linux ARM64, and Linux x86-64 with GNU or musl. test-install-target.py and test-install-release-choice.py passed at the tag, including old glibc, absent SQLite, explicit target, and damaged checksums.",
-    "fingerprint": "8c48f619bd43bcf8d9e9414c2fb60bd9ab05dd6b8f23cede2d4f3b42847ceb8d"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.34, scripts/install.sh and the release manifest. The archives cover Apple silicon and Linux ARM64 or x86-64 with GNU or musl on x86-64. The compact guide card names macOS and Linux. Chromium rendered it at 375 and 1440 pixels in the article and Markdown views. Installer fixtures cover the explicit target and old glibc.",
+    "fingerprint": "c832d69a4c698769c7d5bb8e3ce3424f621231d433190108642f39b21a9d9d28"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -259,9 +259,9 @@
   },
   "cli.rotation": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.7.34 wrapper recognizes Claude Code and Codex limits, including a recent unresolved limit in the idle Codex session’s own log. It tries a banked Codex reset first when available. Routing can restrict fallback. The wrapper checks replacement readiness, input, and original progress before switching. Integration tests covered changed drafts, late original work, and queued prompts during a timeout.",
-    "fingerprint": "ebee1dc36684b59617c1160630e28d3619289b3d183b9d783afa6b3c2e1cf530"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.34, swap.rs and rotation.rs. Claude Code and Codex usage limits can start a replacement in the current pane. The policy, replacement readiness, queued input, and new activity on the original can change the outcome. The CLI cards on /blog and /news lead to /harness. The workspace tests covered a late change to the original.",
+    "fingerprint": "ef1681a34bec229eba3126b5b0ff0918d29122b8827ecc77dea3a838baa6b898"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -592,6 +592,12 @@
     "date": "2026-12-13",
     "evidence": "At a45d387, Settings controls the bundled app’s requests to Notification Center. The tagged fixtures emitted intents for limits, eligible resets, committed handoffs, and waiting sessions. They suppressed initial snapshots and duplicate handoffs. The watched settings, reducer, and delivery ranges match 0.14.28. No system banner was requested. Checked the relocated notification guidance against the 0.14.33 preferences, launch, and form tests.",
     "fingerprint": "1123ba7a3223a844bfab7c08780871fc8922245aed7de715270ec33dc53d5b7e"
+  },
+  "mac.passes": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Mac 0.14.42 (974ea71). The sidebar button and the compact menu action in MainSidebarView open Missions in MainWindowView. VaporMissionWorkspace offers daily fuel, a cap, and timed triggers, then lists passes and checkpoint results. The menu bar opens the app. Changing the menu guard or redirecting the action reopened this review. All 27 MissionRecoveryTests passed on matching sources. From /blog and /news, the card reached /app#missions at 375 and 1440 pixels and Back restored the index.",
+    "fingerprint": "355880dc4a4d8d54b1605aab3af300e8c8a111828e8576928ee381147a74993b"
   },
   "mac.plan": {
     "assessment": "supported",
@@ -943,9 +949,9 @@
   },
   "pro.enterprise": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Pricing, Markdown, and the reference export start at $5,000 a month for small teams. Delivery requires a verified user with Pro. The booking replay failed the billing read with and without a pending request. The page made neither plan claim until retry and kept cancellation available on the pending request. The billing test sent one link after reconciliation and none on checkout alone.",
-    "fingerprint": "0b66ef96192cb07af6ecdb88861cad64ec303769784b3f4d5ae721f84158ea64"
+    "date": "2026-12-15",
+    "evidence": "Verified enterprise.ts sets $5,000/month for small teams and the server checks the verified user and Pro before sending. The billing lifecycle tests covered annual activation, the demo exclusion, and one explicit resend. Both the signup and licensing replays kept the failure and retry in view. On the ordinary billing page, a refresh recovered an uncertain result without changing the card order or submitting again. Cancellation kept the receipt visible at 320 and 390 pixels. An outage left the call and Refresh status available. A pending request disabled the separate subscription refresh.",
+    "fingerprint": "42271f88b05559a5d4da356c9210d7b13301fd23adbd54a31137b1ade072cb0f"
   },
   "pro.grace": {
     "assessment": "supported",
@@ -955,21 +961,21 @@
   },
   "pro.local": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The structured offer lists 0 USD. The interactive and static pricing cards, Markdown, and reference export agree. The signed-out view at 390 and 1260 pixels separates local use from Vapor Pro billing and Cloud Relay pairing. People supply their own coding subscriptions.",
-    "fingerprint": "7305c376af6ad6bbfaeefd6b3e6c9c390797a1648b2c481dfeeb271035580c7a"
+    "date": "2026-12-15",
+    "evidence": "The structured Local offer and pricing page list USD 0. The compact guide card distinguishes local use from the coding subscription. The directory and the shared cards on /news and /blog identify the free plan. Verified both layouts in Chromium, the Markdown switch on two guides, and the signed-out billing journey.",
+    "fingerprint": "0fb4ae3edf9242a051f2f23961cbd8c37afa709927c703b822df46597c8b1f2d"
   },
   "pro.monthly": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The public plans endpoint returned 1,000 USD cents per month. The built home offer and all five required price comparisons passed. The download guide links to pricing for the subscription terms.",
-    "fingerprint": "c1aeb7494f850dc11c7ca9592b6109b9041e04b2d2740bd20140a1bbed61f6df"
+    "date": "2026-12-15",
+    "evidence": "The public billing endpoint matched config/public-plans.json at 1000 USD cents per month. Chromium confirmed the shared and compact cards on /blog, /news, /docs/missions, and /docs/getting-started at 375 and 1440 pixels. A simulated change to 1200 cents reported five source locations, including both React files, and five generated passages. The browser check rejected a missing body and hidden, removed, or repriced cards. The homepage JSON-LD test rejects a different amount.",
+    "fingerprint": "36fe2150e1f10502a5ed08d2be6114368e6d2afd816093012e435f8a10276257"
   },
   "pro.sync": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The sync fixtures denied push, pull, quota, and blob operations without an eligible plan. With access they exercised an initial pull, D1 provisioning, and blob deduplication. The app review exception and renewal grace period have separate checks. Compared the device and Pro requirements in the guide and its Markdown export. Compared the Cloud Relay text before and after the guide move. The billing, pairing, and sync suites passed with the new iPhone attachment example.",
-    "fingerprint": "d40a5eeba762d8a0e63acdd1a5501ec20036e0953ad03f75d88213219dd5b812"
+    "date": "2026-12-15",
+    "evidence": "The relay and sync routes require an eligible plan, with separate rules for renewal grace and app review. The integration suite covered denied push, pull, quota, and blob requests, pairing, and renewal. Chromium showed the Cloud Relay distinction on /blog, /news, and two guides. Both shared pricing links reached /pricing.",
+    "fingerprint": "ac3e5d292f2d8be33831df854ed18c5cfdc628cde761757851cafe8c0e86a6bf"
   },
   "pro.trial": {
     "assessment": "supported",

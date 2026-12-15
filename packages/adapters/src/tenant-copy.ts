@@ -106,10 +106,22 @@ async function initial(input: TenantCopyInput): Promise<Cursor> {
     resources: {nextSeq: Math.max(1, ledger.watermarkSeq), projections: 0, links: 0,sum:"0", unallocated:ledger.r2Bytes} };
 }
 
-async function saved(target: DB) {
-  const found = await query(target, "SELECT 1 FROM sqlite_master WHERE type='table' AND name='_vapor_copy'");
-  if (!found.length) return undefined;
-  const [row] = await query<{state: string}>(target,"SELECT state FROM _vapor_copy WHERE id=1");
+// A row-only restore can preserve the checksum but lose the singleton and
+// NOT NULL constraints that make the checkpoint compare-and-swap atomic.
+const copySchema = `CREATE TABLE _vapor_copy
+      (id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL)`;
+const copyTable = "SELECT 1 FROM sqlite_master WHERE type='table' AND name='_vapor_copy'";
+function intactCheckpoint() {
+  return `EXISTS (${copyTable} AND sql=?) AND
+    (SELECT count(*) FROM (SELECT 1 FROM _vapor_copy LIMIT 2))=1`;
+}
+
+async function saved(target: DB, required: boolean) {
+  // Only a new pass can start without a checkpoint. On every continuation
+  // read the schema and state in one guarded query.
+  if (!required && !(await query(target,copyTable)).length) return undefined;
+  const [row] = await query<{state: string}>(target,
+    `SELECT state FROM _vapor_copy WHERE id=1 AND ${intactCheckpoint()}`,copySchema);
   check(row && typeof row.state === "string" && row.state.length <= 32000);
   const record = parse<Cursor & {checksum: string}>(row.state);
   check(record && typeof record.checksum === "string");
@@ -170,7 +182,7 @@ async function step(input: TenantCopyInput, c: Cursor): Promise<Statement[]> {
     await finishPass(input,c);
     return [];
   }
-  const limit = pageLimit(t,input.pageSize ?? 32);
+  const limit = pageLimit(t,input.pageSize);
   if (!c.after.length) {
     await checkTable(read,t);
     if (c.phase === "copy" && t.spec && !c.prepared) {
@@ -212,7 +224,7 @@ async function step(input: TenantCopyInput, c: Cursor): Promise<Statement[]> {
 
 async function guard(input: TenantCopyInput) {
   check(input.source !== input.target && input.accountId && input.databaseId && input.migrationId &&
-    Number.isSafeInteger(input.pageSize ?? 32) && (input.pageSize ?? 32) > 0);
+    (input.pageSize === undefined || (Number.isSafeInteger(input.pageSize) && input.pageSize > 0)));
   await input.assertFrozen();
 }
 
@@ -226,7 +238,7 @@ function checkpoint(c: Cursor): TenantCopyCheckpoint {
 export async function copyTenantPage(input: TenantCopyInput, previous?: TenantCopyCheckpoint): Promise<TenantCopyCheckpoint> {
   await guard(input);
   const {target,migrationId} = input;
-  const record = await saved(target);
+  const record = await saved(target,previous !== undefined);
   const old = record?.cursor;
   let c: Cursor;
   let jobs: Statement[];
@@ -249,12 +261,13 @@ export async function copyTenantPage(input: TenantCopyInput, previous?: TenantCo
   const next = JSON.stringify({...c,checksum:await extend("cursor-v1",c)});
   check(next.length <= 32000);
   if (record) {
-    // The NOT NULL guard rolls the whole batch back on a stale retry.
+    // Recheck in the write transaction. A changed schema must abort even
+    // if the restored table would accept a NULL or a second row.
     jobs.unshift(target.prepare(`INSERT OR REPLACE INTO _vapor_copy(id,state)
-      VALUES(1,(SELECT ? FROM _vapor_copy WHERE id=1 AND state=?))`).bind(next,record.raw));
+      VALUES(1,CASE WHEN ${intactCheckpoint()} THEN (SELECT ? FROM _vapor_copy WHERE id=1 AND state=?)
+        ELSE json('invalid checkpoint') END)`).bind(copySchema,next,record.raw));
   } else {
-    jobs.unshift(target.prepare(`CREATE TABLE IF NOT EXISTS _vapor_copy
-      (id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL)`),
+    jobs.unshift(target.prepare(copySchema),
       target.prepare("INSERT INTO _vapor_copy(id,state) VALUES(1,?)").bind(next));
   }
   await input.assertFrozen();
@@ -268,7 +281,7 @@ export async function verifyTenantCopy(input: TenantCopyInput, receipt: TenantCo
   await guard(input);
   const c = await initial(input);
   check(owner(c,receipt) && c.migrationId === receipt.migrationId && c.headSeq === receipt.headSeq);
-  const stored = (await saved(input.target))?.cursor;
+  const stored = (await saved(input.target,true))?.cursor;
   check(stored && stored.phase === "verified" && stored.receipt && owner(stored.receipt,input) &&
     stored.migrationId === input.migrationId && stored.receipt.migrationId === input.migrationId &&
     stored.base === c.base && stored.receipt.digest === receipt.digest);

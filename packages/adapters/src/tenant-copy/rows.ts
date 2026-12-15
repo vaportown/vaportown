@@ -93,9 +93,14 @@ export async function readPage(db: DB, t: Table, after: Row, limit: number) {
   return rows;
 }
 
-export function pageLimit(t: Table, requested: number) {
-  // Include spare parameters for the checkpoint and the route fence.
-  return Math.min(requested, Math.floor(92 / (t.columns.length + t.keys)));
+export function pageLimit(t: Table, requested?: number) {
+  // D1 limits each statement to 100 binds. For entities and changes,
+  // readPage bounds the bytes and reconcile chunks the writes. Commit
+  // all chunks and the checkpoint in one batch.
+  // Preserve smaller pages for object checks and wide projections.
+  const cap = t.name === "_vapor_entities" || t.name === "_vapor_changelog"
+    ? 128 : Math.floor(92 / (t.columns.length + t.keys));
+  return Math.min(requested ?? cap, cap);
 }
 
 function compare(a: Row, b: Row, keys: number): number {

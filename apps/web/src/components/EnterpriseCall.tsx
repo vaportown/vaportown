@@ -1,10 +1,13 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import type { ReactNode, Ref } from "react";
 import type { EnterpriseAction, EnterpriseStatus } from "@vaportown/contracts";
 import { EnterpriseOffer } from "./PlanOptions";
 
-export function EnterpriseCall({ call, active, confirming, email, busy, onUpdate, onRefresh }: {
+export function EnterpriseCall({ ref, feedback, call, active, confirming, email, busy, onUpdate, onRefresh }: {
+  ref: Ref<HTMLElement>;
+  feedback: ReactNode;
   call: EnterpriseStatus | null;
   active: boolean | undefined;
   confirming: boolean;
@@ -14,8 +17,9 @@ export function EnterpriseCall({ call, active, confirming, email, busy, onUpdate
   onRefresh: () => void;
 }) {
   return (
-    <section className="auth-col-6" aria-label="Enterprise call">
+    <section ref={ref} className="auth-col-6" aria-label="Enterprise call">
       <h2>Vapor Enterprise</h2>
+      {feedback}
       {call?.state === "idle" ? (
         <>
           <EnterpriseOffer />
@@ -76,7 +80,7 @@ export function EnterpriseCall({ call, active, confirming, email, busy, onUpdate
         </>
       ) : (
         <>
-          <p role="alert">{call ? "Booking email is unavailable. Try again later." : "Could not load your call status."}</p>
+          {!feedback && <p role="alert">{call ? "Booking email is unavailable. Try again later." : "Could not load your call status."}</p>}
           <button type="button" className="btn" disabled={busy} onClick={onRefresh}>Refresh status</button>
         </>
       )}
