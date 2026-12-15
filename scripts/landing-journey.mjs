@@ -11,7 +11,7 @@ import { verifyBrowserHandoff } from "./browser-handoff-journey.mjs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
-import { assertNoOverflow, openInteractivePage } from "./navigation-assertions.mjs";
+import { assertNoOverflow, checkOutline, openInteractivePage } from "./navigation-assertions.mjs";
 
 const productGuides = { "/app": guides.mac, "/browser": guides.browser, "/harness": guides.vapor };
 const base = process.env.VAPOR_URL;
@@ -99,7 +99,7 @@ async function checkReadingPages(context, viewport) {
       if (path === "/" || path === "/download") assert.ok(text.includes(HOME.planned), path);
       const shared = [];
       if (path === "/" || path === "/harness") shared.push(TOUR.terminal, TOUR.rotation, TOUR.retry);
-      if (path === "/" || path === "/browser") shared.push(TOUR.browserDemo);
+      if (path === "/" || path === "/browser") shared.push(TOUR.browserDemo, TOUR.browserPhone);
       if (path === "/" || path === "/app") shared.push(TOUR.dispatch, TOUR.sessions, TOUR.phone);
       if (path === "/app") shared.push(TOUR.answer, TOUR.usage);
       if (path in PRODUCT_COMPARISONS) {
@@ -1446,6 +1446,7 @@ try {
       assert.equal(await handoff.evaluate(el => el.scrollWidth - el.clientWidth), 0);
       assert.equal(await handoff.locator("td").first().getAttribute("data-label"), "Source and destination");
       assert.doesNotMatch(await guide.innerText(), /last 20 turns|copy of the full transcript|standard Markdown/i);
+      await checkOutline(page);
       const index = page.getByRole("complementary", { name: "Documentation navigation" });
       const start = index.getByRole("link", { name: "Getting started", exact: true });
       const title = page.locator(".docs-article h1");

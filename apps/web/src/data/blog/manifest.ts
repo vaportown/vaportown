@@ -14,7 +14,7 @@ export interface BlogNavItem {
 export const SUBSCRIPTION_YIELDS_ARTICLE: BlogNavItem = {
   slug: "subscription-yield-measured-locally",
   title: "Measuring Claude Code, Codex, and Antigravity usage limits",
-  dek: "Two $200 plans showed 100% used. Their tokens would cost $514 and $2,076 at API rates. Compare our readings with SemiAnalysis.",
+  dek: "When Claude Code hits a limit, can you switch models and keep working? We got different answers on two subscriptions to the same plan.",
   category: "Token economics",
   publishedAt: "2026-12-13",
   readingMinutes: 10,

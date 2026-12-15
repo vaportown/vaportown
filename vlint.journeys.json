@@ -472,8 +472,8 @@
           "image": "03-recovery.png"
         },
         {
-          "action": "Choose Work in the sample Google Sheets file, compare Mobile with Desktop, cancel, and return the tab by keyboard.",
-          "expect": "Mobile reports that the keyboard covers Pay. All six desktop checks pass. The comparison links to the source for each answer.",
+          "action": "Choose Work in Google Sheets, compare Mobile with Desktop, cancel, and return the tab by keyboard. Open the iPhone alert and answer.",
+          "expect": "Mobile reports that the keyboard covers Pay and opens a session alert. An empty reply stays unsent. Going back keeps the draft. All six desktop checks pass without an alert.",
           "image": "04-browser.png"
         },
         {
@@ -513,7 +513,7 @@
         },
         {
           "action": "Choose Work and return to the Mobile sheet on a 320 px screen.",
-          "expect": "Only Mobile shows a failed test. The sheet, login choice, and Return to agent action fit the column.",
+          "expect": "Only Mobile shows a failed test. Switching from iPhone to Mac result and back keeps the draft and the height of the demo.",
           "image": "08-handoff-phone.png"
         },
         {
@@ -616,6 +616,12 @@
         "packages/ui/src/styles/ui.css",
         "apps/web/src/routes/DeveloperPages.tsx",
         "apps/web/src/routes/VlintPage.tsx",
+        "apps/web/src/routes/DocsPage.tsx",
+        "apps/web/src/components/GuideActions.tsx",
+        "apps/web/src/components/guides.css",
+        "apps/web/src/components/PageOutline.tsx",
+        "apps/web/src/components/page-outline.css",
+        "apps/web/public/product/tour/ios-alert.webp",
         "apps/web/src/data/vlint-docs.ts",
         "apps/web/public/examples/receipt.html.txt",
         "apps/web/src/data/mac.ts",
@@ -1139,8 +1145,8 @@
       "start": "Build first with npm run build, then start node scripts/serve-cloud-journeys.mjs and pass its loopback address as VAPOR_URL. Run with the pinned Playwright Chromium.",
       "steps": [
         {
-          "action": "Open /blog on desktop and inspect the published engineering essays.",
-          "expect": "The index lists articles with their categories, reading times, summaries, Markdown links, and RSS.",
+          "action": "Search the blog for Claude Ultra and Fable. Open the study, go back, and clear the search.",
+          "expect": "Back restores the search. Clearing it restores the article list with summaries, categories, reading times, Markdown links, and RSS.",
           "image": "01-blog-index.png"
         },
         {
@@ -1169,13 +1175,13 @@
           "image": "05-post-browsers.png"
         },
         {
-          "action": "Open the subscription field report. Change the interval, simulate a reset, and compare a complete Fable meter.",
+          "action": "Jump to a section in the subscription field report. Change the interval, simulate a reset, and compare a complete Fable meter.",
           "expect": "The short Google interval scales by 23.81 for a full meter. A reset hides the estimate. The Fable example restores it using the whole meter.",
           "image": "weekly-meter.png"
         },
         {
-          "action": "Try the same calculation at 320 px, then read the article with JavaScript off.",
-          "expect": "The inputs fit. Empty and zero give different results. The article gives the arithmetic and a link to the aggregate inputs without a script.",
+          "action": "Open and dismiss the section list at 320 px. Jump to a heading and repeat the calculation. Read the article with JavaScript off.",
+          "expect": "The heading sits below the site navigation. The inputs fit. Empty and zero give different results. The arithmetic and aggregate data link work without a script.",
           "image": "weekly-meter-phone.png"
         },
         {
@@ -1196,6 +1202,9 @@
       "sources": [
         "apps/web/src/routes/BlogPage.tsx",
         "apps/web/src/styles/blog.css",
+        "apps/web/src/styles/essays.css",
+        "apps/web/src/components/PageOutline.tsx",
+        "apps/web/src/components/page-outline.css",
         "apps/web/src/data/blog/manifest.ts",
         "apps/web/src/data/blog/index.tsx",
         "apps/web/src/data/blog/post-cumulus.tsx",
