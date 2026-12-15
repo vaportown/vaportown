@@ -1202,8 +1202,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 on the extracted ZIP caught four words at line 6 split from line 4. Restoring the paragraph passed all four cases. Moving the staged file outside the registry failed the exclusion check. Registering the new file and adjusting the tests restored both checks. Compared the published index across 690 documents with no gaps or exclusions.",
-    "fingerprint": "157457bbb2b9ebdb0e992676e611d322e0907e12fbbd9e20a3583bc8bb65d34e"
+    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and the full coverage row in the rendered preview at 320 and 1440 pixels.",
+    "fingerprint": "a7fabcb521a951eb6c283f29df427efc39b0c3b0b8236251fcdaf7c1116b3046"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",

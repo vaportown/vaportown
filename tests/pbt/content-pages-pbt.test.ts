@@ -55,6 +55,37 @@ import {
 import { VLINT_NAV_ITEMS, getVlintNavItemBySlug, renderVlintStandaloneLlmsTxt } from "../../apps/web/src/data/vlint-nav.ts";
 
 const origin = "https://vapor.town";
+
+test("diffs distinguish edits from context, including a blank addition, before and after highlighting", async () => {
+  const source = "--- a/install.md\n+++ b/install.md\n  <!-- claim[cli.platforms] -->\n- <b>Old</b>\n+ Choose your platform.\n+\n  Download.";
+  for (const lang of ["diff", "patch", "text"]) {
+    for (const html of [escapeFallbackHtml(source, lang), await highlightToHtmlAsync(source, lang)]) {
+      const root = parseFragment(html);
+      assert.equal(text(root), source);
+      assert.equal(elements(root, "b").length, 0);
+      const changed = elements(root, "span").flatMap(span => {
+        const classes = span.attrs.find(attr => attr.name === "class")?.value.split(" ") ?? [];
+        return classes.filter(name => name.startsWith("diff-")).map(name => [name, text(span)]);
+      });
+      assert.deepEqual(changed, lang === "text" ? [] : [
+        ["diff-removed", "- <b>Old</b>"],
+        ["diff-added", "+ Choose your platform."],
+        ["diff-added", "+"],
+      ]);
+    }
+  }
+});
+
+test("the Cumulus reading view shows the first edit as a diff", async () => {
+  const root = parseFragment(renderLandingRouteHtml("/cumulus", await loadBlogBundle()));
+  const edit = elements(root, "pre").find(node => text(node).startsWith('- "os":'));
+  assert.ok(edit);
+  assert.deepEqual(elements(edit, "span").map(node => [node.attrs.find(attr => attr.name === "class")?.value, text(node)]), [
+    ["line diff-removed", '- "os": ["macOS", "Linux"]'],
+    ["line diff-added", '+ "os": ["macOS"]'],
+  ]);
+});
+
 test("shell option names stay grouped without changing pasted text or parsing markup", async () => {
   const cmd = "vapor health --session ID --json\n  --label='<b>👋</b>' && tool\t--no-merge -- x--y\ncurl -fsSL url && npm install -g pkg -1";
   const options = (html: string) => {

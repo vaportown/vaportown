@@ -1139,8 +1139,11 @@ try {
     await checkGuideBlock(page, page.locator("#docs .guide-index figure"), "cumulus test");
     await page.locator("#docs a[href='#first-claim']").click();
     await page.waitForURL("**/cumulus#first-claim");
+    const edit = page.locator(".dev-example .code-frame");
     const result = page.locator(".dev-result");
     await result.getByText(/README.md:2/).waitFor();
+    assert.equal(await edit.locator(".diff-removed").textContent(), '- "os": ["macOS", "Linux"]');
+    assert.equal(await edit.locator(".diff-added").textContent(), '+ "os": ["macOS"]');
     await fits(page);
     await checkpoint(page, `cumulus-${width}.png`);
     const field = page.locator("#preview-field");
@@ -1173,6 +1176,7 @@ try {
     await fits(page);
     await page.getByRole("button", { name: "Vendor notice" }).click();
     await result.getByText("One release affects two claims").waitFor();
+    await copyProbe(edit, "cumulus references https://example.org/downloads --summary");
     assert.match(await result.innerText(), /guide\.download\s+occurrences=1\s+via release\.targets/);
     await fits(page);
     await result.getByRole("link", { name: "Trace the dependency" }).click();
@@ -1201,6 +1205,11 @@ try {
     await result.getByText("The marker stays. The download step loses its claim.").waitFor();
     const gap = "install.md:6  4 words without a claim  cli.platforms at install.md:4";
     assert.equal(await result.locator("samp").textContent(), gap);
+    assert.deepEqual(await edit.locator(".diff-added").allTextContents(), ["+ Choose your platform.", "+"]);
+    assert.equal(await edit.locator(".line").count(), 4);
+    assert.ok(await edit.locator(".diff-added").last().evaluate(line =>
+      line.offsetHeight > 0 && getComputedStyle(line).backgroundColor !== "rgba(0, 0, 0, 0)"
+    ));
     await fits(page);
     await result.getByRole("link", { name: "Compare the two folders" }).click();
     await page.waitForURL("**/cumulus#lost-coverage");

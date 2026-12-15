@@ -1064,6 +1064,25 @@ a code:not(pre code) {
   overflow-wrap: anywhere;
 }
 
+/* Give the sign its own gutter on wrapped lines. The newlines between the
+   line spans stay in the source for copying. */
+.code-frame[data-code-resolved-lang="diff"] .code-body pre.shiki {
+  padding: 8px 0;
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+
+.code-frame[data-code-resolved-lang="diff"] pre.shiki code { white-space: normal; }
+.code-frame[data-code-resolved-lang="diff"] .line {
+  display: block;
+  white-space: pre-wrap;
+  min-height: 1lh;
+  padding: 2px 10px 2px calc(10px + var(--continuation-indent));
+  text-indent: calc(-1 * var(--continuation-indent));
+}
+
+.code-frame .diff-added { color: #99ffe4; background: #15312b; }
+.code-frame .diff-removed { color: #ff9393; background: #391f23; }
+
 /* Prompts read as prose. The spec example keeps its command on a separate line. */
 :is(.setup-request, .guide-request, :where(#ask-your-agent) + .code-frame) pre.shiki code {
   text-indent: 0;

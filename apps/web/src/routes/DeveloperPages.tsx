@@ -65,10 +65,22 @@ const demoChanges = [
   { button: "Change a heading", file: "install.md", diff: "- # Install\n+ # Install on Linux" },
 ] as const;
 
+// Keep each field together when the terminal output wraps. Retain the
+// original separators in the text so copying a row preserves its bytes.
+function ReportFields({ children }: { children: string }) {
+  return (
+    <samp className="dev-fields">
+      {children.split(/(  )/).map((field, index) =>
+        field === "  " ? field : <span key={index}>{field}</span>
+      )}
+    </samp>
+  );
+}
+
 function ChangeExample() {
   const [change, setChange] = useState<(typeof demoChanges)[number]>(demoChanges[0]);
   return (
-    <figure className="dev-example">
+    <figure className="dev-example change-demo">
       <figcaption>Try a change <span>{change.file}</span></figcaption>
       <div className="dev-options" role="group" aria-label="Choose a sample change">
         {demoChanges.map((item) => (
@@ -77,7 +89,11 @@ function ChangeExample() {
         ))}
       </div>
       <div aria-live="polite" aria-atomic="true">
-        <samp>{change.diff}</samp>
+        {change.button === "Vendor notice" ? (
+          <CodeBlock code={change.diff} lang="bash" />
+        ) : (
+          <CodeBlock code={change.diff} lang="diff" copyable={false} />
+        )}
         <div className="dev-result">
           {change === demoChanges[0] ? (
             <>
@@ -108,7 +124,7 @@ function ChangeExample() {
               {/* watch[tools.cumulus.coverage] */}
               <strong>The marker stays. The download step loses its claim.</strong>
               {/* watch[tools.cumulus.coverage] */}
-              <samp>{COVERAGE_RESULT}</samp>
+              <ReportFields>{COVERAGE_RESULT}</ReportFields>
               {/* watch[tools.cumulus.coverage] */}
               <a className="sl-link" href="#lost-coverage">Compare the two folders</a>
             </>
@@ -117,7 +133,7 @@ function ChangeExample() {
               {/* watch[tools.cumulus.unclaimed] */}
               <strong>All four tests pass. The heading makes a new promise.</strong>
               {/* watch[tools.cumulus.unclaimed] */}
-              <samp>{HEADING_RESULT}</samp>
+              <ReportFields>{HEADING_RESULT}</ReportFields>
               {/* watch[tools.cumulus.unclaimed] */}
               <a className="sl-link" href="#unmarked-heading">Test the heading</a>
             </>

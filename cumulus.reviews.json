@@ -1208,8 +1208,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.18.0 on the extracted ZIP caught four words at line 6 split from line 4. Restoring the paragraph passed all four cases. Moving the staged file outside the registry failed the exclusion check. Registering the new file and adjusting the tests restored both checks. Compared the published index across 690 documents with no gaps or exclusions.",
-    "fingerprint": "729b839dd24d1b79a1f42cea91863c003896be6f7b0ba9d377dabdcd4504fe6f"
+    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and the full coverage row in the rendered preview at 320 and 1440 pixels.",
+    "fingerprint": "11ebcef7179096d36bf95e2553e4307602ce0e0ba6d3fce8a318437def3eb379"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1268,8 +1268,8 @@
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the 0.18.0 ZIP with the edited heading on both site formats. Adding Linux produced an uncovered candidate and left the heading control passing. A direct marker changed the document case. Removing it after changing the expectation caused a missed claim.",
-    "fingerprint": "9a6cf2e0477761cd36a4d71191918106ce7d3cb1dd334f70367778923f700fe2"
+    "evidence": "Replayed the ZIP with Cumulus 0.18.0. Adding Linux to the heading left all four cases passing and produced the candidate on line 1. Adding a watch changed the expected document case. Removing it after updating the case produced a missed claim. Compared the full candidate row in the preview with the HTML and Markdown examples.",
+    "fingerprint": "0bf597176f04479bc03a8f5438fb2735af8ec7ba54c1f832b8b79a23fd7caeaf"
   },
   "tools.local-inputs": {
     "assessment": "supported",
