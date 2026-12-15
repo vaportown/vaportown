@@ -29,7 +29,8 @@ export function ComparisonLink({ comparison }: { comparison: ModelComparison }) 
   return (
     <>
       <div className="vt-share">
-        <button type="button" className="btn btn-compact" onClick={copy} aria-live="polite">
+        <button type="button" className="btn btn-compact" onClick={copy} aria-live="polite"
+          title="Copy a link with both models, the agent filter and the cost metric">
           <NerdGlyph name={copied ? "check" : "copy"} size="sm" />
           {copied ? "Copied" : copied === false ? "Retry" : "Copy link"}
         </button>
@@ -106,10 +107,10 @@ function ModelDetails({ pair }: { pair: ModelPair }) {
         <Values pair={pair} label="Fresh input" render={m => formatApiPerM(m.inputUsdPerM)} />
         <Values pair={pair} label="Cached input" render={m => formatApiPerM(m.cacheReadUsdPerM)} />
         <Values pair={pair} label="Output" render={m => formatApiPerM(m.outputUsdPerM)} />
-        <Values pair={pair} label="Max input" render={m => formatTokenCount(m.maxInputTokens)} />
       </dl>
       <h3>Benchmark runs and plans</h3>
       <dl>
+        <Values pair={pair} label="Max input" render={m => formatTokenCount(m.maxInputTokens)} />
         <Values pair={pair} label="Output / problem" render={m => formatTokenCount(m.outputTokensPerProblem)} />
         <Values pair={pair} label="Trials" render={m => m.terminalBenchTrials} />
         <Values pair={pair} label="MirrorCode" render={m => m.mirrorCodePct === null ? "No result" : formatPct(m.mirrorCodePct)} />

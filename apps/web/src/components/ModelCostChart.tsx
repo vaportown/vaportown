@@ -79,6 +79,7 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [hover, setHover] = useState(-1);
+  const [focused, setFocused] = useState(-1);
   const [open, setOpen] = useState(-1);
   const targets = chartTargets(points);
   const active = targets[hover];
@@ -115,9 +116,10 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
             style={{ left: x, top: y, width: TARGET_SIZE, height: TARGET_SIZE }}
             aria-label={label} aria-pressed={multiple ? undefined : selected}
             aria-haspopup={multiple ? "dialog" : undefined} aria-expanded={multiple ? open === index : undefined}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={(focused === -1 ? selected : focused === index) ? 0 : -1}
             onMouseEnter={() => setHover(index)} onMouseLeave={() => setHover(-1)}
-            onFocus={() => setHover(index)} onBlur={() => setHover(-1)}
+            onFocus={() => { setFocused(index); setHover(index); }}
+            onBlur={() => { setFocused(-1); setHover(-1); }}
             onKeyDown={event => move(event, index)}
             onClick={event => {
               if (!multiple) {
@@ -223,7 +225,7 @@ export function ModelCostChart({ models, pair, metric, frontier, onMetric, onSel
             </text>
           ))}
         </svg>
-        <ChartMarkers key={`${width}-${metric}-${models[0]!.harnessId}-${models.length}`}
+        <ChartMarkers key={`${width}-${metric}-${models.map(m => m.slug).join(",")}`}
           points={points} pair={pair} metric={metric} width={width} onSelect={onSelect} />
       </div>
       <div className="vt-x-axis">{axis.label} (log scale)</div>

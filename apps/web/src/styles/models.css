@@ -161,9 +161,14 @@
 
 .vt-chart-card {
   min-width: 0;
+  container-type: inline-size;
   padding: 18px 20px;
   background: var(--light);
   border-radius: var(--radius);
+}
+@container (width < 408px) {
+  .vt-chart-card .ui-prim-segmented { width: 100%; }
+  .vt-chart-card .ui-prim-segmented-option { flex: 1; }
 }
 @media (min-width: 861px) and (min-height: 650px) {
   .vt-chart-card { position: sticky; top: var(--anchor-offset); }
@@ -264,7 +269,15 @@
   border-bottom: 1px solid var(--rule);
 }
 .vt-rankings th:first-child, .vt-rankings .vt-run { text-align: left; }
-.vt-rankings thead th { font-size: 12px; color: var(--muted); }
+.vt-rankings thead th {
+  position: sticky;
+  top: var(--anchor-offset);
+  z-index: 1;
+  background: var(--paper);
+  box-shadow: inset 0 -1px var(--rule);
+  color: var(--muted);
+  font-size: 12px;
+}
 .vt-rankings thead [aria-sort] { color: var(--ink-dark); }
 .vt-rankings button {
   display: inline-flex;
@@ -345,8 +358,6 @@
 }
 @media (max-width: 440px) {
   .vt-model-picker .ui-select-trigger { min-height: 80px; }
-  .vt-chart-card .ui-prim-segmented { width: 100%; }
-  .vt-chart-card .ui-prim-segmented-option { flex: 1; }
   .vt-model-pair { gap: 8px; }
   .vt-picker-agent { left: 10px; gap: 6px; }
   .vt-values { font-size: 12px; }
@@ -361,9 +372,15 @@
   .vt-setup-tabs .ui-tab { font-size: 12px; padding-inline: 0; }
 }
 @media (max-width: 365px) {
+  .vt-models, .vt-models-section { padding-inline: 12px; }
   .vt-agents button { gap: 4px; }
   .vt-agents .vt-mark { width: 8px; height: 8px; }
   .vt-picker-agent { font-size: 11px; }
   .vt-model-picker .ui-select-trigger { font-size: 13px; padding-inline: 8px; }
   .vt-values { font-size: 11.5px; }
+}
+@media (forced-colors: active) {
+  .vt-mark { background: ButtonText !important; }
+  .vt-agents button[aria-pressed="true"] { border-bottom: 2px solid Highlight; }
+  .vt-rankings tr[data-column] { outline: 1px solid Highlight; }
 }

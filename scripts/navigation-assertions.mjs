@@ -310,6 +310,10 @@ export async function assertModelComparison(page) {
         failures.push("The date, links, and share control overlap.");
       }
     }
+    const marks = [...root.querySelectorAll(".vt-agents .vt-mark")].map(node => node.style.background);
+    if (marks.join() !== "var(--accent),var(--ok),var(--code-ink-on-light)") {
+      failures.push("Agent symbols must use the shared palette.");
+    }
     for (const target of root.querySelectorAll(".vt-chart-point")) {
       const rect = target.getBoundingClientRect();
       if (rect.width < 24 || rect.height < 24) failures.push("Small chart target.");
