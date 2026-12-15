@@ -10,6 +10,7 @@ import fc from "fast-check";
 import { citedLines, compareCitations } from "../../scripts/content-citations.mjs";
 
 const id = "cli.test", tag = "v1.2.3", path = "src/cli.rs", line = "return 42;";
+const candidateTag = "v1.3.0";
 const prefix = "https://github.com/vaportown/vapor/blob/" + tag + "/";
 const url = prefix + path + "#L2";
 const source = { repository: "vapor", url, path, line };
@@ -26,8 +27,8 @@ function fixture(t: TestContext) {
   return root;
 }
 
-function capture(root: string, link: string) {
-  return citedLines("vapor", tag, root, { [id]: { sources: [{ ...source, url: link }] } },
+function capture(root: string, link: string, version = tag) {
+  return citedLines("vapor", version, root, { [id]: { sources: [{ ...source, url: link }] } },
     [{ ...row, text: "[code](" + link + ")" }]);
 }
 
@@ -51,16 +52,38 @@ it("accepts a suggested fragment only when one complete excerpt matches at a new
       // Count offsets by line, independently of string search and newline encoding.
       const hits = current.flatMap((_, i) => excerpt.every((s, j) => s === current[i + j]) ? [i + 1] : []);
       const item = { id, url: link, passages: [guide] };
-      const result = compareCitations(old, root);
+      const result = compareCitations(old, root, candidateTag);
       if (hits.includes(start)) assert.deepEqual(result, []);
       else if (hits.length === 1) {
         const first = hits[0]!, last = first + excerpt.length - 1;
         const fragment = "#L" + first + (last === first ? "" : "-L" + last);
-        assert.deepEqual(result, [{ ...item, status: "moved", fragment }]);
-        const rebased = prefix + path + fragment;
-        assert.deepEqual(capture(root, rebased).get(rebased)?.lines, excerpt);
+        const suggestedUrl = prefix.replace(tag, candidateTag) + path + fragment;
+        assert.deepEqual(result, [{ ...item, status: "moved", fragment, suggestedUrl }]);
+        assert.deepEqual(capture(root, suggestedUrl, candidateTag).get(suggestedUrl)?.lines, excerpt);
       } else assert.deepEqual(result, [{ ...item, status: hits.length ? "ambiguous" : "changed" }]);
     }), { seed: 20261213, numRuns: 200 });
+});
+
+it("only suggests a link for a unique excerpt at a stable release tag", (t) => {
+  const root = fixture(t);
+  const old = capture(root, url);
+  writeFileSync(join(root, path), "\n\n    " + line + "\n");
+  for (const invalid of ["", "main", "v1.2.3/../../x", "v1.4.0#L9", "v1.4.0\n"]) {
+    assert.throws(() => compareCitations(old, root, invalid), /release tag/);
+  }
+  assert.deepEqual(compareCitations(old, root, candidateTag), [{
+    id, url, passages: [guide], status: "moved", fragment: "#L3", suggestedUrl: prefix.replace(tag, candidateTag) + path + "#L3",
+  }]);
+});
+
+it("rejects unreadable source bytes instead of suggesting a match for replacement characters", (t) => {
+  const root = fixture(t);
+  const link = url + "-L3";
+  writeFileSync(join(root, path), "\n" + line + "\n// \uFFFD");
+  const old = capture(root, link);
+  writeFileSync(join(root, path), Buffer.concat([Buffer.from("\n\n" + line + "\n// "), Buffer.from([255])]));
+  assert.throws(() => compareCitations(old, root, candidateTag), /utf-8/i);
+  assert.throws(() => capture(root, link), /utf-8/i);
 });
 
 it("distinguishes overlapping copies, partial matches, and removed files", (t) => {
@@ -70,11 +93,11 @@ it("distinguishes overlapping copies, partial matches, and removed files", (t) =
   const old = capture(root, link);
   const item = { id, url: link, passages: [guide] };
   writeFileSync(join(root, path), ["", "", line, line, line].join("\n"));
-  assert.deepEqual(compareCitations(old, root), [{ ...item, status: "ambiguous" }]);
+  assert.deepEqual(compareCitations(old, root, candidateTag), [{ ...item, status: "ambiguous" }]);
   writeFileSync(join(root, path), ["", "", "a" + line, line, line + "b"].join("\n"));
-  assert.deepEqual(compareCitations(old, root), [{ ...item, status: "changed" }]);
+  assert.deepEqual(compareCitations(old, root, candidateTag), [{ ...item, status: "changed" }]);
   rmSync(join(root, path));
-  assert.deepEqual(compareCitations(old, root), [{ ...item, status: "missing" }]);
+  assert.deepEqual(compareCitations(old, root, candidateTag), [{ ...item, status: "missing" }]);
 });
 
 it("checks every current Markdown citation and keeps each source location", (t) => {
@@ -174,9 +197,9 @@ it("refuses oversized files and symlinks out of either checkout", (t) => {
     rmSync(join(next, name), { recursive: true });
     symlinkSync(join(root, name), join(next, name));
     assert.throws(() => citedLines("vapor", tag, next, registry, [row]), /symlink/);
-    assert.throws(() => compareCitations(old, next), /symlink/);
+    assert.throws(() => compareCitations(old, next, candidateTag), /symlink/);
   }
   truncateSync(join(root, path), 8 * 1024 ** 2 + 1);
   assert.throws(() => citedLines("vapor", tag, root, registry, [row]), /Invalid citation file/);
-  assert.throws(() => compareCitations(old, root), /Invalid citation file/);
+  assert.throws(() => compareCitations(old, root, candidateTag), /Invalid citation file/);
 });

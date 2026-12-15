@@ -9,7 +9,7 @@ import { marked } from "marked";
 import { join } from "node:path";
 import { markdownText } from "./content-inline.mjs";
 import { scopeOf } from "./content-leads.mjs";
-import { literalSourcePath, sourceRepos } from "./content-pins.mjs";
+import { literalSourcePath, releaseTag, sourceRepos } from "./content-pins.mjs";
 
 function split(text) {
   // Do not turn the newline at EOF into a line that can be cited.
@@ -29,7 +29,8 @@ function readLines(root) {
         }
         const stat = lstatSync(file);
         assert.ok(stat.isFile() && stat.size <= 8 * 1024 ** 2, "Invalid citation file " + path);
-        files.set(path, split(readFileSync(file, "utf8")));
+        const utf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+        files.set(path, split(utf8.decode(readFileSync(file))));
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
         files.set(path, null);
@@ -91,7 +92,7 @@ export function citedLines(alias, tag, root, claims, rows) {
       const lines = file.slice(start - 1, end);
       assert.ok(lines.some((s) => s.trim() === line), id + " cited line moved outside " + url);
       assert.ok(!citations.has(url), "Duplicate line citation " + url);
-      citations.set(url, { id, path, start, lines, passages: [] });
+      citations.set(url, { id, repo, path, start, lines, passages: [] });
     }
   }
   const seen = new Set();
@@ -113,10 +114,11 @@ export function citedLines(alias, tag, root, claims, rows) {
   return citations;
 }
 
-export function compareCitations(citations, root) {
+export function compareCitations(citations, root, candidateTag) {
+  if (citations.size) assert.match(candidateTag, releaseTag, "Expected a stable release tag");
   const read = readLines(root);
   const findings = [];
-  for (const [url, { id, path, start, lines, passages }] of citations) {
+  for (const [url, { id, repo, path, start, lines, passages }] of citations) {
     const current = read(path);
     const item = { id, url, passages };
     if (!current) {
@@ -134,7 +136,8 @@ export function compareCitations(citations, root) {
     else {
       const first = text.slice(0, offset).split("\n").length;
       const last = first + lines.length - 1;
-      findings.push({ ...item, status: "moved", fragment: "#L" + first + (last === first ? "" : "-L" + last) });
+      const fragment = "#L" + first + (last === first ? "" : "-L" + last);
+      findings.push({ ...item, status: "moved", fragment, suggestedUrl: repo + candidateTag + "/" + path + fragment });
     }
   }
   return findings;

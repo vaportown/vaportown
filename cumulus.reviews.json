@@ -1153,9 +1153,9 @@
   },
   "tools.cumulus": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.16.0 demo named the README and install guide. Editing the color left the operating system selector unchanged. The two output lines match the tagged build, the action binary, and the Homebrew formula test.",
-    "fingerprint": "67170913814500b7b20928e1c4a313c8d2148afee9543f649c9140f57b61a4b4"
+    "date": "2026-12-15",
+    "evidence": "Ran the signed 0.17.0 demo and the source demo at 5030ff2a. The guide and article show both affected passages. The /os example ignored a color edit and found the Linux removal. Editing the passage output reached the guides. Changing a selector field in JSON output left the examples alone.",
+    "fingerprint": "3df284fae5df30b77449855c65b6ade206bbc7275b4bb25b2806bf6ea97a2a80"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1165,9 +1165,9 @@
   },
   "tools.cumulus.cases": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The five files in the ZIP match the article examples. The four cases passed with 0.16.0. Dropping the pointer broke the color control. Removing the marker failed the download case but left both source cases green. The title case caught marker loss after it began testing the new Linux heading.",
-    "fingerprint": "39fcbf9ff3e2e56ae04f29b48db482507c06864882339b1d7ef7853e4f842e69"
+    "date": "2026-12-15",
+    "evidence": "Compared the extracted ZIP with both article formats and ran all four cases with 0.17.0. Removing /os failed the color control. Removing the guide marker left both source edits green, failed the sentence edit, and dropped install.md from explain. Removing the search term hid the candidate. An absent original value exited 2. Changing the summary count left this explanation alone.",
+    "fingerprint": "fb89f42bd80911a72496533e55132d1931e7cfd2eebb9355a1fd03ea5df02e5e"
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
@@ -1178,8 +1178,8 @@
   "tools.cumulus.delta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.16.0 listed the two changed passages in the page example. The full check also reported the unrelated deadline. The upstream tests covered unchanged input, a missing file, a failed baseline, and a second parent without its siblings. A duplicate key and an unknown source stopped the comparison before checkout. Replaying standalone Trail 0.6.7 to 0.6.9 selected the review for log discovery.",
-    "fingerprint": "2c49f52156c58e3fdf487f709d12359cd7a82cff39afbc75db4d4876cdd59eec"
+    "evidence": "Replayed changes-only with 0.17.0 against the built guide and a temporary Git history. A shared setting reached both owners and a dependent. Another changed setting kept its own index. An unrelated deadline stayed separate. A deleted source failed and a broken baseline stopped comparison. Duplicate keys and an unknown alias stopped before checkout. The graph included prerequisite claims and excluded their unrelated dependents.",
+    "fingerprint": "f97eb43f4f0d04778d8962342c1bc449211be01609b489222c8549591a237e08"
   },
   "tools.cumulus.export": {
     "assessment": "supported",
@@ -1195,9 +1195,9 @@
   },
   "tools.cumulus.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed GitHub release v0.16.0 and the pinned source both identify 695a7616. The setup action at 7ac3b29c and the Homebrew formula agree on the three supported downloads. Cargo.toml specifies Rust 1.90. The tagged source built offline and printed the same demo as both installed binaries.",
-    "fingerprint": "7bd1e25d8f857aa6ab95d116a5d5c52a7d2da9b65a6358093f35040890f77016"
+    "date": "2026-12-15",
+    "evidence": "Verified the immutable 0.17.0 release at 5030ff2a, all four assets and SHA256SUMS. The tap formula matched the three supported targets. Action c3148316 installed the same Apple silicon binary. The tagged manifest specifies Rust 1.90. A locked Cargo install and the source launcher ran the demo. The HTML and Markdown link to the same tag.",
+    "fingerprint": "2874594c1f481f681af23cb1d3bc02581231021426a575b493b464007d43dfb6"
   },
   "tools.cumulus.passages": {
     "assessment": "supported",
@@ -1219,9 +1219,9 @@
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The Git replay changed the color without affecting cli.platforms. Removing Linux made the check exit 1. The summary counted both passages without copying their text. Both commands and the four example files match the article and ZIP.",
-    "fingerprint": "5a62f39b01bbf399b586c238d08360b68176def346a57b7644552f56fdc941bf"
+    "date": "2026-12-15",
+    "evidence": "Replayed the guide with Cumulus 0.17.0 at 5030ff2a. Changing color alone left affected and check quiet. Removing Linux reproduced the demo and both locations. The summary exited 1 and counted two passages without their text. Editing the count or removing summary mode reached this example.",
+    "fingerprint": "73a89331a5e203563fcb04fcaa3ee311cbc58f1558f326f1df16a11f221687ff"
   },
   "tools.cumulus.unclaimed": {
     "assessment": "supported",

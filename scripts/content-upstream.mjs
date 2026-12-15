@@ -163,10 +163,11 @@ export async function compare(alias, pin, candidate, {
     const citations = alias === "vapor" ? citedLines(alias, pin.tag, path, claims, rows) : new Map();
     // Pin first so every old blob is available locally when Cumulus reads Git history.
     await select(candidate);
-    const affected = JSON.parse(run(out, "affected", "--in", alias, "--since", pin.commit,
-      "--changes-only", "--summary", "--json", ...bindings));
+    const { claims: affected, sources } = JSON.parse(run(out, "affected", "--in", alias, "--since", pin.commit,
+      "--changes-only", "--by-source", "--json", ...bindings));
     const impact = passagesFor(alias, pin.tag, rows, affected);
-    const links = compareCitations(citations, path);
+    if (sources.length) impact.sources = sources;
+    const links = compareCitations(citations, path, candidate.tag);
     return { ...impact, ...(links.length ? { citations: links } : {}), ...(pending.length ? { pending } : {}) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -204,23 +205,52 @@ export async function inspect(alias, lookup, impact = compare) {
   }
 }
 
-function print(row) {
+export function print(row, write = console.log) {
   const { alias, status, pin, release, error } = row;
   const version = (r) => (r.tag ? r.tag + " " : "") + r.commit;
-  console.log(alias, status, version(pin) + (release && status !== "unchanged" ? " -> " + version(release) : ""));
-  if (status === "bundled") console.log("  Use --in vapor to check for a change to the bundled version.");
-  if (error) console.log("  " + error);
+  write(alias, status, version(pin) + (release && status !== "unchanged" ? " -> " + version(release) : ""));
+  if (status === "bundled") write("  Use --in vapor to check for a change to the bundled version.");
+  if (error) write("  " + error);
   if (status !== "changed") return;
+  const location = p => p.document + ":" + p.extractedLine;
   const show = (label, items) => {
-    const examples = items.slice(0, 3).map((p) => p.document + ":" + p.extractedLine);
-    console.log("  " + label, items.length, ...examples);
+    const current = items.filter(p => scopeOf(p.document) === "current");
+    const first = current.find(p => p.document.endsWith(".md")) ?? current[0] ?? items[0];
+    write("  " + label, "(" + items.length + ")", ...(first ? [location(first)] : []));
   };
-  for (const claim of row.claims) show(claim.id + " " + claim.reasons.join(", "), claim.passages);
-  if (!row.claims.length) console.log("  No selected values changed.");
-  for (const { id, url, status, fragment, passages } of row.citations ?? []) {
-    show(id + " " + url + " " + status + (fragment ? " to " + fragment : ""), passages);
+  // Only Cumulus decides which selections are shared. For a single owner
+  // list repeated diagnostics together, keeping each registry index.
+  const details = new Map(row.claims.map(({ id }) => [id, []]));
+  const issue = ({ kind, problem = "changed" }) =>
+    problem.startsWith(kind + " ") ? problem.slice(kind.length + 1) : problem;
+  for (const source of row.sources ?? []) {
+    const uses = Object.entries(source.uses);
+    if (uses.length === 1) details.get(uses[0][0]).push(source);
+    else write("  Shared", source.path, source.kind, issue(source),
+      ...uses.map(([id, indices]) => id + "[" + indices.join(",") + "]"));
   }
-  if (row.pending?.length) console.log("  Reviews due at the pinned release", row.pending.join(", "));
+  for (const { id, status, reasons, passages } of row.claims) {
+    const files = Map.groupBy(details.get(id), s => s.path);
+    const dependencies = reasons.filter(r => r.startsWith("review ") || r.startsWith("dependency "));
+    show([status, id, ...dependencies].join("  "), passages);
+    for (const [path, sources] of files) {
+      const groups = Map.groupBy(sources, s => JSON.stringify([s.kind, s.problem, s.changed]));
+      const labels = [...groups.values()].map(group => {
+        const indices = group.flatMap(s => s.uses[id]);
+        return group[0].kind + "[" + indices.join(",") + "] " + issue(group[0]);
+      });
+      write("    " + path, labels.join("  "));
+    }
+  }
+  if (!row.claims.length) write("  No selected values changed.");
+  const links = row.citations ?? [];
+  for (const link of links) {
+    if (link.status !== "moved") show(link.id + " " + link.status + " " + link.url, link.passages);
+  }
+  if (row.pending?.length) write("  Reviews due at the pinned release", row.pending.join(", "));
+  const moved = links.filter(link => link.status === "moved");
+  if (moved.length) write("  Exact matches at new lines. Check context before changing links.");
+  for (const link of moved) show(link.id + " moved " + link.suggestedUrl, link.passages);
   const refs = row.versionLeads;
   const current = refs.filter((r) => r.scope === "current");
   const examples = (label, items) => {
@@ -231,14 +261,14 @@ function print(row) {
       const key = routeOf(item.document);
       if (!routes.has(key)) routes.set(key, item);
     }
-    show(label + " (routes)", [...routes.values()]);
+    write("  " + label + " (routes)", routes.size, ...[...routes.values()].slice(0, 3).map(location));
   };
   examples("Download commands and links", current.filter((r) => r.kind === "download"));
   examples("Pinned source citations", current.filter((r) => r.kind === "citation" && r.pinned));
   examples("Other mentions of the pin", current.filter((r) => r.kind === "mention" && r.pinned));
   examples("Other versions", current.filter((r) => !r.pinned && r.kind !== "download"));
-  console.log("  Version references", refs.length, "including", refs.length - current.length,
-    "in history, reference pages, aliases, or feeds. Use --json for every location.");
+  write("  Version references", refs.length, "including", refs.length - current.length,
+    "in history, reference pages, aliases, or feeds. Use --json for all reasons and locations.");
 }
 
 if (import.meta.main) {
@@ -249,7 +279,7 @@ if (import.meta.main) {
     const rows = [];
     for (const alias of aliases) rows.push(await inspect(alias));
     if (values.json) console.log(JSON.stringify(rows, null, 2));
-    else rows.forEach(print);
+    else rows.forEach(row => print(row));
     process.exitCode = rows.some((r) => r.status === "unavailable") ? 2 : Number(rows.some((r) => r.status === "changed"));
   } catch {
     console.error("Use npm run content:upstream -- [--in " + Object.keys(pins).join("|") + "] [--json]");

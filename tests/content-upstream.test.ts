@@ -231,7 +231,8 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
     }).trim();
     git("init", "--quiet", "--template=");
     const release = (tag: string, enabled: boolean, color: number) => {
-      write("settings.json", JSON.stringify({ enabled, color }));
+      // The color edit also moves the enabled line without changing its value.
+      write("settings.json", (color ? "\n" : "") + JSON.stringify({ enabled, color }, null, 2));
       git("add", "settings.json");
       git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", tag);
       return { tag, commit: git("rev-parse", "HEAD") };
@@ -277,6 +278,21 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
       { document: "index.md", extractedLine: 3, pinned: true, kind: "mention", scope: "current" },
     ] });
     const impact = await compare("trail", base, changed, options);
+    assert.deepEqual(impact.sources, [{
+      repository: "trail", path: "settings.json", kind: "pointer", changed: true, uses: { flag: [0] },
+    }]);
+    const two = { ...config.claims, export: { ...config.claims.flag, sources: [
+      { path: "settings.json", repository: "trail", pointer: "/color" },
+      { pointer: "/enabled", repository: "trail", path: "settings.json" },
+    ] } };
+    const joint = await compare("trail", base, changed, {
+      ...options, registryFile: fixture("shared", two), routes: { ...options.routes, export: ["index.md"] },
+    });
+    assert.deepEqual(joint.sources, [
+      { ...impact.sources[0], uses: { flag: [0], export: [1] } },
+      { ...impact.sources[0], uses: { export: [0] } },
+    ]);
+    assert.deepEqual(joint.claims.map(c => c.id).sort(), ["child", "export", "flag"]);
     assert.deepEqual(impact.claims.map((c) => [c.id, c.reasons]), [
       ["flag", ["settings.json changed"]], ["child", ["review flag"]],
     ]);
@@ -307,6 +323,26 @@ it("keeps version leads for unrelated edits and follows a changed selector to pu
     const failed = await compare("trail", base, removed, options);
     assert.equal(failed.claims[0].status, "failed");
     assert.deepEqual(failed.claims.map((c) => c.passages), impact.claims.map((c) => c.passages));
+
+    const url = "https://github.com/vaportown/vapor/blob/v1.2.3/settings.json#L2";
+    write("index.md", "Read the [setting](" + url + ").\n");
+    const numbered = {
+      build: root, open, routes: { flag: ["index.md"] },
+      registryFile: fixture("numbered", { flag: {
+        ...config.claims.flag, mentions: ["Read the"],
+        sources: [{ repository: "vapor", path: "settings.json", line: '"enabled": true,', url }],
+      } }),
+    };
+    const moved = await compare("vapor", base, control, numbered);
+    assert.deepEqual(moved.claims, []);
+    assert.deepEqual(moved.citations, [{
+      id: "flag", url, status: "moved", fragment: "#L3", passages: [{ document: "index.md", extractedLine: 1 }],
+      suggestedUrl: "https://github.com/vaportown/vapor/blob/v1.2.4/settings.json#L3",
+    }]);
+    const edited = await compare("vapor", base, changed, numbered);
+    assert.equal(edited.claims[0].status, "failed");
+    assert.equal(edited.citations[0].status, "changed");
+    assert.ok(!Object.hasOwn(edited.citations[0], "suggestedUrl"));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
-import { inspect, latest, latestSource, passagesFor, relatedClaims, reviewAliases } from "../../scripts/content-upstream.mjs";
+import { inspect, latest, latestSource, passagesFor, print, relatedClaims, reviewAliases } from "../../scripts/content-upstream.mjs";
 import { checkout, literalSourcePath, musicTag, pins, registry, sourceFiles, sourceRepos } from "../../scripts/content-pins.mjs";
 
 function release(tag: string) {
@@ -13,6 +13,39 @@ function release(tag: string) {
     html_url: "https://github.com/vaportown/vapor-trail/releases/tag/" + tag,
   };
 }
+
+it("shows a shared selection once and keeps the other findings for each guide", () => {
+  const lines: string[] = [];
+  const passages = [{ document: "llms-full.txt", extractedLine: 7 }, { document: "guide.md", extractedLine: 8 }];
+  const line = { path: "version.rs", kind: "line", problem: "expected line absent", changed: true };
+  const range = { path: "forum.rs", kind: "range", changed: true };
+  const link = { id: "forum", passages };
+  print({
+    alias: "vapor", status: "changed", pin: pins.vapor, release: { tag: "v1.0.0", commit: "a".repeat(40) },
+    sources: [
+      { ...line, uses: { install: [2], forum: [1] } },
+      { ...range, uses: { forum: [3] } }, { ...range, uses: { forum: [6] } },
+    ],
+    claims: [
+      { id: "install", status: "failed", reasons: ["version.rs expected line absent"], passages },
+      { id: "forum", status: "failed", reasons: ["version.rs expected line absent", "forum.rs changed", "forum.rs changed"], passages },
+      { id: "child", status: "review", reasons: ["review forum"], passages },
+    ],
+    citations: [
+      { ...link, status: "moved", url: "old#L1", suggestedUrl: "new#L3" },
+      { ...link, status: "changed", url: "old#L4" },
+    ],
+    versionLeads: [], pending: ["another.guide"],
+  }, (...parts: unknown[]) => lines.push(parts.join(" ")));
+  const text = lines.join("\n");
+  assert.equal(text.split("version.rs").length, 2);
+  assert.match(text, /install\[2\].*forum\[1\]/);
+  assert.match(text, /failed  forum .*guide\.md:8\n +forum\.rs.*\[3,6\]/);
+  assert.match(text, /child.*review forum.*guide\.md:8/);
+  assert.match(text, /another\.guide/);
+  assert.match(text, /changed.*old#L4[\s\S]*moved.*new#L3/);
+  assert.doesNotMatch(text, /old#L1|llms-full/);
+});
 
 it("resolves the release tag itself and never accepts a branch instead of the source commit", async () => {
   await fc.assert(fc.asyncProperty(fc.nat(99999), fc.stringMatching(/^[0-9a-f]{40}$/), async (patch, commit) => {
