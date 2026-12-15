@@ -554,7 +554,7 @@ export function buildBuildlogVelocityModel(
 
       if (
         hourCommits.length > 0 ||
-        (repoFilter === null && (hourEvents.length > 0 || Boolean(hTrail?.hasCalls)))
+        (repoFilter === null && (hPrompts > 0 || Boolean(hTrail?.hasCalls)))
       ) {
         activeHours += 1;
       }

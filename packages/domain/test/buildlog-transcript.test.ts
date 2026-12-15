@@ -178,20 +178,34 @@ describe("private transcript projection", () => {
       "You are continuing an active coding session in `/work/vapor` after Vapor switched this session to another harness.\n" +
       "Read the handoff bundle at `/work/handoff.json` for recent conversation turns, terminal context, and any staged transcript, " +
       "then resume the work in progress without asking redundant questions.";
-    const events = parse(
-      user(continuation, 0, 0),
-      model("Resuming work", 10, "PLANNER_RESPONSE", [{ name: "run_command" }]),
-      user("Vapor: The check Fast-Linux failed on pull request vaportown/vapor#486.", 20, 1),
-      model("Fixing CI", 30, "PLANNER_RESPONSE", [{ name: "edit_file" }]),
-      user("/btw Vapor: [from vapor-1] Status update", 40, 2),
-      model("Ack", 45),
-      user("yes", 50, 3),
-      model("Done", 60),
-      user("Vapor: explain this\nand also check line two", 70, 4),
-      model("Explained", 80),
+    const collapsedContinuation =
+      "You are continuing an active coding session in `/work/vapor` after an automatic account rotation. " +
+      "Read the handoff bundle at `/work/handoff.json` for recent conversation turns, terminal context, and any staged transcript, " +
+      "then resume the user's in-progress task seamlessly without asking redundant questions. Note: Staged Claude transcript available at `/work/staged.jsonl`.";
+    const events = parseBuildlogTranscript(
+      raw(
+        user(continuation, 0, 0),
+        model("Resuming work", 10, "PLANNER_RESPONSE", [{ name: "run_command" }]),
+        user(collapsedContinuation, 15, 1),
+        model("Continuing", 18),
+        user("Vapor: The check Fast-Linux failed on pull request vaportown/vapor#486.", 20, 2),
+        model("Fixing CI", 30, "PLANNER_RESPONSE", [{ name: "edit_file" }]),
+        user("/btw Vapor: [from vapor-1] Status update", 40, 3),
+        model("Ack", 45),
+        user("yes", 50, 4),
+        model("Done", 60),
+        user("Vapor: explain this\nand also check line two", 70, 5),
+        model("Explained", 80),
+      ),
+      "sample",
+      [repo],
+      [commit],
+      START,
+      { initialScope: true },
     );
-    assert.equal(events.length, 5);
+    assert.equal(events.length, 6);
     assert.deepEqual(events.map((e) => [e.words, e.chars]), [
+      [0, 0],
       [0, 0],
       [0, 0],
       [0, 0],
@@ -199,9 +213,11 @@ describe("private transcript projection", () => {
       [8, "Vapor: explain this\nand also check line two".length],
     ]);
     assert.equal(events[0]!.toolCalls, 1);
-    assert.equal(events[1]!.toolCalls, 1);
-    // Single-line Vapor: notices never admit an unrelated session into Vapor scope.
+    assert.equal(events[2]!.toolCalls, 1);
+    // Vapor-written notices and rotation/handoff boilerplate never admit an unrelated session into Vapor scope.
     assert.equal(hasVaporBuildlogFirstRequest(raw(user("Vapor: Pull request vaportown/vapor#2 merged."))), false);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user(continuation))), false);
+    assert.equal(hasVaporBuildlogFirstRequest(raw(user(collapsedContinuation))), false);
   });
 
   it("excludes legacy compact approval judges and synthetic approval canary probes", () => {

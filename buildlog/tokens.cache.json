@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "scope": "captured-parent-turns",
-  "eventsSha256": "ac31146e6892b843ab7054782ca661cd9699af7e6e60093498860074de9755fb",
+  "eventsSha256": "acf94849f8ecc20190dfe4e639dda8388563a1eeceb3254a97d9c19c53f8553c",
   "tokenUsage": [
     {
       "provider": "antigravity",
@@ -26,9 +26,9 @@
       "inputTokens": 2193954953,
       "cachedInputTokens": 2163043263,
       "outputTokens": 8800990,
-      "coveredPrompts": 231,
-      "coveredSessions": 41,
-      "usageRecords": 10266
+      "coveredPrompts": 230,
+      "coveredSessions": 40,
+      "usageRecords": 10265
     }
   ],
   "workerTokenUsage": [

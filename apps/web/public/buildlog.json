@@ -30945,7 +30945,7 @@
   "operator": {
     "trail": {
       "schema": "vapor-trail.buildlog.scoped.v2",
-      "eventsSha256": "ac31146e6892b843ab7054782ca661cd9699af7e6e60093498860074de9755fb",
+      "eventsSha256": "acf94849f8ecc20190dfe4e639dda8388563a1eeceb3254a97d9c19c53f8553c",
       "basis": "models.dev/2026-12-13/standard-text-v1",
       "receipts": [
         {
@@ -53227,21 +53227,6 @@
           ]
         },
         {
-          "promptId": "claude:cd4cfc9be77acc66cb290174:1796957869647:6",
-          "calls": 0,
-          "workerCalls": 0,
-          "pricedCalls": 0,
-          "microfuel": null,
-          "toolCalls": 0,
-          "timedTools": 0,
-          "toolMs": 0,
-          "tokenRecords": 0,
-          "inputTokens": 0,
-          "cachedInputTokens": 0,
-          "outputTokens": 0,
-          "hours": []
-        },
-        {
           "promptId": "codex:45f041e4db7b263757151e0e:1796957913141:11",
           "calls": 0,
           "workerCalls": 0,
@@ -66794,37 +66779,37 @@
       ]
     },
     "stats": {
-      "totalPrompts": 871,
-      "uniqueSessions": 157,
-      "totalWords": 64039,
-      "avgPromptWords": 73.52353616532722,
-      "medianWords": 25,
-      "shortPromptsPct": 38,
-      "avgSessionMinutes": 438.2944257961784,
-      "medianSessionMinutes": 130.80281666666667,
-      "avgPromptsPerSession": 5.547770700636943,
-      "observedTurns": 862,
-      "medianTurnCookSec": 516.71,
-      "avgTurnCookSec": 2677.256745939673,
-      "p90TurnCookSec": 4887.5035,
-      "totalToolCalls": 128633,
-      "avgToolCallsPerPrompt": 147.68427095292768,
-      "matchedMergesCount": 628,
+      "totalPrompts": 859,
+      "uniqueSessions": 151,
+      "totalWords": 63403,
+      "avgPromptWords": 73.81024447031432,
+      "medianWords": 24,
+      "shortPromptsPct": 39,
+      "avgSessionMinutes": 451.01158741721866,
+      "medianSessionMinutes": 152.60166666666666,
+      "avgPromptsPerSession": 5.688741721854305,
+      "observedTurns": 850,
+      "medianTurnCookSec": 519.962,
+      "avgTurnCookSec": 2691.489295294117,
+      "p90TurnCookSec": 4891.856100000001,
+      "totalToolCalls": 128084,
+      "avgToolCallsPerPrompt": 149.1082654249127,
+      "matchedMergesCount": 624,
       "medianPromptToMergeMin": 40.800383333333336,
-      "p25PromptToMergeMin": 14.524841666666667,
-      "p75PromptToMergeMin": 213.5704875,
-      "p90PromptToMergeMin": 828.6341933333348,
-      "shippingPromptsCount": 240,
-      "medianLinesPerShippingPrompt": 1715,
-      "avgLinesPerShippingPrompt": 7012.904166666666,
+      "p25PromptToMergeMin": 14.505108333333334,
+      "p75PromptToMergeMin": 216.8961541666667,
+      "p90PromptToMergeMin": 836.815540000001,
+      "shippingPromptsCount": 237,
+      "medianLinesPerShippingPrompt": 1719,
+      "avgLinesPerShippingPrompt": 7079.189873417721,
       "maxSinglePromptLines": 263766,
       "maxSinglePromptWords": 32,
-      "rapidBurstsUnder2m": 377,
+      "rapidBurstsUnder2m": 366,
       "fastestCrossSessionSwitchSec": 2,
       "peakConcurrentSessions": 10,
       "peakConcurrentAt": "12:36",
-      "linesAddedPerPrompt": 3475,
-      "linesAddedPerWord": 47.3,
+      "linesAddedPerPrompt": 3524,
+      "linesAddedPerWord": 47.7,
       "peakLinesPerMin15m": 47571,
       "peakLinesPerMinAt": "06:00"
     },
@@ -71625,8 +71610,8 @@
         "sessionKey": "claude:730bfb0175aa7cf0494aaf9c",
         "timestamp": "2026-12-07T23:24:59.865Z",
         "timestampMs": 1796685899865,
-        "words": 48,
-        "chars": 527,
+        "words": 0,
+        "chars": 0,
         "provider": "claude",
         "toolCalls": 132,
         "observedEndMs": 1796695557395,
@@ -71802,8 +71787,8 @@
         "sessionKey": "claude:f11b0f93e98a29248550ec37",
         "timestamp": "2026-12-08T00:42:40.790Z",
         "timestampMs": 1796690560790,
-        "words": 48,
-        "chars": 537,
+        "words": 0,
+        "chars": 0,
         "provider": "claude",
         "toolCalls": 180,
         "observedEndMs": 1796693202302,
@@ -71821,8 +71806,8 @@
         "sessionKey": "claude:8036ddb37bb44846f1ac5710",
         "timestamp": "2026-12-08T00:43:12.475Z",
         "timestampMs": 1796690592475,
-        "words": 48,
-        "chars": 537,
+        "words": 0,
+        "chars": 0,
         "provider": "claude",
         "toolCalls": 50,
         "observedEndMs": 1796691081389,
@@ -75128,8 +75113,8 @@
         "sessionKey": "claude:f8a4817bc754281202d99f0a",
         "timestamp": "2026-12-10T02:19:39.560Z",
         "timestampMs": 1796869179560,
-        "words": 50,
-        "chars": 536,
+        "words": 0,
+        "chars": 0,
         "provider": "claude",
         "toolCalls": 21,
         "observedEndMs": 1796869334000,
@@ -76318,8 +76303,8 @@
         "sessionKey": "codex:8ef76fbaf07f81be8552f02a",
         "timestamp": "2026-12-10T12:30:03.493Z",
         "timestampMs": 1796905803493,
-        "words": 50,
-        "chars": 536,
+        "words": 0,
+        "chars": 0,
         "provider": "codex",
         "toolCalls": 28,
         "observedEndMs": 1796905952749,
@@ -77439,8 +77424,8 @@
         "sessionKey": "ed08ba",
         "timestamp": "2026-12-10T22:53:15-04:00",
         "timestampMs": 1796957595000,
-        "words": 57,
-        "chars": 457,
+        "words": 0,
+        "chars": 0,
         "provider": "antigravity",
         "toolCalls": 48,
         "observedEndMs": 1796961856000,
@@ -77544,18 +77529,6 @@
         "turnDurationSec": 232.122
       },
       {
-        "id": "claude:cd4cfc9be77acc66cb290174:1796957869647:6",
-        "sessionKey": "claude:cd4cfc9be77acc66cb290174",
-        "timestamp": "2026-12-11T02:57:49.647Z",
-        "timestampMs": 1796957869647,
-        "words": 57,
-        "chars": 457,
-        "provider": "claude",
-        "toolCalls": 0,
-        "observedEndMs": 1796957870123,
-        "turnDurationSec": 0.476
-      },
-      {
         "id": "codex:45f041e4db7b263757151e0e:1796957913141:11",
         "sessionKey": "codex:45f041e4db7b263757151e0e",
         "timestamp": "2026-12-11T02:58:33.141Z",
@@ -77572,8 +77545,8 @@
         "sessionKey": "claude:d2689791ade07d2f6e21a1c8",
         "timestamp": "2026-12-11T02:59:02.422Z",
         "timestampMs": 1796957942422,
-        "words": 57,
-        "chars": 467,
+        "words": 0,
+        "chars": 0,
         "provider": "claude",
         "toolCalls": 0,
         "observedEndMs": 1796957943074,
@@ -77632,8 +77605,8 @@
         "sessionKey": "b93f3b",
         "timestamp": "2026-12-10T23:12:17-04:00",
         "timestampMs": 1796958737000,
-        "words": 57,
-        "chars": 457,
+        "words": 0,
+        "chars": 0,
         "provider": "antigravity",
         "toolCalls": 71,
         "observedEndMs": 1796960399000,
@@ -78063,8 +78036,8 @@
         "sessionKey": "claude:c8f564946efb2ca81ee5c341",
         "timestamp": "2026-12-11T09:14:56.234Z",
         "timestampMs": 1796980496234,
-        "words": 57,
-        "chars": 467,
+        "words": 0,
+        "chars": 0,
         "provider": "claude",
         "toolCalls": 0,
         "observedEndMs": 1796980496945,
@@ -78231,8 +78204,8 @@
         "sessionKey": "claude:3588bbcc3d2d0dd58c69c87b",
         "timestamp": "2026-12-11T13:04:47.612Z",
         "timestampMs": 1796994287612,
-        "words": 57,
-        "chars": 467,
+        "words": 0,
+        "chars": 0,
         "provider": "claude",
         "toolCalls": 0,
         "observedEndMs": 1796994288224,
@@ -79630,8 +79603,8 @@
         "sessionKey": "codex:6e317c7aa5788d01c77fc1bc",
         "timestamp": "2026-12-12T10:39:50.026Z",
         "timestampMs": 1797071990026,
-        "words": 50,
-        "chars": 560,
+        "words": 0,
+        "chars": 0,
         "provider": "codex",
         "toolCalls": 19,
         "observedEndMs": 1797073002337,
@@ -88575,24 +88548,6 @@
           "minutesToMerge": 109.75693333333334
         },
         {
-          "promptId": "claude:f11b0f93e98a29248550ec37:1796690560790:6",
-          "sessionKey": "claude:f11b0f93e98a29248550ec37",
-          "promptTimestamp": "2026-12-08T00:42:40.790Z",
-          "promptWords": 48,
-          "pullRequest": {
-            "repo": "vaportown",
-            "number": 148,
-            "url": "https://github.com/vaportown/vaportown/pull/148",
-            "createdAt": "2026-12-08T01:00:57Z",
-            "mergedAt": "2026-12-08T01:17:41Z",
-            "mergeCommitSha": "f126cce769cef64f364073170013e48d5983a277",
-            "insertions": 1602,
-            "deletions": 1675,
-            "filesChanged": 30
-          },
-          "minutesToMerge": 35.0035
-        },
-        {
           "promptId": "codex:62d4e58ea5a7cf64da822993:1796690415167:461",
           "sessionKey": "codex:62d4e58ea5a7cf64da822993",
           "promptTimestamp": "2026-12-08T00:40:15.167Z",
@@ -88627,42 +88582,6 @@
             "filesChanged": 4
           },
           "minutesToMerge": 3.6333333333333333
-        },
-        {
-          "promptId": "claude:730bfb0175aa7cf0494aaf9c:1796685899865:9",
-          "sessionKey": "claude:730bfb0175aa7cf0494aaf9c",
-          "promptTimestamp": "2026-12-07T23:24:59.865Z",
-          "promptWords": 48,
-          "pullRequest": {
-            "repo": "vapor-mac",
-            "number": 67,
-            "url": "https://github.com/vaportown/vapor-mac/pull/67",
-            "createdAt": "2026-12-08T01:12:01Z",
-            "mergedAt": "2026-12-08T01:49:56Z",
-            "mergeCommitSha": "86e8e7529ad5620221d929aab6311adf03671f8a",
-            "insertions": 1595,
-            "deletions": 42,
-            "filesChanged": 13
-          },
-          "minutesToMerge": 144.93558333333334
-        },
-        {
-          "promptId": "claude:730bfb0175aa7cf0494aaf9c:1796685899865:9",
-          "sessionKey": "claude:730bfb0175aa7cf0494aaf9c",
-          "promptTimestamp": "2026-12-07T23:24:59.865Z",
-          "promptWords": 48,
-          "pullRequest": {
-            "repo": "vapor-mac",
-            "number": 70,
-            "url": "https://github.com/vaportown/vapor-mac/pull/70",
-            "createdAt": "2026-12-08T01:50:40Z",
-            "mergedAt": "2026-12-08T01:51:57Z",
-            "mergeCommitSha": "e9d80e3f203fcbf519533be050ad5a660ae9378b",
-            "insertions": 8,
-            "deletions": 5,
-            "filesChanged": 4
-          },
-          "minutesToMerge": 146.95225
         },
         {
           "promptId": "claude:f11b0f93e98a29248550ec37:1796695543071:1702",
@@ -90877,24 +90796,6 @@
             "filesChanged": 13
           },
           "minutesToMerge": 14.470433333333334
-        },
-        {
-          "promptId": "b93f3b:1796958737000:0",
-          "sessionKey": "b93f3b",
-          "promptTimestamp": "2026-12-10T23:12:17-04:00",
-          "promptWords": 57,
-          "pullRequest": {
-            "repo": "vaportown",
-            "number": 221,
-            "url": "https://github.com/vaportown/vaportown/pull/221",
-            "createdAt": "2026-12-11T03:35:26Z",
-            "mergedAt": "2026-12-11T03:39:17Z",
-            "mergeCommitSha": "3e5d1967c3f8fb083fd22bdbf21102cadae39459",
-            "insertions": 344,
-            "deletions": 58,
-            "filesChanged": 3
-          },
-          "minutesToMerge": 27
         },
         {
           "promptId": "codex:df7af8a7e59e3066849c1939:1796959306774:550",
@@ -96317,26 +96218,26 @@
       ],
       "verifiedPullRequests": 1514,
       "ambiguousPullRequests": 20,
-      "unlinkedPullRequests": 866
+      "unlinkedPullRequests": 870
     },
     "sources": [
       {
         "provider": "antigravity",
         "status": "recorded",
-        "promptCount": 439,
+        "promptCount": 437,
         "sessionCount": 65
       },
       {
         "provider": "codex",
         "status": "recorded",
-        "promptCount": 274,
-        "sessionCount": 51
+        "promptCount": 272,
+        "sessionCount": 50
       },
       {
         "provider": "claude",
         "status": "recorded",
-        "promptCount": 158,
-        "sessionCount": 41
+        "promptCount": 150,
+        "sessionCount": 36
       }
     ],
     "tokenUsage": [
@@ -96363,9 +96264,9 @@
         "inputTokens": 2193954953,
         "cachedInputTokens": 2163043263,
         "outputTokens": 8800990,
-        "coveredPrompts": 231,
-        "coveredSessions": 41,
-        "usageRecords": 10266
+        "coveredPrompts": 230,
+        "coveredSessions": 40,
+        "usageRecords": 10265
       }
     ],
     "workerTokenUsage": [

@@ -763,11 +763,11 @@ export function renderBuildlogMarkdown(
     }
     if (dataset.operator.tokenUsage?.length) {
       const names = { antigravity: "Antigravity", codex: "Codex", claude: "Claude" };
-      metrics.push("### Reported token usage", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |", "| :--- | ---: | ---: | ---: | ---: | ---: |");
+      metrics.push("### Reported token usage", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured turns | Parent sessions |", "| :--- | ---: | ---: | ---: | ---: | ---: |");
       for (const usage of dataset.operator.tokenUsage) {
         metrics.push(`| ${names[usage.provider]} | ${count(usage.inputTokens)} | ${count(usage.cachedInputTokens)} | ${count(usage.outputTokens)} | ${usage.coveredPrompts} | ${usage.coveredSessions} |`);
       }
-      metrics.push("", "Parent counts follow measured human turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.", "");
+      metrics.push("", "Parent counts follow measured parent turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.", "");
       if (dataset.operator.workerTokenUsage?.length) {
         metrics.push("#### Linked task workers", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured / discovered workers |", "| :--- | ---: | ---: | ---: | ---: |");
         for (const usage of dataset.operator.workerTokenUsage) {
@@ -865,7 +865,7 @@ export function renderBuildlogMarkdown(
   if (velocity.days.length > 0) {
     lines.push("## Activity by hour", "");
     for (const day of velocity.days) {
-      const active = day.hours.filter((h) => h.commits > 0 || h.prompts > 0);
+      const active = day.hours.filter((h) => h.commits > 0 || h.prompts > 0 || h.trailTokens > 0);
       lines.push(`### Day ${day.dayNumber} (${day.date})`, "");
       if (active.length === 0) {
         lines.push("No recorded hourly traffic.", "");

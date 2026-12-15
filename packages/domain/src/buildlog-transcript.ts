@@ -21,7 +21,9 @@ const DELIVERY_REPORT = /\b(?:merged|shipped|delivered)\b/i;
 const ROTATION_OPEN = "You are continuing an active coding session in `";
 const ROTATION_REASONS = [
   "` after an automatic account rotation.\n",
+  "` after an automatic account rotation. ",
   "` after Vapor switched this session to another harness.\n",
+  "` after Vapor switched this session to another harness. ",
 ];
 const ROTATION_BUNDLE = "Read the handoff bundle at `";
 const ROTATION_READ = "` for recent conversation turns, terminal context, and any staged transcript, then ";
@@ -29,7 +31,7 @@ const ROTATION_ENDINGS = [
   "resume the user's in-progress task seamlessly without asking redundant questions.",
   "resume the work in progress without asking redundant questions.",
 ];
-const ROTATION_NOTE = "\n\nNote: ";
+const ROTATION_NOTES = ["\n\nNote: ", " Note: "];
 const HANDOFF_OPEN = "Continue this Vapor session in `";
 const HANDOFF_ID = "` (handoff `";
 const HANDOFF_BUNDLE = ").\nPublic handoff bundle: `";
@@ -86,7 +88,7 @@ function isRotationPrompt(request: string): boolean {
   if (readAt < 0) return false;
   const tail = afterBundle.slice(readAt + ROTATION_READ.length);
   return ROTATION_ENDINGS.some(
-    (ending) => tail === ending || (tail.startsWith(ending) && tail.slice(ending.length).startsWith(ROTATION_NOTE)),
+    (ending) => tail === ending || (tail.startsWith(ending) && ROTATION_NOTES.some((note) => tail.slice(ending.length).startsWith(note))),
   );
 }
 
@@ -193,7 +195,8 @@ function timestampOf(row: Row, nativeRequests: boolean): string {
 }
 
 export function isVaporBuildlogRequest(request: string): boolean {
-  return !isVaporNotice(request) && VAPOR_REQUEST.test(request) && !UNRELATED_REQUEST.test(request) && !isAutomatedSessionFirstRequest(request);
+  const own = ownBuildlogWords(request);
+  return Boolean(own) && VAPOR_REQUEST.test(own) && !UNRELATED_REQUEST.test(own) && !isAutomatedSessionFirstRequest(request);
 }
 
 function readRows(raw: string): Row[] {

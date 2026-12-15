@@ -1,6 +1,6 @@
 {
   "schema": "vapor-trail.buildlog.scoped.v2",
-  "eventsSha256": "ac31146e6892b843ab7054782ca661cd9699af7e6e60093498860074de9755fb",
+  "eventsSha256": "acf94849f8ecc20190dfe4e639dda8388563a1eeceb3254a97d9c19c53f8553c",
   "basis": "models.dev/2026-12-13/standard-text-v1",
   "receipts": [
     {
@@ -22280,21 +22280,6 @@
           "outputTokens": 2411
         }
       ]
-    },
-    {
-      "promptId": "claude:cd4cfc9be77acc66cb290174:1796957869647:6",
-      "calls": 0,
-      "workerCalls": 0,
-      "pricedCalls": 0,
-      "microfuel": null,
-      "toolCalls": 0,
-      "timedTools": 0,
-      "toolMs": 0,
-      "tokenRecords": 0,
-      "inputTokens": 0,
-      "cachedInputTokens": 0,
-      "outputTokens": 0,
-      "hours": []
     },
     {
       "promptId": "codex:45f041e4db7b263757151e0e:1796957913141:11",

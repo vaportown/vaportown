@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-15T03:25:25.381Z",
+  "updatedAt": "2026-12-15T04:04:24.439Z",
   "commitCacheUpdatedAt": "2026-12-14T13:21:43.006Z",
   "minimumTimestampMs": 1796399400000,
   "watermarks": {
@@ -312,13 +312,6 @@
       "lastTimestampMs": 1796689772499,
       "promptCount": 1
     },
-    "claude:730bfb0175aa7cf0494aaf9c": {
-      "mtimeMs": 1796821094899.5408,
-      "parserVersion": 9,
-      "provider": "claude",
-      "lastTimestampMs": 1796781569465,
-      "promptCount": 6
-    },
     "claude:751ee18375a2e210bc3f70a8": {
       "mtimeMs": 1796698654353.4065,
       "parserVersion": 9,
@@ -331,7 +324,7 @@
       "parserVersion": 9,
       "provider": "claude",
       "lastTimestampMs": 1796690592475,
-      "promptCount": 1
+      "promptCount": 0
     },
     "claude:8f4e4fb030a1d1cd3522fedc": {
       "mtimeMs": 1796689820691.5388,
@@ -359,7 +352,7 @@
       "parserVersion": 9,
       "provider": "claude",
       "lastTimestampMs": 1796695543071,
-      "promptCount": 3
+      "promptCount": 2
     },
     "codex:07c14b35523d09b51c6c4f07": {
       "mtimeMs": 1796680786136.7083,
@@ -453,11 +446,11 @@
       "promptCount": 13
     },
     "b93f3b": {
-      "mtimeMs": 1796996602819.9597,
+      "mtimeMs": 1797307358650,
       "parserVersion": 9,
       "provider": "antigravity",
       "lastTimestampMs": 1796996169000,
-      "promptCount": 4
+      "promptCount": 3
     },
     "claude:06790034c724fbfca3df60a4": {
       "mtimeMs": 1796861040886.421,
@@ -492,7 +485,7 @@
       "parserVersion": 9,
       "provider": "claude",
       "lastTimestampMs": 1796994287612,
-      "promptCount": 1
+      "promptCount": 0
     },
     "claude:42b77cf309bc243df4603178": {
       "mtimeMs": 1796867735868.4253,
@@ -562,21 +555,14 @@
       "parserVersion": 9,
       "provider": "claude",
       "lastTimestampMs": 1796980496234,
-      "promptCount": 1
-    },
-    "claude:cd4cfc9be77acc66cb290174": {
-      "mtimeMs": 1796958814650.2527,
-      "parserVersion": 9,
-      "provider": "claude",
-      "lastTimestampMs": 1796957869647,
-      "promptCount": 1
+      "promptCount": 0
     },
     "claude:d2689791ade07d2f6e21a1c8": {
       "mtimeMs": 1796958922043.8547,
       "parserVersion": 9,
       "provider": "claude",
       "lastTimestampMs": 1796957942422,
-      "promptCount": 1
+      "promptCount": 0
     },
     "claude:d58610d5fad292b04c57b436": {
       "mtimeMs": 1796870058016.9807,
@@ -611,7 +597,7 @@
       "parserVersion": 9,
       "provider": "claude",
       "lastTimestampMs": 1796905782294,
-      "promptCount": 5
+      "promptCount": 4
     },
     "claude:f8dbce9fe4b45b32d82613c5": {
       "mtimeMs": 1796774619916,
@@ -653,7 +639,7 @@
       "parserVersion": 9,
       "provider": "codex",
       "lastTimestampMs": 1796938509071,
-      "promptCount": 27
+      "promptCount": 26
     },
     "codex:9fe05ab8459085bf71540ea3": {
       "mtimeMs": 1796791174804.785,
@@ -726,11 +712,11 @@
       "promptCount": 11
     },
     "ed08ba": {
-      "mtimeMs": 1797012418538.8853,
+      "mtimeMs": 1797307443391,
       "parserVersion": 9,
       "provider": "antigravity",
       "lastTimestampMs": 1797011906000,
-      "promptCount": 10
+      "promptCount": 9
     },
     "f35a50": {
       "mtimeMs": 1796742498414.0151,
@@ -807,7 +793,7 @@
       "parserVersion": 9,
       "provider": "codex",
       "lastTimestampMs": 1797071990026,
-      "promptCount": 1
+      "promptCount": 0
     },
     "codex:6f97f30603094407d462819b": {
       "mtimeMs": 1797072085257.3103,
@@ -831,7 +817,7 @@
       "promptCount": 1
     },
     "codex:98acb122da88c940d5b05d8d": {
-      "mtimeMs": 1797304933981.6672,
+      "mtimeMs": 1797307439868.0874,
       "parserVersion": 9,
       "provider": "codex",
       "lastTimestampMs": 1797217995073,
@@ -866,7 +852,7 @@
       "promptCount": 4
     },
     "codex:c43d0f3d75bc8337851994a6": {
-      "mtimeMs": 1797305032408.3337,
+      "mtimeMs": 1797307439316.3467,
       "parserVersion": 9,
       "provider": "codex",
       "lastTimestampMs": 1797199676109,
@@ -1109,6 +1095,13 @@
       "provider": "antigravity",
       "lastTimestampMs": 1797174099000,
       "promptCount": 1
+    },
+    "claude:730bfb0175aa7cf0494aaf9c": {
+      "mtimeMs": 1797307358650,
+      "parserVersion": 9,
+      "provider": "claude",
+      "lastTimestampMs": 1796781569465,
+      "promptCount": 5
     }
   },
   "events": [
@@ -5908,8 +5901,8 @@
       "sessionKey": "claude:730bfb0175aa7cf0494aaf9c",
       "timestamp": "2026-12-07T23:24:59.865Z",
       "timestampMs": 1796685899865,
-      "words": 48,
-      "chars": 527,
+      "words": 0,
+      "chars": 0,
       "provider": "claude",
       "toolCalls": 132,
       "observedEndMs": 1796695557395,
@@ -6085,8 +6078,8 @@
       "sessionKey": "claude:f11b0f93e98a29248550ec37",
       "timestamp": "2026-12-08T00:42:40.790Z",
       "timestampMs": 1796690560790,
-      "words": 48,
-      "chars": 537,
+      "words": 0,
+      "chars": 0,
       "provider": "claude",
       "toolCalls": 180,
       "observedEndMs": 1796693202302,
@@ -6104,8 +6097,8 @@
       "sessionKey": "claude:8036ddb37bb44846f1ac5710",
       "timestamp": "2026-12-08T00:43:12.475Z",
       "timestampMs": 1796690592475,
-      "words": 48,
-      "chars": 537,
+      "words": 0,
+      "chars": 0,
       "provider": "claude",
       "toolCalls": 50,
       "observedEndMs": 1796691081389,
@@ -9411,8 +9404,8 @@
       "sessionKey": "claude:f8a4817bc754281202d99f0a",
       "timestamp": "2026-12-10T02:19:39.560Z",
       "timestampMs": 1796869179560,
-      "words": 50,
-      "chars": 536,
+      "words": 0,
+      "chars": 0,
       "provider": "claude",
       "toolCalls": 21,
       "observedEndMs": 1796869334000,
@@ -10601,8 +10594,8 @@
       "sessionKey": "codex:8ef76fbaf07f81be8552f02a",
       "timestamp": "2026-12-10T12:30:03.493Z",
       "timestampMs": 1796905803493,
-      "words": 50,
-      "chars": 536,
+      "words": 0,
+      "chars": 0,
       "provider": "codex",
       "toolCalls": 28,
       "observedEndMs": 1796905952749,
@@ -11722,8 +11715,8 @@
       "sessionKey": "ed08ba",
       "timestamp": "2026-12-10T22:53:15-04:00",
       "timestampMs": 1796957595000,
-      "words": 57,
-      "chars": 457,
+      "words": 0,
+      "chars": 0,
       "provider": "antigravity",
       "toolCalls": 48,
       "observedEndMs": 1796961856000,
@@ -11827,18 +11820,6 @@
       "turnDurationSec": 232.122
     },
     {
-      "id": "claude:cd4cfc9be77acc66cb290174:1796957869647:6",
-      "sessionKey": "claude:cd4cfc9be77acc66cb290174",
-      "timestamp": "2026-12-11T02:57:49.647Z",
-      "timestampMs": 1796957869647,
-      "words": 57,
-      "chars": 457,
-      "provider": "claude",
-      "toolCalls": 0,
-      "observedEndMs": 1796957870123,
-      "turnDurationSec": 0.476
-    },
-    {
       "id": "codex:45f041e4db7b263757151e0e:1796957913141:11",
       "sessionKey": "codex:45f041e4db7b263757151e0e",
       "timestamp": "2026-12-11T02:58:33.141Z",
@@ -11855,8 +11836,8 @@
       "sessionKey": "claude:d2689791ade07d2f6e21a1c8",
       "timestamp": "2026-12-11T02:59:02.422Z",
       "timestampMs": 1796957942422,
-      "words": 57,
-      "chars": 467,
+      "words": 0,
+      "chars": 0,
       "provider": "claude",
       "toolCalls": 0,
       "observedEndMs": 1796957943074,
@@ -11915,8 +11896,8 @@
       "sessionKey": "b93f3b",
       "timestamp": "2026-12-10T23:12:17-04:00",
       "timestampMs": 1796958737000,
-      "words": 57,
-      "chars": 457,
+      "words": 0,
+      "chars": 0,
       "provider": "antigravity",
       "toolCalls": 71,
       "observedEndMs": 1796960399000,
@@ -12346,8 +12327,8 @@
       "sessionKey": "claude:c8f564946efb2ca81ee5c341",
       "timestamp": "2026-12-11T09:14:56.234Z",
       "timestampMs": 1796980496234,
-      "words": 57,
-      "chars": 467,
+      "words": 0,
+      "chars": 0,
       "provider": "claude",
       "toolCalls": 0,
       "observedEndMs": 1796980496945,
@@ -12514,8 +12495,8 @@
       "sessionKey": "claude:3588bbcc3d2d0dd58c69c87b",
       "timestamp": "2026-12-11T13:04:47.612Z",
       "timestampMs": 1796994287612,
-      "words": 57,
-      "chars": 467,
+      "words": 0,
+      "chars": 0,
       "provider": "claude",
       "toolCalls": 0,
       "observedEndMs": 1796994288224,
@@ -13913,8 +13894,8 @@
       "sessionKey": "codex:6e317c7aa5788d01c77fc1bc",
       "timestamp": "2026-12-12T10:39:50.026Z",
       "timestampMs": 1797071990026,
-      "words": 50,
-      "chars": 560,
+      "words": 0,
+      "chars": 0,
       "provider": "codex",
       "toolCalls": 19,
       "observedEndMs": 1797073002337,
@@ -19198,20 +19179,20 @@
     {
       "provider": "antigravity",
       "status": "recorded",
-      "promptCount": 439,
+      "promptCount": 437,
       "sessionCount": 65
     },
     {
       "provider": "codex",
       "status": "recorded",
-      "promptCount": 274,
-      "sessionCount": 51
+      "promptCount": 272,
+      "sessionCount": 50
     },
     {
       "provider": "claude",
       "status": "recorded",
-      "promptCount": 158,
-      "sessionCount": 41
+      "promptCount": 150,
+      "sessionCount": 36
     }
   ]
 }

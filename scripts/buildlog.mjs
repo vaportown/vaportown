@@ -613,7 +613,7 @@ function cmdSyncPrompts(args) {
   const nextLocal = { schemaVersion: 2, watermarks: localWatermarks, admissions, admittedSessions };
   if (JSON.stringify(localWatermarks) !== JSON.stringify(localCache.watermarks) || JSON.stringify(admissions) !== JSON.stringify(localCache.admissions ?? {}) ||
       JSON.stringify(admittedSessions) !== JSON.stringify(localCache.admittedSessions ?? [])) privateJson(LOCAL_TRANSCRIPTS_CACHE_PATH, nextLocal);
-  console.log(`Prompt cache ready: ${events.length} scoped parent prompts (${scanned} transcripts scanned, ${skippedCached} unchanged cache hits).`);
+  console.log(`Prompt cache ready: ${events.length} scoped parent turns (${scanned} transcripts scanned, ${skippedCached} unchanged cache hits).`);
   console.log(sources.map(source => `${source.provider}: ${source.promptCount} prompts / ${source.sessionCount} sessions (${source.status})`).join("; "));
 }
 
