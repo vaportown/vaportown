@@ -2288,7 +2288,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.42/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.44/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2375,7 +2375,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.42\";"
+          "line": "export const MAC_VERSION = \"0.14.44\";"
         },
         {
           "repository": "mac",
@@ -2460,7 +2460,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.42\""
+          "line": "public static let current = \"0.14.44\""
         },
         {
           "repository": "mac",
@@ -6256,7 +6256,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.42\";"
+          "line": "export const MAC_VERSION = \"0.14.44\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6293,7 +6293,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.42\""
+          "line": "public static let current = \"0.14.44\""
         }
       ],
       "mentions": [
@@ -6308,7 +6308,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.42 includes Browser 0.9.2",
+        "0.14.44 includes Browser 0.9.2",
         "the Vapor Browser included with the Mac app"
       ],
       "maxAgeDays": 180,
@@ -7888,12 +7888,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.42\";"
+          "line": "export const MAC_VERSION = \"0.14.44\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.42\""
+          "line": "public static let current = \"0.14.44\""
         },
         {
           "repository": "mac",
@@ -8343,8 +8343,8 @@
           "repository": "mac",
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "} else if account.usage?.earnedResetAvailable == true, target.canUseHost(in: store.state) {",
-            "end": "} else if detailed, hasUsage {"
+            "start": "} else if detailed, available, account.usage?.earnedResetAvailable == true {",
+            "end": ".help(\"Ask \\(account.provider.displayName) to apply the earned reset for this login.\")"
           }
         },
         {
@@ -8359,7 +8359,7 @@
           "repository": "mac",
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "if detailed, let openBrowserSettings, store.offersBrowserSetup(for: account) {",
+            "start": "if available, detailed, account.usage == nil, let openBrowserSettings, store.offersBrowserSetup(for: account) {",
             "end": "Text(\"Optional for Claude reset checks.\")"
           }
         },
@@ -8456,7 +8456,7 @@
           "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
             "start": "Button(\"Claim reset\") {",
-            "end": "} else if detailed, hasUsage {"
+            "end": "Task { await store.claimReset(target) }"
           }
         },
         {
@@ -10941,9 +10941,8 @@
         "iOS test build",
         "access to the iOS",
         "iPhone with Vapor Pro",
-        "Reply from iPhone with Vapor Pro",
         "an internal TestFlight build",
-        "Reply from a paired iPhone"
+        "Answer Forum questions on iPhone"
       ],
       "terms": [
         "in testing",
@@ -16278,19 +16277,19 @@
       "maxAgeDays": 120
     },
     "mac.harnesses": {
-      "statement": "Connect to the host on this Mac to sync local sign-ins in Settings under Harnesses. Add harness supports separate Claude and Codex profiles with optional nicknames. Choose Sign in and finish in the browser. Antigravity uses one local sign-in. The row menu offers Pause routing or Resume routing and Remove harness.",
+      "statement": "In Settings, Logins lists subscriptions and Tools opens Apps, browser tabs, and extensions. On this Mac, an empty list offers Sync harnesses and Add harness. A populated list offers Import from Mac and Add login. Add Claude or Codex with an optional nickname and finish sign-in in the browser. Antigravity uses one local sign-in. Manage offers Pause routing or Resume routing and Remove harness.",
       "sources": [
         {
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
-          "line": "case .accounts: return \"Harnesses\""
+          "line": "case .accounts: return \"Logins\""
         },
         {
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainSettingsView.swift",
           "range": {
             "start": "case .accounts:",
-            "end": "openBrowserSettings: { model.showSettings(.browser) })"
+            "end": "openBrowserSettings: { model.showSettings(.tools) })"
           }
         },
         {
@@ -16312,14 +16311,14 @@
         {
           "repository": "mac",
           "path": "Sources/VaporApp/InlineAddAccountSection.swift",
-          "contains": "Text(\"Add harness\")\n                        .font(VaporFont.regular(12))"
+          "contains": "Text(\"Add login\")\n                        .font(VaporFont.regular(12))"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporApp/InlineAddAccountSection.swift",
           "range": {
             "start": "Task { await store.importLocalAccounts() }",
-            "end": "Text(store.accountSyncOperation == nil ? \"Sync harnesses\" : \"Syncing…\")"
+            "end": "Text(store.accountSyncOperation == nil ? \"Import from Mac\" : \"Importing…\")"
           }
         },
         {
@@ -16439,51 +16438,107 @@
             "start": "case .routing(let hold):",
             "end": "guard isCurrent(), let active = await store.removeAccount(target), isCurrent() else { return }"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+          "line": "case .tools: return \"Tools\""
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainSettingsView.swift",
+          "range": {
+            "start": "case .tools:",
+            "end": "ExtensionsSection(store: store)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "line": "Text(\"Manage\").font(VaporFont.regular(12))"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+          "range": {
+            "start": "let label = status.label(at: now)",
+            "end": "let title = Text(\"Logins\").font(VaporFont.regular(12))"
+          }
         }
       ],
       "mentions": [
         "Sync harnesses",
-        "For another subscription, choose Add harness",
+        "For another subscription, choose Add login",
         "Antigravity keeps one login per Mac",
         "another Claude or Codex subscription",
-        "The Add harness form has Claude selected",
+        "The Add login form has Claude selected",
         "Pause routing, Resume routing, or Remove harness",
         "Connect to the host on this Mac.",
-        "Choose Sign in and finish in your browser."
+        "Choose Sign in and finish in your browser.",
+        "Import from Mac",
+        "choose Logins",
+        "Tools for Apps, browser tabs, and extensions"
       ],
-      "review": "Check Settings with zero and several harnesses. Compare the local sync and sign-in controls with the remote setup path. Follow the optional nickname, Sign in button, browser handoff, and single Antigravity login. Inspect Pause routing, Resume routing, and Remove harness. Compare the guide and both versions of the app page. Use fixture logins only.",
+      "review": "Open Logins with zero and several subscriptions. Compare the labels and actions on local and remote hosts. Follow the optional nickname, Sign in button, browser handoff, and single Antigravity login. Inspect Manage and check the Tools tab. Compare the guide and both versions of the app page. Use fixture logins only.",
       "maxAgeDays": 180
     },
     "mac.meters": {
-      "statement": "Vapor for Mac uses a status dot for readiness. A harness can appear ready without a usage reading. A busy managed Codex profile shows in use if the host reports zero sessions. A positive count appears as N active. In Settings, a meter shows the reported window and a countdown when the provider supplies a reset time. A session cooldown can appear while quota remains.",
+      "statement": "A login can be ready before the first usage reading. A busy managed Codex profile shows In use. A positive active session count can appear with any readiness state. Meters show quota left, with a reset time in Settings and on hover. A prior observation can show Last reading. An expired window shows Unknown and Awaiting new reading. A session cooldown can appear while quota remains.",
       "sources": [
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/AccountsSection.swift",
-          "line": "let hasUsage = account.usage?.fiveHour != nil || account.usage?.weekly != nil"
-        },
-        {
-          "repository": "mac",
-          "path": "Sources/VaporApp/AccountsSection.swift",
+          "path": "Sources/VaporApp/AccountReading.swift",
           "range": {
-            "start": "if account.activeSessions > 0 {",
-            "end": "Text(\"\\(account.activeSessions) active\")"
+            "start": "var remaining: String {",
+            "end": "return (1..<100).contains(left) ? \"<1% left\" : \"\\(left / 100)% left\""
           }
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/AccountsSection.swift",
+          "path": "Sources/VaporApp/AccountReading.swift",
           "range": {
-            "start": "if detailed, let usage = account.usage, hasUsage {",
-            "end": "VaporPrecisionMeter(title: \"7d\", window: weekly, nowSecs: now)"
+            "start": "var reset: String {",
+            "end": "return \"Resets \" + date.formatted(date: .abbreviated, time: .shortened)"
           }
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/AccountsSection.swift",
+          "path": "Sources/VaporApp/AccountReading.swift",
           "range": {
-            "start": "let badge = AccountPresentation.readinessBadge(",
-            "end": "let dot: Color = switch badge.tone {"
+            "start": "let count = account.activeSessions",
+            "end": "status = [Self.readiness(account, now: now), active].compactMap { $0 }.joined(separator: \" · \")"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountReading.swift",
+          "range": {
+            "start": "guard let usage = account.usage, usage.observedAtSecs > 0, usage.observedAtSecs <= now else {",
+            "end": "let source = fresh && rows.contains(where: { !$0.expired }) ? \"Usage\" : \"Last reading\""
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountReading.swift",
+          "range": {
+            "start": "let exhausted = AccountAvailability.ordinaryQuotaExhausted(account, now: now)",
+            "end": "case \"busy\": return \"In use\""
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountReading.swift",
+          "range": {
+            "start": "if exhausted { return \"Limit reached\" }",
+            "end": "return badge.text.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? \"Limited\""
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/AccountInventory.swift",
+          "range": {
+            "start": "public static func ordinaryQuotaExhausted(_ account: AccountRecord, now: UInt64) -> Bool {",
+            "end": "$0.used >= 10_000 && ($0.resetsAtSecs ?? 0) > now"
           }
         },
         {
@@ -16496,50 +16551,6 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporMacCore/AccountPresentation.swift",
-          "range": {
-            "start": "public static func isExhausted(_ window: QuotaWindow?, now: UInt64) -> Bool {",
-            "end": "return \"resets \" + DurationFormatter.formatResetCountdown(resetsAtSecs: resets, nowSecs: now)"
-          }
-        },
-        {
-          "repository": "mac",
-          "path": "Sources/VaporUI/VaporTheme.swift",
-          "range": {
-            "start": "if let resetsAt = window.resetsAtSecs {",
-            "end": "Text(DurationFormatter.formatResetCountdown(resetsAtSecs: resetsAt, nowSecs: nowSecs))"
-          }
-        },
-        {
-          "repository": "mac",
-          "path": "Sources/VaporApp/AccountsSection.swift",
-          "line": "let usedUp = AccountPresentation.isUsedUp(account, now: store.nowSecs)"
-        },
-        {
-          "repository": "mac",
-          "path": "Sources/VaporApp/AccountsSection.swift",
-          "line": "readinessLabel(account, usedUp: usedUp, hasUsage: hasUsage)"
-        },
-        {
-          "repository": "mac",
-          "path": "Sources/VaporApp/AccountsSection.swift",
-          "range": {
-            "start": "case .ok: VaporTheme.ok",
-            "end": ".fill(dot)"
-          }
-        },
-        {
-          "repository": "mac",
-          "path": "Sources/VaporUI/VaporTheme.swift",
-          "line": "public static var ok: Color { current.ok }"
-        },
-        {
-          "repository": "mac",
-          "path": "Sources/VaporUI/VaporAppearanceModel.swift",
-          "line": "ok = Color(platform: role { $0.ok })"
-        },
-        {
-          "repository": "mac",
           "path": "Sources/VaporMacCore/AccountInventory.swift",
           "range": {
             "start": "public static func managedReason(for account: AccountRecord) -> String? {",
@@ -16548,32 +16559,59 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporMacCore/AccountHelpers.swift",
+          "path": "Sources/VaporApp/AccountsSection.swift",
           "range": {
-            "start": "public static func formatResetCountdown(resetsAtSecs: UInt64, nowSecs: UInt64) -> String {",
-            "end": "return formatRemaining(seconds: resetsAtSecs - nowSecs)"
+            "start": "Text(\"Provider logins\")",
+            "end": ".accessibilityIdentifier(\"vapor.accounts.freshness\")"
           }
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporMacCore/AccountHelpers.swift",
-          "line": "return \"\\(totalMinutes)m\""
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "range": {
+            "start": "let unavailable = target.unavailableReason(in: state)",
+            "end": "AccountMeters(meters: reading.meters, detailed: detailed, fresh: reading.fresh)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "range": {
+            "start": "if inside { hoveredAccount = account.hostIdentity }",
+            "end": "AccountHoverCard(account: row, title: store.accountTitle(row), plan: login?.plan, now: tick,"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "range": {
+            "start": "ForEach(Array(meters.enumerated()), id: \\.offset) { _, meter in",
+            "end": "Text(meter.remaining)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/AccountsSection.swift",
+          "line": "AccountMeters(meters: reading.meters, detailed: true, fresh: reading.fresh)"
         }
       ],
       "mentions": [
-        "the usage windows reported by that provider",
         "Sessions currently running on this subscription",
         "usage windows each provider reports",
-        "Each harness shows the usage windows",
-        "the countdown to its next reset",
-        "such as 44m.",
         "A session hit a limit. The five-hour and weekly windows can have quota left.",
         "A harness can appear ready before the first usage reading.",
         "The managed Codex profile is busy",
         "the session count when at least one session is active",
-        "look for a countdown if the provider supplies a reset time."
+        "the usage windows reported by each provider",
+        "each meter shows the percentage left",
+        "Reset times use your Mac’s time zone",
+        "Awaiting new reading",
+        "Choose Refresh usage",
+        "0% left in its five-hour window",
+        "Hover over a meter",
+        "A usage window has run out of quota"
       ],
-      "review": "Compare compact and detailed rows across themes. Try a ready harness with no reading, a busy managed Codex profile with zero and one active session, an unavailable login, and a session cooldown. Check both windows before and after reset and with a missing deadline.",
+      "review": "Compare Settings with the menu bar and hover card. Check remaining percentages, local reset times, and Refresh usage. Vary the observation age and the reset deadline independently. Try a ready login without usage, a busy managed Codex profile with zero and one active session, and a session cooldown.",
       "maxAgeDays": 180
     },
     "mac.notifications": {
@@ -18186,7 +18224,7 @@
           "path": "Sources/VaporApp/DispatchBar.swift",
           "range": {
             "start": "if let toggleExpansion { toggleExpansion() }",
-            "end": ".promptHelp(history ? \"Hide recent prompts\" : \"Recent prompts\", id: \"history\", in: overlayCoordinator)"
+            "end": ".vaporActionHint(history ? \"Hide recent prompts\" : \"Recent prompts\", id: \"vapor.prompt.hint.history\", in: overlayCoordinator)"
           }
         },
         {
@@ -18367,8 +18405,8 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporUI/VaporActionLabel.swift",
-          "line": "case \"attach\": self = .add"
+          "path": "Sources/VaporApp/DispatchBar.swift",
+          "line": "case attach = \"plus\""
         },
         {
           "repository": "mac",
@@ -18404,14 +18442,14 @@
       ]
     },
     "mac.plan": {
-      "statement": "The sign-in action and plan controls are at the top of Settings. The offer can show a trial or a price. People with active Pro plans see Manage plan.",
+      "statement": "In Settings, General offers sign-in to vapor.town and plan controls. The offer can show a trial or a price. People with active Pro plans see Manage plan, which opens billing and devices in the browser.",
       "review": "Read the signed-in and signed-out branches. Compare an active Pro plan with the trial, price, and fallback labels. Follow the plan comparison link to pricing. Do not start a purchase.",
       "sources": [
         {
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainSettingsView.swift",
           "range": {
-            "start": "account",
+            "start": "if model.settingsSection == .general || store.isSigningInToCloud ||",
             "end": "section"
           }
         },
@@ -18430,10 +18468,23 @@
             "start": "public var isPro: Bool {",
             "end": "return Self.fallbackUpgradeTitle"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "range": {
+            "start": "let portal = CloudBillingStatus.portalURL",
+            "end": "awaitingPortalReturn = isSignedInToCloud"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/Models.swift",
+          "line": "public static let portalURL = URL(string: \"https://vapor.town/account\")!"
         }
       ],
       "mentions": [
-        "At the top of Settings, sign in",
+        "In Settings, choose General and sign in",
         "If you have Pro, choose",
         "Manage plan",
         "The offer can show",
@@ -18503,7 +18554,7 @@
         "A session hit a limit. The five-hour and weekly windows can have quota left.",
         "Vapor sets the cooldown",
         "reset times across the harness and its models",
-        "If a full meter has a future reset",
+        "If an exhausted window has a future reset",
         "until the next reset or one hour",
         "a manual hold can outlast"
       ],
@@ -18702,7 +18753,7 @@
           "path": "Sources/VaporApp/DispatchBar.swift",
           "range": {
             "start": "let title = expanded ? \"Collapse prompt\" : \"Expand prompt\"",
-            "end": ".promptHelp(attachmentDisabledReason ?? \"Attach files or folders\", id: \"attach\", in: overlayCoordinator)"
+            "end": ".vaporActionHint(attachmentDisabledReason ?? \"Attach files or folders\", id: \"vapor.prompt.hint.attach\", in: overlayCoordinator)"
           }
         },
         {
@@ -18751,8 +18802,8 @@
         },
         {
           "repository": "mac",
-          "path": "Sources/VaporUI/VaporActionLabel.swift",
-          "line": "case \"attach\": self = .add"
+          "path": "Sources/VaporApp/DispatchBar.swift",
+          "line": "case attach = \"plus\""
         },
         {
           "repository": "mac",
@@ -19206,8 +19257,8 @@
       "sources": [
         {
           "repository": "mac",
-          "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-          "line": "Button(\"Apps\") { model.request(.pane(.apps), store: store) }"
+          "path": "Sources/VaporApp/MainWindow/MainSettingsView.swift",
+          "line": "Button(\"Open Apps on this Mac\") { model.request(.pane(.apps), store: store) }"
         },
         {
           "repository": "mac",
@@ -19263,7 +19314,8 @@
         "Your items and favorites stay on your device",
         "Name it Books",
         "Their copy starts empty",
-        "type a title, and press Enter"
+        "type a title, and press Enter",
+        "Open Apps on this Mac"
       ],
       "terms": [
         "signed file can reuse",

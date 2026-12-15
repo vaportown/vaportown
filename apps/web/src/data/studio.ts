@@ -7,7 +7,7 @@ export const MAC_TITLE = "Run coding agents from the Mac menu bar";
 export const MAC_SECTIONS = {
   tour: "Find the session that needs you",
   missions: "Follow a Mission across sessions",
-  ios: "Reply from iPhone",
+  ios: "Answer Forum questions on iPhone",
   routing: "Choose a Rex tab",
   install: "Install on a new Mac",
 } as const;
@@ -37,7 +37,7 @@ export const SUITE_ITEMS: readonly SuiteEntry[] = [
     status: "Apple silicon",
     tone: "live",
     summary:
-      "Press ⌘⇧V for the menu bar panel and ⌘O to open the session window. Launching a pane requires Rex on macOS 15 or later. Reply from iPhone with Vapor Pro and access to the iOS test build.",
+      "Press ⌘⇧V for the menu bar panel and ⌘O to open the session window. Launching a pane requires Rex on macOS 15 or later. Answer Forum questions on iPhone with Vapor Pro and access to the iOS test build.",
     to: "/app",
     cta: "See the Mac controls",
     repo: REPOS.mac,

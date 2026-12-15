@@ -10,6 +10,7 @@ import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { REX_GUIDE } from "./doc-nav";
 import { SHARE_APP, WORK } from "./work";
 export { DOC_GROUPS, SITE_META } from "./doc-nav";
+import { PORTAL_PATH } from "./enterprise";
 import { PAIRING_ACCESS } from "./plan-features";
 import { CRASH_FILTERS, PROXY_FILTERS, TELEMETRY_OPT_OUT_COMMANDS, USAGE_EVENT_FIELDS, commonPropsLine, telemetryEventTable } from "./privacy";
 
@@ -143,7 +144,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "second-account",
         heading: "Add a second subscription",
         paragraphs: [
-          "A handoff needs another eligible subscription. For another Claude or Codex subscription, open Settings in Vapor for Mac, choose Harnesses, and select Add harness. From a terminal, use a fresh profile directory. The command stops if the work profile directory exists.",
+          "A handoff needs another eligible subscription. For another Claude or Codex subscription, open Settings in Vapor for Mac, choose Logins, and select Add login. From a terminal, use a fresh profile directory. The command stops if the work profile directory exists.",
         ],
         codeBlocks: [
           {
@@ -1074,7 +1075,7 @@ Open      Ask the owner before changing the public error format`,
         id: "what-a-reset-is",
         heading: "How vendor quota resets work",
         paragraphs: [
-          "To find out when your weekly limit resets, check the timer for that harness. The five-hour and weekly windows can end at different times. A reset offer lets you request capacity before the timer runs out.",
+          "In Vapor for Mac, open Settings and choose Logins. The five-hour and weekly windows can reset at different times. A reset offer lets you request capacity before a window ends.",
           "Codex reports banked resets through its local app server. Claude offers eligible resets in the usage settings on claude.ai.",
         ],
       },
@@ -1095,7 +1096,7 @@ Open      Ask the owner before changing the public error format`,
         heading: "Request a Claude reset on Mac",
         paragraphs: [
           "To look for an offer without using it, open [Claude usage settings](https://claude.ai/settings/usage) yourself. In Vapor for Mac, both **Check for reset** and **Claim reset** can redeem an offer.",
-          "In the local harness menu, choose **Sign in to claude.ai** when available. Sign in to Claude in Vapor Browser, then choose **Return to agent**. The built-in flow requires the email on the page to match the local Claude sign-in and exactly one eligible **Reset for free** button.",
+          "Open **Manage** beside the local Claude login and choose **Sign in to claude.ai** when available. Sign in to Claude in Vapor Browser, then choose **Return to agent**. The built-in flow requires the email on the page to match the local Claude sign-in and exactly one eligible **Reset for free** button.",
           `At 98% weekly use or higher with more than 24 hours left, Vapor can [check for an offer in the background](${CLI_SOURCE}/crates/vapor-providers/src/claude_usage.rs). This check leaves the offer unused. The **Check for reset** menu action can appear at 98% even when less time remains.`,
         ],
         diagram: {
@@ -2473,6 +2474,7 @@ diff -u "$dir/direct.md" "$dir/negotiated.md"`,
         heading: "Do I need a Vapor subscription?",
         paragraphs: [
           "You can run Vapor on one machine for free without a Vapor account. You provide your own coding subscriptions. [Vapor Pro](/pricing) connects hosts through Cloud Relay and syncs supported workspace records. If you also have access to the iOS test build, you can check a paired host and answer its Forum questions on your iPhone.",
+          `To [manage billing and devices](${PORTAL_PATH}), sign in to vapor.town. If you need rights to embed or host Vapor for customers, see [commercial licensing](/pricing#licensing).`,
           "Run the Vapor CLI on macOS or Linux. The [download page](/download) also offers Vapor for Mac and standalone Vapor Browser. On Mac, [request a Claude reset](/docs/reset-claiming) through Vapor Browser.",
           "Read [what Vapor sends](/docs/telemetry) and use `vapor telemetry disable` to opt out for the CLI. The daemon follows that choice when it reads the same consent file.",
         ],

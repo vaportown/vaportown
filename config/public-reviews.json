@@ -1,9 +1,9 @@
 {
   "apple.requirements": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.14.42 Mac bundle and its Browser 0.9.2 helper both specify macOS 14. Only the app includes an Intel slice. The helper and both guides support the Apple silicon recommendation. The download page reserves macOS 15 for opening a Rex pane.",
-    "fingerprint": "cc4525c8042d24812e559374aa87b8c61e9cd41400c62af596b4a1175eca4782"
+    "date": "2026-12-15",
+    "evidence": "Package.swift and the Mac and Browser installation guides describe Apple silicon and macOS 14 or later. The download page separates this setup from the macOS 15 requirement for launching a pane with Rex.",
+    "fingerprint": "ef9a26271e0cb239a17ca40bacd558d83363a8ee47912c76d90f192672584767"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -67,9 +67,9 @@
   },
   "cli.approvals": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.7.34 approvals.rs and command.rs paths preserve explicit client settings, recommend in review mode, and disable recommendations with --no-auto-approve. The release tests cover changed menus, queued output, and switching approvals off during a review. The Mac setup command selects that CLI.",
-    "fingerprint": "22e1ef544e0383d6ada8dc6b76876bbee711ee001d4b36d8e88053a8b11833c8"
+    "date": "2026-12-15",
+    "evidence": "The 0.7.34 command parser and approvals.rs honor explicit provider options, make a recommendation in review mode, and suppress recommendations when launch approvals are off. The Mac setup command passes no approval flags.",
+    "fingerprint": "fb8c802556c15e2d65c5626015526a76ecc1db2dbb97e6d635a9300fdada8ff4"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -91,9 +91,9 @@
   },
   "cli.claude-reset": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "In 0.7.34, at least 98% weekly use with more than 24 hours left permits a background offer check. Both Mac reset actions can request redemption on the named host. A runnable plugin takes precedence. The built-in path verifies enrollment, sign-in, and the free offer, journals before clicking, and requests fresh usage. Submission does not prove restored capacity. Sign-in renewal has a separate setting.",
-    "fingerprint": "e4438746cfadb2d96b24627ab8c3e71502272e8f85b4458a3295a3132317b869"
+    "date": "2026-12-15",
+    "evidence": "In 0.14.44, the login menu places Sign in to claude.ai under Manage. The guide separates looking at usage from a claim. In 0.7.34, claude_usage.rs uses 98% and more than 24 hours for the weekly check. The example did not redeem an offer.",
+    "fingerprint": "a3c09301f9194678c3b65794159018752a31def4785b7d89b871d65f4c6625bd"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -103,9 +103,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Vapor 0.7.34 command.rs accepts claude, codex, agy, tui, --version, and doctor --json. The standalone command and the 0.14.42 Mac installer agree on the default CLI version.",
-    "fingerprint": "32c3cf48659346c1652b2f9615ad1d74570b834403fd40a447354bc0dadb9a77"
+    "date": "2026-12-15",
+    "evidence": "The 0.7.34 parser accepts claude, codex, agy, tui, --version, and doctor --json. The Mac installer and the standalone CLI installer select that release. The eight Mac setup commands agree.",
+    "fingerprint": "96def21a56bc9ca6a180c492d8fe8736fb483a6e5095dc22509b666304ced5cc"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -121,9 +121,9 @@
   },
   "cli.daemon": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "In the 0.14.42 Mac shell fixtures, a fresh host ran daemon install. Matching and newer pairs went directly to daemon status. The copied block sets PATH first and stops before import on a failed status. The Linux service and foreground examples retain the 0.7.34 commands.",
-    "fingerprint": "22c1abb71561ec6624a326b92a02f4adfca3e756c80995bd4f6376188ec9dcff"
+    "date": "2026-12-15",
+    "evidence": "The 0.7.34 parser accepts daemon install and daemon status. The 0.14.44 installer uses --start-new-host only for a fresh host. The eight setup examples run status before importing sign-ins.",
+    "fingerprint": "d55bc97066686aea382e45533342338fb496628b33a7813950de675c41faf64b"
   },
   "cli.dispatch": {
     "assessment": "supported",
@@ -157,9 +157,9 @@
   },
   "cli.forum": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.7.34 terminal reads Forum through key 3. The Mac 0.14.42 and iOS 0.14.42 build 85 reply actions target Forum threads and questions on the selected host. The download page names a Forum question. The host rules for expiry and overlapping paths match 0.7.34.",
-    "fingerprint": "3f98d0f30ad4c477479221d0a509d4bb866fb0ae81f1bc4f0a66bf7036ab21a9"
+    "date": "2026-12-15",
+    "evidence": "In 0.7.34, workspace_keys.rs maps 3 to Forum. In 0.14.44 the Mac and iOS reply controls target Forum threads and questions on a selected host. The app and download text names Forum questions on iPhone.",
+    "fingerprint": "2432e7460ef3d24c0b096a5f0eb90d753c6a67e1e050b42f9b0c95457a95cd11"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -169,9 +169,9 @@
   },
   "cli.harness": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.7.34 parser accepts harness and pool. Add requires an ID, provider, and label. The 0.14.42 Mac setup block runs harness import after daemon status succeeds. In the failed import fixture, harness status did not run.",
-    "fingerprint": "5b383add5b0fca559472771f4bc408cd29abbae10d45f0e77fcd6df6e33ba2d6"
+    "date": "2026-12-15",
+    "evidence": "The 0.7.34 parser accepts harness and its pool alias. Add requires an ID, provider, and label. The Mac setup examples use import followed by status. The getting started guide directs a second Claude or Codex login to Logins and Add login.",
+    "fingerprint": "10384cbba35f52d49a5abb1fc29f1d371733a3abd0f32900ae3b1ae2d560dd74"
   },
   "cli.host-status": {
     "assessment": "supported",
@@ -493,9 +493,9 @@
   },
   "ios.access": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The download page at 320 and 1440 pixels and its Markdown specify a Forum question, test build access, Pro, and a connected paired host. TestFlight processed iOS 0.14.42 build 85 for the internal group. Device approval and the Cloud Relay subscription check remain separate.",
-    "fingerprint": "99b4dfae7f21d38d98f884f66cf434a93da28a51b77c7ee75f753154c838e75f"
+    "date": "2026-12-15",
+    "evidence": "The 0.14.44 distribution script targets a TestFlight group. IOSPoolStore polls the device code and connects to the selected host. The 320 and 1440 pixel download views and Markdown specify test build access, a paired host, and Vapor Pro.",
+    "fingerprint": "ec184e2f2db47262171926ab3be32cd67cd8989b6dcc3a25b8136645ed266b0a"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -523,21 +523,21 @@
   },
   "mac.archive": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared the 0.14.33 shortcuts and SessionGridAppTests with the 0.7.27 host’s archive handler. A session that is starting or working offers Stop. A question or a pane on another connection can prevent closure. A successful archive can close a managed pane. The companion tests checked host replies and connection changes. Restoring the grid entry only clears the local mark.",
-    "fingerprint": "271313bf5294a38de16c68baa00988e6c67db26f72c8bf7a952f0cca845a9c4b"
+    "date": "2026-12-15",
+    "evidence": "In 0.14.44 the Workspace menu leads to Archived. The Mac tests cover stopping a working session, restoring an archived session, and retaining a draft through archive and unarchive. The guide describes a return to the grid without a process restart.",
+    "fingerprint": "883f9f8ecf3b7676f96526e0a24d24d4c3ba7d40a544999688b6fae0fabce5d9"
   },
   "mac.attachments": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The recorded Mac panel shows Attach file (+) beside the microphone. DispatchBar checks the local service before opening the picker. ComposerAttachments adds local paths for files, folders, and images. RemoteAttachmentTests passed for direct remote refusal, relayed recovery on the original Mac, changed drafts, and two hosts with the same label.",
-    "fingerprint": "a27b8ccbcf3ac7a264e95980c3121be431224a5b2b60436f7bae55767fa5af0b"
+    "date": "2026-12-15",
+    "evidence": "DispatchBar uses the plus control to attach local paths. RemoteAttachmentTests covered a local host over relay, another Mac, and a recovered attachment with a remote daemon. The app tour and guide identify the local Mac restriction.",
+    "fingerprint": "2e953c44663fefe0f176543d6a9cfb55c93589552a2109388b89d43ed7eca54b"
   },
   "mac.browser": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The Browser guide, Markdown, and combined reference identify Browser 0.9.2 in Vapor for Mac 0.14.42. The signed archive includes that helper at build 20. Command-Shift-B and the View menu use the same action.",
-    "fingerprint": "d7a1b2780e9cbd4517ff3456eedd449eecd80a19b5dd222e57aa0601f3ff740d"
+    "date": "2026-12-15",
+    "evidence": "The 0.14.44 source pins Browser 0.9.2. KeyChord and AppDelegate handle Command-Shift-B. The Browser guide, Markdown, and reference export name that version. The verified Mac archive contains Vapor Browser 0.9.2 build 20. Its executable and version match the unpacked helper.",
+    "fingerprint": "394de3f3e51124d171003d79d5bf0db4acb06ad13e685fa7329c630497c7418c"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -553,33 +553,33 @@
   },
   "mac.harnesses": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Matched the 0.14.33 form and login runner to 0.14.32. Read the Settings actions, nickname handling, and local and remote setup branches. Six isolated tests covered the row actions, separate profiles, a fixture login, and rejection of an unavailable host. No live sign-in was attempted.",
-    "fingerprint": "caabfc7776df5ff83ee26941ac40a2ffebe55a8c15e6e9a6c721533bf4d300ba"
+    "date": "2026-12-15",
+    "evidence": "In 0.14.44, the Logins tab offers Sync harnesses and Add harness when empty. The form offers Import from Mac and Add login for a populated list. The local Claude and Codex flow accepts a nickname. Antigravity uses one login. The Mac guide distinguishes both states.",
+    "fingerprint": "43e57a30c3ee7a7cc974ee02e9165243e02875b5d8c79c887268591925349060"
   },
   "mac.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Local GET and HEAD requests redirected to the verified 0.14.42 disk image. All eight setup blocks match in HTML, Markdown, and llms-full.txt. The installer link uses the same tag. At 320 and 1440 pixels, Retry copy reproduced the exact command. A failed transfer stopped installation and a failed service check stopped import. The instructions leave opening the app to Finder.",
-    "fingerprint": "2f8046ca251643791eae42d0fd5819b17079b1c5d5c852665cfba22e8bc3b225"
+    "date": "2026-12-15",
+    "evidence": "The 0.14.44 installer pins 0.7.34. All 17 synthetic installer checks passed. Eight setup blocks matched in HTML, Markdown, and the combined reference. The Worker returned the versioned disk image for GET and HEAD. The public 0.14.44 build 87 archive contains the tagged installer byte for byte. The disk image and ZIP match the published SHA-256 values. The setup command passed 15 isolated handoff cases.",
+    "fingerprint": "00d399c8ab183408309849d0e71782fb6a5cc26848e3a8557513c0ce666aa539"
   },
   "mac.launcher": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At 3c7720f9, ShortcutBinding in PanelShortcut.swift defaults to the V key with Command and Shift. PanelShortcutTests passed for default and custom bindings. The setup guides open Vapor from Applications before the shortcut.",
-    "fingerprint": "61820f182132d3549dc10e11e9e85092b8414084a223e3448123a8c140dbe5b6"
+    "date": "2026-12-15",
+    "evidence": "In 0.14.44, PanelShortcut defaults to Command-Shift-V and AppDelegate registers the configured binding. The download copy and Mac tour show the default shortcut. The shortcut can be reassigned.",
+    "fingerprint": "bf62051f5f262990fa726a6a27a1da55ea6bd110fbe93198bd5d25417fcdb34a"
   },
   "mac.meters": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Mac 0.14.30 at a45d387. Two release fixtures and a Swift matrix of 192 cases covered both windows, missing readings, reset boundaries, busy profiles, unavailable logins, and cooldowns. Ready can precede a reading. Paper and Rosé Pine use different dot colors. Only positive session counts appear. Settings shows a countdown for a reported reset time.",
-    "fingerprint": "a4aed337e957a110f627a3b7267acc4de6e81b7a6864092b99935a4a1cb8fd20"
+    "date": "2026-12-15",
+    "evidence": "In 0.14.44, the meter subtracts usage from the allowance. The Mac fixture showed 0% left for the exhausted five-hour window and 29% left for the week. A 901-second observation showed Last reading. An expired window showed Unknown. The guide separates reset time, readiness, and active sessions.",
+    "fingerprint": "79cec1f5315b10b29fa0c60c0cbe8e9bcd968b3bb5d81480649a8ed3f466664b"
   },
   "mac.navigation": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The 0.7.28 SDK and 0.7.29 host agree on the workspace keys. MainWindowKeys and MainWindowController bind Command-N to the prompt above the grid and Command-K to the filter. Workspace offers Session history, Archived, and Settings. The keyboard tests and writing replay covered selection, focused text, and opening the draft without sending.",
-    "fingerprint": "7daaf3f4acf27310c528b534f08483664d26aa082c7f5d58bb391b66d676f72a"
+    "date": "2026-12-15",
+    "evidence": "The 0.14.44 window and keyboard handlers route Command-N to the composer and Command-K to filtering. MainSidebarView lists Session history, Archived, and Settings under Workspace. The tour at 320 and 1440 pixels showed the grid and the history shortcut.",
+    "fingerprint": "60078d34f29bba109d1f4e6fad44fe904bab73802e2e57bc3285176f399310c3"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -595,9 +595,9 @@
   },
   "mac.plan": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared Settings with the 0.14.33 billing model. Sign in depends on cloud identity and recovery. Manage plan requires active Pro without a subscription requirement. Traced the trial, reported price, and fallback title. Verified the plan comparison link points to /pricing. The fixtures made no purchases and used no billing credentials.",
-    "fingerprint": "080d4d3e062ec285dd31e06ed3c6f4db4c51f2da05a5d3a83850b4ebf765157c"
+    "date": "2026-12-15",
+    "evidence": "MainSettingsView in 0.14.44 uses the General tab for sign-in, displays the trial or price when supplied, and shows Manage plan for Pro. PoolStore opens the billing URL. The tour linked to Pricing and the page for billing and devices. No checkout was submitted.",
+    "fingerprint": "5586296670c92ed257078051572111d172d1defdee2d83c790a82a8d0e216243"
   },
   "mac.power": {
     "assessment": "supported",
@@ -607,9 +607,9 @@
   },
   "mac.prompts": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The app and Mac guides match the ⌘K filter and Recent prompts controls. Previewing did not send. Relay tests covered zero, one, and several Macs. Attachment and retry tests kept local paths on their original Mac.",
-    "fingerprint": "1a60436313f02b2f8867ffaafaa11d305dfdc5925b83ec387b55fda3a7a6bad4"
+    "date": "2026-12-15",
+    "evidence": "MainWindowModel focuses the draft, SessionBrowser matches prompt words, and DispatchBar opens Recent prompts. CurrentPromptDraftTests kept an uncommitted word when opening history. The tour and Mac guide distinguish local attachments and the selected relay host.",
+    "fingerprint": "8a724dd7ebfac5a34e4439ba86df945667bbc934c6731d673d7ef450f14abc2f"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -817,9 +817,9 @@
   },
   "pool.cooldown": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compiled the tagged 0.7.27 timer logic. Compared 35,937 five-hour, weekly, and model meter combinations against an independent calculation. Tested absent readings and clock saturation. Full meters use the latest future reset. The fallback uses the next reset capped at one hour. A hold and a sign-out survived their respective cooldowns. The registered cooldown rules matched at b9fcb28. The Mac guide links that decision to the reset times for the harness and its models.",
-    "fingerprint": "e6e5b1dd4146f3fd966d85b275a64b144b5b51dcd2ddbc97016f68912ab93070"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.34 ranking.rs checks harness and model windows. It selects the latest future reset among exhausted windows. Otherwise it takes the earlier of the next reset and one hour. The Mac guide separates this limit from a manual hold or expired login.",
+    "fingerprint": "4eecc8cf6a288a5b8e62e6cbb5d1b53481d792b19740608f251173b146069483"
   },
   "pool.local": {
     "assessment": "supported",
@@ -997,9 +997,9 @@
   },
   "rex.placement": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The Mac guide separates checking session progress on macOS 14 from a menu bar launch with Rex on macOS 15. This matches the 0.14.42 README across HTML, Markdown, and llms-full.txt. The 0.7.34 placement cases retain four panes per tab by default.",
-    "fingerprint": "e10c8033bafabd3763a50434477ebb5d6436ee2bf909aa3afdea5c6b722c2c95"
+    "date": "2026-12-15",
+    "evidence": "The 0.14.44 README requires macOS 15 for Rex. Vapor 0.7.34 dispatch.rs defaults to four panes and checks matching tabs and reusable panes. The Mac guide and download distinguish the Mac installation requirement from a Rex launch.",
+    "fingerprint": "4dcf64849beee0f740dad52be739c1b96abc9a52e97a8d82020c400d821a9b66"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -1435,9 +1435,9 @@
   },
   "work.apps": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The plugin guide’s local terminal steps matched the 0.7.31 replay. Inside the app, s and Enter led to the saved design file. The recipient opened it with o and added it with a. The new library started empty. The Mac guide names Share app and Add app.",
-    "fingerprint": "731a3f2c5a746d3f9926cb1d2c44f1f4cb37ff5c7023f2b9ac690909ad2c6542"
+    "date": "2026-12-15",
+    "evidence": "In 0.14.44, MainSettingsView opens Apps from Tools. NativeAppsFlowTests passed the two-person design exchange with separate entries. The plugin guide, Markdown, and reference use Open Apps on this Mac and describe sharing the design.",
+    "fingerprint": "06ed33f0d96ecf3cab02d63b4126c10a46dbf9f15eb7da539fda65faf851b497"
   },
   "work.field": {
     "assessment": "supported",

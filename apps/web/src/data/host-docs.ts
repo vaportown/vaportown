@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, MAC_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
+import { CLI_SOURCE, MAC_LOGINS_SECTION, MAC_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
 import { PAIRING_ACCESS, TRIAL_SUMMARY } from "./plan-features";
 
 export const MAC_GUIDES: readonly DocPage[] = [
@@ -153,42 +153,46 @@ export const MAC_GUIDES: readonly DocPage[] = [
         ],
       },
       {
-        id: "accounts",
-        heading: "Subscription meters and actions",
+        id: MAC_LOGINS_SECTION,
+        heading: "Logins and reset times",
         paragraphs: [
-          "Open Harnesses in Settings. For each subscription, Vapor shows the usage windows reported by that provider. The session count appears when at least one session is active.",
+          "In Settings, choose Logins to see the usage windows reported by each provider. Each meter shows the percentage left. In the session grid, click Logins at the bottom left to check usage or add a login.",
           // claim[pool.cooldown]
-          "After a session hits a limit, Vapor sets the cooldown from reset times across the harness and its models. If a full meter has a future reset, Vapor uses the latest such reset. Otherwise, Vapor waits until the next reset or one hour, whichever comes first. A sign-in problem or a manual hold can outlast the cooldown.",
+          "After a session hits a limit, Vapor sets the cooldown from reset times across the harness and its models. If an exhausted window has a future reset, Vapor uses the latest such reset. Otherwise, Vapor waits until the next reset or one hour, whichever comes first. A sign-in problem or a manual hold can outlast the cooldown.",
         ],
         table: {
           headers: ["Indicator", "Meaning"],
           rows: [
-            ["Status dot", "The dot shows the harness status in your theme’s colors. A harness can appear ready before the first usage reading."],
-            ["Reset countdown", "In Settings, a meter shows the time left until the next reported reset, such as 44m."],
-            ["cooldown", "A session hit a limit. The five-hour and weekly windows can have quota left."],
-            ["in use", "The managed Codex profile is busy, but the host reports zero active sessions for it."],
-            ["N active", "Sessions currently running on this subscription"],
+            ["Ready", "A harness can appear ready before the first usage reading."],
+            ["Limit reached", "A usage window has run out of quota."],
+            ["Reset time", "Reset times use your Mac’s time zone. In the menu bar panel, hover over a meter to see when it resets."],
+            ["Last reading", "The reading may be out of date. Choose Refresh usage when the host is online."],
+            ["Awaiting new reading", "The previous window ended. Vapor shows Unknown until the next reading."],
+            ["Cooldown", "A session hit a limit. The five-hour and weekly windows can have quota left."],
+            ["In use", "The managed Codex profile is busy. Vapor shows a count only when it has active sessions."],
+            ["Active sessions", "Sessions currently running on this subscription"],
             ["Claim reset", "Ask the host to redeem a banked Codex reset or an eligible Claude reset"],
             ["Check for reset", "Can redeem a Claude offer. Choose it only when you want to use one."],
             ["Sign in to claude.ai", "For Claude reset checks, look for this action on a local harness in Settings or in its menu."],
-            ["⋯ menu", "Pause routing, Resume routing, or Remove harness"],
+            ["Manage", "Pause routing, Resume routing, or Remove harness"],
           ],
         },
       },
       {
         id: "add-account",
-        heading: "Add a harness",
+        heading: "Add a login",
         paragraphs: [
-          "Connect to the host on this Mac. Open Settings, choose Harnesses, and select Sync harnesses to find local sign-ins.",
-          "For another subscription, choose Add harness, select Claude or Codex, and enter an optional nickname. Choose Sign in and finish in your browser.",
+          "Connect to the host on this Mac. In Settings, choose Logins. If the list is empty, choose Sync harnesses to find local sign-ins or Add harness to sign in.",
+          "If a login is listed, choose Import from Mac to find local sign-ins. For another subscription, choose Add login, select Claude or Codex, and enter an optional nickname. Choose Sign in and finish in your browser.",
         ],
         callout:
-          "Antigravity keeps one login per Mac. Signing in again with `agy` replaces that login. Choose Sync harnesses to use it in Vapor.",
+          "Antigravity keeps one login per Mac. Signing in again with `agy` replaces that login. Choose Import from Mac to use it in Vapor.",
       },
       {
         id: "activity-and-settings",
         heading: "Notifications and diagnostics",
         paragraphs: [
+          "Open Workspace and choose Settings. Choose Tools for Apps, browser tabs, and extensions.",
           "Enable macOS notifications in Settings to hear about quota limits, session handoffs, available resets, and sessions waiting on you, or sign in to Vapor Pro to switch between paired Macs and Linux hosts.",
         ],
         bullets: [

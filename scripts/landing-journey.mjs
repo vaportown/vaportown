@@ -364,6 +364,8 @@ try {
   await roundedMenuBars(page);
   await macSessionControls(page, "#tour");
   const tourText = await page.locator("#tour").innerText();
+  assert.match(tourText, /Workspace.+Session history.+Logins.+Import from Mac.+Add login/s);
+  assert.match(tourText, /Tools.+General.+Manage plan/s);
   assert.match(tourText, /Antigravity keeps one login per Mac/);
   assert.match(tourText, /to focus the draft.+Recent prompts.+local paths/s);
   assert.doesNotMatch(tourText, /paperclip|⌘N to start/i);
@@ -384,11 +386,13 @@ try {
       source: [image.naturalWidth, image.naturalHeight],
     };
   })));
-  assert.ok(new Set(shots.map(shot => shot.src)).size >= 8, "Show all eight Mac screens.");
+  assert.equal(new Set(shots.map(shot => shot.src)).size, 9, "Show all nine Mac screens.");
   for (const { src, alt, declared, source } of shots) {
     assert.ok(alt, `Describe the screen in ${src}.`);
     if (src.endsWith("/app-tasks.webp")) assert.match(alt, /two working sessions/);
-    if (src.endsWith("/app-dispatch.webp")) assert.match(alt, /two working sessions, and three harnesses/);
+    if (src.endsWith("/app-dispatch.webp")) assert.match(alt, /two working sessions, and two Claude logins/);
+    if (src.endsWith("/app-window.webp")) assert.match(alt, /four sessions.+permission/);
+    if (src.endsWith("/app-accounts.webp")) assert.match(alt, /Claude personal has 0% left/);
     assert.deepEqual(source, declared.map(n => n * 2), `Match the native 2× capture in ${src}.`);
   }
   assert.ok(await page.locator("img.ps-phone-img").count() >= 3, "The App page must showcase both the hero and tour iOS screens.");
@@ -844,6 +848,7 @@ try {
       const mac = page.locator("article#mac");
       const diskImage = mac.getByRole("link", { name: "Download Vapor for Mac (.dmg)", exact: true });
       assert.equal(await diskImage.getAttribute("href"), MAC_DMG_URL);
+      assert.equal(await mac.getByRole("link", { name: "Logins" }).getAttribute("href"), "/docs/mac-app#accounts");
       assert.match(await mac.innerText(), /drag Vapor.app to Applications/);
       assert.match(await mac.innerText(), /choose Install in Terminal if the service is missing/);
       assert.equal(await mac.locator("pre").textContent(), MAC_HOST_SETUP);

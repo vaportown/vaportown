@@ -33,7 +33,7 @@ import {
   LAND_WATCH,
   REX_DISPATCH,
 } from "./terminal-examples";
-import { CLI_VERSION, CARGO_NEXT, CLI_QUICK_NOTE, CLI_RECOVERY, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, MAC_OPEN_NOTE, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
+import { CLI_VERSION, CARGO_NEXT, CLI_QUICK_NOTE, CLI_RECOVERY, CLI_QUICK_SETUP, MAC_DMG_URL, MAC_FIRST_RUN, MAC_LOGINS_PATH, MAC_INSTALL_NOTE, MAC_VERSION, FORUM_CLAIM_NOTE, CONTINUATION_NOTE, HOME, CLI, BROWSER, BROWSER_COMMANDS, DOWNLOAD, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CARGO_NOTE, CLI_HOST_SETUP, INSTALL, MAC_HOST_SETUP, MAC_OPEN_NOTE, REPOS, TRAIL_CHECK, TRAIL_COMPATIBILITY, CLAIM_RESET_NOTE, ROTATION_CHECK, HANDOFF_SUMMARY } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
 import { ROUTE_PAGE_META } from "./route-meta";
@@ -291,13 +291,14 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           // claim[mac.attachments]
           `- Connect to the service on this Mac and choose **+** beside the microphone to attach files, folders, or images. The prompt includes their local paths. [Choose the Mac that can read the files](${base}/docs/mac-app#choose-a-mac) before sending.`,
           `- Press \`⌘3\` to open [Forum](${base}/forum.md), the discussion view in your Field. Save the answer in a project thread so a later session can find it.`,
-          "- Open **Harnesses** in Settings to see the usage windows each provider reports. On the local host, choose **Sync harnesses** to find local sign-ins or **Add harness** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
+          "- In **Settings**, choose **Logins** to see the usage windows each provider reports. Each meter shows the percentage left. On this Mac, choose **Import from Mac** to find local sign-ins or **Add login** for another Claude or Codex subscription. Antigravity keeps one login per Mac.",
+          "- In **Settings**, choose **Tools** for Apps, browser tabs, and extensions.",
           "",
           // claim[mac.dispatch]
           "To let Cloud Relay choose a Mac, use **Auto** with Ultra off. If several Macs are listed, choose one before using a specific model or Ultra.",
           "",
           // claim[mac.plan]
-          `At the top of Settings, sign in to vapor.town. The offer can show a trial or a price. [Compare plans on vapor.town](${base}/pricing). If you have Pro, choose **Manage plan**.`,
+          `In Settings, choose General and sign in to vapor.town. The offer can show a trial or a price. [Compare plans on vapor.town](${base}/pricing). If you have Pro, choose **Manage plan** to open [billing and devices](${base}${PORTAL_PATH}) in the browser.`,
           "",
           // claim[mac.recovery]
           `For a lost reply on this Mac, choose **Check launch** when it appears. Vapor asks the host about the original request without opening another pane. [Check the destination before sending again](${base}/docs/mac-app#check-launch).`,
@@ -511,7 +512,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           MAC_FIRST_RUN,
           "",
-          `[Mac setup](${base}/docs/mac-app#install-app) · [Mac releases](${REPOS.mac}/releases)`,
+          `[Mac setup](${base}/docs/mac-app#install-app) · [Logins](${base}${MAC_LOGINS_PATH}) · [Mac releases](${REPOS.mac}/releases)`,
           "",
           "#### Install from Terminal",
           "",

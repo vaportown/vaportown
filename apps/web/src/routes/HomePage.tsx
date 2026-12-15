@@ -314,23 +314,22 @@ export function HomePage() {
             figure={
               <PanelShot
                 name="accounts"
-                alt="Four harnesses in the Vapor menu. A Claude subscription resets in 44 minutes, and the team Codex subscription has a Claim reset button."
+                alt="Under Provider logins, Claude personal has 0% left in its five-hour window. Claude work has 66% left."
               />
             }
           >
             <p>
-              Each harness shows the usage windows its provider reports. In Settings,
-              look for a countdown if the provider supplies a reset time. The local{" "}
+              Under <strong>Provider logins</strong>, each meter shows the percentage left.
+              Hover over a meter to see when it resets. The local{" "}
               <code>vapord</code> service checks Claude Code, Codex, and Antigravity.
             </p>
             <ul>
               <li>
-                On this Mac, choose Add harness to sign in to another Claude or Codex subscription.
+                In Settings, choose Logins, then Add login for another Claude or Codex subscription.
                 Choose Sign in and finish in your browser.
               </li>
               <li>
-                Pause routing to any harness when you want to reserve its quota
-                for later.
+                To save quota for later, open Manage beside a login and choose Pause routing.
               </li>
             </ul>
           </FeatureRow>
