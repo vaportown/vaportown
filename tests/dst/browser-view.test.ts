@@ -16,16 +16,18 @@ function scenario() {
   const original: PairedHost = {
     hostId: "mac", deviceId: "desktop", ws: socket[1], sessionViewFeatures: ["browser-view-stills-v1"],
   };
+  const other: PairedHost = { ...original, hostId: "second", deviceId: "desktop2" };
   const state = {
     host: original, active: true, signedIn: true, slow: false,
     gate: Promise.withResolvers<void>(),
   };
   const views = new BrowserViews({
-    host: id => id === "mac" ? state.host : undefined,
+    host: id => id === "mac" ? state.host : id === "second" ? other : undefined,
     device: async (account, id) => {
-      if (!state.signedIn || account !== "account" || !["desktop", "phone"].includes(id)) return null;
+      if (!state.signedIn || account !== "account" || !["desktop", "desktop2", "phone"].includes(id)) return null;
       return {
-        id, kind: id === "desktop" ? "mac" : "ios", accountId: account, hostId: id === "desktop" ? "mac" : null,
+        id, kind: id === "phone" ? "ios" : "mac", accountId: account,
+        hostId: id === "phone" ? null : id === "desktop" ? "mac" : "second",
       } as DeviceRecord;
     },
     entitled: async () => {
@@ -41,7 +43,7 @@ function scenario() {
       type: "browser_view_reply", request_id: requests[index], envelope,
     }));
   };
-  return { original, state, views, exchange, deliver, requests };
+  return { original, other, state, views, exchange, deliver, requests };
 }
 
 // spec[verify view.remote.stills-sealed]
@@ -71,7 +73,7 @@ it("suppresses an expired or retired reply at every asynchronous boundary", asyn
       if (stage === "waiting") deliver(0);
       state.gate.resolve();
       const result = await response;
-      assert.equal(result.ok, false, stage + " " + fault);
+      assert.equal(result.status, fault === "permission" ? 403 : 503, stage + " " + fault);
       assert.ok(!(await result.text()).includes("AQ=="));
       if (stage === "before") assert.equal(requests.length, 0);
       const ids = new Set<string>();
@@ -79,6 +81,28 @@ it("suppresses an expired or retired reply at every asynchronous boundary", asyn
       assert.equal(ids.size, 0);
     }
   }
+});
+
+it("shares one phone budget across Macs and socket replacements", async t => {
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"], now: 1000 });
+  const { views, other, state, deliver, requests } = scenario();
+  let admitted = 0;
+  for (let i = 0; i < 20; i++) {
+    const host = i % 2 ? other : state.host;
+    const answer = views.exchange("account", "phone", { host_id: host.hostId, envelope: "AA==" });
+    await settle();
+    if (requests.length > admitted) {
+      deliver(admitted++, host);
+      assert.equal((await answer).status, 200);
+    } else {
+      assert.equal((await answer).status, 429);
+    }
+    views.disconnected(state.host);
+    state.host = { ...state.host };
+    t.mock.timers.tick(100);
+  }
+  // The three-request burst refills one request per 200 ms.
+  assert.equal(admitted, 12);
 });
 
 it("never substitutes a different socket, overlapping request, or late reply", async t => {

@@ -21,7 +21,7 @@ interface Pending {
 // per request. No queue, broadcast, retry, cache, sync, or default host.
 export class BrowserViews {
   private readonly pending = new Map<string, Pending>();
-  private readonly next = new WeakMap<PairedHost, number>();
+  private readonly next = new Map<string, number>();
 
   constructor(private readonly sources: PairedSources, private readonly now: () => number) {}
 
@@ -31,12 +31,17 @@ export class BrowserViews {
     if (signal?.aborted) return unavailable(409);
     // Bound both active I/O and bursts, including the first authorization read.
     const start = this.now();
-    const due = Math.max(start, this.next.get(host) ?? start);
-    if (this.pending.size >= 4 || (host.ws.bufferedAmount ?? 0) > 64 * 1024 || due > start + 400 ||
-        [...this.pending.values()].some(entry => entry.host === host || entry.phone === phone)) {
+    // One request every 200 ms with a three-request burst per device. Keep
+    // both budgets across socket replacements and discard expired entries.
+    for (const [id, due] of this.next) if (due <= start) this.next.delete(id);
+    const devices = [host.deviceId, phone];
+    if (this.pending.size >= 4 || (host.ws.bufferedAmount ?? 0) > 64 * 1024 ||
+        this.next.size + devices.filter(id => !this.next.has(id)).length > 64 ||
+        devices.some(id => (this.next.get(id) ?? start) > start + 400) ||
+        [...this.pending.values()].some(entry => entry.host.deviceId === host.deviceId || entry.phone === phone)) {
       return unavailable(429);
     }
-    this.next.set(host, due + 200);
+    for (const id of devices) this.next.set(id, (this.next.get(id) ?? start) + 200);
     const id = crypto.randomUUID();
     const result = Promise.withResolvers<string | null>();
     const retired = Promise.withResolvers<false>();
@@ -58,8 +63,9 @@ export class BrowserViews {
       retired.promise,
     ]);
     try {
-      if (!await authorized()) return unavailable(403);
+      const allowed = await authorized();
       if (!live()) return unavailable(503);
+      if (!allowed) return unavailable(403);
       const authority = {
         issuer: pairedSessionIssuer, audience: browserViewAudience, account_id: account,
         host_id: host.hostId, host_device_id: host.deviceId, device_id: phone,
@@ -69,8 +75,9 @@ export class BrowserViews {
       const envelope = await result.promise;
       if (!live()) return unavailable(503);
       if (!envelope) return unavailable(409);
-      if (!await authorized()) return unavailable(403);
-      return live() ? pairedResponse({ envelope }) : unavailable(503);
+      const current = await authorized();
+      if (!live()) return unavailable(503);
+      return current ? pairedResponse({ envelope }) : unavailable(403);
     } catch {
       return unavailable(503);
     } finally {
@@ -108,6 +115,5 @@ export class BrowserViews {
 
   disconnected(host: PairedHost): void {
     for (const ticket of this.pending.values()) if (ticket.host === host) ticket.cancel();
-    this.next.delete(host);
   }
 }

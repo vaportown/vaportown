@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac and iPhone 0.14.51 (1b8c11c) targets an internal iOS build in ios-testflight.py:369. The README at 246, device pairing in IOSPoolStore, and worker.ts:2142 and 2242 require a paired host and Vapor Pro. The iOS Sessions list at lines 623–627 opens the matching visible session. IOSPoolView shows remaining quota and resets. The home and Browser examples distinguish answering a question on iPhone from using the browser tab on Mac. The simulated answer stays on the page. Terminal approvals stay in the terminal.",
-    "fingerprint": "076741d9b928d8c8fe9749a1a8e88107268f73028adced01135e1d37d199443d"
+    "evidence": "The iOS distribution script at 1b8c11c0 selects internal TestFlight groups. The app page and Cloud Relay guide require test access, a paired host, and Vapor Pro. The Logins tab uses the selected host’s quota and reset times. Terminal permissions go to the terminal. The Worker verifies the device and plan before forwarding the phone request. The built Worker passed the device approval, revocation, and paired phone tests.",
+    "fingerprint": "9d51624995fce2bcfabf06283751b7221e68c281b2c5d4414b2979bec78e623c"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -1016,8 +1016,8 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "At 488f23f4, worker.ts checks pairing and UserPoolDO checks Pro before opening sync storage. Local integration tests returned 402 for push, pull, quota, and file requests without a plan. A paired phone’s first pull returned no rows and created no tenant database. Active Pro and trials allowed the pull. A past-due plan lost access exactly seven days after renewal failed. App Review has a separate configured exception. The rendered pricing page, FAQ, and Cloud Relay guide describe paired-device sync.",
-    "fingerprint": "f9cd022549e019328d84923abd5aaa7adbf7cb5c3a058f56932e67525d3fd294"
+    "evidence": "The Worker verifies the paired device. UserPoolDO checks the plan before opening sync storage. The built Worker passed the sync admission and D1 and R2 integration tests. Requests for push, pull, quota, and files returned 402 without a plan. A first pull with Pro returned an empty result without creating a tenant database. The pricing page and Cloud Relay guide describe paired sync for supported records.",
+    "fingerprint": "0d9b0d7e6ea4a61494f41bbbecb5eabf0a8cc8d66523d68ba8d1ea2f6b0d959f"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -1039,9 +1039,9 @@
   },
   "relay.sessions": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed Vapor 0.7.31 CLI sent no request to the unpaired test relay. A fixture credential authorized one session-list request through the relay. The next request used the local endpoint. The private history path targets the host. The tagged relay tests and the Worker pairing and snapshot tests passed.",
-    "fingerprint": "e86513fd2dcdb3590e0632e62c027080b3d2f626f2afba6dc82079bdcb3392cc"
+    "date": "2026-12-15",
+    "evidence": "Vapor at 4e5a6ea6 requires relay authentication for the session list. The Worker serves GET /api/relay/v1/tasks. The CLI uses POST /v1/history/session-summaries on the host for private history. The Cloud Relay guide sets the URL for one command. The built Worker passed the pairing, session list, host replacement, and snapshot tests.",
+    "fingerprint": "2a77ce10d9cab5c908ebaee80e0afff1abb5fd40d97b18920793d3d503d0d75a"
   },
   "relay.storage": {
     "assessment": "supported",
