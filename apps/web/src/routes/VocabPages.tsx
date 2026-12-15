@@ -1,20 +1,21 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   VOCAB_PILLARS, vocabComparisonMdPath, vocabComparisonPath, vocabTermMdPath, vocabTermPath,
-  type VocabFaqItem, type VocabPillarId, type VocabPromptPair, type VocabSource,
+  type VocabFaqItem, type VocabPromptPair, type VocabSource,
 } from "@vaportown/contracts";
 import {
-  VOCAB_INDEX_TITLE, VOCAB_INDEX_LEAD, VOCAB_LOOK_COMMAND, VOCAB_LOOK_NOTE,
+  VOCAB_LOOK_COMMAND, VOCAB_LOOK_NOTE,
   VOCAB_SKILL_TITLE, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP, renderVocabSkillMarkdown, vocabExercises, vocabSources,
 } from "@vaportown/domain";
 import { useToast } from "@vaportown/ui";
 import "@vaportown/ui/primitives.css";
 import { CodeBlock } from "../components/CodeBlock";
-import { VocabCardGlyph } from "../components/vocab/VocabCardGlyph";
+import { applyDocumentMeta } from "../lib/page-meta";
+import type { VocabSection } from "../lib/vocab-search";
 import { VocabSpecimenLab } from "../components/vocab/VocabSpecimenLab";
 import {
   VOCAB_COMPARISONS, VOCAB_TERMS, getVocabComparisonBySlug, getVocabComparisonsForTerm, getVocabTermBySlug,
@@ -24,7 +25,7 @@ import "../components/vocab/example.css";
 
 function VocabNotFound({ slug }: { readonly slug: string }) {
   return (
-    <section className="panel t-paper">
+    <section className="panel t-paper vv-detail-body">
       <div className="panel-inner">
         <h1 className="docs-title">No glossary entry for “{slug}”</h1>
         <Link to="/vocab" className="btn btn-primary">Find a term</Link>
@@ -35,177 +36,93 @@ function VocabNotFound({ slug }: { readonly slug: string }) {
 
 function Copy({ text, label }: { readonly text: string; readonly label: string }) {
   const toast = useToast();
+  const manual = useRef<HTMLTextAreaElement>(null);
+  const [blocked, setBlocked] = useState(false);
+  function selectText() {
+    manual.current?.focus();
+    manual.current?.select();
+  }
+  useEffect(() => {
+    if (blocked) selectText();
+  }, [blocked]);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
+      setBlocked(false);
       toast.push({ title: `Copied ${label}`, tone: "ok" });
     } catch {
-      toast.push({ title: "Select the text to copy it", tone: "warn" });
+      if (blocked) selectText();
+      else setBlocked(true);
     }
   }
-  return <button type="button" className="btn btn-primary" onClick={() => void copy()}>Copy {label}</button>;
-}
-
-const samples = ["popover", "flex-truncation", "optical-alignment"] as const;
-
-function SampleRequest() {
-  const [slug, setSlug] = useState<(typeof samples)[number]>("popover");
-  const term = getVocabTermBySlug(slug)!;
-  return (
-    <div className="vv-hero-demo">
-      <div className="vv-hero-demo-tabs" role="group" aria-label="Example requests">
-        {samples.map((id) => (
-          <button key={id} className="vv-hero-demo-tab" type="button" aria-pressed={id === slug} onClick={() => setSlug(id)}>
-            {getVocabTermBySlug(id)?.term}
-          </button>
-        ))}
-      </div>
-      <div className="vv-hero-demo-stage">
-        <div className="vv-hero-demo-glyph"><VocabCardGlyph kind={term.specimenKind} /></div>
-        <div className="vv-hero-demo-diff">
-          <div className="vv-hero-diff-bad">“{term.agentPrompts.vague}”</div>
-          <div className="vv-hero-diff-good">“{term.agentPrompts.precise}”</div>
-        </div>
-      </div>
-      <div className="vv-hero-demo-foot">
-        <Link to={vocabTermPath(term)} className="sl-link">Try the example →</Link>
-      </div>
-    </div>
-  );
-}
-
-function words(text: string) {
-  return text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-}
-
-const groups = VOCAB_PILLARS.filter(({ id }) => VOCAB_TERMS.some(({ pillar }) => id === pillar));
-
-export function VocabIndexPage() {
-  const [group, setGroup] = useState<VocabPillarId | "all" | "compare">("all");
-  const [query, setQuery] = useState("");
-  const field = useRef<HTMLInputElement>(null);
-  const needles = words(query);
-  function matches(...values: string[]) {
-    const text = words(values.join(" ")).join(" ");
-    return needles.every((needle) => text.includes(needle));
-  }
-  const comparisons = group === "all" || group === "compare" ? VOCAB_COMPARISONS.filter((cmp) =>
-    matches(cmp.title, cmp.slug, cmp.primaryKeyword, cmp.summary, cmp.decisionRule),
-  ) : [];
-  const terms = VOCAB_TERMS.filter((t) =>
-    (group === "all" || t.pillar === group) &&
-    matches(t.term, t.slug, t.primaryKeyword, t.summary, ...t.aka, ...(t.secondaryKeywords ?? []),
-      ...(t.cssPrimitives ?? []), ...t.vlintRules.map((rule) => rule.finding)),
-  );
-  const count = terms.length + comparisons.length;
-
-  function reset() {
-    setQuery("");
-    setGroup("all");
-    field.current?.focus();
-  }
-
   return (
     <>
-      <section className="panel t-dark">
-        <div className="panel-inner vv-intro">
-          <div>
-            <div className="eyebrow-quiet">Vapor · Design engineering</div>
-            <h1 className="hero-claim">{VOCAB_INDEX_TITLE}</h1>
-            <p className="hero-sub">{VOCAB_INDEX_LEAD}</p>
-            <div className="cta-row">
-              <Link to={vocabComparisonPath("popover-vs-tooltip")} className="btn btn-primary">Popover vs. tooltip</Link>
-              <Link to="/vocab/$" params={{ _splat: "skill" }} className="btn">Coding agent skill</Link>
-            </div>
-            <p className="ps-note">
-              <a href="/vocab.md" className="sl-link">Markdown</a> · <a href="/vocab/llms.txt" className="sl-link">Short index</a>
-            </p>
-          </div>
-          <SampleRequest />
-        </div>
-      </section>
-      <section className="panel t-paper" id="find">
-        <div className="panel-inner vv-index">
-          <h2>Find a term or compare two options</h2>
-          <div className="vv-toolbar">
-            <div className="vv-search-wrap">
-              <input
-                type="search" ref={field} aria-label="Search the glossary" className="vv-search"
-                placeholder="Try combobox, CLS, or clamp" value={query} onChange={(event) => setQuery(event.target.value)}
-              />
-            </div>
-            <span className="vv-count-readout" role="status">{count} {count === 1 ? "entry" : "entries"}</span>
-            {(query || group !== "all") && <button type="button" onClick={reset} className="vv-filter-btn">Reset</button>}
-          </div>
-          <div role="group" className="vv-pill-row" aria-label="Glossary sections">
-            <button type="button" className="vv-filter-btn" onClick={() => setGroup("all")} aria-pressed={group === "all"}>All</button>
-            <button type="button" className="vv-filter-btn" onClick={() => setGroup("compare")} aria-pressed={group === "compare"}>
-              Comparisons
-            </button>
-            {groups.map(({ id, shortLabel }) => (
-              <button key={id} type="button" className="vv-filter-btn" onClick={() => setGroup(id)} aria-pressed={group === id}>
-                {shortLabel}
-              </button>
-            ))}
-          </div>
-          {count === 0 && <p>No matches. Try another word or reset the filters.</p>}
-          {comparisons.length > 0 && (
-            <section>
-              <h3>Compare two options</h3>
-              <div className="vv-entry-list">
-                {comparisons.map((item) => <Link to={vocabComparisonPath(item.slug)} key={item.slug}>{item.title}</Link>)}
-              </div>
-            </section>
-          )}
-          {groups.map(({ id, label, description }) => {
-            const entries = terms.filter(({ pillar }) => pillar === id);
-            if (!entries.length) return null;
-            return (
-              <section key={id}>
-                <h3>{label}</h3>
-                <p>{description}</p>
-                <div className="vv-entry-list">
-                  {entries.map((item) => <Link to={vocabTermPath(item)} key={item.slug}>{item.term}</Link>)}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </section>
+      <button type="button" className="btn btn-primary" onClick={() => void copy()}>Copy {label}</button>
+      {blocked && (
+        <label className="vv-copy-recovery">
+          Select the text and copy it manually.
+          <textarea ref={manual} readOnly value={text} rows={4} />
+        </label>
+      )}
     </>
   );
 }
 
-function Opening({ label, title, summary, md, children }: {
-  readonly label: string;
+function Opening({ section, label, title, summary, md, children }: {
+  readonly section?: VocabSection;
+  readonly label?: string;
   readonly title: string;
   readonly summary: string;
   readonly md: string;
   readonly children?: ReactNode;
 }) {
+  const skill = md === "/vocab/skill.md";
+  useEffect(() => {
+    if (skill) return; // The index and skill have entries in ROUTE_PAGE_META.
+    const path = md.slice(0, -3);
+    const slug = path.slice(path.lastIndexOf("/") + 1);
+    const comparison = section === "compare";
+    applyDocumentMeta({
+      canonicalPath: path, markdownHref: md, ogType: "article",
+      title: `${title} · UI design · Vapor`, description: summary,
+      ogImage: `/vocab/og/${comparison ? "compare-" : ""}${slug}.png`,
+      ogAlt: `${title} and ${comparison ? "how to choose" : "a manual test"}`,
+    });
+  }, [md, section, skill, summary, title]);
+
   return (
-    <section className="panel t-dark">
+    <header className="panel t-dark vv-detail-header">
       <div className="panel-inner vv-detail-hero">
-        <nav aria-label="Breadcrumb" className="eyebrow-quiet">
-          <Link to="/vocab" className="sl-link">UI design glossary</Link> / {label}
-        </nav>
-        <h1 className="vv-term-title">{title}</h1>
+        <div className="vv-heading">
+          <nav aria-label="Breadcrumb" className="vv-resources">
+            <Link to="/vocab" className="sl-link">UI design glossary</Link>
+            {label && <span>/ {label}</span>}
+            {section && (
+              <>
+                <span aria-hidden="true">/</span>
+                <Link to="/vocab" search={{ section }} className="sl-link">
+                  {section === "compare" ? "Comparisons" : VOCAB_PILLARS.find((group) => group.id === section)?.shortLabel}
+                </Link>
+              </>
+            )}
+          </nav>
+          <div className="vv-resources">
+            <a className="sl-link" href={md}>{skill ? "Open SKILL.md" : "Markdown"}</a>
+            {!skill && <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">Coding agent skill</Link>}
+          </div>
+        </div>
+        <h1>{title}</h1>
         <p className="vv-term-summary">{summary}</p>
         {children}
-        <div className="vv-detail-meta">
-          <a className="sl-link" href={md}>{md === "/vocab/skill.md" ? "Open SKILL.md" : "Markdown"}</a>
-          {md !== "/vocab/skill.md" && (
-            <Link to="/vocab/$" params={{ _splat: "skill" }} className="sl-link">Coding agent skill</Link>
-          )}
-        </div>
       </div>
-    </section>
+    </header>
   );
 }
 
 function RequestAndTest({ prompt, test }: { readonly prompt: VocabPromptPair; readonly test: string }) {
   return (
-    <section>
+    <section id="write-the-request">
       <h2>Write the request</h2>
       <div className="vv-prompt-grid">
         <div className="vv-prompt-box">
@@ -253,19 +170,19 @@ export function VocabTermPage({ slug }: { readonly slug: string }) {
   return (
     <>
       <Opening title={term.term} summary={term.summary} md={vocabTermMdPath(term)}
-        label={groups.find((p) => p.id === term.pillar)?.shortLabel ?? "Design"}>
+        section={term.pillar}>
         {term.aka.length > 0 && <p className="vv-term-summary">Also called {term.aka.join(", ")}.</p>}
-        {comparisons.length > 0 && (
-          <div className="vv-detail-meta">
-            {comparisons.map((item) => (
-              <Link key={item.slug} to={vocabComparisonPath(item.slug)} className="sl-link">{item.title} →</Link>
-            ))}
-          </div>
-        )}
+        <nav className="vv-detail-meta" aria-label="On this page and related comparisons">
+          <a className="sl-link" href="#example">Try the example</a>
+          <a className="sl-link" href="#write-the-request">Request and test</a>
+          {comparisons.map((item) => (
+            <Link key={item.slug} to={vocabComparisonPath(item.slug)} className="sl-link">{item.title} →</Link>
+          ))}
+        </nav>
       </Opening>
-      <article className={term.specimenKind === "defect-page-scroll" ? "panel t-paper vv-panel-overflow" : "panel t-paper"}>
+      <article className={term.specimenKind === "defect-page-scroll" ? "panel t-paper vv-detail-body vv-panel-overflow" : "panel t-paper vv-detail-body"}>
         <div className="panel-inner vv-article">
-          <section aria-label="Example">
+          <section id="example" aria-label="Example">
             <VocabSpecimenLab key={slug} term={term} initialBroken={initialBroken} />
           </section>
           <div className="vv-two-col">
@@ -338,11 +255,30 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
   if (!cmp || !left || !right) return <VocabNotFound slug={slug} />;
   return (
     <>
-      <Opening title={cmp.title} summary={cmp.summary} label="Comparisons" md={vocabComparisonMdPath(slug)} />
-      <article className="panel t-paper">
+      <Opening title={cmp.title} summary={cmp.summary} section="compare" md={vocabComparisonMdPath(slug)}>
+        <nav className="vv-detail-meta" aria-label="On this page">
+          <a href="#try-both-examples" className="sl-link">Try both examples</a>
+          <a href="#how-to-choose" className="sl-link">How to choose</a>
+          <a href="#write-the-request" className="sl-link">Request and test</a>
+        </nav>
+      </Opening>
+      <article className="panel t-paper vv-detail-body">
         <div className="panel-inner vv-article">
           <section>
-            <h2>How to choose</h2>
+            <h2 id="try-both-examples">Try both examples</h2>
+            <p>{cmp.tryExamples}</p>
+            <div className="vv-two-col">
+              {[left, right].map((term) => (
+                <section key={term.slug}>
+                  <VocabSpecimenLab term={term} comparisonTitle={
+                    <h3><Link className="sl-link" to={vocabTermPath(term)}>{term.term} →</Link></h3>
+                  } />
+                </section>
+              ))}
+            </div>
+          </section>
+          <section>
+            <h2 id="how-to-choose">How to choose</h2>
             <p>{cmp.decisionRule}</p>
             <div className="vv-table-wrap">
               <table className="vv-table cmp-table" aria-label={cmp.title}>
@@ -364,18 +300,6 @@ export function VocabComparePage({ slug }: { readonly slug: string }) {
                   ))}
                 </tbody>
               </table>
-            </div>
-          </section>
-          <section>
-            <h2 id="try-both-examples">Try both examples</h2>
-            <p>{cmp.tryExamples}</p>
-            <div className="vv-two-col">
-              {[left, right].map((term) => (
-                <section key={term.slug}>
-                  <h3><Link className="sl-link" to={vocabTermPath(term)}>{term.term} →</Link></h3>
-                  <VocabSpecimenLab term={term} compact />
-                </section>
-              ))}
             </div>
           </section>
           <RequestAndTest prompt={cmp.agentPrompt} test={cmp.manualCheck} />
@@ -418,9 +342,8 @@ export function VocabSkillPage() {
   );
 }
 
-export function VocabRouterView({ splat = "" }: { readonly splat?: string }) {
+export function VocabRouterView({ splat }: { readonly splat: string }) {
   const clean = splat.split("/").filter(Boolean).join("/");
-  if (!clean) return <VocabIndexPage />;
   if (clean === "skill") return <VocabSkillPage />;
   if (clean.startsWith("compare/")) return <VocabComparePage key={clean} slug={clean.slice("compare/".length)} />;
   const slug = clean.replace(/^defects\//, "");

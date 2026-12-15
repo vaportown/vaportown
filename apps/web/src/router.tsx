@@ -149,6 +149,10 @@ const DirectoryPage = lazyWithRetry(
   () => import("./routes/DirectoryPage").then((m) => ({ default: m.DirectoryPage })),
   "DirectoryPage",
 );
+const VocabIndexPage = lazyWithRetry(
+  () => import("./routes/VocabIndexPage").then((m) => ({ default: m.VocabIndexPage })),
+  "VocabIndexPage",
+);
 const VocabRouterView = lazyWithRetry(
   () => import("./routes/VocabPages").then((m) => ({ default: m.VocabRouterView })),
   "VocabRouterView",
@@ -617,7 +621,7 @@ const vlintDocsSlugRoute = createRoute({
 const vocabIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vocab",
-  component: () => <VocabRouterView />,
+  component: () => <VocabIndexPage />,
 });
 
 const vocabSplatRoute = createRoute({
@@ -625,7 +629,8 @@ const vocabSplatRoute = createRoute({
   path: "/vocab/$",
   component: function VocabSplatView() {
     const { _splat } = vocabSplatRoute.useParams();
-    return <VocabRouterView splat={_splat ?? ""} />;
+      // TanStack can match /vocab with an empty splat on a direct visit.
+      return _splat ? <VocabRouterView splat={_splat} /> : <VocabIndexPage />;
   },
 });
 

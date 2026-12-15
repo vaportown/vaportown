@@ -1638,6 +1638,13 @@
       ],
       "expectBroken": []
     },
+    "vocab.copy-control": {
+      "path": "apps/web/src/routes/VocabPages.tsx",
+      "before": "Select the text and copy it manually.",
+      "after": "Copy the selected text manually.",
+      "expect": [],
+      "expectBroken": []
+    },
     "vocab.skill-preview": {
       "path": "apps/web/src/data/blog/ReadingPage.tsx",
       "before": "[Open SKILL.md](/vocab/skill.md)",

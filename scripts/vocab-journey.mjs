@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { inspectPage, openBrowser } from "@vaportown/vlint";
 import { assertNoOverflow } from "./navigation-assertions.mjs";
@@ -32,19 +32,61 @@ async function checkpoint(page, filename) {
 
 async function search(page) {
   await visit(page, "", ".vv-search");
-  assert.ok(await page.locator(".vv-hero-demo").evaluate((e) => e.clientWidth >= 218 && e.scrollWidth <= e.clientWidth));
+  const list = page.locator(".vv-entry-list");
+  const cards = list.locator("a");
+  const previews = await cards.evaluateAll((links) => links
+    .filter((link) => !link.pathname.startsWith("/vocab/compare/"))
+    .map((link) => link.querySelector("svg")?.innerHTML.replaceAll(/vv-err-hatch-[\w-]+/g, "hatch")));
+  assert.ok(previews.length >= 120 && previews.every(Boolean));
+  assert.equal(new Set(previews).size, previews.length, "Two terms repeat the same illustration");
+  await checkpoint(page, "00-visual-index.png");
+  const samples = page.locator(".vv-samples summary");
+  await samples.click();
+  const dates = page.getByRole("tab", { name: "Dates" });
+  await dates.press("ArrowRight");
+  assert.ok(await focused(page.getByRole("tab", { name: "File name", selected: true })));
+  assert.equal(await page.getByRole("tabpanel").getByRole("link").getAttribute("href"), "/vocab/flex-truncation");
+  await samples.click();
+
   const field = page.getByRole("searchbox", { name: "Search the glossary" });
   await field.fill("no-such-example");
   await page.getByText(/No matches\. Try/).waitFor();
   await page.getByRole("button", { name: "Reset", exact: true }).click();
-  assert.ok(await field.evaluate((el) => el === document.activeElement));
-  await field.fill("combobox");
-  const list = page.locator(".vv-index");
-  await list.getByRole("button", { name: "Comparisons" }).click();
-  assert.equal(await list.locator("a").count(), 1);
+  assert.ok(await focused(field));
+  await field.pressSequentially("combobox");
+  const exact = list.getByRole("link", { name: "Combobox", exact: true });
+  await exact.waitFor();
+  assert.equal(await cards.first().getAttribute("href"), "/vocab/combobox");
+  await field.press("Enter");
+  await page.locator(".ve-example[data-example=combobox]").waitFor();
+  assert.equal(await page.title(), "Combobox · UI design · Vapor");
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://vapor.town/vocab/combobox");
+  const width = page.getByRole("radiogroup", { name: "Maximum example width" });
+  await width.getByRole("radio", { name: "Full" }).press("End");
+  const stage = page.locator(".vv-stage");
+  assert.equal(await stage.evaluate((node) => node.offsetWidth), 360);
+  await page.getByRole("button", { name: "Reset example" }).click();
+  assert.equal(await stage.evaluate((node) => node.offsetWidth), 360);
+  await page.goBack();
+  await exact.waitFor();
+  assert.equal(await field.inputValue(), "combobox");
+  assert.ok(await focused(exact));
+  await exact.press("Escape");
+  assert.ok(await focused(field));
+
+  await page.getByRole("button", { name: /^Comparisons/ }).click();
+  await page.getByRole("radio", { name: "Visual" }).press("ArrowRight");
+  await list.locator(".vv-definition").waitFor();
+  await page.reload();
+  await list.locator(".vv-definition").waitFor();
+  assert.equal(await cards.count(), 1);
+  assert.equal(await field.inputValue(), "combobox");
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://vapor.town/vocab");
   await checkpoint(page, "01-search.png");
   await list.getByRole("link", { name: /dropdown menu vs. combobox/i }).click();
   await page.locator(".vv-table").waitFor();
+  assert.match(await page.title(), /^Dropdown menu vs. combobox/);
+  await page.getByRole("link", { name: "Try both examples" }).click();
   const examples = page.locator(".ve-example");
   assert.equal(await examples.count(), 2);
   const directions = await page.locator("#try-both-examples + p").innerText();
@@ -54,7 +96,17 @@ async function search(page) {
   await invoice.getByRole("button", { name: "Actions for Invoice 42" }).click();
   await invoice.getByRole("menuitem", { name: "Duplicate" }).click();
   assert.match(await invoice.locator("output").innerText(), /Duplicate.*Invoice 42/);
-  await examples.last().getByRole("combobox", { name: "Airport" }).waitFor();
+  const airport = examples.last().getByRole("combobox", { name: "Airport" });
+  await airport.fill("Port");
+  await airport.press("ArrowDown");
+  await airport.press("ArrowDown");
+  await airport.press("Enter");
+  assert.equal(await airport.inputValue(), "Portland");
+  await page.getByRole("button", { name: "Reset Dropdown menu example" }).click();
+  assert.doesNotMatch(await invoice.locator("output").innerText(), /Duplicate/);
+  assert.equal(await airport.inputValue(), "Portland");
+  await page.getByRole("button", { name: "Reset Combobox example" }).click();
+  assert.equal(await airport.inputValue(), "Porto");
   await assertNoOverflow(page, "comparison");
 }
 
@@ -474,8 +526,8 @@ async function motion(page) {
   assert.equal(await page.locator(":focus").innerText(), "South");
 }
 
-async function run() {
-  const context = await browser.browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+async function openPage(options) {
+  const context = await browser.browser.newContext({ ...options, reducedMotion: "reduce" });
   await context.route("**/*", (route) => {
     const req = route.request();
     if (req.method() !== "GET" || req.url().startsWith(origin + "/api/")) return route.fulfill({ status: 204 });
@@ -484,6 +536,71 @@ async function run() {
   const page = await context.newPage();
   page.setDefaultTimeout(7500);
   page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { async writeText(text) {
+      if (window.denyWrite) throw new Error("Clipboard unavailable");
+      window.lastWrite = text;
+    } } });
+  });
+  return page;
+}
+
+async function phone() {
+  const page = await openPage({ viewport: { width: 320, height: 780 }, hasTouch: true, isMobile: true, colorScheme: "dark" });
+  await visit(page, "", ".vv-search");
+  const field = page.getByRole("searchbox", { name: "Search the glossary" });
+  const first = page.locator(".vv-result").first();
+  assert.ok(await first.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
+  await page.getByRole("button", { name: "Sections" }).tap();
+  await page.getByRole("button", { name: /^Defects/ }).press("Escape");
+  assert.ok(await focused(page.getByRole("button", { name: "Sections" })));
+  await page.getByRole("button", { name: "Sections" }).tap();
+  await page.getByRole("button", { name: /^Comparisons/ }).tap();
+  await field.fill("text cut off");
+  const showMatches = page.getByRole("button", { name: /in all sections/ });
+  await showMatches.waitFor();
+  await checkpoint(page, "08-no-matches.png");
+  await showMatches.tap();
+  assert.ok(await focused(field));
+  assert.equal(await field.inputValue(), "text cut off");
+  assert.equal(await first.getAttribute("href"), "/vocab/defects/text-clipping");
+  await first.tap();
+  const stage = page.locator(".vv-stage");
+  assert.equal(await stage.getAttribute("data-surface"), "dark");
+  await page.getByRole("radio", { name: "Paper" }).tap();
+  assert.equal(await stage.getAttribute("data-surface"), "paper");
+  await page.getByRole("radio", { name: "Broken" }).tap();
+  await page.getByRole("button", { name: /^Parts/ }).tap();
+  assert.ok(await page.locator(".vv-anatomy-strip").isVisible());
+  await page.getByRole("radio", { name: "Fixed" }).tap();
+  await page.getByRole("link", { name: "Request and test" }).tap();
+  const request = page.locator(".vv-prompt-box-precise .vv-prompt-quote");
+  await page.getByRole("button", { name: "Copy request" }).tap();
+  assert.equal(await page.evaluate(() => window.lastWrite), (await request.innerText()).slice(1, -1));
+
+  await page.getByRole("link", { name: "Coding agent skill" }).tap();
+  await page.locator(".vv-skill-preview").waitFor();
+  const skill = await readFile(new URL("../apps/web/dist/client/vocab/skill.md", import.meta.url), "utf8");
+  // The worker points site links at the preview origin. A copied skill must keep working off-site.
+  const served = await page.evaluate(() => fetch("/vocab/skill.md").then((r) => r.text()));
+  assert.equal(served, skill.replaceAll("https://vapor.town/", origin + "/"));
+  await page.evaluate(() => { window.denyWrite = true; });
+  const copy = page.getByRole("button", { name: "Copy skill", exact: true });
+  await copy.tap();
+  const manual = page.locator(".vv-copy-recovery textarea");
+  await manual.waitFor();
+  assert.ok(await focused(manual));
+  assert.equal(await manual.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd)), skill);
+  await checkpoint(page, "09-copy-recovery.png");
+  await page.evaluate(() => { window.denyWrite = false; });
+  await copy.tap();
+  await manual.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => window.lastWrite), skill);
+  await page.context().close();
+}
+
+async function run() {
+  const page = await openPage({ viewport: { width: 1280, height: 900 } });
   await search(page);
   await controls(page);
   await keyboardEdges(page);
@@ -506,8 +623,6 @@ async function run() {
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 320, height: 780 });
   await scrollCode(page);
-  await visit(page, "", ".vv-search");
-  assert.ok(await page.locator(".vv-hero-demo").evaluate((e) => e.clientWidth >= 218 && e.scrollWidth <= e.clientWidth));
   const compact = await visit(page, "compare/affordance-vs-signifier");
   assert.match(await page.locator("#try-both-examples + p").innerText(), /Show diff/);
   await compact.getByRole("button", { name: "Show diff" }).click();
@@ -519,7 +634,8 @@ async function run() {
     window.scrollBy({ top: el.getBoundingClientRect().top - Math.max(140, nav + 16), behavior: "instant" });
   });
   await checkpoint(page, "07-narrow.png");
-  await context.close();
+  await page.context().close();
+  await phone();
   assert.deepEqual(errors, []);
 }
 
