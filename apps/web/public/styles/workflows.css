@@ -272,6 +272,15 @@
 .wf-map-return { display: none; }
 .wf-inspector pre:not(.shiki) { font-size: .82rem; }
 .wf-inspector .workflow-steps { list-style: none; padding: 0; }
+/* Reserve one step before the inspector loads. Otherwise collapsing the entire
+   outline moves instructions a reader has already scrolled to. Keep the full
+   outline when scripting is off, and let fragment links select a step early. */
+@media (scripting: enabled) {
+  .wf-inspector .workflow-steps:not(:has(> li[aria-current])) > li:not(:first-child, :target),
+  .wf-inspector .workflow-steps:not(:has(> li[aria-current])):has(> li:target) > li:first-child:not(:target) {
+    display: none;
+  }
+}
 .wf-inspector .workflow-steps > li { scroll-margin-top: var(--anchor-offset); }
 .wf-inspector .workflow-steps > li:not([hidden]) ~ li:not([hidden]) { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .wf-inspector .workflow-steps > li:focus { outline: none; }

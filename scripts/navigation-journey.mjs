@@ -407,6 +407,8 @@ async function searchDuringStartup(page) {
 
   const guide = page.getByRole("heading", { name: "Check the public files" });
   await duringStartup(page, "/workflows/editorial-missions", /\/SystemsPage-[^/]+\.js$/, async () => {
+    assert.equal(await page.locator(".workflow-steps > li:visible").count(), 1,
+      "Keep a single step visible while the diagram code is downloading.");
     await guide.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
   });
   assert.ok(await guide.evaluate(headingInView),
