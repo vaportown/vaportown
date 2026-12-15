@@ -28,15 +28,15 @@ export class SealedFileStore {
       && grant.generation === generation, "denied");
   }
 
-  missing(id: string, hashes: readonly string[]): string[] {
+  missing(id: string, hashes: readonly string[], received = 0): string[] {
     const list = wire.hashes(hashes);
-    this.db.charge("missing", list.length);
+    this.db.charge("missing", list.length, received);
     return transfer.missing(this.db, wire.hash(id), list);
   }
 
-  reserve(id: string, objects: readonly Upload[]): transfer.Reservation {
+  reserve(id: string, objects: readonly Upload[], received?: number): transfer.Reservation {
     const batch = wire.uploads(objects);
-    this.db.charge("reserve", batch.length, JSON.stringify(batch).length);
+    this.db.charge("reserve", batch.length, received ?? JSON.stringify(batch).length);
     return transfer.reserve(this.db, wire.hash(id), batch);
   }
 
@@ -84,8 +84,8 @@ export class SealedFileStore {
     transfer.finish(this.db, attempt, true);
   }
 
-  commit(receipt: Commit): Commit {
-    this.db.charge("commit");
+  commit(receipt: Commit, received = 0): Commit {
+    this.db.charge("commit", 1, received);
     return transfer.commit(this.db, wire.commit(receipt));
   }
 
@@ -103,9 +103,9 @@ export class SealedFileStore {
     return item;
   }
 
-  generation(receipt: Commit): string {
+  generation(receipt: Commit, received = 0): string {
     const { transfer, root } = wire.commit(receipt);
-    this.db.charge("generation");
+    this.db.charge("generation", 1, received);
     return this.db.transaction(() => {
       const row = this.graph(root);
       requireFile(row.transfer === transfer, "missing");
@@ -114,7 +114,7 @@ export class SealedFileStore {
     });
   }
 
-  async get(address: string, maxBytes: number, historicalRoot?: string, readback?: Readback):
+  async get(address: string, maxBytes: number, historicalRoot?: string, readback?: Readback, received = 0):
     Promise<{ bytes: Uint8Array; refs: string[] }> {
     const hash = wire.hash(address);
     wire.count(maxBytes, wire.MAX_BYTES);
@@ -122,7 +122,7 @@ export class SealedFileStore {
     const proof = readback === undefined ? undefined : wire.readback(readback);
     requireFile(proof === undefined || historicalRoot === undefined || proof.root === historicalRoot);
     const root = historicalRoot ?? proof?.root;
-    this.db.charge("get", 1, maxBytes);
+    this.db.charge("get", 1, maxBytes + wire.count(received, Number.MAX_SAFE_INTEGER, 0));
     const { groupId, epoch } = this.db.actor;
     const resolve = () => this.db.transaction(() => {
       if (root !== undefined) {
@@ -144,16 +144,20 @@ export class SealedFileStore {
     });
     const row = resolve();
     try {
+      const refs = wire.hashes(JSON.parse(row.refs) as string[], true);
+      requireFile(row.links === refs.length, "storage");
       const bytes = await this.read(this.db.physical(row.id, hash), hash, row.bytes);
-      requireFile(resolve().id === row.id, "missing");
-      return { bytes, refs: wire.hashes(JSON.parse(row.refs) as string[], true) };
+      const current = resolve();
+      requireFile(current.id === row.id, "missing");
+      requireFile(current.refs === row.refs && current.links === row.links && current.bytes === row.bytes, "storage");
+      return { bytes, refs };
     } catch (error) {
       return storageFailure(error);
     }
   }
 
-  pin(root: string, holder: string): string {
-    this.db.charge("pin");
+  pin(root: string, holder: string, received = 0): string {
+    this.db.charge("pin", 1, received);
     return retention.pin(this.db, wire.hash(root), wire.hash(holder));
   }
 
@@ -163,14 +167,14 @@ export class SealedFileStore {
     return withFieldPins(this.db, write);
   }
 
-  unpin(root: string, holder: string, token: string): boolean {
-    this.db.charge("unpin");
+  unpin(root: string, holder: string, token: string, received = 0): boolean {
+    this.db.charge("unpin", 1, received);
     requireFile(typeof token === "string" && token.length === 32 && /^[a-f0-9]+$/.test(token));
     return retention.unpin(this.db, wire.hash(root), wire.hash(holder), token);
   }
 
-  retire(receipt: Retirement): void {
-    this.db.charge("retire");
+  retire(receipt: Retirement, received = 0): void {
+    this.db.charge("retire", 1, received);
     retention.retire(this.db, wire.retirement(receipt));
   }
 

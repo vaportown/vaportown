@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { strict as assert } from "node:assert";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { SealedJournal } from "../../packages/adapters/src/sealed-items/index.ts";
-import { publish, tree, digest } from "../support/sealed-files.ts";
+import { publish, tree, digest, Storage } from "../support/sealed-files.ts";
 import { signedJournal } from "../support/sealed-items.ts";
 
 const all = {since_seq: 0, limit: 40};
@@ -64,6 +68,97 @@ test("a damaged page fails closed at the cursor, even when the last row survived
   h.storage.db.close();
 });
 
+// spec[verify crypto.sync.column-sealed]
+test("a restored gap cannot reassign a signed receipt behind another author's tail", async () => {
+  const {h, build, next, state, grant} = signedJournal();
+  const peer = signedJournal("dev_" + "4".repeat(26));
+  const authors = [...grant.authors, ...peer.grant.authors];
+  const first = next(), second = next(first);
+  state.grant = {...grant, authors};
+  const saved = await build().push({items: [first, second]});
+  assert.equal(saved.receipts[1]!.server_seq, 2);
+  state.grant = {...peer.grant, authors};
+  const last = peer.next();
+  assert.equal((await build().push({items: [last]})).head_seq, 3);
+  h.storage.db.exec("DELETE FROM sj_item WHERE seq=2");
+  const head = () => h.storage.db.prepare("SELECT seq,bytes FROM sj_head").get();
+  const before = head();
+  state.grant = {...grant, authors};
+  await assert.rejects(build().push({items: [second]}), {code: "storage"});
+  state.grant = {...peer.grant, authors};
+  await assert.rejects(build().push({items: [last, peer.next(last)]}), {code: "storage"});
+  assert.deepEqual(head(), before);
+  assert.deepEqual(h.storage.sql.exec("SELECT seq FROM sj_item ORDER BY seq").toArray().map(r => r.seq), [1, 3]);
+  assert.equal(build().pull({since_seq: 0, limit: 1}).changes.length, 1);
+  assert.throws(() => build().pull({since_seq: 1, limit: 1}), {code: "storage"});
+  h.storage.db.close();
+  peer.h.storage.db.close();
+});
+
+test("a warm writer checks new positions without recounting its own acknowledged prefix", async () => {
+  const {h, next, build} = signedJournal();
+  let scans = 0;
+  const exec = h.storage.sql.exec;
+  h.storage.sql.exec = (sql, ...args) => {
+    if (/count\(\*\) FROM sj_item/i.test(sql)) scans++;
+    return exec(sql, ...args);
+  };
+  const page = [next()];
+  while (page.length < 40) page.push(next(page.at(-1)));
+  await build().push({items: page});
+  // An independent SQL write forces one fresh check. Reopening a request
+  // adapter over the same connection can reuse the verified prefix.
+  h.storage.db.exec("UPDATE sj_head SET bytes=bytes");
+  await build().push({items: page});
+  assert.equal(scans, 1);
+  let prior = page.at(-1)!;
+  for (let n = 0; n < 8; n++) {
+    prior = next(prior);
+    const saved = await build().push({items: [prior]});
+    assert.deepEqual(await build().push({items: [prior]}), saved);
+  }
+  assert.equal(scans, 1);
+  h.storage.db.exec("DELETE FROM sj_item WHERE seq=17");
+  await assert.rejects(build().push({items: [prior]}), {code: "storage"});
+  assert.equal(scans, 2);
+  h.storage.db.close();
+});
+
+test("a row-only restore cannot reuse a verified prefix after losing the sequence key", async () => {
+  const {h, next, build} = signedJournal();
+  const a = next(), b = next(a), c = next(b);
+  await build().push({items: [a,b,c]});
+  const version = () => h.storage.sql.exec("SELECT total_changes(),data_version FROM pragma_data_version").toArray();
+  const before = version();
+  h.storage.db.exec(`
+    ALTER TABLE sj_item RENAME TO old;
+    CREATE TABLE sj_item AS SELECT * FROM old WHERE seq<>2;
+    DROP TABLE old;`);
+  assert.deepEqual(version(), before);
+  await assert.rejects(build().push({items: [c]}), {code: "storage"});
+  h.storage.db.close();
+});
+
+test("a second connection cannot leave a verified prefix valid after a partial restore", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "journal-"));
+  const path = join(dir, "test.sqlite");
+  const storage = new Storage(new DatabaseSync(path));
+  const second = new DatabaseSync(path);
+  try {
+    const {next, build} = signedJournal(undefined, storage);
+    const a = next(), b = next(a), c = next(b);
+    await build().push({items: [a,b,c]});
+    await build().push({items: [c]});
+    second.exec("DELETE FROM sj_item WHERE seq=2");
+    await assert.rejects(build().push({items: [c, next(c)]}), {code: "storage"});
+    assert.equal(storage.db.prepare("SELECT seq FROM sj_head").get()?.seq, 3);
+  } finally {
+    second.close();
+    storage.db.close();
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
 test("a full page of maximum fields with 64 roots fits the native transport", async () => {
   const {h,journal,next} = signedJournal();
   const graphs = Array.from({length:64}, (_,i) => tree(String(i)));
@@ -83,6 +178,8 @@ test("retry and pull refuse a damaged attachment pin or lost catalog root", asyn
     "DELETE FROM sf_field_pin", "DELETE FROM sf_object WHERE hash=(SELECT root FROM sf_transfer)",
     "UPDATE sf_transfer SET state='retired'", "UPDATE sf_object SET ready=0 WHERE hash=(SELECT root FROM sf_transfer)",
     "DELETE FROM sf_object WHERE refs='[]'", "UPDATE sf_object SET ready=0 WHERE refs='[]'",
+    "UPDATE sf_object SET refs='[]' WHERE hash=(SELECT root FROM sf_transfer)",
+    "UPDATE sf_object SET refs='[]' WHERE hash<>(SELECT root FROM sf_transfer)",
   ]) {
     const {h, build, journal, next} = signedJournal();
     const {root} = await publish(h.store);

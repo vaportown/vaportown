@@ -134,14 +134,14 @@ export function removed(db: Catalog, job: Job): number {
     const row = db.one<Transfer>(
       "SELECT * FROM sf_transfer WHERE id=? AND groupId=? AND state='purging'", job.id, groupId);
     if (!row) return 0;
-    const object = db.one<{ bytes: number; pending: number }>(
-      "DELETE FROM sf_object WHERE id=? AND hash=? RETURNING bytes,pending", job.id, job.hash);
+    const object = db.one<{ bytes: number; pending: number; uncertain: number }>(
+      "DELETE FROM sf_object WHERE id=? AND hash=? RETURNING bytes,pending,uncertain", job.id, job.hash);
     if (!object) return 0;
-    if (object.pending > 0) {
+    if (object.pending > 0 || object.uncertain) {
       // An unacknowledged put can finish after delete. Keep its exact address
       // as a retry obligation. No guessed key, bucket scan, or new generation.
-      db.exec("INSERT OR IGNORE INTO sf_late(id,hash,groupId,epoch,due,pending) VALUES(?,?,?,?,?,?)",
-        job.id, job.hash, groupId, row.epoch, now, object.pending);
+      db.exec("INSERT OR IGNORE INTO sf_late(id,hash,groupId,epoch,due,pending,uncertain) VALUES(?,?,?,?,?,?,?)",
+        job.id, job.hash, groupId, row.epoch, now, object.pending, object.uncertain);
     }
     db.exec("UPDATE sf_owner SET bytes=bytes-?,staged=staged-? WHERE slot=1",
       object.bytes, row.root === null ? object.bytes : 0);
@@ -151,18 +151,29 @@ export function removed(db: Catalog, job: Job): number {
   });
 }
 
-interface LateJob extends Job { readonly pending: number }
+interface LateJob extends Job {
+  readonly pending: number;
+  readonly uncertain: number;
+  readonly delay: number;
+}
 
 export function late(db: Catalog, limit: number): LateJob[] {
   return db.transaction((now) => db.rows<LateJob>(
-    "SELECT id,hash,pending FROM sf_late WHERE groupId=? AND due<=? ORDER BY due LIMIT ?",
+    "SELECT id,hash,pending,uncertain,delay FROM sf_late WHERE groupId=? AND due<=? ORDER BY due LIMIT ?",
     db.actor.groupId, now, limit));
 }
 
 export function retried(db: Catalog, job: LateJob): void {
   db.transaction((now) => {
-    if (job.pending === 0) db.exec("DELETE FROM sf_late WHERE id=? AND hash=? AND pending=0", job.id, job.hash);
-    else db.exec("UPDATE sf_late SET due=? WHERE id=? AND hash=? AND pending=?",
-      now + DAY, job.id, job.hash, job.pending);
+    if (!job.pending && !job.uncertain) {
+      db.exec("DELETE FROM sf_late WHERE id=? AND hash=? AND pending=0 AND uncertain=0", job.id, job.hash);
+      return;
+    }
+    // A missing key cannot rule out a future arrival. Back off up to 30 days
+    // between probes. A concurrent callback wakes the key immediately and
+    // changes pending, so this older probe cannot defer that cleanup.
+    const delay = Math.min(30 * DAY, Math.max(DAY, 2 * job.delay));
+    db.exec("UPDATE sf_late SET due=?,delay=? WHERE id=? AND hash=? AND pending=? AND delay=?",
+      now + delay, delay, job.id, job.hash, job.pending, job.delay);
   });
 }

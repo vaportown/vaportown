@@ -222,8 +222,8 @@ jobs:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
       CARGO_INCREMENTAL: "0"
-      CC_wasm32_unknown_unknown: clang
-      AR_wasm32_unknown_unknown: llvm-ar
+      # Use the client build's Clang discovery. Its matching archiver may
+      # live in Clang's program directory outside the runner's PATH.
     steps:
       - name: Require the reviewed client revision
         run: '[[ "$VAPOR_COMMIT" =~ ^[0-9a-f]{40}$ ]]'

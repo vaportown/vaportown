@@ -7,14 +7,18 @@ import { pathToFileURL } from "node:url";
 
 // One signer, three immutable updates. Only the second requires a file.
 // A sender can lose any reply, restart, and resend any contiguous interval.
-const actions = ["publish", "full", "room", "stale", "1", "2", "3", "12", "23", "123"];
-const initial = {log: [], ready: false, pinned: false, room: true};
+const actions = ["publish", "full", "room", "stale", "lose-2", "1", "2", "3", "12", "23", "123"];
+const initial = {log: [], ready: false, pinned: false, room: true, damaged: false};
 
 function step(state, action, mutant) {
   const done = (reply, changes = {}) => ({state: {...state, ...changes}, reply});
   if (action === "publish") return done(null, {ready: true});
   if (action === "full" || action === "room") return done(null, {room: action === "room"});
+  // Keep the acknowledged history as an independent record. A restore can
+  // lose the middle row without losing its pin, the head, or the tail.
+  if (action === "lose-2") return done(null, {damaged: state.log.length === 3});
   if (action === "stale" && mutant !== "stale") return done("denied");
+  if (state.damaged && mutant !== "trust-tail") return done("storage");
   const items = Array.from(action === "stale" ? "1" : action, Number);
   const additions = items.filter((i) => !state.log.includes(i) || mutant === "duplicate");
   if (items[0] > state.log.length + 1 && mutant !== "gap") return done("conflict");
@@ -39,7 +43,10 @@ function explore(mutant) {
       if (action === "stale") assert.equal(reply, "denied");
       if (!before.room) assert.deepEqual(state.log, before.log);
       if (typeof reply === "string") assert.deepEqual(state, before);
-      if (Array.isArray(reply)) assert.equal(reply.map((seq) => state.log[seq - 1]).join(""), action);
+      if (Array.isArray(reply)) {
+        assert.ok(!before.damaged);
+        assert.equal(reply.map((seq) => state.log[seq - 1]).join(""), action);
+      }
       pending.push(state);
     }
   }
@@ -52,7 +59,7 @@ function trace(input) {
     assert.ok(actions.includes(action));
     const {state, reply} = step(current, action);
     current = state;
-    return {reply, head: state.log.length, pinned: state.pinned};
+    return {reply, head: state.log.length, pinned: state.pinned, damaged: state.damaged};
   });
 }
 
@@ -61,9 +68,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(trace)));
   } else {
     const states = explore();
-    for (const mutant of ["stale", "gap", "duplicate", "pin", "quota"]) {
+    const mutants = ["stale", "gap", "duplicate", "pin", "quota", "trust-tail"];
+    for (const mutant of mutants) {
       assert.throws(() => explore(mutant), {name: "AssertionError"}, mutant);
     }
-    console.log("Signed journal", states, "states, 5 mutants rejected");
+    console.log("Signed journal", states, "states,", mutants.length, "mutants rejected");
   }
 }

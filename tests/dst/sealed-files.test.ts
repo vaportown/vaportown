@@ -69,6 +69,81 @@ test("an abandoned PUT finishing after collection is reaped by its exact generat
   storage.db.close();
 });
 
+test("rejected PUTs release callback slots before a healthy retry", async () => {
+  const {store, storage, bucket, create} = host();
+  const graph = tree();
+  const first = graph.objects[0]!;
+  store.reserve(graph.transfer, [first.upload]);
+  bucket.beforePut = async () => { throw new Error("interrupted"); };
+  const put = () => create().put(graph.transfer, graph.leaf, first.bytes);
+  for (let i = 0; i < 64; i++) await assert.rejects(put(), {code: "storage"});
+  delete bucket.beforePut;
+  await put();
+  assert.equal(storage.db.prepare("SELECT pending FROM sf_object").get()?.pending, 0);
+  assert.deepEqual(store.missing(graph.transfer, [graph.leaf]), []);
+  invariants(storage);
+  storage.db.close();
+});
+
+test("ambiguous PUTs back off after expiry and reap a late arrival by its old key", async () => {
+  const {store, storage, state, bucket, create} = host();
+  const graph = tree();
+  const first = graph.objects[0]!;
+  store.reserve(graph.transfer, [first.upload]);
+  bucket.afterPut = async () => { throw new Error("lost response"); };
+  await assert.rejects(store.put(graph.transfer, graph.leaf, first.bytes), {code: "storage"});
+  const [old] = bucket.data.keys();
+  assert.ok(old);
+  delete bucket.afterPut;
+  await create().put(graph.transfer, graph.leaf, first.bytes);
+  let probes = 0;
+  const head = bucket.head.bind(bucket);
+  bucket.head = async (key) => { probes++; assert.equal(key, old); return head(key); };
+  state.now += day;
+  assert.equal(await store.sweep(8), 1);
+  assert.equal(bucket.data.size, 0);
+  await publish(create(), graph);
+  for (let i = 1; i <= 365; i++) {
+    state.now += day;
+    if (i === 90) bucket.data.set(old, first.bytes);
+    await create().sweep(8);
+    if (i >= 120) assert.equal(bucket.data.has(old), false);
+  }
+  assert.ok(probes > 0 && probes <= 18, String(probes));
+  assert.equal(bucket.data.size, graph.objects.length);
+  assert.deepEqual((await create().get(graph.leaf, 32)).bytes, first.bytes);
+  invariants(storage);
+  storage.db.close();
+});
+
+test("a callback during a negative HEAD wakes the old key without waiting for the next probe", async () => {
+  const {store, storage, state, bucket, create} = host();
+  const graph = tree();
+  const first = graph.objects[0]!;
+  store.reserve(graph.transfer, [first.upload]);
+  const waiting = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+  bucket.beforePut = () => { waiting.resolve(); return release.promise; };
+  const pending = assert.rejects(store.put(graph.transfer, graph.leaf, first.bytes), {code: "expired"});
+  await waiting.promise;
+  state.now += day;
+  assert.equal(await create().sweep(1), 1);
+  const head = bucket.head.bind(bucket);
+  bucket.head = async (key) => {
+    const absent = await head(key);
+    assert.equal(absent, null);
+    release.resolve();
+    await pending;
+    return absent;
+  };
+  assert.equal(await create().sweep(1), 0);
+  bucket.head = head;
+  assert.equal(await create().sweep(1), 1);
+  assert.equal(storage.db.prepare("SELECT 1 FROM sf_late").get(), undefined);
+  assert.equal(bucket.data.size, 0);
+  invariants(storage);
+  storage.db.close();
+});
+
 test("a replacement lease does not hide an earlier delayed PUT from cleanup", async () => {
   const { store, storage, state, bucket } = host();
   const graph = tree();

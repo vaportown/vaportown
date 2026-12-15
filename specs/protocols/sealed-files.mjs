@@ -10,14 +10,20 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const initial = { live: true, generation: 0, phase: "none", pinned: false, link: false, count: false,
-  due: false, old: 0, uploading: 0, cloud: 0 };
+  due: false, old: 0, uploading: 0, cloud: 0, ambiguous: 0, watch: 0 };
 const actions = ["reserve", "send", "arrive", "commit", "pin", "unpin",
-  "lose-link", "lose-count", "retire", "elapsed", "claim", "delete", "remove", "restore"];
+  "lose-link", "lose-count", "retire", "elapsed", "claim", "delete", "remove", "restore",
+  "reject", "materialize", "reap"];
 
 function step(s, action, mutant = "") {
   const move = (patch) => ({ ...s, ...patch });
   if (action === "remove") return move({ live: false });
   if (action === "restore") return move({ live: true });
+  // A rejected request releases its callback slot. Its remote write can
+  // become visible even after the first successful delete and negative HEAD.
+  if (action === "reject" && s.uploading)
+    return move({ uploading: 0, ambiguous: s.ambiguous | s.uploading });
+  if (action === "materialize") return move({ cloud: s.cloud | s.ambiguous });
   if (action === "arrive" && s.uploading) {
     const ready = s.live && !s.due && s.phase === "stage" && s.generation === s.uploading;
     return move({ uploading: 0, cloud: s.cloud | s.uploading, phase: ready ? "ready" : s.phase });
@@ -45,8 +51,13 @@ function step(s, action, mutant = "") {
   if (action === "claim" && s.due && !s.old && free &&
       ["stage", "ready", "retired"].includes(s.phase))
     return move({ phase: "none", old: s.generation });
-  if (action === "delete" && s.old)
-    return move({ old: 0, cloud: s.cloud & ~(mutant === "delete-current" ? s.generation : s.old) });
+  if (action === "delete" && s.old) {
+    const hazard = (mutant === "drop-unknown" ? 0 : s.ambiguous) | (mutant === "drop-callback" ? 0 : s.uploading);
+    return move({ old: 0, cloud: s.cloud & ~(mutant === "delete-current" ? s.generation : s.old),
+      watch: s.watch | (hazard & s.old) });
+  }
+  if (action === "reap")
+    return move({ cloud: s.cloud & ~s.watch, watch: s.watch & (s.ambiguous | s.uploading) });
   return s;
 }
 
@@ -57,6 +68,9 @@ export function explore(mutant = "") {
     if (seen.has(key)) continue;
     seen.add(key);
     if (current.pinned) assert.equal(current.phase, "committed", "pins outlive cleanup");
+    const active = current.phase === "none" ? 0 : current.generation;
+    assert.equal(current.cloud & ~(active | current.old | current.watch), 0, "every old write remains reachable");
+    assert.equal(active & current.watch, 0, "a cleanup probe cannot touch active bytes");
     if (["committed", "ready", "retired"].includes(current.phase))
       assert.ok(current.cloud & current.generation, "the active generation must exist");
     for (const op of actions) {
@@ -66,6 +80,15 @@ export function explore(mutant = "") {
     }
   }
   return seen.size;
+}
+
+function cleanup(trace) {
+  let state = initial;
+  return trace.map((action) => {
+    assert.ok(actions.includes(action));
+    state = step(state, action);
+    return {stored: Boolean(state.cloud), watched: Boolean(state.watch), pending: state.uploading ? 1 : 0};
+  });
 }
 
 // Separate recursive oracle: the catalog's graph is a tree with exactly two
@@ -87,9 +110,12 @@ export function graph({ nodes, root }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv[2] === "--oracle") {
     console.log(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(graph)));
+  } else if (process.argv[2] === "--cleanup") {
+    console.log(JSON.stringify(JSON.parse(readFileSync(0, "utf8")).map(cleanup)));
   } else {
     const states = explore();
-    const mutants = ["stale-auth", "skip-ready", "drop-pin", "trust-link", "trust-count", "delete-current"];
+    const mutants = ["stale-auth", "skip-ready", "drop-pin", "trust-link", "trust-count", "delete-current",
+      "drop-unknown", "drop-callback"];
     for (const mutant of mutants)
       assert.throws(() => explore(mutant), { name: "AssertionError" }, mutant);
     console.log("Sealed-file lifecycle", states, "states,", mutants.length, "mutants rejected");

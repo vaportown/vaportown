@@ -5,13 +5,12 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { SealedJournal } from "../../packages/adapters/src/sealed-items/index.ts";
 import { type Item, signingBytes, ZERO } from "../../packages/adapters/src/sealed-items/wire.ts";
 import type { GroupGrant } from "../../packages/adapters/src/sealed-groups/types.ts";
-import { digest, host } from "./sealed-files.ts";
+import { digest, host, type Storage } from "./sealed-files.ts";
 
-export function signedJournal() {
-  const h = host();
+export function signedJournal(author = "dev_" + "0".repeat(26), storage?: Storage) {
+  const h = host(storage);
   const {privateKey, publicKey} = generateKeyPairSync("ed25519");
   const signKey = Uint8Array.from(Buffer.from(publicKey.export({format:"jwk"}).x!, "base64url"));
-  const author = "dev_" + "0".repeat(26);
   const stampSuffix = digest(author).slice(0,16);
   const grant: GroupGrant = {
     author, signKey, epoch: h.scope.epoch, groupId: h.scope.groupId, version: 1,

@@ -3,6 +3,7 @@
 
 /** Structural subset of SQLite-backed DurableObjectStorage. */
 export interface SealedStorage {
+  /** One object per open SQLite connection. Replace it on restore or reopen. */
   readonly sql: {
     exec(query: string, ...bindings: (string | number)[]): {
       toArray(): Record<string, unknown>[];

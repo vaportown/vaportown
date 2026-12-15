@@ -105,28 +105,28 @@ export async function serveSealedFiles(request: Request, store: SealedFileStore)
       return new Response(null, { status: 204, headers });
     }
     if (!/^application\/json(?:; *charset=utf-8)?$/.test(mime)) return error(415, "invalid");
-    const {payload} = await readSealedMetadata(request, action === "reserve" ? 320 * 1024 : 8192);
+    const {payload, bytes} = await readSealedMetadata(request, action === "reserve" ? 320 * 1024 : 8192);
     // The adapter parses every field, including nested arrays, before use.
     const transfer = payload.transfer as string;
     const root = payload.root as string;
     switch (action) {
       case "missing":
         shape(payload, ["transfer", "hashes"]);
-        return json({ missing: store.missing(transfer, payload.hashes as string[]) });
+        return json({ missing: store.missing(transfer, payload.hashes as string[], bytes) });
       case "reserve":
         shape(payload, ["transfer", "objects"]);
-        return json(store.reserve(transfer, payload.objects as SealedUpload[]));
+        return json(store.reserve(transfer, payload.objects as SealedUpload[], bytes));
       case "commit":
         shape(payload, ["transfer", "root"]);
-        return json(store.commit({ transfer, root }));
+        return json(store.commit({ transfer, root }, bytes));
       case "generation":
         shape(payload, ["transfer", "root"]);
-        return json({ generation: store.generation({ transfer, root }) });
+        return json({ generation: store.generation({ transfer, root }, bytes) });
       case "get": {
         shape(payload, ["hash", "maxBytes"], ["historicalRoot", "readback"]);
         const proof = payload.readback as SealedReadback | undefined;
         const result = await store.get(payload.hash as string, payload.maxBytes as number,
-          payload.historicalRoot as string | undefined, proof);
+          payload.historicalRoot as string | undefined, proof, bytes);
         return new Response(Uint8Array.from(result.bytes), { headers: {
           ...headers, "Content-Type": "application/octet-stream",
           "X-Vapor-Refs": result.refs.join(","),
@@ -135,13 +135,13 @@ export async function serveSealedFiles(request: Request, store: SealedFileStore)
       }
       case "pin":
         shape(payload, ["root", "holder"]);
-        return json({ token: store.pin(root, payload.holder as string) });
+        return json({ token: store.pin(root, payload.holder as string, bytes) });
       case "unpin":
         shape(payload, ["root", "holder", "token"]);
-        return json({ released: store.unpin(root, payload.holder as string, payload.token as string) });
+        return json({ released: store.unpin(root, payload.holder as string, payload.token as string, bytes) });
       case "retire":
         shape(payload, ["transfer", "root", "witness"]);
-        store.retire({ transfer, root, witness: payload.witness as string });
+        store.retire({ transfer, root, witness: payload.witness as string }, bytes);
         return json({ retired: true });
       default:
         return error(404, "missing");

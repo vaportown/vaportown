@@ -70,8 +70,9 @@ export function reserve(db: Catalog, transfer: string, objects: Upload[]): Reser
         && current.objects + additions.length <= OBJECTS && current.edges + edges <= OBJECTS - 1
         && current.parents + parents <= FANOUT + 1, "quota");
       // One bound JSON batch avoids a parameter per digest or descriptor.
-      db.exec(`INSERT INTO sf_object(id,hash,bytes,refs)
-               SELECT ?,json_extract(value,'$.hash'),json_extract(value,'$.bytes'),json_extract(value,'$.refs')
+      db.exec(`INSERT INTO sf_object(id,hash,bytes,refs,links)
+               SELECT ?,json_extract(value,'$.hash'),json_extract(value,'$.bytes'),
+                      json_extract(value,'$.refs'),json_array_length(value,'$.refs')
                FROM json_each(?)`, current.id, JSON.stringify(additions));
       db.exec(`UPDATE sf_transfer SET bytes=bytes+?,objects=objects+?,parents=parents+?,edges=edges+?
                WHERE id=?`, bytes, additions.length, parents, edges, current.id);
@@ -107,22 +108,23 @@ export function finish(db: Catalog, attempt: Attempt, saved: boolean, uncertain 
   const result = db.transaction((now) => {
     const current = db.one<Transfer>("SELECT * FROM sf_transfer WHERE id=?", attempt.id);
     if (current) db.owned(current);
-    // Superseding a lease never proves the earlier write has finished. Count
-    // callbacks separately and preserve ambiguous provider outcomes for GC.
-    if (!uncertain) {
-      const found = db.one<{ pending: number }>(`UPDATE sf_object SET pending=pending-1
-        WHERE id=? AND hash=? AND pending>0 RETURNING pending`, attempt.id, attempt.hash);
-      if (found && current?.state === "purging") {
-        // R2 may already have deleted this key while its SQL receipt is in
-        // flight. Do not let a completed write hide in that interval.
-        db.exec(`INSERT INTO sf_late(id,hash,groupId,epoch,due,pending) VALUES(?,?,?,?,?,?)
-          ON CONFLICT(id,hash) DO UPDATE SET due=excluded.due,pending=excluded.pending`,
-          attempt.id, attempt.hash, db.actor.groupId, db.actor.epoch, now, found.pending);
-      } else if (!found) {
-        db.exec(`UPDATE sf_late SET pending=pending-1,due=?
-          WHERE id=? AND hash=? AND groupId=? AND epoch=? AND pending>0`,
-          now, attempt.id, attempt.hash, db.actor.groupId, db.actor.epoch);
-      }
+    // A rejected promise has no second callback. Remember ambiguity without
+    // consuming a slot for every failed attempt at the same immutable key.
+    const found = db.one<Pick<Stored, "pending" | "uncertain">>(`UPDATE sf_object
+      SET pending=pending-1,uncertain=max(uncertain,?)
+      WHERE id=? AND hash=? AND pending>0 RETURNING pending,uncertain`,
+      Number(uncertain), attempt.id, attempt.hash);
+    if (found && current?.state === "purging") {
+      // R2 may already have deleted this key while its SQL receipt is in
+      // flight. Do not let a completed write hide in that interval.
+      db.exec(`INSERT INTO sf_late(id,hash,groupId,epoch,due,pending,uncertain) VALUES(?,?,?,?,?,?,?)
+        ON CONFLICT(id,hash) DO UPDATE SET due=excluded.due,delay=0,
+          pending=excluded.pending,uncertain=excluded.uncertain`,
+        attempt.id, attempt.hash, db.actor.groupId, db.actor.epoch, now, found.pending, found.uncertain);
+    } else if (!found) {
+      db.exec(`UPDATE sf_late SET pending=pending-1,uncertain=max(uncertain,?),due=?,delay=0
+        WHERE id=? AND hash=? AND groupId=? AND epoch=? AND pending>0`,
+        Number(uncertain), now, attempt.id, attempt.hash, db.actor.groupId, db.actor.epoch);
     }
     if (current?.state !== "staging" || current.expires <= now) return "expired";
     const row = db.one(`UPDATE sf_object SET ready=?,lease=NULL,deadline=0
@@ -148,7 +150,11 @@ export function commit(db: Catalog, { transfer, root }: Commit): Commit {
     requireFile(!db.one("SELECT 1 FROM sf_tombstone WHERE root=?", root), "conflict");
     const rows = db.rows<Stored>("SELECT * FROM sf_object WHERE id=?", current.id);
     requireFile(rows.length === current.objects, "incomplete");
-    complete(rows.map((row) => ({...row, refs: JSON.parse(row.refs) as string[]})), root);
+    complete(rows.map((row) => {
+      const refs = JSON.parse(row.refs) as string[];
+      requireFile(row.links === refs.length, "storage");
+      return {...row, refs};
+    }), root);
     // A read by address must resolve to the same authenticated edge set even
     // if another transfer provides identical bytes with different metadata.
     requireFile(!db.one(`SELECT 1 FROM sf_object own
@@ -158,6 +164,7 @@ export function commit(db: Catalog, { transfer, root }: Commit): Commit {
         AND (own.refs<>peer.refs OR own.bytes<>peer.bytes) LIMIT 1`,
       current.id, current.groupId, current.epoch), "conflict");
     db.exec("UPDATE sf_transfer SET state='committed',root=?,expires=0 WHERE id=?", root, current.id);
+    db.requireCommitted(current.id);
     db.exec("UPDATE sf_owner SET staged=staged-? WHERE slot=1", current.bytes);
     return { transfer, root };
   });

@@ -276,6 +276,24 @@ test("retained rows waiting for acknowledgements cannot starve a later eligible 
   storage.db.close();
 });
 
+test("readback refuses a restored descriptor that lost its child references", async () => {
+  for (const index of [2, 3]) {
+    const {store, storage, create, bucket} = host();
+    const graph = tree();
+    const receipt = await publish(store, graph);
+    const proof = {root: graph.root, generation: store.generation(receipt)};
+    const hash = graph.uploads[index]!.hash;
+    storage.db.prepare("UPDATE sf_object SET refs='[]' WHERE hash=?").run(hash);
+    const restored = create();
+    assert.throws(() => restored.commit(receipt), {code: "storage"});
+    assert.throws(() => restored.generation(receipt), {code: "storage"});
+    await assert.rejects(restored.get(hash, 32, undefined, proof), {code: "storage"});
+    await assert.rejects(restored.get(hash, 32), {code: "storage"});
+    assert.equal(bucket.reads, 0);
+    storage.db.close();
+  }
+});
+
 test("a restored catalog without its owner keeps every charge and refuses reattachment", async () => {
   const {store, storage, create} = host();
   const graph = tree();

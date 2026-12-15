@@ -78,7 +78,7 @@ test("binding, method, content type, payload, and quota checks precede a journal
     [post("items/push", {items: Array(41).fill(first)}), 400],
     [post("items/push", "private".repeat(75_000)), 413],
     [post("items/push", {...items, owner: "private"}), 400],
-    [post("items/push", JSON.stringify(items).replace("{", '{"items":[],')), 400],
+    [post("items/push", `{"items":[],"items":${JSON.stringify(items.items)}}`), 400],
     [post("items/pull", {since_seq: -1, limit: 1}), 400],
     [post("items/pull", {since_seq: 0, limit: 41}), 400],
     [post("items/pull?account=private", page), 404],
@@ -119,5 +119,19 @@ test("journal traffic accounts for every received byte, including JSON whitespac
   const body = " ".repeat(320) + JSON.stringify({items: [next()]}, null, 2);
   assert.equal((await post("items/push", body)).status, 200);
   assert.deepEqual(charges[0], {operation: "items-push", operations: 1, bytes: Buffer.byteLength(body)});
+  h.storage.db.close();
+});
+
+test("file traffic charges the received JSON before reserving any bytes", async () => {
+  const {pilot, h, post, charges} = ready();
+  const {transfer, uploads} = tree();
+  const body = JSON.stringify({transfer, objects: uploads.slice(0, 1)}, null, 2);
+  let available = Buffer.byteLength(body) - 1;
+  pilot.charge = (request) => { charges.push(request); return request.bytes <= available; };
+  assert.equal((await post("files/reserve", body)).status, 429);
+  assert.equal(h.storage.db.prepare("SELECT 1 FROM sqlite_schema WHERE name='sf_transfer'").get(), undefined);
+  available++;
+  assert.equal((await post("files/reserve", body)).status, 200);
+  assert.deepEqual(charges, Array(2).fill({operation: "reserve", operations: 1, bytes: available}));
   h.storage.db.close();
 });

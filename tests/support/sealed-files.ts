@@ -30,7 +30,7 @@ export function tree(seed = "fixture") {
 }
 
 export class Storage implements SealedStorage {
-  readonly db = new DatabaseSync(":memory:");
+  constructor(readonly db = new DatabaseSync(":memory:")) {}
   readonly sql = {
     exec: (sql: string, ...params: (number | string)[]) => {
       assert.ok(params.length <= 100, "Durable Object binding limit");
@@ -88,8 +88,7 @@ export class Bucket implements SealedBucket {
   }
 }
 
-export function host() {
-  const storage = new Storage();
+export function host(storage = new Storage()) {
   const bucket = new Bucket();
   const charges: Charge[] = [];
   const state = { live: true, now: 100, approved: false, ack: false, budget: true };

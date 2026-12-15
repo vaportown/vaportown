@@ -12,11 +12,16 @@ export const STAGING = DAY;
 export const RETENTION = 30 * DAY;
 
 // The commit transaction verified the immutable edges and every ready object.
-// A partial restore must not produce a receipt for a root with missing children.
-// Check the bounded inventory at publication and replay, never on each block GET.
+// A partial restore can lose descriptors while retaining every ready row.
+// Check the reservation totals in one pass at publication and replay.
 export const committedGraph = `t.state='committed' AND t.objects>=3
-  AND EXISTS(SELECT 1 FROM sf_object o WHERE o.id=t.id AND o.hash=t.root AND o.ready=1)
-  AND t.objects=(SELECT count(*) FROM sf_object o WHERE o.id=t.id AND o.ready=1)`;
+  AND t.parents>=2 AND t.edges=t.objects-1
+  AND EXISTS(SELECT 1 FROM sf_object o WHERE o.id=t.id AND o.hash=t.root
+    AND json_array_length(o.refs)=t.parents-1)
+  AND EXISTS(SELECT count(*) FROM sf_object o WHERE o.id=t.id
+    HAVING count(*)=t.objects AND sum(o.ready)=t.objects AND sum(o.bytes)=t.bytes
+      AND sum(o.links>0)=t.parents AND sum(o.links)=t.edges
+      AND count(*)=sum(o.links=json_array_length(o.refs)))`;
 
 export interface Transfer {
   id: string;
@@ -41,10 +46,12 @@ export interface Stored {
   hash: string;
   bytes: number;
   refs: string;
+  links: number;
   ready: number;
   lease: string | null;
   deadline: number;
   pending: number;
+  uncertain: number;
 }
 
 // id is a fresh storage generation. Hashes are scoped to a generation so a
@@ -71,8 +78,10 @@ const schema = [
   `CREATE TABLE IF NOT EXISTS sf_object (
     id TEXT NOT NULL REFERENCES sf_transfer(id), hash TEXT NOT NULL,
     bytes INTEGER NOT NULL CHECK(bytes BETWEEN 28 AND 1048604), refs TEXT NOT NULL,
+    links INTEGER NOT NULL CHECK(links BETWEEN 0 AND 64),
     ready INTEGER NOT NULL DEFAULT 0 CHECK(ready IN (0,1)),
     pending INTEGER NOT NULL DEFAULT 0 CHECK(pending>=0),
+    uncertain INTEGER NOT NULL DEFAULT 0 CHECK(uncertain IN (0,1)),
     lease TEXT, deadline INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(id,hash)) WITHOUT ROWID`,
   "CREATE INDEX IF NOT EXISTS sf_address ON sf_object(hash,id) WHERE ready=1",
   `CREATE TABLE IF NOT EXISTS sf_pin (
@@ -87,7 +96,9 @@ const schema = [
     groupId TEXT NOT NULL, epoch TEXT NOT NULL) WITHOUT ROWID`,
   `CREATE TABLE IF NOT EXISTS sf_late (
     id TEXT NOT NULL, hash TEXT NOT NULL, groupId TEXT NOT NULL, epoch TEXT NOT NULL,
-    due INTEGER NOT NULL, pending INTEGER NOT NULL CHECK(pending>=0), PRIMARY KEY(id,hash)) WITHOUT ROWID`,
+    due INTEGER NOT NULL, pending INTEGER NOT NULL CHECK(pending>=0),
+    uncertain INTEGER NOT NULL CHECK(uncertain IN (0,1)),
+    delay INTEGER NOT NULL DEFAULT 0 CHECK(delay>=0), PRIMARY KEY(id,hash)) WITHOUT ROWID`,
   "CREATE INDEX IF NOT EXISTS sf_late_due ON sf_late(groupId,due)",
 ];
 
@@ -147,6 +158,7 @@ export class Catalog {
 
   /** A failed lookup or rejected write must not roll its traffic debit back. */
   charge(operation: Charge["operation"], operations = 1, bytes = 0): void {
+    count(bytes, Number.MAX_SAFE_INTEGER, 0);
     this.transaction(() => {
       requireFile(this.scope.charge({ operation, operations, bytes }) === true, "quota");
     });

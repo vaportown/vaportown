@@ -20,9 +20,17 @@ function put(transfer: string, hash: string, bytes: Uint8Array) {
 }
 
 test("authenticated file requests keep ciphertext out of JSON and bind readback generations", async () => {
-  const { store, storage, state } = host();
+  const { store, storage, state, charges } = host();
   const { transfer, root, leaf, uploads, objects } = tree();
-  const post = (action: string, body: unknown) => serveSealedFiles(json(action, body), store);
+  const post = async (action: string, body: unknown) => {
+    const start = charges.length;
+    const response = await serveSealedFiles(json(action, body), store);
+    if (state.live) {
+      assert.equal(charges[start]?.operation, action);
+      assert.equal(charges[start]?.bytes, Buffer.byteLength(JSON.stringify(body)) + (action === "get" ? 32 : 0));
+    }
+    return response;
+  };
   const hashes = uploads.map(({ hash }) => hash);
   assert.deepEqual(await (await post("missing", { transfer, hashes })).json(), { missing: hashes });
   const reservation = await (await post("reserve", { transfer, objects: uploads })).json();
@@ -65,7 +73,7 @@ test("bad routes, oversized bodies, ambiguous JSON, and noncanonical uploads hav
     [json("commit?token=private", { transfer, root }), 404],
     [json("commit", { transfer, root, secret: "synthetic" }), 400],
     [json("get", { hash: root, maxBytes: 1.5 }), 400],
-    [raw(text.replace("{", '{"transfer":"bad",')), 400],
+    [raw(`{"transfer":"bad","transfer":"${transfer}","objects":${JSON.stringify(uploads)}}`), 400],
     [raw(text.replace('"bytes":32', '"bytes":32.0000000000000001')), 400],
     [raw(text, { "Content-Length": "9" }), 400],
     [raw(text, { "Content-Encoding": "gzip" }), 415],

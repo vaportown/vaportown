@@ -28,6 +28,35 @@ function sequence(n: unknown): n is number {
   return typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
 }
 
+// A single live SQL connection can reuse the prefix proved by its last
+// committed push. Never persist the proof or share it across connections.
+// total_changes() covers local writes, data_version covers other connections.
+type Sql = SealedStorage["sql"];
+function position(sql: Sql, group: string, seq: number) {
+  // CREATE TABLE AS can copy only the surviving rows without moving either
+  // change counter. The sequence must retain its integer primary key.
+  const row = sql.exec(`SELECT total_changes() AS edits,data_version AS version
+    FROM pragma_data_version,pragma_table_info('sj_item')
+    WHERE name='seq' AND type='INTEGER' AND pk=1 LIMIT 1`).toArray()[0];
+  requireFile(sequence(row?.edits) && sequence(row?.version), "storage");
+  return {group, seq, edits: row.edits, version: row.version};
+}
+const verified = new WeakMap<Sql, ReturnType<typeof position>>();
+
+function checkPrefix(sql: Sql, group: string, seq: number) {
+  const observed = position(sql, group, seq);
+  const prior = verified.get(sql);
+  if (prior?.group === group && prior.seq === seq && prior.edits === observed.edits
+      && prior.version === observed.version) return observed;
+  // The last row can belong to a different author. On a cold or changed
+  // connection prove all the distinct integer keys fill [1, seq]. An
+  // unfiltered count can use the narrow index without reading the packets.
+  const inventory = sql.exec(`SELECT (SELECT seq FROM sj_item ORDER BY seq LIMIT 1) AS first,
+    (SELECT count(*) FROM sj_item) AS entries`).toArray()[0];
+  requireFile(inventory?.first === 1 && inventory.entries === seq, "storage");
+  return observed;
+}
+
 function bound<T>(reply: T): T {
   requireFile(JSON.stringify(reply).length <= LIMIT, "storage");
   return reply;
@@ -55,7 +84,7 @@ export class SealedJournal {
       requireFile(!last, "storage");
       return {seq: 0, bytes: 0};
     }
-    requireFile(grant.groupId === head.group_id && sequence(head.seq) && sequence(head.bytes)
+    requireFile(grant.groupId === head.group_id && sequence(head.seq) && head.seq > 0 && sequence(head.bytes)
       && head.seq === last?.seq, "storage");
     return {seq: head.seq, bytes: head.bytes};
   }
@@ -69,13 +98,14 @@ export class SealedJournal {
   async push(value: unknown) {
     const before = this.policy.current();
     const batch = await verifyBatch(value, before);
-    return this.files.withFieldPins((pins) => {
+    const db = this.storage.sql;
+    const {reply, prefix} = this.files.withFieldPins((pins) => {
       const grant = this.policy.current();
       requireFile(grant.groupId === before.groupId && grant.author === before.author
         && grant.generation === before.generation && grant.head === before.head
         && grant.epoch === before.epoch && grant.signKey.every((b, i) => b === before.signKey[i]), "denied");
-      const db = this.storage.sql;
       const head = this.readHead(grant);
+      const checked = head.seq ? checkPrefix(db, grant.groupId, head.seq) : undefined;
       let {seq, bytes} = head;
       const last = db.exec("SELECT ictr,digest FROM sj_item WHERE author=? ORDER BY ictr DESC LIMIT 1",
         grant.author).toArray()[0];
@@ -114,8 +144,11 @@ export class SealedJournal {
           ON CONFLICT(slot) DO UPDATE SET seq=excluded.seq,bytes=excluded.bytes`, grant.groupId, seq, bytes);
         requireFile(this.policy.fits(bytes) === true, "quota");
       }
-      return bound({...this.header(grant, seq), receipts});
+      const prefix = checked?.seq === seq ? checked : position(db, grant.groupId, seq);
+      return {reply: bound({...this.header(grant, seq), receipts}), prefix};
     });
+    verified.set(db, prefix);
+    return reply;
   }
 
   pull(value: unknown) {

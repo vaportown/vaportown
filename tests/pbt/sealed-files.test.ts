@@ -13,8 +13,8 @@ const protocol = "specs/protocols/sealed-files.mjs";
 const hashArb = fc.uint8Array({ minLength: 32, maxLength: 32 }).map((bytes) => Buffer.from(bytes).toString("hex"));
 const run = { seed: 23401, numRuns: 100 };
 
-test("the lifecycle model catches six mutations and agrees with the graph validator", () => {
-  assert.match(execFileSync(process.execPath, [protocol], { encoding: "utf8" }), /6 mutants rejected/);
+test("the lifecycle model catches eight mutations and agrees with the graph validator", () => {
+  assert.match(execFileSync(process.execPath, [protocol], { encoding: "utf8" }), /766 states, 8 mutants rejected/);
   const graph = tree();
   const root = graph.root;
   const nodes: Node[] = graph.uploads.map((node) => ({ ...node, ready: 1 }));
@@ -36,6 +36,72 @@ test("the lifecycle model catches six mutations and agrees with the graph valida
   for (const [index, sample] of cases.entries()) {
     if (answers[index]) complete(sample, root);
     else assert.throws(() => complete(sample, root), { code: "incomplete" });
+  }
+});
+
+// spec[verify files.sync.encrypted-blocks+2]
+test("callbacks, ambiguous writes, and expiry agree with the cleanup model at each boundary", async () => {
+  const cases: string[][] = [];
+  for (const outcome of ["arrive", "reject"]) {
+    for (const position of [0, 1, 3, 4]) {
+      const trace = ["elapsed", "claim", "delete", "reap", "reap"];
+      // The store claims and deletes in one sweep. The DST suite separately
+      // pauses the bucket between deletion and the durable receipt.
+      trace.splice(position, 0, outcome);
+      if (outcome === "reject") trace.push("materialize", "reap");
+      cases.push(["reserve", "send", ...trace]);
+    }
+  }
+  const answers: unknown[][] = JSON.parse(execFileSync(process.execPath, [protocol, "--cleanup"], {
+    encoding: "utf8", input: JSON.stringify(cases),
+  }));
+  for (const [i, trace] of cases.entries()) {
+    const {storage, create, bucket, state} = host();
+    const graph = tree(), first = graph.objects[0]!;
+    const started = Promise.withResolvers<void>(), finish = Promise.withResolvers<void>();
+    let key = "";
+    let expired = false;
+    let put: Promise<void> | undefined;
+    bucket.beforePut = () => { started.resolve(); return finish.promise; };
+    try {
+      for (const [tick, action] of trace.entries()) {
+        const store = create();
+        switch (action) {
+          case "reserve": {
+            const {generation} = store.reserve(graph.transfer, [first.upload]);
+            key = `users/account/sealed/${generation}/${graph.leaf}`;
+            break;
+          }
+          case "send":
+            put = store.put(graph.transfer, graph.leaf, first.bytes);
+            await started.promise;
+            break;
+          case "arrive":
+          case "reject":
+            if (action === "arrive") finish.resolve();
+            else finish.reject(new Error("unknown result"));
+            if (expired) await assert.rejects(put!, {code: "expired"});
+            else if (action === "reject") await assert.rejects(put!, {code: "storage"});
+            else await put;
+            break;
+          case "materialize": bucket.data.set(key, first.bytes); break;
+          case "elapsed": state.now += 86_400_000; expired = true; break;
+          case "claim": continue;
+          case "delete": await store.sweep(1); break;
+          case "reap":
+            state.now += 30 * 86_400_000;
+            await store.sweep(1);
+            break;
+          default: assert.fail(action);
+        }
+        const watched = !!storage.db.prepare("SELECT 1 FROM sf_late").get();
+        const pending = storage.db.prepare("SELECT pending FROM sf_object UNION ALL SELECT pending FROM sf_late")
+          .get()?.pending ?? 0;
+        assert.deepEqual({stored: bucket.data.has(key), watched, pending}, answers[i]![tick], trace.join(" "));
+      }
+    } finally {
+      storage.db.close();
+    }
   }
 });
 
