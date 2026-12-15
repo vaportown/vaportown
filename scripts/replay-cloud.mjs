@@ -83,6 +83,9 @@ try {
         active = !booking;
         return respond({ ok: true, trial: goal !== 'billing-recovery', url: `${base}/account?checkout=success` });
       case '/api/devices': return respond({ devices });
+      case '/api/iphone-beta':
+        assert.equal(route.request().method(), 'GET');
+        return respond({ userId: user.id, requestedAtMs: null });
       case '/api/devices/fixture-phone': devices = []; return respond({ ok: true, id: 'fixture-phone' });
       case '/api/device/approve': {
         const body = route.request().postDataJSON();
@@ -465,6 +468,13 @@ try {
     await page.goto(`${base}/account`);
     await button('Email booking link').waitFor();
     assert.deepEqual(actions, [], 'Navigation must not send mail');
+    // Check both reading order and on-screen placement with the device and beta sections present.
+    const belowPlan = () => delivery.evaluate(node => {
+      const plan = document.querySelector('section[aria-label="Subscription"]');
+      return plan && Boolean(plan.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && plan.getBoundingClientRect().bottom <= node.getBoundingClientRect().top;
+    });
+    assert.ok(await belowPlan(), 'The optional booking form starts below the subscription.');
     // An uncertain reply calls for a status read, never another submission.
     const release = await holdSubmission('Email booking link');
     const other = page.getByRole('link', { name: 'Pair a device' });
@@ -484,8 +494,7 @@ try {
     call = enterpriseStatus({ state: 'sent', requestedAtMs: now, attemptedAtMs: now }, now);
     await delivery.getByRole('button', { name: 'Refresh status' }).click();
     await checkVisible(delivery.getByText(/Booking link sent/));
-    assert.ok(await delivery.evaluate(node => node.previousElementSibling?.getAttribute('aria-label') === 'Subscription'),
-      'Reading a receipt keeps the request below the subscription that preceded it.');
+    assert.ok(await belowPlan(), 'Reading a receipt keeps the request below the subscription that preceded it.');
     assert.deepEqual(actions, [], 'Recover a lost result without resending.');
     call = { state: 'idle' };
     await page.goto(`${base}/pricing#licensing`);

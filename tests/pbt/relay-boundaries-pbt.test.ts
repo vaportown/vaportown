@@ -100,15 +100,20 @@ it("signed webhook bytes cannot be replaced by arbitrary alternate payloads", as
 it("auth return destinations cannot become external or arbitrary routes", () => {
   fc.assert(fc.property(fc.string(), (path) => {
     const safe = validAuthReturn(path);
-    if (safe) assert.ok(/^\/account(?:\?enterprise=1)?$/.test(safe) || /^\/pricing\?checkout=resume(?:&plan=(?:annual|monthly))?$/.test(safe) || /^\/device\?code=[A-Z2-9]{4}-[A-Z2-9]{4}(?:&client=ios)?$/.test(safe));
+    if (safe) assert.ok(/^\/account(?:\?(?:enterprise|ios)=1)?$/.test(safe) || /^\/pricing\?checkout=resume(?:&plan=(?:annual|monthly))?$/.test(safe) || /^\/device\?code=[A-Z2-9]{4}-[A-Z2-9]{4}(?:&client=ios)?$/.test(safe));
   }), { numRuns: 200 });
   for (const plan of ["annual", "monthly"]) {
     const path = `/pricing?checkout=resume&plan=${plan}`;
     assert.equal(validAuthReturn(path), path);
     assert.equal(validAuthReturn(`${path}&next=//evil.test`), null);
   }
-  for (const path of ["/account?enterprise=1", "/device?code=ABCD-EFGH&client=ios"]) assert.equal(validAuthReturn(path), path);
-  for (const bad of ["//evil.test", "https://evil.test", "/admin", "/device?code=ABCD-EFGH&next=//evil.test", "/pricing?checkout=resume&plan=trial", "/account?enterprise=1&next=/admin"]) assert.equal(validAuthReturn(bad), null);
+  for (const path of ["/account?enterprise=1", "/account?ios=1", "/device?code=ABCD-EFGH&client=ios"]) assert.equal(validAuthReturn(path), path);
+  fc.assert(fc.property(fc.constantFrom("ios", "IOS", "iOS", "ios[]", "%69os"), fc.constantFrom("1", "01", "true", "%31"),
+    fc.constantFrom("", "&ios=1", "&next=//evil.test", "#other"), (name, value, suffix) => {
+      const path = `/account?${name}=${value}${suffix}`;
+      assert.equal(validAuthReturn(path), path === "/account?ios=1" ? path : null);
+    }));
+  for (const bad of ["//evil.test", "https://evil.test", "/admin", "/device?code=ABCD-EFGH&next=//evil.test", "/pricing?checkout=resume&plan=trial", "/account?enterprise=1&next=/admin", "/account?ios=1&next=/admin", "/account?ios=2"]) assert.equal(validAuthReturn(bad), null);
 });
 
 // spec[verify notification.push.no-agent-text]

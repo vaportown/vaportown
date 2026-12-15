@@ -6745,6 +6745,104 @@
       ],
       "kind": "document"
     },
+    "access.beta-no-plan": {
+      "path": "apps/web/src/components/IPhoneBeta.tsx",
+      "before": "Testing is free. No subscription required.",
+      "after": "Testing requires a subscription.",
+      "expect": [
+        "access.iphone-beta"
+      ],
+      "kind": "document"
+    },
+    "access.beta-withdraw": {
+      "path": "apps/web/src/components/IPhoneBeta.tsx",
+      "before": "Withdraw request",
+      "after": "Send a reminder",
+      "expect": [
+        "access.iphone-beta"
+      ],
+      "kind": "document"
+    },
+    "access.beta-no-consent": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "Signing in alone never adds you.",
+      "after": "Signing in reserves a place.",
+      "expect": [
+        "access.iphone-beta"
+      ],
+      "kind": "document"
+    },
+    "access.beta-invitation": {
+      "path": "apps/web/src/components/IPhoneBeta.tsx",
+      "before": "If you request access, we may email a TestFlight invitation to ",
+      "after": "When you sign in, we always email a TestFlight invitation to ",
+      "expect": [
+        "access.iphone-beta"
+      ],
+      "kind": "document"
+    },
+    "access.beta-privacy": {
+      "path": "apps/web/src/data/privacy.ts",
+      "before": "We may use your verified email for an invitation.",
+      "after": "We store your phone number for an invitation.",
+      "expect": [
+        "access.iphone-beta"
+      ],
+      "kind": "document"
+    },
+    "access.beta-boundary": {
+      "path": "apps/web/src/worker.ts",
+      "before": "if (expected !== user.id) {",
+      "after": "if (expected === user.id) {",
+      "expect": [
+        "access.iphone-beta"
+      ]
+    },
+    "access.beta-retention": {
+      "path": "packages/db/migrations/0009_iphone_beta.sql",
+      "before": "ON DELETE CASCADE",
+      "after": "ON DELETE RESTRICT",
+      "expect": [
+        "access.iphone-beta"
+      ]
+    },
+    "access.beta-destructive": {
+      "path": "packages/adapters/src/d1-iphone-beta.ts",
+      "before": "AND requested_at_ms = ?",
+      "after": "AND requested_at_ms <> ?",
+      "expect": [
+        "access.iphone-beta"
+      ]
+    },
+    "access.beta-unrelated": {
+      "path": "apps/web/src/components/IPhoneBeta.tsx",
+      "before": "Checking your request…",
+      "after": "Checking request status…",
+      "expect": [],
+      "kind": "document"
+    },
+    "access.beta-passkey": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "onClick={() => rememberAuthReturn(returnPath)}",
+      "after": "onClick={() => rememberAuthReturn(PORTAL_PATH)}",
+      "expect": [
+        "signin.passkey"
+      ],
+      "expectBroken": [
+        "signin.passkey"
+      ]
+    },
+    "access.beta-verify": {
+      "path": "apps/web/src/routes/AuthPage.tsx",
+      "before": "else if (data.intent === \"iphone_beta\") window.location.assign(IPHONE_BETA_PATH);",
+      "after": "else if (data.intent === \"iphone_beta\") window.location.assign(BOOKING_PATH);",
+      "expect": [
+        "access.iphone-beta"
+      ],
+      "expectBroken": [
+        "access.iphone-beta"
+      ]
+    },
     "access.plan-cta": {
       "path": "apps/web/src/routes/AccountPage.tsx",
       "before": "Manage billing, start Vapor Pro",

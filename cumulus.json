@@ -45,6 +45,7 @@
     "apps/web/src/components/SiteCommandMenu.tsx",
     "apps/web/src/components/AppShell.tsx",
     "apps/web/src/components/CheckoutSheet.tsx",
+    "apps/web/src/components/IPhoneBeta.tsx",
     "apps/web/src/components/PhoneTour.tsx",
     "apps/web/src/components/TerminalTour.tsx",
     "apps/web/src/components/MacTour.tsx",
@@ -3969,7 +3970,11 @@
       "sources": [
         {
           "path": "apps/web/src/routes/AccountPage.tsx",
-          "line": "<Link to=\"/auth\" className=\"sl-link\" onClick={() => rememberAuthReturn(bookingPage ? BOOKING_PATH : \"/account\")}>"
+          "line": "<Link to=\"/auth\" className=\"sl-link\" onClick={() => rememberAuthReturn(returnPath)}>"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "const returnPath = bookingPage ? BOOKING_PATH : iosPage ? IPHONE_BETA_PATH : PORTAL_PATH;"
         },
         {
           "path": "apps/web/src/routes/AuthPage.tsx",
@@ -4043,6 +4048,97 @@
       "terms": [
         "passkey",
         "WebAuthn"
+      ]
+    },
+    "access.iphone-beta": {
+      "statement": "Anyone signed in can request or withdraw iPhone beta access for free. Verification alone records no request. The receipt shows the original request date. Vapor keeps a user ID and timestamp until withdrawal or profile deletion and may use the verified email for a TestFlight invitation. A request does not guarantee an invitation.",
+      "review": "Replay request-iphone-beta with synthetic free and Pro sessions. Check that the dedicated link never looks up billing. Verify a lost reply, a stale user, withdrawal and deletion against the SQLite and Worker tests. Compare the receipt and both privacy formats with the stored fields and operator guidance. Confirm Apple’s testing terms before inviting anyone.",
+      "maxAgeDays": 60,
+      "sources": [
+        {
+          "path": "packages/db/migrations/0009_iphone_beta.sql"
+        },
+        {
+          "path": "packages/adapters/src/d1-iphone-beta.ts"
+        },
+        {
+          "path": "packages/adapters/src/d1-auth-store.ts",
+          "contains": "\"iphone_beta_requests\""
+        },
+        {
+          "path": "packages/contracts/src/iphone-beta.ts"
+        },
+        {
+          "path": "apps/web/src/server/request-guards.ts",
+          "contains": "pathname === IPHONE_BETA_API"
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (pathname === IPHONE_BETA_API && (method === \"GET\" || method === \"POST\")) {",
+            "end": "return status ? jsonResponse(status) : unauthorized();"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/AuthPage.tsx",
+          "line": "else if (data.intent === \"iphone_beta\") window.location.assign(IPHONE_BETA_PATH);"
+        },
+        {
+          "path": "apps/web/src/lib/auth-return.ts",
+          "line": "export const IPHONE_BETA_PATH = `${PORTAL_PATH}?ios=1`;"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "body: JSON.stringify({ email, intent: bookingPage ? \"enterprise\" : iosPage ? \"iphone_beta\" : \"account\" }),"
+        },
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "line": "<IPhoneBeta key={session.user.id} user={session.user} busy={busy} primary={iosPage}"
+        },
+        {
+          "path": "apps/web/src/components/IPhoneBeta.tsx",
+          "range": {
+            "start": "const response = await fetch(IPHONE_BETA_API, {",
+            "end": "if (status.userId !== user.id) {"
+          }
+        },
+        {
+          "path": "apps/web/src/components/IPhoneBeta.tsx",
+          "line": "onClick={() => { if (!saving) void sync(action); }}>"
+        },
+        {
+          "path": "docs/engineering/iphone-beta.md"
+        },
+        {
+          "path": "scripts/pending-iphone-beta.sql"
+        },
+        {
+          "path": "tests/integration/account-billing-lifecycle.test.ts",
+          "range": {
+            "start": "describe(\"iPhone beta requests on the verified account\", () => {",
+            "end": "assert.equal((await t.request(route, post(next.cookie, userId))).status, 503);"
+          }
+        }
+      ],
+      "mentions": [
+        "Request iPhone beta access",
+        "request iPhone beta access",
+        "Testing is free.",
+        "may email a TestFlight invitation",
+        "A place isn’t guaranteed.",
+        "Invitations aren’t guaranteed.",
+        "No active request.",
+        "Request withdrawn.",
+        "Withdraw request",
+        "A newer request is still active.",
+        "How invitations work",
+        "install the beta with TestFlight",
+        "check or withdraw your request"
+      ],
+      "terms": [
+        "iPhone beta",
+        "TestFlight invitation",
+        "withdraw your request"
       ]
     },
     "billing.controls": {

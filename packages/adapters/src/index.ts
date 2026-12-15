@@ -3,6 +3,7 @@
 
 export * from "./d1-auth-store.js";
 export * from "./d1-enterprise.js";
+export * from "./d1-iphone-beta.js";
 export * from "./cf-email.js";
 export * from "./web-crypto.js";
 export * from "./user-d1-store.js";
