@@ -4252,6 +4252,11 @@
         },
         {
           "path": "apps/web/src/routes/PricingPage.tsx",
+          "quote": "aria-label=\"Open your account\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/PricingPage.tsx",
           "quote": "to=\"/account\" className=\"btn btn-primary\"",
           "context": "line"
         }

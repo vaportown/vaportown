@@ -15,7 +15,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "Replayed guest, active and past-due visits at phone and desktop widths. Plan and devices showed the matching subscription controls. A failed portal handoff left a clear retry and pairing stayed available only for the active plan. Billing recovery also exercised cancellation and a failed checkout.",
-    "fingerprint": "9efd888c5fcfb37dee62dc552cfb24d3aac99e89d34b11346bb1b2233fa2434e"
+    "fingerprint": "f00de4cb1851df7f371174ec893bdddf8e157328614802ad61307bb050925812"
   },
   "browser.archive": {
     "assessment": "supported",
