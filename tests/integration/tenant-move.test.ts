@@ -76,6 +76,10 @@ it("rejects a stale prepared batch after a row-only restore loses the route cons
   assert.equal(r.db.prepare("SELECT count(*) n FROM _vapor_route").get()!.n, 1);
   r.db.exec("INSERT INTO _vapor_route SELECT * FROM before_restore");
   await assert.rejects(db.batch([write]), TenantStateUnavailable);
+  r.db.exec("UPDATE _vapor_route SET phase='active'");
+  await assert.rejects(db.batch([write]), TenantStateUnavailable);
+  r.db.exec("DELETE FROM _vapor_route WHERE rowid=2; UPDATE _vapor_route SET generation=NULL");
+  await assert.rejects(db.batch([write]), TenantStateUnavailable);
   assert.equal(r.db.prepare("SELECT acked_seq FROM _vapor_device_cursors WHERE device_id='one'").get()!.acked_seq, 0);
 });
 
@@ -89,6 +93,10 @@ it("rejects contradictory native routes after a partial restore, even with an ac
     CREATE TABLE _vapor_route AS SELECT * FROM before_restore;
     INSERT INTO _vapor_route SELECT * FROM before_restore;
     UPDATE _vapor_route SET phase='frozen' WHERE rowid=2`);
+  await assert.rejects(open!.store.upsertDeviceCursor("one", 2, r.state.now), TenantStateUnavailable);
+  r.restart();
+  assert.equal((await r.push([note(3, "blocked", "new")])).status, 503);
+  r.local.exec("DELETE FROM _vapor_route WHERE rowid=2; UPDATE _vapor_route SET slot=0");
   await assert.rejects(open!.store.upsertDeviceCursor("one", 2, r.state.now), TenantStateUnavailable);
   r.restart();
   assert.equal((await r.push([note(3, "blocked", "new")])).status, 503);

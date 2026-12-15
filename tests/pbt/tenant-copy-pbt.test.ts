@@ -31,7 +31,7 @@ it("checks the bounded copy model and agrees on target eligibility", () => {
       admitted = matchesLocalRoute("one", backend && {backend,databaseId,generation}, phase ? {
         transactionSync: run => run(),
         sql: {databaseSize:4096, exec:() => ({rowsRead:1, rowsWritten:0,
-          toArray:() => [{account_id:"one",database_id:databaseId,generation,phase}]})},
+          toArray:() => [{slot:1,account_id:"one",database_id:databaseId,generation,phase}]})},
       } : undefined);
     } catch (error) {
       assert.ok(error instanceof TenantStateUnavailable);
@@ -51,17 +51,19 @@ it("accepts one matching grant per published route and rejects damaged or stale 
     for (const bad of [key + ":" + text, key.replace(generation, databaseId), key.replace(generation, "!"+text)]) {
       assert.throws(() => parseTarget(bad), TenantStateUnavailable);
     }
-    function matches(phase: string, account = "one", db = databaseId, epoch = generation) {
-      const row = {account_id:account, database_id:db, generation:epoch, phase};
+    function matches(phase: string, account = "one", db = databaseId, epoch = generation, slot = 1, copies = 1) {
+      const row = {slot, account_id:account, database_id:db, generation:epoch, phase};
       return matchesLocalRoute("one", route, {
         transactionSync: run => run(),
-        sql: {databaseSize:4096, exec:() => ({rowsRead:1, rowsWritten:0, toArray:() => [row]})},
+        sql: {databaseSize:4096, exec:() => ({rowsRead:copies, rowsWritten:0, toArray:() => Array.from({length:copies}, () => row)})},
       });
     }
     assert.equal(matches("active"), b === "native");
     assert.equal(matches("frozen"), b === "d1");
     assert.equal(matches("staging"), false);
     for (const phase of ["active", "frozen"]) {
+      assert.throws(() => matches(phase, "one", databaseId, generation, 0), TenantStateUnavailable);
+      assert.throws(() => matches(phase, "one", databaseId, generation, 1, 2), TenantStateUnavailable);
       assert.equal(matches(phase, "two"), false);
       assert.equal(matches(phase, "one", other), false);
       assert.equal(matches(phase, "one", databaseId, other), false);

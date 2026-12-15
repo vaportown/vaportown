@@ -75,7 +75,7 @@ export function nativeSql(storage: NativeStorage, grant?: Grant, charge?: (write
     const {results,revision} = storage.transactionSync(() => {
       let revision: number | undefined;
       if (key) {
-        const row = storage.sql.exec("SELECT revision FROM _vapor_route WHERE " + routeMatch,...key).toArray()[0];
+        const row = storage.sql.exec(`SELECT max(revision) AS revision FROM (${routeRows}) HAVING ${oneGrant}`,...key).toArray()[0];
         const current = row?.revision;
         if (typeof current !== "number" || !Number.isSafeInteger(current) || current < 0 ||
             (expected !== undefined && current !== expected)) throw new TenantStateUnavailable();
@@ -124,8 +124,12 @@ export async function trialWriter(db: Database, accountId: string, databaseId: s
 
 // A row-only restore can lose both the primary key and the slot constraint.
 // Refuse a second row even when one of the two grants would otherwise match.
-export const routeSlot = "slot=1 AND (SELECT count(*) FROM _vapor_route)=1";
-export const routeMatch = routeSlot + " AND account_id=? AND database_id=? AND generation=? AND phase=?";
+const grantFields = "slot=1 AND account_id=? AND database_id=? AND generation=? AND phase=?";
+export const routeMatch = grantFields + " AND (SELECT count(*) FROM _vapor_route)=1";
+// Stop at the first extra row even on a damaged restore. Filtering before
+// the count would hide a conflicting second row.
+const routeRows = `SELECT ${grantFields} AS admitted, revision FROM _vapor_route LIMIT 2`;
+const oneGrant = "count(*)=1 AND max(admitted)";
 export function routeArgs(grant: Grant): string[] {
   return [grant.accountId, grant.databaseId, grant.generation, grant.phase];
 }
@@ -144,8 +148,8 @@ export function guardedTenant(db: Database, grant: Grant): Database {
     // CASE arm. A mismatch raises a JSON error inside that transaction even
     // when the restored table has lost every constraint. It cannot be
     // confused with a plugin's UNIQUE or NOT NULL failure.
-    const guard = db.prepare(`SELECT CASE WHEN EXISTS (SELECT 1 FROM _vapor_route WHERE ${routeMatch})
-      THEN 1 ELSE json('stale route') END AS admitted`).bind(...params);
+    const guard = db.prepare(`SELECT CASE WHEN ${oneGrant}
+      THEN 1 ELSE json('stale route') END AS admitted FROM (${routeRows})`).bind(...params);
     try {
       const result = await db.batch<Record<string, unknown>>([
         guard, ...queries.map(q => db.prepare(q.sql).bind(...q.params)),

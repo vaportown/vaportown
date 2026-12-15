@@ -3,7 +3,7 @@
 
 import type { D1ProvisionerPort } from "@vaportown/contracts";
 import { createUserD1Store, TenantStateUnavailable } from "./user-d1-store.js";
-import { guardedTenant, nativeSql, routeSlot, trialWriter, type NativeStorage } from "./tenant-sql.js";
+import { guardedTenant, nativeSql, trialWriter, type NativeStorage } from "./tenant-sql.js";
 import { STORAGE_TENANT_ID_RE } from "./storage-report.js";
 import { inventory } from "./tenant-copy/schema.js";
 import { TenantRateLimit } from "./cf-d1-provisioner.js";
@@ -51,7 +51,8 @@ function requiredRoute(storage?: NativeStorage) {
   if (!storage) throw new TenantStateUnavailable();
   let row;
   try {
-    row = storage.sql.exec("SELECT account_id,database_id,generation,phase FROM _vapor_route WHERE " + routeSlot).toArray()[0];
+    const rows = storage.sql.exec("SELECT slot,account_id,database_id,generation,phase FROM _vapor_route LIMIT 2").toArray();
+    if (rows.length === 1 && rows[0]?.slot === 1) row = rows[0];
   } catch {
     throw new TenantStateUnavailable();
   }
