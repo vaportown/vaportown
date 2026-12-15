@@ -32,22 +32,28 @@ function sequence(n: unknown): n is number {
 // committed push. Never persist the proof or share it across connections.
 // total_changes() covers local writes, data_version covers other connections.
 type Sql = SealedStorage["sql"];
-function position(sql: Sql, group: string, seq: number) {
-  // CREATE TABLE AS can copy only the surviving rows without moving either
-  // change counter. The sequence must retain its integer primary key.
-  const row = sql.exec(`SELECT total_changes() AS edits,data_version AS version
-    FROM pragma_data_version,pragma_table_info('sj_item')
-    WHERE name='seq' AND type='INTEGER' AND pk=1 LIMIT 1`).toArray()[0];
-  requireFile(sequence(row?.edits) && sequence(row?.version), "storage");
-  return {group, seq, edits: row.edits, version: row.version};
+// Renaming a prepared table into place can preserve both counters and the
+// primary key. Check which table owns the name, using a rowid seek on reuse.
+const identify = `SELECT total_changes() AS edits,data_version AS version,
+    s.rowid AS catalog,s.rootpage AS page
+  FROM sqlite_schema s,pragma_data_version,pragma_table_info('sj_item') c
+  WHERE s.type='table' AND s.name='sj_item' AND c.name='seq' AND c.type='INTEGER' AND c.pk=1`;
+function position(sql: Sql, group: string, seq: number, catalog?: number) {
+  const known = catalog === undefined ? undefined
+    : sql.exec(identify + " AND s.rowid=? LIMIT 1", catalog).toArray()[0];
+  const row = known ?? sql.exec(identify + " LIMIT 1").toArray()[0];
+  requireFile(sequence(row?.edits) && sequence(row?.version) && sequence(row?.catalog)
+    && sequence(row?.page) && row.page > 0, "storage");
+  return {group, seq, edits: row.edits, version: row.version, catalog: row.catalog, page: row.page};
 }
 const verified = new WeakMap<Sql, ReturnType<typeof position>>();
 
 function checkPrefix(sql: Sql, group: string, seq: number) {
-  const observed = position(sql, group, seq);
   const prior = verified.get(sql);
+  const observed = position(sql, group, seq, prior?.catalog);
   if (prior?.group === group && prior.seq === seq && prior.edits === observed.edits
-      && prior.version === observed.version) return observed;
+      && prior.version === observed.version && prior.catalog === observed.catalog
+      && prior.page === observed.page) return observed;
   // The last row can belong to a different author. On a cold or changed
   // connection prove all the distinct integer keys fill [1, seq]. An
   // unfiltered count can use the narrow index without reading the packets.
@@ -144,7 +150,7 @@ export class SealedJournal {
           ON CONFLICT(slot) DO UPDATE SET seq=excluded.seq,bytes=excluded.bytes`, grant.groupId, seq, bytes);
         requireFile(this.policy.fits(bytes) === true, "quota");
       }
-      const prefix = checked?.seq === seq ? checked : position(db, grant.groupId, seq);
+      const prefix = checked?.seq === seq ? checked : position(db, grant.groupId, seq, checked?.catalog);
       return {reply: bound({...this.header(grant, seq), receipts}), prefix};
     });
     verified.set(db, prefix);

@@ -69,7 +69,7 @@ test("a damaged page fails closed at the cursor, even when the last row survived
 });
 
 // spec[verify crypto.sync.column-sealed]
-test("a restored gap cannot reassign a signed receipt behind another author's tail", async () => {
+async function checkRestoredGap(restore: "delete" | "swap") {
   const {h, build, next, state, grant} = signedJournal();
   const peer = signedJournal("dev_" + "4".repeat(26));
   const authors = [...grant.authors, ...peer.grant.authors];
@@ -80,7 +80,22 @@ test("a restored gap cannot reassign a signed receipt behind another author's ta
   state.grant = {...peer.grant, authors};
   const last = peer.next();
   assert.equal((await build().push({items: [last]})).head_seq, 3);
-  h.storage.db.exec("DELETE FROM sj_item WHERE seq=2");
+  if (restore === "delete") {
+    h.storage.db.exec("DELETE FROM sj_item WHERE seq=2");
+  } else {
+    const db = h.storage.db;
+    const ddl = db.prepare("SELECT sql FROM sqlite_schema WHERE name='sj_item'").get()?.sql;
+    assert.ok(typeof ddl === "string");
+    db.exec(ddl.replace("CREATE TABLE sj_item", "CREATE TABLE spare"));
+    db.exec("INSERT INTO spare SELECT * FROM sj_item WHERE seq<>2");
+    assert.equal((await build().push({items: [last]})).head_seq, 3);
+    const counters = () => db.prepare("SELECT total_changes(),data_version FROM pragma_data_version").get();
+    const before = counters();
+    h.storage.transactionSync(() => db.exec(`
+      ALTER TABLE sj_item RENAME TO old;
+      ALTER TABLE spare RENAME TO sj_item;`));
+    assert.deepEqual(counters(), before);
+  }
   const head = () => h.storage.db.prepare("SELECT seq,bytes FROM sj_head").get();
   const before = head();
   state.grant = {...grant, authors};
@@ -91,9 +106,21 @@ test("a restored gap cannot reassign a signed receipt behind another author's ta
   assert.deepEqual(h.storage.sql.exec("SELECT seq FROM sj_item ORDER BY seq").toArray().map(r => r.seq), [1, 3]);
   assert.equal(build().pull({since_seq: 0, limit: 1}).changes.length, 1);
   assert.throws(() => build().pull({since_seq: 1, limit: 1}), {code: "storage"});
+  if (restore === "swap") {
+    h.storage.db.exec("INSERT INTO sj_item SELECT * FROM old WHERE seq=2");
+    state.grant = {...grant, authors};
+    const retried = await build().push({items: [second]});
+    assert.deepEqual(retried.receipts[0], saved.receipts[1]);
+    assert.deepEqual(head(), before);
+  }
   h.storage.db.close();
   peer.h.storage.db.close();
-});
+}
+
+test("a restored gap cannot reassign a signed receipt behind another author's tail",
+  () => checkRestoredGap("delete"));
+test("swapping in a partial table with the same primary key cannot reassign a signed receipt",
+  () => checkRestoredGap("swap"));
 
 test("a warm writer checks new positions without recounting its own acknowledged prefix", async () => {
   const {h, next, build} = signedJournal();
