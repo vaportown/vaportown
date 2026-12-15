@@ -1532,7 +1532,7 @@
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The t12 scheduler fixture passed at 4e5a6ea6. Exercised both reply orders with all four pairs of outcomes, then a third ready request against the two-request limit. Only two successes allowed a summary. Compared the graph, exercise, Markdown and dependency handler with tasks.rs and t12_scheduler.js. All inputs were simulated.",
+    "evidence": "The t12 scheduler fixture passed at 4e5a6ea6. Exercised both reply orders with all four pairs of outcomes, then a third ready request against the two-request limit. Only two successes allowed a summary. Compared the graph, exercise, Markdown and dependency handler with the Rust fixture at line 450 and t12_scheduler.js. All inputs were simulated.",
     "fingerprint": "ad5e53d0c9f089100df52ca86f91c383433d8613ee29e57fd7b88a3f42d50b5f"
   },
   "workflow.viewer": {
