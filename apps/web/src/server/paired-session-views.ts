@@ -15,13 +15,14 @@ import {
 import type { DeviceRecord } from "./billing-store";
 import type { WebSocketLike, WebSocketPairLike } from "./user-pool-do";
 
-interface Host {
+export interface PairedHost {
   readonly hostId: string;
   readonly deviceId: string;
   readonly ws: WebSocketLike;
   sessionViewFeatures?: readonly string[];
 }
-interface Sources {
+type Host = PairedHost;
+export interface PairedSources {
   host(id: string): Host | undefined;
   device(account: string, id: string): Promise<DeviceRecord | null>;
   entitled(account: string): Promise<boolean>;
@@ -41,6 +42,20 @@ interface Client {
   close(): void;
 }
 const hostKinds = new Set(["mac", "linux", "host", "cli"]);
+
+/** Check the issuing device and the receiving phone against current account records. */
+export async function pairedDevices(
+  sources: PairedSources, account: string, hostId: string, hostDevice: string, phoneId: string,
+): Promise<boolean> {
+  const [host, phone, entitled] = await Promise.all([
+    sources.device(account, hostDevice),
+    sources.device(account, phoneId),
+    sources.entitled(account),
+  ]);
+  return entitled && host?.id === hostDevice && host.accountId === account && hostKinds.has(host.kind) &&
+    host.hostId === hostId && phone?.id === phoneId && phone.accountId === account &&
+    phone.kind === "ios" && phone.hostId === null && phone.id !== host.id;
+}
 export function pairedResponse(value: unknown, status = 200): Response {
   return Response.json(value, { status, headers: { "cache-control": "no-store" } });
 }
@@ -54,7 +69,7 @@ const unknownResult: SessionViewResult = { kind: "unavailable" };
 export class PairedSessionViews {
   private readonly pending = new Map<string, Pending>();
   private readonly clients = new Set<Client>();
-  constructor(private readonly sources: Sources) {}
+  constructor(private readonly sources: PairedSources) {}
 
   private async binding(
     account: string,
@@ -62,29 +77,14 @@ export class PairedSessionViews {
     hostDevice: string,
     phoneId: string,
   ): Promise<PairedViewAuthority | null> {
-    const [host, phone, entitled] = await Promise.all([
-      this.sources.device(account, hostDevice),
-      this.sources.device(account, phoneId),
-      this.sources.entitled(account),
-    ]);
-    if (
-      !entitled ||
-      !host ||
-      !hostKinds.has(host.kind) ||
-      host.hostId !== hostId ||
-      !phone ||
-      phone.kind !== "ios" ||
-      phone.hostId !== null ||
-      phone.id === host.id
-    )
-      return null;
+    if (!await pairedDevices(this.sources, account, hostId, hostDevice, phoneId)) return null;
     return {
       issuer: pairedSessionIssuer,
       audience: pairedSessionAudience,
       host_id: hostId,
-      host_device_id: host.id,
+      host_device_id: hostDevice,
       account_id: account,
-      device_id: phone.id,
+      device_id: phoneId,
     };
   }
 

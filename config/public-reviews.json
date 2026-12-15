@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The iOS release script at 1b8c11c targets internal TestFlight groups. A free request grants no subscription. The README and Cloud Relay guide require a paired host for remote work. The Worker checks entitlement. The Sessions screen groups rows under Needs you and Working. Logins shows the selected host’s remaining quota. IOSSessionActivity sends terminal decisions back to that computer. The desktop and mobile tours showed progress, usage and a simulated reply.",
-    "fingerprint": "d4ea527a500175d5591d1b5051d19880792270369489e96d60c9b17cb6748d99"
+    "evidence": "The iOS release script at 1b8c11c targets internal TestFlight groups. A free beta request in App, Download or Pricing grants no subscription. The guide requires a paired host. The Worker and pairedDevices verify the phone, online host and plan before forwarding a tab request. Sessions uses Needs you and Working. Logins shows the selected host’s quota and reset times. IOSSessionActivity directs terminal permissions to that computer. The phone demo showed progress, usage and a simulated reply.",
+    "fingerprint": "5612061c2dbcac66cfae2f83714f0e7039a630dd6c2585a9ecf42c831726d99f"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -1016,8 +1016,8 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Download and Pricing explain how Pro helps pay for the hosted relay and sync of supported workspace records. The Worker checks the relay plan and UserPoolDO checks entitlement before accessing sync storage. The integration tests returned 402 for sync and blob routes with no plan, and a paired first pull returned no rows without provisioning storage. Active and trial subscriptions qualify. An overdue renewal has seven days of grace. App Review uses a separate configured exception.",
-    "fingerprint": "e184f11416efc7a93aef9d82bf33e94c989cdf23384b19f53e9d10e83a6c792e"
+    "evidence": "Pricing and Download explain how Pro helps pay for hosted access and sync of supported records. The Worker verifies the device. UserPoolDO checks the plan before opening storage or forwarding paired requests. Unpaid push, pull, quota and blob operations returned 402. A paired first pull on Pro returned an empty result without provisioning storage. Active and trial subscriptions qualify. Late renewals get seven days of grace. App Review uses a separate configured exception.",
+    "fingerprint": "bfac8405cfe42795ebd4dd89c17b3e4cf03ae17c3239e6ae3279a0671fb1492f"
   },
   "pro.trial": {
     "assessment": "supported",
@@ -1039,9 +1039,9 @@
   },
   "relay.sessions": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed Vapor 0.7.31 CLI sent no request to the unpaired test relay. A fixture credential authorized one session-list request through the relay. The next request used the local endpoint. The private history path targets the host. The tagged relay tests and the Worker pairing and snapshot tests passed.",
-    "fingerprint": "e86513fd2dcdb3590e0632e62c027080b3d2f626f2afba6dc82079bdcb3392cc"
+    "date": "2026-12-15",
+    "evidence": "Vapor at 4e5a6ea6 requires relay authentication for the session list. The Worker serves the paired list. The CLI uses POST /v1/history/session-summaries on the host for private history. The Cloud Relay guide sets the URL for one command. The built Worker passed the pairing, session list, host replacement, and snapshot tests.",
+    "fingerprint": "2a77ce10d9cab5c908ebaee80e0afff1abb5fd40d97b18920793d3d503d0d75a"
   },
   "relay.storage": {
     "assessment": "supported",
@@ -1489,9 +1489,9 @@
   },
   "vocab.skill": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The downloaded Markdown matched the renderer byte for byte. Its front matter names vapor-design-vocab, and the HTML lists both project paths. The skill requests a failing example and a neighboring control. The popover prompt tests Tab and Escape. The pinned vlint reporter passed accepted findings alone and failed on an unaccepted finding.",
-    "fingerprint": "d145a1b7f4131847ba42feb9bc933ec0c4029c789b5630a19c42f7397c53f1e2"
+    "date": "2026-12-15",
+    "evidence": "Compared the site preview, download, both clipboard paths, and project copies for Codex and Claude Code with the generated skill. At 320 and 1280 pixels, Tab reached Status and Reset. Escape returned to Filter, and the tooltip kept focus on its button. With a contrast finding in vlint 0.9.4, look exited 0 and check exited 1. Accepting that finding changed check to 0.",
+    "fingerprint": "e02510448333471b90732d9a2bc7883cece3e8af002d6383c17dd8d027cb830b"
   },
   "work.apps": {
     "assessment": "supported",
