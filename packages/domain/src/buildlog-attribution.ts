@@ -34,6 +34,7 @@ export function attributeBuildlogDeliveries(
     const mergedMs = Date.parse(pr.mergedAt);
     const candidates = new Map<string, BuildlogPromptEvent>();
     for (const p of promptEvents) {
+      if (p.words <= 0) continue;
       if (p.timestampMs > mergedMs || (p.observedEndMs ?? p.timestampMs) < mergedMs) continue;
       if (p.reportedPullRequests?.some((r) => r.repo === pr.repo && r.number === pr.number &&
           r.observedAtMs >= mergedMs && r.observedAtMs <= (p.observedEndMs ?? p.timestampMs))) {

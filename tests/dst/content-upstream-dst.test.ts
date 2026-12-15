@@ -14,8 +14,8 @@ it("isolates unavailable sources and compares only changed release tags", async 
     const lookup = async () => {
       calls.push("lookup");
       if (fault === 0) throw new Error("Offline");
-      if (fault === 1) return pins.trail;
-      if (fault === 2) return { ...pins.trail, commit: "0".repeat(40) };
+      if (fault === 1) return pins["trail-standalone"];
+      if (fault === 2) return { ...pins["trail-standalone"], commit: "0".repeat(40) };
       return { tag: "v99.0." + seed, commit: "1".repeat(40) };
     };
     const compare = async () => {
@@ -23,7 +23,7 @@ it("isolates unavailable sources and compares only changed release tags", async 
       if (fault === 3) throw new Error("Missing release file");
       return { claims: [], versionLeads: [] };
     };
-    const result = await inspect("trail", lookup, compare);
+    const result = await inspect("trail-standalone", lookup, compare);
     assert.equal(result.status, ["unavailable", "unchanged", "unavailable", "unavailable", "changed"][fault], "seed " + seed);
     assert.equal((await inspect("spec", lookup, compare)).status, "locked");
     assert.deepEqual(calls, fault >= 3 ? ["lookup", "compare"] : ["lookup"]);

@@ -12,7 +12,9 @@ npm run --silent content:upstream -- --in trail --json
 
 Matching releases need no build. For a different release, install the [verified native Cumulus CLI](https://github.com/vaportown/cumulus) at the site's pinned version, build the site, and rerun the check. Choose `vapor`, `browser`, `mac`, `trail`, `music`, `vlint`, `reset`, or `cumulus` to inspect one product. Vapor Spec uses its lockfile and reports `locked` separately.
 
-Cumulus compares the registered files at both commits in a temporary directory. It uses `affected --changes-only` to isolate changes and reports reviews due at the pinned release separately. This preview never replaces the verified index. A missing route or failed selection at the pinned release stops the comparison. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line. Exit 0 means all selected releases match or are locked. Exit 1 means a release or the helper source differs. Exit 2 means the check could not finish, even if another product changed. Review failures before updating any pins or copy.
+Use `--in trail` to see the Trail version shipped with the reviewed CLI (`trail`, marked `bundled`) and check the latest independent release (`trail-standalone`). Use `--in vapor` to check for a change to the bundled version. Keep calculator examples tied to the rate table in the CLI release.
+
+Cumulus compares the registered files at both commits in a temporary directory. It uses `affected --changes-only` to isolate changes and reports reviews due at the pinned release separately. This preview never replaces the verified index. A missing route or failed selection at the pinned release stops the comparison. Read the affected claims and the version references, including install commands whose selectors stayed true. Keep dated examples accurate to their release. Use `--json` for every document and extracted line. Exit 0 means every selected source matches its pin, ships with the reviewed host, or uses a lockfile. Exit 1 means a release or the helper source differs. Exit 2 means the check could not finish, even if another product changed. Review failures before updating any pins or copy.
 
 The release report groups current download instructions, pinned source citations, and other versions by route. The JSON `versionLeads` entries keep every extracted location, the `kind` of reference, whether it matches the reviewed tag (`pinned`), and its `scope`. Treat history and feed copies separately.
 
@@ -130,11 +132,35 @@ Omit `--summary` to see the passages. The leads preview reads the latest build i
 
 To inspect an unreleased change, omit `--pinned`. This uses sibling checkouts of `cumulus`, `vapor-spec`, `vlint`, `vapor`, `vapor-browser`, `vapor-mac`, `vapor-trail`, `vapor-plugin-claude-reset`, and `vapor-music`. Add `--in vlint` to compare vlint with its own base revision. Set `CUMULUS_BIN` to a local build to try the Rust CLI offline. Use the pinned versions for publication.
 
+Both Trail names point to `../vapor-trail` for local queries. A single checkout can miss files or test inputs from the other release. Run `npm run content:review -- --pinned test` to replay every case. Use `--pinned` for full checks, or bind `trail` and `trail-standalone` to separate release checkouts with the native CLI.
+
 Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote for text you cannot mark. Watch repeated instructions with `mentions`. Use `terms` for phrases that merit a search. Add the routes that must retain each watch to `config/public-claims.json`. Check HTML, Markdown, metadata, and feeds together. Use fresh Ahrefs and Search Console research for marketing edits and keep the analysis in the private GTM repository.
 
 ## Renew a claim review
 
-Inspect each instruction in `cumulus.json`. Compare the source and the published passages with the release at the pins in `scripts/content-pins.mjs`. After building the site, prepare separate decisions for the two sets of passages. Keep these files outside the checkout.
+Inspect each instruction in `cumulus.json`. Build the site and compare both the source and the rendered passages with the release in `scripts/content-pins.mjs`.
+
+When the same observation supports the same verdict in both places, enter it once. This command prints a private directory containing `decisions.json`.
+
+```sh
+review=$(npm run --silent content:review -- --pinned --both prepare)
+```
+
+By default the worksheet includes claims due in both places. The command lists claims due in only one place on standard error. To review a specific claim in both, add its ID after `prepare`.
+
+Fill in `assessment` and `evidence` in `"$review/decisions.json"`. Use `supported` when the evidence matches, `contradicted` when it conflicts, and `inconclusive` when you need more evidence. Remove undecided entries from `decisions`. Each fingerprint covers the source and the published passage. Leave the base, IDs, and fingerprints untouched. Keep private material out of the evidence.
+
+```sh
+next=$(npm run --silent content:review -- --pinned --both record-batch "$review")
+diff -u cumulus.reviews.json "$next/source.next.json"
+diff -u config/public-reviews.json "$next/public.next.json"
+```
+
+Cumulus checks each decision against both original sets of passages and both review files. If either check fails, the command returns no proposed files. Rebuild after a source change and review the new passages.
+
+### Review the two versions separately
+
+Use the individual commands when only one version needs review or the evidence differs. Fill in each worksheet before running the corresponding `record-batch` command.
 
 ```sh
 review=$(mktemp -d)
@@ -142,14 +168,12 @@ npm run --silent content:review -- --pinned prepare > "$review/source.json"
 npm run --silent content:review -- --pinned --published prepare > "$review/public.json"
 ```
 
-For each assessed claim, fill in `assessment` and `evidence` with the verdict and the specific observation. Use `supported` only when the evidence matches. Record `contradicted` or `inconclusive` for conflicting or insufficient evidence. Remove undecided entries from `decisions` to leave them pending. Keep `base`, the IDs, and the fingerprints intact. Keep private material out of evidence.
-
 ```sh
 npm run --silent content:review -- --pinned record-batch < "$review/source.json" > "$review/source.next.json"
 npm run --silent content:review -- --pinned --published record-batch < "$review/public.json" > "$review/public.next.json"
 ```
 
-Inspect each successful output against `cumulus.reviews.json` or `config/public-reviews.json` before replacing that file. If an input changed, rebuild, prepare again, and review the new passages. Never redirect into a live review file. Run the full review after saving both maps.
+Inspect each successful output before replacing the corresponding review file. Never redirect into a live review file. Run `npm run content:review -- --pinned` after saving the decisions.
 
 ## Inspect published passages
 

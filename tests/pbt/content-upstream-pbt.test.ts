@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import fc from "fast-check";
-import { inspect, latest, latestSource, passagesFor, relatedClaims } from "../../scripts/content-upstream.mjs";
+import { inspect, latest, latestSource, passagesFor, relatedClaims, reviewAliases } from "../../scripts/content-upstream.mjs";
 import { checkout, literalSourcePath, musicTag, pins, registry, sourceFiles, sourceRepos } from "../../scripts/content-pins.mjs";
 
 function release(tag: string) {
@@ -18,7 +18,7 @@ it("resolves the release tag itself and never accepts a branch instead of the so
   await fc.assert(fc.asyncProperty(fc.nat(99999), fc.stringMatching(/^[0-9a-f]{40}$/), async (patch, commit) => {
     const tag = "v0.6." + patch;
     const requests: string[] = [];
-    const actual = await latest("trail", async (url: string) => {
+    const actual = await latest("trail-standalone", async (url: string) => {
       requests.push(url);
       return requests.length === 1 ? JSON.stringify(release(tag)) : commit;
     });
@@ -160,8 +160,10 @@ it("finds old install commands without mistaking another product for the reviewe
     const rows = text.map((text, i) => ({
       text, document: "index.md", extractedLine: i + 1, signals: ["version"], watches: i === 3 ? ["install"] : [],
     }));
-    const result = passagesFor("trail", tag, rows, []);
-    assert.deepEqual(result.versionLeads.map((p) => p.extractedLine), [3, 1, 4]);
+    for (const alias of ["trail", "trail-standalone"]) {
+      const result = passagesFor(alias, tag, rows, []);
+      assert.deepEqual(result.versionLeads.map((p) => p.extractedLine), [3, 1, 4]);
+    }
   }));
 });
 
@@ -204,4 +206,36 @@ it("binds the Music release tag to the installed tarball", () => {
       assert.throws(() => musicTag(bad), /Vapor Music release/);
     }
   }));
+});
+
+it("checks standalone Trail releases without changing the host's rate table", async () => {
+  const companion = pins.trail;
+  const standalone = "trail-standalone";
+  assert.deepEqual(reviewAliases("trail"), ["trail", standalone]);
+  assert.deepEqual(reviewAliases(standalone), [standalone]);
+  assert.deepEqual(reviewAliases("vapor"), ["vapor"]);
+  assert.deepEqual(reviewAliases(), Object.keys(pins));
+  assert.equal(sourceRepos[standalone], sourceRepos.trail);
+  assert.equal((await inspect("trail", () => assert.fail("The host selects its companion"))).status, "bundled");
+  const sources = registry.claims["trail.install"].sources;
+  const version = companion.tag.slice(1);
+  for (const [repository, path, line] of [
+    ["vapor", "scripts/stage-trail.sh", "version=" + version],
+    ["trail", "Cargo.toml", 'version = "' + version + '"'],
+    ["vapor", "crates/vapor-providers/src/trail.rs", 'pub const EXECUTABLE: &str = "vapor-trail-' + version + '";'],
+  ]) {
+    assert.ok(sources.some((s: { repository?: string; path: string; line?: string }) =>
+      s.repository === repository && s.path === path && s.line === line));
+  }
+  assert.ok(sourceFiles("trail", registry.claims).includes("data/rates.json"));
+  assert.ok(!sourceFiles(standalone, registry.claims).includes("data/rates.json"));
+  assert.ok(sourceFiles(standalone, registry.claims).includes("src/index.rs"));
+  const changed = { tag: "v99.0.0", commit: "f".repeat(40) };
+  const result = await inspect(standalone, async () => changed, async (alias: string, base: unknown, candidate: unknown) => {
+    assert.equal(alias, standalone);
+    assert.deepEqual(base, pins[standalone]);
+    assert.deepEqual(candidate, changed);
+    return { claims: [], versionLeads: [] };
+  });
+  assert.equal(result.status, "changed");
 });

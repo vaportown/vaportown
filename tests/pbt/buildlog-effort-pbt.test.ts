@@ -19,7 +19,7 @@ const provider = fc.constantFrom("antigravity", "codex", "claude") as fc.Arbitra
 
 const capture = fc.array(
   fc.record({
-    words: fc.integer({ min: 1, max: 1200 }),
+    words: fc.integer({ min: 0, max: 1200 }),
     offsetMs: fc.integer({ min: 0, max: 4 * 86_400_000 }),
     turnSec: fc.option(fc.integer({ min: 0, max: 20_000 }), { nil: undefined }),
     provider,
@@ -47,7 +47,7 @@ describe("prompt effort", () => {
     fc.assert(fc.property(capture, ({ events, receipts }) => {
       const summary = summarizePromptEffort(events, receipts);
       assert.equal(summary.bands.length, PROMPT_LENGTH_BANDS.length);
-      assert.equal(summary.bands.reduce((sum, band) => sum + band.prompts, 0), events.length);
+      assert.equal(summary.bands.reduce((sum, band) => sum + band.prompts, 0), events.filter(e => e.words > 0).length);
       for (const band of summary.bands) assert.ok(band.workerShare >= 0 && band.workerShare <= 1);
     }));
   });
@@ -123,7 +123,7 @@ describe("day profiles", () => {
       assert.deepEqual(days.map(d => d.date), [...days.map(d => d.date)].sort());
       assert.equal(new Set(days.map(d => d.date)).size, days.length);
       assert.equal(days.reduce((s, d) => s + d.commits, 0), rows.length);
-      assert.equal(days.reduce((s, d) => s + d.prompts, 0), points.length);
+      assert.equal(days.reduce((s, d) => s + d.prompts, 0), points.filter(p => p.words > 0).length);
       assert.equal(days.reduce((s, d) => s + d.changedLines, 0), rows.reduce((s, c) => s + c.insertions + c.deletions, 0));
       const fuel = points.reduce((s, p) => s + (p.fuel ?? 0), 0);
       assert.ok(Math.abs(days.reduce((s, d) => s + d.fuel, 0) - fuel) < 1e-6);

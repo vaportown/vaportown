@@ -27,7 +27,8 @@
     "./leonida-postprocess": "./src/leonida-postprocess.ts",
     "./open-ocean-shaders": "./src/open-ocean-shaders.ts",
     "./open-ocean-stage": "./src/open-ocean-stage.ts",
-    "./cloud-lab-forms": "./src/cloud-lab-forms.ts"
+    "./cloud-lab-forms": "./src/cloud-lab-forms.ts",
+    "./render-governor": "./src/render-governor.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json"

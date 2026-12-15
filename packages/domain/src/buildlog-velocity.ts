@@ -516,10 +516,13 @@ export function buildBuildlogVelocityModel(
         }
       }
 
+      let hPrompts = 0;
       for (const ev of hourEvents) {
+        dayToolCalls += ev.toolCalls ?? 0;
+        if (ev.words <= 0) continue;
+        hPrompts += 1;
         dayPrompts += 1;
         dayPromptWords += ev.words;
-        dayToolCalls += ev.toolCalls ?? 0;
         const provider = ev.provider ?? "antigravity";
         providers[provider] = (providers[provider] ?? 0) + 1;
       }
@@ -551,7 +554,7 @@ export function buildBuildlogVelocityModel(
 
       if (
         hourCommits.length > 0 ||
-        (repoFilter === null && (hourEvents.length > 0 || Boolean(hTrail?.hasCalls)))
+        (repoFilter === null && (hPrompts > 0 || Boolean(hTrail?.hasCalls)))
       ) {
         activeHours += 1;
       }
@@ -584,7 +587,7 @@ export function buildBuildlogVelocityModel(
         deletions: hDel,
         changedLines: hChangedLines,
         filesChanged: hFiles,
-        prompts: hourEvents.length,
+        prompts: hPrompts,
         trailTokens: hTrailTokens,
         trailFuelDollars: hTrailMicrofuel === null ? null : hTrailMicrofuel / MICROFUEL_PER_DOLLAR,
         repos,

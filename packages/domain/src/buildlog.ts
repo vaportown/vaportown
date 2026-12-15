@@ -109,7 +109,7 @@ export function computeMultiMetricSeries(
   const stepMs = Math.max(1, Math.floor(bucketMinutes)) * 60_000;
 
   const sortedCommits = [...commits].sort(compareCommitsChronological);
-  const sortedPrompts = [...promptEvents].sort((a, b) => a.timestampMs - b.timestampMs);
+  const sortedPrompts = [...promptEvents].filter((p) => p.words > 0).sort((a, b) => a.timestampMs - b.timestampMs);
 
   const minMs = Math.min(
     sortedCommits[0]?.timestampMs ?? Number.POSITIVE_INFINITY,
@@ -165,8 +165,10 @@ export function computeMultiMetricSeries(
     const idx = Math.floor((p.timestampMs - startFloor) / stepMs);
     const b = buckets[idx];
     if (!b) continue;
-    b.prompts += 1;
-    b.promptWords += p.words;
+    if (p.words > 0) {
+      b.prompts += 1;
+      b.promptWords += p.words;
+    }
     b.sessions.add(p.sessionKey);
   }
 
@@ -196,7 +198,7 @@ export function computeOperatorStats(
   promptEvents: readonly BuildlogPromptEvent[],
   pullRequests: readonly BuildlogPullRequest[] = [],
 ): BuildlogOperatorStats {
-  const sortedPrompts = [...promptEvents].sort((a, b) => a.timestampMs - b.timestampMs);
+  const sortedPrompts = [...promptEvents].filter((p) => p.words > 0).sort((a, b) => a.timestampMs - b.timestampMs);
   const sortedCommits = [...commits].sort(compareCommitsChronological);
   const totalPrompts = sortedPrompts.length;
   const uniqueSessions = new Set(sortedPrompts.map((p) => p.sessionKey)).size;
@@ -761,11 +763,11 @@ export function renderBuildlogMarkdown(
     }
     if (dataset.operator.tokenUsage?.length) {
       const names = { antigravity: "Antigravity", codex: "Codex", claude: "Claude" };
-      metrics.push("### Reported token usage", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |", "| :--- | ---: | ---: | ---: | ---: | ---: |");
+      metrics.push("### Reported token usage", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured turns | Parent sessions |", "| :--- | ---: | ---: | ---: | ---: | ---: |");
       for (const usage of dataset.operator.tokenUsage) {
         metrics.push(`| ${names[usage.provider]} | ${count(usage.inputTokens)} | ${count(usage.cachedInputTokens)} | ${count(usage.outputTokens)} | ${usage.coveredPrompts} | ${usage.coveredSessions} |`);
       }
-      metrics.push("", "Parent counts follow measured human turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.", "");
+      metrics.push("", "Parent counts follow measured parent turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.", "");
       if (dataset.operator.workerTokenUsage?.length) {
         metrics.push("#### Linked task workers", "", "| Source | Input (including cache) | Cached input subset | Reported output | Measured / discovered workers |", "| :--- | ---: | ---: | ---: | ---: |");
         for (const usage of dataset.operator.workerTokenUsage) {
@@ -863,7 +865,7 @@ export function renderBuildlogMarkdown(
   if (velocity.days.length > 0) {
     lines.push("## Activity by hour", "");
     for (const day of velocity.days) {
-      const active = day.hours.filter((h) => h.commits > 0 || h.prompts > 0);
+      const active = day.hours.filter((h) => h.commits > 0 || h.prompts > 0 || h.trailTokens > 0);
       lines.push(`### Day ${day.dayNumber} (${day.date})`, "");
       if (active.length === 0) {
         lines.push("No recorded hourly traffic.", "");
