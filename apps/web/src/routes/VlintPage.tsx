@@ -11,9 +11,10 @@ import { GuideActions, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { GuideHero } from "../components/GuideHero";
 import { AgentSetup } from "../components/AgentSetup";
-import { vlint } from "../data/guide-setup";
+import { vlint, VLINT_SETUP } from "../data/guide-setup";
 import {
   VLINT_COMPARISON,
+  VLINT_SECTIONS,
   VLINT_STATUS,
   renderVlintSections,
   VLINT_DOC_PAGES,
@@ -43,7 +44,7 @@ function ReceiptWidth() {
 
   return (
     <figure className="dev-example receipt-demo" id="receipt">
-      <figcaption>Where did the cents go? <span>{width}px</span></figcaption>
+      <figcaption>{VLINT_SECTIONS.receipt} <span>{width}px</span></figcaption>
       <svg viewBox="-2 -2 396 168" width="100%" aria-hidden="true">
         <rect x="0" y="0" width={width} height="163" rx="4" fill="var(--light)" stroke="currentColor" />
         <rect x="16" y="16" width={box} height="131" fill="var(--paper)" stroke="currentColor" />
@@ -95,9 +96,9 @@ export function VlintLandingPage() {
             Paste this into a coding agent to check the receipt first, then a page of your own.
             The request asks for the findings and pictures before you decide what to change.
           </AgentSetup>
-          <div className="dev-row" id="first-look">
+          <div className="dev-row guide-code" id="first-look">
             <div>
-              <h2 className="section-title">Read the first result</h2>
+              <h2 className="section-title">{VLINT_SECTIONS["first-look"]}</h2>
               <p className="section-lead">{vlint.result}</p>
               <MarkdownView markdown={VLINT_STATUS} />
               <p className="guide-links">
@@ -112,17 +113,15 @@ export function VlintLandingPage() {
               <MarkdownView markdown={vlint.fitted} />
             </div>
           </div>
-          <div className="dev-row" id="setting-up">
-            <div>
-              <h2 className="section-title">Check your own app</h2>
-              <MarkdownView markdown={vlint.reuse} />
-              <p>{vlint.local}</p>
+          {VLINT_SETUP.map(({ id, heading, body, caption, command }) => (
+            <div className="dev-row guide-code" id={id} key={id}>
+              <div>
+                <h2 className="section-title">{heading}</h2>
+                <MarkdownView markdown={body} />
+              </div>
+              <CodeBlock title={caption} lang="bash" code={command} />
             </div>
-            <div>
-              <CodeBlock title="Local app" lang="bash" code={vlint.app} />
-              <CodeBlock title="Try the receipt with Bun and Node in an empty directory" lang="bash" code={vlint.bun} />
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -130,7 +129,7 @@ export function VlintLandingPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Visual lint rules</div>
           <div className="section-head">
-            <h2 className="section-title">What the 27 findings mean</h2>
+            <h2 className="section-title">{VLINT_SECTIONS.findings}</h2>
             <p className="section-lead">
               Start with the finding and its view. A clipped control may need more space.
               An intentional ellipsis may need a way to read the full label. The reference
@@ -175,9 +174,7 @@ export function VlintLandingPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Tool comparison</div>
           <div className="section-head">
-            <h2 className="section-title">
-              Which test would catch the mistake?
-            </h2>
+            <h2 className="section-title">{VLINT_SECTIONS.compare}</h2>
             <p className="section-lead">
               A wrong total can fit perfectly. A correct total can disappear off the screen.
               Test the amount, the layout, and the buyer’s path through the page separately.
@@ -215,7 +212,7 @@ export function VlintLandingPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Documentation</div>
           <div className="section-head">
-            <h2 className="section-title">Guides, recipes, and CLI reference</h2>
+            <h2 className="section-title">{VLINT_SECTIONS.docs}</h2>
             <p className="section-lead">
               Run an example, look up a command, or browse the{" "}
               <a href="/vlint/llms.txt" className="sl-link">Markdown index</a>.
@@ -257,7 +254,7 @@ export function VlintLandingPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Frequently asked questions</div>
           <div className="section-head">
-            <h2 className="section-title">Visual linting FAQ</h2>
+            <h2 className="section-title">{VLINT_SECTIONS.faq}</h2>
           </div>
 
           <div style={{ display: "grid", gap: 16, marginTop: 20 }}>

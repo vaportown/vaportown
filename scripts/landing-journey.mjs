@@ -705,6 +705,12 @@ async function copyTerminal(page, frame, button = "Copy") {
   return copied;
 }
 
+async function checkSetupBlock(page, frame, expected, button = "Copy") {
+  const copy = frame.getByRole("button", { name: button, exact: true });
+  assert.ok(await copy.evaluate(el => el.getBoundingClientRect().height >= 44), "Keep the setup button at least 44px tall.");
+  await checkGuideBlock(page, frame, expected, button);
+}
+
 async function checkGuideBlock(page, frame, expected, button = "Copy") {
   assert.equal((await frame.locator("pre").textContent()).trim(), expected);
   await frame.getByRole("button", { name: button, exact: true }).click();
@@ -713,12 +719,14 @@ async function checkGuideBlock(page, frame, expected, button = "Copy") {
 }
 
 async function checkSetup(page, guide, deny = false) {
-  if (guide.command) await checkGuideBlock(page, page.locator("#example"), guide.command);
+  if (guide.command) await checkSetupBlock(page, page.locator("#example"), guide.command);
   await page.locator('main a[href="#ask-your-agent"]').click();
   await page.waitForURL("**#ask-your-agent");
   const request = page.getByRole("region", { name: "Ask your agent", exact: true });
   const prompt = request.getByRole("button", { name: "Copy prompt" });
   await prompt.waitFor();
+  const visible = await request.locator("pre").innerText();
+  assert.equal(visible.trim(), guide === guides.spec ? guide.prompt : guide.prompt.replace(/\s+/g, " "));
   if (deny) {
     await denyClipboardOnce(page);
     await prompt.press("Enter");
@@ -727,7 +735,7 @@ async function checkSetup(page, guide, deny = false) {
     assert.ok(await retry.evaluate(button => document.activeElement === button));
     assert.match(await retry.getAttribute("title"), /Select the text or try again/);
   }
-  await checkGuideBlock(page, request, guide.prompt, deny ? "Retry copy" : "Copy prompt");
+  await checkSetupBlock(page, request, guide.prompt, deny ? "Retry copy" : "Copy prompt");
   assert.equal(await request.locator(".code-copy").getAttribute("title"), null);
   await fits(page);
 }
@@ -1111,8 +1119,19 @@ try {
     await checkSetup(page, guides.cumulus, true);
     await page.getByRole("link", { name: "Signed install", exact: true }).click();
     const alternative = page.locator("details.guide-alternative");
-    await alternative.locator("pre").waitFor();
-    await checkGuideBlock(page, alternative, guides.cumulus.binary);
+    await page.waitForURL("**#install-a-pinned-release");
+    const checkInstaller = async () => {
+      await alternative.locator("pre").waitFor();
+      assert.ok(await alternative.locator("summary").evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom < innerHeight;
+      }), "Keep the signed installer heading visible below the site header.");
+    };
+    await checkInstaller();
+    await page.reload();
+    await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
+    await checkInstaller();
+    await checkSetupBlock(page, alternative, guides.cumulus.binary);
     await alternative.locator("summary").click();
     await page.locator('main a[href="#compare"]').click();
     await page.locator("#compare table").waitFor();
@@ -1291,7 +1310,22 @@ try {
   await page.setViewportSize({ width: 320, height: 760 });
   await openInteractivePage(page, `${origin}/vlint`);
   await checkSetup(page, guides.vlint);
-  await checkGuideBlock(page, page.locator("#first-look figure").last(), guides.vlint.fit);
+  await page.getByRole("link", { name: "Read the result", exact: true }).click();
+  await page.waitForURL("**#first-look");
+  await checkSetupBlock(page, page.locator("#first-look figure").last(), guides.vlint.fit);
+  for (const [label, id, command] of [
+    ["Use Bun", "setting-up", guides.vlint.bun],
+    ["Check your app", "check-a-page-in-your-app", guides.vlint.app],
+  ]) {
+    await page.getByRole("link", { name: label, exact: true }).click();
+    await page.waitForURL("**#" + id);
+    const section = page.locator("#" + id);
+    assert.ok(await section.locator("h2").evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top >= document.querySelector("header").getBoundingClientRect().bottom && rect.bottom < innerHeight;
+    }), label);
+    await checkSetupBlock(page, section, command);
+  }
   const demoReceipt = page.locator("#receipt");
   const amount = demoReceipt.locator("output");
   const receipt = await context.newPage();

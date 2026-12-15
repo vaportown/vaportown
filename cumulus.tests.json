@@ -6304,9 +6304,16 @@
         "tools.vlint.limits"
       ]
     },
+    "vlint.result-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "Read the first result",
+      "after": "Read the first finding",
+      "expect": []
+    },
     "vlint.finding-title": {
       "kind": "document",
-      "path": "apps/web/src/routes/VlintPage.tsx",
+      "path": "apps/web/src/data/vlint-docs.ts",
       "before": "What the 27 findings mean",
       "after": "What the 28 findings mean",
       "expect": [
@@ -29999,6 +30006,15 @@
       "after": "Expect no overflow",
       "expect": [
         "tools.vlint"
+      ]
+    },
+    "guides.vlint.bun": {
+      "repository": "vlint-guide",
+      "path": "README.md",
+      "before": "Bun installs the packages, and Node runs vlint.",
+      "after": "Bun runs vlint without Node.",
+      "expect": [
+        "tools.vlint.install"
       ]
     },
     "guides.vlint.control": {

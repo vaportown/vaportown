@@ -1065,8 +1065,11 @@ a code:not(pre code) {
 }
 
 /* Prompts read as prose. The spec example keeps its command on a separate line. */
-:is(.setup-request, .guide-request) pre.shiki code { text-indent: 0; }
-.setup-request pre.shiki code { white-space: normal; }
+:is(.setup-request, .guide-request, :where(#ask-your-agent) + .code-frame) pre.shiki code {
+  text-indent: 0;
+  white-space: normal;
+}
+.guide-request[data-keep-lines="true"] pre.shiki code { white-space: pre-wrap; }
 
 .code-body.has-line-numbers pre.shiki code {
   /* Include the line number and its right margin. */

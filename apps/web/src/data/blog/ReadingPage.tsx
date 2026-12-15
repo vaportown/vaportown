@@ -4,9 +4,10 @@
 // Build-only. The app replaces this reading view when the router loads.
 import { renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
+import { SETUP } from "../guide-setup";
 import { MAC_SECTIONS, MAC_TITLE } from "../mac";
 import { PRODUCT_COMPARISONS } from "../product-comparisons";
-import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
+import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, VLINT_SECTIONS, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
 import { COMPARISON_GROUPS } from "../compare-groups";
 import { formatDirectoryMarkdown } from "../directory-markdown";
@@ -88,24 +89,16 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
   if (path === "/app" || path === "/vlint") {
     // Keep the public fragments usable on the reading page and after the app loads.
     const titles = { "/app": MAC_TITLE, "/vlint": VLINT_TITLE };
-    const headings: Record<string, string> = path === "/app"
-      ? {
-        ...Object.fromEntries(Object.entries(MAC_SECTIONS).map(([id, heading]) => [heading, id])),
-        [PRODUCT_COMPARISONS["/app"].heading]: "compare",
-      }
-      : {
-      "Where did the cents go?": "receipt",
-      "What the 27 findings mean": "findings",
-      "Which test would catch the mistake?": "compare",
-      "Guides, recipes, and CLI reference": "docs",
-    };
+    const sections = path === "/app"
+      ? { ...MAC_SECTIONS, "ask-your-agent": SETUP.mac.title, compare: PRODUCT_COMPARISONS["/app"].heading }
+      : VLINT_SECTIONS;
     const source = buildMarketingMarkdownDocs(SITE_META.url).find((item) => item.routePath === path);
     if (!source) throw new Error("Missing Markdown for " + path);
     return {
       title: titles[path],
       description: path === "/vlint" ? VLINT_OVERVIEW.description : ROUTE_PAGE_META[path]!.description,
       body: afterHeader(source.content, "\n---\n").replaceAll("](" + SITE_META.url + "/", "](/"),
-      headings: new Map(Object.entries(headings)),
+      headings: new Map(Object.entries(sections).map(([id, heading]) => [heading, id])),
     };
   }
   if (path === "/directory") return {
@@ -226,7 +219,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
         </nav>
         {page ? (
           <>
-            <h1>{page.title}</h1>
+            <h1 id={path === "/vlint" ? "start" : undefined}>{page.title}</h1>
             {page.date && <time dateTime={page.date}>{page.date}</time>}
             {page.description && <p>{page.description}</p>}
             {(path.startsWith("/tools/") || path === "/models" || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}

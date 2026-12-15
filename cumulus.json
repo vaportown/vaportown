@@ -990,14 +990,6 @@
         {
           "repository": "vlint-guide",
           "path": "README.md",
-          "range": {
-            "start": "## Setting up",
-            "end": "### Migrate from ra"
-          }
-        },
-        {
-          "repository": "vlint-guide",
-          "path": "README.md",
           "contains": "[renderlint](https://github.com/ngocanhnckh/renderlint)",
           "url": "https://github.com/ngocanhnckh/renderlint"
         },
@@ -9218,6 +9210,14 @@
           "equals": ">=22.18"
         },
         {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "range": {
+            "start": "## Setting up",
+            "end": "### Migrate from ra"
+          }
+        },
+        {
           "repository": "vlint",
           "path": "package.json",
           "pointer": "/peerDependencies/playwright-core",
@@ -9274,6 +9274,7 @@
         "node_modules/@vaportown/vlint/skills/vlint",
         "Node 22.18+",
         "need Node 22.18",
+        "vlint needs Node",
         "npm install -D https://github.com/vaportown/vlint/",
         "bun add -d https://github.com/vaportown/vlint/"
       ],

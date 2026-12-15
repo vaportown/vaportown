@@ -6,9 +6,13 @@ import type { SetupPrompt } from "@vaportown/contracts";
 import { CodeBlock } from "./CodeBlock";
 import { CodeCopyButton } from "./CodeCopyButton";
 
-export function AgentSetup({ prompt, children }: { prompt: string; children: ReactNode }) {
+export function AgentSetup({ prompt, children, preserveLines }: {
+  prompt: string;
+  children: ReactNode;
+  preserveLines?: boolean;
+}) {
   return (
-    <section className="dev-row guide-request" id="ask-your-agent" aria-labelledby="agent-heading">
+    <section className="dev-row guide-request guide-code" id="ask-your-agent" aria-labelledby="agent-heading" data-keep-lines={preserveLines}>
       <div>
         <h2 className="section-title" id="agent-heading">Ask your agent</h2>
         <p className="section-lead">{children}</p>
