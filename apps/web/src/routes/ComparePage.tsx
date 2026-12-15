@@ -93,9 +93,7 @@ export function ComparePage() {
               Compare Vapor Browser with Chrome agent setups
             </h2>
             <p className="section-lead">
-              See how shared WebKit profiles compare with attaching agents to
-              your personal Chrome session, opening Chrome remote-debugging
-              ports, or managing per-agent Chromium directories.
+              Choose a separate work profile on your Mac or use Chrome when you need its extensions.
             </p>
           </div>
           <div className="cta-row">

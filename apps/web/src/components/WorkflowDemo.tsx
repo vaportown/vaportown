@@ -3,9 +3,8 @@
 
 import { MacWindowTitleBar } from "@vaportown/mockups/mac-window";
 import { useEffect, useRef, useState } from "react";
-import { fernhillDeployments as deployments } from "@vaportown/mockups/fernhill";
+import { deployments } from "@vaportown/mockups/staging";
 import "./workflow-demo.css";
-import "./browser-handoff.css";
 
 const environments = ["All", "Staging", "Production"] as const;
 type Environment = typeof environments[number];
@@ -32,8 +31,10 @@ export default function WorkflowDemo() {
   const replay = mode === "approve" || mode === "perform" || mode === "confirm";
   const currentLabel = current ? label(current) : "";
   const hints: Record<Mode, string> = {
-    ready: "Use the signed-in work profile to teach a workflow.",
-    recording: steps.length === 0 ? "Choose Staging, then open Deployment #184." : "Demonstrate the workflow, then choose Return to agent to save it.",
+    ready: "Show your agent how to check staging.",
+    recording: steps.length === 0 ? "Choose Staging, then open Deployment #184."
+      : environment === "Staging" && !detail ? "Open Deployment #184 to see the checks."
+      : "Choose Return to agent when you’re done.",
     saved: `Saved ${name} to the work profile.`,
     approve: `Approve workflow action · You will click “${currentLabel}”.`,
     perform: `Click “${currentLabel}” on the page.`,
@@ -45,7 +46,7 @@ export default function WorkflowDemo() {
   useEffect(() => {
     if (mode === "ready") return;
     let next = ".wf-actions .wf-accept:enabled";
-    if (mode === "recording") next = detail ? ".wf-checks-title" : "#fern-filter-staging";
+    if (mode === "recording") next = detail ? ".wf-checks-title" : "#workflow-filter-staging";
     if (mode === "perform") next = 'button[data-target="true"]';
     demo.current?.querySelector<HTMLElement>(next)?.focus();
   }, [mode, detail]);
@@ -79,15 +80,15 @@ export default function WorkflowDemo() {
   return (
     <div ref={demo} className="wf-demo" data-mode={mode} aria-label="Workflow recording example" role="region">
       <div className="wf-window">
-        <MacWindowTitleBar title="Fernhill Console — work [tab_1]" />
+        <MacWindowTitleBar title="Atlas demo · work" />
         <div className="wf-site">
           <header className="wf-brand">
-            <span className="wf-mark" aria-hidden="true" /><b>Fernhill</b><span>Console / atlas</span>
+            <span className="wf-mark" aria-hidden="true" /><b>Atlas</b><span>Demo workspace</span>
             <span className="wf-account" title="dev@atlas-team.example">dev@atlas-team.example</span>
           </header>
           <div className="wf-content">
             {detail ? <>
-              {control({ type: "back" }, "fern-deployments")}
+              {control({ type: "back" }, "workflow-deployments")}
               <h3 className="wf-checks-title" tabIndex={-1}>Deployment #{detail.id}</h3>
               <div className="wf-meta">{detail.project} / {detail.branch} · <code>{detail.sha}</code> · {detail.target}</div>
               <div className="wf-checks"><div><strong>Smoke checks</strong><span>4 of 4 passed</span></div>
@@ -95,15 +96,14 @@ export default function WorkflowDemo() {
               </div>
             </> : <>
               <h3>Deployments</h3>
-              <p>Builds and release checks for the Atlas workspace.</p>
               <div className="wf-filters" role="group" aria-label="Environment">
-                {environments.map(env => <span key={env}>{control({ type: "filter", target: env }, `fern-filter-${env.toLowerCase()}`, environment === env)}</span>)}
+                {environments.map(env => <span key={env}>{control({ type: "filter", target: env }, `workflow-filter-${env.toLowerCase()}`, environment === env)}</span>)}
               </div>
               <div className="wf-deployments">
                 <div className="wf-row wf-columns" aria-hidden="true"><span>Deployment</span><span>Environment</span><span>Build time</span></div>
                 {deployments.filter(d => environment === "All" || environment === d.target).map(d =>
                   <div className="wf-row" key={d.id}>
-                    <div>{control({ type: "inspect", deployment: d }, `fern-deploy-${d.id}`)}<small>{d.project} / {d.branch} · {d.sha}</small></div>
+                    <div>{control({ type: "inspect", deployment: d }, `workflow-deploy-${d.id}`)}<small>{d.project} / {d.branch} · {d.sha}</small></div>
                     <div><span className="wf-dot" />{d.target}<small>{d.age}</small></div><span className="wf-duration">{d.duration}</span>
                   </div>)}
               </div>
@@ -111,7 +111,7 @@ export default function WorkflowDemo() {
           </div>
         </div>
         <div className="wf-footer">
-          <div><b role="status">{hints[mode]}</b><small>work · console.fernhill.example</small></div>
+          <div><b role="status">{hints[mode]}</b><small>work · atlas.example</small></div>
           <div className="wf-actions">
             {mode === "recording" && <>
               <button onClick={() => { resetPage(); setSteps([]); setMode("cancelled"); }}>Cancel</button>

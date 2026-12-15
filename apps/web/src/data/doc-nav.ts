@@ -65,7 +65,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Getting started",
     "Overview",
     "Getting started with Vapor",
-    "Install Vapor on a Mac or Linux host, import your coding agent sign-ins, and start your first session from the terminal.",
+    "Choose the Mac app or terminal, start a session with your coding agent, and find the Vapor tools for browser work, iPhone, and more.",
   ),
   item(
     "install-and-update-claude-code-codex-and-antigravity",
@@ -86,7 +86,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Vapor for Mac",
     "Overview",
     "Vapor for Mac",
-    "Open the menu bar panel with ⌘⇧V, send a prompt with ⌘↩, and find sessions waiting for an answer. Check the Mac and Rex requirements before installing.",
+    "Send a prompt from the desktop or menu bar. Return to a session, recover a draft, or choose the Mac that can read your files.",
   ),
   item(
     "vapor-browser",

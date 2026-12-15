@@ -6,15 +6,15 @@ import type { MockNotification } from "@vaportown/phonemock";
 export const COASTAL_TIME = "4:37";
 
 export const COASTAL_PROMPT =
-  "Open Fernhill in my work profile. Ask me to sign in, then help me record how to find the latest staging checks and tell me if the site is ready to ship.";
+  "Open Atlas in my work profile. I’ll sign in and show you how to check staging. Did the latest build pass?";
 
 export const COASTAL_STEPS = [
-  { id: "dispatch", label: "Dispatch", start: 0, sample: 5450, caption: "Send the staging check from the Vapor menu bar. Rex opens the session in its own pane.", phone: "iPhone home screen with the Vapor app" },
-  { id: "handoff", label: "Sign in", start: 7000, sample: 7800, caption: "Fernhill needs a sign-in. Vapor Browser hands you the work profile and your paired iPhone alerts you.", phone: "iPhone notification asking you to sign in on the Mac" },
-  { id: "verify", label: "Verify", start: 11000, sample: 12900, caption: "Enter the authenticator code in the browser on your Mac. The session stays open on iPhone while the agent waits.", phone: "Authenticator code on iPhone while Vapor sign-in is waiting" },
-  { id: "resume", label: "Resume", start: 15400, sample: 16300, caption: "Return the signed-in window to the agent. Fernhill opens to deployments and the session resumes on iPhone.", phone: "Vapor for iPhone showing the staging smoke checks in progress" },
-  { id: "teach", label: "Teach", start: 19400, sample: 22600, caption: "Teach the agent where to find the checks. Choose Staging, open deployment #184, then return the demonstration to the agent.", phone: "Vapor for iPhone showing the running staging session" },
-  { id: "done", label: "Review", start: 25200, sample: 26100, caption: "Deployment #184 passed all four checks. Read the result in Rex or review the session on your iPhone.", phone: "Vapor for iPhone showing the staging smoke checks finished" },
+  { id: "dispatch", label: "Dispatch", start: 0, sample: 5450, caption: "Ask your agent to check the latest build from the Vapor menu bar.", phone: "iPhone home screen with the Vapor app" },
+  { id: "handoff", label: "Sign in", start: 7000, sample: 7800, caption: "Your iPhone lets you know when Atlas needs you to sign in on your Mac.", phone: "iPhone notification asking you to sign in on the Mac" },
+  { id: "verify", label: "Verify", start: 11000, sample: 12900, caption: "Enter the code from your iPhone on your Mac.", phone: "Authenticator code on iPhone while Vapor sign-in is waiting" },
+  { id: "resume", label: "Resume", start: 15400, sample: 16300, caption: "Choose Return to agent. Your agent can see the builds in Atlas.", phone: "Vapor for iPhone showing the staging smoke checks in progress" },
+  { id: "teach", label: "Teach", start: 19400, sample: 22600, caption: "Choose Staging and open deployment #184 to show your agent where to look.", phone: "Vapor for iPhone showing the running staging session" },
+  { id: "done", label: "Review", start: 25200, sample: 26100, caption: "All four checks passed. Read the result on your Mac or iPhone.", phone: "Vapor for iPhone showing the staging smoke checks finished" },
 ] as const;
 
 export const COASTAL_DURATION = 30800;

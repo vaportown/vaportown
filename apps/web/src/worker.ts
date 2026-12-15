@@ -209,7 +209,6 @@ const MARKETING_MD_ROUTES = new Set([
   "/models",
   "/templates",
   "/directory",
-  "/studio",
   "/forum",
   "/pricing",
   "/privacy",
@@ -235,7 +234,6 @@ const ROOT_MD_FILES = new Set([
   "/models.md",
   "/templates.md",
   "/directory.md",
-  "/studio.md",
   "/forum.md",
   "/pricing.md",
   "/privacy.md",
@@ -663,6 +661,12 @@ export default {
         headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         return new Response(page.body, { headers });
       }
+      // Studio bookmarks open the product choices in Getting started, including Markdown readers.
+      if (/^\/studio(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
+        const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
+        url.pathname = markdown ? "/docs/getting-started.md" : "/docs/getting-started";
+        return new Response(null, { status: 308, headers: { Location: url.href, Vary: "Accept" } });
+      }
       if (pathname === "/install.sh") {
         return Response.redirect(
           "https://raw.githubusercontent.com/vaportown/vapor/main/scripts/install.sh",
@@ -960,8 +964,6 @@ export default {
             "/harness.md",
             "/app",
             "/app.md",
-            "/studio",
-            "/studio.md",
             "/forum",
             "/forum.md",
             ...forumSitemapPaths(),

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useLayoutEffect, useRef } from "react";
-import { ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS } from "../data/enterprise";
+import { ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS, ENTERPRISE_SUPPORT } from "../data/enterprise";
 import { type BillingPlan, formatPlanPrice } from "../lib/billing-plans";
 import "../styles/plans.css";
 
@@ -11,9 +11,7 @@ export function EnterpriseOffer() {
     <>
       <p className="plan-price">{ENTERPRISE_PRICE}</p>
       <p>
-        Get hands-on help adopting the Vapor suite, coaching on managing agent
-        swarms from Vapor creator <a className="sl-link" href={ENTERPRISE_BEN}>Ben Guo</a>,
-        and priority for feature requests and support.
+        Vapor creator <a className="sl-link" href={ENTERPRISE_BEN}>Ben Guo</a> {ENTERPRISE_SUPPORT}
       </p>
     </>
   );

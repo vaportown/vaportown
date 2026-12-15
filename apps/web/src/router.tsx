@@ -75,10 +75,6 @@ const HarnessPage = lazyWithRetry(
   () => import("./routes/HarnessPage").then((m) => ({ default: m.HarnessPage })),
   "HarnessPage",
 );
-const StudioPage = lazyWithRetry(
-  () => import("./routes/StudioPage").then((m) => ({ default: m.StudioPage })),
-  "StudioPage",
-);
 const TownPage = lazyWithRetry(
   () => import("./routes/TownPage").then((m) => ({ default: m.TownPage })),
   "TownPage",
@@ -217,6 +213,28 @@ function RouteScroll() {
     const target = document.getElementById(id);
     target?.scrollIntoView({ block: "start", behavior: "instant" });
     if (target?.matches(".docs-sidebar")) target.focus({ preventScroll: true });
+    if (!target) return;
+
+    // A demo above a bookmark can grow when its chunk arrives. Realign
+    // once the preceding placeholders have gone, unless the reader moved on.
+    const pending = Array.from(document.querySelectorAll("[data-route-placeholder]"))
+      .filter(node => node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!pending.length) return;
+    const controller = new AbortController();
+    const stop = () => {
+      observer.disconnect();
+      controller.abort();
+    };
+    const observer = new MutationObserver(() => {
+      if (pending.some(node => node.isConnected)) return;
+      stop();
+      if (target.isConnected) target.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    for (const node of pending) observer.observe(node.parentElement!, { childList: true });
+    for (const type of ["wheel", "pointerdown", "touchstart", "keydown"]) {
+      window.addEventListener(type, stop, { passive: true, signal: controller.signal });
+    }
+    return stop;
   }, [pathname, hash]);
   return null;
 }
@@ -285,12 +303,6 @@ const routerRoute = createRoute({
     const hash = location.hash.replace(/^#/, "");
     throw redirect({ to: "/harness", ...(hash ? { hash } : {}), replace: true });
   },
-});
-
-const studioRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/studio",
-  component: StudioPage,
 });
 
 const labRoute = createRoute({
@@ -611,7 +623,6 @@ const routeTree = rootRoute.addChildren([
   routerRoute,
   appRoute,
   dispatchRoute,
-  studioRoute,
   townRoute,
   labRoute,
   labIconsRoute,

@@ -5,7 +5,7 @@ import type { DocPage } from "@vaportown/contracts";
 import { CLI_FIRST_SESSION, CLI_SETUP } from "./terminal-examples";
 import { MAC_GUIDES, REX_DOC, REMOTE_GUIDES, HOST_DOC } from "./host-docs";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { REPOS, CLI_SOURCE, CLI_VERSION, INSTALL, PINNED_CLI_INSTALL, MAC_VERSION, MAC_CLI_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, MAC_HOST_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYERS, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
+import { REPOS, CLI_SOURCE, CLI_VERSION, INSTALL, PINNED_CLI_INSTALL, MAC_VERSION, MAC_DMG_URL, CONTINUATION_NOTE, CARGO_NOTE, CLI_QUICK_SETUP, TRAIL_COMPATIBILITY, TRAIL_FEE_EXAMPLE, TRAIL_FORECAST_EXAMPLE, TRAIL_PAYER_LOOKUP, TRAIL_PAYER_STEP, TRAIL_PAYERS, HANDOFF_DESCRIPTION, ROTATION_CHECK, HANDOFF_SUMMARY, LOCAL_BIN_PATH } from "./product";
 import { AGENT_RATE_MODELS, TRAIL_BENCHMARKS } from "./tools/rates";
 import { REX_GUIDE } from "./doc-nav";
 import { SHARE_APP, WORK } from "./work";
@@ -24,64 +24,52 @@ export const DOC_PAGES: readonly DocPage[] = [
     eyebrow: "Quickstart tutorial",
     title: "Getting started with Vapor",
     description:
-      "Install Vapor on a Mac or Linux host, import your coding agent sign-ins, and start your first session from the terminal.",
+      "Choose the Mac app or terminal, start a session with your coding agent, and find the Vapor tools for browser work, iPhone, and more.",
     sections: [
       {
         id: "what-vapor-does",
-        heading: "What Vapor does",
+        heading: "Where do you want to work?",
         paragraphs: [
-          "Run Claude Code, Codex, or Antigravity from a terminal on a Mac or Linux host. Vapor uses the latest quota readings it has to help choose a subscription. With a second eligible subscription, you can continue a Claude Code or Codex review after a limit.",
-          WORK.field,
+          "Start with the app or the terminal. Both use your subscriptions to Claude Code, Codex, or Antigravity.",
         ],
-        diagram: {
-          title: "How Vapor works",
-          chart: "how-vapor-works",
-        },
         bullets: [
-          "Chooses an eligible subscription using the latest quota readings it has.",
-          "Keeps a project brief, goals, and a fuel allowance between sessions with Missions.",
-          `When Claude Code or Codex reaches a usage limit, Vapor can switch harnesses in the same terminal pane. ${HANDOFF_SUMMARY}`,
-          "Checks for banked Codex resets. On Mac, you can request an eligible Claude reset through Vapor Browser.",
-          "Opens a Rex pane from the Mac app on macOS 15 or later.",
-          "Includes Vapor Browser with the Mac app for sharing a named web sign-in across agents.",
+          "[Vapor for Mac](/app) shows all your sessions in one window. Check on a question from the menu bar.",
+          "[Vapor CLI](/harness) lets you work in your terminal on macOS or Linux. You can also install it from the Mac app.",
+          "[Vapor Browser](/browser) gives agents a separate browser on your Mac. Step in to sign in and hand the page back.",
+          "[Vapor for iPhone](/app#ios) lets you answer project questions away from your desk. It requires the iOS test build, Vapor Pro, and a connected computer.",
         ],
-        callout:
-          "Sign in through each provider’s CLI. The client can use a profile directory or the system credential store. You can use Vapor locally without a Vapor account.",
       },
       {
         id: "quickstart",
-        heading: "Install Vapor and open a session",
+        heading: "Start your first session",
         paragraphs: [
-          "For a terminal on Linux or macOS, [install the CLI](/docs/getting-started#install). For the menu bar app, sign in to Claude Code on an Apple silicon Mac with macOS 14 or later. Install Vapor and check which harnesses are ready. If Vapor already runs here, keep its service and skip the installer.",
-          `The Vapor for Mac ${MAC_VERSION} installer defaults to CLI ${MAC_CLI_VERSION} when you pass \`--with-vapor\`. Run \`vapor --version\` after setup to confirm. The Claude Code command below lets you answer permission prompts yourself.`,
+          "Sign in to your coding agent on the computer where you work. One subscription is enough to get started.",
+          `On an Apple silicon Mac with macOS 14 or later, [download Vapor for Mac](${MAC_DMG_URL}). Open Vapor and follow the welcome window. To launch a local session from the app, you’ll need Rex and macOS 15 or later.`,
+          "For the CLI alone, run the command below. Vapor opens in the terminal and helps you find your sign-ins. If you already have Vapor, run `vapor`.",
         ],
         codeBlocks: [
-          {
-            title: "quickstart.sh",
-            lang: "bash",
-            code: MAC_HOST_SETUP,
-          },
-          {
-            title: "Check the CLI version",
-            lang: "bash",
-            code: "vapor --version",
-          },
-          {
-            title: "Start Claude Code with manual approvals",
-            lang: "bash",
-            code: CLI_FIRST_SESSION,
-          },
+          { title: "Install and open Vapor on macOS or Linux", lang: "sh", code: CLI_QUICK_SETUP },
         ],
         bullets: [
-          "If the installer finishes but the health check says `unreachable`, [start the service](/docs/getting-started#start-service) before you import sign-ins.",
-          "Run `vapor` with no arguments to open the full-screen terminal UI showing 5-hour and weekly meters.",
-          "Open Vapor from Applications in Finder. By default, press ⌘⇧V for the menu bar panel. From there, press ⌘O to open the full window.",
-          "Run `vapor doctor` to check `vapord`, Rex, and Vapor Browser. The harness counts come from the host’s latest snapshot. To confirm you can sign in, open the client.",
+          "Try asking your agent to find the steps for running tests in your project. [Choose how to start a session](/docs/getting-started#launch-options).",
+          "For an older installation or a server without a desktop, follow the [manual steps](/docs/getting-started#install).",
+        ],
+      },
+      {
+        id: "related-tools",
+        heading: "What else can you do?",
+        paragraphs: [],
+        bullets: [
+          "Keep an answer for the next session in [Vapor Forum](/forum).",
+          "See how much a session used with [Vapor Trail](/blog/measuring-ai-subscription-subsidies).",
+          "[Open Vapor Music](/music) to write a melody and share it as a link.",
+          "Explore [developer tools](/developers) for testing interfaces and keeping docs up to date.",
+          "Read [Vapor’s design principles](/vision).",
         ],
       },
       {
         id: "install",
-        heading: "Install the CLI on Linux or macOS",
+        heading: "Install the CLI by hand",
         paragraphs: [
           `The standalone CLI examples below use ${CLI_VERSION}. On Linux x86-64 or ARM64 and Apple silicon Macs, the installer puts the latest stable CLI, daemon, and matching Vapor Trail in your home directory.`,
           CARGO_NOTE,
@@ -93,7 +81,7 @@ export const DOC_PAGES: readonly DocPage[] = [
         id: "start-service",
         heading: "Does this host need a service?",
         paragraphs: [
-          "If you [built with Cargo](/download#cargo), put its bin directory on your `PATH` in both terminals. The default is `~/.cargo/bin`.",
+          "If you built with Cargo, put its bin directory on your `PATH` in both terminals. The default is `~/.cargo/bin`.",
           "Run `vapor daemon status`. Read the `HTTP /v1/health` line first. In our Debian test, it said `ok` alongside `systemd unit: not installed (inactive)`. The daemon was running in a second terminal.",
         ],
         bullets: [
@@ -137,7 +125,7 @@ export const DOC_PAGES: readonly DocPage[] = [
           "With `vapord` stopped, `vapor claude` can use the subscriptions in `~/.config/vapor/pool.json`. Usage probes and plugins need the daemon.",
           `With CLI ${CLI_VERSION}, the default launch can enable automatic permission review in the client. Check [what the flags do](/docs/claude-code-auto-mode-and-permission-guardrails#layered-guardrails-in-vapor) before opening a repository you don’t trust.`,
           `On a direct launch, CLI ${CLI_VERSION} starts the client you chose. It can approve the startup folder prompt for that directory. Codex can also ask about the Git root. Use \`--no-auto-approve\` or set \`VAPOR_AUTO_APPROVE=0\` to answer for yourself.`,
-          CONTINUATION_NOTE + " Disable retries with `--no-auto-continue` or `VAPOR_AUTO_CONTINUE=0`.",
+          CONTINUATION_NOTE + " To stop retries and automatic follow-ups, use `--no-auto-continue` or `VAPOR_AUTO_CONTINUE=0`.",
         ],
       },
       {
@@ -162,6 +150,10 @@ export const DOC_PAGES: readonly DocPage[] = [
       {
         id: "requirements",
         heading: "System requirements by component",
+        diagram: {
+          title: "How Vapor works",
+          chart: "how-vapor-works",
+        },
         paragraphs: [
           "For a terminal session, start with the CLI. Add Rex when you want Vapor to place a session in a managed pane or run a Mission pass.",
         ],
@@ -169,7 +161,7 @@ export const DOC_PAGES: readonly DocPage[] = [
           headers: ["Component", "Capability", "Requirements"],
           rows: [
             ["vapor & vapord", "CLI wrapper, TUI dashboard, pool commands, and plugins", "Apple silicon Mac, x86-64 Linux, or ARM64 Linux"],
-            ["Vapor for Mac", "⌘⇧V menu bar popover and ⌘O desktop session window", "macOS 14 or later on Apple silicon. Pane dispatch requires Rex on macOS 15 or later."],
+            ["Vapor for Mac", "Menu bar panel and desktop session window", "macOS 14 or later on Apple silicon. Pane dispatch requires Rex on macOS 15 or later."],
             ["vapor dispatch", "Start sessions in tiled terminal panes", "Rex terminal and local vapord"],
             ["Vapor Browser", "Share a named agent profile between CLI and MCP calls. Desktop browsing has its own sign-ins.", "Bundled in Vapor.app or standalone. Both require macOS 14 or later on Apple silicon."],
             ["Claude reset", "Request an offer shown on claude.ai", "Sign in to claude.ai in Vapor Browser on the Mac with that harness"],
@@ -476,7 +468,7 @@ ${CLI_SETUP.import.code} &&
           "**Usage.** For new exchanges the default sync indexes usage metadata without saving prompt text or final answers. To read one turn, replace `ID` in `vapor trail show ID --include-text` with an exchange ID from `vapor trail list`. Trail can read missing text from the source in memory. For a log outside the usual folders, add `--source PATH` and replace `PATH` with the file you indexed.",
           "**Saved conversations.** Running `vapor trail sync --include-text` saves prompts and final answers for the selected sources. Later default syncs can keep that text, even with `--rebuild`. See [what stays in the local index](https://github.com/vaportown/vapor-trail/blob/v0.6.7/README.md#privacy-and-local-metadata).",
           // claim[trail.approvals]
-          `**Approval history.** Vapor’s daemon can write approval records to the same database [independently of sync](${CLI_SOURCE}/crates/vapord/src/approvals.rs#L316-L346). Even if you never asked Trail to save prompts, \`vapor trail approvals\` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.`,
+          `**Approval history.** Vapor’s daemon can write approval records to the same database [independently of sync](${CLI_SOURCE}/crates/vapord/src/approvals.rs#L317-L347). Even if you never asked Trail to save prompts, \`vapor trail approvals\` can show the command summary, the client’s reason, the working directory, and the reviewer’s rationale.`,
           "**Timing.** To check a delay, use the first command below. Replace `SESSION_ID` with the Vapor session ID, available inside the session as `VAPOR_SESSION_ID`. The report leaves out those four text fields. It reads up to 4,096 approval records for that session and returns an error above the limit.",
           "Read `answered_after_escalation` and `withdrawn_after_escalation` alongside the total wait. A missing record can mean the write failed. A missing end time leaves the wait open. [Try the example with an answer, a withdrawal, and an open request](/blog/agent-tracing-tools#approval-wait).",
           `**Review time.** Was the delay in automated review? If local measurements were on when the session started, run the second command on the host. In \`development.current.approvals\`, check the sample counts. In [Vapor ${CLI_VERSION}](${CLI_SOURCE}/docs/health.md#find-a-slow-approval), \`judge_ms\` measures the reviewer’s time, including fallback attempts. Vapor 0.7.27 gives the overall \`review_ms\` without a separate time for the reviewer.`,
@@ -528,7 +520,7 @@ ${CLI_SETUP.import.code} &&
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L4377-L4398) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
+          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L4708-L4729) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
@@ -635,6 +627,14 @@ ${CLI_SETUP.import.code} &&
             code: `vapor dispatch --project api --cwd "$PWD" "Find the retry tests and report which ones cover timeouts. Leave the files unchanged."
 vapor sessions`,
           },
+        ],
+      },
+      {
+        id: "session-question",
+        heading: "Ask another session a question",
+        paragraphs: [
+          "Use `vapor sessions` to find the other session’s ID on this host. From your session, run `vapor msg send <session-id> \"Which test covers timeouts?\" --mode btw --expect-reply`. Replace `<session-id>` with the ID you found.",
+          "To answer, use the correlation ID that came with the question. For example, run `vapor msg reply <correlation-id> \"See test_retry_timeout.\"`.",
         ],
       },
       {
@@ -1036,8 +1036,10 @@ Open      Ask the owner before changing the public error format`,
         heading: "Choose who answers a prompt that reaches Vapor",
         paragraphs: [
           // claim[cli.approvals]
-          `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L44-L151) skips those defaults when it recognizes an explicit client permission setting.`,
-          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1120-L1188) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
+          `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L44-L145) skips those defaults when it recognizes an explicit client permission setting.`,
+          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1127-L1200) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
+          // claim[cli.continuation]
+          "With `--approvals auto`, Vapor can ask another agent to review a finished reply and prompt the first agent to finish your request. To keep retries for temporary errors but skip these follow-ups, use `--no-auto-followup`.",
           "A [local approval record](/docs/coding-agent-pricing-and-quotas#trail-privacy) can contain a command summary and a working directory. Use the [timing report](/blog/agent-tracing-tools#approval-wait) if you only need to measure a delay.",
           "An approval to install a package can also run scripts that package defines. Review the version and scripts. Use a [sandbox](/docs/coding-agent-sandboxing-and-permissions) to restrict access during execution. A Mission can finish over its estimate. Its [daily fuel allowance](/docs/missions#fuel) affects when another pass may start. It cannot restrict a process that has already started.",
         ],

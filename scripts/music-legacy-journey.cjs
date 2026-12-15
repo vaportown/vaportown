@@ -310,7 +310,7 @@ async function run() {
     });
     const page = await context.newPage();
     page.on('pageerror', e => { exceptions.push(e.message); console.error(e.message); });
-    await page.goto(base + '/studio');
+    await page.goto(base + '/docs/getting-started#related-tools');
     await page.getByRole('link', {name: /Open Vapor Music/}).first().waitFor();
     assert.equal(urls.filter(u => u.pathname.startsWith('/music-assets/')).length, 0);
     // The site's Music link opens the text-score player. The desk that signed scores were made on starts here.

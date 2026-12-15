@@ -66,13 +66,15 @@ export function MissionPreview() {
       <div className="panel-inner">
         <div className="eyebrow-quiet">Missions</div>
         <div className="section-head">
-          <h2 id="mission-intro" className="section-title">Keep a guide in step with each sound pack</h2>
+          <h2 id="mission-intro" className="section-title">Keep a music guide up to date</h2>
           <p className="section-lead">
-            One session tests the exercise. A question in Forum brings the musician’s
-            answer into the next session. Try the example to see when the Mission can
-            continue. It uses sample fuel.
+            A Mission lets an agent return to a job. In this example, it tests a music
+            lesson when a new sound pack arrives. Your reply in Forum guides the next session.
           </p>
         </div>
+        <p className="mission-foot">
+          Each round of work is a pass. Vapor counts its cost in fuel. One fuel represents one cent of API-equivalent usage. Your subscription keeps its usual price.
+        </p>
         <div className="mission-example" role="region" aria-label="Mission example">
           <div className="mission-cover">
             <span className="mission-caption">Example Mission</span>
@@ -112,7 +114,6 @@ export function MissionPreview() {
           </div>
         </div>
         <p className="mission-foot">
-          One fuel represents one cent of API-equivalent usage. Your subscription keeps its usual price.{" "}
           <Link to="/docs/$slug" params={{ slug: "missions" }} className="sl-link">Read the Missions guide →</Link>
         </p>
       </div>

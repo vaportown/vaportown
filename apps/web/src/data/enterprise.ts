@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 export const ENTERPRISE_PRICE = "From $5,000/month for small teams";
+export const ENTERPRISE_SUPPORT = "helps your team set up Vapor and run several agents at once. Your support and feature requests get priority.";
 export const ENTERPRISE_BEN = "https://www.linkedin.com/in/hraness";
 export const PORTAL_PATH = "/account";
 export const BOOKING_PATH = `${PORTAL_PATH}?enterprise=1`;

@@ -876,10 +876,10 @@ function drawVaporMenubarPopover(
   ctx.fillRect(innerX, y, innerW, 1);
   y += 11;
 
-  // 5. Harnesses
+  // 5. Provider logins
   ctx.font = monoFont(8.5, 700);
   ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
-  ctx.fillText("HARNESSES", innerX, y + 4);
+  ctx.fillText("Provider logins", innerX, y + 4);
   const syncText = `${menubar.readyCount} ready · synced ${menubar.syncedAgo}`;
   ctx.font = monoFont(8.5, 400);
   const syncW = ctx.measureText(syncText).width;
@@ -901,10 +901,15 @@ function drawVaporMenubarPopover(
       acc.statusTone === "ok" ? "#34d399" : "#eab308",
       false,
     );
+    const lastMeterX = innerX + innerW - 102;
+    const firstMeterX = acc.used7dPct === undefined || acc.claimReset ? lastMeterX : lastMeterX - 88;
     if (acc.activeLabel) {
       ctx.font = monoFont(8.5, 400);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.46)";
-      ctx.fillText(acc.activeLabel, innerX + 31 + nameW, rowY);
+      const labelX = innerX + 31 + nameW;
+      if (labelX + ctx.measureText(acc.activeLabel).width + 6 <= firstMeterX) {
+        ctx.fillStyle = "rgba(255,255,255,0.64)";
+        ctx.fillText(acc.activeLabel, labelX, rowY);
+      }
     }
 
     if (acc.claimReset) {
@@ -917,45 +922,22 @@ function drawVaporMenubarPopover(
       ctx.fillStyle = "#f59e7a";
       ctx.fillText("Claim reset", btnX + 10, rowY + 0.5);
     } else if (acc.used5hPct !== undefined) {
-      const rightEdge = innerX + innerW - 16;
-      const has7d = acc.used7dPct !== undefined;
-      if (has7d) {
-        const pct7d = `${acc.used7dPct}%`;
+      // Match the Mac panel. The readings in a scene are usage, but each meter
+      // and its label show what the person has left.
+      const meter = (label: string, x: number, used: number, warning?: string) => {
+        const left = clamp(100 - used, 0, 100);
         ctx.font = monoFont(8.5, 500);
-        ctx.fillStyle = "#e5e7eb";
-        ctx.fillText(pct7d, rightEdge - 22, rowY);
-        const bar7X = rightEdge - 48;
-        fillRoundRect(ctx, bar7X, rowY - 2, 22, 3.5, 1.5, "rgba(255,255,255,0.14)");
-        fillRoundRect(
-          ctx,
-          bar7X,
-          rowY - 2,
-          22 * clamp((acc.used7dPct ?? 0) / 100, 0, 1),
-          3.5,
-          1.5,
-          "#34d399",
-        );
-        ctx.fillStyle = "rgba(255,255,255,0.44)";
-        ctx.fillText("7d", bar7X - 15, rowY);
-      }
-
-      const base5X = has7d ? rightEdge - 92 : rightEdge - 24;
-      ctx.font = monoFont(8.5, 500);
-      ctx.fillStyle = acc.used5hWarn ? "#f87171" : "#e5e7eb";
-      ctx.fillText(acc.used5hWarn ?? `${acc.used5hPct}%`, base5X, rowY);
-      const bar5X = base5X - 27;
-      fillRoundRect(ctx, bar5X, rowY - 2, 22, 3.5, 1.5, "rgba(255,255,255,0.14)");
-      fillRoundRect(
-        ctx,
-        bar5X,
-        rowY - 2,
-        22 * clamp(acc.used5hPct / 100, 0, 1),
-        3.5,
-        1.5,
-        acc.used5hWarn ? "#ef4444" : "#34d399",
-      );
-      ctx.fillStyle = "rgba(255,255,255,0.44)";
-      ctx.fillText("5h", bar5X - 15, rowY);
+        ctx.fillStyle = "rgba(255,255,255,0.64)";
+        ctx.fillText(label, x, rowY);
+        fillRoundRect(ctx, x + 14, rowY - 2, 22, 3.5, 1.5, "rgba(255,255,255,0.14)");
+        if (left > 0) {
+          fillRoundRect(ctx, x + 14, rowY - 2, 22 * left / 100, 3.5, 1.5, warning ? "#ef4444" : "#34d399");
+        }
+        ctx.fillStyle = warning || left === 0 ? "#f87171" : "#e5e7eb";
+        ctx.fillText(warning ?? `${Math.round(left)}% left`, x + 40, rowY);
+      };
+      meter("5h", firstMeterX, acc.used5hPct, acc.used5hWarn);
+      if (acc.used7dPct !== undefined) meter("7d", lastMeterX, acc.used7dPct);
     }
 
     ctx.font = monoFont(9.5, 600);
@@ -981,8 +963,8 @@ function drawVaporMenubarPopover(
   ctx.fillText("Open App", innerX + 7, footerY + 42);
   ctx.font = monoFont(9, 500);
   ctx.fillStyle = "#b4b4b1";
-  const shortcut = "⌘ ⇧ V  Open from any app";
-  ctx.fillText(shortcut, innerX + innerW - ctx.measureText(shortcut).width, footerY + 42);
+  const hint = "Open from the menu bar";
+  ctx.fillText(hint, innerX + innerW - ctx.measureText(hint).width, footerY + 42);
   ctx.restore();
 
   // Crisp popover rim
@@ -2091,9 +2073,7 @@ function renderAgyTui(
 
   // 1. User prompt band
   if (!hasExplicitPrompt) {
-    const fallbackPrompt = tui.steps[0]?.title
-      ? `${tui.steps[0].title} and verify deterministic OSC 7501 transitions`
-      : "Verify workspace changes and run checks";
+    const fallbackPrompt = tui.steps[0]?.title ?? "Check the workspace changes";
     drawPromptBand(fallbackPrompt);
   }
 

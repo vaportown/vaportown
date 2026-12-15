@@ -38,6 +38,7 @@ export const NERD_GLYPHS = {
   fileCode: "\uF40D", // oct-file_code
   pulse: "\uF469", // oct-pulse
   rust: "\uE7A8", // dev-rust
+  apple: "\uF179", // fa-apple
   linux: "\uF31A", // linux-tux
   layers: "\uEBC6", // cod-layers
   sparkle: "\uEC1E", // cod-sparkle

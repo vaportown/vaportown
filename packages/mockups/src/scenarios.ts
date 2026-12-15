@@ -586,7 +586,7 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
   const durationMs = 20000;
   const timeMs = clampTime(rawTimeMs, durationMs);
   const progress = timeMs / durationMs;
-  // 4 comedic dispatch beats, 5s each, seamlessly looping
+  // Four five-second requests share a menu bar and terminal panes.
   const beat = stepIndex(timeMs, [5000, 10000, 15000]);
   const beatMs = timeMs - beat * 5000;
   const dispatched = beatMs >= 2650;
@@ -598,33 +598,33 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
       repo: "web",
       provider: "claude" as const,
       model: "Opus",
-      slug: "button-pop-14pct",
-      prompt: "make the button pop 14% more, no further questions",
-      phaseLabel: "Dispatch → Claude · Calibrating Button Pop",
+      slug: "Update setup link",
+      prompt: "Fix the link to the setup guide.",
+      phaseLabel: "Fix a broken link with Claude Code",
     },
     {
       repo: "api",
       provider: "codex" as const,
       model: "GPT-5.3",
-      slug: "unflake-before-ci",
-      prompt: "fix the flaky test before CI notices we're scared",
-      phaseLabel: "Dispatch → Codex · Removing load-bearing sleep()",
+      slug: "Check sync tests",
+      prompt: "Fix the test that fails when sync is slow.",
+      phaseLabel: "Fix a test with Codex",
     },
     {
-      repo: "island",
+      repo: "web",
       provider: "agy" as const,
-      model: "Gemini 4",
-      slug: "seagull-airspace",
-      prompt: "teach the seagulls to respect the horizon",
-      phaseLabel: "Dispatch → Agy · Filing Coastal Gull NOTAM",
+      model: "Gemini",
+      slug: "Review mobile layout",
+      prompt: "Check how the guide looks on a phone.",
+      phaseLabel: "Check the phone layout with Antigravity",
     },
     {
-      repo: "prod",
+      repo: "web",
       provider: "claude" as const,
       model: "Opus",
-      slug: "friday-stealth-ship",
-      prompt: "ship it on a Friday, tell nobody",
-      phaseLabel: "Dispatch → Claude · Friday Stealth Deploy",
+      slug: "Summarize changes",
+      prompt: "Summarize the changes for review.",
+      phaseLabel: "Review the changes with Claude Code",
     },
   ] as const;
 
@@ -635,72 +635,33 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
     ? ""
     : typewriterText(activeDispatch.prompt, beatMs, 260, 28);
 
-  // Build the active WORKING list in the Vapor menubar popover
-  const baseWorking: VaporMenubarTask[] = [
-    {
-      slug: "button-pop-14pct",
-      repo: "web",
-      provider: "claude",
-      model: "Opus",
-      age: beat === 0 ? "now" : `${beat * 5}s`,
-      justArrived: beat === 0 && dispatched,
-    },
-    {
-      slug: "unflake-before-ci",
-      repo: "api",
-      provider: "codex",
-      model: "GPT-5.3",
-      age: beat === 1 ? "now" : beat > 1 ? `${(beat - 1) * 5}s` : "18s",
-      justArrived: beat === 1 && dispatched,
-    },
-    {
-      slug: "seagull-airspace",
-      repo: "island",
-      provider: "agy",
-      model: "Gemini 4",
-      age: beat === 2 ? "now" : beat > 2 ? "5s" : "34s",
-      justArrived: beat === 2 && dispatched,
-    },
-  ];
-  const working: VaporMenubarTask[] =
-    beat === 3 && dispatched
-      ? [
-          {
-            slug: "friday-stealth-ship",
-            repo: "prod",
-            provider: "claude",
-            model: "Opus",
-            age: "now",
-            justArrived: true,
-          },
-          baseWorking[0]!,
-          baseWorking[1]!,
-        ]
-      : beat === 0 && !dispatched
-        ? [baseWorking[1]!, baseWorking[2]!, {
-            slug: "friday-stealth-ship",
-            repo: "prod",
-            provider: "claude",
-            model: "Opus",
-            age: "1m",
-          }]
-        : beat === 1 && dispatched
-          ? [baseWorking[1]!, baseWorking[0]!, baseWorking[2]!]
-          : beat === 2 && dispatched
-            ? [baseWorking[2]!, baseWorking[1]!, baseWorking[0]!]
-            : baseWorking;
+  const task = (index: 0 | 1 | 2 | 3, age: string): VaporMenubarTask => {
+    const { slug, repo, provider, model } = dispatches[index];
+    return { slug, repo, provider, model, age, justArrived: beat === index && dispatched };
+  };
+  const links = task(0, beat === 0 ? "now" : `${beat * 5}s`);
+  const sync = task(1, beat === 1 ? "now" : beat > 1 ? `${(beat - 1) * 5}s` : "18s");
+  const mobile = task(2, beat === 2 ? "now" : beat > 2 ? "5s" : "34s");
+  const working = beat === 3 && dispatched
+    ? [task(3, "now"), links, sync]
+    : beat === 0 && !dispatched
+      ? [sync, mobile, task(3, "1m")]
+      : beat === 1 && dispatched
+        ? [sync, links, mobile]
+        : beat === 2 && dispatched
+          ? [mobile, sync, links]
+          : [links, sync, mobile];
 
   const accounts: readonly VaporMenubarAccount[] = [
     {
-      name: "personal",
+      name: "Claude personal",
       provider: "claude",
       statusTone: "warn",
       used5hPct: 100,
-      used5hWarn: "44m",
       used7dPct: 71,
     },
     {
-      name: "work",
+      name: "Claude work",
       provider: "claude",
       statusTone: "ok",
       activeLabel: "2 active",
@@ -708,11 +669,12 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
       used7dPct: 42,
     },
     {
-      name: "team",
+      name: "Codex team",
       provider: "codex",
       statusTone: "ok",
       activeLabel: "1 active",
-      claimReset: true,
+      used5hPct: 12,
+      used7dPct: 31,
     },
     {
       name: "Antigravity",
@@ -724,17 +686,14 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
 
   const menubar: VaporMenubarState = {
     promptDraft,
-    promptPlaceholder: "Dispatch a task to Rex...",
+    promptPlaceholder: "What should the agent do?",
     cursorVisible: !dispatched && cursorVisible,
     repo: activeDispatch.repo,
     provider: activeDispatch.provider,
     sendPressed,
     needsYou: {
-      slug: beat === 1 || beat === 2 ? "nuke-node-modules" : "upgrade-payments-sdk",
-      detail:
-        beat === 1 || beat === 2
-          ? "api · GPT-5.3 · Allow Bash: rm -rf ./node_modules (y/please)"
-          : "api · GPT-5.3 · Permission: Allow Bash: npm run yolo...",
+      slug: "Run the sync tests?",
+      detail: "api · Codex · Allow npm test",
       age: beat >= 2 ? "14s" : "30s",
     },
     working,
@@ -744,100 +703,61 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
     homeBadgeCount: 4,
   };
 
-  // Left pane: Claude reacts live to Beats 0 & 3
-  const claudeIsFriday = beat === 3 && dispatched;
-  const claudeReply = claudeIsFriday
-    ? typewriterText(
-        "Merged. Closed laptop. Hearing only ocean waves and zero Slack pings.",
-        beatMs,
+  const reviewing = beat === 3 && dispatched;
+  const claudeReply = beat === 0 && !dispatched
+    ? "Ready for your request."
+    : typewriterText(
+        reviewing ? "The guide links to setup. All 14 tests passed." : "I fixed the link. I’ll check the rest of the page.",
+        beat === 0 || reviewing ? beatMs : 5000,
         2800,
-        44,
-      )
-    : beat === 0 && !dispatched
-      ? "Standing by. Ready to over-deliver with zero follow-up questions."
-      : typewriterText(
-          "Done. Calibrated shadow to 1.14x pop. Pretending I didn't see the 400-line TODO.",
-          beat === 0 ? beatMs : 5000,
-          2800,
-          44,
-        );
-
-  const claudeMessages: readonly ClaudeMessage[] = claudeIsFriday
-    ? [
-        {
-          role: "user",
-          label: "vapor menubar",
-          text: "ship it on a Friday, tell nobody",
-        },
-        {
-          role: "tool",
-          label: "Bash gh pr merge --auto --squash",
-          text: "✓ merged #409 · muted #deploys · set status: 'deep work'",
-          tone: "ok",
-        },
-        {
-          role: "assistant",
-          label: "claude:max-3",
-          text: claudeReply,
-        },
-      ]
-    : [
-        {
-          role: "user",
-          label: "vapor menubar",
-          text: "make the button pop 14% more, no further questions",
-        },
-        {
-          role: "tool",
-          label: "Edit src/ui/Button.tsx",
-          text: "+3 -1 · popFactor: 1.00 -> 1.14 (resisted asking clarifying Qs)",
-          tone: "accent",
-        },
-        {
-          role: "assistant",
-          label: "claude:max-3",
-          text: claudeReply,
-        },
-      ];
+        40,
+      );
+  const claudeMessages: readonly ClaudeMessage[] = [
+    { role: "user", label: "Vapor menu bar", text: dispatches[reviewing ? 3 : 0].prompt },
+    reviewing
+      ? { role: "tool", label: "Read changes", text: "Checked the guide and the sync tests", tone: "ok" }
+      : { role: "tool", label: "Edit docs/index.md", text: "Updated the setup link", tone: "accent" },
+    { role: "assistant", label: "claude:max-3", text: claudeReply },
+  ];
 
   // Top-right pane: Codex reacts live to Beat 1
   const codexActive = beat === 1 && dispatched;
   const codexOsc: Osc7501State = beat === 0 ? "blocked" : codexActive ? "working" : "done";
   const codexDiff: readonly CodexDiffLine[] = [
     { kind: "hunk", text: "@@ -31,5 +31,5 @@ async fn wait_for_sync() {" },
-    { kind: "del", text: "    sleep(Duration::from_millis(500)).await; // surely enough" },
-    { kind: "add", text: "    sync_barrier.wait().await; // no more praying" },
+    { kind: "del", text: "    sleep(Duration::from_millis(500)).await;" },
+    { kind: "add", text: "    sync_barrier.wait().await;" },
     { kind: "ctx", text: "    assert!(state.is_converged());" },
     { kind: "ctx", text: "}" },
   ];
   const codexPrompt = codexActive
     ? typewriterText(
-        "Removed 47ms race & load-bearing sleep(). CI suspects nothing.",
+        "The test waits for sync to finish. Running it again.",
         beatMs,
         2800,
         42,
       )
     : beat >= 2
-      ? "14/14 green. CI remains blissfully unaware."
-      : "Waiting on vapor menubar dispatch...";
+      ? "All 14 tests passed."
+      : "Waiting for permission to run the tests.";
 
   // Bottom-right pane: Antigravity reacts live to Beat 2
   const agyActive = beat === 2 && dispatched;
   const agyOsc: Osc7501State = agyActive ? "working" : "done";
   const agySteps: readonly AgyStep[] = [
-    { title: "Audit coastal seagull flight paths", status: "done" },
+    { title: "Check the guide on a phone", status: "done" },
     {
-      title: "File NOTAM with Vapor Town harbor",
+      title: "Open the setup link",
       status: beat < 2 ? "done" : agyActive && beatMs < 3700 ? "active" : "done",
     },
     {
-      title: "Verify 0 gulls clipped the MacBook",
+      title: "Check that the text fits",
       status: agyActive && beatMs < 4200 ? "active" : "done",
     },
   ];
   const agyLogs: readonly string[] = [
-    "[00:08] gulls: 4/4 complying with coastal airspace",
-    "[00:13] harbor: sailboat tack cleared; zero coffee spilled",
+    "[00:08] The guide fits the screen.",
+    "[00:13] The setup link opens.",
   ];
 
   const claudeOsc: Osc7501State =
@@ -851,20 +771,20 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
       title: "claude · claude:max-3",
       command: "vapor claude",
       osc7501: claudeOsc,
-      oscDetail: claudeIsFriday ? "stealth merge" : "1.14x pop",
+      oscDetail: reviewing ? "Review" : "Setup link",
       focused: beat === 0 || beat === 3,
       tui: {
         kind: "claude",
         account: "claude:max-3",
         model: "claude-opus-4-6",
-        branch: claudeIsFriday ? "main" : "feat/pop-14pct",
-        costUsd: claudeIsFriday ? "$1.12" : "$0.84",
-        contextPct: claudeIsFriday ? 48 : 41,
+        branch: reviewing ? "main" : "docs/setup",
+        costUsd: reviewing ? "$1.12" : "$0.84",
+        contextPct: reviewing ? 48 : 41,
         statusBanner: {
-          tone: claudeIsFriday ? "ok" : "accent",
-          text: claudeIsFriday
-            ? "OSC 7501: done · Friday deploy complete, tell nobody"
-            : "OSC 7501: working · dispatched from Vapor menubar",
+          tone: reviewing ? "ok" : "accent",
+          text: reviewing
+            ? "Reviewing changes"
+            : "Sent from the Vapor menu bar",
         },
         messages: claudeMessages,
         inputDraft: "",
@@ -876,21 +796,21 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
       title: "codex · codex:pro-2",
       command: "vapor codex",
       osc7501: codexOsc,
-      oscDetail: codexActive ? "unflaking" : "ci fooled",
+      oscDetail: codexActive ? "Running tests" : "Sync tests",
       focused: beat === 1,
       tui: {
         kind: "codex",
         account: "codex:pro-2",
         model: "gpt-5.3-codex",
-        turnLabel: codexActive ? "turn 04 · unflaking" : "turn 04 · green",
+        turnLabel: codexActive ? "Running tests" : "Sync tests",
         quota5hPct: 54 + beat,
         resetCreditAvailable: true,
         resetBanner: {
           tone: codexOsc === "blocked" ? "warn" : "ok",
           text:
             codexOsc === "blocked"
-              ? "OSC 7501: blocked · awaiting permission"
-              : "OSC 7501: working · removed load-bearing sleep()",
+              ? "Waiting for permission"
+              : codexActive ? "Running sync tests" : "All 14 tests passed",
         },
         filePath: "crates/rex-term/src/sync.rs",
         diff: codexDiff,
@@ -902,7 +822,7 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
       title: "agy · agy:ultra-1",
       command: "vapor agy",
       osc7501: agyOsc,
-      oscDetail: agyActive ? "briefing gulls" : "airspace clear",
+      oscDetail: agyActive ? "Reviewing guide" : "Layout checked",
       focused: beat === 2,
       tui: {
         kind: "agy",
@@ -910,7 +830,7 @@ function evaluateMultiAgentFleet(rawTimeMs: number): EvaluatedScene {
         model: "gemini-3-pro",
         quotaPct: 18 + beat,
         steps: agySteps,
-        activeTool: agyActive ? "notam-gulls --horizon" : "idle · airspace clear",
+        activeTool: agyActive ? "Checking links" : "idle · layout checked",
         logLines: agyLogs,
       },
     },
@@ -983,7 +903,7 @@ function evaluateCoastalHandoff(rawTimeMs: number): EvaluatedScene {
   const cursorVisible = typing && Math.floor(timeMs / 460) % 2 === 0;
   const base = coastalDesk;
   const task = {
-    slug: "staging-smoke-checks",
+    slug: "Check staging",
     repo: "web",
     provider: "codex" as const,
     model: "GPT-5.3",

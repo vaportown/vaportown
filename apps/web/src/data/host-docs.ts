@@ -4,7 +4,7 @@
 import type { DocPage } from "@vaportown/contracts";
 import { CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
-import { CLI_SOURCE, MAC_LOGINS_SECTION, MAC_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
+import { CLI_SOURCE, MAC_LOGINS_SECTION, MAC_VERSION, MAC_CLI_VERSION, MAC_BROWSER_VERSION, BROWSER_INSTALL_NOTE, BROWSER_SETUP, MAC_HOST_SETUP, MAC_OPEN_NOTE, TRAIL_CHECK, TRAIL_COMPATIBILITY } from "./product";
 import { PAIRING_ACCESS, TRIAL_SUMMARY } from "./plan-features";
 
 export const MAC_GUIDES: readonly DocPage[] = [
@@ -17,7 +17,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
     eyebrow: "Desktop and mobile",
     title: "Vapor for Mac",
     description:
-      "Press ⌘⇧V to open Vapor. Find an earlier session, recover a draft, and choose the Mac that can read your files. Check when you need Rex.",
+      "Send a prompt from the desktop or menu bar. Return to a session, recover a draft, or choose the Mac that can read your files.",
     sections: [
       {
         id: "install-app",
@@ -25,6 +25,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         paragraphs: [
           "On an Apple silicon Mac running macOS 14 or later, use the menu bar to check meters and open the session window to check progress. To start a local session from the menu bar, install Rex on macOS 15 or later.",
           "Sign in to Claude Code, Codex, or Antigravity on this Mac before running the setup commands. The installer puts `Vapor.app` in `/Applications`. The `--with-vapor` option adds the CLI and daemon to `~/.local/bin`. On a new host, `--start-new-host` starts the service.",
+          `The Vapor for Mac ${MAC_VERSION} installer selects CLI and daemon ${MAC_CLI_VERSION} when you pass \`--with-vapor\`.`,
           "If the CLI and daemon in `~/.local/bin` match the requested release or a newer stable release, the installer keeps both.",
           "The script installs the app first. If you see `versions differ` or `installation is incomplete`, host setup stops. Use the original installer or package manager to restore `vapor` and `vapord` from the same release.",
         ],
@@ -34,7 +35,7 @@ export const MAC_GUIDES: readonly DocPage[] = [
         },
         bullets: [
           MAC_OPEN_NOTE,
-          "The default shortcut, ⌘⇧V, toggles the menu bar popover from any application. You can change it in Settings.",
+          "Click Vapor in the menu bar to open the panel. For keyboard access, open Settings, then General, and find Shortcut. Choose Option-Space, record a shortcut, or use the menu bar alone. If another launcher uses Option-Space, pick a different shortcut.",
           "In the panel footer, choose Open App or press ⌘O to open the full desktop window. You can also Option-click the menu bar icon.",
           "If `vapor daemon status` reports `unreachable`, the commands stop before import. [Start the service and import your sign-ins](/docs/getting-started#start-service), then open Vapor from Applications.",
           "In the app, choose Start Service in setup if the service is stopped. If it’s missing, choose Install in Terminal and follow the instructions.",
@@ -597,6 +598,8 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
         paragraphs: [
           TRIAL_SUMMARY,
           "A prior subscription tied to your sign-in or email address can rule out a trial. If Vapor can’t confirm eligibility, you can review the price before starting a paid plan.",
+          // claim[mac.plan]
+          "On your Mac, open Settings and choose General. Sign in to vapor.town to see the price or a trial offer. If you have Pro, choose **Manage plan** to open billing and devices in your browser.",
           "Choose a billing interval at checkout. On vapor.town, select Manage billing to update your payment method or cancel.",
           "If a renewal payment fails, Vapor Pro stays on for 7 more days while Stripe retries. Update your card in that time to keep Cloud Relay connected.",
         ],
@@ -619,7 +622,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
           "To start in another app, choose Vapor from Share and tap Save to Vapor. Open New session, review the selection, and choose Add to draft. Shared links and text become ordinary prompt text and do not trigger a separate confirmation on their own. One image or PDF becomes an attachment.",
           "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. In New session, review the attachment and choose Add to draft before sending it.",
-          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.35, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.37, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
         ],
       },
       {

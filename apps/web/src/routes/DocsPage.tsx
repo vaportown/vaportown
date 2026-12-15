@@ -12,7 +12,6 @@ import { MarkdownView } from "../components/MarkdownView";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { VaporWatermark } from "../components/VaporWatermark";
 import {
   DOC_GROUPS,
@@ -158,13 +157,6 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                 </section>
               ))
             )}
-
-            <VaporSuiteCta
-              compact
-              kicker="Start with Vapor"
-              title="Start a session on macOS or Linux"
-              body="Use your own coding subscription. Local routing and Missions are free. Vapor Pro connects hosts through Cloud Relay for $10 a month."
-            />
 
             <nav className="docs-pager" aria-label="Adjacent documentation">
               {prev ? (

@@ -26,7 +26,7 @@ const foundationTokens = new Set([
   "--page", "--dark", "--black", "--paper", "--light", "--ink-light", "--ink-dark",
   "--ink-light-muted", "--ink-dark-muted", "--rule-on-dark", "--rule-on-light",
   "--guide-on-dark", "--guide-on-light", "--accent", "--accent-ink", "--ok", "--warn",
-  "--err", "--radius", "--gutter",
+  "--err", "--radius", "--radius-action", "--gutter",
 ]);
 
 function checkFoundation(css: string, path: string): string[] {
@@ -64,6 +64,7 @@ test("site styles share the foundation palette, spacing and OpenMono family", ()
   assert.equal(checkFoundation(":root { --font-mono: Arial }", "drift.css").length, 1);
   assert.equal(checkFoundation("button { font-family: system-ui }", "drift.css").length, 1);
   assert.equal(checkFoundation(".dark { --paper: navy }", "drift.css").length, 1);
+  assert.equal(checkFoundation("header { --radius-action: 999px }", "drift.css").length, 1);
 });
 
 test("every HTML entry loads the shared foundation and all four local faces resolve", () => {

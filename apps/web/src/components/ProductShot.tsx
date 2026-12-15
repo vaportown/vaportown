@@ -1,76 +1,11 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { ReactNode } from "react";
-import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
 import "@vaportown/phonemock/frame.css";
 
-/**
- * Product pictures on this site are screenshots of the shipping UI, not drawings.
- * `app-*.webp` come from Vapor.app's real SwiftUI views (`scripts/render-marketing.sh` in
- * vaportown/vapor-mac) and `browser-*.webp` from Vapor Browser's real handoff window
- * (`scripts/render-marketing.sh` in vaportown/vapor-browser), both rendered over synthetic state.
- */
-export type AppShotName =
-  | "add-account"
-  | "browser"
-  | "account-menu"
-  | "accounts"
-  | "first-run"
-  | "settings"
-  | "window"
-  | "dispatch"
-  | "tasks";
-
-export type BrowserShotName = "sign-in" | "two-factor" | "returned";
 export type PhoneShotName = "tasks" | "pool";
 
-export function PanelShot({
-  name,
-  alt,
-  eager = false,
-}: {
-  readonly name: AppShotName;
-  readonly alt: string;
-  readonly eager?: boolean;
-}) {
-  const isWindow = name === "settings" || name === "window";
-  return (
-    <img
-      className={isWindow ? "ps-panel ps-settings" : "ps-panel"}
-      src={`/product/app-${name}.webp`}
-      alt={alt}
-      width={isWindow ? 960 : 396}
-      height={isWindow ? 620 : 516}
-      loading={eager ? "eager" : "lazy"}
-      decoding="async"
-    />
-  );
-}
-
-/** One panel hanging from the menu bar on a desktop wallpaper. */
-export function MenuBarPanel({
-  name,
-  alt,
-  shot,
-  wallpaper = "indigo",
-  eager = false,
-}: {
-  readonly name: AppShotName;
-  readonly alt: string;
-  readonly shot?: string;
-  readonly wallpaper?: "indigo" | "sage" | "amber";
-  readonly eager?: boolean;
-}) {
-  return (
-    <figure className="sl-desktop ps-solo" data-wallpaper={wallpaper} data-shot={shot}>
-      <MacMenuBar activeVapor />
-      <PanelShot name={name} alt={alt} eager={eager} />
-    </figure>
-  );
-}
-
-/** Real Vapor for iOS simulator capture inside the Phonemock phone frame. */
+/** A Vapor for iOS simulator capture inside the Phonemock phone frame. */
 export function PhoneShot({
   name,
   alt,
@@ -95,83 +30,6 @@ export function PhoneShot({
           decoding="async"
         />
       </div>
-    </div>
-  );
-}
-
-/** Mac menu bar panel beside the iOS companion app, rendered from both real apps' views. */
-export function AppDevicesHero({
-  shot,
-  wallpaper = "indigo",
-}: {
-  readonly shot?: string;
-  readonly wallpaper?: "indigo" | "sage" | "amber";
-}) {
-  return (
-    <figure className="sl-desktop ps-duo" data-wallpaper={wallpaper} data-shot={shot}>
-      <MacMenuBar activeVapor />
-      <div className="ps-duo-stage">
-        <PanelShot
-          name="dispatch"
-          eager
-          alt="A webhook draft above two working sessions and two Claude logins."
-        />
-        <PhoneShot
-          name="tasks"
-          eager
-          alt="Mac Studio sessions on iPhone. Review relay changes needs an answer while Build iOS companion runs commands."
-        />
-      </div>
-    </figure>
-  );
-}
-
-/** A Vapor Browser window: title bar drawn here, contents are the real page and footer. */
-export function BrowserShot({
-  name,
-  alt,
-  shot,
-}: {
-  readonly name: BrowserShotName;
-  readonly alt: string;
-  readonly shot?: string;
-}) {
-  return (
-    <figure className="ps-win" data-shot={shot}>
-      <MacWindowTitleBar title="Fernhill Console — work [tab_1]" />
-      <img
-        src={`/product/browser-${name}.webp`}
-        alt={alt}
-        width={1040}
-        height={700}
-        loading="lazy"
-        decoding="async"
-      />
-    </figure>
-  );
-}
-
-/** Copy on one side, a product picture on the other. */
-export function FeatureRow({
-  title,
-  children,
-  figure,
-  flip = false,
-  wide = false,
-}: {
-  readonly title: ReactNode;
-  readonly children: ReactNode;
-  readonly figure: ReactNode;
-  readonly flip?: boolean;
-  readonly wide?: boolean;
-}) {
-  return (
-    <div className="ps-row" data-flip={flip || undefined} data-wide={wide || undefined}>
-      <div className="ps-copy">
-        <h3>{title}</h3>
-        {children}
-      </div>
-      <div className="ps-fig">{figure}</div>
     </div>
   );
 }

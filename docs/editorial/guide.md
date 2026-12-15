@@ -38,6 +38,19 @@ Compare products on decisions a user can observe. OpenCode runs an agent. T3 Cod
 
 For platform claims, separate the machine running the process from the device showing its state. Distinguish a library build, a simulator run, an internal beta, and a public download. Check Rex server and client availability independently. For forge claims, distinguish tracking, reading checks, requesting a merge, withdrawing it, and confirming the outcome.
 
+## Product overviews
+
+Picture a developer with one project and a question. Give them something they can try before asking them to learn a setting or a product name.
+
+- Open with one result. Use the next sentence to explain what the person does. A second sentence can say what changes when a limit or a connection gets in the way.
+- Follow one request across the screens. For “Check the setup guide for broken links,” show the draft, the session picking up the review on another subscription, and the question about where the links should go. Show the reply on both devices.
+- Name the action on the control. “Download Vapor for Mac” must reach a disk image. “Copy” must give the complete command. Keep installation and recovery steps in the product and link to the full guide where someone needs a choice.
+- Keep constraints next to the action they affect. Separate what ships from planned platforms. Say when a view needs a paid plan, a test build, or another app. Show how to cancel a demo and label sample data.
+- Lead with a single session. Put recurring work, routing settings, and protocol details after the app overview or in the relevant guide. Use the person’s vocabulary first. “Switch subscriptions in the same pane” describes something a person can observe.
+- Let each page answer its own question. Show a download on a product page, a choice of plans on the pricing page, and the next guide at the end of a guide. A site directory can carry the full list of tools.
+
+Review the first screen on a phone with a fresh browser profile. Can a reader name the result, find the main action, and tell what it will do? Compare the same steps with scripts off and in the Markdown download. Check every shortcut against the version offered for download, including what appears before the person chooses one.
+
 ## Make the opening stand alone
 
 Give the reader an actor, an action, and a consequence before naming the implementation. Show a command, output, editable example, or decision table early. Use a hypothetical example when it teaches the mechanism without a past incident. Label invented inputs and reproduce the result. Keep resolved defects out of evergreen introductions. For an incident report, date the event, explain who was affected, describe the fix, and give the reader a way to verify current behavior.

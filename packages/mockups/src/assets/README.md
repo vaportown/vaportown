@@ -4,7 +4,7 @@ Use `MacMenuBar` inside a positioned desktop illustration and `MacWindowTitleBar
 
 ## Vapor for iPhone
 
-The synthetic Fernhill example draws the [Session detail sheet](https://github.com/vaportown/vapor-mac/blob/708068a8c424b8a620c80dd46dcd2b2f07064397/Sources/VaporIOS/IOSTasksView.swift) with the same prompt as the Mac. The session moves from Waiting to Working and Exited. Phonemock paints the system chrome and hardware around the example.
+The Atlas staging example draws the [Session detail sheet](https://github.com/vaportown/vapor-mac/blob/708068a8c424b8a620c80dd46dcd2b2f07064397/Sources/VaporIOS/IOSTasksView.swift) with the same prompt as the Mac. The session moves from Waiting to Working and Exited. Phonemock paints the system chrome and hardware around the example.
 
 The two native-resolution images in `apps/web/public/product` come from the Sessions and Pool checkpoints of the [iPhone replay](https://github.com/vaportown/vapor-mac/blob/708068a8c424b8a620c80dd46dcd2b2f07064397/vlint.journeys.json). The 1179 × 2556 WebPs preserve the original simulator dimensions. Each has a 520 px preview.
 
@@ -19,4 +19,4 @@ The dark list follows the sixth iPhone screenshot on [Google's App Store listing
 
 The switcher draws each live application inside a rounded preview with its own title and icon above the preview, using the Home Screen wallpaper behind both. [Apple iPhone app switcher](https://support.apple.com/en-gb/118408)
 
-The Fernhill browser header, sign-in form, six-field code card and footer follow complete WKWebView handoff captures in `apps/web/public/product/browser-{sign-in,two-factor,returned}.webp`. Cursor positions, field values and teaching controls are rendered separately so the same layout can be replayed or paused mid-action. [Vapor Browser marketing capture fixture](https://github.com/vaportown/vapor-browser/blob/main/Sources/VaporBrowser/MarketingRenderer.swift)
+The Atlas browser header, sign-in form, six-field code card, and footer follow [the original WKWebView handoff captures](https://github.com/vaportown/vaportown/tree/67ba04a3f3a6acc49882232bf75a15c556d06f7a/apps/web/public/product). Cursor positions, field values and teaching controls are rendered separately so the same layout can be replayed or paused mid-action. [Vapor Browser marketing capture fixture](https://github.com/vaportown/vapor-browser/blob/main/Sources/VaporBrowser/MarketingRenderer.swift)

@@ -17,7 +17,7 @@ import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
 import { FORUM_NAV_ITEMS } from "../apps/web/src/data/forum-nav.ts";
 import { MODEL_NAV_ITEMS } from "../apps/web/src/data/model-nav.ts";
-import { MAC_SHARE_CARD } from "../apps/web/src/data/route-meta.ts";
+import { BROWSER_SHARE_CARD, CLI_SHARE_CARD, MAC_SHARE_CARD } from "../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../apps/web/src/data/tool-nav.ts";
 import { MUSIC_STUDIO_CATALOG } from "../apps/web/src/music-studio-catalog.ts";
@@ -40,7 +40,6 @@ const BESPOKE_REMOTION_CARDS = new Set([
   "vapor-cli.png",
   "vapor-app.png",
   "vapor-browser.png",
-  "vapor-studio.png",
   "vapor-vlint.png",
   "vapor-compare.png",
   "vapor-blog.png",
@@ -162,20 +161,19 @@ const CARDS = [
   },
   {
     file: "vapor-default.png",
-    eyebrow: "Mac, iOS, Linux CLI, & WebKit browser",
+    eyebrow: "Mac app, CLI, and Vapor Browser",
     title: "Run your swarm.",
     subtitle:
       "Launch Claude Code, Codex, and Antigravity on a Mac or Linux host. Follow the work across sessions.",
     pathLabel: "vapor.town",
-    footerRight: "macOS 14+ & Linux · FSL-1.1-MIT",
+    footerRight: "macOS · Linux · FSL-1.1-MIT",
   },
   {
     file: "vapor-cli.png",
     eyebrow: "Vapor CLI",
-    title: "Keep working in the same terminal pane",
-    subtitle: "At a usage limit, start a fresh Claude Code or Codex session with a handoff.",
+    ...CLI_SHARE_CARD,
     pathLabel: "vapor.town/harness",
-    footerRight: "macOS & Linux · vapor & vapord",
+    footerRight: "macOS · Linux · FSL-1.1-MIT",
   },
   {
     file: "vapor-app.png",
@@ -187,8 +185,7 @@ const CARDS = [
   {
     file: "vapor-browser.png",
     eyebrow: "Vapor Browser",
-    title: "Let coding agents share a browser profile",
-    subtitle: "Keep separate WebKit profiles on your Mac. Take over a tab to sign in, then return it to the agent.",
+    ...BROWSER_SHARE_CARD,
     pathLabel: "vapor.town/browser",
     footerRight: "Apple silicon, macOS 14+",
   },
@@ -264,14 +261,6 @@ const CARDS = [
     subtitle: "Browse the product docs, engineering articles, model prices, and music tutorials in one place.",
     pathLabel: "vapor.town/directory",
     footerRight: "HTML · Markdown",
-  },
-  {
-    file: "vapor-studio.png",
-    eyebrow: "Vapor Studio",
-    title: "Choose a Vapor tool for your work",
-    subtitle: "Run a coding session, inspect its trail, or play a score in the browser.",
-    pathLabel: "vapor.town/studio",
-    footerRight: "github.com/vaportown",
   },
   {
     file: "vapor-music.png",
