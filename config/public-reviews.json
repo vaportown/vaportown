@@ -7,9 +7,9 @@
   },
   "billing.controls": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The billing view reads the subscription and paired devices separately. Checkout and billing portal buttons POST to distinct routes. The signed-in view shows how to pair a Mac or Linux host. Replayed billing-signin, billing-recovery, and device-recovery with simulated checkout, failed requests, an expired code, and a successful retry. Compared the three entry page descriptions with those controls.",
-    "fingerprint": "e4e7727ecde9676329a8e339c8e28e7882515a24cc67f8e13e1dd51cc722d757"
+    "date": "2026-12-15",
+    "evidence": "In the FAQ HTML, Markdown, and llms-full.txt, the billing link matches PORTAL_PATH. In Chromium at 375 and 1440 pixels the FAQ and pricing links led guests to sign-in, including on reload. The page loads billing and devices after authentication. The checkout and portal controls POST to separate routes. The billing-signin, billing-recovery, and device-recovery replays covered an active plan, failed requests, and device approval with simulated responses.",
+    "fingerprint": "5caf7beab941e585b881a7341c90b478bb69b7b11a5fe4b4fdd7ce3e2a6f5269"
   },
   "browser.archive": {
     "assessment": "supported",

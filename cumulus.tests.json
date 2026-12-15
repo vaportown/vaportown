@@ -29657,6 +29657,121 @@
       "after": "std::cell::Cell::new((LINE_LIMIT, PARSER_REVISION + 1))",
       "expect": [],
       "expectBroken": []
+    },
+    "app.history-menu": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "open <strong>Workspace</strong> and choose <strong>Session history</strong>",
+      "after": "open <strong>Downloads</strong> and choose <strong>Session history</strong>",
+      "expect": [
+        "mac.navigation"
+      ]
+    },
+    "app.history-caption": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "A draft above four sessions.",
+      "after": "A draft above five sessions.",
+      "expect": []
+    },
+    "app.iphone-answer": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "answer Forum questions on iPhone",
+      "after": "read Forum questions only on Mac",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "app.iphone-heading": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "title=\"See which sessions need you\"",
+      "after": "title=\"See pending sessions\"",
+      "expect": []
+    },
+    "access.faq-sign-in": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "sign in to vapor.town. If you need rights",
+      "after": "use a guest session. If you need rights",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "access.faq-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "[manage billing and devices](${PORTAL_PATH})",
+      "after": "[manage billing and devices](/docs/faq)",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "access.faq-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "heading: \"Do I need a Vapor subscription?\"",
+      "after": "heading: \"When do I need a Vapor subscription?\"",
+      "expect": []
+    },
+    "access.pricing-guest": {
+      "kind": "document",
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "</Link> to manage billing and devices.",
+      "after": "</Link> to manage billing and devices without signing in.",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "access.pricing-title": {
+      "kind": "document",
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "<div className=\"eyebrow-quiet\">Plans and pricing</div>",
+      "after": "<div className=\"eyebrow-quiet\">Compare plans</div>",
+      "expect": []
+    },
+    "access.portal-path": {
+      "path": "apps/web/src/data/enterprise.ts",
+      "before": "export const PORTAL_PATH = \"",
+      "after": "export const PORTAL_PATH = \"/settings",
+      "expect": [
+        "billing.controls",
+        "pro.enterprise"
+      ],
+      "expectBroken": [
+        "billing.controls",
+        "pro.enterprise"
+      ]
+    },
+    "access.signed-in-view": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": ") : !session.authenticated ? (",
+      "after": ") : session.authenticated ? (",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.signed-in-data": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "if (current?.authenticated) {",
+      "after": "if (current) {",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.loading-control": {
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": "loading && replyTo !== \"call\"",
+      "after": "loading && !replyTo",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }

@@ -338,7 +338,10 @@
   "billing.controls": [
     "account/index.html",
     "auth/index.html",
-    "auth/verify/index.html"
+    "auth/verify/index.html",
+    "docs/faq.md",
+    "docs/faq/index.html",
+    "llms-full.txt"
   ],
   "trail.commands": [
     "download.md",
