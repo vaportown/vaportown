@@ -199,10 +199,10 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </div>
 
               <div className="vt-field">
-                <label className="vt-field-head" htmlFor="calc-model">
-                  <span>Model</span>
+                <div className="vt-field-head">
+                  <label htmlFor="calc-model">Model</label>
                   <span className="vt-field-val">{estimate.model.vendor}</span>
-                </label>
+                </div>
                 <ModelPicker id="calc-model" value={modelId} choose={setModelId} contextTokens={contextTokens} />
                 <span className="vt-stat-sub" id="calc-rates">
                   ${selectedRates.freshInputPerM} fresh input / ${selectedRates.outputPerM} output per million tokens at the selected input size.

@@ -64,9 +64,9 @@ async function discover() {
   await search(page).press("Enter");
   await page.waitForURL(origin + "/tools/agent-cost-calculator");
 
-  const picker = page.locator('button[data-select-for="calc-model"]');
+  const picker = page.getByRole("button", { name: /^Model: / });
   await picker.press("Enter");
-  const menu = page.getByRole("dialog");
+  const menu = page.getByRole("dialog", { name: "Model", exact: true });
   const query = menu.getByRole("combobox");
   await query.fill("OpenAI");
   assert.equal(await menu.getByRole("option").count(), 2);
@@ -76,6 +76,7 @@ async function discover() {
   await query.fill("Sol");
   await query.press("Enter");
   assert.equal(await picker.innerText(), "GPT-6.2 Sol");
+  assert.equal(await picker.getAttribute("aria-label"), "Model: GPT-6.2 Sol");
   const input = page.locator("#calc-ctx-exact");
   await input.fill("272001");
   const price = await result(page);
