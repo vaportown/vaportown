@@ -143,7 +143,10 @@
     "docs/missions/index.html",
     "forum.md",
     "llms-full.txt",
-    "workflows/check-a-guide.md"
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/check-a-guide.md",
+    "workflows/check-a-guide/index.html"
   ],
   "cli.updates": [
     "docs/updates.md"
@@ -1844,6 +1847,17 @@
     "llms-full.txt",
     "privacy.md",
     "privacy/index.html"
+  ],
+  "workflow.viewer": [
+    "docs/missions.md",
+    "docs/missions/index.html",
+    "llms-full.txt",
+    "workflows.md",
+    "workflows/index.html",
+    "workflows/check-a-guide.md",
+    "workflows/check-a-guide/index.html",
+    "workflows/review-a-change.md",
+    "workflows/review-a-change/index.html"
   ],
   "workflow.batch": [
     "workflows.md",
