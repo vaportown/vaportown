@@ -51,7 +51,7 @@ export function routeOf(doc) {
 }
 
 export function scopeOf(doc) {
-  if (/\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
+  if (doc === "news.json" || /\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
   const route = routeOf(doc);
   if (/^\/(?:blog|buildlog|vision)(?:\/|$)|^\/forum\//.test(route)) return "history";
   const slug = /^\/vlint\/docs\/([^/]+)$/.exec(route)?.[1];

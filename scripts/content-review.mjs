@@ -159,12 +159,26 @@ function* releaseFields(lines) {
   }
 }
 
+// newsFiles writes one field or list member per line. Keep the list name
+// beside each value so a platform in an entity list doesn't look like the
+// standalone line in the Cumulus example. Preserve the feed's line numbers.
+function* newsFields(lines) {
+  let list = "";
+  for (const [index, line] of lines.entries()) {
+    const field = line.trim();
+    if (field.endsWith('": [')) list = field.slice(0, -3);
+    else if (field === "{" || field.startsWith("]")) list = "";
+    else if (field.startsWith('"')) yield [index, list ? list + "[] " + field : field];
+  }
+}
+
 export function passages(document, source, onMarkdown) {
   const workstation = workstationScript(document, source);
   const lines = document.endsWith(".html") ? extractHtml(source, onMarkdown, workstation)
     : document.endsWith(".xml") ? feed(source) : source.split(/\r?\n/);
   const result = [];
-  for (const [index, raw] of releaseFields(lines)) {
+  const fields = document === "news.json" ? newsFields(lines) : releaseFields(lines);
+  for (const [index, raw] of fields) {
     // Cumulus also recognizes the Unicode next-line and record separators.
     const text = raw.replace(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
     if (!text) continue;
@@ -291,7 +305,7 @@ export function stagePublicText(build, out, config, required, visitSource) {
   const names = readdirSync(build, { recursive: true, withFileTypes: true })
     .filter((item) => item.isFile())
     .map((item) => relative(build, join(item.parentPath, item.name)))
-    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name))
+    .filter((name) => /\.(html|md)$/.test(name) || expected.has(name) || name === "news.json" || name === "news/feed.xml")
     .sort();
   assert.ok(names.includes("index.html") && names.includes("index.md"), "Run npm run build before reviewing the site.");
   for (const name of names) {
@@ -463,6 +477,8 @@ export async function review(binary, repos) {
   verifyMonthlyOffer(readFileSync(join(build, "index.html"), "utf8"), monthly);
   const crawler = join(build, "tools/llms-txt-and-ai-crawler-validator");
   verifyCrawlerExample(readFileSync(join(crawler, "index.html"), "utf8"), readFileSync(crawler + ".md", "utf8"));
+  const { verifyNews } = await import("./content-news.mjs");
+  verifyNews(root, build);
   verifyMacBundlePin(root, repos.mac);
   for (const doc of ["docs/missions.md", "docs/missions/index.html", "llms-full.txt"]) {
     verifyMissionInstall(doc, readFileSync(join(build, doc), "utf8"));

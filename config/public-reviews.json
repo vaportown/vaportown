@@ -803,6 +803,12 @@
     "evidence": "The proxy accepts the feature flag event. Neither the Mac nor iOS event list contains it. The Worker fixture returned empty flags. The privacy table describes what the proxy accepts.",
     "fingerprint": "fbaa96031aba9f2506039b6a1bac46b0578f6fb4f072488f45ea6f726435d194"
   },
+  "news.provenance": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "The unchanged 28f18d9e archive produced 42 matches in 22 files, including all eight article pairs, the JSON feed, both RSS names, and llms-full.txt. Matched headlines, citations, attribution, and dates against the archive. The verifier rejected a swapped link, a hidden citation or ancestor, a missing feed item, and a wrong headline. This covers how the site publishes the editorial record.",
+    "fingerprint": "cc7f28b9bf826d3225dd4984b6c09916cb4db73d353cbf91ae179ad3010909c1"
+  },
   "plans.auth": {
     "assessment": "supported",
     "date": "2026-12-13",
