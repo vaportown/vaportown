@@ -1,0 +1,271 @@
+{
+  "layout": "sketch",
+  "id": "simulation-replay",
+  "width": 1576,
+  "height": 838,
+  "ariaLabel": "In Vapor’s deterministic simulation the same seed and settings reproduce the same timing. In a test edit, switching despite a new reply fails at tick 60. Replay seed 42 after restoring the check and the switch is canceled.",
+  "items": [
+    {
+      "kind": "label",
+      "x": 688,
+      "y": 40,
+      "text": "Deterministic simulation testing",
+      "size": 36,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "frame",
+      "x": 384,
+      "y": 89,
+      "width": 610,
+      "height": 554
+    },
+    {
+      "kind": "pill",
+      "x": 25,
+      "y": 260,
+      "width": 264,
+      "height": 142,
+      "text": "Seed 42",
+      "color": "ink",
+      "size": 46,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 157,
+      "y": 474,
+      "text": "Sets clock\nand faults",
+      "size": 35,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          309,
+          331
+        ],
+        [
+          363,
+          331
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "label",
+      "x": 488,
+      "y": 179,
+      "text": "Tick 52",
+      "size": 35,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "box",
+      "x": 585,
+      "y": 126,
+      "width": 369,
+      "height": 106,
+      "text": "Usage limit",
+      "color": "blue",
+      "size": 39,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 488,
+      "y": 366,
+      "text": "Tick 59",
+      "size": 35,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "box",
+      "x": 585,
+      "y": 313,
+      "width": 369,
+      "height": 106,
+      "text": "New session ready",
+      "color": "blue",
+      "size": 33,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 488,
+      "y": 553,
+      "text": "Tick 60",
+      "size": 35,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "box",
+      "x": 585,
+      "y": 500,
+      "width": 369,
+      "height": 106,
+      "text": "Original reply\nresumes",
+      "color": "blue",
+      "size": 33,
+      "copies": 1
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          769,
+          252
+        ],
+        [
+          769,
+          293
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          769,
+          439
+        ],
+        [
+          769,
+          480
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "label",
+      "x": 1344,
+      "y": 40,
+      "text": "Rust at tick 60",
+      "size": 38,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "frame",
+      "x": 1137,
+      "y": 89,
+      "width": 412,
+      "height": 554
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          1016,
+          366
+        ],
+        [
+          1115,
+          366
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "label",
+      "x": 1343,
+      "y": 141,
+      "text": "Buggy edit",
+      "size": 33,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "box",
+      "x": 1166,
+      "y": 180,
+      "width": 355,
+      "height": 98,
+      "text": "Switch anyway",
+      "color": "orange",
+      "size": 39,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 1343,
+      "y": 325,
+      "text": "Reply cut off",
+      "size": 34,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "label",
+      "x": 1343,
+      "y": 409,
+      "text": "After the fix",
+      "size": 33,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "box",
+      "x": 1166,
+      "y": 446,
+      "width": 355,
+      "height": 98,
+      "text": "Cancel switch",
+      "color": "blue",
+      "size": 39,
+      "copies": 1
+    },
+    {
+      "kind": "label",
+      "x": 1343,
+      "y": 593,
+      "text": "Reply continues",
+      "size": 34,
+      "align": "middle",
+      "font": "draw"
+    },
+    {
+      "kind": "arrow",
+      "points": [
+        [
+          1344,
+          665
+        ],
+        [
+          1344,
+          875
+        ],
+        [
+          157,
+          871
+        ],
+        [
+          157,
+          548
+        ]
+      ],
+      "head": "arrow",
+      "dashed": true
+    },
+    {
+      "kind": "label",
+      "x": 782,
+      "y": 710,
+      "text": "Agent replays the same events",
+      "size": 37,
+      "align": "middle",
+      "font": "draw"
+    }
+  ]
+}

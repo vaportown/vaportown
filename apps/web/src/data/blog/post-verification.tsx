@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { RotationExample, SplitByteExperiment } from "../../components/blog/VerificationFigures";
+import { SplitByteExperiment } from "../../components/blog/VerificationFigures";
 import { essay } from "./essay";
 import { VERIFICATION_ARTICLE } from "./manifest";
 
@@ -11,7 +11,7 @@ Try changing one thing. Let the original session produce another answer while th
 
 The first test would pass even if the handoff discarded that answer. A better test must distinguish a session that stopped from one that looked stopped a moment ago. We can find the gap by changing a single condition in Vapor’s handoff model and asking a model checker to show us what breaks.`;
 
-export const POST_VERIFICATION = essay(VERIFICATION_ARTICLE, "2026-12-13", opening, [
+export const POST_VERIFICATION = essay(VERIFICATION_ARTICLE, "2026-12-15", opening, [
   {
     id: "why-velocity-breaks-manual-qa",
     label: "Write down what would count as a failure",
@@ -30,7 +30,7 @@ Each rule depends on what the terminal showed, what the session did next, and wh
 | Property tests | Does splitting the input change the final screen? | A mistake shared by both paths |
 | Deterministic simulation | Which sequence of events lost a prompt? | Events the simulator never generates |
 | Process and browser tests | Which program actually received the key? | A race that occurs on a different schedule |
-| Models and proofs | Can any allowed sequence break the rule within these bounds? | A difference between model and implementation |
+| Models and proofs | Does a rule hold across the cases the model describes? | A difference between model and implementation |
 
 The examples use the [Vapor 0.7.24 source](https://github.com/vaportown/vapor/tree/v0.7.24). Run the Rust commands at its root on macOS or Linux. The small decoder experiment also runs in a browser console.`,
   },
@@ -42,7 +42,7 @@ The examples use the [Vapor 0.7.24 source](https://github.com/vaportown/vapor/tr
       anchor: "A lease identifies a reservation on a subscription. A swap counter records how many handoffs have committed. Rust gives the two numbers different types.",
       text: "Passing a lease token where the function expects a swap counter fails to compile. Passing yesterday’s lease token is a different error.",
     },
-    body: `The [Rust state machine](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/rotation.rs) accepts an event and returns actions for the caller. You can give it an observation at second 103 without waiting for a subprocess or the clock.
+    body: `The [Rust state machine](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/rotation.rs) does zero I/O. The terminal wrapper reads the clock and watches the processes. It passes events into the core, which decides whether to switch sessions. The wrapper carries out that decision. A test can supply the same events and inspect the decision without starting a process or waiting for a timer.
 
 \`\`\`sh
 cargo test --locked -p vapor-core --lib no_stale_original_stop
@@ -85,15 +85,17 @@ The first test feeds the message one byte at a time and checks the expected text
   },
   {
     id: "deterministic-simulation",
-    label: "Replay the order of events",
+    label: "Replay a session switch with deterministic simulation",
     note: {
-      term: "Replay",
-      anchor: "Save the revision with the seed. A different generator can produce a different sequence from the same number.",
-      text: "The repeated run uses 0xDEAD_BEEF_CAFE_BABE for 200 ticks. The check compares the sequence as well as the final totals.",
+      term: "Seed 42",
+      anchor: "At tick 59 the replacement is ready. One tick later the original session produces more output. Should Vapor switch? Try the same timing twice, once with the reply check removed in a test copy and once with it restored.",
+      text: "Keep the seed, simulator revision, and fault settings together. A change to the event generator can give the same seed a different meaning.",
     },
-    body: `A second kind of split happens in time. The original session can recover after a replacement has started but before the replacement takes over. In a process test you might try to create that gap with a delay. On a faster machine the delay could miss it entirely.
+    body: `![Seed 42 reproduces a reply at tick 60. Skipping the check cuts it off. Restoring the check cancels the switch.](https://vapor.town/diagrams/verification/simulation-replay.svg)
 
-The [simulation suite](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-sim/tests/dst_suite.rs) advances a virtual clock and uses a seed to choose events. Run the following checks separately to see what each contributes.
+In deterministic simulation testing (DST), the simulator supplies the clock readings and network events to the same Rust code that runs in the terminal. A seed determines when faults occur. An agent can replay a failure after an edit without waiting for two processes to race again.
+
+The [simulation suite](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-sim/tests/dst_suite.rs) includes seed 42 in its first test. With aggressive faults enabled, the original session hits a limit at tick 52. At tick 60, the transcript has advanced even though the limit remains visible. Vapor keeps the original running.
 
 \`\`\`sh
 cargo test --locked -p vapor-sim --test dst_suite dst_100_seeds_fast
@@ -103,7 +105,7 @@ cargo test --locked -p vapor-sim --test dst_suite dst_traces_pass
 
 The first runs 100 seeds for 200 ticks each. It checks that events such as dropped messages, expired leases, committed swaps, and withdrawals occurred. Otherwise a change could turn off fault injection and make every test pass.
 
-The second runs the same seed twice and compares the recorded events and serialized output. The third sends traces from three scenarios to an independent [Python validator](https://github.com/vaportown/vapor/blob/v0.7.24/specs/validate_trace.py). It also gives the validator a broken input and expects rejection. That last check tests the test runner itself.`,
+The second runs a separate seed twice and compares the recorded events and serialized output. The third sends traces from three scenarios to an independent [Python validator](https://github.com/vaportown/vapor/blob/v0.7.24/specs/validate_trace.py). It also gives the validator a broken input and expects rejection. That last check tests the test runner itself.`,
   },
   {
     id: "ratchets-and-visual-journeys",
@@ -125,13 +127,15 @@ A browser has a similar boundary. A DOM assertion can find the right label while
   },
   {
     id: "tla-model-checking",
-    label: "Remove the check for new work",
+    label: "Model a session switch in TLA+",
     note: {
       term: "Counterexample",
-      anchor: "A model checker can show the shortest route it finds to a broken rule. To see whether the rule protects anything, introduce a mistake in a copy of the model.",
+      anchor: "Seed 42 gave us one ordering of events. Could any ordering allowed by the handoff rules cut off a reply? TLC, the TLA+ model checker, explores every reachable state within the bounds we set. If a rule fails, TLC shows the steps that led there.",
       text: "Change the condition that permits the action. Leave the condition that judges the result alone. Changing both could make the test agree with the mistake.",
     },
-    body: `The [handoff model](https://github.com/vaportown/vapor/blob/v0.7.24/specs/InPlaceRotation.tla) describes the allowed actions in TLA+. A separate invariant says that if the original has stopped, the last check must have found a limit, an unchanged transcript, and no quota renewal.
+    body: `![Vapor stays with the original session if its reply resumes. TLC finds no violations in 5,073 states. Removing the reply check exposes a failing sequence.](https://vapor.town/diagrams/verification/model-checking.svg)
+
+The [handoff model](https://github.com/vaportown/vapor/blob/v0.7.24/specs/InPlaceRotation.tla) describes the allowed actions in TLA+. A separate invariant says that if the original has stopped, the last check must have found a limit, an unchanged transcript, and no quota renewal.
 
 Run this experiment with Java 21, Python 3, and a network connection for the project’s checksum-pinned TLC download. The commands copy the model to a temporary folder. The **second command that runs TLC is supposed to fail**.
 
@@ -165,12 +169,18 @@ Here’s the failing path, with the source positions removed.
 Read the three values on line five in order. The limit is present. The transcript **has advanced**. Quota hasn’t renewed. Line six commits anyway. TLC reports that \`NoStaleOriginalStop\` failed.
 
 There is no need for a dropped packet or a second user. One session doing useful work a little later than expected is enough. That six-state path gives us the case to preserve in the Rust tests.`,
-    figure: RotationExample,
   },
   {
     id: "lean-proofs-and-oracles",
-    label: "Check the agreement between a proof and the program",
-    body: `Consider a smaller decision. At what point should a five-hour usage reading lower a candidate’s rank? The [Lean model](https://github.com/vaportown/vapor/blob/v0.7.24/proofs/VaporProofs/Ranking.lean) puts 8,999 basis points below the boundary and 9,000 on it. Its two theorems cover every valid reading on the two sides. The [Rust comparison](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/ranking.rs) is written separately.
+    label: "Compare Lean and Rust at exactly 90%",
+    note: {
+      term: "Ranking rule",
+      anchor: "Two subscriptions have used 89% and 90% of their five-hour quotas. The first should rank higher even if the second has more weekly quota left. Lean is a proof assistant. We use it to prove that ordering for every pair of readings on opposite sides of the cutoff.",
+      text: "One basis point is 0.01 percentage points. Rust and Lean both represent 90% as 9,000 basis points.",
+    },
+    body: `![At exactly 90%, the Lean model lowers priority. Changing the Rust comparison from ≥ to > keeps normal priority.](https://vapor.town/diagrams/verification/lean-ranking.svg)
+
+The [Lean proof](https://github.com/vaportown/vapor/blob/v0.7.24/proofs/VaporProofs/Ranking.lean) covers the ranking model. To check the [Rust implementation](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-core/src/ranking.rs), we compile the Lean definitions into a program, give both programs the same inputs, and compare their rankings. This is differential testing.
 
 With the repository’s Lean toolchain installed, run the proof and agreement checks.
 
@@ -178,14 +188,12 @@ With the repository’s Lean toolchain installed, run the proof and agreement ch
 bash proofs/check.sh
 \`\`\`
 
-The script builds an executable from the Lean definitions. Generated inputs go to the executable and Rust so their answers can be compared. If a programmer changed the Rust comparison from “at least” to “greater than,” the Lean theorem could pass unchanged. A comparison at exactly 9,000 would expose the difference.
-
-This distinction matters when reviewing an agent’s change. Ask which program the theorem describes, then find the test that connects it to the code you plan to ship.`,
+Try changing \`>=\` to \`>\` in the Rust comparison in a scratch copy. At 89.99% both versions keep normal priority. At 90.01% both lower it. Exactly 90% is where they disagree. Giving the agent that input tells it which boundary to inspect and what to keep as a regression test.`,
   },
   {
     id: "kani-and-scope-bans",
     label: "Check the bounds on a parser claim",
-    body: `[Kani](https://model-checking.github.io/kani/tutorial-first-steps.html) can instead explore Rust code directly. One [terminal proof](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-vt/src/screen.rs) starts with a two-by-two screen and one line of scrollback. It feeds any two bytes and checks internal bounds and the screen’s change counter.
+    body: `[Kani](https://model-checking.github.io/kani/tutorial-first-steps.html) is a bounded model checker for Rust. It checks the implementation directly within the limits you set. One [terminal proof](https://github.com/vaportown/vapor/blob/v0.7.24/crates/vapor-vt/src/screen.rs) starts with a two-by-two screen and one line of scrollback. It feeds any two bytes and checks internal bounds and the screen’s change counter.
 
 \`\`\`sh
 cargo kani -p vapor-vt
