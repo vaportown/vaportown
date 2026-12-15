@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { it } from "node:test";
 import { SyncAdmission } from "../../apps/web/src/server/sync-admission.ts";
+import { maintainTenant, nextQuotaMonth } from "../../apps/web/src/server/sync-maintenance.ts";
+import { createUserD1Store } from "../../packages/adapters/src/index.ts";
 import { blobRelay, note } from "../support/blob-relay.ts";
 import { SYNC_D1_MAX_BYTES } from "../../packages/contracts/src/index.ts";
 
@@ -54,6 +56,129 @@ it("reads one tenant context per empty catch-up, including after a restart", asy
       assert.equal(relay.state.calls - before, 1);
     }
   } finally { relay.close(); }
+});
+
+it("records the cursor and lists active readers in one transaction across a lost reply", async () => {
+  const r = await blobRelay();
+  const reader = () => r.db.prepare("SELECT acked_seq FROM _vapor_device_cursors WHERE device_id='two'").get()?.acked_seq;
+  try {
+    const ops = Array.from({ length: 4 }, (_, i) => note(i + 1, String(i), "key-" + i));
+    assert.equal((await r.push(ops)).status, 200);
+    assert.equal((await r.pull(0, "two")).status, 200);
+    assert.equal(reader(), 0);
+    const scan = "SELECT device_id, acked_seq, updated_at_ms FROM _vapor_device_cursors";
+    r.state.failBefore = scan;
+    await assert.rejects(r.pull(1, "two"), /interrupted before transaction/);
+    assert.equal(reader(), 0);
+    r.state.failAfter = scan;
+    await assert.rejects(r.pull(2, "two"), /interrupted after commit/);
+    assert.equal(reader(), 2);
+    r.restart();
+    const replay = await r.pull(2, "two");
+    assert.equal(replay.status, 200);
+    assert.deepEqual((await replay.json() as { changes: { serverSeq: number }[] }).changes.map(c => c.serverSeq), [3, 4]);
+    const before = r.state.calls;
+    assert.equal((await r.pull(3, "two")).status, 200);
+    assert.equal(r.state.calls - before, 4);
+    assert.equal(reader(), 3);
+    assert.equal(r.ledger().watermarkSeq, 0);
+    assert.equal(r.count("changelog"), 4);
+    assert.equal((await r.pull(4, "one")).status, 200);
+    assert.equal(r.ledger().watermarkSeq, 3);
+    assert.equal(r.count("changelog"), 2);
+  } finally { r.close(); }
+});
+
+it("persists an acknowledgement when a cursor scan would exhaust the read budget", async () => {
+  const r = await blobRelay();
+  try {
+    assert.equal((await r.push([note(1, "a"), note(2, "b")])).status, 200);
+    const store = createUserD1Store(await r.tenantPort());
+    const nowMs = r.state.now;
+    const result = await maintainTenant({
+      store, ledger: r.ledger(), nowMs, blobs: r.blobs, take: () => false,
+      ack: { deviceId: "two", ackedSeq: 1, updatedAtMs: nowMs },
+    });
+    assert.deepEqual(result, { watermarkSeq: 0, next: nextQuotaMonth(nowMs) });
+    assert.equal(r.count("changelog"), 2);
+    assert.equal((await store.loadLedgerWithCursor("two")).cursor?.ackedSeq, 1);
+  } finally { r.close(); }
+});
+
+// spec[verify sync.compat.released-apps+2]
+it("reads one push snapshot for a full page and an interrupted retry after restart", async () => {
+  const r = await blobRelay();
+  try {
+    assert.equal((await r.push([note(1, "first")])).status, 200);
+    const ops = Array.from({ length: 40 }, (_, i) => {
+      const pk = String(i);
+      const item = note(i + 2, "change", pk);
+      if (i !== 39) return item;
+      const fields = { id: pk, title: "local", title_pinned: true, prompt: "private", updated_at_secs: 50 };
+      return { ...item, table: "core_tasks", envelope: fields, changedCols: fields };
+    });
+    r.state.failAfter = "INSERT INTO _vapor_changelog";
+    const before = r.state.calls;
+    await assert.rejects(r.push(ops), /interrupted after commit/);
+    const committed = r.state.calls;
+    assert.equal(r.ledger().headSeq, 41);
+    r.restart();
+    const retry = await r.push(ops);
+    assert.equal(retry.status, 200);
+    assert.equal((await retry.json() as { accepted: number }).accepted, 0);
+    const row = r.db.prepare("SELECT envelope_json FROM _vapor_entities WHERE table_name='core_tasks'").get()!;
+    const stored = JSON.parse(String(row.envelope_json));
+    assert.deepEqual(stored, {
+      id: "39", title: "Session on another computer", title_pinned: false, prompt: "", updated_at_secs: 50,
+    });
+    assert.equal(r.count("changelog"), 41);
+    assert.deepEqual([committed - before, r.state.calls - committed], [2, 1]);
+  } finally { r.close(); }
+});
+
+it("measures physical quota on every page and refuses a missing measurement", async () => {
+  const r = await blobRelay();
+  try {
+    assert.equal((await r.push([note(1, "first")])).status, 200);
+    const next = [note(2, "second")];
+    r.state.physicalBytes = SYNC_D1_MAX_BYTES;
+    const before = r.state.calls;
+    const full = await r.push(next);
+    assert.equal((await full.json() as { rejectedQuota: boolean }).rejectedQuota, true);
+    const measured = r.state.calls;
+    r.state.physicalBytes = null;
+    r.state.omitSizes = true;
+    await assert.rejects(r.push(next), /storage measurement unavailable/);
+    assert.equal(r.ledger().headSeq, 1);
+    r.state.omitSizes = "batch";
+    const fallback = r.state.calls;
+    assert.equal((await r.push(next)).status, 200);
+    assert.equal(r.state.calls - fallback, 3);
+    assert.equal(r.ledger().headSeq, 2);
+    assert.equal(measured - before, 1);
+  } finally { r.close(); }
+});
+
+it("rechecks physical quota after verifying a file outside the read transaction", async () => {
+  const r = await blobRelay();
+  try {
+    assert.equal((await r.put()).status, 200);
+    const head = r.blobs.head.bind(r.blobs);
+    r.blobs.head = async (...args) => {
+      r.state.physicalBytes = SYNC_D1_MAX_BYTES;
+      return head(...args);
+    };
+    const rejected = await r.push([note(1)]);
+    assert.equal((await rejected.json() as { rejectedQuota: boolean }).rejectedQuota, true);
+    assert.equal(r.ledger().headSeq, 0);
+    assert.equal(r.count("entities"), 0);
+    assert.equal(r.count("changelog"), 0);
+    r.blobs.head = head;
+    r.state.physicalBytes = null;
+    const retry = await r.push([note(1)]);
+    assert.equal((await retry.json() as { accepted: number }).accepted, 1);
+    assert.equal(r.ledger().headSeq, 1);
+  } finally { r.close(); }
 });
 
 // spec[verify forum.migrate.older-devices]

@@ -336,8 +336,8 @@
     },
     "relay.trial-cursor": {
       "path": "apps/web/src/server/user-pool-do.ts",
-      "before": "await userStore.upsertDeviceCursor(pullDeviceId, ack, nowMs);",
-      "after": "await userStore.upsertDeviceCursor(pullDeviceId, 0, nowMs);",
+      "before": "const next = { deviceId: pullDeviceId, ackedSeq: ack, updatedAtMs: nowMs };",
+      "after": "const next = { deviceId: pullDeviceId, ackedSeq: 0, updatedAtMs: nowMs };",
       "expect": [
         "relay.storage"
       ]

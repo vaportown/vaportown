@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createCloudflareD1ProvisionerAdapter, createInMemoryUserBlobStore } from "../../packages/adapters/src/index.ts";
 import type { SyncOp, UserBlobStorePort } from "../../packages/contracts/src/index.ts";
 import { formatHlc } from "../../packages/domain/src/index.ts";
+import { D1_MAX_BOUND_PARAMS } from "../../packages/db/src/index.ts";
 import { createD1BillingStore } from "../../apps/web/src/server/billing-store.ts";
 import { UserPoolDO } from "../../apps/web/src/server/user-pool-do.ts";
 import { createSqliteD1Shim } from "./relay-runtime.ts";
@@ -39,7 +40,7 @@ export async function blobRelay(trial = false) {
     now: Date.UTC(2030, 0, 1), due: null as number | null, failPut: false, failDelete: false,
     corrupt: false, failBefore: "", failAfter: "", calls: 0, reads: 0, writes: 0, deleted: [] as string[],
     rateLimit: null as string | null,
-    physicalBytes: null as number | null, trial,
+    physicalBytes: null as number | null, omitSizes: false as boolean | "batch", trial,
   };
   const subscription = (active: boolean) => billing.upsertSubscription({
     accountId, plan: active ? "pro" : "free", status: active ? "active" : "canceled", updatedAtMs: state.now,
@@ -76,6 +77,7 @@ export async function blobRelay(trial = false) {
       });
       if (name) return Response.json({ success: true, result: { name, uuid: databaseId } });
       assert.ok(String(url).endsWith("/query"));
+      assert.ok(batch.every(q => q.params.length <= D1_MAX_BOUND_PARAMS));
       if (state.failBefore && batch.some(q => q.sql.includes(state.failBefore))) {
         state.failBefore = "";
         throw new Error("interrupted before transaction");
@@ -86,7 +88,9 @@ export async function blobRelay(trial = false) {
         const result = batch.map(({ sql, params }) => ({
           results: db.prepare(sql).all(...params),
           success: true,
-          meta: { size_after: state.physicalBytes ?? Number(db.prepare("PRAGMA page_count").get()!.page_count) * 4096 },
+          meta: state.omitSizes === true || (state.omitSizes === "batch" && batch.length > 1) ? {} : {
+            size_after: state.physicalBytes ?? Number(db.prepare("PRAGMA page_count").get()!.page_count) * 4096,
+          },
         }));
         db.exec("RELEASE relay_statement");
         committed = true;
@@ -112,7 +116,7 @@ export async function blobRelay(trial = false) {
     async get(...args) {
       state.reads++;
       const hit = await mem.get(...args);
-      if (hit && state.corrupt) hit.bytes[0] ^= 1;
+      if (hit && state.corrupt && hit.bytes.length) hit.bytes[0] = hit.bytes[0]! ^ 1;
       return hit;
     },
     async delete(account, key) {

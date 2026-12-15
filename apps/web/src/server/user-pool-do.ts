@@ -37,6 +37,8 @@ import {
   createR2UserBlobAdapter,
   createUserD1Store,
   entityKey,
+  type DeviceCursor,
+  type PushSelection,
   type R2BucketLike,
   type StoredEntityRow,
   type UserSyncQuotaRow,
@@ -709,33 +711,34 @@ export class UserPoolDO {
     return this.tenantStore;
   }
 
-  private async openWriteTenant(accountId: string, nowMs: number) {
-    const initial = await this.loadQuotaRow(accountId, nowMs);
-    if (initial.d1DatabaseId) {
-      return { ...this.selectedTenant(initial), quotaRow: initial };
-    }
-    if (this.accountDeleted || !(await this.resolveStore()?.accountExists(accountId))) {
-      throw new TenantStateUnavailable();
+  private async openWriteTenant(accountId: string, nowMs: number, selection?: PushSelection) {
+    let tenant = await this.resolveSyncTenant(accountId);
+    const register = tenant === null;
+    if (!tenant) {
+      if (this.accountDeleted || !(await this.resolveStore()?.accountExists(accountId))) {
+        throw new TenantStateUnavailable();
+      }
+      const { databaseId, db } = await this.resolveProvisioner().provision(accountId, null);
+      const store = createUserD1Store(this.env.SYNC_SQL_TRIAL === "enabled" ?
+        await trialWriter(db,accountId,databaseId) : db);
+      tenant = { id: databaseId, key: databaseId, store };
     }
     // An interrupted registration can leave a populated tenant under the
     // deterministic name. Validate its ledger before caching or writing.
-    const { databaseId, db } = await this.resolveProvisioner().provision(accountId, null);
-    const store = createUserD1Store(this.env.SYNC_SQL_TRIAL === "enabled" ?
-      await trialWriter(db,accountId,databaseId) : db);
-    const ledger = await store.loadLedger();
-    if (ledger && (ledger.accountId !== accountId || ledger.d1DatabaseId !== databaseId)) {
-      throw new TenantStateUnavailable();
+    const { ledger, ...snapshot } = await tenant.store.readForWrite(selection);
+    const quotaRow = this.tenantQuota(accountId, nowMs, tenant, ledger);
+    if (register) {
+      await this.directory().register(accountId, tenant.id);
+      this.tenantStore = tenant;
     }
-    await this.directory().register(accountId, databaseId);
-    this.tenantStore = { id: databaseId, key: databaseId, store };
-    return { ...this.tenantStore, quotaRow: ledger ?? { ...initial, d1DatabaseId: databaseId } };
+    return { ...tenant, quotaRow, ...snapshot };
   }
 
   private async loadQuotaRow(accountId: string, nowMs: number): Promise<UserSyncQuotaRow> {
     return (await this.loadSyncContext(accountId, nowMs)).quotaRow;
   }
 
-  private async loadSyncContext(accountId: string, nowMs: number, deviceId?: string) {
+  private async resolveSyncTenant(accountId: string) {
     // A pause can commit in the directory and lose its reply before either
     // SQL writer freezes. Check both authorities on a warm trial request.
     // Ordinary D1 tenants can keep the directory entry for the actor lifetime.
@@ -745,11 +748,19 @@ export class UserPoolDO {
         !matchesLocalRoute(accountId, parseTarget(this.tenantStore.key), this.nativeStorage()))) {
       this.tenantStore = null;
     }
-    const tenant = this.tenantStore ??= await connectTenant(accountId, key,
+    return this.tenantStore ??= await connectTenant(accountId, key,
       this.resolveProvisioner(), this.nativeStorage(), trial,
       write => this.take("readRows",1) && (!write || this.take("writeRows",1)));
+  }
+
+  private tenantQuota(accountId: string, nowMs: number, tenant: typeof this.tenantStore,
+      ledger: UserSyncQuotaRow | null): UserSyncQuotaRow {
     const databaseId = tenant?.id ?? null;
-    const initial: UserSyncQuotaRow = {
+    if (!ledger && tenant && tenant.key !== databaseId) throw new TenantStateUnavailable();
+    if (ledger && (ledger.accountId !== accountId || ledger.d1DatabaseId !== databaseId)) {
+      throw new TenantStateUnavailable();
+    }
+    return ledger ?? {
       accountId,
       d1DatabaseId: databaseId,
       d1Bytes: 0,
@@ -761,22 +772,22 @@ export class UserPoolDO {
       watermarkSeq: 0,
       updatedAtMs: nowMs,
     };
-    if (!tenant) return { quotaRow: initial, cursor: null };
+  }
+
+  private async loadSyncContext(accountId: string, nowMs: number, deviceId?: string) {
+    const tenant = await this.resolveSyncTenant(accountId);
+    if (!tenant) return { quotaRow: this.tenantQuota(accountId, nowMs, null, null), cursor: null };
     // A quiet poll needs only one tenant round trip, including the device's
     // acknowledgement. A missing registration never provisions a read target.
     const { ledger, cursor } = deviceId
       ? await tenant.store.loadLedgerWithCursor(deviceId)
       : { ledger: await tenant.store.loadLedger(), cursor: null };
-    if (!ledger && tenant.key !== databaseId) throw new TenantStateUnavailable();
-    if (ledger && (ledger.accountId !== accountId || ledger.d1DatabaseId !== databaseId)) {
-      throw new TenantStateUnavailable();
-    }
-    return { quotaRow: ledger ?? initial, cursor };
+    return { quotaRow: this.tenantQuota(accountId, nowMs, tenant, ledger), cursor };
   }
 
-  private maintain(store: ReturnType<typeof createUserD1Store>, ledger: UserSyncQuotaRow, background: boolean) {
+  private maintain(store: ReturnType<typeof createUserD1Store>, ledger: UserSyncQuotaRow, ack: DeviceCursor | null) {
     return maintainTenant({
-      store, ledger, background, nowMs: this.nowMs(), take: (resource, units) => this.take(resource, units),
+      store, ledger, ack, nowMs: this.nowMs(), take: (resource, units) => this.take(resource, units),
       blobs: this.env.USER_BLOBS || this.env.__blobStore ? this.resolveBlobStore() : null,
     });
   }
@@ -809,7 +820,7 @@ export class UserPoolDO {
         const ledger = await this.loadQuotaRow(account, now);
         if (this.tenantStore?.key !== databaseId) return this.maintenance.forget();
         const { store } = this.selectedTenant(ledger);
-        const { next } = await this.maintain(store, ledger, true);
+        const { next } = await this.maintain(store, ledger, null);
         if (next === null) return this.maintenance.forget();
         await this.maintenance.schedule(account, databaseId, next);
       } catch {
@@ -907,8 +918,6 @@ export class UserPoolDO {
       if (!this.take("readRows", 32 + ops.length * 8 + schemaMigrations.length * 500_001)) {
         return { status: 429, body: { ok: false, error: { code: "QUOTA_EXCEEDED" } } };
       }
-      const { id: databaseId, store: userStore, quotaRow } = await this.openWriteTenant(accountId, nowMs);
-
       const touchedTables = new Map<string, Pick<PluginTableSpec, "namespace" | "table">>();
       for (const spec of schemaMigrations) {
         const key = `${spec.namespace}\0${spec.table}`;
@@ -918,18 +927,8 @@ export class UserPoolDO {
       for (const op of ops) {
         if (op.namespace !== "core") touchedTables.set(`${op.namespace}\0${op.table}`, { namespace: op.namespace, table: op.table });
       }
-      const existingSchemas = await userStore.loadPluginSchemas([...touchedTables.values()]);
-      if (schemaMigrations.length) {
-        for (const spec of schemaMigrations) {
-          const prev = existingSchemas.get(`${spec.namespace}\0${spec.table}`) ?? null;
-          const v = validatePluginTableSpec(spec, prev);
-          if (!v.ok) {
-            return { status: 400, body: { ok: false, error: { code: v.code, message: v.message } } };
-          }
-        }
-      }
 
-      const uniqueKeysMap = new Map<string, { namespace: string; table: string; pk: string }>();
+      const uniqueKeysMap = new Map<string, Pick<SyncOp, "namespace" | "table" | "pk">>();
       const opsByNamespace: Record<SyncNamespace, number> = {} as Record<SyncNamespace, number>;
       for (const spec of schemaMigrations) {
         opsByNamespace[spec.namespace] = (opsByNamespace[spec.namespace] ?? 0) + 1;
@@ -943,7 +942,18 @@ export class UserPoolDO {
         opsByNamespace[op.namespace] = (opsByNamespace[op.namespace] ?? 0) + 1;
       }
 
-      const loaded = await userStore.loadEntities(Array.from(uniqueKeysMap.values()));
+      const { id: databaseId, store: userStore, quotaRow, existingSchemas, loaded, sizeAfter } =
+        await this.openWriteTenant(accountId, nowMs, { tables: [...touchedTables.values()], keys: [...uniqueKeysMap.values()] });
+      if (schemaMigrations.length) {
+        for (const spec of schemaMigrations) {
+          const prev = existingSchemas.get(`${spec.namespace}\0${spec.table}`) ?? null;
+          const v = validatePluginTableSpec(spec, prev);
+          if (!v.ok) {
+            return { status: 400, body: { ok: false, error: { code: v.code, message: v.message } } };
+          }
+        }
+      }
+
       const working = new Map<string, StoredEntityRow>(loaded);
       const winners: Array<{ op: SyncOp; state: EntitySyncState }> = [];
       const stagedChanges: Array<{
@@ -1069,7 +1079,9 @@ export class UserPoolDO {
         if (schema && !item.state.deleted) projectionBytes += 2 * projectionCopies(schema) * (item.bytes + 256);
       }
       const totalWriteOps = ops.length + schemaMigrations.length + migrationWork + referenceWrites;
-      const d1Bytes = await userStore.physicalSize();
+      // A blob readiness update may have grown the database since the read.
+      // Ask again then, or if the provider omitted the last SELECT's size.
+      const d1Bytes = referenceWrites || sizeAfter === null ? await userStore.physicalSize() : sizeAfter;
       // Keep page-split headroom for new rows and roots in addition to the
       // estimated backfill. Measure physical usage again on each write.
       const reserve = (stagedChanges.length + schemaMigrations.length) * 131072 + projectionBytes;
@@ -2352,8 +2364,8 @@ export class UserPoolDO {
           }
           if (pullDeviceId && needsAck && this.take("writeRows", 2)) {
             await this.maintenance.schedule(accountId, key, nowMs + MAINTENANCE_SLICE_MS);
-            await userStore.upsertDeviceCursor(pullDeviceId, ack, nowMs);
-            watermarkSeq = (await this.maintain(userStore, quotaRow, false)).watermarkSeq;
+            const next = { deviceId: pullDeviceId, ackedSeq: ack, updatedAtMs: nowMs };
+            watermarkSeq = (await this.maintain(userStore, quotaRow, next)).watermarkSeq;
           }
           return jsonResponse({
             changes,

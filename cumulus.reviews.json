@@ -1003,9 +1003,9 @@
   },
   "relay.storage": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Vapor 0.7.34 (8a466c6b, scrub.rs lines 131 to 164) substitutes a neutral title and clears its pin on the host. The relay filters merged writes and both pull paths before returning rows. The live view preserves host fields. The 56 session, facet, and publication tests covered older title pins, unknown namespaces, unrevised storage, and separate uploads. The trial uses the same record filter on either SQL backend. The Cloud Relay guide and privacy page describe those limits.",
-    "fingerprint": "2e4da5fc10e585c2ab8209b64a457482953d796202f9a1983a64ad49f13f3c22"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.34 at 8a466c6b, scrub.rs lines 131 to 164, substitutes the session title and clears its pin. I compared the Cloud Relay guide, pricing, and privacy passages in source and rendered HTML and Markdown against session-fields.ts and UserPoolDO. The replay on de33bcc0 plus the trial and batched reads passed 56 cases covering live fields, queued and pinned titles, unknown facets, retained history, catch-up, and verified object reads. Both pull paths filter on return and preserve older stored bytes. After a lost reply to 40 edits, a restarted relay kept the neutral title and one committed page.",
+    "fingerprint": "e30588e83790d0bffaadb2b0ba79691b58575be39b8a6a67a7886a74d4fec86f"
   },
   "rex.placement": {
     "assessment": "supported",
