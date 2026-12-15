@@ -311,17 +311,24 @@ export async function musicAssets() {
   return files;
 }
 
+export function demoTime(seconds) {
+  const length = Math.round(seconds);
+  return Math.floor(length / 60) + ':' + String(length % 60).padStart(2, '0');
+}
+
 // Both the thumbnail and the player use the events compiled from the linked score.
 async function demoRows() {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
   const {check} = await import(pathToFileURL(path.join(root, 'index.mjs')));
   const rows = [];
-  for (const {score, sha256} of demos) {
+  for (const {score, sha256, archived} of demos) {
     if (sha(score) !== sha256) throw Error('Demo score changed at ' + sha256);
     const {track, warnings, performance: {parts, events, seconds}} = check(score);
     const link = '/music/' + score;
-    if (warnings.length || !events.length || track.by !== 'Codex' || new URL(link, CANONICAL_ORIGIN).pathname !== link)
+    if (warnings.length || !events.length || new URL(link, CANONICAL_ORIGIN).pathname !== link)
       throw Error(`Invalid demo ${sha256}: ${warnings.join(', ')}`);
+    if (archived) continue;
+    if (track.by) throw Error('A named composer conflicts with the generator credit for ' + sha256);
     const lanes = partColours(parts).map((colour, i) => {
       const notes = events.filter(e => e.part === i);
       const pitches = notes.map(e => e.pitch);
@@ -340,7 +347,7 @@ async function demoRows() {
         <span class="track"><strong>${title}</strong><small>${track.tempo} BPM · ${parts.length} parts</small></span>
         <span class="roll"><svg aria-hidden="true" viewBox="0 0 800 ${parts.length * 14}" preserveAspectRatio="none">${lanes.join('')}</svg></span>
       </button>
-      <time datetime="PT${Math.round(seconds)}S">0:${Math.round(seconds)}</time>
+      <time datetime="PT${Math.round(seconds)}S">${demoTime(seconds)}</time>
       <a href="/music/s/${sha256}" aria-label="Open score for ${title}">Open score →</a>
     </li>`);
   }

@@ -644,7 +644,12 @@ async function run() {
     }
     await page.getByRole('heading', {name: 'Listen and edit'}).waitFor();
     assert.equal(await page.locator('canvas').count(), 0);
-    assert.equal(await page.locator('li button').count(), 3);
+    const featured = require('../apps/web/src/data/music-demos.json').filter(demo => !demo.archived);
+    assert.ok(featured.length);
+    assert.deepEqual(await page.locator('li button').evaluateAll(rows => rows.map(row => row.dataset.score)),
+      featured.map(demo => demo.score));
+    assert.deepEqual(await page.locator('li a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+      featured.map(demo => '/music/s/' + demo.sha256));
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({width, height: 900});
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
@@ -658,10 +663,10 @@ async function run() {
     }
     await page.locator('button[aria-pressed=true]').click();
     assert.equal(await page.locator('button[aria-pressed=true]').count(), 0);
-    assert.equal(await page.locator('li a[href^="/music/s/"]').count(), 3);
+    const demoTitle = await page.locator('li strong').first().textContent();
     await page.locator('li a').first().click();
     await ready(page);
-    assert.equal(await page.locator('#title').textContent(), 'Half a Landing');
+    assert.equal(await page.locator('#title').textContent(), demoTitle);
     assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 0);
     await image(page, 'music-shared.png');
     await tap(page, 'more-tools');
