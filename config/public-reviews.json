@@ -1231,9 +1231,9 @@
   },
   "tools.playwright.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared the vlint 0.9.4 skill, the site lockfile, and the Linux CI example. npm and Bun dry runs with Playwright 1.65.1 selected Chromium and its headless shell at 159.0.8154.6, revision 1255, plus FFmpeg 1013. The Ubuntu 24.04 x64 override selected Linux downloads with --with-deps. The Linux installer code selects 12 tools and 21 Chromium dependencies including Xvfb, fonts, and libnss3. The receipt replay ran on the pinned macOS build.",
-    "fingerprint": "336190793b7af0fc5a6596977d15f70f8ded2d20287ced3c94735bb885d1581d"
+    "date": "2026-12-15",
+    "evidence": "AI review (Gemini 4 Carbon): bun.lock pins playwright-core 1.65.1 with bin cli.js matching skills/vlint/SKILL.md. npx and bunx --no-install playwright-core install chromium --dry-run selected Chrome for Testing 159.0.8154.6 (revision 1255), headless shell 1255, and FFmpeg 1013. PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 with --with-deps selected Linux x64 archives; Ubuntu apt package installation was not exercised on macOS.",
+    "fingerprint": "39dd4d3711a24c678f7a53eb6455817972967a7806ae603044edee3cb9c114d0"
   },
   "tools.scrubber": {
     "assessment": "supported",
@@ -1309,9 +1309,9 @@
   },
   "tools.vlint.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed vlint 0.9.4 asset matched both lockfile URLs, SHA-512 integrity, the journey guide’s SHA-256 starting b7bd40dd, and all 39 installed files. LICENSE and package.json at fe7540e0 agree on MIT. The manifest requires Node 22.18 or later and lists playwright-core 1.58 or later as an optional peer. The installed CLI printed 0.9.4 and help. The published receipt and delivery replay ran on Chromium 159.0.8154.6 with the project’s Playwright 1.65.1. Checked the added Buildlog chapter citations for vlint 0.9.x.",
-    "fingerprint": "5f0a393de3e8696fe4b49408f699ad39c5eb007ec981b61afee5bcb4002c3941"
+    "date": "2026-12-15",
+    "evidence": "AI review (Gemini 4 Carbon): Both bun.lock entries match the v0.9.4 release URL, SHA-512 starting FD0taBHXA, and journey guide SHA-256 starting b7bd40dd. The installed package.json declares MIT, Node >=22.18, and optional peer playwright-core >=1.58. npx --no-install vlint --version printed 0.9.4 and --help printed usage.",
+    "fingerprint": "a257ffbc1dd58d8fd2d81ab936eb19edd6b1143df51ba0ca936b9612c3a2527d"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
@@ -1351,9 +1351,9 @@
   },
   "tools.vlint.workflow": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Both editions present the same YAML, including indentation, read permission, and both v7 action pins. All 30 edits to the recipe across HTML, Markdown, and the combined feed reached this claim. The downloaded receipt failed at 320 pixels, the fitted state passed, and both passed after the base rule changed.",
-    "fingerprint": "5fb8ece60c37d9664cbed1ef26050336df0fc6b9d313d7e64a4c3c436c661fe0"
+    "date": "2026-12-15",
+    "evidence": "AI review (Gemini 4 Carbon): bun.lock pins @vaportown/vlint 0.9.4 and playwright-core 1.65.1. On Node 24.22.3 with Chromium 159.0.8154.6, vlint check fitted passed narrow and phone while receipt exited 1 with 36px overflow at 320px. Adding max-width: 100% to .receipt made both states exit 0, and the published workflow YAML in vlint-docs.ts is unchanged.",
+    "fingerprint": "d6f8bcc3d7f3ed89e0848bf93dd29ff6c0dd1e771a6845eb4a706e32dbd74cc0"
   },
   "tools.workstation": {
     "assessment": "supported",

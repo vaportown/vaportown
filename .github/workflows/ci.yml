@@ -49,7 +49,7 @@ jobs:
           fi
           # Include both ends of moves. A missing base runs the paired check.
           if git diff --quiet --no-renames "$BASE" "$HEAD" -- \
-              .github/workflows/ci.yml .node-version package.json package-lock.json \
+              .github/workflows/ci.yml .node-version package.json bun.lock \
               apps/web/package.json 'apps/web/src/server/sealed-*.ts' apps/web/src/server/user-pool-do.ts packages/adapters \
               'tests/*/sealed-*' 'tests/support/sealed-flight/*' 'specs/protocols/sealed-*.mjs'; then
             echo "sealed=false" >> "$GITHUB_OUTPUT"
@@ -62,7 +62,7 @@ jobs:
           else
             echo "formal=false" >> "$GITHUB_OUTPUT"
           fi
-          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vision/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
+          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vision/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package\.json$|bun\.lock$|\.node-version$|\.github/workflows/ci\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -82,9 +82,18 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        id: bun-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Verify public repo hygiene
         run: npm run verify:public
       - name: Typecheck
@@ -118,6 +127,12 @@ jobs:
         run: node --import tsx --test tests/integration/relay-runtime.test.ts
       - name: Enforce performance & bundle budgets
         run: npm run budgets
+      - name: Save the Bun cache
+        if: success() && github.ref == 'refs/heads/main' && steps.bun-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
 
   mission-hosts-24:
     name: Mission hosts on Ubuntu 24.04
@@ -130,9 +145,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Build web app
         run: npm run build
       - name: Exercise the published Mission runtime on Ubuntu 24.04
@@ -165,9 +188,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Build web app
         run: npm run build
       - name: Cache Playwright Chromium
@@ -243,8 +274,17 @@ jobs:
         if: needs.changes.outputs.sealed != 'false'
         with:
           node-version-file: relay/.node-version
-          cache: npm
-          cache-dependency-path: relay/package-lock.json
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          bun-version-file: relay/package.json
+      - name: Restore the Bun cache
+        if: needs.changes.outputs.sealed != 'false'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('relay/bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         if: needs.changes.outputs.sealed != 'false'
         with:
@@ -259,7 +299,7 @@ jobs:
         if: needs.changes.outputs.sealed != 'false'
         run: |
           test "$(git -C vapor rev-parse HEAD)" = "$VAPOR_COMMIT"
-          (cd relay && npm ci --ignore-scripts)
+          (cd relay && bun install --frozen-lockfile --ignore-scripts)
           cd vapor
           bash scripts/check-sealed-flight.sh "$GITHUB_WORKSPACE/relay"
 
@@ -307,9 +347,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Build web app
         run: npm run build
       - name: Cache Playwright Chromium
@@ -349,8 +397,16 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
-      - run: npm ci --ignore-scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: npm run build
       - name: Verify the original Missions release and the paired pool upgrade
         env:
@@ -368,9 +424,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Run property-based tests
         run: npm run test:pbt
 
@@ -389,9 +453,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Run deterministic simulation shard
         env:
           DST_SHARD: ${{ matrix.shard }}
@@ -409,9 +481,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .node-version
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Restore the Bun cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - name: Install dependencies
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Run integration tests
         run: npm run test:integration
 

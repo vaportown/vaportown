@@ -616,11 +616,16 @@
       ]
     },
     "playwright.cli-entry": {
-      "path": "package-lock.json",
-      "before": "\"playwright-core\": \"cli.js\"",
-      "after": "\"playwright\": \"cli.js\"",
+      "path": "bun.lock",
+      "before": "\"playwright-core@1.65.1\", \"\", { \"bin\": \"cli.js\" }",
+      "after": "\"playwright-core@1.65.1\", \"\", { \"bin\": \"playwright.js\" }",
       "expect": [
-        "tools.playwright.install"
+        "tools.playwright.install",
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": [
+        "tools.playwright.install",
+        "tools.vlint.workflow"
       ]
     },
     "playwright.version": {
@@ -14411,23 +14416,30 @@
       ]
     },
     "vlint.lock-digest": {
-      "path": "package-lock.json",
+      "path": "bun.lock",
       "before": "sha512-FD0taBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==",
       "after": "sha512-FD0aaBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==",
-      "expect": [
-        "tools.vlint.install"
-      ],
-      "expectBroken": []
-    },
-    "vlint.lock-url": {
-      "path": "package-lock.json",
-      "before": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
-      "after": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
       "expect": [
         "tools.vlint.install",
         "tools.vlint.workflow"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "tools.vlint.install",
+        "tools.vlint.workflow"
+      ]
+    },
+    "vlint.lock-url": {
+      "path": "bun.lock",
+      "before": "[\"@vaportown/vlint@https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
+      "after": "[\"@vaportown/vlint@https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
+      "expect": [
+        "tools.vlint.install",
+        "tools.vlint.workflow"
+      ],
+      "expectBroken": [
+        "tools.vlint.install",
+        "tools.vlint.workflow"
+      ]
     },
     "vlint.guide-digest": {
       "path": "docs/engineering/journeys.md",
@@ -14448,22 +14460,28 @@
       "expectBroken": []
     },
     "vlint.lock-root": {
-      "path": "package-lock.json",
-      "before": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
-      "after": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
+      "path": "bun.lock",
+      "before": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\",",
+      "after": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\",",
       "expect": [
         "tools.vlint.install"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "tools.vlint.install"
+      ]
     },
     "vlint.lock-version": {
-      "path": "package-lock.json",
-      "before": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.4\"",
-      "after": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.5\"",
+      "path": "bun.lock",
+      "before": "vaportown-vlint-0.9.4.tgz\", { \"peerDependencies\"",
+      "after": "vaportown-vlint-0.9.5.tgz\", { \"peerDependencies\"",
       "expect": [
-        "tools.vlint.install"
+        "tools.vlint.install",
+        "tools.vlint.workflow"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "tools.vlint.install",
+        "tools.vlint.workflow"
+      ]
     },
     "cargo.tab": {
       "path": "apps/web/src/routes/HomePage.tsx",
@@ -23775,8 +23793,8 @@
     },
     "gap.ci-setup": {
       "path": ".github/workflows/ci.yml",
-      "before": "node-version-file: .node-version\n          cache: npm\n      - name: Install dependencies\n        run: npm ci --ignore-scripts\n      - name: Verify public repo hygiene",
-      "after": "node-version-file: .node-version\n          cache: npm\n      - name: Install packages\n        run: npm ci --ignore-scripts\n      - name: Verify public repo hygiene",
+      "before": "      - name: Install dependencies\n        run: bun install --frozen-lockfile --ignore-scripts\n      - name: Verify public repo hygiene",
+      "after": "      - name: Install packages\n        run: bun install --frozen-lockfile --ignore-scripts\n      - name: Verify public repo hygiene",
       "expect": [],
       "expectBroken": []
     },

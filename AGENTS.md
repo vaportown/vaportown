@@ -10,7 +10,7 @@ Prove the smallest useful change from start to finish before extending it. Try a
 
 # Working on vapor.town
 
-Run commands from the repository root with the Node version in `.node-version`. Install the locked dependencies with `npm ci --ignore-scripts`.
+Run commands from the repository root with the Node version in `.node-version` and the Bun version in `package.json`. Install the locked dependencies with `bun install --frozen-lockfile --ignore-scripts`.
 
 ## Code and infrastructure
 

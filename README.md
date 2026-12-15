@@ -83,10 +83,10 @@ npx skills add vaportown/vaportown --skill vapor
 
 ## Local development
 
-This repository serves vapor.town and runs Cloud Relay. Use the [pinned Node version](.node-version) from the repository root.
+This repository serves vapor.town and runs Cloud Relay. Use the [pinned Node version](.node-version) and [pinned Bun version](package.json) from the repository root.
 
 ```sh
-npm ci --ignore-scripts
+bun install --frozen-lockfile --ignore-scripts
 test -f apps/web/.dev.vars || cp .env.example apps/web/.dev.vars
 npm run dev
 ```
