@@ -325,6 +325,36 @@ export default defineConfig({
         await assertDenseTable(page);
       },
     },
+    workflows: {
+      url: "/workflows",
+      ready: ".wf-attempt",
+      expect: page => assertNoOverflow(page, "workflows"),
+    },
+    "workflow-filters": {
+      url: "/workflows?purpose=Documentation&mode=Program%20example",
+      ready: "#workflow-empty:not([hidden])",
+      expect: page => assertNoOverflow(page, "workflow-filters"),
+    },
+    "workflow-step": {
+      url: "/workflows/check-a-guide#step-check",
+      ready: '#step-check[aria-current="location"]',
+      expect: page => assertNoOverflow(page, "workflow-step"),
+    },
+    "workflow-batch": {
+      url: "/workflows/compare-items",
+      ready: ".wf-exercise output",
+      expect: page => assertNoOverflow(page, "workflow-batch"),
+    },
+    "workflow-editorial": {
+      url: "/workflows/editorial-missions",
+      ready: ".wf-node[aria-current]",
+      expect: page => assertNoOverflow(page, "workflow-editorial"),
+    },
+    "workflow-review": {
+      url: "/workflows/review-a-change",
+      ready: ".wf-exercise output",
+      expect: page => assertNoOverflow(page, "workflow-review"),
+    },
     // Append new states to preserve the existing distribution across CI shards.
     "iphone-beta": { url: `${memberPath}?ios=1`, ready: ".member-sign-in .input" },
     "iphone-requested": {

@@ -8,27 +8,143 @@ import { openBrowser } from "@vaportown/vlint";
 
 const origin = new URL(process.env.VAPOR_URL).origin;
 const output = process.env.VLINT_WALK_DIR;
+async function capture(page, name, locator = page) {
+  if (!output) return;
+  await mkdir(output, { recursive: true });
+  if (locator !== page) {
+    await locator.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  }
+  await locator.screenshot({ path: join(output, name + ".png") });
+}
+
+async function verifyCopy(page, section) {
+  const text = (await section.locator("code").innerText()).trimEnd();
+  const copy = section.getByRole("button", { name: "Copy", exact: true });
+  await copy.click();
+  assert.equal(await page.evaluate(() => window.copiedCommand), text);
+  await page.evaluate(() => { window.denyWrite = true; });
+  await section.getByRole("button").click();
+  await section.getByRole("button", { name: "Retry copy" }).waitFor();
+  assert.equal(await page.evaluate(() => getSelection().toString().trimEnd()), text);
+  await page.evaluate(() => { window.denyWrite = false; });
+}
+
+async function practice(page, name) {
+  const trial = page.locator(".wf-trial");
+  const score = trial.getByRole("button", { name: "Check result" });
+  const time = trial.getByRole("spinbutton");
+  await time.fill("-1");
+  await score.click();
+  assert.equal(await time.evaluate(input => input.validity.rangeUnderflow), true);
+  assert.equal(await trial.getByRole("listitem").count(), 0);
+  await time.fill("205");
+  await score.click();
+  await score.click();
+  const note = trial.getByRole("status");
+  assert.match(await note.innerText(), /Tests failed. Best 205 ms/);
+  await capture(page, name + "-improve", page.locator("#improve"));
+  await score.click();
+  assert.match(await note.innerText(), /No improvement/);
+  await score.click();
+  assert.match(await note.innerText(), /Target reached/);
+  assert.equal(await score.count(), 0);
+  const reset = trial.getByRole("button", { name: "Reset", exact: true });
+  assert.ok(await reset.evaluate(el => el === document.activeElement));
+  await reset.click();
+  for (let i = 0; i < 4; i++) {
+    await time.fill("300");
+    await score.click();
+  }
+  assert.match(await note.innerText(), /Best 240 ms. Attempt limit reached/);
+  await reset.click();
+  assert.equal(await time.inputValue(), "205");
+  assert.ok(await time.evaluate(el => el === document.activeElement));
+  const brief = page.locator(".wf-brief");
+  await brief.locator("summary").click();
+  await brief.getByRole("button", { name: "Copy brief" }).click();
+  const text = await brief.locator("code").textContent();
+  assert.match(text, /Stop at 150 ms or after 4 attempts/);
+  assert.equal(await page.evaluate(() => window.copiedCommand), text);
+  await brief.locator("summary").click();
+}
+
+async function engineExamples(page, name) {
+  await page.goto(origin + "/workflows/review-a-change");
+  const trial = page.locator(".wf-exercise");
+  const result = trial.getByRole("status");
+  const tests = trial.getByRole("checkbox", { name: "Tests pass" });
+  const review = trial.getByRole("checkbox", { name: "Review approved" });
+  for (const [pass, approved] of [[false, true], [true, true], [true, false], [false, false]]) {
+    await tests.setChecked(pass);
+    await review.setChecked(approved);
+    assert.match(await result.innerText(), pass && approved ? /Write the summary/ : /Skip the summary/);
+  }
+  await capture(page, name + "-gate", page.locator(".wf-map-col"));
+  await page.goto(origin + "/workflows/compare-items");
+  await trial.getByText("y = 3", { exact: true }).click();
+  await trial.getByText("y = 3", { exact: true }).click();
+  assert.match(await result.innerText(), /Duplicate y ignored. Waiting for x/);
+  await trial.getByText("Old y = 2").click();
+  assert.match(await result.innerText(), /Round 1 ignored. Waiting for x/);
+  await trial.getByText("x = 4").click();
+  assert.match(await result.innerText(), /Report x=4, y=3/);
+  await capture(page, name + "-batch", page.locator(".wf-map-col"));
+  await trial.getByText("Reset").click();
+  assert.match(await result.innerText(), /Waiting for x and y/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+}
+
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
 try {
   for (const [name, width, javaScriptEnabled, colorScheme] of [
     ["desktop", 1280, true, "light"],
-    ["phone", 375, true, "dark"],
+    ["phone", 320, true, "dark"],
     ["without-js", 375, false, "light"],
   ]) {
     const context = await owned.browser.newContext({
-      viewport: { width, height: 850 }, javaScriptEnabled, colorScheme, reducedMotion: "reduce",
+      viewport: { width, height: 850 }, hasTouch: width < 600, isMobile: width < 600, javaScriptEnabled, colorScheme, reducedMotion: "reduce",
     });
     try {
       await context.route("**/*", route => new URL(route.request().url()).origin === origin
         ? route.continue() : route.abort());
+      if (javaScriptEnabled) await context.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+          writeText: async text => {
+            if (window.denyWrite) throw Error("Clipboard blocked by test");
+            window.copiedCommand = text;
+          },
+        } });
+      });
       const page = await context.newPage();
+      page.setDefaultTimeout(12000);
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
       const writes = [];
       page.on("request", request => {
         if (new URL(request.url()).origin === origin && request.method() !== "GET" && request.method() !== "HEAD") {
           writes.push([request.method(), new URL(request.url()).pathname]);
         }
       });
+      await page.goto(origin + "/workflows", { waitUntil: "load" });
+      if (javaScriptEnabled) await page.locator(".wf-attempt").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const entries = page.locator(".wf-entry:visible");
+      assert.equal(await entries.count(), 4);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      assert.ok((await entries.first().boundingBox()).y < 500);
+      await capture(page, name + "-index");
+      if (javaScriptEnabled) {
+        await practice(page, name);
+        await engineExamples(page, name);
+        await page.goto(origin + "/workflows");
+      }
+      await page.getByRole("link", { name: /^Engine tests/ }).click();
+      await page.waitForURL(url => url.searchParams.get("mode") === "Program example");
+      assert.equal(await entries.count(), 2);
+      await page.getByRole("link", { name: /^Missions 2/ }).click();
+      await page.waitForURL(url => url.searchParams.get("mode") === "Standing Mission");
+      assert.equal(await entries.count(), 2);
       await page.goto(origin + "/workflows?purpose=Documentation");
       assert.equal(new URL(page.url()).pathname, "/workflows");
       assert.equal(new URL(page.url()).searchParams.get("purpose"), "Documentation");
@@ -45,13 +161,61 @@ try {
       }
       await page.getByRole("link", { name: "Check a guide after each release", exact: true }).click();
       await page.getByRole("heading", { level: 1, name: "Check a guide after each release" }).waitFor();
-      assert.match(await page.locator("pre code").innerText(), /vapor mission signal guide release\.published/);
+      const blocks = page.locator(javaScriptEnabled ? ".wf-instructions .wf-code" : ".wf-instructions pre");
+      await blocks.nth(3).waitFor({ state: "attached" });
+      const commands = (await blocks.locator("code").allTextContents()).map(code => code.trim());
+      assert.equal(commands.length, 4);
+      assert.match(commands[1], /vapor mission create guide/);
+      assert.doesNotMatch(commands[1], /vapor mission signal/);
+      assert.equal(commands[2], "vapor mission signal guide release.published v1.8.0");
+      if (javaScriptEnabled) {
+        await blocks.nth(2).locator('[data-highlight-state="ready"]').waitFor();
+        await verifyCopy(page, blocks.nth(2));
+        await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+        const nodes = page.locator(".wf-node");
+        await nodes.first().focus();
+        await page.keyboard.press("ArrowLeft");
+        assert.ok(await nodes.last().evaluate(a => document.activeElement === a));
+        await page.keyboard.press("Home");
+        await page.keyboard.press("ArrowRight");
+        assert.ok(await nodes.nth(1).evaluate(a => document.activeElement === a));
+      }
       const diagram = page.locator("article picture img");
       await diagram.evaluate(img => img.decode());
       assert.match(await diagram.evaluate(img => img.currentSrc), new RegExp("release-guide-" + colorScheme + "\\.svg$"));
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://vapor.town/workflows/check-a-guide");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       await page.getByRole("link", { name: "Inspect Check the guide", exact: true }).click();
+      await page.waitForURL(url => url.hash === "#step-check" && url.searchParams.has("rev"));
+      if (javaScriptEnabled) {
+        await page.locator('#step-check[aria-current="location"]').waitFor();
+        assert.equal(await page.locator(".workflow-steps > li:visible").count(), 1);
+        assert.equal(await page.locator('.wf-node[aria-current="step"]').getAttribute("data-node"), "check");
+        await page.getByRole("link", { name: "Needs a decision → Ask" }).click();
+        await page.locator('#step-ask[aria-current="location"]').waitFor();
+        if (width < 600) {
+          await page.getByRole("link", { name: /Back to diagram/ }).click();
+          assert.equal(new URL(page.url()).hash, "#step-ask");
+          assert.ok(await page.locator('[data-node="ask"]').evaluate(a => document.activeElement === a));
+        }
+        await page.goBack();
+        await page.locator('#step-check[aria-current="location"]').waitFor();
+        await page.goForward();
+        await page.locator('#step-ask[aria-current="location"]').waitFor();
+        await page.goBack();
+        await page.locator('#step-check[aria-current="location"]').waitFor();
+        await page.locator("#step-check").getByText("Inputs and permissions", { exact: true }).click();
+        await page.locator("#step-check").getByText("Read the JSON rule", { exact: true }).click();
+        const excerpt = page.locator('#step-check [data-code-lang="json"][data-highlight-state="ready"] pre code');
+        const rule = JSON.parse(await excerpt.textContent());
+        assert.deepEqual(rule.after, [{ step: "release", guard: { status: "ok" } }]);
+        await page.getByRole("button", { name: "Copy JSON" }).click();
+        assert.deepEqual(JSON.parse(await page.evaluate(() => window.copiedCommand)), rule);
+        await page.locator("#step-check").getByText("Inputs and permissions", { exact: true }).click();
+        const viewer = page.locator("#step-check details").filter({ hasText: "Inspect in the CLI" });
+        await viewer.locator("summary").click();
+        assert.equal((await viewer.locator("pre code").innerText()).trim(), "vapor workflow show 'https://vapor.town" + new URL(page.url()).pathname + new URL(page.url()).search + "#step-check'");
+      }
       const step = new URL(page.url());
       assert.equal(step.hash, "#step-check");
       assert.match(step.searchParams.get("rev") ?? "", /^[a-f0-9]{64}$/);
@@ -93,15 +257,21 @@ try {
       await preview.close();
       await page.getByRole("link", { name: "Back to Workflows" }).click();
       await page.getByRole("heading", { level: 1, name: "Workflows" }).waitFor();
+      await page.locator(".wf-more summary").click();
       await page.getByLabel("Adoption").selectOption("Program example");
       await page.getByRole("button", { name: "Apply" }).click();
       await page.waitForURL(url => url.searchParams.get("mode") === "Program example");
       await page.locator('[data-workflow="check-a-guide"]').waitFor({state: "hidden"});
       await page.getByRole("link", { name: "Review a change", exact: true }).waitFor();
       assert.equal(await page.getByRole("link", { name: "Check a guide after each release", exact: true }).count(), 0);
+      if (!(await page.getByLabel("Purpose").isVisible())) await page.locator(".wf-more summary").click();
       await page.getByLabel("Purpose").selectOption("Documentation");
       await page.getByRole("button", { name: "Apply" }).click();
       await page.locator("#workflow-empty:visible").waitFor();
+      await capture(page, name + "-empty");
+      await page.getByRole("link", { name: "Show all workflows" }).click();
+      await page.waitForURL(url => url.pathname === "/workflows" && !url.search);
+      assert.equal(await entries.count(), 4);
       if (javaScriptEnabled) {
         // Focus a server-rendered link before the module runs. A later query for
         // the headings alone can miss a blank shell between the two renders.
@@ -152,6 +322,7 @@ try {
       assert.equal(definitionResponse.status(), 200);
       assert.equal((await definitionResponse.json()).id, "editorial-missions");
       assert.equal((await context.request.get(origin + "/systems/editorial-missions")).status(), 410);
+      assert.deepEqual(errors, []);
       assert.deepEqual(writes.filter(([,path]) => /adopt|install|agent|mission|dispatch|fuel|grants/i.test(path)), []);
     } finally {
       await context.close();

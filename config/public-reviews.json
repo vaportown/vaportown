@@ -110,8 +110,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the 0.7.37 help and command.rs at 4e5a6ea6 with the provider, TUI, doctor, and version examples. The released vapor --version printed 0.7.37 in an isolated home. The CLI request checks the installed binary and leaves first launch and sign-in import to the reader.",
-    "fingerprint": "804926e2d9a7145f36f25bb6766dcf71148acd41dc3531874fe3c9df650d6341"
+    "evidence": "Compared command.rs, provider and terminal help at 4e5a6ea6 with Vapor 0.7.37 in fresh homes. The guide checks doctor, shell context and existing Missions before creation. First launch and provider sign-in remain separate. The published install reported Vapor 0.7.37 and Trail 0.6.7.",
+    "fingerprint": "66e4c7fc6488a523db06fe170ea20123594c810335ace927a325b6ec5aa4ebbc"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -134,14 +134,14 @@
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The CLI accepts --project, --cwd, and --provider. The daemon keeps an explicitly requested provider ahead of a route or plugin suggestion. Rex status describes shell context. Doctor probes sessions with autostart disabled. Vapor 0.7.37 passed the dispatch argument test in command.rs at line 4708. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "19ec775878f141987fa7f119729f58dd8bc87945529243cc84234789d3ca24c8"
+    "evidence": "At 4e5a6ea6 the dispatch parser, declarative route, conflicting route plugin and explicit provider tests passed. An explicit provider won at launch. The Rex path test, status with and without a local executable and doctor with a failing simulated Rex distinguish shell context from server health. Doctor probed session ls with autostart disabled and a two-second timeout.",
+    "fingerprint": "9917503f1ce16eaefbe67991fd7c80fae0841fd54c06b680b79cbdbaf7084a52"
   },
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Doctor supports text and JSON. The report combines health and snapshot data, and a report can be produced even when a check fails. Vapor 0.7.37 passed parses_doctor_command. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "448507db65aa487508ebe3957d795ae52613020534305189fd604cf1052953c1"
+    "evidence": "Vapor 0.7.37 passed the doctor parser, report and JSON tests. In a disposable home doctor --json returned zero while recording a daemon error. A failing Rex probe produced a warning. The isolated running service reported ok. The guide asks the reader to check readiness.",
+    "fingerprint": "260b970d884b79f59e6e7d9819f378e02a62c8c936ad9d29455641cce67b1f36"
   },
   "cli.files": {
     "assessment": "supported",
@@ -218,8 +218,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "CLI 0.7.37 (4e5a6ea) mission.rs lines 71-225 and 455-648 parse creation, trigger, allowance, and pass commands. settlement.rs lines 23-34 and docs/missions.md lines 70-78 cover settlement and waiting for fuel. The built guide keeps the CLI example separate from the Mac 0.14.51 path. VaporMissionWorkspace.swift lines 651-679 in 1b8c11c expose the daily allowance, manual and timed triggers, and Create Mission.",
-    "fingerprint": "248c4f5a515b1f9c6ed5fefd6d23545179b7039d84b0a092ccab669277a19589"
+    "evidence": "Checked mission.rs and settlement.rs at 4e5a6ea6 and ran the built commands on a clean host. An unknown folder failed. A checkout started at 90 fuel, duplicate creation returned 409, and replaying v1.8.0 kept one wake. Accounted for a 30 fuel reservation, pause, refund and recovery. The Forum, folder, restart and overrun fixtures passed. Relay passed with 0.7.0, 0.7.2, 0.7.3, 0.7.4 and 0.7.37. The pinned install ran in sh, zsh and bash with a verified local archive. All three refused a partial transfer.",
+    "fingerprint": "9f05878012e3247350990cf4186329086538e03f8db14a6743d423737c3a034c"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -728,8 +728,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Matched the update feed and download links to immutable desktop-v0.1.0 assets. GitHub reports the same byte sizes and SHA-256 values. Chromium rendered and played the Music page at seven widths. Both platforms have icons and accessible text.",
-    "fingerprint": "3955f04c34c8e4e4a64ee018fec8129ff07df277685ded36b9c7bbf8a6729f10"
+    "evidence": "Checked the download and agent links against desktop-v0.1.1. The update ZIP and Linux archive have the same byte lengths and SHA-256 values as the immutable release. The app and Mac disk image passed Gatekeeper and stapled notarization checks.",
+    "fingerprint": "9cdb6904a1ae7ae8906ef610e68278e45712847ce4958b6f9d0b6a1286fd2168"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -1508,25 +1508,31 @@
   "work.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Spec bafa013e glossary.md lines 108, 144, 339, and 347 and behaviour/missions-and-sessions.md lines 3–17 distinguish the goal, sessions, trail, and reusable Workflow. The app tour begins with a session. The Missions guide covers the trigger and one-session example. On desktop and at 320 pixels the old /app#missions bookmark reached that guide. Checked the Markdown and reading views for the product and guide.",
-    "fingerprint": "f6a7f124a313076ce5ac4924bb146d90477ae8c6a3ab5b10dc8a0c169a785065"
+    "evidence": "Checked glossary.md and behaviour/missions-and-sessions.md at bafa013e against the Mission and Workflow pages, static entry and Markdown. The guide keeps the one-session example, the reusable procedure and the project’s memory, trigger and allowance separate. The app link and old /app#missions bookmark reached the guide on desktop and phone.",
+    "fingerprint": "8bb60f3d92377c23dd881c3807bf9549c187268e6f8a0df5ce8fa03f96905542"
   },
   "workflow.batch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Both t08 tests passed in Vapor 0.7.37 at 4e5a6ea6. Synthetic entries requested x, y, z, then x, y. The replay ignored a duplicate, a late first-round result, and an unknown key. Although y returned 3 before x returned 4, the notification read x=4, y=3. All six orders for z, constructor, a produced one report in input order. The HTML, Markdown, and both diagram themes agree with the engine test in sources[1] at line 232 and the diagram at fc2dfebc. No sessions started.",
-    "fingerprint": "4434e3b85f4c25b003e237fc3cfd573fe57f08397a3b741ac6c384dcbb5474b8"
+    "evidence": "Both t08 tests passed at 4e5a6ea6. The synthetic second round receives y=3 before x=4 and reports x=4, y=3. Checked all six completion orders with unsorted keys including constructor, late and duplicate results. On desktop and phone the exercise ignored a repeated reply and an earlier round. The diagram, example and Markdown distinguish requests from actual agent sessions.",
+    "fingerprint": "8e716558f479437128c8da29b2d577571f8817ae2336a7b44bc29b7215d04bfb"
   },
   "workflow.replay": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed Vapor 0.7.12 Apple archive at 35c266f5 matched SHA-256 8f1984775350e21ececdafab6a765bbd2e2116ace71164b2fc9edaec0d00e033 and all seven saved files. Job 149363757465 ran the archive test. The tagged fixture and saved log confirm restart, Forum answer, repeated signal with the same request ID, and overrun. It used the sample project, review.published, and stand-ins for both clients. The catalog and guide identify the host.",
-    "fingerprint": "7fc139732f80de8cae7337d7c056cb933f4a297c1f613de53e05691c1482c4c1"
+    "date": "2026-12-15",
+    "evidence": "Verified the 0.7.12 Apple silicon archive and script hashes, job 149363757465 and script at 35c266f5. Replayed the published binaries on macOS arm64 with local Rex and Claude stand-ins. The sample recovered after a restart, a Forum answer, the repeated request and a fuel overrun. Its sample project and review.published event differ from guide and release.published. HTML and Markdown disclose the stand-ins.",
+    "fingerprint": "23054354e729f1e71717f89723451a80535189ecebebe61f318dea9593e9a942"
   },
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The t12 engine test passed in Vapor 0.7.37 at 4e5a6ea6. After the build, the fixture requested both checks. One failed and the other succeeded, skipping the summary. Across both completion orders and all four result pairs, only the two runs with both successes requested a summary. A third ready operation waited for one of two slots. The HTML, Markdown, and both diagram themes agree with the engine test in sources[1] at line 450 and diagram fc2dfebc. The scheduler matches the software-handoff manifest at 75e8a9ab. All inputs were synthetic.",
-    "fingerprint": "5aac756068d9854322ccfabecf6592a551d452d529cd92c30964fb32b3c448fa"
+    "evidence": "The t12 scheduler fixture passed at 4e5a6ea6. Exercised both reply orders with all four pairs of outcomes, then a third ready request against the two-request limit. Only two successes allowed a summary. Compared the graph, exercise, Markdown and dependency handler with the Rust fixture at line 450 and t12_scheduler.js. All inputs were simulated.",
+    "fingerprint": "8ecff03d3687f549eb0113cb2fa1918a369eca72b826fbc05d9fdb84a3e12eb4"
+  },
+  "workflow.viewer": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "At 4e5a6ea6 the released CLI listed the release check and change review. Show and redirected open agreed on all eight step links in a disposable home. An unavailable revision failed. Matched each JSON excerpt and full link to the bundled catalog, both manifest hashes and definition.json at 75e8a9ab. The other two examples have no viewer command. The guide separates Mission creation from the release signal. Checked the linked public-workflows.md against the same CLI release.",
+    "fingerprint": "a1ca802bbe21d4925794a24898d074aa3ee46665114e249a58afa091e3951213"
   }
 }

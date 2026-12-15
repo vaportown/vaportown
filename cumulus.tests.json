@@ -20876,11 +20876,104 @@
       "expect": [],
       "expectBroken": []
     },
+    "workflow.viewer.mode": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/workflow_cli.rs",
+      "before": "mode == \"open\" || mode == \"show\"",
+      "after": "mode == \"open\" || mode == \"run\"",
+      "expect": [
+        "workflow.viewer"
+      ]
+    },
+    "workflow.viewer.revision": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/src/workflow_preview.rs",
+      "before": ".find(|w| w.slug == slug && w.revision == revision)?;",
+      "after": ".find(|w| w.slug == slug)?;",
+      "expect": [
+        "workflow.viewer"
+      ]
+    },
+    "workflow.viewer.import": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/workflow_cli.rs",
+      "before": "use std::io::{self, IsTerminal};",
+      "after": "use std::io::{IsTerminal, self};",
+      "expect": []
+    },
+    "workflow.viewer.install": {
+      "kind": "document",
+      "path": "apps/web/src/data/workflow-catalog.ts",
+      "before": "The released CLI has no command to install and run those files.",
+      "after": "The released CLI can install and run those files.",
+      "expect": [
+        "workflow.viewer"
+      ]
+    },
+    "workflow.viewer.label": {
+      "kind": "document",
+      "path": "apps/web/src/data/workflow-catalog.ts",
+      "before": "Trace a publishing decision",
+      "after": "Follow a publishing decision",
+      "expect": []
+    },
+    "workflow.scheduler.start-count": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "The scheduler replay starts two checks after the build.",
+      "after": "The scheduler replay starts three checks after the build.",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.scheduler.instructions": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "Signal a release",
+      "after": "Send a release",
+      "expect": []
+    },
+    "workflow.batch.practice": {
+      "kind": "document",
+      "path": "apps/web/src/components/WorkflowPractice.tsx",
+      "before": "Report x=4, y=3.",
+      "after": "Report y=3, x=4.",
+      "expect": [
+        "workflow.batch"
+      ]
+    },
+    "workflow.scheduler.practice": {
+      "kind": "document",
+      "path": "apps/web/src/components/WorkflowPractice.tsx",
+      "before": "Both checks passed. Write the summary.",
+      "after": "Either check passed. Write the summary.",
+      "expect": [
+        "workflow.scheduler"
+      ]
+    },
+    "workflow.mission.signal": {
+      "kind": "document",
+      "path": "apps/web/src/data/systems.ts",
+      "before": "Sending the signal makes the Mission eligible to run.",
+      "after": "Sending the signal cannot start a Mission.",
+      "expect": [
+        "cli.missions"
+      ]
+    },
     "workflow.replay.host": {
       "kind": "document",
       "path": "apps/web/src/data/system-nav.ts",
       "before": "host: \"macOS arm64\"",
       "after": "host: \"macOS Intel\"",
+      "expect": [
+        "workflow.replay"
+      ]
+    },
+    "workflow.replay.catalog": {
+      "kind": "document",
+      "path": "apps/web/src/data/workflow-catalog.ts",
+      "before": "The macOS arm64 replay for Vapor 0.7.12 uses local stand-ins for Rex and Claude.",
+      "after": "The macOS arm64 replay for Vapor 0.7.12 uses live clients.",
       "expect": [
         "workflow.replay"
       ]

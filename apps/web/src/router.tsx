@@ -219,6 +219,9 @@ function RouteScroll() {
     const target = document.getElementById(id) ??
       (pathname === "/" && ["ios", "resets", "tour"].includes(id) ? document.getElementById("menu") : null);
     if (!target) return;
+    // The workflow inspector focuses the requested step and keeps the graph
+    // in view. A second jump here would scroll the graph off the page.
+    if (target.matches(".workflow-steps > li") && target === document.activeElement) return;
     // On reload React can replace the disclosure the browser opened for the fragment.
     for (let parent = target.parentElement; parent; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;

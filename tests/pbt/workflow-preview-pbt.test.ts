@@ -9,6 +9,9 @@ import fc from "fast-check";
 import { diagramLayout } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { FACETS, WORKFLOWS, matchingWorkflows, workflowStepHref } from "../../apps/web/src/data/system-nav.ts";
 import { systemArticleHtml, systemMarkdown, workflowEmbedHtml } from "../../apps/web/src/data/systems.ts";
+import { BASELINE_MS, TARGET_MS, samples, scoreAttempts } from "../../apps/web/src/data/workflow-loop.ts";
+import { definitionExcerpt } from "../../apps/web/src/data/workflow-preview.ts";
+import { applyWorkflowFilters, workflowCatalogMarkdown } from "../../apps/web/src/data/workflow-catalog.ts";
 import { workflowPath } from "../../apps/web/src/data/system-nav.ts";
 
 const site = new URL("../../apps/web/", import.meta.url);
@@ -20,6 +23,10 @@ test("the workflow names the released fixture host and distinguishes the sample 
   const item = WORKFLOWS.find((row) => row.slug === "check-a-guide")!;
   assert.equal(item.host, replay.host);
   assert.equal(item.evidence, "Released host replay");
+  for (const index of [systemMarkdown("/workflows"), systemArticleHtml("/workflows")]) {
+    assert.ok(index.includes(replay.host + " replay for Vapor " + release.version));
+    assert.ok(index.includes("local stand-ins for " + replay.clients.join(" and ")));
+  }
   assert.equal(replay.liveSubscription, false);
   const repo = "https://github.com/vaportown/vapor";
   for (const guide of [systemMarkdown(workflowPath(item)), systemArticleHtml(workflowPath(item))]) {
@@ -33,19 +40,43 @@ test("the workflow names the released fixture host and distinguishes the sample 
   }
 });
 
+// spec[verify workflow.diagram]
+// spec[verify workflow.library]
 test("keyboard and pointer bounds match both published diagram themes", () => {
   for (const item of WORKFLOWS) {
     const graph = JSON.parse(read("src/data/workflow-diagrams/" + item.diagram + ".json"));
     const { cardPlacements } = diagramLayout(graph);
     const page = systemArticleHtml(workflowPath(item));
     const md = systemMarkdown(workflowPath(item));
+    const embed = workflowEmbedHtml(workflowPath(item));
+    assert.doesNotMatch(embed, /<(script|form|button)\b/);
+    assert.equal((page.match(/data-node="/g) ?? []).length, cardPlacements.length);
+    assert.equal((page.match(/data-from="/g) ?? []).length, 2 * graph.arrows.length);
+    for (const edge of graph.arrows) {
+      assert.equal(page.split(`data-from="${edge.from}" data-to="${edge.to}"`).length, 3);
+    }
     for (const {card, rect} of cardPlacements) {
       const path = workflowStepHref(item, card.id);
       assert.ok(page.includes(`href="${path}"`) && md.includes(`(${path})`));
+      assert.ok(page.includes(`data-node="${card.id}"`) && page.includes(`id="step-${card.id}"`));
+      assert.ok(embed.includes(path.replace("#step-", "&amp;view=embed#step-")));
+      assert.ok(embed.includes(`<rect x="${rect.x}" y="${rect.y}" width="${rect.w}" height="${rect.h}"`));
+      if (item.packageName) {
+        assert.ok(page.includes("https://vapor.town" + path));
+        assert.ok(md.includes("vapor workflow show 'https://vapor.town/workflows/"));
+      } else {
+        assert.ok(!page.includes("vapor workflow show"));
+      }
       for (const theme of ["light", "dark"]) {
         const svg = read(`public/system-diagrams/${item.diagram}-${theme}.svg`);
         assert.ok(svg.includes(`<g data-card-id="${card.id}"><rect x="${rect.x}" y="${rect.y}" width="${rect.w}" height="${rect.h}"`), card.id);
       }
+    }
+    for (const label of ["Guide works → Wait", "Needs a decision → Ask", "Ambiguous → Ask", "Verified → Publish"]) {
+      assert.equal(page.includes(label), md.includes("[" + label + "]"));
+    }
+    for (const format of [page, md]) {
+      assert.equal(format.includes("/" + item.packageName + "/definition.json"), Boolean(item.packageName));
     }
     if (item.slug === "editorial-missions") {
       const digest = createHash("sha256")
@@ -61,7 +92,14 @@ test("keyboard and pointer bounds match both published diagram themes", () => {
       assert.equal(projection.revision, item.revision);
       assert.deepEqual(projection.steps.map((step: {id: string}) => step.id), cardPlacements.map(p => p.card.id));
       assert.ok(page.includes("Permissions requested"));
-      if (item.packageName === "software-handoff") assert.ok(page.includes("tests succeeds and review succeeds") && page.includes("notify@1"));
+      for (const step of projection.steps) {
+        const rule = JSON.parse(definitionExcerpt(item, step.id)!);
+        const edges = projection.edges.filter((edge: { to: string }) => edge.to === step.id);
+        assert.deepEqual(rule.after, edges.map((edge: { from: string; guard: unknown }) => ({ step: edge.from, guard: edge.guard })));
+        assert.deepEqual(rule.wait, step.wait);
+        assert.equal(rule.on_failure, step.on_failure);
+      }
+      if (item.packageName === "software-handoff") assert.ok(page.includes("Test must succeed and Review must succeed") && page.includes("notify@1"));
     }
   }
 });
@@ -73,6 +111,13 @@ test("GET facets intersect in catalog order across URL round trips", () => {
     const query = new URLSearchParams(fields);
     const expected = WORKFLOWS.filter(row => FACETS.every(([key]) => !fields[key] || row[key] === fields[key]));
     assert.deepEqual(matchingWorkflows(new URLSearchParams(query.toString())), expected);
+    const filtered = applyWorkflowFilters(systemArticleHtml("/workflows"), query);
+    assert.equal(filtered, systemArticleHtml("/workflows", query));
+    const md = workflowCatalogMarkdown(query);
+    for (const row of WORKFLOWS) {
+      assert.equal(filtered.includes(`data-workflow="${row.slug}">`), expected.includes(row));
+      assert.equal(md.includes(`## [${row.title}]`), expected.includes(row));
+    }
   }));
 });
 
@@ -104,4 +149,50 @@ test("the public rehearsal stays on its pinned step and retains the failed check
     assert.ok(original?.includes(`    L${row.line}  ${row.kind === "failed_check" ? "[Failed check] " : ""}${row.text}`));
   for (const other of WORKFLOWS.filter(item => item !== check))
     assert.ok(!systemArticleHtml(workflowPath(other)).includes("Rehearse this step"));
+});
+
+// spec[verify workflow.example]
+test("the guide keeps setup, Mission creation, a release signal and inspection in separate command blocks", () => {
+  const html = systemArticleHtml("/workflows/check-a-guide");
+  const commands = Array.from(html.matchAll(/<pre><code class="language-sh">([\s\S]*?)<\/code>/g), match => match[1]!.trim())
+    .filter(code => !code.startsWith("vapor workflow show"));
+  assert.equal(commands.length, 4);
+  assert.equal(commands[0], "vapor doctor\nvapor rex status\nvapor mission list");
+  assert.match(commands[1]!, /^vapor mission create guide /);
+  assert.doesNotMatch(commands[1]!, /vapor mission signal/);
+  assert.equal(commands[2], "vapor mission signal guide release.published v1.8.0");
+  assert.equal(commands[3], "vapor mission show guide\nvapor mission passes guide");
+});
+
+test("the practice loop keeps a passing improvement and stops at the target or the attempt budget", () => {
+  const sample = scoreAttempts(samples);
+  assert.deepEqual(sample.rows.map(row => row.best), [205, 205, 205, 146]);
+  assert.deepEqual(sample.rows.map(row => row.verdict), ["Kept", "Tests failed", "No improvement", "Kept"]);
+  assert.equal(sample.reason, "Target reached");
+  for (const ms of [0, -1, NaN, 3.14, 10000, Infinity]) {
+    assert.throws(() => scoreAttempts([{ ms, passes: true }]), RangeError);
+  }
+  fc.assert(fc.property(fc.array(fc.record({
+    ms: fc.integer({ min: 1, max: 9999 }), passes: fc.boolean(),
+  }), { maxLength: 15 }), attempts => {
+    const { rows, reason, best } = scoreAttempts(attempts);
+    const hit = attempts.findIndex(row => row.passes && row.ms <= TARGET_MS);
+    assert.equal(rows.length, Math.min(samples.length, hit === -1 ? attempts.length : hit + 1));
+    const valid = attempts.slice(0, rows.length).filter(row => row.passes).map(row => row.ms);
+    assert.equal(best, Math.min(BASELINE_MS, ...valid));
+    assert.equal(reason, best <= TARGET_MS ? "Target reached" : rows.length === samples.length ? "Attempt limit reached" : "");
+  }));
+});
+
+test("filters select known rows without echoing unknown HTML into either response", () => {
+  const injected = '<img src="unknown" onerror="alert(1)">';
+  const fields = new URLSearchParams({ mode: injected });
+  const filtered = systemArticleHtml("/workflows", fields);
+  assert.ok(!filtered.includes(injected) && !workflowCatalogMarkdown(fields).includes(injected));
+  assert.ok(filtered.includes('<p id="workflow-empty">'));
+  for (const version of [filtered, systemMarkdown("/workflows")]) {
+    assert.match(version, /Keep the fastest passing change/);
+    assert.match(version, /vapor workflow list/);
+    assert.match(version, /no command to install/);
+  }
 });
