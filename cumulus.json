@@ -1298,6 +1298,8 @@
         "For Linux on x86-64 or ARM64 and Apple silicon Macs",
         "The CLI also runs on Linux",
         "From Windows, connect over SSH",
+        "Apple silicon Mac · Linux",
+        "DOWNLOAD.cliHosts",
         "CLI only · Apple silicon Mac or Linux",
         "the CLI on its own for macOS or Linux",
         "Install and open Vapor on macOS or Linux",
@@ -2782,6 +2784,10 @@
         "MAC_DMG_URL}) · Apple silicon",
         "You can also install it from the Mac app.",
         "can install the CLI for you.",
+        "Drag Vapor.app from the disk image",
+        "<MacInstall location",
+        "DOWNLOAD.mac}",
+        "  DOWNLOAD.mac,",
         "Set up Vapor for Mac from",
         "how to open it in Finder",
         "Ask your agent to install the Mac app alone"
@@ -3063,6 +3069,9 @@
         "  TRAIL_CHECK,",
         "code: TRAIL_CHECK }",
         "The CLI includes Vapor Trail",
+        "Included with the CLI",
+        "Use Trail without the CLI",
+        "DOWNLOAD.trail",
         "Check your usage with Vapor Trail",
         "Set up Vapor Trail from",
         "Ask your agent to try Trail with an empty database"
@@ -4125,6 +4134,7 @@
         }
       ],
       "mentions": [
+        "DOWNLOAD.beta",
         "Request iPhone beta access",
         "request iPhone beta access",
         "Testing is free.",
@@ -6836,6 +6846,8 @@
         "Bundled in Vapor.app or standalone",
         "bundled in Vapor.app or standalone",
         "Vapor for Mac includes Vapor Browser",
+        "Vapor Browser comes with the app",
+        "Included with Vapor for Mac",
         "with the Vapor Browser bundled inside it",
         "ships inside Vapor.app",
         "Bundles Vapor Browser so concurrent agents",

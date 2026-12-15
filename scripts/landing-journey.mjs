@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
-import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION } from "../apps/web/src/data/product.ts";
+import { BROWSER, BROWSER_SETUP, CLI, CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, HOME, MAC_DMG_URL, MAC_VERSION, REPOS } from "../apps/web/src/data/product.ts";
 import guides from "../apps/web/src/data/tool-guides.json" with { type: "json" };
 import { MAC_TITLE } from "../apps/web/src/data/mac.ts";
 import { PRODUCT_COMPARISONS } from "../apps/web/src/data/product-comparisons.ts";
@@ -98,6 +98,17 @@ async function checkReadingPages(context, viewport) {
       }
       if (path === "/" || path === "/download") assert.ok(text.includes(HOME.planned), path);
       const shared = [];
+      if (path === "/download" || path === "/app") {
+        shared.push(DOWNLOAD.beta);
+        const request = main.getByRole("link", { name: DOWNLOAD.betaLabel });
+        const href = new URL(await request.getAttribute("href"), origin);
+        assert.equal(href.pathname + href.search, "/account?ios=1");
+        assert.ok(raw.includes("[Request iPhone beta access](https://vapor.town/account?ios=1)"), url);
+      }
+      if (path === "/download") {
+        shared.push(DOWNLOAD.mac, DOWNLOAD.cli, DOWNLOAD.cliHosts, DOWNLOAD.local, DOWNLOAD.hosting);
+        for (const id of ["browser", "trail"]) assert.ok(await main.locator("#" + id).evaluate(el => el.open));
+      }
       if (path === "/" || path === "/harness") shared.push(TOUR.terminal, TOUR.rotation, TOUR.retry);
       if (path === "/" || path === "/browser") shared.push(TOUR.browserDemo, TOUR.browserPhone);
       if (path === "/" || path === "/app") shared.push(TOUR.dispatch, TOUR.sessions, TOUR.phone);
@@ -165,14 +176,15 @@ async function checkBookmarks(context, viewport) {
   const page = await context.newPage();
   await page.setViewportSize(viewport);
   try {
-    for (const [id, label] of [["cli", "CLI only"], ["mac", "Mac app"]]) {
+    for (const id of ["cli", "mac", "iphone", "windows", "browser", "trail"]) {
       await openInteractivePage(page, origin + "/download#" + id);
-      const tab = await checkTabs(page.getByRole("tablist", { name: "Install Vapor" }), label);
-      assert.equal(await tab.getAttribute("id"), id);
-      assert.ok(await tab.evaluate(el => {
-        const rect = el.getBoundingClientRect();
-        return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
-      }), "The header covers the " + label + " bookmark.");
+      const target = page.locator("#" + id);
+      const heading = target.locator(":scope > :is(h2,summary)");
+      await page.waitForFunction(el => {
+        const { top, bottom } = el.getBoundingClientRect();
+        return top >= document.querySelector("header").getBoundingClientRect().bottom && bottom <= innerHeight;
+      }, await heading.elementHandle());
+      if (id === "browser" || id === "trail") await target.getByRole("button", { name: "Copy prompt" }).waitFor();
     }
     await openInteractivePage(page, origin + "/#menu");
     await page.locator("#workstation-demo").waitFor();
@@ -298,6 +310,106 @@ async function checkInstaller(page) {
   await fits(page);
   await cli.press("Home");
   assert.ok(await mac.evaluate(el => el === document.activeElement));
+}
+
+async function checkBeta(scope) {
+  const request = scope.getByRole("link", { name: "Request iPhone beta access", exact: true });
+  assert.equal(await request.getAttribute("href"), "/account?ios=1");
+  assert.ok(await request.evaluate(el => el.getBoundingClientRect().height >= 44));
+  assert.ok((await scope.innerText()).includes(DOWNLOAD.beta));
+}
+
+async function checkBetaDestination(page, viaDemo) {
+  const requests = [];
+  const observe = request => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/api/billing/") || pathname === "/api/iphone-beta" || pathname === "/api/auth/magic-link") {
+      requests.push(pathname);
+    }
+  };
+  page.on("request", observe);
+  await page.route("**/api/auth/session", route => route.fulfill({
+    json: { authenticated: false, authMode: "live", user: null, session: null, passkeys: [] },
+  }));
+  try {
+    await page.locator('main a[href="#iphone"]').click();
+    await page.waitForURL("**/download#iphone");
+    if (viaDemo) {
+      await page.locator('#iphone a[href="/app#ios"]').click();
+      await page.waitForURL("**/app#ios");
+      await page.locator("main:not([data-prerendered-route]) #ios .tour-phone").first().waitFor();
+    }
+    const section = page.locator(viaDemo ? "#ios" : "#iphone");
+    await section.getByRole("link", { name: "Request iPhone beta access" }).press("Enter");
+    await page.waitForURL(url => url.pathname === "/account" && url.search === "?ios=1");
+    await page.getByRole("heading", { level: 1, name: "Request iPhone beta access" }).waitFor();
+    await page.getByRole("textbox", { name: "Email address" }).waitFor();
+    assert.match(await page.locator("main").innerText(), /Testing is free/);
+    assert.deepEqual(requests, [], "Opening the request must not submit anything or start billing.");
+    await fits(page);
+    if (viaDemo) await checkpoint(page, "download-iphone.png");
+  } finally {
+    page.off("request", observe);
+    await page.unroute("**/api/auth/session");
+  }
+}
+
+async function checkDownload(page) {
+  const mac = page.locator("#mac");
+  const cli = page.locator("#cli");
+  const narrow = page.viewportSize().width === 320;
+  await page.evaluate(() => document.fonts.ready);
+  await checkMacDownload(mac);
+  const a = await mac.boundingBox();
+  const b = await cli.boundingBox();
+  assert.ok(narrow ? b.y >= a.y + a.height : b.x >= a.x + a.width && a.y === b.y);
+  assert.deepEqual(await page.getByRole("navigation", { name: "Download options" }).getByRole("link")
+    .evaluateAll(links => links.map(a => a.hash)), ["#mac", "#cli", "#iphone", "#windows"]);
+  await checkBeta(page.locator("#iphone"));
+  assert.ok((await page.locator("#windows").innerText()).includes(HOME.planned));
+  assert.match(await page.locator("#windows").innerText(), /connect over SSH/);
+  assert.equal(await page.locator("#windows").getByRole("button").count(), 0);
+  await page.locator('#iphone a[href="/app#ios"]').waitFor();
+  await page.locator('main a[href="/pricing#cloud-relay"]').waitFor();
+  await checkpoint(page, narrow ? "download-320.png" : "download-1440.png");
+
+  // Check the download action without transferring or opening a real disk image.
+  await page.route(MAC_DMG_URL, route => route.fulfill({
+    headers: { "Content-Disposition": 'attachment; filename="fixture.txt"' }, body: "Synthetic download",
+  }), { times: 1 });
+  const [file] = await Promise.all([
+    page.waitForEvent("download", { timeout: 8_000 }),
+    mac.getByRole("link", { name: "Download Vapor for Mac" }).press("Enter"),
+  ]);
+  assert.equal(file.suggestedFilename(), "fixture.txt");
+  await file.delete();
+  await checkSetupRequest(page, mac, guides.mac);
+  await page.locator('main a[href="#cli"]').press("Enter");
+  await page.waitForURL("**/download#cli");
+  const install = cli.locator("figure");
+  await denyClipboardOnce(page);
+  await install.getByRole("button", { name: "Copy", exact: true }).press("Enter");
+  const retry = install.getByRole("button", { name: "Retry copy" });
+  await retry.waitFor();
+  assert.ok(await retry.evaluate(el => el === document.activeElement && el.getBoundingClientRect().height >= 44));
+  if (narrow && output) await cli.screenshot({ path: join(output, "download-retry.png") });
+  assert.equal(await copyTerminal(page, install, "Retry copy"), CLI_QUICK_SETUP);
+  await checkSetupRequest(page, cli, guides.vapor, true);
+
+  for (const [id, url] of [["browser", "/browser#install"], ["trail", REPOS.trail + "#install"]]) {
+    const guide = page.locator("#" + id);
+    assert.ok(await guide.evaluate(el => !el.open));
+    await guide.locator(":scope > summary").press("Enter");
+    const standalone = guide.locator('a[href="' + url + '"]');
+    await standalone.waitFor();
+    assert.ok(await standalone.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set(Array.from(range.getClientRects(), rect => rect.top)).size === 1;
+    }), "The standalone install link and its arrow fit on one line.");
+    await checkSetupRequest(page, guide, guides[id]);
+  }
+  await fits(page);
 }
 
 function button(container, name) {
@@ -686,10 +798,11 @@ async function checkAppPage(page) {
   await page.locator('#install a[href="/docs/mac-app"]').waitFor();
   await page.locator('#install a[href="/docs/rex-task-dispatch"]').waitFor();
   const phoneTour = page.locator("#ios");
+  await checkBeta(phoneTour);
   assert.ok((await phoneTour.innerText()).includes(TOUR.phone));
   assert.equal(await phoneTour.getByRole("link", { name: "Pair an iPhone" }).getAttribute("href"),
     "/docs/remote-and-mobile-coding-agents");
-  await phoneTour.locator('a[href="/pricing"]').waitFor();
+  await phoneTour.locator('a[href="/pricing#cloud-relay"]').waitFor();
   await checkPhoneTour(page);
   await checkComparisons(page, "/app");
 }
@@ -1440,6 +1553,10 @@ try {
   assert.ok((await page.locator(".docs-article").innerText()).includes("npx vlint check fitted"));
   await fits(page);
 
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await openInteractivePage(page, origin + "/download");
+  await checkDownload(page);
+  await checkBetaDestination(page, false);
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 320, height: 760 }]) {
     await checkReadingPages(context, viewport);
     await checkBookmarks(context, viewport);
@@ -1459,20 +1576,11 @@ try {
     await page.getByRole("heading", { level: 1, name: heading }).waitFor();
     await fits(page);
     if (path === "/") await checkSessionTour(page);
-    if (path === "/" || path === "/download") await checkInstaller(page);
+    if (path === "/") await checkInstaller(page);
     if (path === "/download") {
-      assert.ok((await page.locator("main").innerText()).includes(HOME.planned));
-      assert.match(await page.locator("#windows").innerText(), /connect over SSH/);
-      assert.equal(await page.locator("#windows").getByRole("button").count(), 0);
-      assert.equal(await page.locator("#iphone a").getAttribute("href"), "/app#ios");
-      assert.equal(await page.locator("#browser a").getAttribute("href"), "/browser#install");
-      await checkSetupRequest(page, page.locator("#trail"), guides.trail);
-      await checkpoint(page, "download-320.png");
-      await openInteractivePage(page, origin + "/download#cli");
-      const tabs = page.getByRole("tablist", { name: "Install Vapor" });
-      await checkTabs(tabs, "CLI only");
-      await page.goto(origin + "/download#mac");
-      await checkTabs(tabs, "Mac app");
+      await checkDownload(page);
+      await checkBetaDestination(page, true);
+      await openInteractivePage(page, origin + "/download#windows");
       await page.locator("#windows a").press("Enter");
       await page.waitForURL("**/docs/remote-and-mobile-coding-agents#ssh-and-tmux");
       await page.locator("main:not([data-prerendered-route]) #ssh-and-tmux").waitFor();

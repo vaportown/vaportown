@@ -26,7 +26,7 @@ import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
 import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
 import { SETUP, vlint } from "../../apps/web/src/data/guide-setup.ts";
-import { CLI_QUICK_SETUP, HOME, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP } from "../../apps/web/src/data/product.ts";
+import { CLI_QUICK_SETUP, DOWNLOAD, HOME, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP, REPOS } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
 
 test("Getting started links each product to its next step without a Studio directory", () => {
@@ -383,8 +383,12 @@ test("the download page has working downloads and device links without scripts",
   for (const view of [page, parseFragment(marked.parse(md.content, { async: false }))]) {
     const links = elements(view, "a").map(a => a.attrs.find(attr => attr.name === "href")?.value);
     assert.equal(links.filter(url => url === MAC_DMG_URL).length, 1);
-    for (const href of ["/browser#install", "/app#ios", "/docs/remote-and-mobile-coding-agents#ssh-and-tmux"]) {
+    for (const href of ["/browser#install", REPOS.trail + "#install", "/app#ios", "/docs/remote-and-mobile-coding-agents#ssh-and-tmux"]) {
       assert.ok(links.some(url => url?.endsWith(href)), href);
+    }
+    assert.deepEqual(elements(view, "h2").map(text), ["Vapor for Mac", "Vapor CLI", "iPhone beta", "Windows", "Included tools"]);
+    for (const phrase of [DOWNLOAD.local, DOWNLOAD.hosting, DOWNLOAD.cliHosts, DOWNLOAD.cli, DOWNLOAD.mac, DOWNLOAD.phone]) {
+      assert.ok(text(view).includes(phrase), phrase);
     }
     for (const phrase of ["macOS 14+", "Windows", "iOS test build", "Vapor Pro", "Rex on macOS 15", HOME.planned]) {
       assert.ok(text(view).includes(phrase), phrase);
@@ -398,6 +402,30 @@ test("the download page has working downloads and device links without scripts",
     assert.equal(html.split('id="' + id + '"').length, 2);
   }
   assert.equal(elements(page, "button").length, 0, "Copy requires JavaScript");
+});
+
+test("the Mac and download reading views separate the free iPhone request from using Cloud Relay", async () => {
+  const bundle = await loadBlogBundle();
+  const docs = buildMarketingMarkdownDocs(origin);
+  for (const route of ["/download", "/app"]) {
+    const html = renderLandingRouteHtml(route, bundle);
+    const md = docs.find(doc => doc.routePath === route);
+    assert.ok(html && md);
+    for (const document of [html, marked.parse(md.content, { async: false })]) {
+      const root = parseFragment(document);
+      const requests = elements(root, "a").filter(a => text(a) === "Request iPhone beta access");
+      assert.equal(requests.length, 1, route);
+      const href = requests[0]!.attrs.find(attr => attr.name === "href")?.value;
+      assert.ok(href && new URL(href, origin).href === origin + "/account?ios=1", route);
+      const pricing = elements(root, "a").find(a => text(a).startsWith("Cloud Relay pricing"));
+      const pricingHref = pricing?.attrs.find(attr => attr.name === "href")?.value;
+      assert.ok(pricingHref && new URL(pricingHref, origin).href === origin + "/pricing#cloud-relay", route);
+      assert.ok(text(root).includes(DOWNLOAD.beta), route);
+      assert.match(text(root), /free on any plan/);
+      assert.match(text(root), /Vapor Pro/);
+      assert.match(text(root), /iOS test build/);
+    }
+  }
 });
 
 test("the pricing reading view and download carry the same plan limits and features", async () => {
