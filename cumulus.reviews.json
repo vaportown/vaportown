@@ -728,8 +728,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Matched the update feed and download links to immutable desktop-v0.1.0 assets. GitHub reports the same byte sizes and SHA-256 values. Chromium rendered and played the Music page at seven widths. Both platforms have icons and accessible text.",
-    "fingerprint": "bdfb0ba24eee868167756992f3960e0456367314f7518f0c625b886a99cd2c4f"
+    "evidence": "Checked the download and agent links against desktop-v0.1.1. The update ZIP and Linux archive have the same byte lengths and SHA-256 values as the immutable release. The app and Mac disk image passed Gatekeeper and stapled notarization checks.",
+    "fingerprint": "618d5a6fc6d221b5d47fe5044df933dd6c52f7f2fc794737e97c3a592dacac71"
   },
   "music.evolve": {
     "assessment": "supported",
