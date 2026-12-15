@@ -465,6 +465,18 @@ async function checkDesktopLinks(page) {
   const tag = release.split('/').at(-1);
   assert.match(tag, /^desktop-v\d+\.\d+\.\d+$/);
   assert.equal(release, repo + '/releases/tag/' + tag);
+  const feed = await page.request.get(new URL('/music-updates.json', page.url()).href);
+  assert.ok(feed.ok());
+  const {currentRelease, releases, linux} = await feed.json();
+  assert.equal('desktop-v' + currentRelease, tag);
+  assert.equal(releases.length, 1);
+  assert.equal(releases[0].version, currentRelease);
+  for (const [asset, suffix] of [[releases[0].updateTo, 'darwin-arm64.zip'], [linux, 'linux-x64.tar.gz']]) {
+    assert.equal(asset.url, repo + '/releases/download/' + tag + '/Vapor-Music-' + suffix);
+    assert.match(asset.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(asset.size > 0);
+  }
+  assert.deepEqual(await page.locator('.platform-icon').allTextContents(), ['\uf179', '\uf31a']);
   const download = repo + '/releases/download/' + tag + '/Vapor-Music-';
   const guide = repo + '/blob/' + tag + '/desktop/README.md';
   for (const [suffix, url] of [

@@ -7960,8 +7960,8 @@
     },
     "music.desktop-release": {
       "path": "apps/web/music/build.mjs",
-      "before": "const desktopTag = 'desktop-v",
-      "after": "const desktopTag = 'preview-v",
+      "before": "const desktopTag = `desktop-v",
+      "after": "const desktopTag = `preview-v",
       "expect": ["music.desktop"]
     },
     "music.desktop-platform": {

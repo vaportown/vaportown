@@ -7319,6 +7319,7 @@
       "statement": "The Music page links the Mac disk image, Linux archive, and in-app agent setup guide to the same desktop release.",
       "review": "Match the platform labels and agent steps to the tagged guide. Compare both downloads with the release checksums. Open the browser player without downloading the app.",
       "sources": [
+        {"path": "apps/web/music/desktop-release.json"},
         {
           "path": "apps/web/music/build.mjs",
           "range": {

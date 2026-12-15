@@ -722,8 +722,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Matched the built disk image and archive URLs to desktop-v0.1.0 and the release script filenames. The Mac app specifies macOS 13.0. The setup link targets Ask for a take in the desktop guide. Inspected links in Chromium without scripts at 320 and 1440 px. Tested keyboard focus at 320 px. A highlight and a score played with scripts on.",
-    "fingerprint": "915e52fff2d30215212a57b49d5cc726e1bc67d0e8bde6147ade800738baca25"
+    "evidence": "Matched the update feed and download links to immutable desktop-v0.1.0 assets. GitHub reports the same byte sizes and SHA-256 values. Chromium rendered and played the Music page at seven widths. Both platforms have icons and accessible text.",
+    "fingerprint": "3955f04c34c8e4e4a64ee018fec8129ff07df277685ded36b9c7bbf8a6729f10"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -764,8 +764,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Both Music guide links for browsers without scripts resolve under 2.10.1-c4a2e06b5fc2b14d. Compared the served language, reference, composing, stems, and DJ guides and the skill with the pinned Music 2.10.1 files. All six matched byte for byte.",
-    "fingerprint": "508c91f384e87d802bae11b08c5a391d59c7edf7d9678e3d8341f755578c2a16"
+    "evidence": "The no-script language and reference links share the same 2.10.1 asset root. Compared all five guide files and the skill byte for byte against the pinned npm release.",
+    "fingerprint": "cf91345a29a8bee6ce53d4429a0330939a218321854f0d1c3cdf0599360ae2c5"
   },
   "music.samples": {
     "assessment": "supported",
