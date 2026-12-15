@@ -518,9 +518,9 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           "**Reply…**", "**Queue…**", "**Reply**", "**Queue**", "one hour", "**Check status**",
           "select the question title to answer it", "It may appear under **Request in Vapor** or **Requests in Vapor**",
           "Answer terminal questions in the terminal", "**Request unavailable**", "**Requests**", "**Vapor Approve**", "terminal that asked", "Keep awake", "Keep unlocked", "⌘⇧R", "Start Service", "Find on this Mac to import", "Remove login", "Open App",
-          "Workspace", "Logins", "Add login", "Previous login", "open Manage in the menu bar panel", "Reset time", "Refresh usage", "Tools", "Rex on macOS 15 or later",
+          "gear in the session window footer to open Settings. Choose Logins", "Add login", "Previous login", "open Manage in the menu bar panel", "Reset time", "Check the age of the reading", "Tools", "Rex on macOS 15 or later",
           "Use the Up and Down arrows to select a session. Press Return", "when the grid has focus",
-          "open the session window to check progress", "| ⌘N | Focus the prompt", "| ⌘K | Filter by title, prompt", "Expand prompt", "Recent prompts", "Session history", "Archived",
+          "open the session window to check progress", "| ⌘N | Focus the prompt", "| ⌘K | Filter by title, prompt", "Expand prompt", "Recent prompts", "latest turn summary", "Archived", "Older sessions", "Show older",
           "one Mac listed, Vapor selects it automatically", "The **+** button", "local path", "Use draft", "Use a copy",
           "⌘⌫", "Unarchive", "The process stays closed", "Auto with Ultra off", "remove the laptop attachment", "Once the service and Rex are ready",
           "| Check launch |", "| Retry |", "| Send again |", "| Edit draft |", "empty the composer"],
@@ -546,7 +546,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "](https://vapor.town/account)", "](https://vapor.town/pricing#licensing)",
           "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
-        ["/app", macDmgRes.headers.get("location")!, "desktop", "menu bar", "Open a session", "iOS test build", "Vapor Pro",
+        ["/app", macDmgRes.headers.get("location")!, "desktop", "menu bar", "Reading files", "Found two broken links.", "Open a session", "iOS test build", "Vapor Pro",
           "https://vapor.town/docs/mac-app#check-launch", "](https://vapor.town/pricing)", "](https://vapor.town/docs/mac-app#reply)"],
         ["/pricing", "switch subscriptions in the same pane", "Cloud Relay", "Discuss licensing](https://vapor.town/account?enterprise=1)", "Booking requires Vapor Pro."],
         ["/compare", "Find out what happened during a run"],
@@ -569,7 +569,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/docs/plugins", "max_concurrency = 1", "quota-alert", "snapshot - -", "Open Apps on this Mac"],
         ["/docs/hooks-and-cross-agent-lifecycle", "Vapor switched harnesses", "Check the replacement", "vapor ask --no-wait", "snapshot - -", "vapor trigger test answer-log --event 7", "vapor trigger test answer-log --event 9", "`no_match`"],
         ["/docs/missions", "`Your answer`", checkedImport, "vapor mission setup", "vapor mission create synth-guide", "vapor trail --version", "`~/src/synth`",
-          "New session", "Draft Mission brief…", "Back",
+          "**New Mission** at the top of the window", "Create Mission", "ended Missions under **Archived**", "New session", "Draft Mission brief…", "Back",
           "check the directory and project name together", WORK.mission, WORK.session, WORK.workflow, WORK.field,
           "If Vapor is running, keep the service you have", "skip to project setup",
           "Start the service on macOS or Linux with systemd", "vapor daemon install", "Start the service in the foreground on Linux",
@@ -651,6 +651,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           assert.match(body, /Linger=yes[^.\n]*at boot[^.\n]*after logout/);
         }
         if (routePath === "/docs/mac-app") {
+          assert.doesNotMatch(body, /Open Workspace|Session history|Refresh usage|Logins at the bottom left/i);
           assert.match(body, /\bAuto\b[^.\n]*\bUltra off\b/);
           assert.match(body, /\| ⌘N \| Focus the prompt above the grid \|/);
           assert.match(body, /several Macs connected, choose a Mac before requesting a specific model or Ultra/);

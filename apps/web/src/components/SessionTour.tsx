@@ -19,8 +19,8 @@ const macViews = [
   },
   {
     label: "Open a session", short: "Session", window: "guide-detail", panel: "guide-progress", caption: TOUR.sessions,
-    desktopAlt: "The selected session opens next to the session list with the latest update on the guide.",
-    panelAlt: "The menu bar panel shows the session in progress.",
+    desktopAlt: "The selected session says the install guide and CLI reference have new addresses.",
+    panelAlt: "The menu bar shows the agent reading files and its last update about two broken links.",
   },
   {
     label: "Check usage", short: "Usage", window: "guide-detail", panel: "accounts",

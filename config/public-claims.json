@@ -1595,6 +1595,10 @@
     "docs/cloud-relay/index.html",
     "docs/cloud-relay.md"
   ],
+  "mac.passes": [
+    "docs/missions.md",
+    "docs/missions/index.html"
+  ],
   "mac.session-input": [
     "docs/mac-app/index.html",
     "docs/mac-app.md",

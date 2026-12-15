@@ -8,7 +8,7 @@ export const TOUR = {
   // claim[mac.dispatch]
   dispatch: "Send a prompt from the desktop window or the menu bar. Starting a local session from the app requires Rex on macOS 15 or later.",
   // claim[mac.navigation]
-  sessions: "Open a session to read the latest update. The menu bar shows which sessions need your attention.",
+  sessions: "Look for “Reading files” in the grid or menu bar. The latest turn says “Found two broken links.” Open a session to see which pages moved.",
   // claim[cli.commands]
   terminal: "Run Vapor to see your sessions. Press 2 to see which subscriptions are ready.",
   // claim[cli.rotation]

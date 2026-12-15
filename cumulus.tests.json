@@ -485,7 +485,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.50\";",
+      "before": "export const MAC_VERSION = \"0.14.51\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "cli.forum",
@@ -14830,7 +14830,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.50\"",
+      "before": "public static let current = \"0.14.51\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "cli.forum",
@@ -14846,7 +14846,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"93\"",
+      "before": "static let buildNumber = \"94\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -15510,10 +15510,10 @@
         "mac.navigation"
       ]
     },
-    "mac.grid-history": {
+    "mac.grid-archive": {
       "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-      "before": "            VaporMenuItem(id: \"history\", title: \"Session history\", glyph: .history) { model.request(.history, store: store) },",
-      "after": "            VaporMenuItem(id: \"history\", title: \"Closed sessions\", glyph: .history) { model.request(.history, store: store) },",
+      "before": ".init(id: .archived, label: \"Archived\", accessibilityId: \"vapor.grid.archive\"),",
+      "after": ".init(id: .archived, label: \"Closed\", accessibilityId: \"vapor.grid.archive\"),",
       "expect": [
         "mac.navigation"
       ],
@@ -27869,8 +27869,8 @@
     "cards.mac-sidebar": {
       "repository": "mac",
       "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-      "before": "Button(\"Missions\") { model.request(.missions, store: store) }",
-      "after": "Button(\"Projects\") { model.request(.missions, store: store) }",
+      "before": "Button(\"New Mission\") { model.request(.newMission, store: store) }",
+      "after": "Button(\"New project\") { model.request(.newMission, store: store) }",
       "expect": [
         "mac.passes"
       ],
@@ -27878,16 +27878,17 @@
         "mac.passes"
       ]
     },
-    "cards.mac-menu": {
+    "cards.mac-selection": {
       "repository": "mac",
-      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-      "before": "items.insert(VaporMenuItem(id: \"missions\", title: \"Missions\"",
-      "after": "items.insert(VaporMenuItem(id: \"missions\", title: \"Tasks\"",
+      "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+      "before": "model.request(.pane(.mission(key)), store: store)",
+      "after": "model.request(.pane(.sessions), store: store)",
       "expect": [
-        "mac.navigation",
         "mac.passes"
       ],
-      "expectBroken": []
+      "expectBroken": [
+        "mac.passes"
+      ]
     },
     "cards.mac-allowance": {
       "repository": "mac",
@@ -27989,26 +27990,24 @@
       "expect": [],
       "kind": "document"
     },
-    "cards.mac-compact-condition": {
+    "cards.mac-new-visibility": {
       "repository": "mac",
       "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-      "before": "if !showsComposer || writing {",
-      "after": "if false {",
+      "before": "if !model.showsArchive {",
+      "after": "if model.showsArchive {",
       "expect": [
-        "mac.navigation",
         "mac.passes"
       ],
       "expectBroken": [
         "mac.passes"
       ]
     },
-    "cards.mac-compact-action": {
+    "cards.mac-ended": {
       "repository": "mac",
-      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-      "before": "\n                model.request(.missions, store: store)",
-      "after": "\n                model.request(.archive, store: store)",
+      "path": "Sources/VaporApp/MainWindow/MissionGrid.swift",
+      "before": "let inScope = items.filter { ($0.status == .ended) == archived && scope.includes($0.gridKey.host) }",
+      "after": "let inScope = items.filter { ($0.status == .paused) == archived && scope.includes($0.gridKey.host) }",
       "expect": [
-        "mac.navigation",
         "mac.passes"
       ],
       "expectBroken": [
@@ -28018,8 +28017,8 @@
     "mac-setup.footer": {
       "repository": "mac",
       "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-      "before": "let title = Text(\"Logins\").font(VaporFont.regular(12))",
-      "after": "let title = Text(\"Accounts\").font(VaporFont.regular(12))",
+      "before": "Text(\"Logins\").font(VaporFont.regular(12))",
+      "after": "Text(\"Usage\").font(VaporFont.regular(12))",
       "expect": [
         "mac.harnesses"
       ],
@@ -29495,8 +29494,8 @@
     "tour.menu": {
       "kind": "document",
       "path": "apps/web/src/data/tour.ts",
-      "before": "which sessions need your attention",
-      "after": "only the most recent session",
+      "before": "in the grid or menu bar",
+      "after": "only in the menu bar",
       "expect": [
         "mac.navigation"
       ]
@@ -29794,6 +29793,111 @@
       ],
       "expectBroken": [
         "cli.quick-install"
+      ]
+    },
+    "mac.mission-start-brief": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
+      "before": "}.startingBrief(model.missionAnswer == nil)",
+      "after": "}.startingBrief(model.missionAnswer != nil)",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "mac.mission-create": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "action(model.current == nil ? \"Create Mission\" : \"Save changes\", primary: true) {",
+      "after": "action(model.current == nil ? \"Run Mission\" : \"Save changes\", primary: true) {",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "mac.grid-summary": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The grid and menu bar show activity",
+      "after": "Only the grid shows activity",
+      "expect": [
+        "mac.navigation"
+      ]
+    },
+    "mac.mission-location": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Find ended Missions under **Archived**.",
+      "after": "Find ended Missions under **Sessions**.",
+      "expect": [
+        "cli.forum",
+        "mac.passes"
+      ]
+    },
+    "mac-archive.action": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+      "before": "model.archive(task, store: store)",
+      "after": "model.unarchive(task, store: store)",
+      "expect": [
+        "mac.archive"
+      ]
+    },
+    "mac-archive.move": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+      "before": "title: \"Move earlier\", shortcut: VaporShortcut.moveEarlier",
+      "after": "title: \"Move before\", shortcut: VaporShortcut.moveEarlier",
+      "expect": []
+    },
+    "mac.mission-session": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionCell.swift",
+      "before": "Text(\"Session\")",
+      "after": "Text(\"Conversation\")",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "mac.older-previews": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Under Older sessions, choose Show older",
+      "after": "Under Older sessions, choose Show earlier",
+      "expect": [
+        "mac.archive",
+        "mac.navigation"
+      ]
+    },
+    "mac.session-status": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/SessionSummary.swift",
+      "before": "status = TaskPresentation.oneLine(latestTurn)",
+      "after": "status = nil",
+      "expect": [
+        "mac.navigation"
+      ],
+      "expectBroken": [
+        "mac.navigation"
+      ]
+    },
+    "mac.panel-summary": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/TasksView.swift",
+      "before": "SessionSummaryNote(note: extra, lines: 1)",
+      "after": "SessionSummaryNote(note: extra, lines: 2)",
+      "expect": [
+        "mac.navigation"
+      ],
+      "expectBroken": [
+        "mac.navigation"
       ]
     }
   }

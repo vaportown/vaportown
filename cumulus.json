@@ -1632,7 +1632,7 @@
         "--spare-reserve",
         "--within-reset",
         "Every 60 hours",
-        "Vapor for Mac 0.12.0 or later",
+        "Review the project, fuel, and trigger",
         "stable Vapor 0.7.2 or later",
         "runs Vapor 0.7.4 or later",
         "give a pass a read-only assignment",
@@ -2265,7 +2265,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.50/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.51/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2352,7 +2352,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.50\";"
+          "line": "export const MAC_VERSION = \"0.14.51\";"
         },
         {
           "repository": "mac",
@@ -2437,7 +2437,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.50\""
+          "line": "public static let current = \"0.14.51\""
         },
         {
           "repository": "mac",
@@ -6520,7 +6520,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.50\";"
+          "line": "export const MAC_VERSION = \"0.14.51\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6557,7 +6557,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.50\""
+          "line": "public static let current = \"0.14.51\""
         }
       ],
       "mentions": [
@@ -6572,7 +6572,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.50 includes Browser 0.9.2",
+        "0.14.51 includes Browser 0.9.2",
         "the Vapor Browser included with the Mac app",
         "The Mac app includes Vapor Browser"
       ],
@@ -8165,12 +8165,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.50\";"
+          "line": "export const MAC_VERSION = \"0.14.51\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.50\""
+          "line": "public static let current = \"0.14.51\""
         },
         {
           "repository": "mac",
@@ -17147,7 +17147,7 @@
           "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
           "range": {
             "start": "let label = status.label(at: now)",
-            "end": "let title = Text(\"Logins\").font(VaporFont.regular(12))"
+            "end": ".accessibilityIdentifier(\"vapor.main.status\")"
           }
         },
         {
@@ -17188,6 +17188,11 @@
           "repository": "mac",
           "path": "Sources/VaporApp/PoolStore.swift",
           "line": "SendModel(provider: selectedProvider, route: selectedProvider == nil ? modelPreference : nil)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+          "line": "Text(\"Logins\").font(VaporFont.regular(12))"
         }
       ],
       "mentions": [
@@ -17290,7 +17295,7 @@
           "path": "Sources/VaporApp/ProviderLoginsSection.swift",
           "range": {
             "start": "Text(\"Provider logins\")",
-            "end": ".accessibilityIdentifier(\"vapor.accounts.freshness\")"
+            "end": "ForEach(Array(accounts.enumerated()), id: \\.element.hostIdentity) { index, account in"
           }
         },
         {
@@ -17350,13 +17355,13 @@
         "each meter shows the percentage left",
         "Reset times use your Mac’s time zone",
         "Awaiting new reading",
-        "Choose Refresh usage",
+        "Check the age of the reading",
         "0% left in its five-hour window",
         "Hover over a meter",
         "A usage window has run out of quota",
         "A signed-out Codex login"
       ],
-      "review": "Compare Settings with the menu bar and hover card. Check remaining percentages, local reset times, and Refresh usage. Vary the observation age and the reset deadline independently. Try a ready login without usage, a busy managed Codex profile with zero and one active session, and a session cooldown.",
+      "review": "Compare Settings with the menu bar and hover card. Check remaining percentages, local reset times, and the age of the last reading. Vary the observation age and the reset deadline independently. Try a ready login without usage, a busy managed Codex profile with zero and one active session, and a session cooldown.",
       "maxAgeDays": 180
     },
     "mac.notifications": {
@@ -18921,8 +18926,8 @@
       "maxAgeDays": 180
     },
     "mac.navigation": {
-      "statement": "Command-N in the Mac window focuses the prompt above the session grid. Command-K opens the filter. Workspace includes Session history, Archived, and Settings.",
-      "review": "Match the bundled app core revision to the key map. Trace the shortcuts through the window controller to the composer and filter. Check grid sections and the Workspace menu. Compare opening the prompt with sending it. Try navigation with text input focused and with a session selected. Compare the HTML and Markdown shortcut tables with the Mac key bindings. Verify the entry for Forum independently of the terminal’s unmodified 3. Keep decorative keycaps out of this review.",
+      "statement": "Command-N focuses the prompt above the session grid. Command-K opens the filter. The footer opens Sessions, Archived, Forum, and Settings. The grid and menu bar can show current activity and the latest turn summary from the local host. Archived includes older session previews from connected hosts.",
+      "review": "Match the bundled app core revision to the key map. Trace the shortcuts through the window controller to the composer and filter. Compare the grid and menu bar during a turn. Check the footer, older previews, and the current filter on a connected host. Compare opening the prompt with sending it. Try navigation with text input focused and with a session selected. Compare the HTML and Markdown shortcut tables with the Mac key bindings. Verify the entry for Forum independently of the terminal’s unmodified 3. Keep decorative keycaps out of this review.",
       "sources": [
         {
           "repository": "mac",
@@ -19011,8 +19016,8 @@
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
           "range": {
-            "start": ".accessibilityLabel(\"Workspace\")",
-            "end": "model.request(.pane(.settings), store: store)"
+            "start": ".init(id: .sessions, label: \"Sessions\", accessibilityId: \"vapor.main.sessions\"),",
+            "end": ".init(id: .forum, label: \"Forum\" + badge, accessibilityId: \"vapor.main.forum\")"
           }
         },
         {
@@ -19051,6 +19056,64 @@
             "start": "fn matches_with_title(task: &TaskRecord, tokens: &[String], title: &str) -> bool {",
             "end": "tokens.iter().all(|tok| hay.contains(tok))"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+          "range": {
+            "start": "Button { model.request(.pane(.settings), store: store) } label: {",
+            "end": ".accessibilityIdentifier(\"vapor.main.settings\")"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/OlderSessions.swift",
+          "range": {
+            "start": "guard archived, current, state.hasCurrentHosts else { return [] }",
+            "end": "return source(row.hostId, name: local ? nil : row.name)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/OlderSessions.swift",
+          "range": {
+            "start": "VaporSectionHeader(source.name.map { \"Older sessions · \" + $0 } ?? \"Older sessions\") {",
+            "end": ".accessibilityIdentifier(\"vapor.grid.archive.older\")"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporMacCore/SessionSummary.swift",
+          "range": {
+            "start": "latestTurn = summarized && row?.replyExcerpt == nil ? row?.latest.summary : nil",
+            "end": "status = TaskPresentation.oneLine(latestTurn)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/SessionSummaryCache.swift",
+          "range": {
+            "start": "var canReadLocalChapters: Bool {",
+            "end": "current: !allowConnections || (sessionsLoaded && summaries.accessScope.available))"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+          "range": {
+            "start": "let shownState = display.progress ?? (small ? nil : SessionMarkView.spokenState(mark))",
+            "end": "if let line = display.status, !line.isEmpty, line != shownState {"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/TasksView.swift",
+          "line": "case .working: display.activity ?? \"Working\""
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/TasksView.swift",
+          "line": "SessionSummaryNote(note: extra, lines: 1)"
         }
       ],
       "mentions": [
@@ -19065,9 +19128,9 @@
         "/docs/mac-app#recent-prompts",
         "Expand prompt, Recent prompts",
         "Click the clock to open",
-        "Workspace and choose Session history",
+        "Older sessions",
         "press ⌘O to open",
-        "Select a session in the grid",
+        "Check Pinned, Sessions, and Recent",
         "to open the session grid",
         "to open it in Rex.",
         "Filter by title, prompt, project, or harness",
@@ -19083,15 +19146,20 @@
         "a few words from the prompt",
         "a few words from a prompt",
         "to focus the draft",
-        "Open a session to read the latest update",
+        "Open a session to see which pages moved",
         "Open a session to see its latest message",
-        "the menu bar shows which sessions",
-        "shows all your sessions in one window"
+        "in the grid or menu bar",
+        "shows all your sessions in one window",
+        "Show older",
+        "the latest turn summary",
+        "the session window footer to open Settings",
+        "For older work, choose"
       ],
       "maxAgeDays": 90,
       "terms": [
         "Expand prompt",
-        "Session history"
+        "Show older",
+        "turn summary"
       ],
       "targets": [
         {
@@ -19785,8 +19853,8 @@
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
           "range": {
-            "start": "section: GridSection, edges: Edges? = nil) -> [VaporMenuItem] {",
-            "end": "accessibilityId: \"vapor.grid.menu.archive\","
+            "start": "items.append(VaporMenuItem(id: \"archive.\\(task.id)\", title: mission == nil ? \"Archive\" : \"Archive session\",",
+            "end": "var items = sessionActions(task: task, store: store, model: model, mission: nil)"
           }
         },
         {
@@ -23327,20 +23395,20 @@
       "maxAgeDays": 180
     },
     "mac.passes": {
-      "statement": "On the Mac, open Missions in the main window to set fuel and a trigger and to read pass history.",
+      "statement": "In Sessions on the Mac, choose New Mission to set fuel and a trigger. Select a Mission to read its pass history. The Session button on a Mission opens its conversation. Ended Missions appear in Archived.",
       "maxAgeDays": 60,
       "sources": [
         {
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-          "line": "Button(\"Missions\") { model.request(.missions, store: store) }"
+          "line": "Button(\"New Mission\") { model.request(.newMission, store: store) }"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
           "range": {
-            "start": "if !showsComposer || writing {",
-            "end": "model.request(.missions, store: store)"
+            "start": "if !model.showsArchive {",
+            "end": ".accessibilityIdentifier(\"vapor.main.newMission\")"
           }
         },
         {
@@ -23387,6 +23455,49 @@
         {
           "path": "apps/web/src/components/MissionPreview.tsx",
           "line": "<section className=\"panel t-paper\" id=\"missions\" aria-labelledby=\"mission-intro\" ref={section} tabIndex={-1}>"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MissionGrid.swift",
+          "line": "let inScope = items.filter { ($0.status == .ended) == archived && scope.includes($0.gridKey.host) }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+          "line": "model.request(.pane(.mission(key)), store: store)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+          "line": "case .newMission: showsMissions = true"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
+          "line": "}.startingBrief(model.missionAnswer == nil)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+          "line": "action(model.current == nil ? \"Create Mission\" : \"Save changes\", primary: true) {"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporMissionCell.swift",
+          "range": {
+            "start": "if let openSession {",
+            "end": "Text(\"Session\")"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+          "line": "openSession: manager.map { task in { open(task, on: key) } }) {"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/SessionGridView.swift",
+          "line": "GridMenu.open(task, store: store, model: model, reveal: true, mission: .init(key: key, scope: scope))"
         }
       ],
       "targets": [
@@ -23404,9 +23515,17 @@
       "terms": [
         "pass history",
         "Missions in the Mac app",
-        "review each pass"
+        "review each pass",
+        "New Mission",
+        "ended Missions"
       ],
-      "review": "Compare the Mac labels and the main window at both widths. Confirm where each pass appears. Check manual and timed triggers, the daily allowance, and a pass with a checkpoint. Follow the card to the Missions section from both /blog and /news."
+      "review": "Check the Mac grid at both widths. Confirm how to start a Mission, open its session, and find ended Missions. Check manual and timed triggers, the daily allowance, and a pass with a checkpoint. Follow the Mission link on the home page.",
+      "mentions": [
+        "New Mission at the top of the window",
+        "New Mission** at the top of the window",
+        "When a Mission card shows",
+        "Find ended Missions under"
+      ]
     },
     "mac.session-input": {
       "statement": "A supported session on the default local Mac connection needs a host running 0.7.35 or later to offer Reply or Queue. Cloud Relay and Mission passes exclude these controls. Logins shows when an installed update is waiting for sessions or jobs to finish. A queued message waits up to one hour for an empty prompt. A person can check its status and request cancellation while it waits. Vapor Approve changes the session policy and leaves the coding client’s settings intact.",
