@@ -42,7 +42,7 @@
 .dev-example .code-copy { min-height: 44px; }
 .dev-result { border-top: 1px solid var(--rule); margin-top: 20px; padding-top: 18px; min-height: 12em; }
 .dev-result samp, .dev-result p { color: var(--muted); }
-.dev-result .dev-fields { display: flex; flex-wrap: wrap; column-gap: 2ch; white-space: normal; }
+.dev-fields span { display: inline-block; max-width: 100%; }
 
 @media (max-width: 360px) {
   .change-demo { margin-inline: -12px; }

@@ -1208,8 +1208,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and the full coverage row in the rendered preview at 320 and 1440 pixels.",
-    "fingerprint": "11ebcef7179096d36bf95e2553e4307602ce0e0ba6d3fce8a318437def3eb379"
+    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and selected the coverage row at six widths from 320 to 1440 pixels. The selection preserved the command output, including spaces.",
+    "fingerprint": "38dab513f31e704d105ccdcceb5bdefe134ee3261d92c4f950504a628f9d3e2c"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1268,8 +1268,8 @@
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Replayed the ZIP with Cumulus 0.18.0. Adding Linux to the heading left all four cases passing and produced the candidate on line 1. Adding a watch changed the expected document case. Removing it after updating the case produced a missed claim. Compared the full candidate row in the preview with the HTML and Markdown examples.",
-    "fingerprint": "0bf597176f04479bc03a8f5438fb2735af8ec7ba54c1f832b8b79a23fd7caeaf"
+    "evidence": "Replayed the ZIP with Cumulus 0.18.0. Adding Linux to the heading left all four cases passing and produced the candidate on line 1. Adding a watch changed the expected document case. Removing it after updating the case produced a missed claim. Selected the full candidate row at six widths from 320 to 1440 pixels. It matched the HTML and Markdown examples, including the separators.",
+    "fingerprint": "7c2c7951c198a9ff3f45b129bd316535d015b2675a44dc68ea757f01f3711d01"
   },
   "tools.local-inputs": {
     "assessment": "supported",

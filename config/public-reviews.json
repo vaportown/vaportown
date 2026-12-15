@@ -1202,8 +1202,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and the full coverage row in the rendered preview at 320 and 1440 pixels.",
-    "fingerprint": "a7fabcb521a951eb6c283f29df427efc39b0c3b0b8236251fcdaf7c1116b3046"
+    "evidence": "Replayed the downloadable ZIP with Cumulus 0.18.0. The split moved four words from line 4 to line 6 without a claim. Restoring the paragraph passed the four cases. An identical move outside the registry failed until the destination and cases matched. Compared both added lines, including the blank line, and selected the coverage row at six widths from 320 to 1440 pixels. The selection preserved the command output, including spaces.",
+    "fingerprint": "ddf637a2cb01b1f2c6e775818abca466b1cc686491c735e88a03f0de88b32f2c"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1262,8 +1262,8 @@
   "tools.cumulus.unclaimed": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the 0.18.0 ZIP with the edited heading on both site formats. Adding Linux produced an uncovered candidate and left the heading control passing. A direct marker changed the document case. Removing it after changing the expectation caused a missed claim.",
-    "fingerprint": "094f3159cde1ed6deb0ee84c141e25fab28267b4585b16a4b287154822306867"
+    "evidence": "Replayed the ZIP with Cumulus 0.18.0. Adding Linux to the heading left all four cases passing and produced the candidate on line 1. Adding a watch changed the expected document case. Removing it after updating the case produced a missed claim. Selected the full candidate row at six widths from 320 to 1440 pixels. It matched the HTML and Markdown examples, including the separators.",
+    "fingerprint": "5826c2ae4d765ea9839386f7c8d77316f3227ebfa0855523e87962fb9b826918"
   },
   "tools.local-inputs": {
     "assessment": "supported",

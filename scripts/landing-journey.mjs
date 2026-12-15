@@ -1141,6 +1141,13 @@ try {
     await page.waitForURL("**/cumulus#first-claim");
     const edit = page.locator(".dev-example .code-frame");
     const result = page.locator(".dev-result");
+    const selectedReport = () => result.locator("samp").evaluate(row => {
+      const selection = window.getSelection();
+      selection.selectAllChildren(row);
+      const text = selection.toString();
+      selection.removeAllRanges();
+      return text;
+    });
     await result.getByText(/README.md:2/).waitFor();
     assert.equal(await edit.locator(".diff-removed").textContent(), '- "os": ["macOS", "Linux"]');
     assert.equal(await edit.locator(".diff-added").textContent(), '+ "os": ["macOS"]');
@@ -1204,7 +1211,7 @@ try {
     await page.getByRole("button", { name: "Split a paragraph" }).click();
     await result.getByText("The marker stays. The download step loses its claim.").waitFor();
     const gap = "install.md:6  4 words without a claim  cli.platforms at install.md:4";
-    assert.equal(await result.locator("samp").textContent(), gap);
+    assert.equal(await selectedReport(), gap);
     assert.deepEqual(await edit.locator(".diff-added").allTextContents(), ["+ Choose your platform.", "+"]);
     assert.equal(await edit.locator(".line").count(), 4);
     assert.ok(await edit.locator(".diff-added").last().evaluate(line =>
@@ -1227,7 +1234,7 @@ try {
     assert.equal(await changeHeading.getAttribute("aria-pressed"), "true");
     await result.getByText("All four tests pass. The heading makes a new promise.").waitFor();
     const headingResult = "candidate  install.md  cli.platforms  added 1  previous []  current [1]";
-    assert.equal(await result.locator("samp").textContent(), headingResult);
+    assert.equal(await selectedReport(), headingResult);
     await fits(page);
     await result.getByRole("link", { name: "Test the heading" }).click();
     await page.waitForURL("**/cumulus#unmarked-heading");
