@@ -29387,8 +29387,8 @@
     "standalone.skill-control": {
       "repository": "trail-standalone",
       "path": "skills/vapor-trail/SKILL.md",
-      "before": "The first command shows which quota windows have observations.",
-      "after": "The first command lists observed windows.",
+      "before": "## Core commands",
+      "after": "## Trail commands",
       "expect": [],
       "expectBroken": []
     },
@@ -29414,6 +29414,210 @@
       "path": "scripts/content-upstream.mjs",
       "before": "No selected values changed.",
       "after": "No selected sources changed.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "standalone.sync-default": {
+      "repository": "trail-standalone",
+      "path": "src/cli.rs",
+      "before": "flag(\"include-text\").help(\"retain local",
+      "after": "flag(\"include-text\").default_value(\"true\").help(\"retain local",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "standalone.show-default": {
+      "repository": "trail-standalone",
+      "path": "src/cli.rs",
+      "before": "flag(\"include-text\").help(\"read private",
+      "after": "flag(\"include-text\").default_value(\"true\").help(\"read private",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": []
+    },
+    "standalone.read-policy": {
+      "repository": "trail-standalone",
+      "path": "src/index.rs",
+      "before": "let keep_text = opts.keep_text;",
+      "after": "let keep_text = true;",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "standalone.pass-policy": {
+      "repository": "trail-standalone",
+      "path": "src/index.rs",
+      "before": "let mut dec = Decoder::new(db, src.clone(), state, keep_text, retained);",
+      "after": "let mut dec = Decoder::new(db, src.clone(), state, true, retained);",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "standalone.capture-policy": {
+      "repository": "trail-standalone",
+      "path": "src/parser.rs",
+      "before": "capture_all: keep_text,",
+      "after": "capture_all: true,",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "standalone.keep-answer": {
+      "repository": "trail-standalone",
+      "path": "src/parser.rs",
+      "before": "let keep = self.keep_text && !truthy_opt(self.s.get(\"mail\"));",
+      "after": "let keep = true && !truthy_opt(self.s.get(\"mail\"));",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "standalone.read-revision": {
+      "repository": "trail-standalone",
+      "path": "src/index.rs",
+      "before": "\n    (LINE_LIMIT, PARSER_REVISION)\n",
+      "after": "\n    (LINE_LIMIT, PARSER_REVISION + 1)\n",
+      "expect": [
+        "trail.install"
+      ],
+      "expectBroken": [
+        "trail.install"
+      ]
+    },
+    "standalone.resume": {
+      "repository": "trail-standalone",
+      "path": "src/index.rs",
+      "before": "let was_checked = checked_cursor(&prior_state)?;",
+      "after": "let was_checked = false;",
+      "expect": [
+        "trail.install"
+      ],
+      "expectBroken": [
+        "trail.install"
+      ]
+    },
+    "standalone.write-revision": {
+      "repository": "trail-standalone",
+      "path": "src/index.rs",
+      "before": "state.insert(\"parser_revision\".into(), Value::from(limits().1));",
+      "after": "state.insert(\"parser_revision\".into(), Value::from(limits().1 + 1));",
+      "expect": [
+        "trail.install"
+      ],
+      "expectBroken": [
+        "trail.install"
+      ]
+    },
+    "bundled.sync-default": {
+      "repository": "trail",
+      "path": "src/cli.rs",
+      "before": "flag(\"include-text\").help(\"retain local",
+      "after": "flag(\"include-text\").default_value(\"true\").help(\"retain local",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "bundled.show-default": {
+      "repository": "trail",
+      "path": "src/cli.rs",
+      "before": "flag(\"include-text\").help(\"read private",
+      "after": "flag(\"include-text\").default_value(\"true\").help(\"read private",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": []
+    },
+    "bundled.read-policy": {
+      "repository": "trail",
+      "path": "src/index.rs",
+      "before": "let keep_text = opts.keep_text;",
+      "after": "let keep_text = true;",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "bundled.capture-policy": {
+      "repository": "trail",
+      "path": "src/parser.rs",
+      "before": "capture_all: keep_text,",
+      "after": "capture_all: true,",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "bundled.resume": {
+      "repository": "trail",
+      "path": "src/index.rs",
+      "before": "let was_checked = checked_cursor(&prior_state)?;",
+      "after": "let was_checked = false;",
+      "expect": [
+        "trail.install"
+      ],
+      "expectBroken": [
+        "trail.install"
+      ]
+    },
+    "bundled.write-revision": {
+      "repository": "trail",
+      "path": "src/index.rs",
+      "before": "state.insert(\"parser_revision\".into(), Value::from(limits().1));",
+      "after": "state.insert(\"parser_revision\".into(), Value::from(limits().1 + 1));",
+      "expect": [
+        "trail.install"
+      ],
+      "expectBroken": [
+        "trail.install"
+      ]
+    },
+    "standalone.show-flag": {
+      "repository": "trail-standalone",
+      "path": "src/cli.rs",
+      "before": ".arg(opt(\"source\").help(\"native indexed transcript file",
+      "after": ".arg(opt(\"log\").help(\"native indexed transcript file",
+      "expect": [
+        "trail.privacy"
+      ],
+      "expectBroken": [
+        "trail.privacy"
+      ]
+    },
+    "standalone.export-control": {
+      "repository": "trail-standalone",
+      "path": "src/cli.rs",
+      "before": "include opted-in private text for exchanges only",
+      "after": "export opted-in private text for exchanges only",
+      "expect": [],
+      "expectBroken": []
+    },
+    "standalone.test-control": {
+      "repository": "trail-standalone",
+      "path": "src/index.rs",
+      "before": "std::cell::Cell::new((LINE_LIMIT, PARSER_REVISION))",
+      "after": "std::cell::Cell::new((LINE_LIMIT, PARSER_REVISION + 1))",
       "expect": [],
       "expectBroken": []
     }

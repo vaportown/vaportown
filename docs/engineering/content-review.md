@@ -130,7 +130,9 @@ npm run --silent content:leads -- --candidate --pinned --limit 12
 
 Omit `--summary` to see the passages. The leads preview reads the latest build in a temporary directory. Its JSON output lists pending claim IDs separately from unwatched passages. Missing watches and broken selectors fail the preview. A candidate is a lead. Verify it against the appropriate release or service. A missing selector or a broken command needs a fix before a review can pass.
 
-To inspect an unreleased change, omit `--pinned`. This uses sibling checkouts of `cumulus`, `vapor-spec`, `vlint`, `vapor`, `vapor-browser`, `vapor-mac`, `vapor-trail`, `vapor-plugin-claude-reset`, and `vapor-music`. Both Trail names point to the same working tree in this mode. Use `--pinned` to compare against separate releases. Add `--in vlint` to compare vlint with its own base revision. Set `CUMULUS_BIN` to a local build to try the Rust CLI offline. Use the pinned versions for publication.
+To inspect an unreleased change, omit `--pinned`. This uses sibling checkouts of `cumulus`, `vapor-spec`, `vlint`, `vapor`, `vapor-browser`, `vapor-mac`, `vapor-trail`, `vapor-plugin-claude-reset`, and `vapor-music`. Add `--in vlint` to compare vlint with its own base revision. Set `CUMULUS_BIN` to a local build to try the Rust CLI offline. Use the pinned versions for publication.
+
+Both Trail names point to `../vapor-trail` for local queries. A single checkout can miss files or test inputs from the other release. Run `npm run content:review -- --pinned test` to replay every case. Use `--pinned` for full checks, or bind `trail` and `trail-standalone` to separate release checkouts with the native CLI.
 
 Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote for text you cannot mark. Watch repeated instructions with `mentions`. Use `terms` for phrases that merit a search. Add the routes that must retain each watch to `config/public-claims.json`. Check HTML, Markdown, metadata, and feeds together. Use fresh Ahrefs and Search Console research for marketing edits and keep the analysis in the private GTM repository.
 

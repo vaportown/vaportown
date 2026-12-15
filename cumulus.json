@@ -2805,6 +2805,21 @@
           }
         },
         {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "(LINE_LIMIT, PARSER_REVISION)"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "let was_checked = checked_cursor(&prior_state)?;"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "state.insert(\"parser_revision\".into(), Value::from(limits().1));"
+        },
+        {
           "repository": "trail-standalone",
           "path": "src/index.rs",
           "contains": "A newer Trail parser created this source cursor"
@@ -2828,6 +2843,21 @@
           "repository": "trail-standalone",
           "path": "src/index.rs",
           "line": "if state_number(state, \"parser_revision\").unwrap_or(0.0) > limits().1 as f64 {"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "(LINE_LIMIT, PARSER_REVISION)"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "let was_checked = checked_cursor(&prior_state)?;"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "state.insert(\"parser_revision\".into(), Value::from(limits().1));"
         }
       ],
       "mentions": [
@@ -3084,9 +3114,42 @@
           }
         },
         {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "let keep_text = opts.keep_text;"
+        },
+        {
+          "repository": "trail",
+          "path": "src/index.rs",
+          "line": "let mut dec = Decoder::new(db, src.clone(), state, keep_text, retained);"
+        },
+        {
+          "repository": "trail",
+          "path": "src/parser.rs",
+          "line": "capture_all: keep_text,"
+        },
+        {
+          "repository": "trail",
+          "path": "src/parser.rs",
+          "line": "let keep = self.keep_text && !truthy_opt(self.s.get(\"mail\"));"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/cli.rs",
+          "line": ".arg(flag(\"include-text\").help(\"retain local human prompts and terminal answers for selected sources\"))"
+        },
+        {
           "repository": "trail-standalone",
           "path": "src/cli.rs",
           "line": "Arg::new(name).long(name).action(ArgAction::SetTrue)"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/cli.rs",
+          "range": {
+            "start": "\"sync\" => index::cmd_sync(",
+            "end": "\"show\" => index::cmd_show("
+          }
         },
         {
           "repository": "trail-standalone",
@@ -3120,18 +3183,10 @@
         },
         {
           "repository": "trail-standalone",
-          "path": "src/index.rs",
-          "range": {
-            "start": "pub fn default_roots() -> Vec<(&'static str, PathBuf)> {",
-            "end": "roots"
-          }
-        },
-        {
-          "repository": "trail-standalone",
           "path": "src/cli.rs",
           "range": {
-            "start": "\"sync\" => index::cmd_sync(",
-            "end": "\"show\" => index::cmd_show("
+            "start": "sub(\"show\", \"Show one exchange with per-call metering and tool timing\")",
+            "end": ".arg(opt(\"source\").help(\"native indexed transcript file, located automatically in standard roots otherwise\")),"
           }
         },
         {
@@ -3140,6 +3195,14 @@
           "range": {
             "start": "\"show\" => index::cmd_show(",
             "end": "s(m, \"source\").as_deref(),"
+          }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "range": {
+            "start": "pub fn default_roots() -> Vec<(&'static str, PathBuf)> {",
+            "end": "roots"
           }
         },
         {
@@ -3157,6 +3220,26 @@
             "start": "pub fn cmd_show(db: &Connection, id: &str, include_text: bool, source: Option<&str>, out: &mut dyn Write) -> Result<()> {",
             "end": "writeln!(out, \"{}\", py::dumps(&Value::Object(record), py::DEFAULT.unicode()))?;"
           }
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "let keep_text = opts.keep_text;"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/index.rs",
+          "line": "let mut dec = Decoder::new(db, src.clone(), state, keep_text, retained);"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "capture_all: keep_text,"
+        },
+        {
+          "repository": "trail-standalone",
+          "path": "src/parser.rs",
+          "line": "let keep = self.keep_text && !truthy_opt(self.s.get(\"mail\"));"
         }
       ],
       "mentions": [

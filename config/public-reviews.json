@@ -1382,8 +1382,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The verified Apple silicon archive of Vapor 0.7.34 ran Trail 0.6.7. Its companion matched the standalone 0.6.7 download and the host checksum. Both Trail manifests name the trail executable and MIT license. The Mac app bundles the host installer as a separate step. The bundled and standalone 0.6.9 readers resumed each other’s revision 5 cursors in both orders and rejected a revision 6 cursor without advancing it.",
-    "fingerprint": "7cebbc91f39c33814ad6ab1b1ef38abe11b9de927b30aa61cb52aac09cb35304"
+    "evidence": "Verified the Apple silicon Vapor 0.7.34 companion against standalone 0.6.7 and the host checksum. The Mac app bundles the host installer as a separate step. Both Trail manifests name trail and MIT. The bundled and 0.6.9 readers resumed each other’s revision 5 cursors in both orders and refused revision 6 without advancing. Edits to the revision, cursor read, or cursor write each reopened this review.",
+    "fingerprint": "a4c6abe56fb5977f5cd80aa029c22851b3ebe499a24f92fb14394f17b1409db4"
   },
   "trail.month": {
     "assessment": "supported",
@@ -1394,8 +1394,8 @@
   "trail.privacy": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "With Vapor 0.7.34 and standalone Trail 0.6.9, default sync left all four prompt and answer pairs empty. A one-time read found the standard log and needed the indexed path for an outside log. A copy, a different file, and a missing text flag failed. Only the two exchanges in the opted-in log retained text after a rebuild. Trail 0.6.9 found the Vapor profile automatically. The bundled 0.6.7 needed its path.",
-    "fingerprint": "0eeab5ed6833fa72edf281b586d336b8b26da4b5453290e02859ddb0bf8c9294"
+    "evidence": "The bundled 0.6.7 and standalone 0.6.9 saved no new text by default. Only the opted-in log retained text after a rebuild. A one-time read needed the indexed path outside standard roots. Copies and missing flags failed. Only 0.6.9 found the Vapor profile automatically. A test build with retention enabled by default saved both prompt and answer pairs. Changing that declaration or passing true to the decoder reopened this review.",
+    "fingerprint": "5db5b266e0bbad0403322c2fbb1fd4c070d074788a26aa348fe7ba7b78884714"
   },
   "trail.sample": {
     "assessment": "supported",
