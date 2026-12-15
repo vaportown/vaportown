@@ -487,9 +487,9 @@
   },
   "identity.deletion": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The sign-in deletion integration cases and seeded interruption tests exercised billing failure, replay, device revocation, relay closure, tenant and object cleanup, and a late checkout. The Stripe customer mark remains. Simulated analytics requests skipped absent configuration, found zero or two profiles, requested events for both IDs, and returned a lookup failure. The deletion event disables person profiles. Compared the built HTML and Markdown passages with the same behavior.",
-    "fingerprint": "b7aab04bea84c95d1d0115211561169ac84565a950bacde2979f7e7e3093f761"
+    "date": "2026-12-15",
+    "evidence": "Billing, device, socket, and deletion tests passed with simulated failures. An ambiguous name lookup kept both stores and the route. Deletion and retry after a lost response cleared the two SQL copies, alarm, and uploads for one user only. The processor retained its customer record. Mock analytics covered missing configuration, zero matches, two profiles with event deletion by ID, and lookup failure. The deletion event disabled person profiles. The policies distinguish local copies and processor retention.",
+    "fingerprint": "733d62d57d3ebe331158d36c4673a4d04b70344366392a49e391ef8dd8e7d1c3"
   },
   "ios.access": {
     "assessment": "supported",
@@ -931,9 +931,9 @@
   },
   "pro.cancellation": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared the Stripe adapter with sign-in deletion and cutoff tests. Simulated subscriptions at and before the mark, a failed refund and retry, an unidentified payment, and a listing with another page. Only a matching subscription on the first page received a cancellation request. An unidentified payment produced no refund request. Compared the built HTML and Markdown passages with the same behavior.",
-    "fingerprint": "0fdcc92342ae86cc85688c9ffa3814edcfa2541a66d43634a3069078618c5d89"
+    "date": "2026-12-15",
+    "evidence": "The relay guide and privacy page describe requests and the refund policy. In simulated Stripe calls, a prior membership produced cancellation alone. A checkout created in the same second as the deletion mark with an identified payment requested a refund before cancellation. Unknown payment details gave no refund request, and a mismatched mark gave no action. With another page reported, only matching live subscriptions on the returned page were canceled. These checks establish the calls sent.",
+    "fingerprint": "76d059d9cfe4ad72b6e778cdf8cddfac85cbb81a2dff754e8a370a4e9a8edfef"
   },
   "pro.enterprise": {
     "assessment": "supported",
@@ -991,9 +991,9 @@
   },
   "relay.storage": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Vapor 0.7.34 at 8a466c6b replaces the title and clears the pin before sync (scrub.rs, lines 131 to 164). The 49 session, facet, and publication cases compared incoming records with stored and broadcast rows, including older title pins, allowed namespaces, and unknown keys. Both pull paths filtered old rows without rewriting them. The separate upload stayed readable after the reference was filtered. The Cloud Relay guide and privacy page describe those limits.",
-    "fingerprint": "bb8ce08c1d387dfad63f5915e900f69458339f0f7fa1842f8d7bc0b3d937be31"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.34 at 8a466c6b, scrub.rs lines 131 to 164, substitutes the session title and clears its pin. I compared the Cloud Relay guide, pricing, and privacy passages in source and rendered HTML and Markdown against session-fields.ts and UserPoolDO. The replay on de33bcc0 plus the trial and batched reads passed 56 cases covering live fields, queued and pinned titles, unknown facets, retained history, catch-up, and verified object reads. Both pull paths filter on return and preserve older stored bytes. After a lost reply to 40 edits, a restarted relay kept the neutral title and one committed page.",
+    "fingerprint": "09bc7b3561c73f0a13be177f401b2eb834510759e872141dcb3f7d8e86f8c02d"
   },
   "rex.placement": {
     "assessment": "supported",

@@ -1,13 +1,16 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { BLOB_HOLD_MS, TenantStateUnavailable, type createUserD1Store, type UserSyncQuotaRow } from "@vaportown/adapters";
+import { BLOB_HOLD_MS, TenantStateUnavailable, type createUserD1Store, type DeviceCursor, type UserSyncQuotaRow } from "@vaportown/adapters";
 import type { UserBlobStorePort } from "@vaportown/contracts";
 import { computeWatermarkSeq, SYNC_OFFLINE_WATERMARK_TTL_MS } from "@vaportown/domain";
 import type { SyncBudgetSql } from "./sync-admission";
 
 export interface SyncStorage {
   readonly sql?: SyncBudgetSql;
+  transactionSync?<T>(run: () => T): T;
+  deleteAll?(): Promise<void>;
+  deleteAlarm?(): Promise<void>;
   getAlarm?(): Promise<number | null>;
   setAlarm?(time: number): Promise<void>;
 }
@@ -47,6 +50,9 @@ export class SyncMaintenance {
 
   forget() {
     if (this.job()) this.storage!.sql!.exec("DELETE FROM sync_maintenance WHERE id=1");
+    // Account deletion can erase the table and lose its acknowledgement.
+    // Re-open storage on retry, including retries on a warm actor.
+    this.ready = false;
   }
 }
 
@@ -63,16 +69,22 @@ export async function maintainTenant(opts: {
   nowMs: number;
   take(resource: "readRows" | "writeRows" | "blobRequests", units: number): boolean;
   blobs: UserBlobStorePort | null;
-  background: boolean;
+  ack: DeviceCursor | null;
 }) {
-  const { ledger, store, nowMs, take, blobs } = opts;
+  const { ledger, store, nowMs, take, blobs, ack } = opts;
+  const background = ack === null;
   let watermarkSeq = ledger.watermarkSeq;
   let next: number | null = null;
   const schedule = (at: number) => { next = Math.min(next ?? at, at); };
   const limited = () => ({ watermarkSeq, next: nextQuotaMonth(nowMs) });
-  if (watermarkSeq < ledger.headSeq) {
-    if (!take("readRows", 514)) return limited();
-    const cursors = await store.listActiveDeviceCursors(nowMs - SYNC_OFFLINE_WATERMARK_TTL_MS, ledger.headSeq);
+  // Record a reader even when no history can be trimmed or the scan is
+  // over budget. Otherwise let the scan see its new cursor in the same batch.
+  const needsScan = watermarkSeq < ledger.headSeq;
+  const scan = needsScan && take("readRows", 514);
+  if (ack && !scan) await store.upsertDeviceCursor(ack.deviceId, ack.ackedSeq, ack.updatedAtMs);
+  if (needsScan) {
+    if (!scan) return limited();
+    const cursors = await store.recordAndListCursors(ack, nowMs - SYNC_OFFLINE_WATERMARK_TTL_MS, ledger.headSeq);
     if (cursors.length <= 256) {
       const target = computeWatermarkSeq(cursors, ledger.headSeq, nowMs);
       if (!Number.isSafeInteger(target) || target < 0 || target > ledger.headSeq) {
@@ -90,7 +102,7 @@ export async function maintainTenant(opts: {
       schedule(nowMs + BLOB_HOLD_MS);
     }
   }
-  if (watermarkSeq > 1 && (opts.background || watermarkSeq > ledger.watermarkSeq)) {
+  if (watermarkSeq > 1 && (background || watermarkSeq > ledger.watermarkSeq)) {
     if (!take("readRows", MAX_LOG_DELETES * 3 + 1)) return limited();
     const backlog = await store.changelogBacklog(watermarkSeq, MAX_LOG_DELETES);
     if (backlog > 0) {
@@ -101,7 +113,7 @@ export async function maintainTenant(opts: {
     }
   }
   if (blobs) {
-    const count = opts.background ? 4 : 1;
+    const count = background ? 4 : 1;
     for (let n = 0; n < count; n++) {
       if (!take("readRows", 24)) return limited();
       const work = await store.nextReleasedBlob(nowMs, { ...ledger, watermarkSeq }, () => take("writeRows", 14));

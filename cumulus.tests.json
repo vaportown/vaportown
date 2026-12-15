@@ -334,6 +334,14 @@
       "after": "The device removes an acknowledged entry from its outbox.",
       "expect": []
     },
+    "relay.trial-cursor": {
+      "path": "apps/web/src/server/user-pool-do.ts",
+      "before": "const next = { deviceId: pullDeviceId, ackedSeq: ack, updatedAtMs: nowMs };",
+      "after": "const next = { deviceId: pullDeviceId, ackedSeq: 0, updatedAtMs: nowMs };",
+      "expect": [
+        "relay.storage"
+      ]
+    },
     "relay.drop-prompt": {
       "path": "packages/domain/src/session-fields.ts",
       "before": "case \"prompt\":",
@@ -8290,6 +8298,21 @@
         "identity.deletion"
       ],
       "expectBroken": []
+    },
+    "deletion.retained-tenant": {
+      "path": "apps/web/src/server/user-pool-do.ts",
+      "before": "await this.ctx.storage!.deleteAll!();",
+      "after": "return;",
+      "expect": [
+        "identity.deletion",
+        "pro.cancellation"
+      ]
+    },
+    "deletion.after-retained-tenant": {
+      "path": "apps/web/src/server/user-pool-do.ts",
+      "before": "// 1. Agent WebSocket: /api/relay/agent/ws?hostId=...&hostName=...",
+      "after": "// Agent WebSocket: /api/relay/agent/ws?hostId=...&hostName=...",
+      "expect": []
     },
     "cancellation.checkout-boundary": {
       "path": "apps/web/src/server/stripe.ts",

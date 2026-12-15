@@ -76,17 +76,28 @@ export function projectionCopies(spec: PluginTableSpec): number {
     key => index.columns.filter(name => name === key).length)), 1);
 }
 
+/** Read a frozen copy without running tenant schema initialization. */
+export async function readTenantLedger(db: UserD1DatabasePort): Promise<UserSyncQuotaRow | null> {
+  return decodeLedger(await db.prepare(`SELECT ${ledgerColumns} ${ledgerFrom}`).first<LedgerRead>());
+}
+
 export function createTenantDirectory(db: D1DatabaseLike) {
   return {
     async lookup(accountId: string): Promise<string | null> {
       const row = await db.prepare("SELECT database_id FROM user_sync_databases WHERE account_id=?")
         .bind(accountId).first<{ database_id: string }>();
+      if (row && (typeof row.database_id !== "string" || !row.database_id)) throw new TenantStateUnavailable();
       return row?.database_id ?? null;
     },
     async register(accountId: string, databaseId: string): Promise<void> {
       await db.prepare("INSERT INTO user_sync_databases (account_id,database_id) VALUES (?,?) ON CONFLICT(account_id) DO NOTHING")
         .bind(accountId, databaseId).run();
       if (await this.lookup(accountId) !== databaseId) throw new Error("Tenant database registration mismatch.");
+    },
+    async swap(accountId: string, prior: string, next: string): Promise<void> {
+      await db.prepare("UPDATE user_sync_databases SET database_id=? WHERE account_id=? AND database_id=?")
+        .bind(next, accountId, prior).run();
+      if (await this.lookup(accountId) !== next) throw new TenantStateUnavailable();
     },
   };
 }
@@ -164,8 +175,34 @@ export function entityKey(namespace: string, table: string, pk: string): string 
   return `${namespace}\0${table}\0${pk}`;
 }
 
-export function createUserD1Store(db: UserD1DatabasePort) {
-  let schemaReady = false;
+export type DeviceCursor = {
+  readonly deviceId: string;
+  readonly ackedSeq: number;
+  readonly updatedAtMs: number;
+};
+
+export type PushSelection = {
+  readonly keys: readonly Pick<StoredEntityRow, "namespace" | "table" | "pk">[];
+  readonly tables: readonly Pick<PluginTableSpec, "namespace" | "table">[];
+};
+
+type EntityRead = {
+  namespace: SyncNamespace;
+  table_name: string;
+  pk: string;
+  hlc: HlcStamp;
+  fence: number;
+  deleted: number;
+  col_hlcs_json: string;
+  envelope_json: string;
+  bytes: number;
+  updated_seq: number;
+};
+
+type SchemaRead = { namespace: string; table_name: string; spec_json: string };
+
+export function createUserD1Store(db: UserD1DatabasePort, schema: "initialize" | "verified" = "initialize") {
+  let schemaReady = schema === "verified";
 
   async function ensureSchema(): Promise<void> {
     if (schemaReady) return;
@@ -175,14 +212,29 @@ export function createUserD1Store(db: UserD1DatabasePort) {
 
   // A hibernating relay starts with a fresh store on most quiet polls.
   // Keep cold initialization and the context read in the same D1 batch.
+  async function batchOnOpen<T>(statements: UserD1PreparedStatementPort[]) {
+    const setup = schemaReady ? [] : USER_D1_SCHEMA_STATEMENTS.map(sql => db.prepare(sql));
+    const rows = await db.batch<T>([...setup, ...statements]);
+    if (rows.length !== setup.length + statements.length || rows.some(row => !row.success)) {
+      throw new TenantStateUnavailable();
+    }
+    schemaReady = true;
+    return rows.slice(setup.length);
+  }
+
   async function firstOnOpen<T>(statement: UserD1PreparedStatementPort): Promise<T | null> {
     if (schemaReady) return statement.first<T>();
-    const rows = await db.batch<T>([
-      ...USER_D1_SCHEMA_STATEMENTS.map(sql => db.prepare(sql)), statement,
-    ]);
-    schemaReady = true;
-    return rows[rows.length - 1]!.results[0] ?? null;
+    const rows = await batchOnOpen<T>([statement]);
+    return rows[0]!.results[0] ?? null;
   }
+
+  const saveCursor = (cursor: DeviceCursor) => db.prepare(
+    `INSERT INTO _vapor_device_cursors (device_id, acked_seq, updated_at_ms)
+     VALUES (?, ?, ?)
+     ON CONFLICT(device_id) DO UPDATE SET
+       acked_seq = MAX(_vapor_device_cursors.acked_seq, excluded.acked_seq),
+       updated_at_ms = MAX(_vapor_device_cursors.updated_at_ms, excluded.updated_at_ms)`,
+  ).bind(cursor.deviceId, cursor.ackedSeq, cursor.updatedAtMs);
 
   const saveLedger = (row: UserSyncQuotaRow) => db.prepare(
     "INSERT INTO _vapor_ledger (id,state) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state"
@@ -222,39 +274,37 @@ export function createUserD1Store(db: UserD1DatabasePort) {
       };
     },
 
-    async loadEntities(
-      keys: readonly { readonly namespace: string; readonly table: string; readonly pk: string }[],
-    ): Promise<Map<string, StoredEntityRow>> {
-      await ensureSchema();
-      const out = new Map<string, StoredEntityRow>();
-      if (keys.length === 0) return out;
-
-      // 3 bound parameters per key => max 33 keys (99 bound params <= 100) per D1 SELECT.
-      const chunks = chunkRowsForD1(keys, 3);
-      for (const chunk of chunks) {
-        const where = chunk
-          .map(() => "(namespace = ? AND table_name = ? AND pk = ?)")
-          .join(" OR ");
-        const binds: unknown[] = [];
-        for (const k of chunk) binds.push(k.namespace, k.table, k.pk);
-        const res = await db
-          .prepare(`SELECT * FROM _vapor_entities WHERE ${where}`)
-          .bind(...binds)
-          .all<{
-            namespace: string;
-            table_name: string;
-            pk: string;
-            hlc: string;
-            fence: number;
-            deleted: number;
-            col_hlcs_json: string;
-            envelope_json: string;
-            bytes: number;
-            updated_seq: number;
-          }>();
-        for (const r of res.results) {
-          out.set(entityKey(r.namespace, r.table_name, r.pk), {
-            namespace: r.namespace as SyncNamespace,
+    // One transaction reads the ledger, plugin schemas, and current winners.
+    // Each SELECT retains its own D1 parameter limit. The caller serializes
+    // pushes and keeps R2 work outside the SQL read and commit transactions.
+    async readForWrite(selection?: PushSelection) {
+      const statements = [db.prepare(`SELECT ${ledgerColumns} ${ledgerFrom}`)];
+      for (const chunk of chunkRowsForD1(selection?.tables ?? [], 2)) {
+        const where = chunk.map(() => "(namespace = ? AND table_name = ?)").join(" OR ");
+        statements.push(db.prepare(`SELECT namespace, table_name, spec_json FROM _vapor_plugin_schemas WHERE ${where}`)
+          .bind(...chunk.flatMap(s => [s.namespace, s.table])));
+      }
+      for (const chunk of chunkRowsForD1(selection?.keys ?? [], 3)) {
+        const where = chunk.map(() => "(namespace = ? AND table_name = ? AND pk = ?)").join(" OR ");
+        statements.push(db.prepare(`SELECT namespace, table_name, pk, hlc, fence, deleted, col_hlcs_json,
+          envelope_json, bytes, updated_seq FROM _vapor_entities WHERE ${where}`)
+          .bind(...chunk.flatMap(k => [k.namespace, k.table, k.pk])));
+      }
+      const rows = await batchOnOpen<LedgerRead | SchemaRead | EntityRead>(statements);
+      const first = rows[0]?.results[0];
+      if (!first || !("state" in first)) throw new TenantStateUnavailable();
+      const ledger = decodeLedger(first);
+      const existingSchemas = new Map<string, PluginTableSpec>();
+      const loaded = new Map<string, StoredEntityRow>();
+      for (const { results } of rows.slice(1)) {
+        for (const r of results) {
+          if ("state" in r) throw new TenantStateUnavailable();
+          if ("spec_json" in r) {
+            existingSchemas.set(`${r.namespace}\0${r.table_name}`, JSON.parse(r.spec_json) as PluginTableSpec);
+            continue;
+          }
+          loaded.set(entityKey(r.namespace, r.table_name, r.pk), {
+            namespace: r.namespace,
             table: r.table_name,
             pk: r.pk,
             hlc: r.hlc,
@@ -267,7 +317,8 @@ export function createUserD1Store(db: UserD1DatabasePort) {
           });
         }
       }
-      return out;
+      const size = rows.at(-1)?.meta.size_after;
+      return { ledger, loaded, existingSchemas, sizeAfter: counter(size) ? size : null };
     },
 
     async projectionFootprint(spec: PluginTableSpec) {
@@ -283,28 +334,6 @@ export function createUserD1Store(db: UserD1DatabasePort) {
       // Charge each index for a full row. Repeated columns can appear more
       // than once per key. Leave room for b-tree splits and overflow pages.
       return { rows: row.total, reserve: 2 * projectionCopies(spec) * row.payload };
-    },
-
-    async loadPluginSchemas(
-      specs: readonly Pick<PluginTableSpec, "namespace" | "table">[],
-    ): Promise<Map<string, PluginTableSpec>> {
-      await ensureSchema();
-      const out = new Map<string, PluginTableSpec>();
-      if (specs.length === 0) return out;
-      const chunks = chunkRowsForD1(specs, 2);
-      for (const chunk of chunks) {
-        const where = chunk.map(() => "(namespace = ? AND table_name = ?)").join(" OR ");
-        const binds: unknown[] = [];
-        for (const s of chunk) binds.push(s.namespace, s.table);
-        const res = await db
-          .prepare(`SELECT namespace, table_name, spec_json FROM _vapor_plugin_schemas WHERE ${where}`)
-          .bind(...binds)
-          .all<{ namespace: string; table_name: string; spec_json: string }>();
-        for (const r of res.results) {
-          out.set(`${r.namespace}\0${r.table_name}`, JSON.parse(r.spec_json) as PluginTableSpec);
-        }
-      }
-      return out;
     },
 
     async commitSyncBatch(opts: {
@@ -499,25 +528,15 @@ export function createUserD1Store(db: UserD1DatabasePort) {
       nowMs: number,
     ): Promise<void> {
       await ensureSchema();
-      await db
-        .prepare(
-          `INSERT INTO _vapor_device_cursors (device_id, acked_seq, updated_at_ms)
-           VALUES (?, ?, ?)
-           ON CONFLICT(device_id) DO UPDATE SET
-             acked_seq = MAX(_vapor_device_cursors.acked_seq, excluded.acked_seq),
-             updated_at_ms = MAX(_vapor_device_cursors.updated_at_ms, excluded.updated_at_ms)`,
-        )
-        .bind(deviceId, ackedSeq, nowMs)
-        .run();
+      await saveCursor({ deviceId, ackedSeq, updatedAtMs: nowMs }).run();
     },
 
-    async listActiveDeviceCursors(activeSinceMs: number, headSeq: number): Promise<
-      Array<{ readonly deviceId: string; readonly ackedSeq: number; readonly updatedAtMs: number }>
-    > {
+    async recordAndListCursors(ack: DeviceCursor | null, activeSinceMs: number, headSeq: number): Promise<DeviceCursor[]> {
       await ensureSchema();
-      const res = await db
-        .prepare("SELECT device_id, acked_seq, updated_at_ms FROM _vapor_device_cursors WHERE updated_at_ms >= ? OR updated_at_ms < 0 LIMIT 257").bind(activeSinceMs)
-        .all<{ device_id: string; acked_seq: number; updated_at_ms: number }>();
+      type Row = { device_id: string; acked_seq: number; updated_at_ms: number };
+      const scan = db.prepare("SELECT device_id, acked_seq, updated_at_ms FROM _vapor_device_cursors WHERE updated_at_ms >= ? OR updated_at_ms < 0 LIMIT 257")
+        .bind(activeSinceMs);
+      const res = ack ? (await db.batch<Row>([saveCursor(ack), scan]))[1]! : await scan.all<Row>();
       if (res.results.some(r => typeof r.device_id !== "string" || !r.device_id ||
           !counter(r.acked_seq) || r.acked_seq > headSeq || !counter(r.updated_at_ms))) {
         throw new TenantStateUnavailable();

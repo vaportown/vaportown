@@ -60,13 +60,14 @@ function checkNumber(n, min, max, label) {
   if (!Number.isSafeInteger(n) || n < min || n > max) throw Error("Invalid " + label);
 }
 const round = x => Math.round(x * 10_000) / 10_000;
+const backends = ["d1", "trial", "rollback", "native"];
 
 export function estimate({ accounts = 100, paying = accounts, priceCents = 1000,
   backend = "d1", profile = "regular", shared = false, activeHours } = {}) {
   checkNumber(accounts, 1, 1_000_000, "account count");
   checkNumber(paying, 0, accounts, "paying count");
   checkNumber(priceCents, 1, 100_000, "price in cents");
-  if (!Object.hasOwn(loads, profile) || !["d1", "native"].includes(backend) || typeof shared !== "boolean") {
+  if (!Object.hasOwn(loads, profile) || !backends.includes(backend) || typeof shared !== "boolean") {
     throw Error("Invalid profile, backend or allowance mode");
   }
   const per = { ...loads[profile] };
@@ -82,7 +83,12 @@ export function estimate({ accounts = 100, paying = accounts, priceCents = 1000,
     over(accounts * reads, 25_000 * million, million) * rates.sqlReadMillion +
     over(accounts * writes, 50 * million, million) * rates.sqlWriteMillion +
     over(accounts * bytes, 5 * gb, gb) * rate;
-  const d1 = backend === "d1";
+  // During a trial or rollback both copies occupy storage for the month.
+  // Charge one active tenant, one control plane and one set of R2 objects.
+  // Assume equal physical copy sizes. Copy I/O must be measured separately.
+  const d1 = backend === "d1" || backend === "rollback";
+  const retainsD1 = backend !== "native";
+  const retainsNative = backend !== "d1";
   const liveGbSeconds = accounts * per.billableHours * 3600 * rates.allocatedGB;
   const charges = {
     workers: (shared ? 0 : rates.workersMinimum) +
@@ -91,10 +97,10 @@ export function estimate({ accounts = 100, paying = accounts, priceCents = 1000,
     doRequests: over(accounts * (per.http + per.alarms + per.liveMessages / 20), million, million) * rates.doMillion,
     doDuration: over(liveGbSeconds, 400_000, million) * rates.gbSecondsMillion,
     d1: sql(per.controlReads + (d1 ? per.reads : 0), per.controlWrites + (d1 ? per.writes : 0),
-      (d1 ? per.sqlBytes : 0) + 64 * 1024, rates.d1GB) +
-      over((d1 ? accounts : 0) + 1, 100_000) * .10,
+      (retainsD1 ? per.sqlBytes : 0) + 64 * 1024, rates.d1GB) +
+      over((retainsD1 ? accounts : 0) + 1, 100_000) * .10,
     doSql: sql(per.admissionWrites + (d1 ? 0 : per.reads), per.admissionWrites + (d1 ? 0 : per.writes),
-      (d1 ? 0 : per.sqlBytes) + 64 * 1024, rates.doGB),
+      (retainsNative ? per.sqlBytes : 0) + 64 * 1024, rates.doGB),
     r2: over(accounts * per.r2Bytes, 10 * gb, gb) * rates.r2GB +
       over(accounts * per.classA, million, million) * rates.r2ClassAMillion +
       over(accounts * per.classB, 10 * million, million) * rates.r2ClassBMillion,
@@ -119,7 +125,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   } });
   const results = [];
   for (const accounts of values.accounts !== undefined ? [Number(values.accounts)] : [1, 2, 10, 100]) {
-    for (const backend of ["d1", "native"]) for (const profile of Object.keys(loads)) {
+    for (const backend of backends) for (const profile of Object.keys(loads)) {
       for (const priceCents of [1000, 2000]) {
         results.push(estimate({ accounts, paying: values.paying === undefined ? accounts : Number(values.paying),
           backend, profile, priceCents, shared: values.shared,
@@ -130,6 +136,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   if (values.json) console.log(JSON.stringify({ rates, results }, null, 2));
   else {
     console.log("Monthly USD forecast for synthetic traffic, US cards and pay-as-you-go Billing.");
+    console.log("Trial keeps a frozen D1 copy. Rollback keeps a frozen actor copy. Both assume equal SQL sizes and exclude copy traffic.");
     console.table(results.map(({ accounts,paying,backend,profile,priceCents,provider,processing,perPayer,marginPercent }) =>
       ({ accounts,paying,backend,profile,price:priceCents/100,provider,processing,perPayer,marginPercent })));
     console.log("Per payer is contribution after modeled services and collection. Excludes support, taxes, disputes, backups outside R2, and other services. Use --json for assumptions.");

@@ -207,6 +207,8 @@ export interface D1ProvisionerPort {
    * database that exists but never reached the tenant directory. Read-only.
    */
   findDatabaseId?(accountId: string): Promise<string | null>;
+  /** A name lookup can miss a retained copy. Require absence by its registered UUID. */
+  confirmDatabaseAbsent?(accountId: string, databaseId: string): Promise<boolean>;
 }
 
 /** Only a JSON column carries its byte count. Session artwork is a PNG digest. */

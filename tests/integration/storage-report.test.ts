@@ -405,6 +405,13 @@ describe("storage report on local fixture accounts", () => {
     assert.deepEqual(pages.map(p => p.stoppedBy), ["account-limit", "account-limit", "end"]);
     const merged = mergeStorageReportPages(pages);
     assert.equal(merged.summary.accounts, 5);
+    for (const order of [[2], [0,2], [0,0,1,2], [1,0,2], [0,1,2,2]]) {
+      assert.throws(() => mergeStorageReportPages(order.map(i => pages[i])), /incomplete/i);
+    }
+    const [first, ...rest] = pages;
+    const {startCursor, ...older} = first;
+    assert.equal(startCursor, 0);
+    assert.throws(() => mergeStorageReportPages([older,...rest]), /incomplete/i);
     assert.equal(new Set(merged.accounts.map(a => a.label)).size, 5);
     const whole = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label, limit: 10 });
     assert.deepEqual(merged.summary, whole.summary);
@@ -444,6 +451,9 @@ describe("storage report on local fixture accounts", () => {
     const after = await runStorageReport({ ...fixture, nowMs: () => NOW, periodYm: PERIOD, label: await createRunLabeller(fixedKey), cursor: page.skipCursor! });
     assert.equal(after.accounts.length, 1);
     assert.equal(after.stoppedBy, "end");
+    assert.equal(mergeStorageReportPages([page, after]).failedAccounts, 1);
+    const repaired = await report([{ accountId: "f-0" }, { accountId: "f-1" }, { accountId: "f-2" }], {cursor:1});
+    assert.equal(mergeStorageReportPages([page, repaired]).failedAccounts, 0);
   });
 
   it("stops at once when the first account fails for authorisation or rate limit", async () => {
@@ -480,6 +490,47 @@ describe("storage report on local fixture accounts", () => {
   it("refuses a registration whose database id is not a UUID", async () => {
     const page = await report([{ accountId: "bad-id", databaseId: "vapor-u-bad-id" }]);
     assert.equal(page.failure, "shape");
+  });
+
+  it("stops before counting a frozen D1 copy or skipping a tagged registration", async () => {
+    const db = "0f0e0d0c-0b0a-4908-8706-050403020100";
+    const generation = "0f0e0d0c-0b0a-4908-8706-050403020101";
+    for (const backend of ["native", "paused", "d1", "damaged"]) {
+      const key = `sql1:${backend}:${db}:${generation}`;
+      const { calls, fixture } = counted(createLocalStorageFixture([
+        { accountId: "first" }, { accountId: "moved", databaseId: key },
+      ]));
+      for (const options of [{}, { accountId: "moved" }, { limit: 1 }]) {
+        await assert.rejects(runStorageReport({ ...fixture, nowMs: () => NOW, ...options }), (err: Error) => {
+          assert.match(err.message, /incomplete/i);
+          assert.doesNotMatch(err.message, /moved|sql1|0f0e0d0c/);
+          return true;
+        });
+      }
+      assert.equal(calls.tenant, 0);
+    }
+  });
+
+  it("refuses a partial merge and an older page that classified a tagged route as shape", async () => {
+    const accounts = [{ accountId: "first" }, { accountId: "next" }];
+    const partial = await report(accounts, { limit: 1 });
+    const legacy = await report([{ accountId: "unread", databaseId: "bad" }]);
+    const end = await report(accounts, { cursor: 1 });
+    assert.throws(() => mergeStorageReportPages([partial]), /incomplete/i);
+    assert.throws(() => mergeStorageReportPages([legacy, end]), /incomplete/i);
+  });
+
+  it("rechecks the remote directory before reporting a page measured across a switch", async () => {
+    const local = createLocalStorageFixture([{ accountId: "first" }]);
+    const switched = createLocalStorageFixture([{ accountId: "first", databaseId: "sql1:paused" }]);
+    let lookups = 0;
+    await assert.rejects(runStorageReport({
+      ...local, controlDb: "directory", nowMs: () => NOW,
+      control: (queries: readonly string[]) => (++lookups > 1 ? switched : local).control(queries),
+    }), /incomplete/i);
+    const stable = await runStorageReport({ ...local, controlDb: "directory", nowMs: () => NOW });
+    assert.equal(stable.cost.controlRowsRead, 2);
+    assert.equal(stable.cost.calls, 4);
   });
 
   it("labels by a digest that is stable within a run and changes between runs", async () => {

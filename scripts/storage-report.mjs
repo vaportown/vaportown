@@ -36,6 +36,7 @@ import {
   createRunLabeller,
   fixedStatements,
   measureTenant,
+  parseTarget,
   storageCount,
   windowCall,
   WINDOWED_TABLES,
@@ -103,20 +104,32 @@ export async function runStorageReport(opts) {
   const periodYm = opts.periodYm ?? formatQuotaPeriodYm(opts.nowMs());
 
   const statement = single ? controlAccountStatement(opts.accountId) : controlPageStatement(opts.cursor ?? 0, limit);
-  cost.calls += 1;
-  let page;
-  try {
-    [page] = await opts.control([statement]);
-  } catch (err) {
-    throw new Error(`The control database could not be read (${classifyStorageFailure(err)}).`);
+  async function directory() {
+    cost.calls += 1;
+    try {
+      const [page] = await opts.control([statement]);
+      if (!Array.isArray(page?.rows)) throw new StorageAccountFailure('shape');
+      cost.controlRowsRead += Math.max(page.rows.length, page.rowsRead ?? 0);
+      return page.rows.map(row => ({
+        seq: storageCount(row.seq),
+        accountId: String(row.account_id),
+        databaseId: String(row.database_id),
+      }));
+    } catch (err) {
+      throw new Error(`The control database could not be read (${classifyStorageFailure(err)}).`);
+    }
   }
-  const registrations = (page?.rows ?? []).map(row => ({
-    seq: storageCount(row.seq),
-    accountId: String(row.account_id),
-    databaseId: String(row.database_id),
-  }));
-  cost.controlRowsRead += Math.max(registrations.length, page?.rowsRead ?? 0);
+  const registrations = await directory();
   if (single && registrations.length === 0) throw new Error('No tenant database is registered for that account.');
+
+  // A move can leave a frozen copy on either backend, even after rollback.
+  // Check the lookahead too. D1 alone cannot account for both copies.
+  if (registrations.some(({ databaseId }) => {
+    try { return parseTarget(databaseId) !== null; }
+    catch { return true; }
+  })) {
+    throw new Error('Storage report incomplete. A tagged registration requires both D1 and actor storage measurements.');
+  }
 
   const more = !single && registrations.length > limit;
   const batch = registrations.slice(0, single ? 1 : limit);
@@ -152,6 +165,9 @@ export async function runStorageReport(opts) {
     lastSeq = reg.seq;
   }
 
+  if (opts.controlDb && accounts.length && JSON.stringify(registrations) !== JSON.stringify(await directory())) {
+    throw new Error('Storage report incomplete. The directory changed during measurement. Retry from the same cursor.');
+  }
   const finished = stoppedBy === 'end' || stoppedBy === 'single-account';
   const failed = failure ? 1 : 0;
   const result = {
@@ -159,6 +175,7 @@ export async function runStorageReport(opts) {
     accounts,
     failedAccounts: failed,
     failure,
+    startCursor: opts.cursor ?? 0,
     nextCursor: finished ? null : lastSeq ?? opts.cursor ?? 0,
     skipCursor,
     stoppedBy,
@@ -180,14 +197,42 @@ export function mergeStorageReportPages(pages) {
       throw new Error('A page made with --account cannot be merged.');
     }
   }
+  // Older reports classified tagged registrations as malformed UUIDs.
+  // Missing pages could hide the failure, and the shareable aggregate
+  // suppresses small failure counts. Check every transition before merging.
+  function incomplete() {
+    throw new Error('Storage report incomplete. Check registrations and supply consecutive pages from cursor zero to the end.');
+  }
+  if (pages[0]?.startCursor !== 0) incomplete();
+  let failed = 0;
+  for (const [i, p] of pages.entries()) {
+    if (p.failure === 'shape' || !Number.isSafeInteger(p.startCursor)) incomplete();
+    const next = pages[i + 1];
+    if (!next) {
+      if (p.stoppedBy !== 'end' || p.nextCursor !== null || p.failure !== null) incomplete();
+      failed += p.failedAccounts;
+      break;
+    }
+    if (p.stoppedBy === 'end' || !Number.isSafeInteger(p.nextCursor) ||
+        p.nextCursor < p.startCursor + p.accounts.length) incomplete();
+    if (p.stoppedBy === 'failure') {
+      if (!p.failure || !Number.isSafeInteger(p.skipCursor) || p.skipCursor <= p.nextCursor) incomplete();
+      if (next.startCursor === p.skipCursor) {
+        failed++;
+        continue;
+      }
+      // Retrying from nextCursor can recover the failed account.
+    } else if (p.failure !== null || p.nextCursor === p.startCursor) incomplete();
+    if (next.startCursor !== p.nextCursor) incomplete();
+  }
   const accounts = pages.flatMap(p => p.accounts);
-  const failed = pages.reduce((s, p) => s + p.failedAccounts, 0);
   const last = pages.at(-1);
   const merged = {
     format: 'vapor-storage-report/2',
     accounts,
     failedAccounts: failed,
     failure: last?.failure ?? null,
+    startCursor: 0,
     nextCursor: last?.nextCursor ?? null,
     skipCursor: last?.skipCursor ?? null,
     stoppedBy: last?.stoppedBy ?? 'end',
@@ -300,7 +345,7 @@ export function storageReportPlan(opts) {
   const controlSql = opts.accountId !== undefined ? controlAccountStatement(opts.accountId) : controlPageStatement(opts.cursor ?? 0, limit);
   const first = windowCall(new Map(WINDOWED_TABLES.map(t => [t, 0])), window).statements;
   const calls = [
-    { call: 'control: once per page', argv: [process.execPath, ...wranglerArgv(control, [controlSql])] },
+    { call: 'control: before each page and again before returning any measured accounts', argv: [process.execPath, ...wranglerArgv(control, [controlSql])] },
     { call: 'tenant: fixed statements, once per account', argv: [process.execPath, ...wranglerArgv(tenant, fixedStatements(periodYm))] },
     {
       call: `tenant: first window, then again with each "rowid > 0" set to the last key of the previous window, for each table that returned ${window} keys`,

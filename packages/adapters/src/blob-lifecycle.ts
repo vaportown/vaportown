@@ -59,12 +59,14 @@ export interface RetiredBlob {
 const validCount = "typeof(r.refs)='integer' AND r.refs BETWEEN 0 AND 9007199254740991";
 const matchesPublication = (state: "s" | "old") => `(${validCount}
   AND r.refs=${state}.published_refs AND (r.refs=0)=(${state}.next_ms IS NOT NULL))`;
-const referenceCount = `CASE
+// The snapshot verifier uses the same m (metadata), r (ledger), s (state),
+// and p (repair) joins. A copy must reject every count that blocks publication.
+export const blobReferenceCountSql = `CASE
   WHEN s.managed=1 OR p.source_generation=m.generation OR p.replacement_generation=m.generation
     THEN CASE WHEN ${matchesPublication("s")} THEN r.refs END
   WHEN r.refs IS NULL THEN 0 WHEN ${validCount} THEN r.refs END`;
 const metadata = `SELECT m.sha256,m.bytes,m.mime,m.generation,m.created_at_ms AS createdAtMs,
-  s.ready,s.managed,COALESCE(s.hold_until_ms,0) AS holdUntilMs,${referenceCount} AS refs,
+  s.ready,s.managed,COALESCE(s.hold_until_ms,0) AS holdUntilMs,${blobReferenceCountSql} AS refs,
   p.source_generation AS repairFrom,p.replacement_generation AS repairTo
   FROM _vapor_blobs_meta m
   LEFT JOIN _vapor_blob_state s ON s.sha256=m.sha256 AND s.generation=m.generation
@@ -105,7 +107,7 @@ export function blobPublication(
       SELECT j.key, CASE
         WHEN m.generation IS NULL OR m.generation!=json_extract(j.value,'$.generation')
           OR s.retiring=1 OR (s.bytes IS NOT NULL AND s.bytes!=m.bytes)
-          OR (${referenceCount}) IS NULL THEN NULL
+          OR (${blobReferenceCountSql}) IS NULL THEN NULL
         WHEN json_extract(j.value,'$.link') IS NOT NULL AND (
           COALESCE(s.ready,0)!=1 OR (COALESCE(r.refs,0)=0 AND s.hold_until_ms<=?)
           OR m.mime!=json_extract(j.value,'$.link.mime')
