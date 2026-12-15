@@ -59,7 +59,8 @@ export async function latestSource(alias, get = request) {
 }
 
 const product = { vapor: "Vapor(?: CLI)?", mac: "Vapor for Mac", browser: "Vapor Browser",
-  music: "Vapor Music", trail: "Vapor Trail", vlint: "vlint", cumulus: "Cumulus" };
+  music: "Vapor Music", trail: "Vapor Trail", "trail-standalone": "Vapor Trail",
+  vlint: "vlint", cumulus: "Cumulus" };
 const location = ({ document, extractedLine }) => ({ document, extractedLine });
 
 // A source citation can drift even without a watch. Match the version on
@@ -172,9 +173,17 @@ export async function compare(alias, pin, candidate, {
   }
 }
 
+// Keep --in trail useful for both release paths. The Vapor release check
+// follows scripts/stage-trail.sh when the host changes its companion.
+export function reviewAliases(alias) {
+  if (alias === undefined) return Object.keys(pins);
+  return alias === "trail" ? ["trail", "trail-standalone"] : [alias];
+}
+
 export async function inspect(alias, lookup, impact = compare) {
   assert.ok(Object.hasOwn(pins, alias), "Unknown source alias");
   const pin = pins[alias];
+  if (alias === "trail") return { alias, pin, status: "bundled" };
   if (!pin.tag && !pin.branch) return { alias, pin, status: "locked" };
   let release;
   try {
@@ -199,6 +208,7 @@ function print(row) {
   const { alias, status, pin, release, error } = row;
   const version = (r) => (r.tag ? r.tag + " " : "") + r.commit;
   console.log(alias, status, version(pin) + (release && status !== "unchanged" ? " -> " + version(release) : ""));
+  if (status === "bundled") console.log("  Use --in vapor to check for a change to the bundled version.");
   if (error) console.log("  " + error);
   if (status !== "changed") return;
   const show = (label, items) => {
@@ -234,8 +244,8 @@ function print(row) {
 if (import.meta.main) {
   try {
     const { values } = parseArgs({ options: { in: { type: "string", multiple: true }, json: { type: "boolean" } } });
-    const aliases = values.in ?? Object.keys(pins);
-    if (values.in) assert.equal(aliases.length, 1);
+    if (values.in) assert.equal(values.in.length, 1);
+    const aliases = reviewAliases(values.in?.[0]);
     const rows = [];
     for (const alias of aliases) rows.push(await inspect(alias));
     if (values.json) console.log(JSON.stringify(rows, null, 2));

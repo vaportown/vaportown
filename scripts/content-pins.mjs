@@ -13,7 +13,8 @@ import { archiveRelease } from "./content-browser.mjs";
 
 export const sourceRepos = {
   cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", vlint: "vlint",
-  reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac", trail: "vapor-trail", music: "vapor-music",
+  reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac",
+  trail: "vapor-trail", "trail-standalone": "vapor-trail", music: "vapor-music",
 };
 
 const run = promisify(execFile);
@@ -43,7 +44,9 @@ export const pins = {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "ddb92c7505e6c2408e81496e08d36c9dde7eb449",
   },
+  // The host ships one companion. Its rate table can predate the standalone release.
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
+  "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "fe7540e00e3a2bec288d6ad61c785813c08812c6" },
   vapor: { tag: "v" + CLI_VERSION, commit: "8a466c6bba515fb72b6fc4f43159941862a536d2" },
 };
