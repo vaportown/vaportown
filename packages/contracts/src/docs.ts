@@ -18,6 +18,8 @@ export interface DocDiagramBlock {
 }
 
 export interface DocTable {
+  /** Zero-based column of literal shell commands to show with Copy buttons. */
+  readonly commandColumn?: number;
   readonly headers: readonly string[];
   readonly rows: readonly (readonly string[])[];
 }

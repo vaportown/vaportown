@@ -187,16 +187,76 @@ describe('consolidated SEO automation suite', () => {
     assert.equal((writes[0]?.[2] as { title: string }).title, ISSUE_TITLE);
   });
 
+  it('rejects a missing skill served with HTTP 200 and metadata for a different skill', async () => {
+    const path = 'vaportown/cumulus/maintain-content';
+    const url = 'https://www.skills.sh/' + path;
+    const tag = (value: string) => `<script type="application/ld+json">${value}</script>`;
+    const app = { '@type': 'SoftwareApplication', name: 'maintain-content', url };
+    const unavailable = '<h1>maintain-content<!-- --> isn’t available in this repository.</h1>';
+    const verify = (body: string) => verifySkillsShListing(path, {
+      fetchImpl: async () => new Response(body, { status: 200 }),
+    });
+    for (const body of [
+      unavailable + tag('{"@type":"WebSite"}'),
+      unavailable + '<!-- ' + tag(JSON.stringify(app)) + ' -->',
+      tag('{broken') + unavailable,
+      tag(JSON.stringify({ ...app, name: 'another-skill' })),
+      tag(JSON.stringify({ ...app, url: 'https://www.skills.sh/other/repo/maintain-content' })),
+    ]) assert.equal((await verify(body)).ok, false);
+    assert.equal((await verify(tag('{broken') + tag(JSON.stringify(app)))).ok, true);
+  });
+
+  it('verifies the publisher, slug and published file at the version it inspected', async () => {
+    const listing = { owner: 'vaportown', slug: 'vlint', sourceUrl: 'https://example.com/skill' };
+    const api = 'https://clawhub.ai/api/v1/skills/vlint';
+    const version = '1.2.3';
+    const run = (owner: string, slug: string, text = 'source') => verifyClawhubListing(listing, {
+      fetchImpl: async (input: string | URL | Request) => {
+        const url = String(input);
+        if (url === api + '?ownerHandle=vaportown') {
+          return json({ owner: { handle: owner }, skill: { slug }, latestVersion: { version } });
+        }
+        if (url === 'https://clawhub.ai/vaportown/skills/vlint') return new Response('vlint');
+        if (url === listing.sourceUrl) return new Response('source');
+        if (url === api + '/file?path=SKILL.md&version=1.2.3&ownerHandle=vaportown') return new Response(text);
+        throw new Error(url);
+      },
+    });
+    assert.equal((await run('someone', 'vlint')).ok, false);
+    assert.equal((await run('vaportown', 'different')).ok, false);
+    assert.equal((await run('vaportown', 'vlint', 'source\n')).ok, false);
+    assert.equal((await run('vaportown', 'vlint')).ok, true);
+  });
+
+  it('keeps the other results when a listing times out or serves invalid JSON', async () => {
+    const results = await verifyAllListings({
+      skillsSh: ['vaportown/vlint/vlint'],
+      clawhub: [{ owner: 'vaportown', slug: 'vlint' }, { owner: 'vaportown', slug: 'vapor-music' }],
+    }, {
+      fetchImpl: async (input: string | URL | Request) => {
+        const url = String(input);
+        if (url.includes('skills.sh/')) {
+          return new Response(`<script type="application/ld+json">{"@type":"SoftwareApplication","name":"vlint","url":"${url}"}</script>`);
+        }
+        if (url.includes('vapor-music')) throw new DOMException('Interrupted', 'TimeoutError');
+        return new Response('<html>error</html>');
+      },
+    });
+    assert.deepEqual(results.map(({ target, ok }) => [target, ok]), [
+      ['vaportown/vlint/vlint', true], ['vaportown/vlint', false], ['vaportown/vapor-music', false],
+    ]);
+  });
+
   it('verifies skills.sh, ClawHub, and Official MCP Registry public readbacks', async () => {
     const fakeFetch = async (url: string) => {
       if (url === 'https://www.skills.sh/vaportown/vaportown/vapor') {
         return new Response(
-          '<!doctype html><script type="application/ld+json">{"@type":"SoftwareApplication","name":"vapor"}</script>',
+          `<!doctype html><script type="application/ld+json">{"@type":"SoftwareApplication","name":"vapor","url":"${url}"}</script>`,
           { status: 200 },
         );
       }
-      if (url === 'https://clawhub.ai/api/v1/skills/vapor') {
-        return json({ owner: { handle: 'hraness' }, latestVersion: { version: '0.1.0' } });
+      if (url === 'https://clawhub.ai/api/v1/skills/vapor?ownerHandle=hraness') {
+        return json({ skill: { slug: 'vapor' }, owner: { handle: 'hraness' }, latestVersion: { version: '0.1.0' } });
       }
       if (url === 'https://clawhub.ai/hraness/skills/vapor') {
         return new Response('<!doctype html><h1>Vapor</h1>', { status: 200 });
