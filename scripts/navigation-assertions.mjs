@@ -105,7 +105,7 @@ export async function assertVerticalAlignment(page, scope = null) {
     scripts: false,
   });
   const offCenter = inspection.findings.filter(finding => finding.kind === "off-center");
-  assert.deepEqual(offCenter, [], "Elements are vertically misaligned.");
+  if (offCenter.length) assert.fail(offCenter.map(finding => finding.message).join("\n"));
   return offCenter;
 }
 
@@ -118,7 +118,10 @@ export async function checkOutline(page, at = 1) {
   if (compact) {
     assert.equal(await toggle.getAttribute("aria-expanded"), "false");
     await toggle.press("Enter");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
     await page.keyboard.press("Tab");
+    const first = outline.getByRole("link").first();
+    assert.ok(await first.evaluate(el => el === document.activeElement), "Tab skipped the first outline link.");
     await page.keyboard.press("Escape");
     assert.equal(await toggle.getAttribute("aria-expanded"), "false");
     assert.ok(await toggle.evaluate(el => document.activeElement === el));
@@ -162,11 +165,16 @@ export async function assertViewport(page, locator) {
   } finally {
     await locator.evaluate((el, attr) => el.removeAttribute(attr), "data-vlint-viewport-scope").catch(() => {});
   }
+  // vlint prints only the start of an assertion. Put the measurement before any details.
   const problems = await locator.evaluate(root => {
     const box = root.getBoundingClientRect();
     const issues = [];
-    if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) {
-      issues.push(`Overlay is outside viewport: ${JSON.stringify(box.toJSON())}`);
+    const name = root.localName + (root.id ? "#" + root.id : "");
+    if (!box.width || !box.height || !root.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+      issues.push(`${name} is hidden or has no size.`);
+    } else if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) {
+      issues.push(`${name} at x=${Math.round(box.x)}, y=${Math.round(box.y)} measures ` +
+        `${Math.round(box.width)}×${Math.round(box.height)}px and falls outside the ${innerWidth}×${innerHeight}px viewport.`);
     }
     if (root.scrollWidth > root.clientWidth + 1) {
       const overflowing = Array.from(root.querySelectorAll("*"))
@@ -176,12 +184,13 @@ export async function assertViewport(page, locator) {
           text: element.textContent?.trim().slice(0, 120),
           width: element.clientWidth, scrollWidth: element.scrollWidth,
         }));
-      issues.push(`Overlay overflows horizontally: ${JSON.stringify(overflowing)}`);
+      issues.push(`${name} overflows by ${root.scrollWidth - root.clientWidth}px. ${JSON.stringify(overflowing)}`);
     }
-    if (document.documentElement.scrollWidth > innerWidth + 1) issues.push("Page overflows horizontally.");
+    const overflow = document.documentElement.scrollWidth - innerWidth;
+    if (overflow > 1) issues.push(`Page overflows by ${overflow}px.`);
     return issues;
   });
-  assert.deepEqual(problems, [], "Navigation geometry is unusable.");
+  if (problems.length) assert.fail(problems.join("\n"));
 }
 
 /**
@@ -308,15 +317,17 @@ export function tableFailures(tables) {
   return failures;
 }
 
+async function assertReadableTables(tables, label) {
+  const gaps = await tables.evaluateAll(tableFailures);
+  if (gaps.length) assert.fail(gaps.map(gap => `${gap.message} (${label}).`).join("\n"));
+}
+
 export async function assertNoOverflow(page, label) {
   await page.evaluate(() => document.fonts.ready);
-  const ok = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-  );
-  assert.ok(ok, `${label} overflowed horizontally.`);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.ok(overflow <= 1, `${label} overflows by ${overflow}px.`);
   // A scrollable wrapper can hide the deciding column without widening the page.
-  const gaps = await page.locator("main table.cmp-table").evaluateAll(tableFailures);
-  assert.deepEqual(gaps, [], label + " has an unreadable table.");
+  await assertReadableTables(page.locator("main table.cmp-table"), label);
 }
 
 // spec[verify ui.design.site-and-app]
@@ -382,7 +393,7 @@ export async function assertDenseTable(page) {
         visible: [...t.querySelectorAll("td")].filter(cell => cell.offsetWidth > 0).length,
       }));
       assert.deepEqual(layout, { display: width < 928 ? "block" : "table", visible: 7 }, "Width " + width);
-      assert.deepEqual(await target.evaluateAll(tableFailures), []);
+      await assertReadableTables(target, `Table at ${width}px`);
     }
     // A split word or price can leave the document width unchanged.
     await target.evaluate(t => {
@@ -393,9 +404,9 @@ export async function assertDenseTable(page) {
         node.replaceChildren(span);
       }
     });
-    const broken = await target.evaluateAll(tableFailures);
-    assert.ok(broken.some(issue => issue.message.startsWith("Split Monthly")));
-    assert.ok(broken.some(issue => issue.message.startsWith("Split $2,076")));
+    await assert.rejects(assertReadableTables(target, "Weekly limits"), {
+      message: /^Split Monthly in Monthly fee \(Weekly limits\)\..*Split \$2,076 in Measured weekly API value/s,
+    });
   } finally {
     await host.evaluate(root => root.remove());
   }
