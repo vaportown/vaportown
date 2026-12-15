@@ -2,9 +2,25 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { it } from "node:test";
+import { fileURLToPath } from "node:url";
 import fc from "fast-check";
-import { getModelPageBySlug } from "../../apps/web/src/data/models";
+import { formatModelsIndexMarkdown, getModelPageBySlug } from "../../apps/web/src/data/models";
+import {
+  CODING_MODELS,
+  HARNESS_SETUP_GUIDES,
+  MODEL_DECISION_PATTERNS,
+  computeCostFrontier,
+  computeWarmTurnUsd,
+  filterAndSortModels,
+  formatPct,
+  formatWarmTurnUsd,
+  metricCostUsd,
+  type ComparisonCostMetric,
+  type HarnessFilterId,
+} from "../../apps/web/src/data/model-comparison";
 import {
   COST_PRESETS,
   MCP_SERVER_PROFILES,
@@ -180,4 +196,106 @@ it("uses the published base rate for untiered models and treats unsupported cach
     assert.equal(neon.blendedTurnUsd, cost("gemini-4-neon", context, 70).blendedTurnUsd);
     assert.equal(neon.isLongContext, false);
   }));
+});
+
+it("maintains Pareto frontier invariants and warm-turn math across coding models", () => {
+  const seen = new Set<string>();
+  for (const model of CODING_MODELS) {
+    assert.ok(!seen.has(model.slug), `Duplicate slug ${model.slug}`);
+    seen.add(model.slug);
+    assert.ok(getModelPageBySlug(model.pricingGuideSlug), `Missing pricing guide ${model.pricingGuideSlug}`);
+    assert.ok(model.terminalBenchPct > 0 && model.terminalBenchPct <= 100);
+    assert.ok(model.costPerProblemUsd > 0 && Number.isFinite(model.costPerProblemUsd));
+    assert.ok(computeWarmTurnUsd(model) > 0 && Number.isFinite(computeWarmTurnUsd(model)));
+    assert.match(model.aichartsUrl, /^https:\/\/aicharts\.io\/models\//);
+    assert.match(model.terminalBenchSourceUrl, /^https:\/\/github\.com\/harbor-framework\/terminal-bench\//);
+  }
+
+  // Exact hand-checked half-up formatting (no IEEE-754 downward tie drift).
+  assert.equal(formatPct(64.55), "64.6%");
+  assert.equal(formatPct(64.85), "64.9%");
+  assert.equal(formatPct(55.45), "55.5%");
+  assert.equal(formatWarmTurnUsd(0.0585), "$0.059");
+  assert.equal(formatWarmTurnUsd(0.0195), "$0.020");
+
+  // Exact hand-checked warm-turn examples (100k input @ 90% cache + 1k output).
+  const bySlug = new Map(CODING_MODELS.map((m) => [m.slug, m]));
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("claude-opus-5-5")!)), "$0.078");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gpt-6-2-sol")!)), "$0.039");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gpt-6-3-astra")!)), "$0.156");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gemini-4-neon")!)), "$0.059");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gpt-6-1-terra")!)), "$0.020");
+
+  // Decision cards must stay within the STYLE.md 180-char card body ceiling and match formatted table figures.
+  for (const pattern of MODEL_DECISION_PATTERNS) {
+    assert.ok(pattern.summary.length <= 180, `${pattern.heading} summary length ${pattern.summary.length} > 180`);
+  }
+  assert.ok(MODEL_DECISION_PATTERNS[1]!.summary.includes(formatPct(bySlug.get("gemini-4-carbon")!.terminalBenchPct)));
+
+  // Frontier must be strictly increasing in cost and score and never dominated.
+  const harnesses: readonly HarnessFilterId[] = ["all", "claude-code", "codex", "antigravity"];
+  const metrics: readonly ComparisonCostMetric[] = ["benchmark", "warmTurn"];
+  for (const harness of harnesses) {
+    for (const metric of metrics) {
+      const cohort = filterAndSortModels(harness, "score");
+      const frontier = computeCostFrontier(cohort, metric);
+      assert.ok(frontier.length >= 1);
+      const maxScore = Math.max(...cohort.map((m) => m.terminalBenchPct));
+      assert.equal(frontier.at(-1)!.terminalBenchPct, maxScore);
+      for (let i = 1; i < frontier.length; i++) {
+        assert.ok(metricCostUsd(frontier[i]!, metric) > metricCostUsd(frontier[i - 1]!, metric));
+        assert.ok(frontier[i]!.terminalBenchPct > frontier[i - 1]!.terminalBenchPct);
+      }
+      for (const f of frontier) {
+        for (const p of cohort) {
+          const dominates =
+            (metricCostUsd(p, metric) <= metricCostUsd(f, metric) && p.terminalBenchPct > f.terminalBenchPct + 1e-9) ||
+            (metricCostUsd(p, metric) < metricCostUsd(f, metric) - 1e-9 && p.terminalBenchPct >= f.terminalBenchPct);
+          assert.equal(dominates, false, `${p.slug} dominates frontier model ${f.slug}`);
+        }
+      }
+    }
+  }
+
+  // Property check over arbitrary non-empty subsets of coding models.
+  fc.assert(
+    fc.property(
+      fc.subarray([...CODING_MODELS], { minLength: 1 }),
+      fc.constantFrom<ComparisonCostMetric>("benchmark", "warmTurn"),
+      (subset, metric) => {
+        const frontier = computeCostFrontier(subset, metric);
+        assert.ok(frontier.length >= 1);
+        for (let i = 1; i < frontier.length; i++) {
+          assert.ok(metricCostUsd(frontier[i]!, metric) > metricCostUsd(frontier[i - 1]!, metric));
+          assert.ok(frontier[i]!.terminalBenchPct > frontier[i - 1]!.terminalBenchPct);
+        }
+      },
+    ),
+  );
+});
+
+it("renders every coding model, decision pattern, and setup guide in /models.md and static HTML", () => {
+  const md = formatModelsIndexMarkdown("https://vapor.town");
+  for (const model of CODING_MODELS) {
+    assert.ok(md.includes(model.name), `Missing ${model.name} in /models.md`);
+    if (model.cliCommand) {
+      assert.ok(md.includes(model.cliCommand), `Missing ${model.cliCommand} in /models.md`);
+    }
+  }
+  for (const pattern of MODEL_DECISION_PATTERNS) {
+    assert.ok(md.includes(pattern.heading), `Missing decision heading ${pattern.heading}`);
+  }
+  for (const guide of HARNESS_SETUP_GUIDES) {
+    assert.ok(md.includes(guide.label), `Missing setup guide ${guide.label}`);
+  }
+
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const staticHtml = path.join(root, "apps/web/dist/client/models/index.html");
+  if (existsSync(staticHtml)) {
+    const html = readFileSync(staticHtml, "utf8");
+    for (const model of CODING_MODELS) {
+      assert.ok(html.includes(model.name), `Missing ${model.name} in prerendered /models/index.html`);
+    }
+    assert.ok(html.includes("Enable JavaScript to use the interactive controls."));
+  }
 });

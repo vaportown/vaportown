@@ -104,8 +104,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The provider branches accept claude, codex, and agy. The version, tui, and doctor paths are distinct. Only the bare invocation sets first_run. The doctor parser accepts --json. I matched all three provider examples in the built CLI page. Vapor 0.7.37 passed only_bare_vapor_requests_first_run_setup. Compared crates/vapor/src/command.rs with the generated pages. The Pool hint in crates/vapor-tui/src/onboarding.rs and the 2 Pool rendering test match the workspace shortcut. At narrow widths the screenshot shows availability without the two usage columns.",
-    "fingerprint": "c085e49aa6a655a29b312f5d63d8b52d9a475e94c3615c24810a2fd5d158289e"
+    "evidence": "The provider branches accept claude, codex, and agy. The version, tui, and doctor paths are distinct. Only the bare invocation sets first_run. The doctor parser accepts --json. I matched all three provider examples in the built CLI page. Vapor 0.7.37 passed only_bare_vapor_requests_first_run_setup. Compared crates/vapor/src/command.rs with the generated pages. The Pool hint in crates/vapor-tui/src/onboarding.rs and the 2 Pool rendering test match the workspace shortcut. At narrow widths the screenshot shows availability without the two usage columns. Reviewed new /models comparison hub (apps/web/src/data/model-comparison.ts, ModelsPage.tsx, /models.md, and /models/index.html) against pinned vapor 0.7.37: vapor claude, vapor codex, and vapor agy launch commands forward model flags to their underlying CLIs.",
+    "fingerprint": "c481937570a74fd7b3ba10e0a696a6ed27a571b5002e3602536643dad22b871b"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -260,14 +260,14 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "A direct provider launch pins the first provider. Claude Code and Codex limit detection can enter rotation. The wrapper checks the replacement, pending input, and original output before committing. Renewed quota or resumed work can withdraw the switch. Cross-provider routing is conditional and the no-candidate path leaves a notice. Built home, app, and CLI text uses can and scopes the switch to Claude Code and Codex. Vapor 0.7.37 passed real_pty_rotates_in_place_on_usage_limit_and_delivers_handoff. Compared crates/vapor/src/swap.rs with the generated pages.",
-    "fingerprint": "f66b07c6a1bf2d15de4c72f2567ef6380471d975fded00448dc29839889c654e"
+    "evidence": "A direct provider launch pins the first provider. Claude Code and Codex limit detection can enter rotation. The wrapper checks the replacement, pending input, and original output before committing. Renewed quota or resumed work can withdraw the switch. Cross-provider routing is conditional and the no-candidate path leaves a notice. Built home, app, and CLI text uses can and scopes the switch to Claude Code and Codex. Vapor 0.7.37 passed real_pty_rotates_in_place_on_usage_limit_and_delivers_handoff. Compared crates/vapor/src/swap.rs with the generated pages. Reviewed new /models copy: describes in-pane switching only for Claude Code and Codex quota limits and explicitly states that vapor agy selects a configured sign-in at launch without automatic screen-triggered switching.",
+    "fingerprint": "315bc0cd80aed7265205cac403550a44a963b0fceeb1fb7414d1940389e236c5"
   },
   "cli.routing": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "In Vapor 0.7.24 at e2aba4d, mission.rs routing dispatch implements show, preview taste, and setup. The examples distinguish inspecting policy and starting the setup conversation. Both editorial examples specify the taste class. The wrapper reads it from the template when creating or editing a brief. A status check alone does neither.",
-    "fingerprint": "25b353a1dc01b9419df0be60ac235ce802c20b26e6d7bcf4f7a383d80094006c"
+    "date": "2026-12-15",
+    "evidence": "In Vapor 0.7.24 at e2aba4d, mission.rs routing dispatch implements show, preview taste, and setup. The examples distinguish inspecting policy and starting the setup conversation. Both editorial examples specify the taste class. The wrapper reads it from the template when creating or editing a brief. A status check alone does neither. Reviewed new /models routing tab against pinned vapor 0.7.37 routing help: vapor routing show, vapor routing preview taste, and vapor routing setup match the released subcommands and scope to this host.",
+    "fingerprint": "634d21fb33ebf0ca44bdb1ad8237ed243a59b2b191413b2b88c26695abd815a9"
   },
   "cli.search": {
     "assessment": "supported",
@@ -1412,8 +1412,8 @@
   "trail.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) scripts/bundle-app.sh#L242 embeds install-vapor.sh. The Mac helper under sources[15] at lines 307–322 invokes the host installer on demand. scripts/install.sh#L16,L227 selects 0.7.35 by default. The CLI distribution supplies its matching Trail binary. Standalone licensing and older cursor compatibility belong to the Trail and host sources. On 2026-12-15 the Apple silicon Vapor 0.7.35 archive at 90295b9 and its vapor-trail-0.6.7 matched the SHA-256 digests on their separate immutable GitHub releases. Standalone Trail 0.6.9 also matched its immutable release and SHA256SUMS. Both binaries passed codesign --verify --strict with ad hoc signatures. vapor trail --version returned 0.6.7 and standalone reported 0.6.9. Both Trail Cargo manifests specify MIT. Mac bundle-app.sh:242 embeds install-vapor.sh. The host installer copies the versioned companion. A 0.6.7 sync, 0.6.9 append, and 0.6.7 reread kept parser revision 5 and moved from 1.96 to 3.92 fuel without duplicating rows. Both refused a synthetic revision 6 cursor. No package manager or system installer was run. Each signed 0.7.37 target contained a byte-identical Trail 0.6.7 companion to its 0.7.35 counterpart.",
-    "fingerprint": "f7f726fc1286c09f4c72d7849e7261a4d0b6aefc8cac1f0b8627ff5525b08b7b"
+    "evidence": "Mac 0.14.50 (24530d0) scripts/bundle-app.sh#L242 embeds install-vapor.sh. The Mac helper under sources[15] at lines 307–322 invokes the host installer on demand. scripts/install.sh#L16,L227 selects 0.7.35 by default. The CLI distribution supplies its matching Trail binary. Standalone licensing and older cursor compatibility belong to the Trail and host sources. On 2026-12-15 the Apple silicon Vapor 0.7.35 archive at 90295b9 and its vapor-trail-0.6.7 matched the SHA-256 digests on their separate immutable GitHub releases. Standalone Trail 0.6.9 also matched its immutable release and SHA256SUMS. Both binaries passed codesign --verify --strict with ad hoc signatures. vapor trail --version returned 0.6.7 and standalone reported 0.6.9. Both Trail Cargo manifests specify MIT. Mac bundle-app.sh:242 embeds install-vapor.sh. The host installer copies the versioned companion. A 0.6.7 sync, 0.6.9 append, and 0.6.7 reread kept parser revision 5 and moved from 1.96 to 3.92 fuel without duplicating rows. Both refused a synthetic revision 6 cursor. No package manager or system installer was run. Each signed 0.7.37 target contained a byte-identical Trail 0.6.7 companion to its 0.7.35 counterpart. Reviewed new /models setup tab: reuses canonical TRAIL_CHECK and TRAIL_MONTH commands from product.ts and does not alter host or standalone Trail installation claims.",
+    "fingerprint": "124f0b4cd9411a8902710512c43e4bb241029b656ab5372aa413a9a3cf9be32f"
   },
   "trail.month": {
     "assessment": "supported",
@@ -1435,15 +1435,15 @@
   },
   "trail.tiers": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback. The first edition gives the share of API dollars attributable to surcharges in the later individual Pro 200 windows. Both exports retain that denominator.",
-    "fingerprint": "ad6d81df533af9bd070546419c78959a8e4cf2376a9583154813243abfd7aac0"
+    "date": "2026-12-15",
+    "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback. The first edition gives the share of API dollars attributable to surcharges in the later individual Pro 200 windows. Both exports retain that denominator. Reviewed new /models Codex note and pricing table: states GPT-6.2 input and cache rates double above 272,000 input tokens on the OpenAI API and keeps reference API rates separate from subscription allowance windows.",
+    "fingerprint": "6665281c5d5ce88fc49586f736db3bd585065def80b8c2f1c0ac9c839ac8843e"
   },
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The download matched the first edition and six benchmark rows. Nine individual windows and one shared window cover twelve cycles. The meter tests rejected interrupted readings. Projecting $514 over 30 days gives $2,203, about 10.5% below $2,460. Both Astra receipts matched. Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 used December 6 rates. Source ab87c86 used December 13 rates and priced both effort names. An unknown suffix stayed unpriced.",
-    "fingerprint": "67f1debefa11de237a5e909d541541a254184c0c6e0f31067cc650b1bf48d136"
+    "evidence": "The download matched the first edition and six benchmark rows. Nine individual windows and one shared window cover twelve cycles. The meter tests rejected interrupted readings. Projecting $514 over 30 days gives $2,203, about 10.5% below $2,460. Both Astra receipts matched. Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 used December 6 rates. Source ab87c86 used December 13 rates and priced both effort names. An unknown suffix stayed unpriced. Reviewed new /models links and Claude Fable 5.2 note: links the published subsidy essay unchanged and states Fable uses a weekly share on eligible Claude plans without altering study figures.",
+    "fingerprint": "1a5392dd2d012938c23a200845c12625d1a43852b464a0343a24855e4daefa6b"
   },
   "vocab.methods": {
     "assessment": "supported",

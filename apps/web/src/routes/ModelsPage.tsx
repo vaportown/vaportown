@@ -3,7 +3,17 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Tabs } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
+import { withInlineCode } from "../components/InlineCode";
+import { ModelsComparisonExplorer } from "../components/ModelsComparisonExplorer";
+import {
+  COMPARISON_SNAPSHOT_DATE,
+  HARNESS_SETUP_GUIDES,
+  MODEL_DECISION_PATTERNS,
+  MODELS_INDEX_LEAD,
+  MODELS_INDEX_TITLE,
+} from "../data/model-comparison";
 import { MODEL_NAV_ITEMS } from "../data/model-nav";
 import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
@@ -149,6 +159,30 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
 }
 
 export function ModelsIndexPage() {
+  const setupTabs = HARNESS_SETUP_GUIDES.map((guide) => ({
+    id: guide.id,
+    label: guide.label,
+    content: (
+      <div className="vt-setup-panel">
+        <p>{withInlineCode(guide.prerequisite)}</p>
+        <p>{withInlineCode(guide.summary)}</p>
+        <CodeBlock title={guide.codeTitle} lang="bash" code={guide.code} />
+        <p className="vt-setup-boundary">{withInlineCode(guide.boundaryNote)}</p>
+        {guide.pricingGuideSlug && (
+          <p>
+            <Link
+              to="/models/$slug"
+              params={{ slug: guide.pricingGuideSlug }}
+              className="sl-link"
+            >
+              Read the {guide.label} pricing guide
+            </Link>
+          </p>
+        )}
+      </div>
+    ),
+  }));
+
   return (
     <>
       <section className="panel t-dark hero-panel">
@@ -157,16 +191,11 @@ export function ModelsIndexPage() {
             <Link to="/" className="sl-link">
               Vapor
             </Link>{" "}
-            / <span>Model &amp; Plan Pricing</span>
+            / <span>Coding models</span>
           </nav>
           <div className="section-head">
-            <h1 className="section-title">
-              Coding model API rates and subscription break-even reference
-            </h1>
-            <p className="section-lead">
-              Compare the monthly fee with the cost of the same work through an API.
-              Change the share of cached input to see what a follow-up question costs.
-            </p>
+            <h1 className="section-title">{MODELS_INDEX_TITLE}</h1>
+            <p className="section-lead">{MODELS_INDEX_LEAD}</p>
           </div>
           <div className="cta-row">
             <Link
@@ -174,25 +203,110 @@ export function ModelsIndexPage() {
               params={{ slug: "agent-cost-calculator" }}
               className="btn btn-primary"
             >
-              Open full multi-provider calculator
+              Open agent cost calculator
             </Link>
-            <a href="/models.md" className="btn">
-              Raw .md
+            <a
+              href="https://aicharts.io/?bench=terminal-bench"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn"
+            >
+              Open live charts on aicharts
             </a>
-            <Link to="/blog/$slug" params={{ slug: "measuring-ai-subscription-subsidies" }} className="btn">
-              Read token economics essay
+          </div>
+          <div className="vt-hero-sublinks">
+            <a href="/models.md" className="sl-link">
+              Read in Markdown
+            </a>
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "measuring-ai-subscription-subsidies" }}
+              className="sl-link"
+            >
+              Read the token economics essay
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="panel t-paper">
+      <section className="panel t-paper" id="comparison">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Pricing reviewed {VERIFIED_DATE} · {MODEL_NAV_ITEMS.length} guides</div>
+          <div className="eyebrow-quiet">
+            Benchmark snapshot {COMPARISON_SNAPSHOT_DATE} · 12 current models
+          </div>
+          <div className="section-head">
+            <h2 className="section-title">Compare score against cost across supported harnesses</h2>
+            <p className="section-lead">
+              Filter by coding CLI or switch between Terminal-Bench spend per problem and a 100k-context
+              warm follow-up turn at 90% cache hit.
+            </p>
+          </div>
+          <ModelsComparisonExplorer />
+        </div>
+      </section>
+
+      <section className="panel t-light" id="choosing">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Choosing a model</div>
+          <div className="section-head">
+            <h2 className="section-title">Match the model to your workload and subscription limits</h2>
+          </div>
+          <div className="cols-3">
+            {MODEL_DECISION_PATTERNS.map((pattern) => (
+              <article className="col-card" key={pattern.heading}>
+                <h3>{pattern.heading}</h3>
+                <p>{withInlineCode(pattern.summary)}</p>
+                <p style={{ marginTop: 10 }}>
+                  {pattern.linkHref.startsWith("/") ? (
+                    <Link to={pattern.linkHref as "/compare"} className="sl-link">
+                      {pattern.linkLabel}
+                    </Link>
+                  ) : (
+                    <a
+                      href={pattern.linkHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sl-link"
+                    >
+                      {pattern.linkLabel}
+                    </a>
+                  )}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="panel t-paper" id="setup">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">Harness setup</div>
+          <div className="section-head">
+            <h2 className="section-title">Select a model or route across harnesses</h2>
+            <p className="section-lead">
+              Pass the model flag directly to a provider CLI, wrap it with Vapor for quota switching,
+              or preview host routing policy.
+            </p>
+          </div>
+          <Tabs
+            ariaLabel="Harness CLI model setup"
+            className="vt-setup-tabs"
+            defaultSelectedKey="claude-code"
+            items={setupTabs}
+          />
+        </div>
+      </section>
+
+      <section className="panel t-light" id="guides">
+        <div className="panel-inner">
+          <div className="eyebrow-quiet">
+            Pricing reviewed {VERIFIED_DATE} · {MODEL_NAV_ITEMS.length} guides
+          </div>
           <div className="section-head">
             <h2 className="section-title">Model families and coding subscriptions</h2>
             <p className="section-lead">
-              Select a model family or subscription tier to simulate warm vs. cold turn costs and inspect exact break-even volume.
+              Select a model family or subscription tier to simulate warm vs. cold turn costs and inspect
+              break-even volume.
             </p>
           </div>
           <div className="cols-3">

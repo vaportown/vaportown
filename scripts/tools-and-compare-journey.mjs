@@ -590,7 +590,7 @@ try {
     ["/music/midi-editor.md", "# Edit a score and export a MIDI file"],
     ["/music/circle-of-fifths.md", "# Hear neighboring keys on the circle of fifths"],
     ["/tools/llms-txt-and-ai-crawler-validator.md", "# llms.txt, ClaudeBot, and AI crawler robots.txt builder"],
-    ["/models.md", "# Coding model API rates and subscription break-even reference"],
+    ["/models.md", "# Coding models for Claude Code, Codex, and Antigravity"],
     ["/models/claude-code-pricing-and-token-rates.md", "# Claude Code pricing, subscription tiers, and API token rates"],
     ["/templates.md", "# AGENTS.md, CLAUDE.md, and SKILL.md templates"],
     ["/templates/typescript-nextjs-and-react.md", "# TypeScript, React, and Next.js AGENTS.md and SKILL.md template"],
@@ -634,9 +634,13 @@ try {
   await page
     .getByRole("heading", {
       level: 1,
-      name: "Coding model API rates and subscription break-even reference",
+      name: "Coding models for Claude Code, Codex, and Antigravity",
     })
     .waitFor();
+  await page.getByRole("button", { name: /^Codex \(/ }).click();
+  await page.getByRole("button", { name: "Warm turn (90% cache)" }).click();
+  await page.getByRole("button", { name: /^All harnesses \(/ }).click();
+  await page.getByRole("button", { name: "Terminal-Bench cost" }).click();
   await assertNoOverflow(page, "/models desktop");
   await openInteractivePage(page, `${origin}/models/claude-code-pricing-and-token-rates`);
   await page
