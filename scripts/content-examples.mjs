@@ -1311,6 +1311,9 @@ ${header}
   assert.deepEqual(project.views.map(({ name, width }) => [name, width]), [["narrow", 320], ["phone", 390]]);
   const receipt = download("receipt.html.txt");
   assert.equal(read("examples/receipt/index.html"), receipt, "The hosted and downloadable receipts must match");
+  // Automatic script injection adds a console error and a failed request to each look.
+  const headers = read("_headers").split(/^\/examples\/receipt\/\s*$/m)[1]?.split(/^\S/m)[0];
+  assert.match(headers ?? "", /^ +Cache-Control: [^\n]*\bno-transform\b/im, "Serve the receipt without transformations");
   const walk = download("receipt.walk.mjs");
   assert.match(receipt, /width: 340px;[^}]*}\s*\.receipt:target \{ max-width: 100%; \}/);
   assert.match(receipt, /<main id="fit" class="receipt">/);
