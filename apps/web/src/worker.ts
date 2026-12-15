@@ -735,7 +735,7 @@ export default {
       // Keep the score catalog in static assets. A missing file or a fallback HTML response cannot redirect.
       const demo = /^\/music\/s\/([a-f0-9]{64})$/.exec(pathname);
       if (demo && env.ASSETS) {
-        const file = await env.ASSETS.fetch(new URL("/music/scores/" + demo[1] + ".txt", url.origin));
+        const file = await env.ASSETS.fetch(new URL("/music-assets/scores/" + demo[1] + ".txt", url.origin));
         if (file.ok) {
           const score = await file.text();
           if (score.startsWith("v19.") && await createWebCryptoAdapter().sha256Hex(score) === demo[1]) {

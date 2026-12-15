@@ -660,12 +660,16 @@ async function run() {
     catch (error) {
       throw new Error('Music link in Getting started unavailable: ' + (await page.locator('body').innerText()).slice(0, 500), {cause: error});
     }
-    await page.getByRole('heading', {name: 'Listen and edit'}).waitFor();
+    await page.getByRole('heading', {name: 'Style library'}).waitFor();
     assert.equal(await page.locator('canvas').count(), 0);
     const featured = require('../apps/web/src/data/music-demos.json').filter(demo => !demo.archived);
     assert.ok(featured.length);
-    assert.deepEqual(await page.locator('li .listen').evaluateAll(rows => rows.map(row => row.dataset.score)),
-      featured.map(demo => demo.score));
+    assert.deepEqual(await page.locator('li').evaluateAll(rows => rows.map(row => row.dataset.genre)),
+      featured.map(demo => demo.genre));
+    assert.equal(await page.locator('[data-score], .roll svg').count(), 0);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource').some(entry => entry.name.endsWith('.txt'))), false);
+    await page.locator('.roll img[src]').first().waitFor();
+    assert.ok(await page.locator('.roll img[src]').count() < featured.length);
     assert.deepEqual(await page.locator('li a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
       featured.map(demo => '/music/s/' + demo.sha256));
     for (const width of [320, 390, 1440]) {
@@ -676,11 +680,31 @@ async function run() {
       await image(page, 'music-start-' + width + '.png');
     }
     assert.deepEqual(await page.locator('.cue').allTextContents(), featured.map(demo => demo.cue));
+    const query = page.locator('#query');
+    await page.keyboard.press('/');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'query');
+    await query.fill('lo-fi');
+    assert.equal(await page.locator('li:visible').first().getAttribute('data-genre'), 'lofi');
+    await query.fill('hip hop');
+    assert.equal(await page.locator('li:visible').first().getAttribute('data-genre'), 'hiphop');
+    const hiphop = featured.find(demo => demo.genre === 'hiphop');
+    const asset = '**/music-assets/scores/' + hiphop.sha256 + '.txt';
+    await page.route(asset, route => route.fulfill({body: 'v19.Wrong-score'}), {times: 1});
+    await query.press('Enter');
+    await page.locator('#status').filter({hasText: 'retry'}).waitFor();
+    assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 0);
+    await query.press('Enter');
+    await page.waitForFunction(at => Number(document.querySelector('li[data-genre=hiphop] .roll').getAttribute('aria-valuenow')) > at + .1, hiphop.start);
+    await sounding(page);
+    await query.fill('no such style');
+    await page.locator('#pause').click();
+    await page.locator('#empty button').click();
+    assert.equal(await page.locator('li:visible').count(), featured.length);
     const firstRow = page.locator('li').first(), preview = firstRow.locator('.roll');
     await scrub(page, preview, .35);
     await scrub(page, preview, .78, true);
     assert.ok(Math.abs(await progress(preview) - .35) < .01, 'Escape discards the second drag');
-    assert.equal(await page.locator('button[aria-pressed=true]').count(), 0);
+    assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 0);
     await firstRow.locator('.stamp').click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     assert.ok(copied.startsWith('#01 ' + await firstRow.locator('strong').textContent()));
@@ -700,10 +724,10 @@ async function run() {
       await row.locator('.listen').click();
       await page.waitForFunction(() => Number(document.querySelector('li:has(.listen[aria-pressed=true]) .roll')?.getAttribute('aria-valuenow')) > .15);
       await sounding(page);
-      assert.equal(await page.locator('button[aria-pressed=true]').count(), 1);
+      assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 1);
     }
-    await page.locator('button[aria-pressed=true]').click();
-    assert.equal(await page.locator('button[aria-pressed=true]').count(), 0);
+    await page.locator('.listen[aria-pressed=true]').click();
+    assert.equal(await page.locator('.listen[aria-pressed=true]').count(), 0);
     const demoTitle = await page.locator('li strong').first().textContent();
     const demoBars = JSON.parse(await preview.getAttribute('data-bars'));
     await page.locator('li a').first().click();
@@ -1123,6 +1147,13 @@ async function run() {
     const mobile = await phone.newPage();
     mobile.on('pageerror', error => { exceptions.push(error.message); console.error(error.message); });
     await mobile.goto(base + '/music');
+    const family = featured.at(-1).family;
+    await mobile.locator('#family').selectOption(family);
+    assert.equal(await mobile.locator('li:visible').count(), featured.filter(row => row.family === family).length);
+    await mobile.locator('li:visible .highlight').last().tap();
+    await sounding(mobile);
+    await mobile.locator('#pause').tap();
+    await mobile.locator('#family').selectOption('');
     const mini = mobile.locator('.roll').first();
     await scrub(mobile, mini, .6);
     assert.ok(Math.abs(await progress(mini) - .6) < .02);

@@ -6,10 +6,12 @@ import {createPlayback} from '../audio/play.mjs';
 
 // The guide and the demo list share the same audio lock as the full player.
 export function createPreview({onActive, onTick, previewStatus, styleNames}) {
-  let playback = null, attempt = 0, active = null, offset = 0, loaded = false;
+  let playback = null, request, attempt = 0, active = null, offset = 0, loaded = false;
   const preview = createDjSession({styleNames, onEvict: stop});
   function stop() {
     attempt++;
+    request?.abort();
+    request = null;
     active = null;
     loaded = false;
     playback?.pause();
@@ -46,7 +48,11 @@ export function createPreview({onActive, onTick, previewStatus, styleNames}) {
       // Unlock on the initiating gesture. No notes are scheduled until the lock is ours.
       playback.volume(1);
       const unlocking = playback.unlock();
-      let [grant] = await Promise.all([preview.claim(), unlocking]);
+      // The guide supplies inline scores. Catalog scores arrive on demand, in parallel with the lock.
+      request = new AbortController();
+      let [grant, , text] = await Promise.all([
+        preview.claim(), unlocking, typeof score === 'function' ? score(request.signal) : score,
+      ]);
       if (current !== attempt) return;
       if (grant.status === 'busy') {
         const holder = await preview.context(undefined, {timeout: 450});
@@ -64,7 +70,7 @@ export function createPreview({onActive, onTick, previewStatus, styleNames}) {
           : 'This browser could not reserve audio for the example.');
         return;
       }
-      playback.load(score, offset);
+      playback.load(text, offset);
       loaded = true;
       await playback.play();
     } catch {

@@ -734,8 +734,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Parsed the built guide without scripts. Both fallback links resolve in 2.10.1-ea4135f7e570ea6e. The language, reference, composing, stems, and DJ guides served by the preview match the pinned 2.10.1 release byte for byte.",
-    "fingerprint": "e8fc4c02ad1d48f0a872cb4e1193c75577dd1606128923fa0a0ffec215f58c2f"
+    "evidence": "Parsed the built guide without scripts. Both fallback links resolve in 2.10.1-727269a3e3df6275. The language, reference, composing, stems, and DJ guides served by the preview match the pinned 2.10.1 release byte for byte.",
+    "fingerprint": "e25df046e136f983b505f8cae76e7eb5d27407b60ec104007e00c16edf49286e"
   },
   "music.samples": {
     "assessment": "supported",
