@@ -652,8 +652,8 @@
   font-size: 12px;
 }
 
-@media (min-width: 901px) {
-  .vt-cli-cell code {
+@media (min-width: 1120px) {
+  table.cmp-table td.vt-cli-cell code {
     white-space: nowrap;
   }
 }
@@ -667,6 +667,19 @@
 .vt-setup-tabs .ui-tab {
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .vt-setup-tabs .ui-tab-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 4px 12px;
+  }
+
+  .vt-setup-tabs .ui-tab {
+    padding-inline: 2px;
+    font-size: 12.5px;
+  }
 }
 
 .vt-row-select-btn {

@@ -93,7 +93,7 @@ export function modelsLlmsSection(origin: string): string {
   const lines = [
     "## Model and subscription pricing",
     "",
-    `- [Coding Models Comparison & Setup Index](${base}/models.md): Compare 12 current models across Claude Code, Codex, and Antigravity by Terminal-Bench score, spend, and CLI setup.`,
+    `- [Coding models comparison and setup index](${base}/models.md): Compare 12 current models across Claude Code, Codex, and Antigravity by Terminal-Bench score, spend, and CLI setup.`,
   ];
   for (const item of MODEL_NAV_ITEMS) {
     lines.push(`- [${item.title}](${base}${item.mdPath}): ${item.description}`);

@@ -229,7 +229,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
     aichartsUrl: "https://aicharts.io/models/gemini-4-carbon",
     terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-10-29-4-1-0-gemini-gemini-4-carbon-high-antigravity-cli.json",
+      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-14-4-1-0-gemini-gemini-4-carbon-high-antigravity-cli.json",
     labelOffset: [-10, 16],
   },
   {
@@ -403,7 +403,7 @@ export const CODING_MODELS: readonly CodingModelRecord[] = [
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
     aichartsUrl: "https://aicharts.io/models/gpt-6-1-terra",
     terminalBenchSourceUrl:
-      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-10-26-4-1-0-openai-gpt-6-1-terra-max-codex.json",
+      "https://github.com/harbor-framework/terminal-bench/blob/main/leaderboard/submissions/2026-11-12-4-1-0-gpt-6-1-terra-max-codex-regrade.json",
     labelOffset: [10, 14],
   },
   {
@@ -477,21 +477,21 @@ export const MODEL_DECISION_PATTERNS: readonly DecisionPattern[] = [
   {
     heading: "Highest benchmark score",
     summary:
-      "GPT-6.3 Astra leads Terminal-Bench at 68.2% for $5.01 per problem in Codex. Claude Fable 5.2 reaches 65.8% in Claude Code and 98.9% on MirrorCode, at $49.98 per problem and on a separate weekly Claude share.",
+      "GPT-6.3 Astra leads Terminal-Bench at 68.2% ($5.01 per problem in Codex). Claude Fable 5.2 hits 65.8% ($49.98 per problem) and 98.9% on MirrorCode.",
     linkLabel: "Compare Astra and Fable on aicharts",
     linkHref: "https://aicharts.io/compare/gpt-6-3-astra-vs-claude-fable-5-2",
   },
   {
     heading: "Lowest spend near the top",
     summary:
-      "GPT-6.2 Sol passes 61.5% of Terminal-Bench for $1.06 per problem and 48.6k output tokens. Gemini 4 Carbon reaches 64.6% at $4.12 in Antigravity, sitting on the cost frontier between Sol and Astra.",
+      "GPT-6.2 Sol passes 61.5% of Terminal-Bench for $1.06 per problem (48.6k output tokens). Gemini 4 Carbon reaches 64.6% at $4.12 in Antigravity.",
     linkLabel: "Compare Sol and Carbon on aicharts",
     linkHref: "https://aicharts.io/compare/gpt-6-2-sol-vs-gemini-4-carbon",
   },
   {
     heading: "One subscription vs. Vapor",
     summary:
-      "If you use one provider and seldom hit 5-hour or weekly caps, pass --model or -m directly to claude, codex, or agy. Add Vapor when you want one local spend ledger or in-pane switching at Claude Code and Codex limits.",
+      "On one subscription with rare caps, pass a model flag directly to your CLI. Add Vapor for one local spend ledger or in-pane switching at Claude Code and Codex limits.",
     linkLabel: "Compare Vapor with running CLIs directly",
     linkHref: "/compare",
   },
@@ -502,8 +502,9 @@ export const HARNESS_SETUP_GUIDES: readonly HarnessSetupGuide[] = [
     id: "claude-code",
     label: "Claude Code",
     summary:
-      "Pass an alias (fable, opus, or sonnet) or a full model name to --model. Add --effort to set reasoning depth (low, medium, high, xhigh, or max).",
-    prerequisite: "Requires Claude Code installed and signed in (and Vapor installed if using vapor claude).",
+      "Pass an alias (fable, opus, or sonnet) or a full model name to `--model`. Add `--effort` to choose low, medium, high, xhigh, or max reasoning depth.",
+    prerequisite:
+      "Requires Claude Code installed and signed in, plus Vapor if you launch with `vapor claude`.",
     codeTitle: "claude-model-setup.sh",
     code: `# Launch directly with Claude Code
 claude --model opus --effort high
@@ -511,15 +512,16 @@ claude --model opus --effort high
 # Launch through Vapor so another ready harness can take over at a limit
 vapor claude --model opus --effort high`,
     boundaryNote:
-      "Claude Fable 5.2 uses a weekly share on eligible Claude plans. Claude Pro, Max, and Ultra allowances differ by billing window; check your plan meter before starting long runs.",
+      "Claude Fable 5.2 uses a weekly share on eligible Claude plans. Claude Pro, Max, and Ultra allowances differ by billing window; check your plan meter before long runs.",
     pricingGuideSlug: "claude-code-pricing-and-token-rates",
   },
   {
     id: "codex",
     label: "Codex",
     summary:
-      "Pass a model ID with -m or --model when starting an interactive session or a non-interactive exec run.",
-    prerequisite: "Requires Codex CLI installed and signed in (and Vapor installed if using vapor codex).",
+      "Pass a model ID with `-m` or `--model` for an interactive session. The same flags work with `codex exec` for non-interactive runs.",
+    prerequisite:
+      "Requires Codex CLI installed and signed in, plus Vapor if you launch with `vapor codex`.",
     codeTitle: "codex-model-setup.sh",
     code: `# Launch directly with Codex
 codex -m gpt-6.2-sol
@@ -527,15 +529,15 @@ codex -m gpt-6.2-sol
 # Launch a flagship run through Vapor in the same pane
 vapor codex -m gpt-6.3-astra`,
     boundaryNote:
-      "ChatGPT and Codex can draw on a shared allowance. On the OpenAI API, long prompts above 272,000 input tokens on GPT-6.2 models double input and cache prices.",
+      "ChatGPT and Codex can draw on a shared allowance. On the OpenAI API, prompts above 272,000 input tokens on GPT-6.2 models double input and cache prices.",
     pricingGuideSlug: "openai-codex-and-gpt-api-pricing",
   },
   {
     id: "antigravity",
     label: "Antigravity",
     summary:
-      "Run agy models to list the model and effort IDs offered on your sign-in, including Gemini 4 variants and any available Claude models. Pass one ID to --model.",
-    prerequisite: "Requires Antigravity CLI (agy) installed and signed in.",
+      "Run `agy models` to list the model and effort IDs on your sign-in, including Gemini 4 variants and any available Claude models. Pass one ID to `--model`.",
+    prerequisite: "Requires Antigravity CLI (`agy`) installed and signed in.",
     codeTitle: "agy-model-setup.sh",
     code: `# List available model and effort IDs on your sign-in
 agy models
@@ -544,14 +546,14 @@ agy models
 agy --model gemini-4-carbon-high
 vapor agy --model gemini-4-neon-xhigh`,
     boundaryNote:
-      "With vapor agy, Vapor selects a configured sign-in at launch. An Antigravity screen does not trigger automatic mid-session switching.",
+      "With `vapor agy`, Vapor selects a configured sign-in at launch. An Antigravity screen does not trigger automatic mid-session switching.",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
   },
   {
     id: "routing",
     label: "Vapor routing",
     summary:
-      "Configure which model families Vapor prefers for each work class on this host, preview the resolved order, and check actual monthly spend from local session transcripts.",
+      "Set which model families Vapor prefers for each work class on this host, preview the resolved order, and inspect monthly spend from local session transcripts.",
     prerequisite: "Requires Vapor CLI installed with one or more imported harnesses.",
     codeTitle: "vapor-routing-and-trail.sh",
     code: `# Inspect, preview, or configure model family order on this host
@@ -563,7 +565,7 @@ vapor routing setup
 ${TRAIL_CHECK}
 ${TRAIL_MONTH}`,
     boundaryNote:
-      "vapor routing settings apply on this host and preview against the models offered by its configured harnesses. Vapor Trail prices local logs at reference API rates rather than reading vendor invoices.",
+      "Host settings from `vapor routing` preview against the models offered by configured harnesses. Vapor Trail prices local logs at reference API rates rather than vendor invoices.",
     pricingGuideSlug: null,
   },
 ];
@@ -632,13 +634,17 @@ export function filterAndSortModels(
   });
 }
 
+export function formatPct(value: number): string {
+  return `${(Math.round((value + 1e-9) * 10) / 10).toFixed(1)}%`;
+}
+
 export function formatShortUsd(value: number): string {
-  if (value < 0.1) return `$${value.toFixed(3)}`;
-  return `$${value.toFixed(2)}`;
+  if (value < 0.1) return `$${(Math.round((value + 1e-12) * 1000) / 1000).toFixed(3)}`;
+  return `$${(Math.round((value + 1e-12) * 100) / 100).toFixed(2)}`;
 }
 
 export function formatWarmTurnUsd(value: number): string {
-  return `$${value.toFixed(3)}`;
+  return `$${(Math.round((value + 1e-12) * 1000) / 1000).toFixed(3)}`;
 }
 
 export function formatApiPerM(value: number): string {

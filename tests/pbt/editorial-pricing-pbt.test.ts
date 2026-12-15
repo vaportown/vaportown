@@ -15,6 +15,8 @@ import {
   computeCostFrontier,
   computeWarmTurnUsd,
   filterAndSortModels,
+  formatPct,
+  formatWarmTurnUsd,
   metricCostUsd,
   type ComparisonCostMetric,
   type HarnessFilterId,
@@ -209,11 +211,26 @@ it("maintains Pareto frontier invariants and warm-turn math across coding models
     assert.match(model.terminalBenchSourceUrl, /^https:\/\/github\.com\/harbor-framework\/terminal-bench\//);
   }
 
+  // Exact hand-checked half-up formatting (no IEEE-754 downward tie drift).
+  assert.equal(formatPct(64.55), "64.6%");
+  assert.equal(formatPct(64.85), "64.9%");
+  assert.equal(formatPct(55.45), "55.5%");
+  assert.equal(formatWarmTurnUsd(0.0585), "$0.059");
+  assert.equal(formatWarmTurnUsd(0.0195), "$0.020");
+
   // Exact hand-checked warm-turn examples (100k input @ 90% cache + 1k output).
   const bySlug = new Map(CODING_MODELS.map((m) => [m.slug, m]));
-  assert.equal(computeWarmTurnUsd(bySlug.get("claude-opus-5-5")!).toFixed(3), "0.078");
-  assert.equal(computeWarmTurnUsd(bySlug.get("gpt-6-2-sol")!).toFixed(3), "0.039");
-  assert.equal(computeWarmTurnUsd(bySlug.get("gpt-6-3-astra")!).toFixed(3), "0.156");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("claude-opus-5-5")!)), "$0.078");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gpt-6-2-sol")!)), "$0.039");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gpt-6-3-astra")!)), "$0.156");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gemini-4-neon")!)), "$0.059");
+  assert.equal(formatWarmTurnUsd(computeWarmTurnUsd(bySlug.get("gpt-6-1-terra")!)), "$0.020");
+
+  // Decision cards must stay within the STYLE.md 180-char card body ceiling and match formatted table figures.
+  for (const pattern of MODEL_DECISION_PATTERNS) {
+    assert.ok(pattern.summary.length <= 180, `${pattern.heading} summary length ${pattern.summary.length} > 180`);
+  }
+  assert.ok(MODEL_DECISION_PATTERNS[1]!.summary.includes(formatPct(bySlug.get("gemini-4-carbon")!.terminalBenchPct)));
 
   // Frontier must be strictly increasing in cost and score and never dominated.
   const harnesses: readonly HarnessFilterId[] = ["all", "claude-code", "codex", "antigravity"];

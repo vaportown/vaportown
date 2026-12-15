@@ -15,6 +15,7 @@ import {
   computeCostFrontier,
   computeWarmTurnUsd,
   formatApiPerM,
+  formatPct,
   formatShortUsd,
   formatWarmTurnUsd,
 } from "./model-comparison";
@@ -332,7 +333,7 @@ export function formatModelsIndexMarkdown(origin = "https://vapor.town"): string
     ...CODING_MODELS.map((m) => {
       const apiRates = `${formatApiPerM(m.inputUsdPerM)}/${formatApiPerM(m.cacheReadUsdPerM)}/${formatApiPerM(m.outputUsdPerM)}`;
       const flag = m.cliCommand ? `\`${m.cliCommand}\`` : "Run `agy models`";
-      return `| **[${m.name}](${m.aichartsUrl})** | ${m.harnessLabel} | ${m.terminalBenchPct.toFixed(1)}% (v${m.terminalBenchVersion}, ${m.terminalBenchEffort}) | ${formatShortUsd(m.costPerProblemUsd)} | ${formatWarmTurnUsd(computeWarmTurnUsd(m))} | ${apiRates} | ${flag} |`;
+      return `| **[${m.name}](${m.aichartsUrl})** | ${m.harnessLabel} | ${formatPct(m.terminalBenchPct)} (v${m.terminalBenchVersion}, ${m.terminalBenchEffort}) | ${formatShortUsd(m.costPerProblemUsd)} | ${formatWarmTurnUsd(computeWarmTurnUsd(m))} | ${apiRates} | ${flag} |`;
     }),
     "",
     "Sources:",
@@ -345,7 +346,7 @@ export function formatModelsIndexMarkdown(origin = "https://vapor.town"): string
       const href = pattern.linkHref.startsWith("/") ? `${base}${pattern.linkHref}` : pattern.linkHref;
       return [`### ${pattern.heading}`, "", `${pattern.summary} [${pattern.linkLabel}](${href}).`, ""];
     }),
-    "## Select a model in each CLI or route across harnesses",
+    "## Select a model or route across harnesses",
     "",
     ...HARNESS_SETUP_GUIDES.flatMap((guide) => [
       `### ${guide.label}`,

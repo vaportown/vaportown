@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Tabs } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
+import { withInlineCode } from "../components/InlineCode";
 import { ModelsComparisonExplorer } from "../components/ModelsComparisonExplorer";
 import {
   COMPARISON_SNAPSHOT_DATE,
@@ -163,10 +164,10 @@ export function ModelsIndexPage() {
     label: guide.label,
     content: (
       <div className="vt-setup-panel">
-        <p>{guide.prerequisite}</p>
-        <p>{guide.summary}</p>
+        <p>{withInlineCode(guide.prerequisite)}</p>
+        <p>{withInlineCode(guide.summary)}</p>
         <CodeBlock title={guide.codeTitle} lang="bash" code={guide.code} />
-        <p className="vt-setup-boundary">{guide.boundaryNote}</p>
+        <p className="vt-setup-boundary">{withInlineCode(guide.boundaryNote)}</p>
         {guide.pricingGuideSlug && (
           <p>
             <Link
@@ -254,7 +255,7 @@ export function ModelsIndexPage() {
             {MODEL_DECISION_PATTERNS.map((pattern) => (
               <article className="col-card" key={pattern.heading}>
                 <h3>{pattern.heading}</h3>
-                <p>{pattern.summary}</p>
+                <p>{withInlineCode(pattern.summary)}</p>
                 <p style={{ marginTop: 10 }}>
                   {pattern.linkHref.startsWith("/") ? (
                     <Link to={pattern.linkHref as "/compare"} className="sl-link">
@@ -281,7 +282,7 @@ export function ModelsIndexPage() {
         <div className="panel-inner">
           <div className="eyebrow-quiet">Harness setup</div>
           <div className="section-head">
-            <h2 className="section-title">Select a model in each CLI or route across harnesses</h2>
+            <h2 className="section-title">Select a model or route across harnesses</h2>
             <p className="section-lead">
               Pass the model flag directly to a provider CLI, wrap it with Vapor for quota switching,
               or preview host routing policy.

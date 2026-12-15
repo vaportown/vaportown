@@ -13,6 +13,7 @@ import {
   computeWarmTurnUsd,
   filterAndSortModels,
   formatApiPerM,
+  formatPct,
   formatShortUsd,
   formatTokenCount,
   formatWarmTurnUsd,
@@ -157,29 +158,59 @@ interface PlacedLabel {
 
 function placeChartLabels(
   candidates: readonly { readonly model: CodingModelRecord; readonly cx: number; readonly cy: number }[],
+  allPoints: readonly { readonly model: CodingModelRecord; readonly cx: number; readonly cy: number }[],
   metric: ComparisonCostMetric,
 ): PlacedLabel[] {
   const placed: PlacedLabel[] = [];
   const sorted = [...candidates].sort((a, b) => a.cy - b.cy || a.cx - b.cx);
   for (const item of sorted) {
     const [dxHint, dyHint] = item.model.labelOffset;
-    const preferLeft =
+    const width = item.model.shortLabel.length * 6.8 + 8;
+    const defaultLeft =
       metric === "benchmark"
         ? dxHint < 0 || item.cx > PAD_LEFT + PLOT_W * 0.72
         : item.cx > PAD_LEFT + PLOT_W * 0.62;
-    const anchor: "start" | "end" = preferLeft ? "end" : "start";
-    const x = preferLeft ? item.cx - 11 : item.cx + 11;
-    let y = metric === "benchmark" ? item.cy + dyHint : item.cy + 4;
-    y = Math.max(PAD_TOP + 12, Math.min(PAD_TOP + PLOT_H - 6, y));
-    for (let step = 0; step < 6; step++) {
-      const collides = placed.some(
-        (other) => Math.abs(other.y - y) < 16 && Math.abs(other.x - x) < 126,
-      );
-      if (!collides) break;
-      y = step % 2 === 0 ? y + 16 : y - 16 * (step + 1);
-      y = Math.max(PAD_TOP + 12, Math.min(PAD_TOP + PLOT_H - 6, y));
+    const proposals: readonly (readonly [boolean, number])[] = [
+      [defaultLeft, metric === "benchmark" ? dyHint : -10],
+      [defaultLeft, 15],
+      [!defaultLeft, -10],
+      [!defaultLeft, 15],
+      [defaultLeft, -22],
+      [defaultLeft, 26],
+      [!defaultLeft, -22],
+      [!defaultLeft, 26],
+    ];
+    let best: { x: number; y: number; anchor: "start" | "end"; penalty: number } | null = null;
+    for (const [left, dy] of proposals) {
+      const anchor: "start" | "end" = left ? "end" : "start";
+      const x = left ? item.cx - 11 : item.cx + 11;
+      const x0 = left ? x - width : x;
+      const x1 = left ? x : x + width;
+      const y = Math.max(PAD_TOP + 12, Math.min(PAD_TOP + PLOT_H - 6, item.cy + dy));
+      let penalty = 0;
+      if (x0 < PAD_LEFT + 2 || x1 > CHART_W - 6) penalty += 100;
+      for (const other of placed) {
+        const ow = other.text.length * 6.8 + 8;
+        const ox0 = other.anchor === "end" ? other.x - ow : other.x;
+        const ox1 = other.anchor === "end" ? other.x : other.x + ow;
+        if (Math.abs(other.y - y) < 15 && x0 < ox1 + 4 && x1 + 4 > ox0) penalty += 40;
+      }
+      for (const pt of allPoints) {
+        if (pt.model.slug === item.model.slug) continue;
+        if (pt.cx >= x0 - 9 && pt.cx <= x1 + 9 && pt.cy >= y - 15 && pt.cy <= y + 9) penalty += 25;
+      }
+      if (!best || penalty < best.penalty) {
+        best = { x, y, anchor, penalty };
+        if (penalty === 0) break;
+      }
     }
-    placed.push({ slug: item.model.slug, text: item.model.shortLabel, x, y, anchor });
+    placed.push({
+      slug: item.model.slug,
+      text: item.model.shortLabel,
+      x: best!.x,
+      y: best!.y,
+      anchor: best!.anchor,
+    });
   }
   return placed;
 }
@@ -235,8 +266,14 @@ export function ModelsComparisonExplorer() {
     const labeledPoints = plotted.filter(
       (p) => p.onFrontier || p.model.slug === selectedModel.slug,
     );
-    return placeChartLabels(labeledPoints, metric);
+    return placeChartLabels(labeledPoints, plotted, metric);
   }, [plotted, selectedModel.slug, metric]);
+
+  const orderedPoints = useMemo(() => {
+    const rank = (p: (typeof plotted)[number]) =>
+      p.model.slug === selectedModel.slug ? 2 : p.onFrontier ? 1 : 0;
+    return [...plotted].sort((a, b) => rank(a) - rank(b));
+  }, [plotted, selectedModel.slug]);
 
   const xSpec = X_SPEC[metric];
   const selectedWarmUsd = computeWarmTurnUsd(selectedModel);
@@ -439,7 +476,7 @@ export function ModelsComparisonExplorer() {
               );
             })}
 
-            {plotted.map(({ model, cost, cx, cy, onFrontier }) => {
+            {orderedPoints.map(({ model, cost, cx, cy, onFrontier }) => {
               const isSelected = model.slug === selectedModel.slug;
               const radius = isSelected ? 7 : onFrontier ? 6 : 5;
               return (
@@ -449,7 +486,7 @@ export function ModelsComparisonExplorer() {
                   onClick={() => setSelectedSlug(model.slug)}
                 >
                   <title>
-                    {`${model.name} · ${model.harnessLabel} · ${model.terminalBenchPct.toFixed(1)}% Terminal-Bench · ${formatShortUsd(cost)}`}
+                    {`${model.name} · ${model.harnessLabel} · ${formatPct(model.terminalBenchPct)} Terminal-Bench · ${formatShortUsd(cost)}`}
                   </title>
                   {onFrontier && (
                     <circle
@@ -493,7 +530,7 @@ export function ModelsComparisonExplorer() {
             >
               {visibleModels.map((m) => (
                 <option key={m.slug} value={m.slug}>
-                  {m.name} ({m.harnessLabel} · {m.terminalBenchPct.toFixed(1)}%)
+                  {m.name} ({m.harnessLabel} · {formatPct(m.terminalBenchPct)})
                 </option>
               ))}
             </select>
@@ -511,7 +548,7 @@ export function ModelsComparisonExplorer() {
             <div>
               <dt>Terminal-Bench</dt>
               <dd>
-                {selectedModel.terminalBenchPct.toFixed(1)}% (±{selectedModel.terminalBenchCi95.toFixed(1)})
+                {formatPct(selectedModel.terminalBenchPct)} (±{selectedModel.terminalBenchCi95.toFixed(1)})
               </dd>
               <dd className="vt-readout-sub">
                 v{selectedModel.terminalBenchVersion} · {selectedModel.terminalBenchEffort} effort ·{" "}
@@ -547,7 +584,7 @@ export function ModelsComparisonExplorer() {
             {selectedModel.mirrorCodePct !== null && (
               <>
                 {" "}
-                <strong>MirrorCode:</strong> {selectedModel.mirrorCodePct.toFixed(1)}%.
+                <strong>MirrorCode:</strong> {formatPct(selectedModel.mirrorCodePct)}.
               </>
             )}
           </p>
@@ -651,7 +688,7 @@ export function ModelsComparisonExplorer() {
                   </td>
                   <td data-label="Harness">{model.harnessLabel}</td>
                   <td data-label="Terminal-Bench">
-                    {model.terminalBenchPct.toFixed(1)}%{" "}
+                    {formatPct(model.terminalBenchPct)}{" "}
                     <span className="vt-cell-sub">
                       (v{model.terminalBenchVersion}, {model.terminalBenchEffort})
                     </span>
@@ -663,7 +700,7 @@ export function ModelsComparisonExplorer() {
                     {formatApiPerM(model.outputUsdPerM)}
                   </td>
                   <td data-label="CLI model flag" className="vt-cli-cell">
-                    {model.cliCommand ? <code>{model.cliCommand}</code> : "Run agy models"}
+                    {model.cliCommand ? <code>{model.cliCommand}</code> : <>Run <code>agy models</code></>}
                   </td>
                 </tr>
               );

@@ -105,7 +105,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "The provider branches accept claude, codex, and agy. The version, tui, and doctor paths are distinct. Only the bare invocation sets first_run. The doctor parser accepts --json. I matched all three provider examples in the built CLI page. Vapor 0.7.37 passed only_bare_vapor_requests_first_run_setup. Compared crates/vapor/src/command.rs with the generated pages. The Pool hint in crates/vapor-tui/src/onboarding.rs and the 2 Pool rendering test match the workspace shortcut. At narrow widths the screenshot shows availability without the two usage columns. Reviewed new /models comparison hub (apps/web/src/data/model-comparison.ts, ModelsPage.tsx, /models.md, and /models/index.html) against pinned vapor 0.7.37: vapor claude, vapor codex, and vapor agy launch commands forward model flags to their underlying CLIs.",
-    "fingerprint": "130c19fb0fa51324c32b0ee6ac12bca4776936ea928b6d0e3323f03b54762c26"
+    "fingerprint": "c481937570a74fd7b3ba10e0a696a6ed27a571b5002e3602536643dad22b871b"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -261,13 +261,13 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "A direct provider launch pins the first provider. Claude Code and Codex limit detection can enter rotation. The wrapper checks the replacement, pending input, and original output before committing. Renewed quota or resumed work can withdraw the switch. Cross-provider routing is conditional and the no-candidate path leaves a notice. Built home, app, and CLI text uses can and scopes the switch to Claude Code and Codex. Vapor 0.7.37 passed real_pty_rotates_in_place_on_usage_limit_and_delivers_handoff. Compared crates/vapor/src/swap.rs with the generated pages. Reviewed new /models copy: describes in-pane switching only for Claude Code and Codex quota limits and explicitly states that vapor agy selects a configured sign-in at launch without automatic screen-triggered switching.",
-    "fingerprint": "a93432e54e3bf858bda5ad3d22c097bb6c6adbe287a03a2bf02292a29c449dbf"
+    "fingerprint": "315bc0cd80aed7265205cac403550a44a963b0fceeb1fb7414d1940389e236c5"
   },
   "cli.routing": {
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "In Vapor 0.7.24 at e2aba4d, mission.rs routing dispatch implements show, preview taste, and setup. The examples distinguish inspecting policy and starting the setup conversation. Both editorial examples specify the taste class. The wrapper reads it from the template when creating or editing a brief. A status check alone does neither. Reviewed new /models routing tab against pinned vapor 0.7.37 routing help: vapor routing show, vapor routing preview taste, and vapor routing setup match the released subcommands and scope to this host.",
-    "fingerprint": "f6f35d82a65f568ff3fb4889a9be038161b598c99385984f88250037bb53f4be"
+    "fingerprint": "634d21fb33ebf0ca44bdb1ad8237ed243a59b2b191413b2b88c26695abd815a9"
   },
   "cli.search": {
     "assessment": "supported",
@@ -1437,7 +1437,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback. The first edition gives the share of API dollars attributable to surcharges in the later individual Pro 200 windows. Both exports retain that denominator. Reviewed new /models Codex note and pricing table: states GPT-6.2 input and cache rates double above 272,000 input tokens on the OpenAI API and keeps reference API rates separate from subscription allowance windows.",
-    "fingerprint": "a5a7458bd703349006289115afd57dd8a21444b667ca12366264e583ceaa525b"
+    "fingerprint": "6665281c5d5ce88fc49586f736db3bd585065def80b8c2f1c0ac9c839ac8843e"
   },
   "trail.weekly-study": {
     "assessment": "supported",

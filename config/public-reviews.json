@@ -105,7 +105,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "The provider branches accept claude, codex, and agy. The version, tui, and doctor paths are distinct. Only the bare invocation sets first_run. The doctor parser accepts --json. I matched all three provider examples in the built CLI page. Vapor 0.7.37 passed only_bare_vapor_requests_first_run_setup. Compared crates/vapor/src/command.rs with the generated pages. The Pool hint in crates/vapor-tui/src/onboarding.rs and the 2 Pool rendering test match the workspace shortcut. At narrow widths the screenshot shows availability without the two usage columns. Reviewed new /models comparison hub (apps/web/src/data/model-comparison.ts, ModelsPage.tsx, /models.md, and /models/index.html) against pinned vapor 0.7.37: vapor claude, vapor codex, and vapor agy launch commands forward model flags to their underlying CLIs.",
-    "fingerprint": "66b78c5320715ac187201eef19bb48a80ed587ecd9a2d5fb448533ff165b225f"
+    "fingerprint": "6468bfd0771b49476c25c1e449a5a68a86121f40b497ecadcbeca8be7da92ae6"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -261,13 +261,13 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "A direct provider launch pins the first provider. Claude Code and Codex limit detection can enter rotation. The wrapper checks the replacement, pending input, and original output before committing. Renewed quota or resumed work can withdraw the switch. Cross-provider routing is conditional and the no-candidate path leaves a notice. Built home, app, and CLI text uses can and scopes the switch to Claude Code and Codex. Vapor 0.7.37 passed real_pty_rotates_in_place_on_usage_limit_and_delivers_handoff. Compared crates/vapor/src/swap.rs with the generated pages. Reviewed new /models copy: describes in-pane switching only for Claude Code and Codex quota limits and explicitly states that vapor agy selects a configured sign-in at launch without automatic screen-triggered switching.",
-    "fingerprint": "7da1ba11c31b2c444409f2cb65f0cb762e3d4798006475834ea3ed12a794af46"
+    "fingerprint": "e18220cad3cb84445d3477108b482d1eb2db9e6ec41466f073e75040810c8496"
   },
   "cli.routing": {
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "In Vapor 0.7.24 at e2aba4d, mission.rs routing dispatch implements show, preview taste, and setup. The examples distinguish inspecting policy and starting the setup conversation. Both editorial examples specify the taste class. The wrapper reads it from the template when creating or editing a brief. A status check alone does neither. Reviewed new /models routing tab against pinned vapor 0.7.37 routing help: vapor routing show, vapor routing preview taste, and vapor routing setup match the released subcommands and scope to this host.",
-    "fingerprint": "137085c6765d70059b3cea91d862f4b6d1c7c5f1b3af486b71931b53aca94095"
+    "fingerprint": "188c69a58043d3ac14cc26e5bf34b42c5a0b16110a61a82c8314ee3a11256dc9"
   },
   "cli.search": {
     "assessment": "supported",
@@ -1431,13 +1431,13 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "Compared six models at 200,000, 200,001, 271,999, 272,000, and 272,001 input tokens on both signed readers. Only Sol and Astra changed above 272,000. With 1,000 output tokens the individual Sol request rose from $0.554 to $1.103004 and Astra from $2.216 to $4.412016. The aggregate helper returned null above the threshold. Checked the per-request results, including Opus at $1.108004, against the editable calculator at 320 and 1,440 pixels. The explicit tier takes precedence over the older fallback. The first edition gives the share of API dollars attributable to surcharges in the later individual Pro 200 windows. Both exports retain that denominator. Resolved the old links against the original page and compared the rendered downloads, including docs/context-engineering-compaction-and-subagents.md. The destinations and text match. Reviewed new /models Codex note and pricing table: states GPT-6.2 input and cache rates double above 272,000 input tokens on the OpenAI API and keeps reference API rates separate from subscription allowance windows.",
-    "fingerprint": "3ac02a5ee933feff194c5ccfbb9dd1b89d016bc6761e93747e41331d0b315430"
+    "fingerprint": "7eefec6b8ddd97801bc3a73f2e927f58be9e39724e0957e1ed20ca6eab475853"
   },
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "The public worksheet matched the figures in first edition 9506aaa. Nine solo Codex windows plus one shared by three subscriptions give 10 windows and 12 cycles. Google’s three readings are partial. The raw call count matched to weekly windows remains unknown. Fable’s $514 week projects to $2,202.86 over 30 days, $257.14 or 10.45% below the December 3 study’s $2,460. All six benchmark rows agreed in the article, guide, and calculator, in HTML and Markdown. Five meter tests passed, including interruption, missing price, and zero. Verified the immutable Apple silicon Vapor 0.7.26–0.7.29 downloads. Their Trail readers (0.6.6 and 0.6.7, December 6 rates) and an offline build of ab87c86 (0.6.7, December 13 rates) priced the Astra pair at 84,000,000 and 8,608,000 microfuel. Both 0.6.7 readers returned 221,600,000 at 272,000 and null at 272,001. Neon and Carbon base names priced at 450,000 and 600,000 microfuel. The source build matched all six effort suffixes, the downloads only -medium. Unknown suffixes stayed unpriced. Reviewed new /models links and Claude Fable 5.2 note: links the published subsidy essay unchanged and states Fable uses a weekly share on eligible Claude plans without altering study figures.",
-    "fingerprint": "7124b0aae3c0b2d4e5fffa59a1d08a835cc405b6a252d34a501cd00c04c6a352"
+    "fingerprint": "247f35e93020ece51f4507138bcec29654bdc6f995f529092b969afdb962b048"
   },
   "vocab.methods": {
     "assessment": "supported",
