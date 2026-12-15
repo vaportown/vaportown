@@ -73,7 +73,7 @@ export const SUITE_ITEMS: readonly SuiteEntry[] = [
     status: "Available",
     tone: "live",
     summary:
-      "Play a melody or a beat in your browser. Save the notes as MIDI or share a link that contains the score. Check the link for your prompt before sharing.",
+      "Play a melody or a beat in your browser. Save the notes as MIDI or share a link that contains the score. Share leaves out your prompt.",
     externalPath: "/music",
     cta: "Open Vapor Music",
     repo: REPOS.music,

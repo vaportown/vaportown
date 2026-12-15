@@ -86,6 +86,7 @@ import {
   musicLlmsSection,
   musicSitemapPaths,
 } from "./music-route";
+import musicDemos from "./data/music-demos.json";
 import {
   createD1BillingStore,
   createInMemoryBillingStore,
@@ -274,7 +275,7 @@ async function canonicalPagePath(url: URL, assets?: AssetsBinding): Promise<stri
     const document = musicDocument(lowercase);
     const clean = lowercase.replace(/\/$/, "");
     const isScore = !document ||
-      (document === "/music/" && clean !== "/music") ||
+      (document === "/music/play/" && clean !== "/music/play") ||
       (document === "/music/legacy/" && clean !== "/music/legacy");
     const canonical = isScore ? "/music" + pathname.slice("/music".length) : lowercase;
     return canonical === pathname ? null : canonical;
@@ -728,9 +729,12 @@ export default {
       if (method !== "GET" && method !== "HEAD") {
         return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
       }
+      // The catalog is the entire public store. Only redirect to scores checked at build time.
+      const demo = musicDemos.find(({ sha256 }) => pathname === "/music/s/" + sha256);
+      if (demo) return Response.redirect(new URL("/music/" + demo.score, url.origin), 308);
       const studioRoute = getMusicStudioRoute(pathname);
       const negotiatedMusicMd = Boolean(studioRoute && !pathname.endsWith(".md") && prefersMarkdown(request));
-      const documentPath = negotiatedMusicMd && studioRoute ? studioRoute.mdPath : musicDocument(pathname);
+      const documentPath = negotiatedMusicMd && studioRoute ? studioRoute.mdPath : musicDocument(pathname, url.searchParams);
       if (!documentPath) {
         return isPageRequest(request, pathname)
           ? servePageNotFound(url, method, env.ASSETS)

@@ -372,7 +372,7 @@
     "compare/claude-max-vs-chatgpt-pro-vs-google-ai-ultra/index.html"
   ],
   "music.smart": [
-    "music/index.html",
+    "music/play/index.html",
     "music/piano-roll/index.html",
     "music/midi-editor/index.html",
     "music/synth/index.html",
@@ -1339,6 +1339,7 @@
     "studio.md",
     "studio/index.html",
     "music/index.html",
+    "music/play/index.html",
     "music/docs/index.html"
   ],
   "mac.recovery": [

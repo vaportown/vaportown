@@ -91,7 +91,7 @@ test("each lesson opens one distinct, editable, finite score and includes it in 
     assert.ok(bySlug.has(lesson.next) && lesson.next !== lesson.slug);
     assert.ok(renderMusicStudioMarkdown(lesson).includes(score));
     const address = new URL("/music/" + score, "https://vapor.town");
-    assert.equal(musicDocument(address.pathname), "/music/");
+    assert.equal(musicDocument(address.pathname), "/music/play/");
     assert.equal(scoreFromAddress(address.pathname, address.hash), score);
     assert.equal(asScore(asLines(score)), score);
     assert.ok(notes(score).length >= 2);

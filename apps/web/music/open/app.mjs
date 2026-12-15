@@ -22,7 +22,7 @@ import {createSmartComposer, hasWebGPU, isAbort, scoreSeed, continuePlan, smartO
 const $ = id => document.getElementById(id), canvas = $('field');
 const root = '/music/', budget = 2000;                 // characters a piece may grow to in Extend mode before transitioning
 const store = {
-  get auto() { try { return localStorage.getItem('vapor-music-autoplay') !== 'off'; } catch { return true; } },
+  get auto() { try { return localStorage.getItem('vapor-music-autoplay') === 'on'; } catch { return false; } },
   set auto(on) { try { localStorage.setItem('vapor-music-autoplay', on ? 'on' : 'off'); } catch { /* private mode */ } },
   get mode() { try { return localStorage.getItem('vapor-music-autoplay-mode') === 'extend' ? 'extend' : 'fade'; } catch { return 'fade'; } },
   set mode(value) { try { localStorage.setItem('vapor-music-autoplay-mode', value === 'extend' ? 'extend' : 'fade'); } catch { /* private mode */ } },
@@ -207,7 +207,6 @@ function scoreUrl(next = text) {
   const url = new URL(root + next, location.origin);
   if (roll?.view === 'roll') url.searchParams.set('view', 'roll');
   if (mix) url.searchParams.set('mix', mix);
-  if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);
   return url;
 }
 function address(next, push = false) {
@@ -843,9 +842,16 @@ function relabel() {
   $('newscore').textContent = words && words === $('prompt').dataset.composed ? 'New take' : playback?.playing ? 'Compose & fade' : 'Compose';
 }
 async function copy() {
-  const target = text ? scoreUrl(text).href : location.href;
+  if (!text) { say('Open a score before sharing.'); return; }
+  const target = scoreUrl(text).href;
   try { await navigator.clipboard.writeText(target); say('Link copied'); }
-  catch { releaseLandingUrl(false); say('Copy the address from the address bar'); }
+  catch {
+    if (text && scoreUrl(text).href === target) {
+      releaseLandingUrl(false);
+      address(text);
+      say('Copy the address from the address bar');
+    } else say('The score changed. Press Share to copy the current score.');
+  }
 }
 function save(name, bytes, type) {
   const blob = bytes instanceof Blob ? bytes : new Blob([bytes], {type});
@@ -1083,7 +1089,7 @@ function start() {
   const urlMode = initialParams.get('auto');
   autoMode = urlMode === 'extend' || urlMode === 'fade' ? urlMode : store.mode;
   syncModeButtons();
-  setAuto(store.auto, false);
+  setAuto(urlMode === 'extend' || urlMode === 'fade' || (urlMode !== 'off' && store.auto), false);
   $('mode-fade')?.addEventListener('click', () => {
     setAutoMode('fade');
     say('Autoplay: prepares the next track ahead of time and fades into it');
@@ -1106,6 +1112,18 @@ function start() {
   window.visualViewport?.addEventListener('scroll', editorViewport);
   for (const element of [document.body, document.querySelector('.hud.top'), document.querySelector('.hud.bottom')]) resize.observe(element);
   const given = scoreFromAddress(location.pathname, location.hash);
+  const tools = $('more-tools');
+  if (given && roll.view === 'score' && !store.auto &&
+      !['view', 'mix', 'prompt', 'auto', 'smart'].some(key => initialParams.has(key))) {
+    tools.hidden = false;
+    mainEl.classList.add('listening');
+    tools.onclick = () => {
+      const compact = mainEl.classList.toggle('listening');
+      tools.setAttribute('aria-expanded', String(!compact));
+      tools.textContent = compact ? 'More tools' : 'Hide tools';
+      fit();
+    };
+  }
   const addressMix = () => readMix(new URLSearchParams(location.search).get('mix'));
   const hasPrompt = takePromptFromAddress();
   // An explicit composition request takes precedence over a lesson's starting score.

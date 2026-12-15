@@ -27,6 +27,7 @@ export type MusicStudioMode = (typeof MUSIC_STUDIO_SLUGS)[number];
 /** The built documents that answer paths under /music. */
 export type MusicDocument =
   | "/music/"
+  | "/music/play/"
   | "/music/legacy/"
   | "/music/docs/"
   | "/music/transfer/"
@@ -168,28 +169,33 @@ export function getMusicStudioRoute(pathname: string): MusicStudioNavItem | null
 /**
  * Which document answers a /music path, or null when none does.
  */
-export function musicDocument(pathname: string): MusicDocument | null {
+export function musicDocument(pathname: string, query?: URLSearchParams): MusicDocument | null {
   if (pathname !== "/music" && !pathname.startsWith("/music/")) return null;
   if (pathname === "/music/skill.md") return "/music/skill.md";
   for (const studio of MUSIC_STUDIO_NAV_ITEMS) {
     if (pathname === studio.mdPath) return studio.mdPath;
   }
   const route = pathname.replace(/\/$/, "");
-  if (route === "/music") return "/music/";
+  if (route === "/music") {
+    // Keep bookmarked player settings and composition requests working.
+    const play = ["prompt", "mix", "view", "auto", "smart", "seed"].some((key) => query?.has(key));
+    return play ? "/music/play/" : "/music/";
+  }
+  if (route === "/music/play") return "/music/play/";
   if (route === "/music/transfer") return "/music/transfer/";
   if (route === "/music/docs") return "/music/docs/";
   for (const studio of MUSIC_STUDIO_NAV_ITEMS) {
     if (route === studio.path) return studio.document;
   }
   const edition = /^\/music\/v(\d{1,4})(?:[./]|$)/.exec(route);
-  if (edition && Number(edition[1]) >= 19) return "/music/";
+  if (edition && Number(edition[1]) >= 19) return "/music/play/";
   return /^\/music\/[^/]+$/.test(route) ? "/music/legacy/" : null;
 }
 
 export function isIndexedMusicRoute(pathname: string, documentPath: MusicDocument): boolean {
   if (documentPath === "/music/skill.md" || documentPath.endsWith(".md")) return true;
   const route = pathname.replace(/\/$/, "");
-  if (route === "/music" || route === "/music/docs") return true;
+  if (documentPath === "/music/" || route === "/music/docs") return true;
   return MUSIC_STUDIO_NAV_ITEMS.some((studio) => studio.path === route);
 }
 

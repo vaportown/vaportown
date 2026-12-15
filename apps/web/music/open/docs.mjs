@@ -6,8 +6,7 @@
 // language the player does not speak.
 import {scoreEditor} from './editor.mjs';
 import {check, styleNames} from '../index.mjs';
-import {createDjSession} from './dj-session.mjs';
-import {createPlayback} from '../audio/play.mjs';
+import {createPreview} from './preview.mjs';
 import {enhanceSelect} from './search-select.mjs';
 import {tracks} from '../examples/tracks.mjs';
 import {asLines, asScore} from './text.mjs';
@@ -79,8 +78,6 @@ function markdown(source, page) {
 
 // ---- try it
 const box = $('try-text');
-let playback = null, attempt = 0, starting = false;
-const preview = createDjSession({styleNames, onEvict: () => stop()});
 const previewStatus = message => {
   const status = $('try-status');
   status.hidden = !message;
@@ -131,64 +128,12 @@ $('try-example').onchange = event => {
 };
 box.value = asLines('v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano.rev20/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs');
 sourceEditor.show(false);
-function stop() {
-  attempt++;
-  starting = false;
-  playback?.pause();
-  const context = playback?.context;
-  if (context?.state === 'running') void context.suspend().catch(() => {});
-  preview.release();
-  $('try-play').textContent = 'Play';
-}
-$('try-play').onclick = async () => {
-  previewStatus('');
-  if (playback?.playing || starting) { stop(); return; }
-  const score = read();
-  if (!score) return;
-  const current = ++attempt;
-  starting = true;
-  $('try-play').textContent = 'Stop';
-  try {
-    playback ??= createPlayback({
-      worker: new Worker(new URL('../audio/worker.mjs', import.meta.url), {type: 'module'}),
-      onEnd: stop,
-      onInterrupt: () => stop(),
-      onError(error) { stop(); previewStatus(error.message); },
-    });
-    // Unlock on the initiating gesture. No notes are scheduled until the lock is ours.
-    playback.volume(1);
-    const unlocking = playback.unlock();
-    let [grant] = await Promise.all([preview.claim(), unlocking]);
-    if (current !== attempt) return;
-    if (grant.status === 'busy') {
-      const holder = await preview.context(undefined, {timeout: 450});
-      if (current !== attempt) return;
-      if (holder.status === 'unavailable' || holder.status === 'idle' || holder.status === 'stale') {
-        grant = await preview.claim({steal: true});
-        if (current !== attempt) return;
-        if (playback.context && playback.context.state !== 'running') await playback.unlock();
-      }
-    }
-    if (grant.status !== 'owner') {
-      stop();
-      previewStatus(grant.status === 'busy' ? 'Pause the music in your other tab to play this example.'
-        : 'This browser could not reserve audio for the example.');
-      return;
-    }
-    playback.load(score, 0);
-    await playback.play();
-  } catch {
-    if (current === attempt) { stop(); previewStatus('Audio did not start. Press Play to retry.'); }
-  } finally {
-    if (current === attempt) starting = false;
-  }
-};
-addEventListener('pagehide', event => {
-  stop();
-  playback?.dispose();
-  playback = null;
-  if (!event.persisted) { preview.close(); sourceEditor.destroy(); }
+const {stop, toggle} = createPreview({
+  previewStatus, styleNames,
+  onActive: active => { $('try-play').textContent = active ? 'Stop' : 'Play'; },
 });
+$('try-play').onclick = () => toggle($('try-play'), read());
+addEventListener('pagehide', event => { if (!event.persisted) sourceEditor.destroy(); });
 read();
 
 // ---- the skill

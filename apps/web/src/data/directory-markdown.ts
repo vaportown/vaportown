@@ -178,7 +178,7 @@ export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {
     "",
     `## Vapor Music and music theory (${MUSIC_STUDIO_NAV_ITEMS.length + 1})`,
     "",
-    `- [Vapor Music score editor](${base}/music) ([skill.md](${base}/music/skill.md)): Edit a score in your browser, listen to the result, and export MIDI or WAV.`,
+    `- [Vapor Music score editor](${base}/music/play) ([skill.md](${base}/music/skill.md)): Edit a score in your browser, listen to the result, and export MIDI or WAV.`,
     ...MUSIC_STUDIO_NAV_ITEMS.map(
       (m) => `- [${m.navLabel}](${base}${m.path}) ([.md](${base}${m.mdPath})): ${m.description}`,
     ),

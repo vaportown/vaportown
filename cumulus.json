@@ -5,6 +5,7 @@
     "apps/web/src/data/*.ts",
     "apps/web/blog/landing-prerender.mjs",
     "apps/web/music/player.html",
+    "apps/web/music/landing.html",
     "apps/web/music/transfer/index.html",
     "apps/web/src/lib/vapor-diagrams/catalog.ts",
     "README.md",
@@ -12755,7 +12756,7 @@
         {
           "path": "apps/web/src/music-route.ts",
           "range": {
-            "start": "export function musicDocument(pathname: string): MusicDocument | null {",
+            "start": "export function musicDocument(pathname: string, query?: URLSearchParams): MusicDocument | null {",
             "end": "export function isIndexedMusicRoute(pathname: string, documentPath: MusicDocument): boolean {"
           }
         },
@@ -12912,7 +12913,7 @@
         },
         {
           "path": "apps/web/music/open/app.mjs",
-          "line": "const target = text ? scoreUrl(text).href : location.href;"
+          "line": "const target = scoreUrl(text).href;"
         },
         {
           "path": "apps/web/music/open/docs.mjs",
@@ -14721,8 +14722,8 @@
       "review": "Run the recovery section of the navigation test. Start with a saved style and an empty guide. Check the default radio after choosing each file. Confirm each option and compare the saved guide values, including one absent from the file. Under History only, verify that an earlier hearing updates history while guide values stay the same."
     },
     "music.sharing": {
-      "statement": "Copy link shares the active score and can include a composition prompt. Save MIDI exports the current editor text, including unapplied edits.",
-      "review": "Apply a short score. Edit its title without playing it. Compare the downloaded MIDI name and file signature with the copied address and reopen it. Compose from words and check the copied prompt and path with synthetic text.",
+      "statement": "Share and Copy link share the active score without adding a composition prompt. Save MIDI exports the current editor text, including unapplied edits.",
+      "review": "Apply a short score. Edit its title without playing it. Compare the downloaded MIDI name and file signature with the copied address and reopen it. Compose from words and check that the copied path matches the score and omits the prompt. Reopen a link with a synthetic prompt and repeat.",
       "sources": [
         {
           "path": "apps/web/music/open/app.mjs",
@@ -14780,8 +14781,8 @@
         "link that contains the score",
         "holds the parts and sections",
         "shares the active score",
-        "A link can include the prompt",
-        "Check the link for your prompt",
+        "Share and Copy link leave out your prompt",
+        "Share leaves out your prompt",
         "Save MIDI",
         "as MIDI or share"
       ],

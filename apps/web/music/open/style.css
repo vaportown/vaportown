@@ -21,6 +21,8 @@ body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
 .product-bar .docs, .product-bar .source { color: var(--ink-light-muted); }
 
 main { position: relative; min-height: 0; overflow: hidden; }
+/* A shared score opens on the music. Keep the switch visible if Autoplay is active. */
+main.listening :is(#reroll, #hook-open, #dj-open, .switch:not(:has(:checked)), .view-switch) { display: none; }
 #field { display: block; width: 100%; height: 100%; touch-action: none; outline: none; cursor: grab; }
 #field:active { cursor: grabbing; }
 #field[hidden] { display: none; }

@@ -229,6 +229,7 @@ async function verifyHooks(browser) {
       const first = short + '/auto=off';
       await page.goto(base + first);
       await ready(page);
+      await tap(page, 'more-tools');
       const original = await score(page);
       const activate = async locator => touch ? locator.tap() : locator.click();
       const editor = page.locator('#hook-editor');
@@ -293,6 +294,7 @@ async function verifyHooks(browser) {
       if (!touch) {
         await page.reload();
         await ready(page);
+        await tap(page, 'more-tools');
         await tap(page, 'hook-open');
         await editor.waitFor();
         await page.locator('#hook-layer').selectOption('hook');
@@ -323,6 +325,7 @@ async function verifyHooks(browser) {
         assert.equal(await score(page), original, 'Exporting a draft leaves the address untouched');
         await page.reload();
         await ready(page);
+        await tap(page, 'more-tools');
         await verifyHookTakesOver(page);
       }
       assert.deepEqual(errors, []);
@@ -590,6 +593,13 @@ async function verifyLessons(browser, watch) {
     assert.equal(await page.locator('#prompt').inputValue(), 'slow jazz');
     assert.notEqual(await field(page, 'score'), initial);
     assert.equal(await page.locator('#lesson-pattern').isVisible(), false);
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {value: {writeText: async () => { throw Error('denied'); }}});
+    });
+    await tap(page, 'share');
+    await page.locator('#status').filter({hasText: 'Copy the address'}).waitFor();
+    assert.equal(new URL(page.url()).searchParams.has('prompt'), false);
+    assert.equal(await score(page), await field(page, 'score'));
   } finally {
     await context.close();
   }
@@ -632,7 +642,37 @@ async function run() {
     catch (error) {
       throw new Error('Studio entry unavailable: ' + (await page.locator('body').innerText()).slice(0, 500), {cause: error});
     }
+    await page.getByRole('heading', {name: 'Listen and edit'}).waitFor();
+    assert.equal(await page.locator('canvas').count(), 0);
+    assert.equal(await page.locator('li button').count(), 3);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      await image(page, 'music-start-' + width + '.png');
+    }
+    for (const row of await page.locator('li').all()) {
+      await row.locator('button').click();
+      await page.waitForFunction(() => parseFloat(document.querySelector('button[aria-pressed=true]')?.style.getPropertyValue('--position')) > 1);
+      await sounding(page);
+      assert.equal(await page.locator('button[aria-pressed=true]').count(), 1);
+    }
+    await page.locator('button[aria-pressed=true]').click();
+    assert.equal(await page.locator('button[aria-pressed=true]').count(), 0);
+    assert.equal(await page.locator('li a[href^="/music/s/"]').count(), 3);
+    await page.locator('li a').first().click();
     await ready(page);
+    assert.equal(await page.locator('#title').textContent(), 'Half a Landing');
+    assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 0);
+    await image(page, 'music-shared.png');
+    await tap(page, 'more-tools');
+    assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 3);
+    await tap(page, 'more-tools');
+    assert.equal(await page.locator('#reroll').isVisible(), false);
+    await page.goBack();
+    await page.setViewportSize({width: 1280, height: 800});
+    await page.locator('a[href="/music/play"]').click();
+    await ready(page);
+    assert.equal(await field(page, 'autoplay'), 'false', 'A new listener gets only the written piece');
     await page.waitForURL(url => url.pathname.startsWith('/music/v19.'));
     await tap(page, 'history');
     assert.equal(await page.locator('#heard-tracks li').count(), 0, 'Simply opening a piece is not a listen');
@@ -738,17 +778,18 @@ async function run() {
     await page.locator('#heard-tracks li button').last().click();
     await page.waitForURL(url => decodeURI(url.pathname).endsWith(first));
     await page.waitForSelector('#field[data-playing="true"]');
-    // Words compose a track that follows them, say how they were heard, and travel in the link.
+    // Words guide the composition without travelling in either address.
     await page.locator('#prompt').fill('rainy night, rhodes and brushes');
     assert.equal(await page.locator('#newscore').textContent(), 'Compose & fade');
     await tap(page, 'newscore');
-    await page.waitForURL(url => url.searchParams.get('prompt') === 'rainy night, rhodes and brushes', {timeout: 25000});
+    await page.waitForURL(url => !decodeURI(url.pathname).endsWith(first), {timeout: 25000});
     await page.waitForFunction(() => /drums:brushes/.test(decodeURI(location.pathname)) && /epiano/.test(decodeURI(location.pathname)), null, {timeout: 25000});
     assert.match(await page.locator('#ingredients').textContent(), /heard rainy → lofi/);
     await tap(page, 'share');
     await page.waitForFunction(() => document.getElementById('status').textContent === 'Link copied');
     const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()));
-    assert.equal(shared.searchParams.get('prompt'), 'rainy night, rhodes and brushes');
+    assert.ok(!shared.searchParams.has('prompt'));
+    assert.ok(!new URL(page.url()).searchParams.has('prompt'));
     assert.equal(shared.pathname, new URL(page.url()).pathname);
     assert.equal(await page.locator('#newscore').textContent(), 'New take');
     assert.equal(await page.locator('#style').inputValue(), '', 'Words clear the hand-picked styles');
@@ -759,12 +800,16 @@ async function run() {
     await page.waitForURL(url => url.searchParams.get('mix')?.endsWith('.citypop') && !decodeURI(url.pathname).endsWith(first));
     assert.equal(await page.locator('#style').inputValue(), '');
 
-    // 2. Default Autoplay ('fade') prepares the next track on deck. Use a sustained
+    // 2. Opting into Autoplay ('fade') prepares the next track on deck. Use a sustained
     // opening under the arpeggios so a written rest cannot masquerade as a dropout.
     await page.goto(base + short + '?mix=hyperpop');
     await ready(page);
     assert.equal(await score(page), short.slice('/music/'.length));
-    assert.equal(await field(page, 'autoplay'), 'true');
+    assert.equal(await field(page, 'autoplay'), 'false');
+    await page.locator('.switch').first().click();
+    await page.reload();
+    await ready(page);
+    assert.equal(await field(page, 'autoplay'), 'true', 'Returning listeners keep their preference');
     assert.equal(await field(page, 'automode'), 'fade');
     assert.equal(await field(page, 'scenes'), '2');
     await tap(page, 'play');
@@ -850,6 +895,7 @@ async function run() {
     await ready(page);
     await tap(page, 'play');
     await until(page, 7);
+    await tap(page, 'more-tools');
     await page.locator('.switch').first().click();
     await page.waitForSelector('#field[data-autoplay="true"][data-grown]', {timeout: 8000});
     const late = await field(page, 'grown');
@@ -1023,6 +1069,7 @@ async function run() {
     await sounding(mobile);
     await tap(mobile, 'close');
     assert.equal(await mobile.locator('#live-score details').evaluate(el => el.open), false, 'Live score stays collapsed by default on mobile so it never covers the roll');
+    await tap(mobile, 'more-tools');
     await pick(mobile, 'style', 'ambnt', 'Ambient', true);
     await pick(mobile, 'cross', 'sam', 'Same', true);
     await tap(mobile, 'newscore');

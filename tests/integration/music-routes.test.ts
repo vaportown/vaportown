@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { it } from "node:test";
+import demos from "../../apps/web/src/data/music-demos.json";
 import worker, { type WorkerEnv } from "../../apps/web/src/worker.ts";
 
 it("resolves text scores, signed scores, the guide and history transfer to their own documents", async () => {
@@ -18,12 +20,21 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     },
   };
   for (const [route, asset] of [
-    ["/music?seed=2", "/music/"],
+    ["/music", "/music/"],
+    ["/music?utm_source=studio", "/music/"],
+    ["/music/play", "/music/play/"],
+    ["/music/play/", "/music/play/"],
+    ["/music?seed=2", "/music/play/"],
+    ["/music/?prompt=slow%20jazz", "/music/play/"],
+    ["/music?view=3d", "/music/play/"],
+    ["/music?mix=electro", "/music/play/"],
+    ["/music?auto=extend", "/music/play/"],
+    ["/music?smart=1", "/music/play/"],
     ["/music/", "/music/"],
     // A text score is the whole path, slashes and all, and opens the player.
-    ["/music/v19.Glass-Hours/tempo=122/key=D.dor/pad:warm/A=chords:i9,IV9;pad:x", "/music/"],
-    ["/music/v19.Hi/keys:piano/A=chords:C;keys:x/", "/music/"],
-    ["/music/v20.Later", "/music/"],
+    ["/music/v19.Glass-Hours/tempo=122/key=D.dor/pad:warm/A=chords:i9,IV9;pad:x", "/music/play/"],
+    ["/music/v19.Hi/keys:piano/A=chords:C;keys:x/", "/music/play/"],
+    ["/music/v20.Later", "/music/play/"],
     // Signed scores from editions 1 to 18 open the desk they were made on.
     ["/music/v1.payload.digest", "/music/legacy/"],
     ["/music/v15.payload.digest", "/music/legacy/"],
@@ -54,7 +65,8 @@ it("resolves text scores, signed scores, the guide and history transfer to their
     }
     // Only the front door, dedicated studio modes, and guides are indexed.
     const indexed = [
-      "/music?seed=2",
+      "/music",
+      "/music?utm_source=studio",
       "/music/",
       "/music/docs",
       "/music/docs/",
@@ -91,6 +103,32 @@ it("resolves text scores, signed scores, the guide and history transfer to their
   assert.equal((await worker.fetch(new Request(origin + "/music/docs/more"), env)).status, 404);
   assert.equal((await worker.fetch(new Request(origin + "/music", { method: "POST" }), env)).status, 405);
   assert.deepEqual(requested.slice(hits), [origin + "/404/", origin + "/404/", origin + "/404/"]);
+});
+
+it("resolves only published SHA-256 addresses to the corresponding playable score", async () => {
+  const origin = "https://vapor.town";
+  const env: WorkerEnv = {
+    ASSETS: { async fetch(input) { return new Response(String(input)); } },
+  };
+  const hash = (score: string) => createHash("sha256").update(score, "utf8").digest("hex");
+  assert.equal(new Set(demos.map(demo => demo.sha256)).size, 3);
+  for (const { sha256, score } of demos) {
+    assert.equal(hash(score), sha256);
+    const path = origin + "/music/s/" + sha256;
+    for (const method of ["GET", "HEAD"]) {
+      const response = await worker.fetch(new Request(path + "?prompt=private", { method }), env);
+      assert.equal(response.status, 308);
+      assert.equal(response.headers.get("location"), origin + "/music/" + score);
+    }
+    const page = await worker.fetch(new Request(origin + "/music/" + score), env);
+    assert.equal(await page.text(), origin + "/music/play/");
+    const edited = hash(score.replace(/tempo=\d+/, "tempo=101"));
+    assert.notEqual(edited, sha256);
+    for (const unknown of [edited, sha256.slice(1), sha256 + "/more"]) {
+      assert.equal((await worker.fetch(new Request(origin + "/music/s/" + unknown), env)).status, 404);
+    }
+    assert.equal((await worker.fetch(new Request(path, { method: "POST" }), env)).status, 405);
+  }
 });
 
 it("tells agents where the music skill is", async () => {

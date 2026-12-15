@@ -1,0 +1,70 @@
+/* Copyright 2026 XTE Industries LLC
+ * SPDX-License-Identifier: FSL-1.1-MIT */
+
+:root { color-scheme: dark; background: var(--black); color: var(--ink-light); }
+* { box-sizing: border-box; }
+body { width: min(1080px, 90%); margin: auto; line-height: 1.5; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .25em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+nav, .brand, header, .actions, .heading, li, button, footer { display: flex; align-items: center; }
+nav, .heading, footer { font-size: .875rem; color: var(--ink-light-muted); }
+nav { gap: clamp(10px, 3vw, 32px); border-bottom: 1px solid var(--rule-on-dark); padding: 12px 0; }
+nav a, li a, footer a { padding-block: 10px; }
+.brand { gap: 8px; font-weight: bold; margin-right: auto; color: var(--ink-light); }
+header, .heading, footer { justify-content: space-between; gap: 24px; }
+header { padding: clamp(40px, 7vw, 88px) 0; }
+h1, h2, p, ol { margin: 0; }
+h1 { font-size: clamp(2.3rem, 6.6vw, 5.5rem); letter-spacing: -.065em; line-height: 1; }
+header p { max-width: 47ch; margin-top: 24px; color: var(--ink-light-muted); font-size: clamp(1rem, 1.7vw, 1.25rem); }
+.actions { flex: none; flex-direction: column; gap: 10px; }
+.primary { background: var(--accent); color: var(--accent-ink); font-weight: bold; text-align: center; border-radius: 6px; padding: 14px 22px; width: 100%; }
+.actions small a { text-decoration: underline; text-underline-offset: 3px; }
+.actions small { color: var(--ink-light-muted); font-size: .75rem; }
+.actions > a:last-child { padding: 10px 0; }
+.heading { padding: 0 0 14px; }
+h2 { font-size: 1.1rem; color: var(--ink-light); }
+ol { padding: 0; border-bottom: 1px solid var(--rule-on-dark); }
+li { border-top: 1px solid var(--rule-on-dark); gap: 28px; padding: 18px 0; }
+button { flex: 1; text-align: left; padding: 0; background: none; border: none; color: inherit; cursor: pointer; gap: 18px; }
+.symbol { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ink-light-muted); }
+.symbol::before { content: ''; background: currentColor; width: 14px; height: 14px; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+button:is(:hover, :focus-visible, [aria-pressed=true]) .symbol { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+button[aria-pressed=true] .symbol::before { clip-path: none; }
+.track { flex: none; width: 14rem; }
+.track strong { display: block; font-size: 1.1rem; }
+.track small, time { font-size: .8rem; color: var(--ink-light-muted); }
+.roll { flex: 1; position: relative; background: repeating-linear-gradient(to right, var(--rule-on-dark) 0 1px, transparent 1px 6.25%); }
+.roll svg { display: block; width: 100%; height: 66px; }
+button[aria-pressed=true] .roll::after { content: ''; position: absolute; inset: 0 auto 0 var(--position, 0%); width: 2px; background: var(--ink-light); }
+li a { font-size: .9rem; }
+footer { margin: 28px 0 48px; }
+footer p { max-width: 72ch; }
+footer a { flex: none; color: var(--ink-light); }
+#status:not(:empty) { padding-block: 12px; }
+@media (max-width: 840px) {
+  header, footer { align-items: flex-start; flex-direction: column; }
+  .actions { align-items: flex-start; }
+  .actions > a:last-child { padding-bottom: 0; }
+  li { position: relative; }
+  button { display: grid; grid-template-columns: auto 1fr; }
+  .track { width: auto; }
+  li a { position: absolute; right: 0; top: 20px; }
+  .roll { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  nav, .heading, li a { font-size: .75rem; gap: 10px; }
+  .brand { gap: 4px; }
+  h2, .track strong { font-size: .95rem; }
+  .heading { flex-wrap: wrap; gap: 2px 12px; }
+  header { padding: 32px 0 40px; }
+  header p { margin-top: 14px; }
+  .actions { width: 100%; align-items: center; }
+  .track small, time { font-size: .75rem; }
+  button { gap: 10px; }
+  li { flex-wrap: wrap; gap: 0; }
+  li a { position: static; margin: 0 0 -8px auto; }
+  time { margin-right: auto; }
+  button { flex-basis: 100%; }
+  footer { gap: 12px; }
+}

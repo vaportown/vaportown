@@ -697,9 +697,9 @@
   },
   "music.first-light": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Checked the First Light links against the Markdown pages and parsed the linked scores with the installed 2.10.1 package. The house versions at 118 and 128 beats per minute produced 88, 16, and 42 events across four bars. The deep version at 118 produced 108, 16, and 42.",
-    "fingerprint": "f620111d0588f8e8263b6a42e81b5a3254631a76586ac4e9533b762f1bdeafaf"
+    "date": "2026-12-15",
+    "evidence": "Compared the First Light links in both articles and the comparison with their Markdown twins. Vapor Music 2.10.1 produced 88, 16, and 42 events for house at 118, 120, and 128 BPM and 108, 16, and 42 for deep at 118. The guide kept 146 events at 90 and 118 BPM. Two seed 9 runs matched. Verified the Share and editor controls in Chromium.",
+    "fingerprint": "deaad7e623c1b7fdeb26bea47a9118df3c39f3edaf53683f7beb3e5d8cc50bee"
   },
   "music.form": {
     "assessment": "supported",
@@ -715,21 +715,21 @@
   },
   "music.lessons": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared the 18 exercises with the lesson labels, starting scores, reader text, and Markdown. All 12 circle links resolved. Music 2.10.1 rendered 30 scores with finite stereo samples and MIDI headers. The 37-step browser replay included all lessons and the revised chord, tempo, and instrument examples.",
-    "fingerprint": "20350e4d1555a1b5a51ca421163fdf45c5e0a6c6a46b18a436784a64352ab264"
+    "date": "2026-12-15",
+    "evidence": "Vapor Music 2.10.1. Matched the 18 built lesson routes with their initial scores, dialog controls, and Markdown links. The lesson properties covered the twelve circle links and both chord shortening edits. Chromium exercised the narrow layouts and the prompt override.",
+    "fingerprint": "c8bf6a7f11793da729233e3529e60d66d945ab04bdd8a8527e72663d9d78256a"
   },
   "music.midi-editor": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Music 2.10.1 opened the text score at 96 BPM. The four MIDI note numbers were 60, 64, 67, and 72, spaced 0.625 s apart. Editing C5 to B4 changed the last number to 71. The score reader rejected that MIDI file. The editor exposes text input and separate MIDI and WAV exports. The WAV worker test used a mock mixer and encoder. Compared the HTML, Markdown, directory entries, and both llms files.",
-    "fingerprint": "94eeca87bd5893c6944d4630b9f370a33485ca8c9e12ce8b6c197dd80d0968f7"
+    "date": "2026-12-15",
+    "evidence": "Inspected the directory entries and the Music 2.10.1 starting score. The lesson property verified pitches 60, 64, 67, and 72 and the change to 71. In Chromium, changing C5 to B4 exported a 106-byte end-on-c.mid with the MThd header and note 71. Pasting those bytes as a score produced warnings. The export journey played a score and compared Save WAV to the ZIP mix.",
+    "fingerprint": "324073d94c42be3f5aa38c1e93ae94db35913cbdf0175347020b231eb88f2fe4"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Parsed the Music guide with scripting disabled. Both fallback links used the installed Music 2.10.1 asset directory. The language, instrument, composing, stems, and DJ guides matched the five release files byte for byte.",
-    "fingerprint": "8959d42585b60ee805a6888f0024a2a432c77e52270f7ead441b50b1aac0258d"
+    "evidence": "Parsed the built guide with scripting disabled. Both fallback links point to the hashed Music 2.10.1 directory. The five Markdown guides matched the pinned language, reference, composing, stems, and DJ files byte for byte.",
+    "fingerprint": "afb161397fd276449c7f6085ba79c884ae33b6809f2a1539fa034cffbfa18bd0"
   },
   "music.samples": {
     "assessment": "supported",
@@ -739,21 +739,21 @@
   },
   "music.sharing": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The editor exported an unplayed title edit as unplayed-take.mid with an MThd header. Copy link retained the active Short Walk score. Reopened the shared score and verified the generated prompt and path in the 37-step Music replay. Compared the MIDI lesson and its downloadable instructions.",
-    "fingerprint": "cfeeeba6e0ca9439b18ef11ca3d9bbf8fa979c8dcbef1f0efcc16411461b5b93"
+    "date": "2026-12-15",
+    "evidence": "Chromium exported the unapplied title as unplayed-take.mid with the MThd header and 357 bytes. Copy link retained Short Walk. Share and the address bar omitted a synthetic composition prompt. Reopening a prompt link preserved the prompt input and a denied clipboard left a score address without the prompt.",
+    "fingerprint": "7237c511a4e2ebee5caec983ca2b23f178336fd66460ff548b376968da181cbd"
   },
   "music.smart": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "All 19 generated player pages contain the tooltip, both responsive size labels, and the download progress label. The labels estimate about 1 GB for the preview. The feature gate and tests cover ?smart=1 and half-precision WebGPU support. The button becomes visible after the offer and WebGPU checks. A cached model can resume without a fresh request. Hiding the button reopened the review.",
-    "fingerprint": "6eef09657443a2775a8882250091865c019353d5305955baf29afbd0f513e513"
+    "date": "2026-12-15",
+    "evidence": "Inspected all 19 generated Music 2.10.1 players under play and the lesson paths. Both responsive size labels and the download progress label were present. The smart composer properties covered the opt-in query and WebGPU half precision. The displayed size is an estimate.",
+    "fingerprint": "4c77d280ff67cd44ec1115f4127d5c4f74555116479464cfda6f76f40a148b42"
   },
   "music.stems": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Edited a score in the browser, canceled an export, and retried. Inspected all six ZIP entries, the draft score, and MIDI header. The stem files aligned and the mix matched the exported WAV byte for byte. Followed the guide links against the installed 2.10.1 release.",
-    "fingerprint": "d4e755fd5f5d6b04d9660cdb197bbf744e040a092da883e514546cbde6de8e98"
+    "date": "2026-12-15",
+    "evidence": "In Chromium, canceled a Music 2.10.1 export, retried, and compared the draft text and MIDI header in the six-entry ZIP. Verified matching frame counts on the two part files and shared returns. The saved WAV matched mix.wav byte for byte.",
+    "fingerprint": "344bd98d76bf1326be6608863006d9edb5b32742391ab7231c0d529cf1d12542"
   },
   "music.synth-lesson": {
     "assessment": "supported",

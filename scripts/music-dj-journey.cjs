@@ -26,6 +26,7 @@ async function run() {
     await owner.goto(base + '/music/' + first); await ready(owner);
     if (await owner.locator('#autoplay').isChecked()) await owner.locator('.switch').click();
     await owner.locator('#play').click(); await sounding(owner);
+    await owner.locator('#more-tools').click();
     await owner.locator('#dj-open').click();
     await owner.locator('#dj-copy').click();
     await owner.getByText('Agent brief copied.', {exact:true}).first().waitFor();
