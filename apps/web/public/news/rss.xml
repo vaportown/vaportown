@@ -4,72 +4,112 @@
     <title>Vapor News · Vapor</title>
     <link>https://vapor.town/news</link>
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Primary-source technical briefs across coding agents, harnesses, local models, generative media, and systems engineering.</description>
+    <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 14 Dec 2026 17:10:09 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 22:49:00 GMT</lastBuildDate>
     <item>
-      <title>Cross-paper image audit flags 17 top Alzheimer&apos;s groups</title>
-      <link>https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</link>
-      <guid isPermaLink="true">https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
-      <category>serendipity</category>
-      <description>On December 10, 2026, Casey Handmer published an automated image audit of Alzheimer&apos;s papers that flagged recycled figures in 17 of the top 200 most-cited research groups. Using bulk open-access figures from PubMed Central, the tool matched pixel data across separate papers for under $100 in tokens and a few days on one desktop GPU.</description>
+      <title>Skydive uses your Codex allowance even while it listens</title>
+      <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>
+      <guid isPermaLink="true">https://vapor.town/news/skydive-mac-chatgpt-codex-usage</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>agents-and-harnesses</category>
+      <description>Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.</description>
     </item>
     <item>
-      <title>Dropbear SSH CVE-2026-146431 leaks ECDSA keys via timing</title>
-      <link>https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</link>
-      <guid isPermaLink="true">https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <title>What OpenAI’s 8.1× gap between companies measures</title>
+      <link>https://vapor.town/news/openai-enterprise-signals-output-per-user</link>
+      <guid isPermaLink="true">https://vapor.town/news/openai-enterprise-signals-output-per-user</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>autonomous-business</category>
+      <description>In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.</description>
+    </item>
+    <item>
+      <title>Go asks contributors to review their own AI-assisted code</title>
+      <link>https://vapor.town/news/go-project-ai-contributions-review</link>
+      <guid isPermaLink="true">https://vapor.town/news/go-project-ai-contributions-review</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>systems-and-verification</category>
-      <description>Dropbear SSH 2026.95 fixes CVE-2026-146431, a CWE-208 timing vulnerability rated 8.7 by MITRE that affects releases from 2013.62 until 2026.95. Network attackers observe ECDSA signing timing differences in libtomcrypt to extract host or user authentication private keys. For nistp256, extraction takes about 1,500 connections on 32-bit systems and about 1.5 million on 64-bit systems. Builds linked against libtomcrypt from an OS also require a patched libtomcrypt.</description>
+      <description>A Go maintainer can close a patch without reviewing it if the author can’t explain the changes. The Go team’s December 14 policy allows AI assistance and holds the person submitting the work responsible.</description>
     </item>
     <item>
-      <title>DeepSeek-V4.1-Flash-1214 adds parallel tools and MIT weights</title>
-      <link>https://vapor.town/news/deepseek-v4-1-flash-1214</link>
-      <guid isPermaLink="true">https://vapor.town/news/deepseek-v4-1-flash-1214</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <title>Who would need a government ID under the TRACE Act?</title>
+      <link>https://vapor.town/news/trace-act-id-ai-model-downloads</link>
+      <guid isPermaLink="true">https://vapor.town/news/trace-act-id-ai-model-downloads</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>local-and-edge-models</category>
-      <description>On December 14, 2026, DeepSeek shipped DeepSeek-V4.1-Flash-1214 across its deepseek-flash API and an MIT-licensed Hugging Face repository. The update adds parallel tool calling and autonomous computer use while keeping output length near the October 17, 2026 release. Terminal-Bench 4.1 rises from 39.2 to 61.1 and offline OSWorld V2.1 reaches 83.3, though proprietary peers still lead on science and math.</description>
+      <description>The TRACE Act would require covered platforms to collect a government ID from individuals who upload a covered model. For downloads, the bill calls for contact and affiliation details. The Open Intelligence Foundation has asked Congress to reject the bill in its current form.</description>
     </item>
     <item>
-      <title>Deterministic BitTorrent infohashes for open-weight models</title>
-      <link>https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</link>
-      <guid isPermaLink="true">https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</guid>
-      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
-      <category>local-and-edge-models</category>
-      <description>The pirateface_cli Packing Standard defines a deterministic hybrid BitTorrent format for open-weight model folders. Independent tools generate identical info dictionaries with matching v1 SHA-1 and v2 SHA-256 infohashes. It fixes six sorted info keys, componentwise UTF-8 path order, BEP 47 padding, 16 KiB BEP 52 merkle blocks, and piece lengths from 256 KiB to 256 MiB.</description>
+      <title>Developer traces 75 MB in a Go binary to two AI libraries</title>
+      <link>https://vapor.town/news/go-openai-anthropic-sdk-binary-size</link>
+      <guid isPermaLink="true">https://vapor.town/news/go-openai-anthropic-sdk-binary-size</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>systems-and-verification</category>
+      <description>Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.</description>
     </item>
     <item>
-      <title>GitHub Sponsors bug holds developer payouts on manual review</title>
+      <title>GitHub says a review backlog delayed Sponsors payouts</title>
       <link>https://vapor.town/news/github-sponsors-manual-payout-bug</link>
       <guid isPermaLink="true">https://vapor.town/news/github-sponsors-manual-payout-bug</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
-      <category>serendipity</category>
-      <description>On December 14, 2026, Tadhg Lewis documented a GitHub Sponsors defect affecting at least 13 maintainers. Approved accounts stay stuck on manual Stripe Connect payouts without notice, holding funds past GitHub&apos;s 60-day remittance window. Payouts resume only after support removes the manual hold. Lewis tracked over A$5,553 in delayed or unpaid funds, including A$750 held for 131 days.</description>
+      <category>autonomous-business</category>
+      <description>A GitHub Community administrator confirmed on December 14, 2026 that a backlog of manual reviews delayed some Sponsors payments. GitHub says it is reviewing pending cases even if a maintainer hasn’t contacted support.</description>
     </item>
     <item>
-      <title>Google Antigravity CLI rewrites task logs in full every second</title>
+      <title>Antigravity CLI 1.5.31 fixes repeated log rewrites</title>
       <link>https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</link>
       <guid isPermaLink="true">https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
       <category>agents-and-harnesses</category>
-      <description>In Google Antigravity CLI 1.5.11 through 1.5.30, agy truncates and rewrites active task-*.log files roughly once per second during output. On November 18, 2026, a background test runner wrote 287 GB in roughly 3.5 hours for a 25 MB log. Users reproduced the bug on Linux, macOS, and Windows 11. A Linux NVMe block-device trace confirmed those rewrites reach flash.</description>
+      <description>Google’s December 15 release appends new output to background logs. Older versions could rewrite the whole file every second. If you updated during a session, the old version may still be running.</description>
     </item>
     <item>
-      <title>OpenAI GPT-6.3 Astra update and GPT-6 Astra 3D benchmarks</title>
-      <link>https://vapor.town/news/gpt-6-3-astra-launch</link>
-      <guid isPermaLink="true">https://vapor.town/news/gpt-6-3-astra-launch</guid>
+      <title>DeepSeek updates Flash behind the same API name</title>
+      <link>https://vapor.town/news/deepseek-v4-1-flash-1214</link>
+      <guid isPermaLink="true">https://vapor.town/news/deepseek-v4-1-flash-1214</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
-      <category>generative-media-3d</category>
-      <description>OpenAI posted the GPT-6.3 Astra update on December 11, 2026 on its GPT-6 Astra announcement page. The model operates desktop apps, browsers, and 3D tools through computer use and an updated Codex harness. OpenAI reports 72.6% on OSWorld 2.0 at roughly 40 minutes per task and 1.9x faster Mind2Web completion for GPT-6 Astra, without separate 6.3 scores.</description>
+      <category>local-and-edge-models</category>
+      <description>Calls to deepseek-flash began reaching DeepSeek-V4.1-Flash-1214 on December 14. DeepSeek kept the API name and price the same, so two tests that use the same name can span different model releases.</description>
     </item>
     <item>
-      <title>Gravity Linux alpha brings Vulkan 1.4 to M4 Macs and MacBook Neo</title>
+      <title>Gravity Linux brings Vulkan 1.4 to M4 Macs in alpha</title>
       <link>https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4</link>
       <guid isPermaLink="true">https://vapor.town/news/gravity-linux-m4-macs-vulkan-1-4</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
       <category>systems-and-verification</category>
-      <description>On December 13, 2026, Gravity Linux released its Alpha for M4 Macs and MacBook Neo with Vulkan 1.4 and D3D12. A rewritten GPU kernel driver more than doubles original driver performance. Windows games run via Wine, DXVK, vkd3d-proton, FEX, and P3S, reaching 40 to 45 fps in Elden Ring at 1080p on an M4 Mac mini.</description>
+      <description>Gravity Linux’s alpha supports M4 Macs and MacBook Neo. The release adds Vulkan 1.4 and external displays over USB-C. Before installing, check where your machine falls on the project’s test list.</description>
+    </item>
+    <item>
+      <title>OpenAI reports 89.6% on a code migration test for GPT-6.3 Astra</title>
+      <link>https://vapor.town/news/gpt-6-3-astra-launch</link>
+      <guid isPermaLink="true">https://vapor.town/news/gpt-6-3-astra-launch</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>generative-media-3d</category>
+      <description>OpenAI reports that GPT-6.3 Astra scored 89.6% at $46.77 per task on Vals Code Migration v1.1. The benchmark tests whether a program still behaves the same after a model rewrites it in another language.</description>
+    </item>
+    <item>
+      <title>Dropbear’s signing fix also depends on libtomcrypt</title>
+      <link>https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</link>
+      <guid isPermaLink="true">https://vapor.town/news/cve-2026-146431-dropbear-ssh-ecdsa-timing-leak</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>systems-and-verification</category>
+      <description>Dropbear 2026.95, released December 9, 2026, addresses a timing issue in ECDSA signing that could expose private keys. The maintainers identify the issue as CVE-2026-146431.</description>
+    </item>
+    <item>
+      <title>Why two torrents of the same model can get different IDs</title>
+      <link>https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</link>
+      <guid isPermaLink="true">https://vapor.town/news/deterministic-bittorrent-infohashes-open-weight-models</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>local-and-edge-models</category>
+      <description>A model packed from the same repository at the same revision can get different torrent IDs under Pirateface’s 1.0 and 1.1 rules. The change is in the name stored inside the torrent. The model weights can stay identical.</description>
+    </item>
+    <item>
+      <title>An image audit flags possible reuse across Alzheimer’s papers</title>
+      <link>https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</link>
+      <guid isPermaLink="true">https://vapor.town/news/alzheimers-cross-paper-image-duplication-audit</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>serendipity</category>
+      <description>Casey Handmer reports possible image reuse in Alzheimer’s papers from 17 of the 200 research groups he examined. In his December 10 post, he shows pairs of images that appear to share pixels even though the papers describe different experiments or samples.</description>
     </item>
   </channel>
 </rss>

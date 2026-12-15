@@ -15,7 +15,7 @@
     {
       "id": "agents-and-harnesses",
       "label": "Coding agents and harnesses",
-      "shortLabel": "Agents and harnesses",
+      "shortLabel": "AI agents",
       "summary": "Terminal sessions, multi-subscription routing, skills, tool protocols, browser profiles, and background swarms.",
       "keywords": [
         "coding agent",
@@ -38,6 +38,10 @@
         "agentic",
         "tool use",
         "browser automation",
+        "computer use",
+        "computer-use",
+        "skydive",
+        "coding assistant",
         "swe-bench",
         "opencode",
         "cursor"
@@ -46,7 +50,7 @@
     {
       "id": "generative-media-3d",
       "label": "Generative audio, video, and 3D scenes",
-      "shortLabel": "Audio, video, and 3D",
+      "shortLabel": "Media & 3D",
       "summary": "Procedural and neural synthesis across music, speech, video generation, WebGL shaders, and interactive 3D worlds.",
       "keywords": [
         "webgl",
@@ -69,13 +73,16 @@
         "remotion",
         "cinema 4d",
         "houdini",
-        "animation"
+        "animation",
+        "generative music",
+        "text to video",
+        "image generation"
       ]
     },
     {
       "id": "local-and-edge-models",
       "label": "Local and on-device models",
-      "shortLabel": "Local models",
+      "shortLabel": "Local AI",
       "summary": "On-device weights, Apple silicon MLX runtimes, quantization, peer-to-peer weight distribution, and compact specialist models.",
       "keywords": [
         "mlx",
@@ -97,13 +104,17 @@
         "weights are out",
         "unified memory",
         "small model",
-        "bittorrent"
+        "bittorrent",
+        "mac mini",
+        "local inference",
+        "edge inference",
+        "on device ai"
       ]
     },
     {
       "id": "frontier-evals",
       "label": "Frontier model evaluations and token economics",
-      "shortLabel": "Frontier evals",
+      "shortLabel": "Benchmarks",
       "summary": "Reproducible capability proofs, mathematical reasoning, failure boundaries, prompt caching, and subscription economics.",
       "keywords": [
         "benchmark",
@@ -123,14 +134,19 @@
         "llm output",
         "decisions api",
         "rf-detr",
-        "object detection"
+        "object detection",
+        "interpretability",
+        "model evaluation",
+        "reasoning model",
+        "model pricing",
+        "token usage"
       ]
     },
     {
       "id": "autonomous-business",
-      "label": "Autonomous workflows and solo-builder operations",
-      "shortLabel": "Autonomous business",
-      "summary": "Software businesses, physical autonomy, research loops, and delivery pipelines operated by small teams and standing agents.",
+      "label": "Software businesses and maintainers",
+      "shortLabel": "Business",
+      "summary": "Developer funding, software businesses and workflows for small teams.",
       "keywords": [
         "autonomous-drone",
         "autonomous business",
@@ -139,13 +155,26 @@
         "affiliate fee",
         "marketplace",
         "reinforcement learning",
-        "robotics"
+        "robotics",
+        "sponsors",
+        "payout",
+        "maintainer funding",
+        "enterprise signals",
+        "enterprise ai",
+        "ai adoption",
+        "infrastructure funding",
+        "series b",
+        "series c",
+        "series d",
+        "series e",
+        "series f",
+        "series g"
       ]
     },
     {
       "id": "systems-and-verification",
       "label": "Systems, browsers, and formal verification",
-      "shortLabel": "Systems and proofs",
+      "shortLabel": "Engineering",
       "summary": "Compile-time safety, deterministic simulation, formal proofs, GPU drivers, storage engines, and security protocols.",
       "keywords": [
         "tla+",
@@ -160,20 +189,31 @@
         "m4 macs",
         "m5 launch",
         "rust",
+        "go contributions",
+        "go binary",
+        "systems programming",
         "sqlite",
         "webkit",
         "post-quantum",
         "webrtc",
         "timing leak",
         "hdcp",
-        "data center"
+        "data center",
+        "go compiler",
+        "infrastructure management",
+        "network automation",
+        "linux distribution",
+        "open source",
+        "data centers",
+        "testing library",
+        "linux kernel"
       ]
     },
     {
       "id": "serendipity",
-      "label": "Surprising artifacts and orthogonal discoveries",
-      "shortLabel": "Exploration",
-      "summary": "High-conviction engineering builds, scientific forensics, and unexpected technical artifacts outside routine AI feeds.",
+      "label": "Research and discoveries",
+      "shortLabel": "Research",
+      "summary": "Studies, technical experiments and findings outside the usual software release cycle.",
       "keywords": []
     }
   ]

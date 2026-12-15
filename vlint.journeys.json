@@ -1538,6 +1538,68 @@
         "scripts/compare-journey.mjs"
       ]
     },
+    "read-vapor-news": {
+      "title": "Find a developer story and verify it against the original source",
+      "start": "Build News, build the site and set VAPOR_URL to the loopback server. Use the pinned headless Chromium. The failed load is synthetic.",
+      "steps": [
+        {
+          "action": "Open the current edition on desktop.",
+          "expect": "The lead headline fits on the first screen. Its source link opens the original document.",
+          "image": "01-edition.png"
+        },
+        {
+          "action": "Search for a phrase with no matches.",
+          "expect": "The empty state offers a clear way back to the archive.",
+          "image": "02-no-results.png"
+        },
+        {
+          "action": "Clear the filters, choose TBPN and a topic, then search by subject.",
+          "expect": "The URL preserves the selection. Reload and browser Back restore the results.",
+          "image": "03-filtered.png"
+        },
+        {
+          "action": "Use Enter to open a matching headline.",
+          "expect": "The first paragraph links directly to the supporting documents.",
+          "image": "04-report.png"
+        },
+        {
+          "action": "Follow the discussion link in the contents.",
+          "expect": "The page lists original sources separately from timed episodes and reader discussion.",
+          "image": "05-sources.png"
+        },
+        {
+          "action": "Open the index on a phone with a malformed capture.",
+          "expect": "The reader can retry or open Markdown.",
+          "image": "06-retry.png"
+        },
+        {
+          "action": "Retry with the complete archive.",
+          "expect": "The whole lead headline appears on the first screen at 320 px.",
+          "image": "07-phone.png"
+        },
+        {
+          "action": "Tap the lead story.",
+          "expect": "The introduction and its sources fit the width of the phone.",
+          "image": "08-phone-report.png"
+        },
+        {
+          "action": "Open a comparison on the phone.",
+          "expect": "Table labels remain visible without horizontal scrolling.",
+          "image": "09-phone-table.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/news-journey.mjs"
+      ],
+      "sources": [
+        "apps/web/src/routes/NewsPage.tsx",
+        "apps/web/src/styles/news.css",
+        "news/topics.json",
+        "packages/domain/src/news.ts",
+        "scripts/news-journey.mjs"
+      ]
+    },
     "compare-coding-models": {
       "title": "Compare two coding models, save the pair and copy a launch command",
       "start": "Build with npm run build, run node scripts/serve-cloud-journeys.mjs and set VAPOR_URL to the printed loopback address. Use the pinned Playwright Chromium. The clipboard and session responses are synthetic.",

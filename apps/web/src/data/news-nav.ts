@@ -22,273 +22,266 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
-    "slug": "alzheimers-cross-paper-image-duplication-audit",
-    "title": "Cross-paper image audit flags 17 top Alzheimer's groups",
-    "dek": "Casey Handmer screened open-access PubMed Central figures across the top 200 Alzheimer's groups for under $100 in tokens and a few days on one desktop GPU.",
-    "seoDescription": "A December 10, 2026 audit found image reuse in 17 of 200 top Alzheimer's groups using under $100 in tokens on PubMed Central open-access figures.",
-    "directAnswer": "On December 10, 2026, Casey Handmer published an automated image audit of Alzheimer's papers that flagged recycled figures in 17 of the top 200 most-cited research groups. Using bulk open-access figures from PubMed Central, the tool matched pixel data across separate papers for under $100 in tokens and a few days on one desktop GPU.",
-    "pillar": "serendipity",
-    "isSerendipity": true,
-    "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 4,
+    "slug": "skydive-mac-chatgpt-codex-usage",
+    "title": "Skydive uses your Codex allowance even while it listens",
+    "dek": "OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.",
+    "seoDescription": "Skydive on Mac draws on the same allowance as ChatGPT and Codex. See which plans include it, when the meter runs and what OpenAI’s speed test measured.",
+    "directAnswer": "Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
+      "tbpn",
       "hacker-news"
     ],
-    "faqs": [
-      {
-        "answer": "Casey Handmer spent under $100 in tokens and a few days on one desktop GPU to screen the top 200 most-cited Alzheimer's groups. That total costs less than one second of the National Institutes of Health's roughly $124-per-second Alzheimer's spend.",
-        "question": "How much compute and token budget did the Alzheimer's image audit require?"
-      },
-      {
-        "answer": "The workflow downloaded open-access figures in bulk from PubMed Central. In the December 1, 2026 snapshot, PubMed Central provided full text for 114,389 of PubMed's 260,047 Alzheimer's records (44% coverage).",
-        "question": "Where did the audit obtain figure files for automated cross-paper comparison?"
-      },
-      {
-        "answer": "No. Identical image data across separate papers can result from figure-assembly mistakes, mislabeled files, shared folders, or undisclosed control-group reuse. Separating error from misconduct requires original raw data and laboratory records held by authors, institutions, and journals.",
-        "question": "Does a cross-paper pixel match prove scientific fraud?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
-      "https://science.caseyhandmer.com/alzheimers",
-      "https://news.ycombinator.com/item?id=50870018"
+      "https://openai.com/index/meet-skydive",
+      "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+      "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
     ]
   },
   {
-    "slug": "cve-2026-146431-dropbear-ssh-ecdsa-timing-leak",
-    "title": "Dropbear SSH CVE-2026-146431 leaks ECDSA keys via timing",
-    "dek": "Dropbear SSH versions before 2026.95 expose nistp256 host and user ECDSA keys over a network through a libtomcrypt signing timing leak.",
-    "seoDescription": "CVE-2026-146431 lets network attackers extract nistp256 ECDSA keys from Dropbear SSH before 2026.95. Patch Dropbear SSH and OS libtomcrypt.",
-    "directAnswer": "Dropbear SSH 2026.95 fixes CVE-2026-146431, a CWE-208 timing vulnerability rated 8.7 by MITRE that affects releases from 2013.62 until 2026.95. Network attackers observe ECDSA signing timing differences in libtomcrypt to extract host or user authentication private keys. For nistp256, extraction takes about 1,500 connections on 32-bit systems and about 1.5 million on 64-bit systems. Builds linked against libtomcrypt from an OS also require a patched libtomcrypt.",
+    "slug": "openai-enterprise-signals-output-per-user",
+    "title": "What OpenAI’s 8.1× gap between companies measures",
+    "dek": "Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.",
+    "seoDescription": "OpenAI reports an 8.1× gap in output tokens per active user. See how it groups companies and how Asana measured a Codex migration in engineering time.",
+    "directAnswer": "In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.",
+    "pillar": "autonomous-business",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "tbpn",
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://openai.com/signals/enterprise-data",
+      "https://openai.com/index/enterprise-ai-in-2027",
+      "https://asana.com/inside-asana/migrating-off-enzyme-2-weeks"
+    ]
+  },
+  {
+    "slug": "go-project-ai-contributions-review",
+    "title": "Go asks contributors to review their own AI-assisted code",
+    "dek": "Go maintainers can close unreviewed submissions. Authors need to understand every line of code they change and explain why a fix matters.",
+    "seoDescription": "Go expects every contributor to review their work, including AI-assisted changes. A rough patch is welcome if it’s labeled or shared as a question.",
+    "directAnswer": "A Go maintainer can close a patch without reviewing it if the author can’t explain the changes. The Go team’s December 14 policy allows AI assistance and holds the person submitting the work responsible.",
     "pillar": "systems-and-verification",
     "isSerendipity": false,
-    "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 3,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
       "hacker-news"
     ],
-    "faqs": [
-      {
-        "answer": "MITRE lists Dropbear SSH versions 2013.62 through releases before 2026.95 as affected. Upgrading to Dropbear SSH 2026.95 addresses the issue in Dropbear SSH. Builds linked against libtomcrypt from an OS also require a patched libtomcrypt.",
-        "question": "Which Dropbear SSH versions are affected by CVE-2026-146431?"
-      },
-      {
-        "answer": "No. The NVD description states that Dropbear SSH linked against libtomcrypt from an OS also requires a patched libtomcrypt to address this issue.",
-        "question": "Is upgrading Dropbear SSH enough when linked against OS libtomcrypt?"
-      },
-      {
-        "answer": "NVD reports about 1,500 connections on 32-bit systems and about 1.5 million connections on 64-bit systems for nistp256. Both scenarios rely on timing differences observable over a network.",
-        "question": "How many network connections are needed to extract a nistp256 key?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
-      "https://nvd.nist.gov/vuln/detail/cve-2026-146431",
-      "https://news.ycombinator.com/item?id=50883369"
+      "https://go.dev/blog/llm-era"
     ]
   },
   {
-    "slug": "deepseek-v4-1-flash-1214",
-    "title": "DeepSeek-V4.1-Flash-1214 adds parallel tools and MIT weights",
-    "dek": "On December 14, 2026, DeepSeek released MIT-licensed FP8 weights and API updates with parallel tool calls, computer use, and a 1.0M-token context window.",
-    "seoDescription": "DeepSeek-V4.1-Flash-1214 ships MIT weights, parallel tool calling, and computer use on December 14, 2026. Benchmarks jump to 61.1 on Terminal-Bench 4.1.",
-    "directAnswer": "On December 14, 2026, DeepSeek shipped DeepSeek-V4.1-Flash-1214 across its `deepseek-flash` API and an MIT-licensed Hugging Face repository. The update adds parallel tool calling and autonomous computer use while keeping output length near the October 17, 2026 release. Terminal-Bench 4.1 rises from 39.2 to 61.1 and offline OSWorld V2.1 reaches 83.3, though proprietary peers still lead on science and math.",
+    "slug": "trace-act-id-ai-model-downloads",
+    "title": "Who would need a government ID under the TRACE Act?",
+    "dek": "An open-model advocacy group wants Congress to reject H.R. 11301. The House proposal sets different rules for people who share models and those who download them.",
+    "seoDescription": "The proposed TRACE Act would require certain AI model hosts to collect user details. See how the rules for uploads and downloads differ in H.R. 11301.",
+    "directAnswer": "The TRACE Act would require covered platforms to collect a government ID from individuals who upload a covered model. For downloads, the bill calls for contact and affiliation details. The Open Intelligence Foundation has asked Congress to reject the bill in its current form.",
     "pillar": "local-and-edge-models",
     "isSerendipity": false,
-    "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 3,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
-      "hacker-news",
       "x-feed"
     ],
-    "faqs": [
-      {
-        "answer": "Existing callers keep using `deepseek-flash` as the model identifier without code or pricing changes. On December 14, 2026, DeepSeek switched its API, web app, and mobile app to the updated weights automatically.",
-        "question": "How do existing DeepSeek API integrations switch to DeepSeek-V4.1-Flash-1214?"
-      },
-      {
-        "answer": "DeepSeek lists computer-use support across DeepSeek Harness, Codex, Claude Code, and OpenCode. Those agents pair with DSH CUA, Trycua, or Codex CUA backends, and DeepSeek ran its coding-agent benchmarks in Claude Code.",
-        "question": "Which coding and computer-use frameworks support DeepSeek-V4.1-Flash-1214?"
-      },
-      {
-        "answer": "Yes, the weights are published under an MIT license at `deepseek-ai/DeepSeek-V4.1-Flash-1214` on Hugging Face. Repository metadata lists SafeTensors weights for Hugging Face Transformers with `image-text-to-text`, 8-bit, and FP8 support, though exact parameter counts are not stated.",
-        "question": "Are DeepSeek-V4.1-Flash-1214 weights open source and how is the model packaged?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
-      "https://api-docs.deepseek.com/zh-cn/updates",
-      "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
-      "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
-      "https://news.ycombinator.com/item?id=50889013",
-      "https://x.com/PawelHuryn/status/2132501380984086887",
-      "https://news.ycombinator.com/item?id=50888693",
-      "https://news.ycombinator.com/item?id=50890044"
+      "https://govinfo.gov/content/pkg/BILLS-119hr11301ih/html/BILLS-119hr11301ih.htm",
+      "https://openintelligence.foundation/protect-open-models"
     ]
   },
   {
-    "slug": "deterministic-bittorrent-infohashes-open-weight-models",
-    "title": "Deterministic BitTorrent infohashes for open-weight models",
-    "dek": "The pirateface packing standard fixes BitTorrent v1 and v2 info dictionary choices so independent tools produce identical infohashes for model folders.",
-    "seoDescription": "See how pirateface_cli fixes BEP 47 padding, BEP 52 merkle roots, and piece sizes so model folders yield one shared BitTorrent infohash.",
-    "directAnswer": "The `pirateface_cli` Packing Standard defines a deterministic hybrid BitTorrent format for open-weight model folders. Independent tools generate identical `info` dictionaries with matching v1 SHA-1 and v2 SHA-256 infohashes. It fixes six sorted `info` keys, componentwise UTF-8 path order, BEP 47 padding, 16 KiB BEP 52 merkle blocks, and piece lengths from 256 KiB to 256 MiB.",
-    "pillar": "local-and-edge-models",
+    "slug": "go-openai-anthropic-sdk-binary-size",
+    "title": "Developer traces 75 MB in a Go binary to two AI libraries",
+    "dek": "Joseph Liu says a template package helped keep hundreds of OpenAI and Anthropic methods in his build. His program called only one.",
+    "seoDescription": "Joseph Liu traced 75 MB of one Go binary to the Anthropic and OpenAI SDKs. His test shows how reflection can keep unused methods in a build.",
+    "directAnswer": "Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.",
+    "pillar": "systems-and-verification",
     "isSerendipity": false,
-    "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 4,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
       "hacker-news"
     ],
-    "faqs": [
-      {
-        "answer": "No. Both the 40-character lowercase hex SHA-1 v1 `btih` and 64-character lowercase hex SHA-256 v2 `btmh` hash `bencode(info)` alone. Outer metadata fields such as `announce`, `announce-list`, `piece layers`, and `url-list` leave both infohashes unchanged.",
-        "question": "Do tracker lists or web seeds alter the deterministic v1 or v2 infohashes?"
-      },
-      {
-        "answer": "Single-file releases retain the multi-file hybrid dictionary with `meta version` 2, `files`, and `file tree` instead of a root `length` key. Because BEP 47 zero padding activates only when two or more files are packed, single-file torrents omit padding entries.",
-        "question": "How does the packing standard format a single-file model release such as one GGUF file?"
-      },
-      {
-        "answer": "The standard sorts relative POSIX paths by raw UTF-8 bytes per path component rather than as joined strings. Componentwise order places `a/b` before `a.txt` because ASCII `0x2E` precedes `0x2F`, preventing whole-string sorters from changing `bencode(info)` and splitting the swarm.",
-        "question": "Why does per-component UTF-8 path sorting matter for swarm convergence?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
-      "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md",
-      "https://news.ycombinator.com/item?id=50876782"
+      "https://jo3-l.dev/posts/chonky-sdk",
+      "https://pkg.go.dev/reflect#Value.MethodByName"
     ]
   },
   {
     "slug": "github-sponsors-manual-payout-bug",
-    "title": "GitHub Sponsors bug holds developer payouts on manual review",
-    "dek": "A December 14, 2026 report by Tadhg Lewis tracks over A$5,553 in delayed or unpaid GitHub Sponsors funds trapped on manual Stripe Connect payouts.",
-    "seoDescription": "Tadhg Lewis documented over A$5,553 in unpaid or delayed GitHub Sponsors funds stuck on manual Stripe Connect payouts past 60-day terms.",
-    "directAnswer": "On December 14, 2026, Tadhg Lewis documented a GitHub Sponsors defect affecting at least 13 maintainers. Approved accounts stay stuck on manual Stripe Connect payouts without notice, holding funds past GitHub's 60-day remittance window. Payouts resume only after support removes the manual hold. Lewis tracked over A$5,553 in delayed or unpaid funds, including A$750 held for 131 days.",
-    "pillar": "serendipity",
+    "title": "GitHub says a review backlog delayed Sponsors payouts",
+    "dek": "GitHub says it is working through pending reviews, including cases where maintainers haven’t contacted support.",
+    "seoDescription": "GitHub traced delayed Sponsors payouts to a manual review backlog. A maintainer describes a 131-day wait, and GitHub explains which cases it is reviewing.",
+    "directAnswer": "A GitHub Community administrator confirmed on December 14, 2026 that a backlog of manual reviews delayed some Sponsors payments. GitHub says it is reviewing pending cases even if a maintainer hasn’t contacted support.",
+    "pillar": "autonomous-business",
     "isSerendipity": true,
     "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 3,
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
       "hacker-news"
     ],
-    "faqs": [
-      {
-        "answer": "GitHub support told Tadhg Lewis that his approved profile remained on manual payouts pending a manual integrity review. Other developers in threads #180328, #187512, and #208563 encountered the same manual Stripe Connect hold after onboarding, while @wallacemartinss in #208563 lost payouts after updating bank details.",
-        "question": "Why do approved GitHub Sponsors accounts stop sending payouts?"
-      },
-      {
-        "answer": "GitHub Sponsors Terms of Service commit to remitting Sponsored Developer Payments 60 days after the first sponsorship starts. Stripe Connect Terms of Service limit holding periods to 10 days in Thailand, 2 years in the United States, and 90 days in all other countries.",
-        "question": "What payout timeframes do GitHub Sponsors and Stripe Connect Terms of Service specify?"
-      },
-      {
-        "answer": "No, maintainers cannot trigger payouts from Stripe. In public threads, @colecrouter reported that Stripe found nothing wrong on its end, while @bobsingor was told to contact GitHub Sponsors to get paid out. Maintainer @devcool20 noted that Stripe showed manual payouts requiring GitHub to release the balance. In Lewis's case, monthly payouts around the 22nd resumed only after GitHub support enabled automatic mode.",
-        "question": "Can maintainers release manual GitHub Sponsors balances through Stripe directly?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
+      "https://github.com/orgs/community/discussions/208563#discussioncomment-20400533",
       "https://tadhglewis.dev/github-sponsors-not-paid",
-      "https://news.ycombinator.com/item?id=50888574"
+      "https://docs.github.com/en/site-policy/github-terms/github-sponsors-additional-terms"
     ]
   },
   {
     "slug": "google-antigravity-cli-task-log-write-amplification",
-    "title": "Google Antigravity CLI rewrites task logs in full every second",
-    "dek": "GitHub issue #1641 documents 287 GB of disk writes for a 25 MB log in `agy`, with reproductions across Linux, macOS, and Windows 11 through version 1.5.30.",
-    "seoDescription": "Google Antigravity CLI rewrites task logs in full every second, writing 287 GB for a 25 MB file. Users reproduced it on Linux, macOS, and Windows 11.",
-    "directAnswer": "In Google Antigravity CLI 1.5.11 through 1.5.30, `agy` truncates and rewrites active `task-*.log` files roughly once per second during output. On November 18, 2026, a background test runner wrote 287 GB in roughly 3.5 hours for a 25 MB log. Users reproduced the bug on Linux, macOS, and Windows 11. A Linux NVMe block-device trace confirmed those rewrites reach flash.",
+    "title": "Antigravity CLI 1.5.31 fixes repeated log rewrites",
+    "dek": "One user reported 287 GB of writes while a log grew to 25 MB. A Mac tester explains why the problem seemed to persist after the update.",
+    "seoDescription": "Google’s Antigravity CLI 1.5.31 appends new output to background logs. A macOS test shows why an older process kept rewriting the file after an update.",
+    "directAnswer": "Google’s December 15 release appends new output to background logs. Older versions could rewrite the whole file every second. If you updated during a session, the old version may still be running.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 3,
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
       "hacker-news"
     ],
-    "faqs": [
-      {
-        "answer": "No. On December 4, 2026, @levinhen reproduced the rewrites in `agy` 1.5.23 on macOS with an ordinary command that exited after ~70 s. Streaming ~9.6 MB of stdout caused ~446 MB of physical writes, or roughly 46x amplification.",
-        "question": "Does Google Antigravity CLI only trigger task-log write amplification on orphaned background commands?"
-      },
-      {
-        "answer": "On Linux, they reach physical storage. On December 13, 2026, @3zerevelt monitored NVMe block-device statistics on Linux 7.3.8 with Btrfs compression enabled and observed `cancelled_write_bytes` stay at 0. Adding 60 bytes to a 4.08 MB log wrote 69.1 MiB to the NVMe drive over 22.1 s.",
-        "question": "Do the repeated task-log writes stay in OS page cache or reach physical SSD storage?"
-      },
-      {
-        "answer": "Issue #1486 tracks conversation database WAL rewrites, which added ~0.5 MB/s in @FaridSafi's Linux trace and 1,606,808 B in @rendoarsandi's 5 s Termux test. Issue #1641 isolates full-file rewrites of active `task-*.log` files as the dominant source, reaching 3.9 to 4.1 MB/s on a 4.08 MB log.",
-        "question": "How does issue #1641 differ from the SQLite WAL write amplification in issue #1486?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
-      "https://github.com/google-antigravity/antigravity-cli/issues/1641",
-      "https://news.ycombinator.com/item?id=50888073"
+      "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.31",
+      "https://github.com/google-antigravity/antigravity-cli/issues/1641#issuecomment-7723318890",
+      "https://github.com/google-antigravity/antigravity-cli/issues/1641"
     ]
   },
   {
-    "slug": "gpt-6-3-astra-launch",
-    "title": "OpenAI GPT-6.3 Astra update and GPT-6 Astra 3D benchmarks",
-    "dek": "OpenAI posted the GPT-6.3 Astra update on December 11, 2026, building on GPT-6 Astra benchmarks for 3D rendering, computer use, and Codex workflows.",
-    "seoDescription": "OpenAI posted the GPT-6.3 Astra update on December 11, 2026. Review GPT-6 Astra OSWorld 2.0, Mind2Web, 3D workflow, and token benchmarks.",
-    "directAnswer": "OpenAI posted the GPT-6.3 Astra update on December 11, 2026 on its GPT-6 Astra announcement page. The model operates desktop apps, browsers, and 3D tools through computer use and an updated Codex harness. OpenAI reports 72.6% on OSWorld 2.0 at roughly 40 minutes per task and 1.9x faster Mind2Web completion for GPT-6 Astra, without separate 6.3 scores.",
-    "pillar": "generative-media-3d",
+    "slug": "deepseek-v4-1-flash-1214",
+    "title": "DeepSeek updates Flash behind the same API name",
+    "dek": "The December 14 model can call tools in parallel. Anyone comparing runs across the change needs to record which release served each run.",
+    "seoDescription": "DeepSeek moved deepseek-flash to V4.1 Flash 1214. The API name stayed the same, and the published OSWorld result covers an offline subset of 82 tasks.",
+    "directAnswer": "Calls to deepseek-flash began reaching DeepSeek-V4.1-Flash-1214 on December 14. DeepSeek kept the API name and price the same, so two tests that use the same name can span different model releases.",
+    "pillar": "local-and-edge-models",
     "isSerendipity": false,
     "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 4,
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
-      "tbpn"
+      "hacker-news",
+      "x-feed"
     ],
-    "faqs": [
-      {
-        "answer": "No. The announcement page links to the December 11, 2026 GPT-6.3 Astra update without 6.3-specific numbers. All published metrics, including 72.6% on OSWorld 2.0 and 1.9x faster Mind2Web completion, apply to base GPT-6 Astra.",
-        "question": "Does OpenAI publish separate benchmarks for GPT-6.3 Astra on the GPT-6 Astra announcement page?"
-      },
-      {
-        "answer": "OpenAI lists an Unreal Engine walkthrough, a Blender model, rendered stills, a Kart Racer Game, a Spaceship build, and BenchCAD. It also covers frontend QA checks, hosted apps in Sites in ChatGPT, and partner deployments at Higgsfield AI, Cognition, and Harvey.",
-        "question": "Which 3D, creative, and engineering workflows does OpenAI document for GPT-6 Astra?"
-      },
-      {
-        "answer": "On OSWorld 2.0 latency simulations, GPT-6 Astra reaches 72.6% in roughly 40 minutes per task versus 75 minutes for GPT-5.6 Sol, cutting task duration by about 47%. Mind2Web completion runs 1.9x faster in the updated Codex harness, and Higgsfield AI reports up to 20% lower token usage.",
-        "question": "How does GPT-6 Astra reduce task duration and token consumption in agent workflows?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
-      "https://openai.com/index/gpt-6-astra",
-      "https://share.transistor.fm/s/f3a21916"
+      "https://api-docs.deepseek.com/updates",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214"
     ]
   },
   {
     "slug": "gravity-linux-m4-macs-vulkan-1-4",
-    "title": "Gravity Linux alpha brings Vulkan 1.4 to M4 Macs and MacBook Neo",
-    "dek": "A rewritten GPU kernel driver, four-layer Windows translation stack, and Swift installer bring desktop Linux and 1080p gaming to M4 Macs and MacBook Neo.",
-    "seoDescription": "Gravity Linux shipped its M4 and MacBook Neo alpha on December 13, 2026 with Vulkan 1.4, D3D12, beatdropd audio, and 40 to 45 fps Elden Ring at 1080p.",
-    "directAnswer": "On December 13, 2026, Gravity Linux released its Alpha for M4 Macs and MacBook Neo with Vulkan 1.4 and D3D12. A rewritten GPU kernel driver more than doubles original driver performance. Windows games run via Wine, DXVK, `vkd3d-proton`, FEX, and P3S, reaching 40 to 45 fps in Elden Ring at 1080p on an M4 Mac mini.",
+    "title": "Gravity Linux brings Vulkan 1.4 to M4 Macs in alpha",
+    "dek": "The team tested four machines itself. The installer puts other models behind Developer Mode, including every 14-inch MacBook Pro.",
+    "seoDescription": "Gravity Linux’s alpha adds Vulkan 1.4 and USB-C displays on M4 Macs. Check which machines the team tested and where Thunderbolt support stops.",
+    "directAnswer": "Gravity Linux’s alpha supports M4 Macs and MacBook Neo. The release adds Vulkan 1.4 and external displays over USB-C. Before installing, check where your machine falls on the project’s test list.",
     "pillar": "systems-and-verification",
     "isSerendipity": false,
     "publishedAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
-    "readingMinutes": 4,
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
     "channels": [
       "hacker-news"
     ],
-    "faqs": [
-      {
-        "answer": "The core team tested four machines: the 16in M4 Max MacBook Pro, 13in M4 MacBook Air, M4 Mac mini, and MacBook Neo. Community testers ran the 15in M4 MacBook Air and M4 Pro Mac mini, while every model outside the core-tested four requires enabling Developer Mode in the installer.",
-        "question": "Which M4 Macs are tested without Developer Mode in the December 13, 2026 Gravity Linux release?"
-      },
-      {
-        "answer": "Running x86-64 Windows games on 16 KB ARM64 Linux combines Wine for Windows APIs with DXVK and `vkd3d-proton` for Vulkan 1.4 translation. FEX translates x86-64 instructions to ARM64, and P3S bridges 4 KB and 16 KB pages. Apple disabled x86 compatibility hardware on newer Apple silicon, compounding per-layer overhead.",
-        "question": "Why does x86-64 gaming on M4 Linux require four translation layers and face extra overhead?"
-      },
-      {
-        "answer": "M5 reverse engineering and a Vulkan 1.4 driver with raytracing and mesh shading are complete. A 13in M5 MacBook Air image passes macOS 27.3 beta tests and awaits public macOS 27.3 release. M5 Pro and M5 Max builds remain blocked because no team member owns those machines.",
-        "question": "What is blocking Gravity Linux releases for M5 MacBook Air, M5 Pro, and M5 Max systems?"
-      }
-    ],
+    "faqs": [],
     "citationUrls": [
-      "https://gravitylinux.org/blog/m4-release",
-      "https://news.ycombinator.com/item?id=50880229"
+      "https://gravitylinux.org/blog/m4-release"
+    ]
+  },
+  {
+    "slug": "gpt-6-3-astra-launch",
+    "title": "OpenAI reports 89.6% on a code migration test for GPT-6.3 Astra",
+    "dek": "OpenAI’s release puts a price on each benchmark task and describes how one tester used the model to translate graphics code for Apple devices.",
+    "seoDescription": "OpenAI reports 89.6% at $46.77 per task on Vals Code Migration v1.1 for GPT-6.3 Astra. An example uses Metal to illustrate shader translation.",
+    "directAnswer": "OpenAI reports that GPT-6.3 Astra scored 89.6% at $46.77 per task on Vals Code Migration v1.1. The benchmark tests whether a program still behaves the same after a model rewrites it in another language.",
+    "pillar": "generative-media-3d",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "tbpn"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://openai.com/index/introducing-gpt-6-3-astra",
+      "https://openai.com/index/gpt-6-astra"
+    ]
+  },
+  {
+    "slug": "cve-2026-146431-dropbear-ssh-ecdsa-timing-leak",
+    "title": "Dropbear’s signing fix also depends on libtomcrypt",
+    "dek": "Most of the fix is in the library. Builds that link to a separate system copy require a patched version of that copy too.",
+    "seoDescription": "Dropbear 2026.95 addresses CVE-2026-146431 in ECDSA signing. The maintainers explain when a separate update to libtomcrypt is necessary.",
+    "directAnswer": "Dropbear 2026.95, released December 9, 2026, addresses a timing issue in ECDSA signing that could expose private keys. The maintainers identify the issue as CVE-2026-146431.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/mkj/dropbear/releases/tag/DROPBEAR_2026.95",
+      "https://raw.githubusercontent.com/mkj/dropbear/DROPBEAR_2026.95/CHANGES"
+    ]
+  },
+  {
+    "slug": "deterministic-bittorrent-infohashes-open-weight-models",
+    "title": "Why two torrents of the same model can get different IDs",
+    "dek": "Pirateface changed how it names the root of a torrent. That alone can give identical model files a different pair of identifiers.",
+    "seoDescription": "Pirateface’s packing standard fixes file order, padding and piece size for model torrents. The root name also affects both BitTorrent infohashes.",
+    "directAnswer": "A model packed from the same repository at the same revision can get different torrent IDs under Pirateface’s 1.0 and 1.1 rules. The change is in the name stored inside the torrent. The model weights can stay identical.",
+    "pillar": "local-and-edge-models",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md"
+    ]
+  },
+  {
+    "slug": "alzheimers-cross-paper-image-duplication-audit",
+    "title": "An image audit flags possible reuse across Alzheimer’s papers",
+    "dek": "Casey Handmer says he found matches across papers from 17 groups. Missing images prevented him from testing how often his method misses known cases.",
+    "seoDescription": "Casey Handmer reports possible image reuse in 17 of 200 groups studying Alzheimer’s. Missing figures prevented a test of how many cases his search missed.",
+    "directAnswer": "Casey Handmer reports possible image reuse in Alzheimer’s papers from 17 of the 200 research groups he examined. In his December 10 post, he shows pairs of images that appear to share pixels even though the papers describe different experiments or samples.",
+    "pillar": "serendipity",
+    "isSerendipity": true,
+    "publishedAt": "2026-12-14",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://science.caseyhandmer.com/alzheimers"
     ]
   }
 ];

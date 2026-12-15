@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15 scripts/news.mjs check passed against the current archive. newsFiles and verifyNewsPublication matched 8 briefs and 21 source citations across generated HTML and Markdown, including source titles, links, review attribution and dates, NewsArticle metadata, JSON, and both RSS files. An in-memory change to a primary source URL failed the same review. The local Worker returned RSS for /news/rss.xml and /news/feed.xml. No archive entries changed in the site edits.",
-    "fingerprint": "26e9ffe6938e923af9e9d580a2a027596823e76365a0b2afc90e26f8b684008b"
+    "evidence": "On 2026-12-15 I compared changes with the originals, including the Go policy, H.R. 11301, Enterprise Signals and the Antigravity 1.5.31 release and retest. news:verify passed. verifyNews matched 13 HTML and Markdown reports, interactive data and both RSS files. The lists pair 26 primary and 14 discussion links with titles. NewsArticle cites only originals. Dates, corrections and credits agree. Replacing one primary URL in each of 26 disposable copies failed verification.",
+    "fingerprint": "2c24484d3c9d1013a67129711632366c98ee820ec404ffba37df122da24e1fce"
   },
   "plans.auth": {
     "assessment": "supported",

@@ -17,9 +17,11 @@
  *   node --import tsx scripts/news-x-scan.mjs [--profile x] [--scrolls 28] [--handoff]
  */
 
+import { mapLimit, writeState } from "./news-state.mjs";
+import { fetchBytes } from "./news-http.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -112,7 +114,8 @@ const EXTRACT_TWEETS_JS = `(() => {
   for (const art of articles) {
     // Skip promoted ads
     const spans = Array.from(art.querySelectorAll("span")).map((s) => (s.textContent || "").trim());
-    if (spans.includes("Ad") || spans.includes("Promoted")) continue;
+    if (spans.includes("Ad") || spans.includes("Promoted") ||
+        art.querySelector('[aria-label*="protected" i], [data-testid="icon-lock"]')) continue;
 
     const timeEl = art.querySelector("time[datetime]");
     const publishedAt = timeEl ? timeEl.getAttribute("datetime") : null;
@@ -193,149 +196,17 @@ const EXTRACT_TWEETS_JS = `(() => {
   return { loggedOut, viewerHandle, count: rows.length, rows };
 })()`;
 
-async function fetchJsonWithTimeout(url, timeoutMs = 4_500) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      headers: {
-        "user-agent": "vaportown-news/1.0 (+https://vapor.town/news)",
-        accept: "application/json",
-      },
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function resolvePrimaryArtifactForXPost(post) {
-  const likes = post.metrics?.xLikes ?? 0;
-  const bookmarks = post.metrics?.xBookmarks ?? 0;
-  if (likes < 25 && bookmarks < 8) return null;
-
+// Only follow links the author supplied. Searching fragments of a home
+// timeline or guessing an account's identity would disclose it to third parties.
+export function linkedArtifact(post) {
   const text = String(post.text ?? "");
-  // 1. Bare owner/repo or domain/path written in tweet text without https://
+  // Bare owner/repo or domain/path written in tweet text without https://
   const bareGh = /\bgithub\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/i.exec(text);
   if (bareGh) return `https://github.com/${bareGh[1].replace(/[.…]+$/, "")}`;
   const bareHf = /\bhuggingface\.co\/((?:datasets\/|spaces\/)?[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)/i.exec(text);
   if (bareHf) return `https://huggingface.co/${bareHf[1].replace(/[.…]+$/, "")}`;
   const bareArxiv = /\barxiv\.org\/(?:abs|pdf)\/(\d{4}\.\d{4,5})/i.exec(text);
   if (bareArxiv) return `https://arxiv.org/abs/${bareArxiv[1]}`;
-
-  // 2. Hyphenated model/release identifier (e.g. DeepSeek-V4.1-Flash-1214, Qwen3-TTS-1.7B) -> Hugging Face Models API
-  const modelIds = text.match(/\b[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9.]+){2,}\b/g) ?? [];
-  for (const candidateId of modelIds.slice(0, 2)) {
-    if (candidateId.length < 8) continue;
-    const hf = await fetchJsonWithTimeout(
-      `https://huggingface.co/api/models?limit=3&search=${encodeURIComponent(candidateId)}`,
-    );
-    if (Array.isArray(hf)) {
-      const exact = hf.find(
-        (m) =>
-          typeof m?.id === "string" &&
-          m.id.toLowerCase().endsWith(`/${candidateId.toLowerCase()}`),
-      );
-      if (exact) return `https://huggingface.co/${exact.id}`;
-    }
-  }
-
-  // 3. Official Claude Code docs search when @ClaudeDevs / @AnthropicAI announces a Claude Code feature without a link
-  const stop = new Set([
-    "this", "that", "with", "from", "have", "just", "into", "your", "been", "more",
-    "than", "some", "what", "when", "here", "make", "made", "running", "using", "model", "models",
-  ]);
-  const kw = [
-    ...new Set(
-      (text.toLowerCase().match(/[a-z0-9-]{4,24}/g) ?? []).filter((w) => !stop.has(w) && !/^\d+$/.test(w)),
-    ),
-  ];
-  if (
-    post.authorHandle &&
-    /^(?:claudedevs|anthropicai)$/i.test(post.authorHandle) &&
-    /\bclaude code\b/i.test(text) &&
-    kw.length >= 2
-  ) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5_000);
-      try {
-        const q = kw.filter((w) => w !== "claude" && w !== "code").slice(0, 5).join(" ");
-        const res = await fetch(
-          `https://code.claude.com/docs/.well-known/search?q=${encodeURIComponent(q)}`,
-          { signal: controller.signal },
-        );
-        if (res.ok) {
-          const md = await res.text();
-          const srcMatch = /^Source:\s*(https:\/\/code\.claude\.com\/docs\/en\/[A-Za-z0-9/_-]+)/m.exec(md);
-          if (srcMatch?.[1]) return srcMatch[1];
-        }
-      } finally {
-        clearTimeout(timer);
-      }
-    } catch {
-      // Fall through if docs search is unreachable.
-    }
-  }
-
-  // 4. Author's verified GitHub repositories (requiring GitHub profile twitter_username === post.authorHandle to reject handle squatters)
-  if (post.authorHandle && kw.length >= 2) {
-    const ghProfile = await fetchJsonWithTimeout(
-      `https://api.github.com/users/${encodeURIComponent(post.authorHandle)}`,
-    );
-    if (
-      typeof ghProfile?.twitter_username === "string" &&
-      ghProfile.twitter_username.toLowerCase() === post.authorHandle.toLowerCase()
-    ) {
-      const ghUser = await fetchJsonWithTimeout(
-        `https://api.github.com/users/${encodeURIComponent(post.authorHandle)}/repos?sort=updated&per_page=8`,
-      );
-      if (Array.isArray(ghUser)) {
-        for (const repo of ghUser) {
-          if (!repo?.html_url) continue;
-          const hay = `${repo.name ?? ""} ${repo.description ?? ""}`.toLowerCase();
-          const hits = kw.filter((w) => hay.includes(w)).length;
-          if (hits >= 2) return repo.html_url;
-        }
-      }
-    }
-  }
-
-  // 4. Recent Hacker News story matching >= 3 specific keywords from the tweet
-  if (kw.length >= 3) {
-    const query = kw.slice(0, 5).join(" ");
-    const algolia = await fetchJsonWithTimeout(
-      `https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=4&numericFilters=created_at_i>${Math.floor(Date.now() / 1000) - 14 * 86400}&query=${encodeURIComponent(query)}`,
-    );
-    const skippedHosts = new Set([
-      "x.com",
-      "www.x.com",
-      "twitter.com",
-      "www.twitter.com",
-      "techmeme.com",
-      "www.techmeme.com",
-      "news.ycombinator.com",
-    ]);
-    for (const hit of algolia?.hits ?? []) {
-      if (typeof hit?.url !== "string") continue;
-      let hitHost = "";
-      try {
-        const parsedHit = new URL(hit.url);
-        if (parsedHit.protocol !== "https:" && parsedHit.protocol !== "http:") continue;
-        hitHost = parsedHit.hostname.toLowerCase();
-      } catch {
-        continue;
-      }
-      if (skippedHosts.has(hitHost)) continue;
-      const titleLower = String(hit.title ?? "").toLowerCase();
-      const hits = kw.filter((w) => titleLower.includes(w)).length;
-      if (hits >= 3) return hit.url;
-    }
-  }
 
   return null;
 }
@@ -344,18 +215,8 @@ async function resolveShortUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.hostname !== "t.co") return rawUrl;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5_000);
-    try {
-      const res = await fetch(rawUrl, {
-        method: "HEAD",
-        redirect: "follow",
-        signal: controller.signal,
-      });
-      return res.url && !res.url.includes("://t.co/") ? res.url : rawUrl;
-    } finally {
-      clearTimeout(timer);
-    }
+    const { finalUrl } = await fetchBytes(rawUrl, { timeoutMs: 5_000, maxBytes: 1, truncate: true });
+    return new URL(finalUrl).hostname !== "t.co" ? finalUrl : rawUrl;
   } catch {
     return rawUrl;
   }
@@ -373,6 +234,11 @@ function isNonXExternalUrl(rawUrl) {
   } catch {
     return false;
   }
+}
+
+function shareablePost(post) {
+  return !!post && typeof post === "object" && !post.protected && !post.isProtected &&
+    !post.author?.protected && !post.author?.isProtected;
 }
 
 export function normalizeTimelineOpReceipt(receipt) {
@@ -398,7 +264,7 @@ export function normalizeTimelineOpReceipt(receipt) {
   const rows = [];
   const seen = new Set();
   for (const item of receipt.output.items) {
-    if (!item || typeof item !== "object") continue;
+    if (!shareablePost(item)) continue;
     const tweetId = String(item.id ?? "").trim();
     const authorHandle = String(item.authorHandle ?? "").replace(/^@/, "").trim();
     const text = String(item.text ?? "").trim();
@@ -449,16 +315,15 @@ export function normalizeTimelineOpReceipt(receipt) {
 }
 
 export function extractThreadExternalUrls(receipt) {
-  if (!receipt || receipt.state !== "ok" || !receipt.output || typeof receipt.output !== "object") {
+  if (receipt?.state !== "ok" || !shareablePost(receipt.output)) {
     return [];
   }
+  // Thread-wide URL lists do not say which post supplied each link.
+  // Resolve only URLs attributed to individual, unprotected posts.
   const candidates = [];
-  if (Array.isArray(receipt.output.externalUrls)) {
-    candidates.push(...receipt.output.externalUrls);
-  }
   if (Array.isArray(receipt.output.authorThread)) {
     for (const post of receipt.output.authorThread) {
-      if (Array.isArray(post?.externalUrls)) {
+      if (shareablePost(post) && Array.isArray(post.externalUrls)) {
         candidates.push(...post.externalUrls);
       }
     }
@@ -542,7 +407,7 @@ export async function scanXFeed(options = {}) {
   const scrolls = Number.isInteger(options.scrolls) ? options.scrolls : 48;
   const requestHandoff = Boolean(options.handoff);
 
-  mkdirSync(STATE_DIR, { recursive: true });
+  mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
 
   const existingHandoff = checkExistingHandoff();
   if (existingHandoff && existingHandoff.status === "needsYou") {
@@ -557,7 +422,7 @@ export async function scanXFeed(options = {}) {
       handoffId: existingHandoff.id,
       items: [],
     };
-    writeFileSync(X_CANDIDATES_PATH, `${JSON.stringify(out, null, 2)}\n`, "utf8");
+    writeState(X_CANDIDATES_PATH, out);
     return out;
   }
   if (existingHandoff && existingHandoff.tabID) {
@@ -605,7 +470,7 @@ export async function scanXFeed(options = {}) {
     const byTweetId = new Map();
     const ingestBatch = (rows) => {
       for (const row of rows ?? []) {
-        if (!row?.tweetId) continue;
+        if (!shareablePost(row) || !row.tweetId) continue;
         const prev = byTweetId.get(row.tweetId);
         if (!prev || (row.metrics?.xLikes ?? 0) >= (prev.metrics?.xLikes ?? 0)) {
           byTweetId.set(row.tweetId, row);
@@ -630,7 +495,7 @@ export async function scanXFeed(options = {}) {
               // Persist bare handoffId fallback if status query fails.
             }
           }
-          writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoffRecord, null, 2)}\n`, "utf8");
+          writeState(HANDOFF_STATE_PATH, handoffRecord);
         } else {
           const opened = parseJsonSafe(
             runVaporBrowser([
@@ -656,14 +521,14 @@ export async function scanXFeed(options = {}) {
             if (handoff?.id) {
               handoffId = handoff.id;
               keepTabForHandoff = true;
-              writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoff, null, 2)}\n`, "utf8");
+              writeState(HANDOFF_STATE_PATH, handoff);
             }
           }
         }
       } else if (opAttempt.handoffId) {
         const closed = closeHandoffTab(opAttempt.handoffId);
         if (!closed) {
-          writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify({ id: opAttempt.handoffId }, null, 2)}\n`, "utf8");
+          writeState(HANDOFF_STATE_PATH, { id: opAttempt.handoffId });
         }
       }
       const out = {
@@ -674,7 +539,7 @@ export async function scanXFeed(options = {}) {
         handoffId,
         items: [],
       };
-      writeFileSync(X_CANDIDATES_PATH, `${JSON.stringify(out, null, 2)}\n`, "utf8");
+      writeState(X_CANDIDATES_PATH, out);
       console.log(
         `[x-scan] Profile "${profile}" is not signed into X.${handoffId ? ` Started handoff ${handoffId}.` : " Pass --handoff to open sign-in window."}`,
       );
@@ -728,7 +593,7 @@ export async function scanXFeed(options = {}) {
           if (handoff?.id) {
             handoffId = handoff.id;
             keepTabForHandoff = true;
-            writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoff, null, 2)}\n`, "utf8");
+            writeState(HANDOFF_STATE_PATH, handoff);
           }
         }
         const out = {
@@ -739,7 +604,7 @@ export async function scanXFeed(options = {}) {
           handoffId,
           items: [],
         };
-        writeFileSync(X_CANDIDATES_PATH, `${JSON.stringify(out, null, 2)}\n`, "utf8");
+        writeState(X_CANDIDATES_PATH, out);
         console.log(
           `[x-scan] Profile "${profile}" is not signed into X.${handoffId ? ` Started handoff ${handoffId}.` : " Pass --handoff to open sign-in window."}`,
         );
@@ -815,22 +680,22 @@ export async function scanXFeed(options = {}) {
       for (const u of urls ?? []) {
         if (u.includes("://t.co/")) {
           if (!tcoCache.has(u) && tcoCache.size < 140) {
-            tcoCache.set(u, await resolveShortUrl(u));
+            tcoCache.set(u, resolveShortUrl(u));
           }
-          resolvedUrls.push(tcoCache.get(u) ?? u);
+          resolvedUrls.push(await tcoCache.get(u) ?? u);
         } else {
           resolvedUrls.push(u);
         }
       }
       return resolvedUrls.filter((u) => !u.includes("://t.co/") && isNonXExternalUrl(u));
     };
-    for (const post of rawPosts) {
+    await mapLimit(rawPosts, 5, async post => {
       post.resolvedUrls = await resolveExternalList(post.externalUrls);
-    }
+    });
 
     // Resolve primary artifact URLs for top X posts without direct card URLs:
     // 1. Expand author self-reply links via `x.thread.read@1` (top 6 posts when op mode is active).
-    // 2. Fall back to GitHub / Hugging Face / arXiv / HN inference.
+    // 2. Recognize explicit GitHub, Hugging Face and arXiv links without a scheme.
     const topUnlinked = [...rawPosts]
       .filter((p) => p.resolvedUrls.length === 0 && ((p.metrics?.xLikes ?? 0) >= 25 || (p.metrics?.xBookmarks ?? 0) >= 8))
       .sort((a, b) => (b.metrics?.xBookmarks ?? 0) * 4 + (b.metrics?.xLikes ?? 0) - ((a.metrics?.xBookmarks ?? 0) * 4 + (a.metrics?.xLikes ?? 0)))
@@ -851,7 +716,7 @@ export async function scanXFeed(options = {}) {
           }
         }
       }
-      const inferred = await resolvePrimaryArtifactForXPost(post);
+      const inferred = linkedArtifact(post);
       if (inferred) {
         post.resolvedUrls.push(inferred);
       }
@@ -878,7 +743,7 @@ export async function scanXFeed(options = {}) {
     const out = {
       schemaVersion: 1,
       scannedAt: new Date().toISOString(),
-      status: "ok",
+      status: items.length ? "ok" : "empty",
       profile,
       accountFingerprint: accountHash,
       transport: usedCapability ? `capability:${rungUsed}` : "dom_eval",
@@ -886,9 +751,9 @@ export async function scanXFeed(options = {}) {
       totalCaptured: items.length,
       items,
     };
-    writeFileSync(X_CANDIDATES_PATH, `${JSON.stringify(out, null, 2)}\n`, "utf8");
+    writeState(X_CANDIDATES_PATH, out);
     console.log(
-      `[x-scan] Captured ${items.length} unique X timeline posts via ${out.transport} (account=${accountHash}).`,
+      `[x-scan] Captured ${items.length} unique X timeline posts via ${out.transport}.`,
     );
     return out;
   } finally {

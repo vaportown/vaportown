@@ -62,7 +62,7 @@ jobs:
           else
             echo "formal=false" >> "$GITHUB_OUTPUT"
           fi
-          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vision/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
+          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vision/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|news-journey|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -203,6 +203,9 @@ jobs:
             }
           '
           node scripts/navigation-journey.mjs --section=${{ matrix.sections }}
+          if [ "${{ matrix.label }}" = "ui" ]; then
+            VLINT_WALK_DIR="$VLINT_WALK_DIR/news" node scripts/news-journey.mjs
+          fi
       - name: Keep navigation failure checkpoints
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4.4.3

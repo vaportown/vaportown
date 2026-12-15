@@ -858,6 +858,9 @@ function injectHeadMetadata(baseHtml, meta) {
     `    <title>${escapeXml(meta.title)}</title>`,
     `    <meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
     `    <link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    ...(meta.markdownHref === "/news.md" || meta.markdownHref?.startsWith("/news/") ? [
+      '    <link rel="alternate" type="application/rss+xml" title="Vapor News" href="/news/rss.xml" />',
+    ] : []),
     `    <link rel="alternate" type="application/rss+xml" title="Vapor Engineering Blog (RSS)" href="/blog/rss.xml" />`,
     `    <link rel="alternate" type="application/atom+xml" title="Vapor Engineering Blog (Atom)" href="/blog/atom.xml" />`,
     ...(meta.markdownHref
@@ -1386,7 +1389,7 @@ export function emitStaticBlogHtmlPlugin() {
           description: entry.description,
           canonicalUrl,
           markdownHref: entry.markdownHref,
-          ogType: entry.path === "/buildlog" || entry.path === "/vision" || entry.path === "/news" ? "article" : "website",
+          ogType: entry.path === "/buildlog" || entry.path === "/vision" ? "article" : "website",
           imageUrl,
           videoUrl: entry.path.startsWith("/vocab") ? undefined : videoUrl,
           imageAlt: entry.ogAlt,

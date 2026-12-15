@@ -9,6 +9,7 @@ import type {
   NewsDiversityConfig,
   NewsPillarId,
   NewsPillarMeta,
+  NewsPrimarySource,
   NewsRankedCandidate,
   NewsSourceChannel,
   NewsStats,
@@ -134,7 +135,54 @@ export const ALL_NEWS_PILLARS: readonly NewsPillarId[] = [
 
 export function isBlockedPrimarySourceHost(hostname: string): boolean {
   const clean = hostname.toLowerCase().replace(/\.$/, "");
-  return BLOCKED_PRIMARY_HOSTS.has(clean);
+  return [...BLOCKED_PRIMARY_HOSTS].some(domain => clean === domain || clean.endsWith("." + domain));
+}
+
+const DISCOVERY_HOSTS = [
+  "x.com", "twitter.com", "news.ycombinator.com", "hn.algolia.com", "transistor.fm",
+  "youtube.com", "youtu.be", "tbpn.com", "reddit.com", "news.google.com", "bing.com",
+  "wikipedia.org", "accounts.google.com", "login.microsoftonline.com", "zhihu.com", "facebook.com",
+];
+
+export function canBePrimaryUrl(rawUrl: string): boolean {
+  if (!isSafeExternalHttpUrl(rawUrl)) return false;
+  const url = new URL(rawUrl);
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  return !isBlockedPrimarySourceHost(host) && !DISCOVERY_HOSTS.some(domain =>
+    host === domain || host.endsWith("." + domain)) &&
+    !((host === "google.com" || host.endsWith(".google.com")) && url.pathname === "/search");
+}
+
+export function isPrimaryNewsSource(source: NewsPrimarySource): boolean {
+  return source.channel === "primary" &&
+    ["paper", "repository", "release", "benchmark", "documentation", "report"].includes(source.kind) &&
+    canBePrimaryUrl(source.url);
+}
+
+function isDiscoveryLink(source: NewsPrimarySource): boolean {
+  if (source.channel === "hacker-news") return source.kind === "discussion" &&
+    /^https:\/\/news\.ycombinator\.com\/item\?id=\d+$/.test(source.url);
+  if (source.channel !== "tbpn" || source.kind !== "transcript") return false;
+  return /^https:\/\/share\.transistor\.fm\/s\/[\w-]+#t=(?:\d+h)?\d+m\d+s$/.test(source.url) ||
+    /^https:\/\/(?:www\.)?youtube\.com\/watch\?t=\d+s&v=[\w-]{11}$/.test(canonicalizeNewsUrl(source.url) ?? "");
+}
+
+export function newsSourceGroups(topic: NewsTopic) {
+  return [
+    { id: "sources", label: "Primary sources", links: topic.sources.filter(isPrimaryNewsSource) },
+    { id: "discussion", label: "Discussion and episodes", links: topic.sources.filter(s => !isPrimaryNewsSource(s)) },
+  ].filter(group => group.links.length > 0);
+}
+
+export function newsCitations(topic: NewsTopic, ids?: readonly string[]): NewsPrimarySource[] {
+  return topic.sources.filter(s => isPrimaryNewsSource(s) && (!ids || ids.includes(s.id)));
+}
+
+export function newsCitationLabel(topic: NewsTopic, source: NewsPrimarySource): string {
+  const siblings = newsCitations(topic).filter(s => s.publisher === source.publisher);
+  if (siblings.length < 2) return source.publisher;
+  if (siblings.filter(s => s.kind === source.kind).length > 1) return source.title;
+  return source.publisher + " " + (source.kind === "benchmark" ? "data" : source.kind);
 }
 
 export function isSafeExternalHttpUrl(rawUrl: string): boolean {
@@ -148,7 +196,9 @@ export function isSafeExternalHttpUrl(rawUrl: string): boolean {
     return false;
   }
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
-  if (parsed.username || parsed.password || !parsed.hostname) return false;
+  const host = parsed.hostname.replace(/\.$/, "");
+  if (parsed.username || parsed.password || parsed.port || !host.includes(".") ||
+      /(?:^|\.)(?:local|internal|localhost|lan|home|arpa)$|^\d+\.\d+\.\d+\.\d+$|:/i.test(host)) return false;
   return true;
 }
 
@@ -172,8 +222,16 @@ export function canonicalizeNewsUrl(rawUrl: string): string | null {
   if (parsed.hostname.startsWith("www.") && parsed.hostname !== "www.youtube.com") {
     parsed.hostname = parsed.hostname.slice(4);
   }
-  parsed.hash = "";
+  // Deep links to a quoted statement, reference section or timed segment
+  // are part of the evidence. Discard ordinary fragments used for tracking.
+  const retainAnchor =
+    (parsed.hostname === "share.transistor.fm" && /^#t=(?:\d+h)?\d+m\d+s$/.test(parsed.hash)) ||
+    (parsed.hostname === "github.com" && /^#(?:discussioncomment|issuecomment)-\d+$/.test(parsed.hash)) ||
+    (parsed.hostname === "pkg.go.dev" && /^#[A-Z]\w*(?:\.\w+)?$/.test(parsed.hash));
+  if (!retainAnchor) parsed.hash = "";
   for (const key of [...parsed.searchParams.keys()]) {
+    if (key === "t" && ["share.transistor.fm", "www.youtube.com", "youtube.com", "youtu.be"].includes(parsed.hostname)
+        && /^\d+s?$/.test(parsed.searchParams.get(key) ?? "")) continue;
     if (TRACKING_QUERY_PARAMS.has(key.toLowerCase()) || key.toLowerCase().startsWith("utm_")) {
       parsed.searchParams.delete(key);
     }
@@ -250,13 +308,15 @@ export function classifyCandidatePillar(
     return item.pillarHint;
   }
   const haystack = `${item.title} ${item.summaryText} ${item.url}`.toLowerCase();
+  const terms = " " + haystack.replace(/[^a-z0-9+]+/g, " ") + " ";
   let bestPillar: NewsPillarId = "serendipity";
   let bestHits = 0;
   for (const pillar of pillars) {
     if (pillar.id === "serendipity") continue;
     let hits = 0;
     for (const kw of pillar.keywords) {
-      if (haystack.includes(kw.toLowerCase())) {
+      const word = kw.toLowerCase().replace(/[^a-z0-9+]+/g, " ");
+      if (terms.includes(" " + word + " ") || terms.includes(" " + word + "s ")) {
         hits += kw.includes(" ") ? 2 : 1;
       }
     }
@@ -265,7 +325,7 @@ export function classifyCandidatePillar(
       bestPillar = pillar.id;
     }
   }
-  return bestHits >= 2 ? bestPillar : "serendipity";
+  return bestPillar;
 }
 
 export function scoreNewsCandidate(
@@ -328,6 +388,8 @@ export function scoreNewsCandidate(
   }
 
   // TBPN chapter / segment lead calibrated to the same [25..95] scale as HN and X.
+  // Timed mentions have no known segment length. A cue is not a measure of news value.
+  if (item.searchQuery) return Number((42 * ageDecay * hostBonus).toFixed(4));
   const durationSec = Math.max(60, item.metrics.tbpnDurationSec ?? 360);
   const depthFactor = Math.min(2.2, Math.log2(durationSec / 60 + 1));
   const textSignal = Math.min(1.4, Math.max(0.75, item.summaryText.length / 260));
@@ -401,12 +463,7 @@ export function clusterNewsCandidates(
 
     let matched: InternalCluster | undefined;
     for (const cluster of clusters) {
-      const sameUrl =
-        canonical !== null &&
-        !/^https?:\/\/(?:x\.com|twitter\.com|share\.transistor\.fm|youtube\.com|www\.youtube\.com)\b/i.test(
-          canonical,
-        ) &&
-        cluster.urls.has(canonical);
+      const sameUrl = canonical !== null && canBePrimaryUrl(canonical) && cluster.urls.has(canonical);
       const tokenOverlap = jaccardSimilarity(itemTokens, cluster.tokens);
       const entityOverlap = jaccardSimilarity(itemEntities, cluster.entities);
       const containment =
@@ -459,20 +516,18 @@ export function clusterNewsCandidates(
       const bestExternalUrl =
         cluster.items
           .map((i) => canonicalizeNewsUrl(i.url))
-          .find(
-            (u): u is string =>
-              u !== null &&
-              !isBlockedPrimarySourceHost(new URL(u).hostname) &&
-              !/^https?:\/\/(?:x\.com|twitter\.com|share\.transistor\.fm|youtube\.com|www\.youtube\.com)\b/i.test(
-                u,
-              ),
-          ) ??
+          .find((u): u is string => u !== null && canBePrimaryUrl(u)) ??
         canonicalizeNewsUrl(lead.url) ??
         lead.url;
 
       const itemScores = cluster.items.map((i) => scoreNewsCandidate(i, nowMs, config));
       const peakScore = Math.max(...itemScores);
-      const supportingSum = itemScores.slice(1).reduce((acc, s) => acc + s * 0.2, 0);
+      // Repeated mentions in one program or thread are one discovery signal.
+      const strongest = new Map<string, number>();
+      cluster.items.forEach((item, i) => {
+        strongest.set(item.channel, Math.max(strongest.get(item.channel) ?? 0, itemScores[i]!));
+      });
+      const supportingSum = (Array.from(strongest.values()).reduce((sum, n) => sum + n, 0) - peakScore) * 0.2;
       const channelCount = cluster.channels.size;
       const corroborationMultiplier = channelCount >= 3 ? 1.45 : channelCount === 2 ? 1.25 : 1.0;
       const intrinsicScore = Number(((peakScore + supportingSum) * corroborationMultiplier).toFixed(4));
@@ -500,7 +555,7 @@ export function clusterNewsCandidates(
         intrinsicScore,
         noveltyScore: 1,
         mmrScore: intrinsicScore,
-        selectionReason: `Corroborated across ${channels.join(", ")}`,
+        selectionReason: `Discovered via ${channels.join(", ")}`,
         items: cluster.items,
       };
     })
@@ -567,9 +622,6 @@ export function selectDiverseNewsShortlist(
     pillarHistoryCounts.set(entry.pillar, (pillarHistoryCounts.get(entry.pillar) ?? 0) + 1);
   }
 
-  // Normalize intrinsic scores onto [0, 1] so MMR lambda balances quality vs novelty cleanly.
-  const maxIntrinsic = Math.max(...clusters.map((c) => c.intrinsicScore), 1);
-
   // Build canonicalized archive URL set (excluding shared podcast episode wrappers) so already-published artifacts never re-enter the shortlist.
   const publishedArtifactUrls = new Set<string>();
   for (const entry of recentArchive) {
@@ -586,13 +638,7 @@ export function selectDiverseNewsShortlist(
 
   // Drop near-duplicates of already-published archive entries and discussion-only threads lacking a primary artifact URL.
   const eligible = clusters.filter((c) => {
-    if (
-      /^https?:\/\/(?:share\.transistor\.fm|news\.ycombinator\.com|x\.com|twitter\.com|youtube\.com|www\.youtube\.com)\b/i.test(
-        c.primaryUrl,
-      )
-    ) {
-      return false;
-    }
+    if (!canBePrimaryUrl(c.primaryUrl)) return false;
     const canonicalPrimary = canonicalizeNewsUrl(c.primaryUrl);
     if (canonicalPrimary && publishedArtifactUrls.has(canonicalPrimary)) {
       return false;
@@ -615,6 +661,8 @@ export function selectDiverseNewsShortlist(
 
   if (eligible.length === 0) return [];
 
+  // A viral post without a source must not suppress every eligible story.
+  const maxIntrinsic = Math.max(...eligible.map(c => c.intrinsicScore), 1);
   const targetCount = Math.min(limit, eligible.length);
   const reservedSerendipitySlots =
     targetCount >= 3 ? Math.max(1, Math.round(targetCount * config.serendipityQuota)) : 0;
@@ -664,7 +712,11 @@ export function selectDiverseNewsShortlist(
       const cooldownFactor = authorInCooldown ? 0.55 : 1.0;
       const saturationFactor = exceedsPillarCap ? 0.45 : 1.0;
 
-      const normalizedQuality = (cand.intrinsicScore / maxIntrinsic) * cooldownFactor * saturationFactor;
+      // Reduce repeated exposure to a single feed. This only affects reading
+      // order. A lead still has to earn a place and pass the same source checks.
+      const repeated = selected.filter(prev => cand.channels.every(c => prev.channels.includes(c))).length;
+      const spread = 1 / Math.sqrt(1 + repeated);
+      const normalizedQuality = (cand.intrinsicScore / maxIntrinsic) * cooldownFactor * saturationFactor * spread;
 
       let maxSim = 0;
       for (const prev of selected) {
@@ -842,7 +894,7 @@ export function compileNewsDataset(
   const seenSlugs = new Set<string>();
   const seenSeoDescriptions = new Set<string>();
   const sortedTopics = [...topicsFile.topics].sort(
-    (a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug),
+    (a, b) => b.publishedAt.localeCompare(a.publishedAt),
   );
   const normalizedTopics: NewsTopic[] = [];
 
@@ -914,9 +966,10 @@ export function compileNewsDataset(
       errors.push(`${prefix}.channels: must name at least one discovery channel.`);
     }
     const uniqChannels = new Set(topic.channels);
-    if (uniqChannels.size >= 2) multiSourceTopics += 1;
+    if (uniqChannels.size !== topic.channels.length) errors.push(prefix + ": duplicate discovery channel.");
     for (const ch of uniqChannels) {
-      channelCounts[ch] += 1;
+      if (!Object.hasOwn(channelCounts, ch)) errors.push(prefix + ": unknown discovery channel.");
+      else channelCounts[ch] += 1;
     }
 
     errors.push(...auditNewsProse(`${prefix}.title`, topic.title));
@@ -925,34 +978,38 @@ export function compileNewsDataset(
     errors.push(...auditNewsProse(`${prefix}.directAnswer`, topic.directAnswer));
     errors.push(...auditNewsProse(`${prefix}.limits`, topic.limits));
 
-    // Evidence table checks (AEO / Tufte integrity)
-    const colCount = topic.evidenceTable.headers.length;
-    if (colCount < 2 || colCount > 6) {
-      errors.push(`${prefix}.evidenceTable: must have 2 to 6 columns.`);
-    }
-    if (topic.evidenceTable.rows.length < 2) {
-      errors.push(`${prefix}.evidenceTable: must have at least 2 rows for comparison.`);
-    }
-    errors.push(...auditNewsProse(`${prefix}.evidenceTable.caption`, topic.evidenceTable.caption));
-    for (let hIdx = 0; hIdx < topic.evidenceTable.headers.length; hIdx++) {
-      errors.push(
-        ...auditNewsProse(`${prefix}.evidenceTable.headers[${hIdx}]`, topic.evidenceTable.headers[hIdx]!),
-      );
-    }
-    for (let rIdx = 0; rIdx < topic.evidenceTable.rows.length; rIdx++) {
-      const row = topic.evidenceTable.rows[rIdx]!;
-      if (row.length !== colCount) {
-        errors.push(`${prefix}.evidenceTable: row column count (${row.length}) != headers (${colCount}).`);
+    if (topic.correction !== undefined) errors.push(...auditNewsProse(prefix + ".correction", topic.correction));
+    if (topic.updatedAt < topic.publishedAt) errors.push(prefix + ": update predates publication.");
+
+    if (topic.evidenceTable) {
+      const colCount = topic.evidenceTable.headers.length;
+      if (colCount < 2 || colCount > 6) {
+        errors.push(`${prefix}.evidenceTable: must have 2 to 6 columns.`);
       }
-      for (let cIdx = 0; cIdx < row.length; cIdx++) {
-        errors.push(...auditNewsProse(`${prefix}.evidenceTable.rows[${rIdx}][${cIdx}]`, row[cIdx]!));
+      if (topic.evidenceTable.rows.length < 2) {
+        errors.push(`${prefix}.evidenceTable: must have at least 2 rows for comparison.`);
+      }
+      errors.push(...auditNewsProse(`${prefix}.evidenceTable.caption`, topic.evidenceTable.caption));
+      for (let hIdx = 0; hIdx < topic.evidenceTable.headers.length; hIdx++) {
+        errors.push(
+          ...auditNewsProse(`${prefix}.evidenceTable.headers[${hIdx}]`, topic.evidenceTable.headers[hIdx]!),
+        );
+      }
+      for (let rIdx = 0; rIdx < topic.evidenceTable.rows.length; rIdx++) {
+        const row = topic.evidenceTable.rows[rIdx]!;
+        if (row.length !== colCount) {
+          errors.push(`${prefix}.evidenceTable: row column count (${row.length}) != headers (${colCount}).`);
+        }
+        for (let cIdx = 0; cIdx < row.length; cIdx++) {
+          errors.push(...auditNewsProse(`${prefix}.evidenceTable.rows[${rIdx}][${cIdx}]`, row[cIdx]!));
+        }
       }
     }
 
-    if (topic.sections.length < 2) {
-      errors.push(`${prefix}.sections: must contain at least 2 structured sections.`);
+    if (topic.sections.length < 1) {
+      errors.push(`${prefix}.sections: must contain at least one section.`);
     }
-    const sectionIds = new Set<string>();
+    const sectionIds = new Set(["evidence", "sources", "discussion", "questions", "limits", "related", "summary", "correction"]);
     for (const sec of topic.sections) {
       if (!/^[a-z0-9-]+$/.test(sec.id) || sectionIds.has(sec.id)) {
         errors.push(`${prefix}.section(${sec.id}): invalid or duplicate section id.`);
@@ -975,8 +1032,8 @@ export function compileNewsDataset(
       }
     }
 
-    if (topic.faqs.length < 2 || topic.faqs.length > 5) {
-      errors.push(`${prefix}.faqs: must contain 2 to 5 technical Q&A items for AEO.`);
+    if (topic.faqs.length > 5) {
+      errors.push(`${prefix}.faqs: use at most five questions.`);
     }
     for (let i = 0; i < topic.faqs.length; i++) {
       const faq = topic.faqs[i]!;
@@ -987,13 +1044,17 @@ export function compileNewsDataset(
     if (topic.sources.length === 0) {
       errors.push(`${prefix}.sources: must cite at least one verified primary source.`);
     }
-    let hasNonDiscussionPrimary = false;
+    const primaryIds = new Set<string>();
+    const seenUrls = new Set<string>();
     const sourceIds = new Set<string>();
     const normalizedSources: NewsTopic["sources"][number][] = [];
     for (const src of topic.sources) {
       if (sourceIds.has(src.id)) errors.push(`${prefix}.source(${src.id}): duplicate id.`);
       sourceIds.add(src.id);
-      if (!isNewsDate(src.publishedAt)) {
+      if (!/^[a-z][\w-]*$/.test(src.id) || !src.title.trim() || !src.publisher.trim()) {
+        errors.push(prefix + ": source needs a stable id, title and publisher.");
+      }
+      if (src.publishedAt !== undefined && !isNewsDate(src.publishedAt)) {
         errors.push(`${prefix}.source(${src.id}).publishedAt must be a calendar date in YYYY-MM-DD format.`);
       }
       const canonical = canonicalizeNewsUrl(src.url);
@@ -1006,21 +1067,30 @@ export function compileNewsDataset(
         if (isBlockedPrimarySourceHost(host)) {
           errors.push(`${prefix}.source(${src.id}): blocked secondary aggregator host "${host}".`);
         }
-        if (
-          src.kind !== "discussion" &&
-          src.kind !== "transcript" &&
-          host !== "x.com" &&
-          host !== "twitter.com" &&
-          host !== "news.ycombinator.com"
-        ) {
-          hasNonDiscussionPrimary = true;
+        if (seenUrls.has(canonical)) errors.push(prefix + ": duplicate source URL.");
+        seenUrls.add(canonical);
+        if (isPrimaryNewsSource(src)) primaryIds.add(src.id);
+        else if (src.channel === "primary" || !uniqChannels.has(src.channel) || !isDiscoveryLink(src)) {
+          errors.push(prefix + ": discovery links must be labeled with their channel and role.");
         }
       }
     }
-    if (!hasNonDiscussionPrimary) {
-      errors.push(`${prefix}.sources: requires at least one primary source beyond discussion/transcript threads.`);
+    if (!primaryIds.size) errors.push(prefix + ".sources: requires at least one primary source beyond discussion/transcript threads.");
+    totalPrimarySources += primaryIds.size;
+    if (primaryIds.size >= 2) multiSourceTopics++;
+    const referenced = new Set<string>();
+    for (const block of [topic, ...topic.sections, ...topic.faqs, ...(topic.evidenceTable ? [topic.evidenceTable] : [])]) {
+      if (!block.sourceIds && primaryIds.size === 1) {
+        referenced.add([...primaryIds][0]!);
+        continue;
+      }
+      const ids = block.sourceIds ?? [];
+      if (!ids.length || new Set(ids).size !== ids.length || ids.some(id => !primaryIds.has(id))) {
+        errors.push(prefix + ": each passage must reference valid primary source IDs.");
+      }
+      for (const id of ids) referenced.add(id);
     }
-    totalPrimarySources += topic.sources.length;
+    if ([...primaryIds].some(id => !referenced.has(id))) errors.push(prefix + ": unreferenced primary source.");
 
     for (const rel of topic.relatedLinks) {
       if (!isSafeSiteRelativeHref(rel.href)) {
@@ -1030,11 +1100,12 @@ export function compileNewsDataset(
       errors.push(...auditNewsProse(`${prefix}.relatedLinks(${rel.href}).reason`, rel.reason));
     }
 
-    if (!topic.review.draftedBy.trim() || !topic.review.reviewer.trim()) {
+    if (!topic.review.draftedBy.trim() || !topic.review.reviewer.trim() || topic.review.reviewer === "Pending" ||
+        !topic.review.author.trim() || !["AI review", "Editorial review"].includes(topic.review.reviewerType)) {
       errors.push(`${prefix}.review: must record both draftedBy and independent reviewer.`);
     }
-    if (!isNewsDate(topic.review.sourceCheckedAt)) {
-      errors.push(`${prefix}.review.sourceCheckedAt must be a calendar date in YYYY-MM-DD format.`);
+    if (!isNewsDate(topic.review.sourceCheckedAt) || topic.review.sourceCheckedAt < topic.updatedAt) {
+      errors.push(prefix + ".review.sourceCheckedAt must be a calendar date on or after the last update.");
     }
 
     normalizedTopics.push({
@@ -1066,6 +1137,10 @@ export function compileNewsDataset(
   };
 }
 
+function textList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(s => typeof s === "string");
+}
+
 export function isNewsDataset(value: unknown): value is NewsDataset {
   if (typeof value !== "object" || value === null) return false;
   const rec = value as Record<string, unknown>;
@@ -1080,6 +1155,10 @@ export function isNewsDataset(value: unknown): value is NewsDataset {
   ) {
     return false;
   }
+  const meta = rec.meta as NewsDataset["meta"];
+  if (!textList([meta.title, meta.subtitle, meta.methodNote, meta.updatedAt]) ||
+    !rec.pillars.every(p => typeof p?.id === "string" && typeof p?.shortLabel === "string") ||
+    typeof (rec.stats as NewsStats).pillarCounts !== "object" || !(rec.stats as NewsStats).pillarCounts) return false;
   for (const rawTopic of rec.topics) {
     if (typeof rawTopic !== "object" || rawTopic === null) return false;
     const topic = rawTopic as Record<string, unknown>;
@@ -1089,15 +1168,44 @@ export function isNewsDataset(value: unknown): value is NewsDataset {
     if (!Array.isArray(topic.sources) || !Array.isArray(topic.relatedLinks)) {
       return false;
     }
+    const candidate = rawTopic as NewsTopic;
+    if (![candidate.title, candidate.dek, candidate.directAnswer, candidate.primaryEntity, candidate.limits,
+        candidate.review?.reviewer, candidate.review?.draftedBy].every(v => typeof v === "string") ||
+        !isNewsDate(candidate.publishedAt) || !isNewsDate(candidate.updatedAt) ||
+        !textList(candidate.entities) || !textList(candidate.channels) || !candidate.channels.length ||
+        !candidate.channels.every(c => ["tbpn", "hacker-news", "x-feed"].includes(c)) ||
+        !ALL_NEWS_PILLARS.includes(candidate.pillar) || typeof candidate.targetQuery !== "string" ||
+        typeof candidate.isSerendipity !== "boolean" || candidate.updatedAt < candidate.publishedAt ||
+        !Number.isSafeInteger(candidate.readingMinutes) || typeof candidate.seoDescription !== "string" ||
+        (candidate.correction !== undefined && typeof candidate.correction !== "string") ||
+        !isNewsDate(candidate.review.sourceCheckedAt) || candidate.review.sourceCheckedAt < candidate.updatedAt ||
+        !textList([candidate.review.author]) || !["AI review", "Editorial review"].includes(candidate.review.reviewerType) ||
+        !Array.isArray(candidate.sections) || !Array.isArray(candidate.faqs) ||
+        !candidate.sections.every(sec => textList([sec?.id, sec?.heading]) && textList(sec?.paragraphs) &&
+          (!sec.codeBlock || textList([sec.codeBlock.code, sec.codeBlock.language]))) ||
+        !candidate.faqs.every(faq => typeof faq?.question === "string" && typeof faq.answer === "string")) return false;
+    const table = candidate.evidenceTable;
+    if (table !== undefined && (!table || typeof table.caption !== "string" ||
+        !textList(table.headers) || !Array.isArray(table.rows) ||
+        !table.rows.every(row => textList(row) && row.length === table.headers.length))) return false;
     for (const rawSrc of topic.sources) {
       if (typeof rawSrc !== "object" || rawSrc === null) return false;
       const srcUrl = (rawSrc as Record<string, unknown>).url;
-      if (typeof srcUrl !== "string" || !isSafeExternalHttpUrl(srcUrl)) return false;
+      if (typeof srcUrl !== "string" || !isSafeExternalHttpUrl(srcUrl) ||
+        !textList([rawSrc.id, rawSrc.title, rawSrc.publisher, rawSrc.kind, rawSrc.channel]) ||
+          (rawSrc.publishedAt !== undefined && !isNewsDate(rawSrc.publishedAt)) ||
+          (!isPrimaryNewsSource(rawSrc) && (!candidate.channels.includes(rawSrc.channel) || !isDiscoveryLink(rawSrc)))) return false;
+    }
+    const ids = new Set(newsCitations(candidate).map(source => source.id));
+    if (!ids.size || new Set(candidate.sources.map(s => s.id)).size !== candidate.sources.length) return false;
+    for (const block of [candidate, ...candidate.sections, ...candidate.faqs, ...(table ? [table] : [])]) {
+      if (block.sourceIds === undefined && ids.size === 1) continue;
+      if (!textList(block.sourceIds) || !block.sourceIds.length || !block.sourceIds.every((id: string) => ids.has(id))) return false;
     }
     for (const rawRel of topic.relatedLinks) {
       if (typeof rawRel !== "object" || rawRel === null) return false;
       const relHref = (rawRel as Record<string, unknown>).href;
-      if (typeof relHref !== "string" || !isSafeSiteRelativeHref(relHref)) return false;
+      if (typeof relHref !== "string" || !isSafeSiteRelativeHref(relHref) || !textList([rawRel.label, rawRel.reason])) return false;
     }
   }
   return true;
@@ -1117,7 +1225,7 @@ export function formatNewsChannelLabel(channel: NewsSourceChannel): string {
 }
 
 export function formatNewsProvenanceNote(review: NewsTopic["review"]): string {
-  return `Vapor engineering drafted this brief with ${review.draftedBy}. ${review.reviewerType} by ${review.reviewer}. Primary sources checked on ${review.sourceCheckedAt}.`;
+  return `Vapor News drafted this brief with ${review.draftedBy}. ${review.reviewerType} by ${review.reviewer}. Primary sources checked on ${review.sourceCheckedAt}.`;
 }
 
 function escapeMarkdownInlineHtml(text: string): string {
@@ -1180,28 +1288,36 @@ export function renderNewsTopicMarkdown(topic: NewsTopic, siteOrigin = "https://
     `- Canonical URL: ${siteOrigin}/news/${topic.slug}`,
     `- Published: ${topic.publishedAt}${topic.updatedAt !== topic.publishedAt ? ` (Updated ${topic.updatedAt})` : ""}`,
     `- Discovery channels: ${topic.channels.map(formatNewsChannelLabel).join(", ")}`,
-    `- Pillar: ${topic.pillar}${topic.isSerendipity ? " (Exploration slot)" : ""}`,
     `- Reading time: ${topic.readingMinutes} min`,
     "",
     "---",
     "",
-    "## Summary",
-    "",
     escapeMarkdownInlineHtml(topic.directAnswer),
     "",
-    `## ${escapeMarkdownInlineHtml(topic.evidenceTable.caption)}`,
-    "",
-    `| ${topic.evidenceTable.headers.map(escapeMarkdownTableCell).join(" | ")} |`,
-    `| ${topic.evidenceTable.headers.map(() => "---").join(" | ")} |`,
-    ...topic.evidenceTable.rows.map((row) => `| ${row.map(escapeMarkdownTableCell).join(" | ")} |`),
-    "",
   ];
+  const references = (ids?: readonly string[]) => {
+    lines.push(newsCitations(topic, ids).map(src =>
+      `[${escapeMarkdownLinkText(newsCitationLabel(topic, src))}](${escapeMarkdownLinkHref(src.url)})`
+    ).join(" · "), "");
+  };
+  references(topic.sourceIds);
+  const table = topic.evidenceTable;
+  if (table) {
+    lines.push(
+      `## ${escapeMarkdownInlineHtml(table.caption)}`, "",
+      `| ${table.headers.map(escapeMarkdownTableCell).join(" | ")} |`,
+      `| ${table.headers.map(() => "---").join(" | ")} |`,
+      ...table.rows.map((row) => `| ${row.map(escapeMarkdownTableCell).join(" | ")} |`), "",
+    );
+    if (newsCitations(topic).length > 1) references(table.sourceIds);
+  }
 
   for (const sec of topic.sections) {
     lines.push(`## ${escapeMarkdownInlineHtml(sec.heading)}`, "");
     for (const p of sec.paragraphs) {
       lines.push(escapeMarkdownInlineHtml(p), "");
     }
+    if (newsCitations(topic).length > 1) references(sec.sourceIds);
     if (sec.codeBlock) {
       const fence = sec.codeBlock.code.includes("```") ? "~~~~" : "```";
       lines.push(`${fence}${sec.codeBlock.language}`, sec.codeBlock.code, fence, "");
@@ -1210,7 +1326,7 @@ export function renderNewsTopicMarkdown(topic: NewsTopic, siteOrigin = "https://
 
   lines.push("## Limits", "", escapeMarkdownInlineHtml(topic.limits), "");
 
-  lines.push("## Common questions", "");
+  if (topic.faqs.length) lines.push("## Common questions", "");
   for (const faq of topic.faqs) {
     lines.push(
       `### ${escapeMarkdownInlineHtml(faq.question)}`,
@@ -1218,15 +1334,22 @@ export function renderNewsTopicMarkdown(topic: NewsTopic, siteOrigin = "https://
       escapeMarkdownInlineHtml(faq.answer),
       "",
     );
+    if (newsCitations(topic).length > 1) references(faq.sourceIds);
   }
 
-  lines.push("## Primary sources", "");
-  for (const src of topic.sources) {
-    lines.push(
-      `- [${escapeMarkdownLinkText(src.title)}](${escapeMarkdownLinkHref(src.url)}) · ${escapeMarkdownInlineHtml(src.publisher)} (${src.publishedAt}, ${formatNewsChannelLabel(src.channel)})`,
-    );
+  if (topic.correction) {
+    lines.push("## Correction", "", escapeMarkdownInlineHtml(topic.correction), "");
   }
-  lines.push("");
+
+  for (const group of newsSourceGroups(topic)) {
+    lines.push(`## ${group.label}`, "");
+    for (const src of group.links) {
+      lines.push(
+        `- [${escapeMarkdownLinkText(src.title)}](${escapeMarkdownLinkHref(src.url)}) · ${escapeMarkdownInlineHtml(src.publisher)}${src.publishedAt ? " · " + src.publishedAt : ""}`,
+      );
+    }
+    lines.push("");
+  }
 
   if (topic.relatedLinks.length > 0) {
     lines.push("## Related on Vapor", "");
@@ -1252,26 +1375,26 @@ export function renderNewsIndexMarkdown(dataset: NewsDataset, siteOrigin = "http
     `- JSON feed: ${siteOrigin}/news.json`,
     `- RSS feed: ${siteOrigin}/news/rss.xml`,
     `- Updated: ${dataset.meta.updatedAt}`,
-    `- Coverage: ${dataset.stats.totalTopics} primary-source topic ${dataset.stats.totalTopics === 1 ? "brief" : "briefs"} (${dataset.stats.multiSourceTopics} corroborated across multiple channels, ${dataset.stats.serendipityTopics} exploration ${dataset.stats.serendipityTopics === 1 ? "selection" : "selections"})`,
     "",
     "---",
     "",
+    `[RSS](${siteOrigin}/news/rss.xml) · [JSON](${siteOrigin}/news.json)`,
+    "",
     escapeMarkdownInlineHtml(dataset.meta.methodNote),
     "",
-    "## Topic briefs",
+    "## Latest stories",
     "",
   ];
 
   for (const topic of dataset.topics) {
     const pillarMeta = dataset.pillars.find((p) => p.id === topic.pillar);
     const label = pillarMeta?.shortLabel ?? topic.pillar;
-    const channels = topic.channels.map(formatNewsChannelLabel).join(" + ");
     lines.push(
       `### [${escapeMarkdownLinkText(topic.title)}](${siteOrigin}/news/${topic.slug})`,
       "",
-      `${topic.publishedAt} · ${escapeMarkdownInlineHtml(label)} · ${channels} · [Raw Markdown](${siteOrigin}/news/${topic.slug}.md)`,
+      `${topic.publishedAt} · ${escapeMarkdownInlineHtml(label)} · [Markdown](${siteOrigin}/news/${topic.slug}.md)`,
       "",
-      escapeMarkdownInlineHtml(topic.directAnswer),
+      escapeMarkdownInlineHtml(topic.dek),
       "",
     );
   }
@@ -1335,7 +1458,7 @@ export function newsLlmsSection(
   const lines = [
     "## Technical news & primary-source briefs",
     "",
-    `- [Vapor News index](${siteOrigin}/news.md): Topic briefs corroborated across TBPN, Hacker News, and builder X feeds, substantiated against primary artifacts. JSON feed at ${siteOrigin}/news.json and RSS at ${siteOrigin}/news/rss.xml.`,
+    `- [Vapor News index](${siteOrigin}/news.md): Developer news with links to original sources. TBPN, Hacker News, and X supply leads. JSON feed at ${siteOrigin}/news.json and RSS at ${siteOrigin}/news/rss.xml.`,
   ];
   for (const t of topics) {
     lines.push(

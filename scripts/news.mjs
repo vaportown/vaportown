@@ -7,9 +7,10 @@
  * Gemini 4 Neon synthesis, compiler, and integrity checker for vapor.town/news.
  *
  * Usage:
+ *   node --import tsx scripts/news.mjs collect [--retry]
  *   node --import tsx scripts/news.mjs sync
  *   node --import tsx scripts/news.mjs rank [--limit 4]
- *   node --import tsx scripts/news.mjs research [--limit 4]
+ *   node --import tsx scripts/news.mjs research [--limit 4] [--retry]
  *   node --import tsx scripts/news.mjs synthesize [--limit 4]
  *   node --import tsx scripts/news.mjs build
  *   node --import tsx scripts/news.mjs check
@@ -18,7 +19,13 @@
 
 import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
-import { tmpdir } from "node:os";
+import { collectTbpn } from "./news-tbpn.mjs";
+import { collectHn, collectSources, currentItems } from "./news-capture.mjs";
+import { fetchBoundedText, fetchBytes } from "./news-http.mjs";
+import { candidateUrl, githubIssueEvidence, publisherLinks, researchLead, searchEpisodeLeads } from "./news-sources.mjs";
+import { fingerprint, readState, STATE_DIR, writeState } from "./news-state.mjs";
+import { resumableModel } from "./news-model.mjs";
+import { draftStory } from "./news-draft.mjs";
 
 const execFileAsync = promisify(execFile);
 import {
@@ -29,16 +36,15 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { homedir } from "node:os";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
 import { newsFiles } from "./news-files.mjs";
 import {
-  canonicalizeNewsUrl,
   clusterNewsCandidates,
   compileNewsDataset,
-  isBlockedPrimarySourceHost,
+  newsCitations,
+  extractPrimaryEntity,
   selectDiverseNewsShortlist,
 } from "../packages/domain/src/news.ts";
 import {
@@ -50,7 +56,7 @@ import {
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const NEWS_DIR = resolve(ROOT, "news");
 const CONFIG_PATH = resolve(NEWS_DIR, "config.json");
-const WATERMARKS_PATH = resolve(NEWS_DIR, "watermarks.json");
+const FEEDS_PATH = resolve(NEWS_DIR, "feeds.json");
 const TOPICS_PATH = resolve(NEWS_DIR, "topics.json");
 
 const WEB_DATA_OUT = resolve(ROOT, "apps/web/src/data/news.generated.json");
@@ -58,14 +64,17 @@ const WEB_NAV_OUT = resolve(ROOT, "apps/web/src/data/news-nav.ts");
 const PUBLIC_DIR = resolve(ROOT, "apps/web/public");
 const PUBLIC_NEWS_DIR = resolve(PUBLIC_DIR, "news");
 
-const STATE_DIR =
-  process.env.VAPOR_NEWS_STATE_DIR ??
-  resolve(homedir(), ".local/state/vapor/missions/vaportown-news");
 const TBPN_CANDIDATES_PATH = resolve(STATE_DIR, "candidates-tbpn.json");
 const HN_CANDIDATES_PATH = resolve(STATE_DIR, "candidates-hn.json");
 const X_CANDIDATES_PATH = resolve(STATE_DIR, "candidates-x.json");
 const SHORTLIST_PATH = resolve(STATE_DIR, "shortlist.json");
 const RESEARCHED_PATH = resolve(STATE_DIR, "researched-shortlist.json");
+const REPORTING_QUEUE_PATH = resolve(STATE_DIR, "reporting-queue.json");
+
+function captureId() {
+  return fingerprint([TBPN_CANDIDATES_PATH, HN_CANDIDATES_PATH, X_CANDIDATES_PATH, CONFIG_PATH, FEEDS_PATH,
+    resolve(STATE_DIR, "source-map.json"), resolve(STATE_DIR, "coverage.json")].map(file => readState(file)));
+}
 
 function optionValue(args, name) {
   const idx = args.indexOf(name);
@@ -74,58 +83,6 @@ function optionValue(args, name) {
 
 function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));
-}
-
-function readJsonSafe(filePath, fallback) {
-  if (!existsSync(filePath)) return fallback;
-  try {
-    return JSON.parse(readFileSync(filePath, "utf8"));
-  } catch {
-    return fallback;
-  }
-}
-
-function writeJson(filePath, value) {
-  mkdirSync(dirname(filePath), { recursive: true });
-  writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-}
-
-async function fetchBoundedText(url, { timeoutMs = 12_000, maxBytes = 1_500_000, accept } = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      redirect: "follow",
-      signal: controller.signal,
-      headers: {
-        "user-agent": "vaportown-news/1.0 (+https://vapor.town/news)",
-        ...(accept ? { accept } : {}),
-      },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-    const reader = res.body?.getReader();
-    if (!reader) {
-      const txt = await res.text();
-      return { text: txt.slice(0, maxBytes), finalUrl: res.url || url };
-    }
-    const chunks = [];
-    let total = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        chunks.push(value.subarray(0, Math.max(0, value.byteLength - (total - maxBytes))));
-        await reader.cancel();
-        break;
-      }
-      chunks.push(value);
-    }
-    const merged = Buffer.concat(chunks.map((c) => Buffer.from(c)));
-    return { text: merged.toString("utf8"), finalUrl: res.url || url };
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 const HTML_ENTITY_MAP = {
@@ -191,383 +148,127 @@ function stripHtmlToText(html) {
     .trim();
 }
 
-const TBPN_SKIP_CHAPTER_RE =
-  /^(?:𝕏 timeline reactions|x timeline reactions|wsj mansion section|intro|outro|sponsors?|ad read|closing|housekeeping|banter)$/i;
-
-async function resolveTbpnTopicUrl(chapterTitle, chapterSummary) {
-  const cleanQuery = chapterTitle
-    .split(/[.|—–:]/)[0]
-    .replace(/[^A-Za-z0-9.+-]+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 6)
-    .join(" ");
-  if (cleanQuery.length < 4) return null;
-
-  try {
-    const algoliaUrl = `https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=6&query=${encodeURIComponent(cleanQuery)}`;
-    const { text } = await fetchBoundedText(algoliaUrl, { timeoutMs: 8_000, maxBytes: 200_000 });
-    const parsed = JSON.parse(text);
-    for (const hit of parsed.hits ?? []) {
-      const candidateUrl = typeof hit.url === "string" ? canonicalizeNewsUrl(hit.url) : null;
-      if (!candidateUrl) continue;
-      const host = new URL(candidateUrl).hostname;
-      if (!isBlockedPrimarySourceHost(host)) {
-        return {
-          url: candidateUrl,
-          hnDiscussionUrl: hit.objectID ? `https://news.ycombinator.com/item?id=${hit.objectID}` : undefined,
-          hnPoints: typeof hit.points === "number" ? hit.points : undefined,
-        };
-      }
-    }
-  } catch {
-    // Algolia lookup is opportunistic.
-  }
-
-  const inlineUrlMatch = /https?:\/\/[^\s)<>"']+/i.exec(chapterSummary);
-  if (inlineUrlMatch) {
-    const canonical = canonicalizeNewsUrl(inlineUrlMatch[0]);
-    if (canonical && !isBlockedPrimarySourceHost(new URL(canonical).hostname)) {
-      return { url: canonical };
-    }
-  }
-  return null;
-}
-
-export async function syncTbpn(maxEpisodes = 2) {
-  const watermarks = readJson(WATERMARKS_PATH);
-  const feedUrl = watermarks.tbpn.feedUrl;
-  const { text: xml } = await fetchBoundedText(feedUrl, { timeoutMs: 12_000, maxBytes: 1_500_000 });
-
-  const itemBlocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
-  const episodes = [];
-  const seenEpisodeNumbers = new Set();
-
-  for (const block of itemBlocks) {
-    const title = decodeHtmlEntities(/<title>([\s\S]*?)<\/title>/.exec(block)?.[1]?.trim() ?? "");
-    const guid = /<guid[^>]*>([\s\S]*?)<\/guid>/.exec(block)?.[1]?.trim() ?? "";
-    const pubDateRaw = /<pubDate>([\s\S]*?)<\/pubDate>/.exec(block)?.[1]?.trim() ?? "";
-    const link = /<link>([\s\S]*?)<\/link>/.exec(block)?.[1]?.trim() ?? "";
-    const episodeNum = /<itunes:episode>(\d+)<\/itunes:episode>/.exec(block)?.[1] ?? null;
-    const chaptersUrl = /<podcast:chapters[^>]+url="([^"]+)"/.exec(block)?.[1] ?? null;
-    const transcriptUrl =
-      /<podcast:transcript[^>]+url="([^"]+)"[^>]+type="text\/plain"/.exec(block)?.[1] ??
-      /<podcast:transcript[^>]+type="text\/plain"[^>]+url="([^"]+)"/.exec(block)?.[1] ??
-      null;
-    const summaryHtml =
-      /<itunes:summary>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/itunes:summary>/.exec(block)?.[1] ??
-      /<description>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/description>/.exec(block)?.[1] ??
-      "";
-
-    if (!title || !guid) continue;
-    // Prefer full episode over Diet TBPN duplicate when episode number already captured.
-    const isDiet = /\bdiet tbpn\b/i.test(title);
-    if (episodeNum && isDiet && seenEpisodeNumbers.has(episodeNum)) continue;
-    if (episodeNum && !isDiet) seenEpisodeNumbers.add(episodeNum);
-
-    episodes.push({
-      guid,
-      title,
-      episodeNum,
-      publishedAt: Number.isFinite(Date.parse(pubDateRaw))
-        ? new Date(pubDateRaw).toISOString()
-        : new Date().toISOString(),
-      link,
-      chaptersUrl,
-      transcriptUrl,
-      summaryText: stripHtmlToText(summaryHtml),
-    });
-    if (episodes.length >= maxEpisodes) break;
-  }
-
-  const candidates = [];
-  for (const ep of episodes) {
-    let chapters = [];
-    let transcriptText = "";
-    if (ep.chaptersUrl) {
-      try {
-        const { text } = await fetchBoundedText(ep.chaptersUrl, { timeoutMs: 10_000, maxBytes: 250_000 });
-        chapters = JSON.parse(text)?.chapters ?? [];
-      } catch {
-        chapters = [];
-      }
-    }
-    if (ep.transcriptUrl) {
-      try {
-        const { text } = await fetchBoundedText(ep.transcriptUrl, { timeoutMs: 12_000, maxBytes: 900_000 });
-        transcriptText = text;
-      } catch {
-        transcriptText = "";
-      }
-    }
-
-    const totalDuration = Math.max(
-      1,
-      chapters.reduce((max, c) => Math.max(max, Number(c.endTime ?? 0)), 3600),
-    );
-
-    for (let idx = 0; idx < chapters.length; idx++) {
-      const ch = chapters[idx];
-      const rawTitle = String(ch.title ?? "").trim();
-      if (!rawTitle) continue;
-      const headline = rawTitle.split(/\.\s+/)[0]?.trim() ?? rawTitle;
-      if (TBPN_SKIP_CHAPTER_RE.test(headline)) continue;
-      // Skip lifestyle/entertainment guest segments unrelated to software, hardware, AI, or autonomous systems
-      if (/\b(?:late-night television|saturday night live|jimmy kimmel|mansion section|collectible-car)\b/i.test(rawTitle)) {
-        continue;
-      }
-
-      const startSec = Number(ch.startTime ?? 0);
-      const endSec = Number(ch.endTime ?? startSec + 420);
-      const durationSec = Math.max(60, endSec - startSec);
-
-      // Approximate slice of transcript proportional to chapter window
-      let transcriptSlice = "";
-      if (transcriptText.length > 200) {
-        const startIdx = Math.floor((startSec / totalDuration) * transcriptText.length);
-        const endIdx = Math.min(
-          transcriptText.length,
-          Math.ceil((endSec / totalDuration) * transcriptText.length) + 800,
-        );
-        transcriptSlice = transcriptText.slice(startIdx, Math.min(endIdx, startIdx + 3200)).trim();
-      }
-
-      const resolved = await resolveTbpnTopicUrl(headline, rawTitle);
-      const url = resolved?.url ?? ep.link;
-
-      candidates.push({
-        id: `tbpn:${ep.episodeNum ?? ep.guid.slice(0, 8)}:${idx + 1}`,
-        channel: "tbpn",
-        title: headline.length > 110 ? `${headline.slice(0, 107)}...` : headline,
-        summaryText: [rawTitle, transcriptSlice ? `Transcript excerpt: ${transcriptSlice.slice(0, 1100)}` : ""]
-          .filter(Boolean)
-          .join("\n\n"),
-        url,
-        discussionUrl: ep.link,
-        publishedAt: ep.publishedAt,
-        metrics: {
-          tbpnDurationSec: durationSec,
-          ...(resolved?.hnPoints ? { hnScore: resolved.hnPoints } : {}),
-        },
-      });
-    }
-  }
-
-  mkdirSync(STATE_DIR, { recursive: true });
-  writeJson(TBPN_CANDIDATES_PATH, {
-    schemaVersion: 1,
-    syncedAt: new Date().toISOString(),
-    latestEpisode: episodes[0] ?? null,
-    items: candidates,
+export async function syncTbpn(maxEpisodes = 3) {
+  const result = await collectTbpn({
+    state: STATE_DIR, config: readJson(FEEDS_PATH).tbpn, getText: fetchBoundedText,
+    nowMs: Date.now(), maxEpisodes,
   });
-
-  if (episodes[0]) {
-    const nextWatermarks = {
-      ...watermarks,
-      updatedAt: new Date().toISOString(),
-      tbpn: {
-        ...watermarks.tbpn,
-        lastEpisodeGuid: episodes[0].guid,
-        lastPublishedAt: episodes[0].publishedAt,
-      },
-    };
-    writeJson(WATERMARKS_PATH, nextWatermarks);
-  }
-
-  console.log(`[tbpn] Captured ${candidates.length} structured chapter topics across ${episodes.length} episode(s).`);
-  return candidates;
+  console.log("[tbpn]", result.status, result.reports, result.errors, result.pending ?? "");
+  return result;
 }
 
-export async function syncHackerNews({ topLimit = 85, newLimit = 45, concurrency = 12 } = {}) {
+export async function syncHackerNews(options = {}) {
+  const result = await collectHn({
+    state: STATE_DIR, minScore: readJson(CONFIG_PATH).diversity.minHnScore, nowMs: Date.now(), ...options,
+  });
+  console.log("[hn]", result.status, result.items.length, "qualifying links since", result.windowStart);
+  return result;
+}
+
+async function collect(includeX, limit, retry = false) {
+  const jobs = { tbpn: () => syncTbpn(), hn: () => syncHackerNews() };
+  if (includeX) jobs.x = async () => {
+    // The browser collector uses synchronous CLI calls. Isolate it from
+    // concurrent feed requests so its waits cannot starve their timeouts.
+    await execFileAsync(process.execPath, [resolve(ROOT, "scripts/news-x-scan.mjs"), "--profile", "x"],
+      { timeout: 480_000, killSignal: "SIGTERM" });
+    return readState(X_CANDIDATES_PATH);
+  };
+  const report = await collectSources({ state: STATE_DIR, jobs, retry });
+  console.log("[coverage]", JSON.stringify(report.sources));
+  if (includeX) {
+    await runRank(limit);
+    const queue = readState(REPORTING_QUEUE_PATH);
+    if (queue?.searchErrors) {
+      console.error("Search was incomplete for", queue.searchErrors, "TBPN leads. Inspect episode-research.json.");
+      process.exitCode = 2;
+    }
+  }
+  if (Object.values(report.sources).some(source => source.status !== "ok")) {
+    console.error("Incomplete capture. Inspect coverage.json and retry missing sources. Available leads remain usable.");
+    process.exitCode = 2;
+  }
+}
+
+export async function runRank(limit = 4, picks = []) {
+  const snapshot = captureId();
   const config = readJson(CONFIG_PATH);
-  const watermarks = readJson(WATERMARKS_PATH);
+  const topicsFile = readJson(TOPICS_PATH);
   const nowMs = Date.now();
-  const windowCutoffSec = Math.floor((nowMs - 48 * 3_600_000) / 1000);
-
-  const [topRes, newRes] = await Promise.all([
-    fetchBoundedText("https://hacker-news.firebaseio.com/v0/topstories.json", { timeoutMs: 10_000, maxBytes: 100_000 }),
-    fetchBoundedText("https://hacker-news.firebaseio.com/v0/newstories.json", { timeoutMs: 10_000, maxBytes: 100_000 }),
-  ]);
-
-  const topIds = (JSON.parse(topRes.text) ?? []).slice(0, topLimit);
-  const newIds = (JSON.parse(newRes.text) ?? []).slice(0, newLimit);
-  const uniqueIds = [...new Set([...topIds, ...newIds])];
-
-  const results = [];
-  for (let i = 0; i < uniqueIds.length; i += concurrency) {
-    const slice = uniqueIds.slice(i, i + concurrency);
-    const fetched = await Promise.all(
-      slice.map(async (id) => {
-        try {
-          const { text } = await fetchBoundedText(
-            `https://hacker-news.firebaseio.com/v0/item/${id}.json`,
-            { timeoutMs: 8_000, maxBytes: 128_000 },
-          );
-          return JSON.parse(text);
-        } catch {
-          return null;
-        }
-      }),
-    );
-    for (const item of fetched) {
-      if (!item || item.type !== "story" || item.deleted || item.dead) continue;
-      if (typeof item.title !== "string" || !item.title.trim()) continue;
-      if (typeof item.score !== "number" || item.score < config.diversity.minHnScore) continue;
-      if (typeof item.time !== "number" || item.time < windowCutoffSec) continue;
-
-      const discussionUrl = `https://news.ycombinator.com/item?id=${item.id}`;
-      const articleUrl =
-        typeof item.url === "string" && canonicalizeNewsUrl(item.url)
-          ? canonicalizeNewsUrl(item.url)
-          : discussionUrl;
-
-      results.push({
-        id: `hn:${item.id}`,
-        channel: "hacker-news",
-        title: item.title.trim(),
-        summaryText: typeof item.text === "string" ? stripHtmlToText(item.text).slice(0, 1200) : item.title.trim(),
-        url: articleUrl,
-        discussionUrl,
-        authorHandle: typeof item.by === "string" ? item.by : undefined,
-        publishedAt: new Date(item.time * 1000).toISOString(),
-        metrics: {
-          hnScore: item.score,
-          hnComments: typeof item.descendants === "number" ? item.descendants : 0,
-        },
-      });
-    }
-  }
-
-  mkdirSync(STATE_DIR, { recursive: true });
-  const nowIso = new Date(nowMs).toISOString();
-  writeJson(HN_CANDIDATES_PATH, {
-    schemaVersion: 1,
-    syncedAt: nowIso,
-    totalFetched: uniqueIds.length,
-    items: results,
+  const coverage = readState(resolve(STATE_DIR, "coverage.json"));
+  const since = Math.max(nowMs - 86_400_000, Date.parse(coverage?.startedAt) || 0);
+  const hn = currentItems(readState(HN_CANDIDATES_PATH), nowMs, since);
+  const x = currentItems(readState(X_CANDIDATES_PATH), nowMs, since);
+  const overrides = readState(resolve(STATE_DIR, "source-map.json"), {});
+  const leadsToSearch = currentItems(readState(TBPN_CANDIDATES_PATH), nowMs, since);
+  const catalog = await publisherLinks(readJson(FEEDS_PATH).publishers, leadsToSearch, { nowMs });
+  if (catalog.unavailable.length) console.warn("Optional publisher feeds unavailable:", catalog.unavailable);
+  const tbpn = await searchEpisodeLeads({
+    state: STATE_DIR, items: leadsToSearch, hn, publishers: catalog.links, overrides,
+    progress: (done, total) => console.log("[tbpn] searched", done, "of", total, "leads"),
   });
-
-  writeJson(WATERMARKS_PATH, {
-    ...watermarks,
-    updatedAt: nowIso,
-    hackerNews: { lastWindowEnd: nowIso },
+  const allCandidates = [...tbpn, ...hn, ...x].map(item => {
+    const manual = overrides[item.id]?.map(candidateUrl).find(Boolean);
+    return manual ? { ...item, url: manual } : item;
   });
-
-  console.log(`[hn] Selected ${results.length} qualifying Hacker News stories from ${uniqueIds.length} inspected items.`);
-  return results;
-}
-
-export function runRank(limit = 4) {
-  const config = readJson(CONFIG_PATH);
-  const topicsFile = existsSync(TOPICS_PATH)
-    ? readJson(TOPICS_PATH)
-    : { schemaVersion: 1, topics: [] };
-
-  const tbpn = readJsonSafe(TBPN_CANDIDATES_PATH, { items: [] }).items ?? [];
-  const hn = readJsonSafe(HN_CANDIDATES_PATH, { items: [] }).items ?? [];
-  const x = readJsonSafe(X_CANDIDATES_PATH, { items: [] }).items ?? [];
-  const allCandidates = [...tbpn, ...hn, ...x];
-
-  const recentArchive = (topicsFile.topics ?? []).map((t) => ({
-    slug: t.slug,
-    title: t.title,
-    pillar: t.pillar,
-    primaryEntity: t.primaryEntity,
-    entities: t.entities,
-    authorHandles: t.authorHandles ?? [],
-    sourceUrls: (t.sources ?? []).map((s) => s.url),
-    publishedAt: t.publishedAt,
+  const recentArchive = topicsFile.topics.map(topic => ({
+    ...topic, sourceUrls: newsCitations(topic).map(s => s.url),
   }));
-
-  const nowMs = Date.now();
   const clusters = clusterNewsCandidates(allCandidates, config.pillars, nowMs, config.diversity);
-  const shortlist = selectDiverseNewsShortlist(clusters, recentArchive, config.diversity, nowMs, limit);
-
-  mkdirSync(STATE_DIR, { recursive: true });
-  writeJson(SHORTLIST_PATH, {
-    schemaVersion: 1,
-    rankedAt: new Date(nowMs).toISOString(),
-    candidateCounts: { tbpn: tbpn.length, hackerNews: hn.length, xFeed: x.length },
-    totalClusters: clusters.length,
-    shortlist,
+  const selected = picks.map(id => {
+    const cluster = clusters.find(c => c.items.some(i => i.id === id));
+    if (!cluster || !selectDiverseNewsShortlist([cluster], recentArchive, config.diversity, nowMs, 1).length) {
+      throw new Error("Selected lead missing, previously covered or without a public document: " + id);
+    }
+    return cluster;
   });
-
-  console.log(
-    `[rank] Clustered ${allCandidates.length} candidates (TBPN=${tbpn.length}, HN=${hn.length}, X=${x.length}) into ${clusters.length} distinct topics -> shortlisted ${shortlist.length}:`,
-  );
-  for (let i = 0; i < shortlist.length; i++) {
-    const s = shortlist[i];
-    console.log(
-      `  ${i + 1}. [${s.pillar}${s.isSerendipitySlot ? " · EXPLORATION" : ""}] ${s.title} (${s.selectionReason}) -> ${s.primaryUrl}`,
-    );
+  const shortlist = selected.length ? [...new Set(selected)].slice(0, limit)
+    : selectDiverseNewsShortlist(clusters, recentArchive, config.diversity, nowMs, limit);
+  if (captureId() !== snapshot) throw new Error("Capture changed during search. Run news:rank again.");
+  const index = readState(resolve(STATE_DIR, "episode-research.json"));
+  const covered = new Map(recentArchive.flatMap(t => t.sourceUrls.map(url => [candidateUrl(url), t.slug])));
+  const selectedIds = new Set(shortlist.flatMap(c => c.items.map(i => i.id)));
+  const leads = tbpn.map(lead => {
+    const doc = index[lead.id].proposed;
+    const prior = doc && covered.get(doc);
+    const status = selectedIds.has(lead.id) ? "shortlisted" : prior ? "check for update" :
+      doc ? "verify document" : "find original";
+    return { id: lead.id, title: lead.title, segment: lead.discussionUrl, status,
+      proposed: doc, prior, failed: index[lead.id].failed };
+  });
+  const counts = Object.fromEntries(Object.entries(Object.groupBy(leads, l => l.status)).map(([k, v]) => [k, v.length]));
+  const searchErrors = leads.filter(l => l.failed.length).length;
+  const perFeed = {};
+  for (const channel of ["hacker-news", "tbpn", "x-feed"]) {
+    const pool = clusters.filter(c => c.channels.includes(channel));
+    perFeed[channel] = selectDiverseNewsShortlist(pool, recentArchive, config.diversity, nowMs, limit).map(c => {
+      const lead = c.items.find(i => i.channel === channel);
+      return { id: lead.id, url: c.primaryUrl, selected: selectedIds.has(lead.id) };
+    });
+  }
+  const ranked = {
+    schemaVersion: 1, rankedAt: new Date(nowMs).toISOString(), archiveId: fingerprint(topicsFile),
+    captureId: snapshot, indexId: fingerprint(index),
+    candidateCounts: { tbpn: tbpn.length, hackerNews: hn.length, xFeed: x.length },
+    totalClusters: clusters.length, shortlist,
+  };
+  writeState(REPORTING_QUEUE_PATH, { rankedAt: ranked.rankedAt, counts, searchErrors,
+    unavailablePublishers: catalog.unavailable, perFeed, leads });
+  writeState(SHORTLIST_PATH, ranked);
+  console.log("[tbpn] Reporting queue", counts, "incomplete searches", searchErrors);
+  console.log("[rank]", ranked.candidateCounts, clusters.length, "clusters,", shortlist.length, "shortlisted.");
+  for (const topic of shortlist) {
+    console.log(topic.clusterId, topic.channels.join(", "), new URL(topic.primaryUrl).hostname);
   }
   return shortlist;
-}
-
-function fetchEphemeralBrowserExtract(url) {
-  let tabId = null;
-  try {
-    const opened = JSON.parse(
-      execFileSync(
-        "vapor-browser",
-        ["open", url, "--ephemeral", "--reason", "Read public primary source text"],
-        { encoding: "utf8", timeout: 15_000, stdio: ["ignore", "pipe", "pipe"] },
-      ),
-    );
-    tabId = opened?.tabId ?? null;
-    if (!tabId) return null;
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2800);
-    const raw = execFileSync(
-      "vapor-browser",
-      [
-        "eval",
-        tabId,
-        `(() => ({
-          url: location.href,
-          title: document.title || "",
-          text: (document.body?.innerText || "").slice(0, 12000),
-          hasCaptcha: Boolean(
-            document.querySelector('iframe[src*="challenges.cloudflare.com"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile')
-          ) || /^(?:just a moment|attention required|verify you are human)/i.test(document.title || "")
-        }))()`,
-      ],
-      { encoding: "utf8", timeout: 10_000, stdio: ["ignore", "pipe", "pipe"] },
-    );
-    const parsed = JSON.parse(raw);
-    const res = parsed?.value ?? parsed?.result ?? parsed;
-    // Never wait out, click through, or bypass an anti-bot challenge.
-    if (!res || res.hasCaptcha || (res.text ?? "").trim().length < 200) {
-      return null;
-    }
-    return res;
-  } catch {
-    return null;
-  } finally {
-    if (tabId) {
-      try {
-        execFileSync("vapor-browser", ["close", tabId], { stdio: "ignore", timeout: 6_000 });
-      } catch {
-        // Ignore close failure.
-      }
-    }
-  }
 }
 
 async function fetchPdfExtract(rawPdfUrl, displayUrl, publisher) {
   const tmpPdf = resolve(STATE_DIR, `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.pdf`);
   try {
     mkdirSync(STATE_DIR, { recursive: true });
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15_000);
-    let pdfBytes;
-    try {
-      const res = await fetch(rawPdfUrl, { redirect: "follow", signal: controller.signal });
-      if (!res.ok) return null;
-      const ab = await res.arrayBuffer();
-      pdfBytes = Buffer.from(ab.slice(0, 12 * 1024 * 1024));
-    } finally {
-      clearTimeout(timer);
-    }
+    const { bytes: pdfBytes } = await fetchBytes(rawPdfUrl, { timeoutMs: 15_000, maxBytes: 12 * 1024 * 1024 });
+    if (!pdfBytes.subarray(0, 5).equals(Buffer.from("%PDF-"))) return null;
     writeFileSync(tmpPdf, pdfBytes);
     const txt = execFileSync("pdftotext", ["-l", "6", tmpPdf, "-"], {
       encoding: "utf8",
@@ -597,7 +298,8 @@ async function fetchPdfExtract(rawPdfUrl, displayUrl, publisher) {
   }
 }
 
-async function fetchPrimarySourceEvidence(url) {
+export async function fetchPrimarySourceEvidence(url) {
+  if (!candidateUrl(url)) return null;
   // Handle GitHub blob PDFs (e.g. github.com/openai/math/blob/main/.../paper.pdf) via raw URL + pdftotext
   const ghPdfMatch =
     /^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/blob\/([^/]+)\/(.+\.pdf)$/i.exec(url);
@@ -630,7 +332,7 @@ async function fetchPrimarySourceEvidence(url) {
         }).catch(() => null),
         fetchBoundedText(`${canonicalHf}/raw/main/README.md`, {
           timeoutMs: 8_000,
-          maxBytes: 45_000,
+          maxBytes: 45_000, truncate: true,
         }).catch(() => null),
       ]);
       const meta = metaRes ? JSON.parse(metaRes.text) : null;
@@ -675,51 +377,9 @@ async function fetchPrimarySourceEvidence(url) {
     }
   }
 
-  // Fetch clean Markdown body + comments for GitHub Issue and Pull Request URLs
-  const ghIssueMatch =
-    /^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/(issues|pull)\/(\d+)\/?$/.exec(url);
-  if (ghIssueMatch) {
-    const [, owner, repo, kindPath, num] = ghIssueMatch;
-    const canonicalIssueUrl = `https://github.com/${owner}/${repo}/${kindPath}/${num}`;
-    try {
-      const [issueRes, commentsRes] = await Promise.all([
-        fetchBoundedText(`https://api.github.com/repos/${owner}/${repo}/issues/${num}`, {
-          timeoutMs: 8_000,
-          maxBytes: 150_000,
-          accept: "application/vnd.github+json",
-        }),
-        fetchBoundedText(`https://api.github.com/repos/${owner}/${repo}/issues/${num}/comments?per_page=8`, {
-          timeoutMs: 8_000,
-          maxBytes: 150_000,
-          accept: "application/vnd.github+json",
-        }).catch(() => null),
-      ]);
-      const issue = JSON.parse(issueRes.text);
-      const comments = commentsRes ? JSON.parse(commentsRes.text) : [];
-      const commentText = Array.isArray(comments)
-        ? comments
-            .slice(0, 6)
-            .map((c) => `Comment by @${c.user?.login ?? "user"} (${c.created_at ?? "n/a"}):\n${String(c.body ?? "").slice(0, 1200)}`)
-            .join("\n\n")
-        : "";
-      return {
-        url: canonicalIssueUrl,
-        title: `${issue.title ?? `${owner}/${repo}#${num}`} · Issue #${num} · ${owner}/${repo}`.slice(0, 160),
-        publisher: "GitHub",
-        kind: "repository",
-        extract: [
-          `Repository: ${owner}/${repo} (#${num}, state=${issue.state ?? "open"}, author=@${issue.user?.login ?? "unknown"}, created=${issue.created_at ?? "n/a"})`,
-          `Title: ${issue.title ?? ""}`,
-          `Body:\n${String(issue.body ?? "").slice(0, 7500)}`,
-          commentText ? `Comments:\n${commentText}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
-      };
-    } catch {
-      // Fall through to generic HTML fetch.
-    }
-  }
+  // A stale HTML preview can omit a correction or a newly shipped fix.
+  const issue = await githubIssueEvidence(url);
+  if (issue !== undefined) return issue;
 
   // Rewrite GitHub repo URLs to also fetch raw README excerpt when helpful
   const ghMatch = /^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(url);
@@ -763,23 +423,26 @@ async function fetchPrimarySourceEvidence(url) {
   }
 
   try {
-    const { text: html, finalUrl } = await fetchBoundedText(url, { timeoutMs: 12_000, maxBytes: 900_000 });
-    const canonical = canonicalizeNewsUrl(finalUrl) ?? url;
+    const { text: html, finalUrl } = await fetchBoundedText(url, { timeoutMs: 12_000, maxBytes: 2_000_000, truncate: true });
+    const canonical = candidateUrl(finalUrl);
+    if (!canonical) return null;
     const host = new URL(canonical).hostname;
     const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
     const pageTitle = titleMatch ? decodeHtmlEntities(titleMatch[1]).replace(/\s+/g, " ").trim() : host;
     const siteNameMatch = /<meta[^>]+property=["']og:site_name["'][^>]+content=["']([^"']+)["']/i.exec(html);
     const publisher = siteNameMatch ? decodeHtmlEntities(siteNameMatch[1]).trim() : host;
-    const stripped = stripHtmlToText(html).slice(0, 11_000);
+    const main = /<article\b[^>]*>([\s\S]+?)<\/article>/i.exec(html)?.[1] ??
+      /<main\b[^>]*>([\s\S]+?)<\/main>/i.exec(html)?.[1];
+    const stripped = stripHtmlToText(main || html).slice(0, 11_000);
     if (stripped.length >= 350) {
       const kind =
         host === "arxiv.org" || host === "openreview.net"
           ? "paper"
           : host === "github.com"
             ? "repository"
-            : /benchmark|eval/i.test(pageTitle)
-              ? "benchmark"
-              : "release";
+            : /benchmark|eval/i.test(pageTitle) ? "benchmark"
+            : /docs?\.|\/docs?\//i.test(canonical) ? "documentation"
+            : /releases?\b|changelog/i.test(pageTitle) ? "release" : "report";
       return {
         url: canonical,
         title: pageTitle.slice(0, 160),
@@ -788,542 +451,106 @@ async function fetchPrimarySourceEvidence(url) {
         extract: stripped,
       };
     }
-  } catch {
-    // Try ephemeral WebKit render when plain HTTP fetch fails or returns an unhydrated SPA shell.
-  }
-
-  const browserRes = fetchEphemeralBrowserExtract(url);
-  if (browserRes) {
-    const canonical = canonicalizeNewsUrl(browserRes.url) ?? url;
-    const host = new URL(canonical).hostname;
-    return {
-      url: canonical,
-      title: (browserRes.title || host).slice(0, 160),
-      publisher: host,
-      kind: "release",
-      extract: browserRes.text.slice(0, 11_000),
-    };
-  }
-
-  return {
-    url,
-    title: url,
-    publisher: new URL(url).hostname,
-    kind: "documentation",
-    extract: "",
-  };
+  } catch { /* A failed fetch never becomes a citation. */ }
+  return null;
 }
 
-export async function runResearch(limit = 4) {
-  const shortlistData = readJsonSafe(SHORTLIST_PATH, null);
-  const shortlist = (shortlistData?.shortlist ?? []).slice(0, limit);
-  if (shortlist.length === 0) {
-    console.log("[research] Shortlist is empty. Run `news.mjs sync` and `news.mjs rank` first.");
-    return [];
+function freshShortlist() {
+  const ranked = readState(SHORTLIST_PATH);
+  const start = readState(resolve(STATE_DIR, "coverage.json"))?.startedAt;
+  const stamp = Date.parse(ranked?.rankedAt);
+  const now = Date.now();
+  if (!(stamp >= now - 86_400_000 && stamp <= now) || stamp < Date.parse(start) ||
+      ranked.archiveId !== fingerprint(readJson(TOPICS_PATH)) || ranked.captureId !== captureId() ||
+      ranked.indexId !== fingerprint(readState(resolve(STATE_DIR, "episode-research.json")))) {
+    throw new Error("Capture or archive changed. Run news:rank again.");
   }
-
-  const gscSnapshot = querySearchConsoleSnapshot();
-  const researched = [];
-
-  for (const candidate of shortlist) {
-    console.log(`[research] Fetching primary sources & Ahrefs/GSC brief for: ${candidate.title}`);
-    const primaryEvidence = await fetchPrimarySourceEvidence(candidate.primaryUrl);
-
-    // If primaryUrl was a Transistor share link (TBPN-only item without HN match), search web/Algolia or skip if no non-transcript source exists
-    const extraUrls = [
-      ...new Set(
-        candidate.items
-          .map((i) => canonicalizeNewsUrl(i.url))
-          .filter(
-            (u) =>
-              u &&
-              u !== primaryEvidence.url &&
-              !isBlockedPrimarySourceHost(new URL(u).hostname) &&
-              !/^https?:\/\/(?:x\.com|twitter\.com|news\.ycombinator\.com|share\.transistor\.fm)\b/i.test(u),
-          ),
-      ),
-    ].slice(0, 2);
-
-    const extraEvidences = [];
-    for (const u of extraUrls) {
-      extraEvidences.push(await fetchPrimarySourceEvidence(u));
-    }
-
-    const { brief, briefPath } = buildPrivateSeoBrief(candidate, gscSnapshot);
-    researched.push({
-      candidate,
-      primaryEvidence,
-      extraEvidences,
-      seoBrief: brief,
-      seoBriefPath: briefPath,
-    });
-  }
-
-  writeJson(RESEARCHED_PATH, {
-    schemaVersion: 1,
-    researchedAt: new Date().toISOString(),
-    items: researched,
-  });
-  console.log(`[research] Completed primary-source + Ahrefs/GSC substantiation for ${researched.length} topic(s).`);
-  return researched;
+  return ranked;
 }
 
-const GEMINI_TOPIC_SCHEMA = {
-  type: "object",
-  properties: {
-    slug: { type: "string" },
-    title: { type: "string" },
-    dek: { type: "string" },
-    seoDescription: { type: "string" },
-    directAnswer: { type: "string" },
-    targetQuery: { type: "string" },
-    readingMinutes: { type: "integer" },
-    primaryEntity: { type: "string" },
-    entities: { type: "array", items: { type: "string" } },
-    evidenceTable: {
-      type: "object",
-      properties: {
-        caption: { type: "string" },
-        headers: { type: "array", items: { type: "string" } },
-        rows: { type: "array", items: { type: "array", items: { type: "string" } } },
-      },
-      required: ["caption", "headers", "rows"],
-      additionalProperties: false,
-    },
-    sections: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          id: { type: "string" },
-          heading: { type: "string" },
-          paragraphs: { type: "array", items: { type: "string" } },
-          codeBlock: {
-            type: "object",
-            properties: {
-              language: { type: "string" },
-              code: { type: "string" },
-            },
-            required: ["language", "code"],
-            additionalProperties: false,
-          },
-        },
-        required: ["id", "heading", "paragraphs"],
-        additionalProperties: false,
-      },
-    },
-    limits: { type: "string" },
-    faqs: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          question: { type: "string" },
-          answer: { type: "string" },
-        },
-        required: ["question", "answer"],
-        additionalProperties: false,
-      },
-    },
-    relatedLinks: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          label: { type: "string" },
-          href: { type: "string" },
-          reason: { type: "string" },
-        },
-        required: ["label", "href", "reason"],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: [
-    "slug",
-    "title",
-    "dek",
-    "seoDescription",
-    "directAnswer",
-    "targetQuery",
-    "readingMinutes",
-    "primaryEntity",
-    "entities",
-    "evidenceTable",
-    "sections",
-    "limits",
-    "faqs",
-    "relatedLinks",
-  ],
-  additionalProperties: false,
-};
-
-const GEMINI_REVIEW_SCHEMA = {
-  type: "object",
-  properties: {
-    approved: { type: "boolean" },
-    issues: { type: "array", items: { type: "string" } },
-  },
-  required: ["approved", "issues"],
-  additionalProperties: false,
-};
-
-async function invokeAgyStructured(model, schema, promptText) {
-  const isolatedCwd = resolve(tmpdir(), "vaportown-news-agy-empty");
-  mkdirSync(isolatedCwd, { recursive: true });
-  const { stdout: raw } = await execFileAsync(
-    "agy",
-    [
-      "--disable-slash-commands",
-      "--model",
-      model,
-      "--output-format",
-      "json",
-      "--json-schema",
-      JSON.stringify(schema),
-      `--print=${promptText}`,
-    ],
-    {
-      cwd: isolatedCwd,
-      encoding: "utf8",
-      timeout: 150_000,
-      maxBuffer: 16 * 1024 * 1024,
-    },
-  );
-  const line = raw
-    .trim()
-    .split("\n")
-    .reverse()
-    .find((l) => l.trim().startsWith("{"));
-  if (!line) throw new Error(`agy (${model}) returned no JSON line`);
-  const envelope = JSON.parse(line);
-  if (envelope.structured_output) return envelope.structured_output;
-  if (typeof envelope.response === "string") return JSON.parse(envelope.response);
-  throw new Error(`agy (${model}) returned no structured_output`);
-}
-
-function buildVerifiedSources(item, publishedDate) {
-  const sources = [];
-  const seenUrls = new Set();
-
-  const addSource = (title, url, publisher, kind, channel) => {
-    const canonical = canonicalizeNewsUrl(url);
-    if (!canonical || seenUrls.has(canonical)) return;
-    const host = new URL(canonical).hostname;
-    if (isBlockedPrimarySourceHost(host)) return;
-    seenUrls.add(canonical);
-    sources.push({
-      id: `src-${sources.length + 1}`,
-      title: title.slice(0, 140),
-      url: canonical,
-      publisher: publisher.slice(0, 60),
-      publishedAt: publishedDate,
-      channel,
-      kind,
-    });
-  };
-
-  if (
-    item.primaryEvidence?.url &&
-    !/^https?:\/\/(?:share\.transistor\.fm|x\.com|twitter\.com|news\.ycombinator\.com)\b/i.test(
-      item.primaryEvidence.url,
-    )
-  ) {
-    addSource(
-      item.primaryEvidence.title,
-      item.primaryEvidence.url,
-      item.primaryEvidence.publisher,
-      item.primaryEvidence.kind,
-      "primary",
-    );
+export async function runResearch(limit = 4, retry = false) {
+  const ranked = freshShortlist();
+  const shortlist = ranked.shortlist.slice(0, limit);
+  const research = { schemaVersion: 1, shortlistId: fingerprint(ranked), items: [], held: [] };
+  const previous = retry ? readState(RESEARCHED_PATH) : null;
+  const resume = previous?.shortlistId === research.shortlistId;
+  if (resume) {
+    research.items = previous.items.filter(item => shortlist.some(c => fingerprint(c) === fingerprint(item.candidate))
+      && fingerprint(item.originals) === item.evidenceId);
+    research.held = previous.held.filter(item => !item.failed && shortlist.some(c => c.clusterId === item.id));
   }
-  for (const ex of item.extraEvidences ?? []) {
-    addSource(ex.title, ex.url, ex.publisher, ex.kind, "primary");
-  }
-  for (const candItem of item.candidate.items) {
-    if (candItem.channel === "hacker-news" && candItem.discussionUrl) {
-      addSource(
-        `Hacker News discussion: ${candItem.title}`,
-        candItem.discussionUrl,
-        "Hacker News",
-        "discussion",
-        "hacker-news",
-      );
-    } else if (candItem.channel === "tbpn" && candItem.discussionUrl) {
-      addSource(
-        `TBPN episode segment: ${candItem.title}`,
-        candItem.discussionUrl,
-        "TBPN",
-        "transcript",
-        "tbpn",
-      );
-    } else if (candItem.channel === "x-feed" && candItem.discussionUrl) {
-      addSource(
-        `X thread by @${candItem.authorHandle ?? "author"}`,
-        candItem.discussionUrl,
-        "X",
-        "discussion",
-        "x-feed",
-      );
-    }
-  }
-  return sources;
-}
-
-export async function runSynthesize(limit = 4) {
-  const config = readJson(CONFIG_PATH);
-  const researchedData = readJsonSafe(RESEARCHED_PATH, null);
-  const items = (researchedData?.items ?? []).slice(0, limit);
-  if (items.length === 0) {
-    console.log("[synthesize] No researched items found. Run `news.mjs research` first.");
-    return;
-  }
-
-  const today = new Date().toISOString().slice(0, 10);
-  const existingTopicsFile = existsSync(TOPICS_PATH)
-    ? readJson(TOPICS_PATH)
-    : {
-        schemaVersion: 1,
-        meta: {
-          title: "Vapor News",
-          subtitle:
-            "Primary-source technical briefs across coding agents, harnesses, local models, generative media, and systems engineering.",
-          methodNote:
-            "Each brief links primary repositories, papers, specifications, and vendor releases surfaced across TBPN episodes, Hacker News, and builder timelines.",
-          updatedAt: new Date().toISOString(),
-        },
-        topics: [],
-      };
-
-  const topicsBySlug = new Map(existingTopicsFile.topics.map((t) => [t.slug, t]));
-
-  const synthesizeOne = async (item) => {
-    const sources = buildVerifiedSources(item, today);
-    const hasPrimary = sources.some(
-      (s) => s.kind !== "discussion" && s.kind !== "transcript",
-    );
-    const totalEvidenceChars =
-      (item.primaryEvidence?.extract?.length ?? 0) +
-      item.candidate.items.reduce((acc, ci) => acc + (ci.summaryText?.length ?? 0), 0);
-    if (!hasPrimary || totalEvidenceChars < 350) {
-      console.log(
-        `[synthesize] Skipping "${item.candidate.title}" (hasPrimary=${hasPrimary}, evidenceChars=${totalEvidenceChars}).`,
-      );
-      return null;
-    }
-
-    console.log(`[synthesize] Drafting "${item.candidate.title}" with Gemini 4 Neon (gemini-4-neon-high)...`);
-    const basePrompt = [
-      "Do NOT call any tools or read any files. All evidence and writing rules are supplied inline below. Respond immediately in a single turn with the structured JSON object.",
-      "You are writing a technical topic brief for https://vapor.town/news.",
-      "Obey these public prose rules strictly:",
-      "- Sentence case for title and all section headings. Zero two-part clickbait colons in title. Use the Oxford comma in every list of three or more items.",
-      "- Sentence length & parentheticals (STYLE.md): target an average sentence length of 14 to 18 words and split any sentence before it passes 28 words. Cap inline parentheticals at one short gloss (<= 10 words) per paragraph.",
-      "- Formatting & vendor casing (STYLE.md): set CLI binaries, daemons, flags, file paths, and config keys in inline `backticks`, and place multi-word runnable shell commands inside a section `codeBlock` (without `$ ` prompt prefixes) instead of running prose. Write official vendor casing (`Apple silicon` with lowercase silicon, `Mac mini` with lowercase mini, `macOS`, `WKWebView`, `TLA+`, `Lean 4`).",
-      "- Strict character budgets: title MUST be 18 to 68 characters; dek MUST be 55 to 175 characters; seoDescription MUST be 115 to 156 characters (one or two complete sentences, unique, no trailing ellipsis).",
-      "- Punctuation rules: ZERO em dashes (U+2014), ZERO spaced hyphens (' - '), and ZERO exclamation marks anywhere in any field.",
-      "- Banned words: never use simply, just, easily, effortlessly, cleanly, completely, genuinely, really, truly, actually, delve, tapestry, testament, landscape, realm, amid, pivotal, underscore, underscores, showcase, showcases, leverage, leverages, leveraging, utilize, utilizes, unlock, unlocks, empower, empowers, elevate, elevates, supercharge, seamless, seamlessly, robust, powerful, game-changer, cutting-edge, battle-tested, first-class, journey, honest, plain, factual, calm, checked, real (except real-time), clear, lightweight, thoughtful, VaporTown.",
-      "- Explicit dates: write historical calendar dates directly (such as 'On December 14, 2026...' or 'In the December 1, 2026 snapshot...'), NEVER open with 'As of <date>' and NEVER use relative words (today, yesterday, tomorrow, this week, last week, recently, nowadays).",
-      "- Never mention your prompt, candidate scores, feeds, crawls, Ahrefs, or SEO in reader-facing prose.",
-      "- Preserve exact numbers, units, versions, sample sizes, and attributions from the primary source extract below. Never invent measurements or quotes.",
-      "- directAnswer: 45 to 70 words answering what shipped or was measured, how the mechanism works, and the main numerical finding or boundary (optimized for developer scanning and answer engines).",
-      "- evidenceTable: 3 to 4 columns and 2 to 5 rows summarizing concrete facts, benchmarks, specifications, or trade-offs from the supplied evidence, with explicit units (use 'n/a' or 'None' instead of dashes in empty cells).",
-      "- sections: 2 or 3 sections stepping down from workflow problem and mechanism to technical details and trade-offs.",
-      "- limits: 1 or 2 sentences stating concrete boundaries, platform constraints, or unverified claims from the primary source.",
-      "- faqs: 2 or 3 specific developer questions and concise answers grounded strictly in the supplied evidence.",
-      "- relatedLinks: choose 1 or 2 relevant internal vapor.town paths from the recommended internal links list below.",
-      "",
-      `Publication date: ${today}`,
-      `Assigned pillar: ${item.candidate.pillar}`,
-      `Discovery channels: ${item.candidate.channels.join(", ")}`,
-      `Target search query seed: ${item.seoBrief.seedKeyword}`,
-      `Ahrefs / search context (private brief, do not quote Ahrefs metrics): ${JSON.stringify({
-        seedKeyword: item.seoBrief.seedKeyword,
-        ahrefsSource: item.seoBrief.ahrefs?.source,
-        parentTopic: item.seoBrief.ahrefs?.overview?.parent_topic ?? null,
-        serpFeatures: item.seoBrief.ahrefs?.overview?.serp_features ?? null,
-        matchingTerms: (item.seoBrief.ahrefs?.matchingTerms ?? []).slice(0, 6).map((m) => m.keyword),
-        questionTerms: (item.seoBrief.ahrefs?.questionTerms ?? []).slice(0, 5).map((q) => q.keyword),
-        ahrefsHeadings: item.seoBrief.ahrefs?.headings?.slice(0, 8),
-        ahrefsOverviewExcerpt: (item.seoBrief.ahrefs?.rawSnippet ?? "").slice(0, 1100),
-      })}`,
-      `Recommended vapor.town internal links: ${JSON.stringify(item.seoBrief.recommendedInternalLinks)}`,
-      "",
-      "=== DISCOVERY SIGNALS ===",
-      JSON.stringify(
-        item.candidate.items.map((ci) => ({
-          channel: ci.channel,
-          title: ci.title,
-          summaryText: ci.summaryText.slice(0, 1600),
-          metrics: ci.metrics,
-        })),
-        null,
-        2,
-      ),
-      "",
-      "=== PRIMARY SOURCE EVIDENCE ===",
-      `Primary URL: ${item.primaryEvidence.url}`,
-      `Title: ${item.primaryEvidence.title}`,
-      `Publisher: ${item.primaryEvidence.publisher}`,
-      `Extract:\n${item.primaryEvidence.extract.slice(0, 9500)}`,
-      ...(item.extraEvidences ?? []).map(
-        (ex) => `\nAdditional primary URL: ${ex.url}\nTitle: ${ex.title}\nExtract:\n${ex.extract.slice(0, 3500)}`,
-      ),
-    ].join("\n");
-
-    let draft = await invokeAgyStructured("gemini-4-neon-high", GEMINI_TOPIC_SCHEMA, basePrompt);
-
-    const assembleTopic = (d) => ({
-      slug: d.slug,
-      title: d.title,
-      dek: d.dek,
-      seoDescription: d.seoDescription,
-      directAnswer: d.directAnswer,
-      targetQuery: d.targetQuery,
-      pillar: item.candidate.pillar,
-      isSerendipity: Boolean(item.candidate.isSerendipitySlot),
-      publishedAt: today,
-      updatedAt: today,
-      readingMinutes: Math.max(2, Math.min(12, Number(d.readingMinutes) || 4)),
-      channels: item.candidate.channels,
-      primaryEntity: d.primaryEntity || item.candidate.primaryEntity,
-      entities: d.entities?.length ? d.entities.slice(0, 8) : item.candidate.entities,
-      ...(item.candidate.authorHandles?.length ? { authorHandles: item.candidate.authorHandles } : {}),
-      evidenceTable: d.evidenceTable,
-      sections: d.sections,
-      limits: d.limits,
-      faqs: d.faqs,
-      sources,
-      relatedLinks: (d.relatedLinks ?? []).filter((r) => r.href?.startsWith("/")).slice(0, 3),
-      review: {
-        author: "Vapor editorial mission",
-        draftedBy: "Gemini 4 Neon",
-        reviewerType: "AI review",
-        reviewer: "Gemini 4 Carbon",
-        sourceCheckedAt: today,
-      },
-    });
-
-    let candidateTopic = assembleTopic(draft);
-    let check = compileNewsDataset(config, {
-      ...existingTopicsFile,
-      topics: [candidateTopic],
-    });
-
-    if (check.errors.length > 0) {
-      console.log(`[synthesize] Repairing ${check.errors.length} compiler finding(s) with Gemini 4 Neon...`);
-      const repairPrompt = [
-        basePrompt,
-        "",
-        "=== PREVIOUS DRAFT ===",
-        JSON.stringify(draft, null, 2),
-        "",
-        "=== COMPILER ERRORS TO FIX ===",
-        check.errors.join("\n"),
-        "",
-        "Return the corrected JSON object fixing every listed error while keeping all facts accurate.",
-      ].join("\n");
-      draft = await invokeAgyStructured("gemini-4-neon-high", GEMINI_TOPIC_SCHEMA, repairPrompt);
-      candidateTopic = assembleTopic(draft);
-      check = compileNewsDataset(config, {
-        ...existingTopicsFile,
-        topics: [candidateTopic],
-      });
-    }
-
-    if (check.errors.length > 0) {
-      console.error(`[synthesize] Skipping ${candidateTopic.slug}; unresolved compiler errors:`, check.errors);
-      return null;
-    }
-
-    // Independent model review against primary source extract
-    console.log(`[synthesize] Running independent factual review (gemini-4-carbon-medium) for ${candidateTopic.slug}...`);
-    const reviewPrompt = [
-      "Do NOT call any tools or read any files. Respond immediately in a single turn with the JSON verdict.",
-      "Audit this technical brief draft against the primary source extract.",
-      "Approve ONLY if:",
-      "1. Every quantitative claim, version, and attribution is supported by the primary source or discovery signals (no fabricated numbers).",
-      "2. Prose obeys STYLE.md (no em dashes, no exclamation marks, no hype or unverified superlatives).",
-      "3. Limits are stated accurately.",
-      "",
-      "=== DRAFT ===",
-      JSON.stringify(candidateTopic, null, 2),
-      "",
-      "=== PRIMARY SOURCE EXTRACT ===",
-      item.primaryEvidence.extract.slice(0, 8500),
-      ...(item.extraEvidences ?? []).map(
-        (ex) => `\n=== ADDITIONAL PRIMARY SOURCE (${ex.url}) ===\n${ex.extract.slice(0, 3500)}`,
-      ),
-      "\n=== DISCOVERY SIGNALS ===",
-      JSON.stringify(
-        item.candidate.items.map((ci) => ({
-          channel: ci.channel,
-          title: ci.title,
-          summaryText: ci.summaryText.slice(0, 1200),
-        })),
-        null,
-        2,
-      ),
-    ].join("\n");
-
-    const reviewVerdict = await invokeAgyStructured("gemini-4-carbon-medium", GEMINI_REVIEW_SCHEMA, reviewPrompt);
-    if (!reviewVerdict.approved && (reviewVerdict.issues ?? []).length > 0) {
-      console.log(`[synthesize] Applying reviewer corrections from Gemini 4 Carbon...`);
-      const fixReviewPrompt = [
-        basePrompt,
-        "",
-        "=== CURRENT DRAFT ===",
-        JSON.stringify(draft, null, 2),
-        "",
-        "=== INDEPENDENT REVIEWER FINDINGS ===",
-        reviewVerdict.issues.join("\n"),
-        "",
-        "Revise the draft to resolve every reviewer finding while preserving all STYLE.md and character-budget rules.",
-      ].join("\n");
-      draft = await invokeAgyStructured("gemini-4-neon-high", GEMINI_TOPIC_SCHEMA, fixReviewPrompt);
-      candidateTopic = assembleTopic(draft);
-      check = compileNewsDataset(config, {
-        ...existingTopicsFile,
-        topics: [candidateTopic],
-      });
-      if (check.errors.length > 0) {
-        console.error(`[synthesize] Post-review draft failed compiler checks:`, check.errors);
-        return null;
+  writeState(RESEARCHED_PATH, research);
+  const done = new Set([...research.items.map(item => item.candidate.clusterId), ...research.held.map(h => h.id)]);
+  const pending = shortlist.filter(candidate => !done.has(candidate.clusterId));
+  const gscSnapshot = pending.length ? querySearchConsoleSnapshot() : null;
+  for (const candidate of pending) {
+    console.log("[research]", candidate.clusterId);
+    try {
+      const report = await researchLead(candidate, { state: STATE_DIR, fetchEvidence: fetchPrimarySourceEvidence });
+      writeState(resolve(STATE_DIR, "research", fingerprint(candidate.clusterId) + ".json"), report);
+      if (!report.originals.length) {
+        research.held.push({ id: candidate.clusterId, reason: report.reason, failed: report.failed });
+        continue;
       }
-    }
-
-    console.log(`[synthesize] Admitted /news/${candidateTopic.slug} ("${candidateTopic.title}")`);
-    return candidateTopic;
-  };
-
-  // Synthesize in bounded parallel batches of 3
-  for (let i = 0; i < items.length; i += 3) {
-    const batch = items.slice(i, i + 3);
-    const settled = await Promise.all(
-      batch.map((item) =>
-        synthesizeOne(item).catch((err) => {
-          console.error(`[synthesize] Error on "${item.candidate.title}":`, err.message);
-          return null;
-        }),
-      ),
-    );
-    for (const admitted of settled) {
-      if (admitted) topicsBySlug.set(admitted.slug, admitted);
+      const { brief } = buildPrivateSeoBrief({ ...candidate, title: report.query,
+        primaryEntity: extractPrimaryEntity(report.query) }, gscSnapshot);
+      research.items.push({ candidate, originals: report.originals, evidenceId: report.evidenceId, seoBrief: brief });
+    } catch (error) {
+      research.held.push({ id: candidate.clusterId, reason: error.message.split("\n")[0].slice(0, 150), failed: true });
+    } finally {
+      writeState(RESEARCHED_PATH, research);
     }
   }
+  research.researchedAt = new Date().toISOString();
+  writeState(RESEARCHED_PATH, research);
+  console.log("[research]", research.items.length, "eligible,", research.held.length, "held.");
+  if (research.held.some(h => h.failed)) process.exitCode = 2;
+  return research.items;
+}
 
-  const nextTopicsFile = {
-    ...existingTopicsFile,
-    meta: {
-      ...existingTopicsFile.meta,
-      updatedAt: new Date().toISOString(),
-    },
-    topics: [...topicsBySlug.values()].sort(
-      (a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug),
-    ),
-  };
-  writeJson(TOPICS_PATH, nextTopicsFile);
-  console.log(`[synthesize] Saved ${nextTopicsFile.topics.length} total topic brief(s) to news/topics.json.`);
+export async function runSynthesize(limit = 4, preview = false, externalReview = false) {
+  const ranked = freshShortlist();
+  const research = readState(RESEARCHED_PATH);
+  if (!research?.researchedAt || research.shortlistId !== fingerprint(ranked) ||
+      research.items.some(item => !ranked.shortlist.some(c => fingerprint(c) === fingerprint(item.candidate)))) {
+    throw new Error("Run news:research on this shortlist before drafting.");
+  }
+  const archive = readJson(TOPICS_PATH);
+  const config = readJson(CONFIG_PATH);
+  const now = new Date().toISOString();
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Puerto_Rico",
+    year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(now));
+  const model = resumableModel(STATE_DIR, date);
+  const results = { draftedAt: now, shortlistId: research.shortlistId, preview, proposals: [], topics: [], held: [] };
+  const path = resolve(STATE_DIR, "drafts.json");
+  writeState(path, results);
+  for (const item of research.items.slice(0, limit)) {
+    const id = item.candidate.clusterId;
+    console.log("[draft]", id);
+    try {
+      const { topic, proposal, issues } = await draftStory(item, {
+        archive: { ...archive, topics: [...results.topics, ...archive.topics] }, config, date, externalReview, model,
+      });
+      if (proposal) results.proposals.push({ id, proposal, issues });
+      else if (topic) results.topics.push(topic);
+      else results.held.push({ id, issues });
+    } catch (error) {
+      results.held.push({ id, failed: true, issues: [error.message] });
+    }
+    writeState(path, results);
+  }
+  if (!externalReview) console.log("[draft]", results.proposals.length,
+    "private proposals in drafts.json. Review sources and get an independent review before publication.");
+  console.log("[draft]", results.topics.length, "approved,", results.held.length, "held.");
+  if (results.held.some(item => item.failed)) process.exitCode = 2;
+  if (preview || !results.topics.length) return results;
+  if (fingerprint(freshShortlist()) !== results.shortlistId) throw new Error("Shortlist changed during drafting.");
+  const next = { ...archive, meta: { ...archive.meta, updatedAt: now }, topics: [...results.topics, ...archive.topics] };
+  const { errors } = compileNewsDataset(config, next);
+  if (errors.length) throw new Error(errors.join("\n"));
+  writeFileSync(TOPICS_PATH, JSON.stringify(next, null, 2) + "\n");
+  cmdBuild();
+  return results;
 }
 
 function renderNewsNavModule(dataset) {
@@ -1340,7 +567,7 @@ function renderNewsNavModule(dataset) {
     readingMinutes: t.readingMinutes,
     channels: t.channels,
     faqs: t.faqs,
-    citationUrls: t.sources.map((s) => s.url),
+    citationUrls: newsCitations(t).map((s) => s.url),
   }));
 
   return [
@@ -1427,52 +654,52 @@ export function cmdCheck() {
 }
 
 export function cmdStatus() {
-  const watermarks = readJson(WATERMARKS_PATH);
-  const config = readJson(CONFIG_PATH);
-  const topicsFile = existsSync(TOPICS_PATH)
-    ? readJson(TOPICS_PATH)
-    : { schemaVersion: 1, meta: { title: "Vapor News", subtitle: "-", methodNote: "-", updatedAt: new Date().toISOString() }, topics: [] };
-  const { dataset } = compileNewsDataset(config, topicsFile);
-  const xState = readJsonSafe(X_CANDIDATES_PATH, { status: "unscanned", items: [] });
-  const ahrefs = checkAhrefsApiHeadroom();
-
-  console.log("=== Vapor News Status ===");
-  console.log(`TBPN watermark: guid=${watermarks.tbpn.lastEpisodeGuid ?? "none"} (${watermarks.tbpn.lastPublishedAt ?? "never"})`);
-  console.log(`HN watermark:   ${watermarks.hackerNews.lastWindowEnd ?? "never"}`);
-  console.log(`X feed state:   status=${xState.status} (${(xState.items ?? []).length} cached posts)`);
-  console.log(
-    `Ahrefs quota:   API=${ahrefs.available ? "ready" : "fallback-to-vapor-browser"} (${ahrefs.remainingUnits} API units remaining; reset=${ahrefs.resetDate ?? "unknown"})`,
-  );
-  console.log(
-    `Published:      ${dataset.stats.totalTopics} topics (${dataset.stats.multiSourceTopics} multi-source, ${dataset.stats.serendipityTopics} exploration)`,
-  );
-  console.log(`Pillar spread:  ${JSON.stringify(dataset.stats.pillarCounts)}`);
+  const { dataset } = compileNewsDataset(readJson(CONFIG_PATH), readJson(TOPICS_PATH));
+  const coverage = readState(resolve(STATE_DIR, "coverage.json"));
+  console.log("Last collection:", coverage?.startedAt ?? "none",
+    coverage?.complete ? "complete" : coverage?.finishedAt ? "partial" : "unconfirmed");
+  const now = Date.now();
+  const since = Math.max(now - 86_400_000, Date.parse(coverage?.startedAt) || 0);
+  for (const [key, path] of [["tbpn", TBPN_CANDIDATES_PATH], ["hn", HN_CANDIDATES_PATH], ["x", X_CANDIDATES_PATH]]) {
+    const source = readState(path);
+    console.log(key, coverage?.sources[key]?.status ?? source?.status ?? "unavailable",
+      source?.syncedAt ?? source?.scannedAt ?? "never", currentItems(source, now, since).length, "eligible leads");
+  }
+  const queue = readState(REPORTING_QUEUE_PATH);
+  if (queue) console.log("TBPN follow-up:", queue.rankedAt, queue.counts, "search errors", queue.searchErrors);
+  const draft = readState(resolve(STATE_DIR, "drafts.json"));
+  if (draft) console.log("Drafts:", draft.draftedAt, draft.proposals?.length ?? 0, "awaiting review,", draft.topics?.length ?? 0, "approved,", draft.held?.length ?? 0, "held.");
+  console.log("Published:", dataset.stats.totalTopics, "stories,", dataset.stats.totalPrimarySources, "primary citations.");
+  console.log("Ahrefs API:", checkAhrefsApiHeadroom().available ? "available" : "check quota or sign-in");
 }
 
 export async function runNewsCli(argv = process.argv.slice(2)) {
   const subcmd = argv[0] ?? "status";
   const restArgs = argv.slice(1);
-  const limitArg = Number.parseInt(optionValue(restArgs, "--limit") ?? "4", 10);
+  const limitArg = Number(restArgs.includes("--limit") ? optionValue(restArgs, "--limit") : 4);
 
+  if (!Number.isInteger(limitArg) || limitArg < 1 || limitArg > 30) throw new Error("Use --limit 1 to 30.");
   switch (subcmd) {
+    case "collect":
+      await collect(true, limitArg, restArgs.includes("--retry"));
+      break;
     case "sync":
-      await syncTbpn();
-      await syncHackerNews();
+      await collect(false, limitArg);
       break;
     case "sync-tbpn":
-      await syncTbpn();
+      if ((await syncTbpn()).status !== "ok") process.exitCode = 2;
       break;
     case "sync-hn":
-      await syncHackerNews();
+      if ((await syncHackerNews()).status !== "ok") process.exitCode = 2;
       break;
     case "rank":
-      runRank(limitArg);
+      await runRank(limitArg, (optionValue(restArgs, "--pick") ?? "").split(",").filter(Boolean));
       break;
     case "research":
-      await runResearch(limitArg);
+      await runResearch(limitArg, restArgs.includes("--retry"));
       break;
     case "synthesize":
-      await runSynthesize(limitArg);
+      await runSynthesize(limitArg, restArgs.includes("--preview"), restArgs.includes("--external-review"));
       break;
     case "build":
       cmdBuild();
@@ -1484,7 +711,7 @@ export async function runNewsCli(argv = process.argv.slice(2)) {
       cmdStatus();
       break;
     default:
-      console.error(`Unknown subcommand "${subcmd}". Use sync, rank, research, synthesize, build, check, or status.`);
+      console.error(`Unknown subcommand "${subcmd}". Use collect, sync, rank, research, synthesize, build, check, or status.`);
       process.exit(1);
   }
 }

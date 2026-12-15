@@ -23563,6 +23563,13 @@
         {
           "path": "packages/domain/src/news.ts",
           "range": {
+            "start": "export function isPrimaryNewsSource(source: NewsPrimarySource): boolean {",
+            "end": "export function isSafeExternalHttpUrl(rawUrl: string): boolean {"
+          }
+        },
+        {
+          "path": "packages/domain/src/news.ts",
+          "range": {
             "start": "function isNewsDate(value: string): boolean {",
             "end": "export function isNewsDataset(value: unknown): value is NewsDataset {"
           }
@@ -23617,13 +23624,13 @@
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
           "range": {
-            "start": "<section id=\"sources\">",
-            "end": "{src.publisher} · {src.publishedAt} · {formatNewsChannelLabel(src.channel)} ({src.kind})"
+            "start": "function Sources({ topic }: { topic: NewsTopic }) {",
+            "end": "</footer>"
           }
         },
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
-          "line": "<strong>Provenance:</strong> {formatNewsProvenanceNote(topic.review)}"
+          "line": "<p>{formatNewsProvenanceNote(topic.review)}</p>"
         },
         {
           "path": "apps/web/src/data/blog/ReadingPage.tsx",
@@ -23667,20 +23674,20 @@
       ],
       "terms": [
         "Primary sources checked on",
-        "primary-source technical briefs",
+        "Vapor News",
         "news/topics.json"
       ],
       "mentions": [
         "Primary sources checked on",
-        "Primary-source technical briefs across coding agents",
-        "Each brief links primary repositories",
+        "Reporting on AI tools, open source",
+        "We follow TBPN, Hacker News and X for leads",
         "\"sourceCheckedAt\":"
       ],
       "maxAgeDays": 180
     },
     "news.schedule": {
-      "statement": "The News Mission uses a four-hour schedule. The editorial helper requests an earlier pass with a wake. Event signals require a Mission waiting for the matching key.",
-      "review": "Check the interval and Mission ID. Follow setup for a new and a saved brief. Use a recording substitute for vapor to inspect the signal command. Compare the wake and event branches in the pinned host. Do not start a live pass for this check.",
+      "statement": "The News Mission uses a daily interval anchored at 23:45 UTC. The editorial helper requests an earlier pass with a wake. Event signals require a Mission waiting for the matching key.",
+      "review": "Check the interval, UTC time, next wake and Mission ID. Follow setup for a new and a saved brief using a recording substitute for vapor. Inspect the next interval across midnight. Compare the wake and event branches in the pinned host. Do not start a live pass for this check.",
       "sources": [
         {
           "path": "news/mission.json",
@@ -23691,6 +23698,10 @@
           "pointer": "/everySeconds"
         },
         {
+          "path": "news/mission.json",
+          "pointer": "/dailyUtc"
+        },
+        {
           "path": "package.json",
           "pointer": "/scripts/missions:editorial"
         },
@@ -23699,6 +23710,13 @@
           "range": {
             "start": "const NEWS_MISSION_PATH = resolve(ROOT, \"news/mission.json\");",
             "end": "specs.push(JSON.parse(readFileSync(NEWS_MISSION_PATH, \"utf8\")));"
+          }
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "function dailyWake(spec, now = Date.now()) {",
+            "end": "function cmdStatus() {"
           }
         },
         {
@@ -23718,7 +23736,7 @@
         {
           "path": "scripts/missions-editorial.mjs",
           "range": {
-            "start": "const wakeObj = spec.everySeconds",
+            "start": "const wakeObj = spec.dailyUtc",
             "end": "runVapor([\"mission\", \"edit\", spec.missionId, \"--brief-stdin\"], `${JSON.stringify(nextBrief)}\\n`);"
           }
         },
@@ -23733,7 +23751,7 @@
           "path": "scripts/missions-editorial.mjs",
           "range": {
             "start": "const [, , subcommand = \"status\", ...rest] = process.argv;",
-            "end": "console.error(`Unknown subcommand \"${subcommand}\". Expected: status | setup | signal`);"
+            "end": "console.error(`Unknown subcommand \"${subcommand}\". Expected: status | setup | signal | next`);"
           }
         },
         {
