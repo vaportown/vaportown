@@ -50,7 +50,8 @@
     "apps/web/src/components/TerminalTour.tsx",
     "apps/web/src/components/MacTour.tsx",
     "apps/web/src/components/ProductComparisons.tsx",
-    "apps/web/src/components/ForgeTable.tsx"
+    "apps/web/src/components/ForgeTable.tsx",
+    "apps/web/src/components/WorkflowPractice.tsx"
   ],
   "claims": {
     "work.missions": {
@@ -1744,6 +1745,9 @@
       "mentions": [
         "vapor mission",
         "Schedule Missions overnight",
+        "Sending the signal makes the Mission eligible to run.",
+        "keeps the goal, history, and fuel allowance",
+        "it keeps the wake until a refill",
         "daily fuel allowance",
         "finish over its estimate",
         "waits to start the next pass",
@@ -21486,6 +21490,88 @@
       ],
       "maxAgeDays": 90
     },
+    "workflow.viewer": {
+      "statement": "Vapor’s released workflow CLI lists examples and reads pinned steps offline. It opens the two bundled definitions without launching an agent. A missing revision fails. Running the guide check requires a separate Mission and release signal.",
+      "review": "Compare the workflow command parser, catalog links and missing-revision path at the linked CLI release. Check every step with show and redirected open in a disposable home. Compare the web controls with the viewer and verify that only the two bundled definitions offer viewer commands. Check the guide command separately from the signal that can use fuel.",
+      "maxAgeDays": 180,
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/workflow_cli.rs",
+          "range": {
+            "start": "pub(crate) fn run(args: &[String]) -> Result<i32, String> {",
+            "end": "_ => return Err(HELP.to_owned()),"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-app-core/src/workflow_preview.rs",
+          "range": {
+            "start": "pub fn open(link: &str) -> Option<Self> {",
+            "end": "Some(Self { workflow, index })"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-app-core/src/workflow_preview.rs",
+          "range": {
+            "start": "fn reference(link: &str) -> Option<(&str, &str, &str)> {",
+            "end": ".then_some((slug, revision, step))"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "docs/public-workflows.md",
+          "line": "Inspect the steps a release check can take before starting a Mission. The terminal viewer reads examples bundled with Vapor and works offline.",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.37/docs/public-workflows.md"
+        },
+        {
+          "repository": "vapor",
+          "path": "specs/ui/workflows/catalog.json",
+          "pointer": "/0/revision",
+          "equals": "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626"
+        },
+        {
+          "path": "apps/web/src/data/system-nav.ts",
+          "contains": "1cad9c42b556bca1b446eb54de8f2602ef2a7e3412d56d906942e0023d375626"
+        },
+        {
+          "repository": "vapor",
+          "path": "specs/ui/workflows/catalog.json",
+          "pointer": "/1/revision",
+          "equals": "f90992d54b63112be830b17e1f7dfdf5627a9dfbb6e1928622d33752dcd5a17d"
+        },
+        {
+          "path": "apps/web/src/data/system-nav.ts",
+          "contains": "f90992d54b63112be830b17e1f7dfdf5627a9dfbb6e1928622d33752dcd5a17d"
+        },
+        {
+          "path": "apps/web/src/data/workflow-preview.ts",
+          "contains": "!embedded && item.packageName"
+        },
+        {
+          "path": "apps/web/src/data/workflow-preview.ts",
+          "contains": "vapor workflow show '${SITE_META.url}${workflowStepHref(item, step)}'"
+        },
+        {
+          "path": "apps/web/src/data/system-nav.ts",
+          "contains": "${workflowPath(item)}?rev=${item.revision}#step-${encodeURIComponent(id)}"
+        }
+      ],
+      "mentions": [
+        "vapor workflow list",
+        "vapor workflow show",
+        "vapor workflow open",
+        "Opening a diagram starts no sessions",
+        "The released CLI has no command",
+        "Revision unavailable?"
+      ],
+      "terms": [
+        "workflow list",
+        "bundled viewer",
+        "inspect a step offline"
+      ]
+    },
     "workflow.replay": {
       "statement": "The guide links to an Apple silicon replay of Vapor 0.7.12. A fixture uses local Rex and Claude stand-ins to test restart, a Forum answer, a repeated event, and a fuel overrun.",
       "review": "Verify the tagged archive and the replay script against both hashes. Check the Apple job, then trace the restart, answer, duplicate event with the same request ID, and negative balance. Keep the sample project and its event separate from the commands in the guide. Check that the catalog and both guide formats identify the host and the local stand-ins.",
@@ -22855,6 +22941,10 @@
         "The batch replay",
         "Request one session per item.",
         "The report reads",
+        "Duplicate y ignored",
+        "Round 1 ignored.",
+        "Report x=4, y=3.",
+        "Ignore late or duplicate replies",
         "Read the batch replay"
       ],
       "terms": [
@@ -23177,6 +23267,9 @@
         "Summarize after both succeed.",
         "Skip its dependents.",
         "The scheduler replay",
+        "Both checks passed. Write the summary.",
+        "A failed check stops the summary.",
+        "The summary needs both successes.",
         "Read the scheduler replay"
       ],
       "terms": [

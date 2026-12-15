@@ -110,8 +110,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared the 0.7.37 help and command.rs at 4e5a6ea6 with the provider, TUI, doctor, and version examples. The released vapor --version printed 0.7.37 in an isolated home. The CLI request checks the installed binary and leaves first launch and sign-in import to the reader.",
-    "fingerprint": "d94b1443ee855c6f7ac2586c1d9b47e77e6388ed53462497a2eec90c9726f6eb"
+    "evidence": "Compared command.rs, provider and terminal help at 4e5a6ea6 with Vapor 0.7.37 in fresh homes. The guide checks doctor, shell context and existing Missions before creation. First launch and provider sign-in remain separate. The published install reported Vapor 0.7.37 and Trail 0.6.7.",
+    "fingerprint": "a9ef0ea7290e48745c206d61ccd48ecb272d7754298a5a1bcf6c0762bcd1b778"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -134,14 +134,14 @@
   "cli.dispatch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The CLI accepts --project, --cwd, and --provider. The daemon keeps an explicitly requested provider ahead of a route or plugin suggestion. Rex status describes shell context. Doctor probes sessions with autostart disabled. Vapor 0.7.37 passed the dispatch argument test in command.rs at line 4708. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "b2c35ef9acdc53c700834a4b5854a751e902affab30e39af5f5091801d6bf176"
+    "evidence": "At 4e5a6ea6 the dispatch parser, declarative route, conflicting route plugin and explicit provider tests passed. An explicit provider won at launch. The Rex path test, status with and without a local executable and doctor with a failing simulated Rex distinguish shell context from server health. Doctor probed session ls with autostart disabled and a two-second timeout.",
+    "fingerprint": "d1ca7e7e14991d1531cba16fb066e5ec703f3fe8139228e42fe4c5bfcdc06782"
   },
   "cli.doctor": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Doctor supports text and JSON. The report combines health and snapshot data, and a report can be produced even when a check fails. Vapor 0.7.37 passed parses_doctor_command. Compared crates/vapor/src/command.rs with the generated pages.",
-    "fingerprint": "ebf0b20e8c0bd0ba83e0882601d42163dcb1beb175ea3a880be55dea5e39deff"
+    "evidence": "Vapor 0.7.37 passed the doctor parser, report and JSON tests. In a disposable home doctor --json returned zero while recording a daemon error. A failing Rex probe produced a warning. The isolated running service reported ok. The guide asks the reader to check readiness.",
+    "fingerprint": "df06e477ef719874d3a69ee44fddb52bac59c74d2dcc76eab4df605731e8c35a"
   },
   "cli.files": {
     "assessment": "supported",
@@ -218,8 +218,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In 0.7.37 (4e5a6ea) mission.rs lines 71–225 and 455–648 handle triggers, allowance and pass commands. settlement.rs lines 23–34 and docs/missions.md lines 70–78 cover overruns and admission. The News instructions now use a daily interval with a UTC boundary. The recording CLI fixture confirmed saved and fresh setup, update-only behavior, status and wake. The published CLI and Mac tutorial paths are unchanged.",
-    "fingerprint": "248e94514963549ab17f24318755b79297d3809b167dccc2b5e4d04a912d09fc"
+    "evidence": "Checked mission.rs and settlement.rs at 4e5a6ea6, then ran the guide commands on an isolated 0.7.37 host. An unknown folder failed. A checkout started at 90 fuel, duplicate creation returned 409 and replaying v1.8.0 kept one wake. Verified reservation, pause, refund, restart, Forum and overrun handling. Relay passed with 0.7.0, 0.7.2, 0.7.3, 0.7.4 and 0.7.37. Three shells installed from a verified archive and rejected a partial transfer. The News fixture confirmed a daily interval at 23:45 UTC, fresh setup, update only, status, wake and protection for a reserved pass.",
+    "fingerprint": "aac65c62f8b15bf2970854b4b5227dd9270ae8ea391c7fab77cffaa69e7db0bf"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -1520,19 +1520,25 @@
   "workflow.batch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Both t08 tests passed in Vapor 0.7.37 at 4e5a6ea6. Synthetic entries requested x, y, z, then x, y. The replay ignored a duplicate, a late first-round result, and an unknown key. Although y returned 3 before x returned 4, the notification read x=4, y=3. All six orders for z, constructor, a produced one report in input order. The HTML, Markdown, and both diagram themes agree with the engine test in sources[1] at line 232 and the diagram at fc2dfebc. No sessions started.",
-    "fingerprint": "1ccc4e25834be86d80a6e5c3326846ea1cea2851f9beaf96f0d13d20fefcc1da"
+    "evidence": "Both t08 tests passed at 4e5a6ea6. The synthetic second round receives y=3 before x=4 and reports x=4, y=3. Checked all six completion orders with unsorted keys including constructor, late and duplicate results. On desktop and phone the exercise ignored a repeated reply and an earlier round. The diagram, example and Markdown distinguish requests from actual agent sessions.",
+    "fingerprint": "477bb9d99c878dc3c937d6e581d3d776057f63c600d1bf3e2b0a6a4fb8aaccde"
   },
   "workflow.replay": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The signed Vapor 0.7.12 Apple archive at 35c266f5 matched SHA-256 8f1984775350e21ececdafab6a765bbd2e2116ace71164b2fc9edaec0d00e033 and all seven saved files. Job 149363757465 ran the archive test. The tagged fixture and saved log confirm restart, Forum answer, repeated signal with the same request ID, and overrun. It used the sample project, review.published, and stand-ins for both clients. The catalog and guide identify the host.",
-    "fingerprint": "4519e8b727487d41843da331e456a47514b85a3153a8ee3ee681209909c4afa3"
+    "date": "2026-12-15",
+    "evidence": "Verified the 0.7.12 Apple silicon archive and script hashes, job 149363757465 and script at 35c266f5. Replayed the published binaries on macOS arm64 with local Rex and Claude stand-ins. The sample recovered after a restart, a Forum answer, the repeated request and a fuel overrun. Its sample project and review.published event differ from guide and release.published. HTML and Markdown disclose the stand-ins.",
+    "fingerprint": "9153df0ddcad5762d3ecc31bc17512aec9605c40dd28acc5a9b53403635567cc"
   },
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The t12 engine test passed in Vapor 0.7.37 at 4e5a6ea6. After the build, the fixture requested both checks. One failed and the other succeeded, skipping the summary. Across both completion orders and all four result pairs, only the two runs with both successes requested a summary. A third ready operation waited for one of two slots. The HTML, Markdown, and both diagram themes agree with the engine test in sources[1] at line 450 and diagram fc2dfebc. The scheduler matches the software-handoff manifest at 75e8a9ab. All inputs were synthetic.",
-    "fingerprint": "34874a1bfdb512a8d7f2357c7970322ef26c6f715ee11fdd58b3c34f7eb34ee9"
+    "evidence": "The t12 scheduler fixture passed at 4e5a6ea6. Exercised both reply orders with all four pairs of outcomes, then a third ready request against the two-request limit. Only two successes allowed a summary. Compared the graph, exercise, Markdown and dependency handler with the Rust fixture at line 450 and t12_scheduler.js. All inputs were simulated.",
+    "fingerprint": "ad5e53d0c9f089100df52ca86f91c383433d8613ee29e57fd7b88a3f42d50b5f"
+  },
+  "workflow.viewer": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "At 4e5a6ea6 the released CLI listed the release check and change review. Show and redirected open agreed on all eight step links in a disposable home. An unavailable revision failed. Matched each JSON excerpt and full link to the bundled catalog, both manifest hashes and definition.json at 75e8a9ab. The other two examples have no viewer command. The guide separates Mission creation from the release signal. Checked the linked public-workflows.md against the same CLI release.",
+    "fingerprint": "7dbe5e10b84ea05f76651f03f500e4d1df4ab4ed4b033d2a0b25e215bd299fdc"
   }
 }

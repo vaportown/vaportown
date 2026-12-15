@@ -1523,7 +1523,12 @@
           "image": "11-forges.png"
         }
       ],
-      "run": ["node", "--import", "tsx", "scripts/compare-journey.mjs"],
+      "run": [
+        "node",
+        "--import",
+        "tsx",
+        "scripts/compare-journey.mjs"
+      ],
       "sources": [
         "apps/web/src/routes/ComparePage.tsx",
         "apps/web/src/routes/CompareDetailPage.tsx",
@@ -1670,7 +1675,10 @@
           "image": "13-guide-pair.png"
         }
       ],
-      "run": ["node", "scripts/models-journey.mjs"],
+      "run": [
+        "node",
+        "scripts/models-journey.mjs"
+      ],
       "sources": [
         "apps/web/src/routes/ModelsPage.tsx",
         "apps/web/src/routes/ModelChoiceGuide.tsx",
@@ -1738,7 +1746,10 @@
           "image": "09-colors.png"
         }
       ],
-      "run": ["node", "scripts/tools-journey.mjs"],
+      "run": [
+        "node",
+        "scripts/tools-journey.mjs"
+      ],
       "sources": [
         "apps/web/src/routes/ToolsPage.tsx",
         "apps/web/src/components/tools/ToolWorkspace.tsx",
@@ -1899,9 +1910,29 @@
       ]
     },
     "read-work-systems": {
-      "title": "Browse Workflows and inspect a pinned step",
+      "title": "Choose a workflow, try a decision and inspect a pinned step",
       "start": "Serve the production build on loopback with scripts/serve-cloud-journeys.mjs and set VAPOR_URL.",
       "steps": [
+        {
+          "action": "Browse four workflows and choose a Mission or an engine test.",
+          "expect": "The opening identifies a procedure and shows what each example lets you try.",
+          "image": "desktop-index.png"
+        },
+        {
+          "action": "Reject an invalid time, then check a passing 205 ms run and a failing 138 ms run.",
+          "expect": "205 ms stays best. A slower run loses. A passing 146 ms run stops the experiment. Reset lets the reader try the full budget.",
+          "image": "desktop-improve.png"
+        },
+        {
+          "action": "Try the four pairs of test and review results.",
+          "expect": "A summary requires both successes. Either failure explains the skipped step.",
+          "image": "desktop-gate.png"
+        },
+        {
+          "action": "Send results out of order and repeat one. Send an old reply.",
+          "expect": "Only the first reply per current key counts. The report uses input order.",
+          "image": "desktop-batch.png"
+        },
         {
           "action": "Open the library and follow the guide check on a desktop.",
           "expect": "The catalog defines a Workflow. The article shows its commands and release diagram, and Back returns to Workflows. Opening a pinned step selects it directly.",
@@ -1913,9 +1944,34 @@
           "image": "desktop-rehearsal.png"
         },
         {
+          "action": "Filter engine tests to documentation.",
+          "expect": "The empty result offers a link back to all four workflows.",
+          "image": "desktop-empty.png"
+        },
+        {
           "action": "Open the editorial example on a desktop.",
           "expect": "The checks for the two public files precede the host status command. Reading the guide sends no writes.",
           "image": "desktop-editorial.png"
+        },
+        {
+          "action": "Browse four workflows and choose a Mission or an engine test.",
+          "expect": "The opening identifies a procedure and shows what each example lets you try.",
+          "image": "phone-index.png"
+        },
+        {
+          "action": "Reject an invalid time, then check a passing 205 ms run and a failing 138 ms run.",
+          "expect": "205 ms stays best. A slower run loses. A passing 146 ms run stops the experiment. Reset lets the reader try the full budget.",
+          "image": "phone-improve.png"
+        },
+        {
+          "action": "Try the four pairs of test and review results.",
+          "expect": "A summary requires both successes. Either failure explains the skipped step.",
+          "image": "phone-gate.png"
+        },
+        {
+          "action": "Send results out of order and repeat one. Send an old reply.",
+          "expect": "Only the first reply per current key counts. The report uses input order.",
+          "image": "phone-batch.png"
         },
         {
           "action": "Read the same system on a narrow phone in dark appearance.",
@@ -1928,9 +1984,19 @@
           "image": "phone-rehearsal.png"
         },
         {
+          "action": "Filter engine tests to documentation.",
+          "expect": "The empty result offers a link back to all four workflows.",
+          "image": "phone-empty.png"
+        },
+        {
           "action": "Open the editorial example on a phone.",
           "expect": "The checks for the two public files precede the host status command. Reading the guide sends no writes.",
           "image": "phone-editorial.png"
+        },
+        {
+          "action": "Browse four workflows and choose a Mission or an engine test.",
+          "expect": "The opening identifies a procedure and shows what each example lets you try.",
+          "image": "without-js-index.png"
         },
         {
           "action": "Open the guide with JavaScript disabled.",
@@ -1941,6 +2007,11 @@
           "action": "Open the standalone diagram with JavaScript disabled. Expand the rehearsal and inspect Wait for answer.",
           "expect": "The rehearsal shows all six lines on request. The next step keeps the revision in its link and opens without a script or form.",
           "image": "without-js-rehearsal.png"
+        },
+        {
+          "action": "Filter engine tests to documentation.",
+          "expect": "The empty result offers a link back to all four workflows.",
+          "image": "without-js-empty.png"
         },
         {
           "action": "Open the editorial example without JavaScript.",
@@ -1954,6 +2025,11 @@
       ],
       "sources": [
         "apps/web/src/routes/SystemsPage.tsx",
+        "apps/web/src/components/WorkflowPractice.tsx",
+        "apps/web/src/data/workflow-loop.ts",
+        "apps/web/src/data/workflow-map.ts",
+        "apps/web/src/data/workflow-preview.ts",
+        "apps/web/public/styles/workflows.css",
         "apps/web/src/data/systems.ts",
         "apps/web/src/data/system-nav.ts",
         "apps/web/src/data/work.ts",
