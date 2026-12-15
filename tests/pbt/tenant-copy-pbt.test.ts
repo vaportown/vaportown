@@ -7,7 +7,8 @@ import { it } from "node:test";
 import fc from "fast-check";
 import { compatibleTarget } from "../../packages/adapters/src/tenant-copy.ts";
 import { matchesLocalRoute, parseTarget, targetKey, type Target } from "../../packages/adapters/src/tenant-target.ts";
-import { TenantStateUnavailable } from "../../packages/adapters/src/user-d1-store.ts";
+import { createUserD1Store, TenantStateUnavailable } from "../../packages/adapters/src/user-d1-store.ts";
+import { CORE } from "../../packages/adapters/src/tenant-copy/schema.ts";
 import { commit, pageLimit, readPage, reconcile, type Row } from "../../packages/adapters/src/tenant-copy/rows.ts";
 import { tenant } from "../support/tenant-copy.ts";
 
@@ -69,6 +70,34 @@ it("accepts one matching grant per published route and rejects damaged or stale 
       assert.equal(matches(phase, "one", databaseId, other), false);
     }
   }));
+});
+
+it("reconciles overlapping entity pages across bind and byte boundaries", async () => {
+  const a = tenant(), b = tenant();
+  try {
+    const table = CORE.find(t => t.name === "_vapor_entities")!;
+    for (const t of [a,b]) await createUserD1Store(t.db).ensureSchema();
+    const inspect = (t: typeof a) => t.raw.prepare("SELECT * FROM _vapor_entities ORDER BY pk").all();
+    await fc.assert(fc.asyncProperty(fc.integer({min:0,max:129}),fc.integer({min:1,max:4096}),
+      fc.integer({min:40,max:256}),async (offset,width,requested) => {
+        for (const [t,start,size] of [[a,0,width],[b,offset,4097-width]] as const) {
+          t.raw.exec("DELETE FROM _vapor_entities");
+          const put = t.raw.prepare("INSERT INTO _vapor_entities VALUES ('core','tasks',?,'h',1,0,'{}',?,?,?)");
+          const value = JSON.stringify({title:"x".repeat(size)});
+          for (let n=start; n<start+129; n++) put.run(String(1000+n),value,value.length,n+1);
+        }
+        let after: Row = [];
+        for (let step=0; step<16; step++) {
+          const src = await readPage(a.db,table,after,pageLimit(table,requested));
+          const dst = await readPage(b.db,table,after,pageLimit(table));
+          const plan = reconcile(b.db,table,src,dst);
+          if (!plan.after.length) break;
+          if (plan.jobs.length) await commit(b.db,plan.jobs);
+          after = plan.after;
+        }
+        assert.deepEqual(inspect(b),inspect(a));
+      }),{numRuns:12, examples:[[0,1024,128],[129,4096,256],[35,1,40]]});
+  } finally { a.close(); b.close(); }
 });
 
 it("reconciles keyset pages of unequal lengths with lossless mixed SQLite cells", async () => {

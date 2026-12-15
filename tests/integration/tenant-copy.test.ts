@@ -209,6 +209,20 @@ it("reconstructs additive projections and leaves unrelated actor tables untouche
   } finally { a.close(); b.close(); }
 });
 
+async function seedHistory(t: ReturnType<typeof tenant>, after: number) {
+  const store = createUserD1Store(t.db);
+  if (!after) await store.ensureSchema();
+  const rows = Array.from({length:129}, (_, i) => {
+    const pk = String(1000+i), hlc = "19000000000000000-0123456789abcdef";
+    const envelope = {id:pk, title:"x".repeat(1024)};
+    return {namespace:"core" as const, table:"tasks", pk, hlc, envelope, fence:1, colHlcs:{title:hlc},
+      updatedSeq:after+i+1, deleted:false, bytes:JSON.stringify(envelope).length};
+  });
+  const quota = ledger(after+rows.length);
+  await store.commitSyncBatch({ledger:after ? quota : {...quota,r2Bytes:0}, entities:rows,
+    changes:rows.map(r => ({...r,serverSeq:r.updatedSeq,op:"upsert"})), deviceId:"",ackedSeq:0,nowMs:30});
+}
+
 it("round trips guarded D1 and SQLite ports in local workerd with R2, binary, and 64-bit cells", async () => {
   const {createRequire} = await import("node:module");
   const require = createRequire(import.meta.url);
@@ -224,8 +238,10 @@ it("round trips guarded D1 and SQLite ports in local workerd with R2, binary, an
   try {
     await seed(a);
     await seedWide(a);
+    await seedHistory(a,7);
     const d1 = await mf.getD1Database("TENANT");
-    const receipt = await complete(pass(a.db,d1));
+    const receipt = await complete(pass(a.db,d1,"snapshot",{pageSize:128}));
+    assert.equal(receipt.headSeq,136);
     await new R2UserBlobAdapter(await mf.getR2Bucket("OBJECTS"))
       .put(owner.accountId,hash+"/g1",value,"application/json");
     const response = await mf.dispatchFetch("http://127.0.0.1/");
@@ -235,7 +251,7 @@ it("round trips guarded D1 and SQLite ports in local workerd with R2, binary, an
     assert.equal(result.d1Blocked,true);
     assert.equal(result.proofs,4);
     assert.equal(result.first,receipt.digest);
-    const reverse = await complete(pass(d1,a.db,"after-write",{base:receipt}));
+    const reverse = await complete(pass(d1,a.db,"after-write",{base:receipt,pageSize:128}));
     assert.notEqual(receipt.digest,reverse.digest);
     assert.equal(result.last,reverse.digest);
     assert.equal(a.raw.prepare("SELECT hold_until_ms n FROM _vapor_blob_state WHERE generation='g1'").get()!.n,888);
@@ -319,6 +335,29 @@ it("rejects a null key, wrong field type, or unsupported primary collation befor
   } finally { a.close(); }
 });
 
+it("copies a page of entities and history in statement-sized chunks under one checkpoint", async () => {
+  const a = tenant(), b = tenant(), c = tenant();
+  try {
+    await seedHistory(a,0);
+    const {pageSize: _pageSize, ...input} = pass(a.db,b.db,"many");
+    const start = await copyTenantPage(input);
+    const count = (table: string) => b.raw.prepare("SELECT count(*) n FROM "+table).get()!.n;
+    b.gate.after = () => { throw Error("lost reply"); };
+    await assert.rejects(copyTenantPage(input,start),/lost reply/);
+    assert.equal(count("_vapor_entities"),128);
+    b.gate.after = () => {};
+    let page = await copyTenantPage(input,start);
+    assert.equal(count("_vapor_entities"),129);
+    for (let i = 0; i < 3 && !count("_vapor_changelog"); i++) page = await copyTenantPage(input,page);
+    assert.equal(count("_vapor_changelog"),128);
+    const proof = await complete(input);
+    const small = await complete(pass(a.db,c.db,"small",{pageSize:7}));
+    assert.equal(proof.digest,small.digest);
+    b.raw.exec("UPDATE _vapor_changelog SET envelope_json='{}' WHERE server_seq=128");
+    await assert.rejects(verifyTenantCopy(input,proof),/could not be verified/);
+  } finally { a.close(); b.close(); c.close(); }
+});
+
 it("caps the wire size and bind count on wide and large projections and refuses an oversized row", async () => {
   const a = tenant(), b = tenant(), c = tenant();
   try {
@@ -389,6 +428,30 @@ it("refuses an undercharged blob ledger or an invalid retiring generation", asyn
       } finally { a.raw.exec("ROLLBACK TO original; RELEASE original"); b.close(); }
     }
   } finally { a.close(); }
+});
+
+it("refuses a row-only checkpoint restore before resuming, committing, or publishing a copy", async t => {
+  for (const stage of ["resume", "commit", "publish"]) await t.test(stage, async () => {
+    const a = tenant(), b = tenant();
+    try {
+      await seed(a);
+      const input = pass(a.db,b.db);
+      const restore = () => b.raw.exec(`ALTER TABLE _vapor_copy RENAME TO restored;
+        CREATE TABLE _vapor_copy AS SELECT * FROM restored; DROP TABLE restored`);
+      if (stage === "publish") {
+        const receipt = await complete(input);
+        restore();
+        await assert.rejects(verifyTenantCopy(input,receipt));
+        return;
+      }
+      const start = await copyTenantPage(input);
+      if (stage === "commit") b.gate.before = restore;
+      else restore();
+      await assert.rejects(copyTenantPage(input,start));
+      assert.equal(b.raw.prepare("SELECT count(*) n FROM _vapor_copy").get()!.n,1);
+      assert.equal(b.raw.prepare("SELECT count(*) n FROM _vapor_entities").get()!.n,0);
+    } finally { a.close(); b.close(); }
+  });
 });
 
 it("rolls back an interrupted page and rejects a stale compare-and-swap before touching rows", async () => {
