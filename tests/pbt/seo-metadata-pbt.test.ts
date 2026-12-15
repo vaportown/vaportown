@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { parseFragment } from "parse5";
+import { verifySkillsShListing } from "../../scripts/verify-listings.mjs";
 import { elements, text } from "../support/html.ts";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
@@ -58,6 +59,23 @@ const PUBLIC_DIR = path.join(ROOT, "apps/web/public");
 const DIST_CLIENT_DIR = path.join(ROOT, "apps/web/dist/client");
 
 describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
+  it("matches a Skills.sh application by name and repository even when the page repeats the requested URL", async () => {
+    const component = fc.stringMatching(/^[a-z][a-z0-9-]{0,28}$/);
+    await fc.assert(fc.asyncProperty(component, component, fc.boolean(), fc.boolean(), async (repo, skill, sameRepo, sameSkill) => {
+      const path = `vaportown/${repo}/${skill}`;
+      const url = "https://www.skills.sh/" + path;
+      const app = {
+        "@type": "SoftwareApplication",
+        name: sameSkill ? skill : skill + "-other",
+        url: sameRepo ? url : url.replace("/" + repo + "/", "/" + repo + "-fork/"),
+      };
+      const html = `<title>${skill}</title><link rel="canonical" href="${url}">
+        <script type='application/ld+json'>${JSON.stringify(app)}</script>`;
+      const result = await verifySkillsShListing(path, { fetchImpl: async () => new Response(html) });
+      assert.equal(result.ok, sameRepo && sameSkill);
+    }));
+  });
+
   it("describes the same Mac download and free plan before the page opens", () => {
     assert.equal(ROUTE_PAGE_META["/download"]?.description, DOWNLOAD.summary);
     assert.match(ROUTE_PAGE_META["/pricing"]!.description, /free on one computer/);

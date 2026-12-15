@@ -1518,6 +1518,10 @@ a code:not(pre code) {
   vertical-align: top;
 }
 
+.doc-table .code-frame {
+  margin: 0;
+}
+
 .doc-table tr:last-child td {
   border-bottom: none;
 }

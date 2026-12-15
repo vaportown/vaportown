@@ -60,7 +60,8 @@ export function extractGuide(name, source) {
     const end = tail.findIndex(b => b.type === "heading");
     return end === -1 ? tail : tail.slice(0, end);
   }
-  assert.ok(names.includes(name), "Unknown guide");
+  const skills = name === "skills";
+  assert.ok(skills || names.includes(name), "Unknown guide");
   const request = section("Ask your agent", 3);
   const prompt = code(one(request.filter(b => b.type === "code"), "agent prompt"), "text");
 
@@ -69,10 +70,12 @@ export function extractGuide(name, source) {
     const position = blocks.indexOf(request[0]);
     const parent = blocks.slice(0, position).findLast(b => b.type === "heading" && b.depth < 3);
     assert.equal(parent?.depth, 2);
-    assert.equal(parent.text, "Install");
+    assert.equal(parent.text, skills ? "Install an agent skill" : "Install");
     assert.equal(request.length, 1, "Keep the prompt self-contained");
-    const repo = "https://github.com/vaportown/" + sourceRepos[name];
-    assert.ok(prompt.split(/\s+/).some(word => word === repo || word === repo + "."), "Name the product repository");
+    const source = skills
+      ? "https://vapor.town/docs/clawhub-and-agent-skills-browser-automation.md"
+      : "https://github.com/vaportown/" + sourceRepos[name];
+    assert.ok(prompt.split(/\s+/).some(word => word === source || word === source + "."), "Name the setup source");
     return { prompt };
   }
 
@@ -134,6 +137,7 @@ export function guideData(repos) {
     const readme = join(repos[name + "-guide"], "README.md");
     guides[name] = extractGuide(name, readFileSync(readme, "utf8"));
   }
+  guides.skills = extractGuide("skills", readFileSync(new URL("../README.md", import.meta.url), "utf8"));
   return JSON.stringify(guides, null, 2) + "\n";
 }
 

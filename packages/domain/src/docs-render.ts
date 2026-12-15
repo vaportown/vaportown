@@ -76,8 +76,12 @@ export function renderDocMarkdown(page: DocPage, site: SiteMeta): string {
       const headers = section.table.headers.map(escapeMarkdownCell);
       lines.push(`| ${headers.join(" | ")} |`);
       lines.push(`| ${headers.map(() => "---").join(" | ")} |`);
+      const { commandColumn } = section.table;
       for (const row of section.table.rows) {
-        lines.push(`| ${row.map(escapeMarkdownCell).join(" | ")} |`);
+        const cells = row.map((value, index) =>
+          escapeMarkdownCell(index === commandColumn ? "`" + value + "`" : value),
+        );
+        lines.push(`| ${cells.join(" | ")} |`);
       }
       lines.push("");
     }

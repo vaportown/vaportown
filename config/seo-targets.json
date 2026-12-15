@@ -37,17 +37,8 @@
     { "url": "https://aicharts.io/usage", "redirect": "https://vapor.town/tools/agent-cost-calculator" }
   ],
   "listings": {
-    "skillsSh": [
-      "vaportown/vaportown/vapor",
-      "vaportown/vapor-browser/vapor-browser",
-      "vaportown/vapor-trail/vapor-trail",
-      "vaportown/vlint/vlint",
-      "vaportown/cumulus/maintain-content"
-    ],
     "clawhub": [
       { "owner": "hraness", "slug": "vapor" },
-      { "owner": "hraness", "slug": "vapor-browser" },
-      { "owner": "hraness", "slug": "vapor-trail" },
       { "owner": "hraness", "slug": "ra-ui" }
     ],
     "mcpRegistry": [

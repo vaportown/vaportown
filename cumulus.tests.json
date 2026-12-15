@@ -6147,8 +6147,8 @@
     "readme.skills": {
       "kind": "document",
       "path": "README.md",
-      "before": "npx skills add vaportown/vaportown --skill vapor",
-      "after": "npx skills add vaportown/new --skill vapor",
+      "before": "npx skills add vaportown/vaportown --skill vapor --project",
+      "after": "npx skills add vaportown/new --skill vapor --project",
       "expect": [
         "tools.skills"
       ]
@@ -9187,6 +9187,19 @@
       "expect": [
         "tools.scrubber"
       ]
+    },
+    "skills.catalog": {
+      "path": "apps/web/src/data/agent-skills.ts",
+      "before": "name: \"maintain-content\"",
+      "after": "name: \"review-passages\"",
+      "expect": ["tools.skills"]
+    },
+    "skills.catalog-heading": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Choose a skill for the job",
+      "after": "Choose a skill for this project",
+      "expect": []
     },
     "skills.cumulus-name": {
       "repository": "cumulus",
