@@ -3,7 +3,14 @@
 
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {assertSynthAssets} from '../../apps/web/music/build.mjs';
+import {assertSynthAssets, demoTime} from '../../apps/web/music/build.mjs';
+
+test('demo times round the performance before splitting minutes and seconds', () => {
+  assert.equal(demoTime(9.2), '0:09');
+  assert.equal(demoTime(59.5), '1:00');
+  assert.equal(demoTime(66.8), '1:07');
+  assert.equal(demoTime(125.1), '2:05');
+});
 
 test('the browser score engine ships synths without a sound bank or audio decoder', () => {
   for (const [name, body] of [

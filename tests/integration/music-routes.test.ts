@@ -111,7 +111,9 @@ it("resolves only published SHA-256 addresses to the corresponding playable scor
     ASSETS: { async fetch(input) { return new Response(String(input)); } },
   };
   const hash = (score: string) => createHash("sha256").update(score, "utf8").digest("hex");
-  assert.equal(new Set(demos.map(demo => demo.sha256)).size, 3);
+  assert.ok(demos.some(demo => demo.archived));
+  assert.ok(demos.some(demo => !demo.archived));
+  assert.equal(new Set(demos.map(demo => demo.sha256)).size, demos.length);
   for (const { sha256, score } of demos) {
     assert.equal(hash(score), sha256);
     const path = origin + "/music/s/" + sha256;
@@ -122,7 +124,7 @@ it("resolves only published SHA-256 addresses to the corresponding playable scor
     }
     const page = await worker.fetch(new Request(origin + "/music/" + score), env);
     assert.equal(await page.text(), origin + "/music/play/");
-    const edited = hash(score.replace(/tempo=\d+/, "tempo=101"));
+    const edited = hash(score.replace(/^v19\./, "v19.Edited-"));
     assert.notEqual(edited, sha256);
     for (const unknown of [edited, sha256.slice(1), sha256 + "/more"]) {
       assert.equal((await worker.fetch(new Request(origin + "/music/s/" + unknown), env)).status, 404);
