@@ -3,56 +3,123 @@
 
 import assert from "node:assert/strict";
 
-// The same example appears on / and /browser. Start from any point in playback.
+// The landing test blocks external requests. Fail even if a sign-in attempt was blocked.
 export async function verifyBrowserHandoff(page) {
-  const demo = page.getByRole("region", { name: "Browser sign-in example" });
-  const action = name => demo.getByRole("button", { name, exact: true });
-  const checkStep = async (name, { focus } = {}) => {
-    assert.equal(await demo.getAttribute("data-step"), name);
-    assert.equal(await demo.locator("a, form, input, textarea, [contenteditable], iframe").count(), 0);
-    assert.equal(await demo.evaluate(el => el.scrollWidth <= el.clientWidth), true);
-    if (focus) assert.ok(await action(focus).evaluate(el => el === document.activeElement), focus);
+  const url = page.url();
+  const origin = new URL(url).origin;
+  let leftDemo = false;
+  const onPopup = () => { leftDemo = true; };
+  const onRequest = request => {
+    const target = new URL(request.url());
+    if (/^https?:$/.test(target.protocol) && target.origin !== origin) leftDemo = true;
+    if (target.pathname.startsWith("/api/auth/") && request.method() !== "GET") leftDemo = true;
   };
+  page.on("popup", onPopup);
+  page.on("request", onRequest);
+  try {
+    const demo = page.locator(".bh-demo");
+    await exerciseHandoff(page, demo);
+    assert.equal(page.url(), url);
+    assert.equal(leftDemo, false, "The sample must stay on the page without contacting a sign-in service.");
+    await demo.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    return demo;
+  } finally {
+    page.off("popup", onPopup);
+    page.off("request", onRequest);
+  }
+}
+
+async function exerciseHandoff(page, demo) {
+  const work = "Choose Work";
+  const action = name => demo.getByRole("button", { name, exact: true });
+  const focused = name => action(name).and(page.locator(":focus")).waitFor({ timeout: 3000 });
+  const step = async (name, focus) => {
+    if (focus) await focused(focus);
+    assert.equal(await demo.getAttribute("data-step"), name);
+    assert.equal(await demo.getAttribute("data-running"), "false");
+    assert.equal(await demo.locator("a, form, input, select, textarea, [contenteditable], iframe, [role=textbox]").count(), 0);
+    assert.ok(await demo.evaluate(el => el.scrollWidth <= el.clientWidth), name);
+    if (name === "choose") {
+      assert.match(await action(work).innerText(), /@work\.example/);
+      assert.ok(await action("Return to agent").isDisabled());
+      const blank = demo.getByRole("table", { name: "Blank spreadsheet" });
+      assert.match(await blank.innerText(), /^[A-E0-9\s]*$/, "Only column letters and row numbers appear before Work.");
+      assert.doesNotMatch(await demo.locator(".gs-sheet").innerText(), /Add an item|Tap Pay|Passed|Failed|keyboard covers/i);
+    }
+    if (name === "cancelled") {
+      assert.equal(await demo.getByRole("table").count(), 0);
+      assert.match(await demo.innerText(), /cancelled/i);
+      assert.doesNotMatch(await demo.innerText(), /keyboard covers|tests passed/i);
+    }
+  };
+  const checkSheet = async (sheet, returned = false) => {
+    const mobile = sheet === "Mobile";
+    const table = demo.getByRole("table", { name: sheet + " checkout tests" });
+    assert.equal(await action(sheet).getAttribute("aria-pressed"), "true");
+    assert.equal(await action(mobile ? "Desktop" : "Mobile").getAttribute("aria-pressed"), "false");
+    assert.equal(await table.getByRole("cell", { name: "Passed" }).count(), mobile ? 5 : 6);
+    assert.equal(await table.getByRole("cell", { name: "Failed" }).count(), mobile ? 1 : 0);
+    const pay = table.getByRole("row", { name: /Tap Pay/ });
+    assert.match(await pay.innerText(), mobile ? /Failed/ : /Passed/);
+    if (returned) {
+      assert.equal(await pay.getAttribute("data-found"), "true");
+      assert.match(await demo.locator('[aria-live="polite"]').innerText(),
+        mobile ? /keyboard.*Pay.*iPhone/i : /(?:6|six).*passed.*Mac/i);
+    }
+  };
+
   await demo.scrollIntoViewIfNeeded();
   if (await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)) {
     await action("Play").waitFor();
-    assert.equal(await demo.getAttribute("data-running"), "false");
-    await checkStep("ask");
+    await step("choose");
   }
-  await action("Ask").click();
-  await checkStep("ask");
-  assert.match(await demo.innerText(), /PostHog/);
-  await action("Use phone").press("Enter");
-  await checkStep("phone", { focus: "Continue demo" });
+  await action("Choose a login").click();
+  await step("choose");
+  await action(work).click();
+  await step("sheet", "Mobile");
+  await action("Desktop").click();
+  await checkSheet("Desktop");
   await action("Cancel").click();
-  await checkStep("cancelled", { focus: "Try again" });
-  assert.match(await demo.getByRole("status").innerText(), /stopped/);
-  assert.equal(await demo.getByRole("listitem").count(), 0);
+  await step("cancelled", "Try again");
 
+  // Use the current focus so the keyboard path cannot skip either sheet.
   await page.keyboard.press("Enter");
-  await checkStep("ask", { focus: "Use phone" });
+  await step("choose", work);
   await page.keyboard.press("Enter");
-  await checkStep("phone", { focus: "Continue demo" });
+  await step("sheet", "Mobile");
+  await checkSheet("Mobile");
+  await page.keyboard.press("Tab");
+  await focused("Desktop");
   await page.keyboard.press("Space");
-  await checkStep("return", { focus: "Return to agent" });
-  assert.equal(await demo.getByRole("listitem").count(), 7);
+  await checkSheet("Desktop");
+  await page.keyboard.press("Tab");
+  await focused("Cancel");
+  await page.keyboard.press("Tab");
+  await focused("Return to agent");
   await page.keyboard.press("Enter");
-  await checkStep("answer", { focus: "Start over" });
-  assert.match(await demo.getByRole("status").innerText(), /Friday led with 2,216 views/);
-  const peak = demo.getByRole("listitem", { name: "Friday, 2216 views" });
-  assert.equal(await peak.getAttribute("data-highlight"), "true");
-  assert.equal(await peak.locator("span").evaluate(el =>
-    el.getBoundingClientRect().height <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))), true);
+  await step("answer", "Start over");
+  await checkSheet("Desktop", true);
 
-  await action("Start over").click();
-  await checkStep("ask");
-  await action("Answer").click();
   await action("Replay").click();
   await action("Pause").click();
-  await checkStep("ask");
-  await action("iPhone").click();
-  await checkStep("phone");
+  await step("choose");
+  await action("Play").click();
+  await action(work).focus();
+  await action("Play").waitFor();
+  await step("choose", work);
+  await page.keyboard.press("Escape");
+  await step("cancelled", "Try again");
+  await action("Try again").click();
+  await step("choose", work);
+  await action(work).click();
+  await action("Return to agent").click();
+  await step("answer", "Start over");
+  await checkSheet("Mobile", true);
+
+  await action("Start over").click();
+  await step("choose", work);
+  await action("Return the tab").click();
+  await step("sheet");
+  await checkSheet("Mobile");
   assert.ok(await action("Play").isVisible());
-  await demo.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  return demo;
 }

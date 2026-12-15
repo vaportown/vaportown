@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { openBrowser } from "@vaportown/vlint";
+import guides from "../apps/web/src/data/tool-guides.json" with { type: "json" };
 import { openInteractivePage, assertNoOverflow, assertSyntaxHighlighting, assertDenseTable, assertReadableOverlay } from "./navigation-assertions.mjs";
 
 const base = process.env.VAPOR_URL;
@@ -483,12 +484,15 @@ try {
   const drift = "/blog/documentation-drift";
   await openInteractivePage(page, origin + drift);
   await page.locator('.vb-prose p a[href="/cumulus"]').waitFor();
-  assert.match(await page.locator(".vb-prose").innerText(), /brew install vaportown\/tap\/cumulus\s+cumulus demo/);
+  const commands = await page.locator(".vb-prose pre").allTextContents();
+  assert.ok(commands.some(text => text.trim() === guides.cumulus.command), "The article must show the Cumulus guide command.");
   await assertSyntaxHighlighting(page, "Cumulus demo");
   await assertNoOverflow(page, "Cumulus desktop");
   const markdown = await page.request.get(origin + drift + ".md");
   assert.equal(markdown.status(), 200);
-  assert.ok((await markdown.text()).includes("<!-- claim[cli.platforms] -->"));
+  const driftMarkdown = await markdown.text();
+  assert.ok(driftMarkdown.includes("<!-- claim[cli.platforms] -->"));
+  assert.ok(driftMarkdown.includes(guides.cumulus.command), "The Markdown must show the same Cumulus guide command.");
   assert.ok(rssText.includes(drift));
   assert.ok(llmsText.includes(drift + ".md"));
 

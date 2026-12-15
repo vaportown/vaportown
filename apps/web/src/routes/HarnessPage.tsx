@@ -3,7 +3,7 @@
 
 import { useLocation } from "@tanstack/react-router";
 import { CliContent } from "../components/CliContent";
-import { TerminalTour } from "../components/SessionTour";
+import { TerminalTour } from "../components/TerminalTour";
 
 export function HarnessPage() {
   const hash = useLocation({ select: location => location.hash });

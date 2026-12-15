@@ -46,15 +46,15 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
           <div id="limits" className="eyebrow-quiet">Mac, terminal, and iPhone</div>
           <div className="section-head">
             <h2 id="tour-title" className="section-title">{TOUR.title}</h2>
-            <p className="section-lead">Start with one request. “{TOUR.prompt}”</p>
+            <p className="section-lead">“{TOUR.prompt}”</p>
           </div>
           {tour ?? (
             <>
-              <img className="ps-panel ps-settings" width="960" height="620" src="/product/app-guide.webp"
-                alt="A request to check the setup guide in the Mac app." loading="lazy" />
+              <img className="ps-panel ps-settings" width="876" height="588" src="/product/tour/desktop-draft.webp"
+                alt="A request to fix the mobile checkout button in the Mac app." loading="lazy" />
               <h3>Mac app and menu bar</h3><p>{TOUR.dispatch}</p><p>{TOUR.sessions}</p>
-              <h3>Terminal</h3><p>{TOUR.rotation}</p><p>{TOUR.retry}</p>
-              <h3>iPhone</h3><p>{TOUR.phone}</p>
+              <h3>Terminal</h3><p>{TOUR.terminal}</p><p>{TOUR.rotation}</p><p>{TOUR.retry}</p>
+              <h3>iPhone</h3><p>{TOUR.phone}</p><p>{TOUR.answer}</p>
             </>
           )}
           <nav className="tour-links" aria-label="App guides">
@@ -72,7 +72,7 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
             <h2 className="section-title">{BROWSER.title}</h2>
             <p className="section-lead">{BROWSER.summary}</p>
           </div>
-          {browser ?? <p>A sample PostHog report shows an agent checking the busiest day for the docs after you sign in.</p>}
+          {browser ?? <p>{TOUR.browserDemo}</p>}
           <div className="cta-row">
             <a className="btn" href="/browser">Explore Vapor Browser <NerdGlyph name="arrowRight" size="sm" /></a>
           </div>
@@ -103,12 +103,12 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
           <div className="cols-3">
             <article className="col-card" id="mission-introduction">
               <h3>Check again after a release</h3>
-              <p>Give a Mission a reason to return, like a new release that might break the links you fixed.</p>
-              <a className="sl-link" href="/app#missions">Walk through a Mission →</a>
+              <p>Give a Mission a reason to return, like a new release that might affect checkout.</p>
+              <a className="sl-link" href="/docs/missions">Read the Missions guide →</a>
             </article>
             <article className="col-card" id="field">
               <h3>Keep a decision</h3>
-              <p>Save your answer in Forum so the next session knows which guide to link to.</p>
+              <p>Save your answer in Forum so the next session knows where the Pay button belongs.</p>
               <a className="sl-link" href="/forum">See a project discussion →</a>
             </article>
             <article className="col-card" id="pr-shepherd">

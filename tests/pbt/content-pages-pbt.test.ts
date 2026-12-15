@@ -18,6 +18,7 @@ import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { musicSitemapPaths } from "../../apps/web/src/music-route.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { COMPARE_PAGES } from "../../apps/web/src/data/comparisons.ts";
+import { PRODUCT_COMPARISONS } from "../../apps/web/src/data/product-comparisons.ts";
 import { DOC_PAGES } from "../../apps/web/src/data/docs.ts";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../../apps/web/src/data/forum-threads.ts";
 import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
@@ -297,6 +298,35 @@ test("the homepage offers a disk image and one CLI command before the app overvi
     assert.doesNotMatch(text(view), /Install in Terminal|Install via terminal|service setup guide|All releases/);
   }
   assert.doesNotMatch(text(sections[0]!), /See the Mac app|manifesto|Cargo/);
+});
+
+test("each product comparison links the same answers and sources in script-free HTML and Markdown", async () => {
+  const bundle = await loadBlogBundle();
+  const docs = buildMarketingMarkdownDocs(origin);
+  for (const [path, { heading, questions, link, href }] of Object.entries(PRODUCT_COMPARISONS)) {
+    const html = renderLandingRouteHtml(path, bundle);
+    const md = docs.find(doc => doc.routePath === path);
+    assert.ok(html && md, path);
+    assert.ok(COMPARE_PAGES.some(page => page.path === href), href);
+    assert.ok(questions.length > 0, path);
+    for (const document of [html, marked.parse(md.content, { async: false })]) {
+      const root = parseFragment(document);
+      const links = elements(root, "a");
+      const linked = (label: string, target: string) => links.some(anchor =>
+        text(anchor).includes(label) && anchor.attrs.some(attr =>
+          attr.name === "href" && new URL(attr.value, origin).href === target));
+      assert.ok(elements(root, "h2").map(text).includes(heading), path);
+      assert.ok(linked(link, origin + href), path + " " + href);
+      const titles = elements(root, "h3").map(text);
+      const paragraphs = elements(root, "p").map(text);
+      for (const { question, answer, source, url } of questions) {
+        assert.ok(titles.includes(question), path + " " + question);
+        assert.ok(paragraphs.some(paragraph => paragraph.includes(answer)), path + " " + question);
+        assert.equal(new URL(url).protocol, "https:");
+        assert.ok(linked(source, url), path + " " + url);
+      }
+    }
+  }
 });
 
 test("the Browser reading view describes the workflow and links to the guide without assuming controls", async () => {

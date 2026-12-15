@@ -6,13 +6,10 @@ import { Tabs } from "@vaportown/ui";
 import { TerminalFrame } from "./TerminalFrame";
 import { BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, REPOS } from "../data/product";
 import { BROWSER_EXAMPLES } from "../data/terminal-examples";
+import { ProductSetup } from "./AgentSetup";
+import { ProductComparisons } from "./ProductComparisons";
+import { TOUR } from "../data/tour";
 import { MacDownload } from "./HomeInstall";
-
-const COMPARISON = [
-  ["Where agents sign in", "A named profile, separate from your personal tabs", "The Chrome profile you connect"],
-  ["Best fit", "Share a work sign-in across agents", "Use Chrome extensions or Chromium performance tools"],
-  ["Supported OS", "Apple silicon Macs, macOS 14+", "macOS, Linux, Windows"],
-] as const;
 
 export function BrowserContent({ hash, handoff, workflow }: {
   readonly hash?: string;
@@ -35,39 +32,42 @@ export function BrowserContent({ hash, handoff, workflow }: {
                 <MacDownload location="browser_hero" />
                 <a href="#install" className="sl-link">Install standalone</a>
               </div>
-              <p className="ps-note">Apple silicon, macOS 14+</p>
+              <p className="ps-note">Apple silicon, macOS 14+ · Included with Vapor for Mac</p>
             </div>
           </div>
-          {handoff ?? <p>In the PostHog example, you confirm a sign-in on your phone and return the tab to the agent. It finds the busiest day for the docs.</p>}
-          <p className="ps-note">
-            This example uses sample data with phone passkeys enabled.{" "}
-            <a href="/docs/vapor-browser#limits" className="sl-link">
-              Set up phone passkeys
-            </a>
-          </p>
+          {handoff ?? <p>{TOUR.browserDemo}</p>}
         </div>
       </section>
 
       <section className="panel t-light" id="teach">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Record a workflow</div>
           <div className="section-head">
             <h2 className="section-title">Show your agent where to look</h2>
-            <p className="section-lead">
-              {workflow ? (
-                <>
-                  Choose <strong>Start teaching</strong>, then <strong>Staging</strong> and <strong>Deployment #184</strong>.{" "}
-                  Choose <strong>Return to agent</strong> to save your steps or <strong>Cancel</strong> to discard the recording.
-                </>
-              ) : (
-                <>In this example, you show your agent how to find Deployment #184 in Staging. You decide whether to save the steps.</>
-              )}{" "}
-              <a href="/docs/vapor-browser#workflows" className="sl-link">
-                Learn how replay works
-              </a>
-            </p>
+            <p className="section-lead">Keep work sign-ins separate. Step in when a site needs you, or show your agent how to repeat a workflow.</p>
           </div>
-          {workflow}
+          <div className="cols-3">
+            <article className="col-card" id="how">
+              <h3>Reuse a work sign-in</h3>
+              <p>Agents using one profile share its sign-ins. Give separate profiles to agents that use different logins.</p>
+            </article>
+            <article className="col-card">
+              <h3>Take over a tab</h3>
+              <p>Choose Return to agent when you’re done, or Cancel to stop the handoff.</p>
+            </article>
+            <article className="col-card">
+              <h3>Record a workflow</h3>
+              <p>Show your agent how to find a deployment. Review each step when you replay it.</p>
+              <a href="/docs/vapor-browser#workflows" className="sl-link">How replay works →</a>
+            </article>
+          </div>
+          {workflow ? (
+            <details className="product-detail" open={hash === "teach"}>
+              <summary>Try recording a workflow</summary>
+              <p>Choose <strong>Start teaching</strong>, then <strong>Staging</strong> and <strong>Deployment #184</strong>.
+                {" "}Choose <strong>Return to agent</strong> to save your steps or <strong>Cancel</strong> to discard them.</p>
+              {workflow}
+            </details>
+          ) : <p>The interactive example shows how to find Deployment #184 in Staging and save the steps.</p>}
         </div>
       </section>
 
@@ -87,6 +87,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
             commands={[BROWSER_SETUP]}
           />
 
+          <ProductSetup path="/browser" interactive={interactive} />
           <div className="browser-guides">
             <details id="agents" open={hash === "agents"}>
               <summary>Try the CLI or connect an MCP client</summary>
@@ -114,36 +115,6 @@ export function BrowserContent({ hash, handoff, workflow }: {
                 </div>
               ))}
             </details>
-            <details id="how" open={hash === "how"}>
-              <summary>Who can use a sign-in?</summary>
-              <p>
-                Agents using one profile share its sign-ins. Give separate profiles
-                to agents that need different accounts.
-              </p>
-              <p>
-                For a sign-in link from your email, choose <strong>Open link</strong> in the agent’s window.
-                Check the site and account, then choose <strong>Return to agent</strong>.
-              </p>
-            </details>
-            <details id="compare" open={hash === "compare" || hash === "why"}>
-              <summary>Compare with Chrome</summary>
-              <div className="doc-table-wrap" id="why">
-                <table className="doc-table cmp-table">
-                  <thead>
-                    <tr><th>Feature</th><th>Vapor Browser</th><th>Chrome</th></tr>
-                  </thead>
-                  <tbody>
-                    {COMPARISON.map(([label, vapor, chrome]) => (
-                      <tr key={label}>
-                        <td data-label="Feature"><strong>{label}</strong></td>
-                        <td data-label="Vapor Browser">{vapor}</td>
-                        <td data-label="Chrome">{chrome}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
           </div>
           <div className="cta-row">
             <a href="/docs/vapor-browser" className="sl-link">
@@ -153,6 +124,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
           </div>
         </div>
       </section>
+      <ProductComparisons path="/browser" />
     </>
   );
 }

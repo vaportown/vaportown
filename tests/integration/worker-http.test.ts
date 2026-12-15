@@ -17,6 +17,7 @@ import { DEVELOPER_TOOLS } from "../../apps/web/src/data/developer-tools.ts";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { prepareBlog } from "../../apps/web/blog/build.mjs";
 import { WORK } from "../../apps/web/src/data/work.ts";
+import { TOUR } from "../../apps/web/src/data/tour.ts";
 import { createSoftwareAuthenticator } from "../support/webauthn-authenticator.ts";
 import worker, { type AssetsBinding, type WorkerEnv } from "../../apps/web/src/worker.ts";
 
@@ -506,11 +507,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
         ["/", "Run your swarm.", CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
-          "Mac app and menu bar", "PostHog", "iOS test build", "Check again after a release", "Keep a project decision"],
+          "Mac app and menu bar", TOUR.prompt, TOUR.browserDemo, "iOS test build", "Check again after a release", "Keep a project decision"],
         ["/forum", WORK.field, "**Your answer**", "**Answer**",
           "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision",
           "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
-        ["/harness", CLI_QUICK_SETUP, "`vapor claude`", "`vapor codex`", "`vapor agy`", "vapor land --no-merge", "Typing cancels the retry"],
+        ["/harness", CLI_QUICK_SETUP, "`vapor claude`", "`vapor codex`", "`vapor agy`", "vapor land --no-merge", TOUR.rotation, "Typing cancels the retry"],
         ["/download", CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
           "Windows", "Rex", "iOS test build", "Vapor Pro", "Vapor Trail", "browser#install"],
         ["/docs/mac-app", macSetup, "Continue the same session", "default local connection", "a host running 0.7.35 or later", "Cloud Relay", "Mission passes",
@@ -534,7 +535,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/docs/vapor-browser", `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}`, ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json",
           "adds the server for you alone", "exceeds 256 KiB", "`spillPath`", "returns `error`", "`logs --clear`",
           "clears its buffer before the CLI saves the result", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
-        ["/browser", "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
+        ["/browser", TOUR.browserDemo, "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
         ["/docs/cloud-relay", "Choose Logins to check quota", "(Add attachment)", "The phone sends a copy", "one file and one reading", "Photos, Camera, or Files", "Phone context", "Add to preview", "Share and send",
           "reopen **New session**", "Launch unconfirmed", "Check Sessions",
           "Vapor Pro Cloud Relay", "requires access to the iOS test build", "vapor cloud status", "replaces the service definition",
@@ -546,7 +547,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         ["/tools/llms-txt-and-ai-crawler-validator", "OpenAI says robots.txt rules may not apply", "Google-Extended", "18,000 bytes", "## Example llms.txt"],
         ["/docs/faq", "](https://vapor.town/account)", "](https://vapor.town/pricing#licensing)",
           "access to the iOS test build, you can check a paired host and answer its Forum questions", "A session is one conversation with a harness.", "vapor sessions"],
-        ["/app", macDmgRes.headers.get("location")!, "desktop", "menu bar", "Reading files", "Found two broken links.", "Open a session", "iOS test build", "Vapor Pro",
+        ["/app", macDmgRes.headers.get("location")!, TOUR.prompt, TOUR.answer, "desktop", "menu bar", "Reading files", "Opening checkout on iPhone.", "Open a session", "iOS test build", "Vapor Pro",
           "https://vapor.town/docs/mac-app#check-launch", "](https://vapor.town/pricing)", "](https://vapor.town/docs/mac-app#reply)"],
         ["/pricing", "switch subscriptions in the same pane", "Cloud Relay", "Discuss licensing](https://vapor.town/account?enterprise=1)", "Booking requires Vapor Pro."],
         ["/compare", "Find out what happened during a run"],
@@ -638,6 +639,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
         assert.ok(Number(negotiated.headers.get("x-markdown-tokens")) > 20);
         const body = await negotiated.text();
         if (routePath === "/") assert.ok(!body.includes(WORK.workflow));
+        if (routePath === "/" || routePath === "/browser") assert.doesNotMatch(body, /PostHog/);
         if (routePath === "/app") assert.doesNotMatch(body, /Tools\*\* for Apps/);
         if (routePath === "/app" || routePath === "/docs/mac-app" || routePath === "/docs/cloud-relay") {
           assert.doesNotMatch(body, /Sync harnesses|Add harness|Import from Mac|Remove harness|Choose (?:\*\*)?Pool(?:\*\*)? to check quota/);

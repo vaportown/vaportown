@@ -54,6 +54,8 @@ npx --no-install vlint walk device-recovery
 
 Every vapor.town HTML entry links `/styles/vapor-foundation.css`. This sheet owns the paper and charcoal palette, ink, rules, accent, radius, gutter and the four self-hosted OpenMono Nerd faces. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning. Headings, prose, controls, code and charts inherit the font. End CSS `font` shorthands with `var(--font-mono)`. Set hierarchy with size, weight, spacing and line height.
 
+Keep the product inside a demo true to its own interface. Use release captures for Vapor screens and the renderer’s native graphics for terminals. The illustrated Google Sheets workbook uses Arial inside `.gs-sheet`. Both type checks enforce that boundary. Vapor’s controls, captions, and copy around the workbook keep OpenMono. Use local examples and keep sign-in choices and replies on the page.
+
 Canvas and standalone SVG use `VAPOR_FONT_FAMILY` from `@vaportown/ui/typography`. Rebuild the music desk's GPU glyph atlas from the bundled regular and bold faces with `python3 scripts/build-music-type.py` (Pillow with WOFF2 support). `npm run test:unit` checks the foundation, documents and atlas provenance. Against a fresh build with `VAPOR_URL` set, run `npm run test:navigation -- --section=typography` for rendered type coverage.
 
 ## Product controls
@@ -89,7 +91,7 @@ A label should tell someone whether a control takes an action, changes a view, o
 - To prove the original native-button regression remains detectable, run the same browser command with `node scripts/navigation-journey.mjs --contrast-only --legacy-menu-buttons` instead of the walk. It deliberately restores the omitted browser button defaults on real Docs rows and must fail the contrast assertion. Without `--legacy-menu-buttons`, `--contrast-only` checks the real built styles. Neither mode accepts contrast findings.
 - For the Linux software-renderer path, replay `node scripts/navigation-journey.mjs --section=orbit --software-webgl` with the same external `VAPOR_URL`. Linux enables this backend by default; the flag reproduces it locally through the same pinned-browser policy. The runner closes the navigation context and browser after recovery, then uses separate fresh owned browsers for coarse and fine Orbit cases so queued GPU work cannot carry across them. CSS viewports remain 1440×1000. Navigation and native graphics use DPR 1; software Orbit uses DPR 0.5 to bound framebuffer work on the CPU renderer. The progressive preview stays visible while the stage exposes aria-busy through assembly; readiness clears only after a complete scene frame. Complete-scene readiness, Orbit captures and graphics actions use a bounded 45s software budget (15s for native graphics); navigation UI waits remain 10s. Software capture includes browser stability/readback waits, which can span several slow rendered frames. Canvas visibility, real drag/release, wheel scrolling, viewport defaults and resizing stay required. Receipts include readiness timing, CSS/framebuffer dimensions and browser identity; failures include bounded DOM diagnostics and console warnings.
 
-- For product discovery from the home page through the CLI, Mac, Browser, and comparisons, run `npx --no-install vlint walk discover-vapor-routing`. Check the disk image, copied command, keyboard tabs, Mac views, terminal playback, and phone replies. The browser demo uses a sample PostHog report. Try cancellation and recovery at desktop width and 320 px.
+- For product discovery from the home page through the CLI, Mac, Browser, and comparisons, run `npx --no-install vlint walk discover-vapor-routing`. Check the disk image, copied command, keyboard tabs, Mac views, terminal playback, and phone replies. Try cancellation and recovery at desktop width and 320 px. Confirm that the browser example shows a blank sheet until you choose Work. Return the Mobile sheet to find the failed checkout test. Return Desktop to see all six tests pass.
 
 ## Seascape and device artwork
 
@@ -101,9 +103,18 @@ For artwork changes, run `npx --no-install vlint walk inspect-device-artwork` ag
 
 On the Cumulus page, choose **Split a paragraph**. Compare the download step on lines 4 and 6. Inspect `split-1440.png` and `split-320.png` and check that the copied file preserves the blank line.
 
-The `discover-vapor-routing` walk also follows a Mission on desktop and a 320px phone, answers its Forum question, compares a 36-hour refill with an immediate grant, and verifies the CLI guide as HTML and Markdown.
+The `discover-vapor-routing` walk also verifies the CLI guide as HTML and Markdown and follows the old `/app#missions` link to the Missions guide.
 
 For the coastal workstation demo, replay `inspect-device-artwork` as above. Add `--section=coastal` to `node scripts/navigation-journey.mjs` for a focused replay of the hero's six workstation steps, full-size device views, iPhone home screen pages, reduced-motion behavior and 320px layout. The discover-vapor-routing journey records, discards and replays a demonstration in the sample staging console at `/browser#teach`. It checks that replay requires approval, a matching click and a return for each recorded action. The `orbit` section checks that the world canvas reaches the bottom edge of the footer on desktop and phone. The demo runs on synthetic data and shares its scenario and canvas renderer with the 3D desk.
+
+## Capturing the product tour
+
+Use the same checkout example across the three views. Ask the agent to fix the checkout button on mobile. The iPhone keyboard covers Pay. The agent checks the layout, reaches a usage limit, continues on the work subscription, and asks where Pay should go. Compare the answer on the paired phone with the inspector on Mac.
+
+- Capture only synthetic sessions in a separate application state. Keep the active session, provider, subscription, and time consistent across the views. Export lossless WebP at the source resolution under `apps/web/public/product/tour`.
+- The Mac and menu captures use Vapor for Mac 0.14.51 with its SwiftUI marketing renderer, an 876 × 588 point window, and a 396 × 516 point menu panel at 2×. Capture a neutral response to a custom answer as well as the suggested answer. The iPhone screens use the same source in an iPhone 16 simulator at 393 × 852 points and 3×. When replacing a capture, remeasure the controls in points. Test the reply field, decision switch, and send action at both widths.
+- The terminal captures use Vapor CLI 0.7.37. Feed the checkout fixture to the session and Pool views at 104 × 24 and 52 × 24 cells. Capture both the text grid and the Kitty graphics overlays. Check the session icons, gauge, and selected row after compositing. The terminal reports usage, while the app shows the amount left.
+- The client transcript and the Google Sheets example are local illustrations. The workbook contains six checkout tests. Keep the example independent of live sign-ins and network requests. The phone demo keeps replies in memory and clears them on Replay.
 
 ## Vapor Music
 

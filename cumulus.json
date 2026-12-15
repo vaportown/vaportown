@@ -44,7 +44,11 @@
     "apps/web/src/components/VaporSuiteCta.tsx",
     "apps/web/src/components/SiteCommandMenu.tsx",
     "apps/web/src/components/AppShell.tsx",
-    "apps/web/src/components/MissionPreview.tsx",
+    "apps/web/src/components/CheckoutSheet.tsx",
+    "apps/web/src/components/PhoneTour.tsx",
+    "apps/web/src/components/TerminalTour.tsx",
+    "apps/web/src/components/MacTour.tsx",
+    "apps/web/src/components/ProductComparisons.tsx",
     "apps/web/src/components/ForgeTable.tsx"
   ],
   "claims": {
@@ -1359,7 +1363,7 @@
         {
           "path": "apps/web/blog/build.mjs",
           "range": {
-            "start": "function buildRouteJsonLd(routePath, meta) {",
+            "start": "function buildRouteJsonLd(routePath, meta, comparisons) {",
             "end": "if (routePath === \"/\") {"
           }
         }
@@ -2034,7 +2038,7 @@
         },
         {
           "path": "apps/web/src/components/BrowserContent.tsx",
-          "quote": "[\"Supported OS\", \"Apple silicon Macs, macOS 14+\"",
+          "quote": "<p className=\"ps-note\">Apple silicon, macOS 14+",
           "context": "line"
         },
         {
@@ -2370,6 +2374,11 @@
         {
           "path": "apps/web/src/components/BrowserContent.tsx",
           "quote": "Start teaching",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "Use a named Vapor Browser profile",
           "context": "line"
         }
       ]
@@ -2757,7 +2766,8 @@
         "Download Vapor for Mac",
         "MAC_DMG_URL}) · Apple silicon",
         "You can also install it from the Mac app.",
-        "can install the CLI for you."
+        "can install the CLI for you.",
+        "verify the Mac disk image"
       ],
       "terms": [
         "vapor-mac/main/scripts/install",
@@ -4802,8 +4812,13 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/SessionTour.tsx",
-          "quote": "Claude · Work picked up",
+          "path": "apps/web/src/components/TerminalTour.tsx",
+          "quote": "── Continued on Claude work ──",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "With another eligible subscription, Vapor can start",
           "context": "line"
         }
       ],
@@ -8485,22 +8500,17 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "reply from your phone",
-          "context": "line"
-        },
-        {
-          "path": "apps/web/src/components/SessionTour.tsx",
+          "path": "apps/web/src/components/PhoneTour.tsx",
           "quote": "Keep as project decision",
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/SessionTour.tsx",
+          "path": "apps/web/src/components/PhoneTour.tsx",
           "quote": "const [keep, setKeep]",
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/SessionTour.tsx",
+          "path": "apps/web/src/components/PhoneTour.tsx",
           "quote": "setDraft(sampleAnswer);",
           "context": "line"
         }
@@ -11622,6 +11632,11 @@
           "path": "apps/web/src/data/plan-features.ts",
           "quote": "With the iOS test build",
           "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "With Vapor Pro, the iPhone test build",
+          "context": "line"
         }
       ]
     },
@@ -12703,9 +12718,7 @@
         "open returned tab_1",
         "vapor-browser show TAB_ID --wait",
         "When it needs you to sign in",
-        "A sample PostHog report",
-        "In the PostHog example",
-        "Try the sample PostHog report"
+        "Choose Work to open a sample Google Sheets file"
       ],
       "terms": [
         "vapor-browser login",
@@ -12716,18 +12729,23 @@
       "maxAgeDays": 60,
       "targets": [
         {
-          "path": "apps/web/src/components/HomeContent.tsx",
-          "quote": "A sample PostHog report",
-          "context": "line"
-        },
-        {
-          "path": "apps/web/src/components/BrowserContent.tsx",
-          "quote": "In the PostHog example",
-          "context": "line"
-        },
-        {
           "path": "apps/web/src/data/product.ts",
           "quote": "Ask an agent to check a site on your Mac.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
+          "quote": "Choose Work so I can check the test results.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserHandoffDemo.tsx",
+          "quote": "You cancelled the handoff.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "Vapor Browser gives agents a separate WebKit profile",
           "context": "line"
         }
       ]
@@ -13433,8 +13451,8 @@
           "context": "line"
         },
         {
-          "path": "apps/web/src/components/SessionTour.tsx",
-          "quote": "Vapor will ask Claude to continue",
+          "path": "apps/web/src/components/TerminalTour.tsx",
+          "quote": "Continue the interrupted turn from the last confirmed result.",
           "context": "line"
         }
       ]
@@ -17488,7 +17506,8 @@
         "0% left in its five-hour window",
         "Hover over a meter",
         "A usage window has run out of quota",
-        "A signed-out Codex login"
+        "A signed-out Codex login",
+        "what’s left on each subscription"
       ],
       "review": "Compare Settings with the menu bar and hover card. Check remaining percentages, local reset times, and the age of the last reading. Vary the observation age and the reset deadline independently. Try a ready login without usage, a busy managed Codex profile with zero and one active session, and a session cooldown.",
       "maxAgeDays": 180
@@ -19299,6 +19318,11 @@
         {
           "path": "apps/web/src/data/mac.ts",
           "quote": "Send a prompt from the desktop",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "Use CodexBar to check usage",
           "context": "line"
         }
       ]
@@ -21400,7 +21424,9 @@
       ],
       "mentions": [
         "A browser server for MCP clients",
-        "Playwright MCP supports an isolated mode"
+        "Playwright MCP supports an isolated mode",
+        "Use Playwright MCP in isolated mode",
+        "Playwright MCP can keep a profile"
       ],
       "maxAgeDays": 30
     },
@@ -23587,14 +23613,6 @@
           }
         },
         {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "line": "<MissionPreview />"
-        },
-        {
-          "path": "apps/web/src/components/MissionPreview.tsx",
-          "line": "<section className=\"panel t-paper\" id=\"missions\" aria-labelledby=\"mission-intro\" ref={section} tabIndex={-1}>"
-        },
-        {
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MissionGrid.swift",
           "line": "let inScope = items.filter { ($0.status == .ended) == archived && scope.includes($0.gridKey.host) }"
@@ -23639,11 +23657,6 @@
         }
       ],
       "targets": [
-        {
-          "path": "apps/web/src/routes/AppPage.tsx",
-          "quote": "<MissionPreview />",
-          "context": "line"
-        },
         {
           "path": "apps/web/src/components/HomeContent.tsx",
           "quote": "Give a Mission a reason to return",
@@ -23844,6 +23857,115 @@
         "Windows and Linux and the mobile app to Android",
         "HOME.planned",
         "the desktop app to Windows and Linux"
+      ],
+      "maxAgeDays": 30
+    },
+    "cli.graphics": {
+      "statement": "The terminal workspace can show session icons and a graphical usage meter with the Kitty graphics protocol in compatible terminals.",
+      "review": "Compare the Kitty mode and the text fallback at the CLI release. Check that the captured icons and Pool meter come from the terminal renderer in both layouts.",
+      "sources": [
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/graphics.rs",
+          "line": "Self::KittyGraphics => \"KITTY-GFX\","
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/app.rs",
+          "line": "if !self.showing_sessions() || self.graphics_mode != GraphicsMode::KittyGraphics {"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-tui/src/ui.rs",
+          "range": {
+            "start": "if state.graphics_mode != GraphicsMode::KittyGraphics || area.width < 48 || area.height < 6 {",
+            "end": "let encoded = encode_kitty_png(KITTY_HEADER_GAUGE_ID, &pixmap, KITTY_GAUGE_COLS, 1).ok()?;"
+          }
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/tour.ts",
+          "quote": "with Kitty graphics in a supported terminal",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/TerminalTour.tsx",
+          "quote": "Vapor terminal workspace with Kitty graphics",
+          "context": "line"
+        }
+      ],
+      "terms": [
+        "Kitty graphics"
+      ],
+      "mentions": [
+        "with Kitty graphics in a supported terminal"
+      ],
+      "maxAgeDays": 60
+    },
+    "clients.chrome-profiles": {
+      "statement": "Chrome profiles separate personal and work browsing data.",
+      "review": "Check the settings and history that Chrome keeps separate for each user profile.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "contains": "url: \"https://support.google.com/chrome/answer/2364824?hl=en\"",
+          "url": "https://support.google.com/chrome/answer/2364824?hl=en"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "A Chrome profile keeps your work and personal browsing separate.",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "A Chrome profile keeps your work and personal browsing separate."
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.codex-resume": {
+      "statement": "The Codex CLI can use codex resume to reopen a saved conversation.",
+      "review": "Compare the CLI help and the vendor’s session resumption instructions. Distinguish resuming a conversation from handing context to a new session.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "contains": "url: \"https://developers.openai.com/codex/cli/features\"",
+          "url": "https://developers.openai.com/codex/cli/features"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "Use codex resume to reopen a saved conversation.",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "Use codex resume to reopen a saved conversation."
+      ],
+      "maxAgeDays": 30
+    },
+    "clients.claude-limits": {
+      "statement": "A subscriber can wait for a Claude Code usage limit to reset.",
+      "review": "Read the provider’s usage rules and compare the available choices when a coding session reaches its plan limit.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "contains": "url: \"https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan\"",
+          "url": "https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/data/product-comparisons.ts",
+          "quote": "With one subscription, you can wait for the limit to reset.",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "With one subscription, you can wait for the limit to reset."
       ],
       "maxAgeDays": 30
     }

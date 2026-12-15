@@ -10,6 +10,7 @@ import postcss from "postcss";
 import { VAPOR_FONT_FAMILY } from "@vaportown/ui/typography";
 
 const root = new URL("../../../", import.meta.url);
+const workbookSheet = "apps/web/src/components/checkout-sheet.css";
 const sharedSheet = "apps/web/public/styles/vapor-foundation.css";
 const fontDirectory = "apps/web/public/fonts/";
 const glyphDirectory = "apps/web/music/musicbox/";
@@ -43,7 +44,8 @@ function checkFoundation(css: string, path: string): string[] {
     } else if (prop === "font-family" && face?.type === "atrule" && face.name === "font-face") {
       allowed = path === sharedSheet && value === '"OpenMono Nerd"';
     } else if (prop === "font-family") {
-      allowed = value === "inherit" || value === "var(--font-mono)";
+      allowed = value === "inherit" || value === "var(--font-mono)" ||
+        (path === workbookSheet && face?.type === "rule" && face.selector === ".gs-sheet" && value === "Arial, sans-serif");
     } else if (prop === "font") {
       allowed = value === "inherit" ||
         (postcss.list.comma(value).length === 1 && postcss.list.space(value).at(-1) === "var(--font-mono)");
@@ -63,6 +65,9 @@ test("site styles share the foundation palette, spacing and OpenMono family", ()
   assert.equal(checkFoundation("h1 { font: 700 20px Georgia, var(--font-mono) }", "drift.css").length, 1);
   assert.equal(checkFoundation(":root { --font-mono: Arial }", "drift.css").length, 1);
   assert.equal(checkFoundation("button { font-family: system-ui }", "drift.css").length, 1);
+  assert.equal(checkFoundation(".gs-sheet { font-family: Arial, sans-serif }", workbookSheet).length, 0);
+  assert.equal(checkFoundation("button { font-family: Arial, sans-serif }", workbookSheet).length, 1);
+  assert.equal(checkFoundation(".gs-sheet { font-family: Arial, sans-serif }", "drift.css").length, 1);
   assert.equal(checkFoundation(".dark { --paper: navy }", "drift.css").length, 1);
   assert.equal(checkFoundation("header { --radius-action: 999px }", "drift.css").length, 1);
 });
