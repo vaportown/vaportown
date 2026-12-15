@@ -286,7 +286,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           // claim[mac.navigation]
           "In the menu bar panel, choose a session under **Needs you** to read a question, inspect a request for permission, or complete a sign-in. Press \`⌘O\` to open the session grid. In **Workspace**, choose **Session history** or **Archived** to find past work.",
           "",
-          "- Press `⌘K` and type a few words from a prompt to find its session. If it has a Rex pane, press `⌘⇧R` to open it in Rex.",
+          "- Press `⌘K` and type a few words from a prompt. Use the Up and Down arrows to select a session. Press `Return` to read the latest turn. If the session has a Rex pane, press `⌘⇧R` to open it in Rex.",
           `- Press \`⌘N\` to focus the draft. Click the clock to open [Recent prompts](${base}/docs/mac-app#recent-prompts) and recover a draft or edit a copy of your last prompt.`,
           // claim[mac.attachments]
           `- Connect to the service on this Mac and choose **+** beside the microphone to attach files, folders, or images. The prompt includes their local paths. [Choose the Mac that can read the files](${base}/docs/mac-app#choose-a-mac) before sending.`,

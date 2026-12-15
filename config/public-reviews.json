@@ -578,8 +578,8 @@
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The 0.14.44 window and keyboard handlers route Command-N to the composer and Command-K to filtering. MainSidebarView lists Session history, Archived, and Settings under Workspace. The tour at 320 and 1440 pixels showed the grid and the history shortcut.",
-    "fingerprint": "60078d34f29bba109d1f4e6fad44fe904bab73802e2e57bc3285176f399310c3"
+    "evidence": "In Mac 0.14.44, MainWindowKeys selects search mode while the filter has focus. In the pinned app core and 0.7.34, presenter.rs maps Up and Down to selection and J and K to text in search mode. Return clears the filter responder and opens the session panel. The tour and guide put Return before the Rex shortcut. The Workspace menu lists Session history and Archived.",
+    "fingerprint": "2b2c3adc2b1d7f70a308de366f8c01a8409c4af78cec588f5fc971f5418a3e80"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -608,8 +608,8 @@
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "MainWindowModel focuses the draft, SessionBrowser matches prompt words, and DispatchBar opens Recent prompts. CurrentPromptDraftTests kept an uncommitted word when opening history. The tour and Mac guide distinguish local attachments and the selected relay host.",
-    "fingerprint": "8a724dd7ebfac5a34e4439ba86df945667bbc934c6731d673d7ef450f14abc2f"
+    "evidence": "In Mac 0.14.44, SessionBrowser matches prompt text and MainWindowKeys enters search mode with Command-K. MainWindowModel focuses the draft with Command-N. CurrentPromptDraftTests retained the uncommitted word when opening Recent prompts. The tour and guide use Up, Down, and Return for a filtered result and keep local attachments separate from the selected relay host.",
+    "fingerprint": "155a9b367572829f295b3d0cb84165b1c29b52d1177f1a81e6ba1fc689487d58"
   },
   "mac.recovery": {
     "assessment": "supported",

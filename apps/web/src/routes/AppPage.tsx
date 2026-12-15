@@ -135,7 +135,7 @@ export function AppPage() {
           >
             <p>
               Press <Kbd keys="cmd+k" platform="mac" /> and type a few words from the prompt.
-              Use the arrow keys or <Kbd>J</Kbd>/<Kbd>K</Kbd> to select a session.
+              Use the Up and Down arrows to select a session.
               Press <Kbd>Return</Kbd> to read its latest turn or review a request.
             </p>
             <p>

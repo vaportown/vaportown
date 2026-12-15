@@ -18144,6 +18144,14 @@
         },
         {
           "repository": "vapor",
+          "path": "crates/vapor-app-core/src/presenter.rs",
+          "range": {
+            "start": "InputMode::Search | InputMode::Composer => match k {",
+            "end": "KeyIntent::InsertText(k.to_string())"
+          }
+        },
+        {
+          "repository": "vapor",
           "path": "specs/ui/workspace.spec.yaml",
           "pointer": "/meta_keys/OpenSearch",
           "equals": [
@@ -18270,7 +18278,8 @@
         "to open the session grid",
         "to open it in Rex.",
         "Filter by title, prompt, project, or harness",
-        "Move between cells in the grid",
+        "Use the Up and Down arrows to select a session",
+        "Move between cells when the grid has focus",
         "Move into the selected session’s panel",
         "Pin or unpin the selected session",
         "⌘3 | Open Forum",

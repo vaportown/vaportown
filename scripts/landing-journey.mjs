@@ -364,6 +364,7 @@ try {
   await roundedMenuBars(page);
   await macSessionControls(page, "#tour");
   const tourText = await page.locator("#tour").innerText();
+  assert.match(tourText, /type a few words from the prompt\.\s+Use the Up and Down arrows to select a session\./);
   assert.match(tourText, /Workspace.+Session history.+Logins.+Import from Mac.+Add login/s);
   assert.match(tourText, /Tools.+General.+Manage plan/s);
   assert.match(tourText, /Antigravity keeps one login per Mac/);

@@ -17438,12 +17438,39 @@
     },
     "mac-keys.move": {
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "Move between cells in the grid when",
-      "after": "Move between columns in the sidebar when",
+      "before": "Move between cells when the grid has focus",
+      "after": "Move between cells while typing in the filter",
       "expect": [
         "mac.navigation"
       ],
       "kind": "document"
+    },
+    "mac-keys.arrows": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Use the Up and Down arrows to select a session.",
+      "after": "Use J or K to select a session.",
+      "expect": [
+        "mac.navigation"
+      ],
+      "kind": "document"
+    },
+    "mac-keys.search-down": {
+      "path": "crates/vapor-app-core/src/presenter.rs",
+      "before": "\"Down\" if stroke.mode == InputMode::Search => KeyIntent::SelectNext,",
+      "after": "\"Down\" if stroke.mode == InputMode::Search => KeyIntent::Noop,",
+      "expect": [
+        "mac.navigation"
+      ],
+      "repository": "vapor",
+      "expectBroken": []
+    },
+    "mac-keys.filter-control": {
+      "path": "crates/vapor-app-core/src/presenter.rs",
+      "before": "InputMode::ContextMenu => match k {",
+      "after": "InputMode::ContextMenu => match key {",
+      "expect": [],
+      "repository": "vapor",
+      "expectBroken": []
     },
     "mac-keys.return": {
       "path": "apps/web/src/data/host-docs.ts",

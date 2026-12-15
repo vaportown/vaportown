@@ -58,14 +58,14 @@ export const MAC_GUIDES: readonly DocPage[] = [
         heading: "Find a session in the Mac window",
         paragraphs: [
           "You asked which test covers a duplicate order. Press ⌘O in the menu bar panel, then ⌘K. Search for `duplicate order`. The session grid can match words in the prompt even when the title says “Checkout tests.”",
-          "Select a cell to read the answer or review a permission request. If the session has a Rex pane, press ⌘⇧R to work in that terminal.",
+          "Use the Up and Down arrows to select a session. Press Return to read the answer or review a permission request. If the session has a Rex pane, press ⌘⇧R to work in that terminal.",
           // claim[mac.navigation]
           "Select a session in the grid to read its details. Look under Pinned, Sessions, or Recent. To find an older session, open Workspace and choose Session history. For a session you archived, choose Archived.",
         ],
         table: {
           headers: ["Shortcut", "Action"],
           rows: [
-            ["Arrow keys or J / K", "Move between cells in the grid when you’re outside the prompt"],
+            ["Arrow keys or J / K", "Move between cells when the grid has focus"],
             ["Return", "Move into the selected session’s panel"],
             ["⌘K", "Filter by title, prompt, project, or harness"],
             ["⌘P", "Pin or unpin the selected session"],
