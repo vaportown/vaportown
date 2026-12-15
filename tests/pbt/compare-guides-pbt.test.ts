@@ -1,0 +1,76 @@
+// Copyright 2026 XTE Industries LLC
+// SPDX-License-Identifier: FSL-1.1-MIT
+
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { it } from "node:test";
+import fc from "fast-check";
+import { COMPARISON_GROUPS } from "../../apps/web/src/data/compare-groups";
+import { guideMarks, markSource, productMark } from "../../apps/web/src/data/compare-marks";
+import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav";
+import { COMPARE_PAGES } from "../../apps/web/src/data/comparisons";
+import { findComparisons } from "../../apps/web/src/lib/compare-guides";
+
+const slugs = COMPARE_NAV_ITEMS.map(guide => guide.slug);
+
+it("finds both products in either order and keeps the same guides under each sort", () => {
+  assert.deepEqual(findComparisons("", "default"), COMPARE_NAV_ITEMS);
+  for (const guide of COMPARE_NAV_ITEMS) {
+    assert.ok(findComparisons(guide.navLabel, "default").includes(guide));
+    assert.ok(findComparisons(guide.category, "topic").includes(guide));
+  }
+  assert.equal(findComparisons("Claude vs. Codex", "default")[0]?.slug, "codex-vs-claude-code");
+  assert.equal(findComparisons("codex versus claude", "default")[0]?.slug, "codex-vs-claude-code");
+  assert.deepEqual(findComparisons("missing-product-xyz", "name"), []);
+  fc.assert(fc.property(
+    fc.oneof(fc.string(), fc.constantFrom(...slugs.flatMap(slug => slug.split("-")))),
+    fc.oneof(fc.string(), fc.constantFrom("claude", "code", "cli", "")),
+    (first, second) => {
+      const byName = findComparisons(first + " " + second, "name");
+      const byTopic = findComparisons(second + " vs. " + first, "topic");
+      const ordered = findComparisons(first + " " + second, "default");
+      assert.deepEqual(new Set(byName), new Set(ordered));
+      assert.deepEqual(new Set(byTopic), new Set(ordered));
+      assert.deepEqual(byName, [...byName].sort((a, b) => a.navLabel.localeCompare(b.navLabel, "en")));
+      assert.deepEqual(byTopic, [...byName].sort((a, b) => a.category.localeCompare(b.category, "en")));
+      assert.equal(new Set(ordered).size, ordered.length);
+    },
+  ));
+  assert.deepEqual(findComparisons("", "default").map(item => item.slug), slugs);
+});
+
+it("gives every guide local marks and keeps the asset inventory and credits complete", () => {
+  assert.deepEqual(new Set(Object.keys(guideMarks)), new Set(slugs));
+  const assets = new Set<string>();
+  for (const slug of slugs) {
+    const marks = guideMarks[slug]!;
+    assert.ok(marks.length && marks.length === new Set(marks).size, slug);
+    marks.forEach(name => assets.add(markSource(name)));
+  }
+  for (const table of [...COMPARISON_GROUPS, ...COMPARE_PAGES.map(guide => guide.table)]) {
+    for (const [tool] of table.rows) {
+      const mark = productMark(tool);
+      if (mark) assets.add(markSource(mark));
+    }
+  }
+  assert.equal(productMark("Claude Code Usage Monitor"), undefined);
+  assert.equal(productMark("Human reviewer"), undefined);
+  const root = new URL("../../apps/web/public/", import.meta.url);
+  const licenses = readFileSync(new URL("compare-icons/LICENSES.txt", root), "utf8");
+  for (const src of assets) {
+    assert.match(src, /^\/(compare|studio)-icons\/[a-z0-9-]+\.(svg|png)$/);
+    const bytes = readFileSync(new URL(src.slice(1), root));
+    if (src.endsWith(".svg")) {
+      const svg = bytes.toString();
+      assert.match(svg, /<svg\s/);
+      assert.doesNotMatch(svg, /<(?:script|foreignObject|image)\b|\son\w+\s*=|href=["'][^#]|url\(https?:/i);
+    } else {
+      assert.equal(bytes.readUInt32BE(), 0x89504e47);
+    }
+  }
+  for (const file of readdirSync(new URL("compare-icons/", root))) {
+    if (file === "LICENSES.txt") continue;
+    assert.ok(assets.has("/compare-icons/" + file), file);
+    assert.ok(licenses.includes("\n" + file + " ") || licenses.includes("\n" + file + "\n"), file);
+  }
+});
