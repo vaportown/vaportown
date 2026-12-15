@@ -80,8 +80,8 @@
   "cli.ask": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 at 4e5a6ea parses the Forum flag and rejects an empty question in notification_cli.rs lines 257–268. mission_checkpoint.rs lines 92–99 require a Mission pass to deliver the question. The revised News guide removed the previous sign-in question. The remaining examples keep a question in a single argument and the workflow name still refers to the command.",
-    "fingerprint": "42f44a932c67a287778b6377681f9329e6a256fa9f1e371102e1f8fb34f044af"
+    "evidence": "Vapor 0.7.37 at 4e5a6ea6 accepts --forum with a nonempty question in notification_cli.rs lines 257–268. The handler in mission_checkpoint.rs lines 92–99 needs a Mission pass and posts the question to its Forum. The editorial example keeps the whole question in one quoted argument and warns that running it sends the question.",
+    "fingerprint": "a3cbf8770b94409bbc36f783509220254d4daffda33216ecdd988c1c81c8e654"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -1520,8 +1520,8 @@
   "workflow.batch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Both t08 tests passed at 4e5a6ea6. The synthetic second round receives y=3 before x=4 and reports x=4, y=3. Checked all six completion orders with unsorted keys including constructor, late and duplicate results. On desktop and phone the exercise ignored a repeated reply and an earlier round. The diagram, example and Markdown distinguish requests from actual agent sessions.",
-    "fingerprint": "477bb9d99c878dc3c937d6e581d3d776057f63c600d1bf3e2b0a6a4fb8aaccde"
+    "evidence": "Both t08 tests passed at 4e5a6ea6. Checked the released fanout code with all six result orders for an unsorted list including constructor. It ignores duplicates and late results. The first round requests x, y and z. In the second, the exercise received y=3 twice, ignored an old reply and reported x=4, y=3 once x arrived. The diagram, guide and Markdown describe simulated requests.",
+    "fingerprint": "ed9fbf6dec798cf7715b4ebaaea3d69b66002a60ff8836e2a0122b0c812b352d"
   },
   "workflow.replay": {
     "assessment": "supported",
@@ -1532,8 +1532,8 @@
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The t12 scheduler fixture passed at 4e5a6ea6. Exercised both reply orders with all four pairs of outcomes, then a third ready request against the two-request limit. Only two successes allowed a summary. Compared the graph, exercise, Markdown and dependency handler with the Rust fixture at line 450 and t12_scheduler.js. All inputs were simulated.",
-    "fingerprint": "ad5e53d0c9f089100df52ca86f91c383433d8613ee29e57fd7b88a3f42d50b5f"
+    "evidence": "The t12 replay passed at 4e5a6ea6. Ran both reply orders and all four pairs of outcomes against t12_scheduler.js. The scheduler waits for the second result, skips the summary on either failure and requests it only after two successes. A third ready task waits for a slot. Matched both simulated requests and the failure in tasks.rs to the diagram, desktop and phone exercise, rule excerpt and Markdown.",
+    "fingerprint": "37c2b24f4ed15a1c94642cf7511f29236fdf70f9841c2b9b3f4b0d3bba884c61"
   },
   "workflow.viewer": {
     "assessment": "supported",

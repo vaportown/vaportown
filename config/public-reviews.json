@@ -79,9 +79,9 @@
   },
   "cli.ask": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.7.26 help shows vapor ask --forum followed by the question and specifies the Mission’s Forum. Both workflow editions use a nonempty question about which phone the requester meant. A reply can clarify intent. It cannot confirm a release. In CLI 0.7.26 the Forum path in mission_checkpoint.rs requires the local pass and the agent supplies a question. The owner answers in Forum. Generated both briefs with a stub. The conditional example stopped before invoking the stub on an unset or empty question and preserved a supplied question as one argument.",
-    "fingerprint": "f16f0df3c5d0125a668d3edb752477945cd4f615f4685fbecf130d5fb576b85c"
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.37 at 4e5a6ea6 parses the Forum flag and checks for a question in notification_cli.rs. The handler in mission_checkpoint.rs requires a Mission pass. The HTML and Markdown editions show the same quoted question and tell the reader that running it sends the question. The static and interactive examples left the host alone.",
+    "fingerprint": "87c7fbe0c80e1b8b001b612cb9446eb51379fd9ad9258e8e2c5ff2f6a3a56471"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -1508,8 +1508,8 @@
   "work.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The directory and its Markdown entry retain the reviewed one-prompt start, standing brief, allowance and return choice. The Mission guide journey still reaches the one-session path. The four workflow summaries identify which examples wait for an editorial decision.",
-    "fingerprint": "77f2b1612448b518b9243b2580ea76ad7e0a519f7f4f394c5ccb20e1de606df5"
+    "evidence": "Compared the homepage, Getting started, Missions and Workflows pages with the glossary and behaviour/missions-and-sessions.md at bafa013e. A prompt can start a single session. The trail records the conversation and a Mission can use a reusable procedure with its own trigger and allowance. Checked the same distinction and the separate Mission creation and release signal commands in the reading pages and Markdown.",
+    "fingerprint": "587ae9a6e0623d21052880015efb7f09b26b78b57a28d39579b57d1089c3d5b4"
   },
   "workflow.batch": {
     "assessment": "supported",
