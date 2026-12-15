@@ -164,7 +164,67 @@ function queryAhrefsCli(seedKeyword, country = "us") {
   };
 }
 
+export function normalizeAhrefsOpReceipt(receipt, seedKeyword, country = "us") {
+  if (!receipt || typeof receipt !== "object") return null;
+  const today = new Date().toISOString().slice(0, 10);
+  if (receipt.state === "handoff_required") {
+    return {
+      source: "ahrefs-vapor-browser-signed-out",
+      queriedAt: today,
+      country,
+      seedKeyword,
+      overview: null,
+      matchingTerms: [],
+    };
+  }
+  const rows = receipt.output?.keywords;
+  if (receipt.state !== "ok" || !Array.isArray(rows) || rows.length === 0) {
+    return null;
+  }
+  const normalizedRows = rows
+    .filter((row) => row && typeof row === "object" && typeof row.keyword === "string" && row.keyword.trim())
+    .map((row) => ({
+      keyword: row.keyword.trim(),
+      volume: typeof row.volume === "number" ? row.volume : null,
+      difficulty: typeof row.difficulty === "number" ? row.difficulty : null,
+      cpc: typeof row.cpc === "number" ? row.cpc : null,
+      clicks: typeof row.clicks === "number" ? row.clicks : null,
+      parent_topic: typeof row.parentTopic === "string" ? row.parentTopic : null,
+    }));
+  if (normalizedRows.length === 0) return null;
+  const [primary, ...rest] = normalizedRows;
+  return {
+    source: "ahrefs-vapor-browser",
+    rungUsed: typeof receipt.rungUsed === "string" ? receipt.rungUsed : "network_tap",
+    queriedAt: today,
+    country,
+    seedKeyword,
+    overview: primary,
+    matchingTerms: rest,
+  };
+}
+
 function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
+  try {
+    const raw = runCmd(
+      "vapor-browser",
+      [
+        "op",
+        "run",
+        "ahrefs.keywords.overview@1",
+        "--profile",
+        "ahrefs",
+        "--params",
+        JSON.stringify({ keyword: seedKeyword, country, maxRows: 15 }),
+      ],
+      45_000,
+    );
+    const viaOp = normalizeAhrefsOpReceipt(JSON.parse(raw), seedKeyword, country);
+    if (viaOp) return viaOp;
+  } catch {
+    // Fall back to snapshot/type/click DOM flow when running an older vapor-browser binary.
+  }
+
   let tabId = null;
   try {
     const opened = JSON.parse(
