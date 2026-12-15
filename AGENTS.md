@@ -38,6 +38,8 @@ Read the linked procedure before editing that part of the site.
 | Sync, deployment, storage, or plugin distribution | Read the [relay rules](docs/engineering/relay.md) for privacy, retry behavior, and release compatibility. |
 | Site copy, docs, or articles | Follow the [editorial guide](docs/editorial/guide.md) and [Cumulus review](docs/engineering/content-review.md). Verify the release, built pages, and downloadable formats. |
 
+For `/pricing`, [serve a fresh build on loopback](docs/engineering/journeys.md#billing-and-device-pairing). Run `VAPOR_JOURNEY_URL=http://127.0.0.1:PORT npx --no-install vlint walk billing-signin`, then repeat for `billing-recovery` and `enterprise-booking`. Inspect the phone comparison, yearly sign-in, missing price and booking steps. The pinned headless browser uses synthetic billing and email. No sign-in or dedicated runner is required.
+
 Read [WRITING.md](WRITING.md) and [STYLE.md](STYLE.md) before changing copy, including labels. Use the organization guides for [technical essays](https://github.com/vaportown/.github/blob/main/ENGINEERING_ESSAYS.md) and [documentation](https://github.com/vaportown/.github/blob/main/DOCUMENTATION_GUIDELINES.md) as needed.
 
 For iPhone beta requests, [serve a fresh build on loopback](docs/engineering/journeys.md) and run `VAPOR_JOURNEY_URL=http://127.0.0.1:PORT npx --no-install vlint walk request-iphone-beta`. Check email return, explicit consent, a lost reply, withdrawal and a changed sign-in on desktop and touch. The pinned headless Chromium uses synthetic sessions and makes no live requests. No dedicated runner is required. See [operator guidance](docs/engineering/iphone-beta.md).

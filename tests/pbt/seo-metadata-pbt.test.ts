@@ -1287,8 +1287,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       },
       {
         route: "/pricing",
-        heading: "Free on one computer",
-        mustInclude: ["$0", "Vapor Pro", "Cloud Relay", 'href="/download"', "Vapor Enterprise", "$5,000/month", 'href="/account?enterprise=1"', "Ben Guo"],
+        heading: "Plans and pricing",
+        mustInclude: ["Free on one computer", "$0", "Vapor Pro", "Cloud Relay", 'href="/download"', "Vapor Enterprise", "$5,000/month", 'href="/account?enterprise=1"', "Ben Guo"],
       },
     ];
 
@@ -1331,9 +1331,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
             ? path.join(DIST_CLIENT_DIR, "index.html")
             : path.join(DIST_CLIENT_DIR, spec.route.slice(1), "index.html");
         const builtHtml = readFileSync(htmlPath, "utf8");
-        if (["/developers", "/cumulus", "/vapor-spec", "/vlint"].includes(spec.route)) {
-          const style = 'href="/styles/developer-tools.css"';
-          assert.equal(builtHtml.split(style).length, 2, "Load the developer stylesheet once");
+        if (["/developers", "/cumulus", "/vapor-spec", "/vlint", "/pricing"].includes(spec.route)) {
+          const style = spec.route === "/pricing" ? 'href="/styles/pricing.css"' : 'href="/styles/developer-tools.css"';
+          assert.equal(builtHtml.split(style).length, 2, "Load the page stylesheet once");
           assert.ok(builtHtml.split("</head>")[0]!.includes(style), "Keep the grid when React replaces the reading view");
         }
         assert.ok(!builtHtml.includes('<div id="root"></div>'), `Built ${spec.route} must not ship an empty root`);

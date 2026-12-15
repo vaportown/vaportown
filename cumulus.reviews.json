@@ -2,8 +2,8 @@
   "access.iphone-beta": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker and SQLite tests verify that sign-in records no request. A free request stores only a user ID and timestamp. A duplicate keeps the original date. A stale withdrawal cannot remove a newer request, and deletion removes the row even under an earlier Worker. The synthetic desktop and phone journey showed the dated receipt, recovered a lost response and a timed-out withdrawal, masked a switched user, and returned by email and passkey without billing calls. The private query advanced by time and user ID across ties and withdrawals. The privacy page, Markdown and full text agree with the operator lookup. Apple guideline 2.2 and the external testing guide distinguish a free request from an invitation.",
-    "fingerprint": "2d63b771ffd30c2f18e66f20187ba01dbd42c0ff2fdd7c5f1836e3bda248626e"
+    "evidence": "Followed the iOS test build link from Pricing to the free invitation request. The beta journey verified explicit opt-in, a lost response, withdrawal, and sign-in recovery. Opening the page requests nothing and starts no checkout. The Worker tests cover free and Pro access, isolation and deletion.",
+    "fingerprint": "7bda3731d54ab3d33359736674592fb2419c4898b346e63cd1bc3cdc1b76d59f"
   },
   "apple.requirements": {
     "assessment": "supported",
@@ -14,8 +14,8 @@
   "billing.controls": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Pricing, sign-in and recovery journeys exercised a free plan, trial eligibility changes, active billing, a failed portal redirect and revocation. Plan and devices still offers management and pairing. The desktop and phone checks showed both controls and verified the host command on the clipboard. The dedicated beta route makes no plan request and links back to these controls.",
-    "fingerprint": "129d00c91573f5f351691233c3dfce601e5ecf414edcbd7217911300ec9bb501"
+    "evidence": "Replayed guest, active and past-due visits at phone and desktop widths. Plan and devices showed the matching subscription controls. A failed portal handoff left a clear retry and pairing stayed available only for the active plan. Billing recovery also exercised cancellation and a failed checkout.",
+    "fingerprint": "f00de4cb1851df7f371174ec893bdddf8e157328614802ad61307bb050925812"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -164,8 +164,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 (4e5a6ea) maps 3 to Forum in workspace.spec.yaml and the terminal opens its reader. forum_claims.rs limits changes to the issuing host and reports overlapping paths. In 0.14.51 (1b8c11c) SessionForumQuestion.swift:181 offers Answer in Mission for a linked open question. VaporMissionWorkspace.swift:489 keeps saving a decision optional. MissionWorkspaceModel keeps the draft until a matching answer. Desktop and phone journeys opened the question from Sessions and the alert, rejected blank text, restored the draft after Back, and displayed the submitted reply locally.",
-    "fingerprint": "ad641db962110aacbc552796bd01939a6e1fcab77c108ab9b7d2b9db12773f2a"
+    "evidence": "Compared the Forum example with the 0.7.37 project view and the 0.14.51 iOS answer action. The companion scopes the receipt to the project and question. The workspace checks for an existing answer before sending again. Pricing links to the test build request and keeps the online host requirement.",
+    "fingerprint": "e2a913284f3e8be4a41bb4cc009758509f53164c9dc3887a11e0bd6b2dd3a447"
   },
   "cli.graphics": {
     "assessment": "supported",
@@ -524,8 +524,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The paired-device instructions still require the iOS test build. The current release and distribution checks show an internal testing group. Requesting access grants no invitation, device pairing or subscription. The device journey verified code approval. The Worker still checks Pro for Cloud Relay, and no host, approval or iPhone quota behavior changed.",
-    "fingerprint": "0d628ef9d52e59d67296b34546ccfbe26a94eae058b89eb9c5d3279ee82f42d6"
+    "evidence": "Compared Pricing with the 0.14.51 iOS polling, session and Forum views. A paired phone uses the selected online host. The test build link opens a free request, distinct from Pro pairing. The internal release path supplies no public invitation.",
+    "fingerprint": "7a95cbc34d2b01ac7d04fd9ac45df5dfb09fc9cd11a09423761637329bb4b2bd"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -998,8 +998,8 @@
   "pro.enterprise": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Pricing HTML, Markdown, and Plan and devices give a starting price of $5,000 per month for small teams. The mobile booking journey followed See pricing from home, opened the offer, and reached the booking form with enterprise=1. The 12-step replay and billing lifecycle tests covered unavailable prices, failed email, retry, and sign-out during a refresh. Delivery requires a booking request, a verified recipient, and Pro. Checkout alone sends no booking link.",
-    "fingerprint": "59a31f22ae6756ccd39223074bebbb71b5930820b669a41f4cf117e5fb15feed"
+    "evidence": "Checked the starting price of $5,000 per month for small teams and replayed the Enterprise and licensing links. Booking required Pro and a verified address. A delayed webhook and link retry both recovered. Checkout alone sent no booking email or Enterprise subscription.",
+    "fingerprint": "828f79fcff44a055b1169e577c5672995d72c8eb184dcd480b55efb35a73306b"
   },
   "pro.grace": {
     "assessment": "supported",
@@ -1010,8 +1010,8 @@
   "pro.local": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The homepage structured data lists USD 0 for the local plan and points to /download. Pricing HTML, Markdown, and the interactive Local card agreed at 375 and 1440 pixels. The FAQ and guide separate the person's coding subscriptions from Vapor's price. The guest view allows local use and requests sign-in for pairing with Pro.",
-    "fingerprint": "a6cfd6c1896314789221de398ccec387552c0f2267b5c56b64d8693e36194f0a"
+    "evidence": "The home offer lists local use at zero USD. Pricing, its initial HTML and Markdown agree that Vapor runs locally without a Vapor sign-in. The download link is available before sign-in and the provider expense is separate on both plans.",
+    "fingerprint": "d4310cc892b61a432dc9f6511ef26a5a46dcfdb040357adda2d613528acbccf3"
   },
   "pro.monthly": {
     "assessment": "supported",
@@ -1022,14 +1022,14 @@
   "pro.sync": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "At 488f23f4, worker.ts checks pairing and UserPoolDO checks Pro before opening sync storage. Local integration tests returned 402 for push, pull, quota, and file requests without a plan. A paired phone’s first pull returned no rows and created no tenant database. Active Pro and trials allowed the pull. A past-due plan lost access exactly seven days after renewal failed. App Review has a separate configured exception. The rendered pricing page, FAQ, and Cloud Relay guide describe paired-device sync.",
-    "fingerprint": "ab01cbf9f3a21e90b6d5e5832fa4c5bcbc52ccb83e2068fdef2249d271e96964"
+    "evidence": "Compared the online host requirement and supported project records with relay admission and billing rules. The D1 and R2 integration checks rejected unpaid sync requests with 402 and exercised paired devices with Pro. Pricing identifies hosted Cloud Relay and sync as ongoing costs while execution stays on the host.",
+    "fingerprint": "8aa6f644bc4db897f3b0683cb387eaa7f0086bb12f3e6ce62d05fd3b0b42e2fe"
   },
   "pro.trial": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker tests allowed the first eligible trial, rejected a second trial after deletion and suppressed the trial for an unavailable or late billing history. The billing recovery journey required another choice before paid checkout. Plan and devices still shows the payment method requirement, monthly or annual amount and the eligible 30-day trial.",
-    "fingerprint": "497e3121d921d28b87ed9d9d0fa4efb43d94374100d9658b54cfda884894809c"
+    "evidence": "Verified the live monthly snapshot against the plan endpoint. The billing lifecycle tests cover the 30-day trial, required payment method and returning subscribers. The annual choice survived sign-in. When eligibility changed, both checkout paths waited for a new paid confirmation.",
+    "fingerprint": "deb6e576038168f7b478b0878a0ac7745a85d7441966935e3696038fc14d00fb"
   },
   "relay.alerts": {
     "assessment": "supported",
@@ -1040,8 +1040,8 @@
   "relay.pairing": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "iPhone source at 24530d0. IOSPoolStore.swift#L610-L635 uses the paired device token and CompanionAppStore.swift#L159-L162,L225 scopes app state to the selected host. The phone displays host logins and usage. Provider sign-in stays on the host. Pairing issuance and relay transport use separate host sources.",
-    "fingerprint": "994f10ab4b285e1741bed1102a69d98f4775d5741194ba3b55a7318934af411d"
+    "evidence": "Compared the device poll response with the 0.7.37 saved token and host greeting and the 0.14.51 phone keychain and online host filter. Pairing uses a Vapor token. The host keeps provider sign-ins. The relay tests exercised live snapshots, messages and revocation. Pricing discloses workspace traffic separately.",
+    "fingerprint": "b681289509c20d42a6784930f27d247c3d283fe089ddc20246393f69943500bf"
   },
   "relay.sessions": {
     "assessment": "supported",
@@ -1052,8 +1052,8 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 scrub.rs replaces titles and clears pins before sync. The fixture shared with session-fields.ts matched byte for byte. In local tests a live session kept its prompt and facets. UserPoolDO filtered new rows and legacy pins on ordinary and catch-up reads without rewriting older rows. Tests covered allowed namespaces, typed fields, and unknown keys. A paired phone retrieved all 11,902 uploaded bytes after sync dropped the reference. The rendered privacy page and relay guide distinguish these cases.",
-    "fingerprint": "8f31edcb737a848ea2d7a5dda0b8cd4cb65b24e2af63cb5a71dbaffd3ff574f4"
+    "evidence": "Checked the workspace traffic description against 0.7.37 scrub.rs and the session fixtures. Ordinary and catch-up reads filtered legacy pins without rewriting stored values. Integration tests kept uploaded blobs available after a session reference was removed and verified typed fields and allowed facet namespaces. Live messages can carry additional data.",
+    "fingerprint": "9954d1eff366c21cff940d00fbcc87082a494a1ff7e10806f9bb4f1a3148b580"
   },
   "rex.placement": {
     "assessment": "supported",
@@ -1069,9 +1069,9 @@
   },
   "signin.email": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The sign-in, pricing, and pairing pages offer an email link. With passkeys unavailable the sign-in form sent only the entered email by POST to the fixture and displayed inbox confirmation. The email field was enabled at 390 and 1260 pixels. Compared the single-use descriptions with the verification request and conditional update. The Worker started a session on first use and returned 401 on replay.",
-    "fingerprint": "634a6dfbe9ef2239f73bf9ea160e3c318123c9b2ec26667c7d393ca286873372"
+    "date": "2026-12-15",
+    "evidence": "The Worker test exchanged the email link for a session and rejected reuse with 401. The Pricing journey verified email focus and preserved the chosen year and unsent address on Escape or Back. Following the sign-in link resumed checkout once.",
+    "fingerprint": "c107fed1355708a732e09f5a20e7d1c4afd8027e39a2fa4fd4012b98237eb446"
   },
   "signin.passkey": {
     "assessment": "supported",

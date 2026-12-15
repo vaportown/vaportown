@@ -370,6 +370,7 @@ async function examplesDuringStartup(page) {
   for (const [path, chunk, selector] of [
     ["/vapor-spec", /\/VaporSpecPage-[^/]+\.js$/, "#citation details"],
     ["/cumulus", /\/DeveloperPages-[^/]+\.js$/, "#vendor-notice details"],
+    ["/pricing", /\/PricingPage-[^/]+\.js$/, ".pricing details"],
   ]) {
     const examples = page.locator(selector);
     const focused = examples.last().locator("summary");

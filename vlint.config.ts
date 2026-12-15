@@ -335,5 +335,10 @@ export default defineConfig({
         "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
       } },
     },
+    "pricing-unavailable": {
+      url: "/pricing",
+      ready: '.plan-pro [role="alert"] a',
+      world: { replies: { "GET /api/billing/plans": { status: 503, json: { ok: false } } } },
+    },
   }),
 });
