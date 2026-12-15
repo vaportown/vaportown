@@ -1,17 +1,20 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { rememberAuthReturn, consumeAuthReturn } from "../lib/auth-return";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { rememberAuthReturn, consumeAuthReturn, IPHONE_BETA_PATH } from "../lib/auth-return";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { NerdGlyph } from "../components/NerdGlyph";
 import type { EnterpriseAction, EnterpriseStatus } from "@vaportown/contracts";
 import { BillingTerms, BookingSteps, EnterpriseOffer, PAID_CHECKOUT_NOTICE, PlanFeedback, PlanOptions } from "../components/PlanOptions";
 import { EnterpriseCall } from "../components/EnterpriseCall";
-import { BOOKING_PATH, BOOKING_REQUIREMENT } from "../data/enterprise";
+import { CodeCopyButton } from "../components/CodeCopyButton";
+import { IPhoneBeta } from "../components/IPhoneBeta";
+import { BOOKING_PATH, BOOKING_REQUIREMENT, PORTAL_PATH } from "../data/enterprise";
 import { type BillingPlan, fetchBillingPlans, formatPlanPrice } from "../lib/billing-plans";
 import { refreshAnalyticsIdentity } from "../lib/analytics";
+import "../styles/member.css";
 
 interface SessionResponse {
   readonly authenticated: boolean;
@@ -64,7 +67,10 @@ function formatTimestamp(ms: number): string {
 
 async function readAccount<T>(path: string, signal?: AbortSignal): Promise<T | null> {
   try {
-    const response = await fetch(path, { credentials: "same-origin", signal: signal ?? null });
+    const timeout = AbortSignal.timeout(12000);
+    const response = await fetch(path, {
+      credentials: "same-origin", cache: "no-store", signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    });
     return response.ok ? await response.json() as T : null;
   } catch {
     return null;
@@ -104,6 +110,7 @@ function PublicProTerms() {
 
 export function AccountPage() {
   const [session, setSession] = useState<SessionResponse | null>(null);
+  const [stale, setStale] = useState(false);
   const [billing, setBilling] = useState<BillingStatusResponse | null>(null);
   const [devices, setDevices] = useState<readonly PublicDevice[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -115,11 +122,13 @@ export function AccountPage() {
     useState<MagicLinkResponse["devPreview"]>(undefined);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [replyTo, setReplyTo] = useState<"email" | "checkout" | "portal" | "call" | null>(null);
+  const [replyTo, setReplyTo] = useState<"email" | "checkout" | "portal" | "call" | "devices" | "delete" | null>(null);
   const [call, setCall] = useState<EnterpriseStatus | null>(null);
   const query = new URLSearchParams(window.location.search);
   const checkoutSuccess = query.get("checkout") === "success";
   const bookingPage = query.get("enterprise") === "1";
+  const iosPage = !bookingPage && !checkoutSuccess && query.get("ios") === "1";
+  const returnPath = bookingPage ? BOOKING_PATH : iosPage ? IPHONE_BETA_PATH : PORTAL_PATH;
   const [callPosition, setCallPosition] = useState<"first" | "last" | null>(null);
   const callPanel = useRef<HTMLElement>(null);
   const revealCall = useRef(false);
@@ -138,7 +147,15 @@ export function AccountPage() {
   // A manual refresh can overlap sign-out, including while JSON is decoding.
   // Publish the session and its details together, only for the latest read.
   const refresh = useRef<AbortController | null>(null);
-  async function refreshAll(status: string | null = null, sender: "call" | null = null) {
+  const sessionChanged = useCallback(() => {
+    refresh.current?.abort();
+    setSession(null);
+    setBilling(null);
+    setCall(null);
+    setDevices(null);
+    setStale(true);
+  }, []);
+  async function refreshAll(status: string | null = null, sender: "call" | "devices" | null = null) {
     const position = window.scrollY;
     refresh.current?.abort();
     const controller = new AbortController();
@@ -156,6 +173,11 @@ export function AccountPage() {
       setErrorMsg(null);
     }
     if (current?.authenticated) {
+      if (iosPage) {
+        setSession(current);
+        setLoading(false);
+        return;
+      }
       const [plan, pairs, request] = await Promise.all([
         readAccount<BillingStatusResponse>("/api/billing/status", signal),
         readAccount<{ devices: PublicDevice[] }>("/api/devices", signal),
@@ -169,7 +191,7 @@ export function AccountPage() {
         const pending = request && request.state !== "idle" && request.state !== "unavailable";
         setCallPosition(bookingPage || pending ? "first" : null);
       }
-      if (sameViewer && sender) {
+      if (sameViewer && sender === "call") {
         setCallPosition(slot => slot ?? "last");
         setErrorMsg(null);
         revealIfReading(position);
@@ -249,7 +271,7 @@ export function AccountPage() {
       setCall(next);
       if (action.action === "cancel" && next.state === "idle") {
         setStatusMsg("Call request canceled.");
-        window.history.replaceState({}, "", "/account");
+        window.history.replaceState({}, "", PORTAL_PATH);
       }
     } catch {
       setCall(null);
@@ -268,13 +290,14 @@ export function AccountPage() {
       const res = await fetch("/api/auth/magic-link", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, intent: bookingPage ? "enterprise" : "account" }),
+        body: JSON.stringify({ email, intent: bookingPage ? "enterprise" : iosPage ? "iphone_beta" : "account" }),
       });
       const data = (await res.json()) as MagicLinkResponse;
       if (!res.ok || !data.ok) {
         setErrorMsg(data.error?.message ?? "Could not send sign-in link.");
       } else {
-        setStatusMsg(`Check ${email} for a one-time verification link. Open it to ${bookingPage ? "sign in and request your call" : "continue to your account"}.`);
+        const next = bookingPage ? "sign in and request your call" : iosPage ? "continue to the iPhone beta page" : "continue to your account";
+        setStatusMsg(`Check ${email} for a one-time verification link. Open it to ${next}.`);
         setDevPreview(data.devPreview);
       }
     } catch {
@@ -347,7 +370,7 @@ export function AccountPage() {
   }
 
   async function handleRevokeDevice(deviceId: string) {
-    beginAction();
+    beginAction("devices");
     try {
       const res = await fetch(`/api/devices/${encodeURIComponent(deviceId)}`, {
         method: "DELETE",
@@ -359,7 +382,7 @@ export function AccountPage() {
         const data = (await res.json()) as { error?: { message?: string } };
         setErrorMsg(data.error?.message ?? "Failed to revoke device.");
       } else {
-        await refreshAll("Device revoked.");
+        await refreshAll("Device revoked.", "devices");
       }
     } catch {
       setErrorMsg("Network error while revoking device.");
@@ -370,7 +393,7 @@ export function AccountPage() {
 
   async function handleDeleteAccount(event: FormEvent) {
     event.preventDefault();
-    beginAction();
+    beginAction("delete");
     try {
       const res = await fetch("/api/account", {
         method: "DELETE",
@@ -446,18 +469,35 @@ export function AccountPage() {
       busy={busy} onUpdate={(action) => void updateCall(action)} onRefresh={() => void refreshAll(null, "call")} />
   );
 
+  if (stale) return (
+    <section className="panel t-paper plans member-home">
+      <div className="panel-inner member-guide">
+        <h1 className="section-title">Your sign-in changed</h1>
+        <p role="alert">Reload to check who’s signed in and see the current request.</p>
+        <button className="btn btn-primary" type="button" onClick={() => window.location.reload()}>Reload page</button>
+      </div>
+    </section>
+  );
+  const beta = session?.user && (
+    <IPhoneBeta key={session.user.id} user={session.user} busy={busy} primary={iosPage}
+      privacyHref="/privacy#account" onStale={sessionChanged} />
+  );
+  const bookingFirst = !iosPage && callPosition === "first" && enterprise;
+
+  // spec[impl ui.design.site-and-app]
   return (
-    <section className="panel t-dark plans">
+    <section className="panel t-paper plans member-home">
       <div className="panel-inner">
         <div className="eyebrow-quiet">Vapor account</div>
-        <div className="section-head">
+        <div className="section-head member-head">
           <h1 className="section-title">
             {bookingPage ? "Book a call about Vapor Enterprise or commercial licensing"
+              : iosPage ? session?.authenticated ? "iPhone beta access" : "Request iPhone beta access"
               : session?.authenticated ? "Plan and devices" : "Sign in or create an account"}
           </h1>
           {session?.user ? (
-            <div className="section-lead cta-row">
-              <span>{session.user.email}</span>
+            <div className="section-lead member-identity">
+              <span><NerdGlyph name="verified" size="sm" /> {session.user.email}</span>
               <button type="button" className="btn" onClick={() => void handleLogout()} disabled={submitting}>
                 Sign out
               </button>
@@ -467,6 +507,8 @@ export function AccountPage() {
               <p>{BOOKING_REQUIREMENT}</p>
               {session && <PublicProTerms />}
             </div>
+          ) : iosPage ? (
+            <p className="section-lead">Testing is free. Sign in first, then choose whether to request an invitation.</p>
           ) : (
             <p className="section-lead">Manage billing, start Vapor Pro, or connect a Mac or Linux host.</p>
           )}
@@ -495,7 +537,7 @@ export function AccountPage() {
         {!replyTo && statusMsg && <div className="status-banner status-ok" role="status">{statusMsg}</div>}
         {!replyTo && errorMsg && <div className="status-banner status-err" role="alert">{errorMsg}</div>}
 
-        {loading && replyTo !== "call" ? (
+        {loading && replyTo !== "call" && replyTo !== "devices" ? (
           <div className="status-banner" role="status">Loading account…</div>
         ) : !session ? (
           <div className="status-banner" role="alert">
@@ -503,10 +545,10 @@ export function AccountPage() {
             <button type="button" className="btn" disabled={busy} onClick={() => void refreshAll()}>Try again</button>
           </div>
         ) : !session.authenticated ? (
-          <div className="auth-grid">
-            <div className="auth-col-6">
+          <div className="member-entry">
+            <div className="member-sign-in">
               <h2>Verify your email</h2>
-              <p>Enter the email you use for Vapor Pro or a new address to create your account.</p>
+              <p>{iosPage ? "Use the email where you’d like to receive an invitation." : "Use your Vapor email or enter a new address to get started."}</p>
               <form onSubmit={handleRequestMagicLink} className="field">
                 <label htmlFor="account-email">Email address</label>
                 <input id="account-email" type="email" required className="input" autoComplete="email"
@@ -518,10 +560,10 @@ export function AccountPage() {
               {replyTo === "email" && reply}
               {bookingPage && <p className="plan-note">Opening this link requests a call. If you have Pro, Ben will email you his calendar link right away.</p>}
               <div className="cta-row">
-                <Link to="/auth" className="sl-link" onClick={() => rememberAuthReturn(bookingPage ? BOOKING_PATH : "/account")}>
+                <Link to="/auth" className="sl-link" onClick={() => rememberAuthReturn(returnPath)}>
                   Sign in with a passkey
                 </Link>
-                {bookingPage && <a className="sl-link" href="/account">Sign in without booking</a>}
+                {bookingPage && <a className="sl-link" href={PORTAL_PATH}>Sign in without booking</a>}
               </div>
               {devPreview && (
                 <button type="button" className="btn" disabled={busy}
@@ -530,7 +572,7 @@ export function AccountPage() {
                 </button>
               )}
             </div>
-            <div className="auth-col-6">
+            <div className="member-guide">
               {bookingPage ? (
                 <>
                   <h2>Vapor Enterprise</h2>
@@ -538,197 +580,166 @@ export function AccountPage() {
                   <p className="plan-note">Booking a call does not start an Enterprise subscription.</p>
                   <BookingSteps />
                 </>
+              ) : iosPage ? (
+                <>
+                  <h2>After you sign in</h2>
+                  <p>Select <strong>Request iPhone beta access</strong> to send your request. Signing in alone never adds you.</p>
+                  <p>No subscription is required. Invitations aren’t guaranteed. You can withdraw your request here at any time.</p>
+                  <a href={PORTAL_PATH} className="sl-link">Go to plan and devices</a>
+                </>
               ) : (
                 <>
                   <h2>Connect your devices with Vapor Pro</h2>
                   <p>Connect a Mac or Linux host through Cloud Relay. To check progress or answer Forum questions from an iPhone, you also need separate access to the iOS test build.</p>
                   <PublicProTerms />
-                  <p>Choose your plan after sign-in.</p>
                   <div className="cta-row">
                     <Link to="/pricing" className="btn">Compare plans</Link>
                     <a href={BOOKING_PATH} className="sl-link">Book an Enterprise call</a>
+                  </div>
+                  <div className="member-guide-beta">
+                    <a href={IPHONE_BETA_PATH} className="sl-link">Request iPhone beta access</a>
+                    <p>Testing is free. No subscription required.</p>
                   </div>
                 </>
               )}
             </div>
           </div>
+        ) : iosPage ? (
+          <div className="member-entry">
+            {beta}
+            <div className="member-guide">
+              <h2>How invitations work</h2>
+              <p>If you’re invited, follow the instructions in the email to install the beta with TestFlight on your iPhone.</p>
+              <p>Come back here to check or withdraw your request at any time.</p>
+              <a href={PORTAL_PATH} className="sl-link">Plan and devices</a>
+            </div>
+          </div>
         ) : (
-          <div className="auth-grid">
-            {callPosition === "first" && enterprise}
-            <section className={enterprise ? "auth-col-6" : "auth-col-12"} aria-label="Subscription">
-              <h2>{awaitingPro ? "Confirming Vapor Pro" : billing ? subBadge : "Subscription"}</h2>
-              {!billing ? (
-                <>
-                  <p role="alert">Could not load your subscription.</p>
-                  <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Try again</button>
-                </>
-              ) : awaitingPro ? (
-                <>
-                  <p role="status">Waiting for Stripe to confirm your subscription. We’ll check for 30 seconds.</p>
-                  <div className="cta-row">
-                    <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Refresh status</button>
-                    <a className="sl-link" href="/account">Return to account</a>
-                  </div>
-                </>
-              ) : (
-                <>
-                  {billing.trialEndsAtMs && <p>Free trial ends {formatTimestamp(billing.trialEndsAtMs)}.</p>}
-                  {billing.currentPeriodEndMs && !billing.trialEndsAtMs && (
-                    <p>{billing.cancelAtPeriodEnd ? "Subscription ends" : "Current period ends"} {formatTimestamp(billing.currentPeriodEndMs)}.</p>
-                  )}
-                  {!billing.active && billing.status !== "past_due" && (
-                    <>
-                      <p>Use Vapor Pro to follow sessions, send tasks, and answer Forum questions from your paired devices.</p>
-                      {pendingRequest ? (
-                        <p>Request a call before checkout, or <a className="sl-link" href="/account">continue without a call</a>.</p>
-                      ) : billing.configured && selectedPlan ? (
-                        <>
-                          <PlanOptions plans={plans} selected={selectedPlan} onSelect={setPlanId} disabled={busy} />
-                          <button type="button" className="btn btn-primary" disabled={busy}
-                            onClick={() => void handleBillingAction("/api/billing/checkout")}>
-                            <span>{billing.trialEligible ? "Start your free month" : "Upgrade to Vapor Pro"}</span>
-                          </button>
-                          {replyTo === "checkout" && reply}
-                          <BillingTerms selected={selectedPlan} trial={billing.trialEligible} />
-                        </>
-                      ) : (
-                        <>
-                          <p role="alert">Pricing is unavailable.</p>
-                          <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Reload pricing</button>
-                        </>
-                      )}
-                    </>
-                  )}
-                  {(billing.active || billing.status !== "inactive") && (
-                    <>
-                      <p>Manage payments, invoices, and your subscription in the Stripe customer portal.</p>
-                      <div className="cta-row">
-                        <button type="button" className="btn btn-primary" disabled={busy}
-                          onClick={() => void handleBillingAction("/api/billing/portal")}>
-                          <span>Manage billing</span>
-                          <NerdGlyph name="external" />
-                        </button>
-                        {billing.active && <Link to="/device" className="btn">Pair a device</Link>}
-                      </div>
-                      {replyTo === "portal" && reply}
-                    </>
-                  )}
-                </>
-              )}
-            </section>
-            {callPosition !== "first" && enterprise}
-
-            <div className="auth-col-6 top-rule" style={{ paddingTop: 18 }}>
-              <div className="meta" style={{ marginBottom: 12 }}>
-                <span>
-                  <strong>Connected devices{devices && <> ({devices.length})</>}</strong>
-                </span>
-              </div>
-
-              {devices === null ? (
-                <div className="status-banner status-err" role="alert">
-                  Could not load paired devices. Refresh to try again.
-                </div>
-              ) : devices.length === 0 ? (
-                <div className="status-banner status-banner-icon">
-                  <NerdGlyph name="info" className="glyph-accent" />
-                  <span>No devices paired.</span>
-                </div>
-              ) : (
-                <div style={{ display: "grid", gap: 10 }}>
-                  {devices.map((dev) => (
-                    <div
-                      key={dev.id}
-                      className="kv-item"
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                        gap: 12,
-                      }}
-                    >
-                      <div style={{ flex: "1 1 200px", minWidth: 0 }}>
-                        <div className="kv-val" style={{ fontWeight: 700 }}>
-                          {dev.name}{" "}
-                          <span
-                            style={{
-                              fontSize: "0.75rem",
-                              textTransform: "uppercase",
-                              opacity: 0.72,
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            [{dev.kind}]
-                          </span>
-                        </div>
-                        <div className="kv-key">
-                          Last seen: {formatTimestamp(dev.lastSeenAtMs)}
-                          {dev.hasPushToken
-                            ? " · Notifications on"
-                            : ""}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn"
-                        disabled={busy}
-                        onClick={() => void handleRevokeDevice(dev.id)}
-                      >
-                        <NerdGlyph name="close" />
-                        <span>Revoke</span>
-                      </button>
+          <div className="member-dashboard">
+            <div className={bookingFirst ? "member-primary" : "member-primary member-standard"}>
+              {bookingFirst}
+              <section className="member-plan" aria-label="Subscription">
+                <h2>{awaitingPro ? "Confirming Vapor Pro" : billing ? subBadge : "Subscription"}</h2>
+                {!billing ? (
+                  <>
+                    <p role="alert">Could not load your subscription.</p>
+                    <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Try again</button>
+                  </>
+                ) : awaitingPro ? (
+                  <>
+                    <p role="status">Waiting for Stripe to confirm your subscription. We’ll check for 30 seconds.</p>
+                    <div className="cta-row">
+                      <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Refresh status</button>
+                      <a className="sl-link" href={PORTAL_PATH}>Return to account</a>
                     </div>
-                  ))}
-                </div>
-              )}
+                  </>
+                ) : (
+                  <>
+                    {billing.trialEndsAtMs && <p>Free trial ends {formatTimestamp(billing.trialEndsAtMs)}.</p>}
+                    {billing.currentPeriodEndMs && !billing.trialEndsAtMs && (
+                      <p>{billing.cancelAtPeriodEnd ? "Subscription ends" : "Current period ends"} {formatTimestamp(billing.currentPeriodEndMs)}.</p>
+                    )}
+                    {!billing.active && billing.status !== "past_due" && (
+                      <>
+                        <p>Use Vapor Pro to follow sessions, send tasks, and answer Forum questions from your paired devices.</p>
+                        {pendingRequest ? (
+                          <p>Request a call before checkout, or <a className="sl-link" href={PORTAL_PATH}>continue without a call</a>.</p>
+                        ) : billing.configured && selectedPlan ? (
+                          <>
+                            <PlanOptions plans={plans} selected={selectedPlan} onSelect={setPlanId} disabled={busy} />
+                            <button type="button" className="btn btn-primary" disabled={busy}
+                              onClick={() => void handleBillingAction("/api/billing/checkout")}>
+                              <span>{billing.trialEligible ? "Start your free month" : "Upgrade to Vapor Pro"}</span>
+                            </button>
+                            {replyTo === "checkout" && reply}
+                            <BillingTerms selected={selectedPlan} trial={billing.trialEligible} />
+                          </>
+                        ) : (
+                          <>
+                            <p role="alert">Pricing is unavailable.</p>
+                            <button className="btn" type="button" disabled={busy} onClick={() => void refreshAll()}>Reload pricing</button>
+                          </>
+                        )}
+                      </>
+                    )}
+                    {(billing.active || billing.status !== "inactive") && (
+                      <>
+                        <p>Manage payments, invoices, and your subscription in the Stripe customer portal.</p>
+                        <div className="cta-row">
+                          <button type="button" className="btn btn-primary" disabled={busy}
+                            onClick={() => void handleBillingAction("/api/billing/portal")}>
+                            <span>Manage billing</span>
+                            <NerdGlyph name="external" />
+                          </button>
+                          {billing.active && <Link to="/device" className="btn">Pair a device</Link>}
+                        </div>
+                        {replyTo === "portal" && reply}
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+              <section className="member-devices" aria-labelledby="connected-devices">
+                <h2 id="connected-devices">Connected devices{devices && <> ({devices.length})</>}</h2>
+                {replyTo === "devices" && reply}
+                {devices === null ? (
+                  <>
+                    <p role="alert">Could not load paired devices.</p>
+                    <button type="button" className="btn" disabled={busy} onClick={() => void refreshAll(null, "devices")}>Reload devices</button>
+                  </>
+                ) : devices.length === 0 ? (
+                  <div className="status-banner status-banner-icon">
+                    <NerdGlyph name="info" className="glyph-accent" />
+                    <span>No devices paired.</span>
+                  </div>
+                ) : (
+                  <ul className="member-device-list">
+                    {devices.map((dev) => (
+                      <li key={dev.id}>
+                        <div>
+                          <strong id={`device-${dev.id}`}>{dev.name}</strong>
+                          <span> [{dev.kind}]</span>
+                          <p>Last seen {formatTimestamp(dev.lastSeenAtMs)}{dev.hasPushToken && " · Notifications on"}</p>
+                        </div>
+                        <button type="button" className="btn" disabled={busy} aria-describedby={`device-${dev.id}`}
+                          onClick={() => void handleRevokeDevice(dev.id)}>
+                          <NerdGlyph name="close" />
+                          <span>Revoke</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              {beta}
             </div>
 
-            <div className="auth-col-6 top-rule" style={{ paddingTop: 18 }}>
-              <div className="meta" style={{ marginBottom: 12 }}>
-                <span>
-                  <strong>Pairing instructions</strong>
-                </span>
-              </div>
-              <div style={{ display: "grid", gap: 14 }}>
-                <div className="kv-item">
-                  <div className="kv-key">1. Pair a Mac or Linux host</div>
-                  <div className="kv-val" style={{ marginTop: 6 }}>
-                    <code>vapor login</code>
-                  </div>
-                  <div className="kv-key" style={{ marginTop: 6 }}>
-                    Prints an 8-character pairing code and opens{" "}
-                    <code>vapor.town/device</code> to approve.
-                  </div>
+            <section aria-labelledby="pairing-instructions" className="member-instructions">
+              <h2 id="pairing-instructions">Pairing instructions</h2>
+              <div>
+                <div className="kv-key">1. Pair a Mac or Linux host</div>
+                <div className="kv-val" style={{ marginTop: 6 }}>
+                  <code>vapor login</code>
+                  <CodeCopyButton text="vapor login" lang="shell" />
                 </div>
-                <div className="kv-item">
-                  <div className="kv-key">2. Pair an iPhone with the iOS test build</div>
-                  <div className="kv-key" style={{ marginTop: 6 }}>
-                    If you have test access, open Vapor on your iPhone, tap{" "}
-                    <strong>Sign in with vapor.town</strong>, and approve the
-                    code on{" "}
-                    <Link to="/device" style={{ textDecoration: "underline" }}>
-                      /device
-                    </Link>
-                    . Enable notifications to receive rate-limit, handoff, and
-                    blocked-session alerts.
-                  </div>
-                </div>
+                <p>Prints an 8-character pairing code. Approve it at <Link to="/device" className="sl-link">vapor.town/device</Link>.</p>
               </div>
-            </div>
+              <div>
+                <div className="kv-key">2. Pair an iPhone with the iOS test build</div>
+                <p>Open Vapor on your iPhone, tap <strong>Sign in with vapor.town</strong>, and approve the code on{" "}
+                  <Link to="/device" className="sl-link">the pairing page</Link>.</p>
+              </div>
+            </section>
 
-            <div className="auth-col-12 top-rule" style={{ paddingTop: 18 }}>
-              <div className="meta" style={{ marginBottom: 12 }}>
-                <span>
-                  <strong>Delete account</strong>
-                </span>
-              </div>
+            {!bookingFirst && enterprise}
+            <section className="member-delete" aria-labelledby="delete-title">
+              <h2 id="delete-title">Delete account</h2>
               {!deleteOpen ? (
                 <button type="button" className="btn" disabled={busy} onClick={() => setDeleteOpen(true)}>
                   <span>Delete my Vapor account</span>
                 </button>
               ) : (
-                <form onSubmit={handleDeleteAccount} className="field" style={{ gap: 12, maxWidth: 520 }}>
+                <form onSubmit={handleDeleteAccount} className="field">
                   <p className="kv-key">
                     Vapor requests cancellation of the Pro subscriptions it finds.
                     You won’t get a refund for the rest of a paid period. Deleting
@@ -755,13 +766,14 @@ export function AccountPage() {
                     >
                       <span>Delete account</span>
                     </button>
-                    <button type="button" className="btn" disabled={busy} onClick={() => { setDeleteOpen(false); setDeleteConfirm(""); }}>
+                    <button type="button" className="btn" disabled={busy} onClick={() => { setDeleteOpen(false); setDeleteConfirm(""); setErrorMsg(null); setReplyTo(null); }}>
                       <span>Keep my account</span>
                     </button>
                   </div>
                 </form>
               )}
-            </div>
+              {deleteOpen && replyTo === "delete" && reply}
+            </section>
           </div>
         )}
       </div>

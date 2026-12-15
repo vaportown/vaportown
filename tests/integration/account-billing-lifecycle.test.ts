@@ -690,6 +690,90 @@ describe("annual plans, trials, server events and account deletion", () => {
   });
 });
 
+describe("iPhone beta requests on the verified account", () => {
+  const route = "/api/iphone-beta";
+  const email = "tester@example.test";
+  const post = (cookie: string, userId: string, requestedAtMs?: number) => ({
+    method: "POST", headers: { cookie },
+    body: JSON.stringify(requestedAtMs === undefined
+      ? { userId, action: "request" } : { userId, action: "withdraw", requestedAtMs }),
+  });
+
+  // spec[verify identity.delete.effects]
+  it("returns from email without opting in, accepts one free request, and removes it on withdrawal or deletion", async () => {
+    const t = harness({ enterprise: true });
+    try {
+      const magic = await (await t.request("/api/auth/magic-link", {
+        method: "POST", body: JSON.stringify({ email, intent: "iphone_beta" }),
+      })).json() as { devPreview: { token: string } };
+      const verified = await t.request("/api/auth/verify", {
+        method: "POST", body: JSON.stringify({ token: magic.devPreview.token, intent: "enterprise" }),
+      });
+      const cookie = verified.headers.get("set-cookie")!.split(";")[0]!;
+      const body = await verified.json() as { user: { id: string }; intent: string };
+      const userId = body.user.id;
+      assert.equal(body.intent, "iphone_beta");
+      assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
+      await t.flush();
+      assert.ok(t.calls.every((call) => new URL(call.url).origin === "https://us.i.posthog.com"));
+      const signInCalls = t.calls.length;
+      const status = () => t.request(route, { headers: { cookie, "x-vapor-user-id": userId } });
+      const initial = await status();
+      assert.match(initial.headers.get("cache-control") ?? "", /no-store/);
+      assert.deepEqual(await initial.json(), { userId, requestedAtMs: null });
+      const first = t.now;
+      const request = () => t.request(route, post(cookie, userId));
+      assert.deepEqual(await (await request()).json(), { userId, requestedAtMs: first });
+      t.advance(1000);
+      assert.deepEqual(await (await request()).json(), { userId, requestedAtMs: first });
+      const withdraw = () => t.request(route, post(cookie, userId, first));
+      assert.deepEqual(await (await withdraw()).json(), { userId, requestedAtMs: null });
+      assert.deepEqual(await (await withdraw()).json(), { userId, requestedAtMs: null });
+      assert.equal(t.db.prepare("SELECT * FROM iphone_beta_requests").get(), undefined);
+      assert.equal((await request()).status, 200);
+      assert.deepEqual(await (await withdraw()).json(), { userId, requestedAtMs: t.now });
+      assert.deepEqual(await (await status()).json(), { userId, requestedAtMs: t.now });
+      await t.flush();
+      assert.equal(t.emails.length, 1, "only the original sign-in message");
+      assert.equal(t.calls.length, signInCalls, "beta requests make no external calls");
+      assert.equal((await t.request("/api/account", {
+        method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: email }),
+      })).status, 200);
+      assert.equal((await request()).status, 401);
+      assert.equal(t.db.prepare("SELECT * FROM iphone_beta_requests").get(), undefined);
+      await t.flush();
+    } finally { t.db.close(); }
+  });
+
+  it("rejects a switched session, bearer token, cross-site action, supplied email and revoked session", async () => {
+    const t = harness();
+    try {
+      const { cookie, userId } = await t.signIn(email);
+      const other = await t.signIn("other@example.test");
+      const action = post(cookie, userId);
+      assert.equal((await t.request(route)).status, 401);
+      assert.equal((await t.request(route, { headers: { cookie } })).status, 409);
+      const switched = await t.request(route, { headers: { cookie: other.cookie, "x-vapor-user-id": userId } });
+      assert.equal(switched.status, 409);
+      assert.doesNotMatch(await switched.text(), /requestedAtMs/);
+      assert.equal((await t.request(route, post(other.cookie, userId))).status, 409);
+      assert.equal((await t.request(route, { ...action, headers: { authorization: "Bearer fixture" } })).status, 401);
+      assert.equal((await t.request(route, { ...action, headers: { cookie, authorization: "Bearer fixture" } })).status, 401);
+      assert.equal((await t.request(route, { ...action, headers: { cookie, origin: "https://foreign.example", authorization: "Bearer fixture" } })).status, 403);
+      assert.equal((await t.request(route, { ...action, headers: { cookie, "content-type": "text/plain" } })).status, 403);
+      assert.equal((await t.request(route, { ...action, body: JSON.stringify({ userId, action: "request", email }) })).status, 400);
+      assert.equal(t.db.prepare("SELECT * FROM iphone_beta_requests").get(), undefined);
+      t.db.exec("UPDATE sessions SET revoked_at_ms=5");
+      assert.equal((await t.request(route, action)).status, 401);
+      t.db.exec("DROP TABLE iphone_beta_requests");
+      const next = await t.signIn(email);
+      assert.equal((await t.request(route, post(next.cookie, userId))).status, 503);
+      assert.equal((await t.request("/api/auth/session", { headers: { cookie: next.cookie } })).status, 200);
+      await t.flush();
+    } finally { t.db.close(); }
+  });
+});
+
 describe("Enterprise booking on the verified account", () => {
   const route = "/api/account/enterprise";
   const email = "owner@example.test";

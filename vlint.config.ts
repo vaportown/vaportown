@@ -26,6 +26,7 @@ import {
 import { defineConfig, type Config, type StateSpec } from "@vaportown/vlint";
 
 const appOrigin = process.env.VAPOR_URL;
+const memberPath = "/account";
 
 // AppShell mounts the navigation and footer before the route chunk resolves.
 // A screenshot of the empty main region can pass every visual check.
@@ -66,6 +67,7 @@ export default defineConfig({
         { id: "annual", amountCents: 9600, interval: "year", currency: "usd" },
       ] } },
       "GET /api/account/enterprise": { json: { state: "idle" } },
+      "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: null } },
       "GET /api/auth/me": {
         status: 401,
         json: { ok: false, error: "UNAUTHORIZED" },
@@ -92,7 +94,7 @@ export default defineConfig({
       url: "/pricing?checkout=canceled",
       ready: '[role="status"] ~ .plan-grid .plan-pro button.btn-primary:enabled',
     },
-    account: { url: "/account", ready: "#account-email" },
+    account: { url: memberPath, ready: "#account-email" },
     "enterprise-signup": { url: "/account?enterprise=1", ready: ".section-head .plan-price" },
     "enterprise-no-prices": {
       url: "/account?enterprise=1",
@@ -322,6 +324,16 @@ export default defineConfig({
         await assertNoOverflow(page, "Weekly limits");
         await assertDenseTable(page);
       },
+    },
+    // Append new states to preserve the existing distribution across CI shards.
+    "iphone-beta": { url: `${memberPath}?ios=1`, ready: ".member-sign-in .input" },
+    "iphone-requested": {
+      url: `${memberPath}?ios=1`,
+      ready: ".member-receipt",
+      world: { replies: {
+        "GET /api/auth/session": { json: { authenticated: true, authMode: "live", user: { id: "u1", email: "fixture@example.test" } } },
+        "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
+      } },
     },
     workflows: {
       url: "/workflows",

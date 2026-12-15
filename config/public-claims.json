@@ -317,6 +317,11 @@
   "signin.passkey": [
     "auth/index.html"
   ],
+  "access.iphone-beta": [
+    "privacy.md",
+    "privacy/index.html",
+    "llms-full.txt"
+  ],
   "billing.controls": [
     "account/index.html",
     "auth/index.html",

@@ -97,6 +97,7 @@ export const PRIVACY_SECTIONS: readonly DocSection[] = [
     ],
     bullets: [
       "Your email address, used to sign you in with emailed links and to identify your subscription.",
+      "If you request iPhone beta access, Vapor stores your user ID and the time of your request. We may use your verified email for an invitation. Withdrawing your request or deleting your profile removes this record.",
       "If you request a call about Vapor Enterprise or commercial licensing, the request time, the latest email attempt, and its delivery status. Pending requests expire after seven days. Deleting your account removes the record.",
       "Your passkeys' public keys, if you add passkeys.",
       "Your paired devices and their names. `vapor login` uses the machine's host name, Vapor for Mac uses the computer's name, and Vapor for iOS uses the iPhone's name. Each device also keeps its last-seen time, and an iPhone keeps its push notification token.",
