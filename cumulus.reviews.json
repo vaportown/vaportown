@@ -1076,8 +1076,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker tests compared the text indexes, HEAD responses, canonical and preview origins, Markdown negotiation, and sitemap entries. The full reference opens with one introduction and five app prompts. The build matched the README excerpts to the HTML and Markdown editions and found each request once in llms-full.txt.",
-    "fingerprint": "82a08f4f87286c984a324d70eac3b850bea5b9d4b109b60d96a42c5247ae7cb4"
+    "evidence": "Compared the two llms files and sitemap with Worker GET and HEAD on the canonical, mirror and preview origins. All twelve canonical model pages have dated entries. Both privacy formats remain. Direct and negotiated Markdown matched and linked to HTML. The three model guides, directory links and data downloads appeared in the build.",
+    "fingerprint": "54f111f66ab2ef197133ff2f39b3c61eee9f113e0f03b56efd8a2c0024103a72"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1466,8 +1466,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The download matched the first edition and six benchmark rows. Nine individual windows and one shared window cover twelve cycles. The meter tests rejected interrupted readings. Projecting $514 over 30 days gives $2,203, about 10.5% below $2,460. Both Astra receipts matched. Vapor 0.7.26 through 0.7.29 and standalone Trail 0.6.7 used December 6 rates. Source ab87c86 used December 13 rates and priced both effort names. An unknown suffix stayed unpriced. Reviewed new /models links and Claude Fable 5.2 note: links the published subsidy essay unchanged and states Fable uses a weekly share on eligible Claude plans without altering study figures.",
-    "fingerprint": "1a5392dd2d012938c23a200845c12625d1a43852b464a0343a24855e4daefa6b"
+    "evidence": "The changed Neon submission link identifies the same effort. Compared the download with the first edition and six study rows. Nine single windows and one shared window cover twelve cycles. The $514 weekly observation projects to $2,203 in 30 days, 10.5% below $2,460. The meter rejected incomplete readings. Replayed both Astra receipts and the input boundary in standalone Trail 0.6.7, Vapor 0.7.26 through 0.7.29 and ab87c86. December 6 readers priced the Google base names. December 13 source also priced both effort suffixes. Unknown suffixes stayed unpriced.",
+    "fingerprint": "e14a41154ca18336aaa950f35925cf0eb1c3ea0b7c743391187a5eaa30a7fba5"
   },
   "vocab.methods": {
     "assessment": "supported",

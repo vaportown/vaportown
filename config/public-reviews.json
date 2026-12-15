@@ -1070,8 +1070,8 @@
   "site.discovery": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker tests compared the text indexes, HEAD responses, canonical and preview origins, Markdown negotiation, and sitemap entries. The full reference opens with one introduction and five app prompts. The build matched the README excerpts to the HTML and Markdown editions and found each request once in llms-full.txt.",
-    "fingerprint": "ad8055458aabe8a06622cff6a2edfbacf09c3a6e9178a3bcea00bd010d0898f3"
+    "evidence": "Compared the two llms files and sitemap with Worker GET and HEAD on the canonical, mirror and preview origins. All twelve canonical model pages have dated entries. Both privacy formats remain. Direct and negotiated Markdown matched and linked to HTML. The three model guides, directory links and data downloads appeared in the build.",
+    "fingerprint": "7198fde160d3d5a51aab395e555e5b82e075ff4ed348b1a6c47d0484e9059177"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1460,8 +1460,8 @@
   "trail.weekly-study": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The public worksheet matched the figures in first edition 9506aaa. Nine solo Codex windows plus one shared by three subscriptions give 10 windows and 12 cycles. Google’s three readings are partial. The raw call count matched to weekly windows remains unknown. Fable’s $514 week projects to $2,202.86 over 30 days, $257.14 or 10.45% below the December 3 study’s $2,460. All six benchmark rows agreed in the article, guide, and calculator, in HTML and Markdown. Five meter tests passed, including interruption, missing price, and zero. Verified the immutable Apple silicon Vapor 0.7.26–0.7.29 downloads. Their Trail readers (0.6.6 and 0.6.7, December 6 rates) and an offline build of ab87c86 (0.6.7, December 13 rates) priced the Astra pair at 84,000,000 and 8,608,000 microfuel. Both 0.6.7 readers returned 221,600,000 at 272,000 and null at 272,001. Neon and Carbon base names priced at 450,000 and 600,000 microfuel. The source build matched all six effort suffixes, the downloads only -medium. Unknown suffixes stayed unpriced. Reviewed new /models links and Claude Fable 5.2 note: links the published subsidy essay unchanged and states Fable uses a weekly share on eligible Claude plans without altering study figures.",
-    "fingerprint": "247f35e93020ece51f4507138bcec29654bdc6f995f529092b969afdb962b048"
+    "evidence": "The changed Neon submission link identifies the same effort. Compared the download with the first edition and six study rows. Nine single windows and one shared window cover twelve cycles. The $514 weekly observation projects to $2,203 in 30 days, 10.5% below $2,460. The meter rejected incomplete readings. Replayed both Astra receipts and the input boundary in standalone Trail 0.6.7, Vapor 0.7.26 through 0.7.29 and ab87c86. December 6 readers priced the Google base names. December 13 source also priced both effort suffixes. Unknown suffixes stayed unpriced.",
+    "fingerprint": "bab9a2c996f67b7f62424c61bc777d641841fdc02f39ffa87612e01b9f5c9745"
   },
   "vocab.methods": {
     "assessment": "supported",
