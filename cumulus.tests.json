@@ -28871,8 +28871,8 @@
     "access.pricing-guest": {
       "kind": "document",
       "path": "apps/web/src/routes/PricingPage.tsx",
-      "before": "to=\"/account\" aria-label=\"Open your account\"",
-      "after": "to=\"/download\" aria-label=\"Open your account\"",
+      "before": "\" aria-label=\"Open your",
+      "after": "?enterprise=1\" aria-label=\"Open your",
       "expect": [
         "billing.controls"
       ]
