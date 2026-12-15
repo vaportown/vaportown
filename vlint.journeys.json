@@ -423,7 +423,7 @@
     },
     "discover-vapor-routing": {
       "title": "Find out what Vapor is and pick the menu bar app, the CLI or the browser",
-      "start": "Build with npm run build and serve the result on a loopback origin. Set VAPOR_URL to that origin. npm ci and npx --no-install playwright-core install chromium provision the pinned runner.",
+      "start": "Build with npm run build and serve the result on a loopback origin. Set VAPOR_URL to that origin. bun install --frozen-lockfile --ignore-scripts and npx --no-install playwright-core install chromium provision the pinned runner.",
       "steps": [
         {
           "action": "Open the homepage and read the opening.",

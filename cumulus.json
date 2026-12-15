@@ -8992,24 +8992,16 @@
           "equals": "skills"
         },
         {
-          "path": "package-lock.json",
-          "pointer": "/packages/node_modules~1@vaportown~1vlint/resolved"
-        },
-        {
-          "path": "package-lock.json",
-          "pointer": "/packages/node_modules~1@vaportown~1vlint/integrity"
+          "path": "bun.lock",
+          "line": "\"@vaportown/vlint\": [\"@vaportown/vlint@https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\", { \"peerDependencies\": { \"playwright-core\": \">=1.58\" }, \"bin\": { \"ra\": \"dist/cli.js\", \"vlint\": \"dist/cli.js\" } }, \"sha512-FD0taBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==\"],"
         },
         {
           "path": "docs/engineering/journeys.md",
           "line": "`@vaportown/vlint` is pinned to the immutable v0.9.4 release (SHA-256 `b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome."
         },
         {
-          "path": "package-lock.json",
-          "pointer": "/packages//devDependencies/@vaportown~1vlint"
-        },
-        {
-          "path": "package-lock.json",
-          "pointer": "/packages/node_modules~1@vaportown~1vlint/version"
+          "path": "bun.lock",
+          "line": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\","
         }
       ],
       "mentions": [
@@ -13856,9 +13848,8 @@
           "equals": "1.65.1"
         },
         {
-          "path": "package-lock.json",
-          "pointer": "/packages/node_modules~1playwright-core/bin/playwright-core",
-          "equals": "cli.js"
+          "path": "bun.lock",
+          "line": "\"playwright-core\": [\"playwright-core@1.65.1\", \"\", { \"bin\": \"cli.js\" }, \"sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==\"],"
         },
         {
           "path": "skills/vlint/SKILL.md",
@@ -22652,13 +22643,13 @@
           "line": "<main id=\"fit\" class=\"receipt\">"
         },
         {
-          "path": "package-lock.json",
-          "pointer": "/packages/node_modules~1playwright-core/version",
+          "path": "bun.lock",
+          "line": "\"playwright-core\": [\"playwright-core@1.65.1\", \"\", { \"bin\": \"cli.js\" }, \"sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==\"],",
           "url": "https://playwright.dev/docs/ci"
         },
         {
-          "path": "package-lock.json",
-          "pointer": "/packages/node_modules~1@vaportown~1vlint/resolved"
+          "path": "bun.lock",
+          "line": "\"@vaportown/vlint\": [\"@vaportown/vlint@https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\", { \"peerDependencies\": { \"playwright-core\": \">=1.58\" }, \"bin\": { \"ra\": \"dist/cli.js\", \"vlint\": \"dist/cli.js\" } }, \"sha512-FD0taBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==\"],"
         }
       ],
       "targets": [
