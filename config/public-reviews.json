@@ -3,7 +3,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "The Worker and SQLite tests verify that sign-in records no request. A free request stores only a user ID and timestamp. A duplicate keeps the original date. A stale withdrawal cannot remove a newer request, and deletion removes the row even under an earlier Worker. The synthetic desktop and phone journey showed the dated receipt, recovered a lost response and a timed-out withdrawal, masked a switched user, and returned by email and passkey without billing calls. The private query advanced by time and user ID across ties and withdrawals. The privacy page, Markdown and full text agree with the operator lookup. Apple guideline 2.2 and the external testing guide distinguish a free request from an invitation.",
-    "fingerprint": "c65c60ed8718a3af1a9a4d4a0e0d0697982d06b41c48336f06d1f2efb77af79b"
+    "fingerprint": "59c3716e63ee5681711f34a83b0a1bcfd1f1a9f8da55295043f7cd87747b27f9"
   },
   "apple.requirements": {
     "assessment": "supported",

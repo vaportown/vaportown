@@ -714,6 +714,9 @@ describe("iPhone beta requests on the verified account", () => {
       const userId = body.user.id;
       assert.equal(body.intent, "iphone_beta");
       assert.equal(t.db.prepare("SELECT * FROM enterprise_calls").get(), undefined);
+      await t.flush();
+      assert.ok(t.calls.every((call) => new URL(call.url).origin === "https://us.i.posthog.com"));
+      const signInCalls = t.calls.length;
       const status = () => t.request(route, { headers: { cookie, "x-vapor-user-id": userId } });
       const initial = await status();
       assert.match(initial.headers.get("cache-control") ?? "", /no-store/);
@@ -730,8 +733,9 @@ describe("iPhone beta requests on the verified account", () => {
       assert.equal((await request()).status, 200);
       assert.deepEqual(await (await withdraw()).json(), { userId, requestedAtMs: t.now });
       assert.deepEqual(await (await status()).json(), { userId, requestedAtMs: t.now });
+      await t.flush();
       assert.equal(t.emails.length, 1, "only the original sign-in message");
-      assert.equal(t.calls.some((call) => call.url.includes("stripe.com")), false);
+      assert.equal(t.calls.length, signInCalls, "beta requests make no external calls");
       assert.equal((await t.request("/api/account", {
         method: "DELETE", headers: { cookie }, body: JSON.stringify({ confirm: email }),
       })).status, 200);

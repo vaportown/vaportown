@@ -688,7 +688,10 @@ export function AccountPage() {
                     <button type="button" className="btn" disabled={busy} onClick={() => void refreshAll(null, "devices")}>Reload devices</button>
                   </>
                 ) : devices.length === 0 ? (
-                  <p>No devices paired.</p>
+                  <div className="status-banner status-banner-icon">
+                    <NerdGlyph name="info" className="glyph-accent" />
+                    <span>No devices paired.</span>
+                  </div>
                 ) : (
                   <ul className="member-device-list">
                     {devices.map((dev) => (

@@ -95,20 +95,6 @@ export default defineConfig({
       ready: '[role="status"] ~ .plan-grid .plan-pro button.btn-primary:enabled',
     },
     account: { url: memberPath, ready: "#account-email" },
-    "iphone-beta": { url: `${memberPath}?ios=1`, ready: ".member-sign-in .input" },
-    "iphone-requested": {
-      url: `${memberPath}?ios=1`,
-      ready: ".member-receipt",
-      world: { replies: {
-        "GET /api/auth/session": { json: { authenticated: true, authMode: "live", user: { id: "u1", email: "fixture@example.test" } } },
-        "GET /api/billing/status": { json: {
-          plan: "free", status: "inactive", active: false, configured: true, trialEligible: true,
-          plans: [{ id: "monthly", amountCents: 1000, interval: "month", currency: "usd" }],
-        } },
-        "GET /api/devices": { json: { devices: [] } },
-        "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
-      } },
-    },
     "enterprise-signup": { url: "/account?enterprise=1", ready: ".section-head .plan-price" },
     "enterprise-no-prices": {
       url: "/account?enterprise=1",
@@ -338,6 +324,16 @@ export default defineConfig({
         await assertNoOverflow(page, "Weekly limits");
         await assertDenseTable(page);
       },
+    },
+    // Append new states to preserve the existing distribution across CI shards.
+    "iphone-beta": { url: `${memberPath}?ios=1`, ready: ".member-sign-in .input" },
+    "iphone-requested": {
+      url: `${memberPath}?ios=1`,
+      ready: ".member-receipt",
+      world: { replies: {
+        "GET /api/auth/session": { json: { authenticated: true, authMode: "live", user: { id: "u1", email: "fixture@example.test" } } },
+        "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
+      } },
     },
   }),
 });
