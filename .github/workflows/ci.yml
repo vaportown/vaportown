@@ -218,7 +218,7 @@ jobs:
     timeout-minutes: 15
     needs: changes
     env:
-      VAPOR_COMMIT: 6e8c5237da1e2936d94fde1b9d6f056aa2d0cd3f
+      VAPOR_COMMIT: e90cdc3de75609095ce62d5d9b3264777371d4dc
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
       CARGO_INCREMENTAL: "0"
