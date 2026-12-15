@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import type { VlintFindingId } from "@vaportown/contracts";
 import { REPOS, VLINT_VERSION } from "./product";
 import { agentMarkdown, fenced, GUIDE_START, setupMarkdown, vlint, VLINT_SETUP } from "./guide-setup";
 import { VLINT_NAV_ITEMS, resolveVlintDocSlug, type VlintNavItem } from "./vlint-nav";
@@ -128,9 +129,37 @@ export const VLINT_FAQ_ITEMS = [
   },
 ] as const;
 
-export const VLINT_RULES = VLINT_FINDINGS_GROUPS.map(({ group, items }) =>
-  "### " + group + "\n\n" + table(["Finding", "What to check"], items.map(({ kind, summary }) => ["`" + kind + "`", summary])),
-).join("\n\n");
+// Some findings apply to several examples. Pick one per finding without
+// loading the full vocabulary on the guide. The page tests check both directions.
+export const VLINT_EXAMPLES: Partial<Record<VlintFindingId, string>> = {
+  "page-scroll": "/vocab/defects/horizontal-overflow",
+  "cut-off": "/vocab/defects/text-clipping",
+  spill: "/vocab/defects/flex-blowout",
+  overlap: "/vocab/defects/element-overlap",
+  "off-center": "/vocab/defects/off-center-alignment",
+  "uneven-gutter": "/vocab/defects/uneven-gutter",
+  "edge-sliver": "/vocab/defects/edge-sliver",
+  "floating-footer": "/vocab/sticky-footer",
+  covered: "/vocab/defects/occluded-control",
+  contrast: "/vocab/defects/low-contrast-surface",
+  "small-target": "/vocab/defects/cramped-touch-target",
+  combobox: "/vocab/defects/broken-combobox-popup",
+  "no-name": "/vocab/defects/missing-accessible-name",
+  image: "/vocab/defects/stretched-image",
+};
+
+export const VLINT_EXAMPLE_HINT = "Open a linked finding to see the problem and try a fix.";
+
+export const VLINT_RULES = [
+  VLINT_EXAMPLE_HINT,
+  ...VLINT_FINDINGS_GROUPS.map(({ group, items }) =>
+    "### " + group + "\n\n" + table(["Finding", "What to check"], items.map(({ kind, summary }) => {
+      const example = VLINT_EXAMPLES[kind];
+      const name = "`" + kind + "`";
+      return [example ? `[${name}](${example})` : name, summary];
+    })),
+  ),
+].join("\n\n");
 
 const guides: Record<(typeof VLINT_NAV_ITEMS)[number]["slug"], VlintGuide> = {
   "quickstart": {
