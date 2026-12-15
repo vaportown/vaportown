@@ -338,7 +338,12 @@
   "billing.controls": [
     "account/index.html",
     "auth/index.html",
-    "auth/verify/index.html"
+    "auth/verify/index.html",
+    "docs/faq.md",
+    "docs/faq/index.html",
+    "pricing.md",
+    "pricing/index.html",
+    "llms-full.txt"
   ],
   "trail.commands": [
     "download.md",
@@ -646,6 +651,8 @@
     "tools/context-window-and-compaction-simulator/index.html"
   ],
   "cli.forum": [
+    "app.md",
+    "app/index.html",
     "blog/always-on-agent-harnesses-market-map.md",
     "blog/always-on-agent-harnesses-market-map/index.html",
     "compare/coding-agent-memory-and-coordination.md",

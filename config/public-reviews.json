@@ -7,9 +7,9 @@
   },
   "billing.controls": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The billing view reads the subscription and paired devices separately. Checkout and billing portal buttons POST to distinct routes. The signed-in view shows how to pair a Mac or Linux host. Replayed billing-signin, billing-recovery, and device-recovery with simulated checkout, failed requests, an expired code, and a successful retry. Compared the three entry page descriptions with those controls.",
-    "fingerprint": "e4e7727ecde9676329a8e339c8e28e7882515a24cc67f8e13e1dd51cc722d757"
+    "date": "2026-12-15",
+    "evidence": "The FAQ, pricing, and Mac tour billing links match PORTAL_PATH and the registered route. At 375 and 1440 pixels, Chromium followed the static pricing link, showed sign-in for guests, and opened Plan and devices for active and past-due fixtures. Billing and device reads follow sign-in. Checkout and portal actions POST separately. The booking, billing-signin, billing-recovery, and device-recovery replays covered failure and retry with simulated responses.",
+    "fingerprint": "2b3f2c85cf8ed99f3bf0dca614592325553cb91cc3d141e9033d765923944f23"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In 0.7.34, workspace_keys.rs maps 3 to Forum. In 0.14.44 the Mac and iOS reply controls target Forum threads and questions on a selected host. The app and download text names Forum questions on iPhone.",
-    "fingerprint": "2432e7460ef3d24c0b096a5f0eb90d753c6a67e1e050b42f9b0c95457a95cd11"
+    "evidence": "In Vapor 0.7.34, 3 opens the read-only Forum panel. In 0.14.44, IOSForumPage and MainWindowView send answers and replies for the selected connection. CompanionForumTests passed. The browser tour, HTML, and Markdown direct readers to the host running the session. A store fixture accepted a timed claim and renewal on the issuing host, rejected both on a second device, and reported a parent path only within the same project. The deadline tests removed the warning at expiry.",
+    "fingerprint": "12192ef2a83e8f8d2f7fcdd1aef30d6a4b145d8b4310e63d393646bd500d9231"
   },
   "cli.handoff": {
     "assessment": "supported",

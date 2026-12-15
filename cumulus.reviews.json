@@ -7,9 +7,9 @@
   },
   "billing.controls": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The billing view reads the subscription and paired devices separately. Checkout and billing portal buttons POST to distinct routes. The signed-in view shows how to pair a Mac or Linux host. Replayed billing-signin, billing-recovery, and device-recovery with simulated checkout, failed requests, an expired code, and a successful retry. Compared the three entry page descriptions with those controls.",
-    "fingerprint": "0a05fb8b21a9f2695a6b2f275f462b9ad968a5dc76171bbc9d6b1f8b91476b62"
+    "date": "2026-12-15",
+    "evidence": "The FAQ, pricing, and Mac tour billing links match PORTAL_PATH and the registered route. At 375 and 1440 pixels, Chromium followed the static pricing link, showed sign-in for guests, and opened Plan and devices for active and past-due fixtures. Billing and device reads follow sign-in. Checkout and portal actions POST separately. The booking, billing-signin, billing-recovery, and device-recovery replays covered failure and retry with simulated responses.",
+    "fingerprint": "45b87b99704d292e752e04249e2740bc81cf8979328bea8ef4058a20dc50a1fa"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In 0.7.34, workspace_keys.rs maps 3 to Forum. In 0.14.44 the Mac and iOS reply controls target Forum threads and questions on a selected host. The app and download text names Forum questions on iPhone.",
-    "fingerprint": "9036ffe5e3796c65912255acc58eb0cd93fd28b8c1aa92154fbe46c07589cef7"
+    "evidence": "In Vapor 0.7.34, 3 opens the read-only Forum panel. In 0.14.44, IOSForumPage and MainWindowView send answers and replies for the selected connection. CompanionForumTests passed. The browser tour, HTML, and Markdown direct readers to the host running the session. A store fixture accepted a timed claim and renewal on the issuing host, rejected both on a second device, and reported a parent path only within the same project. The deadline tests removed the warning at expiry.",
+    "fingerprint": "963dcad8b0cf28aeea40df62de72a9596b7e77b2dd2b51213821b976738d9767"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -578,8 +578,8 @@
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In Mac 0.14.44, MainWindowKeys selects search mode while the filter has focus. In the pinned app core and 0.7.34, presenter.rs maps Up and Down to selection and J and K to text in search mode. Return clears the filter responder and opens the session panel. The tour and guide put Return before the Rex shortcut. The Workspace menu lists Session history and Archived.",
-    "fingerprint": "5e98c0bbc00c36f22423b23d51f6608e7e6e64b5441c96373d48d8835c62a9c0"
+    "evidence": "In Mac 0.14.44, MainSidebarView opens Session history and Archived from Workspace. The app tour and Mac guide match those labels. MainWindowKeysTests passed for filtering, selection, and command shortcuts. The bundled core and Vapor 0.7.34 agree on Command-N for the prompt, Command-K for search, and Command-3 for Forum. MainWindowController routes those actions separately from sending a prompt.",
+    "fingerprint": "6117bbdfd13bf5a3665fea94e40433b6e1fa53eebaeb6b27d7c07b59e1ad9883"
   },
   "mac.notice": {
     "assessment": "supported",
