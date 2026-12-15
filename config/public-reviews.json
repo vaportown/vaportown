@@ -803,6 +803,12 @@
     "evidence": "The proxy accepts the feature flag event. Neither the Mac nor iOS event list contains it. The Worker fixture returned empty flags. The privacy table describes what the proxy accepts.",
     "fingerprint": "fbaa96031aba9f2506039b6a1bac46b0578f6fb4f072488f45ea6f726435d194"
   },
+  "news.provenance": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "The unchanged 28f18d9e archive produced 42 matches in 22 files, including all eight article pairs, the JSON feed, both RSS names, and llms-full.txt. Matched headlines, citations, attribution, and dates against the archive. The verifier rejected a swapped link, a hidden citation or ancestor, a missing feed item, and a wrong headline. This covers how the site publishes the editorial record.",
+    "fingerprint": "cc7f28b9bf826d3225dd4984b6c09916cb4db73d353cbf91ae179ad3010909c1"
+  },
   "plans.auth": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -1147,9 +1153,9 @@
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The copy buttons and both editions matched the 0.16.0 output. The split exposed four words at line 6 and the move to install.txt exposed both names. Joining the paragraph and registering the destination restored coverage. Comparing 680 published documents with the prior build found no gap or unregistered path.",
-    "fingerprint": "661c7ec9cbc1592f6e89244698c57486eaa2bb80b5b350a96d628daeddd2844f"
+    "date": "2026-12-15",
+    "evidence": "The copy buttons and both editions matched the 0.16.0 output. The split exposed four words at line 6 and the move to install.txt exposed both names. Joining the paragraph and registering the destination restored coverage. Comparing 680 published documents with the prior build found no gap or unregistered path. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
+    "fingerprint": "746ad6718070f7940e9f47af601388c3daac55ab284fcb7119fddededd0f4de4"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1237,9 +1243,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At Vapor 0.7.34, the comparison command returned the same trail rule as the site. The title example found revision 2. Both pages link to the guide in HTML and Markdown. At 320, 768, and 1440 pixels the comparison recovered from a denied copy, copied the exact command, and opened the guide. The dated article uses d424214. Both trusted checks rejected an altered index with a matching digest. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay.",
-    "fingerprint": "6d5f5f43c56c01cc13ec90ba52f3c497e2c69ab30ab3ba18c9113a9b2ea1414f"
+    "date": "2026-12-15",
+    "evidence": "At Vapor 0.7.34, the comparison command returned the same trail rule as the site. The title example found revision 2. Both pages link to the guide in HTML and Markdown. At 320, 768, and 1440 pixels the comparison recovered from a denied copy, copied the exact command, and opened the guide. The dated article uses d424214. Both trusted checks rejected an altered index with a matching digest. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
+    "fingerprint": "646ebf4cd9edad40c43bd2fbb93cdf16119dac3a4538eac39a3d36adda496c6f"
   },
   "tools.spec.citation": {
     "assessment": "supported",

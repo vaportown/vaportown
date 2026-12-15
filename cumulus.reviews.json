@@ -20,8 +20,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "At c044c1f the open command forwards the profile and ephemeral flag. Protocol.swift rejects both options together. WebKit chooses a separate nonpersistent store for a visitor. The template checks the workspace after sign-in and treats a blank page as a failed test.",
-    "fingerprint": "8cc8fd269332b3ccc8856beefe8d0aa66264fcf6c3e68822e3e1f6352d6876d7"
+    "evidence": "Browser c044c1fa and the 0.9.3 help accept open with a named profile and handoff request with a tab ID and message. Protocol.swift rejects ephemeral use with a profile. All 42 selected core tests passed, including stale snapshot references, handoff identity and recovery, MCP dispatch, and passkey scope. The News guide asks for help on the opened tab. The check used fixtures and did not sign into a service.",
+    "fingerprint": "00442e09a4c972e47a569639779b78ae5ab278b5c5a60ec0664e3c2b1fc119fd"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -73,9 +73,9 @@
   },
   "cli.ask": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.7.26 help shows vapor ask --forum followed by the question and specifies the Mission’s Forum. Both workflow editions use a nonempty question about which phone the requester meant. A reply can clarify intent. It cannot confirm a release. In CLI 0.7.26 the Forum path in mission_checkpoint.rs requires the local pass and the agent supplies a question. The owner answers in Forum. Generated both briefs with a stub. The conditional example stopped before invoking the stub on an unset or empty question and preserved a supplied question as one argument.",
-    "fingerprint": "42f44a932c67a287778b6377681f9329e6a256fa9f1e371102e1f8fb34f044af"
+    "date": "2026-12-14",
+    "evidence": "In Vapor 8a466c6b, the parser and mission_checkpoint.rs require a nonempty question and a local Mission pass for Forum delivery. Version 0.7.34 lists --forum and rejects a missing question. The News guide supplies a quoted question during the pass. The workflow examples keep the question in one argument and stop on an empty value. An answer clarifies intent and does not grant release authority.",
+    "fingerprint": "221cdfe80a6747d4e5efe96add35451796be36c35de4fb4104416908ecf8abce"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -331,9 +331,9 @@
   },
   "cli.worktrees": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The 0.7.25 CLI starts the named provider in the working directory. The terminal test allowed a later switch after a limit. The Rex parser accepts the checkout path via --cwd. The examples create the checkout with Git and leave its removal separate. The checkout example ran with a disposable repository. Dispatched work and a local checkout are separate steps. The rendered example quotes the shell working directory after --cwd. The 0.7.25 dispatch parser takes a directory as the next argument.",
-    "fingerprint": "d028f433640bc6bd2254823e7d291264ef32cc3f5d1598b9888641a6d5a20a3c"
+    "date": "2026-12-14",
+    "evidence": "In an isolated Git repository the News worktree command created a new branch at origin/main and left the primary checkout on main. Vapor 0.7.34 lists --cwd with dispatch. The 8a466c6b parser takes a directory. The Vapor workspace tests passed directory validation, the unavailable harness case, and a routed terminal handoff across provider limits. Creating a checkout and dispatching work are separate steps.",
+    "fingerprint": "cd1f3039bb0b7cb911e384efcce1acb91009e43e7d577f30d751334cda66f21e"
   },
   "clients.agent-browser": {
     "assessment": "supported",
@@ -803,6 +803,18 @@
     "evidence": "The proxy accepts the feature flag event. Neither the Mac nor iOS event list contains it. The Worker fixture returned empty flags. The privacy table describes what the proxy accepts.",
     "fingerprint": "6824afd8653e4bf2dd5c8dade3eb49832656a1902f628c03ae9afb8b8fccfc1f"
   },
+  "news.provenance": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Compared the archive at 28f18d9e with both RSS files, the compiled JSON, the interactive asset, and all eight Markdown and HTML briefs. All 21 citations matched their titles and order. Swapping a link, hiding an ancestor, making a citation transparent, hiding a note, and changing the title or structured timestamp each stopped publication. Impossible calendar dates failed validation. Equivalent offsets produced the same RSS. Editors assess the reporting separately.",
+    "fingerprint": "2b2456bd445345c302fd7c252e09a4d2afdffc95c49aa4e826b3b0ac4d0d4f35"
+  },
+  "news.schedule": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "At 28f18d9e, news/mission.json sets everySeconds to 14400. With a recording substitute, setup created an interval, an edit kept the next scheduled time, and status reported the interval. An interrupted wake returned failure after one call. Vision used a keyed event. An unknown target sent nothing. Compared the dispatched arguments with the create, signal, and wake branches at Vapor 8a466c6b and the matching event check in the store.",
+    "fingerprint": "f1d0a8e5d2900d3f62012fa08b7c926a5864503405c88977019985033da560f5"
+  },
   "plans.auth": {
     "assessment": "supported",
     "date": "2026-12-13",
@@ -1147,9 +1159,9 @@
   },
   "tools.cumulus.coverage": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Cumulus 0.16.0 found the split on line 6. Removing the blank line restored coverage. An omitted tracked path and an exact staged move to install.txt failed strict coverage. An edited move, deletion, and registered move stayed available for inspection. The registered path needed two updated case paths. No gaps or exclusions appeared in 212 source documents.",
-    "fingerprint": "89a2aa26aff96b208bd0661310b33c49557728ee2caf6cf4675bd43a9feade32"
+    "date": "2026-12-15",
+    "evidence": "Cumulus 0.16.0 found the split on line 6. Removing the blank line restored coverage. An omitted tracked path and an exact staged move to install.txt failed strict coverage. An edited move, deletion, and registered move stayed available for inspection. The registered path needed two updated case paths. No gaps or exclusions appeared in 212 source documents. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
+    "fingerprint": "03a2effb6999dd80ce74ab09ae43b41e6068a35601002f4bd54e49d53e011dd9"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1237,9 +1249,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay.",
-    "fingerprint": "6ee3d50e877b0c45023ab3356abd47098e9cf929a5be5396ce7acfe927715276"
+    "date": "2026-12-15",
+    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
+    "fingerprint": "8278e3b956eca01284add671407c37ac010b9a8f60732c8311eb53bd079d4234"
   },
   "tools.spec.citation": {
     "assessment": "supported",

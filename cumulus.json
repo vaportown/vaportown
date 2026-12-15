@@ -31,7 +31,9 @@
     "apps/web/src/routes/DeveloperPages.tsx",
     "apps/web/spaces/index.html",
     "apps/web/src/data/workflow-diagrams/compare-items.json",
-    "apps/web/src/data/workflow-diagrams/dependency-gate.json"
+    "apps/web/src/data/workflow-diagrams/dependency-gate.json",
+    "news/topics.json",
+    "news/EDITORIAL.md"
   ],
   "claims": {
     "work.missions": {
@@ -22074,6 +22076,250 @@
         "receipt.yml"
       ],
       "maxAgeDays": 90
+    },
+    "news.provenance": {
+      "statement": "Vapor News publishes the same source titles, links, and review date in the HTML and Markdown of each dated brief. The JSON feed, both RSS addresses, and article metadata use the same archive.",
+      "scope": "Publication of the editorial record. Assess the reporting and the underlying sources separately for each brief.",
+      "review": "Compare changed entries in news/topics.json with the cited artifacts. Run the News checks and build the site. Match each source title to its URL in the article and Markdown, check the reviewer and date, and compare the NewsArticle citations and both feeds. Change a link in a disposable build and confirm the published review fails.",
+      "sources": [
+        {
+          "path": "news/topics.json",
+          "pointer": "/schemaVersion"
+        },
+        {
+          "path": "news/topics.json",
+          "pointer": "/meta"
+        },
+        {
+          "path": "news/topics.json",
+          "pointer": "/topics"
+        },
+        {
+          "path": "news/config.json",
+          "pointer": "/schemaVersion"
+        },
+        {
+          "path": "news/config.json",
+          "pointer": "/pillars"
+        },
+        {
+          "path": "news/config.json",
+          "pointer": "/diversity"
+        },
+        {
+          "path": "packages/domain/src/news.ts",
+          "range": {
+            "start": "function isNewsDate(value: string): boolean {",
+            "end": "export function isNewsDataset(value: unknown): value is NewsDataset {"
+          }
+        },
+        {
+          "path": "packages/domain/src/news.ts",
+          "range": {
+            "start": "export function formatNewsProvenanceNote(review: NewsTopic[\"review\"]): string {",
+            "end": "export function newsLlmsSection("
+          }
+        },
+        {
+          "path": "scripts/news-files.mjs"
+        },
+        {
+          "path": "apps/web/wrangler.jsonc",
+          "line": "\"/news/*\","
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "range": {
+            "start": "if (/^\\/news\\/[a-z0-9-]+$/.test(clean)) {",
+            "end": "function renderRobotsTxt(origin: string): string {"
+          }
+        },
+        {
+          "path": "apps/web/src/worker.ts",
+          "line": "/^\\/news\\/[a-z0-9-]+\\.md$/.test(pathname))"
+        },
+        {
+          "path": "scripts/news.mjs",
+          "range": {
+            "start": "function renderNewsNavModule(dataset) {",
+            "end": "if (failures.length > 0) {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "line": "import newsCaptureUrl from \"../data/news.generated.json?url\";"
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "range": {
+            "start": "function loadNewsCapture(retry = false): Promise<NewsDataset> {",
+            "end": "return pendingNews;"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "line": "<h1 className=\"vb-title\">{renderInlineCode(topic.title)}</h1>"
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "range": {
+            "start": "<section id=\"sources\">",
+            "end": "{src.publisher} · {src.publishedAt} · {formatNewsChannelLabel(src.channel)} ({src.kind})"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "line": "<strong>Provenance:</strong> {formatNewsProvenanceNote(topic.review)}"
+        },
+        {
+          "path": "apps/web/src/data/blog/ReadingPage.tsx",
+          "line": "} else if ([\"/app\", \"/studio\", \"/directory\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
+        },
+        {
+          "path": "apps/web/blog/build.mjs",
+          "range": {
+            "start": "for (const item of NEWS_NAV_ITEMS) {",
+            "end": "citation: item.citationUrls,"
+          }
+        },
+        {
+          "path": "scripts/content-news.mjs"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "verifyNews(root, build);"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": ".filter((name) => /\\.(html|md)$/.test(name) || expected.has(name) || name === \"news.json\" || name === \"news/feed.xml\")"
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "range": {
+            "start": "function* newsFields(lines) {",
+            "end": "export function passages(document, source, onMarkdown) {"
+          }
+        },
+        {
+          "path": "scripts/content-review.mjs",
+          "line": "const fields = document === \"news.json\" ? newsFields(lines) : releaseFields(lines);"
+        }
+      ],
+      "targets": [
+        {
+          "path": "news/EDITORIAL.md",
+          "quote": "a durable `/news/<slug>` route"
+        }
+      ],
+      "terms": [
+        "Primary sources checked on",
+        "primary-source technical briefs",
+        "news/topics.json"
+      ],
+      "mentions": [
+        "Primary sources checked on",
+        "Primary-source technical briefs across coding agents",
+        "Each brief links primary repositories",
+        "\"sourceCheckedAt\":"
+      ],
+      "maxAgeDays": 180
+    },
+    "news.schedule": {
+      "statement": "The News Mission uses a four-hour schedule. The editorial helper requests an earlier pass with a wake. Event signals require a Mission waiting for the matching key.",
+      "review": "Check the interval and Mission ID. Follow setup for a new and a saved brief. Use a recording substitute for vapor to inspect the signal command. Compare the wake and event branches in the pinned host. Do not start a live pass for this check.",
+      "sources": [
+        {
+          "path": "news/mission.json",
+          "pointer": "/missionId"
+        },
+        {
+          "path": "news/mission.json",
+          "pointer": "/everySeconds"
+        },
+        {
+          "path": "package.json",
+          "pointer": "/scripts/missions:editorial"
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "const NEWS_MISSION_PATH = resolve(ROOT, \"news/mission.json\");",
+            "end": "specs.push(JSON.parse(readFileSync(NEWS_MISSION_PATH, \"utf8\")));"
+          }
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "function cmdStatus() {",
+            "end": "function resolveCanonicalCwd(args) {"
+          }
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "const wakeArgs = spec.everySeconds",
+            "end": "...wakeArgs,"
+          }
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "const wakeObj = spec.everySeconds",
+            "end": "runVapor([\"mission\", \"edit\", spec.missionId, \"--brief-stdin\"], `${JSON.stringify(nextBrief)}\\n`);"
+          }
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "function cmdSignal(args) {",
+            "end": "runVapor([\"mission\", \"signal\", spec.missionId, spec.wakeEventKey, eventId]);"
+          }
+        },
+        {
+          "path": "scripts/missions-editorial.mjs",
+          "range": {
+            "start": "const [, , subcommand = \"status\", ...rest] = process.argv;",
+            "end": "console.error(`Unknown subcommand \"${subcommand}\". Expected: status | setup | signal`);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "\"--at\" | \"--every\" | \"--question\" | \"--event\" => {",
+            "end": ".ok_or(\"Interval is too long.\")?,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "(\"signal\", [key, event_id]) => MissionAction::Signal {",
+            "end": "(\"wake\", []) => MissionAction::Wake,"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/mission.rs",
+          "range": {
+            "start": "vapor mission wake|pause|resume|end <id>",
+            "end": "vapor mission signal <id> <event-key> <event-id>"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-store/src/missions.rs",
+          "range": {
+            "start": "MissionAction::Wake => mission.pending_wake = true,",
+            "end": "return Err(\"Mission is not waiting for this event key\".into());"
+          }
+        }
+      ],
+      "terms": [
+        "missions:editorial -- signal news",
+        "news.refresh"
+      ],
+      "maxAgeDays": 180
     }
   }
 }

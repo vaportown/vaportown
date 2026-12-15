@@ -6,6 +6,7 @@ import type { UserD1DatabasePort as DB } from "@vaportown/contracts";
 import type { TenantCopyInput, TenantCopyCheckpoint } from "../../packages/adapters/src/tenant-copy.ts";
 import { tenantMove } from "../../packages/adapters/src/tenant-move.ts";
 import { guardedTenant, nativeSql, trialWriter, type NativeStorage } from "../../packages/adapters/src/tenant-sql.ts";
+import { TenantStateUnavailable } from "../../packages/adapters/src/user-d1-store.ts";
 import { R2UserBlobAdapter, type R2BucketLike } from "../../packages/adapters/src/r2-blob-store.ts";
 import { storedBlobReferences, validatePluginTableSpec } from "../../packages/domain/src/sync-engine.ts";
 
@@ -60,19 +61,22 @@ export class Trial {
       },
     };
     const generation = "00000000-0000-4000-8000-000000000004";
-    await trialWriter(d1,owner.accountId,owner.databaseId);
+    const prior = await trialWriter(d1,owner.accountId,owner.databaseId);
+    const delayedD1 = prior.prepare("UPDATE _vapor_device_cursors SET acked_seq=acked_seq");
+    await delayedD1.run();
     const forward = tenantMove({ ...common, migrationId:generation, fromKey:location });
     const delayed = guardedTenant(native,{...owner,generation,phase:"staging"})
       .prepare("UPDATE _vapor_device_cursors SET acked_seq=0");
     const first = await complete(forward);
-    let blocked = false;
-    try { await delayed.run(); } catch { blocked = true; }
+    let blocked = false, d1Blocked = false;
+    try { await delayed.run(); } catch (error) { blocked = error instanceof TenantStateUnavailable; }
+    try { await delayedD1.run(); } catch (error) { d1Blocked = error instanceof TenantStateUnavailable; }
     const active = guardedTenant(native,{...owner,generation,phase:"active"});
     await active.prepare("UPDATE _vapor_device_cursors SET acked_seq=5").run();
     await active.prepare("UPDATE _vapor_blob_state SET hold_until_ms=888 WHERE generation='g1'").run();
     const last = await complete(tenantMove({ ...common, base:first, fromKey:location,
       migrationId:"00000000-0000-4000-8000-000000000005" }));
-    return Response.json({ first:first.digest, last:last.digest, blocked, proofs });
+    return Response.json({ first:first.digest, last:last.digest, blocked, d1Blocked, proofs });
   }
 }
 

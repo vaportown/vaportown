@@ -64,6 +64,37 @@ it("keeps an absent or stale route distinct from a rejected plugin edit", async 
   }
 });
 
+it("rejects a stale prepared batch after a row-only restore loses the route constraints", async t => {
+  const { r, d1 } = await setup();
+  t.after(r.close);
+  const db = guardedTenant(d1, { accountId:r.accountId, databaseId:r.databaseId, generation:r.databaseId, phase:"active" });
+  const write = db.prepare("UPDATE _vapor_device_cursors SET acked_seq=2 WHERE device_id='one'");
+  r.db.exec(`ALTER TABLE _vapor_route RENAME TO before_restore;
+    CREATE TABLE _vapor_route AS SELECT * FROM before_restore;
+    UPDATE _vapor_route SET phase='frozen'`);
+  await assert.rejects(db.batch([write]), TenantStateUnavailable);
+  assert.equal(r.db.prepare("SELECT count(*) n FROM _vapor_route").get()!.n, 1);
+  r.db.exec("INSERT INTO _vapor_route SELECT * FROM before_restore");
+  await assert.rejects(db.batch([write]), TenantStateUnavailable);
+  assert.equal(r.db.prepare("SELECT acked_seq FROM _vapor_device_cursors WHERE device_id='one'").get()!.acked_seq, 0);
+});
+
+it("rejects contradictory native routes after a partial restore, even with an active match", async t => {
+  const { r, move } = await setup();
+  t.after(r.close);
+  const forward = move(r.databaseId, 50);
+  const key = await forward.finish(await copy(forward), "activate");
+  const open = await connectTenant(r.accountId,key,r.provisioner,r.storage,true);
+  r.local.exec(`ALTER TABLE _vapor_route RENAME TO before_restore;
+    CREATE TABLE _vapor_route AS SELECT * FROM before_restore;
+    INSERT INTO _vapor_route SELECT * FROM before_restore;
+    UPDATE _vapor_route SET phase='frozen' WHERE rowid=2`);
+  await assert.rejects(open!.store.upsertDeviceCursor("one", 2, r.state.now), TenantStateUnavailable);
+  r.restart();
+  assert.equal((await r.push([note(3, "blocked", "new")])).status, 503);
+  assert.equal(r.local.prepare("SELECT count(*) n FROM _vapor_entities").get()!.n, 2);
+});
+
 it("keeps schema conflicts permanent on guarded D1, native, and restored D1", async t => {
   const { r, move } = await setup();
   t.after(r.close);

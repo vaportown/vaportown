@@ -1874,5 +1874,12 @@
   "tools.vlint.workflow": [
     "vlint/docs/in-ci.md",
     "vlint/docs/in-ci/index.html"
+  ],
+  "news.provenance": [
+    "news/index.html",
+    "news.md",
+    "news.json",
+    "news/rss.xml",
+    "news/feed.xml"
   ]
 }

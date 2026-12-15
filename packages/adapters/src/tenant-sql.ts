@@ -122,7 +122,10 @@ export async function trialWriter(db: Database, accountId: string, databaseId: s
   return guardedTenant(db, {accountId,databaseId,generation:databaseId,phase:"active"});
 }
 
-export const routeMatch = "slot=1 AND account_id=? AND database_id=? AND generation=? AND phase=?";
+// A row-only restore can lose both the primary key and the slot constraint.
+// Refuse a second row even when one of the two grants would otherwise match.
+export const routeSlot = "slot=1 AND (SELECT count(*) FROM _vapor_route)=1";
+export const routeMatch = routeSlot + " AND account_id=? AND database_id=? AND generation=? AND phase=?";
 export function routeArgs(grant: Grant): string[] {
   return [grant.accountId, grant.databaseId, grant.generation, grant.phase];
 }
@@ -137,12 +140,12 @@ export function guardedTenant(db: Database, grant: Grant): Database {
     if (frozen && queries.some(q => !/^\s*SELECT\b/i.test(q.sql) || q.sql.includes(";"))) {
       throw new TenantStateUnavailable();
     }
-    // slot CHECK(slot=1) aborts the entire batch on mismatch, including
-    // when the route row is absent. Never authorize with a separate SELECT.
-    // Fill every required field so the guard can only fail its slot check.
-    // A NOT NULL error comes from the plugin row.
-    const guard = db.prepare(`INSERT INTO _vapor_route(slot,account_id,database_id,generation,phase)
-      SELECT 0,'','','','active' WHERE NOT EXISTS (SELECT 1 FROM _vapor_route WHERE ${routeMatch})`).bind(...params);
+    // D1 runs the batch in one transaction. SQLite evaluates only the chosen
+    // CASE arm. A mismatch raises a JSON error inside that transaction even
+    // when the restored table has lost every constraint. It cannot be
+    // confused with a plugin's UNIQUE or NOT NULL failure.
+    const guard = db.prepare(`SELECT CASE WHEN EXISTS (SELECT 1 FROM _vapor_route WHERE ${routeMatch})
+      THEN 1 ELSE json('stale route') END AS admitted`).bind(...params);
     try {
       const result = await db.batch<Record<string, unknown>>([
         guard, ...queries.map(q => db.prepare(q.sql).bind(...q.params)),

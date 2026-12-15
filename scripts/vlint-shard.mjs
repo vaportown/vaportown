@@ -35,8 +35,18 @@ if (allStates.length === 0) {
   process.exit(1);
 }
 
-// Round-robin assignment balances heavy/interactive states evenly across shards.
-const selected = allStates.filter((_, idx) => idx % shardTotal === shardIdx - 1);
+// Isolate "home" (five sequential full-page captures) onto shard 1 when multiple shards
+// exist so shard 1 does not carry both "home" and an equal slice of remaining states.
+let selected;
+if (shardTotal >= 2 && allStates.includes("home")) {
+  const nonHome = allStates.filter((state) => state !== "home");
+  selected =
+    shardIdx === 1
+      ? ["home"]
+      : nonHome.filter((_, idx) => idx % (shardTotal - 1) === shardIdx - 2);
+} else {
+  selected = allStates.filter((_, idx) => idx % shardTotal === shardIdx - 1);
+}
 console.log(`vlint shard ${shardIdx}/${shardTotal}: checking ${selected.length}/${allStates.length} states (${selected.join(", ")})`);
 if (selected.length === 0) {
   process.exit(0);

@@ -4,6 +4,7 @@
 
 ## Architecture at a glance
 
+<!-- watch[news.provenance] -->
 ```text
 news/config.json                      Interest pillars, MMR diversity weights, and engagement floors
 news/watermarks.json                  Incremental TBPN episode and Hacker News sync watermarks
@@ -46,10 +47,18 @@ Scanning an algorithmic feed naively traps a publication in a feedback loop of t
 
 Provision or inspect all three `vapor.town` editorial Missions (`vaportown-buildlog`, `vaportown-vision`, and `vaportown-news`):
 
+<!-- watch[news.schedule] -->
 ```sh
 npm run missions:editorial -- status
 npm run missions:editorial -- setup
-vapor mission signal vaportown-news news.refresh pass-$(date -u +%Y%m%d%H%M)
+```
+
+<!-- claim[news.schedule] -->
+The News Mission runs on a four-hour schedule. To request an earlier pass, use the editorial helper. It sends a wake request for a periodic Mission and a matching event for a Mission waiting on an event key.
+
+<!-- watch[news.schedule] -->
+```sh
+npm run missions:editorial -- signal news
 ```
 
 ### Workspace rule for Mission passes
@@ -88,3 +97,14 @@ git worktree add -b chore/news-$(date -u +%Y%m%d%H%M) /tmp/vaportown-news-$$ ori
    npm run budgets
    ```
    `news:synthesize` invokes `agy --disable-slash-commands --model gemini-4-neon-high --output-format json --json-schema ...`, then runs an independent verification pass and `compileNewsDataset` (`STYLE.md`, primary-source host checks, character budgets, and table parity).
+
+5. **Review the published briefs with Cumulus.**
+
+   <!-- watch[news.provenance] -->
+   After the build, [review the source and published passages](../docs/engineering/content-review.md) for `news.provenance`. Compare each changed brief with its primary sources before recording the review. Check the titles, links, reviewer, and date in the article and its Markdown copy. Cumulus compares the published files with the archive. The editor assesses the reporting.
+
+   <!-- watch[news.provenance] -->
+   ```sh
+   npm run content:review -- --pinned
+   npm run content:leads -- --route /news --all
+   ```

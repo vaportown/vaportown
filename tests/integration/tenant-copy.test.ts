@@ -232,6 +232,7 @@ it("round trips guarded D1 and SQLite ports in local workerd with R2, binary, an
     assert.equal(response.status,200,response.status === 200 ? undefined : await response.text());
     const result = await response.json();
     assert.equal(result.blocked,true);
+    assert.equal(result.d1Blocked,true);
     assert.equal(result.proofs,4);
     assert.equal(result.first,receipt.digest);
     const reverse = await complete(pass(d1,a.db,"after-write",{base:receipt}));
