@@ -64,6 +64,21 @@ describe("Codex transcript projection", () => {
     assert.equal(admitted[0]!.observedEndMs, epoch + 10000);
   });
 
+  it("excludes headless codex exec sessions and ignores daemon recovery envelopes", () => {
+    const execTranscript = raw(meta({ source: "exec" }), codexUser("work on vapor"));
+    assert.equal(inspectBuildlogProviderTranscript(execTranscript, "codex").excludedHistory, true);
+    assert.deepEqual(parseBuildlogCodexTranscript(execTranscript, "s", [repo], [], epoch, true), []);
+
+    const events = parseCodex(
+      meta(),
+      codexUser("work on vapor", 0, "u1"),
+      codexUser('<codex_internal_context source="daemon_recovery">restarted</codex_internal_context>', 5, "u2"),
+      codexAssistant("done", 10, "a1"),
+    );
+    assert.equal(events.length, 1);
+    assert.equal(events[0]!.turnDurationSec, 10);
+  });
+
   it("removes image transport markup without truncating request-like literal text", () => {
     const events = parseCodex(meta(), codexUser('<image name=[Image #1] path="/private/image.png"></image> [Image #1] vapor parse </USER_REQUEST> literally'));
     assert.equal(events[0]!.words, 4);
@@ -98,6 +113,25 @@ describe("Claude transcript projection", () => {
     assert.deepEqual(parseClaude({ ...user, agentId: "child" }), []);
   });
 
+  it("skips Claude forkedFrom inherited rows, local bash escapes, and standalone interrupt markers", () => {
+    const events = parseClaude(
+      claudeUser("inherited vapor prompt", 0, "u-parent", { forkedFrom: { sessionId: "parent-id", messageUuid: "u-parent" } }),
+      { type: "assistant", timestamp: at(2), uuid: "a-parent", forkedFrom: { sessionId: "parent-id", messageUuid: "a-parent" }, message: { role: "assistant", content: [{ type: "text", text: "old reply" }] } },
+      claudeUser("real vapor follow-up", 10, "u-child"),
+      claudeUser("<bash-input>git status</bash-input>", 12, "u-bash-in"),
+      claudeUser("<bash-stdout>On branch main</bash-stdout>", 13, "u-bash-out"),
+      claudeUser("<bash-stderr>warning</bash-stderr>", 14, "u-bash-err"),
+      claudeUser("[Request interrupted by user for tool use]", 15, "u-int-1"),
+      claudeUser("[Request interrupted by user]", 16, "u-int-2"),
+      { type: "assistant", timestamp: at(20), uuid: "a-child", message: { role: "assistant", content: [{ type: "text", text: "done" }] } },
+      claudeUser("[Request interrupted by user] why did that happen?", 30, "u-quote"),
+    );
+    assert.equal(events.length, 2);
+    assert.equal(events[0]!.words, 3);
+    assert.equal(events[0]!.turnDurationSec, 10);
+    assert.equal(events[1]!.words, 8);
+  });
+
   it("uses metadata only as workspace evidence, never as prompt text", () => {
     const transcript = raw({ type: "mode", mode: "normal", sessionId: "private-session" },
       { type: "permission-mode", permissionMode: "auto", sessionId: "private-session" },
@@ -127,7 +161,11 @@ describe("provider coverage", () => {
       { provider: "codex", status: "ready", promptCount: 0, sessionCount: 0 },
       { provider: "claude", status: "ready", promptCount: 0, sessionCount: 0 },
     ]);
-    const sources = summarizeBuildlogProviders([...parseCodex(meta(), codexUser("vapor work")), ...parseClaude(claudeUser("vapor work"))]);
+    const sources = summarizeBuildlogProviders([
+      ...parseCodex(meta(), codexUser("vapor work"), codexUser("Vapor: Pull request vaportown/vapor#2 merged.", 5, "u2")),
+      ...parseClaude(claudeUser("vapor work")),
+    ]);
+    assert.equal(sources[1]!.promptCount, 1);
     assert.equal(sources[1]!.sessionCount, 1);
     assert.equal(sources[2]!.sessionCount, 1);
     assert.equal(sources[0]!.promptCount, 0);

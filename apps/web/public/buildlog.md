@@ -62,14 +62,14 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | Day 1 (2026-12-04) | 168 | 154 | 263,651 (+223,016 / -40,635) | 161 | 1,833,991,982 | $605.94 | 12/24 |
 | Day 2 (2026-12-05) | 75 | 74 | 229,780 (+208,187 / -21,593) | 68 | 2,103,995,663 | $1133.51 | 12/24 |
 | Day 3 (2026-12-06) | 95 | 94 | 879,982 (+855,664 / -24,318) | 29 | 1,790,795,348 | $921.46 | 11/24 |
-| Day 4 (2026-12-07) | 93 | 92 | 246,724 (+206,183 / -40,541) | 58 | 3,360,239,362 | $1617.73 | 24/24 |
-| Day 5 (2026-12-08) | 98 | 98 | 172,957 (+156,727 / -16,230) | 82 | 3,810,968,518 | $1783.97 | 24/24 |
-| Day 6 (2026-12-09) | 161 | 161 | 268,245 (+235,632 / -32,613) | 230 | 5,876,778,983 | $2659.19 | 23/24 |
-| Day 7 (2026-12-10) | 176 | 175 | 279,739 (+239,916 / -39,823) | 121 | 3,593,825,601 | $1642.17 | 21/24 |
-| Day 8 (2026-12-11) | 176 | 176 | 270,402 (+220,887 / -49,515) | 65 | 3,939,062,282 | $1968.04 | 22/24 |
-| Day 9 (2026-12-12) | 121 | 120 | 167,844 (+130,804 / -37,040) | 134 | 6,885,214,106 | $3500.04 | 20/24 |
-| Day 10 (2026-12-13) | 288 | 288 | 712,618 (+456,256 / -256,362) | 171 | 16,519,059,550 | $8409.46 | 24/24 |
-| Day 11 (2026-12-14) | 82 | 82 | 119,121 (+93,800 / -25,321) | 9 | 3,545,825,558 | $1757.09 | 10/24 |
+| Day 4 (2026-12-07) | 93 | 92 | 246,724 (+206,183 / -40,541) | 51 | 3,360,239,362 | $1617.73 | 24/24 |
+| Day 5 (2026-12-08) | 98 | 98 | 172,957 (+156,727 / -16,230) | 43 | 3,810,045,646 | $1782.84 | 24/24 |
+| Day 6 (2026-12-09) | 161 | 161 | 268,245 (+235,632 / -32,613) | 138 | 5,885,198,998 | $2664.71 | 23/24 |
+| Day 7 (2026-12-10) | 176 | 175 | 279,739 (+239,916 / -39,823) | 95 | 3,576,944,842 | $1632.26 | 21/24 |
+| Day 8 (2026-12-11) | 176 | 176 | 270,402 (+220,887 / -49,515) | 49 | 3,939,038,998 | $1968.00 | 22/24 |
+| Day 9 (2026-12-12) | 121 | 120 | 167,844 (+130,804 / -37,040) | 110 | 6,864,241,109 | $3487.53 | 20/24 |
+| Day 10 (2026-12-13) | 288 | 288 | 712,618 (+456,256 / -256,362) | 121 | 16,519,059,550 | $8409.46 | 24/24 |
+| Day 11 (2026-12-14) | 82 | 82 | 119,121 (+93,800 / -25,321) | 6 | 3,618,487,076 | $1790.34 | 10/24 |
 
 ## Activity by project and day
 
@@ -154,16 +154,16 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 09:00 | 1 | 1 | 269 | 0 | 87,346,180 |
 | 10:00 | 2 | 2 | 56 | 5 | 112,840,669 |
 | 11:00 | 3 | 3 | 9,982 | 2 | 97,376,794 |
-| 12:00 | 4 | 4 | 2,439 | 6 | 83,603,784 |
+| 12:00 | 4 | 4 | 2,439 | 5 | 83,603,784 |
 | 13:00 | 4 | 4 | 11,490 | 0 | 121,751,346 |
 | 14:00 | 3 | 3 | 183 | 0 | 61,663,321 |
 | 15:00 | 1 | 1 | 23 | 0 | 82,253,231 |
 | 16:00 | 1 | 1 | 16 | 0 | 37,565,713 |
 | 17:00 | 4 | 4 | 762 | 11 | 150,872,593 |
 | 18:00 | 6 | 6 | 10,767 | 0 | 159,784,282 |
-| 19:00 | 8 | 8 | 2,697 | 8 | 206,680,663 |
+| 19:00 | 8 | 8 | 2,697 | 4 | 206,680,663 |
 | 20:00 | 6 | 6 | 7,316 | 10 | 456,867,527 |
-| 21:00 | 14 | 13 | 45,844 | 9 | 318,519,605 |
+| 21:00 | 14 | 13 | 45,844 | 7 | 318,519,605 |
 | 22:00 | 20 | 20 | 144,708 | 5 | 253,394,697 |
 | 23:00 | 4 | 4 | 6,548 | 2 | 300,973,810 |
 
@@ -179,81 +179,81 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 07:00 | 1 | 1 | 128 | 0 | 44,838,419 |
 | 08:00 | 1 | 1 | 3,393 | 0 | 36,995,912 |
 | 09:00 | 1 | 1 | 75 | 1 | 39,907,077 |
-| 10:00 | 11 | 11 | 10,513 | 21 | 190,897,303 |
-| 11:00 | 0 | 0 | 0 | 4 | 135,883,953 |
+| 10:00 | 11 | 11 | 10,513 | 9 | 190,573,730 |
+| 11:00 | 0 | 0 | 0 | 1 | 135,709,420 |
 | 12:00 | 1 | 1 | 96 | 0 | 129,430,169 |
 | 13:00 | 1 | 1 | 8,183 | 3 | 26,228,314 |
-| 14:00 | 5 | 5 | 4,184 | 16 | 400,890,562 |
+| 14:00 | 5 | 5 | 4,184 | 6 | 400,465,796 |
 | 15:00 | 6 | 6 | 30,811 | 0 | 416,194,271 |
-| 16:00 | 7 | 7 | 23,932 | 9 | 244,937,482 |
+| 16:00 | 7 | 7 | 23,932 | 5 | 244,937,482 |
 | 17:00 | 7 | 7 | 8,054 | 1 | 312,479,502 |
 | 18:00 | 6 | 6 | 10,358 | 0 | 186,850,445 |
 | 19:00 | 1 | 1 | 16 | 3 | 287,165,319 |
 | 20:00 | 4 | 4 | 14,307 | 1 | 163,455,169 |
-| 21:00 | 17 | 17 | 18,015 | 14 | 283,825,680 |
-| 22:00 | 6 | 6 | 11,831 | 8 | 196,156,076 |
+| 21:00 | 17 | 17 | 18,015 | 8 | 283,825,680 |
+| 22:00 | 6 | 6 | 11,831 | 4 | 196,156,076 |
 | 23:00 | 4 | 4 | 5,334 | 0 | 169,045,629 |
 
 ### Day 6 (2026-12-09)
 
 | Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| 00:00 | 4 | 4 | 1,023 | 15 | 235,300,899 |
+| 00:00 | 4 | 4 | 1,023 | 6 | 235,108,509 |
 | 01:00 | 6 | 6 | 10,698 | 0 | 219,847,022 |
 | 02:00 | 4 | 4 | 5,512 | 0 | 84,657,979 |
 | 03:00 | 2 | 2 | 516 | 0 | 156,254,300 |
 | 04:00 | 1 | 1 | 28 | 0 | 130,920,365 |
 | 05:00 | 5 | 5 | 11,796 | 0 | 104,675,541 |
-| 06:00 | 1 | 1 | 237 | 0 | 98,163,110 |
-| 08:00 | 0 | 0 | 0 | 14 | 24,573,108 |
-| 09:00 | 9 | 9 | 3,393 | 17 | 462,518,292 |
+| 06:00 | 1 | 1 | 237 | 0 | 105,875,999 |
+| 08:00 | 0 | 0 | 0 | 13 | 24,573,108 |
+| 09:00 | 9 | 9 | 3,393 | 13 | 462,518,292 |
 | 10:00 | 10 | 10 | 12,995 | 0 | 191,728,216 |
 | 11:00 | 3 | 3 | 1,320 | 0 | 165,846,723 |
 | 12:00 | 4 | 4 | 4,026 | 2 | 140,871,116 |
-| 13:00 | 8 | 8 | 7,284 | 13 | 575,707,379 |
-| 14:00 | 10 | 10 | 15,909 | 19 | 691,220,505 |
-| 15:00 | 12 | 12 | 24,245 | 1 | 396,776,687 |
+| 13:00 | 8 | 8 | 7,284 | 11 | 575,707,379 |
+| 14:00 | 10 | 10 | 15,909 | 13 | 692,261,401 |
+| 15:00 | 12 | 12 | 24,245 | 0 | 396,776,687 |
 | 16:00 | 9 | 9 | 32,301 | 3 | 298,228,766 |
 | 17:00 | 8 | 8 | 18,700 | 10 | 324,441,852 |
 | 18:00 | 9 | 9 | 23,806 | 9 | 332,273,344 |
-| 19:00 | 6 | 6 | 17,672 | 15 | 317,561,556 |
-| 20:00 | 19 | 19 | 18,537 | 18 | 209,973,488 |
+| 19:00 | 6 | 6 | 17,672 | 12 | 317,420,176 |
+| 20:00 | 19 | 19 | 18,537 | 9 | 209,973,488 |
 | 21:00 | 10 | 10 | 40,997 | 12 | 325,319,912 |
-| 22:00 | 17 | 17 | 13,142 | 74 | 252,727,172 |
-| 23:00 | 4 | 4 | 4,108 | 8 | 137,191,651 |
+| 22:00 | 17 | 17 | 13,142 | 24 | 252,727,172 |
+| 23:00 | 4 | 4 | 4,108 | 1 | 137,191,651 |
 
 ### Day 7 (2026-12-10)
 
 | Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| 00:00 | 4 | 4 | 5,760 | 4 | 68,950,852 |
-| 01:00 | 2 | 2 | 3,171 | 1 | 34,891,143 |
+| 00:00 | 4 | 4 | 5,760 | 0 | 68,950,852 |
+| 01:00 | 2 | 2 | 3,171 | 0 | 34,891,143 |
 | 02:00 | 4 | 4 | 25,906 | 0 | 21,315,836 |
 | 03:00 | 1 | 1 | 8,157 | 0 | 53,240,519 |
 | 04:00 | 3 | 3 | 3,779 | 0 | 79,300,993 |
-| 08:00 | 12 | 12 | 81,079 | 38 | 293,079,506 |
-| 09:00 | 9 | 9 | 4,117 | 9 | 355,140,516 |
-| 10:00 | 8 | 8 | 9,747 | 3 | 231,354,532 |
+| 08:00 | 12 | 12 | 81,079 | 37 | 276,198,747 |
+| 09:00 | 9 | 9 | 4,117 | 0 | 355,140,516 |
+| 10:00 | 8 | 8 | 9,747 | 0 | 231,354,532 |
 | 11:00 | 9 | 9 | 5,859 | 0 | 185,142,625 |
 | 12:00 | 9 | 9 | 8,059 | 0 | 180,455,398 |
 | 13:00 | 11 | 11 | 38,907 | 3 | 203,916,215 |
-| 14:00 | 19 | 19 | 12,975 | 24 | 302,770,712 |
+| 14:00 | 19 | 19 | 12,975 | 23 | 302,770,712 |
 | 15:00 | 18 | 17 | 40,114 | 0 | 229,996,084 |
 | 16:00 | 14 | 14 | 11,098 | 5 | 177,754,103 |
-| 17:00 | 17 | 17 | 5,023 | 11 | 253,484,970 |
+| 17:00 | 17 | 17 | 5,023 | 7 | 253,484,970 |
 | 18:00 | 8 | 8 | 2,676 | 0 | 207,182,656 |
 | 19:00 | 12 | 12 | 4,344 | 0 | 222,066,393 |
 | 20:00 | 8 | 8 | 6,904 | 0 | 180,721,962 |
 | 22:00 | 0 | 0 | 0 | 8 | 11,480,944 |
-| 23:00 | 8 | 8 | 2,064 | 15 | 297,005,607 |
+| 23:00 | 8 | 8 | 2,064 | 12 | 297,005,607 |
 
 ### Day 8 (2026-12-11)
 
 | Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| 00:00 | 11 | 11 | 5,207 | 3 | 220,360,133 |
+| 00:00 | 11 | 11 | 5,207 | 1 | 220,360,133 |
 | 01:00 | 13 | 13 | 6,326 | 0 | 245,588,075 |
-| 02:00 | 10 | 10 | 3,837 | 8 | 144,703,056 |
+| 02:00 | 10 | 10 | 3,837 | 0 | 144,703,056 |
 | 03:00 | 11 | 11 | 5,514 | 0 | 128,194,147 |
 | 04:00 | 4 | 4 | 228 | 0 | 117,249,353 |
 | 05:00 | 4 | 4 | 6,160 | 12 | 120,353,891 |
@@ -264,13 +264,13 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 11:00 | 4 | 4 | 6,705 | 0 | 139,732,046 |
 | 12:00 | 3 | 3 | 2,976 | 0 | 158,474,823 |
 | 13:00 | 4 | 4 | 4,071 | 7 | 216,407,008 |
-| 14:00 | 7 | 7 | 2,837 | 6 | 219,372,903 |
+| 14:00 | 7 | 7 | 2,837 | 4 | 219,349,619 |
 | 15:00 | 6 | 6 | 11,814 | 3 | 224,037,659 |
 | 16:00 | 19 | 19 | 13,860 | 1 | 239,357,777 |
 | 17:00 | 7 | 7 | 6,885 | 3 | 219,354,736 |
 | 18:00 | 11 | 11 | 6,640 | 1 | 237,530,391 |
 | 19:00 | 8 | 8 | 4,755 | 3 | 241,431,495 |
-| 20:00 | 15 | 15 | 3,790 | 4 | 259,692,882 |
+| 20:00 | 15 | 15 | 3,790 | 0 | 259,692,882 |
 | 21:00 | 9 | 9 | 1,345 | 0 | 168,005,173 |
 | 22:00 | 6 | 6 | 3,862 | 0 | 187,754,299 |
 
@@ -279,19 +279,19 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | 00:00 | 0 | 0 | 0 | 9 | 38,191,553 |
-| 01:00 | 8 | 8 | 6,476 | 9 | 409,434,344 |
-| 02:00 | 8 | 8 | 2,024 | 17 | 590,934,577 |
-| 03:00 | 8 | 8 | 6,535 | 4 | 421,987,798 |
-| 04:00 | 6 | 6 | 4,318 | 2 | 391,503,072 |
-| 05:00 | 3 | 3 | 540 | 2 | 338,797,482 |
-| 06:00 | 5 | 5 | 7,562 | 3 | 183,466,877 |
-| 09:00 | 2 | 2 | 580 | 33 | 199,046,222 |
-| 10:00 | 8 | 8 | 7,128 | 11 | 123,185,007 |
+| 01:00 | 8 | 8 | 6,476 | 6 | 409,434,344 |
+| 02:00 | 8 | 8 | 2,024 | 13 | 590,934,577 |
+| 03:00 | 8 | 8 | 6,535 | 0 | 421,987,798 |
+| 04:00 | 6 | 6 | 4,318 | 0 | 391,503,072 |
+| 05:00 | 3 | 3 | 540 | 0 | 338,797,482 |
+| 06:00 | 5 | 5 | 7,562 | 1 | 183,466,877 |
+| 09:00 | 2 | 2 | 580 | 31 | 199,046,222 |
+| 10:00 | 8 | 8 | 7,128 | 7 | 123,185,007 |
 | 13:00 | 2 | 1 | 350 | 12 | 180,305,823 |
 | 14:00 | 14 | 14 | 6,881 | 4 | 348,352,596 |
 | 15:00 | 2 | 2 | 2,589 | 0 | 34,740,944 |
-| 18:00 | 1 | 1 | 2,874 | 8 | 239,420,905 |
-| 19:00 | 12 | 12 | 17,763 | 9 | 666,289,741 |
+| 18:00 | 1 | 1 | 2,874 | 7 | 235,989,588 |
+| 19:00 | 12 | 12 | 17,763 | 9 | 648,748,061 |
 | 20:00 | 13 | 13 | 39,127 | 2 | 714,167,901 |
 | 21:00 | 11 | 11 | 13,649 | 5 | 709,702,002 |
 | 22:00 | 11 | 11 | 10,726 | 4 | 661,760,812 |
@@ -310,19 +310,19 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 06:00 | 14 | 14 | 36,726 | 0 | 793,820,785 |
 | 07:00 | 14 | 14 | 15,649 | 0 | 721,847,911 |
 | 08:00 | 10 | 10 | 5,068 | 0 | 717,391,488 |
-| 09:00 | 12 | 12 | 267,262 | 13 | 711,712,165 |
-| 10:00 | 15 | 15 | 143,034 | 28 | 739,629,320 |
-| 11:00 | 18 | 18 | 20,148 | 24 | 552,290,356 |
-| 12:00 | 13 | 13 | 27,017 | 14 | 513,472,336 |
-| 13:00 | 17 | 17 | 10,885 | 18 | 649,476,382 |
-| 14:00 | 9 | 9 | 10,382 | 17 | 715,667,600 |
-| 15:00 | 12 | 12 | 9,015 | 7 | 944,282,311 |
-| 16:00 | 15 | 15 | 13,881 | 12 | 908,279,878 |
-| 17:00 | 27 | 27 | 26,683 | 10 | 807,233,878 |
+| 09:00 | 12 | 12 | 267,262 | 11 | 711,712,165 |
+| 10:00 | 15 | 15 | 143,034 | 19 | 739,629,320 |
+| 11:00 | 18 | 18 | 20,148 | 14 | 552,290,356 |
+| 12:00 | 13 | 13 | 27,017 | 6 | 513,472,336 |
+| 13:00 | 17 | 17 | 10,885 | 7 | 649,476,382 |
+| 14:00 | 9 | 9 | 10,382 | 15 | 715,667,600 |
+| 15:00 | 12 | 12 | 9,015 | 5 | 944,282,311 |
+| 16:00 | 15 | 15 | 13,881 | 10 | 908,279,878 |
+| 17:00 | 27 | 27 | 26,683 | 7 | 807,233,878 |
 | 18:00 | 6 | 6 | 8,008 | 3 | 637,250,928 |
 | 19:00 | 14 | 14 | 6,323 | 0 | 733,693,726 |
 | 20:00 | 13 | 13 | 17,455 | 10 | 637,086,433 |
-| 21:00 | 12 | 12 | 4,844 | 7 | 638,010,659 |
+| 21:00 | 12 | 12 | 4,844 | 6 | 638,010,659 |
 | 22:00 | 11 | 11 | 4,563 | 0 | 459,486,297 |
 | 23:00 | 8 | 8 | 5,324 | 8 | 615,669,713 |
 
@@ -338,8 +338,8 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 05:00 | 6 | 6 | 2,132 | 0 | 310,181,468 |
 | 06:00 | 3 | 3 | 6,867 | 0 | 305,756,363 |
 | 07:00 | 10 | 10 | 12,469 | 5 | 308,719,282 |
-| 08:00 | 10 | 10 | 46,652 | 2 | 514,395,243 |
-| 09:00 | 5 | 5 | 4,475 | 2 | 292,256,326 |
+| 08:00 | 10 | 10 | 46,652 | 1 | 514,395,243 |
+| 09:00 | 5 | 5 | 4,475 | 0 | 364,917,844 |
 
 ## 01. Start with a session that survives a swap
 
@@ -3054,12 +3054,12 @@ Monday morning preserved approval timing across synchronized redraws for Vapor 0
 
 ## From a prompt to a merge
 
-- **Prompt to merged PR, median**: 39.86 min (middle 50% 14.3 min–210.99 min, 90th percentile 821.03 min)
-- **Attribution coverage**: 632/1514 verified merged PRs linked to one human turn · 20 ambiguous · 862 unlinked
-- **Lines changed per linked prompt, median**: 1,681 across 245 linked prompts · additions plus deletions, summed once per prompt
-- **Prompt length**: 63.4 words on average · 24 median · 1128 human prompts across 189 scoped parent sessions
-- **Observed session span, average**: 383.92 min · includes idle gaps and CI waits
-- **Observed turn span, median**: 5.45 min across 1102 observed turns
+- **Prompt to merged PR, median**: 40.8 min (middle 50% 14.52 min–213.57 min, 90th percentile 828.63 min)
+- **Attribution coverage**: 628/1514 verified merged PRs linked to one human turn · 20 ambiguous · 866 unlinked
+- **Lines changed per linked prompt, median**: 1,715 across 240 linked prompts · additions plus deletions, summed once per prompt
+- **Prompt length**: 73.5 words on average · 25 median · 871 human prompts across 157 scoped parent sessions
+- **Observed session span, average**: 438.29 min · includes idle gaps and CI waits
+- **Observed turn span, median**: 8.61 min across 862 observed turns
 
 To measure delivery time, we match the indexed commit to GitHub’s merge record. The agent must report the pull request in the same turn. We leave out ambiguous matches and references to earlier work. Elapsed time includes waits. We interpolate between adjacent observations for percentiles.
 
@@ -3067,24 +3067,24 @@ To measure delivery time, we match the indexed commit to GitHub’s merge record
 
 | Recorded interval | Sample | Median | 90th percentile |
 | :--- | ---: | ---: | ---: |
-| Request → PR opened | 540 PRs | 32.69 min | 881.26 min |
-| PR opened → merged | 540 PRs | 8.05 min | 43.26 min |
-| Merge → first assistant report | 540 PRs | 1.46 min | 16.73 min |
-| Request → first assistant report | 540 PRs | 60.1 min | 901.38 min |
-| Last linked report → next captured request | 197 turns | 8.5 min | 188.39 min |
-| Request → next captured request after feedback | 197 turns | 45.01 min | 347.2 min |
+| Request → PR opened | 541 PRs | 32.58 min | 879.57 min |
+| PR opened → merged | 541 PRs | 8.08 min | 44.08 min |
+| Merge → first assistant report | 541 PRs | 1.45 min | 16.7 min |
+| Request → first assistant report | 541 PRs | 60.58 min | 900.54 min |
+| Last linked report → next captured request | 184 turns | 10.84 min | 214.82 min |
+| Request → next captured request after feedback | 184 turns | 47.88 min | 373.75 min |
 
-Across 540 PRs opened during their linked turns, the longest interval was before opening for 413, open to merge for 76, and merge to report for 51. The remaining counts are 0 tied, 92 already open and 0 incomplete.
+Across 541 PRs opened during their linked turns, the longest interval was before opening for 413, open to merge for 77, and merge to report for 51. The remaining counts are 0 tied, 87 already open and 0 incomplete.
 
-Of 245 linked turns, 197 had a subsequent captured request in the same conversation after all linked PRs were reported. 48 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
+Of 240 linked turns, 184 had a subsequent captured request in the same conversation after all linked PRs were reported. 56 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
 
 ### Captured sources
 
 | Source | Human prompts | Sessions | Capture state |
 | :--- | ---: | ---: | :--- |
-| Antigravity | 517 | 78 | Captured |
-| Codex | 324 | 55 | Captured |
-| Claude | 287 | 56 | Captured |
+| Antigravity | 439 | 65 | Captured |
+| Codex | 274 | 51 | Captured |
+| Claude | 158 | 41 | Captured |
 
 Empty sources have no estimated delivery or change-size measurements. Source populations differ in task mix and capture coverage. Native user-event mirrors, forked histories, system input, and tool results are excluded from human prompt counts.
 
@@ -3092,9 +3092,9 @@ Empty sources have no estimated delivery or change-size measurements. Source pop
 
 | Source | Input (including cache) | Cached input subset | Reported output | Measured prompts | Parent sessions |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Antigravity | 3,365,841,437 | 3,245,319,857 | 12,447,618 | 511 | 76 |
-| Codex | 15,727,927,587 | 15,616,779,295 | 28,640,378 | 309 | 46 |
-| Claude | 2,210,973,224 | 2,179,298,557 | 8,903,120 | 269 | 54 |
+| Antigravity | 3,365,951,352 | 3,245,538,988 | 12,445,427 | 498 | 64 |
+| Codex | 15,691,199,384 | 15,580,518,155 | 28,552,568 | 305 | 44 |
+| Claude | 2,193,954,953 | 2,163,043,263 | 8,800,990 | 231 | 41 |
 
 Parent counts follow measured human turns. Identified Codex responses can arrive after the parent’s last visible action. Input includes repeated cache reads. Codex output includes reasoning.
 
@@ -3103,20 +3103,20 @@ Parent counts follow measured human turns. Identified Codex responses can arrive
 | Source | Input (including cache) | Cached input subset | Reported output | Measured / discovered workers |
 | :--- | ---: | ---: | ---: | ---: |
 | Antigravity | 1,037,838,362 | 984,692,733 | 10,149,474 | 313 / 314 |
-| Codex | 19,959,220,550 | 19,752,793,818 | 40,354,856 | 412 / 412 |
-| Claude | 7,496,572,996 | 7,232,975,036 | 37,962,629 | 483 / 483 |
+| Codex | 19,959,327,773 | 19,752,898,176 | 40,355,158 | 412 / 412 |
+| Claude | 7,497,606,892 | 7,233,950,935 | 37,969,629 | 484 / 484 |
 
 Worker usage follows Antigravity launch receipts, Codex response IDs, and Claude sidechain transcripts rooted in a measured parent turn. A worker can finish after its parent replies. The cutoff is the last observation in the capture. Independent projects, approval reviewers and system compaction fall outside the measurement.
 
 ### Fuel for captured work
 
-Trail matched 1128 of 1128 reviewed turns. The matched receipts contain 331163 model usage records and 314719 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
+Trail matched 1055 of 1055 reviewed turns. The matched receipts contain 331394 model usage records and 314924 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
 
 One fuel equals one cent of standard API token usage.
 
 | Work | Matched turns | Priced / observed records | Reference fuel | Timed tool calls |
 | :--- | ---: | ---: | ---: | ---: |
-| All captured work | 1128 | 314719 / 331163 | 2,599,860.37 | 108349 / 130056 |
+| All captured work | 1055 | 314924 / 331394 | 2,601,378.98 | 108239 / 129982 |
 | Wave 01 · Start with a session that survives a swap | 2 | 127 / 127 | 695.59 | 0 / 55 |
 | Wave 02 · Give the browser its own home | 9 | 418 / 418 | 2,445.01 | 0 / 353 |
 | Wave 03 · Make the native tools installable | 13 | 547 / 547 | 3,350.35 | 0 / 368 |
@@ -3136,17 +3136,17 @@ One fuel equals one cent of standard API token usage.
 | Wave 17 · Build the city and the sea | 10 | 902 / 902 | 11,388.8 | 0 / 954 |
 | Wave 21 · Route only verified accounts | 1 | 675 / 727 | 5,068.69 | 274 / 274 |
 | Wave 22 · Make Vapor easy to find | 7 | 744 / 744 | 6,050.78 | 180 / 1019 |
-| Wave 23 · Keep sessions within reach | 4 | 3423 / 3428 | 34,973.79 | 348 / 348 |
+| Wave 23 · Keep sessions within reach | 4 | 3426 / 3431 | 34,980.92 | 350 / 350 |
 | Wave 24 · Pin the specification across the suite | 4 | 511 / 511 | 5,157.25 | 108 / 691 |
 | Wave 25 · Add durable events, triggers, and prompted composition | 2 | 161 / 161 | 1,105.78 | 87 / 178 |
-| Wave 26 · Judge approvals across harnesses and ship the session grid | 4 | 847 / 847 | 6,160.25 | 48 / 73 |
-| Wave 27 · Ship vapor land, remote view transport, and voice dictation | 5 | 484 / 484 | 2,803.45 | 88 / 88 |
+| Wave 26 · Judge approvals across harnesses and ship the session grid | 3 | 848 / 848 | 6,163.12 | 48 / 73 |
+| Wave 27 · Ship vapor land, remote view transport, and voice dictation | 5 | 492 / 492 | 2,880.21 | 92 / 92 |
 | Wave 28 · Build pure speech cores, TUI dictation, and shared sync merge | 2 | 1382 / 1382 | 14,649.68 | 76 / 76 |
 | Wave 29 · Carry Claude sessions across logins and isolate host platform code | 4 | 6494 / 6494 | 55,169.05 | 377 / 377 |
 | Wave 30 · Verify passkeys, model the mission kernel, and sign updates | 3 | 3641 / 3641 | 33,508.75 | 281 / 326 |
 | Wave 31 · Launch the design vocabulary, QuickJS step engine, and XTE headers | 10 | 463 / 463 | 2,980.92 | 79 / 633 |
 | Wave 32 · Roll out post-quantum agility and extract the seascape engine | 5 | 315 / 315 | 2,009.75 | 70 / 436 |
-| Wave 33 · Formalize sync models, kernel catalogues, and stable session avatars | 4 | 2044 / 2109 | 16,866.61 | 1710 / 1735 |
+| Wave 33 · Formalize sync models, kernel catalogues, and stable session avatars | 4 | 9382 / 9939 | 80,089.35 | 1630 / 1655 |
 | Wave 35 · Qualify Windows and Android hosts and confirm destructive actions | 2 | 435 / 575 | 3,888.6 | 348 / 434 |
 | Wave 36 · Publish runnable work systems and comparable Mission Fuel | 2 | 282 / 401 | 1,242.1 | 262 / 262 |
 | Wave 37 · Search private prompt history with on-device embeddings | 1 | 109 / 109 | 722.03 | 0 / 71 |
@@ -3160,16 +3160,16 @@ One fuel equals one cent of standard API token usage.
 | Wave 46 · Harden Codex rotation, synthesize sample-free hooks, and publish Cumulus | 8 | 6300 / 6560 | 49,693.94 | 1844 / 1900 |
 | Wave 47 · Verify documentation claims across eight repos and ship Browser 0.9.1 | 1 | 865 / 948 | 6,838.87 | 739 / 739 |
 | Wave 48 · Add automatic chapter titles, host-fenced Forum claims, and Vapor 0.7.25 | 1 | 502 / 576 | 4,425.02 | 485 / 485 |
-| Wave 51 · Add loop detection, in-app Mac sign-in, and ship Mac 0.14.29 | 5 | 1658 / 1732 | 14,224.56 | 409 / 469 |
+| Wave 51 · Add loop detection, in-app Mac sign-in, and ship Mac 0.14.29 | 3 | 1629 / 1703 | 14,152.39 | 409 / 445 |
 | Wave 52 · Pin the Vapor glossary, required statements, and verification ledgers | 1 | 259 / 259 | 1,848.2 | 146 / 146 |
 | Wave 53 · Extract shared web primitives and replay visual journeys with vlint | 4 | 1306 / 1386 | 9,618.53 | 365 / 528 |
-| Wave 55 · Cap session-limit cooldowns, rank Field evidence, and ship Vapor 0.7.27 | 4 | 340 / 387 | 2,689.69 | 241 / 284 |
+| Wave 55 · Cap session-limit cooldowns, rank Field evidence, and ship Vapor 0.7.27 | 2 | 304 / 351 | 2,479.92 | 241 / 247 |
 | Wave 56 · Add pinentry handoffs, signed Spaces apps, and Mac 0.14.32 | 3 | 1490 / 1614 | 12,053.39 | 916 / 930 |
 | Wave 57 · Probe proposed edits with Cumulus 0.10 and ship native private Apps in Vapor 0.7.28 | 2 | 202 / 231 | 1,905.74 | 177 / 183 |
 | Wave 58 · Read session chapters in the terminal, share native Apps on iOS, and ship Vapor 0.7.29 | 3 | 579 / 672 | 4,944.59 | 468 / 566 |
 | Wave 59 · Specify Waves 1 through 4, share native Spaces, and ship Vapor 0.7.31 | 2 | 1567 / 1727 | 11,473.46 | 790 / 790 |
-| Wave 61 · Quarantine corrupt rate updates, tighten approval menus to 2 ms, and release Trail 0.6.9 | 2 | 1046 / 1046 | 8,622.47 | 0 / 493 |
-| Other captured work | 917 | 252698 / 267064 | 2,063,545.48 | 92665 / 104083 |
+| Wave 61 · Quarantine corrupt rate updates, tighten approval menus to 2 ms, and release Trail 0.6.9 | 2 | 1057 / 1057 | 8,654.75 | 0 / 493 |
+| Other captured work | 849 | 245607 / 259507 | 2,002,004.23 | 92629 / 104144 |
 
 Each turn enters one wave when its verified deliveries belong to that wave. Other measured turns appear in Other captured work. Tool time sums paired parent tool calls and can overlap. Unpriced usage remains outside the fuel sum.
 

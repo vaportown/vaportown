@@ -459,7 +459,7 @@ function cmdSyncPrompts(args) {
   for (const [key, watermark] of Object.entries(cache.watermarks)) {
     const events = eventsBySession.get(key);
     if (events?.length) {
-      nextWatermarks[key] = { ...watermark, promptCount: events.length, lastTimestampMs: events.at(-1).timestampMs };
+      nextWatermarks[key] = { ...watermark, promptCount: events.filter(event => event.words > 0).length, lastTimestampMs: events.at(-1).timestampMs };
       delete localWatermarks[key];
     }
     else localWatermarks[key] = { mtimeMs: watermark.mtimeMs, parserVersion: watermark.parserVersion };
@@ -586,7 +586,7 @@ function cmdSyncPrompts(args) {
     if (events.length) {
       admitted.add(source.key);
       nextWatermarks[source.key] = { mtimeMs: recoveryOnly ? (previous?.provider ? previous.mtimeMs : Date.parse(recovery.through)) : source.mtimeMs, parserVersion: BUILDLOG_TRANSCRIPT_PARSER_VERSION,
-        provider: source.provider, lastTimestampMs: events.at(-1).timestampMs, promptCount: events.length };
+        provider: source.provider, lastTimestampMs: events.at(-1).timestampMs, promptCount: events.filter(event => event.words > 0).length };
       delete localWatermarks[source.key];
     } else {
       delete nextWatermarks[source.key];

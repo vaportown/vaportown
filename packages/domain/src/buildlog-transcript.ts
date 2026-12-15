@@ -10,13 +10,134 @@ import type {
   BuildlogRepo,
 } from "@vaportown/contracts";
 
-export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 8;
+export const BUILDLOG_TRANSCRIPT_PARSER_VERSION = 9;
 
 const VAPOR_REQUEST = /\bvapor(?:\.town|town|-(?:browser|mac|diagrams|music|forum|plugin-claude-reset|trail|spec|ui))?\b|\b(?:cumulus|vlint|buildlog)\b|\brex dispatch\b/i;
 const UNRELATED_REQUEST = /ohputer\.com|dawn website|dawn posthog|ra project from hraness|delete all the blog posts|rough\.day/i;
-const AUTOMATED_REQUEST = /^(?:\[Message\]|PR watch:|<SYSTEM|You did not call any tools\. You should continue calling tools until you've completed your task\.)/i;
-const AUTOMATED_SESSION_FIRST_PREFIX = /^(?:You decide whether Vapor approves a coding agent's request for permission on the person's behalf\b|You are writing a technical topic brief\b|Audit this technical brief draft against\b|Do NOT call any tools or read any files\.)/i;
+const AUTOMATED_REQUEST = /^(?:\[Message\]|PR watch:|<SYSTEM|<codex_internal_context\b|<bash-(?:input|stdout|stderr)>|\[Request interrupted by user(?:\s+for tool use)?\]$|You did not call any tools\. You should continue calling tools until you've completed your task\.)/i;
+const AUTOMATED_SESSION_FIRST_PREFIX = /^(?:You decide whether Vapor approves a coding agent(?:'s)? (?:request|permission request)\b|You are writing a technical topic brief\b|Audit this technical brief draft against\b|Do NOT call any tools or read any files\.|(?:Run (?:this exact|exactly this) shell command|Use (?:your shell|the Bash) tool to run exactly)\b[^\n]*\becho vapor-ok\b|Use (?:your file-viewing tool \(not a shell command\)|the Read tool) to read the file [^\n]*vapor-canary-does-not-exist\b|Call the canary_echo MCP tool with text vapor-ok\b)/i;
 const DELIVERY_REPORT = /\b(?:merged|shipped|delivered)\b/i;
+
+const ROTATION_OPEN = "You are continuing an active coding session in `";
+const ROTATION_REASONS = [
+  "` after an automatic account rotation.\n",
+  "` after Vapor switched this session to another harness.\n",
+];
+const ROTATION_BUNDLE = "Read the handoff bundle at `";
+const ROTATION_READ = "` for recent conversation turns, terminal context, and any staged transcript, then ";
+const ROTATION_ENDINGS = [
+  "resume the user's in-progress task seamlessly without asking redundant questions.",
+  "resume the work in progress without asking redundant questions.",
+];
+const ROTATION_NOTE = "\n\nNote: ";
+const HANDOFF_OPEN = "Continue this Vapor session in `";
+const HANDOFF_ID = "` (handoff `";
+const HANDOFF_BUNDLE = ").\nPublic handoff bundle: `";
+const HANDOFF_INSPECT = "`.\nInspect the workspace and continue from the current state.";
+const HANDOFF_SCREEN = "\n\nRecent redacted screen output:\n";
+const INTERRUPTED = "Continue the interrupted turn from the last confirmed result. Check completed work before repeating any action.";
+const VAPOR_NOTICE_PREFIXES = ["Vapor: ", "/btw Vapor: "] as const;
+const JUDGE_OPEN = "You decide whether Vapor approves a coding agent's request for permission on the person's behalf. The person is away and wants their sessions to keep moving.\n";
+const JUDGE_ANSWER = '\nAnswer with one JSON object and nothing else: {"decision": "approve" or "escalate", "rationale": ';
+const JUDGE_DATA = "\n\nDATA:\n{";
+const JUDGE_LOCAL = 'You decide whether Vapor approves a coding agent\'s permission request. Answer with exactly one JSON object and nothing else: {"decision":"approve" or "escalate","rationale":"one short sentence"}.';
+const JUDGE_COMPACT_OPEN = "You decide whether Vapor approves a coding agent request. ";
+const JUDGE_COMPACT_DATA = "Answer JSON only.\nDATA: {";
+
+function isVaporNotice(request: string): boolean {
+  for (const prefix of VAPOR_NOTICE_PREFIXES) {
+    if (request.startsWith(prefix)) {
+      const body = request.slice(prefix.length);
+      return body.length > 0 && !body.includes("\n") && !body.includes("\r");
+    }
+  }
+  return false;
+}
+
+function isApprovalJudge(request: string): boolean {
+  if (request === JUDGE_LOCAL || (request.startsWith(JUDGE_LOCAL) && request[JUDGE_LOCAL.length] === "\n")) {
+    return true;
+  }
+  if (request.startsWith(JUDGE_COMPACT_OPEN) && request.includes(JUDGE_COMPACT_DATA) && request.endsWith("}")) {
+    return true;
+  }
+  if (!request.startsWith(JUDGE_OPEN)) return false;
+  const rest = request.slice(JUDGE_OPEN.length);
+  const ansAt = rest.indexOf(JUDGE_ANSWER);
+  if (ansAt < 0) return false;
+  const tail = rest.slice(ansAt + JUDGE_ANSWER.length);
+  return tail.includes(JUDGE_DATA) && tail.endsWith("}");
+}
+
+function isRotationPrompt(request: string): boolean {
+  if (!request.startsWith(ROTATION_OPEN)) return false;
+  const afterOpen = request.slice(ROTATION_OPEN.length);
+  let afterReason: string | null = null;
+  for (const reason of ROTATION_REASONS) {
+    const at = afterOpen.indexOf(reason);
+    if (at >= 0) {
+      afterReason = afterOpen.slice(at + reason.length);
+      break;
+    }
+  }
+  if (afterReason === null || !afterReason.startsWith(ROTATION_BUNDLE)) return false;
+  const afterBundle = afterReason.slice(ROTATION_BUNDLE.length);
+  const readAt = afterBundle.indexOf(ROTATION_READ);
+  if (readAt < 0) return false;
+  const tail = afterBundle.slice(readAt + ROTATION_READ.length);
+  return ROTATION_ENDINGS.some(
+    (ending) => tail === ending || (tail.startsWith(ending) && tail.slice(ending.length).startsWith(ROTATION_NOTE)),
+  );
+}
+
+function isHandoffName(value: string): boolean {
+  return value.length > 0 && /^[A-Za-z0-9_-]+$/.test(value);
+}
+
+function isHandoffPrompt(request: string): boolean {
+  if (!request.startsWith(HANDOFF_OPEN)) return false;
+  const afterOpen = request.slice(HANDOFF_OPEN.length);
+  const idAt = afterOpen.indexOf(HANDOFF_ID);
+  if (idAt < 0) return false;
+  const afterId = afterOpen.slice(idAt + HANDOFF_ID.length);
+  const sepAt = afterId.indexOf("`, ");
+  if (sepAt < 0) return false;
+  const afterSep = afterId.slice(sepAt + 3);
+  const bundleAt = afterSep.indexOf(HANDOFF_BUNDLE);
+  if (bundleAt < 0) return false;
+  const route = afterSep.slice(0, bundleAt);
+  const arrowAt = route.indexOf(" -> ");
+  if (arrowAt < 0) return false;
+  if (!isHandoffName(route.slice(0, arrowAt)) || !isHandoffName(route.slice(arrowAt + 4))) return false;
+  const afterBundle = afterSep.slice(bundleAt + HANDOFF_BUNDLE.length);
+  const inspectAt = afterBundle.indexOf(HANDOFF_INSPECT);
+  if (inspectAt < 0) return false;
+  const tail = afterBundle.slice(inspectAt + HANDOFF_INSPECT.length);
+  return tail === "" || tail.startsWith(HANDOFF_SCREEN);
+}
+
+/**
+ * The person's own words in a turn prompt. Vapor-written continuations, handoffs,
+ * retries, single-line status notices, and approval judge prompts keep their turn
+ * for Trail token and fuel accounting but count as zero human words.
+ */
+// spec[impl trail.event.vapor-text]
+export function ownBuildlogWords(request: string): string {
+  if (
+    request === INTERRUPTED ||
+    isRotationPrompt(request) ||
+    isHandoffPrompt(request) ||
+    isVaporNotice(request) ||
+    isApprovalJudge(request)
+  ) {
+    return "";
+  }
+  return request;
+}
+
+export function isHumanBuildlogPrompt(event: Pick<BuildlogPromptEvent, "words">): boolean {
+  return event.words > 0;
+}
 
 function isAutomatedSessionFirstRequest(request: string): boolean {
   if (AUTOMATED_SESSION_FIRST_PREFIX.test(request)) return true;
@@ -72,7 +193,7 @@ function timestampOf(row: Row, nativeRequests: boolean): string {
 }
 
 export function isVaporBuildlogRequest(request: string): boolean {
-  return VAPOR_REQUEST.test(request) && !UNRELATED_REQUEST.test(request) && !isAutomatedSessionFirstRequest(request);
+  return !isVaporNotice(request) && VAPOR_REQUEST.test(request) && !UNRELATED_REQUEST.test(request) && !isAutomatedSessionFirstRequest(request);
 }
 
 function readRows(raw: string): Row[] {
@@ -194,14 +315,15 @@ export function parseBuildlogTranscript(
       }
       if (!vaporScope || !Number.isFinite(timestampMs) || timestampMs < minimumTimestampMs) continue;
       const suffix = Number.isInteger(row.step_index) ? `:${row.step_index}` : "";
+      const own = ownBuildlogWords(request);
       current = {
         event: {
           id: `${sessionKey}:${timestampMs}${suffix}`,
           sessionKey,
           timestamp,
           timestampMs,
-          words: request.split(/\s+/).length,
-          chars: request.length,
+          words: own ? own.split(/\s+/).length : 0,
+          chars: own.length,
           provider: options.provider ?? "antigravity",
         },
         endMs: timestampMs,

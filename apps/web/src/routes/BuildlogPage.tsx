@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { BuildlogDataset } from "@vaportown/contracts";
 import {
   buildBuildlogVelocityModel,
+  buildlogProviderOf,
   createBuildlogEssayAnalysis,
   parseIsoTzOffsetMinutes,
   selectBuildlogEssayProvider,
@@ -164,6 +165,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
   const discoveredWorkers = workers.reduce((sum, row) => sum + row.discoveredSessions, 0);
   const coveredPrompts = tokenRows.reduce((sum, row) => sum + row.coveredPrompts, 0);
   const coveredSessions = tokenRows.reduce((sum, row) => sum + row.coveredSessions, 0);
+  const capturedSessions = new Set(events.map((event) => `${buildlogProviderOf(event)}:${event.sessionKey}`)).size;
   const coverage = analysis.attribution;
   const summary = selection.summary;
   const sourceTitle = activeProvider ? PROVIDERS[activeProvider].label : "All captured sources";
@@ -346,12 +348,12 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
           <summary>
             Token counters by source{" "}
             <span>
-              {coveredSessions}/{analysis.totals.sessions} parent sessions · {workerSessions}/
+              {coveredSessions}/{capturedSessions} parent sessions · {workerSessions}/
               {discoveredWorkers} linked workers
             </span>
           </summary>
           <p>
-            Token readings cover {coveredPrompts} of {events.length} captured human turns. Parent
+            Token readings cover {coveredPrompts} of {events.length} captured turns. Parent
             and worker counts come from session records. The daily charts use only the
             turns that Vapor Trail could match to usage.
           </p>
@@ -370,6 +372,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
               <tbody>
                 {analysis.providers.map((source) => {
                   const usage = tokenRows.find((row) => row.provider === source.provider);
+                  const providerTurns = events.filter((event) => buildlogProviderOf(event) === source.provider).length;
                   return (
                     <tr key={source.provider} data-provider={source.provider}>
                       <th scope="row">{PROVIDERS[source.provider].label}</th>
@@ -377,7 +380,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
                       <td>{tokenNumber(usage?.cachedInputTokens ?? null)}</td>
                       <td>{tokenNumber(usage?.outputTokens ?? null)}</td>
                       <td>
-                        {usage?.coveredPrompts ?? 0}/{source.prompts}
+                        {usage?.coveredPrompts ?? 0}/{providerTurns}
                       </td>
                     </tr>
                   );

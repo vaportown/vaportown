@@ -109,7 +109,7 @@ export function computeMultiMetricSeries(
   const stepMs = Math.max(1, Math.floor(bucketMinutes)) * 60_000;
 
   const sortedCommits = [...commits].sort(compareCommitsChronological);
-  const sortedPrompts = [...promptEvents].sort((a, b) => a.timestampMs - b.timestampMs);
+  const sortedPrompts = [...promptEvents].filter((p) => p.words > 0).sort((a, b) => a.timestampMs - b.timestampMs);
 
   const minMs = Math.min(
     sortedCommits[0]?.timestampMs ?? Number.POSITIVE_INFINITY,
@@ -165,8 +165,10 @@ export function computeMultiMetricSeries(
     const idx = Math.floor((p.timestampMs - startFloor) / stepMs);
     const b = buckets[idx];
     if (!b) continue;
-    b.prompts += 1;
-    b.promptWords += p.words;
+    if (p.words > 0) {
+      b.prompts += 1;
+      b.promptWords += p.words;
+    }
     b.sessions.add(p.sessionKey);
   }
 
@@ -196,7 +198,7 @@ export function computeOperatorStats(
   promptEvents: readonly BuildlogPromptEvent[],
   pullRequests: readonly BuildlogPullRequest[] = [],
 ): BuildlogOperatorStats {
-  const sortedPrompts = [...promptEvents].sort((a, b) => a.timestampMs - b.timestampMs);
+  const sortedPrompts = [...promptEvents].filter((p) => p.words > 0).sort((a, b) => a.timestampMs - b.timestampMs);
   const sortedCommits = [...commits].sort(compareCommitsChronological);
   const totalPrompts = sortedPrompts.length;
   const uniqueSessions = new Set(sortedPrompts.map((p) => p.sessionKey)).size;
