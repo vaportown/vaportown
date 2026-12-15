@@ -12,6 +12,7 @@ import { verifyPinnedBinary } from "./content-binary.mjs";
 import { archiveRelease } from "./content-browser.mjs";
 
 export const sourceRepos = {
+  "cumulus-guide": "cumulus", "vlint-guide": "vlint", "spec-guide": "vapor-spec",
   cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", vlint: "vlint",
   reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac",
   trail: "vapor-trail", "trail-standalone": "vapor-trail", music: "vapor-music",
@@ -32,6 +33,10 @@ export function musicTag(url) {
 // Local queries and CI use the same release commits. CI also checks the
 // Cumulus pin against the signed release that provided its executable.
 export const pins = {
+  // Editorial changes can ship independently of a binary or a product's spec pin.
+  "cumulus-guide": { branch: "main", commit: "9d66c42a6b2683e6ad307e2f85a55a0d2ef4069c" },
+  "vlint-guide": { branch: "main", commit: "fc00006de2b59b0d66826a8fb0170ffa2001e07f" },
+  "spec-guide": { branch: "main", commit: "c843d8bf559e13d4ad5714f2a373e717fd7346fc" },
   cumulus: { tag: "v" + CUMULUS_VERSION, commit: "082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },

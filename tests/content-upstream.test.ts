@@ -16,6 +16,19 @@ import { inventory } from "../scripts/content-review.mjs";
 import { readReferenceConfig } from "../scripts/content-binary.mjs";
 import { inspectBuild } from "../scripts/content-links.mjs";
 
+it("keeps the local probe in the guide and CLI help runnable", () => {
+  const guide = readFileSync("docs/engineering/content-review.md", "utf8");
+  const sample = guide.match(/^(npm run --silent content:review -- probe (\S+) --stdin --json) <<'JSON'\n(.+)\nJSON$/m);
+  assert.ok(sample?.[1] && sample[2] && sample[3]);
+  assert.match(sample[2], /^apps\/web\/src\/[\w-]+\/[\w-]+\.tsx?$/);
+  assert.ok(readFileSync("scripts/content-review.mjs", "utf8").includes(sample[1]));
+  const result = JSON.parse(execFileSync("cumulus", ["probe", sample[2], "--stdin", "--json"], {
+    encoding: "utf8", input: sample[3],
+  }));
+  assert.deepEqual(result.affected, ["mac.install"]);
+  assert.deepEqual(result.broken, []);
+});
+
 it("can plan every release from the source registry alone", () => {
   const dir = mkdtempSync(join(tmpdir(), "registry-only-"));
   try {

@@ -1,7 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { REPOS, VLINT_RELEASE, VLINT_VERSION } from "./product";
+import { REPOS, VLINT_VERSION } from "./product";
+import { agentMarkdown, fenced, setupMarkdown, vlint } from "./guide-setup";
 import { VLINT_NAV_ITEMS, resolveVlintDocSlug, type VlintNavItem } from "./vlint-nav";
 
 interface VlintGuide {
@@ -15,24 +16,16 @@ interface VlintGuide {
 
 export type VlintDocPage = VlintNavItem & VlintGuide;
 
-const install = `npm install -D ${VLINT_RELEASE} playwright-core@1.65.1
-npx playwright-core install chromium`;
-const local = "vlint look http://127.0.0.1:3000/ --at narrow,phone";
+// The offline recipe uses the first two commands and supplies its own local fixture.
+const install = vlint.command.split(" &&\n").slice(0, 2).map(line => line.trim()).join("\n");
 const release = `${REPOS.vlint}/blob/v${VLINT_VERSION}`;
 
-export const VLINT_TITLE = "Find layout bugs on the first render";
-
-export const VLINT_OVERVIEW = {
-  title: VLINT_TITLE,
-  description: "Run vlint at two screen sizes. Chromium measures the page and shows where text is clipped, a button is covered, or a label fades into its background.",
-} as const;
-
-export const VLINT_INSTALL = {
-  npm: `${install}\nnpx ${local}`,
-  bun: `bun add -d ${VLINT_RELEASE} playwright-core@1.65.1\nbunx playwright-core install chromium\nbunx --no-install ${local}`,
-} as const;
-
-export const RECEIPT_FINDING = 'page-scroll  The page scrolls sideways by 36px. Sticking out: h1 "Order receipt" inside main#fit.receipt (306px wide, ends 19px past the edge).';
+export const VLINT_TITLE = vlint.title;
+export const VLINT_OVERVIEW = { title: VLINT_TITLE, description: vlint.lead } as const;
+export const VLINT_INSTALL = { npm: vlint.command, bun: vlint.bun } as const;
+export const RECEIPT_FINDING = vlint.output;
+// watch[tools.vlint.exit]
+export const VLINT_STATUS = "A completed `vlint look` exits 0 even when it reports a problem. Open the PNGs listed in the report. To fail a build on unaccepted findings, name the pages in your config and run `vlint check`.";
 
 export const VLINT_FINDINGS_GROUPS = [
   {
@@ -84,16 +77,11 @@ export const VLINT_FINDINGS_GROUPS = [
   },
 ] as const;
 
-export const VLINT_COMPARISON_HEADERS = ["Question", "Start with", "What to inspect"] as const;
-export const VLINT_COMPARISON_ROWS = [
+const moreChecks = [
   ["Is the CSS valid under our rules?", "[Stylelint](https://stylelint.io/)", "A declaration and the rule it violates. A fixed width can be valid CSS and push a total off screen."],
-  ["Will the total fit before we have a reference image?", "[vlint](/vlint/docs/quickstart)", "The extra page width and the boxes that cross the edge. Repeat the check with the same browser data."],
-  ["Which widths or strings break the layout?", "[renderlint](https://github.com/ngocanhnckh/renderlint)", "Width sweeps and longer copy can expose a break between two test sizes."],
-  ["Did the logo move?", "[Playwright](https://playwright.dev/docs/test-snapshots) or [BackstopJS](https://github.com/garris/BackstopJS)", "Compare a capture with a reference in the same environment. A different logo can fit the same box."],
   ["Which component variants changed?", "[Chromatic](https://www.chromatic.com/docs/visual/)", "Compare snapshots of the stories or tests that exercise those variants."],
   ["Who should approve a changed receipt?", "[Percy](https://www.browserstack.com/docs/percy/overview/visual-testing-basics) or [Argos](https://argos-ci.com/docs/overview)", "Review the visual changes in a build before accepting a new baseline."],
   ["Can the amount vary while the layout stays fixed?", "[Applitools Eyes](https://applitools.com/docs/eyes/concepts/working-with-eyes/match-levels)", "Set a match level for the amount region. Keep a separate assertion for the value."],
-  ["Is a control missing its name?", "[axe-core](https://github.com/dequelabs/axe-core) or [Pa11y](https://github.com/pa11y/pa11y)", "Run accessibility rules against the open panel. Then operate it by keyboard and listen with a screen reader."],
   ["Does the panel expose the right structure?", "[Playwright ARIA snapshots](https://playwright.dev/docs/aria-snapshots)", "Compare roles and names with an expected tree. Check the order in which a person can reach them too."],
   ["Can I open and close Shipping?", "[A browser test and vlint walk](/vlint/docs/user-journeys)", "The test operates the disclosure and checks the amount. The journey pairs each step with its screenshot."],
   ["Can a buyer tell what they paid?", "A reader trying the receipt", "Ask them to find shipping and the final amount without hints. Record where they hesitate."],
@@ -103,7 +91,7 @@ function table(headers: readonly string[], rows: readonly (readonly string[])[])
   return [headers, headers.map(() => "---"), ...rows].map((row) => "| " + row.join(" | ") + " |").join("\n");
 }
 
-export const VLINT_COMPARISON = table(VLINT_COMPARISON_HEADERS, VLINT_COMPARISON_ROWS);
+export const VLINT_COMPARISON = vlint.comparison;
 
 export const VLINT_FAQ_ITEMS = [
   {
@@ -150,7 +138,7 @@ curl -fsS https://vapor.town/examples/receipt.config.mjs -o vlint.config.mjs
 npx vlint look receipt --at narrow,phone
 \`\`\`
 
-In an app that already uses Playwright, keep its version and use \`npx playwright install chromium\`. You can inspect a running app directly with \`npx ${local}\`. Substitute its address.`,
+In an app that already uses Playwright, keep its version and use \`npx playwright install chromium\`. You can inspect a running app directly with \`${vlint.app}\`. Substitute its address.`,
       },
       {
         id: "what-prints",
@@ -330,7 +318,11 @@ A redirect can reach an allowed host beyond the path you intended. An outside fi
         heading: "Choose the failure you want to catch",
         body: `Start with the cheapest observation that would settle the question. The examples below describe the part of each tool you would use, based on its documentation. Some tools cover more than one row.
 
-${VLINT_COMPARISON}`,
+${VLINT_COMPARISON}
+
+### More ways to check a receipt
+
+${table(["Question", "Start with", "What to inspect"], moreChecks)}`,
       },
       {
         id: "vision-models",
@@ -770,24 +762,13 @@ export function renderVlintDocMarkdown(doc: VlintDocPage, origin: string): strin
 export function renderVlintOverviewBody(origin: string): string {
   const base = origin.replace(/\/+$/, "");
   return [
-    "## Check a local page",
-    "",
-    "Use Node 22.18 or later on macOS or Linux. The web checks use Playwright and Chromium. Substitute the address of your app for the example on port 3000.",
-    "",
-    "```sh",
-    VLINT_INSTALL.npm,
-    "```",
-    "",
-    "## Where did the cents go?",
-    "",
-    `The [sample receipt](${base}/vlint/docs/quickstart) starts 16 pixels from the left and runs 340 pixels across. Its total fits at 390px. At 320px the last digits fall off the edge. The report includes this line.`,
-    "",
-    "```text",
-    RECEIPT_FINDING,
-    "```",
-    "",
-    "Try \`max-width: 100%\` on the receipt. It shrinks to 288px at the narrow width and keeps its full width on the other phone. Use \`vlint look\` to investigate and \`vlint check\` to fail a build.",
-    "",
+    ...setupMarkdown(vlint), ...fenced(vlint.fit),
+    vlint.fitted.replace("(#setting-up)", "(" + base + "/vlint#setting-up)"), "",
+    VLINT_STATUS, "", ...agentMarkdown(vlint.prompt),
+    "## Setting up", "", "Use Bun in an empty directory with Node installed.", "",
+    ...fenced(vlint.bun), vlint.reuse, "", vlint.local, "", ...fenced(vlint.app),
+    "## Where did the cents go?", "",
+    `The [sample receipt](${base}/vlint/docs/quickstart) starts 16 pixels from the left and runs 340 pixels across. Try \`max-width: 100%\` on the receipt. It shrinks to 288px at the narrow width and keeps its full width on the other phone. Use \`vlint look\` to investigate and \`vlint check\` to fail a build.`, "",
     "## What the 27 findings mean",
     "",
     VLINT_RULES,

@@ -154,7 +154,7 @@
     },
     "tools.cumulus": {
       "statement": "Cumulus finds passages affected by a source change.",
-      "review": "Run cumulus demo and compare both guides with the rendered example. Edit the color alone to confirm that the /os selector ignores it.",
+      "review": "Run cumulus demo and compare both guides with the rendered example. Edit the color alone to confirm that the /os selector ignores it. Check each comparison against the linked project documentation.",
       "sources": [
         {
           "path": "src/main.rs",
@@ -234,6 +234,32 @@
         {
           "repository": "cumulus",
           "path": "src/literal.rs"
+        },
+        {
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "range": {
+            "start": "# Cumulus",
+            "end": "## Start with one decision"
+          }
+        },
+        {
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "contains": "[Git search](https://git-scm.com/docs/git-grep)",
+          "url": "https://git-scm.com/docs/git-grep"
+        },
+        {
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "contains": "[lychee](https://lychee.cli.rs/)",
+          "url": "https://lychee.cli.rs/"
+        },
+        {
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "contains": "[Detail](https://docs.detail.dev/features/doc-fixes/)",
+          "url": "https://docs.detail.dev/features/doc-fixes/"
         }
       ],
       "terms": [
@@ -272,7 +298,9 @@
         "\"platforms.json\"",
         "`platforms.json`",
         "Which passages depend on this value?",
-        "find guide passages that a source change could affect"
+        "find guide passages that a source change could affect",
+        "Set up Cumulus (",
+        "The Cumulus CLI links"
       ],
       "maxAgeDays": 180
     },
@@ -291,7 +319,8 @@
         },
         {
           "repository": "cumulus",
-          "path": "packaging/release.sh"
+          "path": "packaging/release.sh",
+          "url": "https://github.com/vaportown/cumulus/releases/tag/v0.18.0"
         },
         {
           "repository": "cumulus",
@@ -308,6 +337,15 @@
         {
           "path": "scripts/content-pins.mjs",
           "line": "cumulus: { tag: \"v\" + CUMULUS_VERSION, commit: \"082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c\" },"
+        },
+        {
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "range": {
+            "start": "## Install a pinned release",
+            "end": "### Build from source"
+          },
+          "url": "https://cli.github.com/manual/gh_release_verify-asset"
         }
       ],
       "targets": [
@@ -336,7 +374,10 @@
         "Apple silicon Macs and Linux ·",
         "On Apple silicon Macs and Linux, use Homebrew",
         "export const CUMULUS_PLATFORMS",
-        "CUMULUS_PLATFORMS}"
+        "CUMULUS_PLATFORMS}",
+        "Use Homebrew on an Apple silicon Mac",
+        "This installs Cumulus",
+        "gh release verify-asset"
       ],
       "maxAgeDays": 180
     },
@@ -430,6 +471,14 @@
           "range": {
             "start": "verifyDriftExample(build, article, {",
             "end": "\"README.md\": readme, \"install.md\": guide, \"platforms.json\": platforms, \"cumulus.json\": registry,"
+          }
+        },
+        {
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "range": {
+            "start": "## Put a change through the checker",
+            "end": "### Find related wording without requiring review"
           }
         }
       ],
@@ -532,8 +581,8 @@
         {
           "path": "apps/web/src/data/developer-tools.ts",
           "range": {
-            "start": "export const DEMO_COMMAND = DEVELOPER_TOOLS[0].command;",
-            "end": "terms: [\"Linux\", \"Ubuntu\"],"
+            "start": "export const DEMO_COMMAND = cumulus.command;",
+            "end": "export const DEMO_CONFIG = cumulus.config;"
           }
         },
         {
@@ -597,7 +646,7 @@
         },
         {
           "path": "apps/web/src/data/developer-tools.ts",
-          "line": "code: JSON.stringify({ os: [\"macOS\", \"Linux\"], color: \"clay\" }, null, 2),"
+          "line": "code: JSON.stringify(cumulus.platforms, null, 2),"
         },
         {
           "path": "apps/web/src/data/developer-tools.ts",
@@ -609,6 +658,11 @@
             "start": "function* releaseFields(lines) {",
             "end": "i = end;"
           }
+        },
+        {
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "line": "\"terms\": [\"Linux\", \"Ubuntu\"]"
         }
       ],
       "terms": [
@@ -620,7 +674,7 @@
         "cumulus affected --since HEAD",
         "Review the proposed release in Git",
         "cumulus candidates",
-        "Removing Linux from a sample release",
+        "Linux from a sample release",
         "The CLI runs on macOS and Linux.",
         "Download the Linux build.",
         "The CLI ships for Linux.",
@@ -790,6 +844,22 @@
             "start": "let selected = |name: &str| match filters.component.as_deref() {",
             "end": "let mut per_component = BTreeMap::new();"
           }
+        },
+        {
+          "repository": "spec-guide",
+          "path": "README.md",
+          "range": {
+            "start": "### Ask your agent",
+            "end": "## How the parts fit"
+          }
+        },
+        {
+          "repository": "spec-guide",
+          "path": "README.md",
+          "range": {
+            "start": "# vapor-spec",
+            "end": "## Look up a term or a statement"
+          }
         }
       ],
       "terms": [
@@ -822,13 +892,14 @@
         "Vapor uses vapor-spec to give",
         "Vapor’s shared glossary and identified statements",
         "Each participating Vapor repository pins",
-        "Trace the session title rule to a test"
+        "Trace the session title rule to a test",
+        "Trace one Vapor requirement with"
       ],
       "maxAgeDays": 180
     },
     "tools.vlint": {
       "statement": "vlint inspects a running page in Chromium. A URL is enough for look. The check, snap, and diff commands require named states. A look starts with the first view unless you select others.",
-      "review": "Install the linked tarball and its matching Playwright browser. Run look on an isolated local page. Check the named states in the setup guide. Try check, snap, and diff without a project and after configuring one. Compare the guide, preview, and release help. Follow the configuration link at the release tag. Check the app command, storage, timeout, and acceptance fields. Load a TypeScript config with a relative import and compare the default view with --at all.",
+      "review": "Install the linked tarball and its matching Playwright browser. Run look on an isolated local page. Check the named states in the setup guide. Try check, snap, and diff without a project and after configuring one. Compare the guide, preview, and release help. Follow the configuration link at the release tag. Check the app command, storage, timeout, and acceptance fields. Load a TypeScript config with a relative import and compare the default view with --at all. Check each comparison against the linked project documentation.",
       "sources": [
         {
           "repository": "vlint",
@@ -861,8 +932,8 @@
         {
           "path": "apps/web/src/data/vlint-docs.ts",
           "range": {
-            "start": "const install = `npm install -D ${VLINT_RELEASE} playwright-core@1.65.1",
-            "end": "export const VLINT_INSTALL = {"
+            "start": "const install = vlint.command.split(\" &&\\n\").slice(0, 2).map(line => line.trim()).join(\"\\n\");",
+            "end": "export const VLINT_INSTALL = { npm: vlint.command, bun: vlint.bun } as const;"
           }
         },
         {
@@ -895,6 +966,54 @@
           "repository": "vlint",
           "path": "src/config.ts",
           "line": "loaded = (await import(pathToFileURL(found).href)) as { default?: Config };"
+        },
+        {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "range": {
+            "start": "# vlint",
+            "end": "## What it finds"
+          }
+        },
+        {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "range": {
+            "start": "## How it compares",
+            "end": "### Why not send screenshots to a vision model?"
+          }
+        },
+        {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "range": {
+            "start": "## Setting up",
+            "end": "### Migrate from ra"
+          }
+        },
+        {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "contains": "[renderlint](https://github.com/ngocanhnckh/renderlint)",
+          "url": "https://github.com/ngocanhnckh/renderlint"
+        },
+        {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "contains": "[Playwright screenshots](https://playwright.dev/docs/test-snapshots)",
+          "url": "https://playwright.dev/docs/test-snapshots"
+        },
+        {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "contains": "[Chromatic](https://www.chromatic.com/docs/visual/)",
+          "url": "https://www.chromatic.com/docs/visual/"
+        },
+        {
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "contains": "[axe-core](https://github.com/dequelabs/axe-core)",
+          "url": "https://github.com/dequelabs/axe-core"
         }
       ],
       "terms": [
@@ -941,6 +1060,7 @@
         "vlint look <",
         "npx vlint look",
         "vlint check`",
+        "vlint check.",
         "vlint journeys",
         "vlint checks",
         "vlint replays",
@@ -970,7 +1090,9 @@
         "A TypeScript config can import relative files",
         "for inspection. It returned a successful process status",
         "to replay a browser check",
-        "A browser test and vlint walk"
+        "A browser test and vlint walk",
+        "Set up vlint (",
+        "vlint is a visual linter"
       ],
       "maxAgeDays": 180
     },
@@ -7704,7 +7826,8 @@
         "delivery walk",
         "vlint walk estimate",
         "A browser test and vlint walk",
-        "Save them beside the configuration"
+        "Save them beside the configuration",
+        "A journey tells vlint"
       ]
     },
     "tools.vlint.pixels": {
@@ -9098,7 +9221,10 @@
         "npx vlint --version",
         "vlint skill",
         "node_modules/@vaportown/vlint/skills/vlint",
-        "Node 22.18+"
+        "Node 22.18+",
+        "need Node 22.18",
+        "npm install -D https://github.com/vaportown/vlint/",
+        "bun add -d https://github.com/vaportown/vlint/"
       ],
       "review": "Compare the license, Node engine, and Playwright peer in the tagged package. Run the help command and the Chromium example with the project lockfile. Compare both lockfile URLs and the version with the release tag. Verify the SHA-512 integrity value and the guide’s SHA-256 against the downloaded asset.",
       "maxAgeDays": 90
@@ -13495,7 +13621,7 @@
         },
         {
           "path": "apps/web/src/components/CodeBlock.tsx",
-          "line": "{copyable && <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}"
+          "line": "{copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}"
         },
         {
           "path": "apps/web/src/components/CodeCopyButton.tsx",
@@ -14559,8 +14685,9 @@
           "path": "apps/web/public/examples/receipt.walk.mjs"
         },
         {
-          "path": "apps/web/src/data/vlint-docs.ts",
-          "line": "export const RECEIPT_FINDING = 'page-scroll  The page scrolls sideways by 36px. Sticking out: h1 \"Order receipt\" inside main#fit.receipt (306px wide, ends 19px past the edge).';"
+          "repository": "vlint-guide",
+          "path": "README.md",
+          "line": "page-scroll  The page scrolls sideways by 36px. Sticking out: h1 \"Order receipt\" inside main#fit.receipt (306px wide, ends 19px past the edge)."
         },
         {
           "path": "apps/web/src/data/vlint-docs.ts",
@@ -14641,7 +14768,9 @@
         "| 372px | 372px |",
         "measure the receipt’s bounding box",
         "starts a static server for the exercise",
-        "Save them beside the configuration"
+        "Save them beside the configuration",
+        "vapor.town/examples/receipt/",
+        "the receipt extends 36px"
       ],
       "terms": [
         "receipt",
@@ -16379,7 +16508,7 @@
           "path": "apps/web/src/data/vlint-docs.ts",
           "range": {
             "start": "export const VLINT_FINDINGS_GROUPS = [",
-            "end": "export const VLINT_COMPARISON_HEADERS = [\"Question\", \"Start with\", \"What to inspect\"] as const;"
+            "end": "const moreChecks = ["
           }
         },
         {
@@ -20689,6 +20818,13 @@
         {
           "path": "AGENTS.md",
           "line": "Before editing a tracked sentence, run `npm run --silent content:review -- probe PATH --stdin --json`. Supply `before` and `after` strings for prose. For a JSON field, supply a `pointer` and a typed `value` instead. Check a risky change and a nearby edit you expect to leave alone. Keep both in `cumulus.tests.json`. [Try an example](docs/engineering/content-review.md#try-a-proposed-edit)."
+        },
+        {
+          "path": "scripts/landing-journey.mjs",
+          "range": {
+            "start": "async function checkGuideBlock(page, frame, expected, button = \"Copy\") {",
+            "end": "async function checkSetup(page, guide, deny = false) {"
+          }
         }
       ],
       "mentions": [
@@ -22133,7 +22269,8 @@
           "range": {
             "start": "spec[session.title.generated+2]",
             "end": "spec[session.title.automatic]"
-          }
+          },
+          "url": "https://github.com/vaportown/vapor-spec/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/turns-and-summaries.md#L404"
         },
         {
           "path": "scripts/content-examples.mjs",
@@ -22869,8 +23006,9 @@
           "line": "cumulus coverage --since \"$BASE\" --fail-on-loss --fail-on-exclusion --candidates"
         },
         {
-          "path": "apps/web/src/data/developer-tools.ts",
-          "line": "terms: [\"Linux\", \"Ubuntu\"],"
+          "repository": "cumulus-guide",
+          "path": "README.md",
+          "line": "\"terms\": [\"Linux\", \"Ubuntu\"]"
         },
         {
           "path": "scripts/content-examples.mjs",

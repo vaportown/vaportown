@@ -1154,6 +1154,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     );
 
     const { BROWSER_COMMANDS, MAC_DMG_URL, HOME, CLI_QUICK_SETUP } = await import("../../apps/web/src/data/product.ts");
+    const { cumulus, spec, vlint } = await import("../../apps/web/src/data/guide-setup.ts");
     const { SPEC_TITLE } = await import("../../apps/web/src/data/vapor-spec.ts");
     const { CUMULUS_TITLE, TOOLS_TITLE } = await import("../../apps/web/src/data/developer-tools.ts");
     const expectations: ReadonlyArray<{
@@ -1174,8 +1175,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       },
       {
         route: "/vlint",
-        heading: "Find layout bugs on the first render",
-        mustInclude: ['id="receipt"', 'id="findings"', 'id="compare"', 'id="docs"', "36px", "page-scroll", "playwright-core", 'href="/vlint/docs/quickstart"'],
+        heading: vlint.title,
+        mustInclude: ['id="ask-your-agent"', vlint.prompt, vlint.command, 'id="receipt"', 'id="findings"', 'id="compare"', 'id="docs"', "36px", "page-scroll", "playwright-core", 'href="/vlint/docs/quickstart"'],
       },
       {
         route: "/developers",
@@ -1185,14 +1186,14 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/vapor-spec",
         heading: SPEC_TITLE,
-        mustInclude: ['href="/vapor-spec.md"', 'href="/blog/spec-driven-development-tools"', REPOS.spec,
+        mustInclude: ['id="ask-your-agent"', spec.prompt, 'href="/vapor-spec.md"', 'href="/blog/spec-driven-development-tools"', REPOS.spec,
           "cumulus spec show session.title.generated", "session.title.generated+2", "cumulus spec check --summary",
           "citation.md:1", "digest.rs:236", "cargo test --locked -p vapor-providers"],
       },
       {
         route: "/cumulus",
         heading: CUMULUS_TITLE,
-        mustInclude: ["./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4", "passages=unscanned", "--registry-only",
+        mustInclude: ['id="ask-your-agent"', cumulus.prompt, cumulus.command, "./cumulus demo", "claim[cli.platforms]", REPOS.cumulus, "README.md:2", "install.md:4", "passages=unscanned", "--registry-only",
           'href="#lost-coverage"', 'id="lost-coverage"', "4 words without a claim", "First line of output",
           'href="#unmarked-heading"', 'id="unmarked-heading"', "Change a heading", "unexpected cli.platforms",
           'href="#reviewed-passages"', 'id="reviewed-passages"', "mv review.next.json cumulus.reviews.json"],
@@ -1249,7 +1250,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
             ? path.join(DIST_CLIENT_DIR, "index.html")
             : path.join(DIST_CLIENT_DIR, spec.route.slice(1), "index.html");
         const builtHtml = readFileSync(htmlPath, "utf8");
-        if (["/developers", "/cumulus", "/vapor-spec"].includes(spec.route)) {
+        if (["/developers", "/cumulus", "/vapor-spec", "/vlint"].includes(spec.route)) {
           const style = 'href="/styles/developer-tools.css"';
           assert.equal(builtHtml.split(style).length, 2, "Load the developer stylesheet once");
           assert.ok(builtHtml.split("</head>")[0]!.includes(style), "Keep the grid when React replaces the reading view");

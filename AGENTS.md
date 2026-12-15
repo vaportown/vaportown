@@ -20,6 +20,10 @@ Run commands from the repository root with the Node version in `.node-version`. 
 - `apps/web/wrangler.jsonc` must be safe for local development. Only `scripts/deploy.mjs` injects production IDs from GitHub environment variables during deployment.
 - Pin third-party actions to full 40-character commit hashes and use `persist-credentials: false`.
 
+## Product pages
+
+Give readers a manual setup path and a copyable [Ask your agent](https://github.com/vaportown/.github/blob/main/DOCUMENTATION_GUIDELINES.md#offer-a-copyable-agent-prompt) request. Use the [shared README guidance](https://github.com/vaportown/.github/blob/main/README_GUIDELINES.md#keep-readmes-and-vaportown-aligned) when a page covers the same decision as a product README. [Update the source guide](docs/engineering/content-review.md#update-a-developer-guide), then verify the HTML, Markdown, and clipboard against it. Keep expected output separate from commands.
+
 ## Choose the checks for your change
 
 Read the linked procedure before editing that part of the site.

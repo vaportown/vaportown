@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
+import { cumulus, spec, vlint } from "../apps/web/src/data/guide-setup.ts";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
 import { FORUM_NAV_ITEMS } from "../apps/web/src/data/forum-nav.ts";
@@ -192,7 +193,7 @@ const CARDS = [
   {
     file: "vapor-cumulus.png",
     eyebrow: "Cumulus · Documentation drift",
-    title: "Find the docs to review before you merge",
+    title: cumulus.title,
     subtitle: "Review the README and install guide when the build drops Linux, even if nobody edited the docs.",
     pathLabel: "vapor.town/cumulus",
     footerRight: "Rust CLI · macOS and Linux",
@@ -200,7 +201,7 @@ const CARDS = [
   {
     file: "vapor-spec.png",
     eyebrow: "vapor-spec · Requirements",
-    title: "Trace a requirement to its test",
+    title: spec.title,
     subtitle: "Follow a rule for session titles into Rust. Catch a citation that points to the wrong revision.",
     pathLabel: "vapor.town/vapor-spec",
     footerRight: "Git and Cumulus",
@@ -216,7 +217,7 @@ const CARDS = [
   {
     file: "vapor-vlint.png",
     eyebrow: "vlint · Visual linter",
-    title: "Find layout bugs on the first render",
+    title: vlint.title,
     subtitle:
       "Check CSS layout and text contrast in Chromium. Run a sample receipt at two widths to see why the total disappears.",
     pathLabel: "vapor.town/vlint",

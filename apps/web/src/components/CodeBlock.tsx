@@ -21,6 +21,7 @@ export interface CodeBlockProps {
   readonly lineNumbers?: boolean | undefined;
   /** Set false when the surrounding view handles copying or has no script. */
   readonly copyable?: boolean | undefined;
+  readonly copyLabel?: string | undefined;
   readonly className?: string | undefined;
   /** Optional allowlisted telemetry target name reported on successful copy. */
   readonly copyEventTarget?: string | undefined;
@@ -38,6 +39,7 @@ export function CodeBlock({
   title,
   lineNumbers,
   copyable = true,
+  copyLabel,
   className,
   copyEventTarget,
 }: CodeBlockProps) {
@@ -104,7 +106,7 @@ export function CodeBlock({
         className={showLines ? "code-body has-line-numbers" : "code-body"}
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      {copyable && <CodeCopyButton text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}
+      {copyable && <CodeCopyButton label={copyLabel} text={source.text} lang={resolvedLang} copyEventTarget={copyEventTarget} />}
     </figure>
   );
 }

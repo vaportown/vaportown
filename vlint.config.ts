@@ -174,7 +174,16 @@ export default defineConfig({
       ready: ".dev-row .code-copy",
       expect: (page) => assertSyntaxHighlighting(page, "cumulus"),
     },
-    vlint: "/vlint",
+    "vapor-spec": {
+      url: "/vapor-spec",
+      ready: "#ask-your-agent .code-copy",
+      expect: (page) => assertSyntaxHighlighting(page, "vapor-spec"),
+    },
+    vlint: {
+      url: "/vlint",
+      ready: "#ask-your-agent .code-copy",
+      expect: (page) => assertSyntaxHighlighting(page, "vlint"),
+    },
     forum: "/forum",
     "forum-detail": {
       url: "/forum/claude-code-429-rate-limit-and-5-hour-window-recovery",
