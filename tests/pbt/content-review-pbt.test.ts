@@ -471,8 +471,34 @@ it("shows review help without opening an index or running Cumulus", () => {
   }
 });
 
+it("keeps joint decisions separate from individual queries", () => {
+  fc.assert(fc.property(fc.constantFrom("prepare", "record-batch"), fc.boolean(), fc.boolean(),
+    (command, pinned, first) => {
+      const flags = ["--both", ...(pinned ? ["--pinned"] : [])];
+      if (first) flags.reverse();
+      const args = [command, command === "prepare" ? "cli.commands" : "/tmp/review"];
+      const parsed = parseQuery([...flags, ...args]);
+      assert.equal(parsed.both, true);
+      assert.equal(parsed.pinned, pinned);
+      assert.ok(parsed.candidate && parsed.published);
+      assert.deepEqual(parsed.args, args);
+      for (const other of ["--both", "--candidate", "--published"]) {
+        assert.throws(() => parseQuery([other, ...flags, ...args]));
+      }
+    }));
+  assert.equal(parseQuery(["--both", "prepare"]).both, true);
+  for (const args of [[], ["check"], ["record"], ["record-batch"], ["record-batch", "a", "b"],
+    ["prepare", "--repo", "site=elsewhere"], ["prepare", "--help"]]) {
+    assert.throws(() => parseQuery(["--both", ...args]));
+  }
+});
+
 it("uses the candidate for published decisions, even before the first successful inventory", () => {
-  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references", "probe"];
+  for (const command of ["coverage", "probe", "references"]) {
+    const parsed = parseQuery(["--candidate", command]);
+    assert.ok(parsed.candidate && parsed.published);
+  }
+  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references", "probe", "coverage"];
   const edit = ["record", "prepare", "record-batch"];
   fc.assert(fc.property(fc.constantFrom(...read, ...edit), fc.boolean(), fc.boolean(), fc.boolean(),
     (command, published, pinned, candidate) => {

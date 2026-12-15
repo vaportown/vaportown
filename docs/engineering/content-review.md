@@ -134,7 +134,29 @@ Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote f
 
 ## Renew a claim review
 
-Inspect each instruction in `cumulus.json`. Compare the source and the published passages with the release at the pins in `scripts/content-pins.mjs`. After building the site, prepare separate decisions for the two sets of passages. Keep these files outside the checkout.
+Inspect each instruction in `cumulus.json`. Build the site and compare both the source and the rendered passages with the release in `scripts/content-pins.mjs`.
+
+When the same observation supports the same verdict in both places, enter it once. This command prints a private directory containing `decisions.json`.
+
+```sh
+review=$(npm run --silent content:review -- --pinned --both prepare)
+```
+
+By default the worksheet includes claims due in both places. The command lists claims due in only one place on standard error. To review a specific claim in both, add its ID after `prepare`.
+
+Fill in `assessment` and `evidence` in `"$review/decisions.json"`. Use `supported` when the evidence matches, `contradicted` when it conflicts, and `inconclusive` when you need more evidence. Remove undecided entries from `decisions`. Each fingerprint covers the source and the published passage. Leave the base, IDs, and fingerprints untouched. Keep private material out of the evidence.
+
+```sh
+next=$(npm run --silent content:review -- --pinned --both record-batch "$review")
+diff -u cumulus.reviews.json "$next/source.next.json"
+diff -u config/public-reviews.json "$next/public.next.json"
+```
+
+Cumulus checks each decision against both original sets of passages and both review files. If either check fails, the command returns no proposed files. Rebuild after a source change and review the new passages.
+
+### Review the two versions separately
+
+Use the individual commands when only one version needs review or the evidence differs. Fill in each worksheet before running the corresponding `record-batch` command.
 
 ```sh
 review=$(mktemp -d)
@@ -142,14 +164,12 @@ npm run --silent content:review -- --pinned prepare > "$review/source.json"
 npm run --silent content:review -- --pinned --published prepare > "$review/public.json"
 ```
 
-For each assessed claim, fill in `assessment` and `evidence` with the verdict and the specific observation. Use `supported` only when the evidence matches. Record `contradicted` or `inconclusive` for conflicting or insufficient evidence. Remove undecided entries from `decisions` to leave them pending. Keep `base`, the IDs, and the fingerprints intact. Keep private material out of evidence.
-
 ```sh
 npm run --silent content:review -- --pinned record-batch < "$review/source.json" > "$review/source.next.json"
 npm run --silent content:review -- --pinned --published record-batch < "$review/public.json" > "$review/public.next.json"
 ```
 
-Inspect each successful output against `cumulus.reviews.json` or `config/public-reviews.json` before replacing that file. If an input changed, rebuild, prepare again, and review the new passages. Never redirect into a live review file. Run the full review after saving both maps.
+Inspect each successful output before replacing the corresponding review file. Never redirect into a live review file. Run `npm run content:review -- --pinned` after saving the decisions.
 
 ## Inspect published passages
 

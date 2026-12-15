@@ -1201,15 +1201,15 @@
   },
   "tools.cumulus.probe": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "With signed 0.14.0, the literal and stdin probes flagged cli.platforms for the x86-64 restriction. The heading edit exited 1. Changing the OS array reopened review while the color edit left it alone. The original files and Git tree survived both trials.",
-    "fingerprint": "784feac8c50458a265213df62fe0acc35ed06d061f0a8278f9acebd6305d112f"
+    "date": "2026-12-15",
+    "evidence": "Cumulus 0.16.0 on the site based on de33bcc. The ZIP, page, and Markdown examples reopened cli.platforms for the x86-64 restriction and left the guide intact. The heading edit exited 1. A duplicate match exited 2 and a missing marker left the edit unclaimed. The site wrapper took the Mac example from standard input and selected mac.install. The coverage path edit reached only the coverage claim. Chromium showed the restriction, the heading result, and the restriction again at 375 and 1440 pixels.",
+    "fingerprint": "6512ae2f29d3e0fe5e6dc029305b718a88b6ad65cca0181a4cc70f055e90f2cb"
   },
   "tools.cumulus.references": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The vendor ZIP gave two claims and null occurrences from the registry alone. A scan required the guides. With all five files, resource lookup found the direct and dependent passages. The fragment, summary, and graph matched. A missing URL returned no rows. Full and registry queries matched on all nine site aliases. The CLI update caught the moved Rex citation in the guide and its Markdown.",
-    "fingerprint": "fbda3242e06a33c3b6d2ed5bbfc497c2af5502fc76bfc1ddf98310a01f5a48fc"
+    "date": "2026-12-15",
+    "evidence": "Cumulus 0.16.0 on the site based on de33bcc. The vendor ZIP reported two claims with unscanned passages before extraction. With the guides, the source, summary, fragment, and graph agreed with the HTML and Markdown examples. Removing Linux reached both claims. The color edit reached neither. All nine aliases returned the same IDs in registry and source lookups. The rendered index covered the published subset. Citation tests caught a wrong file, heading, and line range. The sample displayed both claims at 375 and 1440 pixels.",
+    "fingerprint": "ef0e054c2033f30ccd058bfaa6a3215744471b82e39e016fbca260783177ef00"
   },
   "tools.cumulus.replay": {
     "assessment": "supported",
