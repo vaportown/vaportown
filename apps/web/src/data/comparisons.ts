@@ -557,7 +557,7 @@ tmux list-panes -t review -F '#{pane_pid}'`,
       },
     ],
     related: [
-      ["Open the player", "/music/play"],
+      ["Play three demo scores", "/music"],
       ["Read a score URL", "/blog/music-sequencer-in-a-url"],
       ["See how the sequencer keeps time", "/blog/web-audio-sequencer"],
     ],
