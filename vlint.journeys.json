@@ -1301,6 +1301,82 @@
         "scripts/vocab-vlint-verify.mjs"
       ]
     },
+    "compare-coding-models": {
+      "title": "Compare two coding models, save the pair and copy a launch command",
+      "start": "Build with npm run build, run node scripts/serve-cloud-journeys.mjs and set VAPOR_URL to the printed loopback address. Use the pinned Playwright Chromium. The clipboard and account responses are synthetic.",
+      "steps": [
+        {
+          "action": "Open /models on a desktop.",
+          "expect": "Two model selectors sit above their scores and prices on the first screen.",
+          "image": "01-comparison.png"
+        },
+        {
+          "action": "Press Enter on the first model.",
+          "expect": "The picker groups models by agent and shows each pass rate and cost per problem.",
+          "image": "02-choices.png"
+        },
+        {
+          "action": "Search for an unknown model and press Enter.",
+          "expect": "The empty result leaves both selections intact. Escape restores focus.",
+          "image": "03-empty.png"
+        },
+        {
+          "action": "Find Sol by provider, choose Carbon by partial name and expand the details.",
+          "expect": "The columns show the two models' token prices, run data and sources.",
+          "image": "04-details.png"
+        },
+        {
+          "action": "Exchange the columns, switch to warm turns and open the overlapping Sol and Sonnet points.",
+          "expect": "The chart offers both models by name. Escape returns focus and selecting Sonnet flags the different benchmark versions.",
+          "image": "05-nearby.png"
+        },
+        {
+          "action": "Focus the last point, filter to Codex and try to copy a link with clipboard access denied.",
+          "expect": "The link can be selected manually. Retrying saves the pair, filter and metric.",
+          "image": "06-manual-copy.png"
+        },
+        {
+          "action": "Reopen the saved comparison, show all agents and sort twice by cost per problem.",
+          "expect": "The pair and metric survive the reload. Fable moves to the top when the sort reverses.",
+          "image": "07-rankings.png"
+        },
+        {
+          "action": "Choose Hydrogen from the table, copy both Vapor commands, then choose Argon.",
+          "expect": "Each block copies one command. Argon offers agy models to look up the available ID.",
+          "image": "08-launch.png"
+        },
+        {
+          "action": "Open a stale bookmark at 320 pixels.",
+          "expect": "The valid second model survives and the first selector fills with the top score.",
+          "image": "09-phone.png"
+        },
+        {
+          "action": "Tap the second selector and search for Claude.",
+          "expect": "Names, scores and costs fit inside a touch menu. Resizing and dismissing it keep the selection.",
+          "image": "10-phone-choices.png"
+        },
+        {
+          "action": "Copy a clean link, switch to warm turns and tap a group of nearby points.",
+          "expect": "The chart lets the reader choose Carbon even where Opus covers the same price.",
+          "image": "11-phone-chart.png"
+        }
+      ],
+      "run": ["node", "scripts/models-journey.mjs"],
+      "sources": [
+        "apps/web/src/routes/ModelsPage.tsx",
+        "apps/web/src/components/ModelsComparisonExplorer.tsx",
+        "apps/web/src/components/ModelCostChart.tsx",
+        "apps/web/src/components/CodeCopyButton.tsx",
+        "apps/web/src/data/model-comparison.ts",
+        "apps/web/src/lib/model-selection.ts",
+        "apps/web/src/lib/model-chart.ts",
+        "apps/web/src/styles/models.css",
+        "packages/ui/src/search-select.ts",
+        "packages/ui/src/styles/search-select.css",
+        "scripts/navigation-assertions.mjs",
+        "scripts/models-journey.mjs"
+      ]
+    },
     "explore-vapor-tools-and-comparisons": {
       "title": "Estimate coding agent token costs and MCP overhead, read head-to-head comparisons, and recover unknown slugs",
       "start": "Build first with npm run build, then start node scripts/serve-cloud-journeys.mjs and pass its loopback address as VAPOR_URL. Run with the pinned Playwright Chromium.",

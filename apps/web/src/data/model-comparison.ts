@@ -53,7 +53,7 @@ export const COMPARISON_SNAPSHOT_DATE = "2026-12-15";
 
 export const MODELS_INDEX_TITLE = "Coding models for Claude Code, Codex, and Antigravity";
 export const MODELS_INDEX_LEAD =
-  "Compare Terminal-Bench pass rates, mean API spend per problem, and prompt-cache turn costs across 12 current coding models. Filter by harness, inspect the cost frontier, or copy the launch command for your CLI.";
+  "Compare Terminal-Bench pass rates and API costs for 12 models. Pick two to check token prices and copy a launch command.";
 
 export const WARM_TURN_INPUT_TOKENS = 100_000;
 export const WARM_TURN_CACHE_HIT_RATIO = 0.9;

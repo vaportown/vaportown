@@ -12,6 +12,7 @@ export async function verifySiteTypography(page, origin) {
     ["/docs", ".docs-nav-list"], ["/harness", ".hero-claim"],
     ["/app", ".hero-claim"], ["/forum", ".hero-claim"],
     ["/browser", ".browser-intro h1"], ["/download", "h1"], ["/compare", "h1"],
+    ["/models", ".vt-model-picker .ui-select-trigger"],
     ["/buildlog", ".bv-day-card"], ["/vision", ".vv-thesis-card"], ["/blog", ".vb-title"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
     ["/account", "h1"], ["/account?enterprise=1", "#account-email"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],

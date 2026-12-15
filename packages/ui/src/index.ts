@@ -60,7 +60,7 @@ export {
   type EmptyStateActionSlot,
   type EmptyStateProps,
 } from "./EmptyState.js";
-export { ModalSheet, remapModalReturnFocus } from "./primitives.js";
+export { AnchoredPopover, ModalSheet, remapModalReturnFocus } from "./primitives.js";
 export {
   Kbd,
   ShortcutText,

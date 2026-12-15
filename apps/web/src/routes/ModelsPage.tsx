@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Tabs } from "@vaportown/ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { withInlineCode } from "../components/InlineCode";
-import { ModelsComparisonExplorer } from "../components/ModelsComparisonExplorer";
+import { ComparisonLink, ModelsComparisonExplorer } from "../components/ModelsComparisonExplorer";
 import {
   COMPARISON_SNAPSHOT_DATE,
   HARNESS_SETUP_GUIDES,
@@ -17,7 +17,9 @@ import {
 import { MODEL_NAV_ITEMS } from "../data/model-nav";
 import { VERIFIED_DATE, MODEL_PAGES, MODEL_RATE_COLUMNS, getModelPageBySlug, type ModelPageSpec } from "../data/models";
 import { applyDocumentMeta } from "../lib/page-meta";
+import { readComparison } from "../lib/model-selection";
 import "../styles/tools.css";
+import "../styles/models.css";
 
 function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
   const sim = page.defaultSimulator;
@@ -159,162 +161,101 @@ function ModelTurnSimulator({ page }: { readonly page: ModelPageSpec }) {
 }
 
 export function ModelsIndexPage() {
+  const search = useRouterState({ select: state => state.location.search });
+  const comparison = readComparison(search);
   const setupTabs = HARNESS_SETUP_GUIDES.map((guide) => ({
     id: guide.id,
     label: guide.label,
     content: (
       <div className="vt-setup-panel">
-        <p>{withInlineCode(guide.prerequisite)}</p>
-        <p>{withInlineCode(guide.summary)}</p>
-        <CodeBlock title={guide.codeTitle} lang="bash" code={guide.code} />
-        <p className="vt-setup-boundary">{withInlineCode(guide.boundaryNote)}</p>
-        {guide.pricingGuideSlug && (
-          <p>
-            <Link
-              to="/models/$slug"
-              params={{ slug: guide.pricingGuideSlug }}
-              className="sl-link"
-            >
+        <div>
+          <p>{withInlineCode(guide.prerequisite)}</p>
+          <p>{withInlineCode(guide.summary)}</p>
+          <p className="vt-setup-boundary">{withInlineCode(guide.boundaryNote)}</p>
+          {guide.pricingGuideSlug && (
+            <Link to="/models/$slug" params={{ slug: guide.pricingGuideSlug }} className="sl-link">
               Read the {guide.label} pricing guide
             </Link>
-          </p>
-        )}
+          )}
+        </div>
+        <CodeBlock title={guide.codeTitle} lang="bash" code={guide.code} />
       </div>
     ),
   }));
 
   return (
     <>
-      <section className="panel t-dark hero-panel">
+      <section className="panel t-paper vt-models" id="comparison">
         <div className="panel-inner">
-          <nav aria-label="Breadcrumb" className="eyebrow-quiet" style={{ marginBottom: 8 }}>
-            <Link to="/" className="sl-link">
-              Vapor
-            </Link>{" "}
-            / <span>Coding models</span>
-          </nav>
-          <div className="section-head">
+          <header className="vt-models-header">
+            <div className="vt-models-meta">
+              <span className="eyebrow-quiet">Snapshot · <time>{COMPARISON_SNAPSHOT_DATE}</time></span>
+              <ComparisonLink comparison={comparison} />
+              <nav aria-label="On this page">
+                <a className="sl-link" href="#rankings">Rankings</a>
+                <a className="sl-link" href="#setup">Setup</a>
+                <a className="sl-link" href="#guides">Pricing</a>
+                <a className="sl-link" href="/models.md">Markdown</a>
+              </nav>
+            </div>
             <h1 className="section-title">{MODELS_INDEX_TITLE}</h1>
-            <p className="section-lead">{MODELS_INDEX_LEAD}</p>
+            <p>{MODELS_INDEX_LEAD}</p>
+          </header>
+          <ModelsComparisonExplorer comparison={comparison} />
+        </div>
+      </section>
+
+      <section className="panel t-light vt-models-section" id="choosing">
+        <div className="panel-inner">
+          <h2 className="section-title">Match the model to your workload and subscription limits</h2>
+          <div className="vt-decisions">
+            {MODEL_DECISION_PATTERNS.map((pattern) => (
+              <article key={pattern.heading}>
+                <h3>{pattern.heading}</h3>
+                <p>{withInlineCode(pattern.summary)}</p>
+                {pattern.linkHref.startsWith("/") ? (
+                  <Link to={pattern.linkHref as "/compare"} className="sl-link">{pattern.linkLabel}</Link>
+                ) : (
+                  <a href={pattern.linkHref} target="_blank" rel="noopener noreferrer" className="sl-link">
+                    {pattern.linkLabel}
+                  </a>
+                )}
+              </article>
+            ))}
           </div>
-          <div className="cta-row">
-            <Link
-              to="/tools/$slug"
-              params={{ slug: "agent-cost-calculator" }}
-              className="btn btn-primary"
-            >
-              Open agent cost calculator
+          <div className="vt-model-tools">
+            <Link to="/tools/$slug" params={{ slug: "agent-cost-calculator" }} className="btn btn-primary">
+              Calculate agent costs
             </Link>
-            <a
-              href="https://aicharts.io/?bench=terminal-bench"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn"
-            >
-              Open live charts on aicharts
-            </a>
-          </div>
-          <div className="vt-hero-sublinks">
-            <a href="/models.md" className="sl-link">
-              Read in Markdown
-            </a>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "measuring-ai-subscription-subsidies" }}
-              className="sl-link"
-            >
+            <Link to="/blog/$slug" params={{ slug: "measuring-ai-subscription-subsidies" }} className="sl-link">
               Read the token economics essay
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="panel t-paper" id="comparison">
+      <section className="panel t-paper vt-models-section" id="setup">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">
-            Benchmark snapshot {COMPARISON_SNAPSHOT_DATE} · 12 current models
-          </div>
-          <div className="section-head">
-            <h2 className="section-title">Compare score against cost across supported harnesses</h2>
-            <p className="section-lead">
-              Filter by coding CLI or switch between Terminal-Bench spend per problem and a 100k-context
-              warm follow-up turn at 90% cache hit.
-            </p>
-          </div>
-          <ModelsComparisonExplorer />
-        </div>
-      </section>
-
-      <section className="panel t-light" id="choosing">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Choosing a model</div>
-          <div className="section-head">
-            <h2 className="section-title">Match the model to your workload and subscription limits</h2>
-          </div>
-          <div className="cols-3">
-            {MODEL_DECISION_PATTERNS.map((pattern) => (
-              <article className="col-card" key={pattern.heading}>
-                <h3>{pattern.heading}</h3>
-                <p>{withInlineCode(pattern.summary)}</p>
-                <p style={{ marginTop: 10 }}>
-                  {pattern.linkHref.startsWith("/") ? (
-                    <Link to={pattern.linkHref as "/compare"} className="sl-link">
-                      {pattern.linkLabel}
-                    </Link>
-                  ) : (
-                    <a
-                      href={pattern.linkHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="sl-link"
-                    >
-                      {pattern.linkLabel}
-                    </a>
-                  )}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="panel t-paper" id="setup">
-        <div className="panel-inner">
-          <div className="eyebrow-quiet">Harness setup</div>
-          <div className="section-head">
-            <h2 className="section-title">Select a model or route across harnesses</h2>
-            <p className="section-lead">
-              Pass the model flag directly to a provider CLI, wrap it with Vapor for quota switching,
-              or preview host routing policy.
-            </p>
-          </div>
+          <h2 className="section-title">Select a model or route across harnesses</h2>
           <Tabs
+            key={comparison.pair[0].harnessId}
             ariaLabel="Harness CLI model setup"
             className="vt-setup-tabs"
-            defaultSelectedKey="claude-code"
+            defaultSelectedKey={comparison.pair[0].harnessId}
             items={setupTabs}
           />
         </div>
       </section>
 
-      <section className="panel t-light" id="guides">
+      <section className="panel t-light vt-models-section" id="guides">
         <div className="panel-inner">
           <div className="eyebrow-quiet">
-            Pricing reviewed {VERIFIED_DATE} · {MODEL_NAV_ITEMS.length} guides
+            Pricing reviewed <time>{VERIFIED_DATE}</time> · {MODEL_NAV_ITEMS.length} guides
           </div>
-          <div className="section-head">
-            <h2 className="section-title">Model families and coding subscriptions</h2>
-            <p className="section-lead">
-              Select a model family or subscription tier to simulate warm vs. cold turn costs and inspect
-              break-even volume.
-            </p>
-          </div>
-          <div className="cols-3">
+          <h2 className="section-title">Model and subscription pricing guides</h2>
+          <div className="vt-pricing-guides">
             {MODEL_NAV_ITEMS.map((item) => (
-              <article className="col-card" key={item.slug}>
-                <div className="eyebrow-quiet" style={{ marginBottom: 6 }}>
-                  {item.category}
-                </div>
+              <article key={item.slug}>
                 <h3>
                   <Link to="/models/$slug" params={{ slug: item.slug }} className="sl-link">
                     {item.title}

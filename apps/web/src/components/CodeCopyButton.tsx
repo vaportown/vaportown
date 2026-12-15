@@ -12,7 +12,7 @@ interface CopyProps {
   readonly copyEventTarget?: string | undefined;
 }
 
-function useCodeCopy({ text, lang, copyEventTarget, onCopyError }: CopyProps) {
+export function useCodeCopy({ text, lang, copyEventTarget, onCopyError }: CopyProps) {
   const source = useMemo(() => ({ text, lang, copyEventTarget }),
     [text, lang, copyEventTarget]);
   const [receipt, setReceipt] = useState<{ source: typeof source; copied: boolean }>();
