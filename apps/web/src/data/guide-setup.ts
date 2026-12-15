@@ -15,6 +15,26 @@ export const SETUP = {
 
 export const { cumulus, vlint, spec } = guides;
 
+// The hero links, command sections, and Markdown use the same order and destinations.
+export const VLINT_SETUP = [
+  {
+    id: "setting-up",
+    link: "Use Bun",
+    heading: "Run the receipt with Bun",
+    body: vlint.bunRequirements,
+    caption: "Bun",
+    command: vlint.bun,
+  },
+  {
+    id: "check-a-page-in-your-app",
+    link: "Check your app",
+    heading: "Check your own app",
+    body: [vlint.reuse, vlint.local].join("\n\n"),
+    caption: "Local app",
+    command: vlint.app,
+  },
+] as const;
+
 export function fenced(input: string, lang = "sh") {
   return ["```" + lang, input, "```", ""];
 }
@@ -23,9 +43,12 @@ export function agentMarkdown(prompt: string) {
   return ["## Ask your agent", "", ...fenced(prompt, "text")];
 }
 
-export function setupMarkdown(guide: typeof cumulus | typeof vlint) {
+export const GUIDE_START = "Start";
+
+export function setupMarkdown(guide: typeof cumulus | typeof vlint, resultHeading?: string) {
   return [
-    "## Start", "", guide.requirements, "", ...fenced(guide.command),
+    "## " + GUIDE_START, "", guide.requirements, "", ...fenced(guide.command),
+    ...(resultHeading ? ["### " + resultHeading, ""] : []),
     guide.expectation, "", ...fenced(guide.output, "text"), guide.result, "",
   ];
 }

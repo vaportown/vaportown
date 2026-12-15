@@ -16,10 +16,6 @@
 .dev-row .eyebrow-quiet { margin-bottom: 10px; }
 .dev-row .code-caption { overflow-wrap: anywhere; }
 .dev-row .code-frame + .code-frame { margin-top: 14px; }
-.dev-row .code-frame[data-code-resolved-lang="text"] pre.shiki code {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 .dev-exercise { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
 .dev-exercise a, .dev-result a { display: inline-flex; align-items: center; min-height: 44px; }
 .dev-files { margin-top: 14px; }
@@ -168,16 +164,17 @@
 }
 .guide-outcome { margin: 14px 0 0; }
 .guide-start .code-frame { margin: 0; }
-:is(.guide-start, .guide-alternative, .guide-request, #setting-up, #first-look) pre.shiki code { white-space: pre-wrap; overflow-wrap: anywhere; }
-.guide-request .code-caption { min-height: 32px; padding-right: 119px; }
-.guide-request .code-copy, .guide-start .code-copy {
-  min-height: 34px;
+.guide-code .section-title + .md-prose { margin-top: 14px; }
+.guide-code .code-frame:has(.code-copy) .code-caption { min-height: 44px; display: flex; align-items: center; }
+.guide-request .code-caption { padding-right: 119px; }
+.guide-code .code-copy {
+  min-height: 44px;
   top: 4px;
   font-size: 12px;
   border-color: rgba(242, 242, 240, 0.32);
 }
-:is(.guide-request, .guide-start) .code-copy:not([data-failed], [data-copied]) { color: #f2f2f0; }
-:is(.guide-request, .guide-start) .code-copy:is(:hover, :focus-visible) { border-color: currentColor; }
+.guide-code .code-copy:not([data-failed], [data-copied]) { color: #f2f2f0; }
+.guide-code .code-copy:is(:hover, :focus-visible) { border-color: currentColor; }
 .guide-request .code-frame { margin: 0; }
 .guide-request .code-body pre.shiki { line-height: 1.65; }
 .dev-example figcaption { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
@@ -193,6 +190,8 @@
 .receipt-demo .sl-link { display: inline-flex; align-items: center; min-height: 40px; }
 .guide-alternative { border-top: 1px solid var(--rule); padding: 12px 0; }
 .guide-alternative summary { cursor: pointer; padding: 12px 0; }
+/* Link inside the disclosure so the browser opens it. Leave its heading in view. */
+.guide-alternative > [id] { scroll-margin-top: calc(var(--anchor-offset) + 3rem); }
 .guide-compare:not(.panel) { border-top: 1px solid var(--rule); padding-top: 36px; }
 .guide-compare .section-lead { margin: 14px 0 22px; max-width: 78ch; }
 .guide-index { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 6%; margin-bottom: 36px; }

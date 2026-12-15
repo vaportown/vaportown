@@ -25,7 +25,7 @@ import { MODEL_PAGES } from "../../apps/web/src/data/models.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../../apps/web/src/data/templates.ts";
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "../../apps/web/src/data/plan-features.ts";
-import { SETUP } from "../../apps/web/src/data/guide-setup.ts";
+import { SETUP, vlint } from "../../apps/web/src/data/guide-setup.ts";
 import { CLI_QUICK_SETUP, HOME, INSTALL, LOCAL_BIN_PATH, MAC_DMG_URL, MAC_HOST_SETUP } from "../../apps/web/src/data/product.ts";
 import { buildMarketingMarkdownDocs } from "../../apps/web/src/data/marketing-markdown.ts";
 
@@ -448,6 +448,10 @@ test("vlint publishes one overview and the same guides in navigation, Markdown, 
     assert.deepEqual(elements(root, "h1").map(text), [title]);
     assert.equal(text(root).split(title).length, 2);
     assert.equal(text(root).split(description).length, 2);
+    for (const paragraph of [vlint.bunRequirements, vlint.reuse, vlint.local]) {
+      const expected = text(parseFragment(marked.parse(paragraph, { async: false }))).trim();
+      assert.equal(text(root).split(expected).length, 2, paragraph);
+    }
     const blocks = elements(root, "pre").map((block) => text(block).trimEnd());
     assert.ok(blocks.includes(VLINT_INSTALL.npm));
     assert.ok(blocks.includes(RECEIPT_FINDING));

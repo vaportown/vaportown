@@ -155,7 +155,7 @@ export function CumulusPage() {
             Paste this into a coding agent in your project. Start with one instruction, an edit that should flag it,
             and a nearby edit that should pass. Review the diff before deciding whether to add a pull request check.
           </AgentSetup>
-          <details className="guide-alternative" data-example="signed-install">
+          <details className="guide-alternative guide-code" data-example="signed-install">
             <summary>Install a signed binary</summary>
             <div id="install-a-pinned-release"><MarkdownView markdown={cumulus.before} /></div>
             <CodeBlock title="GitHub CLI" lang="bash" code={cumulus.binary} />

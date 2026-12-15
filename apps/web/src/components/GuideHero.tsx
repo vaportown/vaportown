@@ -3,7 +3,7 @@
 
 import type { ReactNode } from "react";
 import { CodeBlock } from "./CodeBlock";
-import { cumulus, vlint } from "../data/guide-setup";
+import { cumulus, vlint, VLINT_SETUP } from "../data/guide-setup";
 import { CUMULUS_RELEASE, CUMULUS_VERSION, REPOS, VLINT_VERSION } from "../data/product";
 
 const tools = {
@@ -32,7 +32,7 @@ export function GuideHero({ tool, children }: { tool: keyof typeof tools; childr
               <a href="#compare" className="sl-link">Compare</a>
               <a href="#docs" className="sl-link">Docs</a>
             </nav>
-            <div className="guide-start" id="example">
+            <div className="guide-start guide-code" id="example">
               <h2>Install and try {name}</h2>
               <p>{guide.requirements}</p>
               <CodeBlock title={title} code={guide.command} lang="bash" />
@@ -45,7 +45,7 @@ export function GuideHero({ tool, children }: { tool: keyof typeof tools; childr
                 ) : (
                   <>
                     <a href="#first-look">Read the result</a>
-                    <a href="#setting-up">Bun or Playwright</a>
+                    {VLINT_SETUP.map(({ id, link }) => <a key={id} href={"#" + id}>{link}</a>)}
                   </>
                 )}
                 <a href={REPOS[tool]}>GitHub</a>

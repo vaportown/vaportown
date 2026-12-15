@@ -214,9 +214,13 @@ function RouteScroll() {
     // keep the requested fragment for SessionTour and scroll to its heading.
     const target = document.getElementById(id) ??
       (pathname === "/" && ["ios", "resets", "tour"].includes(id) ? document.getElementById("menu") : null);
-    target?.scrollIntoView({ block: "start", behavior: "instant" });
-    if (target?.matches(".docs-sidebar")) target.focus({ preventScroll: true });
     if (!target) return;
+    // On reload React can replace the disclosure the browser opened for the fragment.
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent instanceof HTMLDetailsElement) parent.open = true;
+    }
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+    if (target.matches(".docs-sidebar")) target.focus({ preventScroll: true });
 
     // A demo above a bookmark can grow when its chunk arrives. Realign
     // once the preceding placeholders have gone, unless the reader moved on.
