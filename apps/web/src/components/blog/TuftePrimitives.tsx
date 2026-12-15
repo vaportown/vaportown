@@ -9,15 +9,15 @@ export { VAPOR_FONT_FAMILY };
 
 export interface SectionHeadingProps {
   readonly id: string;
-  readonly children: ReactNode;
+  readonly children: string;
 }
 
 export function SectionHeading({ id, children }: SectionHeadingProps) {
   return (
-    <h2 id={id}>
+    <h2 id={id} tabIndex={-1}>
       <span className="anchor-heading">
         <span>{children}</span>
-        <a className="anchor-link" href={`#${id}`} aria-label="Link to section">
+        <a className="anchor-link" href={`#${id}`} aria-label={`Direct link to ${children}`}>
           #
         </a>
       </span>

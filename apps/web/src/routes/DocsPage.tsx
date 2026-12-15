@@ -7,13 +7,12 @@ import { ShortcutText } from "@vaportown/ui";
 import { withGuideLinks } from "../components/InlineCode";
 import { CodeBlock } from "../components/CodeBlock";
 import { portableMarkdown } from "../lib/portable-markdown";
-import { GuideActions, useGuideFormat } from "../components/GuideActions";
+import { GuideActions, GuideKicker, GuideOutline, GuideSidebar, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { NerdGlyph } from "../components/NerdGlyph";
 import { ProductSetup } from "../components/AgentSetup";
 import { TerminalFrame } from "../components/TerminalFrame";
 import { VaporDiagram } from "../components/VaporDiagram";
-import { VaporWatermark } from "../components/VaporWatermark";
 import {
   DOC_GROUPS,
   DOC_PAGES,
@@ -47,20 +46,18 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
   const { prev, next } = getAdjacentDocs(doc.slug);
 
   return (
-    <section className="panel t-paper">
-      <VaporWatermark />
+    <section className="panel t-paper guide-page" data-no-waves="">
       <div className="panel-inner">
-        <div className="docs-shell" style={{ marginTop: 0 }}>
+        <div className="docs-shell">
           <article className="docs-article">
             <header className="docs-header">
-              <div className="eyebrow-quiet">
-                {doc.eyebrow}
-              </div>
+              <GuideKicker index="#vapor-guides">{doc.eyebrow}</GuideKicker>
               <h1 className="docs-title" tabIndex={-1}>{doc.title}</h1>
               <p className="docs-desc"><ShortcutText text={doc.description} /></p>
-              <GuideActions index="#vapor-guides" path={doc.mdPath} value={viewMode} onChange={setViewMode} />
+              <GuideActions path={doc.mdPath} value={viewMode} onChange={setViewMode} />
             </header>
 
+            {viewMode === "editorial" && <GuideOutline key={doc.slug} sections={doc.sections} />}
             {viewMode === "markdown" ? (
               <CodeBlock
                 code={portableMarkdown(renderDocMarkdown(doc, SITE_META), SITE_META.url + doc.path)}
@@ -68,97 +65,100 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
                 title={doc.slug + ".md"}
               />
             ) : (
-              doc.sections.map((section) => (
-                <section
-                  className="doc-section"
-                  id={section.id}
-                  key={section.id}
-                >
-                  <h2 className="anchor-heading">
-                    <span className="anchor-heading-text"><ShortcutText text={section.heading} /></span>
-                    <a
-                      href={`#${section.id}`}
-                      className="anchor-link"
-                      aria-label={`Direct link to ${section.heading}`}
-                    >
-                      #
-                    </a>
-                  </h2>
+              <div className="docs-content">
+                {doc.sections.map((section) => (
+                  <section
+                    className="doc-section"
+                    id={section.id}
+                    tabIndex={-1}
+                    key={section.id}
+                  >
+                    <h2 className="anchor-heading">
+                      <span className="anchor-heading-text"><ShortcutText text={section.heading} /></span>
+                      <a
+                        href={`#${section.id}`}
+                        className="anchor-link"
+                        aria-label={`Direct link to ${section.heading}`}
+                      >
+                        #
+                      </a>
+                    </h2>
 
-                  {section.paragraphs.map((paragraph, pIdx) => (
-                    <p key={pIdx}>{withGuideLinks(paragraph)}</p>
-                  ))}
-
-                  {section.markdown && (
-                    <MarkdownView markdown={section.markdown} />
-                  )}
-
-                  {section.bullets && section.bullets.length > 0 && (
-                    <ul className="doc-bullets">
-                      {section.bullets.map((bullet, bIdx) => (
-                        <li key={bIdx}>{withGuideLinks(bullet)}</li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {section.table && (
-                    <div className="doc-table-wrap">
-                      <table className="doc-table cmp-table">
-                        <thead>
-                          <tr>
-                            {section.table.headers.map((header) => (
-                              <th key={header} scope="col">{header}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {section.table.rows.map((row, rIdx) => (
-                            <tr key={rIdx}>
-                              {row.map((cell, cIdx) => (
-                                <td key={cIdx} data-label={section.table?.headers[cIdx]}>{withGuideLinks(cell)}</td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-
-                  {section.diagram && (
-                    <VaporDiagram
-                      diagram={section.diagram.chart}
-                      theme="light"
-                      title={section.diagram.title}
-                    />
-                  )}
-
-                  {section.codeBlocks &&
-                    section.codeBlocks.map((block, cbIdx) => (
-                      <CodeBlock
-                        key={cbIdx}
-                        title={block.title}
-                        lang={block.lang}
-                        code={block.code}
-                      />
+                    {section.paragraphs.map((paragraph, pIdx) => (
+                      <p key={pIdx}>{withGuideLinks(paragraph)}</p>
                     ))}
 
-                  {section.terminal && (
-                    <TerminalFrame
-                      title={section.terminal.title}
-                      commands={section.terminal.commands}
-                    />
-                  )}
+                    {section.markdown && (
+                      <MarkdownView markdown={section.markdown} />
+                    )}
 
-                  {section.setup?.map((request) => <ProductSetup key={request.title} request={request} showProduct />)}
+                    {section.bullets && section.bullets.length > 0 && (
+                      <ul className="doc-bullets">
+                        {section.bullets.map((bullet, bIdx) => (
+                          <li key={bIdx}>{withGuideLinks(bullet)}</li>
+                        ))}
+                      </ul>
+                    )}
 
-                  {section.callout && (
-                    <aside className="doc-callout">
-                      <NerdGlyph name="info" size="lg" className="glyph-accent" />
-                      <span>{withGuideLinks(section.callout)}</span>
-                    </aside>
-                  )}
-                </section>
-              ))
+                    {section.table && (
+                      <div className="doc-table-wrap">
+                        <table className="doc-table cmp-table">
+                          <thead>
+                            <tr>
+                              {section.table.headers.map((header) => (
+                                <th key={header} scope="col">{header}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {section.table.rows.map((row, rIdx) => (
+                              <tr key={rIdx}>
+                                {row.map((cell, cIdx) => (
+                                  <td key={cIdx} data-label={section.table?.headers[cIdx]}>{withGuideLinks(cell)}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {section.diagram && (
+                      <VaporDiagram
+                        diagram={section.diagram.chart}
+                        theme="light"
+                        title={section.diagram.title}
+                      />
+                    )}
+
+                    {section.codeBlocks &&
+                      section.codeBlocks.map((block, cbIdx) => (
+                        <CodeBlock
+                          key={cbIdx}
+                          title={block.title}
+                          lang={block.lang}
+                          code={block.code}
+                        />
+                      ))}
+
+                    {section.terminal && (
+                      <TerminalFrame
+                        title={section.terminal.title}
+                        commands={section.terminal.commands}
+                      />
+                    )}
+
+                    {section.setup?.map((request) => <ProductSetup key={request.title} request={request} showProduct />)}
+
+                    {section.callout && (
+                      <aside className="doc-callout">
+                        <NerdGlyph name="info" size="lg" className="glyph-accent" />
+                        <span>{withGuideLinks(section.callout)}</span>
+                      </aside>
+                    )}
+                  </section>
+                ))}
+              </div>
             )}
 
             <nav className="docs-pager" aria-label="Adjacent documentation">
@@ -194,7 +194,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
             </nav>
           </article>
 
-          <aside id="vapor-guides" tabIndex={-1} className="docs-sidebar" aria-label="Documentation navigation">
+          <GuideSidebar id="vapor-guides" label="Documentation navigation" slug={doc.slug}>
             {DOC_GROUPS.map((group) => {
               const items = DOC_PAGES.filter((page) => page.group === group);
               if (items.length === 0) return null;
@@ -221,7 +221,7 @@ export function DocsPage({ slug = "getting-started" }: DocsPageProps) {
             })}
 
             <a href="/llms.txt" className="docs-nav-link">/llms.txt</a>
-          </aside>
+          </GuideSidebar>
         </div>
       </div>
     </section>

@@ -3,14 +3,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
-import { TOUR_TIME } from "../data/tour";
-import { CheckoutSheet, DemoCursor, sheetAnswer, type Sheet } from "./CheckoutSheet";
+import { TOUR, TOUR_TIME } from "../data/tour";
+import { CheckoutSheet, DemoCursor, sheetResult, type Sheet } from "./CheckoutSheet";
+import { PhoneTour } from "./PhoneTour";
 import { TourControls, useTour } from "./TourControls";
 import "./browser-handoff.css";
 
 const chapters = [
   { label: "Choose a login", short: "Login", caption: "Choose Work in the sample Google Sheets file. This demo stays on this page." },
-  { label: "Return the tab", short: "Return", caption: "Pick Mobile or Desktop, then choose Return to agent. Your agent checks the sheet you leave open." },
+  { label: "Return the tab", short: "Return", caption: "Pick Mobile or Desktop, then choose Return to agent. Try Mobile for an iPhone alert." },
   { label: "See the result", short: "Result", caption: "The agent reports what it found." },
 ] as const;
 
@@ -23,20 +24,27 @@ const frames = [
 
 export default function BrowserHandoffDemo() {
   const [sheet, setSheet] = useState<Sheet>("Mobile");
-  const playback = useTour(frames, 0, true, () => setSheet("Mobile"));
+  const [compact, setCompact] = useState<"mac" | "phone">("phone");
+  const playback = useTour(frames, 0, true, () => {
+    setSheet("Mobile");
+    setCompact("phone");
+  });
   const { index, running, stage, seek } = playback;
   const followAction = useRef(false);
   const choosing = index === 0;
   const answered = index === 2;
+  const result = answered ? sheetResult(sheet) : undefined;
+  const withPhone = result?.failed;
   const cancelled = index === 3;
   const step = ["choose", "sheet", "answer", "cancelled"][index];
   const message = choosing ? "Choose Work so I can check the test results." :
     answered ? "Control returned. Page stays open." : "Which sheet should I check?";
-  const reply = answered ? "Agent · " + sheetAnswer(sheet) :
+  const reply = result ? "Agent · " + result.answer :
     cancelled ? "You cancelled the handoff. The agent didn’t check the sheet." : undefined;
 
   function select(next: number, focus = false) {
     followAction.current = focus;
+    setCompact("phone");
     if (next === 0) setSheet("Mobile");
     seek(next);
   }
@@ -49,7 +57,7 @@ export default function BrowserHandoffDemo() {
   return (
     <section className="bh-demo" aria-label="Browser handoff example" data-shot="browser-handoff"
       data-step={step} data-running={running}>
-      <div className="sl-desktop bh-stage" data-wallpaper="indigo" ref={stage}
+      <div className="sl-desktop bh-stage" data-wallpaper="indigo" data-compact={withPhone ? compact : undefined} ref={stage}
         onFocus={playback.pause} onKeyDown={event => {
           if (event.key === "Escape" && !answered && !cancelled) select(3, true);
           if (event.key === "Enter" && event.metaKey && index === 1) select(2, true);
@@ -65,7 +73,7 @@ export default function BrowserHandoffDemo() {
               <small>profile: work · docs.google.com</small>
             </div>
             <div className="bh-actions">
-              {answered ? <button type="button" data-next onClick={() => select(0, true)}>Start over</button> : (
+              {answered ? <button type="button" data-next={withPhone ? undefined : ""} onClick={() => select(0, true)}>Start over</button> : (
                 <button type="button" onClick={() => select(3, true)}>Cancel</button>
               )}
               <button className="bh-primary" type="button" disabled={choosing || answered}
@@ -76,6 +84,14 @@ export default function BrowserHandoffDemo() {
             </div>
           </div>
         </div>
+        {withPhone && <>
+          <PhoneTour fromAlert />
+          <div role="group" className="bh-devices" aria-label="Checkout result">
+            <button type="button" aria-pressed={compact === "mac"} onClick={() => setCompact("mac")}>Mac result</button>
+            <button type="button" aria-pressed={compact === "phone"} onClick={() => setCompact("phone")}>iPhone</button>
+            <button type="button" onClick={() => select(0, true)}>Start over</button>
+          </div>
+        </>}
         {cancelled && (
           <div className="bh-cancelled">
             <span>Handoff cancelled</span>
@@ -85,6 +101,7 @@ export default function BrowserHandoffDemo() {
       </div>
       <TourControls label="Browser demo playback" chapters={chapters} current={playback.chapter}
         select={select} playback={playback} caption={reply} />
+      <p className="bh-note">{TOUR.browserPhone}</p>
     </section>
   );
 }

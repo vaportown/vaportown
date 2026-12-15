@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import "@vaportown/phonemock/frame.css";
 import { TOUR } from "../data/tour";
 import { TourControls, useTour } from "./TourControls";
@@ -23,6 +23,7 @@ const frames = [
   { chapter: 2, shot: "draft", ms: 0, alt: "Answer the Mission question about where to place Pay." },
   { chapter: 3, shot: "pool", ms: 0, alt: "Logins. Claude personal reached its limit. Claude work has 66% left." },
   { chapter: 2, shot: "sent", ms: 0, alt: "Forum answer received." },
+  { chapter: 1, shot: "alert", ms: 0, alt: "Vapor notification. Session needs you. MacBook Pro. Open Sessions to see what needs your attention." },
 ] as const;
 export type Reply = "answer" | "reply" | undefined;
 
@@ -45,24 +46,27 @@ function Preview({ view, open, replied }: { readonly view: number; readonly open
   );
 }
 
-export function PhoneTour({ onReply, onViewMac }: {
-  readonly onReply: (reply: Reply) => void;
+export function PhoneTour({ fromAlert, onReply, onViewMac }: {
+  readonly fromAlert?: boolean;
+  readonly onReply?: (reply: Reply) => void;
   readonly onViewMac?: () => void;
 }) {
   const [draft, setDraft] = useState(sampleAnswer);
   const [keep, setKeep] = useState(false);
   const [answer, setAnswer] = useState("");
+  const hintTarget = useId();
   const follow = useRef(false);
   function reset() {
-    onReply(undefined);
+    onReply?.(undefined);
     setAnswer("");
     setDraft(sampleAnswer);
     // claim[cli.forum]
     setKeep(false);
   }
-  const playback = useTour(frames, 0, false, reset);
+  const playback = useTour(frames, fromAlert ? 5 : 0, false, reset);
   const { index, stage, seek } = playback;
   const frame = frames[index]!;
+  const notification = frame.shot === "alert";
   const editing = index === 2;
   const sent = index === 4;
   const empty = !draft.trim();
@@ -75,10 +79,10 @@ export function PhoneTour({ onReply, onViewMac }: {
   const status = sent ? (
     <>
       {keep ? "Saved as a project decision in this example." : "Your agent received the answer in this example."}{" "}
-      <a href="#tour" className="sl-link" onClick={onViewMac}>See the reply on Mac</a>
+      {onViewMac && <a href="#tour" className="sl-link" onClick={onViewMac}>See the reply on Mac</a>}
     </>
   ) :
-    replied && index < 2 ? "The session is active again. Choose Replay to try a different answer." :
+    replied && index < 2 ? (fromAlert ? "Your agent is editing files." : "The session is active again. Choose Replay to try a different answer.") :
     editing && empty ? "Enter an answer to send it." : undefined;
   const views = replied ? [
     chapters[0],
@@ -99,17 +103,18 @@ export function PhoneTour({ onReply, onViewMac }: {
     follow.current = false;
   }, [index, stage]);
 
-  return <div className="tour-phone-wrap">
-    <div className="tour-phone-stage" ref={stage}
-      data-shot="phone-answer" data-screen={screen} onFocus={playback.pause}>
-      <Preview replied={replied} view={left} open={() => show(left, true)} />
+  const phone = (
       <div className="phonemock-frame tour-phone ph-no-capture">
         <div className="phonemock-frame-body">
           <div className="tour-phone-screen">
             <img width="393" height="852" loading="eager" decoding="sync"
               src={"/product/tour/ios-" + screen + ".webp"} alt={alt} />
+            {notification && (
+              <button className="ios-alert" type="button" id={hintTarget} onClick={() => show(1, true)} data-next
+                aria-label="Open Session needs you notification" />
+            )}
             {index === 0 && (
-              <button className="ios-open" type="button" onClick={() => show(1, true)} data-next
+              <button className="ios-open" type="button" id={hintTarget} onClick={() => show(1, true)} data-next
                 aria-label="Open Fix mobile checkout" />
             )}
             {(index === 1 || editing || sent) && (
@@ -117,7 +122,7 @@ export function PhoneTour({ onReply, onViewMac }: {
                 aria-label="Back" data-next={replied && index === 1 ? "" : undefined} />
             )}
             {index === 1 && !replied && (
-              <button className="ios-answer" type="button" onClick={() => show(2, true)} data-next
+              <button className="ios-answer" type="button" id={hintTarget} onClick={() => show(2, true)} data-next
                 aria-label="Answer in Mission" />
             )}
             {editing && (
@@ -130,22 +135,39 @@ export function PhoneTour({ onReply, onViewMac }: {
                 <button type="button" className="ios-send" disabled={empty} aria-label="Send answer"
                   onClick={() => {
                     setAnswer(draft.trim());
-                    onReply(draft.trim() === sampleAnswer ? "answer" : "reply");
+                    onReply?.(draft.trim() === sampleAnswer ? "answer" : "reply");
                     show(4, true);
                   }} />
               </>
             )}
             {sent && <div className="ios-receipt" role="status">{answer}</div>}
-            {index !== 0 && (
-              <button className="ios-sessions" type="button" aria-label="Return to Sessions"
+            {!notification && index !== 0 && (
+              <button className="ios-sessions" type="button" id={index === 3 ? hintTarget : undefined} aria-label="Return to Sessions"
                 data-next={sent || index === 3 ? "" : undefined} onClick={() => show(0, true)} />
             )}
-            {index !== 3 && (
+            {!notification && index !== 3 && (
               <button className="ios-pool" type="button" aria-label="Open Logins" onClick={() => show(3, true)} />
             )}
           </div>
         </div>
       </div>
+  );
+
+  if (fromAlert) {
+    const action = notification ? "Tap “Session needs you”" : index === 1 ? "Choose Answer in Mission" :
+      index === 0 ? "Tap Fix mobile checkout" : "Tap Sessions to return";
+    const hint = editing ? "Your reply stays on this page." : <label htmlFor={hintTarget}>{action}</label>;
+    return <div className="bh-handset" ref={stage} data-screen={screen}>
+      {phone}
+      <span role="status">{status ?? hint}</span>
+    </div>;
+  }
+
+  return <div className="tour-phone-wrap">
+    <div className="tour-phone-stage" ref={stage}
+      data-shot="phone-answer" data-screen={screen} onFocus={playback.pause}>
+      <Preview replied={replied} view={left} open={() => show(left, true)} />
+      {phone}
       <Preview replied={replied} view={right} open={() => show(right, true)} />
     </div>
     <TourControls label="iPhone views" chapters={views} current={playback.chapter}

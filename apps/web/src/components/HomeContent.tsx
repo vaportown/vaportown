@@ -72,7 +72,7 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
             <h2 className="section-title">{BROWSER.title}</h2>
             <p className="section-lead">{BROWSER.summary}</p>
           </div>
-          {browser ?? <p>{TOUR.browserDemo}</p>}
+          {browser ?? <><p>{TOUR.browserDemo}</p><p>{TOUR.browserPhone}</p></>}
           <div className="cta-row">
             <a className="btn" href="/browser">Explore Vapor Browser <NerdGlyph name="arrowRight" size="sm" /></a>
           </div>
