@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { BuildlogCommit, BuildlogPromptEvent, BuildlogProvider, BuildlogProviderSource, BuildlogRepo } from "@vaportown/contracts";
-import { isVaporBuildlogRequest, parseBuildlogTranscript } from "./buildlog-transcript.js";
+import { isHumanBuildlogPrompt, isVaporBuildlogRequest, parseBuildlogTranscript } from "./buildlog-transcript.js";
 
 type Row = Record<string, unknown>;
 type NativeProvider = Exclude<BuildlogProvider, "antigravity">;
@@ -56,7 +56,7 @@ function humanText(content: unknown): string | null {
   }
   chunks.push(input.slice(cursor));
   const text = chunks.join("").replace(/\[Image #[0-9]{1,6}\]/g, "").trim();
-  if (!text || /^(?:# AGENTS\.md instructions|<INSTRUCTIONS>|<user_instructions>|<developer_instructions>|<environment_context>|<environment_details>|<turn_aborted>|<local-command-|<command-name>|<system-reminder>|<task-notification>|\[Message\]|PR watch:|This session is being continued|The following is a summary|You are a subagent|Message Type: (?:NEW_TASK|MESSAGE))/i.test(text)) return null;
+  if (!text || /^(?:# AGENTS\.md instructions|<INSTRUCTIONS>|<user_instructions>|<developer_instructions>|<environment_context>|<environment_details>|<codex_internal_context\b|<turn_aborted>|<local-command-|<command-name>|<bash-(?:input|stdout|stderr)>|<system-reminder>|<task-notification>|\[Message\]|\[Request interrupted by user(?:\s+for tool use)?\]$|PR watch:|This session is being continued|The following is a summary|You did not call any tools\. You should continue calling tools until you've completed your task\.|You are a subagent|Message Type: (?:NEW_TASK|MESSAGE))/i.test(text)) return null;
   return text;
 }
 function codexMeta(rows: readonly Row[]): Row {
@@ -66,7 +66,7 @@ function codexExcluded(meta: Row): boolean {
   const source = object(meta.source);
   // Forked files contain copied parent requests with rewritten timestamps. Until
   // an independent human boundary is available, exclude their inherited history.
-  return meta.thread_source === "subagent" || "subagent" in source ||
+  return meta.thread_source === "subagent" || meta.source === "exec" || "subagent" in source ||
     typeof meta.agent_path === "string" || typeof meta.parent_thread_id === "string" ||
     typeof meta.forked_from_id === "string";
 }
@@ -81,7 +81,7 @@ function codexRequest(row: Row): { text: string; format: string; identity?: stri
   return text === null ? null : { text, format: "response", ...(typeof payload.id === "string" ? { identity: payload.id } : {}) };
 }
 function claudeRequest(row: Row): string | null {
-  if (row.type !== "user" || row.isMeta === true || row.isCompactSummary === true) return null;
+  if (row.type !== "user" || row.isMeta === true || row.isCompactSummary === true || Boolean(row.forkedFrom)) return null;
   if (typeof row.turnOrigin === "string" && !["human", "user"].includes(row.turnOrigin)) return null;
   if (["system", "agent", "tool", "hook", "automation", "task-notification", "task_notification"].includes(String(object(row.origin).kind))) return null;
   const message = object(row.message);
@@ -162,6 +162,7 @@ function normalizedClaude(rows: readonly Row[]): Row[] {
   const seenRows = new Set<string>();
   const seenCalls = new Set<string>();
   for (const [index, row] of rows.entries()) {
+    if (row.forkedFrom) continue;
     if (typeof row.uuid === "string" && seenRows.has(row.uuid)) continue;
     if (typeof row.uuid === "string") seenRows.add(row.uuid);
     const timestamp = typeof row.timestamp === "string" ? row.timestamp : "";
@@ -217,7 +218,7 @@ export function parseBuildlogClaudeTranscript(raw: string, sessionKey: string, r
 
 export function summarizeBuildlogProviders(events: readonly BuildlogPromptEvent[]): readonly BuildlogProviderSource[] {
   return (["antigravity", "codex", "claude"] as const).map(provider => {
-    const selected = events.filter(event => (event.provider ?? "antigravity") === provider);
+    const selected = events.filter(event => (event.provider ?? "antigravity") === provider && isHumanBuildlogPrompt(event));
     return { provider, status: selected.length ? "recorded" : "ready", promptCount: selected.length,
       sessionCount: new Set(selected.map(event => event.sessionKey)).size };
   });
