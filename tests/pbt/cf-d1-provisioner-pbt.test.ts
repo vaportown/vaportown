@@ -116,10 +116,43 @@ it("rejects invalid remote identifiers before a request but supports local simul
   await local.deprovision!(account, "local");
 });
 
+const missing = { success: false, errors: [{ code: 7404, message: "Database not found" }], result: null };
+it("requires evidence from the identified database before forgetting a trial copy", async () => {
+  const unloaded = createCloudflareD1ProvisionerAdapter();
+  assert.equal(await unloaded.confirmDatabaseAbsent!(account, uuid), false);
+  const confirm = (response: Response) => adapter(async (url, init) => {
+    assert.ok(String(url).endsWith("/d1/database/" + uuid));
+    assert.equal(init?.method, "GET");
+    return response;
+  }).confirmDatabaseAbsent!(account, uuid);
+  assert.equal(await confirm(Response.json(missing, { status: 404 })), true);
+  assert.equal(await confirm(Response.json(success(tenant))), false);
+  assert.equal(await confirm(Response.json(success({ ...tenant, name: "renamed" }))), false);
+  assert.equal(await confirm(new Response(null, { status: 404 })), false);
+  await fc.assert(fc.asyncProperty(
+    fc.jsonValue().filter(code => code !== 7404),
+    fc.integer({ min: 400, max: 599 }).filter(status => status !== 404 && status !== 429),
+    async (code, status) => {
+      const other = { ...missing, errors: [{ code }] };
+      assert.equal(await confirm(Response.json(other, { status: 404 })), false);
+      assert.equal(await confirm(Response.json(missing, { status })), false);
+    },
+  ), { numRuns: 100 });
+  for (const wrong of [
+    { ...missing, success: true }, { ...missing, result: tenant },
+    { ...missing, errors: [{ code: 7403 }] }, { ...missing, errors: [{ code: "7404" }] },
+    { ...missing, errors: [...missing.errors, invalid] }, { ...missing, error: invalid },
+  ]) assert.equal(await confirm(Response.json(wrong, { status: 404 })), false);
+  await assert.rejects(confirm(new Response(null, { status: 429 })), TenantRateLimit);
+  await assert.rejects(adapter(async () => { throw Error("unexpected fetch"); })
+    .confirmDatabaseAbsent!(account, "invalid"), /Invalid tenant database id/);
+});
+
 it("requires an explicit deletion acknowledgement or an already absent tenant", async () => {
   const remove = (response: Response) => adapter(async () => response).deprovision!(account, uuid);
   await remove(Response.json(success(null)));
-  await remove(new Response(null, { status: 404 }));
+  await remove(Response.json(missing, { status: 404 }));
+  await assert.rejects(remove(new Response(null, { status: 404 })), /Failed to delete tenant database/);
   for (const reply of [
     { ...success(null), success: "false" }, { ...success(null), errors: [invalid] },
     { success: false }, { success: true }, success(tenant), {}, null,

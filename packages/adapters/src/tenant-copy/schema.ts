@@ -4,6 +4,7 @@
 import { isValidSyncNamespace, type PluginTableSpec, type UserD1DatabasePort as DB,
   type UserD1PreparedStatementPort as Statement } from "@vaportown/contracts";
 import type { TenantCopyInput } from "../tenant-copy.js";
+import { USER_D1_SCHEMA_STATEMENTS } from "../user-d1-store.js";
 import { check, parse, query } from "./rows.js";
 
 export interface Table {
@@ -104,8 +105,18 @@ async function columns(db: DB, t: Table) {
 async function checkIndexes(db: DB, t: Table) {
   const name = rawName(t.name);
   const specs = t.spec?.indexes ?? [];
-  const actual = await query<{name:string; unique:number; partial:number}>(db,
-    'SELECT name,"unique",partial FROM pragma_index_list(?) WHERE origin != \'pk\' LIMIT 4',name);
+  const actual = await query<{name:string; unique:number; partial:number; sql:string | null}>(db,
+    `SELECT i.name,i."unique",i.partial,m.sql FROM pragma_index_list(?) i
+       LEFT JOIN sqlite_master m ON m.type='index' AND m.name=i.name WHERE i.origin!='pk' LIMIT 4`,name);
+  if (!t.spec) {
+    // SQLite preserves the key list, collation, direction and WHERE clause
+    // but strips IF NOT EXISTS. Compare only to the writer's trusted DDL.
+    const indexes = USER_D1_SCHEMA_STATEMENTS.filter(sql => sql.startsWith("CREATE INDEX IF NOT EXISTS ") &&
+      sql.split(" ON ")[1]?.split(/[\s(]/)[0] === name);
+    check(actual.length === indexes.length && indexes.every(sql =>
+      actual.some(i => i.sql === sql.replace(" IF NOT EXISTS", ""))));
+    return;
+  }
   check(actual.length === specs.length);
   for (const idx of specs) {
     const index = name + ":" + idx.name;
@@ -140,7 +151,7 @@ export async function checkTable(db: DB, t: Table) {
          WHERE i.origin='pk' AND p.key=1 ORDER BY p.seqno LIMIT 4`,rawName(t.name));
     check(pk.length === t.keys && pk.every((k,i) => k.name === rawName(t.columns[i]!) && k.coll === "BINARY"));
   }
-  if (t.spec) await checkIndexes(db,t);
+  await checkIndexes(db,t);
 }
 
 // A unique index can swap values between two rows on different pages. Rebuild

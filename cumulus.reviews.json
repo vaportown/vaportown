@@ -487,9 +487,9 @@
   },
   "identity.deletion": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Simulated billing failures and retries confirmed the customer mark, device revocation, closed sockets, and removal of relay data before sign-in deletion. After a lost deletion response and retry, both SQL copies, the pending alarm, and the user’s uploads were gone. A second user kept their upload. Mock analytics calls covered missing configuration, zero matches, two matches with event deletion, and lookup failure. The deletion event disabled person profiles.",
-    "fingerprint": "861592d2e6d93fe10ef406833f0bbc394269aeb2735c871f44443bd79097e957"
+    "date": "2026-12-15",
+    "evidence": "Billing, device, socket, and deletion tests passed with simulated failures. An ambiguous name lookup kept both stores and the route. Deletion and retry after a lost response cleared the two SQL copies, alarm, and uploads for one user only. The processor retained its customer record. Mock analytics covered missing configuration, zero matches, two profiles with event deletion by ID, and lookup failure. The deletion event disabled person profiles. The policies distinguish local copies and processor retention.",
+    "fingerprint": "984055b27497747841f5732e2cc8ee6e9cb086ad11b0830127d9de4aa0a99628"
   },
   "ios.access": {
     "assessment": "supported",
@@ -925,9 +925,9 @@
   },
   "pro.cancellation": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The deletion tests exercised late checkout, a failed refund, and a retry. Cutoff tests distinguished a subscription at the customer mark from an older one. A simulated listing with a later page produced one cancellation request for the matching subscription on the first page. A paid invoice without a payment reference produced no refund request.",
-    "fingerprint": "054153150bd2202578e2b723493b88d97bcaa8195a2dcc0c93f2aad35e14b3b6"
+    "date": "2026-12-15",
+    "evidence": "The relay guide and privacy page describe requests and the refund policy. In simulated Stripe calls, a prior membership produced cancellation alone. A checkout created in the same second as the deletion mark with an identified payment requested a refund before cancellation. Unknown payment details gave no refund request, and a mismatched mark gave no action. With another page reported, only matching live subscriptions on the returned page were canceled. These checks establish the calls sent.",
+    "fingerprint": "dc3b984311df6c9ad09b284e2b531b97d47ebb605abce71c3a8df743cfcccb3c"
   },
   "pro.enterprise": {
     "assessment": "supported",

@@ -155,6 +155,7 @@ function harness(opts: { annual?: boolean; posthogPersonKey?: boolean; enterpris
   const provisioner: D1ProvisionerPort = {
     async provision() { throw new Error("not used"); },
     async deprovision(_accountId, databaseId) { deprovisioned.push(databaseId); },
+    async confirmDatabaseAbsent(_accountId, databaseId) { return deprovisioned.includes(databaseId); },
     async findDatabaseId() { if (nameLookupFails) throw new Error("Failed to look up tenant database (500)."); return nameLookup; },
   };
   const pending: Promise<unknown>[] = [];
@@ -267,7 +268,6 @@ describe("annual plans, trials, server events and account deletion", () => {
     const {cookie,userId}=await t.signIn(email);
     const id="11111111-2222-4333-8444-555555555555";
     const generation="11111111-2222-4333-8444-666666666666";
-    t.setNameLookup(id);
     t.db.prepare("INSERT INTO user_sync_databases(account_id,database_id) VALUES (?,?)")
       .run(userId,"sql1:paused:"+id+":"+generation);
     local.exec(ROUTE_SCHEMA);
@@ -278,6 +278,15 @@ describe("annual plans, trials, server events and account deletion", () => {
     await t.blobs.put(userId,key,new Uint8Array([1]),"text/plain");
     await t.blobs.put("other",key,new Uint8Array([2]),"text/plain");
     const erase = () => t.request("/api/account",{method:"DELETE",headers:{cookie},body:JSON.stringify({confirm:email})});
+    // A name lookup can be empty before the first deletion or after a lost
+    // reply. Keep both copies and the route until absence by UUID is proven.
+    assert.equal((await erase()).ok, false);
+    assert.equal(pending, true);
+    assert.equal(local.prepare("SELECT count(*) n FROM _vapor_copy").get()!.n, 1);
+    assert.deepEqual((await t.blobs.get(userId,key))?.bytes,new Uint8Array([1]));
+    assert.deepEqual(t.deprovisioned, []);
+    assert.ok(t.db.prepare("SELECT account_id FROM user_sync_databases WHERE account_id=?").get(userId));
+    t.setNameLookup(id);
     assert.equal((await erase()).ok, false);
     assert.deepEqual(t.deprovisioned, [id]);
     t.setNameLookup(null);

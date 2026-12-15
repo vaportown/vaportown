@@ -23,6 +23,7 @@ import { captureServerEvent } from "./posthog-capture";
 import {
   BLOB_HOLD_MS,
   TenantRateLimit,
+  TenantSchemaConstraint,
   TenantStateUnavailable,
   connectTenant,
   localRoute,
@@ -1140,7 +1141,7 @@ export class UserPoolDO {
         nowMs,
         });
       } catch (error) {
-        if (error instanceof Error && /UNIQUE constraint failed|NOT NULL constraint failed|constraint violation/i.test(error.message)) {
+        if (TenantSchemaConstraint.matches(error)) {
           return { status: 409, body: { ok: false, error: { code: "SCHEMA_CONSTRAINT" } } };
         }
         throw error;
@@ -2050,10 +2051,12 @@ export class UserPoolDO {
             }
             databaseId = route?.databaseId ?? local?.databaseId ?? databaseId;
             if (route || local) {
-              if (!this.ctx.storage?.deleteAll || !provisioner.findDatabaseId) throw new TenantStateUnavailable();
+              if (!databaseId || !this.ctx.storage?.deleteAll || !provisioner.findDatabaseId) throw new TenantStateUnavailable();
               const owned = await provisioner.findDatabaseId(accountId);
-              if (owned && owned !== databaseId) throw new TenantStateUnavailable();
-              databaseId = owned;
+              if (owned === null) {
+                if (await provisioner.confirmDatabaseAbsent?.(accountId, databaseId) !== true) throw new TenantStateUnavailable();
+                databaseId = null;
+              } else if (owned !== databaseId) throw new TenantStateUnavailable();
             }
             if (!route && !local && !databaseId && provisioner.findDatabaseId) {
               try {

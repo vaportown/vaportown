@@ -115,9 +115,15 @@ export async function seed(t: ReturnType<typeof tenant>) {
 
 export async function seedWide(t: ReturnType<typeof tenant>) {
   const columns = Array.from({length:64}, (_,i) => ({name:"field"+i,type:"TEXT" as const}));
-  await createUserD1Store(t.db).commitSyncBatch({ledger:ledger(5),entities:[],changes:[],
+  const rows = ["a", "b"].map((pk, i) => {
+    const hlc = "1900000000000000" + (i + 6) + "-0123456789abcdef";
+    const envelope = {field63: i ? "w" : "z"};
+    return { namespace:"plugin:demo", table:"wide", pk, hlc, envelope, fence:4, colHlcs:{field63:hlc},
+      updatedSeq:i+6, deleted:false, bytes:JSON.stringify(envelope).length };
+  });
+  await createUserD1Store(t.db).commitSyncBatch({ledger:ledger(7),entities:rows,
+    changes: rows.map(r => ({ ...r, serverSeq:r.updatedSeq, op:"upsert" })),
     schemaMigrations:[{namespace:"plugin:demo",table:"wide",columns}],
     deviceId:"",ackedSeq:0,nowMs:20});
-  t.raw.exec(`INSERT INTO "p:plugin:demo:wide"(_pk,field63) VALUES('a','z'),('b','w');
-    UPDATE "p:plugin:demo:items" SET data=zeroblob(140000) WHERE _pk!='a'`);
+  t.raw.exec(`UPDATE "p:plugin:demo:items" SET data=zeroblob(140000) WHERE _pk!='a'`);
 }

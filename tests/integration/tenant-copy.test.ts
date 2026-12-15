@@ -129,6 +129,50 @@ it("checks the physical tables, validated plugin specification and ledger owner"
   } finally { a.close(); b.close(); }
 });
 
+it("rejects a changed core index before publication even when every row matches", async t => {
+  const a = tenant(), b = tenant();
+  t.after(() => { a.close(); b.close(); });
+  await seed(a);
+  const input = pass(a.db, b.db);
+  const receipt = await complete(input);
+  for (const [reason, sql] of [
+    ["missing", "DROP INDEX idx_vapor_entities_seq"],
+    ["extra unique", "CREATE UNIQUE INDEX wrong ON _vapor_entities(pk)"],
+    ["other key", "DROP INDEX idx_vapor_entities_seq; CREATE INDEX idx_vapor_entities_seq ON _vapor_entities(hlc)"],
+    ["other order", "DROP INDEX idx_vapor_device_activity; CREATE INDEX idx_vapor_device_activity ON _vapor_device_cursors(updated_at_ms DESC)"],
+    ["other predicate", "DROP INDEX idx_vapor_blob_orphans; CREATE INDEX idx_vapor_blob_orphans ON _vapor_blob_refs(changed_ms) WHERE refs=1"],
+  ] as const) await t.test(reason, async () => {
+    b.raw.exec("SAVEPOINT fault");
+    try {
+      b.raw.exec(sql);
+      await assert.rejects(verifyTenantCopy(input, receipt), /could not be verified/);
+    } finally { b.raw.exec("ROLLBACK TO fault; RELEASE fault"); }
+  });
+  await verifyTenantCopy(input, receipt);
+});
+
+it("rejects inconsistent source projections, pending repairs, and accounting", async t => {
+  const a = tenant();
+  t.after(a.close);
+  await seed(a);
+  for (const [reason, sql] of [
+    ["missing projection", `DELETE FROM "p:plugin:demo:items" WHERE _pk='a'`],
+    ["orphan projection", `INSERT INTO "p:plugin:demo:items"(_pk,title) VALUES('none','other')`],
+    ["deleted projection", `INSERT INTO "p:plugin:demo:items"(_pk,title) VALUES('gone','other')`],
+    ["different unique value", `UPDATE "p:plugin:demo:items" SET title='wrong' WHERE _pk='a'`],
+    ["ready replacement", "UPDATE _vapor_blob_state SET ready=1 WHERE generation='new'"],
+    ["unscheduled retirement", "UPDATE _vapor_blob_state SET next_ms=NULL WHERE retiring=1"],
+    ["negative bytes", "UPDATE _vapor_entities SET bytes=-1 WHERE pk='a'"],
+  ] as const) await t.test(reason, async () => {
+    const b = tenant();
+    a.raw.exec("SAVEPOINT fault");
+    try {
+      a.raw.exec(sql);
+      await assert.rejects(complete(pass(a.db, b.db)), /could not be verified/);
+    } finally { a.raw.exec("ROLLBACK TO fault; RELEASE fault"); b.close(); }
+  });
+});
+
 it("keeps a changing writer seal from authorizing a page", async () => {
   const a = tenant(), b = tenant();
   try {

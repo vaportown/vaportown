@@ -103,7 +103,7 @@ async function initial(input: TenantCopyInput): Promise<Cursor> {
     ledgerDigest: await extend("ledger", ledger), base: await fingerprint(base),
     phase: base ? "preflight" : "copy", revision: 0, rows: 0, tables: 0,
     digest: "vapor-tenant-v1", pluginAfter: [], after: [], prepared: false,
-    resources: {nextSeq: Math.max(1, ledger.watermarkSeq),links: 0,sum:"0", unallocated:ledger.r2Bytes} };
+    resources: {nextSeq: Math.max(1, ledger.watermarkSeq), projections: 0, links: 0,sum:"0", unallocated:ledger.r2Bytes} };
 }
 
 async function saved(target: DB) {
@@ -145,7 +145,8 @@ async function finishPass(input: TenantCopyInput, c: Cursor) {
     check(await inventory(target));
     restart(c,"verify");
   } else {
-    check(c.resources.nextSeq === c.headSeq + 1 && c.resources.links === 0 && c.resources.sum === "0");
+    check(c.resources.nextSeq === c.headSeq + 1 && c.resources.projections === 0 &&
+      c.resources.links === 0 && c.resources.sum === "0");
     for (const db of [source,target]) {
       check(await inventory(db) && await extend("ledger",await readTenantLedger(db)) === c.ledgerDigest);
       // A matching logical ledger can hide different index and page costs.

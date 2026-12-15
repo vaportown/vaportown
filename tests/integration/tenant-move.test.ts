@@ -3,8 +3,8 @@
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { createTenantDirectory, createUserD1Store, connectTenant } from "../../packages/adapters/src/index.ts";
-import { nativeSql } from "../../packages/adapters/src/tenant-sql.ts";
+import { createTenantDirectory, createUserD1Store, connectTenant, TenantStateUnavailable } from "../../packages/adapters/src/index.ts";
+import { guardedTenant, nativeSql } from "../../packages/adapters/src/tenant-sql.ts";
 import { tenantMove } from "../../packages/adapters/src/tenant-move.ts";
 import { storedBlobReferences, validatePluginTableSpec } from "../../packages/domain/src/index.ts";
 import { blobRelay, note, sample, digest, sha } from "../support/blob-relay.ts";
@@ -50,6 +50,48 @@ async function copy(move: ReturnType<typeof tenantMove>, page?: TenantCopyCheckp
   }
   throw Error("missing receipt");
 }
+
+it("keeps an absent or stale route distinct from a rejected plugin edit", async t => {
+  const { r, d1 } = await setup();
+  t.after(r.close);
+  const grant = { accountId:r.accountId, databaseId:r.databaseId, generation:r.databaseId, phase:"active" } as const;
+  const guarded = guardedTenant(d1, grant);
+  const change = guarded.prepare("UPDATE _vapor_device_cursors SET acked_seq=1 WHERE device_id='one'");
+  for (const sql of ["UPDATE _vapor_route SET phase='frozen'", "DELETE FROM _vapor_route"]) {
+    r.db.exec(sql);
+    await assert.rejects(guarded.batch([change]), TenantStateUnavailable);
+    assert.equal(r.db.prepare("SELECT acked_seq FROM _vapor_device_cursors WHERE device_id='one'").get()!.acked_seq, 0);
+  }
+});
+
+it("keeps schema conflicts permanent on guarded D1, native, and restored D1", async t => {
+  const { r, move } = await setup();
+  t.after(r.close);
+  const target = { namespace: "plugin:notes", table: "items" };
+  assert.equal((await r.migrate({ ...target, columns: [{ name: "title", type: "TEXT", nullable: false }],
+    indexes: [{ name: "by_title", columns: ["title"], unique: true }] })).status, 200);
+  const item = (seq: number, title: string) => ({
+    ...note(seq), ...target, pk: "memo-" + seq, envelope: {}, changedCols: { title },
+  });
+  assert.equal((await r.push([item(3, "first")])).status, 200);
+  async function check(seq: number) {
+    r.restart();
+    const failure = await r.push([item(seq, "first")]);
+    assert.equal(failure.status, 409);
+    assert.deepEqual(await failure.json(), { ok: false, error: { code: "SCHEMA_CONSTRAINT" } });
+    const accepted = await r.push([item(seq, "title-" + seq)]);
+    assert.equal(accepted.status, 200);
+    assert.equal((await accepted.json()).serverSeq, seq);
+  }
+  await check(4);
+  const forward = move(r.databaseId, 51);
+  const proof = await copy(forward);
+  const hosted = await forward.finish(proof, "activate");
+  await check(5);
+  const back = move(hosted, 52, proof);
+  await back.finish(await copy(back), "activate");
+  await check(6);
+});
 
 it("leaves a verified copy paused when the final action is unknown", async t => {
   const {r,move,directory} = await setup();

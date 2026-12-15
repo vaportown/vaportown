@@ -6,7 +6,7 @@ import type {
   UserD1ResultPort as Result,
 } from "@vaportown/contracts";
 import { TenantStateUnavailable } from "./user-d1-store.js";
-import { TenantRateLimit } from "./cf-d1-provisioner.js";
+import { TenantRateLimit, TenantSchemaConstraint } from "./cf-d1-provisioner.js";
 
 export interface NativeStorage {
   readonly sql: {
@@ -139,8 +139,10 @@ export function guardedTenant(db: Database, grant: Grant): Database {
     }
     // slot CHECK(slot=1) aborts the entire batch on mismatch, including
     // when the route row is absent. Never authorize with a separate SELECT.
-    const guard = db.prepare("INSERT INTO _vapor_route(slot) SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM _vapor_route WHERE " +
-      routeMatch + ")").bind(...params);
+    // Fill every required field so the guard can only fail its slot check.
+    // A NOT NULL error comes from the plugin row.
+    const guard = db.prepare(`INSERT INTO _vapor_route(slot,account_id,database_id,generation,phase)
+      SELECT 0,'','','','active' WHERE NOT EXISTS (SELECT 1 FROM _vapor_route WHERE ${routeMatch})`).bind(...params);
     try {
       const result = await db.batch<Record<string, unknown>>([
         guard, ...queries.map(q => db.prepare(q.sql).bind(...q.params)),
@@ -149,6 +151,7 @@ export function guardedTenant(db: Database, grant: Grant): Database {
       return result.slice(1);
     } catch (error) {
       if (error instanceof TenantRateLimit) throw error;
+      if (TenantSchemaConstraint.matches(error)) throw new TenantSchemaConstraint();
       throw new TenantStateUnavailable();
     }
   });

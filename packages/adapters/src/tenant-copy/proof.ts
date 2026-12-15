@@ -17,6 +17,7 @@ export async function extend(previous: string, value: unknown) {
 
 export interface ResourceCheck {
   nextSeq: number;
+  projections: number;
   links: number;
   sum: string;
   unallocated: number;
@@ -84,6 +85,21 @@ async function links(input: TenantCopyInput, rows: Row[], live: boolean, waterma
 
 export async function checkResources(input: TenantCopyInput, t: Table, page: Row[],
   head: number, watermark: number, checks: ResourceCheck) {
+  if (t.spec && page.length) {
+    // The projection's primary key proves injectivity. Check every key
+    // against a live entity and require the full live count at the end.
+    // A stale unique value would change which edits the new writer admits.
+    const indexed = new Set(t.spec.indexes?.flatMap(i => i.columns));
+    const matches = [...indexed].map(col => `p."${col}" IS json_extract(e.envelope_json,'$.${col}')`);
+    const [joined] = await query<{n:number}>(input.source, `SELECT count(*) n FROM json_each(?) j
+      JOIN ${t.name} p ON p._pk=CAST(unhex(j.value) AS TEXT)
+      JOIN _vapor_entities e ON e.namespace=? AND e.table_name=? AND e.pk=p._pk
+      WHERE e.deleted=0 ${matches.map(m => "AND " + m).join(" ")}`,
+      JSON.stringify(page.map(r => r[0]!.slice(1))), t.spec.namespace, t.spec.table);
+    check(joined?.n === page.length && checks.projections >= page.length);
+    checks.projections -= page.length;
+    return;
+  }
   switch (t.name) {
     case "_vapor_device_cursors":
       check(page.every(row => text(row[0]!).length && integer(row[1]!) <= head && integer(row[2]!) >= 0));
@@ -91,6 +107,7 @@ export async function checkResources(input: TenantCopyInput, t: Table, page: Row
     case "_vapor_entities": {
       check(page.every(row => row[5] === "i0" || row[5] === "i1"));
       const versions = page.map(r => {
+        integer(r[8]!);
         const seq = integer(r[9]!);
         check(seq > 0 && seq <= head);
         return [seq, JSON.stringify(wireFieldClocks(fieldClocks(r[6]!)))];
@@ -105,6 +122,15 @@ export async function checkResources(input: TenantCopyInput, t: Table, page: Row
           OR c.hlc!=e.hlc OR c.fence!=e.fence OR (c.op='delete')!=e.deleted
           OR c.col_hlcs_json!=json_extract(v.value,'$[1]') OR c.envelope_json!=e.envelope_json)) LIMIT 1`,
         JSON.stringify(versions), String(watermark))).length);
+      if (versions.length) {
+        const [required] = await query<{n:number}>(input.source, `SELECT count(*) n FROM json_each(?) j
+          JOIN _vapor_entities e ON e.updated_seq=j.value
+          JOIN _vapor_plugin_schemas s USING(namespace,table_name) WHERE e.deleted=0`,
+          JSON.stringify(versions.map(v => v[0])));
+        check(required && Number.isSafeInteger(required.n) && required.n >= 0 && required.n <= page.length);
+        checks.projections += required.n;
+        check(Number.isSafeInteger(checks.projections));
+      }
       return links(input,page,true,watermark,checks);
     }
     case "_vapor_changelog":
@@ -158,7 +184,7 @@ export async function checkResources(input: TenantCopyInput, t: Table, page: Row
         WHERE p.sha256 IN (SELECT value FROM json_each(?))
           AND (s.managed IS NULL OR s.managed!=0 OR s.retiring!=0
             OR (m.generation=p.source_generation AND (t.bytes IS NULL OR t.bytes!=s.bytes
-              OR t.managed!=0 OR t.retiring!=0))) LIMIT 1`, JSON.stringify(keys))).length);
+              OR s.ready!=0 OR t.ready!=0 OR t.managed!=0 OR t.retiring!=0))) LIMIT 1`, JSON.stringify(keys))).length);
       break;
     }
     case "_vapor_blob_state": {
@@ -169,7 +195,7 @@ export async function checkResources(input: TenantCopyInput, t: Table, page: Row
         const managed = integer(row[3]!);
         check(managed <= 1 && integer(row[4]!) <= 1 && integer(row[7]!) <= managed);
         check(integer(row[5]!) >= 0 && (row[6] === "n" || integer(row[6]!) >= 0));
-        check(integer(row[8]!) >= 0 && (row[7] !== "i1" || row[8] === "i0"));
+        check(integer(row[8]!) >= 0 && (row[7] !== "i1" || (row[8] === "i0" && row[6] !== "n")));
         checks.unallocated -= integer(row[2]!);
         check(checks.unallocated >= 0);
       }

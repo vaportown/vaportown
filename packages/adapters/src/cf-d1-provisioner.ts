@@ -16,6 +16,15 @@ interface D1Query {
 }
 
 /** No diagnostic, account, or endpoint from the management API crosses the relay. */
+export class TenantSchemaConstraint extends Error {
+  constructor() { super("Tenant schema constraint violation."); }
+
+  static matches(error: unknown): boolean {
+    return error instanceof TenantSchemaConstraint || (object(error) && typeof error["message"] === "string" &&
+      /UNIQUE constraint failed|NOT NULL constraint failed/i.test(error["message"]));
+  }
+}
+
 export class TenantRateLimit extends Error {
   constructor(readonly seconds: number) {
     super("Tenant database is rate limited.");
@@ -46,6 +55,15 @@ function succeeded(body: ApiObject): boolean {
   const errors = body["errors"];
   return body["success"] === true && body["error"] == null &&
     (errors === undefined || (Array.isArray(errors) && errors.length === 0));
+}
+
+// D1 identifies a missing database with error 7404. A bare HTTP 404 can
+// also come from an intermediary or a missing management API route.
+function absent(status: number, body: ApiObject): boolean {
+  const errors = body["errors"];
+  return status === 404 && body["success"] === false && body["result"] == null &&
+    body["error"] == null && Array.isArray(errors) && errors.length === 1 &&
+    object(errors[0]) && errors[0]["code"] === 7404;
 }
 
 function count(value: unknown): value is number {
@@ -106,9 +124,8 @@ function createCloudflareHttpD1Database(opts: {
     if (!res.ok || !succeeded(body) || !Array.isArray(result) ||
         result.length !== queries.length || !result.every(statementResult)) {
       const errors = body["errors"];
-      if (Array.isArray(errors) && errors.some(error => object(error) && typeof error["message"] === "string" &&
-          /UNIQUE constraint failed|NOT NULL constraint failed/i.test(error["message"]))) {
-        throw new Error("Tenant schema constraint violation.");
+      if (Array.isArray(errors) && errors.some(TenantSchemaConstraint.matches)) {
+        throw new TenantSchemaConstraint();
       }
       throw new Error(`Cloudflare D1 batch failed (${res.status}).`);
     }
@@ -273,6 +290,17 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
     throw new Error("Tenant database lookup did not finish.");
   }
 
+  async confirmDatabaseAbsent(accountId: string, databaseId: string): Promise<boolean> {
+    formatUserD1DatabaseName(accountId);
+    if (!tenantId(databaseId)) throw new Error("Invalid tenant database id.");
+    if (!this.cfAccountId || !this.cfApiToken) return false;
+    const res = await this.fetchImpl(
+      `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database/${databaseId}`,
+      { method: "GET", headers: { authorization: `Bearer ${this.cfApiToken}` } },
+    );
+    return absent(res.status, await reply(res));
+  }
+
   async deprovision(accountId: string, databaseId: string): Promise<void> {
     formatUserD1DatabaseName(accountId);
     if (!this.cfAccountId || !this.cfApiToken) {
@@ -285,12 +313,9 @@ export class CloudflareD1ProvisionerAdapter implements D1ProvisionerPort {
       `https://api.cloudflare.com/client/v4/accounts/${this.cfAccountId}/d1/database/${databaseId}`,
       { method: "DELETE", headers: { authorization: `Bearer ${this.cfApiToken}` } },
     );
-    // 404 means an earlier attempt already deleted it.
-    if (res.status !== 404) {
-      const body = await reply(res);
-      if (!res.ok || !succeeded(body) || body["result"] !== null) {
-        throw new Error(`Failed to delete tenant database (${res.status}).`);
-      }
+    const body = await reply(res);
+    if (!absent(res.status, body) && (!res.ok || !succeeded(body) || body["result"] !== null)) {
+      throw new Error(`Failed to delete tenant database (${res.status}).`);
     }
     this.dbCache.delete(databaseId);
   }
