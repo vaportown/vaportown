@@ -663,7 +663,12 @@ export function SeascapeWaveField() {
         borderRadius: "inherit",
       });
 
-      const ctx = canvas.getContext("2d");
+      // On software WebGL (SwiftShader/llvmpipe), the GL backing store is already
+      // CPU-rasterized; opt into CPU 2D backing immediately so Chromium never
+      // de-accelerates the canvas mid-session with a 1-LSB rounding shift.
+      const ctx = isSoftwareGl
+        ? canvas.getContext("2d", { willReadFrequently: true })
+        : canvas.getContext("2d");
       if (!ctx) return;
 
       el.appendChild(canvas);
