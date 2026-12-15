@@ -28,7 +28,7 @@ export const VLINT_NAV_ITEMS = [
     title: "Read a vlint finding",
     searchTitle: "vlint rules · Overflow, clipped text, hit targets, and contrast",
     description:
-      "Identify what each of the 27 vlint findings measures. Trace a selector to its cause, interpret a contrast reading, and record a narrow exception.",
+      "Identify what each of the 28 vlint findings measures. Trace a selector to its cause, interpret a contrast reading, and record a narrow exception.",
     path: "/vlint/docs/findings",
     mdPath: "/vlint/docs/findings.md",
   },

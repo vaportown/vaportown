@@ -49,7 +49,7 @@
     "title": "Find layout bugs on the first render",
     "lead": "A receipt fits one phone and scrolls sideways on another. vlint is a visual linter that measures layout and contrast in Chromium and names the elements involved. You can start without a reference screenshot.",
     "requirements": "You’ll need Node 22.18 or later on macOS or Linux. Start in an empty directory. This installs two local dev dependencies, downloads Chromium, and opens a sample receipt on vapor.town.",
-    "command": "npm install -D https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core@1.65.1 &&\n  npx playwright-core install chromium &&\n  npx vlint look https://vapor.town/examples/receipt/ --at narrow,phone",
+    "command": "npm install -D https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz playwright-core@1.65.1 &&\n  npx playwright-core install chromium &&\n  npx vlint look https://vapor.town/examples/receipt/ --at narrow,phone",
     "expectation": "Look for this line in the report for the narrower screen.",
     "output": "page-scroll  The page scrolls sideways by 36px. Sticking out: h1 \"Order receipt\" inside main#fit.receipt (306px wide, ends 19px past the edge).",
     "result": "At 320px, the receipt extends 36px past the screen. Its heading sticks out by 19px. At 390px, both fit. Save a copy of the narrow screenshot before trying the fitted receipt. Both runs use the same file names.",
@@ -58,7 +58,7 @@
     "fit": "npx vlint look 'https://vapor.town/examples/receipt/#fit' --at narrow,phone",
     "fitted": "Expect `no findings` at both widths. Open the screenshots listed in the report and compare the right edge. Use [Bun](#setting-up) if that’s your package manager.",
     "bunRequirements": "vlint needs Node 22.18 or later and one of `playwright-core`, `playwright`, or `@playwright/test` in the project. To run the same receipt with Bun as the package manager, start in an empty directory. Bun installs the packages, and Node runs vlint.",
-    "bun": "bun add -d https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz playwright-core@1.65.1 &&\n  bunx --no-install playwright-core install chromium &&\n  bunx --no-install vlint look https://vapor.town/examples/receipt/ --at narrow,phone",
+    "bun": "bun add -d https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz playwright-core@1.65.1 &&\n  bunx --no-install playwright-core install chromium &&\n  bunx --no-install vlint look https://vapor.town/examples/receipt/ --at narrow,phone",
     "app": "npx vlint look http://127.0.0.1:3000/ --at narrow,phone",
     "reuse": "If your project already has `playwright` or `@playwright/test`, leave `playwright-core` out and install the browser with `npx playwright install chromium`.",
     "local": "Start your app in a second terminal. Replace the example address with its local URL."

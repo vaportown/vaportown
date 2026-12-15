@@ -34,7 +34,7 @@ export const VLINT_SECTIONS = {
   ...Object.fromEntries(VLINT_SETUP.map(({ id, heading }) => [id, heading])),
   receipt: "Where did the cents go?",
   // watch[tools.vlint.findings]
-  findings: "What the 27 findings mean",
+  findings: "What the 28 findings mean",
   compare: "Which test would catch the mistake?",
   docs: "Guides, recipes, and CLI reference",
   faq: "Visual linting FAQ",
@@ -64,6 +64,7 @@ export const VLINT_FINDINGS_GROUPS = [
       { kind: "contrast", summary: "Two captures suggest text falls below the contrast threshold of 4.5:1 for ordinary text or 3:1 for large text." },
       { kind: "small-target", summary: "A touch target falls below the configured size (24px by default) with another target close by." },
       { kind: "combobox", summary: "An expanded picker points to a missing or inaccessible list, or its highlighted option is inaccessible or outside that list." },
+      { kind: "panel", summary: "An expanded button or selected tab names one panel in aria-controls, but that panel is missing or hidden from assistive technology." },
       { kind: "no-name", summary: "A control has no accessible name, or an image lacks an alt attribute." },
     ],
   },

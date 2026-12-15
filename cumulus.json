@@ -921,12 +921,12 @@
           "repository": "vlint",
           "path": "package.json",
           "pointer": "/version",
-          "equals": "0.9.4"
+          "equals": "0.10.0"
         },
         {
           "path": "package.json",
           "pointer": "/devDependencies/@vaportown~1vlint",
-          "equals": "https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz"
+          "equals": "https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz"
         },
         {
           "path": "apps/web/src/data/vlint-docs.ts",
@@ -9415,7 +9415,7 @@
         },
         {
           "path": "docs/engineering/journeys.md",
-          "line": "`@vaportown/vlint` is pinned to the immutable v0.9.4 release (SHA-256 `b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome."
+          "line": "`@vaportown/vlint` is pinned to the immutable v0.10.0 release (SHA-256 `ec0b7a8209b86efedf6f808262949e65a1e1aad1827d1804f2b66fd4052ec3c4`). Playwright is pinned to 1.65.1. Never fall back to installed Chrome."
         },
         {
           "path": "package-lock.json",
@@ -16717,7 +16717,7 @@
       "maxAgeDays": 30
     },
     "tools.vlint.findings": {
-      "statement": "The vlint landing page and findings guide describe the same 27 finding kinds as the release reference.",
+      "statement": "The vlint landing page and findings guide describe the same 28 finding kinds as the release reference.",
       "review": "Compare the names, count, and summaries in both HTML and Markdown with the tagged findings guide. Read the rules and tests for changed behavior, including exceptions. Compare the working and broken examples for any affected finding.",
       "maxAgeDays": 120,
       "terms": [
@@ -16725,10 +16725,10 @@
         "finding kinds"
       ],
       "mentions": [
-        "## What the 27 findings",
-        "> What the 27 findings",
-        ">What the 27 findings",
-        "27 vlint findings",
+        "## What the 28 findings",
+        "> What the 28 findings",
+        ">What the 28 findings",
+        "28 vlint findings",
         "Up to three elements can help",
         "An ancestor or the element itself clips",
         "Text extends past the left, right",
@@ -16744,6 +16744,7 @@
         "Two captures suggest text",
         "A touch target falls below",
         "An expanded picker points to",
+        "An expanded button or selected tab names",
         "A control has no accessible name, or",
         "An image failed to load, or",
         "The page shows no text, picture",

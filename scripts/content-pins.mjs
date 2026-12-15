@@ -34,7 +34,7 @@ export function musicTag(url) {
 export const pins = {
   // Editorial changes can ship independently of a binary or a product's spec pin.
   "cumulus-guide": { branch: "main", commit: "9d66c42a6b2683e6ad307e2f85a55a0d2ef4069c" },
-  "vlint-guide": { branch: "main", commit: "ee2687dc30bcf8e7daa0aaf6ac321709f4025982" },
+  "vlint-guide": { branch: "main", commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
   "spec-guide": { branch: "main", commit: "c843d8bf559e13d4ad5714f2a373e717fd7346fc" },
   "vapor-guide": { branch: "main", commit: "dca77253e3c4318d1f61caa1333471a367416939" },
   "mac-guide": { branch: "main", commit: "cebb0cb24f4b8086063873e981d0217c0b3979cd" },
@@ -56,7 +56,7 @@ export const pins = {
   // The host ships one companion. Its rate table can predate the standalone release.
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
-  vlint: { tag: "v" + VLINT_VERSION, commit: "fe7540e00e3a2bec288d6ad61c785813c08812c6" },
+  vlint: { tag: "v" + VLINT_VERSION, commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
   vapor: { tag: "v" + CLI_VERSION, commit: "4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4" },
 };
 

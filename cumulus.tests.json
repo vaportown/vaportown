@@ -6165,8 +6165,8 @@
     "vlint.version-page": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
-      "before": "VLINT_VERSION = \"0.9.4\"",
-      "after": "VLINT_VERSION = \"0.9.5\"",
+      "before": "VLINT_VERSION = \"0.10.0\"",
+      "after": "VLINT_VERSION = \"0.10.1\"",
       "expect": [
         "tools.vlint"
       ]
@@ -6174,8 +6174,8 @@
     "vlint.version-source": {
       "repository": "vlint",
       "path": "package.json",
-      "before": "\"version\": \"0.9.4\"",
-      "after": "\"version\": \"0.9.5\"",
+      "before": "\"version\": \"0.10.0\"",
+      "after": "\"version\": \"0.10.1\"",
       "expect": [
         "tools.vlint"
       ],
@@ -6185,8 +6185,8 @@
     },
     "vlint.release-url": {
       "path": "package.json",
-      "before": "https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz",
-      "after": "https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz",
+      "before": "https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz",
+      "after": "https://github.com/vaportown/vlint/releases/download/v0.10.1/vaportown-vlint-0.10.1.tgz",
       "expect": [
         "tools.vlint"
       ],
@@ -6330,8 +6330,8 @@
     "vlint.finding-title": {
       "kind": "document",
       "path": "apps/web/src/data/vlint-docs.ts",
-      "before": "What the 27 findings mean",
-      "after": "What the 28 findings mean",
+      "before": "What the 28 findings mean",
+      "after": "What the 27 findings mean",
       "expect": [
         "tools.vlint.findings"
       ]
@@ -6339,8 +6339,8 @@
     "vlint.finding-count": {
       "kind": "document",
       "path": "apps/web/src/data/vlint-nav.ts",
-      "before": "27 vlint findings",
-      "after": "26 vlint findings",
+      "before": "28 vlint findings",
+      "after": "27 vlint findings",
       "expect": [
         "tools.vlint.findings"
       ]
@@ -6362,6 +6362,16 @@
       "expect": [
         "tools.vlint.findings"
       ]
+    },
+    "vlint.finding-panel": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "if (panel && exposed(panel)) continue;",
+      "after": "if (panel) continue;",
+      "expect": [
+        "tools.vlint.findings"
+      ],
+      "expectBroken": []
     },
     "vlint.finding-overlay": {
       "repository": "vlint",
@@ -9466,7 +9476,7 @@
     "vlint.package-description": {
       "repository": "vlint",
       "path": "package.json",
-      "before": "vlint is an open-source visual linter",
+      "before": "vlint is a visual linter",
       "after": "vlint is a layout checker",
       "expect": []
     },
@@ -14743,8 +14753,8 @@
     },
     "vlint.lock-digest": {
       "path": "package-lock.json",
-      "before": "sha512-FD0taBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==",
-      "after": "sha512-FD0aaBHXA0WOXmNyUP2WXoRCKWhVIF0XCWS/kjJUk+ej942745MAbScBFLbHmT0ccIC54B+J2oHJ8UmKssRFDg==",
+      "before": "sha512-uuDqBNzG+0bUKUNxXKhzdF2h+nl4d/0n1PUJBudzzp6ERJQzORXK0Xrrbvbu1bjhqVfgGj4bbwCEgMeyvi4XEg==",
+      "after": "sha512-uuDqBazG+0bUKUNxXKhzdF2h+nl4d/0n1PUJBudzzp6ERJQzORXK0Xrrbvbu1bjhqVfgGj4bbwCEgMeyvi4XEg==",
       "expect": [
         "tools.vlint.install"
       ],
@@ -14752,8 +14762,8 @@
     },
     "vlint.lock-url": {
       "path": "package-lock.json",
-      "before": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
-      "after": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
+      "before": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz\"",
+      "after": "\"resolved\": \"https://github.com/vaportown/vlint/releases/download/v0.10.1/vaportown-vlint-0.10.1.tgz\"",
       "expect": [
         "tools.vlint.install",
         "tools.vlint.workflow"
@@ -14762,8 +14772,8 @@
     },
     "vlint.guide-digest": {
       "path": "docs/engineering/journeys.md",
-      "before": "b7bd40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b",
-      "after": "b7ad40dda209ca77eb99fa92491df3c73513eb8027a9fb3938793d968f53690b",
+      "before": "ec0b7a8209b86efedf6f808262949e65a1e1aad1827d1804f2b66fd4052ec3c4",
+      "after": "ec0b7a8209b8aefedf6f808262949e65a1e1aad1827d1804f2b66fd4052ec3c4",
       "expect": [
         "tools.vlint.install"
       ],
@@ -14780,8 +14790,8 @@
     },
     "vlint.lock-root": {
       "path": "package-lock.json",
-      "before": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.4/vaportown-vlint-0.9.4.tgz\"",
-      "after": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.9.5/vaportown-vlint-0.9.5.tgz\"",
+      "before": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.10.0/vaportown-vlint-0.10.0.tgz\"",
+      "after": "\"@vaportown/vlint\": \"https://github.com/vaportown/vlint/releases/download/v0.10.1/vaportown-vlint-0.10.1.tgz\"",
       "expect": [
         "tools.vlint.install"
       ],
@@ -14789,8 +14799,8 @@
     },
     "vlint.lock-version": {
       "path": "package-lock.json",
-      "before": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.4\"",
-      "after": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.9.5\"",
+      "before": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.10.0\"",
+      "after": "\"node_modules/@vaportown/vlint\": {\n      \"version\": \"0.10.1\"",
       "expect": [
         "tools.vlint.install"
       ],

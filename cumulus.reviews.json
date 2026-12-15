@@ -1334,8 +1334,8 @@
   "tools.vlint": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The HTML and Markdown match the commands and prompt at ee2687dc. With vlint 0.9.4, the URL showed 36px of overflow at 320px and none after #fit. The TypeScript config loaded a relative import and selected one view by default, both with --at all. Without states, check, snap, and diff exited 2. With states, snap saved both views and diff found no changes.",
-    "fingerprint": "78832da0cb0907ec64f3332ac23f8f3b697546e74bd82a3d9933217a62062751"
+    "evidence": "Compared the 0.10.0 archive with f748211c, the HTML and Markdown instructions, and the linked tools’ documentation. The sample receipt overflowed by 36px at 320px and fit with #fit. The TypeScript config imported a sibling module. The default look showed one view and --at all showed both. Without configured states, check, snap, and diff exited 2. After setup, snap and diff agreed.",
+    "fingerprint": "0b053cf7ceb5723f1f949dcd445f56b39b5dd23ffd47db7726ab45de79816498"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1346,14 +1346,14 @@
   "tools.vlint.exit": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "vlint 0.9.4 returned 0 for look on a narrow overflowing page, 1 for check on it, 0 for the fitted page, 2 for an invalid option, and 3 for a missing fixture directory. A missing image failed the walk. The full check accepted the matching page-scroll and named the unused footer exception.",
-    "fingerprint": "57eeba4cb8db8ddf60a42a4ba04b8e3040c7dcc40744753f07f1ecc54c9923a2"
+    "evidence": "With 0.10.0, look exited 0 and check exited 1 on the same overflowing receipt. An unknown flag and a missing mapped source exited 2. The sample app exiting before startup produced exit 3. A wrong total and a replay without images each exited 1. The documented footer exception matched. Changing the selector or kind reported an unused entry.",
+    "fingerprint": "8a60596cb5d2f917a5a778be123c661139439a109ae2328bb1805068fa438855"
   },
   "tools.vlint.findings": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The vlint 0.9.4 reference at fe7540e0 names 27 findings. The HTML and Markdown for the overview and findings guide match all 27 names and descriptions. Changing the shared heading to 28 reopened this review. Editing the nearby result heading left it alone. The sample receipt showed 36px of overflow at 320px and fit at 390px.",
-    "fingerprint": "abbe626c3a602802a63e8f814a478f37496c43c4f9aaf266d1ee86930f056424"
+    "evidence": "Matched all 28 kinds in the f748211c reference with both formats of the landing page and guide. The summaries agree across pages. In Chromium 159, five missing or hidden panel trials and two missing Close labels failed with 0.10.0 and passed with 0.9.4. Restoring each cleared the finding. The release tests cover inactive tabs, collapsed buttons, multiple targets, and labels referenced from hidden text.",
+    "fingerprint": "59998f5925f06ba43fc845f7dbb9d91cfac3f2a583de5c9ab1d956dd1cfe432a"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
@@ -1370,14 +1370,14 @@
   "tools.vlint.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The signed vlint 0.9.4 tarball matched the guide SHA-256 and the lockfile URLs and SHA-512. Verified MIT, Node >=22.18, playwright-core >=1.58, and help. Ran the npm and Bun commands with Node 24 and Chromium 159. The sample overflowed at 320px and fit at 390px. Changing the Bun runtime in the README at ee2687dc reopened only this review. Editing the migration note left it alone.",
-    "fingerprint": "3ebc3d51abb28c45a0ee29344691184b8984dce871c0cdcf01920f2f3f95cde4"
+    "evidence": "The immutable 0.10.0 archive matches the guide’s SHA-256 and the lockfile’s SHA-512. Both dependency URLs and a fresh npm lock select that archive. Its MIT manifest requires Node 22.18 or later and accepts playwright-core 1.65.1. npm and Bun installs ran the help and receipt examples with Chromium 159.0.8154.6.",
+    "fingerprint": "43d8a3224fbdb3d5268fba78ad0027e48781bde9ba0031157b2480f688feb263"
   },
   "tools.vlint.journeys": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Compared both guide formats with the pinned 0.9.4 map and the fixture files. The map and summary counted three images for one replay and rejected a missing source. The trusted delivery runner saved receipt.png, delivery.png, and closed.png. Requiring an absent checkpoint or changing the total failed the walk. The FAQ identifies the project runner and the images the journey expects.",
-    "fingerprint": "271b4ecc554d6168e8903ff5bcbeb267968355aaa570b07567a2840eb77b73a5"
+    "evidence": "Compared the HTML and Markdown steps with the 0.10.0 map and summary. Removing the fixture made the summary exit 2. The isolated delivery test saved receipt.png, delivery.png, and closed.png in one walk directory. A wrong total failed the assertion. Stopping before capture reported the three missing images and exited 1. A shared failure on 19 terminal journeys printed once and preserved every result.",
+    "fingerprint": "9b81a5dd7bc2c7644c24700bdd1c58f9f44a46c31f73f801e059f738d1294cf4"
   },
   "tools.vlint.limits": {
     "assessment": "supported",
@@ -1411,9 +1411,9 @@
   },
   "tools.vlint.workflow": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Actionlint accepted the rendered recipe. The v7 tags resolved to checkout 3d3c42e5 and setup-node 8fccf151. On Node 24 with vlint 0.9.4 and Playwright 1.65.1, fitted passed both widths. The receipt check exited 1 with 36 pixels of overflow at 320. Limiting the base width to 100% made both states pass.",
-    "fingerprint": "2e3eca6f98c4d323ecd1550c736bc5c1738309ff4463785941bb65d323ef28d0"
+    "date": "2026-12-15",
+    "evidence": "The YAML matches in HTML and Markdown. actionlint passed and the checkout and setup-node commits match their v7 tags. With 0.10.0, the downloaded receipt failed only at 320px with page-scroll. The fitted state passed at 320px and 390px. Adding max-width to the base rule made both states pass at both widths.",
+    "fingerprint": "b32a5344edeff4a19c24da3060cf2309bc72cc2142716dedfe0c699ee9979688"
   },
   "tools.workstation": {
     "assessment": "supported",
@@ -1483,9 +1483,9 @@
   },
   "vocab.methods": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Compared 27 IDs with the vlint 0.9.2 reference. All 120 terms and 22 comparisons have a manual test in both formats. Of the terms, 68 name one of 14 findings. Each of the ten broken examples produced its advertised finding. The matching repaired pages passed.",
-    "fingerprint": "0002de89ad01e1e67c06e2efc51442d6f3a882c47530436c9c44109b01ee7665"
+    "date": "2026-12-15",
+    "evidence": "The glossary accepts the same 28 finding names as vlint 0.10.0. Compared the manual checks in HTML and Markdown for 120 terms and 22 comparisons, including Segmented control and Popover vs. tooltip. The 68 linked entries include an inspection command. The glossary replay passed. The published package accepted all 14 fixed cases and detected the expected finding in all ten broken cases.",
+    "fingerprint": "66538010aad7a863530f803d7fad06afb26f3c8a34801546774f547eafe0dd5d"
   },
   "vocab.picker": {
     "assessment": "supported",
