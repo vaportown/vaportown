@@ -136,7 +136,7 @@ Put `// claim[tools.cumulus]` above a TypeScript summary or use a unique quote f
 
 Inspect each instruction in `cumulus.json`. Build the site and compare both the source and the rendered passages with the release in `scripts/content-pins.mjs`.
 
-When the same observation supports the same verdict in both places, enter it once. This command prints a private directory containing `decisions.json` and `inputs.json`.
+When the same observation supports the same verdict in both places, enter it once. This command prints a private directory containing `decisions.json`.
 
 ```sh
 review=$(npm run --silent content:review -- --pinned --both prepare)
@@ -144,7 +144,7 @@ review=$(npm run --silent content:review -- --pinned --both prepare)
 
 By default the worksheet includes claims due in both places. The command lists claims due in only one place on standard error. To review a specific claim in both, add its ID after `prepare`.
 
-Fill in `assessment` and `evidence` in `"$review/decisions.json"`. Use `supported` when the evidence matches, `contradicted` when it conflicts, and `inconclusive` when you need more evidence. Remove undecided entries from `decisions`. Leave the base, IDs, fingerprints, and `inputs.json` untouched. Keep private material out of the evidence.
+Fill in `assessment` and `evidence` in `"$review/decisions.json"`. Use `supported` when the evidence matches, `contradicted` when it conflicts, and `inconclusive` when you need more evidence. Remove undecided entries from `decisions`. Each fingerprint covers the source and the published passage. Leave the base, IDs, and fingerprints untouched. Keep private material out of the evidence.
 
 ```sh
 next=$(npm run --silent content:review -- --pinned --both record-batch "$review")

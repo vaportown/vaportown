@@ -494,7 +494,11 @@ it("keeps joint decisions separate from individual queries", () => {
 });
 
 it("uses the candidate for published decisions, even before the first successful inventory", () => {
-  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references", "probe"];
+  for (const command of ["coverage", "probe", "references"]) {
+    const parsed = parseQuery(["--candidate", command]);
+    assert.ok(parsed.candidate && parsed.published);
+  }
+  const read = ["scan", "check", "affected", "find", "chunks", "explain", "candidates", "references", "probe", "coverage"];
   const edit = ["record", "prepare", "record-batch"];
   fc.assert(fc.property(fc.constantFrom(...read, ...edit), fc.boolean(), fc.boolean(), fc.boolean(),
     (command, published, pinned, candidate) => {

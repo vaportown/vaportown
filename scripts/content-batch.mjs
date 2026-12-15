@@ -10,12 +10,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const limit = 8 * 1024 * 1024;
-const encode = (value) => JSON.stringify(value, null, 2) + "\n";
 
-function load(dir, name, max) {
-  const path = join(dir, name);
+function readWorksheet(dir) {
+  const path = join(dir, "decisions.json");
   const stat = lstatSync(path);
-  assert.ok(stat.isFile() && stat.size <= max, "Expected a bounded review file " + name);
+  assert.ok(stat.isFile() && stat.size <= limit, "Expected decisions.json up to 8 MiB");
   return readFileSync(path);
 }
 
@@ -23,6 +22,7 @@ function save(files) {
   const dir = mkdtempSync(join(tmpdir(), "vapor-review-"));
   try {
     for (const [name, data] of Object.entries(files)) {
+      assert.ok(Buffer.byteLength(data) <= limit, name + " exceeds 8 MiB");
       writeFileSync(join(dir, name), data, { flag: "wx", mode: 0o600 });
     }
     return dir;
@@ -50,25 +50,28 @@ export function jointReview(binary, root, candidate, repos, [command, ...args]) 
       if (separate.length) console.error("Review separately (" + label + ") " + separate.join(", "));
       for (const id of separate) delete plan.decisions[id];
     }
-    return save({ "decisions.json": encode(source), "inputs.json": encode({ source, pages }) });
+    // Keep the two values on the same row. A worksheet copied into a
+    // fresh directory must carry its original page fingerprints with it.
+    source.base += ":" + pages.base;
+    for (const [id, row] of Object.entries(source.decisions)) {
+      row.fingerprint += ":" + pages.decisions[id].fingerprint;
+    }
+    return save({ "decisions.json": JSON.stringify(source, null, 2) + "\n" });
   }
 
-  const raw = load(args[0], "decisions.json", limit);
-  // Keep every byte for the native decoder, including duplicate keys. No
-  // result leaves this process until both record-batch calls have succeeded.
-  const sourceNext = run(root, raw);
-  const submitted = JSON.parse(raw);
-  const inputs = load(args[0], "inputs.json", 3 * limit);
-  const saved = JSON.parse(inputs);
-  assert.ok(inputs.equals(Buffer.from(encode(saved))), "Use the untouched inputs.json");
-  assert.equal(saved.source.base, submitted.base, "The worksheet belongs to another source review");
-  const decisions = {};
-  for (const [id, { fingerprint, assessment, evidence }] of Object.entries(submitted.decisions)) {
-    assert.equal(saved.source.decisions[id]?.fingerprint, fingerprint, "Different source input for " + id);
-    const page = saved.pages.decisions[id];
-    assert.ok(page && page.assessment === null && page.evidence === "", "Expected a pending page for " + id);
-    decisions[id] = { ...page, assessment, evidence };
+  const raw = readWorksheet(args[0]);
+  const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(raw);
+  const { base, decisions } = JSON.parse(text);
+  const pair = /^[a-f0-9]{64}:[a-f0-9]{64}$/;
+  assert.match(base, pair, "Use the base from --both prepare");
+  for (const [id, row] of Object.entries(decisions)) {
+    assert.match(row.fingerprint, pair, "Keep both fingerprints for " + id);
   }
-  const pagesNext = run(candidate, encode({ ...saved.pages, decisions }));
+  // Project only unescaped digest fields. Re-encoding a parsed object
+  // would hide duplicate keys from the native decoder. Each side checks
+  // its own original base and fingerprints before we issue either result.
+  const field = /("(?:base|fingerprint)"\s*:\s*")([a-f0-9]{64}):([a-f0-9]{64})"/g;
+  const sourceNext = run(root, text.replace(field, '$1$2"'));
+  const pagesNext = run(candidate, text.replace(field, '$1$3"'));
   return save({ "source.next.json": sourceNext, "public.next.json": pagesNext });
 }
