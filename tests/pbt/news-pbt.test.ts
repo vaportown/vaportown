@@ -193,6 +193,22 @@ describe("Vapor News fast-check property invariants", () => {
             metrics: { replies: 4, reposts: 12, likes: 90, bookmarks: 35, views: 8400 },
           },
           {
+            id: "2132887961809432888",
+            authorHandle: "alice",
+            createdAt: "Tue Dec 15 17:00:00 +0000 2026",
+            text: "Duplicate entry that should be deduplicated cleanly.",
+            externalUrls: [],
+            metrics: { likes: 5 },
+          },
+          {
+            id: "2132887961809432999",
+            authorHandle: "carol",
+            createdAt: "not-a-valid-date",
+            text: "Invalid timestamp row that must be ignored by normalization.",
+            externalUrls: [],
+            metrics: { likes: 50 },
+          },
+          {
             id: "999",
             authorHandle: "bob",
             createdAt: "2026-12-15T17:05:00Z",
@@ -214,9 +230,11 @@ describe("Vapor News fast-check property invariants", () => {
     const timelineSignedOut = normalizeTimelineOpReceipt({
       state: "handoff_required",
       reason: "signed_out",
+      handoffId: "handoff-x-42",
     });
     assert.equal(timelineSignedOut.supported, true);
     assert.equal(timelineSignedOut.loggedOut, true);
+    assert.equal(timelineSignedOut.handoffId, "handoff-x-42");
 
     assert.equal(normalizeTimelineOpReceipt({ state: "failed", reason: "error" }).supported, false);
 
@@ -238,8 +256,8 @@ describe("Vapor News fast-check property invariants", () => {
         rungUsed: "network_tap",
         output: {
           keywords: [
-            { keyword: "coding agent", volume: 800, difficulty: 44, cpc: 6, clicks: null, parentTopic: "ai coding agents" },
             { keyword: "ai coding agent", volume: 2900, difficulty: 52, cpc: 5, clicks: null, parentTopic: null },
+            { keyword: "coding agent", volume: 800, difficulty: 44, cpc: 6, clicks: null, parentTopic: "ai coding agents" },
           ],
         },
       },
@@ -247,14 +265,36 @@ describe("Vapor News fast-check property invariants", () => {
       "us",
     );
     assert.equal(ahrefsOk?.source, "ahrefs-vapor-browser");
+    assert.equal(ahrefsOk?.overview?.keyword, "coding agent");
     assert.equal(ahrefsOk?.overview?.volume, 800);
     assert.equal(ahrefsOk?.overview?.parent_topic, "ai coding agents");
     assert.equal(ahrefsOk?.matchingTerms.length, 1);
 
-    const ahrefsSignedOut = normalizeAhrefsOpReceipt({ state: "handoff_required" }, "coding agent", "us");
+    const ahrefsAllNull = normalizeAhrefsOpReceipt(
+      {
+        state: "ok",
+        rungUsed: "ui_macro",
+        output: {
+          keywords: [
+            { keyword: "coding agent", volume: null, difficulty: null, cpc: null, clicks: null, parentTopic: "" },
+          ],
+        },
+      },
+      "coding agent",
+      "us",
+    );
+    assert.equal(ahrefsAllNull, null);
+
+    const ahrefsSignedOut = normalizeAhrefsOpReceipt(
+      { state: "handoff_required", handoffId: "handoff-ahrefs-7" },
+      "coding agent",
+      "us",
+    );
     assert.equal(ahrefsSignedOut?.source, "ahrefs-vapor-browser-signed-out");
+    assert.equal(ahrefsSignedOut?.handoffId, "handoff-ahrefs-7");
 
     const xScanSource = readFileSync(new URL("../../scripts/news-x-scan.mjs", import.meta.url), "utf8");
     assert.ok(!xScanSource.includes("x.bookmarks.read"), "news-x-scan must never read personal X bookmarks");
+    assert.ok(!/\/i\/bookmarks\b/.test(xScanSource), "news-x-scan must never navigate to /i/bookmarks");
   });
 });

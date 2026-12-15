@@ -49,6 +49,7 @@ function runCmd(bin, args, timeoutMs = 25_000) {
     cwd: ROOT,
     encoding: "utf8",
     timeout: timeoutMs,
+    maxBuffer: 16 * 1024 * 1024,
     env: { ...process.env, PATH: pathEnv },
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
@@ -173,6 +174,10 @@ export function normalizeAhrefsOpReceipt(receipt, seedKeyword, country = "us") {
       queriedAt: today,
       country,
       seedKeyword,
+      handoffId:
+        typeof receipt.handoffId === "string" && receipt.handoffId.trim()
+          ? receipt.handoffId.trim()
+          : null,
       overview: null,
       matchingTerms: [],
     };
@@ -181,18 +186,29 @@ export function normalizeAhrefsOpReceipt(receipt, seedKeyword, country = "us") {
   if (receipt.state !== "ok" || !Array.isArray(rows) || rows.length === 0) {
     return null;
   }
+  const finiteOrNull = (val) => (typeof val === "number" && Number.isFinite(val) ? val : null);
   const normalizedRows = rows
     .filter((row) => row && typeof row === "object" && typeof row.keyword === "string" && row.keyword.trim())
     .map((row) => ({
       keyword: row.keyword.trim(),
-      volume: typeof row.volume === "number" ? row.volume : null,
-      difficulty: typeof row.difficulty === "number" ? row.difficulty : null,
-      cpc: typeof row.cpc === "number" ? row.cpc : null,
-      clicks: typeof row.clicks === "number" ? row.clicks : null,
-      parent_topic: typeof row.parentTopic === "string" ? row.parentTopic : null,
+      volume: finiteOrNull(row.volume),
+      difficulty: finiteOrNull(row.difficulty),
+      cpc: finiteOrNull(row.cpc),
+      clicks: finiteOrNull(row.clicks),
+      parent_topic: typeof row.parentTopic === "string" && row.parentTopic.trim() ? row.parentTopic.trim() : null,
     }));
   if (normalizedRows.length === 0) return null;
-  const [primary, ...rest] = normalizedRows;
+  const targetSeed = String(seedKeyword ?? "").trim().toLowerCase();
+  const primaryIdx = normalizedRows.findIndex((row) => row.keyword.toLowerCase() === targetSeed);
+  const resolvedIdx = primaryIdx >= 0 ? primaryIdx : 0;
+  const primary = normalizedRows[resolvedIdx];
+  const rest = normalizedRows.filter((_, idx) => idx !== resolvedIdx);
+  const hasSignal =
+    normalizedRows.length > 1 ||
+    [primary.volume, primary.difficulty, primary.cpc, primary.clicks, primary.parent_topic].some(
+      (v) => v !== null,
+    );
+  if (!hasSignal) return null;
   return {
     source: "ahrefs-vapor-browser",
     rungUsed: typeof receipt.rungUsed === "string" ? receipt.rungUsed : "network_tap",
@@ -202,6 +218,27 @@ export function normalizeAhrefsOpReceipt(receipt, seedKeyword, country = "us") {
     overview: primary,
     matchingTerms: rest,
   };
+}
+
+function closeVaporBrowserHandoffTab(handoffId) {
+  if (!handoffId || typeof handoffId !== "string") return;
+  let leakedTabId = null;
+  if (handoffId.startsWith("transient:")) {
+    leakedTabId = handoffId.slice("transient:".length).trim() || null;
+  } else {
+    try {
+      const status = JSON.parse(runCmd("vapor-browser", ["handoff", "status", handoffId], 8_000));
+      leakedTabId = typeof status?.tabID === "string" && status.tabID.trim() ? status.tabID.trim() : null;
+    } catch {
+      leakedTabId = null;
+    }
+  }
+  if (!leakedTabId) return;
+  try {
+    runCmd("vapor-browser", ["close", leakedTabId], 8_000);
+  } catch {
+    // Ignore close error on already-closed tab.
+  }
 }
 
 function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
@@ -220,7 +257,12 @@ function queryAhrefsVaporBrowser(seedKeyword, country = "us") {
       45_000,
     );
     const viaOp = normalizeAhrefsOpReceipt(JSON.parse(raw), seedKeyword, country);
-    if (viaOp) return viaOp;
+    if (viaOp) {
+      if (viaOp.source === "ahrefs-vapor-browser-signed-out" && viaOp.handoffId) {
+        closeVaporBrowserHandoffTab(viaOp.handoffId);
+      }
+      return viaOp;
+    }
   } catch {
     // Fall back to snapshot/type/click DOM flow when running an older vapor-browser binary.
   }

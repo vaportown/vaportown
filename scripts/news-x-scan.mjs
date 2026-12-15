@@ -39,6 +39,7 @@ function runVaporBrowser(args, timeoutMs = 25_000) {
   return execFileSync("vapor-browser", args, {
     encoding: "utf8",
     timeout: timeoutMs,
+    maxBuffer: 16 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
 }
@@ -383,6 +384,10 @@ export function normalizeTimelineOpReceipt(receipt) {
       supported: true,
       loggedOut: true,
       reason: String(receipt.reason ?? "signed_out"),
+      handoffId:
+        typeof receipt.handoffId === "string" && receipt.handoffId.trim()
+          ? receipt.handoffId.trim()
+          : null,
       rows: [],
     };
   }
@@ -483,6 +488,28 @@ function tryScanViaVaporBrowserOp(profile, scrolls) {
   }
 }
 
+function closeHandoffTab(handoffId) {
+  if (!handoffId || typeof handoffId !== "string") return false;
+  let leakedTabId = null;
+  if (handoffId.startsWith("transient:")) {
+    leakedTabId = handoffId.slice("transient:".length).trim() || null;
+  } else {
+    try {
+      const status = parseJsonSafe(runVaporBrowser(["handoff", "status", handoffId], 8_000));
+      leakedTabId = typeof status?.tabID === "string" && status.tabID.trim() ? status.tabID.trim() : null;
+    } catch {
+      leakedTabId = null;
+    }
+  }
+  if (!leakedTabId) return false;
+  try {
+    runVaporBrowser(["close", leakedTabId], 8_000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function tryReadThreadPrimaryUrls(profile, tweetId) {
   try {
     const raw = runVaporBrowser(
@@ -497,9 +524,16 @@ function tryReadThreadPrimaryUrls(profile, tweetId) {
       ],
       35_000,
     );
-    return extractThreadExternalUrls(parseJsonSafe(raw));
+    const receipt = parseJsonSafe(raw);
+    if (receipt?.state === "handoff_required") {
+      if (typeof receipt.handoffId === "string" && receipt.handoffId.trim()) {
+        closeHandoffTab(receipt.handoffId.trim());
+      }
+      return { urls: [], signedOut: true };
+    }
+    return { urls: extractThreadExternalUrls(receipt), signedOut: false };
   } catch {
-    return [];
+    return { urls: [], signedOut: false };
   }
 }
 
@@ -583,32 +617,53 @@ export async function scanXFeed(options = {}) {
     if (opAttempt.supported && opAttempt.loggedOut) {
       let handoffId = null;
       if (requestHandoff) {
-        const opened = parseJsonSafe(
-          runVaporBrowser([
-            "open",
-            "https://x.com/i/flow/login",
-            "--profile",
-            profile,
-            "--reason",
-            "vaportown-news X sign-in handoff",
-          ]),
-        );
-        tabId = opened?.tabId ?? null;
-        if (tabId) {
-          const handoff = parseJsonSafe(
+        if (opAttempt.handoffId) {
+          handoffId = opAttempt.handoffId;
+          let handoffRecord = { id: handoffId };
+          if (!handoffId.startsWith("transient:")) {
+            try {
+              const liveStatus = parseJsonSafe(runVaporBrowser(["handoff", "status", handoffId], 8_000));
+              if (liveStatus && typeof liveStatus === "object") {
+                handoffRecord = liveStatus;
+              }
+            } catch {
+              // Persist bare handoffId fallback if status query fails.
+            }
+          }
+          writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoffRecord, null, 2)}\n`, "utf8");
+        } else {
+          const opened = parseJsonSafe(
             runVaporBrowser([
-              "handoff",
-              "request",
-              tabId,
-              "--message",
-              `Sign in to your X account in the "${profile}" profile for vaportown-news, then choose Return to agent`,
+              "open",
+              "https://x.com/i/flow/login",
+              "--profile",
+              profile,
+              "--reason",
+              "vaportown-news X sign-in handoff",
             ]),
           );
-          if (handoff?.id) {
-            handoffId = handoff.id;
-            keepTabForHandoff = true;
-            writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoff, null, 2)}\n`, "utf8");
+          tabId = opened?.tabId ?? null;
+          if (tabId) {
+            const handoff = parseJsonSafe(
+              runVaporBrowser([
+                "handoff",
+                "request",
+                tabId,
+                "--message",
+                `Sign in to your X account in the "${profile}" profile for vaportown-news, then choose Return to agent`,
+              ]),
+            );
+            if (handoff?.id) {
+              handoffId = handoff.id;
+              keepTabForHandoff = true;
+              writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify(handoff, null, 2)}\n`, "utf8");
+            }
           }
+        }
+      } else if (opAttempt.handoffId) {
+        const closed = closeHandoffTab(opAttempt.handoffId);
+        if (!closed) {
+          writeFileSync(HANDOFF_STATE_PATH, `${JSON.stringify({ id: opAttempt.handoffId }, null, 2)}\n`, "utf8");
         }
       }
       const out = {
@@ -781,13 +836,19 @@ export async function scanXFeed(options = {}) {
       .sort((a, b) => (b.metrics?.xBookmarks ?? 0) * 4 + (b.metrics?.xLikes ?? 0) - ((a.metrics?.xBookmarks ?? 0) * 4 + (a.metrics?.xLikes ?? 0)))
       .slice(0, 20);
     let threadLookups = 0;
+    let threadSignedOut = false;
     for (const post of topUnlinked) {
-      if (usedCapability && threadLookups < 6) {
+      if (usedCapability && !threadSignedOut && threadLookups < 6) {
         threadLookups += 1;
-        const threadUrls = await resolveExternalList(tryReadThreadPrimaryUrls(profile, post.tweetId));
-        if (threadUrls.length > 0) {
-          post.resolvedUrls.push(threadUrls[0]);
-          continue;
+        const threadResult = tryReadThreadPrimaryUrls(profile, post.tweetId);
+        if (threadResult.signedOut) {
+          threadSignedOut = true;
+        } else {
+          const threadUrls = await resolveExternalList(threadResult.urls);
+          if (threadUrls.length > 0) {
+            post.resolvedUrls.push(threadUrls[0]);
+            continue;
+          }
         }
       }
       const inferred = await resolvePrimaryArtifactForXPost(post);
