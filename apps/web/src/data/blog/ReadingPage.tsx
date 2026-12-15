@@ -16,7 +16,8 @@ import { COMPARE_PAGES, renderComparisonMarkdown } from "../comparisons";
 import { DOC_PAGES, SITE_META } from "../docs";
 import { ROUTE_PAGE_META } from "../route-meta";
 import { PRIVACY_DESCRIPTION, PRIVACY_SECTIONS, PRIVACY_TITLE, renderPrivacyMarkdown } from "../privacy";
-import { MODEL_PAGES, formatModelPageMarkdown } from "../models";
+import { MODEL_PAGES, formatModelPageMarkdown, formatModelsIndexMarkdown } from "../models";
+import { COMPARISON_SNAPSHOT_DATE, MODELS_INDEX_LEAD, MODELS_INDEX_TITLE } from "../model-comparison";
 import { TOOL_PAGES, renderToolMarkdown } from "../tools/catalog";
 import { reviewNote } from "./provenance";
 import type { BlogPostDocument } from "./types";
@@ -136,6 +137,12 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
     body: afterHeader(renderComparisonMarkdown(comparison, SITE_META.url), "\n---\n"),
     headings: new Map(comparison.sections.map(({ heading, id }) => [heading, id])),
   };
+  if (path === "/models") return {
+    title: MODELS_INDEX_TITLE,
+    description: MODELS_INDEX_LEAD,
+    body: afterHeader(formatModelsIndexMarkdown(SITE_META.url), "\n---\n").replaceAll("](" + SITE_META.url + "/", "](/"),
+    date: COMPARISON_SNAPSHOT_DATE,
+  };
   const model = MODEL_PAGES.find((item) => item.path === path);
   if (model) return {
     title: model.title,
@@ -187,8 +194,6 @@ function listing(path: string, posts: readonly BlogPostDocument[]) {
       return { title: "AGENTS.md, CLAUDE.md, and SKILL.md templates", items: TEMPLATE_PAGES };
     case "/tools":
       return { title: "Calculators for coding agent token costs, quotas, and context", items: TOOL_PAGES };
-    case "/models":
-      return { title: "Coding model API rates and subscription break-even reference", items: MODEL_PAGES };
     default:
       return null;
   }
@@ -212,7 +217,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
             <h1>{page.title}</h1>
             {page.date && <time dateTime={page.date}>{page.date}</time>}
             {page.description && <p>{page.description}</p>}
-            {(path.startsWith("/tools/") || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}
+            {(path.startsWith("/tools/") || path === "/models" || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}
             <MarkdownView
               markdown={page.body}
               headingIds={page.headings}

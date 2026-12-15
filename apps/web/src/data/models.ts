@@ -4,6 +4,20 @@
 import { AGENT_RATE_MODELS, type AgentRateModel } from "./tools/rates";
 import { TRAIL_CHECK, TRAIL_MONTH, HANDOFF_SUMMARY } from "./product";
 import { MODEL_NAV_ITEMS, type ModelNavItem } from "./model-nav";
+import {
+  CODING_MODELS,
+  COMPARISON_SNAPSHOT_DATE,
+  COMPARISON_SOURCES,
+  HARNESS_SETUP_GUIDES,
+  MODEL_DECISION_PATTERNS,
+  MODELS_INDEX_LEAD,
+  MODELS_INDEX_TITLE,
+  computeCostFrontier,
+  computeWarmTurnUsd,
+  formatApiPerM,
+  formatShortUsd,
+  formatWarmTurnUsd,
+} from "./model-comparison";
 
 export interface ModelRateRow {
   readonly label: string;
@@ -293,18 +307,61 @@ export function getModelPageBySlug(slug: string): ModelPageSpec | undefined {
 
 export function formatModelsIndexMarkdown(origin = "https://vapor.town"): string {
   const base = origin.replace(/\/+$/, "");
+  const frontierNames = computeCostFrontier(CODING_MODELS, "benchmark").map((m) => m.name);
   const lines: string[] = [
-    "# Coding model API rates and subscription break-even reference",
+    `# ${MODELS_INDEX_TITLE}`,
     "",
-    "> Compare coding plan fees with the cost of the same work through an API. Adjust the cache share and output length to see how much a request costs.",
+    `> ${MODELS_INDEX_LEAD}`,
     "",
     `- Canonical URL: ${base}/models`,
     `- Markdown URL: ${base}/models.md`,
+    `- Benchmark snapshot: ${COMPARISON_SNAPSHOT_DATE}`,
     `- Pricing reviewed: ${VERIFIED_DATE}`,
+    "- Live charts: https://aicharts.io/?bench=terminal-bench",
     "",
     "---",
     "",
-    "## Model and plan guides",
+    "## Current coding models compared",
+    "",
+    "Each row lists a current model's official Terminal-Bench run (66 terminal problems, 330 trials) in its provider's coding CLI, its warm follow-up turn cost (100,000 input tokens at 90% cache read plus 1,000 output tokens), standard API rates per million tokens, and the launch flag for its CLI.",
+    "",
+    `Cost frontier on Terminal-Bench spend per problem: ${frontierNames.join(", ")}.`,
+    "",
+    "| Model | Harness | Terminal-Bench | Cost per problem | Warm turn | API per 1M (in/cache/out) | CLI model flag |",
+    "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+    ...CODING_MODELS.map((m) => {
+      const apiRates = `${formatApiPerM(m.inputUsdPerM)}/${formatApiPerM(m.cacheReadUsdPerM)}/${formatApiPerM(m.outputUsdPerM)}`;
+      const flag = m.cliCommand ? `\`${m.cliCommand}\`` : "Run `agy models`";
+      return `| **[${m.name}](${m.aichartsUrl})** | ${m.harnessLabel} | ${m.terminalBenchPct.toFixed(1)}% (v${m.terminalBenchVersion}, ${m.terminalBenchEffort}) | ${formatShortUsd(m.costPerProblemUsd)} | ${formatWarmTurnUsd(computeWarmTurnUsd(m))} | ${apiRates} | ${flag} |`;
+    }),
+    "",
+    "Sources:",
+    "",
+    ...COMPARISON_SOURCES.map(([label, href, note]) => `- [${label}](${href}): ${note}`),
+    "",
+    "## Match the model to your workload and subscription limits",
+    "",
+    ...MODEL_DECISION_PATTERNS.flatMap((pattern) => {
+      const href = pattern.linkHref.startsWith("/") ? `${base}${pattern.linkHref}` : pattern.linkHref;
+      return [`### ${pattern.heading}`, "", `${pattern.summary} [${pattern.linkLabel}](${href}).`, ""];
+    }),
+    "## Select a model in each CLI or route across harnesses",
+    "",
+    ...HARNESS_SETUP_GUIDES.flatMap((guide) => [
+      `### ${guide.label}`,
+      "",
+      guide.prerequisite,
+      "",
+      guide.summary,
+      "",
+      "```bash",
+      guide.code,
+      "```",
+      "",
+      guide.boundaryNote,
+      "",
+    ]),
+    "## Model and subscription pricing guides",
     "",
   ];
   for (const page of MODEL_PAGES) {
@@ -314,6 +371,14 @@ export function formatModelsIndexMarkdown(origin = "https://vapor.town"): string
     lines.push(`- **Summary:** ${page.description}`);
     lines.push("");
   }
+  lines.push(
+    "## Related tools",
+    "",
+    `- [Interactive agent cost calculator](${base}/tools/agent-cost-calculator)`,
+    `- [Measuring AI subscription subsidies](${base}/blog/measuring-ai-subscription-subsidies)`,
+    "- [Live benchmark explorer on aicharts](https://aicharts.io/?bench=terminal-bench)",
+    "",
+  );
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
