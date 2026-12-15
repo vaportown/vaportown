@@ -73,7 +73,10 @@
         "remotion",
         "cinema 4d",
         "houdini",
-        "animation"
+        "animation",
+        "generative music",
+        "text to video",
+        "image generation"
       ]
     },
     {
@@ -101,7 +104,11 @@
         "weights are out",
         "unified memory",
         "small model",
-        "bittorrent"
+        "bittorrent",
+        "mac mini",
+        "local inference",
+        "edge inference",
+        "on device ai"
       ]
     },
     {
@@ -127,7 +134,12 @@
         "llm output",
         "decisions api",
         "rf-detr",
-        "object detection"
+        "object detection",
+        "interpretability",
+        "model evaluation",
+        "reasoning model",
+        "model pricing",
+        "token usage"
       ]
     },
     {
@@ -146,7 +158,17 @@
         "robotics",
         "sponsors",
         "payout",
-        "maintainer funding"
+        "maintainer funding",
+        "enterprise signals",
+        "enterprise ai",
+        "ai adoption",
+        "infrastructure funding",
+        "series b",
+        "series c",
+        "series d",
+        "series e",
+        "series f",
+        "series g"
       ]
     },
     {
@@ -176,7 +198,15 @@
         "webrtc",
         "timing leak",
         "hdcp",
-        "data center"
+        "data center",
+        "go compiler",
+        "infrastructure management",
+        "network automation",
+        "linux distribution",
+        "open source",
+        "data centers",
+        "testing library",
+        "linux kernel"
       ]
     },
     {

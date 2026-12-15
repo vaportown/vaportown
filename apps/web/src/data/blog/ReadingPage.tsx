@@ -60,6 +60,11 @@ function downloadArticle(path: string, markdown: string) {
     }
   } else if (["/app", "/directory", "/vision", "/news"].includes(path) || path.startsWith("/news/")) {
     body = afterHeader(body, "\n---\n");
+    if (path.startsWith("/news/")) {
+      const date = /^- Published: (\d{4}-\d{2}-\d{2})/m.exec(source)?.[1];
+      if (!date) throw new Error("Missing News publication date on " + path);
+      return { title: header[1], description: header[2], body, date };
+    }
     if (path === "/vision") {
       const headings = new Map([["Part IV. How to maintain two different histories", "substrate"]]);
       return { title: header[1], description: header[2], body, headings };
@@ -215,6 +220,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
           <a href="/">Vapor</a> · <a href="/blog">Blog</a> · <a href="/docs/getting-started">Docs</a> ·{" "}
           <a href="/compare">Compare</a> · <a href="/tools">Tools</a> · <a href="/models">Models</a> ·{" "}
           {path.startsWith("/vocab/") && <><a href="/vocab">Vocabulary</a> · </>}
+          {path.startsWith("/news/") && <><a href="/news">Vapor News</a> · </>}
           <a href={path === "/vlint/docs" ? VLINT_DOC_PAGES[0]!.mdPath : path + ".md"}>Markdown</a>
         </nav>
         {page ? (

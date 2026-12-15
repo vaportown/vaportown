@@ -56,10 +56,15 @@ Use `npm run news:sync` to refresh only TBPN and Hacker News, or `npm run news:s
 
 ### Report beyond the shortlist
 
+Check the `perFeed` lists in `reporting-queue.json` alongside the overall shortlist. Each gives the strongest leads with public links from that feed. Inspect overlooked documents and check whether high-scoring topics from one site have crowded out other reporting.
+
+For each TBPN lead, the collector checks public web results and Hacker News, then tries shorter terms when a long query misses. It also checks recent entries in the relevant publisher feeds in `news/feeds.json`. Neither a feed entry nor its date confirms the story. Read the linked document and check its publication date.
+
 Work through `reporting-queue.json` for every timed lead, including likely updates and leads without a document. Check `episode-research.json` for the full and shortened search attempts, failures and unmatched queries. Search for the company, project, speaker, event and release date, including spelling variants. Find the original announcement, repository, filing, paper or first-hand report. Check counterevidence, updated documentation and independent measurements. A search hit, discussion or second retelling proves nothing by itself. An old release mentioned again needs a new development to qualify.
 
 Put additional URLs in the private `source-map.json`. Each key is a lead ID from a candidates file. The value is an array of public document URLs in preference order. Rerun ranking and research after changing it. Use `npm run news:rank -- --pick hn:123,tbpn:abc` with actual IDs to investigate an overlooked story. The default shortlist balances recency, distinct channels, prior coverage, topic mix and a less common subject. The ranking is a reading order. There is no story quota.
 
+<!-- watch[news.provenance] -->
 ```sh
 npm run news:research
 npm run news:synthesize
@@ -75,6 +80,7 @@ Read [the writing guide](../WRITING.md), [the public style](../STYLE.md) and [th
 
 Read each proposed story aloud. Fix every issue and check each number, comparison and attribution against the cited passage. Have a different agent verify the final wording and original documents. Add only reviewed stories and their review records to `news/topics.json`. Preserve existing dates and slugs. Update the archive timestamp and run the checks. Skip publication when no story qualifies.
 
+<!-- watch[news.provenance] -->
 ```sh
 npm run news:build
 npm run news:verify

@@ -16,27 +16,64 @@ export function candidateUrl(raw) {
 }
 
 // Search results supply links only. A result snippet cannot become evidence.
-export function rssLinks(xml) {
+export function rssLinks(xml, publisher) {
   const parser = new SaxesParser();
   const items = [];
   let row, key;
   parser.on("doctype", () => { throw new Error("Unexpected search doctype"); });
-  parser.on("opentag", ({ name }) => {
-    if (name === "item") row = { title: "", link: "" };
+  parser.on("opentag", ({ name, attributes }) => {
+    if (name === "item" || name === "entry") row = { title: "", link: "" };
+    if (row && name === "link" && attributes.href && (!attributes.rel || attributes.rel === "alternate")) {
+      row.link = attributes.href;
+    }
     key = name;
   });
-  const append = text => { if (row && (key === "link" || key === "title")) row[key] += text; };
+  const append = text => {
+    if (row && ["title", "link", "pubDate", "published", "updated", "description", "summary", "content"].includes(key)) {
+      row[key] = ((row[key] ?? "") + text).slice(0, 2048);
+    }
+  };
   parser.on("text", append);
   parser.on("cdata", append);
   parser.on("closetag", ({ name }) => {
-    if (name === "item") {
-      items.push({ title: row.title, url: row.link.trim() });
+    if (name === "item" || name === "entry") {
+      const hit = { title: row.title.trim(), url: row.link.trim() };
+      if (publisher) {
+        const published = Date.parse(row.pubDate || row.published || row.updated);
+        const teaser = row.description || row.summary || row.content || "";
+        hit.teaser = teaser.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 480);
+        hit.publisher = publisher;
+        if (Number.isFinite(published)) hit.indexedDate = new Date(published).toISOString();
+      }
+      items.push(hit);
       row = null;
     }
     key = null;
   });
   parser.write(xml).close();
   return items;
+}
+
+// Publisher feeds often have the release before general web search has
+// indexed it. They are link indexes only. Verify the destination as usual.
+export async function publisherLinks(feeds, leads, { getText = fetchBoundedText, nowMs = Date.now() } = {}) {
+  const names = new Set(leads.flatMap(i => (i.title + " " + i.searchQuery).toLowerCase().match(/[a-z0-9]+/g) ?? []));
+  const relevant = feeds.filter(f => f.terms.some(t => names.has(t.toLowerCase())));
+  const results = await mapLimit(relevant, 3, async feed => {
+    try {
+      const { text, finalUrl } = await getText(feed.url, { timeoutMs: 12000, maxBytes: 3_000_000 });
+      const host = new URL(finalUrl ?? feed.url).hostname.replace(/^www\./, "");
+      const links = rssLinks(text, feed.name).filter(hit => {
+        const url = candidateUrl(hit.url);
+        const age = nowMs - Date.parse(hit.indexedDate);
+        return url && new URL(url).hostname === host && age >= 0 && age <= 14 * day;
+      });
+      return { links };
+    } catch {
+      return { links: [], failed: feed.name };
+    }
+  });
+  return { links: results.flatMap(r => r.links), unavailable: results.map(r => r.failed).filter(Boolean) };
 }
 
 export function matchLinks(query, hits) {
@@ -48,18 +85,44 @@ export function matchLinks(query, hits) {
     const title = tokenizeNewsText(hit.title);
     const { hostname, pathname } = new URL(url);
     const labels = hostname.split(".").slice(0, -1);
-    const found = tokenizeNewsText([hit.title, ...labels, pathname.replace(/[\/_-]/g, " ")].join(" "));
+    if (/^\/(?:about|login|signup|contact|home|search)?\/?$/i.test(pathname)) continue;
+    const path = pathname.replace(/[\/_-]/g, " ");
+    const headline = tokenizeNewsText(hit.title + " " + path);
+    const source = tokenizeNewsText([hit.publisher ?? "", ...labels].join(" "));
+    const found = tokenizeNewsText([hit.title, hit.teaser ?? "", ...source, path].join(" "));
     const overlap = [...tokens].filter(t => found.has(t));
-    const sameName = title.size === 1 && overlap.some(t => title.has(t) && t.length >= 6);
-    if (!sameName && overlap.length < Math.max(1, Math.min(2, tokens.size))) continue;
+    const firstParty = [...source].some(name => tokens.has(name) && name.length >= 4);
+    const words = [...tokens];
+    const named = overlap.filter(t => headline.has(t) && !source.has(t));
+    // A shared publisher or generic product mention in a teaser isn't enough.
+    if (hit.publisher && ((!source.has(words[0]) && !headline.has(words[0])) ||
+        (!named.some(t => words.slice(0, 2).includes(t)) && named.length < 2))) continue;
+    const recent = hit.publisher && hit.indexedDate && firstParty && overlap.length >= 3;
+    if (overlap.length < Math.max(1, Math.min(2, tokens.size))) continue;
     const first = [...tokens].slice(0, 2);
-    if (!sameName && (!first.some(t => found.has(t)) || overlap.length < Math.ceil(tokens.size * 0.48))) continue;
-    const firstParty = labels.some(name => tokens.has(name) && name.length >= 4);
-    const score = overlap.length / Math.max(1, new Set([...tokens, ...title]).size) +
-      (sameName ? 0.3 : 0) + (firstParty ? 0.2 : 0);
-    if ((byUrl.get(url)?.score ?? 0) < score) byUrl.set(url, { title: hit.title, url, score });
+    if (!recent && (!first.some(t => found.has(t)) || overlap.length < Math.ceil(tokens.size * 0.48))) continue;
+    const score = (overlap.length + named.length) / Math.max(1, new Set([...tokens, ...title]).size) +
+      (recent ? 0.55 : 0) + (firstParty ? 0.2 : 0);
+    if ((byUrl.get(url)?.score ?? 0) < score) byUrl.set(url, { title: hit.title, url, score,
+      ...(hit.indexedDate ? { indexedDate: hit.indexedDate, publisher: hit.publisher } : {}) });
   }
   return [...byUrl.values()].sort((a, b) => b.score - a.score).slice(0, 6);
+}
+
+// Keep weaker hits for a reader to investigate. A shortened search can
+// find just the organization or an earlier release of the same product.
+function proposedDocument(query, hit, now) {
+  const { pathname, hostname } = new URL(hit.url);
+  const date = /\/(20\d\d)\/(\d\d)\/(\d\d)(?:\/|$)/.exec(pathname);
+  const published = Date.parse(hit.indexedDate ?? (date && date.slice(1).join("-")));
+  if (Number.isFinite(published) && (published > now || published < now - 7 * day)) return false;
+  const words = [...tokenizeNewsText(query)];
+  const title = tokenizeNewsText(hit.title + " " + pathname.replace(/[\/_-]/g, " "));
+  const names = tokenizeNewsText((hit.publisher ?? "") + " " + hostname.split(".").slice(0, -1).join(" "));
+  const matched = words.filter(word => title.has(word) || names.has(word));
+  if (hit.indexedDate && matched.length >= 2 &&
+      words.slice(0, 2).some(word => title.has(word) && !names.has(word))) return true;
+  return matched.length >= Math.max(Math.min(3, words.length), Math.ceil(words.length / 2));
 }
 
 export async function searchSources(query, { getText = fetchBoundedText, nowMs = Date.now(), local = [] } = {}) {
@@ -81,7 +144,8 @@ export async function searchSources(query, { getText = fetchBoundedText, nowMs =
   return { query: clean, links, failed };
 }
 
-export async function searchEpisodeLeads({ state, items, hn, overrides = {}, search = searchSources, clock = Date.now }) {
+export async function searchEpisodeLeads({ state, items, hn, publishers = [], overrides = {},
+  search = searchSources, clock = Date.now, progress = () => {} }) {
   const cache = join(state, "episode-research.json");
   const prior = readState(cache, {});
   const index = {};
@@ -90,25 +154,32 @@ export async function searchEpisodeLeads({ state, items, hn, overrides = {}, sea
     const old = prior[lead.id];
     const age = clock() - Date.parse(old?.searchedAt);
     const cached = old?.query === query && old.attempts?.length && !old.failed?.length &&
-      old.links?.length && age >= 0 && age < 8 * 3_600_000;
+      age >= 0 && age < (old.links?.length ? 8 : 2) * 3_600_000;
     const attempts = cached ? old.attempts : [await search(query, { local: hn })];
     // Long transcripts often contain an extra name, aside or version that
     // prevents a title match. Try the identifying terms before giving up.
     const words = [...tokenizeNewsText(query)];
-    if (!cached && !attempts[0].links.length && words.length > 3) {
+    if (!cached && (!attempts[0].links.length || attempts[0].failed.length) && words.length > 3) {
       const shorter = words.slice(0, 3).join(" ");
       attempts.push(await search(shorter, { local: hn }));
     }
-    const links = new Map();
+    const links = new Map(matchLinks(query, publishers).map(hit => [hit.url, hit]));
     for (const attempt of attempts) {
-      for (const hit of matchLinks(attempt.query, [...attempt.links, ...hn])) {
+      for (const hit of matchLinks(attempt.query, [...publishers, ...attempt.links, ...hn])) {
         if (!links.has(hit.url)) links.set(hit.url, hit);
       }
     }
-    const urls = [...(overrides[lead.id] ?? []), ...links.keys()].map(candidateUrl).filter(Boolean);
+    const likely = [...links.values()].filter(hit => proposedDocument(query, hit, clock()));
+    const urls = [...(overrides[lead.id] ?? []), ...likely.map(hit => hit.url)].map(candidateUrl).filter(Boolean);
     index[lead.id] = { query, title: lead.title, segment: lead.discussionUrl, proposed: urls[0] ?? null,
       searchedAt: cached ? old.searchedAt : new Date(clock()).toISOString(), attempts,
-      failed: [...new Set(attempts.flatMap(a => a.failed))], links: [...links.values()] };
+      failed: attempts[0].failed.filter(provider => attempts.every(a => a.failed.includes(provider))),
+      links: [...links.values()] };
+    const done = Object.keys(index).length;
+    if (done % 10 === 0 && done < items.length) {
+      writeState(cache, { ...prior, ...index });
+      progress(done, items.length);
+    }
     return { ...lead, url: urls[0] ?? lead.url };
   });
   writeState(cache, index);

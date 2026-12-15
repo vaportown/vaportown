@@ -8,6 +8,7 @@ import {
   formatNewsChannelLabel,
   formatNewsProvenanceNote,
   isNewsDataset,
+  newsCitationLabel,
   newsCitations,
   newsSourceGroups,
 } from "@vaportown/domain";
@@ -260,7 +261,7 @@ function Citations({ topic, ids }: { topic: NewsTopic; ids?: readonly string[] |
     <p className="vn-citations">
       {newsCitations(topic, ids).map(source => (
         <a key={source.id} href={source.url} title={source.title}>
-          {source.publisher} <span aria-hidden="true">↗</span>
+          {newsCitationLabel(topic, source)} <span aria-hidden="true">↗</span>
         </a>
       ))}
     </p>

@@ -3,5 +3,14 @@
   "tbpn": {
     "feedUrl": "https://feeds.transistor.fm/technology-brother",
     "youtubeChannelId": "UC-DRzaGnL_vtBUpCFH5M0tg"
-  }
+  },
+  "publishers": [
+    { "name": "OpenAI", "terms": ["OpenAI", "ChatGPT", "Codex"], "url": "https://openai.com/news/rss.xml" },
+    { "name": "Apple", "terms": ["Apple", "Mac", "iPhone", "iPad"], "url": "https://www.apple.com/newsroom/rss-feed.rss" },
+    { "name": "GitHub", "terms": ["GitHub", "Copilot"], "url": "https://github.blog/feed/" },
+    { "name": "Google", "terms": ["Google", "Gemini", "Antigravity"], "url": "https://blog.google/technology/ai/rss/" },
+    { "name": "Google DeepMind", "terms": ["DeepMind", "Gemini", "Lyria", "Veo"], "url": "https://deepmind.google/blog/rss.xml" },
+    { "name": "Go", "terms": ["Go", "Golang"], "url": "https://go.dev/blog/feed.atom" },
+    { "name": "NetBox Labs", "terms": ["NetBox"], "url": "https://netboxlabs.com/feed/" }
+  ]
 }

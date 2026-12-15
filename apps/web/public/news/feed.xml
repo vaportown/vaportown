@@ -6,7 +6,7 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 21:58:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 22:04:00 GMT</lastBuildDate>
     <item>
       <title>Skydive uses your Codex allowance even while it listens</title>
       <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>
@@ -14,6 +14,14 @@
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>agents-and-harnesses</category>
       <description>Skydive, OpenAI’s new Mac assistant, draws on the same allowance as ChatGPT and Codex. Even silence counts while the microphone is listening. You can mute it and type instead. Actions still count.</description>
+    </item>
+    <item>
+      <title>What OpenAI’s 8.1× gap between companies measures</title>
+      <link>https://vapor.town/news/openai-enterprise-signals-output-per-user</link>
+      <guid isPermaLink="true">https://vapor.town/news/openai-enterprise-signals-output-per-user</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>autonomous-business</category>
+      <description>OpenAI says the top 10% of companies in its ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10% in November. In May the ratio was 4.9. A token is a small piece of the text or code a model produces.</description>
     </item>
     <item>
       <title>Go asks contributors to review their own AI-assisted code</title>

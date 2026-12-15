@@ -21,7 +21,7 @@ import { promisify } from "node:util";
 import { collectTbpn } from "./news-tbpn.mjs";
 import { collectHn, collectSources, currentItems } from "./news-capture.mjs";
 import { fetchBoundedText, fetchBytes } from "./news-http.mjs";
-import { candidateUrl, researchLead, searchEpisodeLeads } from "./news-sources.mjs";
+import { candidateUrl, publisherLinks, researchLead, searchEpisodeLeads } from "./news-sources.mjs";
 import { fingerprint, readState, STATE_DIR, writeState } from "./news-state.mjs";
 import { resumableModel } from "./news-model.mjs";
 import { draftStory } from "./news-draft.mjs";
@@ -71,7 +71,7 @@ const RESEARCHED_PATH = resolve(STATE_DIR, "researched-shortlist.json");
 const REPORTING_QUEUE_PATH = resolve(STATE_DIR, "reporting-queue.json");
 
 function captureId() {
-  return fingerprint([TBPN_CANDIDATES_PATH, HN_CANDIDATES_PATH, X_CANDIDATES_PATH, CONFIG_PATH,
+  return fingerprint([TBPN_CANDIDATES_PATH, HN_CANDIDATES_PATH, X_CANDIDATES_PATH, CONFIG_PATH, FEEDS_PATH,
     resolve(STATE_DIR, "source-map.json"), resolve(STATE_DIR, "coverage.json")].map(file => readState(file)));
 }
 
@@ -199,8 +199,12 @@ export async function runRank(limit = 4, picks = []) {
   const hn = currentItems(readState(HN_CANDIDATES_PATH), nowMs, since);
   const x = currentItems(readState(X_CANDIDATES_PATH), nowMs, since);
   const overrides = readState(resolve(STATE_DIR, "source-map.json"), {});
+  const leadsToSearch = currentItems(readState(TBPN_CANDIDATES_PATH), nowMs, since);
+  const catalog = await publisherLinks(readJson(FEEDS_PATH).publishers, leadsToSearch, { nowMs });
+  if (catalog.unavailable.length) console.warn("Optional publisher feeds unavailable:", catalog.unavailable);
   const tbpn = await searchEpisodeLeads({
-    state: STATE_DIR, items: currentItems(readState(TBPN_CANDIDATES_PATH), nowMs, since), hn, overrides,
+    state: STATE_DIR, items: leadsToSearch, hn, publishers: catalog.links, overrides,
+    progress: (done, total) => console.log("[tbpn] searched", done, "of", total, "leads"),
   });
   const allCandidates = [...tbpn, ...hn, ...x].map(item => {
     const manual = overrides[item.id]?.map(candidateUrl).find(Boolean);
@@ -233,13 +237,22 @@ export async function runRank(limit = 4, picks = []) {
   });
   const counts = Object.fromEntries(Object.entries(Object.groupBy(leads, l => l.status)).map(([k, v]) => [k, v.length]));
   const searchErrors = leads.filter(l => l.failed.length).length;
+  const perFeed = {};
+  for (const channel of ["hacker-news", "tbpn", "x-feed"]) {
+    const pool = clusters.filter(c => c.channels.includes(channel));
+    perFeed[channel] = selectDiverseNewsShortlist(pool, recentArchive, config.diversity, nowMs, limit).map(c => {
+      const lead = c.items.find(i => i.channel === channel);
+      return { id: lead.id, url: c.primaryUrl, selected: selectedIds.has(lead.id) };
+    });
+  }
   const ranked = {
     schemaVersion: 1, rankedAt: new Date(nowMs).toISOString(), archiveId: fingerprint(topicsFile),
     captureId: snapshot, indexId: fingerprint(index),
     candidateCounts: { tbpn: tbpn.length, hackerNews: hn.length, xFeed: x.length },
     totalClusters: clusters.length, shortlist,
   };
-  writeState(REPORTING_QUEUE_PATH, { rankedAt: ranked.rankedAt, counts, searchErrors, leads });
+  writeState(REPORTING_QUEUE_PATH, { rankedAt: ranked.rankedAt, counts, searchErrors,
+    unavailablePublishers: catalog.unavailable, perFeed, leads });
   writeState(SHORTLIST_PATH, ranked);
   console.log("[tbpn] Reporting queue", counts, "incomplete searches", searchErrors);
   console.log("[rank]", ranked.candidateCounts, clusters.length, "clusters,", shortlist.length, "shortlisted.");

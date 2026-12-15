@@ -178,6 +178,13 @@ export function newsCitations(topic: NewsTopic, ids?: readonly string[]): NewsPr
   return topic.sources.filter(s => isPrimaryNewsSource(s) && (!ids || ids.includes(s.id)));
 }
 
+export function newsCitationLabel(topic: NewsTopic, source: NewsPrimarySource): string {
+  const siblings = newsCitations(topic).filter(s => s.publisher === source.publisher);
+  if (siblings.length < 2) return source.publisher;
+  if (siblings.filter(s => s.kind === source.kind).length > 1) return source.title;
+  return source.publisher + " " + (source.kind === "benchmark" ? "data" : source.kind);
+}
+
 export function isSafeExternalHttpUrl(rawUrl: string): boolean {
   if (typeof rawUrl !== "string") return false;
   const trimmed = rawUrl.trim();
@@ -301,13 +308,15 @@ export function classifyCandidatePillar(
     return item.pillarHint;
   }
   const haystack = `${item.title} ${item.summaryText} ${item.url}`.toLowerCase();
+  const terms = " " + haystack.replace(/[^a-z0-9+]+/g, " ") + " ";
   let bestPillar: NewsPillarId = "serendipity";
   let bestHits = 0;
   for (const pillar of pillars) {
     if (pillar.id === "serendipity") continue;
     let hits = 0;
     for (const kw of pillar.keywords) {
-      if (haystack.includes(kw.toLowerCase())) {
+      const word = kw.toLowerCase().replace(/[^a-z0-9+]+/g, " ");
+      if (terms.includes(" " + word + " ") || terms.includes(" " + word + "s ")) {
         hits += kw.includes(" ") ? 2 : 1;
       }
     }
@@ -316,7 +325,7 @@ export function classifyCandidatePillar(
       bestPillar = pillar.id;
     }
   }
-  return bestHits >= 2 ? bestPillar : "serendipity";
+  return bestPillar;
 }
 
 export function scoreNewsCandidate(
@@ -613,9 +622,6 @@ export function selectDiverseNewsShortlist(
     pillarHistoryCounts.set(entry.pillar, (pillarHistoryCounts.get(entry.pillar) ?? 0) + 1);
   }
 
-  // Normalize intrinsic scores onto [0, 1] so MMR lambda balances quality vs novelty cleanly.
-  const maxIntrinsic = Math.max(...clusters.map((c) => c.intrinsicScore), 1);
-
   // Build canonicalized archive URL set (excluding shared podcast episode wrappers) so already-published artifacts never re-enter the shortlist.
   const publishedArtifactUrls = new Set<string>();
   for (const entry of recentArchive) {
@@ -655,6 +661,8 @@ export function selectDiverseNewsShortlist(
 
   if (eligible.length === 0) return [];
 
+  // A viral post without a source must not suppress every eligible story.
+  const maxIntrinsic = Math.max(...eligible.map(c => c.intrinsicScore), 1);
   const targetCount = Math.min(limit, eligible.length);
   const reservedSerendipitySlots =
     targetCount >= 3 ? Math.max(1, Math.round(targetCount * config.serendipityQuota)) : 0;
@@ -704,7 +712,11 @@ export function selectDiverseNewsShortlist(
       const cooldownFactor = authorInCooldown ? 0.55 : 1.0;
       const saturationFactor = exceedsPillarCap ? 0.45 : 1.0;
 
-      const normalizedQuality = (cand.intrinsicScore / maxIntrinsic) * cooldownFactor * saturationFactor;
+      // Reduce repeated exposure to a single feed. This only affects reading
+      // order. A lead still has to earn a place and pass the same source checks.
+      const repeated = selected.filter(prev => cand.channels.every(c => prev.channels.includes(c))).length;
+      const spread = 1 / Math.sqrt(1 + repeated);
+      const normalizedQuality = (cand.intrinsicScore / maxIntrinsic) * cooldownFactor * saturationFactor * spread;
 
       let maxSim = 0;
       for (const prev of selected) {
@@ -1285,7 +1297,7 @@ export function renderNewsTopicMarkdown(topic: NewsTopic, siteOrigin = "https://
   ];
   const references = (ids?: readonly string[]) => {
     lines.push(newsCitations(topic, ids).map(src =>
-      `[${escapeMarkdownLinkText(src.publisher)}](${escapeMarkdownLinkHref(src.url)})`
+      `[${escapeMarkdownLinkText(newsCitationLabel(topic, src))}](${escapeMarkdownLinkHref(src.url)})`
     ).join(" · "), "");
   };
   references(topic.sourceIds);

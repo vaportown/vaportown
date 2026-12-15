@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-15T21:58:00.000Z
+- Updated: 2026-12-15T22:04:00.000Z
 
 ---
 
@@ -20,6 +20,12 @@ We follow TBPN, Hacker News and X for leads. We check the original documents, li
 2026-12-15 · AI agents · [Markdown](https://vapor.town/news/skydive-mac-chatgpt-codex-usage.md)
 
 OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.
+
+### [What OpenAI’s 8.1× gap between companies measures](https://vapor.town/news/openai-enterprise-signals-output-per-user)
+
+2026-12-15 · Business · [Markdown](https://vapor.town/news/openai-enterprise-signals-output-per-user.md)
+
+Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.
 
 ### [Go asks contributors to review their own AI-assisted code](https://vapor.town/news/go-project-ai-contributions-review)
 

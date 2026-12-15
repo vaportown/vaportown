@@ -44,6 +44,28 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ]
   },
   {
+    "slug": "openai-enterprise-signals-output-per-user",
+    "title": "What OpenAI’s 8.1× gap between companies measures",
+    "dek": "Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.",
+    "seoDescription": "OpenAI reports an 8.1× gap in output tokens per active user. See how it groups companies and how Asana measured a Codex migration in engineering time.",
+    "directAnswer": "OpenAI says the top 10% of companies in its ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10% in November. In May the ratio was 4.9. A token is a small piece of the text or code a model produces.",
+    "pillar": "autonomous-business",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "tbpn",
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://openai.com/signals/enterprise-data",
+      "https://openai.com/index/enterprise-ai-in-2027",
+      "https://asana.com/inside-asana/migrating-off-enzyme-2-weeks"
+    ]
+  },
+  {
     "slug": "go-project-ai-contributions-review",
     "title": "Go asks contributors to review their own AI-assisted code",
     "dek": "Go maintainers can close unreviewed submissions. Authors need to understand every line of code they change and explain why a fix matters.",
