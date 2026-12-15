@@ -1166,8 +1166,8 @@
   "tools.cumulus.coverage": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Cumulus 0.16.0 found the split on line 6. Removing the blank line restored coverage. An omitted tracked path and an exact staged move to install.txt failed strict coverage. An edited move, deletion, and registered move stayed available for inspection. The registered path needed two updated case paths. No gaps or exclusions appeared in 212 source documents. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
-    "fingerprint": "03a2effb6999dd80ce74ab09ae43b41e6068a35601002f4bd54e49d53e011dd9"
+    "evidence": "Cumulus 0.16.0 reproduced the four missing words, the repaired four cases, and the staged guide move using the five files in the archive. The omitted guide and exact move failed the coverage check. Edited moves and deletions remained listed with exit zero. The workflow probes caught lost enforcement. Both copy controls worked at 320 and 1440 pixels, and the Markdown commands matched. Comparing 690 built documents found no lost coverage or unregistered paths.",
+    "fingerprint": "374ccc0718614178dd5c679fc7c0bcd202a70b45ba78cac350f5387cb1d3834b"
   },
   "tools.cumulus.delta": {
     "assessment": "supported",
@@ -1256,8 +1256,8 @@
   "tools.spec": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "At Vapor 8a466c6, Cumulus 0.16.0 found the trail rule at behaviour/trail.md line 9 and the title rule at revision 2. The implementation and test cite that revision. The comparison and developer hub link to the guide in HTML and Markdown. An unknown ID failed. A changed index with a matching digest passed locally and failed both trusted checks against bafa013e. The CI cases caught a filtered trigger, changed checkout, skipped action, ignored failure, and weakened required job. The rollup selected 53 active critical web rules. Both editions rejected hidden, duplicate, and redirected links. A comment spanning a Markdown list boundary hid a link in the rendered HTML and failed the replay. Verified after adding the changes output guard to the static required job: changes, static-core, and mission-hosts-24 must succeed on every pull request, while navigation must succeed when web=true, skip when web=false, and fail closed otherwise.",
-    "fingerprint": "8278e3b956eca01284add671407c37ac010b9a8f60732c8311eb53bd079d4234"
+    "evidence": "In the pinned Vapor 0.7.34 checkout, the session title and trail lookups matched their definitions at bafa013e. The developer hub and comparison linked to the test guide in HTML and Markdown. The unknown citation failed. A modified index with a matching local digest passed locally and failed against its trusted commit. The pull request job checks out without retained credentials, runs the pinned spec action, and requires core, Mission hosts, and signed recovery to succeed. The build gate accepts a skipped navigation job only when the web filter returns false. The critical web rollup selected 53 requirements.",
+    "fingerprint": "db9ce6937b282ca724e04432b34294f1ab78d13788b339c5750767f2aa1e3979"
   },
   "tools.spec.citation": {
     "assessment": "supported",

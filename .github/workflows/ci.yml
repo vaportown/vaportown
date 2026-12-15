@@ -21,6 +21,7 @@ jobs:
     outputs:
       formal: ${{ steps.filter.outputs.formal }}
       web: ${{ steps.filter.outputs.web }}
+      sealed: ${{ steps.filter.outputs.sealed }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -38,15 +39,22 @@ jobs:
             elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
               BASE="$(git rev-parse HEAD~1)"
             else
-              echo "formal=true" >> "$GITHUB_OUTPUT"
-              echo "web=true" >> "$GITHUB_OUTPUT"
+              printf '%s\n' formal=true web=true sealed=true >> "$GITHUB_OUTPUT"
               exit 0
             fi
             HEAD="HEAD"
           else
-            echo "formal=true" >> "$GITHUB_OUTPUT"
-            echo "web=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n' formal=true web=true sealed=true >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          # Include both ends of moves. A missing base runs the paired check.
+          if git diff --quiet --no-renames "$BASE" "$HEAD" -- \
+              .github/workflows/ci.yml .node-version package.json package-lock.json \
+              apps/web/package.json 'apps/web/src/server/sealed-*.ts' apps/web/src/server/user-pool-do.ts packages/adapters \
+              'tests/*/sealed-*' 'tests/support/sealed-flight/*' 'specs/protocols/sealed-*.mjs'; then
+            echo "sealed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "sealed=true" >> "$GITHUB_OUTPUT"
           fi
           DIFF="$(git diff --name-only "$BASE" "$HEAD")"
           if printf '%s\n' "$DIFF" | grep -Eq '^(specs/|apps/web/music/|packages/(contracts|domain)/|\.github/workflows/ci\.yml$)'; then
@@ -204,9 +212,60 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  sealed-flight:
+    name: Signed journal and file recovery in workerd
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: changes
+    env:
+      VAPOR_COMMIT: e90cdc3de75609095ce62d5d9b3264777371d4dc
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+      # Use the client build's Clang discovery. Its matching archiver may
+      # live in Clang's program directory outside the runner's PATH.
+    steps:
+      - name: Require the reviewed client revision
+        run: '[[ "$VAPOR_COMMIT" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          persist-credentials: false
+          path: relay
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          repository: vaportown/vapor
+          ref: ${{ env.VAPOR_COMMIT }}
+          path: vapor
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          node-version-file: relay/.node-version
+          cache: npm
+          cache-dependency-path: relay/package-lock.json
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: needs.changes.outputs.sealed != 'false'
+        with:
+          workspaces: vapor -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Check the signed journal and recover a 12 MiB file
+        if: needs.changes.outputs.sealed != 'false'
+        run: |
+          test "$(git -C vapor rev-parse HEAD)" = "$VAPOR_COMMIT"
+          (cd relay && npm ci --ignore-scripts)
+          cd vapor
+          bash scripts/check-sealed-flight.sh "$GITHUB_WORKSPACE/relay"
+
   static:
     name: Static, unit & build
-    needs: [changes, static-core, mission-hosts-24, navigation]
+    needs: [changes, static-core, mission-hosts-24, navigation, sealed-flight]
     # A skipped required check can allow a merge after a prerequisite fails.
     if: always()
     runs-on: ubuntu-24.04
@@ -219,8 +278,9 @@ jobs:
           CORE: ${{ needs.static-core.result }}
           HOSTS: ${{ needs.mission-hosts-24.result }}
           NAVIGATION: ${{ needs.navigation.result }}
+          SEALED: ${{ needs.sealed-flight.result }}
         run: |
-          echo "changes=$CHANGES web=$WEB static-core=$CORE mission-hosts-24=$HOSTS navigation=$NAVIGATION"
+          echo "changes=$CHANGES web=$WEB static-core=$CORE mission-hosts-24=$HOSTS navigation=$NAVIGATION sealed-flight=$SEALED"
           if [ "$WEB" = true ]; then
             test "$NAVIGATION" = success
           elif [ "$WEB" = false ]; then
@@ -228,7 +288,7 @@ jobs:
           else
             exit 1
           fi
-          test "$CHANGES" = success && test "$CORE" = success && test "$HOSTS" = success
+          test "$CHANGES" = success && test "$CORE" = success && test "$HOSTS" = success && test "$SEALED" = success
 
   visual-lint:
     name: Visual lint (vlint check ${{ matrix.shard }})
