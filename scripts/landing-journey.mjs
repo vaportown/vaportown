@@ -796,8 +796,11 @@ try {
   const exampleFile = await page.request.get(`${origin}/examples/receipt.html.txt`);
   assert.equal(exampleFile.status(), 200);
   const markup = await exampleFile.text();
-  await receipt.route(`${origin}/receipt.html`, (route) => route.fulfill({ contentType: "text/html", body: markup }));
-  await receipt.goto(`${origin}/receipt.html`);
+  const sample = `${origin}/examples/receipt/`;
+  const served = await receipt.goto(sample);
+  assert.equal(served.status(), 200);
+  assert.match(served.headers()["content-type"], /^text\/html\b/);
+  assert.equal(await served.text(), markup);
   const compareReceipt = async (width) => {
     await receipt.setViewportSize({ width, height: 640 });
     const actual = await receipt.locator(".receipt").evaluate((box) => {
@@ -826,7 +829,7 @@ try {
   };
   await captureReceipt("receipt-320.png");
   await demoReceipt.getByRole("checkbox").check();
-  await receipt.goto(`${origin}/receipt.html#fit`);
+  await receipt.goto(`${sample}#fit`);
   await compareReceipt(320);
   await captureReceipt("receipt-fit-320.png");
   await demoReceipt.getByRole("slider").press("End");
