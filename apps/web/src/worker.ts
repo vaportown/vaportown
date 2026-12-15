@@ -1011,7 +1011,6 @@ export default {
             "/news/rss.xml",
             "/blog.md",
             ...blogSitemapPaths(),
-            "/docs",
             "/llms.txt",
             "/llms-full.txt",
           ],
@@ -2353,7 +2352,8 @@ export default {
       if (isNoindexHtml) {
         headers.set("x-robots-tag", "noindex, nofollow");
       } else if (mirrorHost && isHtml && (method === "GET" || method === "HEAD")) {
-        const canonicalPath = cleanPath === "/docs" ? "/docs/getting-started" : cleanPath;
+        const canonicalPath = cleanPath === "/docs" ? "/docs/getting-started"
+          : cleanPath === "/vlint/docs" ? "/vlint/docs/quickstart" : cleanPath;
         headers.append("link", `<${SITE_META.url}${canonicalPath}>; rel="canonical"`);
       }
       if (cleanPath === "/workflows" && isHtml && FACETS.some(([field]) => url.searchParams.has(field))) {

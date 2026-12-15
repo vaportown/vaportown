@@ -89,7 +89,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         ogImage: routeMeta.ogImage,
         ogVideo: routeMeta.ogVideo,
         ogAlt: routeMeta.ogAlt,
-        ogType: cleanPath === "/buildlog" || cleanPath === "/vision" || cleanPath === "/news" ? "article" : "website",
+        ogType: cleanPath === "/buildlog" || cleanPath === "/vision" ? "article" : "website",
         markdownHref: routeMeta.markdownHref,
       });
     } else if (cleanPath.startsWith("/blog/")) {
@@ -521,6 +521,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["News", "/news"],
                 ["Docs", "/docs/getting-started"],
                 ["Workflows", "/workflows"],
+                ["Models", "/models"],
                 ["Tools", "/tools"],
                 ["Compare", "/compare"],
                 ["Directory", "/directory"],

@@ -10,7 +10,6 @@ import { PRODUCT_COMPARISONS } from "../product-comparisons";
 import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, VLINT_SECTIONS, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
 import { COMPARE_INDEX_TITLE, COMPARISON_GROUPS } from "../compare-groups";
-import { formatDirectoryMarkdown } from "../directory-markdown";
 import { FORUM_THREADS, renderForumThreadMarkdown } from "../forum-threads";
 import { TEMPLATE_PAGES, formatTemplatePageMarkdown } from "../templates";
 import { MarkdownView } from "../../components/MarkdownView";
@@ -58,7 +57,7 @@ function downloadArticle(path: string, markdown: string) {
       ].join("\n");
       return { title: header[1], description: VOCAB_SKILL_LEAD, body };
     }
-  } else if (["/app", "/directory", "/vision", "/news"].includes(path) || path.startsWith("/news/")) {
+  } else if (["/app", "/vision", "/news"].includes(path) || path.startsWith("/news/")) {
     body = afterHeader(body, "\n---\n");
     if (path.startsWith("/news/")) {
       const date = /^- Published: (\d{4}-\d{2}-\d{2})/m.exec(source)?.[1];
@@ -106,11 +105,6 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
       headings: new Map(Object.entries(sections).map(([id, heading]) => [heading, id])),
     };
   }
-  if (path === "/directory") return {
-    title: "Vapor site directory",
-    description: "Find a guide, a comparison, or a tool. Each entry links to the page and its Markdown version.",
-    body: afterHeader(formatDirectoryMarkdown(""), "\n---\n"),
-  };
   const post = posts.find((item) => "/blog/" + item.slug === path);
   if (post) return {
     title: post.title,
@@ -137,6 +131,7 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
   if (comparison) return {
     title: comparison.title,
     description: comparison.description,
+    date: comparison.reviewedAt,
     body: afterHeader(renderComparisonMarkdown(comparison, SITE_META.url), "\n---\n"),
     headings: new Map(comparison.sections.map(({ heading, id }) => [heading, id])),
   };
@@ -226,7 +221,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
         {page ? (
           <>
             <h1 id={path === "/vlint" ? "start" : undefined}>{page.title}</h1>
-            {page.date && <time dateTime={page.date}>{page.date}</time>}
+            {page.date && <time dateTime={page.date}>{path.startsWith("/compare/") ? "Reviewed " : ""}{page.date}</time>}
             {page.description && <p>{page.description}</p>}
             {(path.startsWith("/tools/") || path === "/models" || path.startsWith("/models/")) && <p>Enable JavaScript to use the interactive controls.</p>}
             <MarkdownView

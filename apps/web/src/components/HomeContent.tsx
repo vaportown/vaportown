@@ -121,6 +121,8 @@ export function HomeContent({ overview, tour, browser }: HomeSlots) {
             <a className="sl-link" href="/docs/getting-started">Getting started</a>
             <a className="sl-link" href="/workflows">Workflows</a>
             <a className="sl-link" href="/compare">Compare tools</a>
+            <a className="sl-link" href="/models">Compare models</a>
+            <a className="sl-link" href="/directory">Site directory</a>
           </nav>
         </div>
       </section>

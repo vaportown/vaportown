@@ -32,6 +32,7 @@ import { CHOICE_GUIDES, formatChoiceMarkdown } from "../model-guides";
 export { reviewNote } from "./provenance";
 export { portableMarkdown } from "../../lib/portable-markdown";
 export { ReadingPage } from "./ReadingPage";
+export { DirectoryPage } from "../../routes/DirectoryPage";
 export { DownloadPage } from "../../routes/DownloadPage";
 export { PRODUCT_COMPARISONS } from "../product-comparisons";
 export { CliContent } from "../../components/CliContent";
@@ -42,7 +43,7 @@ export { VaporSpecPage } from "../../routes/VaporSpecPage";
 export { CumulusPage, DeveloperPage } from "../../routes/DeveloperPages";
 import { vlintSitemapPaths } from "../vlint-nav";
 import { SYSTEM_PAGE_META, systemArticleHtml, workflowEmbedHtml } from "../systems";
-import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection } from "../system-nav";
+import { SYSTEM_PATHS, WORKFLOWS, systemsLlmsSection, workflowPath } from "../system-nav";
 import { templatesSitemapPaths } from "../template-nav";
 import { toolsSitemapPaths } from "../tool-nav";
 import { musicSitemapPaths } from "../../music-route";
@@ -196,6 +197,7 @@ export {
   SYSTEM_PATHS,
   WORKFLOWS,
   systemArticleHtml,
+  workflowPath,
   workflowEmbedHtml,
   systemsLlmsSection,
   templatesLlmsSection,

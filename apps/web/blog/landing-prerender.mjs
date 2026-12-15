@@ -100,7 +100,7 @@ export function renderLandingRouteHtml(routePath, bundle, download) {
   const { REPOS } = bundle;
   if (
     download !== undefined ||
-    ["/directory", "/app", "/privacy", "/vlint"].includes(routePath) ||
+    ["/app", "/privacy", "/vlint"].includes(routePath) ||
     /^\/(?:blog|compare|tools|models|templates|forum)(?:\/[^/]+)?$/.test(routePath) ||
     /^\/docs\/[^/]+$/.test(routePath) ||
     /^\/vlint\/docs(?:\/[^/]+)?$/.test(routePath)
@@ -122,6 +122,8 @@ export function renderLandingRouteHtml(routePath, bundle, download) {
     }
     case "/harness":
       return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(bundle.CliContent)));
+    case "/directory":
+      return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(bundle.DirectoryPage, { interactive: false })));
     case "/download":
       return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(bundle.DownloadPage, { interactive: false })));
     case "/browser":
