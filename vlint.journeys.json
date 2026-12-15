@@ -832,6 +832,85 @@
         "apps/web/src/lib/auth-return.ts"
       ]
     },
+    "request-iphone-beta": {
+      "title": "Request and withdraw iPhone beta access",
+      "start": "Serve a fresh build on loopback with scripts/serve-cloud-journeys.mjs. Set VAPOR_JOURNEY_URL and use the pinned headless Chromium with synthetic sessions.",
+      "steps": [
+        {
+          "action": "Open Plan and devices before sign-in.",
+          "expect": "The email form and free beta link are available alongside current Pro prices.",
+          "image": "01-sign-in.png"
+        },
+        {
+          "action": "Follow the iPhone link from the keyboard.",
+          "expect": "The page explains how to verify an address before choosing to request an invitation.",
+          "image": "02-beta.png"
+        },
+        {
+          "action": "Submit the email form and open the synthetic link without browser storage.",
+          "expect": "A free member returns to the iPhone form. Neither the link nor sign-in submits a request.",
+          "image": "03-ready.png"
+        },
+        {
+          "action": "Request access and lose the response.",
+          "expect": "Check request status reads the result without repeating the change.",
+          "image": "04-uncertain.png"
+        },
+        {
+          "action": "Check the result and reload.",
+          "expect": "The original request date and withdrawal button remain available.",
+          "image": "05-saved.png"
+        },
+        {
+          "action": "Withdraw the request by keyboard.",
+          "expect": "The receipt disappears. A later request remains possible.",
+          "image": "06-withdrawn.png"
+        },
+        {
+          "action": "Open Plan and devices and copy the host command.",
+          "expect": "The free plan retains the beta controls. Copy writes only vapor login.",
+          "image": "06a-free.png"
+        },
+        {
+          "action": "Open the beta link on a narrow phone with Pro.",
+          "expect": "The request action is visible without any billing lookup.",
+          "image": "07-phone.png"
+        },
+        {
+          "action": "Submit by touch, check status and reload.",
+          "expect": "One dated receipt appears and withdrawal is available.",
+          "image": "08-phone-saved.png"
+        },
+        {
+          "action": "Recover a timed-out withdrawal, change the signed-in user in another tab, then request access again.",
+          "expect": "The stale form offers to reload without showing the other user’s data.",
+          "image": "09-switched.png"
+        },
+        {
+          "action": "Reload and open Plan and devices on the phone.",
+          "expect": "Pro billing, device pairing and the free request controls are available.",
+          "image": "09a-pro.png"
+        },
+        {
+          "action": "Go back and sign out.",
+          "expect": "The phone returns to the email form and hides the request controls.",
+          "image": "10-phone-sign-in.png"
+        }
+      ],
+      "run": [
+        "node",
+        "scripts/iphone-beta-journey.mjs"
+      ],
+      "sources": [
+        "scripts/iphone-beta-journey.mjs",
+        "apps/web/src/routes/AccountPage.tsx",
+        "apps/web/src/routes/AuthPage.tsx",
+        "apps/web/src/components/IPhoneBeta.tsx",
+        "apps/web/src/styles/member.css",
+        "apps/web/src/worker.ts",
+        "packages/adapters/src/d1-iphone-beta.ts"
+      ]
+    },
     "device-recovery": {
       "title": "Pair an iPhone and recover an expired code",
       "start": "Signed in with an expired synthetic pairing code. Build first and run scripts/serve-cloud-journeys.mjs; pass its VAPOR_JOURNEY_URL to the replay.",

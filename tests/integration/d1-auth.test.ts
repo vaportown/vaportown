@@ -17,7 +17,7 @@ const MIGRATION_PATH = fileURLToPath(
   new URL("../../packages/db/migrations/0001_init_auth.sql", import.meta.url),
 );
 const MIGRATION_SQL = readFileSync(MIGRATION_PATH, "utf8");
-const LATER_MIGRATIONS_SQL = ["0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql"]
+const LATER_MIGRATIONS_SQL = ["0002_billing_relay_push.sql", "0003_checkout_attempts.sql", "0004_user_d1_and_sync_quotas.sql", "0005_passkey_verification.sql", "0006_billing_trial_grace.sql", "0007_enterprise_calls.sql", "0009_iphone_beta.sql"]
   .map((file) => readFileSync(fileURLToPath(new URL(`../../packages/db/migrations/${file}`, import.meta.url)), "utf8"))
   .join("\n");
 
@@ -166,6 +166,26 @@ function createTestEnv() {
 }
 
 describe("D1 auth store integration (node:sqlite shim)", () => {
+  // spec[verify identity.delete.effects]
+  it("adds the beta table to a populated database and cascades deletion by an older Worker", () => {
+    const db = new DatabaseSync(":memory:");
+    try {
+      db.exec("PRAGMA foreign_keys = ON");
+      db.exec(MIGRATION_SQL);
+      db.exec(`INSERT INTO users VALUES ('u','prior@example.test',1,1);
+        INSERT INTO sessions VALUES ('s','u',1,1,9000,NULL)`);
+      const migration = readFileSync("packages/db/migrations/0009_iphone_beta.sql", "utf8");
+      db.exec(migration);
+      db.exec("INSERT INTO iphone_beta_requests VALUES ('u',123)");
+      db.exec(migration);
+      assert.deepEqual(db.prepare("PRAGMA table_info(iphone_beta_requests)").all().map(row => row.name), ["account_id", "requested_at_ms"]);
+      assert.equal(db.prepare("SELECT account_id FROM sessions WHERE id = 's'").get()?.account_id, "u");
+      assert.throws(() => db.exec("INSERT INTO iphone_beta_requests VALUES ('unknown',456)"), /FOREIGN KEY/);
+      db.exec("DELETE FROM users WHERE id = 'u'");
+      assert.equal(db.prepare("SELECT * FROM iphone_beta_requests").get(), undefined);
+    } finally { db.close(); }
+  });
+
   it("applies 0001_init_auth.sql idempotently and works with Drizzle queries", async () => {
     const { sqlite, store } = createTestEnv();
     try {

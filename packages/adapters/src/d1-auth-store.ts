@@ -3,6 +3,7 @@
 
 import {
   err,
+  isMagicLinkIntent,
   ok,
   type AccountId,
   type AuthError,
@@ -42,7 +43,7 @@ interface MagicLinkSqlRow {
 
 function mapMagicLinkSqlRow(row: MagicLinkSqlRow): MagicLinkRecord {
   return {
-    ...(row.intent === "account" || row.intent === "enterprise" ? { intent: row.intent } : {}),
+    ...(isMagicLinkIntent(row.intent) ? { intent: row.intent } : {}),
     tokenHash: row.token_hash,
     email: row.email,
     createdAtMs: Number(row.created_at_ms),
@@ -347,12 +348,13 @@ export function createD1AuthStore(d1: D1DatabaseLike): AuthStorePort {
       };
     },
 
+    // spec[impl identity.delete.effects]
     async deleteUserCascade(accountId: AccountId, email: string): Promise<boolean> {
       // Child rows are also removed by ON DELETE CASCADE; deleting them
       // explicitly in the same transaction does not depend on that pragma.
       const children = [
         "sessions", "passkeys", "webauthn_challenges", "subscriptions", "checkout_attempts",
-        "device_auth_codes", "devices", "user_sync_databases", "enterprise_calls",
+        "device_auth_codes", "devices", "user_sync_databases", "enterprise_calls", "iphone_beta_requests",
       ];
       const results = await d1.batch([
         d1.prepare("DELETE FROM magic_links WHERE email = ?").bind(email),

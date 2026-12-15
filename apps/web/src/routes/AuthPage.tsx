@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { consumeAuthReturn } from "../lib/auth-return";
+import { consumeAuthReturn, IPHONE_BETA_PATH } from "../lib/auth-return";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
@@ -138,6 +138,7 @@ export function AuthPage() {
         const returnTo = consumeAuthReturn();
         // The verified link can open on a different browser or device.
         if (data.intent === "enterprise") window.location.assign(BOOKING_PATH);
+        else if (data.intent === "iphone_beta") window.location.assign(IPHONE_BETA_PATH);
         else if (data.intent === "account") window.location.assign("/account");
         else if (returnTo) window.location.assign(returnTo);
         else await refreshSession();

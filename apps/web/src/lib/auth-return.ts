@@ -4,10 +4,11 @@
 import { BOOKING_PATH, PORTAL_PATH } from "../data/enterprise";
 
 const KEY = "vapor.auth.return";
+export const IPHONE_BETA_PATH = `${PORTAL_PATH}?ios=1`;
 const TTL_MS = 10 * 60 * 1000;
 
 export function validAuthReturn(value: unknown): string | null {
-  if (value === PORTAL_PATH || value === BOOKING_PATH || value === "/pricing?checkout=resume" ||
+  if (value === PORTAL_PATH || value === BOOKING_PATH || value === IPHONE_BETA_PATH || value === "/pricing?checkout=resume" ||
       value === "/pricing?checkout=resume&plan=monthly" || value === "/pricing?checkout=resume&plan=annual") return value;
   if (typeof value === "string" && /^\/device\?code=[A-Z2-9]{4}-[A-Z2-9]{4}(?:&client=ios)?$/.test(value)) return value;
   return null;
