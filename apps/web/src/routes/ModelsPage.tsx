@@ -165,7 +165,7 @@ export function ModelsIndexPage() {
   const comparison = readComparison(search);
   const setupTabs = HARNESS_SETUP_GUIDES.map((guide) => ({
     id: guide.id,
-    label: guide.label,
+    label: guide.id === "routing" ? "Routing" : guide.label,
     content: (
       <div className="vt-setup-panel">
         <div>

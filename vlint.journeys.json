@@ -1303,7 +1303,7 @@
     },
     "compare-coding-models": {
       "title": "Compare two coding models, save the pair and copy a launch command",
-      "start": "Build with npm run build, run node scripts/serve-cloud-journeys.mjs and set VAPOR_URL to the printed loopback address. Use the pinned Playwright Chromium. The clipboard and account responses are synthetic.",
+      "start": "Build with npm run build, run node scripts/serve-cloud-journeys.mjs and set VAPOR_URL to the printed loopback address. Use the pinned Playwright Chromium. The clipboard and session responses are synthetic.",
       "steps": [
         {
           "action": "Open /models on a desktop.",

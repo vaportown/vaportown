@@ -146,7 +146,7 @@ async function desktop() {
   await agent(page, /^All/).click();
   await page.getByRole("link", { name: "Rankings", exact: true }).click();
   const table = page.getByRole("table", { name: "Coding model rankings" });
-  const problem = table.getByRole("columnheader", { name: /Problem/ });
+  const problem = table.getByRole("columnheader", { name: /Per problem/ });
   await problem.getByRole("button").click();
   assert.equal(await problem.getAttribute("aria-sort"), "ascending");
   assert.match(await table.locator("tbody tr").first().innerText(), /Luna/);
@@ -199,6 +199,8 @@ async function touch() {
   assert.deepEqual(await pair(page), ["Gemini 4 Carbon", "Claude Sonnet 5.5"]);
   await page.locator(".vt-chart-card").scrollIntoViewIfNeeded();
   await checkpoint(page, "11-phone-chart");
+  await page.getByRole("tab", { name: "Antigravity" }).press("End");
+  await assertViewport(page, page.getByRole("tab", { name: "Routing", selected: true }));
   await page.context().close();
 }
 

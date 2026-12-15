@@ -156,7 +156,7 @@ function LaunchCommands({ pair }: { pair: ModelPair }) {
 
 const orderColumns = [
   ["score", "Pass rate"],
-  ["benchmarkCost", "Problem"],
+  ["benchmarkCost", "Per problem"],
   ["warmTurnCost", "Warm turn"],
 ] as const;
 

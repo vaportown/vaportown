@@ -120,7 +120,10 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
             onFocus={() => setHover(index)} onBlur={() => setHover(-1)}
             onKeyDown={event => move(event, index)}
             onClick={event => {
-              if (!multiple) return onSelect(model);
+              if (!multiple) {
+                onSelect(model);
+                return;
+              }
               trigger.current = event.currentTarget;
               setOpen(open === index ? -1 : index);
             }}>
@@ -135,8 +138,13 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
       })}
       {active && open === -1 && (
         <div aria-hidden="true" className="vt-point-tip"
-          style={{ left: Math.max(90, Math.min(active.x, width - 90)), top: active.y + (active.y < 115 ? 26 : -65) }}>
-          {active.points.map(p => <div key={p.model.slug}>{details(p)}</div>)}
+          style={{ left: Math.max(119, Math.min(active.x, width - 119)), top: active.y + (active.y < 115 ? 26 : -56) }}>
+          {active.points.map(({ model }) => (
+            <div key={model.slug}>
+              <strong>{model.shortLabel}</strong>
+              <span>{formatPct(model.terminalBenchPct)} · {cost(model)}</span>
+            </div>
+          ))}
         </div>
       )}
       <AnchoredPopover triggerRef={trigger} className="ui-popover vt-nearby"
@@ -151,6 +159,7 @@ function ChartMarkers({ points, pair, metric, onSelect, width }: Pick<ModelCostC
               aria-pressed={p.model === pair[0]} onClick={() => {
                 setOpen(-1);
                 trigger.current?.focus({ preventScroll: true });
+                setHover(-1);
                 onSelect(p.model);
               }}>
               <ModelMark harnessId={p.model.harnessId} />{details(p)}
@@ -220,7 +229,7 @@ export function ModelCostChart({ models, pair, metric, frontier, onMetric, onSel
       <div className="vt-x-axis">{axis.label} (log scale)</div>
       <figcaption>
         <span className="vt-dash" /> The frontier connects the highest pass rates at each budget.
-        {" "}Select a point to change the first model.
+        {" "}Select a point to replace <a className="sl-link" href="#compare-models">{pair[0].name}</a>.
         {metric === "warmTurn" && " A warm turn uses 100k input tokens (90% cached) and 1k output tokens."}
       </figcaption>
     </figure>
