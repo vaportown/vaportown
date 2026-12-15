@@ -139,6 +139,10 @@ export function AppPage() {
               Press <Kbd>Return</Kbd> to read its latest turn or review a request.
             </p>
             <p>
+              On this Mac, look for <strong>Reply</strong> or <strong>Queue</strong> in a running session.{" "}
+              <a className="sl-link" href="/docs/mac-app#reply">Continue the same session</a>.
+            </p>
+            <p>
               For older work, open <strong>Workspace</strong> and choose <strong>Session history</strong> or <strong>Archived</strong>.
             </p>
             <p>
@@ -157,7 +161,7 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="tasks"
-                alt="Expand prompt, Recent prompts, and Attach file (+) sit beside the microphone. A permission request appears above two working sessions."
+                alt="Expand prompt, Recent prompts, and Attach file (+) sit beside the microphone. A Codex permission request says Use terminal."
               />
             }
           >
@@ -225,19 +229,19 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="add-account"
-                alt="The Add login form has Claude selected, an optional nickname, and a Sign in button."
+                alt="The Add login form has Claude selected, an optional name, and a Sign in button."
               />
             }
           >
             <p>
-              Connect to the host on this Mac. Choose <strong>Import from Mac</strong>
-              to find local sign-ins or <strong>Add login</strong> to sign in to
-              another Claude or Codex subscription. Give it a nickname to tell it
-              apart from the others.
+              Connect to the host on this Mac. Choose <strong>Find on this Mac</strong>{" "}
+              to import local sign-ins. For another Claude or Codex subscription,
+              choose <strong>Add login</strong>. You can give the login a name
+              such as <code>work</code>.
             </p>
             <p>
               Antigravity keeps one login per Mac. Signing in again with{" "}
-              <code>agy</code> replaces that login. Choose <strong>Import from Mac</strong>{" "}
+              <code>agy</code> replaces that login. Choose <strong>Find on this Mac</strong>{" "}
               to use it in Vapor.
             </p>
           </FeatureRow>
@@ -248,19 +252,20 @@ export function AppPage() {
             figure={
               <PanelShot
                 name="account-menu"
-                alt="Manage for Claude work offers Sign in to claude.ai, Pause routing, and Remove harness."
+                alt="Manage for Claude work offers New Claude session, Sign in to claude.ai, Pause routing, and Remove login."
               />
             }
           >
             <p>
-              Open <strong>Manage</strong> beside a login. Choose <strong>Claim reset</strong> to request an available reset.
+              In the menu bar panel, open <strong>Manage</strong> beside a login.
+              Choose <strong>Claim reset</strong> to request an available reset.
               When a session hits a Codex limit, Vapor can redeem one banked
               reset automatically for that window.
             </p>
             <ul>
               <li>
-                For Claude, choose <strong>Sign in to claude.ai</strong> in the
-                local harness menu when available. Sign in through Vapor Browser.
+                For Claude, choose <strong>Sign in to claude.ai</strong> under{" "}
+                <strong>Manage</strong> when available. Sign in through Vapor Browser.
                 Both <strong>Check for reset</strong> and{" "}
                 <strong>Claim reset</strong> can redeem an offer.{" "}
                 <Link
@@ -272,7 +277,7 @@ export function AppPage() {
                 </Link>.
               </li>
               <li>
-                <strong>Pause routing</strong> holds a harness out of automatic
+                <strong>Pause routing</strong> keeps a login out of automatic
                 rotation without deleting its configuration.
               </li>
             </ul>
@@ -295,7 +300,7 @@ export function AppPage() {
               has open agent tabs, the panel lists each tab with its profile.
               Click a tab to bring it forward or use its close button. To launch
               Vapor Browser from the full window, press{" "}
-              <Kbd keys="cmd+shift+b" platform="mac" />. In Settings, choose <strong>Tools</strong> for Apps, browser tabs, and extensions.
+              <Kbd keys="cmd+shift+b" platform="mac" />. In Settings, choose <strong>Tools</strong> for browser tabs and extensions.
             </p>
           </FeatureRow>
 
@@ -356,6 +361,8 @@ export function AppPage() {
               to read its latest update. If you have several hosts, select the
               one running the session. The clock opens <strong>Session history</strong>.
               Open <strong>Forum</strong> on that host to answer a project question.
+              In a Mission session, look for <strong>Forum question</strong>. If you see{" "}
+              <strong>Answer in Mission</strong>, tap it to review the question.
             </p>
             <ul>
               <li>
@@ -383,13 +390,13 @@ export function AppPage() {
             figure={
               <PhoneShot
                 name="pool"
-                alt="Pool on Mac Studio. Work is ready with two active sessions. The five-hour meter reads 34% and the seven-day meter reads 58%."
+                alt="Logins on Mac Studio. Codex Work has two active sessions. It has 66% left in its five-hour window and 42% left in its seven-day window."
               />
             }
           >
             <p>
-              In <strong>Pool</strong>, check usage, active sessions, and the
-              time until a reset. With a host online, pull to refresh its readings.
+              Open <strong>Logins</strong> to see active sessions, how much quota
+              remains, and when it resets. With the host online, pull to refresh its readings.
             </p>
             <p>
               {PAIRING_ACCESS} When you open a Mission
@@ -514,7 +521,7 @@ export function AppPage() {
             <div>
               <PanelShot
                 name="first-run"
-                alt="Vapor setup has two of three steps complete. Choose Find on this Mac or Add harness to finish."
+                alt="Vapor setup has two of three steps complete. Choose Find on this Mac or Add login to finish."
               />
             </div>
           </div>

@@ -71,6 +71,20 @@ it("fits the registered paths and bounds Git arguments and tree output by bytes"
   }));
 });
 
+it("keeps a Swift extension name literal in a Git path and a source URL", () => {
+  const file = "Sources/VaporApp/PoolStore+Setup.swift";
+  assert.deepEqual(sourceFiles("mac", {
+    setup: { sources: [{ repository: "mac", path: file }] },
+  }), [file]);
+  assert.equal(new URL(file, "https://example.org/").pathname, "/" + file);
+  assert.equal(literalSourcePath("Profile+Actions.swift"), true);
+  for (const path of ["Sources+App/View.swift", "View+Edit.swift/part", "View+Edit.ts",
+    "View%2BEdit.swift", "View Edit.swift", "+Edit.swift", "View+.swift", "View++Edit.swift",
+    "../View+Edit.swift", ".git/View+Edit.swift", "View+*.swift", "View+Edit.swift\n"]) {
+    assert.equal(literalSourcePath(path), false, path);
+  }
+});
+
 it("admits literal workflow files without opening up arbitrary hidden paths", () => {
   for (const claim of Object.values(registry.claims) as {sources?: {repository?: string, path: string}[]}[]) {
     for (const source of claim.sources ?? []) if (source.repository) assert.equal(literalSourcePath(source.path), true);

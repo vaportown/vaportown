@@ -114,7 +114,7 @@ export function AppDevicesHero({
         <PanelShot
           name="dispatch"
           eager
-          alt="A webhook draft above a permission request, two working sessions, and two Claude logins."
+          alt="A webhook draft above two working sessions and two Claude logins."
         />
         <PhoneShot
           name="tasks"

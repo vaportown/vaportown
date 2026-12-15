@@ -42,6 +42,7 @@ async function roundedMenuBars(page) {
 async function macSessionControls(page, section) {
   const tour = page.locator(section);
   await tour.waitFor();
+  assert.match(await tour.locator('img[src$="app-tasks.webp"]').getAttribute("alt"), /Codex permission request.+Use terminal/);
   const keys = await tour.locator(".ui-kbd-group:visible").allTextContents();
   const expected = ["⌘O", "⌘K", "⌘N", "⌘↩"];
   if (section === "#tour") expected.push("⌘⇧R");
@@ -137,7 +138,7 @@ try {
   const installer = page.getByRole("tabpanel", { name: "Mac app + CLI" });
   assert.match(await installer.innerText(), /Download Vapor for Mac/i);
   assert.match(await installer.innerText(), /Install in Terminal/);
-  assert.match(await installer.innerText(), /In the welcome window, choose Find on this Mac if your harness list is empty/);
+  assert.match(await installer.innerText(), /In the welcome window, choose Find on this Mac if you have no logins yet/);
   assert.doesNotMatch(await installer.innerText(), /vapor daemon install/);
   await page.getByRole("tab", { name: "CLI only", exact: true }).click();
   const cliPanel = page.getByRole("tabpanel", { name: "CLI only" });
@@ -365,7 +366,7 @@ try {
   await macSessionControls(page, "#tour");
   const tourText = await page.locator("#tour").innerText();
   assert.match(tourText, /type a few words from the prompt\.\s+Use the Up and Down arrows to select a session\./);
-  assert.match(tourText, /Workspace.+Session history.+Logins.+Import from Mac.+Add login/s);
+  assert.match(tourText, /Workspace.+Session history.+Logins.+Find on this Mac.+Add login/s);
   assert.match(tourText, /Tools.+General.+Manage plan/s);
   assert.match(tourText, /Antigravity keeps one login per Mac/);
   assert.match(tourText, /to focus the draft.+Recent prompts.+local paths/s);
@@ -373,8 +374,9 @@ try {
   await page.locator('#tour a[href="/docs/mac-app#recent-prompts"]').waitFor();
   await page.locator('#tour a[href="/docs/mac-app#choose-a-mac"]').waitFor();
   const phoneTour = await page.locator("#ios").innerText();
-  assert.match(phoneTour, /Sessions.+Needs you.+Forum/s);
-  assert.doesNotMatch(phoneTour, /Tasks tab|under Blocked/);
+  assert.match(phoneTour, /Sessions.+Needs you.+Forum.+Logins/s);
+  assert.doesNotMatch(phoneTour, /Tasks tab|under Blocked|\bPool\b/);
+  assert.match(await page.locator('#ios img[src$="ios-pool.webp"]').getAttribute("alt"), /66% left.+42% left/);
   assert.match(await page.locator("#install").innerText(), /Start Service.+Install in Terminal/);
   assert.match(await page.getByRole("tabpanel").innerText(), /vapor sessions\b/);
   const shots = await page.locator("img.ps-panel").evaluateAll(images => Promise.all(images.map(async image => {
@@ -390,8 +392,9 @@ try {
   assert.equal(new Set(shots.map(shot => shot.src)).size, 9, "Show all nine Mac screens.");
   for (const { src, alt, declared, source } of shots) {
     assert.ok(alt, `Describe the screen in ${src}.`);
-    if (src.endsWith("/app-tasks.webp")) assert.match(alt, /two working sessions/);
-    if (src.endsWith("/app-dispatch.webp")) assert.match(alt, /two working sessions, and two Claude logins/);
+    if (src.endsWith("/app-first-run.webp")) assert.match(alt, /Find on this Mac or Add login/);
+    if (src.endsWith("/app-account-menu.webp")) assert.match(alt, /Pause routing, and Remove login/);
+    if (src.endsWith("/app-dispatch.webp")) assert.match(alt, /webhook draft above two working sessions and two Claude logins/);
     if (src.endsWith("/app-window.webp")) assert.match(alt, /four sessions.+permission/);
     if (src.endsWith("/app-accounts.webp")) assert.match(alt, /Claude personal has 0% left/);
     assert.deepEqual(source, declared.map(n => n * 2), `Match the native 2× capture in ${src}.`);

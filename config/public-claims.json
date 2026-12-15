@@ -667,7 +667,9 @@
     "pricing/index.html",
     "docs/mac-app.md",
     "docs/mac-app/index.html",
-    "llms-full.txt"
+    "llms-full.txt",
+    "docs/remote-and-mobile-coding-agents/index.html",
+    "docs/remote-and-mobile-coding-agents.md"
   ],
   "mac.transport": [
     "docs/post-quantum-security.md",
@@ -1662,6 +1664,12 @@
     "compare/claude-code-ui-wrappers-vs-vapor.md",
     "docs/cloud-relay/index.html",
     "docs/cloud-relay.md"
+  ],
+  "mac.session-input": [
+    "docs/mac-app/index.html",
+    "docs/mac-app.md",
+    "app/index.html",
+    "app.md"
   ],
   "mac.archive": [
     "docs/mac-app/index.html",

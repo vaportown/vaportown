@@ -117,8 +117,8 @@
     "land.accept-watch": {
       "repository": "vapor",
       "path": "crates/vapord/src/landing.rs",
-      "before": "merge: req.merge,",
-      "after": "merge: true,",
+      "before": "            merge: req.merge,",
+      "after": "            merge: true,",
       "expect": [
         "cli.landing"
       ]
@@ -160,7 +160,7 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.34\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.35\"",
       "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
         "mac.install"
@@ -446,7 +446,7 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.34\";",
+      "before": "export const CLI_VERSION = \"0.7.35\";",
       "after": "export const CLI_VERSION = \"0.7.33\";",
       "expect": [
         "cli.approvals",
@@ -495,7 +495,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.44\";",
+      "before": "export const MAC_VERSION = \"0.14.46\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "cli.forum",
@@ -513,7 +513,7 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.34\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.35\";",
       "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
         "mac.install"
@@ -857,11 +857,11 @@
         "browser.telemetry"
       ]
     },
-    "probe.managed-miss": {
+    "probe.clear-usage": {
       "repository": "vapor",
       "path": "crates/vapord/src/state.rs",
-      "before": "None => ledger.clear_account_usage(&account.id),",
-      "after": "None => None,",
+      "before": "updated = ledger.clear_account_usage(&account.id);",
+      "after": "updated = None;",
       "expect": [
         "cli.probe"
       ]
@@ -1247,7 +1247,7 @@
     },
     "reset.button": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "Button(\"Claim reset\")",
       "after": "Button(\"Use reset\")",
       "expect": [
@@ -1259,7 +1259,7 @@
     },
     "reset.menu-threshold": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "(account.usage?.weekly?.used ?? 0) >= 9_800",
       "after": "(account.usage?.weekly?.used ?? 0) >= 9_700",
       "expect": [
@@ -1271,7 +1271,7 @@
     },
     "reset.check-label": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "title: \"Check for reset\",",
       "after": "title: \"Refresh\",",
       "expect": [
@@ -1281,7 +1281,7 @@
     },
     "reset.sign-in": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "Button(\"Sign in to claude.ai\")",
       "after": "Button(\"Connect browser\")",
       "expect": [
@@ -1373,7 +1373,7 @@
     },
     "reset.menu-action": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "action: { perform(.reset(via: nil)) }",
       "after": "action: {}",
       "expect": [
@@ -2397,7 +2397,7 @@
     },
     "reset.remote-target": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "await store.claimReset(target, via: peer)",
       "after": "await store.claimReset(target)",
       "expect": [
@@ -2409,7 +2409,7 @@
     },
     "reset.remote-name": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "Check reset via \\(host.name)",
       "after": "Check reset",
       "expect": [
@@ -2419,7 +2419,7 @@
     },
     "reset.remote-online": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "guard let host = uniqueHost(id), host.online,",
       "after": "guard let host = uniqueHost(id),",
       "expect": [
@@ -3858,21 +3858,21 @@
         "cli.probe"
       ]
     },
-    "probe.managed-gate": {
+    "probe.unchanged-usage": {
       "repository": "vapor",
       "path": "crates/vapord/src/state.rs",
-      "before": "&& vapor_providers::onboarding::managed_readiness_owned(&readiness)",
-      "after": "&& false",
+      "before": "&& current.usage == before.usage;",
+      "after": "&& true;",
       "expect": [
         "cli.probe"
       ],
       "expectBroken": []
     },
-    "probe.managed-observation": {
+    "probe.retired-login": {
       "repository": "vapor",
       "path": "crates/vapord/src/probe.rs",
-      "before": "account.usage = observed.and_then(|o| o.usage);",
-      "after": "account.usage = None;",
+      "before": "if vapor_providers::onboarding::is_retired_managed_codex(&account) {",
+      "after": "if false {",
       "expect": [
         "cli.probe"
       ],
@@ -4080,7 +4080,7 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4234-L4255",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4377-L4398",
       "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
       "expect": [
         "cli.handoff"
@@ -4107,7 +4107,7 @@
     "citation.state": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2613-L2693",
+      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2664-L2744",
       "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2614-L2693",
       "expect": [
         "rex.rules"
@@ -4116,7 +4116,7 @@
     "citation.approvals": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L78-L184",
+      "before": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L44-L151",
       "after": "${CLI_SOURCE}/crates/vapor/src/approvals.rs#L77-L183",
       "expect": [
         "cli.approvals",
@@ -4126,7 +4126,7 @@
     "citation.command": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1119-L1187",
+      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1120-L1188",
       "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179",
       "expect": [
         "cli.approvals"
@@ -7179,7 +7179,8 @@
       "before": "IDLE_BEFORE_RESTART: Duration = Duration::from_secs(60)",
       "after": "IDLE_BEFORE_RESTART: Duration = Duration::from_secs(120)",
       "expect": [
-        "cli.update-restart"
+        "cli.update-restart",
+        "mac.session-input"
       ],
       "expectBroken": [
         "cli.update-restart"
@@ -7191,7 +7192,8 @@
       "before": "if live_sessions(&state).await > 0 || running_jobs(&state) > 0 {",
       "after": "if live_sessions(&state).await > 0 {",
       "expect": [
-        "cli.update-restart"
+        "cli.update-restart",
+        "mac.session-input"
       ],
       "expectBroken": [
         "cli.update-restart"
@@ -8973,7 +8975,7 @@
     "health.citation": {
       "path": "apps/web/src/data/docs.ts",
       "kind": "document",
-      "before": "report.rs#L524-L531",
+      "before": "report.rs#L610-L617",
       "after": "report.rs#L519-L526",
       "expect": [
         "cli.switch-report"
@@ -9027,7 +9029,7 @@
     "mac.conditional-import": {
       "path": "apps/web/src/data/product.ts",
       "kind": "document",
-      "before": "In the welcome window, choose Find on this Mac if your harness list is empty",
+      "before": "In the welcome window, choose Find on this Mac if you have no logins yet",
       "after": "In the welcome window, choose Find on this Mac each time",
       "expect": [
         "mac.install"
@@ -10048,8 +10050,8 @@
     "mac-setup.import-action": {
       "repository": "mac",
       "path": "Sources/VaporApp/InlineAddAccountSection.swift",
-      "before": "Task { await store.importLocalAccounts() }",
-      "after": "Task { await store.syncUsage(userInitiated: true) }",
+      "before": "Task { await store.importLocalAccounts() }\n                } label: {",
+      "after": "Task { await store.syncUsage(userInitiated: true) }\n                } label: {",
       "expect": [
         "mac.harnesses"
       ],
@@ -10076,8 +10078,8 @@
     "mac-setup.guide": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "an optional nickname. Choose Sign in",
-      "after": "a required nickname. Choose Sign in",
+      "before": "You can give the login a name, such as `work`. Choose Sign in",
+      "after": "The login requires a name. Choose Sign in",
       "expect": [
         "mac.harnesses"
       ]
@@ -10085,15 +10087,15 @@
     "mac-setup.app": {
       "kind": "document",
       "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "to sign in to\n              another Claude or Codex subscription",
-      "after": "to sign in to\n              another Claude or Antigravity subscription",
+      "before": "For another Claude or Codex subscription,",
+      "after": "For another Claude or Antigravity subscription,",
       "expect": [
         "mac.harnesses"
       ]
     },
     "mac-meters.active": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "let count = account.activeSessions",
       "after": "let count = 0",
       "expect": [
@@ -10105,7 +10107,7 @@
     },
     "mac-meters.weekly": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "add(usage.weekly)",
       "after": "add(usage.fiveHour)",
       "expect": [
@@ -10127,10 +10129,11 @@
     },
     "mac-meters.no-date": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "return \"Reset unknown\"",
       "after": "return \"Resets today\"",
       "expect": [
+        "ios.access",
         "mac.meters"
       ],
       "expectBroken": []
@@ -10364,8 +10367,8 @@
     "mac-setup.sign-in": {
       "repository": "mac",
       "path": "Sources/VaporApp/InlineAddAccountSection.swift",
-      "before": "store.startHarnessSignIn(provider: provider, label: labelDraft)\n                    } label: {",
-      "after": "store.startHarnessSignIn(provider: .antigravity, label: \"\")\n                    } label: {",
+      "before": "store.startHarnessSignIn(provider: provider, label: provider == .antigravity ? \"\" : labelDraft)",
+      "after": "store.startHarnessSignIn(provider: .antigravity, label: \"\")",
       "expect": [
         "mac.harnesses"
       ],
@@ -10395,9 +10398,12 @@
     "mac-setup.first-run": {
       "repository": "mac",
       "path": "Sources/VaporApp/OnboardingWindow.swift",
-      "before": "store.isInlineAddExpanded = true",
-      "after": "store.isInlineAddExpanded = false",
+      "before": "SetupLoginActions(store: store) {",
+      "after": "SetupWithoutLogins(store: store) {",
       "expect": [
+        "mac.install"
+      ],
+      "expectBroken": [
         "mac.install"
       ]
     },
@@ -10413,7 +10419,7 @@
     "mac-setup.alt": {
       "kind": "document",
       "path": "apps/web/src/routes/AppPage.tsx",
-      "before": "Find on this Mac or Add harness to finish",
+      "before": "Find on this Mac or Add login to finish",
       "after": "Find on this Mac or Add profile to finish",
       "expect": [
         "mac.install"
@@ -11263,7 +11269,7 @@
     },
     "mac-meters.ready": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "case .ready: return exhausted ? \"Limit reached\" : \"Ready\"",
       "after": "case .ready: return \"Ready\"",
       "expect": [
@@ -11273,7 +11279,7 @@
     },
     "mac-meters.theme": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "Text(meter.remaining)",
       "after": "Text(meter.reset)",
       "expect": [
@@ -11285,7 +11291,7 @@
     },
     "mac-meters.busy": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "case \"busy\": return \"In use\"",
       "after": "case \"busy\": return \"Ready\"",
       "expect": [
@@ -11307,8 +11313,8 @@
     "mac-meters.ready-copy": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "A harness can appear ready before the first usage reading.",
-      "after": "A harness can appear ready only after the first usage reading.",
+      "before": "A login can be ready before the first usage reading.",
+      "after": "A login can be ready only after the first usage reading.",
       "expect": [
         "mac.meters"
       ]
@@ -11346,8 +11352,8 @@
     "mac-setup.button": {
       "repository": "mac",
       "path": "Sources/VaporApp/InlineAddAccountSection.swift",
-      "before": "store.startHarnessSignIn(provider: provider, label: labelDraft)\n                    } label: {\n                        HStack(spacing: 5) {\n                            Text(\"Sign in\")",
-      "after": "store.startHarnessSignIn(provider: provider, label: labelDraft)\n                    } label: {\n                        HStack(spacing: 5) {\n                            Text(\"Log in\")",
+      "before": "Text(\"Sign in\")",
+      "after": "Text(\"Log in\")",
       "expect": [
         "mac.harnesses"
       ],
@@ -11357,7 +11363,7 @@
     },
     "mac-setup.held": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "title: held ? \"Resume routing\"",
       "after": "title: held ? \"Allow routing\"",
       "expect": [
@@ -11366,7 +11372,7 @@
     },
     "mac-setup.pause": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountsSection.swift",
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
       "before": "\"Resume routing\" : \"Pause routing\"",
       "after": "\"Allow routing\" : \"Pause routing\"",
       "expect": [
@@ -11376,7 +11382,7 @@
     "mac-setup.row-menu": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "Pause routing, Resume routing, or Remove harness",
+      "before": "Pause routing, Resume routing, or Remove login",
       "after": "Pause routing, Resume routing, or Remove subscription",
       "expect": [
         "mac.harnesses"
@@ -12667,8 +12673,8 @@
     "launch.timed-expiry": {
       "repository": "vapor",
       "path": "crates/vapor-core/src/ranking.rs",
-      "before": "} if reason == LIMIT_SEEN || reason.starts_with(HELD_UNTIL) => Some(*at),",
-      "after": "} if reason == LIMIT_SEEN => Some(*at),",
+      "before": "} if reason == LIMIT_SEEN || reason == METER_LIMIT || reason.starts_with(HELD_UNTIL) => {",
+      "after": "} if reason == LIMIT_SEEN || reason == METER_LIMIT => {",
       "expect": [
         "cli.harness",
         "pool.cooldown"
@@ -13866,8 +13872,8 @@
     "rotation.old-output": {
       "repository": "vapor",
       "path": "crates/vapor/src/swap.rs",
-      "before": "&& active.output_current();",
-      "after": "&& true;",
+      "before": "&& router.input_current(evidence.input_at_detection)\n                        && active.output_current();",
+      "after": "&& router.input_current(evidence.input_at_detection)\n                        && true;",
       "expect": [
         "cli.rotation"
       ],
@@ -14545,7 +14551,7 @@
     },
     "approval.placement": {
       "path": "apps/web/src/data/docs.ts",
-      "before": "crates/vapord/src/approvals.rs#L251-L281",
+      "before": "crates/vapord/src/approvals.rs#L316-L346",
       "after": "crates/vapord/src/approvals.rs#L246-L276",
       "expect": [
         "trail.approvals"
@@ -14767,7 +14773,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.44\"",
+      "before": "public static let current = \"0.14.46\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "cli.forum",
@@ -14783,7 +14789,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"87\"",
+      "before": "static let buildNumber = \"89\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -16590,8 +16596,8 @@
     },
     "cooldown.lease": {
       "path": "crates/vapor-core/src/lease.rs",
-      "before": "saved.limit_until = Some(until);",
-      "after": "saved.limit_until = None;",
+      "before": "saved.limit_until = Some(until);\n        saved.limit_noted_at = Some(now_secs);",
+      "after": "saved.limit_until = None;\n        saved.limit_noted_at = Some(now_secs);",
       "expect": [
         "pool.cooldown"
       ],
@@ -25164,7 +25170,7 @@
     "guide.spec.test-location": {
       "kind": "document",
       "path": "apps/web/src/data/vapor-spec.ts",
-      "before": "L230-L266",
+      "before": "L236-L272",
       "after": "L220-L265",
       "expect": [
         "tools.spec.title"
@@ -25608,7 +25614,7 @@
     },
     "notice.vapor-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "8a466c6bba515fb72b6fc4f43159941862a536d2",
+      "before": "90295b968a874e595e99f0cf4664ae82708d5c19",
       "after": "2e781f6a5cba6084c4233fd5540086729d42c79e",
       "expect": [
         "cli.platforms"
@@ -25627,7 +25633,7 @@
     "ios.privacy-release": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "On Vapor 0.7.32 through 0.7.34, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.35, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "cli.files",
@@ -25637,7 +25643,7 @@
     "ios.host-release": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "On Vapor 0.7.32 through 0.7.34, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.35, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "ios.file-access"
@@ -25824,7 +25830,7 @@
     "guide.link.data": {
       "kind": "document",
       "path": "apps/web/src/data/vapor-spec.ts",
-      "before": "href: TITLE_FILE + \"#L230-L266\"",
+      "before": "href: TITLE_FILE + \"#L236-L272\"",
       "after": "href: TITLE_FILE + \"#L57-L62\"",
       "expect": [
         "tools.spec.title"
@@ -27896,8 +27902,8 @@
     "mac.ios-mission-back": {
       "path": "ios/UITests/PromptDraftRecoveryTests.swift",
       "repository": "mac",
-      "before": "app.buttons[\"Back\"].tap()",
-      "after": "app.buttons[\"Save\"].tap()",
+      "before": "app.buttons[\"Back\"].tap()\n        let discard = alert.buttons[\"Discard edits\"]",
+      "after": "app.buttons[\"Save\"].tap()\n        let discard = alert.buttons[\"Discard edits\"]",
       "expect": [
         "ios.context"
       ],
@@ -29147,27 +29153,29 @@
     },
     "mac-meters.remaining": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "let left = 10_000 - window.used",
       "after": "let left = window.used",
       "expect": [
+        "ios.access",
         "mac.meters"
       ],
       "expectBroken": []
     },
     "mac-meters.expired": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "if expired { return \"Awaiting new reading\" }",
       "after": "if expired { return \"Reset unknown\" }",
       "expect": [
+        "ios.access",
         "mac.meters"
       ],
       "expectBroken": []
     },
     "mac-meters.last-reading": {
       "repository": "mac",
-      "path": "Sources/VaporApp/AccountReading.swift",
+      "path": "Sources/VaporUI/AccountReading.swift",
       "before": "usage.observedAtSecs <= 900",
       "after": "usage.observedAtSecs <= 90",
       "expect": [
@@ -29906,8 +29914,415 @@
       "after": "**Forum** on another host",
       "expect": [
         "cli.forum",
+        "ios.access",
         "ios.context"
       ]
+    },
+    "mac-setup.find": {
+      "path": "Sources/VaporMacCore/RexDistribution.swift",
+      "repository": "mac",
+      "before": "public static let findAction = \"Find on this Mac\"",
+      "after": "public static let findAction = \"Discover\"",
+      "expect": [
+        "mac.harnesses",
+        "mac.install"
+      ],
+      "expectBroken": [
+        "mac.harnesses",
+        "mac.install"
+      ]
+    },
+    "mac-setup.heading": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "kind": "document",
+      "before": "title=\"Tell subscriptions apart\"",
+      "after": "title=\"Tell your subscriptions apart\"",
+      "expect": []
+    },
+    "mac-meters.previous-login": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "A signed-out Codex login.",
+      "after": "A ready Codex login.",
+      "expect": [
+        "mac.meters"
+      ]
+    },
+    "ios.logins": {
+      "path": "Sources/VaporUI/VaporSurfaceTabBar.swift",
+      "repository": "mac",
+      "before": "self == .pool ? \"Logins\"",
+      "after": "self == .pool ? \"Pool\"",
+      "expect": [
+        "ios.access"
+      ],
+      "expectBroken": [
+        "ios.access"
+      ]
+    },
+    "ios.logins-copy": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "Choose Logins to check quota",
+      "after": "Choose Pool to check quota",
+      "expect": [
+        "ios.access"
+      ]
+    },
+    "ios.logins-meter": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "kind": "document",
+      "before": "66% left in its five-hour window and 42% left",
+      "after": "34% left in its five-hour window and 58% left",
+      "expect": [
+        "ios.access"
+      ]
+    },
+    "mac-setup.guide-heading": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "kind": "document",
+      "before": "heading: \"Add a login\"",
+      "after": "heading: \"Add another login\"",
+      "expect": []
+    },
+      "ios.terminal": {
+        "repository": "mac",
+        "path": "Sources/VaporIOS/IOSSessionActivity.swift",
+        "before": "guidance = \"To respond, use the session’s terminal on \\(mac).\"",
+        "after": "guidance = \"Tap Request to respond.\"",
+        "expect": [
+          "ios.access"
+        ],
+        "expectBroken": []
+      },
+      "ios.terminal-control": {
+        "repository": "mac",
+        "path": "Sources/VaporIOS/IOSSessionActivity.swift",
+        "before": "heading = \"Current turn\"",
+        "after": "heading = \"Current activity\"",
+        "expect": [],
+        "expectBroken": []
+      },
+      "ios.permission": {
+        "repository": "mac",
+        "path": "ios/UITests/SessionRowActionTests.swift",
+        "before": "XCTAssertFalse(app.buttons[\"Allow once\"].exists)",
+        "after": "XCTAssertTrue(app.buttons[\"Allow once\"].exists)",
+        "expect": [
+          "ios.access"
+        ],
+        "expectBroken": [
+          "ios.access"
+        ]
+      },
+      "ios.permission-control": {
+        "repository": "mac",
+        "path": "ios/UITests/SessionRowActionTests.swift",
+        "before": "XCTAssertEqual(heading.label, \"Question\")",
+        "after": "XCTAssertEqual(heading.label, \"Request\")",
+        "expect": [],
+        "expectBroken": []
+      },
+      "reply.relay": {
+        "repository": "vapor",
+        "path": "crates/vapord/src/session_approval/input.rs",
+        "before": "!relay",
+        "after": "relay",
+        "expect": [
+          "mac.session-input"
+        ],
+        "expectBroken": []
+      },
+      "reply.relay-control": {
+        "repository": "vapor",
+        "path": "crates/vapord/src/session_approval/input.rs",
+        "before": "async fn session_input_routes_separate_the_person_from_both_agent_and_wrapper()",
+        "after": "async fn session_input_routes_have_separate_roles()",
+        "expect": [],
+        "expectBroken": []
+      },
+    "reply.lifetime": {
+      "path": "crates/vapor-store/src/session_input.rs",
+      "before": "Timing::Queue => 3600,",
+      "after": "Timing::Queue => 60,",
+      "expect": [
+        "mac.session-input"
+      ],
+      "repository": "vapor",
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
+    "reply.wait": {
+      "path": "Sources/VaporApp/MainWindow/SessionInputControl.swift",
+      "before": "var acceptsSessionInput: Bool { attention == nil && (state == .idle || state == .working) }",
+      "after": "var acceptsSessionInput: Bool { true }",
+      "expect": [
+        "mac.session-input"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
+    "forum.linked": {
+      "path": "Sources/VaporUI/SessionForumQuestion.swift",
+      "before": "Button(\"Answer in Mission\") { onAnswer(review) }",
+      "after": "Button(\"Reply\") { onAnswer(review) }",
+      "expect": [
+        "cli.forum"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "reply.guide": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "wait up to one hour for an empty prompt",
+      "after": "wait up to two hours for an empty prompt",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+    "reply.nearby": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Which test covers refunds?",
+      "after": "Which test covers a refund?",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+    "reply.control": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "A second session can spend quota",
+      "after": "Another session can spend quota",
+      "expect": [
+        "mac.recovery"
+      ],
+      "kind": "document"
+    },
+    "forum.guide": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "If you see **Answer in Mission**",
+      "after": "If you see **Reply**",
+      "expect": [
+        "cli.forum"
+      ],
+      "kind": "document"
+    },
+    "forum.remote": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "For a permission request in a terminal, return to that terminal.",
+      "after": "Approve a terminal permission in Forum.",
+      "expect": [
+        "cli.forum",
+        "ios.access"
+      ],
+      "kind": "document"
+    },
+    "forum.nearby": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "a synth tutorial asks which preset to use",
+      "after": "a synth tutorial asks which sound to use",
+      "expect": [
+        "cli.commands",
+        "cli.forum",
+        "cli.search"
+      ],
+      "kind": "document"
+    },
+    "reply.editor": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "to open its editor",
+      "after": "to send immediately",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+      "reply.question": {
+        "path": "apps/web/src/data/host-docs.ts",
+        "before": "Answer terminal questions in the terminal.",
+        "after": "Answer terminal questions in Requests.",
+        "expect": [
+          "mac.session-input"
+        ],
+        "kind": "document"
+      },
+      "reply.terminal": {
+        "repository": "mac",
+        "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
+        "before": "canOpen ? \"Answer in Rex\" : \"This session runs in a terminal outside Rex. Answer it there.\"",
+        "after": "return \"Answer here\"",
+        "expect": [
+          "mac.session-input"
+        ],
+        "expectBroken": [
+          "mac.session-input"
+        ]
+      },
+      "reply.terminal-control": {
+        "repository": "mac",
+        "path": "Sources/VaporApp/MainWindow/SessionDetailView.swift",
+        "before": "var terminalDirection: String {",
+        "after": "var direction: String {",
+        "expect": [],
+        "expectBroken": []
+      },
+      "reply.running-host": {
+        "path": "apps/web/src/data/host-docs.ts",
+        "before": "a host running 0.7.35 or later",
+        "after": "an installer for 0.7.35 or later",
+        "expect": [
+          "mac.session-input"
+        ],
+        "kind": "document"
+      },
+      "reply.pending": {
+        "repository": "mac",
+        "path": "Sources/VaporMacCore/DaemonFeatures.swift",
+        "before": "if let jobs = features.runningJobs, jobs > 0",
+        "after": "if let jobs = features.runningJobs, jobs > 1",
+        "expect": [
+          "mac.session-input"
+        ],
+        "expectBroken": []
+      },
+      "reply.pending-control": {
+        "repository": "mac",
+        "path": "Sources/VaporMacCore/DaemonFeatures.swift",
+        "before": "if pendingVersion != nil { return false }",
+        "after": "if pendingVersion != nil { return true }",
+        "expect": [],
+        "expectBroken": []
+      },
+      "reply.logins": {
+        "repository": "mac",
+        "path": "Sources/VaporApp/ProviderLoginsSection.swift",
+        "before": "if let update = store.daemonUpdateMessage {",
+        "after": "if let update = Optional(\"Ready\") {",
+        "expect": [
+          "mac.session-input"
+        ],
+        "expectBroken": [
+          "mac.session-input"
+        ]
+      },
+      "reply.title": {
+        "path": "apps/web/src/data/host-docs.ts",
+        "before": "select the question title to answer it",
+        "after": "select the section heading to answer it",
+        "expect": [
+          "mac.session-input"
+        ],
+        "kind": "document"
+      },
+      "reply.heading": {
+        "repository": "mac",
+        "path": "Sources/VaporApp/SessionRequests.swift",
+        "before": "if task.needsYou && !rows.isEmpty {",
+        "after": "if !rows.isEmpty {",
+        "expect": [
+          "mac.session-input"
+        ],
+        "expectBroken": [
+          "mac.session-input"
+        ]
+      },
+      "reply.heading-control": {
+        "repository": "mac",
+        "path": "Sources/VaporApp/SessionRequests.swift",
+        "before": ".accessibilityLabel(\"Review request, \" + row.title)",
+        "after": ".accessibilityLabel(\"Review this request, \" + row.title)",
+        "expect": [],
+        "expectBroken": []
+      },
+    "reply.local": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "the default local connection",
+      "after": "any Cloud Relay connection",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+    "reply.settings": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "keeps its own approval settings",
+      "after": "inherits these settings",
+      "expect": [
+        "mac.session-input"
+      ],
+      "kind": "document"
+    },
+    "forum.wait": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Your iPhone can save the answer locally until it syncs.",
+      "after": "Forum always sends immediately.",
+      "expect": [
+        "cli.forum"
+      ],
+      "kind": "document"
+    },
+    "reply.skip-mission": {
+      "path": "Sources/VaporApp/MainWindow/SessionInput.swift",
+      "before": "if SessionInput.isID(String(id.dropFirst(\"mission-\".count))) { return nil }",
+      "after": "if false { return nil }",
+      "expect": [
+        "mac.session-input"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
+    "reply.menu-editor": {
+      "path": "Sources/VaporApp/TasksView.swift",
+      "before": "store.sessionInputs.expanded = open ? nil : mount",
+      "after": "store.sessionInputs.expanded = nil",
+      "expect": [
+        "mac.session-input"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
+    "forum.confirm-answer": {
+      "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+      "before": "guard reply.confirmsAnswer(to: question), self.answerReview?.matches(reply) != false else {",
+      "after": "guard self.answerReview?.matches(reply) != false else {",
+      "expect": [
+        "cli.forum"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.save-answer": {
+      "path": "Sources/VaporMacCore/CompanionForum.swift",
+      "before": "try answer(question: question.id, text: payload.answer, keep: payload.keepDecision)",
+      "after": "try answer(question: question.id, text: \"\", keep: false)",
+      "expect": [
+        "cli.forum"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "relay.question-preview": {
+      "path": "apps/web/src/server/apns.ts",
+      "before": "Open Sessions to review a question.",
+      "after": "Open Sessions to answer a question.",
+      "expect": [
+        "relay.alerts"
+      ],
+      "expectBroken": []
     }
   }
 }

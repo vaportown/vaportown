@@ -995,7 +995,7 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       const aps = waiting["aps"] as Record<string, unknown>;
       assert.doesNotMatch(JSON.stringify(waiting), /Private|spoof/);
       assert.deepEqual(aps["alert"], {
-        title: "Session needs you", subtitle: "Mac Studio", body: "Open Sessions to answer a question.",
+        title: "Session needs you", subtitle: "Mac Studio", body: "Open Sessions to review a question.",
       });
       assert.equal(aps["category"], "VAPOR_TASK");
       assert.deepEqual(waiting["vapor"], {
@@ -1065,6 +1065,8 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
       assert.match(event.notification.body, /^Open Sessions/);
       assert.doesNotMatch(JSON.stringify(event.notification), /Private|__proto__/);
     }
+    const question = push({ ...base, attention: { kind: "question" } });
+    assert.equal(question?.notification.body, "Open Sessions to review a question.");
     assert.equal(push({ ...base, state: "working" }), null);
     assert.equal(push({ ...base, state: "idle" }), null);
     const anonymous = push({ state: "waiting", message: "Private" });
@@ -1090,6 +1092,15 @@ describe("AUTH_MODE fix + Stripe billing + Device Auth + Cloud Relay + APNs", ()
     }
     const event = buildPushForPoolEvent({ type: "limit_hit", provider: "claude", account_id: "Private" }, "mac", "Studio");
     assert.match(event!.notification.title, /Claude Code/);
+    assert.equal(event!.notification.body, "Open Vapor to check available logins.");
+    const reset = buildPushForPoolEvent({ type: "reset_eligible" }, "mac", "Studio");
+    assert.equal(reset?.notification.title, "Usage reset available");
+    assert.equal(reset?.notification.body, "Open Vapor to review the reset.");
+    for (const [to_provider, login] of [["codex", "Codex login"], ["Private provider", "login"]]) {
+      const handoff = buildPushForPoolEvent({ type: "handoff_committed", to_provider }, "mac", "Studio");
+      assert.equal(handoff?.notification.title, "Vapor switched logins");
+      assert.equal(handoff?.notification.body, `Open Vapor to check the ${login} in use.`);
+    }
   });
 
   it("caches APNs ES256 JWT for 50 minutes and selects sandbox vs production endpoint", async () => {

@@ -243,7 +243,7 @@ function providerName(provider: unknown): string | undefined {
 function waitingBody(kind: unknown): string {
   switch (kind) {
     case "permission": return "Open Sessions to review a permission request.";
-    case "question": return "Open Sessions to answer a question.";
+    case "question": return "Open Sessions to review a question.";
     case "auth": return "Open Sessions to check the sign-in request.";
     case "limit": return "Open Sessions to check the usage limit.";
     case "error": return "Open Sessions to review an error.";
@@ -274,9 +274,9 @@ export function buildPushForPoolEvent(
         dedupeKey: JSON.stringify([type, hostId, accountId]),
         notification: {
           title: limited ? (provider ? `${provider} usage limit reached` : "Usage limit reached")
-            : (provider ? `${provider} reset available` : "Harness reset available"),
+            : (provider ? `${provider} reset available` : "Usage reset available"),
           subtitle,
-          body: limited ? "Open Pool to check available harnesses." : "Open Pool to review the reset.",
+          body: limited ? "Open Vapor to check available logins." : "Open Vapor to review the reset.",
           threadId: `vapor-host-${hostId}`,
           category: limited ? "VAPOR_LIMIT" : "VAPOR_RESET",
           vapor: { eventType: type, hostId },
@@ -291,9 +291,9 @@ export function buildPushForPoolEvent(
       return {
         dedupeKey: JSON.stringify([type, hostId, fromAccount, toAccount]),
         notification: {
-          title: "Vapor switched harnesses",
+          title: "Vapor switched logins",
           subtitle,
-          body: provider ? `Open Pool to see the new ${provider} harness.` : "Open Pool to see the new harness.",
+          body: provider ? `Open Vapor to check the ${provider} login in use.` : "Open Vapor to check the login in use.",
           threadId: `vapor-host-${hostId}`,
           category: "VAPOR_HANDOFF",
           vapor: { eventType: type, hostId },
