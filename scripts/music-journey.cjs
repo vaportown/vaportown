@@ -682,6 +682,11 @@ async function run() {
     await page.getByRole('heading', {name: 'Style library'}).waitFor();
     assert.equal(await page.locator('canvas').count(), 0);
     await checkDesktopLinks(page);
+    const icon = await page.locator('link[rel=icon]').getAttribute('href');
+    assert.equal(icon, '/brand/vapor-music.svg');
+    const tile = page.locator('h1 img');
+    assert.equal(await tile.getAttribute('src'), icon);
+    await tile.evaluate(image => image.decode());
     const featured = require('../apps/web/src/data/music-demos.json').filter(demo => !demo.archived);
     assert.ok(featured.length);
     assert.deepEqual(await page.locator('li').evaluateAll(rows => rows.map(row => row.dataset.genre)),
@@ -779,6 +784,7 @@ async function run() {
     await page.setViewportSize({width: 1280, height: 800});
     await page.locator('a[href="/music/play"]').click();
     await ready(page);
+    assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), icon);
     assert.equal(await field(page, 'autoplay'), 'false', 'A new listener gets only the written piece');
     await page.waitForURL(url => url.pathname.startsWith('/music/v19.'));
     await tap(page, 'history');

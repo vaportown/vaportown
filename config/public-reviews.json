@@ -764,8 +764,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Both Music guide links for browsers without scripts resolve under 2.10.1-3370c375ee5ba942. Compared the served language, reference, composing, stems, and DJ guides and the skill with the pinned Music 2.10.1 files. All six matched byte for byte.",
-    "fingerprint": "e55b69606eafc1d9faae3f3bec9efcaba2429f6716091ab962fdebad4a9b0e99"
+    "evidence": "Both Music guide links for browsers without scripts resolve under 2.10.1-c4a2e06b5fc2b14d. Compared the served language, reference, composing, stems, and DJ guides and the skill with the pinned Music 2.10.1 files. All six matched byte for byte.",
+    "fingerprint": "508c91f384e87d802bae11b08c5a391d59c7edf7d9678e3d8341f755578c2a16"
   },
   "music.samples": {
     "assessment": "supported",

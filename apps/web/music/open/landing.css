@@ -17,7 +17,8 @@ nav a, li a, footer a { padding-block: 10px; }
 header, .heading, footer { justify-content: space-between; gap: 24px; }
 header { padding: clamp(28px, 4vw, 52px) 0; }
 h1, h2, p, ol { margin: 0; }
-h1 { font-size: clamp(2.3rem, 5vw, 4.5rem); letter-spacing: -.065em; line-height: 1; }
+h1 { display: flex; align-items: center; gap: .14em; font-size: clamp(2.3rem, 5vw, 4.5rem); letter-spacing: -.065em; line-height: 1; }
+h1 img { width: 1.08em; height: 1.08em; margin-left: -.1em; }
 header p { max-width: 47ch; margin-top: 16px; color: var(--ink-light-muted); font-size: clamp(1rem, 1.35vw, 1.12rem); }
 .links { display: flex; gap: 0 24px; flex-wrap: wrap; font-size: .9rem; margin-top: 8px; }
 .links a { padding: 10px 0; }
