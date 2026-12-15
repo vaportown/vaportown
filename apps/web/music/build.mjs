@@ -315,19 +315,24 @@ export async function musicAssets() {
 // Both the thumbnail and the player use the events compiled from the linked score.
 async function demoRows() {
   const root = path.dirname(require.resolve('vapor-music/package.json'));
-  const {check} = await import(pathToFileURL(path.join(root, 'index.mjs')));
+  const {check, styleNames} = await import(pathToFileURL(path.join(root, 'index.mjs')));
   const rows = [];
-  const scores = path.join(publicRoot, 'music/scores');
+  const missing = new Set(styleNames), published = new Set();
+  const scores = path.join(publicRoot, 'music-assets/scores');
   await mkdir(scores, {recursive: true});
-  for (const {score, sha256, archived, style, cue} of demos) {
+  for (const {score, sha256, archived, style, cue, genre, family, start} of demos) {
     if (sha(score) !== sha256) throw Error('Demo score changed at ' + sha256);
     const {track, warnings, performance: {parts, events, seconds, sections}} = check(score);
     const link = '/music/' + score;
     if (!score.startsWith('v19.') || warnings.length || !events.length || new URL(link, CANONICAL_ORIGIN).pathname !== link)
       throw Error(`Invalid demo ${sha256}: ${warnings.join(', ')}`);
+    if (published.has(sha256 + '.txt')) throw Error('Duplicate score ' + sha256);
+    published.add(sha256 + '.txt');
     await writeFile(path.join(scores, sha256 + '.txt'), score);
     if (archived) continue;
-    if (!style?.trim() || !cue?.trim()) throw Error('Missing style or cue for ' + sha256);
+    if (!missing.delete(genre)) throw Error('Unknown or duplicate style ID ' + genre);
+    if (!style?.trim() || !cue?.trim() || !family?.trim()) throw Error('Missing style, family, or cue for ' + sha256);
+    if (!Number.isFinite(start) || start < 0 || start >= seconds) throw Error('Invalid highlight for ' + sha256);
     if (track.by) throw Error('A named composer conflicts with the generator credit for ' + sha256);
     const lanes = partColours(parts).map((colour, i) => {
       const notes = events.filter(e => e.part === i);
@@ -340,33 +345,35 @@ async function demoRows() {
       }).join('');
       return `<path stroke="${cssColour(colour)}" stroke-width="3" d="${path}"/>`;
     });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 ${parts.length * 14}" preserveAspectRatio="none">${lanes.join('')}</svg>`;
+    const thumbnail = sha(svg) + '.svg';
+    published.add(thumbnail);
+    await writeFile(path.join(scores, thumbnail), svg);
     const title = escapeXml(track.title);
     const number = String(rows.length + 1).padStart(2, '0');
     const bars = barStarts(sections).map(t => Math.round(t * 1000) / 1000);
-    rows.push(`<li>
-      <button class="listen" type="button" disabled aria-pressed="false" aria-label="Play ${title}" data-seconds="${seconds}" data-score="${escapeXml(score)}">
+    rows.push(`<li data-genre="${escapeXml(genre)}" data-family="${escapeXml(family)}" data-style="${escapeXml(style)}">
+      <button class="listen" type="button" disabled aria-pressed="false" aria-label="Play ${title}" data-seconds="${seconds}">
         <span class="number">${number}</span><span class="symbol" aria-hidden="true"></span>
         <span class="track"><strong>${title}</strong><small>${escapeXml(style)} · ${track.tempo} BPM</small></span>
       </button>
-      <div class="score">
-        <div class="roll" role="slider" aria-label="Seek in ${title}" data-bars="[${bars.join(',')}]">
-          <svg aria-hidden="true" viewBox="0 0 800 ${parts.length * 14}" preserveAspectRatio="none">${lanes.join('')}</svg>
-        </div>
-        <span class="cue">${escapeXml(cue)}</span>
+      <div class="roll" role="slider" aria-label="Seek in ${title}" data-bars="[${bars.join(',')}]">
+        <img alt="" data-src="/music-assets/scores/${thumbnail}" decoding="async" />
+        <span class="marker" style="left: ${100 * start / seconds}%" aria-hidden="true"></span>
       </div>
-      <div class="actions-row">
-        <button type="button" class="stamp" disabled aria-label="Copy track and time for ${title}" title="Copy track and time">
-          <span class="elapsed">0:00</span> / <time datetime="PT${Math.round(seconds)}S">${formatTime(seconds)}</time>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M10 3V2H2V10H3"/></svg>
-        </button>
-        <a href="/music/s/${sha256}" aria-label="Open score for ${title}">Open score →</a>
-      </div>
+      <button type="button" class="highlight" disabled data-start="${start}" aria-label="Play highlight of ${title} at ${formatTime(start)}">Highlight ${formatTime(start)}</button>
+      <span class="cue">${escapeXml(cue)}</span>
+      <button type="button" class="stamp" disabled aria-label="Copy track and time for ${title}" title="Copy track and time">
+        <span class="elapsed">0:00</span> / <time datetime="PT${Math.round(seconds)}S">${formatTime(seconds)}</time>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M10 3V2H2V10H3"/></svg>
+      </button>
+      <a href="/music/s/${sha256}" aria-label="Open score for ${title}">Open<span> score</span> →</a>
     </li>`);
   }
   // An incremental build must serve exactly the same addresses as a fresh checkout.
-  const published = new Set(demos.map(demo => demo.sha256 + '.txt'));
+  if (missing.size) throw Error('Missing styles ' + [...missing].join(', '));
   for (const file of await readdir(scores)) {
-    if (/^[0-9a-f]{64}\.txt$/.test(file) && !published.has(file)) await rm(path.join(scores, file));
+    if (/^[0-9a-f]{64}\.(txt|svg)$/.test(file) && !published.has(file)) await rm(path.join(scores, file));
   }
   return rows.join('\n');
 }

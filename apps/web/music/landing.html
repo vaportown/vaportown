@@ -40,16 +40,33 @@
       </header>
       <section aria-labelledby="listen">
         <div class="heading">
-          <h2 id="listen">Listen and edit</h2>
+          <h2 id="listen">Style library</h2>
           <span>Vapor Music · Mix and phrase edits by Codex</span>
         </div>
-        <p class="hint">Drag across a score to cue a moment. Copy the track and time to share feedback.</p>
+        <div class="filters" hidden>
+          <label class="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="query" aria-label="Search by style or track" placeholder="Find a style or track" aria-keyshortcuts="/" autocomplete="off" />
+            <kbd>/</kbd>
+          </label>
+          <div id="families" role="group" aria-label="Style family"></div>
+          <select id="family" aria-label="Style family"></select>
+          <output id="count" for="query family"></output>
+          <button id="pause" hidden><span></span><span></span></button>
+        </div>
+        <p class="hint">Play a highlight or drag across a score to cue a moment. Copy the time to share feedback.</p>
+        <p id="empty" hidden>No matching tracks. <button>Show all styles</button></p>
         <p id="status" role="status"></p>
         <ol>__DEMOS__</ol>
       </section>
       <footer>
         <p>Open a score, choose <strong>Edit score</strong>, change the tempo, and press <strong>Play this</strong>. <strong>Share</strong> copies a link that contains the score and leaves out your prompt.</p>
         <a href="/music/docs#lessons">Try a lesson →</a>
+        <details>
+          <summary>Ask your agent</summary>
+          <p id="prompt">Read https://vapor.town/music/skill.md and write an instrumental track. Give me a playable link and a second version with a different bass line. Keep the melody and tempo the same.</p>
+          <button id="copy-prompt" disabled>Copy prompt</button>
+        </details>
       </footer>
     </main>
   </body>
