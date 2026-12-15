@@ -20790,6 +20790,31 @@
       "expect": [],
       "expectBroken": []
     },
+    "workflow.viewer.mode": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/workflow_cli.rs",
+      "before": "mode == \"open\" || mode == \"show\"",
+      "after": "mode == \"open\" || mode == \"run\"",
+      "expect": [
+        "workflow.viewer"
+      ]
+    },
+    "workflow.viewer.revision": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/src/workflow_preview.rs",
+      "before": ".find(|w| w.slug == slug && w.revision == revision)?;",
+      "after": ".find(|w| w.slug == slug)?;",
+      "expect": [
+        "workflow.viewer"
+      ]
+    },
+    "workflow.viewer.import": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/workflow_cli.rs",
+      "before": "use std::io::{self, IsTerminal};",
+      "after": "use std::io::{IsTerminal, self};",
+      "expect": []
+    },
     "workflow.viewer.install": {
       "kind": "document",
       "path": "apps/web/src/data/workflow-catalog.ts",
