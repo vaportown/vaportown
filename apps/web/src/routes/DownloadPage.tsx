@@ -60,7 +60,7 @@ export function DownloadPage({ interactive = true }: { readonly interactive?: bo
 
         <aside className="dl-hosting" aria-label="Cloud Relay hosting">
           <p>{DOWNLOAD.hosting}</p>
-          <a className="sl-link" href="/pricing">See pricing →</a>
+          <a className="sl-link" href="/pricing#cloud-relay">Cloud Relay pricing →</a>
         </aside>
 
         <div className="dl-grid dl-remote">

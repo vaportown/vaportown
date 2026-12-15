@@ -370,7 +370,7 @@ async function checkDownload(page) {
   assert.match(await page.locator("#windows").innerText(), /connect over SSH/);
   assert.equal(await page.locator("#windows").getByRole("button").count(), 0);
   await page.locator('#iphone a[href="/app#ios"]').waitFor();
-  await page.locator('main a[href="/pricing"]').waitFor();
+  await page.locator('main a[href="/pricing#cloud-relay"]').waitFor();
   await checkpoint(page, narrow ? "download-320.png" : "download-1440.png");
 
   // Check the download action without transferring or opening a real disk image.
@@ -796,7 +796,7 @@ async function checkAppPage(page) {
   assert.ok((await phoneTour.innerText()).includes(TOUR.phone));
   assert.equal(await phoneTour.getByRole("link", { name: "Pair an iPhone" }).getAttribute("href"),
     "/docs/remote-and-mobile-coding-agents");
-  await phoneTour.locator('a[href="/pricing"]').waitFor();
+  await phoneTour.locator('a[href="/pricing#cloud-relay"]').waitFor();
   await checkPhoneTour(page);
   await checkComparisons(page, "/app");
 }

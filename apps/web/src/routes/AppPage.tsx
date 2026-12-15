@@ -80,7 +80,7 @@ export function AppPage() {
           </div>
           <nav className="tour-links" aria-label="iPhone guides">
             <a className="sl-link" href="/docs/remote-and-mobile-coding-agents">Pair an iPhone →</a>
-            <a className="sl-link" href="/pricing">Cloud Relay pricing →</a>
+            <a className="sl-link" href="/pricing#cloud-relay">Cloud Relay pricing →</a>
           </nav>
         </div>
       </section>

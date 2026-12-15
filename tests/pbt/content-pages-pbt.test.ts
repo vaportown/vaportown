@@ -383,7 +383,7 @@ test("the download page has working downloads and device links without scripts",
   for (const view of [page, parseFragment(marked.parse(md.content, { async: false }))]) {
     const links = elements(view, "a").map(a => a.attrs.find(attr => attr.name === "href")?.value);
     assert.equal(links.filter(url => url === MAC_DMG_URL).length, 1);
-    for (const href of ["/browser#install", REPOS.trail + "#install", "/app#ios", "/pricing", "/docs/remote-and-mobile-coding-agents#ssh-and-tmux"]) {
+    for (const href of ["/browser#install", REPOS.trail + "#install", "/app#ios", "/docs/remote-and-mobile-coding-agents#ssh-and-tmux"]) {
       assert.ok(links.some(url => url?.endsWith(href)), href);
     }
     assert.deepEqual(elements(view, "h2").map(text), ["Vapor for Mac", "Vapor CLI", "iPhone beta", "Windows", "Included tools"]);
@@ -417,6 +417,9 @@ test("the Mac and download reading views separate the free iPhone request from u
       assert.equal(requests.length, 1, route);
       const href = requests[0]!.attrs.find(attr => attr.name === "href")?.value;
       assert.ok(href && new URL(href, origin).href === origin + "/account?ios=1", route);
+      const pricing = elements(root, "a").find(a => text(a).startsWith("Cloud Relay pricing"));
+      const pricingHref = pricing?.attrs.find(attr => attr.name === "href")?.value;
+      assert.ok(pricingHref && new URL(pricingHref, origin).href === origin + "/pricing#cloud-relay", route);
       assert.ok(text(root).includes(DOWNLOAD.beta), route);
       assert.match(text(root), /free on any plan/);
       assert.match(text(root), /Vapor Pro/);

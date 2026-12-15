@@ -100,6 +100,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
   const start = `[Getting started](${base}/docs/getting-started.md)`;
   const browser = `[Vapor Browser](${base}/browser)`;
   const plans = `[Plans and pricing](${base}/pricing)`;
+  const relayPricing = `[Cloud Relay pricing](${base}/pricing#cloud-relay)`;
 
   return [
     { fileName: "developers.md", routePath: "/developers", content: header("/developers", { title: TOOLS_TITLE, description: TOOLS_LEAD }) + developerMarkdown(base) },
@@ -230,7 +231,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           TOUR.answer,
           "",
-          `[Pair an iPhone](${base}/docs/remote-and-mobile-coding-agents.md) · ${plans}`,
+          `[Pair an iPhone](${base}/docs/remote-and-mobile-coding-agents.md) · ${relayPricing}`,
           "",
           ...comparisonMarkdown("/app", base),
         ].join("\n"),
@@ -408,7 +409,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           DOWNLOAD.cli,
           "",
           ...renderSetupPrompt(SETUP.vapor),
-          `${DOWNLOAD.hosting} [See pricing](${base}/pricing)`,
+          `${DOWNLOAD.hosting} ${relayPricing}`,
           "",
           "## iPhone beta",
           "",
