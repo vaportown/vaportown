@@ -1538,7 +1538,7 @@
   "workflow.viewer": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "At 4e5a6ea6 the released CLI listed the release check and change review. Show and redirected open agreed on all eight step links in a disposable home. An unavailable revision failed. Matched each JSON excerpt and full link to the bundled catalog, both manifest hashes and definition.json at 75e8a9ab. The other two examples have no viewer command. The guide separates Mission creation from the release signal.",
-    "fingerprint": "7763970fcda8e81adf737c11f6e5265250facd7039b906f0362abf8a8906a4ae"
+    "evidence": "At 4e5a6ea6 the released CLI listed the release check and change review. Show and redirected open agreed on all eight step links in a disposable home. An unavailable revision failed. Matched each JSON excerpt and full link to the bundled catalog, both manifest hashes and definition.json at 75e8a9ab. The other two examples have no viewer command. The guide separates Mission creation from the release signal. Checked the linked public-workflows.md against the same CLI release.",
+    "fingerprint": "7dbe5e10b84ea05f76651f03f500e4d1df4ab4ed4b033d2a0b25e215bd299fdc"
   }
 }

@@ -325,16 +325,6 @@ export default defineConfig({
         await assertDenseTable(page);
       },
     },
-    // Append new states to preserve the existing distribution across CI shards.
-    "iphone-beta": { url: `${memberPath}?ios=1`, ready: ".member-sign-in .input" },
-    "iphone-requested": {
-      url: `${memberPath}?ios=1`,
-      ready: ".member-receipt",
-      world: { replies: {
-        "GET /api/auth/session": { json: { authenticated: true, authMode: "live", user: { id: "u1", email: "fixture@example.test" } } },
-        "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
-      } },
-    },
     workflows: {
       url: "/workflows",
       ready: ".wf-attempt",
@@ -364,6 +354,16 @@ export default defineConfig({
       url: "/workflows/review-a-change",
       ready: ".wf-exercise output",
       expect: page => assertNoOverflow(page, "workflow-review"),
+    },
+    // Append new states to preserve the existing distribution across CI shards.
+    "iphone-beta": { url: `${memberPath}?ios=1`, ready: ".member-sign-in .input" },
+    "iphone-requested": {
+      url: `${memberPath}?ios=1`,
+      ready: ".member-receipt",
+      world: { replies: {
+        "GET /api/auth/session": { json: { authenticated: true, authMode: "live", user: { id: "u1", email: "fixture@example.test" } } },
+        "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
+      } },
     },
   }),
 });
