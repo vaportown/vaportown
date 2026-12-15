@@ -64,7 +64,11 @@ function renderPricing(REPOS) {
     ...FREE_FEATURES.map((detail) => `<li>${esc(detail)}</li>`),
     `</ul><p class="plan-note">${esc(CLI_TERMS)}</p></section>`,
     `<section><h3>Vapor Pro adds</h3><ul class="plan-features">`,
-    ...PRO_FEATURES.map(({ title, detail }) => `<li><strong>${esc(title)}.</strong> ${esc(detail)}</li>`),
+    ...PRO_FEATURES.map(({ title, parts }) => {
+      const text = parts.map((part) => typeof part === "string"
+        ? esc(part) : `<a class="sl-link" href="${esc(part.href)}">${esc(part.label)}</a>`).join("");
+      return `<li><strong>${esc(title)}.</strong> ${text}</li>`;
+    }),
     `</ul><a href="/app" class="sl-link">See Mac and iOS apps</a></section></div></details></div>`,
     `<div class="pricing-services">`,
     `<article id="enterprise"><h2>Vapor Enterprise</h2><p class="plan-price">${esc(ENTERPRISE_PRICE)}</p>`,

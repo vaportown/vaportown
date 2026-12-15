@@ -768,8 +768,13 @@
         },
         {
           "action": "Press Enter on Compare plan features.",
-          "expect": "Local features and CLI terms come first, followed by what Pro adds.",
+          "expect": "Local features come first. The Pro list links to the iOS test build and explains that a beta request is free.",
           "image": "01a-comparison.png"
+        },
+        {
+          "action": "Open the iOS test build link, then go back to the comparison.",
+          "expect": "The free request page asks for sign-in. No checkout starts.",
+          "image": "01a-iphone.png"
         },
         {
           "action": "Choose Yearly with the keyboard. Enter an email, try Escape and Back, then return to the form.",

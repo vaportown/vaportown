@@ -10262,6 +10262,42 @@
       "after": "placeholder=\"a@example.org\"",
       "expect": []
     },
+    "pricing.iphone-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "href: IPHONE_BETA_PATH",
+      "after": "href: \"/pricing\"",
+      "expect": [
+        "access.iphone-beta",
+        "ios.access"
+      ]
+    },
+    "pricing.iphone-cost": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "You can request iPhone beta access for free.",
+      "after": "You need Pro to request iPhone beta access.",
+      "expect": [
+        "access.iphone-beta"
+      ]
+    },
+    "pricing.iphone-title": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "title: \"Sessions on iPhone\"",
+      "after": "title: \"On iPhone\"",
+      "expect": []
+    },
+    "pricing.iphone-session": {
+      "kind": "document",
+      "path": "apps/web/src/data/plan-features.ts",
+      "before": "start a session or answer a project question in Forum.",
+      "after": "start a session or join without pairing.",
+      "expect": [
+        "cli.forum",
+        "ios.access"
+      ]
+    },
     "rollback.seed": {
       "repository": "vapor",
       "path": "crates/vapor-update/src/lib.rs",

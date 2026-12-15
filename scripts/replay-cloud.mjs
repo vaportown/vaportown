@@ -3,12 +3,13 @@
 
 import assert from 'node:assert/strict';
 import { enterpriseStatus, ENTERPRISE_RESEND_DELAY_MS } from '../packages/domain/src/enterprise.ts';
-import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES } from '../apps/web/src/data/plan-features.ts';
+import { tsImport } from 'tsx/esm/api';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const require = createRequire(import.meta.url);
+const { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES } = await tsImport('../apps/web/src/data/plan-features.ts', import.meta.url);
 const { openBrowser, inspectPage } = await import(pathToFileURL(join(dirname(require.resolve('@vaportown/vlint/package.json')), 'dist/index.js')));
 const goal = process.argv[2];
 const base = process.env.VAPOR_JOURNEY_URL;
@@ -171,8 +172,19 @@ try {
       assert.ok((await row.innerText()).includes(detail), title);
     }
     assert.deepEqual(await features.first().getByRole('listitem').allTextContents(), [...FREE_FEATURES]);
+    const beta = features.last().getByRole('link', { name: 'iOS test build', exact: true });
+    assert.equal(await beta.getAttribute('href'), '/account?ios=1');
+    assert.match(await beta.locator('..').innerText(), /request iPhone beta access for free/);
     await shot('01a-comparison.png');
-    await compare.click();
+    await beta.click();
+    await page.waitForURL('**/account?ios=1');
+    await page.getByRole('heading', { name: 'Request iPhone beta access', exact: true }).waitFor();
+    await page.getByText(/Testing is free/).first().waitFor();
+    assert.equal(checkoutCalls, 0);
+    await shot('01a-iphone.png');
+    await page.goBack();
+    await cta().waitFor();
+    if (await page.locator('.pricing-features[open]').count()) await compare.click();
     // spec[verify vapor-pro.plans.monthly-annual]
     await page.getByRole('radio', { name: /Monthly/ }).press('ArrowRight');
     const yearly = page.getByRole('radio', { name: /Yearly/ });

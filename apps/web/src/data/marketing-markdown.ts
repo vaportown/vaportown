@@ -345,7 +345,11 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           `[Compare monthly and yearly prices](${base}/pricing) or [manage billing](${base}${PORTAL_PATH}).`,
           "",
-          ...PRO_FEATURES.map(({ title, detail }) => `- **${title}.** ${detail}`),
+          ...PRO_FEATURES.map(({ title, parts }) => {
+            const text = parts.map((part) => typeof part === "string"
+              ? part : `[${part.label}](${base}${part.href})`).join("");
+            return `- **${title}.** ${text}`;
+          }),
           "",
           "### Vapor Enterprise",
           "",

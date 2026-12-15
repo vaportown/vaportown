@@ -90,11 +90,6 @@ export default defineConfig({
   states: routes({
     home: "/",
     pricing: { url: "/pricing", ready: ".plan-pro button.btn-primary:enabled" },
-    "pricing-unavailable": {
-      url: "/pricing",
-      ready: '.plan-pro [role="alert"] a',
-      world: { replies: { "GET /api/billing/plans": { status: 503, json: { ok: false } } } },
-    },
     "pricing-canceled": {
       url: "/pricing?checkout=canceled",
       ready: '[role="status"] ~ .plan-grid .plan-pro button.btn-primary:enabled',
@@ -339,6 +334,11 @@ export default defineConfig({
         "GET /api/auth/session": { json: { authenticated: true, authMode: "live", user: { id: "u1", email: "fixture@example.test" } } },
         "GET /api/iphone-beta": { json: { userId: "u1", requestedAtMs: 1797350400000 } },
       } },
+    },
+    "pricing-unavailable": {
+      url: "/pricing",
+      ready: '.plan-pro [role="alert"] a',
+      world: { replies: { "GET /api/billing/plans": { status: 503, json: { ok: false } } } },
     },
   }),
 });

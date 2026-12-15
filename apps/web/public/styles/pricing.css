@@ -249,6 +249,11 @@
   color: var(--ink-light);
 }
 
+.pricing .plan-features a {
+  display: inline;
+  padding: 0;
+}
+
 .pricing-services {
   margin-top: clamp(24px, 3vw, 40px);
   align-items: stretch;

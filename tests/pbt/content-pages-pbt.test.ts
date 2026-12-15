@@ -382,10 +382,11 @@ test("the pricing reading view and download carry the same plan limits and featu
     for (const copy of [...Object.values(PRICING), "Free on one computer", "$0 · No Vapor sign-in"]) {
       assert.ok(text(root).includes(copy), copy);
     }
-    for (const target of ["/docs/cloud-relay", "/download", "/account"]) {
+    for (const target of ["/docs/cloud-relay", "/download", "/account", "/account?ios=1"]) {
       assert.ok(elements(root, "a").some((link) => link.attrs.some(({ name, value }) =>
-        name === "href" && new URL(value, origin).pathname === target)), target);
+        name === "href" && new URL(value, origin).href === new URL(target, origin).href)), target);
     }
+    assert.ok(text(root).includes("You can request iPhone beta access for free."));
     const groups = elements(root, "ul").map((list) => elements(list, "li").map(text));
     const start = groups.findIndex((items) => items[0] === FREE_FEATURES[0]);
     assert.ok(start >= 0);

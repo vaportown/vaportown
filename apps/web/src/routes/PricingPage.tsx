@@ -375,8 +375,13 @@ export function PricingPage() {
               <section>
                 <h3>Vapor Pro adds</h3>
                 <ul className="plan-features">
-                  {PRO_FEATURES.map((item) => (
-                    <li key={item.title}><strong>{item.title}.</strong>{" "}{item.detail}</li>
+                  {PRO_FEATURES.map(({ title, parts }) => (
+                    <li key={title}>
+                      <strong>{title}.</strong>{" "}
+                      {parts.map((part) => typeof part === "string" ? part : (
+                        <a className="sl-link" key={part.href} href={part.href}>{part.label}</a>
+                      ))}
+                    </li>
                   ))}
                 </ul>
               </section>

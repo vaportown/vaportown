@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { IPHONE_BETA_PATH } from "../lib/auth-return";
+
 // The pricing page, its reading view, and the Markdown download share these claims.
 // claim[relay.pairing]
 export const PAIRING_ACCESS = "Each paired device gets its own Vapor token. Your coding agents use the provider sign-ins on the host.";
@@ -27,18 +29,27 @@ export const FREE_FEATURES = [
 export const PRO_FEATURES = [
   {
     title: "Cloud Relay",
-    detail: "Connect your Macs and Linux computers.",
+    parts: ["Connect your Macs and Linux computers."],
   },
   {
     title: "Workspace sync",
-    detail: "Share supported project records across paired devices.",
+    parts: ["Share supported project records across paired devices."],
   },
   {
     title: "Sessions on iPhone",
-    detail: "With the iOS test build, start a session or answer a project question in Forum.",
+    parts: [
+      "With the ",
+      { label: "iOS test build", href: IPHONE_BETA_PATH },
+      ", start a session or answer a project question in Forum. ",
+      "You can request iPhone beta access for free.",
+    ],
   },
   {
     title: "Sign-ins",
-    detail: PAIRING_ACCESS + " Cloud Relay carries the workspace data you open or send.",
+    parts: [PAIRING_ACCESS + " Cloud Relay carries the workspace data you open or send."],
   },
-] as const;
+].map(({ title, parts }) => ({
+  title,
+  parts,
+  detail: parts.map((part) => typeof part === "string" ? part : part.label).join(""),
+}));
