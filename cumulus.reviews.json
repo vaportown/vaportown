@@ -92,8 +92,8 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.46, build 89. Vapor 0.7.35 claude_usage.rs separates the background offer check from redemption. The weekly condition uses 98% and more than 24 hours. ProviderLoginsSection, IOSPoolView, and 17 ClaimResetHostSafety tests cover the selected host and browser sign-in. Both Mac reset actions can request an offer. No offer was redeemed for this review.",
-    "fingerprint": "4459ab3932b2f11ea24068bf5ffde8fa367661c87eb60359bc4eb1672f5f4749"
+    "evidence": "Vapor for Mac 0.14.48, build 91. The four-action Claude menu shows Sign in to claude.ai. Replay 14 adds Claim reset for an offer. ProviderLoginsSection sends both reset actions to the selected host. ClaimResetHostSafetyTests cover stale selections. Vapor 0.7.35 separates the background offer check from redemption. No live sign-in or reset.",
+    "fingerprint": "4b2ff06e99c8255eb0abc39214dcb422fe313ecfe06a72459e00790b3d9c315f"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.35 opens the read-only Forum panel with 3. The timed claim tests cover overlapping paths, expiry, and recovery. The 0.14.46 app tour sends readers to the host running the session. MainWindowView and IOSForumPage route replies to the selected connection. iPhone can save an answer and display Waiting to sync. A Mission needs a receipt for the same host, pass, and question. The 20 ForumHost tests, three CompanionForum tests, and six SessionForumQuestion tests passed.",
-    "fingerprint": "0009dbd9aab9d4b693d586098e286c0a1d8b1518b0c7c832d7a5e0cbbda302e1"
+    "evidence": "Vapor 0.7.35 opens the Forum reader with 3. The iPhone Forum page in 0.14.48 can show Waiting to sync. In a Mission, Check answer reads the same host and question without resending. MissionWorkspaceModel preserves the draft for comparison. The lost-confirmation test covers a conflict, an unanswered question, and reconnecting with the same saved answer. The iPhone guide, Markdown, and llms-full.txt describe that check.",
+    "fingerprint": "42b3c863d50a349221a3e1da11aed306033f184cc9f879b16e84dd0340965d6b"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -206,8 +206,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor 0.7.35 mission.rs separates setup from saving a Mission. A Forum answer makes the Mission due, subject to fuel. Spending 500 from 400 leaves a deficit of 100. At 200 per day the next 200 takes 36 hours. The Mission installation check matched the pinned script and requested release in HTML, Markdown, and llms-full.txt. The Mac setup command uses the same 0.14.46 installer in all three formats.",
-    "fingerprint": "3d66628b1dfa2c2206676a067c3e43f4c03b7798c2b0be260d672810ef905eb0"
+    "evidence": "In Vapor 0.7.35, a Forum answer makes a Mission due, subject to fuel. Spending 500 from 400 leaves a deficit of 100. At 200 per day, the next 200 takes 36 hours. The Mission installer check matched the script and requested release in HTML, Markdown, and llms-full.txt. The Mac setup examples name 0.14.48 in all three formats.",
+    "fingerprint": "27680b43748fa4246fa5f739a4cdbd4ace8e57710951325025037dde8f32b5e2"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -536,8 +536,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.46, build 89. The Browser manifest records 0.9.2. The website bundle check matched that value. AppDelegate and MainWindowController bind Command-Shift-B to opening the helper from the panel. The embedded 0.9.2 build 20 executable in the Mac ZIP matched the reviewed Browser binary byte for byte.",
-    "fingerprint": "65921d3413e0a06ffa3bf45f182e02a69039bb2f959f4f097c17fcae2a332899"
+    "evidence": "The signed Vapor for Mac 0.14.48 ZIP contains Vapor Browser 0.9.2, build 20, for arm64. The embedded files, modes, and link targets matched the verified helper. Its version agrees with the manifest and the guide. The View menu and panel shortcut use Command-Shift-B.",
+    "fingerprint": "57c1f3f7d9ef66357852eadcb03acac7fead34da0c189b872df090e6c5d82147"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -554,14 +554,14 @@
   "mac.harnesses": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.46, build 89. MainWindowModel and MainSettingsView place subscriptions in Logins and related tools in Tools. Find on this Mac imports local sign-ins. ProviderLoginsSection offers Add login and Manage, with Pause routing or Resume routing and Remove login. LoginReading tests cover empty and populated lists, failure recovery, and switching providers. The add action was verified in Settings and the setup checklist.",
-    "fingerprint": "0c31d238e2d3421e76e5808d86e6c29de7295714c558886ed1058dadf8343cd3"
+    "evidence": "Vapor for Mac 0.14.48, build 91. Under Manage, Use any Claude login opens the draft. MainWindowModel and PoolStore select the provider. The two-login test checks the attachment, text, and pending send count. The app tour and Mac guide agree at 320, 390, and 1440 pixels with JavaScript on and off. The lossless image matches the Mac menu.",
+    "fingerprint": "940ab903a7a722fdbddc707f800e5a2dea9c6c3f5fc077090bd47aca95939f5f"
   },
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.46, build 89. The installer applies the app before the optional host step. The Mac setup code and scripts/install.sh agree on Vapor 0.7.35. A matching newer stable pair can stay. Missing or mismatched components stop setup. The guide opens the app from Applications and checks daemon status before import. PoolStore+Setup distinguishes the welcome window from the menu checklist. The four published assets matched their release digests. The signed Mac archive contains the arm64 build for macOS 14. The ten installer cases used temporary homes and stand-ins for downloads and service changes.",
-    "fingerprint": "aba7b9ae332f3b3e3c26954bbb8946e9db0def428cb5180ca60c4676fd4d6214"
+    "evidence": "Vapor for Mac 0.14.48, build 91, at aaa512ac. The signed ZIP and disk image matched the release digests. The app passed notarization and Sparkle signature checks. The guide, Markdown, and download page use the same version. The installer selects Vapor 0.7.35 for a new host. All 11 host tests passed with temporary homes, including a failed download, an active service, matching and newer pairs, and a missing daemon.",
+    "fingerprint": "d11a3cc639db69ec05b812940c1e7b2fd839548be7ee3695606710a22fbcdbf1"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -626,8 +626,8 @@
   "mac.session-input": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.46, build 89. The local host must advertise session input. DaemonFeaturesTests covered a running 0.7.34 host with the new version installed. Logins shows the update waiting for active sessions or jobs, as required by the 0.7.35 restart loop. Mac and menu tests cover the editor, an idle reply, the one-hour queue, cancellation, and status after lost confirmation. Mission passes are excluded. All six host routes refuse Cloud Relay. In SessionRequests the title opens the form. The singular or plural heading appears only when the session also needs attention. Terminal questions stay in the terminal. Vapor Approve leaves client settings intact.",
-    "fingerprint": "fa15fe37aebcf170ea678d9a26871f527801d5b214256d61beee883466e02188"
+    "evidence": "Vapor for Mac 0.14.48, build 91. SessionInput checks support before selecting a local target and excludes Mission passes. After relaunch, a pending unconfirmed reply blocks another send until a status update or dismissal. The Mac guide covers the 0.7.35 host requirement, the one-hour queue, cancellation, and Check status. Compared the Markdown with HTML at 320, 390, and 1440 pixels.",
+    "fingerprint": "2d3dc842118668562ceebb344e169cd70a97d2d6ff537543acafd564760050c5"
   },
   "mac.telemetry": {
     "assessment": "supported",

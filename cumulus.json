@@ -2288,7 +2288,7 @@
           "repository": "mac",
           "path": "scripts/install.sh",
           "line": "--with-vapor)",
-          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.46/scripts/install.sh"
+          "url": "https://github.com/vaportown/vapor-mac/blob/v0.14.48/scripts/install.sh"
         },
         {
           "repository": "mac",
@@ -2375,7 +2375,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.46\";"
+          "line": "export const MAC_VERSION = \"0.14.48\";"
         },
         {
           "repository": "mac",
@@ -2460,7 +2460,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.46\""
+          "line": "public static let current = \"0.14.48\""
         },
         {
           "repository": "mac",
@@ -6482,7 +6482,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.46\";"
+          "line": "export const MAC_VERSION = \"0.14.48\";"
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -6519,7 +6519,7 @@
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.46\""
+          "line": "public static let current = \"0.14.48\""
         }
       ],
       "mentions": [
@@ -6534,7 +6534,7 @@
         "keys=\"cmd+shift+b\"",
         "window and Vapor Browser",
         "with Vapor Browser bundled",
-        "0.14.46 includes Browser 0.9.2",
+        "0.14.48 includes Browser 0.9.2",
         "the Vapor Browser included with the Mac app"
       ],
       "maxAgeDays": 180,
@@ -7912,8 +7912,8 @@
       ]
     },
     "cli.forum": {
-      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host. A timed claim changes only on its issuing host. The receipt can report overlapping paths. A Mission session can display its linked question. Answer in Mission opens a review for an unanswered question directed to you. Forum can save an answer on iPhone for sync. The Mission editor waits for the host to confirm an answer to the same question before clearing the draft.",
-      "review": "Trace the workspace key and Forum load in the terminal. Check the read-only panel and both reply and answer actions in the Mac and iOS clients. Compare the guide, template, and article. Test a timed claim on its issuing host and another device. Check whether the receipt can list the ID of a work item that covers a parent directory and whether a second edit remains possible. Check path warnings at expiry, across projects, and for claims without a deadline. Check an answered question, a different project, a stale pass, and a newly changed question on Mac and iPhone. Compare the saved answer and pending sync notice with a Mission answer. Try a response for another project or question.",
+      "statement": "Press 3 in vapor tui to read Forum. You can reply in Vapor for Mac or on a paired iPhone connected to the same host. A timed claim changes only on its issuing host. The receipt can report overlapping paths. A Mission session can display its linked question. Answer in Mission opens a review for an unanswered question directed to you. Forum can save an answer on iPhone for sync. The Mission editor waits for the host to confirm an answer to the same question before clearing the draft. After a missing confirmation, Check answer reads the host’s answer and keeps the draft.",
+      "review": "Trace the workspace key and Forum load in the terminal. Check the read-only panel and both reply and answer actions in the Mac and iOS clients. Compare the guide, template, and article. Test a timed claim on its issuing host and another device. Check whether the receipt can list the ID of a work item that covers a parent directory and whether a second edit remains possible. Check path warnings at expiry, across projects, and for claims without a deadline. Check an answered question, a different project, a stale pass, and a newly changed question on Mac and iPhone. Compare the saved answer and pending sync notice with a Mission answer. Try a response for another project or question. Lose the confirmation, then check the saved answer, an unanswered question, and a changed Mission without sending again.",
       "maxAgeDays": 120,
       "sources": [
         {
@@ -8114,12 +8114,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const MAC_VERSION = \"0.14.46\";"
+          "line": "export const MAC_VERSION = \"0.14.48\";"
         },
         {
           "repository": "mac",
           "path": "Sources/VaporMacCore/Models.swift",
-          "line": "public static let current = \"0.14.46\""
+          "line": "public static let current = \"0.14.48\""
         },
         {
           "repository": "mac",
@@ -8209,7 +8209,7 @@
           "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
           "range": {
             "start": "guard reply.confirmsAnswer(to: question), self.answerReview?.matches(reply) != false else {",
-            "end": "self.answer = \"\""
+            "end": "self.clearAnswer()"
           }
         },
         {
@@ -8218,6 +8218,30 @@
           "range": {
             "start": "public func confirmsAnswer(to original: ForumQuestion) -> Bool {",
             "end": "&& SessionIdentity.same(question, original.question) && answer?.isEmpty == false"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+          "range": {
+            "start": "let check = model.needsAnswerCheck",
+            "end": "model.submitAnswer(checkOnly: check, authorized: answerAuthorized)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+          "range": {
+            "start": "func submitAnswer(checkOnly: Bool = false, authorized: (@MainActor () -> Bool)? = nil) {",
+            "end": "if self.current == current, self.linkedQuestion == question { self.needsAnswerCheck = true }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporUI/SessionForumQuestion.swift",
+          "range": {
+            "start": "func matchesOwnerQuestion(_ original: ForumQuestion) -> Bool {",
+            "end": "&& createdAt == original.createdAt && responder == \"owner\" && original.responder == \"owner\""
           }
         }
       ],
@@ -16637,7 +16661,7 @@
       "maxAgeDays": 120
     },
     "mac.harnesses": {
-      "statement": "In Settings, Logins lists subscriptions and Tools opens Apps, browser tabs, and extensions. Find on this Mac imports local sign-ins. Add login works with an empty or populated list. Add Claude or Codex with an optional nickname and finish sign-in in the browser. Antigravity uses one local sign-in. Manage offers Pause routing or Resume routing and Remove login.",
+      "statement": "In Settings, Logins lists subscriptions and Tools opens Apps, browser tabs, and extensions. Find on this Mac imports local sign-ins. Add login works with an empty or populated list. Add Claude or Codex with an optional nickname and finish sign-in in the browser. Antigravity uses one local sign-in. Manage offers Pause routing or Resume routing and Remove login. Use any Claude login opens the draft with its attachments. Vapor picks an eligible Claude login on send.",
       "sources": [
         {
           "repository": "mac",
@@ -16838,6 +16862,37 @@
             "start": "var findLoginsAction: String { usesManagedHostEndpoint ? HarnessSetupInventory.findAction : \"Find on host\" }",
             "end": "var findLoginsLabel: String { accountSyncOperation == nil ? findLoginsAction : \"Looking…\" }"
           }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/ProviderLoginsSection.swift",
+          "range": {
+            "start": "if available, AccountAvailability.isReady(account, now: store.nowSecs), DispatchBar.providers.contains(account.provider) {",
+            "end": "glyph: .edit, action: { perform(.compose) }"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/ProviderLoginsSection.swift",
+          "line": "store.onNavigate?(.compose(target))"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+          "range": {
+            "start": "case .compose(let target):",
+            "end": "store.selectedProvider = account.provider"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+          "line": "case .compose: showNewSession(store: store)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporApp/PoolStore.swift",
+          "line": "SendModel(provider: selectedProvider, route: selectedProvider == nil ? modelPreference : nil)"
         }
       ],
       "mentions": [
@@ -16853,9 +16908,10 @@
         "choose Logins",
         "Tools for Apps, browser tabs, and extensions",
         "keeps a login out of automatic",
-        "Pause routing, and Remove login"
+        "Pause routing, and Remove login",
+        "Use any Claude login"
       ],
-      "review": "Open Logins with zero and several subscriptions. Compare the labels and actions on local and remote hosts. Follow the optional nickname, Sign in button, browser handoff, and single Antigravity login. Inspect Manage and check the Tools tab. Compare the guide and both versions of the app page. Use fixture logins only.",
+      "review": "Open Logins with zero and several subscriptions. Compare the labels and actions on local and remote hosts. Follow the optional nickname, Sign in button, browser handoff, and single Antigravity login. Inspect Manage and check the Tools tab. Try both rows with two ready Claude logins. Check the draft, attachments, and provider before sending. Compare the guide and both versions of the app page. Use fixture logins only.",
       "maxAgeDays": 180
     },
     "mac.meters": {
@@ -23117,7 +23173,7 @@
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/SessionInput.swift",
           "range": {
-            "start": "guard supportsSessionInput, task.createdAtSecs <= Int64.max else { return nil }",
+            "start": "guard supportsSessionInput else { return nil }",
             "end": "if SessionInput.isID(String(id.dropFirst(\"mission-\".count))) { return nil }"
           }
         },

@@ -495,7 +495,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.46\";",
+      "before": "export const MAC_VERSION = \"0.14.48\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "cli.forum",
@@ -14773,7 +14773,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.46\"",
+      "before": "public static let current = \"0.14.48\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "cli.forum",
@@ -14789,7 +14789,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"89\"",
+      "before": "static let buildNumber = \"91\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -30323,6 +30323,129 @@
         "relay.alerts"
       ],
       "expectBroken": []
+    },
+    "menu.art": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Manage for Claude work offers Use any Claude login",
+      "after": "Manage for Claude work offers Use this Claude login",
+      "expect": [
+        "cli.claude-reset",
+        "mac.harnesses"
+      ],
+      "kind": "document"
+    },
+    "menu.nearby": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Claim resets and pause routing",
+      "after": "Claim a reset or pause routing",
+      "expect": [
+        "cli.claude-reset"
+      ],
+      "kind": "document"
+    },
+    "menu.draft": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "<strong>Use any Claude login</strong> opens your draft.",
+      "after": "<strong>Use any Claude login</strong> starts a session.",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "kind": "document"
+    },
+    "menu.guide": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Choose this under Manage to open your draft with its attachments.",
+      "after": "Choose this under Manage to send your draft with its attachments.",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "kind": "document"
+    },
+    "menu.export": {
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "Choose **Use any Claude login** to open your draft.",
+      "after": "Choose **Use any Claude login** to send your draft.",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "kind": "document"
+    },
+    "menu.title": {
+      "path": "Sources/VaporApp/ProviderLoginsSection.swift",
+      "before": "Use any \\(account.provider.displayName) login",
+      "after": "Use this \\(account.provider.displayName) login",
+      "expect": [
+        "cli.claude-reset",
+        "mac.harnesses"
+      ],
+      "repository": "mac",
+      "expectBroken": []
+    },
+    "menu.provider": {
+      "path": "Sources/VaporApp/MainWindow/MainWindowModel.swift",
+      "before": "store.selectedProvider = account.provider",
+      "after": "store.selectedProvider = nil",
+      "expect": [
+        "mac.harnesses"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "mac.harnesses"
+      ]
+    },
+    "forum.check-answer": {
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "action(check ? \"Check answer\" : \"Send answer\", primary: true) {",
+      "after": "action(\"Send answer\", primary: true) {",
+      "expect": [
+        "cli.forum",
+        "cli.missions"
+      ],
+      "repository": "mac",
+      "expectBroken": []
+    },
+    "forum.check-only": {
+      "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+      "before": "if checkOnly {",
+      "after": "if false {",
+      "expect": [
+        "cli.forum"
+      ],
+      "repository": "mac",
+      "expectBroken": []
+    },
+    "forum.match-owner": {
+      "path": "Sources/VaporUI/SessionForumQuestion.swift",
+      "before": "func matchesOwnerQuestion(_ original: ForumQuestion) -> Bool {",
+      "after": "func matchesQuestion(_ original: ForumQuestion) -> Bool {",
+      "expect": [
+        "cli.forum"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "cli.forum"
+      ]
+    },
+    "forum.confirm-guide": {
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "choose **Check answer** and compare any saved answer",
+      "after": "choose **Send answer** and compare any saved answer",
+      "expect": [
+        "cli.forum"
+      ],
+      "kind": "document"
+    },
+    "reply.connection": {
+      "path": "Sources/VaporApp/MainWindow/SessionInput.swift",
+      "before": "guard supportsSessionInput else { return nil }",
+      "after": "guard true else { return nil }",
+      "expect": [
+        "mac.session-input"
+      ],
+      "repository": "mac",
+      "expectBroken": [
+        "mac.session-input"
+      ]
     }
   }
 }
