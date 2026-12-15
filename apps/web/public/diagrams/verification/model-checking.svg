@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1544 807" width="1544" height="807" role="img" aria-label="TLA+ models a session switch. Before switching, Vapor checks whether the original session resumed its reply. TLC explored 5,073 states without a violation. Removing the progress check in a copy of the model made TLC return the sequence that cuts a reply short.">
+<style>
+@media (prefers-color-scheme: dark) {
+  :root { --ink-dark:#efede8; --paper:#23221f; --accent:#f2784b; --ok:#4cc38a; --warn:#e6b34b }
+}
+</style>
+<rect width="100%" height="100%" fill="var(--paper, #f3f2ee)"/>
+<svg id="drawing" viewBox="0 0 1544 807" fill="none" stroke="var(--ink-dark, #171614)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" font-family="var(--font-mono, &#39;OpenMono Nerd&#39;, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace)" font-weight="700">
+<text x="772" y="53.382" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="41">Model checking a session switch with TLA+</text>
+<rect x="25" y="89" width="1494" height="384" stroke-dasharray="11 12"/>
+<path data-layer="0" transform="translate(58 202)" d="M79 0Q129.5 -1.5 180 0a79 79 0 0 1 79 79V79a79 79 0 0 1 -79 79Q129.5 159.5 79 158a79 79 0 0 1 -79 -79V79a79 79 0 0 1 79 -79Z" stroke="var(--ink-dark, #171614)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="187.5" y="266.568" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="44">Usage</text>
+<text x="187.5" y="322.008" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="44">limit</text>
+<path d="M336 281L403 281" stroke-dasharray="11 12"/><path transform="translate(403 281) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<path data-layer="0" transform="translate(423 222)" d="M12 0Q171 -1.5 330 0a12 12 0 0 1 12 12V105a12 12 0 0 1 -12 12Q171 118.5 12 117a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="594" y="268.364" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="37">New session</text>
+<text x="594" y="314.984" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="37">ready</text>
+<text x="594" y="400.664" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="32">Check original session</text>
+<path d="M785 255C831 255 822 184 876 184" stroke-dasharray="11 12"/><path transform="translate(876 184) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<path d="M785 307C831 307 822 380 876 380" stroke-dasharray="11 12"/><path transform="translate(876 380) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<path data-layer="0" transform="translate(896 130)" d="M12 0Q162 -1.5 312 0a12 12 0 0 1 12 12V96a12 12 0 0 1 -12 12Q162 109.5 12 108a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1058" y="172.52" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="35">Limit remains</text>
+<text x="1058" y="216.62" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="35">No new reply</text>
+<path data-layer="0" transform="translate(896 326)" d="M12 0Q162 -1.5 312 0a12 12 0 0 1 12 12V96a12 12 0 0 1 -12 12Q162 109.5 12 108a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1058" y="391.174" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="37">Reply resumes</text>
+<path d="M1240 184L1289 184" stroke-dasharray="11 12"/><path transform="translate(1289 184) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<path d="M1240 380L1289 380" stroke-dasharray="11 12"/><path transform="translate(1289 380) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<path data-layer="0" transform="translate(1309 130)" d="M12 0Q87 -1.5 162 0a12 12 0 0 1 12 12V96a12 12 0 0 1 -12 12Q87 109.5 12 108a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--accent, #aa3910)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1396" y="195.476" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="38">Switch</text>
+<path data-layer="0" transform="translate(1309 326)" d="M12 0Q87 -1.5 162 0a12 12 0 0 1 12 12V96a12 12 0 0 1 -12 12Q87 109.5 12 108a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--accent, #aa3910)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1396" y="391.476" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="38">Stay</text>
+<text x="373" y="565.872" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="36">TLC checks every reachable state</text>
+<path data-layer="2" transform="translate(48 652)" d="M12 0Q305.5 -1.5 599 0a12 12 0 0 1 12 12V100a12 12 0 0 1 -12 12Q305.5 113.5 12 112a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<path data-layer="1" transform="translate(67 636)" d="M12 0Q305.5 -1.5 599 0a12 12 0 0 1 12 12V100a12 12 0 0 1 -12 12Q305.5 113.5 12 112a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<path data-layer="0" transform="translate(86 620)" d="M12 0Q305.5 -1.5 599 0a12 12 0 0 1 12 12V100a12 12 0 0 1 -12 12Q305.5 113.5 12 112a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--ok, #16643d)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="391.5" y="686.57" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="35">5,073 states · 0 violations</text>
+<path d="M1058 495C1058 544 1046 665 1131 665" stroke-dasharray="11 12"/><path transform="translate(1131 665) rotate(0.000)" d="M-15 -9L0 0 -15 9"/>
+<text x="894" y="641.192" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="36">Skip the</text>
+<text x="894" y="686.552" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="36">reply check</text>
+<path data-layer="0" transform="translate(1153 609)" d="M12 0Q180 -1.5 348 0a12 12 0 0 1 12 12V100a12 12 0 0 1 -12 12Q180 113.5 12 112a12 12 0 0 1 -12 -12V12a12 12 0 0 1 12 -12Z" stroke="var(--accent, #aa3910)" stroke-width="6" fill="var(--paper, #f3f2ee)"/>
+<text x="1333" y="676.778" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="39">Reply cut off</text>
+<text x="1241" y="777.362" fill="var(--ink-dark, #171614)" stroke="none" text-anchor="middle" font-size="31">TLC shows the failing sequence</text>
+</svg>
+</svg>

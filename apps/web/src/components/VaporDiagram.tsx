@@ -102,9 +102,10 @@ export function VaporDiagram({
     if (!resolved.ok) return null;
     return renderDiagram(resolved.spec, {
       theme: effectiveTheme,
+      inheritPalette: !theme,
       iconMode: "nerd-font",
     });
-  }, [resolved, effectiveTheme]);
+  }, [resolved, effectiveTheme, theme]);
 
   async function handleCopy() {
     try {

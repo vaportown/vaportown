@@ -1157,6 +1157,32 @@ a code:not(pre code) {
   line-height: 1.65;
 }
 .reading-page a { text-decoration: underline; }
+.md-prose > .md-diagram {
+  display: block;
+  margin: 16px 0 24px;
+  cursor: zoom-in;
+}
+
+.md-diagram > span { display: none; }
+
+@media (max-width: 640px) {
+  .md-diagram > span {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    text-align: center;
+    text-decoration: underline;
+  }
+}
+
+.md-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .reading-page .code-copy { display: none; }
 .reading-page .md-prose :is(h2, h3),
 .reading-page :is(h1, h2, h3) { text-transform: none; line-height: 1.25; }

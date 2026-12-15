@@ -17,6 +17,23 @@ console.log(JSON.stringify(owned.receipt));
 
 const fieldReport = "/blog/subscription-yield-measured-locally";
 
+async function inspectVerificationDiagrams(page) {
+  const diagrams = page.locator(".md-diagram svg");
+  await diagrams.first().waitFor();
+  assert.equal(await diagrams.count(), 3);
+  for (const name of ["simulation-replay", "model-checking", "lean-ranking"]) {
+    const path = "/diagrams/verification/" + name + ".svg";
+    const image = page.locator(`a[href="${path}"] svg`);
+    assert.ok(await image.getAttribute("aria-label"));
+    const drawing = image.locator("use");
+    assert.equal(await drawing.getAttribute("href"), path + "#drawing");
+    await page.waitForFunction(src => {
+      const node = document.querySelector(`a[href="${src}"] use`);
+      return node && node.getBBox().width > 0;
+    }, path);
+  }
+}
+
 async function inspectApprovalCommands(page) {
   const command = page.locator(".code-frame pre code").filter({ hasText: "vapor health --session ID --json" });
   await command.waitFor();
@@ -258,10 +275,9 @@ try {
       name: /How we verify agent-written code across five layers/,
     })
     .waitFor();
+  await inspectVerificationDiagrams(page);
   await inspect("verification-funnel", "1 then 2 bytes", ["3 replacement characters", "■"]);
   await inspect("verification-funnel", "2 then 1 byte", ["2 replacement characters", "■"]);
-  await inspect("state-space-bridge", "New work", ["Advanced", "Withdraw"]);
-  await inspect("state-space-bridge", "New work, guard removed", ["Advanced", "Commit swap"], /state six/);
   assert.match(
     await page.locator(".vb-provenance-card").innerText(),
     /Vapor engineering used AI to draft this article\. AI editorial review by Codex \(GPT-6\)\. Sources reviewed on \d{4}-\d{2}-\d{2}\./,
@@ -599,6 +615,9 @@ try {
   try {
     const article = await reader.newPage();
     await article.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await article.goto(origin + "/blog/formal-verification-and-testing");
+    await inspectVerificationDiagrams(article);
+    await assertNoOverflow(article, "Verification diagrams without JavaScript");
     await article.goto(origin + fieldReport);
     const report = await article.locator(".reading-page").innerText();
     assert.ok(report.includes("$514") && report.includes("23.81") && report.includes("$6,349"));

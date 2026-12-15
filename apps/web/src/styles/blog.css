@@ -300,13 +300,13 @@
   min-width: 0;
 }
 
-/* Give tables the note column while keeping surrounding paragraphs at
+/* Give tables and diagrams the note column while keeping surrounding paragraphs at
    the width of the rest of the essay. */
-.vb-prose > .md-prose:has(> .md-table-wrap) {
+.vb-prose > .md-prose:has(> .md-table-wrap, > .md-diagram) {
   grid-column: 1 / -1;
   max-width: 100%;
 }
-.vb-prose > .md-prose > :not(.md-table-wrap) {
+.vb-prose > .md-prose > :not(.md-table-wrap, .md-diagram) {
   max-width: var(--vb-main-col);
 }
 

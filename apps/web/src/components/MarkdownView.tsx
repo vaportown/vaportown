@@ -106,6 +106,21 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
 
       case "paragraph": {
         const t = token as Tokens.Paragraph;
+        const image = t.tokens[0];
+        if (t.tokens.length === 1 && image?.type === "image") {
+          // Keep the download URL absolute and serve the same drawing on local previews.
+          const path = /^https:\/\/vapor\.town(\/diagrams\/[a-z0-9-]+\/[a-z0-9-]+\.svg)$/.exec(image.href)?.[1];
+          if (path) {
+            return (
+              <a key={key} className="md-diagram" href={path}>
+                <svg viewBox="0 0 1600 840" role="img" aria-label={image.text}>
+                  <use href={path + "#drawing"} width="1600" height="840" />
+                </svg>
+                <span>Open full-size diagram ↗</span>
+              </a>
+            );
+          }
+        }
         return <p key={key}>{renderInline(t.tokens, key)}</p>;
       }
 

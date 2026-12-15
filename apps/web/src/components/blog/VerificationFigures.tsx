@@ -36,32 +36,3 @@ export function SplitByteExperiment() {
     />
   );
 }
-
-export function RotationExample() {
-  return (
-    <EvidenceSwitch
-      id="fig-state-space-bridge"
-      topic="One decision in the handoff model"
-      question="What if the original session makes progress?"
-      instructions="The replacement has accepted the handoff. The original reports a limit and its quota hasn’t reset."
-      options={[
-        {
-          label: "No progress",
-          values: [["Transcript", "Unchanged"], ["Next action", "Commit swap"]],
-          finding: "Both versions allow the switch here, assuming the model has room for another swap.",
-        },
-        {
-          label: "New work",
-          values: [["Transcript", "Advanced"], ["Next action", "Withdraw"]],
-          finding: "The replacement started from an older record. The guard keeps the original running.",
-        },
-        {
-          label: "New work, guard removed",
-          values: [["Transcript", "Advanced"], ["Next action", "Commit swap"]],
-          finding: "TLC reports a violation when this action stops the original. That is state six in the counterexample.",
-        },
-      ]}
-      caption={<>The choices summarize two runs of <a href="https://github.com/vaportown/vapor/blob/v0.7.24/specs/InPlaceRotation.tla">the handoff model</a>. Only the last case changes the rule.</>}
-    />
-  );
-}
