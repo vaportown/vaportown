@@ -79,7 +79,10 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
   const navigate = useNavigate();
   const saved = useRouterState({ select: ({ location }) =>
     "essayFilter" in location.state ? location.state.essayFilter : "" });
-  const [query, setQuery] = useState(typeof saved === "string" ? saved : "");
+  const restored = typeof saved === "string" ? saved : "";
+  const [query, setQuery] = useState(restored);
+  // Back and Forward can change the visit while this component stays mounted.
+  useEffect(() => { setQuery(restored); }, [restored]);
   const search = useRef<HTMLInputElement>(null);
   function filter(value: string) {
     setQuery(value);

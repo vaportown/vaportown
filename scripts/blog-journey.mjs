@@ -57,6 +57,13 @@ async function inspectArchive(page) {
     assert.deepEqual(readings, [51, 100]);
     assert.equal(await lead.getByRole("link", { name: "Read essay" }).getAttribute("href"), fieldReport);
   }
+  assert.ok(await search.evaluate(async input => {
+    await document.fonts.ready;
+    const ctx = document.createElement("canvas").getContext("2d");
+    const style = getComputedStyle(input);
+    ctx.font = style.font;
+    return input.clientWidth >= ctx.measureText(input.placeholder).width + 1.25 * parseFloat(style.fontSize);
+  }), "Leave room for the search hint and the browser’s clear button.");
   await search.fill("zzz[no matches]");
   assert.equal(await posts.count(), 0);
   await page.getByRole("button", { name: "Clear search" }).click();
@@ -69,7 +76,21 @@ async function inspectArchive(page) {
   await page.goBack();
   await search.waitFor();
   assert.equal(await search.inputValue(), "Claude Ultra   FABLE");
-  assert.ok(await posts.count() < total);
+  const matches = await posts.count();
+  assert.ok(matches > 0 && matches < total);
+
+  // Two visits to the archive can have different filters at the same URL.
+  const expectQuery = async (value, count) => {
+    await page.waitForFunction(query => document.querySelector(".essay-filter input")?.value === query, value);
+    assert.equal(await posts.count(), count);
+  };
+  await page.locator('footer a[href="/blog"]').click();
+  await expectQuery("", total);
+  await search.fill("zzz[no matches]");
+  await page.goBack();
+  await expectQuery("Claude Ultra   FABLE", matches);
+  await page.goForward();
+  await expectQuery("zzz[no matches]", 0);
   await search.fill("");
   assert.equal(await posts.count(), total);
 }

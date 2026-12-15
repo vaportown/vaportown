@@ -1306,6 +1306,31 @@ try {
     await fits(page);
   }
 
+  // The final heading can sit below the usual reading position on a tall screen.
+  await page.setViewportSize({ width: 1440, height: 1050 });
+  await openInteractivePage(page, origin + "/vlint/docs");
+  await checkOutline(page, -1);
+
+  // Visiting a guide first must not change the policy's typography or spacing.
+  const measurePrivacy = async () => {
+    const paragraph = page.locator(".docs-article #summary > p").first();
+    await paragraph.waitFor();
+    await page.locator('.docs-header a[href="/privacy.md"]').waitFor();
+    return paragraph.evaluate(async el => {
+      await document.fonts.ready;
+      const first = el.closest("section").getBoundingClientRect();
+      const header = document.querySelector(".docs-header").getBoundingClientRect();
+      return { gap: first.top - header.bottom, width: getComputedStyle(el).maxWidth };
+    });
+  };
+  await page.locator('footer a[href="/privacy"]').click();
+  await page.waitForURL("**/privacy");
+  const warm = await measurePrivacy();
+  assert.ok(warm.gap >= 22 && warm.width !== "none");
+  await openInteractivePage(page, origin + "/privacy");
+  assert.deepEqual(await measurePrivacy(), warm);
+  await checkOutline(page);
+
   // Check the scaled diagram against Chromium rendering the downloadable receipt.
   await page.setViewportSize({ width: 320, height: 760 });
   await openInteractivePage(page, `${origin}/vlint`);

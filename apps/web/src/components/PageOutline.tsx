@@ -31,7 +31,16 @@ export function PageOutline({ headings }: { readonly headings: readonly OutlineI
     function update() {
       frame = 0;
       const line = Math.min(200, Math.max(110, window.innerHeight * 0.22));
-      const current = targets.findLast(target => target && target.getBoundingClientRect().top <= line);
+      // A short final section may never reach the reading line. When several
+      // headings share the last scroll position, respect the reader's link.
+      const bottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+      const requested = bottom && targets.find(target => {
+        if (!target?.matches(":target")) return false;
+        const top = target.getBoundingClientRect().top;
+        return top >= 0 && top < window.innerHeight;
+      });
+      const edge = bottom && window.scrollY > 0 ? window.innerHeight - 1 : line;
+      const current = requested || targets.findLast(target => target && target.getBoundingClientRect().top <= edge);
       mark(current?.id ?? "");
     }
     function schedule() {
@@ -41,10 +50,12 @@ export function PageOutline({ headings }: { readonly headings: readonly OutlineI
     if (container) resize.observe(container);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
     update();
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      window.removeEventListener("hashchange", schedule);
       cancelAnimationFrame(frame);
       resize.disconnect();
     };

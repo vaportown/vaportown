@@ -5,6 +5,8 @@
   max-width: 1380px;
 }
 
+.guide-page .standalone-guide { max-width: 1120px; }
+
 .docs-shell {
   display: grid;
   grid-template-columns: clamp(206px, 17vw, 246px) minmax(0, 1fr);
@@ -137,6 +139,8 @@
   line-height: inherit;
 }
 .docs-article :is(.doc-bullets, p, .md-prose > :is(ul, ol)) { max-width: var(--reading-line); }
+/* Keep the tap target together when the end of a line has little room. */
+.docs-article .doc-bullets a.sl-link { display: inline-block; max-width: 100%; }
 .docs-article :is(.doc-section > h2, .md-prose > h2) {
   font-size: clamp(20px, 1.7vw, 25px);
   line-height: 1.32;

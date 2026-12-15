@@ -118,7 +118,7 @@
   line-height: 1.2;
   text-wrap: balance;
 }
-.essay-lead p { font-size: var(--reading-size); margin-top: 14px; }
+.essay-lead p { font-size: var(--reading-size); margin-top: 14px; text-wrap: balance; }
 .essay-meters {
   grid-column: 2;
   grid-row: 1 / 4;
@@ -164,6 +164,8 @@
 }
 @media (max-width: 540px) {
   .essay-index-head .reading-link { font-size: 12px; }
+  .essay-filter { gap: 8px; }
+  .essay-filter label { gap: 6px; padding-inline: 8px; }
   .essay-filter input { font-size: 16px; }
   .vb-index-list .essay-row { padding-block: 24px; gap: 10px; }
   .essay-info { gap: 4px 10px; font-size: 12px; }
@@ -196,7 +198,7 @@
   font-size: clamp(27px, 3.2vw, 46px);
   line-height: 1.13;
 }
-.essay-header .vb-dek { max-width: 66ch; text-wrap: pretty; }
+.essay-header .vb-dek { max-width: 66ch; text-wrap: balance; }
 .essay-byline {
   display: flex;
   align-items: center;
