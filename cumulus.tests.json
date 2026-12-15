@@ -10173,6 +10173,19 @@
         "pricing.example.models"
       ]
     },
+    "pro.monthly-price": {
+      "path": "apps/web/blog/build.mjs",
+      "before": "price: String(monthly.amountCents / 100),",
+      "after": "price: \"20\",",
+      "expect": ["pro.monthly"],
+      "expectBroken": []
+    },
+    "pro.monthly-parameter-control": {
+      "path": "apps/web/blog/build.mjs",
+      "before": "function buildRouteJsonLd(routePath, meta, bundle) {",
+      "after": "function buildRouteJsonLd(routePath, meta, resources) {",
+      "expect": []
+    },
     "local.free-offer": {
       "path": "apps/web/blog/build.mjs",
       "before": "name: \"Vapor Free (Local)\",\n      price: \"0\",",
@@ -28082,6 +28095,19 @@
       "expectBroken": [
         "news.provenance"
       ]
+    },
+    "news.article-reader": {
+      "path": "apps/web/src/data/blog/ReadingPage.tsx",
+      "before": "[\"/app\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")",
+      "after": "[\"/app\", \"/vision\", \"/news\"].includes(path)",
+      "expect": ["news.provenance"],
+      "expectBroken": ["news.provenance"]
+    },
+    "news.article-vision-control": {
+      "path": "apps/web/src/data/blog/ReadingPage.tsx",
+      "before": "if (path === \"/vision\") {",
+      "after": "if (path === \"/vision-summary\") {",
+      "expect": []
     },
     "news.article-metadata": {
       "path": "apps/web/blog/build.mjs",

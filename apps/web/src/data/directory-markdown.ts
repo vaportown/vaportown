@@ -167,7 +167,7 @@ export function formatDirectoryMarkdown(origin = "https://vapor.town"): string {
   const lines: string[] = [
     "# Vapor site directory",
     "",
-    "> Find a guide, a comparison, or a tool. Each entry links to the page and its Markdown version.",
+    "> Find a guide, a comparison, or a tool. Use the Markdown links to save a guide or open the music skill.",
     "",
     `- Canonical URL: ${base}/directory`,
     `- Markdown URL: ${base}/directory.md`,

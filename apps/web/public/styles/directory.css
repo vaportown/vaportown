@@ -28,10 +28,11 @@
 .directory button { background: none; border: 0; padding: 0; font: inherit; }
 .directory :is(a, button):hover { text-decoration-color: currentColor; }
 .directory :is(a, button, input[type=checkbox]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.directory :is(nav, .directory-bar, .directory-back, .directory-section p) { font-size: 13px; line-height: 1.6; }
+.directory :is(nav, .directory-bar, .directory-back, .directory-summary) { font-size: 13px; line-height: 1.6; }
 .directory :is(nav a, .directory-back, label) { display: inline-flex; align-items: center; min-height: 36px; }
-.directory header nav, .directory-bar, .directory-section p { color: var(--muted); }
+.directory header nav, .directory-bar, .directory-summary { color: var(--muted); }
 .directory .directory-bar { margin-top: clamp(14px, 2.2vw, 24px); gap: 4px 18px; }
+.directory-bar + .directory-section { margin-top: 18px; }
 .directory label { gap: 8px; cursor: pointer; }
 .directory input[type=checkbox] { margin: 0; accent-color: var(--ink-dark); width: 16px; height: 16px; }
 .directory-search {
@@ -47,6 +48,14 @@
   background: color-mix(in srgb, currentColor 3%, transparent);
 }
 .directory-search:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (scripting: enabled) {
+  [data-prerendered-route] .directory-bar::before {
+    content: "";
+    flex: 1 1 18rem;
+    height: 46px;
+    padding-inline: 15px;
+  }
+}
 .directory-search input {
   appearance: none;
   flex: 1;
@@ -83,9 +92,11 @@
 }
 .directory-section li { break-inside: avoid; }
 .directory-entry { display: block; width: fit-content; padding: 6px 0; font-size: 14px; line-height: 1.48; }
-.directory-section li p { display: none; }
+.directory-full, .directory-summary { display: none; }
 .directory:has(#directory-summaries:checked) .directory-section ul { columns: 2 300px; }
-.directory:has(#directory-summaries:checked) .directory-section li p { display: block; padding: 0 0 16px; }
+.directory:has(#directory-summaries:checked) .directory-short { display: none; }
+.directory:has(#directory-summaries:checked) .directory-full { display: inline; }
+.directory:has(#directory-summaries:checked) .directory-summary { display: block; padding: 0 0 16px; }
 @media (max-width: 760px) {
   .directory-section { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 16px; }
   .directory-section h2 { font-size: 18px; }

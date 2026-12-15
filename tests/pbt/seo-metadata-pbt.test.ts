@@ -636,6 +636,12 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.equal(new URL(loc[1]!).hostname, "vapor.town");
     }
     assert.ok(locMatches.some((m) => new URL(m[1]!).pathname === "/models"));
+    for (const [alias, canonical] of [["/docs", "/docs/getting-started"], ["/vlint/docs", "/vlint/docs/quickstart"]]) {
+      assert.ok(!sitemapText.includes(`<loc>https://vapor.town${alias}</loc>`));
+      assert.ok(sitemapText.includes(`<loc>https://vapor.town${canonical}</loc>`));
+      const response = await worker.fetch(new Request("https://vaportown.co" + alias), env);
+      assert.ok(response.headers.get("link")?.includes(`<https://vapor.town${canonical}>; rel="canonical"`));
+    }
     assert.ok(sitemapText.includes("<lastmod>2026-12-11</lastmod>"));
     for (const route of modelsSitemapPaths()) {
       assert.ok(sitemapText.includes(`<loc>https://vapor.town${route}</loc>\n    <lastmod>${modelLastModified(route)}</lastmod>`));

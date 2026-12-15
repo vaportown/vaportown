@@ -10,9 +10,11 @@ function normalize(value: string) {
 
 const index = DIRECTORY_SECTIONS.map(group => ({
   ...group,
-  entries: group.entries.map(item => ({
+  entries: group.entries.map((item, position) => ({
     ...item,
+    linkId: `directory-${group.id}-${position}`,
     keywords: normalize([group.label, group.title, item.title, item.navLabel, item.path].join(" ")),
+    summary: normalize(item.description),
   })),
 }));
 
@@ -20,9 +22,15 @@ export function DirectoryPage({ interactive = true }: { readonly interactive?: b
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
-  const sections = terms.length === 0 ? index : index.map(group => ({
-    ...group, entries: group.entries.filter(item => terms.every(term => item.keywords.includes(term))),
-  })).filter(group => group.entries.length > 0);
+  function matches(includeSummary: boolean) {
+    return index.map(group => ({
+      ...group,
+      entries: group.entries.filter(item =>
+        terms.every(term => item.keywords.includes(term) || (includeSummary && item.summary.includes(term)))),
+    })).filter(group => group.entries.length > 0);
+  }
+  const direct = terms.length === 0 ? index : matches(false);
+  const sections = direct.length ? direct : matches(true);
   const count = sections.reduce((total, group) => total + group.entries.length, 0);
   function clear() {
     setQuery("");
@@ -53,14 +61,15 @@ export function DirectoryPage({ interactive = true }: { readonly interactive?: b
               {query && <button type="button" onClick={clear}>Clear</button>}
             </div>
           )}
-          <span role="status">{count === 1 ? "1 page" : `${count} pages`}</span>
-          <label><input type="checkbox" id="directory-summaries" /> Show summaries</label>
+          <span role="status">{count === 1 ? "1 page" : `${count} pages`}{count > 0 && !direct.length && " in summaries"}</span>
+          <label><input type="checkbox" id="directory-summaries" data-preserve-checked="" /> Show summaries</label>
         </div>
-        {sections.length > 0 ? (
+        {sections.length > 1 && (
           <nav className="directory-jumps" aria-label="Directory sections">
             {sections.map(group => <a key={group.id} href={`#${group.id}`}>{group.label}</a>)}
           </nav>
-        ) : (
+        )}
+        {sections.length === 0 && (
           <div className="directory-empty">
             <h2>No matching pages</h2>
             <p>Try a shorter name or <button type="button" onClick={clear}>show all pages</button>.</p>
@@ -75,10 +84,16 @@ export function DirectoryPage({ interactive = true }: { readonly interactive?: b
             <ul>
               {entries.map(item => (
                 <li key={item.path}>
-                  <a className="directory-entry" href={item.path}>{item.navLabel ?? item.title}</a>
-                  <p>{item.description}{" "}
-                    <a href={item.mdPath} aria-label={`${item.title} in Markdown`}>Markdown</a>
-                  </p>
+                  <a className="directory-entry" id={item.linkId} href={item.path}>
+                    {item.navLabel && item.navLabel !== item.title
+                      ? <><span className="directory-short">{item.navLabel}</span>{" "}<span className="directory-full">{item.title}</span></>
+                      : item.title}
+                  </a>{" "}
+                  <span className="directory-summary">{item.description}{" "}
+                    {item.mdPath === "/music/skill.md"
+                      ? <a href={item.mdPath}>Music skill</a>
+                      : <a href={item.mdPath} id={item.linkId + "-md"} aria-labelledby={`${item.linkId} ${item.linkId}-md`}>Markdown</a>}
+                  </span>
                 </li>
               ))}
             </ul>

@@ -67,12 +67,14 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
       ogAlt?: string | undefined;
       ogType?: string | undefined;
       markdownHref?: string | undefined;
+      noindex?: boolean | undefined;
     }) => {
       if (cancelled || !opts.title || !opts.description) return;
       applyDocumentMeta({
         title: opts.title,
         description: opts.description,
         canonicalPath: opts.canonicalPath ?? cleanPath,
+        noindex: opts.noindex ?? false,
         ogImage: opts.ogImage ?? "/og/vapor-default.png",
         ...(opts.ogVideo ? { ogVideo: opts.ogVideo } : {}),
         ogAlt: opts.ogAlt ?? DEFAULT_SHARE_CARD_ALT,
@@ -85,6 +87,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
     if (routeMeta) {
       commitMeta({
         title: routeMeta.title,
+        noindex: routeMeta.noindex,
         description: routeMeta.description,
         ogImage: routeMeta.ogImage,
         ogVideo: routeMeta.ogVideo,
@@ -99,6 +102,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         if (!post) return;
         commitMeta({
           title: `${post.title} · Vapor`,
+          noindex: !post.indexable,
           description: post.dek,
           ogImage: `/og/blog-${post.slug}.png`,
           ogVideo:
