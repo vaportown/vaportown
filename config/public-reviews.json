@@ -956,8 +956,8 @@
   "pro.monthly": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The monthly snapshot matched the public billing endpoint at 1000 USD cents. The generated home offer, directory in HTML and Markdown, and both LLM exports quote the monthly price. A simulated change to 1200 cents named those five passages and both client components. Chromium confirmed the price on the cards at 375 and 1440 pixels.",
-    "fingerprint": "bd8e7bc4be954dd9ca644fece2a7a6838aadba3d90d73c148f045f21fb31dcaf"
+    "evidence": "The monthly snapshot matched the public billing endpoint at 1000 USD cents. The generated home offer, directory in HTML and Markdown, and both LLM exports quote the monthly price. A simulated change to 1200 cents named those five passages and both client components. Chromium confirmed the price after React rendered the cards at 375 and 1440 pixels.",
+    "fingerprint": "2305b9384a1bb9e39c7ea3951dcddb9c58b152bd8be9ce07df0fc5b93dee2ca7"
   },
   "pro.sync": {
     "assessment": "supported",

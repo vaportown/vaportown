@@ -1225,40 +1225,47 @@
         },
         {
           "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "{item.detail}"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "to={item.to}"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
           "line": "compact = false,"
         },
         {
           "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "{!compact && ("
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "{item.detail}"
+          "range": {
+            "start": "{!compact && (",
+            "end": "{SUITE_ITEMS.map((item) => ("
+          }
         },
         {
           "path": "apps/web/src/routes/BlogPage.tsx",
           "range": {
             "start": "<VaporSuiteCta",
-            "end": "body=\"Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind.\""
+            "end": "export interface BlogPostViewProps {"
           }
         },
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
           "range": {
             "start": "<VaporSuiteCta",
-            "end": "body=\"Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity.\""
+            "end": "function NewsTopicDetailView({"
           }
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "{body}"
         },
         {
           "path": "apps/web/src/routes/DocsPage.tsx",
           "range": {
             "start": "<VaporSuiteCta",
-            "end": "kicker=\"Start with Vapor\""
+            "end": "body=\"Use your own coding subscription. Local routing and Missions are free. Vapor Pro connects hosts through Cloud Relay for $10 a month.\""
           }
-        },
-        {
-          "path": "apps/web/src/components/VaporSuiteCta.tsx",
-          "line": "to={item.to}"
         }
       ],
       "mentions": [
@@ -22441,7 +22448,10 @@
         {
           "repository": "mac",
           "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
-          "line": "items.insert(VaporMenuItem(id: \"missions\", title: \"Missions\", accessibilityId: \"vapor.main.missions\") {"
+          "range": {
+            "start": "if !showsComposer || writing {",
+            "end": "model.request(.missions, store: store)"
+          }
         },
         {
           "repository": "mac",
@@ -22511,6 +22521,31 @@
         {
           "path": "apps/web/src/components/MissionPreview.tsx",
           "line": "<section className=\"panel t-paper\" id=\"missions\" aria-labelledby=\"mission-intro\" ref={section} tabIndex={-1}>"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "line": "compact = false,"
+        },
+        {
+          "path": "apps/web/src/components/VaporSuiteCta.tsx",
+          "range": {
+            "start": "{!compact && (",
+            "end": "{SUITE_ITEMS.map((item) => ("
+          }
+        },
+        {
+          "path": "apps/web/src/routes/BlogPage.tsx",
+          "range": {
+            "start": "<VaporSuiteCta",
+            "end": "export interface BlogPostViewProps {"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "range": {
+            "start": "<VaporSuiteCta",
+            "end": "function NewsTopicDetailView({"
+          }
         }
       ],
       "targets": [

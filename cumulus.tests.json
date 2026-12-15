@@ -28616,9 +28616,11 @@
       "before": "compact = false",
       "after": "compact = true",
       "expect": [
+        "mac.passes",
         "pro.monthly"
       ],
       "expectBroken": [
+        "mac.passes",
         "pro.monthly"
       ]
     },
@@ -28627,9 +28629,11 @@
       "before": "<VaporSuiteCta",
       "after": "<VaporSuiteCta compact",
       "expect": [
+        "mac.passes",
         "pro.monthly"
       ],
       "expectBroken": [
+        "mac.passes",
         "pro.monthly"
       ]
     },
@@ -28638,9 +28642,11 @@
       "before": "<VaporSuiteCta",
       "after": "<VaporSuiteCta compact",
       "expect": [
+        "mac.passes",
         "pro.monthly"
       ],
       "expectBroken": [
+        "mac.passes",
         "pro.monthly"
       ]
     },
@@ -28649,9 +28655,11 @@
       "before": "{!compact && (",
       "after": "{compact && (",
       "expect": [
+        "mac.passes",
         "pro.monthly"
       ],
       "expectBroken": [
+        "mac.passes",
         "pro.monthly"
       ]
     },
@@ -28744,9 +28752,7 @@
         "mac.navigation",
         "mac.passes"
       ],
-      "expectBroken": [
-        "mac.passes"
-      ]
+      "expectBroken": []
     },
     "cards.mac-allowance": {
       "repository": "mac",
@@ -28911,6 +28917,89 @@
       "after": "Continue",
       "expect": [],
       "expectBroken": []
+    },
+    "cards.render-body": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{body}",
+      "after": "{title}",
+      "expect": [
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "pro.monthly"
+      ]
+    },
+    "cards.slice-items": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{SUITE_ITEMS.map((item) => (",
+      "after": "{SUITE_ITEMS.slice(0, 3).map((item) => (",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.filter-items": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{SUITE_ITEMS.map((item) => (",
+      "after": "{SUITE_ITEMS.filter(item => item.to !== \"/app\").map((item) => (",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.blog-compact-end": {
+      "path": "apps/web/src/routes/BlogPage.tsx",
+      "before": "body=\"Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind.\"\n        />",
+      "after": "body=\"Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind.\"\n          compact\n        />",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": []
+    },
+    "cards.news-compact-end": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "body=\"Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity.\"\n        />",
+      "after": "body=\"Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity.\"\n          compact\n        />",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": []
+    },
+    "cards.mac-compact-condition": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+      "before": "if !showsComposer || writing {",
+      "after": "if false {",
+      "expect": [
+        "mac.navigation",
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-compact-action": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+      "before": "\n                model.request(.missions, store: store)",
+      "after": "\n                model.request(.archive, store: store)",
+      "expect": [
+        "mac.navigation",
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
     }
   }
 }

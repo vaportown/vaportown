@@ -596,8 +596,8 @@
   "mac.passes": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.42 (974ea71). MainSidebarView opens Missions in MainWindowView. VaporMissionWorkspace offers daily fuel, a cap, and timed triggers, then lists passes and checkpoint results. The menu bar opens the app. All 27 MissionRecoveryTests passed on matching sources. From /blog and /news, the card reached /app#missions at 375 and 1440 pixels and Back restored the index.",
-    "fingerprint": "a3a456df741a60b21807a1155a90fe633f1f8eae2da892ffcbba0b7b3479c772"
+    "evidence": "Mac 0.14.42 (974ea71). The sidebar button and the compact menu action in MainSidebarView open Missions in MainWindowView. VaporMissionWorkspace offers daily fuel, a cap, and timed triggers, then lists passes and checkpoint results. The menu bar opens the app. Changing the menu guard or redirecting the action reopened this review. All 27 MissionRecoveryTests passed on matching sources. From /blog and /news, the card reached /app#missions at 375 and 1440 pixels and Back restored the index.",
+    "fingerprint": "355880dc4a4d8d54b1605aab3af300e8c8a111828e8576928ee381147a74993b"
   },
   "mac.plan": {
     "assessment": "supported",
@@ -968,8 +968,8 @@
   "pro.monthly": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The public billing endpoint matched config/public-plans.json at 1000 USD cents per month. Chromium confirmed the shared and compact cards on /blog, /news, /docs/missions, and /docs/getting-started at 375 and 1440 pixels. A simulated change to 1200 cents reported five source locations, including both React files, and five generated passages. The homepage JSON-LD test rejects a different amount.",
-    "fingerprint": "195c1e49d1f121db03d57e6df954a74eaf434a767e5ce29f662fd060f93d2bf4"
+    "evidence": "The public billing endpoint matched config/public-plans.json at 1000 USD cents per month. Chromium confirmed the shared and compact cards on /blog, /news, /docs/missions, and /docs/getting-started at 375 and 1440 pixels. A simulated change to 1200 cents reported five source locations, including both React files, and five generated passages. The browser check rejected a missing body and hidden, removed, or repriced cards. The homepage JSON-LD test rejects a different amount.",
+    "fingerprint": "36fe2150e1f10502a5ed08d2be6114368e6d2afd816093012e435f8a10276257"
   },
   "pro.sync": {
     "assessment": "supported",
