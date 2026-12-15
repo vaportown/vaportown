@@ -36,7 +36,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
               <p className="ps-note">Apple silicon, macOS 14+ · Included with Vapor for Mac</p>
             </div>
           </div>
-          {handoff ?? <p>{TOUR.browserDemo}</p>}
+          {handoff ?? <><p>{TOUR.browserDemo}</p><p>{TOUR.browserPhone}</p></>}
         </div>
       </section>
 

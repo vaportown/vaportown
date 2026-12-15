@@ -18608,6 +18608,14 @@
           "path": "apps/web/src/components/blog/SubscriptionMeter.tsx"
         },
         {
+          "path": "apps/web/src/routes/BlogPage.tsx",
+          "contains": "used: fable.overallEnd, amount: fable.apiUsd"
+        },
+        {
+          "path": "apps/web/src/routes/BlogPage.tsx",
+          "contains": "used: mixed.end, amount: mixed.apiUsd"
+        },
+        {
           "path": "apps/web/src/data/blog/subscription-study.ts",
           "contains": "ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/data/rates.json",
           "url": "https://github.com/vaportown/vapor-trail/blob/ab87c8680d4747eb1aa5c0a8e2b70d15999bb105/data/rates.json"
@@ -18733,7 +18741,8 @@
         "| ChatGPT Pro 200 | GPT-",
         "| ChatGPT Pro 200 | gpt-",
         "one Claude subscription reached the Fable limit",
-        "Two $200 plans showed 100% used",
+        "two subscriptions to the same plan",
+        "Overall weekly usage at each limit",
         "Repeating the same work every week",
         "Our projection comes in",
         "Our mix of Neon and Carbon",

@@ -14748,14 +14748,68 @@
         "trail.weekly-study"
       ]
     },
-    "study.totals": {
+    "study.summary": {
       "kind": "document",
       "path": "apps/web/src/data/blog/manifest.ts",
-      "before": "$514 and $2,076",
-      "after": "$541 and $2,706",
+      "before": "two subscriptions to the same plan",
+      "after": "two subscriptions to different plans",
       "expect": [
         "trail.weekly-study"
       ]
+    },
+    "study.totals": {
+      "path": "apps/web/src/data/blog/subscription-study.ts",
+      "before": "apiUsd: 514, feeUsd: 200",
+      "after": "apiUsd: 541, feeUsd: 200",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "study.mixed-total": {
+      "path": "apps/web/src/data/blog/subscription-study.ts",
+      "before": "apiUsd: 2076, feeUsd: 200",
+      "after": "apiUsd: 2706, feeUsd: 200",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "study.featured-meter": {
+      "path": "apps/web/src/routes/BlogPage.tsx",
+      "before": "used: fable.overallEnd, amount: fable.apiUsd",
+      "after": "used: fable.end, amount: fable.apiUsd",
+      "expect": [
+        "trail.weekly-study"
+      ],
+      "expectBroken": [
+        "trail.weekly-study"
+      ]
+    },
+    "study.featured-cost": {
+      "path": "apps/web/src/routes/BlogPage.tsx",
+      "before": "used: mixed.end, amount: mixed.apiUsd",
+      "after": "used: mixed.end, amount: fable.apiUsd",
+      "expect": [
+        "trail.weekly-study"
+      ],
+      "expectBroken": [
+        "trail.weekly-study"
+      ]
+    },
+    "study.featured-heading": {
+      "kind": "document",
+      "path": "apps/web/src/routes/BlogPage.tsx",
+      "before": "Overall weekly usage at each limit",
+      "after": "Weekly allowance remaining",
+      "expect": [
+        "trail.weekly-study"
+      ]
+    },
+    "study.filter-control": {
+      "kind": "document",
+      "path": "apps/web/src/routes/BlogPage.tsx",
+      "before": "No essays match your search.",
+      "after": "No essays found.",
+      "expect": []
     },
     "reset.action": {
       "kind": "document",
@@ -30225,6 +30279,23 @@
       "expect": [
         "browser.handoff"
       ]
+    },
+    "tour.alert-pairing": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "Session alerts on iPhone require Vapor Pro.",
+      "after": "Session alerts on iPhone work for free.",
+      "expect": [
+        "ios.access",
+        "relay.alerts"
+      ]
+    },
+    "tour.alert-clock-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "clock: \"9:41 AM\"",
+      "after": "clock: \"9:42 AM\"",
+      "expect": []
     },
     "clients.chrome-profiles-source": {
       "path": "apps/web/src/data/product-comparisons.ts",

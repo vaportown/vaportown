@@ -7,7 +7,7 @@ import { NerdGlyph } from "@vaportown/ui";
 import "../styles/tools.css";
 import { CodeBlock } from "../components/CodeBlock";
 import { portableMarkdown } from "../lib/portable-markdown";
-import { GuideActions, useGuideFormat } from "../components/GuideActions";
+import { GuideActions, GuideKicker, GuideOutline, GuideSidebar, useGuideFormat } from "../components/GuideActions";
 import { MarkdownView } from "../components/MarkdownView";
 import { GuideHero } from "../components/GuideHero";
 import { AgentSetup } from "../components/AgentSetup";
@@ -302,26 +302,27 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
   const { prev, next } = getAdjacentVlintDocs(doc.slug);
 
   return (
-    <section className="panel t-paper">
+    <section className="panel t-paper guide-page" data-no-waves="">
       <link rel="stylesheet" href="/styles/developer-tools.css" precedence="page" />
       <div className="panel-inner">
-        <div className="docs-shell vlint-docs" style={{ marginTop: 0 }}>
+        <div className="docs-shell vlint-docs">
           <article className={doc.slug === "reference" ? "docs-article vlint-reference" : "docs-article"}>
             <div className="docs-header">
-              <div className="eyebrow-quiet">vlint · {doc.group}</div>
+              <GuideKicker index="#vlint-guides">vlint · {doc.group}</GuideKicker>
               <h1 className="docs-title" tabIndex={-1}>{doc.title}</h1>
               <p className="docs-desc">{doc.lead}</p>
-              <GuideActions index="#vlint-guides" path={doc.mdPath} value={viewMode} onChange={setViewMode}>
+              <GuideActions path={doc.mdPath} value={viewMode} onChange={setViewMode}>
                 <Link
                   to="/blog/$slug"
                   params={{ slug: "visual-linting-without-screenshots" }}
-                  className="sl-chip-btn"
+                  className="reading-link"
                 >
                   Engineering essay →
                 </Link>
               </GuideActions>
             </div>
 
+            {viewMode === "editorial" && <GuideOutline key={doc.slug} sections={doc.sections} />}
             {viewMode === "markdown" ? (
               <CodeBlock
                 code={portableMarkdown(renderVlintDocMarkdown(doc, SITE_META.url), SITE_META.url + doc.path)}
@@ -371,7 +372,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
             </nav>
           </article>
 
-          <aside id="vlint-guides" tabIndex={-1} className="docs-sidebar" aria-label="vlint documentation navigation">
+          <GuideSidebar id="vlint-guides" label="vlint documentation navigation" slug={doc.slug}>
             <div className="docs-group">
               <div className="docs-group-label">vlint guides</div>
               <Link to="/vlint" activeOptions={{ exact: true }} className="docs-nav-link">
@@ -395,7 +396,7 @@ export function VlintDocPage({ slug = "quickstart" }: { readonly slug?: string }
                 ))}
               </div>
             ))}
-          </aside>
+          </GuideSidebar>
         </div>
       </div>
     </section>

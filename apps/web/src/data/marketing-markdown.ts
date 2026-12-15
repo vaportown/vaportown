@@ -12,7 +12,7 @@ import { SYSTEM_PATHS } from "./system-nav";
 import { BOOKING_PATH, BOOKING_REQUIREMENT, COMMERCIAL_LICENSING, PORTAL_PATH, ENTERPRISE_BEN, ENTERPRISE_PRICE, ENTERPRISE_STEPS, ENTERPRISE_SUPPORT } from "./enterprise";
 import { systemMarkdown } from "./systems";
 import { BLOG_NAV_ITEMS } from "./blog/manifest";
-import { comparisonTablesMarkdown } from "./compare-groups";
+import { COMPARE_INDEX_TITLE, comparisonTablesMarkdown } from "./compare-groups";
 import { FORUM_NAV_ITEMS } from "./forum-nav";
 import { COMPARE_NAV_ITEMS } from "./compare-nav";
 import { formatDirectoryMarkdown } from "./directory-markdown";
@@ -124,6 +124,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `## ${BROWSER.title}`,
           "",
           BROWSER.summary + " " + TOUR.browserDemo,
+          "",
+          TOUR.browserPhone,
           "",
           browser,
           "",
@@ -237,6 +239,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           TOUR.browserDemo,
           "",
+          TOUR.browserPhone,
+          "",
           "Agents using one profile share its sign-ins. Give separate profiles to agents that use different logins.",
           "",
           "If the site emails you a sign-in link, choose **Open link** in the agent’s window. Check the site and account before you choose **Return to agent**.",
@@ -268,7 +272,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/compare") +
         [
-          "## Where Vapor fits in your coding agent stack",
+          "## " + COMPARE_INDEX_TITLE,
           "",
           comparisonTablesMarkdown(base),
           "",

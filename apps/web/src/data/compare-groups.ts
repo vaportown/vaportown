@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+export const COMPARE_INDEX_TITLE = "Compare coding tools";
+
 // Both readers use the same scope, evidence links, and recommendations.
 type Row = readonly [name: string, href: string, state: string, behavior: string, advantage: string];
 

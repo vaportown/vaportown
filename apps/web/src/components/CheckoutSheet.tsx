@@ -27,10 +27,13 @@ function results(sheet: Sheet) {
   });
 }
 
-export function sheetAnswer(sheet: Sheet) {
+export function sheetResult(sheet: Sheet) {
   const rows = results(sheet);
   const issue = rows.find(row => row.failed);
-  return issue ? issue.note : "All " + rows.length + " checkout tests passed on Mac.";
+  return {
+    failed: Boolean(issue),
+    answer: issue ? issue.note : "All " + rows.length + " checkout tests passed on Mac.",
+  };
 }
 
 const icons = {

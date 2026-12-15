@@ -75,6 +75,13 @@
 }
 .tour-phone-screen button:enabled:hover { background: #ffffff0c; box-shadow: 0 0 0 1px #ffc19466; }
 .tour-phone-screen :is(button, textarea):focus-visible { outline: 2px solid #ff996e; outline-offset: 0; }
+.tour-phone-screen .ios-alert {
+  left: 3.562%;
+  top: 73.63%;
+  width: 92.875%;
+  height: 11.346%;
+  border-radius: 7cqi;
+}
 .ios-open { left: 4.07%; top: 25.04%; width: 91.86%; height: 12.13%; }
 .tour-phone-stage[data-screen="sessions"] .ios-open::after {
   content: "";
@@ -127,11 +134,11 @@
 }
 .ios-field:focus {
   font-size: 16px;
-  height: max(44px, 5.321%);
+  height: max(38px, 5.321%);
   top: auto;
-  bottom: 60.485%;
-  line-height: 19px;
-  padding-block: 3px;
+  bottom: 59.9%;
+  line-height: 17px;
+  padding-block: 2px;
 }
 .ios-receipt {
   top: 35.1%;

@@ -209,7 +209,21 @@ export default defineConfig({
       url: "/blog/claude-code-worktree-rust-disk-space",
       expect: (page) => assertSyntaxHighlighting(page, "blog-worktree-rust"),
     },
-    compare: "/compare",
+    compare: {
+      url: "/compare",
+      ready: ".compare-results a",
+      expect: page => assertNoOverflow(page, "compare"),
+    },
+    "compare-group": {
+      url: "/compare#routing",
+      ready: ".compare-group table",
+      expect: page => assertNoOverflow(page, "compare-group"),
+    },
+    "compare-recovery": {
+      url: "/compare?q=no-such-tool-pair",
+      ready: ".compare-empty button",
+      expect: page => assertNoOverflow(page, "compare-recovery"),
+    },
     "compare-detail": {
       url: "/compare/codex-vs-claude-code",
       expect: (page) => assertSyntaxHighlighting(page, "compare-detail"),

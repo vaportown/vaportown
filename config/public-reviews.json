@@ -518,8 +518,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor for Mac and iPhone 0.14.51 (1b8c11c) ios-testflight.py line 369 targets an internal build. README.md line 246, IOSPoolStore.swift line 610, and the relay check cover Pro, pairing, and an available host. IOSPoolView.swift and the reading model in sources[9] at lines 16–32 show the remaining amounts and resets. The simulator example begins in Sessions and opens the related question. Terminal approvals stay in the terminal.",
-    "fingerprint": "e3121338f4991859b088dc97d1b2288291409b4d852e832ebe1e5cc6f8256829"
+    "evidence": "Vapor for Mac and iPhone 0.14.51 (1b8c11c) targets an internal iOS build in ios-testflight.py:369. The README at 246, device pairing in IOSPoolStore, and worker.ts:2142 and 2242 require a paired host and Vapor Pro. The iOS Sessions list at lines 623–627 opens the matching visible session. IOSPoolView shows remaining quota and resets. The home and Browser examples distinguish answering a question on iPhone from using the browser tab on Mac. The simulated answer stays on the page. Terminal approvals stay in the terminal.",
+    "fingerprint": "076741d9b928d8c8fe9749a1a8e88107268f73028adced01135e1d37d199443d"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -1016,8 +1016,8 @@
   "relay.alerts": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The synthetic Worker and APNs tests covered a question, a session state change, and a pool change. A question directs the reader to Sessions to review it. The pool alert can name the provider. The payload retains routing identifiers. No notification was delivered to a device.",
-    "fingerprint": "188f8f2c1e7f3055aa1a4bd438dd5af73d3a40cf48af945baaf9ce83b6889f96"
+    "evidence": "The Worker APNs builder in apns.ts:243–251 and 304–325 selects text by state and reason. The relay and APNs integration suite passed for waiting, failed, ended, and quota events, including the free plan and revoked devices. The host and status appear in the alert, routing identifiers stay in its data, and a quota alert can name the provider. The Cloud Relay guide and privacy page agree. The iPhone Simulator rendered a synthetic waiting alert for the Browser example. No live APNs delivery was tested.",
+    "fingerprint": "cad2a2c22109c585c16af6773dd3c39ceeaab908eabfa40fe5be38b6da655162"
   },
   "relay.pairing": {
     "assessment": "supported",
@@ -1461,7 +1461,7 @@
     "assessment": "supported",
     "date": "2026-12-15",
     "evidence": "The changed Neon submission link identifies the same effort. Compared the download with the first edition and six study rows. Nine single windows and one shared window cover twelve cycles. The $514 weekly observation projects to $2,203 in 30 days, 10.5% below $2,460. The meter rejected incomplete readings. Replayed both Astra receipts and the input boundary in standalone Trail 0.6.7, Vapor 0.7.26 through 0.7.29 and ab87c86. December 6 readers priced the Google base names. December 13 source also priced both effort suffixes. Unknown suffixes stayed unpriced.",
-    "fingerprint": "bab9a2c996f67b7f62424c61bc777d641841fdc02f39ffa87612e01b9f5c9745"
+    "fingerprint": "47fb40aef55d28e81e5bbb0d68d6e706ea4115831326fc443da008eeff11ccf0"
   },
   "vocab.methods": {
     "assessment": "supported",
