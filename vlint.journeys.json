@@ -895,6 +895,11 @@
           "action": "Go back and sign out.",
           "expect": "The phone returns to the email form and hides the request controls.",
           "image": "10-phone-sign-in.png"
+        },
+        {
+          "action": "Return using a simulated passkey.",
+          "expect": "Sign-in restores the beta page. The withdrawn request remains withdrawn.",
+          "image": "11-passkey.png"
         }
       ],
       "run": [
@@ -903,8 +908,8 @@
       ],
       "sources": [
         "scripts/iphone-beta-journey.mjs",
-        "apps/web/src/routes/AccountPage.tsx",
         "apps/web/src/routes/AuthPage.tsx",
+        "apps/web/src/lib/auth-return.ts",
         "apps/web/src/components/IPhoneBeta.tsx",
         "apps/web/src/styles/member.css",
         "apps/web/src/worker.ts",

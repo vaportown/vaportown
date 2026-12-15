@@ -107,7 +107,10 @@ export function IPhoneBeta({ user, busy, primary, privacyHref, onStale }: {
       </div>
       {ready ? (
         <>
-          <p id="invitation-note">We may send a TestFlight invitation to <strong>{user.email}</strong>. A place isn’t guaranteed.</p>
+          <p id="invitation-note">
+            {requested === null ? "If you request access, we may email a TestFlight invitation to " : "We may email a TestFlight invitation to "}
+            <strong>{user.email}</strong>. A place isn’t guaranteed.
+          </p>
           <div className="cta-row">
             <button type="button" className={primary && requested === null ? "btn btn-primary" : "btn"}
               disabled={busy} aria-disabled={saving} aria-describedby="invitation-note"

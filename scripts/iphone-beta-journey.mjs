@@ -45,6 +45,12 @@ async function replay(phone) {
         case "/api/auth/verify":
           signedIn = true;
           return respond({ ok: true, user, intent });
+        case "/api/auth/passkey/authenticate/options":
+          return respond({ ok: true, options: { challenge: "AQID", rpId: "127.0.0.1", userVerification: "required", timeout: 5000 } });
+        case "/api/auth/passkey/verify":
+          assert.equal(request.postDataJSON().credential.id, "fixture");
+          signedIn = true;
+          return respond({ ok: true });
         case "/api/auth/logout": signedIn = false; return respond({ ok: true });
         case "/api/billing/status":
           billing.push(pathname);
@@ -81,6 +87,14 @@ async function replay(phone) {
     await context.addInitScript(() => {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
         writeText: async text => { window.copied = text; },
+      } });
+      // Never call a real authenticator. The Worker tests cover signatures and replay.
+      const data = new Uint8Array([1, 2, 3]).buffer;
+      Object.defineProperty(navigator, "credentials", { configurable: true, value: {
+        get: async () => ({
+          id: "fixture", rawId: data, type: "public-key",
+          response: { clientDataJSON: data, authenticatorData: data, signature: data, userHandle: null },
+        }),
       } });
     });
     const page = await context.newPage();
@@ -189,6 +203,12 @@ async function replay(phone) {
       await assertViewport(page, signIn);
       assert.equal(await request.count(), 0);
       await shot("10-phone-sign-in");
+      await page.getByRole("link", { name: "Sign in with a passkey", exact: true }).tap();
+      await button("Sign in with a passkey").tap();
+      await page.waitForURL(base + beta);
+      await request.waitFor();
+      await page.getByText("No active request.").waitFor();
+      await shot("11-passkey");
     }
     assert.equal(actions.length, 2);
     assert.deepEqual(errors, []);

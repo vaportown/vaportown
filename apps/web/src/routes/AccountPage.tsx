@@ -719,7 +719,7 @@ export function AccountPage() {
                   <code>vapor login</code>
                   <CodeCopyButton text="vapor login" lang="shell" />
                 </div>
-                <p>Run this command in your terminal. Approve the eight characters at <Link to="/device" className="sl-link">vapor.town/device</Link>.</p>
+                <p>Prints an 8-character pairing code. Approve it at <Link to="/device" className="sl-link">vapor.town/device</Link>.</p>
               </div>
               <div>
                 <div className="kv-key">2. Pair an iPhone with the iOS test build</div>

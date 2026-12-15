@@ -178,12 +178,35 @@ describe("D1 auth store integration (node:sqlite shim)", () => {
       db.exec(migration);
       db.exec("INSERT INTO iphone_beta_requests VALUES ('u',123)");
       db.exec(migration);
+      const pending = db.prepare(readFileSync("scripts/pending-iphone-beta.sql", "utf8"));
+      assert.deepEqual({ ...pending.get() }, { id: "u", email: "prior@example.test", requested_at_ms: 123 });
       assert.deepEqual(db.prepare("PRAGMA table_info(iphone_beta_requests)").all().map(row => row.name), ["account_id", "requested_at_ms"]);
       assert.equal(db.prepare("SELECT account_id FROM sessions WHERE id = 's'").get()?.account_id, "u");
       assert.throws(() => db.exec("INSERT INTO iphone_beta_requests VALUES ('unknown',456)"), /FOREIGN KEY/);
       db.exec("DELETE FROM users WHERE id = 'u'");
       assert.equal(db.prepare("SELECT * FROM iphone_beta_requests").get(), undefined);
+      assert.deepEqual(pending.all(), []);
     } finally { db.close(); }
+  });
+
+  it("pages private beta requests past timestamp ties even when the previous page changes", () => {
+    const { sqlite } = createTestEnv();
+    try {
+      const lookup = readFileSync("scripts/pending-iphone-beta.sql", "utf8");
+      for (let i = 0; i < 13; i++) {
+        const id = String(i).padStart(2, "0");
+        sqlite.prepare("INSERT INTO users VALUES (?, ?, 1, 1)").run(id, id + "@example.test");
+        sqlite.prepare("INSERT INTO iphone_beta_requests VALUES (?, ?)").run(id, i === 0 ? 20 : 10);
+      }
+      const first = sqlite.prepare(lookup).all();
+      assert.equal(first.length, 10);
+      const last = first.at(-1)!;
+      assert.equal(last.id, "10");
+      assert.equal(last.requested_at_ms, 10);
+      sqlite.exec("DELETE FROM iphone_beta_requests WHERE account_id IN ('02', '10', '11')");
+      const next = sqlite.prepare(lookup.replace("(-1, '')", "(?, ?)")).all(last.requested_at_ms, last.id);
+      assert.deepEqual(next.map(row => row.id), ["12", "00"]);
+    } finally { sqlite.close(); }
   });
 
   it("applies 0001_init_auth.sql idempotently and works with Drizzle queries", async () => {

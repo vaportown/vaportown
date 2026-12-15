@@ -1,4 +1,10 @@
 {
+  "access.iphone-beta": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "The Worker and SQLite tests verify that sign-in records no request. A free request stores only a user ID and timestamp. A duplicate keeps the original date. A stale withdrawal cannot remove a newer request, and deletion removes the row even under an earlier Worker. The synthetic desktop and phone journey showed the dated receipt, recovered a lost response and a timed-out withdrawal, masked a switched user, and returned by email and passkey without billing calls. The private query advanced by time and user ID across ties and withdrawals. The privacy page, Markdown and full text agree with the operator lookup. Apple guideline 2.2 and the external testing guide distinguish a free request from an invitation.",
+    "fingerprint": "c65c60ed8718a3af1a9a4d4a0e0d0697982d06b41c48336f06d1f2efb77af79b"
+  },
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-15",
@@ -8,8 +14,8 @@
   "billing.controls": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The FAQ links to Plan and devices. The Mac tour links to Pricing, which links to Plan and devices. HTML and Markdown agreed. In Chromium at 375 and 1440 pixels, a guest saw email sign-in and both active and past-due members reached the management page. Synthetic billing-signin, billing-recovery, and device-recovery sessions covered checkout, a declined trial, portal failure, a second pairing attempt, and revocation. The page offers host instructions alongside the device list.",
-    "fingerprint": "1b24f22d5b21f38a08c2b9c15cf1016dd77b2507358a4ac3a3e51d8dcdb9555f"
+    "evidence": "The Pricing, sign-in and recovery journeys exercised a free plan, trial eligibility changes, active billing, a failed portal redirect and revocation. Plan and devices still offers management and pairing. The desktop and phone checks showed both controls and verified the host command on the clipboard. The dedicated beta route makes no plan request and links back to these controls.",
+    "fingerprint": "f8317f9d40081f1b1d74773de5fcbd94a117dab15735aaf6ffaa1d72b2311300"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -512,8 +518,8 @@
   "identity.deletion": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Billing, device, socket, and deletion tests passed with simulated failures. An ambiguous name lookup kept both stores and the route. Deletion and retry after a lost response cleared the two SQL copies, alarm, and uploads for one user only. The processor retained its customer record. Mock analytics covered missing configuration, zero matches, two profiles with event deletion by ID, and lookup failure. The deletion event disabled person profiles. The policies distinguish local copies and processor retention.",
-    "fingerprint": "733d62d57d3ebe331158d36c4673a4d04b70344366392a49e391ef8dd8e7d1c3"
+    "evidence": "The deletion confirmation, retention note and refund link remain intact. The Worker tests cover a failed payment cancellation and retry, a completed deletion, and an invalidated session. SQLite removed beta consent on profile deletion and on a direct delete by an earlier Worker. The new table keeps only the user ID and request time. Both privacy formats describe removal.",
+    "fingerprint": "1ad026079994f089f9d4cf7b0cc8335eaf0d6d0c4e1bfaa68ee8bb1ded27ca70"
   },
   "ios.access": {
     "assessment": "supported",
@@ -1063,9 +1069,9 @@
   },
   "signin.passkey": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Followed the passkey link to sign-in, the credentials request, and the verification handler that starts a session. With passkey support the browser offered sign-in. Without it the page offered an email link and omitted the passkey button at 390 and 1260 pixels. The WebAuthn and Worker HTTP fixtures registered a credential, accepted a signed assertion, and rejected its replay.",
-    "fingerprint": "16c636aa1f6f7c1f62b37ddf1aadfb7455424355517520e87d7cfa1b449f6b8d"
+    "date": "2026-12-15",
+    "evidence": "The form stores a fixed return destination before entering the passkey page. Exact return checks rejected altered case, extra parameters and foreign paths. The pinned phone replay completed a simulated credential exchange and returned to the beta page with the request still withdrawn. The unsupported-browser replay offered email sign-in. The authentication tests exercise registration, session rotation and revocation.",
+    "fingerprint": "dc7bd77e3661d7b6099e8e82bdb869f20cdf14d1999a0b17cad44119ec1029c8"
   },
   "site.app-recovery": {
     "assessment": "supported",
