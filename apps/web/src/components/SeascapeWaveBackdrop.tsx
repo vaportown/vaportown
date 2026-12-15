@@ -299,6 +299,8 @@ interface SurfaceEntry {
   kind: WaveSurfaceKind;
   lastTransform: string;
   lastHeightStyle: string;
+  lastBoxW: number;
+  lastBoxH: number;
 }
 
 function resolveDocumentPolarity(): "light" | "dark" {
@@ -605,8 +607,27 @@ export function SeascapeWaveField() {
     const surfaces = new Map<HTMLElement, SurfaceEntry>();
     const surfaceResizeObserver =
       typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => {
-            if (!disposed && isStaticMode()) {
+        ? new ResizeObserver((entries) => {
+            if (disposed) return;
+            let resized = false;
+            for (let i = 0; i < entries.length; i += 1) {
+              const obs = entries[i];
+              if (!obs || !(obs.target instanceof HTMLElement)) continue;
+              const entry = surfaces.get(obs.target);
+              if (!entry) continue;
+              const w = Math.round(obs.contentRect.width);
+              const h = Math.round(obs.contentRect.height);
+              if (entry.lastBoxW < 0) {
+                // Record initial observe() box size without scheduling a redundant repaint.
+                entry.lastBoxW = w;
+                entry.lastBoxH = h;
+              } else if (w !== entry.lastBoxW || h !== entry.lastBoxH) {
+                entry.lastBoxW = w;
+                entry.lastBoxH = h;
+                resized = true;
+              }
+            }
+            if (resized && isStaticMode()) {
               schedulePaint(false);
             }
           })
@@ -653,6 +674,8 @@ export function SeascapeWaveField() {
         kind,
         lastTransform: "",
         lastHeightStyle: "100%",
+        lastBoxW: -1,
+        lastBoxH: -1,
       });
       surfaceResizeObserver?.observe(el);
     };
@@ -1086,9 +1109,15 @@ export function SeascapeWaveField() {
     };
     reducedMotionMql?.addEventListener?.("change", onReducedMotionChange);
 
-    const unsubscribe = subscribeSeascapeWaveSignal(() => {
+    let lastPaintedSignalRevision = getSeascapeWaveSignal().revision;
+    const unsubscribe = subscribeSeascapeWaveSignal((nextSignal) => {
       if (isStaticMode()) {
-        schedulePaint(false);
+        // In static / reduced-motion mode, only repaint when a visitor changes a
+        // weather, time, or sea preset (revision increments), not on background mount sync.
+        if (nextSignal.revision !== lastPaintedSignalRevision) {
+          lastPaintedSignalRevision = nextSignal.revision;
+          schedulePaint(false);
+        }
       } else {
         signalDirty = true;
       }

@@ -297,6 +297,7 @@ export function mountOpenOceanStage(
       }
       if (pillDot) pillDot.dataset.state = "custom";
       if (resetBtn) resetBtn.classList.remove("vt-ocean-hidden");
+      requestOneShotRepaint?.();
     });
     rangeInput.addEventListener("change", () => syncHud());
     timeSec.appendChild(rangeInput);
@@ -1353,13 +1354,26 @@ export function mountOpenOceanStage(
         }
       };
 
+      const cleanupMetal = () => {
+        requestOneShotRepaint = null;
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        cancelAnimationFrame(oneShotRafId);
+        oneShotRafId = 0;
+        document.removeEventListener("visibilitychange", onMetalVisibilityChange);
+        io?.disconnect();
+        resizeObserver.disconnect();
+        detachOrbit();
+        metalEngine.dispose();
+      };
+
       // Render 2 warm frames so temporal cloud history stabilizes even under reduced-motion
       try {
         renderMetalFrame(16, true);
         renderMetalFrame(16, true);
       } catch {
         metalLost = true;
-        metalEngine.dispose();
+        cleanupMetal();
         if (!disposed) void startWebGl2();
         return;
       }
@@ -1369,16 +1383,7 @@ export function mountOpenOceanStage(
         rafId = requestAnimationFrame(tick);
       }
 
-      activeCleanup = () => {
-        requestOneShotRepaint = null;
-        cancelAnimationFrame(rafId);
-        cancelAnimationFrame(oneShotRafId);
-        document.removeEventListener("visibilitychange", onMetalVisibilityChange);
-        io?.disconnect();
-        resizeObserver.disconnect();
-        detachOrbit();
-        metalEngine.dispose();
-      };
+      activeCleanup = cleanupMetal;
     })
     .catch(() => {
       if (!disposed && !metalLost) void startWebGl2();

@@ -9,7 +9,7 @@
  * (Safari/WebKit and Chromium/Dawn), Vulkan on Linux/Android, and D3D12 on Windows.
  */
 
-import { isSoftwareRendererLabel } from "./render-governor";
+import { isSoftwareRendererLabel } from "./render-governor.js";
 
 export interface MetalWebGpuCapabilities {
   readonly available: boolean;
