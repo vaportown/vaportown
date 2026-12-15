@@ -244,6 +244,38 @@ export function evaluateCoastalPhoneState(
   };
 }
 
+/**
+ * Stable visual revision key for the coastal iPhone canvas so callers skip
+ * redundant 2x canvas repaints when pixels are unchanged (e.g. static holds).
+ */
+export function coastalPhoneRevisionKey(
+  step: CoastalStep,
+  homePage = 0,
+  timeMs: number = step.sample,
+): string {
+  const s = evaluateCoastalPhoneState(step, timeMs);
+  if (s.mode === "home") return `home:${homePage}`;
+  if (s.mode === "task-settled") return `settled:${step.id}`;
+  if (s.mode === "handoff-banner") {
+    return `hb:${homePage}:${Math.round(s.bannerY * 2)}`;
+  }
+  if (s.mode === "handoff-launch") {
+    return `hl:${homePage}:${Math.round(s.bannerTapScale * 200)}:${Math.round(s.launchProgress * 200)}`;
+  }
+  if (s.mode === "task-transition") {
+    return `tt:${step.id}:${Math.round(s.stepCrossfade * 100)}`;
+  }
+  return [
+    s.mode,
+    Math.round(s.homeBarY),
+    Math.round(s.vaporCardX),
+    Math.round(s.authCardX),
+    Math.round(s.switcherScale * 200),
+    Math.round(s.remainingSec * 10),
+    Math.round(s.copiedProgress * 100),
+  ].join(":");
+}
+
 function screenImage(url: string): HTMLImageElement | undefined {
   if (typeof Image === "undefined") return undefined;
   let image = images.get(url);

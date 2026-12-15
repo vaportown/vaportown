@@ -89,6 +89,8 @@ export interface GPUDeviceLike {
   createBindGroup(desc: unknown): unknown;
   createComputePipeline(desc: unknown): GPUComputePipelineLike;
   createRenderPipeline(desc: unknown): GPURenderPipelineLike;
+  createComputePipelineAsync?(desc: unknown): Promise<GPUComputePipelineLike>;
+  createRenderPipelineAsync?(desc: unknown): Promise<GPURenderPipelineLike>;
   createCommandEncoder(desc?: { readonly label?: string }): GPUCommandEncoderLike;
   createQuerySet?(desc: { readonly type: "timestamp"; readonly count: number }): unknown;
   destroy(): void;
@@ -221,6 +223,34 @@ function getNavigatorGpu(): NavigatorGpuLike | null {
 
 export function isWebGpuSupportedInBrowser(): boolean {
   return getNavigatorGpu() !== null;
+}
+
+/**
+ * Compiles a WebGPU compute pipeline off the main thread when the browser
+ * supports `createComputePipelineAsync`, falling back synchronously otherwise.
+ */
+export function createComputePipelineCompat(
+  device: GPUDeviceLike,
+  desc: unknown,
+): Promise<GPUComputePipelineLike> {
+  if (typeof device.createComputePipelineAsync === "function") {
+    return device.createComputePipelineAsync(desc);
+  }
+  return Promise.resolve(device.createComputePipeline(desc));
+}
+
+/**
+ * Compiles a WebGPU render pipeline off the main thread when the browser
+ * supports `createRenderPipelineAsync`, falling back synchronously otherwise.
+ */
+export function createRenderPipelineCompat(
+  device: GPUDeviceLike,
+  desc: unknown,
+): Promise<GPURenderPipelineLike> {
+  if (typeof device.createRenderPipelineAsync === "function") {
+    return device.createRenderPipelineAsync(desc);
+  }
+  return Promise.resolve(device.createRenderPipeline(desc));
 }
 
 export async function acquireMetalWebGpuDevice(): Promise<MetalWebGpuHandle | null> {

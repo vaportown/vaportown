@@ -4,6 +4,12 @@
 import { useEffect, useRef } from "react";
 import type { LeonidaOceanParams } from "@vaportown/mockups/leonida-ocean";
 import {
+  AdaptiveFrameGovernor,
+  detectInitialRenderTier,
+  getStage3dTierBudget,
+  readBrowserRenderEnvironment,
+} from "@vaportown/seascape/render-governor";
+import {
   WebGpuMetalOceanEngine,
   type MetalOceanTelemetry,
 } from "./webgpu-metal-ocean";
@@ -42,15 +48,28 @@ export function WebGpuMetalOceanStage({
     let disposed = false;
     let engine: WebGpuMetalOceanEngine | null = null;
     let rafId = 0;
+    const env = readBrowserRenderEnvironment();
+    const initialTier = detectInitialRenderTier(env);
+    const governor = new AdaptiveFrameGovernor({
+      initialTier,
+      isSoftwareRenderer: false,
+      surface: "stage3d",
+    });
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const syncSize = () => {
+      const budget = getStage3dTierBudget(governor.tier, false);
+      const dpr = Math.min(window.devicePixelRatio || 1, budget.maxDpr);
       const w = Math.max(320, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(240, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
+      engine?.setQualityOptions({
+        cloudScale: budget.cloudScale,
+        causticIntervalSec: budget.causticIntervalSec,
+        enableReadbacks: budget.enableReadbacks,
+      });
       engine?.resize(w, h);
     };
 
@@ -104,10 +123,24 @@ export function WebGpuMetalOceanStage({
 
     void (async () => {
       syncSize();
+      const initBudget = getStage3dTierBudget(governor.tier, false);
       const created = await WebGpuMetalOceanEngine.create(
         canvas,
         canvas.width || 960,
         canvas.height || 600,
+        [16, 16],
+        {
+          cloudScale: initBudget.cloudScale,
+          causticIntervalSec: initBudget.causticIntervalSec,
+          enableReadbacks: initBudget.enableReadbacks,
+          maxInFlightFrames: 2,
+          onDeviceLost: () => {
+            if (disposed) return;
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+            onUnavailableRef.current?.();
+          },
+        },
       );
       if (disposed) {
         created?.dispose();
@@ -122,6 +155,7 @@ export function WebGpuMetalOceanStage({
 
       let simTimeSec = 4.2;
       let lastNow = performance.now();
+      let lastRenderNow = -Infinity;
       let frames = 0;
       let statAccum = 0;
 
@@ -140,21 +174,45 @@ export function WebGpuMetalOceanStage({
 
       engine.render(paramsRef.current, buildCamera(), simTimeSec, {
         naniteCloudBrickDebug: debugRef.current,
+        bypassBackpressure: true,
       });
-      onTelemetryRef.current?.({ ...engine.getTelemetry(), fps: 60 });
+      onTelemetryRef.current?.({ ...engine.getTelemetry(), fps: initBudget.targetFps });
 
       const tick = (now: number) => {
-        if (disposed || !engine) return;
+        if (disposed || !engine || governor.tier === "static") {
+          rafId = 0;
+          return;
+        }
         rafId = requestAnimationFrame(tick);
         const dtMs = Math.min(Math.max(now - lastNow, 1), 50);
         lastNow = now;
         if (document.hidden) return;
-        if (!pausedRef.current) {
-          simTimeSec += dtMs * 0.001 * paramsRef.current.timeScale;
+        const budget = getStage3dTierBudget(governor.tier, false);
+        if (budget.targetFps <= 0) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          return;
         }
-        engine.render(paramsRef.current, buildCamera(), simTimeSec, {
+        const elapsed = lastRenderNow > 0 ? now - lastRenderNow : Infinity;
+        if (elapsed < 1000 / budget.targetFps - 1) return;
+        if (!pausedRef.current) {
+          simTimeSec += Math.min(Math.max(elapsed, 1), 50) * 0.001 * paramsRef.current.timeScale;
+        }
+        const prevRender = lastRenderNow;
+        const t0 = performance.now();
+        const submitted = engine.render(paramsRef.current, buildCamera(), simTimeSec, {
           naniteCloudBrickDebug: debugRef.current,
         });
+        if (!submitted) return;
+        lastRenderNow = now;
+        const step = governor.recordFrame(performance.now() - t0, prevRender > 0 ? now - prevRender : 0);
+        if (step.tierChanged) syncSize();
+        if (step.shouldPause) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          onTelemetryRef.current?.({ ...engine.getTelemetry(), fps: 0 });
+          return;
+        }
         frames += 1;
         statAccum += dtMs;
         if (statAccum >= 500) {
@@ -164,7 +222,9 @@ export function WebGpuMetalOceanStage({
           statAccum = 0;
         }
       };
-      rafId = requestAnimationFrame(tick);
+      if (governor.tier !== "static") {
+        rafId = requestAnimationFrame(tick);
+      }
     })();
 
     return () => {

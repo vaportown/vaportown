@@ -22,11 +22,16 @@ import {
   type WaveSurfaceSlice,
 } from "../lib/seascape-wave-bus";
 
+import {
+  AdaptiveFrameGovernor,
+  detectInitialRenderTier,
+  getBackdropTierBudget,
+  isSoftwareRendererLabel,
+  readBrowserRenderEnvironment,
+} from "@vaportown/seascape/render-governor";
+
 const SURFACE_SELECTOR = ".panel, .sl-footer-bar";
 const OVERSCAN_PX = 180;
-const PIXEL_DENSITY = 0.78;
-const MAX_GL_W = 1120;
-const MAX_GL_H = 760;
 
 const VERT_SRC = `#version 300 es
 in vec2 aPos;
@@ -62,6 +67,7 @@ uniform vec3 uTintRgb;
 uniform vec3 uSkyRgb;
 uniform vec3 uSunRgb;
 uniform bool uLightMode;
+uniform int uFastMode;
 uniform int uCrestCount;
 uniform vec4 uCrests[${WAKE_SAMPLES}];
 
@@ -137,25 +143,35 @@ void main() {
   float swellAmp = clamp(uSwell, 0.22, 2.2);
   float turb = clamp(uTurb, 0.14, 2.0);
   float h0 = oceanWaveHeight(xz, calmTime, detailAtten, wDir, swellAmp, turb);
-  float eps = 0.28;
-  float hx = oceanWaveHeight(xz + vec2(eps, 0.0), calmTime, detailAtten, wDir, swellAmp, turb);
-  float hz = oceanWaveHeight(xz + vec2(0.0, eps), calmTime, detailAtten, wDir, swellAmp, turb);
 
-  vec2 slope = vec2((hx - h0) / eps, (hz - h0) / eps);
+  // Fine wind-driven capillary cat's-paws so every surface shimmers calmly like water.
+  vec2 capUv = xz * 0.56 - wDir * (calmTime * (0.34 + uWindSpeed * 0.032));
+  float capA = noise2D(capUv * 1.65);
+  float capB = uFastMode == 1
+    ? fract(capA * 2.13 + sin(xz.x * 0.42 + xz.y * 0.31 + calmTime) * 0.25)
+    : noise2D(capUv * 3.1 + vec2(capA * 0.85, -capA * 0.65));
+
+  vec2 slope;
+  if (uFastMode == 1) {
+    // Low-tier / software-WebGL fast path: avoid 2 extra multi-octave oceanWaveHeight calls.
+    float gradWave = sin(xz.x * 0.62 + xz.y * 0.38 - calmTime * 0.9) * swellAmp * 0.42;
+    slope = vec2(gradWave + (capA - 0.5) * 0.42, (capB - 0.5) * 0.46 - gradWave * 0.65);
+  } else {
+    float eps = 0.28;
+    float hx = oceanWaveHeight(xz + vec2(eps, 0.0), calmTime, detailAtten, wDir, swellAmp, turb);
+    float hz = oceanWaveHeight(xz + vec2(0.0, eps), calmTime, detailAtten, wDir, swellAmp, turb);
+    slope = vec2((hx - h0) / eps, (hz - h0) / eps);
+  }
 
   // Concentric raindrop capillary impact ripples when the 3D scene has drizzle/rain.
   float rainCrest = 0.0;
-  if (uRain > 0.02) {
+  if (uRain > 0.02 && uFastMode == 0) {
     vec3 r1 = rainRings(xz * 0.38, calmTime * 1.15);
     vec3 r2 = rainRings(xz * 0.64 + vec2(11.3, 4.7), calmTime * 1.45 + 3.1);
     slope += (r1.xy * 0.28 + r2.xy * 0.18) * uRain * detailAtten;
     rainCrest = (r1.z * 0.65 + r2.z * 0.35) * uRain;
   }
 
-  // Fine wind-driven capillary cat's-paws so every surface shimmers calmly like water.
-  vec2 capUv = xz * 0.56 - wDir * (calmTime * (0.34 + uWindSpeed * 0.032));
-  float capA = noise2D(capUv * 1.65);
-  float capB = noise2D(capUv * 3.1 + vec2(capA * 0.85, -capA * 0.65));
   slope += vec2(capA - 0.5, capB - 0.5) * (0.18 + 0.14 * turb) * detailAtten;
 
   vec3 N = normalize(vec3(-slope.x * 1.85, 1.0, -slope.y * 1.85));
@@ -270,6 +286,7 @@ interface GlPipeline {
     readonly uSkyRgb: WebGLUniformLocation | null;
     readonly uSunRgb: WebGLUniformLocation | null;
     readonly uLightMode: WebGLUniformLocation | null;
+    readonly uFastMode: WebGLUniformLocation | null;
     readonly uCrestCount: WebGLUniformLocation | null;
     readonly uCrests: WebGLUniformLocation | null;
   };
@@ -381,6 +398,7 @@ function createGlPipeline(gl: WebGL2RenderingContext): GlPipeline | null {
       uSkyRgb: gl.getUniformLocation(program, "uSkyRgb"),
       uSunRgb: gl.getUniformLocation(program, "uSunRgb"),
       uLightMode: gl.getUniformLocation(program, "uLightMode"),
+      uFastMode: gl.getUniformLocation(program, "uFastMode"),
       uCrestCount: gl.getUniformLocation(program, "uCrestCount"),
       uCrests: gl.getUniformLocation(program, "uCrests[0]"),
     },
@@ -397,6 +415,8 @@ function disposeGlPipeline(gl: WebGL2RenderingContext, pipe: GlPipeline | null):
 /**
  * Keep the film's slanted reflections when WebGL is lost or unavailable.
  * Seed each strip by its document index so scrolling never reshuffles it.
+ * Enforces a strict wall-clock frame budget so Canvas 2D fallback can never
+ * stall the main thread even on high-DPI displays or heavily loaded CPUs.
  */
 function drawCanvas2dFallbackField(
   ctx: CanvasRenderingContext2D,
@@ -406,7 +426,10 @@ function drawCanvas2dFallbackField(
   scrollY: number,
   polarity: "light" | "dark",
   wake: PointerWake,
+  densityScale: number,
+  timeBudgetMs: number,
 ): void {
+  const startMs = performance.now();
   const { width, height } = ctx.canvas;
   const winH = vpH + 2 * OVERSCAN_PX;
   const top = scrollY - OVERSCAN_PX;
@@ -426,17 +449,22 @@ function drawCanvas2dFallbackField(
   ctx.fillRect(0, 0, width, height);
   ctx.setTransform(width / vpW, 0, 0, height / winH, 0, -top * height / winH);
 
-  // Bound the work even on very large displays.
-  const bandH = Math.max(96, Math.ceil(winH / 18));
-  const density = Math.min(1050, Math.ceil(vpW * 0.68));
+  // Strictly bound band count, facet density, and wall-clock time on CPU fallback.
+  const bandH = Math.max(120, Math.ceil(winH / 10));
+  const density = Math.max(36, Math.min(220, Math.ceil(vpW * 0.68 * densityScale)));
   const last = Math.floor((top + winH + 14) / bandH);
-  for (let band = Math.floor((top - 14) / bandH); band <= last; band += 1) {
+  let overBudget = false;
+  for (let band = Math.floor((top - 14) / bandH); band <= last && !overBudget; band += 1) {
     let seed = Math.imul(band, 0x9e3779b1) + 1951;
     const next = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     };
     for (let i = 0; i < density; i += 1) {
+      if ((i & 31) === 31 && performance.now() - startMs >= timeBudgetMs) {
+        overBudget = true;
+        break;
+      }
       const x = next() * vpW;
       const y = (band + next()) * bandH;
       const phase = next() * 6.28;
@@ -459,12 +487,10 @@ function drawCanvas2dFallbackField(
       ctx.fillStyle = fire > 0.13 ? warm : cool;
       ctx.beginPath();
       ctx.ellipse(
-        x + 3 * swell, y + 2 * swell, 2 + 7 * size, 0.9 + size,
+        x + 3 * swell, y + 2 * swell, 2.8 + 8.5 * size, 1.1 + 1.2 * size,
         tilt + 0.1 * Math.sin(phase), 0, 2 * Math.PI,
       );
       ctx.fill();
-      // The fallback measures light per ellipse. Fade the highlight in
-      // without snapping from gold to white as the wave tilts.
       if (polarity === "light" && fire > 0.26) {
         ctx.fillStyle = "white";
         ctx.globalAlpha = Math.min(1, (fire - 0.26) / 0.34);
@@ -521,11 +547,39 @@ export function SeascapeWaveField() {
       depth: false,
       stencil: false,
       premultipliedAlpha: true,
-      powerPreference: "low-power",
     });
 
     let glLost = false;
+    let contextLossCount = 0;
     let pipeline: GlPipeline | null = gl ? createGlPipeline(gl) : null;
+
+    let isSoftwareGl = false;
+    if (gl) {
+      try {
+        const dbgInfo = gl.getExtension("WEBGL_debug_renderer_info");
+        const rendererStr = dbgInfo
+          ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL))
+          : String(gl.getParameter(gl.RENDERER) ?? "");
+        isSoftwareGl = isSoftwareRendererLabel(rendererStr);
+      } catch {
+        isSoftwareGl = false;
+      }
+    }
+
+    const buildGovernor = (forReducedMotion: boolean) => {
+      const env = readBrowserRenderEnvironment({
+        reducedMotion: forReducedMotion,
+        isSoftwareRenderer: isSoftwareGl,
+      });
+      return new AdaptiveFrameGovernor({
+        initialTier: detectInitialRenderTier(env),
+        isSoftwareRenderer: isSoftwareGl,
+        surface: "backdrop",
+      });
+    };
+    let governor = buildGovernor(reducedMotion);
+    let frozenHard = false;
+    let hardStallStreak = 0;
 
     // Dedicated Canvas 2D fallback canvas (never shares the WebGL2-locked canvas).
     let fallbackCanvas: HTMLCanvasElement | null = null;
@@ -617,11 +671,12 @@ export function SeascapeWaveField() {
     };
 
     const computeBufferSize = (vpW: number, vpH: number) => {
-      const scale = Math.min(window.devicePixelRatio || 1, 1.0) * PIXEL_DENSITY;
+      const budget = getBackdropTierBudget(governor.tier, isSoftwareGl);
+      const scale = Math.min(window.devicePixelRatio || 1, 1.0) * budget.pixelDensity;
       const winH = vpH + 2 * OVERSCAN_PX;
-      const glW = Math.min(MAX_GL_W, Math.max(128, Math.round(vpW * scale)));
-      const glH = Math.min(MAX_GL_H, Math.max(128, Math.round(winH * scale)));
-      return { glW, glH, scale };
+      const glW = Math.min(budget.maxWidth, Math.max(128, Math.round(vpW * scale)));
+      const glH = Math.min(budget.maxHeight, Math.max(128, Math.round(winH * scale)));
+      return { glW, glH, scale, budget };
     };
 
     const drawSourceField = (
@@ -631,6 +686,7 @@ export function SeascapeWaveField() {
       vpH: number,
       glW: number,
       glH: number,
+      budget: ReturnType<typeof getBackdropTierBudget>,
     ): HTMLCanvasElement | null => {
       const count = wake.update(performance.now());
       if (gl && !glLost && !gl.isContextLost() && pipeline) {
@@ -667,6 +723,7 @@ export function SeascapeWaveField() {
         gl.uniform3f(uniforms.uSkyRgb, sky[0] / 255, sky[1] / 255, sky[2] / 255);
         gl.uniform3f(uniforms.uSunRgb, sun[0] / 255, sun[1] / 255, sun[2] / 255);
         gl.uniform1i(uniforms.uLightMode, polarity === "light" ? 1 : 0);
+        gl.uniform1i(uniforms.uFastMode, budget.fastShader ? 1 : 0);
         gl.uniform1i(uniforms.uCrestCount, count);
         if (count) gl.uniform4fv(uniforms.uCrests, wake.crests);
 
@@ -681,93 +738,130 @@ export function SeascapeWaveField() {
         fb.canvas.width = glW;
         fb.canvas.height = glH;
       }
-      drawCanvas2dFallbackField(fb.ctx, vpW, vpH, signal, scrollY, polarity, wake);
+      drawCanvas2dFallbackField(
+        fb.ctx,
+        vpW,
+        vpH,
+        signal,
+        scrollY,
+        polarity,
+        wake,
+        budget.fallbackDensityScale,
+        budget.fallbackTimeBudgetMs,
+      );
       return fb.canvas;
     };
 
-    const paint = (signal: SeascapeWaveSignal) => {
-      if (disposed) return;
-      if (dirtySurfaces) scanSurfaces();
-      if (surfaces.size === 0) return;
+    const paint = (signal: SeascapeWaveSignal): number => {
+      if (disposed || frozenHard) return 0;
+      const paintStart = performance.now();
+      try {
+        if (dirtySurfaces) scanSurfaces();
+        if (surfaces.size === 0) return 0;
 
-      const vpW = window.innerWidth;
-      const vpH = window.innerHeight;
-      if (vpW <= 0 || vpH <= 0) return;
-      const scrollY = window.scrollY;
-      const { glW, glH, scale } = computeBufferSize(vpW, vpH);
+        const vpW = window.innerWidth;
+        const vpH = window.innerHeight;
+        if (vpW <= 0 || vpH <= 0) return 0;
+        const scrollY = window.scrollY;
+        const { glW, glH, scale, budget } = computeBufferSize(vpW, vpH);
 
-      // Batch all DOM layout reads before any style or canvas writes.
-      const visible: Array<{
-        entry: SurfaceEntry;
-        rectW: number;
-        slice: WaveSurfaceSlice;
-      }> = [];
+        // Batch all DOM layout reads before any style or canvas writes.
+        const visible: Array<{
+          entry: SurfaceEntry;
+          rectW: number;
+          slice: WaveSurfaceSlice;
+        }> = [];
 
-      for (const entry of surfaces.values()) {
-        if (!entry.el.isConnected) {
-          dirtySurfaces = true;
-          continue;
+        for (const entry of surfaces.values()) {
+          if (!entry.el.isConnected) {
+            dirtySurfaces = true;
+            continue;
+          }
+          const rect = entry.el.getBoundingClientRect();
+          const slice = computeWaveSlice(rect, vpW, vpH, glW, glH, OVERSCAN_PX);
+          if (slice) {
+            visible.push({ entry, rectW: rect.width, slice });
+          }
         }
-        const rect = entry.el.getBoundingClientRect();
-        const slice = computeWaveSlice(rect, vpW, vpH, glW, glH, OVERSCAN_PX);
-        if (slice) {
-          visible.push({ entry, rectW: rect.width, slice });
+
+        if (visible.length === 0) return 0;
+
+        // Single WebGL2 draw call (or time-bounded 2D fallback pass) for the entire viewport.
+        const activeSource = drawSourceField(signal, scrollY, vpW, vpH, glW, glH, budget);
+        if (!activeSource) return 0;
+
+        // Blit each visible surface's exact sub-rectangle.
+        for (let i = 0; i < visible.length; i += 1) {
+          const { entry, rectW, slice } = visible[i]!;
+          const { canvas, ctx } = entry;
+
+          const nextTransform = slice.coversFullHeight
+            ? ""
+            : `translate3d(0,${slice.sliceTopPx}px,0)`;
+          if (entry.lastTransform !== nextTransform) {
+            canvas.style.transform = nextTransform;
+            entry.lastTransform = nextTransform;
+          }
+
+          const nextHeight = slice.coversFullHeight ? "100%" : `${slice.sliceHeightPx}px`;
+          if (entry.lastHeightStyle !== nextHeight) {
+            canvas.style.height = nextHeight;
+            entry.lastHeightStyle = nextHeight;
+          }
+
+          const cw = Math.min(budget.maxWidth, Math.max(64, Math.round(rectW * scale)));
+          const ch = Math.min(budget.maxHeight, Math.max(24, Math.round(slice.sliceHeightPx * scale)));
+          if (canvas.width !== cw || canvas.height !== ch) {
+            canvas.width = cw;
+            canvas.height = ch;
+          }
+
+          ctx.clearRect(0, 0, cw, ch);
+          ctx.globalAlpha = SEASCAPE_BACKDROP_MAX_ALPHA[entry.kind][polarity];
+          ctx.drawImage(
+            activeSource,
+            slice.sx,
+            slice.sy,
+            slice.sw,
+            slice.sh,
+            slice.dxRatio * cw,
+            0,
+            slice.dwRatio * cw,
+            ch,
+          );
         }
+      } catch {
+        governor.reportFatalGpuEvent();
+        stopLoop();
+        return 0;
       }
 
-      if (visible.length === 0) return;
-
-      // Single WebGL2 draw call (or 2D fallback pass) for the entire viewport.
-      const activeSource = drawSourceField(signal, scrollY, vpW, vpH, glW, glH);
-      if (!activeSource) return;
-
-      // Blit each visible surface's exact sub-rectangle.
-      for (let i = 0; i < visible.length; i += 1) {
-        const { entry, rectW, slice } = visible[i]!;
-        const { canvas, ctx } = entry;
-
-        const nextTransform = slice.coversFullHeight
-          ? ""
-          : `translate3d(0,${slice.sliceTopPx}px,0)`;
-        if (entry.lastTransform !== nextTransform) {
-          canvas.style.transform = nextTransform;
-          entry.lastTransform = nextTransform;
+      const workMs = performance.now() - paintStart;
+      if (workMs >= 400) {
+        hardStallStreak += 1;
+        if (hardStallStreak >= 2) {
+          frozenHard = true;
+          governor.reportFatalGpuEvent();
+          stopLoop();
         }
-
-        const nextHeight = slice.coversFullHeight ? "100%" : `${slice.sliceHeightPx}px`;
-        if (entry.lastHeightStyle !== nextHeight) {
-          canvas.style.height = nextHeight;
-          entry.lastHeightStyle = nextHeight;
-        }
-
-        const cw = Math.min(MAX_GL_W, Math.max(64, Math.round(rectW * scale)));
-        const ch = Math.min(MAX_GL_H, Math.max(24, Math.round(slice.sliceHeightPx * scale)));
-        if (canvas.width !== cw || canvas.height !== ch) {
-          canvas.width = cw;
-          canvas.height = ch;
-        }
-
-        ctx.clearRect(0, 0, cw, ch);
-        ctx.globalAlpha = SEASCAPE_BACKDROP_MAX_ALPHA[entry.kind][polarity];
-        ctx.drawImage(
-          activeSource,
-          slice.sx,
-          slice.sy,
-          slice.sw,
-          slice.sh,
-          slice.dxRatio * cw,
-          0,
-          slice.dwRatio * cw,
-          ch,
-        );
+      } else {
+        hardStallStreak = 0;
       }
+      return workMs;
     };
 
+    const isStaticMode = () => reducedMotion || governor.tier === "static";
+
     let scheduledOneShot = 0;
-    const schedulePaint = () => {
-      if (disposed || !reducedMotion || scheduledOneShot) return;
+    let lastStaticScrollPaint = -Infinity;
+    const schedulePaint = (fromScroll = false) => {
+      if (disposed || frozenHard || !isStaticMode() || scheduledOneShot) return;
+      if (fromScroll && performance.now() - lastStaticScrollPaint < (isSoftwareGl ? 140 : 48)) {
+        return;
+      }
       scheduledOneShot = requestAnimationFrame(() => {
         scheduledOneShot = 0;
+        lastStaticScrollPaint = performance.now();
         paint(getSeascapeWaveSignal());
       });
     };
@@ -776,27 +870,56 @@ export function SeascapeWaveField() {
     let lastNow = performance.now();
     let lastPaint = -Infinity;
     let lastScroll = window.scrollY;
+    let signalDirty = false;
+    let resumedFromHidden = false;
+    const enterStaticFallback = () => {
+      stopLoop();
+      window.addEventListener("scroll", onViewportScroll, { passive: true });
+      window.addEventListener("resize", onViewportResize, { passive: true });
+    };
+
     const startLoop = () => {
-      if (disposed || reducedMotion || rafId) return;
+      if (disposed || isStaticMode() || frozenHard || rafId) return;
       lastNow = performance.now();
       const tick = (now: number) => {
-        if (disposed || reducedMotion) {
+        if (disposed || isStaticMode() || frozenHard) {
           rafId = 0;
           return;
         }
         rafId = requestAnimationFrame(tick);
         const dtMs = Math.min(Math.max(now - lastNow, 1), 50);
         lastNow = now;
-        if (document.hidden) return;
+        if (document.hidden) {
+          resumedFromHidden = true;
+          return;
+        }
         const signal = stepSharedSeascapeClock(dtMs, now);
-        // Keep the shared clock at display cadence. The quiet water needs
-        // fewer passes, but the mouse and page scroll get prompt feedback.
-        const fps = pipeline ? (wake.active ? 60 : 30) : 24;
-        const due = now - lastPaint >= 1000 / fps - 1;
-        if (!due && !dirtySurfaces && lastScroll === window.scrollY) return;
+        const budget = getBackdropTierBudget(governor.tier, isSoftwareGl);
+        const usingGl = Boolean(gl && !glLost && !gl.isContextLost() && pipeline);
+        const fps = usingGl
+          ? (wake.active ? budget.wakeFps : budget.idleFps)
+          : budget.fallbackFps;
+        if (fps <= 0) {
+          enterStaticFallback();
+          return;
+        }
+        const elapsedSincePaint = lastPaint > 0 ? now - lastPaint : Infinity;
+        const due = elapsedSincePaint >= 1000 / fps - 1;
+        const scrollMoved = lastScroll !== window.scrollY;
+        const scrollDue = scrollMoved && elapsedSincePaint >= (isSoftwareGl ? 80 : 16);
+        if (!due && !scrollDue && !signalDirty) return;
+        signalDirty = false;
+        const prevPaint = lastPaint;
+        const wasHidden = resumedFromHidden;
+        resumedFromHidden = false;
         lastPaint = now;
         lastScroll = window.scrollY;
-        paint(signal);
+        const workMs = paint(signal);
+        const frameDeltaMs = !wasHidden && prevPaint > 0 ? now - prevPaint : 0;
+        const step = governor.recordFrame(workMs, frameDeltaMs);
+        if (step.shouldPause) {
+          enterStaticFallback();
+        }
       };
       rafId = requestAnimationFrame(tick);
     };
@@ -809,43 +932,85 @@ export function SeascapeWaveField() {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || e.buttons || document.hidden) return;
+      if (e.pointerType !== "mouse" || e.buttons || document.hidden || isStaticMode()) return;
       wake.move(e.clientX, e.clientY + window.scrollY);
     };
-    const clearWake = () => wake.clear();
-    const onViewportChange = () => schedulePaint();
+    const clearWake = () => {
+      wake.clear();
+      if (document.hidden) resumedFromHidden = true;
+    };
+    const onViewportScroll = () => schedulePaint(true);
+    const onViewportResize = () => {
+      frozenHard = false;
+      hardStallStreak = 0;
+      schedulePaint(false);
+    };
     const syncMotionMode = (nextReduced: boolean) => {
       reducedMotion = nextReduced;
+      frozenHard = false;
+      hardStallStreak = 0;
+      governor = buildGovernor(reducedMotion);
       clearWake();
-      if (reducedMotion) {
+      if (isStaticMode()) {
         stopLoop();
         window.removeEventListener("pointermove", onPointerMove);
-        window.addEventListener("scroll", onViewportChange, { passive: true });
-        window.addEventListener("resize", onViewportChange, { passive: true });
+        window.addEventListener("scroll", onViewportScroll, { passive: true });
+        window.addEventListener("resize", onViewportResize, { passive: true });
         paint(getSeascapeWaveSignal());
       } else {
         cancelAnimationFrame(scheduledOneShot);
         scheduledOneShot = 0;
-        window.removeEventListener("scroll", onViewportChange);
-        window.removeEventListener("resize", onViewportChange);
+        window.removeEventListener("scroll", onViewportScroll);
+        window.removeEventListener("resize", onViewportResize);
         window.addEventListener("pointermove", onPointerMove, { passive: true });
         startLoop();
       }
     };
 
-    if (!reducedMotion) paint(getSeascapeWaveSignal());
+    if (!reducedMotion) {
+      scanSurfaces();
+    }
     syncMotionMode(reducedMotion);
     window.addEventListener("blur", clearWake);
     document.addEventListener("visibilitychange", clearWake);
+
+    const isRelevantSurfaceMutation = (rec: MutationRecord): boolean => {
+      if (isSelfWaveMutation(rec)) return false;
+      if (rec.type === "attributes") {
+        const target = rec.target;
+        if (!(target instanceof HTMLElement)) return false;
+        if (rec.attributeName === "data-world") return true;
+        return surfaces.has(target) || target.matches(SURFACE_SELECTOR);
+      }
+      if (rec.type === "childList") {
+        const checkNodes = (nodes: NodeList): boolean => {
+          for (let i = 0; i < nodes.length; i += 1) {
+            const node = nodes[i];
+            if (!(node instanceof HTMLElement)) continue;
+            if (node.dataset.seascapeWave === "1") continue;
+            if (
+              surfaces.has(node) ||
+              node.matches(SURFACE_SELECTOR) ||
+              node.querySelector(SURFACE_SELECTOR) !== null
+            ) {
+              return true;
+            }
+          }
+          return false;
+        };
+        return checkNodes(rec.addedNodes) || checkNodes(rec.removedNodes);
+      }
+      return false;
+    };
 
     const domObserver =
       typeof MutationObserver !== "undefined"
         ? new MutationObserver((records) => {
             for (let i = 0; i < records.length; i += 1) {
               const rec = records[i];
-              if (!rec || isSelfWaveMutation(rec)) continue;
+              if (!rec || !isRelevantSurfaceMutation(rec)) continue;
               dirtySurfaces = true;
-              schedulePaint();
+              schedulePaint(false);
               break;
             }
           })
@@ -861,7 +1026,13 @@ export function SeascapeWaveField() {
       const next = resolveDocumentPolarity();
       if (next !== polarity) {
         polarity = next;
-        paint(getSeascapeWaveSignal());
+        frozenHard = false;
+        hardStallStreak = 0;
+        if (isStaticMode()) {
+          schedulePaint(false);
+        } else {
+          signalDirty = true;
+        }
       }
     };
 
@@ -885,20 +1056,33 @@ export function SeascapeWaveField() {
     };
     reducedMotionMql?.addEventListener?.("change", onReducedMotionChange);
 
-    const unsubscribe = subscribeSeascapeWaveSignal((sig) => {
-      paint(sig);
+    const unsubscribe = subscribeSeascapeWaveSignal(() => {
+      if (isStaticMode()) {
+        schedulePaint(false);
+      } else {
+        signalDirty = true;
+      }
     });
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
       glLost = true;
       pipeline = null;
-      paint(getSeascapeWaveSignal());
+      contextLossCount += 1;
+      if (contextLossCount >= 2) {
+        governor.reportFatalGpuEvent();
+        enterStaticFallback();
+      }
+      schedulePaint(false);
     };
     const onContextRestored = () => {
       glLost = false;
       pipeline = gl ? createGlPipeline(gl) : null;
-      paint(getSeascapeWaveSignal());
+      if (isStaticMode()) {
+        schedulePaint(false);
+      } else {
+        signalDirty = true;
+      }
     };
     glCanvas.addEventListener("webglcontextlost", onContextLost);
     glCanvas.addEventListener("webglcontextrestored", onContextRestored);
@@ -911,8 +1095,8 @@ export function SeascapeWaveField() {
       themeObserver?.disconnect();
       colorSchemeMql?.removeEventListener?.("change", onThemeChange);
       reducedMotionMql?.removeEventListener?.("change", onReducedMotionChange);
-      window.removeEventListener("scroll", onViewportChange);
-      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("scroll", onViewportScroll);
+      window.removeEventListener("resize", onViewportResize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("blur", clearWake);
       document.removeEventListener("visibilitychange", clearWake);
