@@ -35,6 +35,33 @@ it("reads every timed caption, including the last and both sides of every window
     }), { numRuns: 60 });
 });
 
+it("distinguishes sustained decoder loops from ordinary repeated words and rolling subtitles", () => {
+  fc.assert(fc.property(fc.integer({ min: 12, max: 340 }), fc.integer({ min: 3, max: 8 }),
+    (count, seconds) => {
+      const end = count * seconds;
+      const stuck = Array.from({ length: count }, (_, i) => ({
+        start: i * seconds, end: (i + 1) * seconds,
+        text: i % 2 ? "A sentence keeps repeating." : "A sentence keeps repeating!",
+      }));
+      assert.throws(() => checkCoverage(stuck, end), /Repeated transcript/);
+      const varied = stuck.map((cue, i) => i % 4 === 0 ? { ...cue, text: "The host continues with item " + i } : cue);
+      assert.equal(checkCoverage(varied, end).length, count);
+    }), { numRuns: 60 });
+  const replies = Array.from({ length: 12 }, (_, i) => ({ start: i, end: i + 1, text: "Yeah." }));
+  assert.equal(checkCoverage(replies, 12).length, 12);
+  const translated = Array.from("这是不同的八句话", (text, i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+  assert.equal(checkCoverage(translated, 40).length, 8);
+  const time = (s: number) => new Date(s * 1000).toISOString().slice(11, 23);
+  const loop = Array.from({ length: 8 }, (_, i) =>
+    time(i * 5) + " --> " + time((i + 1) * 5) + "\nThis line keeps repeating.");
+  const resumed = "00:00:40.000 --> 00:00:45.000\nThe interview continues.";
+  const parsed = parseCaptions("WEBVTT\n\n" + [...loop, resumed].join("\n\n"));
+  assert.throws(() => checkCoverage(parsed, 45), /Repeated transcript at 0s/);
+  const rolling = "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nfirst sentence\n\n" +
+    "00:00:01.000 --> 00:00:02.000\nfirst sentence\nsecond sentence";
+  assert.deepEqual(parseCaptions(rolling).map(c => c.text), ["first sentence", "second sentence"]);
+});
+
 it("reads WebVTT once, skips markup and keeps encoded text literal", () => {
   const captions = "WEBVTT\n\n00:00:00.000 --> 00:00:04.000\n" +
     "<v Speaker><c>Costs</c><00:00:01.000> &lt; 5 &amp;amp; &amp; profit &#62; 0</v>" +

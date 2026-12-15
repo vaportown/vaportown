@@ -143,8 +143,9 @@ export function parseCaptions(vtt) {
     const start = seconds(match[1]), end = seconds(match[2]);
     if (!Number.isFinite(start) || !(end > start && end <= maxDuration + 60)) continue;
     const lines = match[3].split("\n").map(captionText).filter(Boolean);
-    // YouTube's rolling captions repeat the preceding line on consecutive cues.
-    if (lines[0] === previous && cues.length && start <= cues.at(-1).end + 0.5) lines.shift();
+    // A rolling subtitle carries the previous line above a new one. Keep
+    // standalone repeats so coverage can spot a stuck decoder.
+    if (lines.length > 1 && lines[0] === previous && cues.length && start <= cues.at(-1).end + 0.5) lines.shift();
     const text = lines.join(" ").replace(/\s+/g, " ").trim();
     if (text) {
       previous = lines.at(-1);
@@ -154,12 +155,29 @@ export function parseCaptions(vtt) {
   return cues;
 }
 
+// A decoder can repeat one phrase for minutes while its timestamps keep
+// advancing. Count consecutive cues and elapsed time so a rapid exchange
+// or a repeated catchphrase elsewhere in the show still passes.
+class RepeatedTranscript extends Error {}
+
 export function checkCoverage(cues, duration) {
-  let end = 0;
+  let end = 0, phrase = "", since = 0, repeats = 0;
   if (!cues.length || !(duration > 0 && duration <= maxDuration)) throw new Error("Missing timed captions");
   for (const cue of cues) {
-    if (cue.start - end > 90 || cue.start < end - 20 || cue.end - cue.start > 120 ||
-        cue.end > duration + 90 || cue.text.length > 4000) throw new Error("Unexpected caption gap or timing");
+    if (!Number.isFinite(cue.start) || !Number.isFinite(cue.end) || cue.start < 0 || cue.end <= cue.start ||
+        cue.start - end > 90 || cue.start < end - 20 || cue.end - cue.start > 120 ||
+        cue.end > duration + 90 || !cue.text?.trim() || cue.text.length > 4000) {
+      throw new Error("Unexpected caption gap or timing");
+    }
+    const text = cue.text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    if (text !== phrase || repeats === 0) {
+      phrase = text;
+      since = cue.start;
+      repeats = 0;
+    }
+    if (++repeats >= 8 && cue.end - since >= 35) {
+      throw new RepeatedTranscript("Repeated transcript at " + Math.floor(since) + "s");
+    }
     end = Math.max(end, cue.end);
   }
   if (duration - end > Math.min(90, duration * 0.06)) throw new Error("Incomplete transcript");
@@ -190,10 +208,20 @@ export async function transcribeMedia(episode, { exec = mediaTool, model = model
     await exec("ffmpeg", ["-nostdin", "-loglevel", "error", "-protocol_whitelist", "file,pipe",
       "-i", recording, "-t", String(maxDuration), "-vn", "-ar", "16000", "-ac", "1",
       "-c:a", "pcm_s16le", "show.wav"], dir, 150_000);
-    await exec("whisper-cli", ["-m", model, "-l", "en", "-t", "4", "-ovtt", "-of", "show", "show.wav"],
-      dir, 1_800_000);
-    const cues = parseCaptions(readFileSync(join(dir, "show.vtt"), "utf8"));
-    return { via: "yt-dlp + whisper.cpp", cues: checkCoverage(cues, episode.duration) };
+    const decode = async (output, options) => {
+      await exec("whisper-cli", ["-m", model, "-l", "en", "-t", "4", ...options, "-ovtt", "-of", output, "show.wav"],
+        dir, 1_800_000);
+      const cues = parseCaptions(readFileSync(join(dir, output + ".vtt"), "utf8"));
+      return checkCoverage(cues, episode.duration);
+    };
+    try {
+      return { via: "yt-dlp + whisper.cpp", cues: await decode("show", []) };
+    } catch (error) {
+      if (!(error instanceof RepeatedTranscript)) throw error;
+      // Decode the same recording once without feeding earlier predictions
+      // back to Whisper. Keep the timing of this cut and validate it again.
+      return { via: "yt-dlp + whisper.cpp (context reset)", cues: await decode("retry", ["-mc", "0"]) };
+    }
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }
@@ -268,12 +296,18 @@ export async function scanEpisode(ep, { state, getText, extract = findLeads, cap
   const folder = join(state, "episodes", fingerprint(ep.guid));
   const file = join(folder, "captions.json");
   let capture = readState(file);
-  if (!capture || capture.duration !== ep.duration || capture.link !== ep.link) {
+  if (capture?.duration === ep.duration && capture.link === ep.link) {
+    try { checkCoverage(capture.cues, ep.duration); }
+    catch { capture = null; } // Reacquire older captures that failed validation.
+  } else {
+    capture = null;
+  }
+  if (!capture) {
     const { cues, via } = await captions(ep, getText);
     capture = { cues: checkCoverage(cues, ep.duration), via, duration: ep.duration, link: ep.link };
     writeState(file, capture);
   }
-  const cues = checkCoverage(capture.cues, ep.duration);
+  const { cues } = capture;
   let chapters = [];
   if (ep.chapters) {
     try {

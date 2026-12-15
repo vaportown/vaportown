@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-15T22:49:00.000Z"
+    "updatedAt": "2026-12-15T23:21:00.000Z"
   },
   "topics": [
     {
@@ -214,8 +214,8 @@
         },
         {
           "id": "show",
-          "title": "TBPN interview at 58:35",
-          "url": "https://www.youtube.com/watch?t=3515s&v=KDB5QoP3V3Q",
+          "title": "TBPN interview at 54:05",
+          "url": "https://share.transistor.fm/s/934f5b5f#t=54m5s",
           "publisher": "TBPN",
           "publishedAt": "2026-12-15",
           "channel": "tbpn",

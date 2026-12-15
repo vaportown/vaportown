@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15 I compared changes with the originals, including the Go policy, H.R. 11301, Enterprise Signals and the Antigravity 1.5.31 release and retest. news:verify passed. verifyNews matched 13 HTML and Markdown reports, interactive data and both RSS files. The lists pair 26 primary and 14 discussion links with titles. NewsArticle cites only originals. Dates, corrections and credits agree. Replacing one primary URL in each of 26 disposable copies failed verification.",
-    "fingerprint": "54da69252fbc0d3ee345144b8e9c919dd4f203e612032c613cc8b3c52f9572e7"
+    "evidence": "On 2026-12-15 I checked TBPN’s published chapter and timed captions for the Ronnie Chatterji interview at 54:05 after the replay changed length. The Enterprise Signals article and Markdown link to that chapter. The three original documents remain the NewsArticle citations. news:check and verifyNews matched the dates, credits, links, interactive archive and both feeds for 13 reports. Changing each of the 40 links separately in HTML and Markdown failed verification in all 80 copies.",
+    "fingerprint": "216a7b7cd81b7f6202b9666fc1b290c84c20c008cfdf0b92ca5dbcbc235a049d"
   },
   "news.schedule": {
     "assessment": "supported",
