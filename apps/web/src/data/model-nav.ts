@@ -58,7 +58,7 @@ export const MODEL_GUIDES = [
     ...modelItem(
       "gemini-models-for-coding", "Gemini in Antigravity", "Antigravity",
       "Which Gemini model should you use in Antigravity?",
-      "Compare Carbon, Hydrogen, Neon, and Argon for coding. Check the effort behind each result and find the model IDs available to your account.",
+      "Compare Carbon, Hydrogen, Neon, and Argon for coding. Check the effort behind each result and find the model IDs you can use after sign-in.",
     ),
     agent: "antigravity", pricing: "google-gemini-api-and-ai-ultra-pricing",
   },

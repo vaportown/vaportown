@@ -31,7 +31,7 @@ function advice(agent: typeof MODEL_GUIDES[number]["agent"]) {
           "Fable and Haiku ran on a different benchmark version. If you are choosing between Fable and Opus, give both the same failing test in separate clean checkouts. Compare the fixes that pass review and count retries.",
         ],
         launch: "Switch models in Claude Code",
-        instruction: "In an open session, use `/model` to see the choices for this account. To start a new session, run one command below. An alias can resolve to a different version as the provider updates its models.",
+        instruction: "In an open session, use `/model` to see the available choices. To start a new session, run one command below. An alias can resolve to a different version as the provider updates its models.",
         source: ["Claude Code model configuration", "https://code.claude.com/docs/en/model-config"],
       };
     }
@@ -47,7 +47,7 @@ function advice(agent: typeof MODEL_GUIDES[number]["agent"]) {
           "Terra cost more per pass than Sol and solved fewer problems in this sample. Luna ran on an older benchmark. To check a cheaper model, replay a failed migration with a fixed test and count how many attempts reach a reviewable patch.",
         ],
         launch: "Choose a model and effort in Codex",
-        instruction: "Use `/model` in Codex to see which models and effort levels your account offers. To start a new session, choose one command below. The model flag alone does not select the effort in the benchmark.",
+        instruction: "Use `/model` in Codex to see the available models and effort levels. To start a new session, choose one command below. The model flag alone does not select the effort in the benchmark.",
         source: ["Codex model and effort settings", "https://learn.chatgpt.com/docs/models"],
       };
     }
@@ -60,7 +60,7 @@ function advice(agent: typeof MODEL_GUIDES[number]["agent"]) {
         explanation: [
           `On Terminal-Bench ${first.terminalBenchVersion}, Carbon cost ${passPrice(first)} per successful trial. Hydrogen cost ${passPrice(second)}. For a batch of test failures, try Hydrogen first and reserve Carbon for a failure you can reproduce.`,
           "Neon ran at xhigh effort on another CLI version. Its result reflects both choices. Changing the effort can change how much work the agent does before it returns.",
-          "Argon appears in the benchmark even when it is missing from an account. If the CLI omits a model, use a listed ID and record the effort with your results.",
+          "The benchmark includes Argon, which may be missing from your model list. If the CLI omits a model, use a listed ID and record the effort with your results.",
         ],
         launch: "Find your Antigravity model IDs",
         instruction: "Run `agy models` on the signed-in computer. Check the effort suffix as well as the model name before using either example. Choose a command only if its ID appears in the list.",
