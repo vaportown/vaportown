@@ -7921,12 +7921,40 @@
     },
     "music.copy-prompt": {
       "path": "apps/web/music/open/app.mjs",
-      "before": "if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);",
-      "after": "if (wanted.prompt) url.searchParams.set('title', wanted.prompt);",
+      "before": "if (mix) url.searchParams.set('mix', mix);",
+      "after": "if (wanted.prompt) url.searchParams.set('prompt', wanted.prompt);",
       "expect": [
         "music.sharing"
       ],
       "expectBroken": []
+    },
+    "music.autoplay-control": {
+      "path": "apps/web/music/open/app.mjs",
+      "before": "return localStorage.getItem('vapor-music-autoplay') === 'on';",
+      "after": "return localStorage.getItem('vapor-music-autoplay') !== 'off';",
+      "expect": [],
+      "expectBroken": []
+    },
+    "music.landing-share": {
+      "kind": "document",
+      "path": "apps/web/music/landing.html",
+      "before": "copies a link that contains the score and leaves out your prompt.",
+      "after": "copies a link that contains the score and the full prompt.",
+      "expect": ["music.sharing"]
+    },
+    "music.landing-credit-control": {
+      "kind": "document",
+      "path": "apps/web/music/landing.html",
+      "before": "Composed by Codex",
+      "after": "Three demos by Codex",
+      "expect": []
+    },
+    "music.prompt-guide": {
+      "kind": "document",
+      "path": "apps/web/music/docs.html",
+      "before": "Share and Copy link leave out your prompt.",
+      "after": "Share and Copy link include your prompt.",
+      "expect": ["music.sharing"]
     },
     "music.midi-draft": {
       "path": "apps/web/music/open/app.mjs",

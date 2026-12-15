@@ -15,10 +15,10 @@ export async function verifySiteTypography(page, origin) {
     ["/buildlog", ".bv-day-card"], ["/vision", ".vv-thesis-card"], ["/blog", ".vb-title"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
     ["/account", "h1"], ["/account?enterprise=1", "#account-email"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],
-    ["/music/transfer", "#file"],
+    ["/music", "#listen"], ["/music/transfer", "#file"],
   ]);
   const webglRoutes = [
-    ["/music", "#field"],
+    ["/music/play", "#field"],
     ["/", ".hero-claim"],
   ];
   const readings = [];

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121212" />
+    <title>Vapor Music · Write and share playable scores</title>
+    <meta name="description" content="Hear three pieces made with code. Open a score, change a note, and share your version in a link. Get the desktop source for macOS and Linux." />
+    <link rel="canonical" href="https://vapor.town/music" />
+    <link rel="alternate" type="text/markdown" title="Vapor Music agent skill" href="/music/skill.md" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles/vapor-foundation.css" />
+    <link rel="stylesheet" href="__MUSIC_BASE__/open/landing.css" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Vapor Music · Write and share playable scores" />
+    <meta property="og:description" content="Open a score, change a note, and share your version in a link." />
+    <meta property="og:url" content="https://vapor.town/music" />
+    <meta property="og:image" content="https://vapor.town/og/vapor-music.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" src="__MUSIC_BASE__/open/landing.mjs"></script>
+  </head>
+  <body>
+    <nav aria-label="Vapor">
+      <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="24" height="24" alt="" />Vapor</a>
+      <a href="/music/docs#lessons">Lessons</a>
+      <a href="/music/docs">Guide</a>
+      <a href="/music/skill.md">Agent skill</a>
+    </nav>
+    <main>
+      <header>
+        <div>
+          <h1>Vapor Music</h1>
+          <p>Loop four bars. Ask your coding agent for a second take and switch between versions. Share one part or the whole score.</p>
+        </div>
+        <div class="actions">
+          <a class="primary" href="https://github.com/vaportown/vapor-music/actions/workflows/desktop.yml">Find preview builds <span aria-hidden="true">↗</span></a>
+          <small>macOS and Linux · <a href="https://github.com/vaportown/vapor-music/tree/main/desktop">Build from source</a></small>
+          <a href="/music/play">Open browser player →</a>
+        </div>
+      </header>
+      <section aria-labelledby="listen">
+        <div class="heading">
+          <h2 id="listen">Listen and edit</h2>
+          <span>Composed by Codex</span>
+        </div>
+        <p id="status" role="status"></p>
+        <ol>__DEMOS__</ol>
+      </section>
+      <footer>
+        <p>Open a score, choose <strong>Edit score</strong>, change the tempo, and press <strong>Play this</strong>. <strong>Share</strong> copies a link that contains the score and leaves out your prompt.</p>
+        <a href="/music/docs#lessons">Try a lesson →</a>
+      </footer>
+    </main>
+  </body>
+</html>

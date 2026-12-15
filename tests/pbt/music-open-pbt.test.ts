@@ -27,7 +27,7 @@ test("a written score is its own address: the URL parser leaves it as it is and 
       assert.equal(url.pathname, "/music/" + score);
       assert.equal(url.hash + url.search, "");
       assert.equal(scoreFromAddress(url.pathname, url.hash), score);
-      assert.equal(musicDocument(url.pathname), "/music/");
+      assert.equal(musicDocument(url.pathname), "/music/play/");
     }),
     { numRuns: 60 },
   );
@@ -70,8 +70,9 @@ test("every music path has at most one document, and the same one with or withou
       if (!studioFiles.has(segments.at(-1) ?? "")) assert.equal(document, musicDocument(path));   // a file has no closing slash
       const edition = /^v(\d{1,4})(?:\.|$)/.exec(segments[0] ?? "");
       if (!segments.length) assert.equal(document, "/music/");
-      else if (edition && Number(edition[1]) >= 19) assert.equal(document, "/music/");
+      else if (edition && Number(edition[1]) >= 19) assert.equal(document, "/music/play/");
       else if (segments.length > 1) assert.equal(document, null);
+      else if (segments[0] === "play") assert.equal(document, "/music/play/");
       else if (segments[0] === "docs") assert.equal(document, "/music/docs/");
       else if (segments[0] === "transfer") assert.equal(document, "/music/transfer/");
       else if (studioSlugs.has(segments[0]!)) assert.equal(document, `/music/${segments[0]}/`);

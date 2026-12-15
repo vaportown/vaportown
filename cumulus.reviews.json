@@ -703,9 +703,9 @@
   },
   "music.first-light": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Checked the First Light links against the Markdown pages and parsed the linked scores with the installed 2.10.1 package. The house versions at 118 and 128 beats per minute produced 88, 16, and 42 events across four bars. The deep version at 118 produced 108, 16, and 42.",
-    "fingerprint": "c52e342d55f1b73f7dcdf50068f6e300f9d436e9b8247cba59cd59930492d2f3"
+    "date": "2026-12-15",
+    "evidence": "Compared the First Light links in both articles and the comparison with their Markdown twins. Vapor Music 2.10.1 produced 88, 16, and 42 events for house at 118, 120, and 128 BPM and 108, 16, and 42 for deep at 118. The guide kept 146 events at 90 and 118 BPM. Two seed 9 runs matched. Verified the Share and editor controls in Chromium.",
+    "fingerprint": "bfa1b1f0bb63ceb78f10108018a81476e75bcc40b86489d964cc20b3f716b291"
   },
   "music.form": {
     "assessment": "supported",
@@ -721,15 +721,15 @@
   },
   "music.lessons": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Compared the 18 lesson scores with the guide, dialog, fallback text and links, and generated Markdown. Checked all 12 circle links. All 30 scores produced finite stereo output with signal and MIDI headers in 2.10.1. Counted 474 events.",
-    "fingerprint": "ae4859008a0d4c4cd7ff3f8490b9359e3f7621f7a7993784ca68298c0b954545"
+    "date": "2026-12-15",
+    "evidence": "Vapor Music 2.10.1. Matched the 18 built lesson routes with their initial scores, dialog controls, and Markdown links. The lesson properties covered the twelve circle links and both chord shortening edits. Chromium exercised the narrow layouts and the prompt override.",
+    "fingerprint": "a97fc05f816b3cab46529700bce3f818c64f6060e83c5299dc4121f4e9bc98d9"
   },
   "music.midi-editor": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Music 2.10.1 opened the text score at 96 BPM. The four MIDI note numbers were 60, 64, 67, and 72, spaced 0.625 s apart. Editing C5 to B4 changed the last number to 71. The score reader rejected that MIDI file. The editor exposes text input and separate MIDI and WAV exports. The WAV worker test used a mock mixer and encoder.",
-    "fingerprint": "391233f6196eefcb36e5f9382065791d1f7531c2fc4f1d916208a3ab17658d1c"
+    "date": "2026-12-15",
+    "evidence": "Inspected the directory entries and the Music 2.10.1 starting score. The lesson property verified pitches 60, 64, 67, and 72 and the change to 71. In Chromium, changing C5 to B4 exported a 106-byte end-on-c.mid with the MThd header and note 71. Pasting those bytes as a score produced warnings. The export journey played a score and compared Save WAV to the ZIP mix.",
+    "fingerprint": "55c9b24b7d035e64233087f4ed91310c33b29c3fa622d001f7238b5163aa2957"
   },
   "music.reference": {
     "assessment": "supported",
@@ -746,8 +746,8 @@
   "music.sharing": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The generated music-assets/2.10.1-65efe1a041f88e78 copies of open/app.mjs and open/text.mjs matched the site sources, and track/midi.mjs and track/parse.mjs matched Vapor Music v2.10.1 ddb92c7. With in-memory clipboard and save callbacks the built player functions copied the active First-Light score, reopened it via scoreFromAddress, and kept an optional synthetic composition prompt in the query. Changing the editor title to Quiet-Tide without applying the edit produced quiet-tide.mid with an MThd header and 1,355 bytes. The copied score remained First-Light, as described in /music/docs.",
-    "fingerprint": "1e7241407d715c099105b3154780581099000c048d21bac602b8f08e35a0d73e"
+    "evidence": "Chromium exported the unapplied title as unplayed-take.mid with the MThd header and 357 bytes. Copy link retained Short Walk. Share and the address bar omitted a synthetic composition prompt. Reopening a prompt link preserved the prompt input and a denied clipboard left a score address without the prompt.",
+    "fingerprint": "4f5d882c9145b1fc419623097225ee3db6b49ee871534a413de98c53662e26a9"
   },
   "music.smart": {
     "assessment": "supported",

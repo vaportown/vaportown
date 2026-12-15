@@ -215,7 +215,7 @@ export function DirectoryPage() {
               }}
             >
               <li>
-                <a href="/music" className="sl-link">
+                <a href="/music/play" className="sl-link">
                   Vapor Music score editor
                 </a>
               </li>

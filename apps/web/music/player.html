@@ -43,7 +43,7 @@
   <body>
     <nav class="product-bar" aria-label="Vapor">
       <a class="brand" href="/"><img src="/brand/vapor-mark-dark.svg" width="23" height="23" alt="" />Vapor</a>
-      <span aria-current="page">Music</span>
+      <a href="/music">Music</a>
       <a class="lessons" href="/music/docs#lessons">Lessons</a>
       <a class="docs" href="/music/docs">Docs</a>
       <a class="source" href="https://github.com/vaportown/vapor-music">Source</a>
@@ -73,11 +73,12 @@
           <button id="play" type="button" class="primary" aria-pressed="false">Play</button>
           <button id="watch" type="button" aria-pressed="false">Full view</button>
           <label class="switch" title="When on, prepares the next track ahead of time and fades into it (A)">
-            <input id="autoplay" type="checkbox" checked /><span>Autoplay</span>
+            <input id="autoplay" type="checkbox" /><span>Autoplay</span>
           </label>
           <button id="share" type="button" title="Copy the link to this piece">Share</button>
           <button id="edit" type="button" aria-expanded="false" aria-controls="editor" title="Read and change the score (E)">Edit score</button>
           <button id="history" type="button">History</button>
+          <button id="more-tools" type="button" hidden aria-expanded="false" aria-controls="reroll hook-open dj-open autoplay" title="Composer, synth hook, DJ set, and piano roll">More tools</button>
         </div>
       </header>
 
@@ -124,7 +125,7 @@
         <form id="reroll" aria-label="Compose a track">
           <div class="prompt-row">
             <label for="prompt" class="sr-only">Describe the next track</label>
-            <input id="prompt" name="prompt" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Describe a track" title="Try “rainy night, Rhodes and brushes”">
+            <input id="prompt" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Describe a track" title="Try “rainy night, Rhodes and brushes”">
             <button id="newscore" class="primary" type="submit" title="Compose a track from the words (or a surprise when empty) and fade into it while playing (N)">Compose</button>
             <button id="change" type="button" hidden title="Change the playing track as the words say, for example: make it darker">Change it</button>
           </div>
