@@ -28495,6 +28495,548 @@
       "after": "function rankNewsCandidate(",
       "expect": [],
       "expectBroken": []
+    },
+    "cards.amount": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "$10 a month",
+      "after": "$20 a month",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "pro.sync"
+      ]
+    },
+    "cards.amount-docs": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DocsPage.tsx",
+      "before": "$10 a month",
+      "after": "$20 a month",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "pro.sync"
+      ]
+    },
+    "cards.free": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "Run locally for free.",
+      "after": "Pay to run locally.",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "pro.sync"
+      ]
+    },
+    "cards.free-docs": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DocsPage.tsx",
+      "before": "Local routing and Missions are free.",
+      "after": "Local routing and Missions cost extra.",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "pro.sync"
+      ]
+    },
+    "cards.cloud": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "connects your hosts through Cloud Relay",
+      "after": "connects your hosts locally",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "pro.sync"
+      ]
+    },
+    "cards.cloud-docs": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DocsPage.tsx",
+      "before": "connects hosts through Cloud Relay",
+      "after": "connects hosts locally",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "pro.sync"
+      ]
+    },
+    "cards.handoff": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "a Claude Code or Codex handoff",
+      "after": "an Antigravity handoff",
+      "expect": [
+        "cli.handoff",
+        "cli.rotation"
+      ]
+    },
+    "cards.browser": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "On an Apple silicon Mac",
+      "after": "On an Intel Mac",
+      "expect": [
+        "browser.commands",
+        "browser.install"
+      ]
+    },
+    "cards.shared": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "let agents share that browser profile",
+      "after": "let everyone share that browser profile",
+      "expect": [
+        "browser.commands",
+        "browser.install"
+      ]
+    },
+    "cards.docs": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DocsPage.tsx",
+      "before": "title=\"Start a session on macOS or Linux\"",
+      "after": "title=\"Start a session on Windows\"",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "cards.label": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "primaryLabel = \"Download Vapor\"",
+      "after": "primaryLabel = \"Get Vapor\"",
+      "expect": []
+    },
+    "cards.directory-plan": {
+      "kind": "document",
+      "path": "apps/web/src/data/directory-markdown.ts",
+      "before": "Vapor Pro connects devices through Cloud Relay for $10/mo.",
+      "after": "Vapor Pro connects devices through Cloud Relay for $15/mo.",
+      "expect": [
+        "pro.local",
+        "pro.monthly",
+        "pro.sync"
+      ]
+    },
+    "cards.browser-signin": {
+      "kind": "document",
+      "path": "apps/web/src/routes/BrowserPage.tsx",
+      "before": "Agents using one profile share its sign-ins.",
+      "after": "Agents using one profile need separate sign-ins.",
+      "expect": [
+        "browser.commands"
+      ]
+    },
+    "cards.docs-platform": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "from a terminal on macOS or Linux.",
+      "after": "from a terminal on Windows.",
+      "expect": [
+        "cli.platforms"
+      ]
+    },
+    "cards.price-link": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "to: \"/pricing\" as const",
+      "after": "to: \"/billing\" as const",
+      "expect": [
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "pro.monthly"
+      ]
+    },
+    "cards.compact": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "compact = false",
+      "after": "compact = true",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.blog": {
+      "path": "apps/web/src/routes/BlogPage.tsx",
+      "before": "<VaporSuiteCta",
+      "after": "<VaporSuiteCta compact",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.news": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "<VaporSuiteCta",
+      "after": "<VaporSuiteCta compact",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.hide-plans": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{!compact && (",
+      "after": "{compact && (",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.render-detail": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{item.detail}",
+      "after": "{item.name}",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.compact-guide": {
+      "path": "apps/web/src/routes/DocsPage.tsx",
+      "before": "<VaporSuiteCta",
+      "after": "<Banner",
+      "expect": [
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "pro.monthly"
+      ]
+    },
+    "cards.guide-control": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DocsPage.tsx",
+      "before": "aria-label=\"Adjacent documentation\"",
+      "after": "aria-label=\"More guides\"",
+      "expect": []
+    },
+    "cards.label-control": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "kicker = \"Vapor\"",
+      "after": "kicker = \"More\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "cards.missions": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "schedule and fuel allowance",
+      "after": "schedule without a fuel allowance",
+      "expect": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-copy": {
+      "kind": "document",
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "Open Missions in the Mac app to review each pass.",
+      "after": "Review each pass from the Mac menu bar.",
+      "expect": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-main": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainWindowView.swift",
+      "before": "if model.showsMissions {",
+      "after": "if false {",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-sidebar": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+      "before": "Button(\"Missions\") { model.request(.missions, store: store) }",
+      "after": "Button(\"Projects\") { model.request(.missions, store: store) }",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-menu": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+      "before": "items.insert(VaporMenuItem(id: \"missions\", title: \"Missions\"",
+      "after": "items.insert(VaporMenuItem(id: \"missions\", title: \"Tasks\"",
+      "expect": [
+        "mac.navigation",
+        "mac.passes"
+      ],
+      "expectBroken": []
+    },
+    "cards.mac-allowance": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "field(\"Fuel per day\", $model.draft.daily)",
+      "after": "field(\"Fuel per week\", $model.draft.daily)",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-schedule": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "if model.draft.wake == .interval { field(\"Interval in seconds\"",
+      "after": "if model.draft.wake == .interval { field(\"Interval in days\"",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-detail": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "MissionPassHistory(model: model, mission: m)",
+      "after": "EmptyView()",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-passes": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "ForEach(model.passes) { pass in",
+      "after": "ForEach(model.passes.prefix(1)) { pass in",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": []
+    },
+    "cards.mac-time": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "action(\"Use current time\")",
+      "after": "action(\"Use this time\")",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": []
+    },
+    "cards.mac-control": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "Text(\"Use spare capacity only\").font",
+      "after": "Text(\"Use spare capacity\").font",
+      "expect": [],
+      "expectBroken": []
+    },
+    "cards.app-link": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "to: \"/app\" as const,",
+      "after": "to: \"/home\" as const,",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.app-section": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "hash: \"missions\",",
+      "after": "hash: \"sessions\",",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.card-link": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "to={item.to}",
+      "after": "to=\"/download\"",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.card-section": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{ hash: item.hash }",
+      "after": "{ hash: \"sessions\" }",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.card-title": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{item.name}\n              </strong>",
+      "after": "{item.detail}\n              </strong>",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.app-fragment": {
+      "path": "apps/web/src/components/MissionPreview.tsx",
+      "before": "id=\"missions\" aria-labelledby",
+      "after": "id=\"mission\" aria-labelledby",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.app-preview": {
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "<MissionPreview />",
+      "after": "<OtherView />",
+      "expect": [
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.guide-pager-control": {
+      "path": "apps/web/src/routes/DocsPage.tsx",
+      "before": "className=\"docs-pager\"",
+      "after": "className=\"more\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "cards.other-link-control": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "<Link to=\"/compare\" className=\"btn\">",
+      "after": "<Link to=\"/docs\" className=\"btn\">",
+      "expect": [],
+      "expectBroken": []
+    },
+    "cards.action-control": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{primaryLabel}",
+      "after": "Continue",
+      "expect": [],
+      "expectBroken": []
+    },
+    "cards.render-body": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{body}",
+      "after": "{title}",
+      "expect": [
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "pro.monthly"
+      ]
+    },
+    "cards.slice-items": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{SUITE_ITEMS.map((item) => (",
+      "after": "{SUITE_ITEMS.slice(0, 3).map((item) => (",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.filter-items": {
+      "path": "apps/web/src/components/VaporSuiteCta.tsx",
+      "before": "{SUITE_ITEMS.map((item) => (",
+      "after": "{SUITE_ITEMS.filter(item => item.to !== \"/app\").map((item) => (",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": [
+        "mac.passes",
+        "pro.monthly"
+      ]
+    },
+    "cards.blog-compact-end": {
+      "path": "apps/web/src/routes/BlogPage.tsx",
+      "before": "body=\"Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind.\"\n        />",
+      "after": "body=\"Use a subscription you already have. Start with one coding agent and inspect the trail it leaves behind.\"\n          compact\n        />",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": []
+    },
+    "cards.news-compact-end": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "body=\"Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity.\"\n        />",
+      "after": "body=\"Vapor Missions combine isolated Vapor Browser sign-ins, local fuel budgets, and multi-subscription routing across Claude Code, Codex, and Antigravity.\"\n          compact\n        />",
+      "expect": [
+        "mac.passes",
+        "pro.monthly"
+      ],
+      "expectBroken": []
+    },
+    "cards.mac-compact-condition": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+      "before": "if !showsComposer || writing {",
+      "after": "if false {",
+      "expect": [
+        "mac.navigation",
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
+    },
+    "cards.mac-compact-action": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/MainSidebarView.swift",
+      "before": "\n                model.request(.missions, store: store)",
+      "after": "\n                model.request(.archive, store: store)",
+      "expect": [
+        "mac.navigation",
+        "mac.passes"
+      ],
+      "expectBroken": [
+        "mac.passes"
+      ]
     }
   }
 }

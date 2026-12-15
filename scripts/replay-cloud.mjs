@@ -101,8 +101,7 @@ try {
     await page.screenshot({ path: join(output, name), fullPage: true });
   };
   // Full-page pictures can hide a reply below the fold or behind the header.
-  const checkFeedback = async (text) => {
-    const notice = page.getByText(text, { exact: true });
+  const checkVisible = async (notice) => {
     await notice.waitFor();
     const bounds = await notice.evaluate(node => {
       const { top, bottom } = node.getBoundingClientRect();
@@ -111,11 +110,26 @@ try {
     });
     assert.ok(bounds.top >= bounds.header && bounds.bottom <= bounds.height + 1,
       `Show feedback in the viewport: ${JSON.stringify(bounds)}`);
+  };
+  const checkFeedback = async (text) => {
+    await checkVisible(page.getByText(text, { exact: true }));
     assert.equal(await page.locator('.plans .status-banner').count(), 1, 'Show one result for the latest action');
   };
   const button = (name) => page.getByRole('button', { name, exact: true });
   const cta = () => button('Start your free month');
   const activated = () => page.getByText(/Vapor Pro is active/).waitFor();
+  const requestAndRetry = async () => {
+    const send = button('Email booking link');
+    await send.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await send.click();
+    await checkVisible(page.getByText(/couldn’t confirm delivery/));
+    if (booking) await shot('06-delivery-recovery.png');
+    await button('Send another copy').click();
+    await checkVisible(page.getByText(/Booking link sent/));
+    assert.equal(checkoutCalls, 1);
+    assert.deepEqual(actions, [{ action: 'request', accountId: user.id },
+      { action: 'resend', accountId: user.id, attemptedAtMs: failedAttempt }]);
+  };
   if (goal === 'billing-signin') {
     await page.addInitScript(() => {
       if (location.pathname === '/auth') Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true });
@@ -180,6 +194,7 @@ try {
     await page.waitForURL('**/account?checkout=success');
     await activated();
     assert.equal(checkoutCalls, 1); await shot('03-account-active.png');
+    await requestAndRetry();
   } else if (goal === 'billing-recovery') {
     await page.goto(`${base}/pricing?checkout=canceled`);
     await page.getByText(/canceled\. No charge was made/).waitFor(); await shot('01-checkout-canceled.png');
@@ -412,19 +427,63 @@ try {
       await subscription.getByRole('button', { name: 'Try again' }).click();
       await delivery.getByText(/subscribe to Vapor Pro/i).waitFor();
     }
-    active = true;
+    // Lose a reply after the request has left the page.
+    const holdSubmission = async (name) => {
+      const submitted = Promise.withResolvers();
+      const respond = Promise.withResolvers();
+      const outage = async route => {
+        if (route.request().method() !== 'POST') return route.fallback();
+        submitted.resolve();
+        await respond.promise;
+        await route.fulfill({ status: 503, json: { state: 'unavailable' } });
+      };
+      await page.route('**/api/account/enterprise', outage);
+      await button(name).click();
+      await submitted.promise;
+      return async () => {
+        respond.resolve();
+        await delivery.getByRole('alert').waitFor();
+        await page.unroute('**/api/account/enterprise', outage);
+      };
+    };
+    // A pending call must finish before a subscription refresh can switch viewers.
     call = { state: 'idle' };
-    await page.goto(`${base}/account?enterprise=1`);
+    await page.goto(`${base}/account?checkout=success`);
+    await button('Request a call').waitFor();
+    const finish = await holdSubmission('Request a call');
+    assert.ok(await subscription.getByRole('button', { name: 'Refresh status' }).isDisabled());
+    await finish();
+    active = true;
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`${base}/account`);
     await button('Email booking link').waitFor();
     assert.deepEqual(actions, [], 'Navigation must not send mail');
-    await button('Email booking link').click();
-    await page.getByText(/couldn’t confirm delivery/).waitFor();
-    await shot('06-delivery-recovery.png');
-    await button('Send another copy').click();
-    await page.getByText(/Booking link sent/).waitFor();
-    assert.equal(checkoutCalls, 1);
-    assert.deepEqual(actions, [{ action: 'request', accountId: user.id },
-      { action: 'resend', accountId: user.id, attemptedAtMs: failedAttempt }]);
+    // An uncertain reply calls for a status read, never another submission.
+    const release = await holdSubmission('Email booking link');
+    const other = page.getByRole('link', { name: 'Pair a device' });
+    await other.focus();
+    await release();
+    assert.ok(await other.evaluate(node => document.activeElement === node), 'A late result must preserve focus.');
+    assert.deepEqual(await delivery.getByRole('button').allTextContents(), ['Refresh status']);
+    // An unavailable mail service returns 503 on submit, then 200 unavailable on read.
+    call = { state: 'unavailable' };
+    await delivery.getByRole('button', { name: 'Refresh status' }).click();
+    await subscription.locator('button:enabled').waitFor();
+    await checkVisible(delivery.getByText('Booking email is unavailable. Try again later.'));
+    await failOnce('billing/portal');
+    await button('Manage billing').click();
+    await subscription.getByText('Billing redirect failed.').waitFor();
+    assert.deepEqual(await delivery.getByRole('button').allTextContents(), ['Refresh status']);
+    call = enterpriseStatus({ state: 'sent', requestedAtMs: now, attemptedAtMs: now }, now);
+    await delivery.getByRole('button', { name: 'Refresh status' }).click();
+    await checkVisible(delivery.getByText(/Booking link sent/));
+    assert.ok(await delivery.evaluate(node => node.previousElementSibling?.getAttribute('aria-label') === 'Subscription'),
+      'Reading a receipt keeps the request below the subscription that preceded it.');
+    assert.deepEqual(actions, [], 'Recover a lost result without resending.');
+    call = { state: 'idle' };
+    await page.goto(`${base}/pricing#licensing`);
+    await discuss.click();
+    await requestAndRetry();
     await shot('07-recovered.png');
     // Let each response finish reading its bytes before logout. Even a late
     // JSON result from a completed request must respect the current account.

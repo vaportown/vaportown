@@ -22,7 +22,7 @@ const SUITE_ITEMS = [
     to: "/app" as const,
     hash: "missions",
     name: "Missions on Mac",
-    detail: "Set a schedule and fuel allowance for a Mission. Review each pass from the Mac menu bar.",
+    detail: "Set a schedule and fuel allowance for a Mission. Open Missions in the Mac app to review each pass.",
   },
   {
     to: "/browser" as const,
