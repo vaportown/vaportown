@@ -128,6 +128,39 @@ it("does not fill every early slot with copies of one kind of change", () => {
   assert.equal(new Set(groups.map(g => g.action)).size, 2);
 });
 
+it("alternates product and News leads within the same priority and review action", () => {
+  fc.assert(fc.property(fc.integer({ min: 1, max: 30 }), fc.integer({ min: 1, max: 30 }), (products, reports) => {
+    const rows = [
+      ...Array.from({ length: products }, (_, i) => row("docs/start.md", i + 1, "Vapor 1.2." + i)),
+      ...Array.from({ length: reports }, (_, i) => row("news/item.md", i + 1, "Linux 6.1." + i,
+        ["version", "compatibility"])),
+      row("news/index.html", 1, "Your free trial requires a card", []),
+    ];
+    const { groups } = collectLeads(rows);
+    // The first round has one release and one trial. The second release comes from News.
+    assert.equal(new Set(groups.slice(0, 2).map(g => g.action)).size, 2);
+    const releases = groups.filter(g => g.signals.includes("version"));
+    assert.equal(releases.length, products + reports);
+    for (let i = 0; i < 2 * Math.min(products, reports); i++) {
+      assert.equal(releases[i].locations[0].document, i % 2 ? "news/item.md" : "docs/start.md");
+    }
+    assert.deepEqual(collectLeads([...rows].reverse(), { limit: 3 }).groups, groups.slice(0, 3));
+  }), { seed: 512394, numRuns: 60 });
+});
+
+it("keeps all locations of a shared release and ranks News on its own route", () => {
+  const rows = [
+    row("news.md", 1, "Linux 6.1.2", ["version", "compatibility", "amount"]),
+    row("news/index.html", 1, "Vapor 1.2.3"),
+    row("newsroom/index.html", 1, "Vapor 1.2.3"),
+    row("news/item/index.html", 2, "Linux 6.1.3", ["version", "compatibility"]),
+  ];
+  const { groups } = collectLeads(rows, { limit: 1 });
+  assert.deepEqual(groups[0].locations.map(l => l.document), ["news/index.html", "newsroom/index.html"]);
+  assert.equal(collectLeads(rows, { route: "/news", limit: 1 }).groups[0].text, "Linux 6.1.2");
+  assert.equal(collectLeads(rows).summary.matched, rows.length);
+});
+
 it("surfaces decisions, data boundaries, and operating conditions before labels", () => {
   const examples = [
     ["The service selects the first compatible provider.", "selection"],
