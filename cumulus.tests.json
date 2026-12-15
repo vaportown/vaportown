@@ -27551,8 +27551,8 @@
     "news.guide-worktree": {
       "path": "news/EDITORIAL.md",
       "kind": "document",
-      "before": "/tmp/vaportown-news-$$ origin/main",
-      "after": "/tmp/vaportown-news-$$ HEAD",
+      "before": "../vaportown-news-$$ origin/main",
+      "after": "../vaportown-news-$$ HEAD",
       "expect": [
         "cli.worktrees"
       ]

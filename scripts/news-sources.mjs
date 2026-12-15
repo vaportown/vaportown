@@ -120,7 +120,9 @@ function proposedDocument(query, hit, now) {
   const title = tokenizeNewsText(hit.title + " " + pathname.replace(/[\/_-]/g, " "));
   const names = tokenizeNewsText((hit.publisher ?? "") + " " + hostname.split(".").slice(0, -1).join(" "));
   const matched = words.filter(word => title.has(word) || names.has(word));
-  if (hit.indexedDate && matched.length >= 2 &&
+  // Recency can relax a title match only for the named publisher. A
+  // different issuer may use the same two words for an unrelated product.
+  if (hit.indexedDate && names.has(words[0]) && matched.length >= 2 &&
       words.slice(0, 2).some(word => title.has(word) && !names.has(word))) return true;
   return matched.length >= Math.max(Math.min(3, words.length), Math.ceil(words.length / 2));
 }

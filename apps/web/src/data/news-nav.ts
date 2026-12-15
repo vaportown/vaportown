@@ -85,6 +85,26 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ]
   },
   {
+    "slug": "trace-act-id-ai-model-downloads",
+    "title": "Who would need a government ID under the TRACE Act?",
+    "dek": "An open-model advocacy group wants Congress to reject H.R. 11301. The House proposal sets different rules for people who share models and those who download them.",
+    "seoDescription": "The proposed TRACE Act would require certain AI model hosts to collect user details. See how the rules for uploads and downloads differ in H.R. 11301.",
+    "directAnswer": "The TRACE Act would require covered platforms to collect a government ID from individuals who upload a covered model. For downloads, the bill calls for contact and affiliation details. The Open Intelligence Foundation has asked Congress to reject the bill in its current form.",
+    "pillar": "local-and-edge-models",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "x-feed"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://govinfo.gov/content/pkg/BILLS-119hr11301ih/html/BILLS-119hr11301ih.htm",
+      "https://openintelligence.foundation/protect-open-models"
+    ]
+  },
+  {
     "slug": "go-openai-anthropic-sdk-binary-size",
     "title": "Developer traces 75 MB in a Go binary to two AI libraries",
     "dek": "Joseph Liu says a template package helped keep hundreds of OpenAI and Anthropic methods in his build. His program called only one.",

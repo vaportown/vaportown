@@ -74,6 +74,8 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   assert.deepEqual(initial.missions[0].brief.wake, expected);
   assert.equal(initial.missions[0].brief.note, "preserve");
   assert.match(initial.missions[0].brief.instructions, /news:collect/);
+  assert.match(initial.missions[0].brief.instructions, /sibling worktree based on origin\/main/);
+  assert.match(initial.missions[0].brief.instructions, /Save the next wake before removing/);
   initial.missions[0].brief.wake = { kind: "interval", every_secs: 14400, next_at_secs: 111 };
   write(initial);
   const updated = run(...setup, "--update-only");

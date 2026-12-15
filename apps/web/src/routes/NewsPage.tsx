@@ -137,7 +137,7 @@ function Story({ item, dataset, lead = false }: { item: NewsTopic; dataset: News
       {lead && (
         <div className="vn-lead-links">
           <Link to="/news/$slug" params={{ slug: item.slug }}>Read story <span aria-hidden="true">→</span></Link>
-          <a href={original.url}>Source · {original.publisher} <span aria-hidden="true">↗</span></a>
+          <a href={original.url}>Source · {original.publisher}<span aria-hidden="true">&nbsp;↗</span></a>
         </div>
       )}
     </article>
@@ -261,7 +261,7 @@ function Citations({ topic, ids }: { topic: NewsTopic; ids?: readonly string[] |
     <p className="vn-citations">
       {newsCitations(topic, ids).map(source => (
         <a key={source.id} href={source.url} title={source.title}>
-          {newsCitationLabel(topic, source)} <span aria-hidden="true">↗</span>
+          {newsCitationLabel(topic, source)}<span aria-hidden="true">&nbsp;↗</span>
         </a>
       ))}
     </p>

@@ -58,10 +58,10 @@ function buildInstructions(spec, targetCwd) {
   const workspaceRule =
     spec.missionId === "vaportown-news"
       ? [
-          "Leave the main checkout at " + targetCwd + " untouched. Fetch origin main and use a fresh worktree based on origin/main.",
+          "Leave the main checkout at " + targetCwd + " untouched. Fetch origin main and use a fresh sibling worktree based on origin/main next to vapor-spec.",
           "Install the pinned dependencies there. Read AGENTS.md and news/EDITORIAL.md before the reporting pass.",
           "Use the approved network path. Keep all captures and search notes outside the worktree.",
-          "If there is nothing to publish, close out with the coverage report. Always remove the clean task worktree once done.",
+          "If there is nothing to publish, close out with the coverage report. Save the next wake before removing the clean task worktree.",
           "", "",
         ].join("\n")
       : "";

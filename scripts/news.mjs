@@ -164,7 +164,7 @@ export async function syncHackerNews(options = {}) {
   return result;
 }
 
-async function collect(includeX, limit) {
+async function collect(includeX, limit, retry = false) {
   const jobs = { tbpn: () => syncTbpn(), hn: () => syncHackerNews() };
   if (includeX) jobs.x = async () => {
     // The browser collector uses synchronous CLI calls. Isolate it from
@@ -173,7 +173,7 @@ async function collect(includeX, limit) {
       { timeout: 480_000, killSignal: "SIGTERM" });
     return readState(X_CANDIDATES_PATH);
   };
-  const report = await collectSources({ state: STATE_DIR, jobs });
+  const report = await collectSources({ state: STATE_DIR, jobs, retry });
   console.log("[coverage]", JSON.stringify(report.sources));
   if (includeX) {
     await runRank(limit);
@@ -183,7 +183,7 @@ async function collect(includeX, limit) {
       process.exitCode = 2;
     }
   }
-  if (!report.complete) {
+  if (Object.values(report.sources).some(source => source.status !== "ok")) {
     console.error("Incomplete capture. Inspect coverage.json and retry missing sources. Available leads remain usable.");
     process.exitCode = 2;
   }
@@ -711,7 +711,7 @@ export async function runNewsCli(argv = process.argv.slice(2)) {
   if (!Number.isInteger(limitArg) || limitArg < 1 || limitArg > 30) throw new Error("Use --limit 1 to 30.");
   switch (subcmd) {
     case "collect":
-      await collect(true, limitArg);
+      await collect(true, limitArg, restArgs.includes("--retry"));
       break;
     case "sync":
       await collect(false, limitArg);

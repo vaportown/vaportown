@@ -11,6 +11,15 @@
     { "name": "Google", "terms": ["Google", "Gemini", "Antigravity"], "url": "https://blog.google/technology/ai/rss/" },
     { "name": "Google DeepMind", "terms": ["DeepMind", "Gemini", "Lyria", "Veo"], "url": "https://deepmind.google/blog/rss.xml" },
     { "name": "Go", "terms": ["Go", "Golang"], "url": "https://go.dev/blog/feed.atom" },
+    { "name": "OpenRouter", "terms": ["OpenRouter"], "url": "https://openrouter.ai/blog/feed.xml" },
+    { "name": "NVIDIA", "terms": ["NVIDIA", "Nemotron", "Blackwell", "CUDA"], "url": "https://blogs.nvidia.com/feed/" },
+    { "name": "NVIDIA Developer", "terms": ["NVIDIA", "Nemotron", "Blackwell", "CUDA"], "url": "https://developer.nvidia.com/blog/feed/" },
+    { "name": "Amazon Web Services", "terms": ["Amazon", "AWS", "Trainium", "Bedrock"], "url": "https://aws.amazon.com/blogs/aws/feed/" },
+    { "name": "Amazon Machine Learning", "terms": ["Amazon", "AWS", "Trainium", "Bedrock"], "url": "https://aws.amazon.com/blogs/machine-learning/feed/" },
+    { "name": "Microsoft Research", "terms": ["Microsoft", "Azure", "Copilot"], "url": "https://www.microsoft.com/en-us/research/feed/" },
+    { "name": "Cloudflare", "terms": ["Cloudflare", "Wrangler"], "url": "https://blog.cloudflare.com/rss/" },
+    { "name": "Hugging Face", "terms": ["Hugging", "HuggingFace", "Transformers", "Safetensors"], "url": "https://huggingface.co/blog/feed.xml" },
+    { "name": "Stripe", "terms": ["Stripe"], "url": "https://stripe.com/blog/feed.rss" },
     { "name": "NetBox Labs", "terms": ["NetBox"], "url": "https://netboxlabs.com/feed/" }
   ]
 }

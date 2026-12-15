@@ -4,7 +4,7 @@
 import { join } from "node:path";
 import { canonicalizeNewsUrl } from "../packages/domain/src/news.ts";
 import { fetchBoundedText } from "./news-http.mjs";
-import { mapLimit, readState, writeState } from "./news-state.mjs";
+import { fingerprint, mapLimit, readState, writeState } from "./news-state.mjs";
 
 const hour = 3_600_000;
 const firebase = "https://hacker-news.firebaseio.com/v0/";
@@ -116,15 +116,31 @@ export function currentItems(capture, now, since = now - 24 * hour) {
 
 // Run each source independently. Save the incomplete run first so an
 // interruption cannot accidentally promote a previous day's shortlist.
-export async function collectSources({ state, jobs, clock = Date.now }) {
+export async function collectSources({ state, jobs, clock = Date.now, retry = false }) {
   const file = join(state, "coverage.json");
-  const report = { startedAt: new Date(clock()).toISOString(), sources: {} };
+  const now = clock();
+  const previous = retry ? readState(file) : null;
+  const started = Date.parse(previous?.startedAt);
+  const resume = started <= now && now - started < 6 * hour;
+  const report = { startedAt: new Date(resume ? started : now).toISOString(), sources: {} };
+  // A successful source is reusable within a pass only when its exact
+  // capture still exists. Record reused results before starting new work.
+  if (resume) {
+    for (const key of Object.keys(jobs)) {
+      const source = previous.sources?.[key];
+      if (source?.status !== "ok" || !source.captureId) continue;
+      const data = readState(join(state, "candidates-" + key + ".json"));
+      const at = Date.parse(data?.syncedAt ?? data?.scannedAt);
+      if (at >= started && at <= now && fingerprint(data) === source.captureId) report.sources[key] = source;
+    }
+  }
   writeState(file, report);
   await Promise.all(Object.entries(jobs).map(async ([key, run]) => {
+    if (report.sources[key]) return;
     try {
       const data = await run();
       report.sources[key] = {
-        status: data.status, items: data.items.length, errors: data.errors,
+        status: data.status, items: data.items.length, errors: data.errors, captureId: fingerprint(data),
         episodes: data.reports, recentEpisodes: data.recentEpisodes, pending: data.pending, remaining: data.remaining,
         feedError: data.feedError, videoError: data.videoError,
         failed: data.failed, windowStart: data.windowStart,
@@ -135,7 +151,7 @@ export async function collectSources({ state, jobs, clock = Date.now }) {
     writeState(file, report);
   }));
   report.finishedAt = new Date(clock()).toISOString();
-  report.complete = Object.values(report.sources).every(s => s.status === "ok");
+  report.complete = ["tbpn", "hn", "x"].every(key => report.sources[key]?.status === "ok");
   writeState(file, report);
   return report;
 }

@@ -23,7 +23,7 @@ Run the visual check after changing shared UI, navigation, or layout. To check t
 
 ## Read Vapor News
 
-Run `npm run news:build` before the site build. With the loopback server and pinned Chromium from above, run `npx --no-install vlint walk read-vapor-news`. No account, live feed or model is required. The walk uses the built archive, blocks remote requests and injects malformed data once for the retry.
+Run `npm run news:build` before the site build. With the loopback server and pinned Chromium from above, run `npx --no-install vlint walk read-vapor-news`. The test needs no sign-in, live feed or model. The walk uses the built archive, blocks remote requests and injects malformed data once for the retry.
 
 Inspect the first screen, a search with no matches, a saved filter, the first supporting document and the timed TBPN link. Check the 320 px phone in dark mode. The table must show each value with its column label, and the lead headline must fit above the fold.
 

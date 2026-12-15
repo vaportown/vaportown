@@ -9,7 +9,7 @@ import { it, type TestContext } from "node:test";
 import { collectHn, collectSources, currentItems } from "../../scripts/news-capture.mjs";
 import { collectTbpn, episodeCaptions, latestBroadcast, probeVideo, scanEpisode, transcribeMedia,
   transcriptWindows } from "../../scripts/news-tbpn.mjs";
-import { checkOriginals, researchLead, searchEpisodeLeads } from "../../scripts/news-sources.mjs";
+import { checkOriginals, publisherLinks, researchLead, searchEpisodeLeads } from "../../scripts/news-sources.mjs";
 import { fingerprint, readState, writeState } from "../../scripts/news-state.mjs";
 import { buildVerifiedSources, draftStory, reviewDraft } from "../../scripts/news-draft.mjs";
 import { resumableModel, REVIEWER, WRITER } from "../../scripts/news-model.mjs";
@@ -207,6 +207,39 @@ it("does not mistake old captures or a partial collection for a completed run", 
 });
 
 
+it("resumes only matching captures in the same pass and refreshes all three after six hours", async t => {
+  const state = workspace(t);
+  let now = nowMs;
+  const calls: string[] = [];
+  const capture = (key: string) => async () => {
+    calls.push(key);
+    const data = { status: "ok", syncedAt: new Date(now).toISOString(), items: [key] };
+    writeState(join(state, "candidates-" + key + ".json"), data);
+    return data;
+  };
+  const jobs = { tbpn: capture("tbpn"), hn: capture("hn"), x: capture("x") };
+  const clock = () => now;
+  const retry = () => collectSources({ state, jobs, clock, retry: true });
+  assert.equal((await collectSources({ state, jobs: { tbpn: jobs.tbpn, hn: jobs.hn }, clock })).complete, false);
+  now += 60_000;
+  const full = await retry();
+  assert.equal(full.complete, true);
+  assert.equal(full.startedAt, timestamp);
+  assert.deepEqual(calls.splice(0), ["tbpn", "hn", "x"]);
+  const file = join(state, "coverage.json");
+  writeState(file, { startedAt: timestamp, sources: { ...full.sources, hn: { status: "failed" } } });
+  await retry();
+  assert.deepEqual(calls.splice(0), ["hn"]);
+  const changed = join(state, "candidates-tbpn.json");
+  writeState(changed, { ...readState(changed), items: [] });
+  rmSync(join(state, "candidates-x.json"));
+  await retry();
+  assert.deepEqual(calls.splice(0), ["tbpn", "x"]);
+  now = nowMs + 6 * 3_600_000;
+  assert.equal((await retry()).startedAt, new Date(now).toISOString());
+  assert.deepEqual(calls, ["tbpn", "hn", "x"]);
+});
+
 it("searches each segment, retries incomplete lookups and never exports a private post as a query", async t => {
   const state = workspace(t);
   const url = "https://river.example/compiler";
@@ -320,4 +353,48 @@ it("holds unsupported work, binds every review to the evidence and resumes after
     name === WRITER ? fixture : { approved: false, issues: [] } });
   assert.equal(refusal.topic, undefined);
   assert.match(refusal.issues[0], /did not approve/);
+});
+
+it("reads recent RSS and Atom entries, isolates failed publishers and keeps old hits for manual follow-up", async t => {
+  const state = workspace(t);
+  const url = "https://river.example/news/compiler";
+  const date = (offset: number) => new Date(nowMs + offset * 86400000).toISOString();
+  const feeds = ["release", "atom", "down", "unused"].map(name => ({ name: "River",
+    terms: name === "unused" ? ["other"] : ["River"], url: "https://river.example/" + name }));
+  const items = [{ id: "show", searchQuery: "River compiler portability", title: "River compiler update",
+    url: "https://share.transistor.fm/s/show", discussionUrl: "https://share.transistor.fm/s/show#t=30m0s" }];
+  const calls: string[] = [];
+  const getText = async (page: string) => {
+    calls.push(page);
+    if (page.endsWith("down")) throw new Error("offline");
+    if (page.endsWith("atom")) return { text: '<feed><entry><title>River developer tools</title><link href="' +
+      url + '/cli"/><updated>' + date(-1) + "</updated></entry></feed>" };
+    const item = (link: string, days: number) => "<item><title>River compiler portability</title><link>" +
+      link + "</link><description>A release</description><pubDate>" + date(days) + "</pubDate></item>";
+    return { text: "<rss><channel>" + item(url, 0) + item(url + "/old", -30) + item(url + "/future", 1) +
+      item("https://other.example/fake", 0) + "</channel></rss>" };
+  };
+  const catalog = await publisherLinks(feeds, items, { getText, nowMs });
+  assert.equal(calls.length, 3);
+  assert.deepEqual(catalog.links.map(l => l.url), [url, url + "/cli"]);
+  assert.deepEqual(catalog.unavailable, ["River"]);
+  const search = async (query: string) => ({ query, failed: [], links: [
+    { title: "River compiler portability", url: "https://example.org/2024/01/01/old" },
+    { title: "River compiler portability", url: "https://river.example/about" },
+  ] });
+  const options = { state, items, hn: [], clock: () => nowMs, search };
+  assert.equal((await searchEpisodeLeads(options))[0].url, items[0]!.url);
+  const index = readState(join(state, "episode-research.json"));
+  assert.equal(index.show.links.length, 1);
+  assert.equal(index.show.proposed, null);
+  assert.equal((await searchEpisodeLeads({ ...options, publishers: catalog.links }))[0].url, url);
+  const override = "https://river.example/first-hand";
+  assert.equal((await searchEpisodeLeads({ ...options, overrides: { show: [override] } }))[0].url, override);
+  const other = [{ ...items[0]!, id: "namesake", searchQuery: "River compiler labs changes mobile data retention policy" }];
+  const unrelated = [{ title: "River compiler from development to production", publisher: "Cloud",
+    url: "https://cloud.example/project/river", indexedDate: date(0) }];
+  const namesake = await searchEpisodeLeads({ ...options, items: other, publishers: unrelated,
+    search: async (query: string) => ({ query, failed: [], links: [] }) });
+  assert.equal(namesake[0].url, items[0]!.url);
+  assert.equal(readState(join(state, "episode-research.json")).namesake.proposed, null);
 });

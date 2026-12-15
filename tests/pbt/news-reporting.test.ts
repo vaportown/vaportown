@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import fc from "fast-check";
-import { canonicalizeNewsUrl, clusterNewsCandidates, compileNewsDataset, isNewsDataset,
-  newsCitations, renderNewsTopicMarkdown } from "@vaportown/domain";
+import { canonicalizeNewsUrl, classifyCandidatePillar, clusterNewsCandidates, compileNewsDataset, isNewsDataset,
+  newsCitationLabel, newsCitations, renderNewsTopicMarkdown } from "@vaportown/domain";
 import { candidateUrl, matchLinks, rssLinks } from "../../scripts/news-sources.mjs";
 import { checkCoverage, episodesFromFeed, parseCaptions, transcriptWindows } from "../../scripts/news-tbpn.mjs";
 import { linkedArtifact } from "../../scripts/news-x-scan.mjs";
@@ -78,6 +78,9 @@ it("rejects fabricated citations, repeated URLs, malformed data and a discovery-
   assert.deepEqual(compile({}), []);
   for (const fields of [
     { sourceIds: [discussion.id] }, { sourceIds: [] }, { sourceIds: undefined },
+    { review: { ...lead.review, sourceCheckedAt: "2001-01-01" } },
+    { sources: lead.sources.map(s => s === originals[0] ? { ...s, kind: "invalid" } : s) },
+    { sources: lead.sources.map(s => s === discussion ? { ...s, url: "https://example.org/forum" } : s) },
     { sources: [{ ...discussion, channel: "primary", kind: "report" }] },
     { sources: [...lead.sources, { ...originals[0], id: "again", url: originals[0]!.url + "?utm_source=x" }] },
     { sections: [{ ...lead.sections[0], sourceIds: ["guess"] }] },
@@ -104,4 +107,26 @@ it("distinguishes public artifacts from search, discovery and local hosts", () =
   assert.equal(matchLinks("River browser storage", hits).length, 0);
   assert.equal(linkedArtifact({ text: "A private conversation about a new SDK" }), null);
   assert.equal(linkedArtifact({ text: "See github.com/team/tools" }), "https://github.com/team/tools");
+});
+
+it("distinguishes links from the same publisher and preserves valid time offsets", () => {
+  const topic = dataset.topics.find(t => newsCitations(t).length > 1)!;
+  const pair = newsCitations(topic).slice(0, 2).map((s, i) => ({ ...s, publisher: "Example",
+    kind: i === 0 ? "report" : "benchmark", title: "Report " + i }));
+  const story = { ...topic, sources: pair };
+  assert.equal(newsCitationLabel(story, pair[0]!), "Example report");
+  assert.equal(newsCitationLabel(story, pair[1]!), "Example data");
+  fc.assert(fc.property(fc.integer({ min: 0, max: 18000 }), seconds => {
+    const suffix = "t=" + seconds + "s";
+    const url = "https://www.youtube.com/watch?v=abcdefghijk&" + suffix + "&utm_source=sharing";
+    assert.equal(canonicalizeNewsUrl(url), "https://www.youtube.com/watch?" + suffix + "&v=abcdefghijk");
+  }));
+});
+
+it("matches a named topic in a brief mention without finding Rust inside trust", () => {
+  const pillar = (title: string) => classifyCandidatePillar({ title, summaryText: "", url: "https://example.org" }, config.pillars);
+  assert.equal(pillar("Rust"), "systems-and-verification");
+  assert.equal(pillar("trust fund"), "serendipity");
+  assert.equal(pillar("Apple ships a Mac mini"), "local-and-edge-models");
+  assert.equal(pillar("Codex"), "agents-and-harnesses");
 });

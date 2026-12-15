@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-15T22:04:00.000Z"
+    "updatedAt": "2026-12-15T22:15:00.000Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -224,14 +224,14 @@
     }
   ],
   "stats": {
-    "totalTopics": 12,
+    "totalTopics": 13,
     "serendipityTopics": 2,
-    "multiSourceTopics": 7,
-    "totalPrimarySources": 22,
+    "multiSourceTopics": 8,
+    "totalPrimarySources": 24,
     "pillarCounts": {
       "agents-and-harnesses": 2,
       "generative-media-3d": 1,
-      "local-and-edge-models": 2,
+      "local-and-edge-models": 3,
       "frontier-evals": 0,
       "autonomous-business": 2,
       "systems-and-verification": 4,
@@ -240,7 +240,7 @@
     "channelCounts": {
       "tbpn": 3,
       "hacker-news": 11,
-      "x-feed": 1
+      "x-feed": 2
     },
     "latestPublishedAt": "2026-12-15"
   },
@@ -551,6 +551,111 @@
         "draftedBy": "Codex",
         "reviewerType": "AI review",
         "reviewer": "Gemini 4 Carbon",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "trace-act-id-ai-model-downloads",
+      "title": "Who would need a government ID under the TRACE Act?",
+      "dek": "An open-model advocacy group wants Congress to reject H.R. 11301. The House proposal sets different rules for people who share models and those who download them.",
+      "seoDescription": "The proposed TRACE Act would require certain AI model hosts to collect user details. See how the rules for uploads and downloads differ in H.R. 11301.",
+      "directAnswer": "The TRACE Act would require covered platforms to collect a government ID from individuals who upload a covered model. For downloads, the bill calls for contact and affiliation details. The Open Intelligence Foundation has asked Congress to reject the bill in its current form.",
+      "sourceIds": [
+        "bill",
+        "letter"
+      ],
+      "targetQuery": "TRACE Act AI model downloads",
+      "pillar": "local-and-edge-models",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "x-feed"
+      ],
+      "primaryEntity": "TRACE Act",
+      "entities": [
+        "TRACE Act",
+        "H.R. 11301",
+        "Open Intelligence Foundation",
+        "Open weights"
+      ],
+      "evidenceTable": {
+        "caption": "What a platform would collect before a transfer",
+        "headers": [
+          "Who",
+          "Required details"
+        ],
+        "rows": [
+          [
+            "Downloader",
+            "Name, country, any affiliation, verified email and phone number, and payment details if applicable"
+          ],
+          [
+            "Individual uploader",
+            "Government ID"
+          ],
+          [
+            "Organization uploading a model",
+            "Formation or registration documents, an employer identification number if applicable, and names and identity verification for each beneficial owner"
+          ]
+        ],
+        "sourceIds": [
+          "bill"
+        ]
+      },
+      "sections": [
+        {
+          "id": "scope",
+          "heading": "Which downloads would count",
+          "paragraphs": [
+            "The proposal covers services based in the US or serving people in the US that offer covered models for download. A transfer of model files or weights through a command line or API counts, as does a download through a website.",
+            "The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model also has to meet a size threshold, receive a Commerce Department designation or have an uploader declare a use specified in the bill. The definitions also cover certain agents and tools."
+          ],
+          "sourceIds": [
+            "bill"
+          ]
+        },
+        {
+          "id": "petition",
+          "heading": "Why the foundation objects",
+          "paragraphs": [
+            "The foundation argues that having to identify yourself to obtain a public model could deter independent research. The bill would restrict how platforms could use the information and prohibit its sale."
+          ],
+          "sourceIds": [
+            "letter",
+            "bill"
+          ]
+        }
+      ],
+      "limits": "Representatives Josh Gottheimer and John Moolenaar introduced H.R. 11301 on December 9. The House referred it to the Energy and Commerce Committee. The registration rules are a proposal, and the text leaves the parameter threshold to the Commerce Department.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "bill",
+          "title": "H.R. 11301 as introduced in the House, section 2",
+          "url": "https://govinfo.gov/content/pkg/BILLS-119hr11301ih/html/BILLS-119hr11301ih.htm",
+          "publisher": "U.S. Government Publishing Office",
+          "channel": "primary",
+          "kind": "documentation",
+          "publishedAt": "2026-12-09"
+        },
+        {
+          "id": "letter",
+          "title": "Public petition on registration for access to open models",
+          "url": "https://openintelligence.foundation/protect-open-models",
+          "publisher": "Open Intelligence Foundation",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-12"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-15"
       }
     },

@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-15T22:04:00.000Z
+- Updated: 2026-12-15T22:15:00.000Z
 
 ---
 
@@ -32,6 +32,12 @@ Some ChatGPT Enterprise customers can now compare their usage with other firms. 
 2026-12-15 · Engineering · [Markdown](https://vapor.town/news/go-project-ai-contributions-review.md)
 
 Go maintainers can close unreviewed submissions. Authors need to understand every line of code they change and explain why a fix matters.
+
+### [Who would need a government ID under the TRACE Act?](https://vapor.town/news/trace-act-id-ai-model-downloads)
+
+2026-12-15 · Local AI · [Markdown](https://vapor.town/news/trace-act-id-ai-model-downloads.md)
+
+An open-model advocacy group wants Congress to reject H.R. 11301. The House proposal sets different rules for people who share models and those who download them.
 
 ### [Developer traces 75 MB in a Go binary to two AI libraries](https://vapor.town/news/go-openai-anthropic-sdk-binary-size)
 
