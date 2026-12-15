@@ -9,7 +9,7 @@
 
 ---
 
-Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic calls to the two services.
+Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.
 
 [Joseph Liu](https://jo3-l.dev/posts/chonky-sdk)
 
@@ -25,7 +25,7 @@ Go’s documentation says that if the linker can’t determine which method a pr
 
 Liu reports that temporarily removing html/template reduced the size of the build. In an update, he says he replaced the libraries with direct HTTP calls.
 
-[Joseph Liu](https://jo3-l.dev/posts/chonky-sdk) · [Go documentation](https://pkg.go.dev/reflect#Type)
+[Joseph Liu](https://jo3-l.dev/posts/chonky-sdk) · [Go documentation](https://pkg.go.dev/reflect#Value.MethodByName)
 
 ## Limits
 
@@ -34,7 +34,7 @@ Liu’s account gives conflicting size estimates after the template change. It o
 ## Primary sources
 
 - [The Anthropic and OpenAI SDKs blew up my Go binary size by 75 MB](https://jo3-l.dev/posts/chonky-sdk) · Joseph Liu · 2026-12-15
-- [MethodByName in the reflect package](https://pkg.go.dev/reflect#Type) · Go documentation
+- [MethodByName in the reflect package](https://pkg.go.dev/reflect#Value.MethodByName) · Go documentation
 
 ## Discussion and episodes
 

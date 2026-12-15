@@ -20,7 +20,7 @@
       "step": "Find the original reporting",
       "actor": "agent",
       "command": "npm run news:research",
-      "verification": "Inspect the whole TBPN story list in private reporting-queue.json, including stories outside the shortlist. Search the web for original announcements, technical documentation, filings or papers for each material development. Open, date and compare sources. Supply missing independent links using the private source map in the playbook. Rerun research. Review Ahrefs and Search Console before choosing the angle. Check prior coverage for an update instead of creating a duplicate."
+      "verification": "Inspect the whole TBPN story list in private reporting-queue.json, including stories outside the shortlist. Search the web for original announcements, technical documentation, filings or papers for each material development. Open, date and compare sources. Supply missing independent links using the private source map in the playbook. Rerun research after changing the source map. For a research outage, run npm run news:research -- --retry once on the same shortlist. Review Ahrefs and Search Console before choosing the angle. Check prior coverage for an update instead of creating a duplicate."
     },
     {
       "step": "Write and verify",

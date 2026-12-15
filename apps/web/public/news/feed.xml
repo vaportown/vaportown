@@ -6,14 +6,14 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 22:15:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 22:43:00 GMT</lastBuildDate>
     <item>
       <title>Skydive uses your Codex allowance even while it listens</title>
       <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>
       <guid isPermaLink="true">https://vapor.town/news/skydive-mac-chatgpt-codex-usage</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>agents-and-harnesses</category>
-      <description>Skydive, OpenAI’s new Mac assistant, draws on the same allowance as ChatGPT and Codex. Even silence counts while the microphone is listening. You can mute it and type instead. Actions still count.</description>
+      <description>Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.</description>
     </item>
     <item>
       <title>What OpenAI’s 8.1× gap between companies measures</title>
@@ -21,7 +21,7 @@
       <guid isPermaLink="true">https://vapor.town/news/openai-enterprise-signals-output-per-user</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>autonomous-business</category>
-      <description>OpenAI says the top 10% of companies in its ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10% in November. In May the ratio was 4.9. A token is a small piece of the text or code a model produces.</description>
+      <description>In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.</description>
     </item>
     <item>
       <title>Go asks contributors to review their own AI-assisted code</title>
@@ -45,7 +45,7 @@
       <guid isPermaLink="true">https://vapor.town/news/go-openai-anthropic-sdk-binary-size</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>systems-and-verification</category>
-      <description>Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic calls to the two services.</description>
+      <description>Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.</description>
     </item>
     <item>
       <title>GitHub says a review backlog delayed Sponsors payouts</title>
@@ -56,12 +56,12 @@
       <description>A GitHub Community administrator confirmed on December 14, 2026 that a backlog of manual reviews delayed some Sponsors payments. GitHub says it is reviewing pending cases even if a maintainer hasn’t contacted support.</description>
     </item>
     <item>
-      <title>A 25 MB Antigravity log and 287 GB of reported writes</title>
+      <title>Antigravity CLI 1.5.31 fixes repeated log rewrites</title>
       <link>https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</link>
       <guid isPermaLink="true">https://vapor.town/news/google-antigravity-cli-task-log-write-amplification</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
       <category>agents-and-harnesses</category>
-      <description>In a November 18 report, FaridSafi said an Antigravity CLI 1.5.11 process on Linux recorded 287 GB of writes in about three and a half hours. A background test runner was still running. Its log was 25 MB.</description>
+      <description>Google released Antigravity CLI 1.5.31 on December 15. Long-running background commands now append new output to the log. Older versions could rewrite the entire file every second. If you updated during a session, the running process may still be using the old version.</description>
     </item>
     <item>
       <title>DeepSeek updates Flash behind the same API name</title>

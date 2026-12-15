@@ -9,19 +9,19 @@
 
 ---
 
-OpenAI says the top 10% of companies in its ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10% in November. In May the ratio was 4.9. A token is a small piece of the text or code a model produces.
+In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.
 
 [OpenAI data](https://openai.com/signals/enterprise-data) · [OpenAI report](https://openai.com/index/enterprise-ai-in-2027)
 
 ## Who can compare usage
 
-OpenAI’s December 15 report introduced a comparison tool for selected ChatGPT Enterprise users whose administrators approve access. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change.
+OpenAI’s December 15 report introduced Enterprise Signals, a comparison tool for selected ChatGPT Enterprise users whose administrators approve access. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change.
 
 [OpenAI data](https://openai.com/signals/enterprise-data) · [OpenAI report](https://openai.com/index/enterprise-ai-in-2027)
 
 ## What Asana finished in two weeks
 
-OpenAI cites Asana’s move from Enzyme to React Testing Library. Asana’s August account says engineers had spent years moving tests and estimated another five years at their previous pace.
+OpenAI cites Asana’s move from Enzyme to React Testing Library. In August, Asana wrote about the project as part of a partnership with OpenAI. Its engineers had spent years moving tests and estimated another five years at their previous pace.
 
 The team ran up to four Codex agents at once, each working in a separate directory. Asana says it finished the remaining migration in about a week and a half of engineering time spread across two calendar weeks.
 

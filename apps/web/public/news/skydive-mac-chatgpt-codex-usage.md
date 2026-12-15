@@ -9,7 +9,7 @@
 
 ---
 
-Skydive, OpenAI’s new Mac assistant, draws on the same allowance as ChatGPT and Codex. Even silence counts while the microphone is listening. You can mute it and type instead. Actions still count.
+Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.
 
 [OpenAI](https://openai.com/index/meet-skydive) · [OpenAI Help Center](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac)
 
@@ -49,7 +49,7 @@ OpenAI ran the tests. A faster click says little about how often a task needs a 
 
 ## Discussion and episodes
 
-- [TBPN at 13:52](https://share.transistor.fm/s/3656e9a1#t=13m52s) · TBPN · 2026-12-14
+- [TBPN at 14:27](https://share.transistor.fm/s/3656e9a1#t=14m27s) · TBPN · 2026-12-14
 - [Reader discussion](https://news.ycombinator.com/item?id=50895017) · Hacker News
 
 ---

@@ -125,7 +125,7 @@ function storyResults(dataset: NewsDataset, filters: NewsFilters) {
 
 function Story({ item, dataset, lead = false }: { item: NewsTopic; dataset: NewsDataset; lead?: boolean }) {
   const label = dataset.pillars.find(p => p.id === item.pillar)?.shortLabel;
-  const original = newsCitations(item)[0]!;
+  const original = newsCitations(item, item.sourceIds)[0]!;
   return (
     <article className={"vn-story" + (lead ? " vn-lead" : "")}>
       <div className="vn-eyebrow">

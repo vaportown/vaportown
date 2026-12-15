@@ -7,9 +7,10 @@
  * Gemini 4 Neon synthesis, compiler, and integrity checker for vapor.town/news.
  *
  * Usage:
+ *   node --import tsx scripts/news.mjs collect [--retry]
  *   node --import tsx scripts/news.mjs sync
  *   node --import tsx scripts/news.mjs rank [--limit 4]
- *   node --import tsx scripts/news.mjs research [--limit 4]
+ *   node --import tsx scripts/news.mjs research [--limit 4] [--retry]
  *   node --import tsx scripts/news.mjs synthesize [--limit 4]
  *   node --import tsx scripts/news.mjs build
  *   node --import tsx scripts/news.mjs check
@@ -21,7 +22,7 @@ import { promisify } from "node:util";
 import { collectTbpn } from "./news-tbpn.mjs";
 import { collectHn, collectSources, currentItems } from "./news-capture.mjs";
 import { fetchBoundedText, fetchBytes } from "./news-http.mjs";
-import { candidateUrl, publisherLinks, researchLead, searchEpisodeLeads } from "./news-sources.mjs";
+import { candidateUrl, githubIssueEvidence, publisherLinks, researchLead, searchEpisodeLeads } from "./news-sources.mjs";
 import { fingerprint, readState, STATE_DIR, writeState } from "./news-state.mjs";
 import { resumableModel } from "./news-model.mjs";
 import { draftStory } from "./news-draft.mjs";
@@ -376,51 +377,9 @@ export async function fetchPrimarySourceEvidence(url) {
     }
   }
 
-  // Fetch clean Markdown body + comments for GitHub Issue and Pull Request URLs
-  const ghIssueMatch =
-    /^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/(issues|pull)\/(\d+)\/?$/.exec(url);
-  if (ghIssueMatch) {
-    const [, owner, repo, kindPath, num] = ghIssueMatch;
-    const canonicalIssueUrl = `https://github.com/${owner}/${repo}/${kindPath}/${num}`;
-    try {
-      const [issueRes, commentsRes] = await Promise.all([
-        fetchBoundedText(`https://api.github.com/repos/${owner}/${repo}/issues/${num}`, {
-          timeoutMs: 8_000,
-          maxBytes: 150_000,
-          accept: "application/vnd.github+json",
-        }),
-        fetchBoundedText(`https://api.github.com/repos/${owner}/${repo}/issues/${num}/comments?per_page=8`, {
-          timeoutMs: 8_000,
-          maxBytes: 150_000,
-          accept: "application/vnd.github+json",
-        }).catch(() => null),
-      ]);
-      const issue = JSON.parse(issueRes.text);
-      const comments = commentsRes ? JSON.parse(commentsRes.text) : [];
-      const commentText = Array.isArray(comments)
-        ? comments
-            .slice(0, 6)
-            .map((c) => `Comment by @${c.user?.login ?? "user"} (${c.created_at ?? "n/a"}):\n${String(c.body ?? "").slice(0, 1200)}`)
-            .join("\n\n")
-        : "";
-      return {
-        url: canonicalIssueUrl,
-        title: `${issue.title ?? `${owner}/${repo}#${num}`} · Issue #${num} · ${owner}/${repo}`.slice(0, 160),
-        publisher: "GitHub",
-        kind: "repository",
-        extract: [
-          `Repository: ${owner}/${repo} (#${num}, state=${issue.state ?? "open"}, author=@${issue.user?.login ?? "unknown"}, created=${issue.created_at ?? "n/a"})`,
-          `Title: ${issue.title ?? ""}`,
-          `Body:\n${String(issue.body ?? "").slice(0, 7500)}`,
-          commentText ? `Comments:\n${commentText}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
-      };
-    } catch {
-      // Fall through to generic HTML fetch.
-    }
-  }
+  // A stale HTML preview can omit a correction or a newly shipped fix.
+  const issue = await githubIssueEvidence(url);
+  if (issue !== undefined) return issue;
 
   // Rewrite GitHub repo URLs to also fetch raw README excerpt when helpful
   const ghMatch = /^https?:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/?$/.exec(url);
@@ -509,19 +468,28 @@ function freshShortlist() {
   return ranked;
 }
 
-export async function runResearch(limit = 4) {
+export async function runResearch(limit = 4, retry = false) {
   const ranked = freshShortlist();
   const shortlist = ranked.shortlist.slice(0, limit);
   const research = { schemaVersion: 1, shortlistId: fingerprint(ranked), items: [], held: [] };
+  const previous = retry ? readState(RESEARCHED_PATH) : null;
+  const resume = previous?.shortlistId === research.shortlistId;
+  if (resume) {
+    research.items = previous.items.filter(item => shortlist.some(c => fingerprint(c) === fingerprint(item.candidate))
+      && fingerprint(item.originals) === item.evidenceId);
+    research.held = previous.held.filter(item => !item.failed && shortlist.some(c => c.clusterId === item.id));
+  }
   writeState(RESEARCHED_PATH, research);
-  const gscSnapshot = shortlist.length ? querySearchConsoleSnapshot() : null;
-  for (const candidate of shortlist) {
+  const done = new Set([...research.items.map(item => item.candidate.clusterId), ...research.held.map(h => h.id)]);
+  const pending = shortlist.filter(candidate => !done.has(candidate.clusterId));
+  const gscSnapshot = pending.length ? querySearchConsoleSnapshot() : null;
+  for (const candidate of pending) {
     console.log("[research]", candidate.clusterId);
     try {
       const report = await researchLead(candidate, { state: STATE_DIR, fetchEvidence: fetchPrimarySourceEvidence });
       writeState(resolve(STATE_DIR, "research", fingerprint(candidate.clusterId) + ".json"), report);
       if (!report.originals.length) {
-        research.held.push({ id: candidate.clusterId, reason: report.reason });
+        research.held.push({ id: candidate.clusterId, reason: report.reason, failed: report.failed });
         continue;
       }
       const { brief } = buildPrivateSeoBrief({ ...candidate, title: report.query,
@@ -529,6 +497,8 @@ export async function runResearch(limit = 4) {
       research.items.push({ candidate, originals: report.originals, evidenceId: report.evidenceId, seoBrief: brief });
     } catch (error) {
       research.held.push({ id: candidate.clusterId, reason: error.message.split("\n")[0].slice(0, 150), failed: true });
+    } finally {
+      writeState(RESEARCHED_PATH, research);
     }
   }
   research.researchedAt = new Date().toISOString();
@@ -726,7 +696,7 @@ export async function runNewsCli(argv = process.argv.slice(2)) {
       await runRank(limitArg, (optionValue(restArgs, "--pick") ?? "").split(",").filter(Boolean));
       break;
     case "research":
-      await runResearch(limitArg);
+      await runResearch(limitArg, restArgs.includes("--retry"));
       break;
     case "synthesize":
       await runSynthesize(limitArg, restArgs.includes("--preview"), restArgs.includes("--external-review"));

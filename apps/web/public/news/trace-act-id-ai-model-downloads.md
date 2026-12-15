@@ -17,7 +17,7 @@ The TRACE Act would require covered platforms to collect a government ID from in
 
 | Who | Required details |
 | --- | --- |
-| Downloader | Name, country, any affiliation, verified email and phone number, and payment details if applicable |
+| Downloader | Name, country, the organization you’re acting for (if any), verified email and phone number, and payment details if applicable |
 | Individual uploader | Government ID |
 | Organization uploading a model | Formation or registration documents, an employer identification number if applicable, and names and identity verification for each beneficial owner |
 
@@ -27,7 +27,7 @@ The TRACE Act would require covered platforms to collect a government ID from in
 
 The proposal covers services based in the US or serving people in the US that offer covered models for download. A transfer of model files or weights through a command line or API counts, as does a download through a website.
 
-The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model also has to meet a size threshold, receive a Commerce Department designation or have an uploader declare a use specified in the bill. The definitions also cover certain agents and tools.
+The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model qualifies if it meets a size threshold, receives a Commerce Department designation or its uploader declares that it was trained, tuned or marketed for a use listed in the bill. The definitions also cover certain agents and tools.
 
 [U.S. Government Publishing Office](https://govinfo.gov/content/pkg/BILLS-119hr11301ih/html/BILLS-119hr11301ih.htm)
 

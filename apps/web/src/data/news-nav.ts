@@ -26,7 +26,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "title": "Skydive uses your Codex allowance even while it listens",
     "dek": "OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.",
     "seoDescription": "Skydive on Mac draws on the same allowance as ChatGPT and Codex. See which plans include it, when the meter runs and what OpenAI’s speed test measured.",
-    "directAnswer": "Skydive, OpenAI’s new Mac assistant, draws on the same allowance as ChatGPT and Codex. Even silence counts while the microphone is listening. You can mute it and type instead. Actions still count.",
+    "directAnswer": "Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-15",
@@ -48,7 +48,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "title": "What OpenAI’s 8.1× gap between companies measures",
     "dek": "Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.",
     "seoDescription": "OpenAI reports an 8.1× gap in output tokens per active user. See how it groups companies and how Asana measured a Codex migration in engineering time.",
-    "directAnswer": "OpenAI says the top 10% of companies in its ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10% in November. In May the ratio was 4.9. A token is a small piece of the text or code a model produces.",
+    "directAnswer": "In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.",
     "pillar": "autonomous-business",
     "isSerendipity": false,
     "publishedAt": "2026-12-15",
@@ -109,7 +109,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "title": "Developer traces 75 MB in a Go binary to two AI libraries",
     "dek": "Joseph Liu says a template package helped keep hundreds of OpenAI and Anthropic methods in his build. His program called only one.",
     "seoDescription": "Joseph Liu traced 75 MB of one Go binary to the Anthropic and OpenAI SDKs. His test shows how reflection can keep unused methods in a build.",
-    "directAnswer": "Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic calls to the two services.",
+    "directAnswer": "Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.",
     "pillar": "systems-and-verification",
     "isSerendipity": false,
     "publishedAt": "2026-12-15",
@@ -121,7 +121,7 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "faqs": [],
     "citationUrls": [
       "https://jo3-l.dev/posts/chonky-sdk",
-      "https://pkg.go.dev/reflect#Type"
+      "https://pkg.go.dev/reflect#Value.MethodByName"
     ]
   },
   {
@@ -147,10 +147,10 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   },
   {
     "slug": "google-antigravity-cli-task-log-write-amplification",
-    "title": "A 25 MB Antigravity log and 287 GB of reported writes",
-    "dek": "A Linux user saw the same log empty and refill seven times in six seconds. Follow-up tests measured how much data reached the drive.",
-    "seoDescription": "Antigravity CLI users report repeated task log rewrites. One Linux process recorded 287 GB of writes while its task log grew to 25 MB.",
-    "directAnswer": "In a November 18 report, FaridSafi said an Antigravity CLI 1.5.11 process on Linux recorded 287 GB of writes in about three and a half hours. A background test runner was still running. Its log was 25 MB.",
+    "title": "Antigravity CLI 1.5.31 fixes repeated log rewrites",
+    "dek": "One user reported 287 GB of writes while a log grew to 25 MB. A Mac tester explains why the problem seemed to persist after the update.",
+    "seoDescription": "Google’s Antigravity CLI 1.5.31 appends new output to background logs. A macOS test shows why an older process kept rewriting the file after an update.",
+    "directAnswer": "Google released Antigravity CLI 1.5.31 on December 15. Long-running background commands now append new output to the log. Older versions could rewrite the entire file every second. If you updated during a session, the running process may still be using the old version.",
     "pillar": "agents-and-harnesses",
     "isSerendipity": false,
     "publishedAt": "2026-12-14",
@@ -161,6 +161,8 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ],
     "faqs": [],
     "citationUrls": [
+      "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.31",
+      "https://github.com/google-antigravity/antigravity-cli/issues/1641#issuecomment-7723318890",
       "https://github.com/google-antigravity/antigravity-cli/issues/1641"
     ]
   },

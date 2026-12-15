@@ -234,6 +234,44 @@ export async function checkOriginals(lead, documents, model = invokeAgyStructure
   return [...accepted.values()];
 }
 
+// GitHub lists issue comments oldest first. Reserve room for the latest
+// reports even when the opening post alone would fill the model's input.
+export async function githubIssueEvidence(url, getText = fetchBoundedText) {
+  const match = /^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/(issues|pull)\/(\d+)\/?(?:#issuecomment-(\d+))?$/.exec(url);
+  if (!match) return undefined;
+  const [, owner, repo, , number, anchor] = match;
+  const api = "https://api.github.com/repos/" + owner + "/" + repo + "/issues";
+  const load = async path => JSON.parse((await getText(api + path, {
+    timeoutMs: 8_000, maxBytes: 800_000, accept: "application/vnd.github+json",
+  })).text);
+  try {
+    const issue = await load("/" + number);
+    if (String(issue.number) !== number || !Number.isSafeInteger(issue.comments) || issue.comments < 0) return null;
+    const title = (issue.title + " · " + owner + "/" + repo + "#" + number).slice(0, 160);
+    const lines = [title, "State " + issue.state + ", updated " + issue.updated_at];
+    if (anchor) {
+      const comment = await load("/comments/" + anchor);
+      if (comment.issue_url !== api + "/" + number || String(comment.id) !== anchor) return null;
+      lines.push("Comment by @" + comment.user?.login + ", updated " + comment.updated_at, String(comment.body).slice(0, 9000));
+    } else {
+      lines.push("Opened by @" + issue.user?.login + " on " + issue.created_at, String(issue.body ?? "").slice(0, 3600));
+      if (issue.comments) {
+        const page = Math.ceil(issue.comments / 8);
+        const pages = page > 1 && issue.comments % 8 > 0 && issue.comments % 8 < 6 ? [page - 1, page] : [page];
+        const comments = (await Promise.all(pages.map(n => load("/" + number + "/comments?per_page=8&page=" + n)))).flat();
+        if (!comments.length) return null;
+        for (const comment of comments.slice(-6).reverse()) {
+          lines.push("Comment #" + comment.id + " by @" + comment.user?.login + ", updated " + comment.updated_at +
+            "\n" + String(comment.body ?? "").slice(0, 900));
+        }
+      }
+    }
+    return { url, title, publisher: "GitHub", kind: "report", extract: lines.join("\n\n") };
+  } catch {
+    return null;
+  }
+}
+
 export async function researchLead(candidate, { state, fetchEvidence, search = searchSources, audit = checkOriginals }) {
   const options = sourceOptions(candidate, state);
   // A private timeline is a discovery channel. Only the linked public document
@@ -241,27 +279,38 @@ export async function researchLead(candidate, { state, fetchEvidence, search = s
   const news = candidate.items.find(i => i.channel !== "x-feed");
   const documents = new Map();
   const tried = new Set();
+  const unavailable = new Set();
   const open = async url => {
     if (tried.has(url) || !candidateUrl(url)) return;
     tried.add(url);
+    unavailable.add(url);
     try {
       const doc = await fetchEvidence(url);
       const canonical = candidateUrl(doc?.url);
       if (!canonical || doc.extract?.trim().length < 350 || !doc.extract || !doc.title ||
           /^(?:just a moment|access denied|verify you are human|captcha|attention required|404\b)/i.test(doc.title)) return;
       documents.set(canonical, { ...doc, url: canonical });
-    } catch { /* Leave the failed URL in the private list for follow-up. */ }
+      unavailable.delete(url);
+    } catch { /* Keep the URL, never a response body or provider error. */ }
   };
   await mapLimit(options.slice(0, 3), 2, open);
   const first = documents.get(options[0]) ?? documents.values().next().value;
   const query = news?.searchQuery ?? news?.title ?? first?.title;
-  if (!query) return { originals: [], tried: [...tried], reason: "No public search terms" };
-  const results = await search(query);
+  if (!query) return { originals: [], tried: [...tried], unavailable: [...unavailable], failed: unavailable.size > 0,
+    reason: unavailable.size ? "Linked public document unavailable" : "No public search terms" };
+  let results;
+  try {
+    results = await search(query);
+  } catch {
+    results = { query, links: [], failed: ["search unavailable"] };
+  }
   const additional = [...new Set([...options.slice(3), ...results.links.map(hit => hit.url)])]
     .filter(url => !tried.has(url)).slice(0, 5 - documents.size);
   await mapLimit(additional, 2, open);
   const docs = [...documents.values()].map(doc => ({ ...doc, extract: doc.extract.slice(0, 10_000) }));
   const originals = await audit(query, docs);
-  return { query, results, tried: [...tried], originals,
-    evidenceId: fingerprint(originals), reason: originals.length ? null : "No matching original document" };
+  const failed = !originals.length && (unavailable.size > 0 || results.failed?.length > 0);
+  return { query, results, tried: [...tried], unavailable: [...unavailable], originals, failed,
+    evidenceId: fingerprint(originals), reason: originals.length ? null :
+      failed ? "Search or source unavailable" : "No matching original document" };
 }

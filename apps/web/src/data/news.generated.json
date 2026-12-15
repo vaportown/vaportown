@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-15T22:15:00.000Z"
+    "updatedAt": "2026-12-15T22:43:00.000Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -226,8 +226,8 @@
   "stats": {
     "totalTopics": 13,
     "serendipityTopics": 2,
-    "multiSourceTopics": 8,
-    "totalPrimarySources": 24,
+    "multiSourceTopics": 9,
+    "totalPrimarySources": 26,
     "pillarCounts": {
       "agents-and-harnesses": 2,
       "generative-media-3d": 1,
@@ -250,7 +250,7 @@
       "title": "Skydive uses your Codex allowance even while it listens",
       "dek": "OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.",
       "seoDescription": "Skydive on Mac draws on the same allowance as ChatGPT and Codex. See which plans include it, when the meter runs and what OpenAI’s speed test measured.",
-      "directAnswer": "Skydive, OpenAI’s new Mac assistant, draws on the same allowance as ChatGPT and Codex. Even silence counts while the microphone is listening. You can mute it and type instead. Actions still count.",
+      "directAnswer": "Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work and Codex. Even silence counts while the microphone is listening. You can mute it. Typed requests and actions still count.",
       "sourceIds": [
         "guide",
         "release"
@@ -341,8 +341,8 @@
         },
         {
           "id": "show",
-          "title": "TBPN at 13:52",
-          "url": "https://share.transistor.fm/s/3656e9a1#t=13m52s",
+          "title": "TBPN at 14:27",
+          "url": "https://share.transistor.fm/s/3656e9a1#t=14m27s",
           "publisher": "TBPN",
           "publishedAt": "2026-12-14",
           "channel": "tbpn",
@@ -371,7 +371,7 @@
       "title": "What OpenAI’s 8.1× gap between companies measures",
       "dek": "Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.",
       "seoDescription": "OpenAI reports an 8.1× gap in output tokens per active user. See how it groups companies and how Asana measured a Codex migration in engineering time.",
-      "directAnswer": "OpenAI says the top 10% of companies in its ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10% in November. In May the ratio was 4.9. A token is a small piece of the text or code a model produces.",
+      "directAnswer": "In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.",
       "sourceIds": [
         "data",
         "report"
@@ -400,7 +400,7 @@
           "id": "comparison",
           "heading": "Who can compare usage",
           "paragraphs": [
-            "OpenAI’s December 15 report introduced a comparison tool for selected ChatGPT Enterprise users whose administrators approve access. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change."
+            "OpenAI’s December 15 report introduced Enterprise Signals, a comparison tool for selected ChatGPT Enterprise users whose administrators approve access. OpenAI ranks companies by output tokens per active user each month, so the companies in either group can change."
           ],
           "sourceIds": [
             "report",
@@ -411,7 +411,7 @@
           "id": "migration",
           "heading": "What Asana finished in two weeks",
           "paragraphs": [
-            "OpenAI cites Asana’s move from Enzyme to React Testing Library. Asana’s August account says engineers had spent years moving tests and estimated another five years at their previous pace.",
+            "OpenAI cites Asana’s move from Enzyme to React Testing Library. In August, Asana wrote about the project as part of a partnership with OpenAI. Its engineers had spent years moving tests and estimated another five years at their previous pace.",
             "The team ran up to four Codex agents at once, each working in a separate directory. Asana says it finished the remaining migration in about a week and a half of engineering time spread across two calendar weeks."
           ],
           "sourceIds": [
@@ -506,7 +506,7 @@
           "heading": "Before requesting a review",
           "paragraphs": [
             "The team expects contributors to understand each line of code they change and to review documentation, commit messages and issue reports too. Bug reports and fixes should explain who’s affected and why the problem matters.",
-            "The team asks for a short summary at the top of a change description, preferably written by hand. It bars listing AI tools as co-authors. Repeated violations can lead to a ban.",
+            "The team requires a short summary at the top of each change description and prefers authors write it by hand. It bars listing AI tools as co-authors. Repeated violations can lead to a ban.",
             "There’s room for rough work. Go accepts a draft marked as unfinished or included in a question about where the author got stuck."
           ],
           "sourceIds": [
@@ -550,7 +550,7 @@
         "author": "Vapor News",
         "draftedBy": "Codex",
         "reviewerType": "AI review",
-        "reviewer": "Gemini 4 Carbon",
+        "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-15"
       }
     },
@@ -589,7 +589,7 @@
         "rows": [
           [
             "Downloader",
-            "Name, country, any affiliation, verified email and phone number, and payment details if applicable"
+            "Name, country, the organization you’re acting for (if any), verified email and phone number, and payment details if applicable"
           ],
           [
             "Individual uploader",
@@ -610,7 +610,7 @@
           "heading": "Which downloads would count",
           "paragraphs": [
             "The proposal covers services based in the US or serving people in the US that offer covered models for download. A transfer of model files or weights through a command line or API counts, as does a download through a website.",
-            "The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model also has to meet a size threshold, receive a Commerce Department designation or have an uploader declare a use specified in the bill. The definitions also cover certain agents and tools."
+            "The bill targets models from a foreign entity of concern and derivatives such as quantized versions. A foundation model qualifies if it meets a size threshold, receives a Commerce Department designation or its uploader declares that it was trained, tuned or marketed for a use listed in the bill. The definitions also cover certain agents and tools."
           ],
           "sourceIds": [
             "bill"
@@ -664,7 +664,7 @@
       "title": "Developer traces 75 MB in a Go binary to two AI libraries",
       "dek": "Joseph Liu says a template package helped keep hundreds of OpenAI and Anthropic methods in his build. His program called only one.",
       "seoDescription": "Joseph Liu traced 75 MB of one Go binary to the Anthropic and OpenAI SDKs. His test shows how reflection can keep unused methods in a build.",
-      "directAnswer": "Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic calls to the two services.",
+      "directAnswer": "Joseph Liu says his Go application compiled to more than 100 MB. In a December 15 write-up he attributed roughly 75 MB to the Anthropic and OpenAI libraries, even though the application made only basic API calls.",
       "sourceIds": [
         "report"
       ],
@@ -724,7 +724,7 @@
         {
           "id": "reflect",
           "title": "MethodByName in the reflect package",
-          "url": "https://pkg.go.dev/reflect#Type",
+          "url": "https://pkg.go.dev/reflect#Value.MethodByName",
           "publisher": "Go documentation",
           "channel": "primary",
           "kind": "documentation"
@@ -845,12 +845,13 @@
     },
     {
       "slug": "google-antigravity-cli-task-log-write-amplification",
-      "title": "A 25 MB Antigravity log and 287 GB of reported writes",
-      "dek": "A Linux user saw the same log empty and refill seven times in six seconds. Follow-up tests measured how much data reached the drive.",
-      "seoDescription": "Antigravity CLI users report repeated task log rewrites. One Linux process recorded 287 GB of writes while its task log grew to 25 MB.",
-      "directAnswer": "In a November 18 report, FaridSafi said an Antigravity CLI 1.5.11 process on Linux recorded 287 GB of writes in about three and a half hours. A background test runner was still running. Its log was 25 MB.",
+      "title": "Antigravity CLI 1.5.31 fixes repeated log rewrites",
+      "dek": "One user reported 287 GB of writes while a log grew to 25 MB. A Mac tester explains why the problem seemed to persist after the update.",
+      "seoDescription": "Google’s Antigravity CLI 1.5.31 appends new output to background logs. A macOS test shows why an older process kept rewriting the file after an update.",
+      "directAnswer": "Google released Antigravity CLI 1.5.31 on December 15. Long-running background commands now append new output to the log. Older versions could rewrite the entire file every second. If you updated during a session, the running process may still be using the old version.",
       "sourceIds": [
-        "issue"
+        "release",
+        "retest"
       ],
       "targetQuery": "google antigravity cli",
       "pillar": "agents-and-harnesses",
@@ -870,10 +871,22 @@
       ],
       "sections": [
         {
+          "id": "installed-and-running",
+          "heading": "Which version is running?",
+          "paragraphs": [
+            "On macOS, a tester saw 1.5.31 when checking the installed version. The updater had replaced the file on disk seconds after the session started. The running process was still on 1.5.30.",
+            "When the tester repeated the same experiment in a fresh 1.5.31 session, the log stayed intact. A Linux user also reported that the fix worked."
+          ],
+          "sourceIds": [
+            "retest",
+            "issue"
+          ]
+        },
+        {
           "id": "how-full-file-rewrites-happen",
           "heading": "What the file did",
           "paragraphs": [
-            "FaridSafi says the test runner kept redrawing its status after the model finished responding. Sampling the log every five milliseconds, the reporter saw it shrink to zero and grow back to 25 MB seven times in six seconds.",
+            "On November 18, FaridSafi reported that an Antigravity CLI 1.5.11 process on Linux wrote 287 GB in about three and a half hours. A test runner kept redrawing its status after the model finished responding. Sampling the log every five milliseconds, FaridSafi saw it shrink to zero and grow back to 25 MB seven times in six seconds.",
             "A macOS user reported a similar pattern on version 1.5.23 with an ordinary command that finished in about a minute. A Windows user reported it on 1.5.30."
           ],
           "sourceIds": [
@@ -892,9 +905,27 @@
           ]
         }
       ],
-      "limits": "The first measurement covered the entire process. It can’t tell us exactly how much of the 287 GB came from the log. The issue was still open on December 15.",
+      "limits": "The first measurement covered the entire process. It can’t tell us exactly how much of the 287 GB came from the log. The follow-up tests describe two users’ machines.",
       "faqs": [],
       "sources": [
+        {
+          "id": "release",
+          "title": "Antigravity CLI 1.5.31 release notes",
+          "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.31",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "retest",
+          "title": "A fresh 1.5.31 session on macOS",
+          "url": "https://github.com/google-antigravity/antigravity-cli/issues/1641#issuecomment-7723318890",
+          "publisher": "noobjun on GitHub",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-15"
+        },
         {
           "id": "issue",
           "title": "Issue 1641 and follow-up measurements",
@@ -1089,7 +1120,8 @@
           "url": "https://gravitylinux.org/blog/m4-release",
           "publisher": "Gravity Linux",
           "channel": "primary",
-          "kind": "release"
+          "kind": "release",
+          "publishedAt": "2026-12-13"
         },
         {
           "id": "hn",
@@ -1105,7 +1137,7 @@
         "author": "Vapor News",
         "draftedBy": "Codex",
         "reviewerType": "AI review",
-        "reviewer": "Gemini 4 Carbon",
+        "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-15"
       }
     },
@@ -1169,8 +1201,8 @@
         },
         {
           "id": "show",
-          "title": "TBPN at 0:29",
-          "url": "https://share.transistor.fm/s/f3a21916#t=0m29s",
+          "title": "TBPN at 1:21",
+          "url": "https://share.transistor.fm/s/f3a21916#t=1m21s",
           "publisher": "TBPN",
           "publishedAt": "2026-12-11",
           "channel": "tbpn",
@@ -1328,7 +1360,7 @@
             "spec"
           ],
           "paragraphs": [
-            "Version 1.0 used the repository name alone. Version 1.1 includes the author and the first 12 characters of the commit ID. Anyone trying to reproduce an older torrent’s identifiers needs the older naming rule."
+            "Version 1.0 used the repository name alone. Version 1.1 adds the first 12 characters of the commit ID and, when present, the repository owner’s name. Anyone trying to reproduce an older torrent’s identifiers needs the older naming rule."
           ]
         },
         {
@@ -1367,7 +1399,7 @@
         "author": "Vapor News",
         "draftedBy": "Codex",
         "reviewerType": "AI review",
-        "reviewer": "Gemini 4 Carbon",
+        "reviewer": "an independent Codex agent",
         "sourceCheckedAt": "2026-12-15"
       }
     },
@@ -1410,7 +1442,7 @@
           "id": "coverage-limits-and-undiscovered-error-rates",
           "heading": "Why the audit couldn’t measure what it missed",
           "paragraphs": [
-            "Handmer says he included three researchers with 42 previously flagged or retracted papers to see how many the search would catch. PubMed Central had the text of all 42 but none of their figure files. Only about half the sample’s papers in that archive had figures available, so a search that found nothing could still have missed cases."
+            "Handmer says he included three researchers with 42 previously flagged or retracted papers to see how many the search would catch. PubMed Central’s open-access archive had the text of all 42 but none of their figure files. Only about half the sample’s papers in that archive had figures available, so a search that found nothing could still have missed cases."
           ],
           "sourceIds": [
             "audit"

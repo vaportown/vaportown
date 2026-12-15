@@ -236,6 +236,11 @@ function isNonXExternalUrl(rawUrl) {
   }
 }
 
+function shareablePost(post) {
+  return !!post && typeof post === "object" && !post.protected && !post.isProtected &&
+    !post.author?.protected && !post.author?.isProtected;
+}
+
 export function normalizeTimelineOpReceipt(receipt) {
   if (!receipt || typeof receipt !== "object") {
     return { supported: false };
@@ -259,7 +264,7 @@ export function normalizeTimelineOpReceipt(receipt) {
   const rows = [];
   const seen = new Set();
   for (const item of receipt.output.items) {
-    if (!item || typeof item !== "object" || item.protected || item.isProtected || item.author?.protected) continue;
+    if (!shareablePost(item)) continue;
     const tweetId = String(item.id ?? "").trim();
     const authorHandle = String(item.authorHandle ?? "").replace(/^@/, "").trim();
     const text = String(item.text ?? "").trim();
@@ -310,16 +315,15 @@ export function normalizeTimelineOpReceipt(receipt) {
 }
 
 export function extractThreadExternalUrls(receipt) {
-  if (!receipt || receipt.state !== "ok" || !receipt.output || typeof receipt.output !== "object") {
+  if (receipt?.state !== "ok" || !shareablePost(receipt.output)) {
     return [];
   }
+  // Thread-wide URL lists do not say which post supplied each link.
+  // Resolve only URLs attributed to individual, unprotected posts.
   const candidates = [];
-  if (Array.isArray(receipt.output.externalUrls)) {
-    candidates.push(...receipt.output.externalUrls);
-  }
   if (Array.isArray(receipt.output.authorThread)) {
     for (const post of receipt.output.authorThread) {
-      if (Array.isArray(post?.externalUrls)) {
+      if (shareablePost(post) && Array.isArray(post.externalUrls)) {
         candidates.push(...post.externalUrls);
       }
     }
@@ -466,7 +470,7 @@ export async function scanXFeed(options = {}) {
     const byTweetId = new Map();
     const ingestBatch = (rows) => {
       for (const row of rows ?? []) {
-        if (!row?.tweetId || row.protected || row.isProtected) continue;
+        if (!shareablePost(row) || !row.tweetId) continue;
         const prev = byTweetId.get(row.tweetId);
         if (!prev || (row.metrics?.xLikes ?? 0) >= (prev.metrics?.xLikes ?? 0)) {
           byTweetId.set(row.tweetId, row);

@@ -45,7 +45,7 @@ An earlier version mixed results from the original GPT-6 Astra release with the 
 
 ## Discussion and episodes
 
-- [TBPN at 0:29](https://share.transistor.fm/s/f3a21916#t=0m29s) · TBPN · 2026-12-11
+- [TBPN at 1:21](https://share.transistor.fm/s/f3a21916#t=1m21s) · TBPN · 2026-12-11
 
 ---
 

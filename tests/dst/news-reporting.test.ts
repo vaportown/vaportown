@@ -9,7 +9,7 @@ import { it, type TestContext } from "node:test";
 import { collectHn, collectSources, currentItems } from "../../scripts/news-capture.mjs";
 import { collectTbpn, episodeCaptions, latestBroadcast, probeVideo, scanEpisode, transcribeMedia,
   transcriptWindows } from "../../scripts/news-tbpn.mjs";
-import { checkOriginals, publisherLinks, researchLead, searchEpisodeLeads } from "../../scripts/news-sources.mjs";
+import { checkOriginals, githubIssueEvidence, publisherLinks, researchLead, searchEpisodeLeads } from "../../scripts/news-sources.mjs";
 import { fingerprint, readState, writeState } from "../../scripts/news-state.mjs";
 import { buildVerifiedSources, draftStory, reviewDraft } from "../../scripts/news-draft.mjs";
 import { resumableModel, REVIEWER, WRITER } from "../../scripts/news-model.mjs";
@@ -99,6 +99,37 @@ it("does not advance across a missed program, count clips, or skip a late publis
   const complete = await latestBroadcast(xml, "channel", nowMs - 1, probe("was_live"));
   assert.equal(complete.episode.guid, "youtube-abcdefghijk");
   await assert.rejects(probeVideo("abcdefghijk", "channel", async () => "abcdefghijk other was_live 3600"), /does not belong/);
+});
+
+it("keeps a newer broadcast eligible past a podcast clip and retries an unavailable video index", async t => {
+  const state = workspace(t);
+  const config = { feedUrl: "feed", youtubeChannelId: "verified" };
+  const ago = (hours: number) => new Date(nowMs - hours * 3_600_000);
+  const episode = (guid: string, hours: number, seconds: number) =>
+    "<item><guid>" + guid + "</guid><title>Show</title><pubDate>" + ago(hours).toUTCString() +
+    "</pubDate><link>https://share.transistor.fm/s/" + guid + "</link><itunes:duration>" +
+    seconds + "</itunes:duration></item>";
+  const feed = "<rss>" + episode("clip", 1, 60) + episode("full", 23, 7200) + "</rss>";
+  const xml = "<feed><entry><title>Show</title><published>" + ago(3).toISOString() +
+    "</published><yt:videoId>abcdefghijk</yt:videoId></entry></feed>";
+  let offline = true;
+  const getText = async (url: string) => {
+    if (url !== "feed" && offline) throw new Error("unavailable");
+    return { text: url === "feed" ? feed : xml };
+  };
+  const broadcast = (text: string, channel: string, since: number) =>
+    latestBroadcast(text, channel, since, async () => ({ status: "was_live", duration: 7200, link: "video" }));
+  const scan = async (report: { guid: string }) => ({ report, items: [{ id: report.guid, episodeGuid: report.guid }] });
+  const run = () => collectTbpn({ state, nowMs, config, getText, broadcast, scan });
+  const first = await run();
+  assert.equal(first.status, "partial");
+  assert.equal(first.videoError, "unavailable");
+  assert.equal(first.lastPublishedAt, ago(23).toISOString());
+  offline = false;
+  const second = await run();
+  assert.equal(second.status, "ok");
+  assert.deepEqual(second.items.map(i => i.id), ["full", "youtube-abcdefghijk"]);
+  assert.equal(second.lastPublishedAt, first.lastPublishedAt);
 });
 
 it("uses captions first, falls back to the official recording and cleans up audio even on failure", async t => {
@@ -281,7 +312,76 @@ it("searches each segment, retries incomplete lookups and never exports a privat
   assert.ok(!JSON.stringify(report).includes(secret));
   const blocked = await researchLead(candidate, { state, fetchEvidence: async () => null,
     search: () => assert.fail("No search may be based on a post"), audit });
-  assert.equal(blocked.reason, "No public search terms");
+  assert.equal(blocked.reason, "Linked public document unavailable");
+  assert.equal(blocked.failed, true);
+  assert.deepEqual(blocked.unavailable, [url]);
+  assert.ok(!JSON.stringify(blocked).includes(secret));
+});
+
+it("keeps recent fixes and exact comment links when a long GitHub thread outgrows the extract", async () => {
+  const url = "https://github.com/river/compiler/issues/34";
+  const api = "https://api.github.com/repos/river/compiler/issues/34";
+  const comments = Array.from({ length: 25 }, (_, index) => ({
+    id: index + 1, issue_url: api, user: { login: "reporter" }, updated_at: timestamp,
+    body: (index === 24 ? "The maintainer shipped the fix" : "Older report " + (index + 1)) + ".".repeat(4000),
+  }));
+  const calls: string[] = [];
+  const getText = async (address: string) => {
+    calls.push(address);
+    const page = Number(new URL(address).searchParams.get("page"));
+    if (address === api) return { text: JSON.stringify({ title: "Background writes", number: 34,
+      state: "open", user: { login: "author" }, created_at: timestamp, updated_at: timestamp,
+      body: "Large initial report".repeat(4000), comments: comments.length }) };
+    if (address.endsWith("/comments/3")) return { text: JSON.stringify(comments[2]) };
+    if (page) return { text: JSON.stringify(comments.slice((page - 1) * 8, page * 8)) };
+    throw new Error("unavailable");
+  };
+  const issue = await githubIssueEvidence(url, getText);
+  assert.ok(issue.extract.length < 10000);
+  assert.match(issue.extract, /maintainer shipped the fix/);
+  assert.match(issue.extract, /Older report 20/);
+  assert.doesNotMatch(issue.extract, /Older report 19/);
+  assert.deepEqual(calls, [api, api + "/comments?per_page=8&page=3", api + "/comments?per_page=8&page=4"]);
+  const exact = url + "#issuecomment-3";
+  const anchored = await githubIssueEvidence(exact, getText);
+  assert.equal(anchored.url, exact);
+  assert.match(anchored.extract, /Older report 3/);
+  comments[2]!.issue_url = api + "9";
+  assert.equal(await githubIssueEvidence(exact, getText), null);
+  assert.equal(await githubIssueEvidence(url + "#issuecomment-4", getText), null);
+  assert.equal(await githubIssueEvidence("https://example.org/path", getText), undefined);
+});
+
+it("distinguishes unavailable originals from editorial rejections and keeps working sources", async t => {
+  const state = workspace(t);
+  const url = "https://river.example/releases";
+  const candidate = { primaryUrl: url, items: [{ channel: "hacker-news", title: "River release", id: "hn:1", url }] };
+  const primary = { url, title: "River release", extract: "We released a new version of River. ".repeat(13) };
+  let offline = true;
+  const search = async (query: string) => {
+    if (offline) throw new Error("Provider error containing private context");
+    return { query, links: [], failed: [] };
+  };
+  const fetchEvidence = async () => { throw new Error("Response containing private context"); };
+  const incomplete = await researchLead(candidate, { state, search, fetchEvidence });
+  assert.equal(incomplete.failed, true);
+  assert.deepEqual(incomplete.unavailable, [url]);
+  assert.deepEqual(incomplete.results.failed, ["search unavailable"]);
+  assert.ok(!JSON.stringify(incomplete).includes("private context"));
+  const options = { state, search, fetchEvidence: async () => primary };
+  const found = await researchLead(candidate, { ...options, audit: async () => [primary] });
+  assert.deepEqual(found.originals, [primary]);
+  assert.equal(found.failed, false);
+  const audit = async () => [];
+  assert.equal((await researchLead(candidate, { ...options, audit })).failed, true);
+  offline = false;
+  const rejected = await researchLead(candidate, { ...options, audit });
+  assert.equal(rejected.failed, false);
+  assert.equal(rejected.reason, "No matching original document");
+  const recovered = await researchLead(candidate, { ...options, audit: async () => [primary] });
+  assert.equal(recovered.failed, false);
+  assert.deepEqual(recovered.unavailable, []);
+  assert.deepEqual(recovered.originals, [primary]);
 });
 
 it("holds unsupported work, binds every review to the evidence and resumes after a model interruption", async t => {

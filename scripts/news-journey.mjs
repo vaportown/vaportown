@@ -56,7 +56,7 @@ async function verifyEdition(page) {
   assert.ok(y + height < page.viewportSize().height, "Show the full lead headline on the first screen");
   assert.equal(await page.locator(".vn-story").count(), data.topics.length);
   assert.equal(await page.locator(".vn-lead-links a:last-child").getAttribute("href"),
-    lead.sources.find(s => s.channel === "primary").url);
+    lead.sources.find(s => s.channel === "primary" && (!lead.sourceIds || lead.sourceIds.includes(s.id))).url);
   return Math.round(y);
 }
 

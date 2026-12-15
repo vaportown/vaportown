@@ -6,12 +6,14 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { parseFragment } from "parse5";
 import { SaxesParser } from "saxes";
 import { invokeAgyStructured, WRITER } from "./news-model.mjs";
 import { fingerprint, mapLimit, readState, writeState } from "./news-state.mjs";
 
 const run = promisify(execFile);
 const day = 86_400_000;
+const fullShow = 40 * 60;
 const maxDuration = 5 * 3600;
 const modelPath = () => process.env.VAPOR_NEWS_WHISPER_MODEL ||
   join(homedir(), ".local/share/vaportown-news/models/ggml-base.en.bin");
@@ -68,7 +70,7 @@ export function episodesFromFeed(xml, nowMs) {
     const published = Date.parse(row.pubDate);
     const duration = row["itunes:duration"]?.split(":").reduce((n, v) => n * 60 + Number(v), 0);
     if (!link || !row.title || !row.guid || seen.has(row.guid) || /\bdiet tbpn\b/i.test(row.title) ||
-        !Number.isFinite(published) || published > nowMs || !(duration > 0 && duration <= maxDuration)) continue;
+        !Number.isFinite(published) || published > nowMs || !(duration >= fullShow && duration <= maxDuration)) continue;
     seen.add(row.guid);
     episodes.push({
       guid: row.guid, title: row.title, publishedAt: new Date(published).toISOString(),
@@ -102,7 +104,7 @@ export async function latestBroadcast(xml, channelId, sinceMs, probe = probeVide
   for (const entry of entries.slice(0, 6)) {
     const video = await probe(entry["yt:videoId"], channelId);
     if (["is_live", "post_live"].includes(video.status)) return { pending: video.link };
-    if (video.status !== "was_live" || !(video.duration >= 2400 && video.duration <= maxDuration)) continue;
+    if (video.status !== "was_live" || !(video.duration >= fullShow && video.duration <= maxDuration)) continue;
     return { episode: { guid: "youtube-" + entry["yt:videoId"], title: entry.title, link: video.link,
       publishedAt: new Date(entry.published).toISOString(), duration: video.duration, youtube: true } };
   }
@@ -115,6 +117,23 @@ function seconds(value) {
   return fields.reduce((n, field) => 60 * n + Number(field), 0);
 }
 
+// WebVTT permits inline timestamps between words. Parse the remaining
+// formatting as a fragment and read text nodes only, decoding entities once.
+function captionText(line) {
+  const fragment = parseFragment(line.replace(/<(?:\d+:)?\d\d:\d\d\.\d{3}>/g, ""));
+  const stack = [...fragment.childNodes].reverse();
+  let text = "";
+  while (stack.length) {
+    const node = stack.pop();
+    if (node.nodeName === "#text") text += node.value;
+    if (["script", "style", "template"].includes(node.tagName)) continue;
+    if (node.childNodes) {
+      for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]);
+    }
+  }
+  return text.trim();
+}
+
 export function parseCaptions(vtt) {
   const cues = [];
   let previous = "";
@@ -123,8 +142,7 @@ export function parseCaptions(vtt) {
     if (!match) continue;
     const start = seconds(match[1]), end = seconds(match[2]);
     if (!Number.isFinite(start) || !(end > start && end <= maxDuration + 60)) continue;
-    const lines = match[3].replace(/<[^>]+>/g, "").replaceAll("&amp;", "&").replaceAll("&gt;", ">")
-      .replaceAll("&lt;", "<").split("\n").map(s => s.trim()).filter(Boolean);
+    const lines = match[3].split("\n").map(captionText).filter(Boolean);
     // YouTube's rolling captions repeat the preceding line on consecutive cues.
     if (lines[0] === previous && cues.length && start <= cues.at(-1).end + 0.5) lines.shift();
     const text = lines.join(" ").replace(/\s+/g, " ").trim();
@@ -353,8 +371,7 @@ export async function collectTbpn({ state, config, getText, nowMs, maxEpisodes =
   const result = {
     schemaVersion: 1, syncedAt: new Date(nowMs).toISOString(), latestEpisode: episodes[0],
     lastPublishedAt, reports, recentEpisodes: [...retained, ...reports], errors, pending, remaining, feedError, videoError,
-    status: errors.length || feedError || remaining || pending || (videoError &&
-      Date.parse(episodes[0].publishedAt) < nowMs - day) ? "partial" : "ok",
+    status: errors.length || feedError || videoError || remaining || pending ? "partial" : "ok",
     items: [...new Map([...recentItems, ...items].map(i => [i.id, i])).values()],
   };
   writeState(output, result);

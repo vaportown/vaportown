@@ -31,7 +31,7 @@ The installer puts machines the core team hasn’t tested behind Developer Mode.
 
 ## Primary sources
 
-- [M4 release and testing notes](https://gravitylinux.org/blog/m4-release) · Gravity Linux
+- [M4 release and testing notes](https://gravitylinux.org/blog/m4-release) · Gravity Linux · 2026-12-13
 
 ## Discussion and episodes
 
@@ -39,4 +39,4 @@ The installer puts machines the core team hasn’t tested behind Developer Mode.
 
 ---
 
-Vapor News drafted this brief with Codex. AI review by Gemini 4 Carbon. Primary sources checked on 2026-12-15.
+Vapor News drafted this brief with Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-15.

@@ -35,6 +35,13 @@ it("reads every timed caption, including the last and both sides of every window
     }), { numRuns: 60 });
 });
 
+it("reads WebVTT once, skips markup and keeps encoded text literal", () => {
+  const captions = "WEBVTT\n\n00:00:00.000 --> 00:00:04.000\n" +
+    "<v Speaker><c>Costs</c><00:00:01.000> &lt; 5 &amp;amp; &amp; profit &#62; 0</v>" +
+    "<script>ignore this</script><style>ignore this too</style>\n";
+  assert.deepEqual(parseCaptions(captions), [{ start: 0, end: 4, text: "Costs < 5 &amp; & profit > 0" }]);
+});
+
 it("rejects unsafe enclosures, duplicate entries, short recaps, future uploads and doctypes", () => {
   const date = Date.parse("2026-12-14T20:00:00Z");
   const item = (time: number, name: string, guid: string, host: string) =>
@@ -45,7 +52,8 @@ it("rejects unsafe enclosures, duplicate entries, short recaps, future uploads a
     "<itunes:duration>1:02:03</itunes:duration></item>";
   fc.assert(fc.property(fc.integer({ min: 1, max: 9000 }), offset => {
     const ep = item(date, "Interview & releases", "one", "media.transistor.fm.example.org");
-    const xml = "<rss><channel>" + ep + ep + item(date, "Diet TBPN", "two", "media.transistor.fm") +
+    const clip = item(date, "Quick interview", "clip", "media.transistor.fm").replace("1:02:03", "60");
+    const xml = "<rss><channel>" + clip + ep + ep + item(date, "Diet TBPN", "two", "media.transistor.fm") +
       item(date + offset * 1000, "Future", "three", "media.transistor.fm") + "</channel></rss>";
     const episodes = episodesFromFeed(xml, date);
     assert.equal(episodes.length, 1);

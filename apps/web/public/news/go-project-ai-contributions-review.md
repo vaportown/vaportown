@@ -17,7 +17,7 @@ A Go maintainer can close a patch without reviewing it if the author can’t exp
 
 The team expects contributors to understand each line of code they change and to review documentation, commit messages and issue reports too. Bug reports and fixes should explain who’s affected and why the problem matters.
 
-The team asks for a short summary at the top of a change description, preferably written by hand. It bars listing AI tools as co-authors. Repeated violations can lead to a ban.
+The team requires a short summary at the top of each change description and prefers authors write it by hand. It bars listing AI tools as co-authors. Repeated violations can lead to a ban.
 
 There’s room for rough work. Go accepts a draft marked as unfinished or included in a question about where the author got stuck.
 
@@ -39,4 +39,4 @@ Go counted GitHub pull requests and submissions from people with no changes acce
 
 ---
 
-Vapor News drafted this brief with Codex. AI review by Gemini 4 Carbon. Primary sources checked on 2026-12-15.
+Vapor News drafted this brief with Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-15.

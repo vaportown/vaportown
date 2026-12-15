@@ -848,8 +848,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15 I compared the changes to the original documents, including the Go contribution policy, HR 11301 as introduced and the Enterprise Signals methodology. news:verify passed. verifyNews matched 13 HTML and Markdown reports, the interactive archive and both feeds. The lists pair 24 primary links and 14 discussion links with titles. NewsArticle metadata cites only originals. All dates, corrections and review notes agree with the archive. Replacing a primary URL in each of 26 disposable pages failed verification.",
-    "fingerprint": "b420d915bd2ee7ce8d08893bb6d0692b45fa9435830c67309a960b597e12d317"
+    "evidence": "On 2026-12-15 I compared changes with the originals, including the Go policy, H.R. 11301, Enterprise Signals and the Antigravity 1.5.31 release and retest. news:verify passed. verifyNews matched 13 HTML and Markdown reports, interactive data and both RSS files. The lists pair 26 primary and 14 discussion links with titles. NewsArticle cites only originals. Dates, corrections and credits agree. Replacing one primary URL in each of 26 disposable copies failed verification.",
+    "fingerprint": "95dfab3c0eb1cb2f692437a498972886b9168a1e66fe7de1b5eb4dc9f2638d7a"
   },
   "plans.auth": {
     "assessment": "supported",

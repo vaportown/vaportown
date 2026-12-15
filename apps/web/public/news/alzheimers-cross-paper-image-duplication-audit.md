@@ -19,7 +19,7 @@ Handmer ranked lab researchers by citations to papers on which they were the las
 
 ## Why the audit couldn’t measure what it missed
 
-Handmer says he included three researchers with 42 previously flagged or retracted papers to see how many the search would catch. PubMed Central had the text of all 42 but none of their figure files. Only about half the sample’s papers in that archive had figures available, so a search that found nothing could still have missed cases.
+Handmer says he included three researchers with 42 previously flagged or retracted papers to see how many the search would catch. PubMed Central’s open-access archive had the text of all 42 but none of their figure files. Only about half the sample’s papers in that archive had figures available, so a search that found nothing could still have missed cases.
 
 ## Limits
 

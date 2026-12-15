@@ -15,7 +15,7 @@ A model packed from the same repository at the same revision can get different t
 
 ## What changed in version 1.1
 
-Version 1.0 used the repository name alone. Version 1.1 includes the author and the first 12 characters of the commit ID. Anyone trying to reproduce an older torrent’s identifiers needs the older naming rule.
+Version 1.0 used the repository name alone. Version 1.1 adds the first 12 characters of the commit ID and, when present, the repository owner’s name. Anyone trying to reproduce an older torrent’s identifiers needs the older naming rule.
 
 ## Which changes affect the IDs
 
@@ -35,4 +35,4 @@ The new rule applies to repository revisions. A pack made from a local folder wi
 
 ---
 
-Vapor News drafted this brief with Codex. AI review by Gemini 4 Carbon. Primary sources checked on 2026-12-15.
+Vapor News drafted this brief with Codex. AI review by an independent Codex agent. Primary sources checked on 2026-12-15.

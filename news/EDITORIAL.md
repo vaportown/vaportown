@@ -60,7 +60,7 @@ Check the `perFeed` lists in `reporting-queue.json` alongside the overall shortl
 
 For each TBPN lead, the collector checks public web results and Hacker News, then tries shorter terms when a long query misses. It also checks recent entries in the relevant publisher feeds in `news/feeds.json`. Neither a feed entry nor its date confirms the story. Read the linked document and check its publication date.
 
-Work through `reporting-queue.json` for every timed lead, including likely updates and leads without a document. Check `episode-research.json` for the full and shortened search attempts, failures and unmatched queries. Search for the company, project, speaker, event and release date, including spelling variants. Find the original announcement, repository, filing, paper or first-hand report. Check counterevidence, updated documentation and independent measurements. A search hit, discussion or second retelling proves nothing by itself. An old release mentioned again needs a new development to qualify.
+Work through `reporting-queue.json` for every timed lead, including likely updates and leads without a document. Check `episode-research.json` for the full and shortened search attempts, failures and unmatched queries. Search for the company, project, speaker, event and release date, including spelling variants. Find the original announcement, repository, filing, paper or first-hand report. Check counterevidence, updated documentation and independent measurements. On an issue tracker, read the latest replies, edits and linked releases before filing. A ticket can remain open after a fix ships. Check each episode link against the actual discussion and skip ads, even if the transcript groups a sponsor message and a story into one cue. A search hit, discussion or second retelling proves nothing by itself. An old release mentioned again needs a new development to qualify.
 
 Put additional URLs in the private `source-map.json`. Each key is a lead ID from a candidates file. The value is an array of public document URLs in preference order. Rerun ranking and research after changing it. Use `npm run news:rank -- --pick hn:123,tbpn:abc` with actual IDs to investigate an overlooked story. The default shortlist balances recency, distinct channels, prior coverage, topic mix and a less common subject. The ranking is a reading order. There is no story quota.
 
@@ -69,6 +69,8 @@ Put additional URLs in the private `source-map.json`. Each key is a lead ID from
 npm run news:research
 npm run news:synthesize
 ```
+
+For a research outage, use `npm run news:research -- --retry` once before drafting. It keeps completed checks on the same shortlist, including editorial rejections, and revisits interrupted or inaccessible documents.
 
 Read the saved research and `drafts.json`. Search results supply links only. Open every original. Verify that the supporting passages match the event and version. Record the actual publication date only if known. Check Ahrefs, Search Console, direct search results and the community questions before choosing a headline or URL. Keep research under `briefs/`. Report missing data explicitly. Avoid extrapolating from a sparse query or a partial Search Console window.
 

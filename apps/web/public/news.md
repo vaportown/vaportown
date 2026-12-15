@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-15T22:15:00.000Z
+- Updated: 2026-12-15T22:43:00.000Z
 
 ---
 
@@ -51,11 +51,11 @@ Joseph Liu says a template package helped keep hundreds of OpenAI and Anthropic 
 
 GitHub says it is working through pending reviews, including cases where maintainers haven’t contacted support.
 
-### [A 25 MB Antigravity log and 287 GB of reported writes](https://vapor.town/news/google-antigravity-cli-task-log-write-amplification)
+### [Antigravity CLI 1.5.31 fixes repeated log rewrites](https://vapor.town/news/google-antigravity-cli-task-log-write-amplification)
 
 2026-12-14 · AI agents · [Markdown](https://vapor.town/news/google-antigravity-cli-task-log-write-amplification.md)
 
-A Linux user saw the same log empty and refill seven times in six seconds. Follow-up tests measured how much data reached the drive.
+One user reported 287 GB of writes while a log grew to 25 MB. A Mac tester explains why the problem seemed to persist after the update.
 
 ### [DeepSeek updates Flash behind the same API name](https://vapor.town/news/deepseek-v4-1-flash-1214)
 
