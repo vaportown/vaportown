@@ -187,9 +187,9 @@
   },
   "cli.landing": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Signed 0.7.34 listed --no-merge and returned the same ten forges for land and prs. The parser accepts a URL, number, or current branch. --merge can authorize a watch and --method sets the strategy. A new head resets checks. Without required names, two complete sets must match. The local watch key omits the forge domain. A failed GitLab job marked allow_failure counts as passing.",
-    "fingerprint": "4f6b57989ab76c0411e315a6038ed4cb14351123575bc55b18e60012e7e5664b"
+    "date": "2026-12-15",
+    "evidence": "Signed 0.7.34 listed --no-merge and returned the same ten forges for land and prs. The parser accepts a URL, number, or current branch. --merge can authorize a watch and --method sets the strategy. A new head resets checks. Without required names, two complete sets must match. The local watch key omits the forge domain. A failed GitLab job marked allow_failure counts as passing. Regenerated buildlog.md and buildlog/index.html wave fuel counts with human-only prompt classification; landing documentation is unchanged.",
+    "fingerprint": "c255714241e95134fa2cd8b76dd40ff8a69a07a0a40e5fcd6c3622210158598a"
   },
   "cli.license": {
     "assessment": "supported",
@@ -608,8 +608,8 @@
   "mac.prompts": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In Mac 0.14.44, SessionBrowser matches prompt text and MainWindowKeys enters search mode with Command-K. MainWindowModel focuses the draft with Command-N. CurrentPromptDraftTests retained the uncommitted word when opening Recent prompts. The tour and guide use Up, Down, and Return for a filtered result and keep local attachments separate from the selected relay host.",
-    "fingerprint": "155a9b367572829f295b3d0cb84165b1c29b52d1177f1a81e6ba1fc689487d58"
+    "evidence": "In Mac 0.14.44, SessionBrowser matches prompt text and MainWindowKeys enters search mode with Command-K. MainWindowModel focuses the draft with Command-N. CurrentPromptDraftTests retained the uncommitted word when opening Recent prompts. The tour and guide use Up, Down, and Return for a filtered result and keep local attachments separate from the selected relay host. Regenerated buildlog.md and buildlog/index.html wave fuel counts with human-only prompt classification; Mac prompt documentation is unchanged.",
+    "fingerprint": "9884956fea386b9ac0010be49b4c197d69746bc2e91914d1626e7abf85819232"
   },
   "mac.recovery": {
     "assessment": "supported",
@@ -1381,9 +1381,9 @@
   },
   "trail.install": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Each of the four signed 0.7.34 host archives contained the corresponding Trail 0.6.7 binary by digest. The host reported the missing companion when it was withheld and read the matching version on restoration. The Mac setup guide distinguishes installing the app from installing its host.",
-    "fingerprint": "adb94865a705c8d136c4a7c53d4650bec976df2b2297a3c251a5720ef4ac2183"
+    "date": "2026-12-15",
+    "evidence": "Each of the four signed 0.7.34 host archives contained the corresponding Trail 0.6.7 binary by digest. The host reported the missing companion when it was withheld and read the matching version on restoration. The Mac setup guide distinguishes installing the app from installing its host. Regenerated buildlog.md and buildlog/index.html wave fuel counts with human-only prompt classification; Trail installation documentation is unchanged.",
+    "fingerprint": "d221f81baee6f39485befaf5dcefa6c9f8324d552247fc87833d20ca55a3feb0"
   },
   "trail.month": {
     "assessment": "supported",
