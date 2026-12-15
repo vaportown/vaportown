@@ -191,12 +191,19 @@ export function collectLeads(rows, { route, all = false, limit } = {}) {
   // queue. A long price comparison should not crowd a release out of the list.
   ranked.sort((a, b) => b.signals.length - a.signals.length
     || b.locations.length - a.locations.length || compare(a.text, b.text));
-  const depth = new Map(), next = new Map();
-  for (const group of ranked) {
-    const queue = [group.scope, group.priority, group.action].join("/");
-    const n = next.get(queue) ?? 0;
-    depth.set(group, n);
-    next.set(queue, n + 1);
+  const depth = new Map();
+  const queues = Map.groupBy(ranked, g => [g.scope, g.priority, g.action].join("/"));
+  for (const queue of queues.values()) {
+    // A run of version numbers in News can hide an install instruction.
+    // Alternate within each action. A passage shared with a guide goes with the guide.
+    const byNews = Map.groupBy(queue, g => g.scope === "current"
+      && g.locations.every(({ document }) => /^\/news(?:\/|$)/.test(routeOf(document))));
+    const product = byNews.get(false) ?? [], news = byNews.get(true) ?? [];
+    let rank = 0;
+    for (let i = 0; i < Math.max(product.length, news.length); i++) {
+      if (product[i]) depth.set(product[i], rank++);
+      if (news[i]) depth.set(news[i], rank++);
+    }
   }
   ranked.sort((a, b) => scopes.indexOf(a.scope) - scopes.indexOf(b.scope)
     || priorities.indexOf(a.priority) - priorities.indexOf(b.priority) || depth.get(a) - depth.get(b));
