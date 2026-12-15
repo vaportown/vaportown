@@ -270,7 +270,7 @@ function buildBreadcrumbs(items) {
   };
 }
 
-function buildRouteJsonLd(routePath, meta) {
+function buildRouteJsonLd(routePath, meta, comparisons) {
   const org = buildOrgPublisher();
   const fullUrl = meta.canonicalUrl;
   const offers = [
@@ -371,6 +371,7 @@ function buildRouteJsonLd(routePath, meta) {
   }
 
   if (routePath === "/harness" || routePath === "/app" || routePath === "/browser") {
+    const alternatives = comparisons[routePath];
     const appSpec =
       routePath === "/harness"
         ? {
@@ -395,7 +396,18 @@ function buildRouteJsonLd(routePath, meta) {
         org,
         breadcrumbs,
         {
+          "@type": "WebPage",
+          "@id": fullUrl,
+          name: meta.title,
+          url: fullUrl,
+          description: meta.description,
+          mainEntity: { "@id": fullUrl + "#software" },
+          relatedLink: CANONICAL_ORIGIN + alternatives.href,
+          citation: alternatives.questions.map(item => item.url),
+        },
+        {
           "@type": "SoftwareApplication",
+          "@id": fullUrl + "#software",
           name: appSpec.name,
           applicationCategory: "DeveloperApplication",
           operatingSystem: appSpec.os,
@@ -1366,7 +1378,7 @@ export function emitStaticBlogHtmlPlugin() {
           jsonLd: null,
         };
         if (!entry.noindex) {
-          meta.jsonLd = buildRouteJsonLd(entry.path, meta);
+          meta.jsonLd = buildRouteJsonLd(entry.path, meta, bundle.PRODUCT_COMPARISONS);
         }
         await writeRouteHtml(entry.path, meta);
       }

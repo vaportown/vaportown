@@ -45,7 +45,8 @@ export async function verifySiteTypography(page, origin) {
       let elements = 0;
       function check(element, pseudo) {
         const family = getComputedStyle(element, pseudo).fontFamily.split(",")[0].trim().replace(/["']/g, "");
-        if (family !== expected) violations.push({ tag: element.localName, class: element.getAttribute("class"), pseudo, family });
+        const target = element.closest('.bh-window .gs-sheet[data-sample-site="sheets"]') ? "Arial" : expected;
+        if (family !== target) violations.push({ tag: element.localName, class: element.getAttribute("class"), pseudo, family, target });
         elements++;
       }
       for (const element of document.body.querySelectorAll("*")) {

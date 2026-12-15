@@ -2,8 +2,8 @@
   "apple.requirements": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) README.md lines 11 and 233 and Package.swift line 152 list Apple silicon and macOS 14 or later. The Browser 0.9.2 README line 10 and Package.swift line 85 agree. The Mac tour and install pages distinguish the app minimum from the macOS 15 requirement for Rex dispatch. The released Mac and nested Browser Info.plist files both set LSMinimumSystemVersion to 14.0. The Mac executable includes arm64 and x86_64. The bundled browser is arm64.",
-    "fingerprint": "cdcf46b0fcb2323bb9b13f65ad071ca07605073778e3dd154278dfe08f9eccf9"
+    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) README.md line 11 and Package.swift line 152 give the Apple silicon and macOS 14 requirement. The linked disk image passed SHA-256, disk, signature, and ticket verification. Vapor Browser 0.9.3 (c044c1f) README.md line 80 and Package.swift line 85 agree with the standalone app minimum. The app page identifies the higher requirement for local launches.",
+    "fingerprint": "3230c9910c08c663951816951092969eeba83079b10fecd7e6ba4fcae0187995"
   },
   "billing.controls": {
     "assessment": "supported",
@@ -32,14 +32,14 @@
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor Browser v0.9.3 c044c1f LoginHandoff.swift:110-116 accepts done and cancelled, while WebKitWorkflows.swift:33-44 returns learned only after saving. browser-handoff.ts and the rendered guide, comparison, blog, and Forum examples guard dependent commands. In 40 in-memory checks of eight generated status filters, three login and four show examples passed only done, and teach passed only learned. Cancellation, missing status, malformed output, and the other success value all stopped. /browser.md separates open, inspect, and show, and explains checking done before continuing. The PostHog interaction is labeled as sample data. The Browser reading view describes the staging example without referring to missing controls. Browser Markdown links to /browser#teach. The interactive page recorded the filter and deployment, canceled an attempt, and replayed the two steps.",
-    "fingerprint": "99c51533258fb8d47e881487e0742b34faff0621727431668059684bb7b3f8c3"
+    "evidence": "Vapor Browser 0.9.3 (c044c1f) LoginHandoff.swift line 111 distinguishes done from cancelled. WebKitWorkflows.swift lines 37–44 and Protocol.swift line 772 distinguish a learned workflow from cancellation. In the browser journey, Cancel and Escape stopped the workbook example, retry opened the same profile, and Return to agent produced different results for Mobile and Desktop. The separate recording example required approval to replay.",
+    "fingerprint": "4cc44aa13781e822676d2e45f77069996c95f7cd1a1cf939bd07e9240f816642"
   },
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "On 2026-12-15, the latest GitHub release was Vapor Browser v0.9.3 at c044c1f. The public VaporBrowser-0.9.3-macos.zip was 7,482,708 bytes. Its SHA-256 matched browser-archive.json and GitHub. The ZIP contains an arm64 vapor-browser with LSMinimumSystemVersion 14.0, consistent with Package.swift:85 and scripts/bundle-app.sh:218. scripts/install.sh:26-29,144-157,197-202 and AgentSetup.swift:315-344 establish the app and CLI paths, detected-agent rules, and opt-out. The standalone /browser.md command ran with mock transfer, installer, and service functions. An empty or failed download skipped the script, a service error stopped health, and both normal and --no-agent-rules cases succeeded. The installer and agent settings were not run against a live home.",
-    "fingerprint": "39eb98a55e4a3104430e96f8263a65eb735a8428741a49b0f6c7d41dad1d46c1"
+    "evidence": "The release check on December 15 matched VaporBrowser-0.9.3-macos.zip to the GitHub digest and browser-archive.json. Its arm64 binary and macOS 14 minimum agree with c044c1f Package.swift line 85 and bundle-app.sh lines 217–218. The page and guide distinguish the bundled app, standalone download, and installer. Traced the CLI link, optional agent configuration, and opt-out through scripts/install.sh and AgentSetup.swift. No live profile was changed. The optional setup request uses the installer’s --no-agent-rules option, documented in the README at line 218.",
+    "fingerprint": "87486348998cb6bdea74fd001c2aca45b8ba93a650d87945a000c0983c20fbe5"
   },
   "browser.output": {
     "assessment": "supported",
@@ -56,8 +56,8 @@
   "browser.utilities": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Vapor Browser v0.9.3 c044c1f main.swift:1192-1206,1647-1660,1997-2024 handles health, profiles, serve, skill, and service limits. WebKitEngine.swift:1390-1412 groups openTabs by profile. Lifecycle.swift:44-56 defines 16 tabs and 30 idle minutes and protects visible, busy, minimized, and active handoff tabs. /docs/vapor-browser#limits and its Markdown list the same defaults, exclusions, and --max-tabs and --idle-ttl overrides. This was a source and output comparison without launching an additional daemon.",
-    "fingerprint": "780fcdf652def5579dcea475653d810ac703aa39d1524e08dc39b1fcfc174d41"
+    "evidence": "Vapor Browser 0.9.3 (c044c1f) main.swift lines 1192–1206 and 1997–2024 route health, profiles, skill, and serve. HttpServer.swift line 460 handles GET /health. Lifecycle.swift lines 44–56 and WebKitEngine.swift lines 1390–1412 set the 16-tab and 30-minute defaults and count tabs per profile. The copyable request and the manual installation both use vapor-browser health. The browser illustration sends no command to a local browser service.",
+    "fingerprint": "2ec60ec84c9bc94a8c6741bb1e21f182e7dbde05b25f95c6ca8273c8595fa8fe"
   },
   "browser.wait": {
     "assessment": "supported",
@@ -104,14 +104,14 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The provider branches accept claude, codex, and agy. The version, tui, and doctor paths are distinct. Only the bare invocation sets first_run. The doctor parser accepts --json. I matched all three provider examples in the built CLI page. Vapor 0.7.37 passed only_bare_vapor_requests_first_run_setup. Compared crates/vapor/src/command.rs with the generated pages. The Pool hint in crates/vapor-tui/src/onboarding.rs and the 2 Pool rendering test match the workspace shortcut. At narrow widths the screenshot shows availability without the two usage columns. Reviewed new /models comparison hub (apps/web/src/data/model-comparison.ts, ModelsPage.tsx, /models.md, and /models/index.html) against pinned vapor 0.7.37: vapor claude, vapor codex, and vapor agy launch commands forward model flags to their underlying CLIs.",
-    "fingerprint": "6468bfd0771b49476c25c1e449a5a68a86121f40b497ecadcbeca8be7da92ae6"
+    "evidence": "Vapor 0.7.37 (4e5a6ea6) command.rs lines 202–211, 286, 356, and 385 handle the provider commands, version, tui, and doctor, including doctor --json. Compared the CLI page, Markdown, installer, and generated examples with those entry points. The native Sessions and Pool captures show the 2 Pool shortcut. The setup request checks vapor --version and leaves interactive setup to the person. The models guide uses the same three provider entry points. Lines 286–297 collect their remaining flags. The parses_provider_commands test includes --model opus.",
+    "fingerprint": "b5f4d63d148cd1d5cbbf7596d5918efe54a776d16581395b6871c13f0a34e88d"
   },
   "cli.continuation": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Eligible transient failures receive at most one request per failure, with a 15-second initial delay and backoff. Quota refusals, recent input, a changed draft, and interrupted policy can block the attempt. The flag and environment opt-outs are present. Home, app, CLI, and Getting started match these conditions. Vapor 0.7.37 passed a_transient_failure_is_continued_after_its_wait_and_only_once. Compared crates/vapor/src/command.rs with the generated pages. The launch parser disables both paths when --no-auto-continue is present. With --no-auto-followup it keeps the retry setting. The wrapper checks automatic approvals before requesting a follow-up. At 4e5a6ea6, the followup tests verified a single send after echo confirmation, cancellation on human input, and suppression while approvals are off.",
-    "fingerprint": "5633fa2bfee43187132b61a23999ad367314d8ebfd24dfa687197a03ff17b9f8"
+    "evidence": "Vapor 0.7.37 (4e5a6ea6) interrupted.rs lines 55 and 709 and swap.rs line 4068 support one request for an eligible error with a 15-second first delay and cancellation on input. Checked the illustrated 503 transcript against the continuation prompt. The simulation compresses the wait. command.rs lines 1131–1183 and swap.rs lines 3690–3698 separate retry controls from automatic follow-ups. The release tests covered a replacement draft, echo confirmation, and automatic approvals off.",
+    "fingerprint": "36ac773f50275ba4577140928e78cf5bfb3aba8fb475efa9d430ad8c93282563"
   },
   "cli.crash": {
     "assessment": "supported",
@@ -158,8 +158,14 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In CLI 0.7.37 (4e5a6ea), workspace_keys.rs lines 2-11 and app.rs lines 1320-1324 connect 3 to the Forum reader. forum_claims/deadlines.rs lines 144-170 restrict overlap notices to active work. In Mac 0.14.51 (1b8c11c), VaporMissionWorkspace.swift lines 480-497 place Keep as project decision before Send answer. MissionWorkspaceModel.swift lines 820-859 and 876-881 check the question and confirmation. IOSForumPage.swift lines 331-352 retain the separate paired flow. The built Mission guide shows both paths.",
-    "fingerprint": "f11272514f49cff2a9932bad4185f7134ba550aafe1470e9be990382454d6f9d"
+    "evidence": "Vapor 0.7.37 workspace_keys and app.rs map 3 to the Forum reader. forum_claims.rs lines 79–181 scope changes to the issuing host and report overlap. In the 0.14.51 iPhone sources, the session detail opens Answer in Mission for an eligible linked question. MissionWorkspaceModel retains the draft until confirmation for that question. A saved project decision needs a separate choice. In the desktop and phone journeys I opened the question from Sessions, edited the answer, changed that choice, and returned to Sessions. All answers stayed in the demo.",
+    "fingerprint": "3834ffa3e8fe6be7bf132bf03d61c524c316f8bceb01e00b10fe070e8813cc86"
+  },
+  "cli.graphics": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Vapor 0.7.37 (4e5a6ea6) graphics.rs line 35 names KITTY-GFX. app.rs line 756 and ui.rs lines 170–186 gate overlays on Kitty mode and size. Captured the terminal cells and composited the application’s image placements at 104 and 52 columns by 24 rows. Both contain session icons and the Pool gauge. The compact view omits the wide diagnostics label. Replaying the fixture reproduced the WebP bytes.",
+    "fingerprint": "70b7d2fbc90b085762edb1c6b75101f88ac4bf18760f60993612d811e91f8265"
   },
   "cli.handoff": {
     "assessment": "supported",
@@ -242,8 +248,8 @@
   "cli.quick-install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The Worker redirects /install.sh to the main-branch script with HTTP 302. The two-line shell expression checks curl’s status and a nonempty result before sh -c, preserving terminal stdin. --open requires both stdin and stdout to be terminals, lets the installer clean up, then executes the installed binary. A first interactive bare invocation on a new personal default host checks the service and asks separately before import. The command palette uses CLI_QUICK_SETUP. The manual guide retains a separate install, service check, and import. The first-run and native-apps replay log reports 13 of 13 steps. Vapor 0.7.37 passed only_confirmed_import_writes_and_lost_reply_rechecks_the_pool. Compared scripts/install.sh with the generated pages. On 2026-12-15 the copied command downloaded 0.7.37 on Apple silicon and Debian 13 ARM64. Both entered the terminal workspace after the checksum passed. On Mac the installed executable matched the signed archive. On Debian quitting at the first question left no service. On return, i started the service and f requested import. With no sign-ins, setup suggested a second terminal. Escape opened the workspace at 34 columns.",
-    "fingerprint": "ff878ae3889ee40a2b9e8ec2db4142cb27235e88d23d7dd52617de12d76ebb59"
+    "evidence": "The site command uses /install.sh, which worker.ts line 671 redirects to the main branch. Compared the status and empty-body guards with product.ts, the terminal examples, and install.sh lines 543 and 558. --open requires a terminal and starts the installed binary. The 0.7.37 signed archive check and disposable first-run tests covered quitting before setup, starting the service on return, asking before import, and opening the workspace when no sign-ins were found. The guide keeps the separate manual path.",
+    "fingerprint": "144191abbb6c94d4f127a6c1251aa8564a492ceba755fe44831118528f6a39cc"
   },
   "cli.receipt": {
     "assessment": "supported",
@@ -260,8 +266,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "A direct provider launch pins the first provider. Claude Code and Codex limit detection can enter rotation. The wrapper checks the replacement, pending input, and original output before committing. Renewed quota or resumed work can withdraw the switch. Cross-provider routing is conditional and the no-candidate path leaves a notice. Built home, app, and CLI text uses can and scopes the switch to Claude Code and Codex. Vapor 0.7.37 passed real_pty_rotates_in_place_on_usage_limit_and_delivers_handoff. Compared crates/vapor/src/swap.rs with the generated pages. Reviewed new /models copy: describes in-pane switching only for Claude Code and Codex quota limits and explicitly states that vapor agy selects a configured sign-in at launch without automatic screen-triggered switching.",
-    "fingerprint": "e18220cad3cb84445d3477108b482d1eb2db9e6ec41466f073e75040810c8496"
+    "evidence": "Vapor 0.7.37 (4e5a6ea6) swap.rs lines 4773, 4840, and 4969 and rotation.rs lines 147–248 check the proposed replacement and the original session before switching. The release test real_pty_rotates_in_place_on_usage_limit_and_delivers_handoff exercised the same pane. Compared both native Pool captures. Claude personal has used 98% before the limit, then checkout runs on Claude work. The site conditions continuation on an eligible subscription. The models guide distinguishes sign-in selection at launch from screen detection. Vapor 0.7.37 vapor-vt/src/classify.rs and vapor-sim/src/world.rs line 843 exclude an Antigravity limit screen from that trigger.",
+    "fingerprint": "c8cac822d6429b9fdaf8f0b6141b30ab95e42816ceecd6c472876c06529900d3"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -353,11 +359,29 @@
     "evidence": "The Atuin Threads feature table distinguishes capture and search from native resume and cross-machine restore. The guide describes opt-in sync. The comparison specifies captured sessions and leaves support dependent on the client.",
     "fingerprint": "f37cfb3b4be85081225736c3e25623740dd0fc3a42482888ea2d580e781cfbd9"
   },
+  "clients.chrome-profiles": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Read Google Chrome Help, Share Chrome with others, on December 15, 2026. Separate profiles keep history, bookmarks, and other settings separate. The Browser comparison describes the personal and work split and cites Google. The WebKit handoff is a Vapor feature.",
+    "fingerprint": "95a49417a159cca51ca09b4dec81b9b31c23c156032970047e56e2ac3c484682"
+  },
   "clients.claude-instructions": {
     "assessment": "supported",
     "date": "2026-12-14",
     "evidence": "The Claude Code memory guide documents direct loading from 2.1.277, exceptions before 2.1.281, project settings, and managed policy. A project Claude file can take precedence. The adjacent @AGENTS.md import in the guide, template, and auditor resolves from that file’s directory.",
     "fingerprint": "8bc2ee7182ef7e29394682dbd496c6b681650f1d0a469a06eb6b1354a59da87e"
+  },
+  "clients.claude-limits": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Read Anthropic Support, Using Claude Code with your Pro or Max plan, on December 15, 2026. Waiting for the usage limit to reset is one of its listed options. The CLI page and Markdown present waiting as an option and require an eligible subscription for a Vapor handoff.",
+    "fingerprint": "421c1880f2ca8d83e2d113f1c3e9e8dc9a18fa41aae1218836951c6defad9d7b"
+  },
+  "clients.codex-resume": {
+    "assessment": "supported",
+    "date": "2026-12-15",
+    "evidence": "Read OpenAI’s Codex CLI features, Resume conversations, on December 15, 2026. The interactive codex resume command offers saved sessions. The CLI comparison links to the instructions and distinguishes that action from Vapor starting a new session.",
+    "fingerprint": "955bf47eb629156c3f159099f37f9f10e00d6b666c2e3cc396fe532fd53f5a27"
   },
   "clients.codex-review": {
     "assessment": "supported",
@@ -367,9 +391,9 @@
   },
   "clients.codexbar": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "The CodexBar README lists provider meters and reset countdowns in the Mac menu bar. It includes ClinePass and Qwen Cloud usage windows alongside Codex and Claude. Vapor 0.7.26 lists Claude, Codex, and Antigravity in ProviderKind.",
-    "fingerprint": "101dac7e3719d572109aa684a27914a1989d309d8b821675937824d7874604f0"
+    "date": "2026-12-15",
+    "evidence": "Read the CodexBar repository README on December 15, 2026. Its menu bar meters include usage and reset countdowns across more providers than the Vapor 0.7.37 provider list. The app page suggests CodexBar for checking usage and links to its feature list.",
+    "fingerprint": "21152d4050af8d8a8bba3be96c2bd820c5c8f65157295b41edf16ee4d1a452f0"
   },
   "clients.compact": {
     "assessment": "supported",
@@ -415,15 +439,15 @@
   },
   "clients.playwright-profiles": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "The Playwright MCP profile instructions distinguish an isolated context from a persistent user data directory. One browser instance can use the same persistent profile at a time. Both comparison formats describe separate directories for concurrent identities.",
-    "fingerprint": "43b7e03a2c31700c7121bb0acdf01ca429d23a6bb029c702cd97c92956cfda90"
+    "date": "2026-12-15",
+    "evidence": "Read Microsoft’s Playwright MCP User Profile instructions on December 15, 2026. A persistent directory keeps browser state and supports one instance at a time. --isolated discards state after the session. The Browser question links to this distinction and the longer comparison covers concurrent profile directories.",
+    "fingerprint": "10843d20795bc9883d82c1755229c05b33df3755c28a2996890eaed841649cdb"
   },
   "clients.remote": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Read the official Claude Code Remote Control and OpenAI Codex mobile instructions. Claude Code retains the local session. On iOS, Codex can start or continue work on a connected Mac or Windows PC, subject to availability and workspace settings. The host with the checkout must stay awake and online. The comparison, guide, and essay link to both references. Verified all three in HTML and Markdown. Reproduced the README example locally. A clone at the same commit lacked the uncommitted line. The reply check requires a separate look at the original conversation.",
-    "fingerprint": "260a6211b2d625319f8799ac19c600f9c020771aec2e388995bffc519f729903"
+    "date": "2026-12-15",
+    "evidence": "Read Anthropic’s Claude Code Remote Control and OpenAI’s Codex on mobile on December 15, 2026. The Claude app can connect to the running local session. Codex also supports a connected Mac or Windows PC, subject to availability and workspace settings. The app question links to Remote Control and identifies Vapor Pro, a paired computer, and the iPhone test build separately.",
+    "fingerprint": "e35fabb08e61ff4e1b78333d2d959dba86b7a44eb93bf34198239f9e5a862fe5"
   },
   "clients.remove": {
     "assessment": "supported",
@@ -494,8 +518,8 @@
   "ios.access": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "iPhone source at 24530d0. scripts/ios-testflight.py#L369-L376 targets internal TestFlight groups. README.md#L244-L252 and IOSPoolStore.swift#L610-L635 require access, Pro, and a paired host for Cloud Relay. IOSPoolView.swift#L23,L148 and the reading model under sources[9] at lines 16–32 show remaining usage and reset times under Logins. IOSSessionActivity.swift#L55-L60 and SessionRowActionTests.swift#L47 direct terminal permission decisions to the host. Phone answers in the demo are Forum responses. This is source evidence for a test build. The iOS Session view in the file under sources[4] at lines 1670–1681 and 1757–1764 shows the Rex location, Copy, and conditional actions. The animation uses the draft label from VaporSubmittedPrompt.swift:63.",
-    "fingerprint": "97a23d82efc9a40e30e96003a72047307f8f0807259e959a30746fe5d50bd8df"
+    "evidence": "Vapor for Mac and iPhone 0.14.51 (1b8c11c) ios-testflight.py line 369 targets an internal build. README.md line 246, IOSPoolStore.swift line 610, and the relay check cover Pro, pairing, and an available host. IOSPoolView.swift and the reading model in sources[9] at lines 16–32 show the remaining amounts and resets. The simulator example begins in Sessions and opens the related question. Terminal approvals stay in the terminal.",
+    "fingerprint": "e3121338f4991859b088dc97d1b2288291409b4d852e832ebe1e5cc6f8256829"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -542,8 +566,8 @@
   "mac.dispatch": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) SessionModelChoice.swift lines 39-41 and 58-60 and PoolStore.swift lines 323-333 and 611-612 allow an open relay destination for text with Auto and Ultra off. A specific model or Ultra needs a destination, and a single listed Mac supplies it. The ModelPicker fixtures and the rendered guide distinguish the one-Mac and multiple-Mac paths.",
-    "fingerprint": "c93b16408b73e971555976ac763c31c5cbdfc557d81fcf005ff549f698a6f2cc"
+    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) PoolStore.swift lines 323 and 611 and SessionModelChoice.swift lines 39 and 58 separate an Auto text prompt with Ultra off from a named destination. A sole Mac resolves automatically. MainWindowKeys.swift line 139 handles Command-Return. Verified the same checkout prompt in the desktop and menu captures. The app page describes the local Rex requirement separately.",
+    "fingerprint": "eb41fe18b53d43b813089c6209f4fe608d9c444b501971df0e5e79417fa7c043"
   },
   "mac.energy": {
     "assessment": "supported",
@@ -560,8 +584,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) scripts/install.sh lines 16, 140-169, 184-230, and 274-309 select CLI and daemon 0.7.35 by default. The site pin matched. Nine setup fixtures used that installer, a temporary app destination, and simulated downloads, binaries, and service. Fresh setup started the service. Matching and newer pairs stayed in place. Mismatched and incomplete pairs stopped after app installation. A partial download, failed copy, bad digest, or offline service prevented import. No fixture opened the app. The signed app identifies build 94. The ZIP and disk image matched SHA256SUMS, with respective SHA-256 prefixes 393bf430df0b and 981d81864281. Signature, stapling, and Gatekeeper checks passed for the extracted app and disk image.",
-    "fingerprint": "01bfdd340ea2c902640372ffbed57f740a5784c5417c66280b25385814b6dab1"
+    "evidence": "At Vapor for Mac 0.14.51 (1b8c11c), scripts/install.sh lines 16, 140–169, and 184–230 default to host 0.7.35, keep a matching supported pair, and stop on a mismatch. Lines 274–311 place the app before the optional host installation. Compared the new setup request with the Mac README Install section and the direct link on the site. The linked disk image matched its SHA-256 and passed hdiutil verify, codesign, and stapler validation. The request leaves permissions and opening the app to the reader.",
+    "fingerprint": "0f9499f5d6e96142ed07be5ed961bc0ce93dd0bc88b47e49c6425343b9d77ae1"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -572,14 +596,14 @@
   "mac.meters": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) shows remaining quota and reset times separately from login readiness and the age of a reading. See sources[0] through sources[5] at lines 16-32 and 52-114, plus sources[6], sources[8], and sources[14] at lines 75-115. ProviderLoginsSection.swift lines 258-276 and 335-406 render the login list and local reset times. The panel fixture shows a limited login and ready logins with active counts. The built guide directs readers to the age of the last reading.",
-    "fingerprint": "520db2e36f59c55e4ad2f1b2f8df4a3878a25f69f12e84f7ec60dbd25b1610db"
+    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) The reading model at lines 16–132 (sources[0]) and the login inventory at lines 75–111 (sources[6]) separate readiness, activity, cooldown, and expired readings. ProviderLoginsSection.swift lines 258, 335, and 395 show quota left and reset times. The captured Claude personal meter shows 2% left before transfer, matching 98% used in the terminal. Checked the remaining percentages and reset labels in Logins.",
+    "fingerprint": "8e79cff507475ce73728b4ee959f73464ce3706b797da81d7c5750735133320d"
   },
   "mac.navigation": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) bundles app core 0.7.35 (90295b9). Its presenter and workspace key map match CLI 0.7.37. MainWindowKeys.swift lines 122-184 and MainWindowModel.swift lines 929-967 route Command-N and Command-K. MainSidebarView.swift lines 308-347 and OlderSessions.swift lines 25-42 and 125-139 map the footer, connected hosts, and Show older. SessionSummary.swift lines 288-335 and SessionSummaryCache.swift lines 401-409 separate activity from the local summary. Two offscreen runs showed Reading files and Found two broken links in the grid and panel. The tour passed at 320 and 1440 pixels.",
-    "fingerprint": "3c8dfecc463d6bc8005a3f539c37697df034957ea9ebcf1585d33008dd9968e3"
+    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) MainWindowKeys.swift lines 122–147 and MainWindowController.swift lines 395–442 handle the prompt and filter. MainSidebarView.swift, SessionGridView.swift line 879, the menu bar list at line 495 (sources[23]), and OlderSessions.swift distinguish current and archived sessions. In the native checkout example, Reading files and Opening checkout on iPhone appear in both the grid and menu bar. Opening the session shows its latest turn.",
+    "fingerprint": "9196f59acfb33c51782763a71233b319edaf2e278c4c17cd294e124b97fcdaf8"
   },
   "mac.notice": {
     "assessment": "supported",
@@ -596,8 +620,8 @@
   "mac.passes": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) MainSidebarView.swift lines 123-126 show New Mission outside Archived. VaporMissionWorkspace.swift lines 651-679 and 745-763 cover fuel, triggers, creation, and pass history. MissionGrid.swift lines 235-270 separate ended Missions and match active sessions by host and ID. VaporMissionCell.swift lines 74-85 and SessionGridView.swift lines 544-550 and 589-590 open the conversation from Session. The grid fixtures and both widths of the Mission guide cover these controls.",
-    "fingerprint": "704661fafb84cd6602fdefdd53458dfcb467a5effc54ec980e3abc8ba01c33d0"
+    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) MainSidebarView.swift lines 123–126 shows New Mission in Sessions. VaporMissionWorkspace.swift lines 651–679 and 745–763 handle a trigger, fuel, and pass history. MissionGrid.swift line 235 separates ended Missions. VaporMissionCell.swift line 74 and SessionGridView.swift lines 549 and 590 open the session. The product tour shows the control and the guide explains the workflow. The former app bookmark led to the guide at both tested widths.",
+    "fingerprint": "45523407190ea6ce1d257d4d47bb7083745f1fef3290974a1a97ab3a34b439cf"
   },
   "mac.plan": {
     "assessment": "supported",
@@ -734,8 +758,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Parsed the built guide without scripts. Both fallback links resolve in 2.10.1-ea4135f7e570ea6e. The language, reference, composing, stems, and DJ guides served by the preview match the pinned 2.10.1 release byte for byte.",
-    "fingerprint": "e8fc4c02ad1d48f0a872cb4e1193c75577dd1606128923fa0a0ffec215f58c2f"
+    "evidence": "Parsed the built guide without scripts. Both fallback links resolve in 2.10.1-727269a3e3df6275. The language, reference, composing, stems, and DJ guides served by the preview match the pinned 2.10.1 release byte for byte.",
+    "fingerprint": "e25df046e136f983b505f8cae76e7eb5d27407b60ec104007e00c16edf49286e"
   },
   "music.samples": {
     "assessment": "supported",
@@ -974,8 +998,8 @@
   "pro.monthly": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The public monthly plan matched config/public-plans.json at USD 10 per month. Home JSON-LD matched the Vapor Pro (monthly) name, USD currency, amount, and /pricing destination. Changing only its price to 12 failed verifyMonthlyOffer. Directory HTML and Markdown and both LLM exports list $10/mo. Chromium at 375 and 1440 pixels showed $10/month for guests. The blog and news cards link to /download. Neither those cards nor the Mission and getting started guides quote a competing monthly price.",
-    "fingerprint": "f2387f5ac665beb658b551a0d8a68b8c839f0dd58ab3be902c5ec1a3e30c0b94"
+    "evidence": "The December 15 public monthly plan and config/public-plans.json agree on US$10 per month. Read the built home JSON-LD after changing buildRouteJsonLd. The monthly offer was 10 USD with /pricing as its destination. With that plan as a fixture, guest pricing displayed $10/month at 375 and 1440 pixels. Both LLM exports list $10/mo. Checked the Download Vapor links on the hydrated blog and news pages.",
+    "fingerprint": "c50f6df86324bb17ca6cb359820d18fd999a26ad9895d2a3ba25120a61242738"
   },
   "pro.sync": {
     "assessment": "supported",
@@ -1016,8 +1040,8 @@
   "rex.placement": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Mac 0.14.51 (1b8c11c) README.md lines 73-80 and 233-236 separate the macOS 14 app from local dispatch with Rex on macOS 15 or later. CLI 0.7.37 (4e5a6ea) dispatch.rs lines 14, 424-490, and 740-851 set a four-pane default and try an available split, a reusable exited pane, then a numbered window. The rendered tour and Mac guide keep the Rex condition on local dispatch.",
-    "fingerprint": "fcba100118094f50b118194ec29882a75c0e8bd9059e707620305e9bcf3697c9"
+    "evidence": "Mac 0.14.51 (1b8c11c) README.md line 236 distinguishes local Rex launches on macOS 15 from running the app on macOS 14. Host 0.7.37 dispatch.rs lines 14, 424, and 740 set four panes per tab and try available space, reuse of a finished pane, then a new window. The release test a_finished_pane_gives_up_its_place_before_a_new_group_opens covers the fallback. Compared the guide with the local requirement on the product page.",
+    "fingerprint": "76beecf9868f64863dd258f00aa649cb478c29f6e71f82456d34b1445b0dcdce"
   },
   "rex.rules": {
     "assessment": "supported",
@@ -1466,14 +1490,14 @@
   "work.field": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Pinned spec bafa013e glossary.md under Field and app, plus decision 1310, distinguish project records and their permissions from a reusable view or procedure. /forum and /docs/missions describe Forum as the discussion view in the Field, put the musician’s decision in the project thread, and present the public examples separately. Getting started links to Forum after the first session. The refreshed site tests verified the public thread question, answer, decision, and links. This review covers the published examples and did not access any private project threads.",
-    "fingerprint": "016d32bbcd9601b19876589b0515b9299739a4240670bd64eba72c0c4bd19a3c"
+    "evidence": "Read spec bafa013e glossary.md lines 774–784 and decision 1310. Project discussions belong to the Field and a reusable procedure does not grant access to project records. The guide retains Forum and the discussion example. The phone tour starts in Sessions and makes keeping the answer as a project decision optional. Verified the answer flow with a synthetic question and no private thread.",
+    "fingerprint": "a3a774985aabd0dd6972383d4e754c7272a7c7e892ceffec71237872497940d5"
   },
   "work.missions": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "Pinned spec bafa013e glossary.md:108,144,339,347 and behaviour/missions-and-sessions.md:3-17 describe a first prompt, one or more sessions, a portable trail, and a reusable Workflow. The generated /docs/missions guide and Markdown preserve the one-session exercise and distinguish a repeatable procedure from the project goal. The homepage and Getting started open with a session, and the later /app#missions section links directly to the full guide. The site checks for Mission setup command ordering and the requested release passed in the 102-test refresh run.",
-    "fingerprint": "d2a3478f399f0f81ff2b781c396e608c8697f12cdb059ff41a0214e8d9da3397"
+    "evidence": "Spec bafa013e glossary.md lines 108, 144, 339, and 347 and behaviour/missions-and-sessions.md lines 3–17 distinguish the goal, sessions, trail, and reusable Workflow. The app tour begins with a session. The Missions guide covers the trigger and one-session example. On desktop and at 320 pixels the old /app#missions bookmark reached that guide. Checked the Markdown and reading views for the product and guide.",
+    "fingerprint": "f6a7f124a313076ce5ac4924bb146d90477ae8c6a3ab5b10dc8a0c169a785065"
   },
   "workflow.batch": {
     "assessment": "supported",

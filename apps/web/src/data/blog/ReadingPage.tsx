@@ -5,6 +5,7 @@
 import { renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
 import { MAC_SECTIONS, MAC_TITLE } from "../mac";
+import { PRODUCT_COMPARISONS } from "../product-comparisons";
 import { VLINT_DOC_PAGES, VLINT_TITLE, VLINT_OVERVIEW, renderVlintSections, vlintHeadingIds } from "../vlint-docs";
 import { CompareTable } from "../../components/CompareTable";
 import { COMPARISON_GROUPS } from "../compare-groups";
@@ -87,7 +88,10 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
     // Keep the public fragments usable on the reading page and after the app loads.
     const titles = { "/app": MAC_TITLE, "/vlint": VLINT_TITLE };
     const headings: Record<string, string> = path === "/app"
-      ? Object.fromEntries(Object.entries(MAC_SECTIONS).map(([id, heading]) => [heading, id]))
+      ? {
+        ...Object.fromEntries(Object.entries(MAC_SECTIONS).map(([id, heading]) => [heading, id])),
+        [PRODUCT_COMPARISONS["/app"].heading]: "compare",
+      }
       : {
       "Where did the cents go?": "receipt",
       "What the 27 findings mean": "findings",

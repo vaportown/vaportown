@@ -54,7 +54,7 @@ export function useTabActivity(): boolean {
   );
 }
 
-export function useStageVisibility(ref: RefObject<Element | null>): boolean {
+export function useStageVisibility(ref: RefObject<Element | null>, threshold = 0): boolean {
   const [inViewport, setInViewport] = useState(false);
   const tabActive = useTabActivity();
 
@@ -64,11 +64,12 @@ export function useStageVisibility(ref: RefObject<Element | null>): boolean {
       return;
     }
     const observer = new IntersectionObserver(([entry]) =>
-      setInViewport(entry?.isIntersecting ?? false),
+      setInViewport(Boolean(entry?.isIntersecting && entry.intersectionRatio >= threshold)),
+      { threshold },
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [ref, threshold]);
 
   return inViewport && tabActive;
 }

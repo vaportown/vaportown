@@ -110,8 +110,8 @@ it("resolves only published SHA-256 addresses to the corresponding playable scor
   const env: WorkerEnv = {
     ASSETS: { async fetch(input) {
       const path = new URL(String(input)).pathname;
-      const demo = demos.find(d => path === "/music/scores/" + d.sha256 + ".txt");
-      if (path.startsWith("/music/scores/") && !demo) return new Response(null, { status: 404 });
+      const demo = demos.find(d => path === "/music-assets/scores/" + d.sha256 + ".txt");
+      if (path.startsWith("/music-assets/scores/") && !demo) return new Response(null, { status: 404 });
       return new Response(demo?.score ?? String(input));
     } },
   };

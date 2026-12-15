@@ -6,6 +6,8 @@ import { CLI, ROTATION_CHECK, HANDOFF_SUMMARY } from "../data/product";
 import { TOUR } from "../data/tour";
 import { CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "../data/terminal-examples";
 import { CliInstall } from "./HomeInstall";
+import { ProductSetup } from "./AgentSetup";
+import { ProductComparisons } from "./ProductComparisons";
 import { ForgeTable } from "./ForgeTable";
 import { TerminalFrame } from "./TerminalFrame";
 
@@ -29,9 +31,9 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
 
           <div id="limits">
             {tour ?? <>
-              <img className="ps-panel ps-settings" src="/product/terminal-harnesses.webp" width="900" height="468" loading="lazy"
+              <img className="ps-panel ps-settings" src="/product/tour/kitty-transfer-desktop.webp" width="1040" height="480" loading="lazy"
                 alt="The terminal shows one Claude subscription at its limit and another ready to work." />
-              <p>{TOUR.rotation}</p><p>{TOUR.retry}</p>
+              <p>{TOUR.terminal}</p><p>{TOUR.rotation}</p><p>{TOUR.retry}</p>
             </>}
           </div>
         </div>
@@ -49,6 +51,7 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
             <article className="col-card"><h3>Antigravity</h3><code>vapor agy</code></article>
           </div>
           <p className="ps-note">{CLI_LAUNCH_NOTE}</p>
+          <ProductSetup path="/harness" interactive={interactive} />
           <details className="product-detail">
             <summary>Answer Claude Code’s permission prompts yourself</summary>
             <TerminalFrame title="Start Claude Code with manual approvals" commands={[CLI_FIRST_SESSION]} interactive={interactive} />
@@ -91,6 +94,7 @@ export function CliContent({ tour, forgesOpen }: { readonly tour?: ReactNode; re
           </nav>
         </div>
       </section>
+      <ProductComparisons path="/harness" />
     </>
   );
 }

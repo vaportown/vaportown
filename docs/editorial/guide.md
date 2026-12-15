@@ -43,7 +43,9 @@ For platform claims, separate the machine running the process from the device sh
 Picture a developer with one project and a question. Give them something they can try before asking them to learn a setting or a product name.
 
 - Open with one result. Use the next sentence to explain what the person does. A second sentence can say what changes when a limit or a connection gets in the way.
-- Follow one request across the screens. For “Check the setup guide for broken links,” show the draft, the session picking up the review on another subscription, and the question about where the links should go. Show the reply on both devices.
+- Follow one request across the screens. For “Fix the checkout button on mobile,” show the prompt, a subscription switch, and the question about where Pay should go. Let the reader answer on iPhone and follow the work on Mac.
+- Use the product’s own controls and type in demos. Check the result against the release visitors can download. Identify illustrations, keep sample replies on the page, and give visitors a way to start over.
+- Put comparisons where the choice comes up. Answer a specific question, say when the alternative fits, and link to the product’s own instructions. Keep the answer available in HTML and Markdown.
 - Name the action on the control. “Download Vapor for Mac” must reach a disk image. “Copy” must give the complete command. Keep installation and recovery steps in the product and link to the full guide where someone needs a choice.
 - Keep constraints next to the action they affect. Separate what ships from planned platforms. Say when a view needs a paid plan, a test build, or another app. Show how to cancel a demo and label sample data.
 - Lead with a single session. Put recurring work, routing settings, and protocol details after the app overview or in the relevant guide. Use the person’s vocabulary first. “Switch subscriptions in the same pane” describes something a person can observe.

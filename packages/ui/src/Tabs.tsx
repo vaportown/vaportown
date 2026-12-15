@@ -8,6 +8,8 @@ export interface TabItem {
   /** A stable fragment for a tab that has its own public link. */
   readonly anchorId?: string | undefined;
   readonly badge?: string | undefined;
+  /** Keep a local draft when the user switches to another panel. */
+  readonly keepMounted?: boolean;
   readonly glyph?: NerdGlyphName | undefined;
   readonly id: string;
   readonly content: ReactNode;
@@ -99,7 +101,7 @@ export function Tabs({
           className="ui-tab-panel"
           hidden={item.id !== selectedId}
         >
-          {item.id === selectedId && item.content}
+          {(item.id === selectedId || item.keepMounted) && item.content}
         </div>
       ))}
     </div>

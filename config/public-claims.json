@@ -157,7 +157,8 @@
     "docs/getting-started.md",
     "docs/install-and-update-claude-code-codex-and-antigravity.md",
     "pricing/index.html",
-    "pricing.md"
+    "pricing.md",
+    "harness/index.html"
   ],
   "browser.install": [
     "browser/index.html",
@@ -218,7 +219,8 @@
     "download.md",
     "download/index.html",
     "index.html",
-    "index.md"
+    "index.md",
+    "app/index.html"
   ],
   "mac.launcher": [
     "docs/mac-app.md",
@@ -391,9 +393,7 @@
     "index.html",
     "index.md",
     "pricing/index.html",
-    "pricing.md",
-    "app/index.html",
-    "app.md"
+    "pricing.md"
   ],
   "cli.forges": [
     "harness/index.html",
@@ -508,7 +508,9 @@
   "browser.utilities": [
     "docs/vapor-browser.md",
     "docs/clawhub-and-agent-skills-browser-automation.md",
-    "docs/vapor-browser/index.html"
+    "docs/vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html"
   ],
   "mac.browser": [
     "docs/vapor-browser.md",
@@ -874,8 +876,8 @@
     "docs/missions/index.html",
     "workflows/index.html",
     "workflows.md",
-    "app/index.html",
-    "app.md"
+    "index.md",
+    "index.html"
   ],
   "work.field": [
     "forum.md",
@@ -1168,9 +1170,7 @@
     "harness/index.html",
     "harness.md",
     "pricing/index.html",
-    "pricing.md",
-    "app/index.html",
-    "app.md"
+    "pricing.md"
   ],
   "site.identity": [
     "privacy.md",
@@ -1446,7 +1446,9 @@
   ],
   "mac.meters": [
     "docs/mac-app.md",
-    "docs/mac-app/index.html"
+    "docs/mac-app/index.html",
+    "app.md",
+    "app/index.html"
   ],
   "mac.notifications": [
     "docs/mac-app.md",
@@ -1490,7 +1492,9 @@
     "blog/rss.xml",
     "compare.md",
     "compare/index.html",
-    "llms-full.txt"
+    "llms-full.txt",
+    "app.md",
+    "app/index.html"
   ],
   "clients.agent-browser": [
     "blog/agent-browsers-and-vapor-browser.md",
@@ -1629,7 +1633,9 @@
     "blog/above-the-harness/index.html",
     "blog/above-the-harness.md",
     "docs/remote-and-mobile-coding-agents/index.html",
-    "docs/remote-and-mobile-coding-agents.md"
+    "docs/remote-and-mobile-coding-agents.md",
+    "app.md",
+    "app/index.html"
   ],
   "mac.energy": [
     "docs/mac-mini-always-on-coding-agent-host.md",
@@ -1714,7 +1720,9 @@
   ],
   "clients.playwright-profiles": [
     "compare/vapor-browser-vs-playwright-mcp.md",
-    "compare/vapor-browser-vs-playwright-mcp/index.html"
+    "compare/vapor-browser-vs-playwright-mcp/index.html",
+    "browser.md",
+    "browser/index.html"
   ],
   "clients.agent-teams": [
     "compare/claude-agent-teams-and-cowork-vs-vapor.md",
@@ -1850,5 +1858,23 @@
     "download/index.html",
     "index.html",
     "index.md"
+  ],
+  "clients.chrome-profiles": [
+    "browser.md",
+    "browser/index.html"
+  ],
+  "clients.codex-resume": [
+    "harness.md",
+    "harness/index.html"
+  ],
+  "clients.claude-limits": [
+    "harness.md",
+    "harness/index.html"
+  ],
+  "cli.graphics": [
+    "index.md",
+    "index.html",
+    "harness.md",
+    "harness/index.html"
   ]
 }

@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { parseFragment } from "parse5";
-import { text } from "../support/html.ts";
+import { elements, text } from "../support/html.ts";
 import { BLOG_NAV_ITEMS } from "../../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../../apps/web/src/data/compare-nav.ts";
 import { DOC_NAV_ITEMS } from "../../apps/web/src/data/doc-nav.ts";
@@ -19,6 +19,8 @@ import { MODEL_NAV_ITEMS } from "../../apps/web/src/data/model-nav.ts";
 import { NEWS_NAV_ITEMS } from "../../apps/web/src/data/news-nav.ts";
 import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
 import { DOWNLOAD } from "../../apps/web/src/data/product.ts";
+import { PRODUCT_COMPARISONS } from "../../apps/web/src/data/product-comparisons.ts";
+import { TOUR } from "../../apps/web/src/data/tour.ts";
 import { ROUTE_PAGE_META } from "../../apps/web/src/data/route-meta.ts";
 import { TEMPLATE_NAV_ITEMS } from "../../apps/web/src/data/template-nav.ts";
 import { TOOL_NAV_ITEMS } from "../../apps/web/src/data/tool-nav.ts";
@@ -309,6 +311,22 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(ldMatch, `Missing JSON-LD script on ${route}`);
       const parsed = JSON.parse(ldMatch[1]!);
       assert.equal(parsed["@context"], "https://schema.org");
+      if (route === "/app" || route === "/harness" || route === "/browser") {
+        const { questions, href } = PRODUCT_COMPARISONS[route];
+        const citations = questions.map(item => item.url);
+        const graph = parsed["@graph"] as Record<string, unknown>[];
+        const page = graph.find(node => node["@type"] === "WebPage");
+        const software = graph.find(node => node["@type"] === "SoftwareApplication");
+        assert.ok(page && software, route);
+        assert.equal(page.url, "https://vapor.town" + route);
+        assert.equal(software.url, page.url);
+        assert.deepEqual(page.mainEntity, { "@id": software["@id"] }, route);
+        assert.equal(page.relatedLink, "https://vapor.town" + href);
+        assert.deepEqual(page.citation, citations, route);
+        const links = elements(parseFragment(html), "a").filter(anchor => text(anchor).trim())
+          .map(anchor => anchor.attrs.find(attr => attr.name === "href")?.value);
+        for (const target of [href, ...citations]) assert.ok(links.includes(target), route + " " + target);
+      }
       if (route === "/docs/faq" || route.startsWith("/tools/") || route.startsWith("/compare/")) {
         assert.ok(
           JSON.stringify(parsed).includes('"FAQPage"'),
@@ -1166,12 +1184,14 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         route: "/",
         heading: "Run your swarm.",
         mustInclude: ['href="/download"', 'href="/harness"', 'href="/workflows"', 'href="/pricing"',
-          'id="mission-introduction"', 'id="field"', HOME.planned, 'href="/forum"', 'id="menu"', 'id="browser"', MAC_DMG_URL, "https://vapor.town/install.sh"],
+          'id="mission-introduction"', 'id="field"', HOME.planned, 'href="/forum"', 'id="menu"', 'id="browser"',
+          TOUR.prompt, TOUR.browserDemo, MAC_DMG_URL, "https://vapor.town/install.sh"],
       },
       {
         route: "/app",
         heading: "See all your sessions on Mac",
-        mustInclude: ['id="tour"', 'id="missions"', 'href="/docs/missions.md"', 'id="ios"', 'id="routing"', 'id="install"', "iOS test build", "macOS 15", "menu bar", MAC_DMG_URL],
+        mustInclude: ['id="tour"', 'id="ios"', 'id="routing"', 'id="install"', 'href="/docs/mac-app#check-launch"',
+          'href="/docs/remote-and-mobile-coding-agents.md"', TOUR.prompt, TOUR.answer, "iOS test build", "macOS 15", "menu bar", MAC_DMG_URL],
       },
       {
         route: "/vlint",
@@ -1202,7 +1222,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         route: "/harness",
         heading: "Keep working in your terminal",
         mustInclude: [CLI_QUICK_SETUP, "vapor claude", "vapor codex", "vapor agy", "vapor land --no-merge",
-          'id="install"', 'id="forges"', "GITLAB_TOKEN or GL_TOKEN", "SRHT_TOKEN or SOURCEHUT_TOKEN",
+          'id="install"', 'id="forges"', TOUR.rotation, TOUR.retry, "GITLAB_TOKEN or GL_TOKEN", "SRHT_TOKEN or SOURCEHUT_TOKEN",
           "AZURE_DEVOPS_EXT_PAT or AZDO_PAT", 'href="/docs/in-place-rotation"'],
       },
       {
@@ -1213,8 +1233,8 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       {
         route: "/browser",
         heading: "Give your agents their own browser",
-        mustInclude: [INSTALL.browser, "--no-agent-rules", "vapor-browser health", BROWSER_COMMANDS, "PostHog",
-          "Compare with Chrome", "Return to agent", "Cancel", 'href="/docs/vapor-browser"'],
+        mustInclude: [INSTALL.browser, "--no-agent-rules", "vapor-browser health", BROWSER_COMMANDS, TOUR.browserDemo,
+          MAC_DMG_URL, "Return to agent", "Cancel", 'href="/docs/vapor-browser"'],
       },
       {
         route: "/pricing",
@@ -1238,7 +1258,19 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       assert.ok(h1s[0]!.includes(spec.heading), `Expected heading "${spec.heading}" on ${spec.route}`);
       assert.ok(!fragment.includes("\u2014"), `Em dash in prerendered HTML for ${spec.route}`);
       // Read the command across syntax and wrapping spans, including without JavaScript.
-      const content = text(parseFragment(fragment));
+      const root = parseFragment(fragment);
+      const content = text(root);
+      if (spec.route === "/" || spec.route === "/harness") {
+        const preview = elements(root, "img").find(img =>
+          img.attrs.some(attr => attr.name === "src" && attr.value.startsWith("/product/tour/")));
+        assert.ok(preview, spec.route);
+        assert.ok(preview.attrs.some(attr => attr.name === "alt" && attr.value.trim()), spec.route);
+        const src = preview.attrs.find(attr => attr.name === "src")!.value;
+        const bytes = readFileSync(path.join(PUBLIC_DIR, src));
+        assert.equal(bytes.toString("ascii", 0, 4), "RIFF", src);
+        assert.equal(bytes.toString("ascii", 8, 12), "WEBP", src);
+        assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, src);
+      }
       for (const needle of spec.mustInclude) {
         const source = /^(href="|id="|https:\/\/)/.test(needle) ? fragment : content;
         assert.ok(source.includes(needle), `Prerendered ${spec.route} missing "${needle}"`);

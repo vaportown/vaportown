@@ -3,6 +3,8 @@
 
 import { CLI_TERMS, FREE_FEATURES, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
 import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
+import { agentMarkdown } from "./guide-setup";
+import { comparisonMarkdown } from "./product-comparisons";
 import { TOUR } from "./tour";
 import { WORK } from "./work";
 import { SYSTEM_PATHS } from "./system-nav";
@@ -21,7 +23,7 @@ import { BROWSER_EXAMPLES, CLI_FIRST_SESSION, CLI_LAUNCH_NOTE } from "./terminal
 import {
   BROWSER, BROWSER_COMMANDS, BROWSER_INSTALL_NOTE, BROWSER_SETUP, CLI, CLI_QUICK_HOSTS,
   CLI_QUICK_SETUP, CLI_VERSION, DOWNLOAD, FORUM_CLAIM_NOTE, HANDOFF_SUMMARY, HOME, MAC_DMG_URL,
-  MAC_VERSION, REPOS, ROTATION_CHECK,
+  MAC_VERSION, REPOS, ROTATION_CHECK, SETUP_REQUESTS,
 } from "./product";
 import { VLINT_OVERVIEW, renderVlintOverviewBody } from "./vlint-docs";
 import { renderPrivacyMarkdown } from "./privacy";
@@ -115,12 +117,14 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           `“${TOUR.prompt}”`,
           "",
           `- [Mac app and menu bar](${base}/app) · ${TOUR.dispatch} ${TOUR.sessions}`,
-          `- [Terminal](${base}/harness) · ${TOUR.rotation} ${TOUR.retry}`,
-          `- [iPhone](${base}/app#ios) · ${TOUR.phone}`,
+          `- [Terminal](${base}/harness) · ${TOUR.terminal} ${TOUR.rotation} ${TOUR.retry}`,
+          `- [iPhone](${base}/app#ios) · ${TOUR.phone} ${TOUR.answer}`,
           "",
           `## ${BROWSER.title}`,
           "",
-          `${BROWSER.summary} Try the sample PostHog report in ${browser}.`,
+          BROWSER.summary + " " + TOUR.browserDemo,
+          "",
+          browser,
           "",
           "## Start for free on your computer",
           "",
@@ -128,7 +132,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "## More ways to work",
           "",
-          `- [Check again after a release](${base}/app#missions)`,
+          `- [Check again after a release](${base}/docs/missions.md)`,
           `- [Keep a project decision](${base}/forum)`,
           `- [Follow a pull request](${base}/harness#forges)`,
           "",
@@ -144,9 +148,10 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
         [
           ...cli,
           "",
+          ...agentMarkdown(SETUP_REQUESTS["/harness"]),
           "## Start your first session",
           "",
-          CLI.start,
+          CLI.start + " " + TOUR.terminal,
           "",
           "- Claude Code · `vapor claude`",
           "- Codex · `vapor codex`",
@@ -180,6 +185,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           `${start} · [Use a second computer](${base}/docs/pool-and-rex#two-machines) · [Build a plugin](${base}/docs/plugins.md)`,
           "",
+          ...comparisonMarkdown("/harness", base),
         ].join("\n"),
     },
     {
@@ -196,7 +202,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           TOUR.dispatch + " " + TOUR.sessions,
           "",
-          TOUR.rotation + " " + TOUR.retry,
+          TOUR.usage,
           "",
           `## ${MAC_SECTIONS.install}`,
           "",
@@ -208,16 +214,16 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           `Choose a Mac with your project files. Give each project its own [Rex tab](${base}/docs/rex-task-dispatch.md).`,
           "",
+          ...agentMarkdown(SETUP_REQUESTS["/app"]),
           `## ${MAC_SECTIONS.ios}`,
           "",
           TOUR.phone,
           "",
+          TOUR.answer,
+          "",
           `[Pair an iPhone](${base}/docs/remote-and-mobile-coding-agents.md) · ${plans}`,
           "",
-          `## ${MAC_SECTIONS.missions}`,
-          "",
-          `Give a Mission a reason to return, like a new release. [Walk through a Mission](${base}/docs/missions.md).`,
-          "",
+          ...comparisonMarkdown("/app", base),
         ].join("\n"),
     },
     {
@@ -230,9 +236,9 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "## Sign in and return the tab",
           "",
-          `In the [PostHog demo](${base}/browser), confirm a sign-in on your phone. Return the tab to the agent to find the busiest day for the docs. The demo uses sample data and [phone passkeys](${base}/docs/vapor-browser#limits).`,
+          TOUR.browserDemo,
           "",
-          "Agents using one profile share its sign-ins. Give separate profiles to agents that need different accounts. Use Chrome if you need its extensions or Chromium performance tools.",
+          "Agents using one profile share its sign-ins. Give separate profiles to agents that use different logins.",
           "",
           "If the site emails you a sign-in link, choose **Open link** in the agent’s window. Check the site and account before you choose **Return to agent**.",
           "",
@@ -246,6 +252,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "```sh", BROWSER_SETUP, "```",
           "",
+          ...agentMarkdown(SETUP_REQUESTS["/browser"]),
           "## Try the CLI or connect an MCP client",
           "",
           BROWSER_COMMANDS,
@@ -253,6 +260,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           ...BROWSER_EXAMPLES.flatMap(terminalExample),
           `[Vapor Browser guide](${base}/docs/vapor-browser.md) · [Source on GitHub](${REPOS.browser})`,
           "",
+          ...comparisonMarkdown("/browser", base),
         ].join("\n"),
     },
     {
