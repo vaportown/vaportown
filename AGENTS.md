@@ -22,6 +22,8 @@ Run commands from the repository root with the Node version in `.node-version`. 
 
 ## Product pages
 
+For `/download` and `/app#ios`, [serve a fresh build on loopback](docs/engineering/journeys.md) and run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk discover-vapor-routing`. Inspect the desktop and 320 px download views, bookmark targets and clipboard recovery. The pinned headless Chromium substitutes a text fixture for the disk image and uses synthetic sign-in responses. No installation, sign-in or dedicated runner is needed.
+
 For `/vocab`, [serve a fresh build on loopback](docs/engineering/journeys.md), then run `VAPOR_URL=http://127.0.0.1:PORT npx --no-install vlint walk explore-ui-glossary`. Inspect the visual index, the two examples and the empty search and clipboard recovery on a dark phone. It uses the pinned headless Playwright Chromium and a synthetic clipboard. No sign-in or dedicated runner is needed.
 
 Give readers a manual setup path and a copyable [Ask your agent](https://github.com/vaportown/.github/blob/main/DOCUMENTATION_GUIDELINES.md#offer-a-copyable-agent-prompt) request. Use the [shared README guidance](https://github.com/vaportown/.github/blob/main/README_GUIDELINES.md#keep-readmes-and-vaportown-aligned) when a page covers the same decision as a product README. [Update the source guide](docs/engineering/content-review.md#update-a-developer-guide), then verify the HTML, Markdown, and clipboard against it. Keep expected output separate from commands.

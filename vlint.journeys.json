@@ -571,9 +571,24 @@
           "image": "receipt-fit-320.png"
         },
         {
-          "action": "Use the Mac and CLI tabs on a 320px phone, revisit their bookmarks, and follow the Windows link.",
-          "expect": "The Mac download has an Apple icon. Copy gives the same command as the homepage. Both bookmarks restore their tabs, and Windows links to the SSH guide.",
+          "action": "Compare the Mac app and CLI, trigger a simulated disk image download and copy the setup prompts for both included tools.",
+          "expect": "Both choices are visible together. The Mac link downloads a fixture. Opening the optional Browser and Trail guides reveals their standalone links and copyable prompts.",
+          "image": "download-1440.png"
+        },
+        {
+          "action": "Revisit all six download bookmarks, then jump to CLI on a 320px phone.",
+          "expect": "Each bookmark reveals its heading and any folded instructions. The iPhone beta request and demo have distinct destinations. Windows links to the SSH guide.",
           "image": "download-320.png"
+        },
+        {
+          "action": "Deny clipboard access and retry the command.",
+          "expect": "Retry keeps focus. The clipboard gets the same installer command as the homepage.",
+          "image": "download-retry.png"
+        },
+        {
+          "action": "Open the free request from Download and from the iPhone demo. Then follow the Windows link.",
+          "expect": "Both routes reach sign-in without submitting a request or contacting billing. The Windows path opens the SSH guide at the right section.",
+          "image": "download-iphone.png"
         },
         {
           "action": "Open the limit bookmark with reduced motion, replay from Sessions, pause on Usage, and resume.",
@@ -594,6 +609,7 @@
         "apps/web/src/routes/HomePage.tsx",
         "apps/web/src/routes/HarnessPage.tsx",
         "apps/web/src/routes/AppPage.tsx",
+        "apps/web/src/routes/app-page.css",
         "apps/web/src/components/HomeContent.tsx",
         "apps/web/src/components/BrowserContent.tsx",
         "apps/web/src/components/CliContent.tsx",
@@ -635,6 +651,8 @@
         "apps/web/src/routes/browser-page.css",
         "apps/web/src/routes/ComparePage.tsx",
         "apps/web/src/routes/DownloadPage.tsx",
+        "apps/web/src/routes/AccountPage.tsx",
+        "apps/web/src/lib/auth-return.ts",
         "apps/web/public/styles/download.css",
         "apps/web/src/components/TerminalFrame.tsx",
         "apps/web/src/components/CodeBlock.tsx",

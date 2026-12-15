@@ -3,6 +3,7 @@
 
 import { renderSetupPrompt } from "@vaportown/domain";
 import { SETUP } from "./guide-setup";
+import { IPHONE_BETA_PATH } from "../lib/auth-return";
 import { CLI_TERMS, FREE_FEATURES, PRICING, PRO_FEATURES, TRIAL_SUMMARY } from "./plan-features";
 import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "./mac";
 import { comparisonMarkdown } from "./product-comparisons";
@@ -89,6 +90,12 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
   };
 
   const mac = `[Download Vapor for Mac](${MAC_DMG_URL}) · Apple silicon, macOS 14+ · v${MAC_VERSION}`;
+  const betaRequest = [
+    DOWNLOAD.beta,
+    "",
+    `[${DOWNLOAD.betaLabel}](${base}${IPHONE_BETA_PATH})`,
+    "",
+  ];
   const cli = [`### CLI only · ${CLI_QUICK_HOSTS}`, "", "```sh", CLI_QUICK_SETUP, "```", "", ...renderSetupPrompt(SETUP.vapor)];
   const start = `[Getting started](${base}/docs/getting-started.md)`;
   const browser = `[Vapor Browser](${base}/browser)`;
@@ -218,6 +225,7 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           `## ${MAC_SECTIONS.ios}`,
           "",
+          ...betaRequest,
           TOUR.phone,
           "",
           TOUR.answer,
@@ -378,26 +386,59 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
       content:
         header("/download", { title: DOWNLOAD.title, description: DOWNLOAD.summary }) +
         [
+          DOWNLOAD.local,
+          "",
+          "## Vapor for Mac",
+          "",
           mac,
+          "",
+          DOWNLOAD.mac,
           "",
           DOWNLOAD.macRex,
           "",
           ...renderSetupPrompt(SETUP.mac),
-          ...cli,
-          `[Install Vapor Browser on its own](${base}/browser#install)`,
+          "## Vapor CLI",
           "",
-          ...renderSetupPrompt(SETUP.browser),
-          `The CLI includes Vapor Trail. [Review usage](${base}/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling).`,
+          DOWNLOAD.cliHosts,
           "",
-          ...renderSetupPrompt(SETUP.trail),
-          "## Work from another device",
+          "```sh",
+          CLI_QUICK_SETUP,
+          "```",
           "",
-          `[iPhone](${base}/app#ios) · ${DOWNLOAD.phone}`,
+          DOWNLOAD.cli,
           "",
-          `Windows · ${DOWNLOAD.windows} [Connect over SSH](${base}/docs/remote-and-mobile-coding-agents#ssh-and-tmux).`,
+          ...renderSetupPrompt(SETUP.vapor),
+          `${DOWNLOAD.hosting} [See pricing](${base}/pricing)`,
+          "",
+          "## iPhone beta",
+          "",
+          ...betaRequest,
+          DOWNLOAD.phone,
+          "",
+          `[Try the iPhone demo](${base}/app#ios)`,
+          "",
+          "## Windows",
+          "",
+          `${DOWNLOAD.windows} [Connect over SSH](${base}/docs/remote-and-mobile-coding-agents#ssh-and-tmux).`,
           "",
           HOME.planned,
           "",
+          "## Included tools",
+          "",
+          "### Vapor Browser",
+          "",
+          "Give your agents a browser of their own on your Mac.",
+          "",
+          `[Install Vapor Browser on its own](${base}/browser#install)`,
+          "",
+          ...renderSetupPrompt(SETUP.browser),
+          "### Vapor Trail",
+          "",
+          DOWNLOAD.trail,
+          "",
+          `[Review usage](${base}/docs/coding-agent-pricing-and-quotas#local-audit-and-pooling) · [Use Trail without the CLI](${REPOS.trail}#install)`,
+          "",
+          ...renderSetupPrompt(SETUP.trail),
         ].join("\n"),
     },
     {

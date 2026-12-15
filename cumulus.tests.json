@@ -29602,6 +29602,69 @@
         "platform.plans"
       ]
     },
+    "download.cli-hosts": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Linux x86-64 or ARM64",
+      "after": "Linux ARM64 only",
+      "expect": ["cli.platforms"]
+    },
+    "download.mac-bundle": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "Vapor Browser comes with the app.",
+      "after": "Vapor Browser requires a separate download.",
+      "expect": ["mac.install", "mac.browser"]
+    },
+    "download.mac-action": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "<MacInstall location=",
+      "after": "<WindowsInstall location=",
+      "expect": ["mac.install"]
+    },
+    "download.browser-heading": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "Included with Vapor for Mac",
+      "after": "Separate purchase",
+      "expect": ["mac.browser"]
+    },
+    "download.trail-heading": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "Included with the CLI",
+      "after": "Separate purchase",
+      "expect": ["trail.install"]
+    },
+    "download.trail-link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "REPOS.trail + \"#install\"",
+      "after": "REPOS.browser",
+      "expect": ["trail.install"]
+    },
+    "download.local-plan": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "You pay for your AI plan separately.",
+      "after": "Vapor pays for all your subscriptions.",
+      "expect": ["pro.local"]
+    },
+    "download.relay-plan": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "helps cover the cost of hosting Cloud Relay.",
+      "after": "includes free hosting on every plan.",
+      "expect": ["pro.sync"]
+    },
+    "download.nav-label": {
+      "kind": "document",
+      "path": "apps/web/src/routes/DownloadPage.tsx",
+      "before": "aria-label=\"Download options\"",
+      "after": "aria-label=\"Download platforms\"",
+      "expect": []
+    },
     "plans.control": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",

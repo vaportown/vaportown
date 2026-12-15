@@ -44,8 +44,8 @@
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The standalone installer at c044c1f matches the one tested from the Browser README at c2306552. Verified the 0.9.3 ZIP against GitHub and the site digest. On Apple silicon, 0.9.4 and 0.9.5 passed signing, stapling, and temporary installs with --from-release --no-agent-rules. Interrupted and corrupt transfers stopped. Preview, install, and removal preserved local preferences. Copying the request leaves service setup to the reader.",
-    "fingerprint": "e0de30285717f2af9b34982345d07dcea2f1889cafdee487f9bb6ffb2ba4adca"
+    "evidence": "The separate install link still targets /browser#install. The signed Browser 0.9.3 and 0.9.5 archives both contain arm64 helpers with a macOS 14 minimum. Their install scripts match. With a synthetic archive in a temporary home, a complete transfer linked the CLI, --no-agent-rules skipped setup, and corrupt or interrupted transfers stopped. The copied script stopped when the service failed. Installing Browser separately is optional for Mac app users.",
+    "fingerprint": "ff1fcd5f6c464bea5bcbf4384df0d0f264d57ba24998360e698aae0eadbcf14b"
   },
   "browser.output": {
     "assessment": "supported",
@@ -872,8 +872,8 @@
   "platform.plans": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "The pinned Vapor spec bafa013e platforms.json lists Windows, Windows x64 and ARM, Linux GNU, musl, and ARM for the desktop app, and Android for mobile under requested. The generated homepage and /download distinguish the available Linux CLI from Windows and Linux desktop plans and Android mobile plans without promising dates. /app, /download, /, and /docs/getting-started identify the iOS test build, paired computer, and Pro requirement. The Windows instructions describe connecting over SSH to a computer running Vapor.",
-    "fingerprint": "a0aba9fbe0d52a348722a8ee954dabf84fb05e33ad7ab5ed8a0cadeeb068664a"
+    "evidence": "The platform inventory at bafa013e still lists Windows and Linux desktop and Android mobile under requested platforms. Vapor 0.7.37 ships the Mac and Linux CLI builds. Mac 0.14.51 offers a desktop app. Its companion build script targets internal iOS testing. Download links Windows users to SSH and separates the free beta request from invitations and host pairing.",
+    "fingerprint": "96dd0273016d35a6e68f98d75e01db488b11a559f7a9064aaa8142929d2b180c"
   },
   "pool.cooldown": {
     "assessment": "supported",

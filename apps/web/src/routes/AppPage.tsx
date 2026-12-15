@@ -9,8 +9,10 @@ import { PhoneTour, type Reply } from "../components/PhoneTour";
 import { ProductSetup } from "../components/AgentSetup";
 import { ProductComparisons } from "../components/ProductComparisons";
 import { MAC_SECTIONS, MAC_SUMMARY, MAC_TITLE } from "../data/mac";
-import { MAC_VERSION } from "../data/product";
+import { DOWNLOAD, MAC_VERSION } from "../data/product";
 import { TOUR } from "../data/tour";
+import { IPHONE_BETA_PATH } from "../lib/auth-return";
+import "./app-page.css";
 
 export function AppPage() {
   const [reply, setReply] = useState<Reply>();
@@ -66,17 +68,19 @@ export function AppPage() {
 
       <section className="panel t-light" id="ios">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">Vapor for iPhone · Test build</div>
-          <div className="section-head">
+          <div className="eyebrow-quiet">Vapor for iPhone · Beta</div>
+          <div className="section-head app-beta">
             <h2 className="section-title">{MAC_SECTIONS.ios}</h2>
-            <p className="section-lead">{TOUR.phone}</p>
+            <p className="section-lead">{DOWNLOAD.beta}</p>
+            <a className="btn btn-primary" href={IPHONE_BETA_PATH}>{DOWNLOAD.betaLabel}</a>
+            <p className="ps-note">{TOUR.phone}</p>
           </div>
           <div className="session-tour" role="region" aria-label="iPhone demo">
             <PhoneTour onReply={setReply} onViewMac={() => setVisit(v => v + 1)} />
           </div>
           <nav className="tour-links" aria-label="iPhone guides">
             <a className="sl-link" href="/docs/remote-and-mobile-coding-agents">Pair an iPhone →</a>
-            <a className="sl-link" href="/pricing">Vapor Pro →</a>
+            <a className="sl-link" href="/pricing">Cloud Relay pricing →</a>
           </nav>
         </div>
       </section>
