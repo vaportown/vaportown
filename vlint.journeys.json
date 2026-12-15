@@ -1240,11 +1240,16 @@
     },
     "explore-ui-glossary": {
       "title": "Choose and test a UI pattern in the design glossary",
-      "start": "Build with npm run build, start node scripts/serve-cloud-journeys.mjs, and set VAPOR_URL to its local address. Use the pinned Playwright Chromium.",
+      "start": "Build with npm run build, start node scripts/serve-cloud-journeys.mjs, and set VAPOR_URL to its local address. Use the pinned headless Playwright Chromium with a synthetic clipboard.",
       "steps": [
         {
-          "action": "Reset an empty search, type combobox, and select Comparisons.",
-          "expect": "The only result compares a dropdown menu with a combobox. Its page opens two examples.",
+          "action": "Scan the visual glossary, then open Example requests. Move from Dates to File name with the right arrow.",
+          "expect": "Every term has a distinct illustration. The selected request links to a live flex truncation example.",
+          "image": "00-visual-index.png"
+        },
+        {
+          "action": "Reset an empty search, type combobox, press Enter, and go back. Choose Comparisons and Definitions, then reload.",
+          "expect": "Enter opens Combobox. Back restores the query and focus. The filtered page keeps one comparison after reload. Resetting either example leaves the other alone.",
           "image": "01-search.png"
         },
         {
@@ -1276,6 +1281,16 @@
           "action": "Return a delayed search result and compare the two counts. Read the popover and tooltip comparison at 320px.",
           "expect": "The working example keeps the latest result. The variation displays the earlier count. Every value in the narrow comparison keeps its column label.",
           "image": "07-narrow.png"
+        },
+        {
+          "action": "On a narrow phone, choose Comparisons and search for text cut off. Show the matches in all sections and open Text clipping.",
+          "expect": "The query stays intact. Text clipping comes first. Its example follows the dark theme and offers Paper, Broken, Parts and Fixed.",
+          "image": "08-no-matches.png"
+        },
+        {
+          "action": "Copy a request, open the coding agent skill, and try to copy the file with clipboard writes blocked. Allow writes and try again.",
+          "expect": "The request matches the specific wording on screen. The selected fallback text and the successful copy both match the downloadable file.",
+          "image": "09-copy-recovery.png"
         }
       ],
       "run": [
@@ -1283,7 +1298,10 @@
         "scripts/vocab-journey.mjs"
       ],
       "sources": [
+        "apps/web/src/router.tsx",
+        "apps/web/src/routes/VocabIndexPage.tsx",
         "apps/web/src/routes/VocabPages.tsx",
+        "apps/web/src/lib/vocab-search.ts",
         "apps/web/src/styles/vocab.css",
         "apps/web/src/components/vocab/ControlExamples.tsx",
         "apps/web/src/components/vocab/DefectExamples.tsx",
@@ -1298,6 +1316,7 @@
         "apps/web/src/components/vocab/VocabSpecimenLab.tsx",
         "apps/web/src/components/vocab/example.css",
         "apps/web/src/components/vocab/examples-index.tsx",
+        "apps/web/src/components/vocab/term-diagrams.tsx",
         "apps/web/src/components/vocab/variations.ts",
         "apps/web/src/data/vocab/design-comparisons.ts",
         "apps/web/src/data/vocab/design-components.ts",
