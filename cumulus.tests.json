@@ -29693,8 +29693,8 @@
     "access.faq-sign-in": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "sign in to vapor.town. If you need rights",
-      "after": "use a guest session. If you need rights",
+      "before": "](${PORTAL_PATH}), sign in to vapor.town.",
+      "after": "](${PORTAL_PATH}), use a guest session.",
       "expect": [
         "billing.controls"
       ]
@@ -29708,11 +29708,11 @@
         "billing.controls"
       ]
     },
-    "access.faq-heading": {
+    "access.faq-licensing": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "heading: \"Do I need a Vapor subscription?\"",
-      "after": "heading: \"When do I need a Vapor subscription?\"",
+      "before": "[commercial licensing](/pricing#licensing)",
+      "after": "[commercial licensing](/pricing#examples)",
       "expect": []
     },
     "access.pricing-guest": {
@@ -29772,6 +29772,142 @@
       "after": "loading && !replyTo",
       "expect": [],
       "expectBroken": []
+    },
+    "access.page-route": {
+      "path": "apps/web/src/router.tsx",
+      "before": "component: AccountPage,",
+      "after": "component: DevicePage,",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.route-control": {
+      "path": "apps/web/src/router.tsx",
+      "before": "component: DirectoryPage,",
+      "after": "component: DevicePage,",
+      "expect": [],
+      "expectBroken": []
+    },
+    "access.status-title": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AccountPage.tsx",
+      "before": ": session?.authenticated ? \"Plan and devices\"",
+      "after": ": !session?.authenticated ? \"Plan and devices\"",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "access.pricing-member": {
+      "kind": "document",
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "className=\"btn btn-primary\">Manage billing and devices",
+      "after": "className=\"btn btn-primary\">View billing only",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "access.billing-status": {
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "billing.active || billing.status === \"past_due\"",
+      "after": "billing.active && billing.status === \"past_due\"",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.billing-choice": {
+      "path": "apps/web/src/routes/PricingPage.tsx",
+      "before": "{manageBilling ? (",
+      "after": "{!manageBilling ? (",
+      "expect": [
+        "billing.controls"
+      ],
+      "expectBroken": [
+        "billing.controls"
+      ]
+    },
+    "access.pricing-static": {
+      "kind": "document",
+      "path": "apps/web/blog/landing-prerender.mjs",
+      "before": "href=\"${esc(PORTAL_PATH)}\">Choose a plan",
+      "after": "href=\"/docs/faq\">Choose a plan",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "access.static-control": {
+      "kind": "document",
+      "path": "apps/web/blog/landing-prerender.mjs",
+      "before": "See Mac and iOS apps</a>",
+      "after": "See the apps</a>",
+      "expect": []
+    },
+    "access.pricing-markdown": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "[manage billing](${base}${PORTAL_PATH})",
+      "after": "[manage billing](${base}/docs/faq)",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "access.markdown-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "\"### Vapor Enterprise\"",
+      "after": "\"### Enterprise options\"",
+      "expect": []
+    },
+    "access.app-link": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "to={PORTAL_PATH} className=\"sl-link\">billing and devices",
+      "after": "to=\"/docs/faq\" className=\"sl-link\">billing and devices",
+      "expect": [
+        "billing.controls"
+      ]
+    },
+    "app.paired-host": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "Select a paired host to see",
+      "after": "Select any host to see",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "app.host-choice": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "If you have several hosts, select the",
+      "after": "If you have several hosts, avoid the",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "app.answer-host": {
+      "kind": "document",
+      "path": "apps/web/src/routes/AppPage.tsx",
+      "before": "<strong>Forum</strong> on that host",
+      "after": "<strong>Forum</strong> on another host",
+      "expect": [
+        "cli.forum"
+      ]
+    },
+    "app.answer-host-guide": {
+      "kind": "document",
+      "path": "apps/web/src/data/marketing-markdown.ts",
+      "before": "**Forum** on that host",
+      "after": "**Forum** on another host",
+      "expect": [
+        "cli.forum",
+        "ios.context"
+      ]
     }
   }
 }

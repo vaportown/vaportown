@@ -3877,8 +3877,8 @@
       ]
     },
     "billing.controls": {
-      "statement": "After you sign in, the Plan and devices page offers Vapor Pro checkout, billing management, a list of paired devices, and instructions for pairing a Mac or Linux host.",
-      "review": "Follow the billing links in the FAQ and on the pricing page. Check that a guest sees sign-in and a member sees Plan and devices. Replay billing-signin, billing-recovery, and device-recovery with synthetic responses. Compare the plan and device controls before and after checkout. Check the portal request and the host instructions.",
+      "statement": "After you sign in, the Plan and devices page offers Vapor Pro checkout, billing management, a list of paired devices, and instructions for pairing a Mac or Linux host. Pricing links to the page for active and past-due subscriptions.",
+      "review": "Follow the billing links in the FAQ, Mac tour, and pricing page. Check the HTML and Markdown, then open Pricing with active and past-due plans. Check that a guest sees sign-in and a member sees Plan and devices. Replay billing-signin, billing-recovery, and device-recovery with synthetic responses. Compare the plan and device controls before and after checkout. Check the portal request and the host instructions.",
       "sources": [
         {
           "path": "apps/web/src/routes/AccountPage.tsx",
@@ -3937,6 +3937,21 @@
         {
           "path": "apps/web/src/routes/AccountPage.tsx",
           "line": ") : !session.authenticated ? ("
+        },
+        {
+          "path": "apps/web/src/router.tsx",
+          "range": {
+            "start": "path: \"/account\",",
+            "end": "component: AccountPage,"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/PricingPage.tsx",
+          "line": "const manageBilling = billing && (billing.active || billing.status === \"past_due\");"
+        },
+        {
+          "path": "apps/web/src/routes/PricingPage.tsx",
+          "line": "{manageBilling ? ("
         }
       ],
       "maxAgeDays": 180,
@@ -3947,12 +3962,27 @@
         "manage your Vapor Pro subscription, Cloud Relay hosts",
         "manage paired Cloud Relay hosts",
         "subscription, Cloud Relay hosts, and paired iOS devices.",
-        "manage billing and devices"
+        "manage billing and devices",
+        "Manage billing and devices",
+        "Choose a plan or manage billing",
+        "[manage billing]("
       ],
       "terms": [
         "manage billing",
         "account page",
         "paired devices"
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/routes/AccountPage.tsx",
+          "quote": "? \"Plan and devices\"",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/AppPage.tsx",
+          "quote": ">billing and devices</Link>",
+          "context": "line"
+        }
       ]
     },
     "trail.commands": {
@@ -8179,7 +8209,8 @@
         "\"⌘3\", \"Open Forum\"",
         "How Forum compares paths and updates claims",
         "Which host can change a timed claim",
-        "Project discussions, questions, and task claims"
+        "Project discussions, questions, and task claims",
+        "on that host to answer a project question"
       ],
       "targets": [
         {
@@ -8195,6 +8226,16 @@
         {
           "path": "apps/web/src/routes/AppPage.tsx",
           "quote": "Follow sessions and",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/AppPage.tsx",
+          "quote": "to see which sessions need attention.",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/routes/AppPage.tsx",
+          "quote": "to read its latest update.",
           "context": "line"
         }
       ]

@@ -8,8 +8,8 @@
   "billing.controls": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In the FAQ HTML, Markdown, and llms-full.txt, the billing link matches PORTAL_PATH. In Chromium at 375 and 1440 pixels the FAQ and pricing links led guests to sign-in, including on reload. The page loads billing and devices after authentication. The checkout and portal controls POST to separate routes. The billing-signin, billing-recovery, and device-recovery replays covered an active plan, failed requests, and device approval with simulated responses.",
-    "fingerprint": "761494d16624066c1e0f5521f8e8e0658e21a1e295167c04bbde59463562f75e"
+    "evidence": "The FAQ, pricing, and Mac tour billing links match PORTAL_PATH and the registered route. At 375 and 1440 pixels, Chromium followed the static pricing link, showed sign-in for guests, and opened Plan and devices for active and past-due fixtures. Billing and device reads follow sign-in. Checkout and portal actions POST separately. The booking, billing-signin, billing-recovery, and device-recovery replays covered failure and retry with simulated responses.",
+    "fingerprint": "45b87b99704d292e752e04249e2740bc81cf8979328bea8ef4058a20dc50a1fa"
   },
   "browser.archive": {
     "assessment": "supported",
@@ -158,8 +158,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-15",
-    "evidence": "In Vapor 0.7.34, 3 opens the read-only Forum panel. In 0.14.44, IOSForumPage and MainWindowView send answers and replies for the selected connection. The app page names iPhone answers alongside the testing and pairing requirements. CompanionForumTests passed. A store fixture accepted a timed claim and renewal on the issuing host, rejected both on a second device, and reported a parent path only within the same project. The deadline tests removed the warning at expiry.",
-    "fingerprint": "29968f30716a3d15d4123887c45d61e0ac8545163d808ea2fa3012738d6cfdaf"
+    "evidence": "In Vapor 0.7.34, 3 opens the read-only Forum panel. In 0.14.44, IOSForumPage and MainWindowView send answers and replies for the selected connection. CompanionForumTests passed. The browser tour, HTML, and Markdown direct readers to the host running the session. A store fixture accepted a timed claim and renewal on the issuing host, rejected both on a second device, and reported a parent path only within the same project. The deadline tests removed the warning at expiry.",
+    "fingerprint": "963dcad8b0cf28aeea40df62de72a9596b7e77b2dd2b51213821b976738d9767"
   },
   "cli.handoff": {
     "assessment": "supported",
