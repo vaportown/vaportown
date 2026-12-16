@@ -1531,8 +1531,8 @@
   },
   "workflow.scheduler": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The t12 replay passed at 4e5a6ea6. Ran both reply orders and all four pairs of outcomes against t12_scheduler.js. The scheduler waits for the second result, skips the summary on either failure and requests it only after two successes. A third ready task waits for a slot. Matched both simulated requests and the failure in tasks.rs to the diagram, desktop and phone exercise, rule excerpt and Markdown.",
+    "date": "2026-12-16",
+    "evidence": "The t12 replay passed at 4e5a6ea6. Ran both reply orders and all four pairs of outcomes against t12_scheduler.js. The scheduler waits for the second result, skips the summary on either failure and requests it only after two successes. A third request waits for a slot. Matched both simulated requests and the failure in the Rust fixture at line 450 to the diagram, desktop and phone exercise, rule excerpt and Markdown.",
     "fingerprint": "37c2b24f4ed15a1c94642cf7511f29236fdf70f9841c2b9b3f4b0d3bba884c61"
   },
   "workflow.viewer": {
