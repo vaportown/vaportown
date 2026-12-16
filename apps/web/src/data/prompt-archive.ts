@@ -13,10 +13,12 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "long", month: "long", day: "numeric", timeZone: "UTC",
 });
 
+export const dayTitle = (iso: string) => dateFormat.format(new Date(iso + "T00:00:00Z"));
+
 export const days = study.days.map(day => ({
   ...day,
   iso: day.date,
-  title: dateFormat.format(new Date(day.date + "T00:00:00Z")),
+  title: dayTitle(day.date),
   short: "Dec " + Number(day.date.slice(-2)),
   excerpts: archive.excerpts.filter(p => p.timestamp.startsWith(day.date)),
 }));

@@ -29,13 +29,13 @@ apps/web/public/buildlog.md           Static edge Markdown feed for humans & LLM
 
 ## The first ten days of prompts
 
-The [archive](https://vapor.town/prompts) covers December 4–13, 2026 in the buildlog’s UTC−4 calendar. The first day starts with the request to build Vapor. The selection ends with a change of plans for the web forum. Subsequent buildlog refreshes leave this selection alone.
+The [archive](https://vapor.town/prompts) covers December 4–13, 2026 in the buildlog’s UTC−4 calendar. The first day starts with the request to build Vapor. The selection ends with a change of plans for the web forum. The archive also shows daily human-prompt counts after December 13 from the public buildlog. The latest recorded prompt marks the end of that count window.
 
 The source is [prompts.json](../apps/web/src/data/prompts.json). It combines the original [prompt collection](https://github.com/vaportown/vaportown/blob/57fd29120e272390e5f5db1720f6c4499814019b/vision/prompts.json), [buildlog chapters](chapters.json), and reviewed selections from the December 15 Antigravity analysis. Retain the spelling, timestamp, stable excerpt ID and conversation label. Related commits illustrate the work. Each day links to its activity.
 
 The analysis collected human prompts from native records across all three clients. The archive takes the frozen study corpus, restricts recorded timestamps to December 4–13 at UTC−4, and keeps aggregate counts, medians and word-length bands. Opening and follow-up status comes from the original study’s order within each session. The generated editions include the same figures. The buildlog has its own scope and human-prompt filtering.
 
-Keep raw conversations and private identifiers out of the source. The archive has no scheduled refresh. Run `npm run prompts:build` after an approved correction and `npm run prompts:check` to compare the public JSON and Markdown with the selection and commit cache.
+Keep raw conversations and private identifiers out of the source. The archive has no scheduled refresh. After compiling a buildlog refresh or correcting the selection, run `npm run prompts:build` and `npm run prompts:check`. These commands generate and verify the recent counts and the public JSON and Markdown editions.
 
 ## Inspect an editorial Mission
 
@@ -90,7 +90,9 @@ Every `(repo, sha)` in `buildlog/commits.cache.json` must appear once in `buildl
 
 ```sh
 npm run buildlog:build
+npm run prompts:build
 npm run buildlog:check
+npm run prompts:check
 npm run typecheck
 npm run test:all
 npm run build
@@ -105,7 +107,7 @@ npm run budgets
 
 1. Append the new repository entry to `buildlog/repos.json` with a distinct, high-contrast lane `color`.
 2. Run `npm run buildlog:sync-commits -- --fetch` to pull its history once into `buildlog/commits.cache.json`.
-3. Assign its commits to existing or new chapters in `buildlog/chapters.json`, then run `npm run buildlog:build && npm run buildlog:check`.
+3. Assign its commits to existing or new chapters in `buildlog/chapters.json`, then compile and verify the public editions.
 
 ## Delivery metrics and transcript evidence
 

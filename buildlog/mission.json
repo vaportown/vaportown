@@ -25,7 +25,7 @@
     {
       "step": "3. Check the chapters",
       "actor": "checker",
-      "command": "npm run buildlog:build && npm run buildlog:check",
+      "command": "npm run buildlog:build && npm run prompts:build && npm run buildlog:check && npm run prompts:check",
       "verification": "Assign each indexed commit once. Build the public copies and verify they match the sources."
     },
     {

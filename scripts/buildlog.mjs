@@ -22,9 +22,10 @@
  */
 
 import { admitBuildlogTrail, loadBuildlogTrail, resolveTrailCommand, syncBuildlogTrail, withTrailAdmissions, withTrailPublicationLock } from "./buildlog-trail.mjs";
+import { createInterface } from "node:readline";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, createReadStream, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
@@ -383,7 +384,56 @@ function firstJsonRow(path) {
   } finally { closeSync(fd); }
 }
 
-function cmdSyncPrompts(args) {
+// Large native rollouts can exceed V8’s string limit. The prompt readers need
+// request/reply text and event boundaries, so omit tool output and attachments
+// before assembling the input. Keep a row per parsed record for stable IDs.
+async function readPromptTranscript(source) {
+  if (source.provider === "antigravity" || statSync(source.path).size < 64 * 1024 * 1024) {
+    return readFileSync(source.path, "utf8");
+  }
+
+  function textParts(content) {
+    if (!Array.isArray(content)) return content;
+    return content.map(part => ({ type: part?.type, id: part?.id, text: part?.text }));
+  }
+
+  const rows = [];
+  const input = createReadStream(source.path);
+  const lines = createInterface({ input, crlfDelay: Infinity });
+  let readError;
+  input.on("error", error => {
+    readError = error;
+    lines.close();
+  });
+  for await (const line of lines) {
+    let row;
+    try { row = JSON.parse(line); } catch { continue; }
+    if (!row || typeof row !== "object" || Array.isArray(row) || !Object.keys(row).length) continue;
+    if (source.provider === "codex") {
+      const { type, timestamp, ordinal, payload } = row;
+      if (type === "session_meta") rows.push(JSON.stringify(row));
+      else if (payload && typeof payload === "object") {
+        const { type: eventType, id, role, call_id, message, content } = payload;
+        rows.push(JSON.stringify({ type, timestamp, ordinal, payload: {
+          type: eventType, id, role, call_id,
+          ...(eventType === "user_message" ? { message } : {}),
+          ...(eventType === "message" && ["assistant", "user"].includes(role) ? { content: textParts(content) } : {}),
+        } }));
+      } else rows.push(JSON.stringify({ type: type ?? null, timestamp, ordinal }));
+    } else {
+      const { type, timestamp, uuid, cwd, sessionId, isSidechain, agentId, isMeta, isCompactSummary, forkedFrom, turnOrigin, origin, message } = row;
+      rows.push(JSON.stringify({
+        type, timestamp, uuid, cwd, sessionId, isSidechain, agentId, isMeta, isCompactSummary, forkedFrom, turnOrigin,
+        origin: origin && { kind: origin.kind },
+        message: message && { role: message.role, content: textParts(message.content) },
+      }));
+    }
+  }
+  if (readError) throw readError;
+  return rows.join("\n");
+}
+
+async function cmdSyncPrompts(args) {
   const minimumTimestampMs = Date.parse(optionValue(args, "--since") ?? "2026-12-04T11:50:00-04:00");
   const untilArg = optionValue(args, "--until");
   const maximumTimestampMs = untilArg === "now"
@@ -540,7 +590,7 @@ function cmdSyncPrompts(args) {
     if (!recoveryOnly && previous?.mtimeMs === source.mtimeMs && previous?.parserVersion === BUILDLOG_TRANSCRIPT_PARSER_VERSION &&
         (!admitted.has(source.key) || !commitCacheChanged) && !cutoffChanged && !admissionChanged) { skippedCached++; continue; }
     scanned++;
-    const raw = readFileSync(source.path, "utf8");
+    const raw = await readPromptTranscript(source);
     let events = [];
     if (!recoveryOnly && source.provider === "antigravity") {
       const agySummary = agySummaries.get(source.nativeId);
@@ -797,7 +847,7 @@ switch (command) {
     cmdSync(rest);
     break;
   case "sync-prompts":
-    cmdSyncPrompts(rest);
+    await cmdSyncPrompts(rest);
     break;
   case "sync-pulls":
     cmdSyncPulls();

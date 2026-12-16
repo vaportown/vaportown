@@ -54,6 +54,11 @@
           "action": "Open the length study and inspect its method.",
           "expect": "The table compares prompt and word shares over seven ranges. The method names the source, time zone, filtering and counting rules.",
           "image": "10-study.png"
+        },
+        {
+          "action": "Read the latest prompt counts with JavaScript disabled and open the newest buildlog day.",
+          "expect": "The newest date and count match the JSON feed. The link opens that day in the buildlog.",
+          "image": "11-recent-activity.png"
         }
       ],
       "run": [
@@ -65,6 +70,7 @@
         "apps/web/src/routes/BuildlogPage.tsx",
         "apps/web/src/data/prompt-archive.ts",
         "apps/web/src/data/prompts.json",
+        "apps/web/src/data/prompt-activity.generated.json",
         "apps/web/public/styles/prompts.css",
         "apps/web/src/worker.ts",
         "apps/web/blog/landing-prerender.mjs",

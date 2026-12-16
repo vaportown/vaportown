@@ -48,7 +48,7 @@ const archive = require("../apps/web/src/data/prompts.json");
 
 async function run() {
   const { executable, version } = await browserExecutable();
-  console.log("inspect-prompts using pinned Chromium", version, "against", base);
+  console.log("inspect-prompts using pinned Chromium", version, "at", executable, "against", base);
   const browser = await pw.chromium.launch(pinnedChromiumLaunchOptions(executable));
   const errors = [];
 
@@ -91,7 +91,7 @@ async function run() {
     await search.waitFor();
     await checkLog(page);
     await screenshot(page, "01-first-day.png");
-    await page.getByRole("link", {name: "See the prompt length study"}).click();
+    await page.getByRole("link", {name: "Length study ↓"}).click();
     await atAnchor(page, "prompt-lengths");
     await page.getByRole("table", {name: "Share of prompts and words, by prompt length"}).waitFor();
     await page.getByText("How the study counted prompts").click();
@@ -143,6 +143,20 @@ async function run() {
     await paper.locator('a[href="/prompts"]').first().click();
     await paper.waitForURL(base + "/prompts");
     await checkLog(paper);
+    const feed = await paper.request.get(base + "/prompts.json");
+    assert.equal(feed.status(), 200);
+    const { recent } = await feed.json();
+    assert.ok(recent.latestPromptAt && recent.days.length, "Expected current prompt activity");
+    const latest = recent.days[0];
+    await paper.getByRole("link", { name: "Recent activity ↓" }).click();
+    await atAnchor(paper, "prompt-activity");
+    const activity = paper.getByRole("table", { name: "Recent prompt activity" });
+    const latestLink = activity.locator('a[href="/buildlog#day-' + latest.date + '"]');
+    assert.match(await latestLink.locator("../..").textContent(), new RegExp(latest.prompts.toLocaleString("en-US") + "$"));
+    await screenshot(paper, "11-recent-activity.png", activity);
+    await latestLink.click();
+    await atAnchor(paper, "day-" + latest.date);
+    await paper.goBack();
     assert.equal(await paper.locator("input,button").count(), 0);
     await screenshot(paper, "08-paper.png");
     await paper.locator('a[href="/buildlog#day-2026-12-07"]').click();

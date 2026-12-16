@@ -407,6 +407,16 @@ Excerpts preserve the original spelling. Ellipses mark omissions. Commit links s
 
 [Share posts in a Space](https://github.com/vaportown/vapor/commit/98f1ef4f207aafd7acb2610ecb2b35274967ae50)
 
+## Recent prompt activity
+
+Daily human-prompt counts from the buildlog after December 13. Latest recorded prompt Wednesday, December 16 at 14:12 (UTC−4).
+
+| Day | Recorded prompts |
+| --- | ---: |
+| [Wednesday, December 16](https://vapor.town/buildlog#day-2026-12-16) | 49 |
+| [Tuesday, December 15](https://vapor.town/buildlog#day-2026-12-15) | 200 |
+| [Monday, December 14](https://vapor.town/buildlog#day-2026-12-14) | 71 |
+
 ## How long were the prompts?
 
 The 157 openings had a median of 45 words. The 792 follow-ups had a median of 20.

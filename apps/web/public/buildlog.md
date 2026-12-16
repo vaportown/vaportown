@@ -8,10 +8,10 @@ The first commit in this record set up the Rust project for a terminal router. A
 
 - **Canonical URL**: https://vapor.town/buildlog
 - **JSON**: https://vapor.town/buildlog.json
-- **Commits**: 1533 across 13 repositories (6.5 commits/hr)
-- **Chapters**: 61 (1533/1533 commits covered)
-- **Changed lines**: +3,027,072 / -583,991 across 20,731 file changes
-- **Updated**: 2026-12-14T12:52:00Z
+- **Commits**: 1897 across 13 repositories (6.6 commits/hr)
+- **Chapters**: 68 (1897/1897 commits covered)
+- **Changed lines**: +3,555,205 / -751,178 across 25,855 file changes
+- **Updated**: 2026-12-16T18:10:13.028Z
 
 ## How the work is steered
 
@@ -49,7 +49,7 @@ A short follow-up carries earlier context. The useful instruction identifies the
 
 ## Daily activity
 
-The tables cover 13 repositories and 11 calendar days. The first and last days can be partial.
+The tables cover 13 repositories and 13 calendar days. The first and last days can be partial.
 
 The date and hour come from the Git author time of the indexed commit, using the UTC offset of the first commit. PRs count distinct pull request numbers by repository in each interval. A changed line is an addition or a deletion. Generated files count.
 
@@ -71,25 +71,27 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | Day 8 (2026-12-11) | 176 | 176 | 270,402 (+220,887 / -49,515) | 47 | 3,939,038,998 | $1968.00 | 22/24 |
 | Day 9 (2026-12-12) | 121 | 120 | 167,844 (+130,804 / -37,040) | 109 | 6,864,241,109 | $3487.53 | 20/24 |
 | Day 10 (2026-12-13) | 288 | 288 | 712,618 (+456,256 / -256,362) | 121 | 16,519,059,550 | $8409.46 | 24/24 |
-| Day 11 (2026-12-14) | 82 | 82 | 119,121 (+93,800 / -25,321) | 6 | 3,618,487,076 | $1790.34 | 10/24 |
+| Day 11 (2026-12-14) | 195 | 195 | 459,381 (+347,263 / -112,118) | 71 | 9,022,990,259 | $4576.19 | 24/24 |
+| Day 12 (2026-12-15) | 208 | 208 | 300,951 (+224,699 / -76,252) | 200 | 10,878,032,396 | $5294.73 | 24/24 |
+| Day 13 (2026-12-16) | 43 | 43 | 54,109 (+49,971 / -4,138) | 49 | 2,910,916,762 | $1405.62 | 13/24 |
 
 ## Activity by project and day
 
-| Project | 2026-12-04 | 2026-12-05 | 2026-12-06 | 2026-12-07 | 2026-12-08 | 2026-12-09 | 2026-12-10 | 2026-12-11 | 2026-12-12 | 2026-12-13 | 2026-12-14 | Total lines | Total PRs |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| vaportown | 156,597 (60c / 58 PR) | 74,145 (25c / 25 PR) | 82,654 (30c / 30 PR) | 134,967 (33c / 33 PR) | 14,799 (15c / 15 PR) | 86,430 (31c / 31 PR) | 29,906 (14c / 14 PR) | 188,644 (34c / 34 PR) | 55,853 (24c / 24 PR) | 560,159 (65c / 65 PR) | 21,224 (8c / 8 PR) | 1,405,378 | 337 |
-| vapor-mac | 18,846 (20c / 19 PR) | 26,260 (15c / 15 PR) | 717,578 (7c / 7 PR) | 20,641 (23c / 23 PR) | 34,644 (25c / 25 PR) | 40,510 (35c / 35 PR) | 49,958 (58c / 58 PR) | 12,176 (42c / 42 PR) | 21,989 (21c / 21 PR) | 45,975 (59c / 59 PR) | 7,790 (9c / 9 PR) | 996,367 | 313 |
-| vapor | 49,818 (38c / 32 PR) | 23,477 (6c / 6 PR) | 58,407 (29c / 29 PR) | 17,901 (21c / 21 PR) | 89,462 (31c / 31 PR) | 95,866 (66c / 66 PR) | 104,114 (62c / 62 PR) | 54,878 (46c / 46 PR) | 32,756 (36c / 36 PR) | 65,279 (67c / 67 PR) | 16,756 (19c / 19 PR) | 608,714 | 415 |
-| vapor-browser | 14,078 (22c / 21 PR) | 92,205 (10c / 10 PR) | 7,081 (7c / 7 PR) | 11,604 (2c / 2 PR) | 4,252 (4c / 4 PR) | 19,869 (10c / 10 PR) | 4,773 (3c / 3 PR) | 29 (1c / 1 PR) | 33,192 (4c / 4 PR) | 4,992 (7c / 7 PR) | 6,829 (3c / 3 PR) | 198,904 | 72 |
-| vapor-spec | 0 | 0 | 0 | 24,430 (6c / 5 PR) | 19,294 (5c / 5 PR) | 24,281 (10c / 10 PR) | 24,616 (20c / 20 PR) | 4,978 (11c / 11 PR) | 1,946 (4c / 4 PR) | 8,138 (13c / 13 PR) | 7,342 (7c / 7 PR) | 115,025 | 75 |
-| vapor-trail | 0 | 0 | 7,050 (6c / 5 PR) | 26,069 (5c / 5 PR) | 2,956 (6c / 6 PR) | 149 (4c / 4 PR) | 31,555 (11c / 11 PR) | 2,639 (14c / 14 PR) | 364 (2c / 2 PR) | 4,051 (8c / 8 PR) | 30,897 (5c / 5 PR) | 105,730 | 60 |
-| vapor-ui | 0 | 0 | 0 | 0 | 0 | 0 | 34,142 (5c / 4 PR) | 5,101 (20c / 20 PR) | 4,188 (4c / 4 PR) | 2,703 (9c / 9 PR) | 5,406 (2c / 2 PR) | 51,540 | 39 |
-| vapor-music | 15,229 (3c / 2 PR) | 11,514 (7c / 7 PR) | 4,992 (6c / 6 PR) | 0 | 7,162 (8c / 8 PR) | 608 (1c / 1 PR) | 0 | 1,467 (3c / 3 PR) | 4,354 (3c / 3 PR) | 2,629 (7c / 7 PR) | 87 (1c / 1 PR) | 48,042 | 38 |
-| cumulus | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11,221 (15c / 14 PR) | 11,543 (33c / 33 PR) | 21,381 (21c / 21 PR) | 44,145 | 68 |
-| vapor-forum | 0 | 1,028 (4c / 3 PR) | 1,105 (5c / 5 PR) | 11,112 (3c / 3 PR) | 6 (1c / 1 PR) | 5 (1c / 1 PR) | 0 | 37 (2c / 2 PR) | 339 (1c / 1 PR) | 1,451 (5c / 5 PR) | 128 (1c / 1 PR) | 15,211 | 22 |
-| vapor-diagrams | 3,830 (9c / 8 PR) | 205 (2c / 2 PR) | 579 (3c / 3 PR) | 0 | 0 | 29 (1c / 1 PR) | 675 (3c / 3 PR) | 4 (1c / 1 PR) | 94 (1c / 1 PR) | 3,481 (5c / 5 PR) | 235 (1c / 1 PR) | 9,132 | 25 |
-| vlint | 0 | 805 (3c / 3 PR) | 0 | 0 | 382 (3c / 3 PR) | 498 (2c / 2 PR) | 0 | 449 (2c / 2 PR) | 1,548 (6c / 6 PR) | 2,217 (10c / 10 PR) | 1,046 (5c / 5 PR) | 6,945 | 31 |
-| vapor-plugin-claude-reset | 5,253 (16c / 14 PR) | 141 (3c / 3 PR) | 536 (2c / 2 PR) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5,930 | 19 |
+| Project | 2026-12-04 | 2026-12-05 | 2026-12-06 | 2026-12-07 | 2026-12-08 | 2026-12-09 | 2026-12-10 | 2026-12-11 | 2026-12-12 | 2026-12-13 | 2026-12-14 | 2026-12-15 | 2026-12-16 | Total lines | Total PRs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| vaportown | 156,597 (60c / 58 PR) | 74,145 (25c / 25 PR) | 82,654 (30c / 30 PR) | 134,967 (33c / 33 PR) | 14,799 (15c / 15 PR) | 86,430 (31c / 31 PR) | 29,906 (14c / 14 PR) | 188,644 (34c / 34 PR) | 55,853 (24c / 24 PR) | 560,159 (65c / 65 PR) | 305,491 (28c / 28 PR) | 123,114 (73c / 73 PR) | 2,004 (7c / 7 PR) | 1,814,763 | 437 |
+| vapor-mac | 18,846 (20c / 19 PR) | 26,260 (15c / 15 PR) | 717,578 (7c / 7 PR) | 20,641 (23c / 23 PR) | 34,644 (25c / 25 PR) | 40,510 (35c / 35 PR) | 49,958 (58c / 58 PR) | 12,176 (42c / 42 PR) | 21,989 (21c / 21 PR) | 45,975 (59c / 59 PR) | 16,416 (49c / 49 PR) | 23,665 (40c / 40 PR) | 6,687 (13c / 13 PR) | 1,035,345 | 406 |
+| vapor | 49,818 (38c / 32 PR) | 23,477 (6c / 6 PR) | 58,407 (29c / 29 PR) | 17,901 (21c / 21 PR) | 89,462 (31c / 31 PR) | 95,866 (66c / 66 PR) | 104,114 (62c / 62 PR) | 54,878 (46c / 46 PR) | 32,756 (36c / 36 PR) | 65,279 (67c / 67 PR) | 58,946 (59c / 59 PR) | 49,667 (49c / 49 PR) | 23,161 (13c / 13 PR) | 723,732 | 517 |
+| vapor-browser | 14,078 (22c / 21 PR) | 92,205 (10c / 10 PR) | 7,081 (7c / 7 PR) | 11,604 (2c / 2 PR) | 4,252 (4c / 4 PR) | 19,869 (10c / 10 PR) | 4,773 (3c / 3 PR) | 29 (1c / 1 PR) | 33,192 (4c / 4 PR) | 4,992 (7c / 7 PR) | 6,854 (4c / 4 PR) | 76,859 (9c / 9 PR) | 17,291 (7c / 7 PR) | 293,079 | 89 |
+| vapor-spec | 0 | 0 | 0 | 24,430 (6c / 5 PR) | 19,294 (5c / 5 PR) | 24,281 (10c / 10 PR) | 24,616 (20c / 20 PR) | 4,978 (11c / 11 PR) | 1,946 (4c / 4 PR) | 8,138 (13c / 13 PR) | 7,930 (8c / 8 PR) | 161 (2c / 2 PR) | 2,875 (1c / 1 PR) | 118,649 | 79 |
+| vapor-trail | 0 | 0 | 7,050 (6c / 5 PR) | 26,069 (5c / 5 PR) | 2,956 (6c / 6 PR) | 149 (4c / 4 PR) | 31,555 (11c / 11 PR) | 2,639 (14c / 14 PR) | 364 (2c / 2 PR) | 4,051 (8c / 8 PR) | 31,424 (8c / 8 PR) | 258 (3c / 3 PR) | 0 | 106,515 | 66 |
+| vapor-music | 15,229 (3c / 2 PR) | 11,514 (7c / 7 PR) | 4,992 (6c / 6 PR) | 0 | 7,162 (8c / 8 PR) | 608 (1c / 1 PR) | 0 | 1,467 (3c / 3 PR) | 4,354 (3c / 3 PR) | 2,629 (7c / 7 PR) | 87 (1c / 1 PR) | 21,493 (12c / 12 PR) | 2,091 (2c / 2 PR) | 71,626 | 52 |
+| vapor-ui | 0 | 0 | 0 | 0 | 0 | 0 | 34,142 (5c / 4 PR) | 5,101 (20c / 20 PR) | 4,188 (4c / 4 PR) | 2,703 (9c / 9 PR) | 6,533 (4c / 4 PR) | 0 | 0 | 52,667 | 41 |
+| cumulus | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 11,221 (15c / 14 PR) | 11,543 (33c / 33 PR) | 23,101 (24c / 24 PR) | 3,152 (11c / 11 PR) | 0 | 49,017 | 82 |
+| vapor-forum | 0 | 1,028 (4c / 3 PR) | 1,105 (5c / 5 PR) | 11,112 (3c / 3 PR) | 6 (1c / 1 PR) | 5 (1c / 1 PR) | 0 | 37 (2c / 2 PR) | 339 (1c / 1 PR) | 1,451 (5c / 5 PR) | 204 (2c / 2 PR) | 0 | 0 | 15,287 | 23 |
+| vapor-diagrams | 3,830 (9c / 8 PR) | 205 (2c / 2 PR) | 579 (3c / 3 PR) | 0 | 0 | 29 (1c / 1 PR) | 675 (3c / 3 PR) | 4 (1c / 1 PR) | 94 (1c / 1 PR) | 3,481 (5c / 5 PR) | 235 (1c / 1 PR) | 1,956 (4c / 4 PR) | 0 | 11,088 | 29 |
+| vlint | 0 | 805 (3c / 3 PR) | 0 | 0 | 382 (3c / 3 PR) | 498 (2c / 2 PR) | 0 | 449 (2c / 2 PR) | 1,548 (6c / 6 PR) | 2,217 (10c / 10 PR) | 2,160 (7c / 7 PR) | 626 (5c / 5 PR) | 0 | 8,685 | 38 |
+| vapor-plugin-claude-reset | 5,253 (16c / 14 PR) | 141 (3c / 3 PR) | 536 (2c / 2 PR) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5,930 | 19 |
 
 ## Activity by hour
 
@@ -349,7 +351,68 @@ To see how the team tests a change, read [How we verify agent-written code acros
 | 06:00 | 3 | 3 | 6,867 | 0 | 305,756,363 |
 | 07:00 | 10 | 10 | 12,469 | 5 | 308,719,282 |
 | 08:00 | 10 | 10 | 46,652 | 1 | 514,395,243 |
-| 09:00 | 5 | 5 | 4,475 | 0 | 364,917,844 |
+| 09:00 | 10 | 10 | 6,620 | 0 | 364,917,844 |
+| 10:00 | 9 | 9 | 273,615 | 4 | 357,507,114 |
+| 11:00 | 11 | 11 | 4,933 | 0 | 529,203,359 |
+| 12:00 | 17 | 17 | 10,255 | 14 | 559,248,964 |
+| 13:00 | 10 | 10 | 5,018 | 2 | 357,515,790 |
+| 14:00 | 7 | 7 | 5,784 | 1 | 254,298,823 |
+| 15:00 | 9 | 9 | 4,515 | 0 | 229,569,912 |
+| 16:00 | 2 | 2 | 868 | 0 | 198,454,080 |
+| 17:00 | 4 | 4 | 1,024 | 11 | 338,655,148 |
+| 18:00 | 7 | 7 | 5,716 | 10 | 525,048,399 |
+| 19:00 | 2 | 2 | 872 | 2 | 414,104,891 |
+| 20:00 | 10 | 10 | 8,534 | 9 | 399,612,960 |
+| 21:00 | 9 | 9 | 6,655 | 1 | 377,241,540 |
+| 22:00 | 5 | 5 | 1,447 | 10 | 399,730,793 |
+| 23:00 | 6 | 6 | 8,879 | 1 | 464,311,410 |
+
+### Day 12 (2026-12-15)
+
+| Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 00:00 | 7 | 7 | 23,357 | 0 | 361,548,432 |
+| 01:00 | 8 | 8 | 17,393 | 0 | 374,137,022 |
+| 02:00 | 6 | 6 | 468 | 0 | 342,805,428 |
+| 03:00 | 7 | 7 | 15,521 | 0 | 372,144,802 |
+| 04:00 | 5 | 5 | 6,611 | 0 | 272,633,145 |
+| 05:00 | 4 | 4 | 1,180 | 0 | 230,899,509 |
+| 06:00 | 5 | 5 | 2,581 | 0 | 191,960,853 |
+| 07:00 | 5 | 5 | 1,267 | 0 | 70,673,843 |
+| 08:00 | 4 | 4 | 1,145 | 14 | 276,151,149 |
+| 09:00 | 8 | 8 | 13,811 | 21 | 516,463,880 |
+| 10:00 | 2 | 2 | 769 | 11 | 422,355,554 |
+| 11:00 | 12 | 12 | 6,596 | 4 | 622,082,217 |
+| 12:00 | 9 | 9 | 9,057 | 12 | 543,550,732 |
+| 13:00 | 12 | 12 | 26,890 | 15 | 684,493,126 |
+| 14:00 | 14 | 14 | 13,868 | 9 | 729,026,472 |
+| 15:00 | 11 | 11 | 12,138 | 15 | 568,012,357 |
+| 16:00 | 12 | 12 | 15,445 | 18 | 575,778,188 |
+| 17:00 | 14 | 14 | 26,027 | 27 | 758,673,266 |
+| 18:00 | 16 | 16 | 22,066 | 15 | 952,402,666 |
+| 19:00 | 14 | 14 | 8,822 | 15 | 691,222,824 |
+| 20:00 | 8 | 8 | 10,038 | 7 | 391,726,115 |
+| 21:00 | 10 | 10 | 10,252 | 9 | 350,677,035 |
+| 22:00 | 10 | 10 | 15,404 | 2 | 252,205,926 |
+| 23:00 | 5 | 5 | 40,245 | 6 | 326,407,855 |
+
+### Day 13 (2026-12-16)
+
+| Hour | Commits | PRs | Changed lines | Prompts | Trail tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 00:00 | 3 | 3 | 4,583 | 5 | 435,887,826 |
+| 01:00 | 8 | 8 | 6,613 | 0 | 381,762,526 |
+| 02:00 | 5 | 5 | 5,009 | 2 | 292,312,565 |
+| 03:00 | 2 | 2 | 8,123 | 0 | 174,399,454 |
+| 04:00 | 6 | 6 | 2,060 | 0 | 175,576,418 |
+| 05:00 | 1 | 1 | 336 | 0 | 54,862,229 |
+| 08:00 | 1 | 1 | 6 | 7 | 8,548,650 |
+| 09:00 | 2 | 2 | 436 | 24 | 272,228,072 |
+| 10:00 | 6 | 6 | 1,573 | 0 | 407,055,422 |
+| 11:00 | 1 | 1 | 1,776 | 0 | 269,635,287 |
+| 12:00 | 6 | 6 | 18,729 | 0 | 172,624,967 |
+| 13:00 | 2 | 2 | 4,865 | 6 | 189,502,962 |
+| 14:00 | 0 | 0 | 0 | 5 | 76,520,384 |
 
 ## 01. Start with a session that survives a swap
 
@@ -3046,30 +3109,519 @@ Monday morning preserved approval timing across synchronized redraws for Vapor 0
 - `2026-12-14T09:17:48-04:00` **vapor** [`15eca7d`](https://github.com/vaportown/vapor/commit/15eca7d754cf323d034cddb949f57ec7a330a727) · Check each approval reading once and track automatic approval latency (#457) ([PR #457](https://github.com/vaportown/vapor/pull/457))
 - `2026-12-14T09:20:30-04:00` **vapor-trail** [`0813de0`](https://github.com/vaportown/vapor-trail/commit/0813de007788b6540150ceb4c16b9353c499861e) · Release Trail 0.6.9 with steered Codex worker attribution in Buildlog v2 (#61) ([PR #61](https://github.com/vaportown/vapor-trail/pull/61))
 
+## 62. Review Mission drafts and explain closed approvals
+
+**Strategy:** A person needed to see what they were about to start and why a prior approval had ended.
+
+_Window: 2026-12-14T09:43:21-04:00 → 2026-12-14T14:54:30-04:00 · 59 commits across vapor, vaportown, vapor-mac, vapor-browser, cumulus, vlint, vapor-forum, vapor-ui, vapor-trail_
+
+Mac and iPhone let a person review a text prompt as a Mission brief. Mac Health recorded how an approval closed. Cumulus added a way to find changed wording beyond the passages already selected for review.
+
+### Key Inflection Points
+
+- **Advance after reviewer failure** ([vapor#462](https://github.com/vaportown/vapor/pull/462)): Move to the next reviewer when a local service reports failure.
+- **Show what closed the approval** ([vapor-mac#337](https://github.com/vaportown/vapor-mac/pull/337)): Show what closed an approval in Mac Health.
+- **Review the prompt as a Mission brief** ([vapor-mac#336](https://github.com/vaportown/vapor-mac/pull/336)): Review a text prompt as a new Mission brief on Mac and iPhone.
+- **Find edits outside selected passages** ([cumulus#69](https://github.com/vaportown/cumulus/pull/69)): Find changed wording outside every selected passage in Cumulus 0.16.
+
+### Commits
+
+- `2026-12-14T09:43:21-04:00` **vapor** [`9fc6530`](https://github.com/vaportown/vapor/commit/9fc6530c3a6496e9da06365fccae3a909b24072b) · Test the Field write examples and keep moved guides under review (#458) ([PR #458](https://github.com/vaportown/vapor/pull/458))
+- `2026-12-14T09:43:48-04:00` **vaportown** [`ef26268`](https://github.com/vaportown/vaportown/commit/ef2626838a3603af11912a85464668fc00648b4c) · Point Mac downloads and setup at 0.14.38 with host 0.7.33 (#369) ([PR #369](https://github.com/vaportown/vaportown/pull/369))
+- `2026-12-14T09:51:54-04:00` **vapor-mac** [`54d4047`](https://github.com/vaportown/vapor-mac/commit/54d4047e462a935e822beedfb474098e7faf9098) · Run the pending dispatch simulation in four seed ranges (#333) ([PR #333](https://github.com/vaportown/vapor-mac/pull/333))
+- `2026-12-14T09:55:12-04:00` **vapor** [`6995988`](https://github.com/vaportown/vapor/commit/6995988f75bfbb0de01e5ab3b11eff2e9c1dd273) · Restore workspace_test_ms headroom in vapord and vapor-store tests (#459) ([PR #459](https://github.com/vaportown/vapor/pull/459))
+- `2026-12-14T09:57:06-04:00` **vaportown** [`06e4303`](https://github.com/vaportown/vaportown/commit/06e4303a0b6dbcc83fd5af77c2e5eb8ebfd25453) · Route the vapor-spec guide through the Worker and serve the font notice (#370) ([PR #370](https://github.com/vaportown/vaportown/pull/370))
+- `2026-12-14T10:05:31-04:00` **vaportown** [`824cc76`](https://github.com/vaportown/vaportown/commit/824cc76d17906c9c031e712db8da040b7a3086aa) · Keep copy errors on the command that failed (#371) ([PR #371](https://github.com/vaportown/vaportown/pull/371))
+- `2026-12-14T10:10:30-04:00` **vaportown** [`05e9ff4`](https://github.com/vaportown/vaportown/commit/05e9ff45fe97772d4d832b1c96a57895f9a95b00) · Credit Buildlog fuel by call hour, scan managed profiles, and publish Chapters 52-61 (#368) ([PR #368](https://github.com/vaportown/vaportown/pull/368))
+- `2026-12-14T10:29:13-04:00` **vaportown** [`0605ccf`](https://github.com/vaportown/vaportown/commit/0605ccfd4bc29e8047678b907ac75dc48c5ffeab) · Update vapor.town/vision with Apps, Spaces, Field memory, and Cumulus (#372) ([PR #372](https://github.com/vaportown/vaportown/pull/372))
+- `2026-12-14T10:38:52-04:00` **vapor** [`53da70c`](https://github.com/vaportown/vapor/commit/53da70c16006336df9c55e8666e3508616523fa9) · Release Vapor 0.7.34 (#460) ([PR #460](https://github.com/vaportown/vapor/pull/460))
+- `2026-12-14T10:45:15-04:00` **vapor** [`e348dbb`](https://github.com/vaportown/vapor/commit/e348dbb4952bd84f887337f8a4c9bfd917cccaf5) · Move to the next reviewer when a local service reports failure (#462) ([PR #462](https://github.com/vaportown/vapor/pull/462))
+- `2026-12-14T10:48:49-04:00` **vapor** [`af32580`](https://github.com/vaportown/vapor/commit/af32580d169edf1c7ba598dd0631ec8ef3bbeff8) · Wait for each batch result and test all six completion orders (#461) ([PR #461](https://github.com/vaportown/vapor/pull/461))
+- `2026-12-14T10:54:16-04:00` **vapor-browser** [`ec61c69`](https://github.com/vaportown/vapor-browser/commit/ec61c693df50858d5b1f1be0fd518460f3e8038f) · Press Cancel in the phone passkey replay and verify both exits (#85) ([PR #85](https://github.com/vaportown/vapor-browser/pull/85))
+- `2026-12-14T10:57:49-04:00` **vaportown** [`fe20165`](https://github.com/vaportown/vaportown/commit/fe20165ac4980c07bcf115e666f508b13c29454c) · feat(web): add vapor.town/news multi-source brief pipeline and Mission (#367) ([PR #367](https://github.com/vaportown/vaportown/pull/367))
+- `2026-12-14T10:59:24-04:00` **vapor** [`1ebaaa6`](https://github.com/vaportown/vapor/commit/1ebaaa6c6ac417d9f19a2f5d94eb8687a7195c4b) · Shorten formal-tla-heavy wall time without narrowing TLA+ bounds (#463) ([PR #463](https://github.com/vaportown/vapor/pull/463))
+- `2026-12-14T11:01:37-04:00` **vapor-mac** [`902b57e`](https://github.com/vaportown/vapor-mac/commit/902b57e0bf6b9c5ea3862c6583682b23a6eb4971) · Skip the iOS companion CI build on macOS-only pull requests (#334) ([PR #334](https://github.com/vaportown/vapor-mac/pull/334))
+- `2026-12-14T11:16:18-04:00` **vapor-mac** [`fb5b1b9`](https://github.com/vaportown/vapor-mac/commit/fb5b1b9b85cc0949db0f6bbaab2ca2e984ee85c1) · Show what closed an approval in Mac Health (#337) ([PR #337](https://github.com/vaportown/vapor-mac/pull/337))
+- `2026-12-14T11:18:59-04:00` **vapor-mac** [`de1a75f`](https://github.com/vaportown/vapor-mac/commit/de1a75fb7fa4036795154a55d88836eb003a65e6) · Hide the matching recovery copy when a refused prompt returns (#335) ([PR #335](https://github.com/vaportown/vapor-mac/pull/335))
+- `2026-12-14T11:20:28-04:00` **vapor-mac** [`749807c`](https://github.com/vaportown/vapor-mac/commit/749807c65b2d1e0d25c4708f7e5d429984a4f0d4) · Review a text prompt as a new Mission brief on Mac and iPhone (#336) ([PR #336](https://github.com/vaportown/vapor-mac/pull/336))
+- `2026-12-14T11:22:53-04:00` **vaportown** [`76f99c7`](https://github.com/vaportown/vaportown/commit/76f99c740553144bc7489e9a186f6b77139bf4e4) · Trace usage fields and workflow examples to the behavior they describe (#373) ([PR #373](https://github.com/vaportown/vaportown/pull/373))
+- `2026-12-14T11:32:19-04:00` **vapor-mac** [`faf9fa7`](https://github.com/vaportown/vapor-mac/commit/faf9fa7ccfa17a798f64c89d09db3494ee6c435e) · Wait for the library before filling the Apps replay (#340) ([PR #340](https://github.com/vaportown/vapor-mac/pull/340))
+- `2026-12-14T11:32:28-04:00` **cumulus** [`695a761`](https://github.com/vaportown/cumulus/commit/695a7616e96f3b8a59818feea76d75e8ae1b95ad) · Find changed wording outside every selected passage in Cumulus 0.16 (#69) ([PR #69](https://github.com/vaportown/cumulus/pull/69))
+- `2026-12-14T11:36:05-04:00` **vapor-mac** [`cdc6c70`](https://github.com/vaportown/vapor-mac/commit/cdc6c7023c14c7a27980ebed9ffc84e048af0799) · Refresh visible local chapters and discard withdrawn or superseded pages (#338) ([PR #338](https://github.com/vaportown/vapor-mac/pull/338))
+- `2026-12-14T11:42:43-04:00` **vapor-mac** [`ce54fbb`](https://github.com/vaportown/vapor-mac/commit/ce54fbb6f0c5c24eed2484e10de3727a1048e5fa) · Reuse Swift builds between Mac tests and UI replays (#339) ([PR #339](https://github.com/vaportown/vapor-mac/pull/339))
+- `2026-12-14T11:48:55-04:00` **cumulus** [`7ac3b29`](https://github.com/vaportown/cumulus/commit/7ac3b29ce89b67d741627c3af8a85c8f06f8f4d0) · Pin the setup action to the signed Cumulus 0.16.0 release (#70) ([PR #70](https://github.com/vaportown/cumulus/pull/70))
+- `2026-12-14T11:54:33-04:00` **vapor-mac** [`c9ace4d`](https://github.com/vaportown/vapor-mac/commit/c9ace4da6dd719a02baa6d77e3a52e5399878d0c) · Show when Back is unavailable after a missing Spaces reply (#341) ([PR #341](https://github.com/vaportown/vapor-mac/pull/341))
+- `2026-12-14T12:01:17-04:00` **vapor-mac** [`87bfc22`](https://github.com/vaportown/vapor-mac/commit/87bfc2277869e81df0fbbc31cefb9b7036af83e0) · Label pending excerpts and show single-turn activity once (#342) ([PR #342](https://github.com/vaportown/vapor-mac/pull/342))
+- `2026-12-14T12:02:09-04:00` **cumulus** [`ca6477e`](https://github.com/vaportown/cumulus/commit/ca6477e16e232d44af85a5d07c308a7e56f1839a) · Show how to test a heading that gains a claim (#71) ([PR #71](https://github.com/vaportown/cumulus/pull/71))
+- `2026-12-14T12:06:36-04:00` **vapor** [`8a466c6`](https://github.com/vaportown/vapor/commit/8a466c6bba515fb72b6fc4f43159941862a536d2) · Stop a reviewer that reports an error during startup (#465) ([PR #465](https://github.com/vaportown/vapor/pull/465))
+- `2026-12-14T12:13:45-04:00` **vapor-mac** [`ebd4154`](https://github.com/vaportown/vapor-mac/commit/ebd415494c182b476e08b54c966c4cf5379f00ce) · Show measured zero failures in Mac Health (#346) ([PR #346](https://github.com/vaportown/vapor-mac/pull/346))
+- `2026-12-14T12:18:33-04:00` **vapor-mac** [`f5fe810`](https://github.com/vaportown/vapor-mac/commit/f5fe8107ff1624a697d4bbe341b44b8a4ae16495) · Distinguish requested models from reported models in Mac sessions (#343) ([PR #343](https://github.com/vaportown/vapor-mac/pull/343))
+- `2026-12-14T12:23:23-04:00` **vapor** [`0b279d8`](https://github.com/vaportown/vapor/commit/0b279d88501a30bebd60ed39480ccd52882be7fb) · Reject unexpected fields on Mission actions (#470) ([PR #470](https://github.com/vaportown/vapor/pull/470))
+- `2026-12-14T12:23:32-04:00` **vapor** [`d4f5fbb`](https://github.com/vaportown/vapor/commit/d4f5fbbbd4c46bf8e6f86db01a2442a274e349b4) · Distinguish missing harness evidence and show sign-in outcomes in Health (#464) ([PR #464](https://github.com/vaportown/vapor/pull/464))
+- `2026-12-14T12:24:00-04:00` **vapor** [`43ad9fc`](https://github.com/vaportown/vapor/commit/43ad9fc2b8d57c3c3f322b13673538776ceefaf8) · Isolate usage probe tests from the calling Codex profile (#466) ([PR #466](https://github.com/vaportown/vapor/pull/466))
+- `2026-12-14T12:28:06-04:00` **vaportown** [`53cf0ec`](https://github.com/vaportown/vaportown/commit/53cf0ec6d7d8f0b4fec6b497871318710afe7249) · Find unmarked headings in the Cumulus guide and check the vlint workflow (#375) ([PR #375](https://github.com/vaportown/vaportown/pull/375))
+- `2026-12-14T12:34:07-04:00` **vapor** [`56ec6ec`](https://github.com/vaportown/vapor/commit/56ec6ece473f687e9d3276204d3c16aff22e633c) · Recover pending edits and local files across interrupted sync (#467) ([PR #467](https://github.com/vaportown/vapor/pull/467))
+- `2026-12-14T12:42:30-04:00` **vapor-mac** [`c83f087`](https://github.com/vaportown/vapor-mac/commit/c83f08769f122b5a974569e932e84be16374c96a) · Preserve disabled controls in iPhone scrolling panes (#348) ([PR #348](https://github.com/vaportown/vapor-mac/pull/348))
+- `2026-12-14T12:43:00-04:00` **vapor-mac** [`76f1add`](https://github.com/vaportown/vapor-mac/commit/76f1add4dbfec8347eef8335055b5e9e2948b400) · Show unclassified activity as a share of measured time in Mac Health (#349) ([PR #349](https://github.com/vaportown/vapor-mac/pull/349))
+- `2026-12-14T12:43:43-04:00` **vapor-mac** [`5c7629b`](https://github.com/vaportown/vapor-mac/commit/5c7629b952dae531c0bf56fb4b84a7c9f04094e7) · Use the grid’s session identity comparison in the recycled avatar test (#351) ([PR #351](https://github.com/vaportown/vapor-mac/pull/351))
+- `2026-12-14T12:51:06-04:00` **vapor-mac** [`4fbe3a3`](https://github.com/vaportown/vapor-mac/commit/4fbe3a3bd4a67cc024f770fabb3817e34960cdc2) · Install Vapor 0.7.34 for approval recovery (#344) ([PR #344](https://github.com/vaportown/vapor-mac/pull/344))
+- `2026-12-14T12:53:29-04:00` **vlint** [`11893b7`](https://github.com/vaportown/vlint/commit/11893b7d9dfc10e3abe9e59534ba0d66d8c6c28c) · Rename ra to vlint in look figure and analytics (#64) ([PR #64](https://github.com/vaportown/vlint/pull/64))
+- `2026-12-14T12:55:32-04:00` **vapor-forum** [`20be4dc`](https://github.com/vaportown/vapor-forum/commit/20be4dc407f59e1173d3cc094830caaeadaed92d) · Flag changes to the Forum spec checker and locked revision (#24) ([PR #24](https://github.com/vaportown/vapor-forum/pull/24))
+- `2026-12-14T12:58:44-04:00` **vapor-ui** [`2fbda57`](https://github.com/vaportown/vapor-ui/commit/2fbda5738e79089ea1982a636dc391c1b79fd76f) · Trace UI rule links and the CI checker to the pinned spec (#41) ([PR #41](https://github.com/vaportown/vapor-ui/pull/41))
+- `2026-12-14T13:01:41-04:00` **vapor-mac** [`297862c`](https://github.com/vaportown/vapor-mac/commit/297862c2694dc87a5716dcb29ba105d073766b77) · Release Vapor 0.14.39 (82) (#353) ([PR #353](https://github.com/vaportown/vapor-mac/pull/353))
+- `2026-12-14T13:07:11-04:00` **vapor-mac** [`d47c98c`](https://github.com/vaportown/vapor-mac/commit/d47c98c714173c097c9b32290e539fa8f16f14d8) · Show the current question and clear answered requests when work resumes (#347) ([PR #347](https://github.com/vaportown/vapor-mac/pull/347))
+- `2026-12-14T13:08:11-04:00` **vapor-mac** [`e469c65`](https://github.com/vaportown/vapor-mac/commit/e469c65f446ad7e3d5be7ae9565257f59c5d6972) · Confirm another iPhone send after a lost launch reply (#345) ([PR #345](https://github.com/vaportown/vapor-mac/pull/345))
+- `2026-12-14T13:09:21-04:00` **vapor-mac** [`8553af4`](https://github.com/vaportown/vapor-mac/commit/8553af4e81585e0f4fd9c290c35d31a392a14af2) · Select the iPhone draft by touch before checking recovery (#352) ([PR #352](https://github.com/vaportown/vapor-mac/pull/352))
+- `2026-12-14T13:10:11-04:00` **vapor-mac** [`4b04e97`](https://github.com/vaportown/vapor-mac/commit/4b04e97617d6425f5a522e08ce1d86508ad4459d) · Keep the original screen test failure when a capture is missing (#354) ([PR #354](https://github.com/vaportown/vapor-mac/pull/354))
+- `2026-12-14T13:12:45-04:00` **vapor-trail** [`82b23ac`](https://github.com/vaportown/vapor-trail/commit/82b23acbff616979367bdc231a644d387c7bd2df) · Track the Trail spec check through CI and its locked revision (#62) ([PR #62](https://github.com/vaportown/vapor-trail/pull/62))
+- `2026-12-14T13:27:55-04:00` **vaportown** [`917a0be`](https://github.com/vaportown/vaportown/commit/917a0bede9ec0f3a763daa1dd82f52f02bf16ffc) · Publish four December 14 Vapor News briefs and harden archive deduplication (#376) ([PR #376](https://github.com/vaportown/vaportown/pull/376))
+- `2026-12-14T13:44:05-04:00` **vapor** [`6769346`](https://github.com/vaportown/vapor/commit/6769346069e8c30e166f120d5e561b9f00ef51b0) · Bind compact session summaries to the selected conversation (#472) ([PR #472](https://github.com/vaportown/vapor/pull/472))
+- `2026-12-14T13:44:21-04:00` **vapor-mac** [`4f70841`](https://github.com/vaportown/vapor-mac/commit/4f70841f6f253ea30e6fe52c3a64ab2029922feb) · Bind the chapter reader to the selected conversation (#350) ([PR #350](https://github.com/vaportown/vapor-mac/pull/350))
+- `2026-12-14T13:48:37-04:00` **vapor-mac** [`efafb60`](https://github.com/vaportown/vapor-mac/commit/efafb60bb51239d851add1bb1900353c813cfda7) · Review an iPhone session prompt as a Mission brief (#355) ([PR #355](https://github.com/vaportown/vapor-mac/pull/355))
+- `2026-12-14T14:02:54-04:00` **vaportown** [`a2213f4`](https://github.com/vaportown/vaportown/commit/a2213f4da07480d4dd84db817271ec809783d02f) · Point setup and reference links at Vapor 0.7.34 and Mac 0.14.39 (#377) ([PR #377](https://github.com/vaportown/vaportown/pull/377))
+- `2026-12-14T14:16:04-04:00` **vapor-mac** [`adbddc8`](https://github.com/vaportown/vapor-mac/commit/adbddc80d91545da108782a652c407adcbb8086a) · Check the conversation before showing session summaries on Mac (#356) ([PR #356](https://github.com/vaportown/vapor-mac/pull/356))
+- `2026-12-14T14:21:08-04:00` **vapor-mac** [`271fc08`](https://github.com/vaportown/vapor-mac/commit/271fc08d0b002135fc0ecbd8b23df72ec9ad3858) · Release Vapor 0.14.40 (83) (#357) ([PR #357](https://github.com/vaportown/vapor-mac/pull/357))
+- `2026-12-14T14:24:00-04:00` **vapor-mac** [`efac801`](https://github.com/vaportown/vapor-mac/commit/efac801753484802485dc78999a091d52b23c567) · Use the CI Debug configuration for Mac scroll measurements (#358) ([PR #358](https://github.com/vaportown/vapor-mac/pull/358))
+- `2026-12-14T14:25:59-04:00` **vapor** [`47e4ffc`](https://github.com/vaportown/vapor/commit/47e4ffcd814117a5707be9d09ea4adf2b92fc938) · Add vapor land --wait for subagent and non-PTY pull request watches (#468) ([PR #468](https://github.com/vaportown/vapor/pull/468))
+- `2026-12-14T14:48:21-04:00` **vapor** [`f9f2a25`](https://github.com/vaportown/vapor/commit/f9f2a253b5cb1b3e13a3eef923aa18d43fee996b) · Bound approval retries and wake when the next menu settles (#474) ([PR #474](https://github.com/vaportown/vapor/pull/474))
+- `2026-12-14T14:54:30-04:00` **vaportown** [`688a351`](https://github.com/vaportown/vaportown/commit/688a3512114c9df759f9220cc07a39e4d7660bb2) · Point setup at Vapor for Mac 0.14.40 and explain iPhone draft recovery (#378) ([PR #378](https://github.com/vaportown/vaportown/pull/378))
+
+## 63. Keep replies and drafts through a handoff
+
+**Strategy:** The person needed a way to tell whether a reply or launch had reached its destination.
+
+_Window: 2026-12-14T15:06:51-04:00 → 2026-12-14T23:42:52-04:00 · 54 commits across vapor, vapor-mac, vaportown, vapor-spec, vlint, vapor-trail, vapor-ui_
+
+The host could reply to an idle session or queue a turn with a delivery receipt. The iPhone client kept an unconfirmed launch available across a relaunch. Trail updated its counting rules to skip automation and copied fork history.
+
+### Key Inflection Points
+
+- **Return a reply delivery receipt** ([vapor#489](https://github.com/vaportown/vapor/pull/489)): Reply to an idle local session or queue a turn with a delivery receipt.
+- **Preserve an unconfirmed iPhone launch** ([vapor-mac#362](https://github.com/vaportown/vapor-mac/pull/362)): Keep an unconfirmed iPhone launch across relaunch and show measured Codex turn time.
+- **Count human prompts separately from automation** ([vapor-trail#64](https://github.com/vaportown/vapor-trail/pull/64)): Exclude Vapor notices, approval judges, injected envelopes, and Claude fork copies from human prompt counts.
+
+### Commits
+
+- `2026-12-14T15:06:51-04:00` **vapor** [`f236ef7`](https://github.com/vaportown/vapor/commit/f236ef70139df9d5952e7c42ea8ffd74bc3ad58f) · Fix Antigravity approval parsing, judge turns, and meter-derived readiness (#469) ([PR #469](https://github.com/vaportown/vapor/pull/469))
+- `2026-12-14T15:07:03-04:00` **vapor** [`e3f8141`](https://github.com/vaportown/vapor/commit/e3f8141287b78c63a45c34279541cd25a4d91e85) · Review a terminal prompt as a new Mission before creating it (#471) ([PR #471](https://github.com/vaportown/vapor/pull/471))
+- `2026-12-14T15:07:19-04:00` **vapor-mac** [`f1ea139`](https://github.com/vaportown/vapor-mac/commit/f1ea139b9b0d5509ede007aa31c121219353c9ee) · Show a verified chapter title in session details on older hosts (#359) ([PR #359](https://github.com/vaportown/vapor-mac/pull/359))
+- `2026-12-14T15:07:59-04:00` **vapor** [`6ebd2cf`](https://github.com/vaportown/vapor/commit/6ebd2cf1ce4f1d1f8d011f6ba9b0296d681b0f09) · Run three warm workspace test binaries at a time (#477) ([PR #477](https://github.com/vaportown/vapor/pull/477))
+- `2026-12-14T15:11:40-04:00` **vapor-mac** [`ae523bb`](https://github.com/vaportown/vapor-mac/commit/ae523bb072cb921c408bde88dd3609dd98b81c83) · Release Vapor 0.14.41 (84) (#360) ([PR #360](https://github.com/vaportown/vapor-mac/pull/360))
+- `2026-12-14T15:22:40-04:00` **vapor** [`5796e72`](https://github.com/vaportown/vapor/commit/5796e728b263f40b2739ac482fafa70ca89d0e5e) · Check a final title against the chapter it closes (#476) ([PR #476](https://github.com/vaportown/vapor/pull/476))
+- `2026-12-14T15:23:09-04:00` **vapor** [`cf55d5c`](https://github.com/vaportown/vapor/commit/cf55d5ce96607173713c4fe65e40c1af5fd94403) · Keep session starts out of the Mission summary allowance (#475) ([PR #475](https://github.com/vaportown/vapor/pull/475))
+- `2026-12-14T15:40:45-04:00` **vaportown** [`e2be012`](https://github.com/vaportown/vaportown/commit/e2be012d54ae7688be3294a0fd9de28e01bab8d6) · Point Mac setup and downloads at Vapor 0.14.41 (#379) ([PR #379](https://github.com/vaportown/vaportown/pull/379))
+- `2026-12-14T15:58:42-04:00` **vapor** [`7e5e34e`](https://github.com/vaportown/vapor/commit/7e5e34e30f3d69d2704c27d402b52d979186b127) · Measure overlapping Codex calls and message output in local Health (#473) ([PR #473](https://github.com/vaportown/vapor/pull/473))
+- `2026-12-14T16:02:57-04:00` **vapor** [`5b19093`](https://github.com/vaportown/vapor/commit/5b1909325cdf81e01cd488a3d4fe38968893352a) · Keep the verified Mission Trail through a terminal chapter retry (#480) ([PR #480](https://github.com/vaportown/vapor/pull/480))
+- `2026-12-14T16:40:01-04:00` **vapor** [`a63f439`](https://github.com/vaportown/vapor/commit/a63f439d0a2a731456a95f294950cbcf1c8928e9) · Report why an approval closed and settle connected viewers (#479) ([PR #479](https://github.com/vaportown/vapor/pull/479))
+- `2026-12-14T17:02:45-04:00` **vapor** [`3dfbaa2`](https://github.com/vaportown/vapor/commit/3dfbaa23124b5c8e7f6266e20fa5010c841403b1) · Reuse command words and check approval paths as they appear (#481) ([PR #481](https://github.com/vaportown/vapor/pull/481))
+- `2026-12-14T17:46:11-04:00` **vapor-mac** [`79e8739`](https://github.com/vaportown/vapor-mac/commit/79e8739defccae6f845faa72c3d1be15851fd9d2) · Keep an unconfirmed iPhone launch across relaunch and show measured Codex turn time (#362) ([PR #362](https://github.com/vaportown/vapor-mac/pull/362))
+- `2026-12-14T17:46:18-04:00` **vaportown** [`8b28bea`](https://github.com/vaportown/vaportown/commit/8b28beac267aaadc592bc23ef0f3088b5a1eb1ef) · Check the Cumulus lookup and spec workflow in the Kiro comparison (#380) ([PR #380](https://github.com/vaportown/vaportown/pull/380))
+- `2026-12-14T17:54:16-04:00` **vapor-mac** [`974ea71`](https://github.com/vaportown/vapor-mac/commit/974ea71efac8ddbb67c84672691af1f090b7455c) · Release Vapor 0.14.42 (85) (#363) ([PR #363](https://github.com/vaportown/vapor-mac/pull/363))
+- `2026-12-14T18:03:56-04:00` **vapor-spec** [`8d54497`](https://github.com/vaportown/vapor-spec/commit/8d5449704c24a21c130faf0395053123ce3a4eaa) · Require separate live session controls in the window, menu, and phone (#76) ([PR #76](https://github.com/vaportown/vapor-spec/pull/76))
+- `2026-12-14T18:17:05-04:00` **vapor** [`7a2c1d9`](https://github.com/vaportown/vapor/commit/7a2c1d930668d9b75745325e76ef5a0489a4d45e) · Fix managed Codex readiness, duplicate seat fallback, and rotation handoffs (#478) ([PR #478](https://github.com/vaportown/vapor/pull/478))
+- `2026-12-14T18:18:06-04:00` **vapor** [`88374f7`](https://github.com/vaportown/vapor/commit/88374f751257728f54b76db1cbdeddad4a7302ec) · Show how to start a Mission from a prompt on Mac (#482) ([PR #482](https://github.com/vaportown/vapor/pull/482))
+- `2026-12-14T18:23:17-04:00` **vapor** [`a8d4573`](https://github.com/vaportown/vapor/commit/a8d4573c6f9b69a4c5f37eea586f7f0cd47905bd) · Find unmarked guide edits and verify Field, Mission, and landing examples (#484) ([PR #484](https://github.com/vaportown/vapor/pull/484))
+- `2026-12-14T18:49:01-04:00` **vapor** [`eaddd2b`](https://github.com/vaportown/vapor/commit/eaddd2bcc67bbce9fe0b63beb951ed23287e70ec) · Trim SQLite fsync contention in timed workspace tests (#487) ([PR #487](https://github.com/vaportown/vapor/pull/487))
+- `2026-12-14T18:50:34-04:00` **vlint** [`3619d12`](https://github.com/vaportown/vlint/commit/3619d127916b60d18d7df79d630a1ee461596c57) · Trace vlint setup, redirects, and server fixtures to the agent instructions (#65) ([PR #65](https://github.com/vaportown/vlint/pull/65))
+- `2026-12-14T18:56:44-04:00` **vaportown** [`05794f7`](https://github.com/vaportown/vaportown/commit/05794f7029c72befc098b88627bfa5736b0b2e6c) · Update the Mac download to 0.14.42 and explain iPhone draft recovery (#381) ([PR #381](https://github.com/vaportown/vaportown/pull/381))
+- `2026-12-14T19:13:45-04:00` **vapor** [`8b877b9`](https://github.com/vaportown/vapor/commit/8b877b9379bb45dea4921f751669e27659cb181c) · Fix /btw working-composer submission and prevent silent inbox truncation (#488) ([PR #488](https://github.com/vaportown/vapor/pull/488))
+- `2026-12-14T19:31:56-04:00` **vaportown** [`28f18d9`](https://github.com/vaportown/vaportown/commit/28f18d9ef9310ab8e530cd6b06259523516c03d8) · Drop scheduled cron timers from availability and SEO workflows (#382) ([PR #382](https://github.com/vaportown/vaportown/pull/382))
+- `2026-12-14T20:13:41-04:00` **vapor-mac** [`edc710b`](https://github.com/vaportown/vapor-mac/commit/edc710b4abc1eab48d9ca42477da7498f9885cd7) · Trace Mac setup, recovery, and iPhone sharing instructions to their sources (#364) ([PR #364](https://github.com/vaportown/vapor-mac/pull/364))
+- `2026-12-14T20:20:09-04:00` **vaportown** [`e6d7997`](https://github.com/vaportown/vaportown/commit/e6d799706569788f4f76ba54b732e0cf19147eb8) · Path-gate browser shards, skip redundant apt-get, and rebalance vlint (#384) ([PR #384](https://github.com/vaportown/vaportown/pull/384))
+- `2026-12-14T20:20:22-04:00` **vaportown** [`af34cbc`](https://github.com/vaportown/vaportown/commit/af34cbc812db831f5d662164a8a0e27e2bd97a68) · Trace News citations, review dates, and the editorial Mission with Cumulus (#385) ([PR #385](https://github.com/vaportown/vaportown/pull/385))
+- `2026-12-14T20:25:23-04:00` **vapor** [`64a66dc`](https://github.com/vaportown/vapor/commit/64a66dce1e9a44eb50ebc9b9801306cf7812c499) · Keep approval alerts in sync with the request on screen (#491) ([PR #491](https://github.com/vaportown/vapor/pull/491))
+- `2026-12-14T20:28:48-04:00` **vapor-mac** [`6b01153`](https://github.com/vaportown/vapor-mac/commit/6b011539f52821265f535895a7ebdf921ec3aaba) · Build iOS simulator products once and shard XCUITest journeys (#365) ([PR #365](https://github.com/vaportown/vapor-mac/pull/365))
+- `2026-12-14T20:38:26-04:00` **vapor-mac** [`a72e3f6`](https://github.com/vaportown/vapor-mac/commit/a72e3f6132be9a50503e460e73bce73d3c031e41) · Keep General and Welcome responsive during permission checks (#367) ([PR #367](https://github.com/vaportown/vapor-mac/pull/367))
+- `2026-12-14T20:41:26-04:00` **vapor** [`fae2294`](https://github.com/vaportown/vapor/commit/fae22944b5d581bc2ae22f1361d4dd3ffa241488) · Reply to an idle local session or queue a turn with a delivery receipt (#489) ([PR #489](https://github.com/vaportown/vapor/pull/489))
+- `2026-12-14T20:43:09-04:00` **vapor-mac** [`1c9df91`](https://github.com/vaportown/vapor-mac/commit/1c9df914aecbee3973a200caf4d4955889b16618) · Trace iPhone sharing through the simulator job matrix (#369) ([PR #369](https://github.com/vaportown/vapor-mac/pull/369))
+- `2026-12-14T20:49:37-04:00` **vapor-mac** [`a7a9c5f`](https://github.com/vaportown/vapor-mac/commit/a7a9c5f7ce4813b073556497ea93bf41c5ba6bf9) · Release Vapor 0.14.43 (86) (#371) ([PR #371](https://github.com/vaportown/vapor-mac/pull/371))
+- `2026-12-14T20:52:37-04:00` **vapor-trail** [`c49c085`](https://github.com/vaportown/vapor-trail/commit/c49c0850bff069d87485b9fa81fbc0874230a5f8) · Split musl tests and clean reproducibility into a parallel CI job (#63) ([PR #63](https://github.com/vaportown/vapor-trail/pull/63))
+- `2026-12-14T21:15:41-04:00` **vapor-mac** [`e38335b`](https://github.com/vaportown/vapor-mac/commit/e38335bf47ad1875744dd85e7851a2c2a6ef4042) · Run iOS preview shard in parallel and split writing XCUITest suites (#370) ([PR #370](https://github.com/vaportown/vapor-mac/pull/370))
+- `2026-12-14T21:32:26-04:00` **vapor-mac** [`4086fa6`](https://github.com/vaportown/vapor-mac/commit/4086fa6f144a5d663e1442051f210d96da9e08ed) · Check microphone access asynchronously and cancel a pending dictation start (#368) ([PR #368](https://github.com/vaportown/vapor-mac/pull/368))
+- `2026-12-14T21:39:54-04:00` **vapor-mac** [`12358a2`](https://github.com/vaportown/vapor-mac/commit/12358a2407d063c91d6c6561cb055db8c797d1f3) · Group provider logins, simplify Mac controls and reuse session positions during scrolling (#372) ([PR #372](https://github.com/vaportown/vapor-mac/pull/372))
+- `2026-12-14T21:40:04-04:00` **vapor** [`5ddd125`](https://github.com/vaportown/vapor/commit/5ddd125694d0fda4e0afb3eccc8e4174e76852d7) · Reuse document text in new Forum search indexes (#494) ([PR #494](https://github.com/vaportown/vapor/pull/494))
+- `2026-12-14T21:43:14-04:00` **vapor** [`48e84c2`](https://github.com/vaportown/vapor/commit/48e84c292bf829563d034115a721a2573c42e927) · Keep control of approval menus across redraws and bound the wait (#496) ([PR #496](https://github.com/vaportown/vapor/pull/496))
+- `2026-12-14T21:45:49-04:00` **vapor** [`2414793`](https://github.com/vaportown/vapor/commit/24147938f4b3a745df15582919826db7c26de321) · Verify Mission setup, private replies, fuel, and workflow examples with Cumulus (#493) ([PR #493](https://github.com/vaportown/vapor/pull/493))
+- `2026-12-14T21:54:12-04:00` **vapor** [`950b5cf`](https://github.com/vaportown/vapor/commit/950b5cf8fec8ad9067211df6da33c6c66974791d) · Speed up CI scopes, macOS smoke, wide DST, and test store seeding (#492) ([PR #492](https://github.com/vaportown/vapor/pull/492))
+- `2026-12-14T21:57:58-04:00` **vapor** [`c24d9b7`](https://github.com/vaportown/vapor/commit/c24d9b72aa79a16eccc673ebb8a09704be08515a) · Keep the provider chosen by routing when starting a session (#497) ([PR #497](https://github.com/vaportown/vapor/pull/497))
+- `2026-12-14T21:59:41-04:00` **vaportown** [`94ef11f`](https://github.com/vaportown/vaportown/commit/94ef11f7eb26232954719dca2a4764a5eadc046b) · Trace the Vapor Pro offer to browser cards and published pages (#387) ([PR #387](https://github.com/vaportown/vaportown/pull/387))
+- `2026-12-14T22:20:35-04:00` **vapor-ui** [`c73f897`](https://github.com/vaportown/vapor-ui/commit/c73f89772cbae1a52864ebdc683b1672c4a2536b) · Remove unused vapor-ui-cli crate (#42) ([PR #42](https://github.com/vaportown/vapor-ui/pull/42))
+- `2026-12-14T22:24:46-04:00` **vapor** [`5be2617`](https://github.com/vaportown/vapor/commit/5be26173d9f69c526d1ee29e4704a916c7caec1c) · Verify the private Mission reply guide after approval menu redraw changes (#498) ([PR #498](https://github.com/vaportown/vapor/pull/498))
+- `2026-12-14T22:31:59-04:00` **vapor-mac** [`bf15215`](https://github.com/vaportown/vapor-mac/commit/bf152158e04db9ee6b915ba2febfd6a1da9fa1f9) · Count usable harnesses in the Mac sidebar and keep usage beside each login (#373) ([PR #373](https://github.com/vaportown/vapor-mac/pull/373))
+- `2026-12-14T22:45:14-04:00` **vapor-mac** [`dd9ad4b`](https://github.com/vaportown/vapor-mac/commit/dd9ad4b6d156f108e63f209741edfc500871ade1) · Release Vapor 0.14.44 (87) (#374) ([PR #374](https://github.com/vaportown/vapor-mac/pull/374))
+- `2026-12-14T22:50:04-04:00` **vaportown** [`3c6cc38`](https://github.com/vaportown/vaportown/commit/3c6cc3843d1ff50bf973307ab524662fcbe3bd38) · Keep Enterprise booking feedback in view during delivery and recovery (#388) ([PR #388](https://github.com/vaportown/vaportown/pull/388))
+- `2026-12-14T23:18:01-04:00` **vapor** [`d5e6e0b`](https://github.com/vaportown/vapor/commit/d5e6e0b56fee48bfa1f9c6541785f14933d75d98) · Explain failed sign-ins and avoid inflated system Fuel percentages (#495) ([PR #495](https://github.com/vaportown/vapor/pull/495))
+- `2026-12-14T23:20:38-04:00` **vapor** [`a223d26`](https://github.com/vaportown/vapor/commit/a223d263015c7cdfe74ebe0b36f73b76d249652f) · Keep Cumulus reviews off the Rust build path and show which sources changed (#500) ([PR #500](https://github.com/vaportown/vapor/pull/500))
+- `2026-12-14T23:22:46-04:00` **vapor** [`f3b610b`](https://github.com/vaportown/vapor/commit/f3b610b8639730796aa449a507321beea6d978aa) · Remove unwired loop detector, stream timeouts, and credential handoff plumbing (#501) ([PR #501](https://github.com/vaportown/vapor/pull/501))
+- `2026-12-14T23:25:55-04:00` **vaportown** [`de33bcc`](https://github.com/vaportown/vaportown/commit/de33bcc07add171e479e226a0e5eb5d63833e81c) · Guide Mac users through Logins, Workspace, and Tools in 0.14.44 (#389) ([PR #389](https://github.com/vaportown/vaportown/pull/389))
+- `2026-12-14T23:29:28-04:00` **vapor-trail** [`f19264f`](https://github.com/vaportown/vapor-trail/commit/f19264f88209b4a334d48eaaa3b675ad2244c178) · Exclude Vapor notices, approval judges, injected envelopes, and Claude fork copies from human prompt counts (#64) ([PR #64](https://github.com/vaportown/vapor-trail/pull/64))
+- `2026-12-14T23:42:52-04:00` **vapor** [`8dd596c`](https://github.com/vaportown/vapor/commit/8dd596cae65c53f820ce266ef242b5670fd6d61c) · Remove legacy Diocles and managed Codex compatibility code (#486) ([PR #486](https://github.com/vaportown/vapor/pull/486))
+
+## 64. Resume private transfers and explain approval handoffs
+
+**Strategy:** An interrupted transfer or approval needed evidence that would survive a retry.
+
+_Window: 2026-12-15T00:00:47-04:00 → 2026-12-15T08:56:32-04:00 · 51 commits across vaportown, vapor, vlint, vapor-mac, vapor-trail, cumulus_
+
+The host added an opt-in signed sync journal and resumable encrypted file transfers. The site exercised those flows with the hosted route disabled. Mac Health showed the approval outcome beside the earlier handoff.
+
+### Key Inflection Points
+
+- **Add a signed journal and resumable transfers** ([vapor#483](https://github.com/vaportown/vapor/pull/483)): Add an opt-in signed sync journal and resumable encrypted file transfers.
+- **Test sync with the hosted route disabled** ([vaportown#386](https://github.com/vaportown/vaportown/pull/386)): Test signed sync and resumable encrypted files with a disabled hosted route.
+- **Show the approval outcome beside the handoff** ([vapor-mac#361](https://github.com/vaportown/vapor-mac/pull/361)): Show why an approval closed alongside the earlier handoff.
+- **Group review findings by source** ([cumulus#72](https://github.com/vaportown/cumulus/pull/72)): Group Cumulus 0.17 review findings by source without sharing verdicts.
+
+### Commits
+
+- `2026-12-15T00:00:47-04:00` **vaportown** [`b2dacaf`](https://github.com/vaportown/vaportown/commit/b2dacaf3080d0471a59cd8c5c4330301a5a04fbd) · Enter one Cumulus verdict for matching source and page reviews (#391) ([PR #391](https://github.com/vaportown/vaportown/pull/391))
+- `2026-12-15T00:05:26-04:00` **vapor** [`d453545`](https://github.com/vaportown/vapor/commit/d453545ab4f59d9e431e72831d0da0815dc0d3ed) · Limit routing and private approval reviews to the decisions they describe (#503) ([PR #503](https://github.com/vaportown/vapor/pull/503))
+- `2026-12-15T00:08:43-04:00` **vaportown** [`58667ef`](https://github.com/vaportown/vaportown/commit/58667ef029d2af8625ac24cee0620f6ef99ce842) · Prevent page freezes with adaptive GPU tiering and frame-budget governance (#390) ([PR #390](https://github.com/vaportown/vaportown/pull/390))
+- `2026-12-15T00:16:43-04:00` **vapor** [`4d9d582`](https://github.com/vaportown/vapor/commit/4d9d58248c74be490e5a87e1331a87846baea586) · Use mid-tier approval judges, native PreToolUse/PermissionRequest hooks, and fix Codex prompt recognition (#490) ([PR #490](https://github.com/vaportown/vapor/pull/490))
+- `2026-12-15T00:20:21-04:00` **vaportown** [`84a9af4`](https://github.com/vaportown/vaportown/commit/84a9af4a46d881a6cbbbb30efaeebce9a6c29046) · Count only human prompts in buildlog while keeping Vapor-turn fuel (#392) ([PR #392](https://github.com/vaportown/vaportown/pull/392))
+- `2026-12-15T00:33:39-04:00` **vapor** [`059435b`](https://github.com/vaportown/vapor/commit/059435b5cd09ba6d9c0350f175840427682bc2e8) · Flag a Codex model choice and leave the terminal decision to the person (#499) ([PR #499](https://github.com/vaportown/vapor/pull/499))
+- `2026-12-15T00:40:07-04:00` **vlint** [`afd70e0`](https://github.com/vaportown/vlint/commit/afd70e031562f67d1c9937448d418bff284975b8) · Review local vlint behavior every 180 days and track the inputs to the README figure (#66) ([PR #66](https://github.com/vaportown/vlint/pull/66))
+- `2026-12-15T01:08:07-04:00` **vapor** [`1ae0181`](https://github.com/vaportown/vapor/commit/1ae018153e67db70cad821e017534f02e61da539) · Show who recorded a Mission checkpoint and check the guide against the host (#504) ([PR #504](https://github.com/vaportown/vapor/pull/504))
+- `2026-12-15T01:15:24-04:00` **vapor** [`7e00cb4`](https://github.com/vaportown/vapor/commit/7e00cb429f11a81778e3867d0ca51725c40542ef) · Recover missing session icons after a receiver upgrade (#506) ([PR #506](https://github.com/vaportown/vapor/pull/506))
+- `2026-12-15T01:17:46-04:00` **vapor** [`450e63f`](https://github.com/vaportown/vapor/commit/450e63fa3fe39fda5daedb3056d475a8665d0852) · Release Vapor 0.7.35 (#485) ([PR #485](https://github.com/vaportown/vapor/pull/485))
+- `2026-12-15T01:18:37-04:00` **vapor** [`9438f5c`](https://github.com/vaportown/vapor/commit/9438f5c5eddf77d9674cea4c76f03238b133c43a) · Recheck a blocked native Codex login after retired sessions finish (#505) ([PR #505](https://github.com/vaportown/vapor/pull/505))
+- `2026-12-15T01:21:58-04:00` **vapor-mac** [`5926acc`](https://github.com/vaportown/vapor-mac/commit/5926acc93956963e9b921ccc2217751c66553c10) · Return from Forum, read session questions, and align usage on Mac and iPhone (#375) ([PR #375](https://github.com/vaportown/vapor-mac/pull/375))
+- `2026-12-15T01:37:11-04:00` **vaportown** [`65cdebc`](https://github.com/vaportown/vaportown/commit/65cdebc60c524439587dcdacc8426b6a632cf9b2) · Review Trail releases separately and keep fixed examples off the monthly queue (#393) ([PR #393](https://github.com/vaportown/vaportown/pull/393))
+- `2026-12-15T01:44:05-04:00` **vapor** [`af55811`](https://github.com/vaportown/vapor/commit/af55811fbd49855b4e953f0fc964e0a6b17b2a98) · Give an approval reviewer time to answer in a large pool (#502) ([PR #502](https://github.com/vaportown/vapor/pull/502))
+- `2026-12-15T01:55:18-04:00` **vapor** [`6e8c523`](https://github.com/vaportown/vapor/commit/6e8c5237da1e2936d94fde1b9d6f056aa2d0cd3f) · Add an opt-in signed sync journal and resumable encrypted file transfers (#483) ([PR #483](https://github.com/vaportown/vapor/pull/483))
+- `2026-12-15T02:25:15-04:00` **vapor-mac** [`aa4893e`](https://github.com/vaportown/vapor-mac/commit/aa4893e22f031a02c40aed86f2909b4352328ed9) · Keep typing through an iPhone draft refresh (#376) ([PR #376](https://github.com/vaportown/vapor-mac/pull/376))
+- `2026-12-15T02:28:02-04:00` **vapor** [`01ff4c4`](https://github.com/vaportown/vapor/commit/01ff4c4748f9769620b1c68f26dbe0d98fdaaefb) · Distinguish built-in events from the data a trigger writes (#508) ([PR #508](https://github.com/vaportown/vapor/pull/508))
+- `2026-12-15T02:31:45-04:00` **vapor-mac** [`f46a61b`](https://github.com/vaportown/vapor-mac/commit/f46a61b5679d0c2019e83a3d06576145aa806f75) · Release Vapor 0.14.45 (88) (#377) ([PR #377](https://github.com/vaportown/vapor-mac/pull/377))
+- `2026-12-15T02:36:22-04:00` **vapor-trail** [`1c43a66`](https://github.com/vaportown/vapor-trail/commit/1c43a66b7796e6784060b7b14c2e052e71d249f1) · Keep Trail price checks stable across snapshot refreshes (#65) ([PR #65](https://github.com/vaportown/vapor-trail/pull/65))
+- `2026-12-15T02:37:47-04:00` **vapor** [`90295b9`](https://github.com/vaportown/vapor/commit/90295b968a874e595e99f0cf4664ae82708d5c19) · Recheck native session approval before returning a decision (#507) ([PR #507](https://github.com/vaportown/vapor/pull/507))
+- `2026-12-15T02:49:06-04:00` **vaportown** [`7078afe`](https://github.com/vaportown/vaportown/commit/7078afe739d417fe6d45d49fd0010543e67e6ab9) · Point site reviewers to the worksheet Cumulus creates (#394) ([PR #394](https://github.com/vaportown/vaportown/pull/394))
+- `2026-12-15T03:19:50-04:00` **vaportown** [`0ef3a72`](https://github.com/vaportown/vaportown/commit/0ef3a72c69bafb6f83766c1a050c9e8f52f4c765) · Speed up Cumulus checks for published passages (#395) ([PR #395](https://github.com/vaportown/vaportown/pull/395))
+- `2026-12-15T03:24:19-04:00` **vapor-mac** [`6957ee0`](https://github.com/vaportown/vapor-mac/commit/6957ee06d7ef6eafc810ad5e591da97f3143337f) · Show why an approval closed alongside the earlier handoff (#361) ([PR #361](https://github.com/vaportown/vapor-mac/pull/361))
+- `2026-12-15T03:26:37-04:00` **vaportown** [`1c9994a`](https://github.com/vaportown/vaportown/commit/1c9994a56c05c590ebfcca104c8669e7c888e384) · Protect synced R2 objects and preserve competing edits across retries (#374) ([PR #374](https://github.com/vaportown/vaportown/pull/374))
+- `2026-12-15T03:31:08-04:00` **vapor** [`12aaac6`](https://github.com/vaportown/vapor/commit/12aaac6858593f587db8841e1d771b9ab369f068) · Stop native approval reviews before the caller times out (#509) ([PR #509](https://github.com/vaportown/vapor/pull/509))
+- `2026-12-15T03:35:04-04:00` **vaportown** [`1d5f1fb`](https://github.com/vaportown/vaportown/commit/1d5f1fb9ee1c0933e90c3b3ba9507b0c734a542c) · Trial native SQLite for sync metadata with verified two-way copies (#383) ([PR #383](https://github.com/vaportown/vaportown/pull/383))
+- `2026-12-15T03:38:49-04:00` **vapor** [`e90cdc3`](https://github.com/vaportown/vapor/commit/e90cdc3de75609095ce62d5d9b3264777371d4dc) · Reuse bounded connections for encrypted sync without replaying uncertain requests (#510) ([PR #510](https://github.com/vaportown/vapor/pull/510))
+- `2026-12-15T03:50:08-04:00` **vaportown** [`1f3fe7a`](https://github.com/vaportown/vaportown/commit/1f3fe7abadda48fa6aeee43300abf39c771605f4) · Test signed sync and resumable encrypted files with a disabled hosted route (#386) ([PR #386](https://github.com/vaportown/vaportown/pull/386))
+- `2026-12-15T04:02:02-04:00` **vapor-mac** [`0b2b2a0`](https://github.com/vaportown/vapor-mac/commit/0b2b2a0a1c7b983e9599fa6e7f7edee1f5cbf0a3) · Choose a provider once when adding a login (#378) ([PR #378](https://github.com/vaportown/vapor-mac/pull/378))
+- `2026-12-15T04:20:54-04:00` **vapor-mac** [`041927b`](https://github.com/vaportown/vapor-mac/commit/041927bc41203a21554ec10a931435b863b41977) · Reply to a local session and follow live requests across Mac, iPhone, and iPad (#366) ([PR #366](https://github.com/vaportown/vapor-mac/pull/366))
+- `2026-12-15T04:27:05-04:00` **vapor** [`716c590`](https://github.com/vaportown/vapor/commit/716c5909f4ef1a06b4a55735d9447ed1cc6fd92a) · Focus Cumulus reviews on changes and recover two README checks (#512) ([PR #512](https://github.com/vaportown/vapor/pull/512))
+- `2026-12-15T04:31:58-04:00` **vaportown** [`96082d8`](https://github.com/vaportown/vaportown/commit/96082d8836140b4bab40c8c4e5759bf4217e6efe) · Keep product instructions visible among News leads for the same review (#396) ([PR #396](https://github.com/vaportown/vaportown/pull/396))
+- `2026-12-15T04:59:31-04:00` **vapor-mac** [`0e899be`](https://github.com/vaportown/vapor-mac/commit/0e899be2ee064819a01bd90dad35cba35f53a033) · Review session requests, reduce work on updates, and test iPhone drafts (#379) ([PR #379](https://github.com/vaportown/vapor-mac/pull/379))
+- `2026-12-15T05:01:37-04:00` **vapor-mac** [`6480531`](https://github.com/vaportown/vapor-mac/commit/6480531efe03ba7c785cb57ad4e9169c1093e0fc) · Explain unreadable approval requests in Health (#380) ([PR #380](https://github.com/vaportown/vapor-mac/pull/380))
+- `2026-12-15T05:13:37-04:00` **vaportown** [`a3f458c`](https://github.com/vaportown/vaportown/commit/a3f458c42913cd57625ea6e597f61df1cf10695d) · Review billing links, Mac session history, and iPhone Forum replies (#397) ([PR #397](https://github.com/vaportown/vaportown/pull/397))
+- `2026-12-15T05:16:15-04:00` **vapor-mac** [`3b67911`](https://github.com/vaportown/vapor-mac/commit/3b67911968faa3237d0b0abd7342feac6995d21d) · Release Vapor 0.14.46 (89) (#382) ([PR #382](https://github.com/vaportown/vapor-mac/pull/382))
+- `2026-12-15T05:50:23-04:00` **vapor** [`ecfdcf9`](https://github.com/vaportown/vapor/commit/ecfdcf934c8d0114e6e90e77da2f188b0bc140e4) · Use native approval hooks only when the local host offers them (#513) ([PR #513](https://github.com/vaportown/vapor/pull/513))
+- `2026-12-15T06:01:02-04:00` **vapor-mac** [`a1006a0`](https://github.com/vaportown/vapor-mac/commit/a1006a0b500227877a139b6d4faadf314579abc7) · Recheck an idle session and offer a way back from a closed tab or missing login (#381) ([PR #381](https://github.com/vaportown/vapor-mac/pull/381))
+- `2026-12-15T06:10:45-04:00` **vaportown** [`54ef27c`](https://github.com/vaportown/vaportown/commit/54ef27c2f041848fd6d768157cc5b1ea2b2aac62) · Show where to reply on Mac and answer Forum questions on iPhone (#398) ([PR #398](https://github.com/vaportown/vaportown/pull/398))
+- `2026-12-15T06:28:37-04:00` **vapor-mac** [`419ef82`](https://github.com/vaportown/vapor-mac/commit/419ef82849d7096a00a407a8cf0eac91ca03a524) · Keep chapter reads through reordering and explain when replies need an update (#383) ([PR #383](https://github.com/vaportown/vapor-mac/pull/383))
+- `2026-12-15T06:42:28-04:00` **vapor-mac** [`18a46cd`](https://github.com/vaportown/vapor-mac/commit/18a46cd434d1264dcecf60f16f2b8eda58b8d1bb) · Distinguish a saved Forum reply from a posted reply and protect the next draft (#384) ([PR #384](https://github.com/vaportown/vapor-mac/pull/384))
+- `2026-12-15T06:57:55-04:00` **vapor-mac** [`224beeb`](https://github.com/vaportown/vapor-mac/commit/224beebdd47b72d5309a050915e5dcbee8504094) · Keep connection metadata and unrelated sessions from refreshing the grid (#385) ([PR #385](https://github.com/vaportown/vapor-mac/pull/385))
+- `2026-12-15T07:03:13-04:00` **vapor-mac** [`b796fdb`](https://github.com/vaportown/vapor-mac/commit/b796fdbc71b91a2eb0b12c98a16cde6af09a0343) · Release Vapor 0.14.47 (90) (#386) ([PR #386](https://github.com/vaportown/vapor-mac/pull/386))
+- `2026-12-15T07:09:27-04:00` **vapor** [`de66b43`](https://github.com/vaportown/vapor/commit/de66b438037d9269c9e65e011d112efbc6489fd5) · Wait for the first clipped approval menu to finish drawing (#514) ([PR #514](https://github.com/vaportown/vapor/pull/514))
+- `2026-12-15T07:34:00-04:00` **vapor-mac** [`521198b`](https://github.com/vaportown/vapor-mac/commit/521198bf4b1862eed09f7045fad51c15a0f9b2b9) · Check a Mission answer before retrying and clarify the login choice (#387) ([PR #387](https://github.com/vaportown/vapor-mac/pull/387))
+- `2026-12-15T07:39:17-04:00` **vapor-mac** [`aaa512a`](https://github.com/vaportown/vapor-mac/commit/aaa512aced4d37ad75a413b2d5f2f468dfaae0f1) · Release Vapor 0.14.48 (91) (#388) ([PR #388](https://github.com/vaportown/vapor-mac/pull/388))
+- `2026-12-15T07:41:48-04:00` **vapor** [`b822526`](https://github.com/vaportown/vapor/commit/b822526dc9b3ab6b4a8b8e117037da3d9ad6fe18) · Reread client progress before the next approval request (#515) ([PR #515](https://github.com/vaportown/vapor/pull/515))
+- `2026-12-15T08:08:52-04:00` **vaportown** [`ef8e9a8`](https://github.com/vaportown/vaportown/commit/ef8e9a8ac2ec5691ffc34b7b9865ea3ceeadba85) · Explain how to choose a provider and check a Mission answer (#399) ([PR #399](https://github.com/vaportown/vaportown/pull/399))
+- `2026-12-15T08:18:38-04:00` **vapor** [`7fb441f`](https://github.com/vaportown/vapor/commit/7fb441ffaaaeb9da3047283a38c63bd5066ca347) · Release Vapor 0.7.36 (#511) ([PR #511](https://github.com/vaportown/vapor/pull/511))
+- `2026-12-15T08:49:46-04:00` **vapor-trail** [`e4dbf1b`](https://github.com/vaportown/vapor-trail/commit/e4dbf1b360c94827524b5bbd973cbb1c56faaae2) · Match PTY-collapsed rotation and quoted-screen handoff prompts in own_words (#66) ([PR #66](https://github.com/vaportown/vapor-trail/pull/66))
+- `2026-12-15T08:56:32-04:00` **cumulus** [`5030ff2`](https://github.com/vaportown/cumulus/commit/5030ff2a63953e483a5972aa0a99a3fffc453525) · Group Cumulus 0.17 review findings by source without sharing verdicts (#72) ([PR #72](https://github.com/vaportown/cumulus/pull/72))
+
+## 65. Measure reviews and audition desktop edits
+
+**Strategy:** Reviewers needed to see where time went, and musicians needed to compare the result of an edit.
+
+_Window: 2026-12-15T09:03:44-04:00 → 2026-12-15T13:56:50-04:00 · 43 commits across vapor, cumulus, vapor-browser, vaportown, vapor-spec, vapor-mac, vapor-music_
+
+Cumulus added opt-in local review totals. Vapor for Mac let a person review a declared one-time request from the selected session. The Music desktop preview could edit a selected passage and compare takes alongside a Vapor session.
+
+### Key Inflection Points
+
+- **Add opt-in review totals** ([cumulus#78](https://github.com/vaportown/cumulus/pull/78)): Measure review work with opt-in local totals in Cumulus 0.18.0.
+- **Review a declared session request** ([vapor-mac#392](https://github.com/vaportown/vapor-mac/pull/392)): Review declared one-time requests from the selected Mac session.
+- **Compare edits in the desktop preview** ([vapor-music#40](https://github.com/vaportown/vapor-music/pull/40)): Edit and compare selected music in a desktop preview with Vapor sessions.
+
+### Commits
+
+- `2026-12-15T09:03:44-04:00` **vapor** [`0cf3315`](https://github.com/vaportown/vapor/commit/0cf3315de976d8256d1d70421c595505010fe667) · Show measured launch stages and omit rates that exclude early failures (#516) ([PR #516](https://github.com/vaportown/vapor/pull/516))
+- `2026-12-15T09:08:00-04:00` **cumulus** [`c314831`](https://github.com/vaportown/cumulus/commit/c31483167270494ec71ba14cdf90fc336ed77d4e) · Pin the setup action to signed Cumulus 0.17.0 (#73) ([PR #73](https://github.com/vaportown/cumulus/pull/73))
+- `2026-12-15T09:16:29-04:00` **cumulus** [`8cc011e`](https://github.com/vaportown/cumulus/commit/8cc011ea9fddb55e5ce861c6af396c6f31605db6) · Use the verified Cumulus 0.17.0 action and installation examples (#74) ([PR #74](https://github.com/vaportown/cumulus/pull/74))
+- `2026-12-15T09:17:16-04:00` **vapor-browser** [`cbe51b6`](https://github.com/vaportown/vapor-browser/commit/cbe51b63999104c166f3ade60ecc35f834ef4b83) · Add 4-rung site capabilities, starter builder packages, and offscreen scroll (#86) ([PR #86](https://github.com/vaportown/vapor-browser/pull/86))
+- `2026-12-15T09:20:48-04:00` **vapor** [`b441271`](https://github.com/vaportown/vapor/commit/b441271e1ccd4c130b904c8bb251f70e8e14b92d) · Keep completed approvals in Health when sessions write together (#517) ([PR #517](https://github.com/vaportown/vapor/pull/517))
+- `2026-12-15T09:29:55-04:00` **vaportown** [`9b72f56`](https://github.com/vaportown/vaportown/commit/9b72f56a9e97361184e1106616ed5daf945d19c4) · Group release findings by source and suggest links for intact CLI excerpts (#401) ([PR #401](https://github.com/vaportown/vaportown/pull/401))
+- `2026-12-15T09:41:06-04:00` **vapor-spec** [`7122a2a`](https://github.com/vaportown/vapor-spec/commit/7122a2a3f09298c3364669c77bc52d35dea674af) · Keep desktop paste shortcuts available when opening Vapor (#77) ([PR #77](https://github.com/vaportown/vapor-spec/pull/77))
+- `2026-12-15T09:54:03-04:00` **vapor-mac** [`3bd9806`](https://github.com/vaportown/vapor-mac/commit/3bd98063f90edc7889c60c3de7025dab5ae20648) · Keep live session activity, questions, and reply controls within reach (#389) ([PR #389](https://github.com/vaportown/vapor-mac/pull/389))
+- `2026-12-15T10:09:46-04:00` **vapor-mac** [`6a62d4b`](https://github.com/vaportown/vapor-mac/commit/6a62d4bcb73b34f70912462d04591c303d47ecef) · Clarify harness quota labels and stop provisioning checks from writing to the login keychain (#390) ([PR #390](https://github.com/vaportown/vapor-mac/pull/390))
+- `2026-12-15T10:59:57-04:00` **cumulus** [`5c31db4`](https://github.com/vaportown/cumulus/commit/5c31db47f6f9fca5874a3927cbdf247d1f5a8ecc) · Start with a report and require evidence selectively in Cumulus 0.17.1 (#75) ([PR #75](https://github.com/vaportown/cumulus/pull/75))
+- `2026-12-15T11:01:56-04:00` **vapor-mac** [`637c306`](https://github.com/vaportown/vapor-mac/commit/637c3068cb85206c7f5f4fd7661f815bb0e8595d) · Let people choose a launcher shortcut without taking paste keys (#391) ([PR #391](https://github.com/vaportown/vapor-mac/pull/391))
+- `2026-12-15T11:06:02-04:00` **vapor-mac** [`460e2ae`](https://github.com/vaportown/vapor-mac/commit/460e2aeed7650970657ca025643726722bb01896) · Review declared one-time requests from the selected Mac session (#392) ([PR #392](https://github.com/vaportown/vapor-mac/pull/392))
+- `2026-12-15T11:08:12-04:00` **vapor** [`0ae7648`](https://github.com/vaportown/vapor/commit/0ae7648e1799dea9d2675658dda28687c57a268a) · Keep Codex session credentials across token filtering and report sandbox denials (#520) ([PR #520](https://github.com/vaportown/vapor/pull/520))
+- `2026-12-15T11:12:06-04:00` **vapor** [`1d43382`](https://github.com/vaportown/vapor/commit/1d4338289e08006e7294cf0121dacdc7d63819d4) · Let the first client use Forum and guide session recovery (#519) ([PR #519](https://github.com/vaportown/vapor/pull/519))
+- `2026-12-15T11:12:51-04:00` **cumulus** [`446eeca`](https://github.com/vaportown/cumulus/commit/446eeca8dead5fd7a3736addd656a051948a1bdf) · Pin the setup action to the signed Cumulus 0.17.1 binaries (#76) ([PR #76](https://github.com/vaportown/cumulus/pull/76))
+- `2026-12-15T11:13:04-04:00` **vapor-mac** [`4f5898f`](https://github.com/vaportown/vapor-mac/commit/4f5898ffc50e267cdf18892adb218ea07327a322) · Release Vapor for Mac 0.14.49 (92) (#394) ([PR #394](https://github.com/vaportown/vapor-mac/pull/394))
+- `2026-12-15T11:19:35-04:00` **cumulus** [`1e1536e`](https://github.com/vaportown/cumulus/commit/1e1536e3d125a46fb6d5eb79140b4d64c6576132) · Use Cumulus 0.17.1 in the installation and CI examples (#77) ([PR #77](https://github.com/vaportown/cumulus/pull/77))
+- `2026-12-15T11:24:45-04:00` **vapor** [`2e8e62f`](https://github.com/vaportown/vapor/commit/2e8e62ff3eaa685a8f8aed3159a309f531d68344) · Restore shell input after an interruption and refuse clipped session messages (#521) ([PR #521](https://github.com/vaportown/vapor/pull/521))
+- `2026-12-15T11:27:14-04:00` **vaportown** [`488f23f`](https://github.com/vaportown/vaportown/commit/488f23f48670f310388c640b773cc6044174e2eb) · Start Cumulus with a report and show how to require one review (#402) ([PR #402](https://github.com/vaportown/vaportown/pull/402))
+- `2026-12-15T11:36:07-04:00` **vapor-mac** [`2e67ad7`](https://github.com/vaportown/vapor-mac/commit/2e67ad75648d18bde2c8b2eda3d2336bb8de01ab) · Keep awake and Keep unlocked active across update relaunches (#393) ([PR #393](https://github.com/vaportown/vapor-mac/pull/393))
+- `2026-12-15T11:43:41-04:00` **vapor** [`f8cd9a5`](https://github.com/vaportown/vapor/commit/f8cd9a5f275946798062a8d2a6fef91bfd8d0e2a) · Guide a new CLI install through service setup and sign-in discovery (#524) ([PR #524](https://github.com/vaportown/vapor/pull/524))
+- `2026-12-15T11:44:22-04:00` **vapor-mac** [`24530d0`](https://github.com/vaportown/vapor-mac/commit/24530d0b832b2de23fdfe019ab28bdf1b1120411) · Release Vapor for Mac 0.14.50 (93) (#395) ([PR #395](https://github.com/vaportown/vapor-mac/pull/395))
+- `2026-12-15T12:02:01-04:00` **vapor** [`27cf476`](https://github.com/vaportown/vapor/commit/27cf4761208e68ba43c5526e10530b226564e7a5) · Add automatic response follow-up to the approval pipeline (#518) ([PR #518](https://github.com/vaportown/vapor/pull/518))
+- `2026-12-15T12:16:00-04:00` **vapor** [`7d55a69`](https://github.com/vaportown/vapor/commit/7d55a69bc469673bb939673c39056c032e111453) · Keep approval outcomes in Health through brief database locks (#523) ([PR #523](https://github.com/vaportown/vapor/pull/523))
+- `2026-12-15T12:17:16-04:00` **vapor** [`4e5a6ea`](https://github.com/vaportown/vapor/commit/4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4) · Release Vapor 0.7.37 with guided terminal setup (#527) ([PR #527](https://github.com/vaportown/vapor/pull/527))
+- `2026-12-15T12:20:21-04:00` **vapor** [`0199187`](https://github.com/vaportown/vapor/commit/0199187087028c606a6842d8c8d0874c49522ce9) · Clean up test temporary directories on drop and fail CI on leaks (#525) ([PR #525](https://github.com/vaportown/vapor/pull/525))
+- `2026-12-15T12:23:56-04:00` **cumulus** [`082eb95`](https://github.com/vaportown/cumulus/commit/082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c) · Measure review work with opt-in local totals in Cumulus 0.18.0 (#78) ([PR #78](https://github.com/vaportown/cumulus/pull/78))
+- `2026-12-15T12:37:47-04:00` **cumulus** [`51726c9`](https://github.com/vaportown/cumulus/commit/51726c90e9e3ce913b33d3f26953e01d3d996033) · Pin the setup action to the signed Cumulus 0.18.0 binaries (#79) ([PR #79](https://github.com/vaportown/cumulus/pull/79))
+- `2026-12-15T12:45:43-04:00` **cumulus** [`cf48da2`](https://github.com/vaportown/cumulus/commit/cf48da2daefd8af9c9c4ab41c59f8dd53de34b2d) · Use Cumulus 0.18.0 in the installation and CI examples (#80) ([PR #80](https://github.com/vaportown/cumulus/pull/80))
+- `2026-12-15T12:47:23-04:00` **vapor** [`efe8925`](https://github.com/vaportown/vapor/commit/efe8925617c4b80f00aa3cbf0ab0cde547d3a5ac) · Keep signed-out Claude profiles out of routing and launches (#528) ([PR #528](https://github.com/vaportown/vapor/pull/528))
+- `2026-12-15T12:47:47-04:00` **vaportown** [`ee70833`](https://github.com/vaportown/vaportown/commit/ee70833764e00fff208bb3fd5865adad69141cea) · Measure Cumulus review time and count distinct corrections (#403) ([PR #403](https://github.com/vaportown/vaportown/pull/403))
+- `2026-12-15T13:01:20-04:00` **vapor-mac** [`70bbfcb`](https://github.com/vaportown/vapor-mac/commit/70bbfcb93d4ada6a5cd0ad1898911bf5b1a2e19c) · Show turn summaries and keep session work in the grid (#396) ([PR #396](https://github.com/vaportown/vapor-mac/pull/396))
+- `2026-12-15T13:23:02-04:00` **vaportown** [`4bace1f`](https://github.com/vaportown/vaportown/commit/4bace1ff341452eafca99fba0277dae9db954008) · Serve the vlint receipt from its downloadable HTML (#405) ([PR #405](https://github.com/vaportown/vaportown/pull/405))
+- `2026-12-15T13:26:32-04:00` **vapor** [`5b2e638`](https://github.com/vaportown/vapor/commit/5b2e6388138bfb861a380d53c022cb0543bc6dff) · Update fips204 to 0.5.1 for signed bundles and updates (#529) ([PR #529](https://github.com/vaportown/vapor/pull/529))
+- `2026-12-15T13:28:06-04:00` **vaportown** [`06fe1d2`](https://github.com/vaportown/vaportown/commit/06fe1d2304610f9ddbe29f5f6d743c40e293d587) · Offer direct downloads and follow a session across Mac, terminal, and iPhone (#404) ([PR #404](https://github.com/vaportown/vaportown/pull/404))
+- `2026-12-15T13:30:20-04:00` **vapor-mac** [`86c9d1a`](https://github.com/vaportown/vapor-mac/commit/86c9d1a8c32cc7a43817229507939005ef3e9c5d) · Keep Mission updates local to their cards while scrolling (#397) ([PR #397](https://github.com/vaportown/vapor-mac/pull/397))
+- `2026-12-15T13:33:15-04:00` **vaportown** [`97dfb70`](https://github.com/vaportown/vaportown/commit/97dfb708b19e7b2fb00b28fc6dac1f2542e1cdb5) · Preserve the sample receipt when the edge serves HTML (#406) ([PR #406](https://github.com/vaportown/vaportown/pull/406))
+- `2026-12-15T13:38:30-04:00` **vapor-mac** [`1b8c11c`](https://github.com/vaportown/vapor-mac/commit/1b8c11c0b8136022ddb0e9d4bb5abd044762c3f9) · Release Vapor 0.14.51 (94) (#398) ([PR #398](https://github.com/vaportown/vapor-mac/pull/398))
+- `2026-12-15T13:45:21-04:00` **vapor-music** [`8aa212a`](https://github.com/vaportown/vapor-music/commit/8aa212a2e0ebc918ad9a099adb312ca955cce71b) · Edit and compare selected music in a desktop preview with Vapor sessions (#40) ([PR #40](https://github.com/vaportown/vapor-music/pull/40))
+- `2026-12-15T13:46:07-04:00` **vaportown** [`1217bed`](https://github.com/vaportown/vaportown/commit/1217bed94d58b0e4ce303bd3b65970cb5b03957d) · Listen to three Vapor Music demos and share scores without prompts (#407) ([PR #407](https://github.com/vaportown/vaportown/pull/407))
+- `2026-12-15T13:48:20-04:00` **cumulus** [`9d66c42`](https://github.com/vaportown/cumulus/commit/9d66c42a6b2683e6ad307e2f85a55a0d2ef4069c) · Start Cumulus with a missing download, a review, and an agent setup prompt (#81) ([PR #81](https://github.com/vaportown/cumulus/pull/81))
+- `2026-12-15T13:50:45-04:00` **vapor** [`062de4a`](https://github.com/vaportown/vapor/commit/062de4a2a56b64ee375f3897c820ed3822faeb09) · Show the last verified reply and measure live activity coverage (#526) ([PR #526](https://github.com/vaportown/vapor/pull/526))
+- `2026-12-15T13:56:50-04:00` **vapor-spec** [`c843d8b`](https://github.com/vaportown/vapor-spec/commit/c843d8bf559e13d4ad5714f2a373e717fd7346fc) · Trace a Vapor requirement to its test with a copyable agent prompt (#78) ([PR #78](https://github.com/vaportown/vapor-spec/pull/78))
+
+## 66. Recover work in Rex and open arrangements in Studio
+
+**Strategy:** An interrupted session or a recorded arrangement needed a route back into the work.
+
+_Window: 2026-12-15T14:03:27-04:00 → 2026-12-15T17:59:24-04:00 · 51 commits across vlint, vaportown, vapor-diagrams, vapor-music, vapor-browser, vapor, vapor-trail, vapor-mac_
+
+Vapor added interrupted-session recovery in Rex and a way to browse sessions in one tab. Music opened player arrangements in Studio to audition edits. The site reused the tool READMEs as the source for copyable setup requests.
+
+### Key Inflection Points
+
+- **Recover an interrupted session** ([vapor#530](https://github.com/vaportown/vapor/pull/530)): Recover interrupted Vapor sessions in Rex.
+- **Follow sessions from one Rex tab** ([vapor#532](https://github.com/vaportown/vapor/pull/532)): Start and follow sessions from one Rex tab and identify providers in Pool.
+- **Open arrangements in Studio** ([vapor-music#41](https://github.com/vaportown/vapor-music/pull/41)): Open the player’s arrangements in Studio and audition edits while the song renders.
+- **Reuse tool setup requests** ([vaportown#419](https://github.com/vaportown/vaportown/pull/419)): Use the product READMEs for copyable setup prompts across Vapor.
+
+### Commits
+
+- `2026-12-15T14:03:27-04:00` **vlint** [`fc00006`](https://github.com/vaportown/vlint/commit/fc00006de2b59b0d66826a8fb0170ffa2001e07f) · Try vlint on a receipt and copy a setup prompt for your project (#67) ([PR #67](https://github.com/vaportown/vlint/pull/67))
+- `2026-12-15T14:04:22-04:00` **vaportown** [`f41cb7c`](https://github.com/vaportown/vaportown/commit/f41cb7cf1d946c5f83f347aa6c4665477161e8bf) · Use vapor-browser site capabilities for X feed, threads, and Ahrefs in news scripts (#409) ([PR #409](https://github.com/vaportown/vaportown/pull/409))
+- `2026-12-15T14:04:24-04:00` **vapor-diagrams** [`39c1f51`](https://github.com/vaportown/vapor-diagrams/commit/39c1f517ce84fb1fbef8de6c62442657cbe7c563) · Draw whiteboard sketches with stacked shapes and curved arrows (#29) ([PR #29](https://github.com/vaportown/vapor-diagrams/pull/29))
+- `2026-12-15T14:09:59-04:00` **vaportown** [`f15812c`](https://github.com/vaportown/vaportown/commit/f15812c89c5ee7548728c67da3c409c1195a4d87) · Feature three full tracks from the Vapor Music generator and preserve published links (#410) ([PR #410](https://github.com/vaportown/vaportown/pull/410))
+- `2026-12-15T14:10:33-04:00` **vaportown** [`846e3a1`](https://github.com/vaportown/vaportown/commit/846e3a1bcc8e1bf01a1180bf0a699ea1507d4583) · Keep vocab, workflow, and music lesson routes in site analytics (#408) ([PR #408](https://github.com/vaportown/vaportown/pull/408))
+- `2026-12-15T14:16:19-04:00` **vaportown** [`d0cbdaa`](https://github.com/vaportown/vaportown/commit/d0cbdaab8d59be045dfe2a4d591e283f712f197b) · Show the session grid, menu bar updates, and Mission controls in the Mac tour (#411) ([PR #411](https://github.com/vaportown/vaportown/pull/411))
+- `2026-12-15T14:17:14-04:00` **vapor-music** [`67dd72b`](https://github.com/vaportown/vapor-music/commit/67dd72bcea897091ceef322cc64f1349e4ddbd47) · Open the player’s arrangements in Studio and audition edits while the song renders (#41) ([PR #41](https://github.com/vaportown/vapor-music/pull/41))
+- `2026-12-15T14:23:28-04:00` **vapor-browser** [`361b27d`](https://github.com/vaportown/vapor-browser/commit/361b27d9b0269b195d11114e47b146965b7d653f) · Fix live site capability gaps, add capture compiler, and release v0.9.4 (#87) ([PR #87](https://github.com/vaportown/vapor-browser/pull/87))
+- `2026-12-15T14:35:12-04:00` **vapor** [`235434f`](https://github.com/vaportown/vapor/commit/235434f5dc9497bbdb36fd067783b50f06b3bfac) · Confirm timely approval replies and show why Auto needed help (#531) ([PR #531](https://github.com/vaportown/vapor/pull/531))
+- `2026-12-15T14:37:22-04:00` **vapor-diagrams** [`21fd6c7`](https://github.com/vaportown/vapor-diagrams/commit/21fd6c72f2d323a4d5b8e245c5e1de2a7ecabd76) · Export a whiteboard sketch as one SVG with outlined lettering (#30) ([PR #30](https://github.com/vaportown/vapor-diagrams/pull/30))
+- `2026-12-15T14:39:29-04:00` **vapor-music** [`5126e60`](https://github.com/vaportown/vapor-music/commit/5126e60e62502d4aa00c190ed93a03484a503482) · Scrub the score and compare eight arrangements with their starting points (#42) ([PR #42](https://github.com/vaportown/vapor-music/pull/42))
+- `2026-12-15T14:40:01-04:00` **vaportown** [`0c0a169`](https://github.com/vaportown/vaportown/commit/0c0a16989c100a1ad98e92ff050caf1ea8e5c50a) · Cue and compare eight Vapor Music tracks with a shared seek control (#412) ([PR #412](https://github.com/vaportown/vaportown/pull/412))
+- `2026-12-15T14:50:53-04:00` **vapor** [`f30d309`](https://github.com/vaportown/vapor/commit/f30d30999c36e068e7583ea163018571f2891b9b) · Show the local feedback loop and formal checks in the README (#533) ([PR #533](https://github.com/vaportown/vapor/pull/533))
+- `2026-12-15T14:59:37-04:00` **vaportown** [`d9ce024`](https://github.com/vaportown/vaportown/commit/d9ce0240ce44dc0c2413f1c3e21e9c395ed0616b) · Build the Cumulus and vlint guides from reviewed README sections (#414) ([PR #414](https://github.com/vaportown/vaportown/pull/414))
+- `2026-12-15T15:04:29-04:00` **vaportown** [`5326b5f`](https://github.com/vaportown/vaportown/commit/5326b5fbb24deb8f9ad461614c974c28108ce213) · Rearrange three tracks and add Split Lip to Vapor Music (#415) ([PR #415](https://github.com/vaportown/vaportown/pull/415))
+- `2026-12-15T15:10:08-04:00` **vlint** [`ee2687d`](https://github.com/vaportown/vlint/commit/ee2687dc30bcf8e7daa0aaf6ac321709f4025982) · Align the vlint heading with the share card and document guide updates (#68) ([PR #68](https://github.com/vaportown/vlint/pull/68))
+- `2026-12-15T15:12:39-04:00` **vapor-music** [`01d35e5`](https://github.com/vaportown/vapor-music/commit/01d35e53e3d867f07fe26dc7039d88b04bc5d075) · Rework the break, dub, and piano demos and add a rage trap arrangement (#43) ([PR #43](https://github.com/vaportown/vapor-music/pull/43))
+- `2026-12-15T15:16:00-04:00` **vaportown** [`97b8daa`](https://github.com/vaportown/vaportown/commit/97b8daa2600fab6a3eb03612416b32bafbd064ff) · Upgrade /models into a coding models comparison and harness setup hub (#413) ([PR #413](https://github.com/vaportown/vaportown/pull/413))
+- `2026-12-15T15:35:24-04:00` **vapor-trail** [`55339d6`](https://github.com/vaportown/vapor-trail/commit/55339d6f57c5027e90c118d2ff12ad7e67a909df) · Offer a copyable Trail setup that checks a temporary database (#67) ([PR #67](https://github.com/vaportown/vapor-trail/pull/67))
+- `2026-12-15T15:36:05-04:00` **vapor-browser** [`c230655`](https://github.com/vaportown/vapor-browser/commit/c2306552be4f70abc9dcb75570cd4da74e0ed681) · Explain agent settings before installation and offer a copyable opt-out (#89) ([PR #89](https://github.com/vaportown/vapor-browser/pull/89))
+- `2026-12-15T15:36:26-04:00` **vapor-mac** [`cebb0cb`](https://github.com/vaportown/vapor-mac/commit/cebb0cb24f4b8086063873e981d0217c0b3979cd) · Offer a copyable request for an app-only Mac install (#399) ([PR #399](https://github.com/vaportown/vapor-mac/pull/399))
+- `2026-12-15T15:39:18-04:00` **vapor-music** [`03d8c84`](https://github.com/vaportown/vapor-music/commit/03d8c84f124dd166dc6aecfaf52a5be88ff7ebfb) · Offer a copyable First Light check in a temporary project (#44) ([PR #44](https://github.com/vaportown/vapor-music/pull/44))
+- `2026-12-15T15:40:19-04:00` **vapor** [`42922df`](https://github.com/vaportown/vapor/commit/42922df8dc05e15c871c46712d7e0d860b5f50df) · Recover interrupted Vapor sessions in Rex (#530) ([PR #530](https://github.com/vaportown/vapor/pull/530))
+- `2026-12-15T15:52:06-04:00` **vaportown** [`af9a8b9`](https://github.com/vaportown/vaportown/commit/af9a8b99c757e165eb07a86ce8c9e33b0fa41f7e) · Browse 34 playable styles and jump to highlights in Vapor Music (#417) ([PR #417](https://github.com/vaportown/vaportown/pull/417))
+- `2026-12-15T15:57:50-04:00` **vapor-browser** [`055375c`](https://github.com/vaportown/vapor-browser/commit/055375cc3fb69604c4ff43711f97027e8789fb41) · Expand X site capabilities with search, profile, notifications, writes, and media upload (v0.9.5) (#88) ([PR #88](https://github.com/vaportown/vapor-browser/pull/88))
+- `2026-12-15T16:01:01-04:00` **vapor-music** [`0ee8a28`](https://github.com/vaportown/vapor-music/commit/0ee8a2812232a92980f73838196d6176b8b4e6dd) · Audition every style and apply library mixes to new scores (#45) ([PR #45](https://github.com/vaportown/vapor-music/pull/45))
+- `2026-12-15T16:01:30-04:00` **vaportown** [`e5dc568`](https://github.com/vaportown/vaportown/commit/e5dc56819cdffb53110cf233c32fab66a6f1a925) · Follow a mobile checkout fix across Mac, Terminal, and iPhone (#416) ([PR #416](https://github.com/vaportown/vaportown/pull/416))
+- `2026-12-15T16:03:29-04:00` **vapor-diagrams** [`1b06d9a`](https://github.com/vaportown/vapor-diagrams/commit/1b06d9a8d30fa2e4e68082f5a4911fc761ab9bcf) · Use sketch outlines and export palette-aware diagrams with timed cues (#31) ([PR #31](https://github.com/vaportown/vapor-diagrams/pull/31))
+- `2026-12-15T16:03:32-04:00` **vapor** [`5d33c2f`](https://github.com/vaportown/vapor/commit/5d33c2fe7a9120896daca03cae5175c6875c8966) · Wait for the launch menu to move before sending another key (#536) ([PR #536](https://github.com/vaportown/vapor/pull/536))
+- `2026-12-15T16:08:51-04:00` **vaportown** [`3ee8491`](https://github.com/vaportown/vaportown/commit/3ee8491d1930b9a8832d5ea0e625a6824fedda9c) · Illustrate verification with three standalone diagrams and use sketch outlines for workflows (#418) ([PR #418](https://github.com/vaportown/vaportown/pull/418))
+- `2026-12-15T16:09:35-04:00` **vapor** [`dca7725`](https://github.com/vaportown/vapor/commit/dca77253e3c4318d1f61caa1333471a367416939) · Give the CLI install a copyable request that leaves first launch to you (#535) ([PR #535](https://github.com/vaportown/vapor/pull/535))
+- `2026-12-15T16:09:50-04:00` **vapor-mac** [`dc2eb05`](https://github.com/vaportown/vapor-mac/commit/dc2eb05f91780524b8f8bcc39541a44e515ba877) · Wait for the visible Vapor activity in the iPhone share sheet (#400) ([PR #400](https://github.com/vaportown/vapor-mac/pull/400))
+- `2026-12-15T16:30:36-04:00` **vaportown** [`783df4b`](https://github.com/vaportown/vaportown/commit/783df4b081763b901abd48c60c42b9402c2d280f) · Use the product READMEs for copyable setup prompts across Vapor (#419) ([PR #419](https://github.com/vaportown/vaportown/pull/419))
+- `2026-12-15T16:37:15-04:00` **vapor** [`0638a90`](https://github.com/vaportown/vapor/commit/0638a90cd6b032c34bef3d89ec1a1214629cd34a) · Recover Files and Forum access in a running local session (#534) ([PR #534](https://github.com/vaportown/vapor/pull/534))
+- `2026-12-15T16:38:18-04:00` **vaportown** [`d12860e`](https://github.com/vaportown/vaportown/commit/d12860ee26cb3774afbefa170e2b23ea000d1afe) · Update 14 Vapor Music arrangements and preserve their earlier links (#420) ([PR #420](https://github.com/vaportown/vaportown/pull/420))
+- `2026-12-15T16:46:26-04:00` **vapor-music** [`b8fce61`](https://github.com/vaportown/vapor-music/commit/b8fce61c4afa047a6b24ae831407d8be31e418f5) · Rework five arrangements, rebalance bass, and carry the revisions into Studio drafts (#46) ([PR #46](https://github.com/vaportown/vapor-music/pull/46))
+- `2026-12-15T16:46:31-04:00` **vaportown** [`6f72793`](https://github.com/vaportown/vaportown/commit/6f72793fd258daa60b9224f8d6689f57dc1e8e77) · Compare coding models side by side and copy the launch command for either one (#421) ([PR #421](https://github.com/vaportown/vaportown/pull/421))
+- `2026-12-15T17:11:01-04:00` **vapor** [`ceb5446`](https://github.com/vaportown/vapor/commit/ceb5446430117aa96ebf30b8b4c5fbfc3045b9e9) · Start and follow sessions from one Rex tab and identify providers in Pool (#532) ([PR #532](https://github.com/vaportown/vapor/pull/532))
+- `2026-12-15T17:14:51-04:00` **vapor-browser** [`11b7c04`](https://github.com/vaportown/vapor-browser/commit/11b7c04d7c846e0aafcc57ed323aa6f289ee81ff) · Add LinkedIn site capabilities and modal upload primitives (v0.9.6) (#90) ([PR #90](https://github.com/vaportown/vapor-browser/pull/90))
+- `2026-12-15T17:15:40-04:00` **vaportown** [`23a89b2`](https://github.com/vaportown/vaportown/commit/23a89b2d9a8abe58407a82f9c0b9d8596542ff35) · Keep setup links and copy controls usable across guide views (#422) ([PR #422](https://github.com/vaportown/vaportown/pull/422))
+- `2026-12-15T17:23:07-04:00` **vapor-music** [`2c87789`](https://github.com/vaportown/vapor-music/commit/2c87789480c136cd862f1021b3068fa875a6b41c) · Edit scores beside live Vapor sessions and prepare desktop releases (#47) ([PR #47](https://github.com/vaportown/vapor-music/pull/47))
+- `2026-12-15T17:29:00-04:00` **vapor-diagrams** [`dae9512`](https://github.com/vaportown/vapor-diagrams/commit/dae95125b6262e03a6f2809d3e54260ac285583d) · Keep trial SVGs out of the catalog and add a setup request (#32) ([PR #32](https://github.com/vaportown/vapor-diagrams/pull/32))
+- `2026-12-15T17:37:09-04:00` **vapor-mac** [`5bbf071`](https://github.com/vaportown/vapor-mac/commit/5bbf07118113b46fae2ffcd314cb3cfb070e352e) · Sign Vapor Music for Apple silicon from a reviewed commit (#401) ([PR #401](https://github.com/vaportown/vapor-mac/pull/401))
+- `2026-12-15T17:45:58-04:00` **vaportown** [`9ec85f9`](https://github.com/vaportown/vaportown/commit/9ec85f9c08ba29926d56fb1eceda321fec08e92e) · Find coding comparisons by tool and show the decision table first (#425) ([PR #425](https://github.com/vaportown/vaportown/pull/425))
+- `2026-12-15T17:46:18-04:00` **vaportown** [`aa9865e`](https://github.com/vaportown/vaportown/commit/aa9865e3efc6f39946f916b39965d52b9f52644d) · Make the blog and guides easier to read and show Browser alerts on iPhone (#424) ([PR #424](https://github.com/vaportown/vaportown/pull/424))
+- `2026-12-15T17:51:18-04:00` **vapor-mac** [`341ecd6`](https://github.com/vaportown/vapor-mac/commit/341ecd6051b8bfab8056f5859ae41464576b4ba6) · Expose the imported Music identity to codesign through the user search list (#404) ([PR #404](https://github.com/vaportown/vapor-mac/pull/404))
+- `2026-12-15T17:52:10-04:00` **vaportown** [`5ca7e52`](https://github.com/vaportown/vaportown/commit/5ca7e52988dae3bd4402d398613f63d2ff264281) · Make all twelve Vapor tools easier to find, edit, and reset (#427) ([PR #427](https://github.com/vaportown/vaportown/pull/427))
+- `2026-12-15T17:52:43-04:00` **vaportown** [`0b7c0f4`](https://github.com/vaportown/vaportown/commit/0b7c0f48bddd89046040f2b9ce37299e9a747b23) · Find UI patterns visually and retry live glossary examples (#428) ([PR #428](https://github.com/vaportown/vaportown/pull/428))
+- `2026-12-15T17:55:59-04:00` **vapor-mac** [`df39a84`](https://github.com/vaportown/vapor-mac/commit/df39a842fcc54e89be328dd317c433595c472110) · Check the editor after Save and preserve a pending share across Cancel (#402) ([PR #402](https://github.com/vaportown/vapor-mac/pull/402))
+- `2026-12-15T17:57:06-04:00` **vaportown** [`aa90a27`](https://github.com/vaportown/vaportown/commit/aa90a273b24cdd857dbff6178451c05e68ac5067) · Compare coding models by cost per pass with verified runs and CLI guides (#426) ([PR #426](https://github.com/vaportown/vaportown/pull/426))
+- `2026-12-15T17:59:24-04:00` **vapor-mac** [`25b85a3`](https://github.com/vaportown/vapor-mac/commit/25b85a33897a67cba9e73457673df659a77b882c) · Prevent an iPhone crash when opening a session notification (#403) ([PR #403](https://github.com/vaportown/vapor-mac/pull/403))
+
+## 67. Share a single Browser tab with iPhone
+
+**Strategy:** A paired phone needed a way to view and control one chosen tab on the Mac.
+
+_Window: 2026-12-15T18:01:12-04:00 → 2026-12-15T23:50:53-04:00 · 63 commits across vaportown, vapor, vapor-music, vlint, cumulus, vapor-browser, vapor-mac_
+
+Vapor forwarded a sealed exchange to the paired Mac, Browser added the one-tab handoff, and the iPhone client added controls for the shared tab. The site documented the handoff and published the first ten days of prompt excerpts with a length study.
+
+### Key Inflection Points
+
+- **Forward the sealed tab exchange** ([vapor#539](https://github.com/vaportown/vapor/pull/539)): Forward one sealed tab exchange to the paired Mac browser.
+- **Share one handoff tab** ([vapor-browser#93](https://github.com/vaportown/vapor-browser/pull/93)): Share one Vapor Browser handoff tab with a paired iPhone.
+- **Control the shared tab from iPhone** ([vapor-mac#407](https://github.com/vaportown/vapor-mac/pull/407)): Control one shared Vapor Browser tab from a paired iPhone.
+- **Publish the prompt length study** ([vaportown#461](https://github.com/vaportown/vaportown/pull/461)): Expand the Vapor prompt archive and publish the length study.
+
+### Commits
+
+- `2026-12-15T18:01:12-04:00` **vaportown** [`4e0dc32`](https://github.com/vaportown/vaportown/commit/4e0dc326aa7a560afdc0024a9951cc949712051d) · Link Vapor Music desktop downloads and in-app agent setup (#423) ([PR #423](https://github.com/vaportown/vaportown/pull/423))
+- `2026-12-15T18:03:26-04:00` **vaportown** [`f764244`](https://github.com/vaportown/vaportown/commit/f764244dbd63dc09ca060a3257e8a9637537ee5e) · Link vlint findings to interactive examples (#429) ([PR #429](https://github.com/vaportown/vaportown/pull/429))
+- `2026-12-15T18:23:37-04:00` **vapor** [`162f448`](https://github.com/vaportown/vapor/commit/162f448fb9e0ab815eb717959e64fda4c2fec4c6) · Release Vapor 0.7.38 with a Rex session list and verified reply previews (#537) ([PR #537](https://github.com/vaportown/vapor/pull/537))
+- `2026-12-15T18:36:30-04:00` **vaportown** [`b27268c`](https://github.com/vaportown/vaportown/commit/b27268cb3526a9d460da7cd0343ea7ca20973efe) · Make iPhone beta requests free and reversible from Plan and devices (#430) ([PR #430](https://github.com/vaportown/vaportown/pull/430))
+- `2026-12-15T18:37:34-04:00` **vaportown** [`3f3ab53`](https://github.com/vaportown/vaportown/commit/3f3ab539cc3bff8fbb0d7de52a55f095e226855e) · Identify Music downloads by platform and serve the desktop update feed (#432) ([PR #432](https://github.com/vaportown/vaportown/pull/432))
+- `2026-12-15T18:42:28-04:00` **vapor-music** [`168d992`](https://github.com/vaportown/vapor-music/commit/168d9928ba834a371fa46d60a0e29ad9058924af) · Update Vapor Music from the verified desktop release feed (#48) ([PR #48](https://github.com/vaportown/vapor-music/pull/48))
+- `2026-12-15T18:43:47-04:00` **vlint** [`73f0bed`](https://github.com/vaportown/vlint/commit/73f0bed4e08634fa594cb7095bf693fbbd5f902f) · Find missing panels, ignore decorative names, and group shared replay errors (#69) ([PR #69](https://github.com/vaportown/vlint/pull/69))
+- `2026-12-15T18:43:58-04:00` **cumulus** [`c84f770`](https://github.com/vaportown/cumulus/commit/c84f770b483947d68849d3aa53b49840bb871e01) · Keep the pull request guide reachable from an installed skill (#82) ([PR #82](https://github.com/vaportown/cumulus/pull/82))
+- `2026-12-15T18:48:31-04:00` **vaportown** [`fb8df7c`](https://github.com/vaportown/vaportown/commit/fb8df7c153c948584924a160cc5e745552e1a00a) · Highlight edits in the Cumulus change preview (#433) ([PR #433](https://github.com/vaportown/vaportown/pull/433))
+- `2026-12-15T18:49:12-04:00` **vapor** [`c6317f5`](https://github.com/vaportown/vapor/commit/c6317f509ad6c024a172ff2df273c5956e512170) · Keep the prompt and retry guard when checking a Rex launch (#538) ([PR #538](https://github.com/vaportown/vapor/pull/538))
+- `2026-12-15T18:52:57-04:00` **vaportown** [`d796bbe`](https://github.com/vaportown/vaportown/commit/d796bbea41957b75ce2bf17dc5c0cbde9a7561bb) · Compare free local use with hosted sync on Pricing (#436) ([PR #436](https://github.com/vaportown/vaportown/pull/436))
+- `2026-12-15T18:55:13-04:00` **vapor-browser** [`f54ad4e`](https://github.com/vaportown/vapor-browser/commit/f54ad4efd87e706c9b44e70f425fb3c1bd304cb0) · Add X direct message capabilities and open Shadow DOM primitives (v0.9.7) (#91) ([PR #91](https://github.com/vaportown/vapor-browser/pull/91))
+- `2026-12-15T18:55:36-04:00` **vapor-mac** [`ec6053d`](https://github.com/vaportown/vapor-mac/commit/ec6053deea5278a57e37292ed080bdd8c2bad315) · Pin the Vapor Music 0.1.1 release for Apple signing (#406) ([PR #406](https://github.com/vaportown/vapor-mac/pull/406))
+- `2026-12-15T18:55:59-04:00` **vaportown** [`ead56a6`](https://github.com/vaportown/vaportown/commit/ead56a64a17498f24c62f7de611a5260ff47682a) · Rebuild Vapor News around daily reporting from original sources (#431) ([PR #431](https://github.com/vaportown/vaportown/pull/431))
+- `2026-12-15T18:58:44-04:00` **vlint** [`f748211`](https://github.com/vaportown/vlint/commit/f748211c2f2711d786c3de771ab8c2e469028198) · Release vlint 0.10.0 (#70) ([PR #70](https://github.com/vaportown/vlint/pull/70))
+- `2026-12-15T18:59:57-04:00` **vapor** [`eba51ff`](https://github.com/vaportown/vapor/commit/eba51ff28872bfa6f24c9b4c33ab2d0a06e512b9) · Forward one sealed tab exchange to the paired Mac browser (#539) ([PR #539](https://github.com/vaportown/vapor/pull/539))
+- `2026-12-15T19:01:31-04:00` **vaportown** [`36359c6`](https://github.com/vaportown/vaportown/commit/36359c61c1181912355c20a05ad22013de13d4ff) · Keep scrolled links below the menu filter and pinpoint layout failures (#434) ([PR #434](https://github.com/vaportown/vaportown/pull/434))
+- `2026-12-15T19:02:23-04:00` **vaportown** [`653b1eb`](https://github.com/vaportown/vaportown/commit/653b1eb2f7cbd1d8988817b4c2bdc54ceda5749e) · Route encrypted iPhone tab requests to a paired Mac (#435) ([PR #435](https://github.com/vaportown/vaportown/pull/435))
+- `2026-12-15T19:03:04-04:00` **vaportown** [`1387225`](https://github.com/vaportown/vaportown/commit/1387225e97ff80d4604f14a067e57c65f97f12d7) · Install the UI design vocabulary from the Vapor repository (#438) ([PR #438](https://github.com/vaportown/vaportown/pull/438))
+- `2026-12-15T19:11:18-04:00` **vaportown** [`1646286`](https://github.com/vaportown/vaportown/commit/164628692f971ff35d83d954f117488c7066ef5c) · Offer the signed Vapor Music 0.1.1 release (#440) ([PR #440](https://github.com/vaportown/vaportown/pull/440))
+- `2026-12-15T19:15:41-04:00` **vaportown** [`4ff24b4`](https://github.com/vaportown/vaportown/commit/4ff24b454e0be38e459328497574ba526ac0d627) · Let readers try workflow decisions and set up a recurring Mission (#437) ([PR #437](https://github.com/vaportown/vaportown/pull/437))
+- `2026-12-15T19:17:21-04:00` **vaportown** [`4584922`](https://github.com/vaportown/vaportown/commit/45849226c9a8d7c8f6ea11f95cb836448580c723) · Show Mac and CLI downloads together and clarify iPhone access (#439) ([PR #439](https://github.com/vaportown/vaportown/pull/439))
+- `2026-12-15T19:21:45-04:00` **vapor** [`95cc12e`](https://github.com/vaportown/vapor/commit/95cc12e7bdf030e7721af70473c10116c13d4e63) · Release Vapor 0.7.39 for paired browser tabs (#540) ([PR #540](https://github.com/vaportown/vapor/pull/540))
+- `2026-12-15T19:22:26-04:00` **vapor-mac** [`bafdeb7`](https://github.com/vaportown/vapor-mac/commit/bafdeb758f402dbe45f4baa65a7e6c9f0e5cfcb4) · Release Vapor 0.14.52 (95) for iPhone session notifications (#405) ([PR #405](https://github.com/vaportown/vapor-mac/pull/405))
+- `2026-12-15T19:34:41-04:00` **vaportown** [`6544815`](https://github.com/vaportown/vaportown/commit/6544815a7073f5e5ef47dd5dd773e9f56fa694ae) · Recover repeated TBPN transcripts and link to the published interview (#441) ([PR #441](https://github.com/vaportown/vaportown/pull/441))
+- `2026-12-15T19:40:25-04:00` **vaportown** [`550a6f5`](https://github.com/vaportown/vaportown/commit/550a6f553182134c7b0061f2512313475babcb64) · Install one project skill and verify its registry listing (#442) ([PR #442](https://github.com/vaportown/vaportown/pull/442))
+- `2026-12-15T19:40:32-04:00` **vapor-music** [`c88dde3`](https://github.com/vaportown/vapor-music/commit/c88dde302ded0f3ab0cca31664b1fcf9c37b154b) · Exercise the packaged editor and pasted takes on Windows x64 (#49) ([PR #49](https://github.com/vaportown/vapor-music/pull/49))
+- `2026-12-15T19:47:10-04:00` **vapor-mac** [`279d4eb`](https://github.com/vaportown/vapor-mac/commit/279d4eb67ce1fd72fc1eed166027e87a8a7c57be) · Control one shared Vapor Browser tab from a paired iPhone (#407) ([PR #407](https://github.com/vaportown/vapor-mac/pull/407))
+- `2026-12-15T19:52:59-04:00` **vaportown** [`5bde96d`](https://github.com/vaportown/vaportown/commit/5bde96dd840e1fa25fd3b36be3d1ee6d87846324) · Link every public guide from the home page and keep the directory searchable (#443) ([PR #443](https://github.com/vaportown/vaportown/pull/443))
+- `2026-12-15T19:54:21-04:00` **vaportown** [`2726b1a`](https://github.com/vaportown/vaportown/commit/2726b1a84f0d571014476b823c81236a88d70eb4) · Check the site with vlint 0.10.0 and document missing panels (#444) ([PR #444](https://github.com/vaportown/vaportown/pull/444))
+- `2026-12-15T20:02:52-04:00` **vapor-browser** [`671bb3d`](https://github.com/vaportown/vapor-browser/commit/671bb3d3ecb06fbde92c1ecddc594ee9cd25ef50) · Add LinkedIn DM and company page capabilities (v0.9.8) (#92) ([PR #92](https://github.com/vaportown/vapor-browser/pull/92))
+- `2026-12-15T20:03:54-04:00` **vapor** [`f2c3797`](https://github.com/vaportown/vapor/commit/f2c3797db99a58b0a64505304c8a23262cad2eab) · Drop Codex resume and fork targets on replacement spawns (#541) ([PR #541](https://github.com/vaportown/vapor/pull/541))
+- `2026-12-15T20:07:47-04:00` **vaportown** [`3237721`](https://github.com/vaportown/vaportown/commit/3237721b7473658d6a70adf03f66b82bd0692d78) · Check the meaning of figures against each news draft’s cited passages (#446) ([PR #446](https://github.com/vaportown/vaportown/pull/446))
+- `2026-12-15T20:11:25-04:00` **vapor** [`ffd6710`](https://github.com/vaportown/vapor/commit/ffd67106c22e4a8a3d8f63ac618338c6e9a9ee40) · Replay every terminal goal with vlint 0.10.0 (#542) ([PR #542](https://github.com/vaportown/vapor/pull/542))
+- `2026-12-15T20:12:58-04:00` **vaportown** [`a40446f`](https://github.com/vaportown/vaportown/commit/a40446f5872b4303192ac3c0bfed1ed0ce18c1b2) · Explore workflow branches, filter examples and copy highlighted steps (#447) ([PR #447](https://github.com/vaportown/vaportown/pull/447))
+- `2026-12-15T20:14:06-04:00` **vaportown** [`2306994`](https://github.com/vaportown/vaportown/commit/2306994e3e81d4ced94f3f6014a19d0df164cf7f) · Show the hidden panel finding in the fare accordion and derive the vlint counts (#448) ([PR #448](https://github.com/vaportown/vaportown/pull/448))
+- `2026-12-15T20:29:46-04:00` **vapor** [`ddd407b`](https://github.com/vaportown/vapor/commit/ddd407bdedc8ac9d49c42a098f335e9c13c325f3) · Drain the simulated terminal during installer tests (#543) ([PR #543](https://github.com/vaportown/vapor/pull/543))
+- `2026-12-15T20:50:05-04:00` **vapor-browser** [`58684f8`](https://github.com/vaportown/vapor-browser/commit/58684f8286f7b977e79387c768ef0f66d3a9273a) · Share one Vapor Browser handoff tab with a paired iPhone (#93) ([PR #93](https://github.com/vaportown/vapor-browser/pull/93))
+- `2026-12-15T21:00:00-04:00` **vaportown** [`93491c6`](https://github.com/vaportown/vaportown/commit/93491c64270668524f3434e4bf2feca710e31cc7) · Show verified public examples alongside primary reporting in Vapor News (#449) ([PR #449](https://github.com/vaportown/vaportown/pull/449))
+- `2026-12-15T21:20:53-04:00` **vaportown** [`0739bee`](https://github.com/vaportown/vaportown/commit/0739bee4532f47ff830dd3ff2980d54467fe9ba9) · Trace the OpenRouter spending comparison to paid tokens and cache reuse (#450) ([PR #450](https://github.com/vaportown/vaportown/pull/450))
+- `2026-12-15T21:29:33-04:00` **vapor-mac** [`f6d814c`](https://github.com/vaportown/vapor-mac/commit/f6d814c9b4b063d20e99864dd9cd15580b77b9a9) · Bundle Browser 0.9.9 and offer Vapor 0.7.39 for iPhone tab sharing (#409) ([PR #409](https://github.com/vaportown/vapor-mac/pull/409))
+- `2026-12-15T21:35:22-04:00` **vapor-mac** [`9744614`](https://github.com/vaportown/vapor-mac/commit/974461450df3f6673bf22e36a5687d616e5794b0) · Release Vapor 0.14.53 (96) for Browser sharing on iPhone (#410) ([PR #410](https://github.com/vaportown/vapor-mac/pull/410))
+- `2026-12-15T21:37:08-04:00` **vapor-music** [`fe442ac`](https://github.com/vaportown/vapor-music/commit/fe442ac150419cf4c75c3c61bacaa01950b2a11d) · Edit selected bars and compare two recoverable takes (#50) ([PR #50](https://github.com/vaportown/vapor-music/pull/50))
+- `2026-12-15T21:38:20-04:00` **vapor-mac** [`e98c7cf`](https://github.com/vaportown/vapor-mac/commit/e98c7cf05f50bd682c6150179ecdd1665c2be396) · Wait for iPhone notification and Share actions in UI tests (#408) ([PR #408](https://github.com/vaportown/vapor-mac/pull/408))
+- `2026-12-15T21:48:34-04:00` **vapor-mac** [`ab9caaa`](https://github.com/vaportown/vapor-mac/commit/ab9caaad4f19dcd3cfd73634b14d299fd579f9fb) · Pin the Vapor Music 0.2.0 source for signing (#411) ([PR #411](https://github.com/vaportown/vapor-mac/pull/411))
+- `2026-12-15T21:48:43-04:00` **vaportown** [`aafb642`](https://github.com/vaportown/vaportown/commit/aafb6425782e421835736d8be372818b65314630) · Read the Vapor Manifesto and try the eight-day week (#451) ([PR #451](https://github.com/vaportown/vaportown/pull/451))
+- `2026-12-15T21:55:22-04:00` **vapor** [`5d71c87`](https://github.com/vaportown/vapor/commit/5d71c8765a72210bd60fe47bf89256dfe424728f) · Enable native auto-review for ordinary Mission passes (#546) ([PR #546](https://github.com/vaportown/vapor/pull/546))
+- `2026-12-15T21:57:56-04:00` **vaportown** [`57fd291`](https://github.com/vaportown/vaportown/commit/57fd29120e272390e5f5db1720f6c4499814019b) · Play editor timing marks in shared Vapor Music scores (#452) ([PR #452](https://github.com/vaportown/vaportown/pull/452))
+- `2026-12-15T22:04:07-04:00` **vapor** [`0ba8cb8`](https://github.com/vaportown/vapor/commit/0ba8cb8ef17aee458445888c6164da144172cb97) · Keep session and CLI check results current after a failed landing (#545) ([PR #545](https://github.com/vaportown/vapor/pull/545))
+- `2026-12-15T22:23:05-04:00` **vaportown** [`3057fef`](https://github.com/vaportown/vaportown/commit/3057feff85231dedf638e6ea46f4bbdf2571b934) · Guide Rex session recovery and match the Mac and CLI downloads (#454) ([PR #454](https://github.com/vaportown/vaportown/pull/454))
+- `2026-12-15T22:25:51-04:00` **vaportown** [`d4e2c2e`](https://github.com/vaportown/vaportown/commit/d4e2c2ea7b53447c0e4c1854b484dba388cae9e4) · Report HCP Terraform’s restart, the Sprites 2 CLI switch, and Gemini Decision 2 ratings (#453) ([PR #453](https://github.com/vaportown/vaportown/pull/453))
+- `2026-12-15T22:25:57-04:00` **vaportown** [`b14c158`](https://github.com/vaportown/vaportown/commit/b14c158ef82f0d39c777d29d92be59b64fd3ba6d) · Redirect /tokenmaxxing to the public Google presentation (#455) ([PR #455](https://github.com/vaportown/vaportown/pull/455))
+- `2026-12-15T22:37:45-04:00` **vaportown** [`f268e13`](https://github.com/vaportown/vaportown/commit/f268e13735e4dc79ca11f3d4f8d464e3a3080240) · Preserve shared News section links after loading, retry and reload (#456) ([PR #456](https://github.com/vaportown/vaportown/pull/456))
+- `2026-12-15T22:38:19-04:00` **vapor-music** [`7c841a1`](https://github.com/vaportown/vapor-music/commit/7c841a175ec6591a682aac8a6db750e96054baed) · Protect unfinished songs when a local save fails (#51) ([PR #51](https://github.com/vaportown/vapor-music/pull/51))
+- `2026-12-15T22:41:25-04:00` **vaportown** [`fe6614b`](https://github.com/vaportown/vaportown/commit/fe6614b815305aca0ca95e0afd7f05d8dc01daaa) · Show how to share a Vapor Browser tab with an iPhone (#457) ([PR #457](https://github.com/vaportown/vaportown/pull/457))
+- `2026-12-15T22:46:06-04:00` **vapor** [`f0b06fd`](https://github.com/vaportown/vapor/commit/f0b06fde68393389bd68e32d5b50d040d1ad06d5) · Drop rerun-passed merge failures and reset inbox on /new or /clear (#547) ([PR #547](https://github.com/vaportown/vapor/pull/547))
+- `2026-12-15T22:50:07-04:00` **vaportown** [`7ce0bae`](https://github.com/vaportown/vaportown/commit/7ce0baead6f26072ea265112b1415c07cc255315) · Replace the manifesto with the first ten days of Vapor prompts (#458) ([PR #458](https://github.com/vaportown/vaportown/pull/458))
+- `2026-12-15T22:51:02-04:00` **vapor-mac** [`a9cede4`](https://github.com/vaportown/vapor-mac/commit/a9cede4429b4eb4ed0022e73a4b466e32689bb7c) · Pin the reviewed Vapor Music 0.2.1 source for signing (#412) ([PR #412](https://github.com/vaportown/vapor-mac/pull/412))
+- `2026-12-15T23:10:01-04:00` **vaportown** [`64057c5`](https://github.com/vaportown/vaportown/commit/64057c54cb7a07ebecc4c925cac68952ef650250) · Offer Vapor Music 0.2.1 for Mac and Linux (#459) ([PR #459](https://github.com/vaportown/vaportown/pull/459))
+- `2026-12-15T23:31:58-04:00` **vaportown** [`2664d24`](https://github.com/vaportown/vaportown/commit/2664d2431a063642a55a2625bdf77cbfd05e70cf) · Search all styles and families in the Music library (#460) ([PR #460](https://github.com/vaportown/vaportown/pull/460))
+- `2026-12-15T23:32:35-04:00` **vapor-browser** [`776f2ca`](https://github.com/vaportown/vapor-browser/commit/776f2caff29d1089704ab8b7ae09c9e5795edb65) · Migrate built-in capabilities to bundled 3-file packages and add social schema primitives (v0.9.10) (#94) ([PR #94](https://github.com/vaportown/vapor-browser/pull/94))
+- `2026-12-15T23:48:36-04:00` **vapor** [`24d12b4`](https://github.com/vaportown/vapor/commit/24d12b448e5eeb094b1b1f0cdcf16e573b8972fd) · Keep the Mission draft when a project moves and explain folder choices (#548) ([PR #548](https://github.com/vaportown/vapor/pull/548))
+- `2026-12-15T23:50:53-04:00` **vaportown** [`79cdb6d`](https://github.com/vaportown/vaportown/commit/79cdb6dc72fb8ee51339ced436c30700317495e8) · Expand the Vapor prompt archive and publish the length study (#461) ([PR #461](https://github.com/vaportown/vaportown/pull/461))
+
+## 68. Point to a page element from a session
+
+**Strategy:** A person needed to direct a coding agent to a specific part of a page.
+
+_Window: 2026-12-16T00:32:59-04:00 → 2026-12-16T13:56:03-04:00 · 43 commits across vapor-browser, vapor-music, vapor-mac, vaportown, vapor, vapor-spec_
+
+Browser let a person point to a page element, and the Mac reply editor surfaced the selected component for review. The terminal surfaced late replies when the session became ready. Browser also added incremental screen updates for shared tabs, and the specification recorded launch acceptance checks.
+
+### Key Inflection Points
+
+- **Point to an element in the session tab** ([vapor-browser#95](https://github.com/vaportown/vapor-browser/pull/95)): Let a person point to an element in a session browser tab.
+- **Review the selected component in a reply** ([vapor-mac#423](https://github.com/vaportown/vapor-mac/pull/423)): Review a selected React component in the session reply editor.
+- **Show late replies when the session is ready** ([vapor#554](https://github.com/vaportown/vapor/pull/554)): Show a late reply when a terminal session becomes ready.
+- **Send incremental tab updates** ([vapor-browser#102](https://github.com/vaportown/vapor-browser/pull/102)): Send incremental screen updates for a shared Browser tab.
+- **Record launch acceptance checks** ([vapor-spec#79](https://github.com/vaportown/vapor-spec/pull/79)): Define the Vapor launch milestone and its acceptance checks.
+
+### Commits
+
+- `2026-12-16T00:32:59-04:00` **vapor-browser** [`675b01b`](https://github.com/vaportown/vapor-browser/commit/675b01b3c92f44c8347b1cffc54e9a32b32ff6c7) · Add X and LinkedIn social-graph capabilities (v0.9.11) (#96) ([PR #96](https://github.com/vaportown/vapor-browser/pull/96))
+- `2026-12-16T00:43:36-04:00` **vapor-music** [`118a078`](https://github.com/vaportown/vapor-music/commit/118a078a8f4d037ce82ec8a55ab87a234869f98e) · Shape guitar and bow attacks, add reverse reverb, and arrange nine tracks (#52) ([PR #52](https://github.com/vaportown/vapor-music/pull/52))
+- `2026-12-16T00:57:22-04:00` **vapor-mac** [`af624c8`](https://github.com/vaportown/vapor-mac/commit/af624c869aa51bf869b08a02e69e92ba3099a121) · Pin the reviewed Vapor Music 0.3.0 source for signing (#414) ([PR #414](https://github.com/vaportown/vapor-mac/pull/414))
+- `2026-12-16T01:00:15-04:00` **vapor-browser** [`f762975`](https://github.com/vaportown/vapor-browser/commit/f7629751db56c326e5e5a6253666357cc3374ad1) · Let a person point to an element in a session browser tab (#95) ([PR #95](https://github.com/vaportown/vapor-browser/pull/95))
+- `2026-12-16T01:00:43-04:00` **vaportown** [`20e6b32`](https://github.com/vaportown/vaportown/commit/20e6b32fe5eaea87260a21c964cb5587101279fe) · Play nine revised arrangements and preserve older scores with Music 2.12.0 (#462) ([PR #462](https://github.com/vaportown/vaportown/pull/462))
+- `2026-12-16T01:17:21-04:00` **vaportown** [`ed5e916`](https://github.com/vaportown/vaportown/commit/ed5e916ba113de7fae3e63c94ab86eb5e628c4df) · Offer Vapor Music 0.3.0 for Mac and Linux (#463) ([PR #463](https://github.com/vaportown/vaportown/pull/463))
+- `2026-12-16T01:20:34-04:00` **vapor-browser** [`1469df5`](https://github.com/vaportown/vapor-browser/commit/1469df56002499e0a625b60908ee4edefbf55d6e) · Add LinkedIn analytics, company posts, saved posts, and new-recipient DM capabilities (v0.10.1) (#97) ([PR #97](https://github.com/vaportown/vapor-browser/pull/97))
+- `2026-12-16T01:23:34-04:00` **vapor** [`8736bc0`](https://github.com/vaportown/vapor/commit/8736bc02c3332751d3d66a627e39d1d0ce155e2d) · Keep Pool rows steady and distinguish active sessions in narrow terminals (#550) ([PR #550](https://github.com/vaportown/vapor/pull/550))
+- `2026-12-16T01:29:36-04:00` **vapor** [`c5df9d9`](https://github.com/vaportown/vapor/commit/c5df9d915d308bb2d539a53c90dc047ae5307543) · Send one Enter per automatic follow-up through a slow terminal redraw (#552) ([PR #552](https://github.com/vaportown/vapor/pull/552))
+- `2026-12-16T01:31:29-04:00` **vapor-mac** [`3869827`](https://github.com/vaportown/vapor-mac/commit/38698275fec306306142c217c07a7f2d4480f6a7) · Recover Reply and Queue when a session opens before its prompt is ready (#416) ([PR #416](https://github.com/vaportown/vapor-mac/pull/416))
+- `2026-12-16T01:39:31-04:00` **vapor** [`ad28630`](https://github.com/vaportown/vapor/commit/ad28630c95cae6d16f39df860aba46b1dca87095) · Show a Browser request on its active session in Needs you (#549) ([PR #549](https://github.com/vaportown/vapor/pull/549))
+- `2026-12-16T02:05:00-04:00` **vapor-mac** [`48c7ebf`](https://github.com/vaportown/vapor-mac/commit/48c7ebf9c8f028d0a20abcfec93bb30e8c006900) · Keep menu session rows in place during scrolling (#415) ([PR #415](https://github.com/vaportown/vapor-mac/pull/415))
+- `2026-12-16T02:08:46-04:00` **vapor** [`687bd54`](https://github.com/vaportown/vapor/commit/687bd5422e80595a29579a16e4ecf4a3c370d41f) · Release Vapor 0.7.40 for Browser requests in Needs you (#553) ([PR #553](https://github.com/vaportown/vapor/pull/553))
+- `2026-12-16T02:12:16-04:00` **vapor-browser** [`fd7eeaf`](https://github.com/vaportown/vapor-browser/commit/fd7eeafb0b60761202ce6d9855ca81223917844d) · Add X threads, analytics, lists, and DM request capabilities (v0.10.2) (#98) ([PR #98](https://github.com/vaportown/vapor-browser/pull/98))
+- `2026-12-16T02:12:36-04:00` **vapor** [`f3ba2dd`](https://github.com/vaportown/vapor/commit/f3ba2ddba084c2683be2ea0c2f6faa1c66c4e3b7) · Rotate Claude limit dialogs with native dialog-open status and wrapped inline notices (#551) ([PR #551](https://github.com/vaportown/vapor/pull/551))
+- `2026-12-16T02:15:30-04:00` **vapor-mac** [`cec3edd`](https://github.com/vaportown/vapor-mac/commit/cec3edd8ed9c38031cb941bd4e5180e96ef5b2d7) · Release Vapor 0.14.54 (97) for Mac menu scrolling and session replies (#418) ([PR #418](https://github.com/vaportown/vapor-mac/pull/418))
+- `2026-12-16T03:01:31-04:00` **vapor-browser** [`43a0fe7`](https://github.com/vaportown/vapor-browser/commit/43a0fe7c581409db0db00e636d540d794631dd3b) · Add Bluesky social capability suite and SemanticLocator.matchIndex (v0.10.3) (#99) ([PR #99](https://github.com/vaportown/vapor-browser/pull/99))
+- `2026-12-16T03:28:35-04:00` **vapor-mac** [`f689efb`](https://github.com/vaportown/vapor-mac/commit/f689efb5f0649d3b8ed5dcd8e1fe7f596011ef8b) · Use a Browser tab in a session and bring requests to Needs you (#413) ([PR #413](https://github.com/vaportown/vapor-mac/pull/413))
+- `2026-12-16T04:10:39-04:00` **vapor-mac** [`245012c`](https://github.com/vaportown/vapor-mac/commit/245012cfe02833d0b17b159ad6ca84e6a219aef4) · Pin the Browser helper and service for session requests (#419) ([PR #419](https://github.com/vaportown/vapor-mac/pull/419))
+- `2026-12-16T04:16:02-04:00` **vapor-mac** [`8545cc0`](https://github.com/vaportown/vapor-mac/commit/8545cc0618e5bc3823049a2256cbee2581a39474) · Keep the menu status visible and check a missing reply receipt (#417) ([PR #417](https://github.com/vaportown/vapor-mac/pull/417))
+- `2026-12-16T04:18:07-04:00` **vapor-mac** [`cf3b67a`](https://github.com/vaportown/vapor-mac/commit/cf3b67aff68aec628837e469d8a13b59b781691e) · Release Vapor 0.14.55 (98) for Mac and iPhone (#420) ([PR #420](https://github.com/vaportown/vapor-mac/pull/420))
+- `2026-12-16T04:39:09-04:00` **vapor** [`cfcfa31`](https://github.com/vaportown/vapor/commit/cfcfa3190d705aca33ade62ad529a51f77569d01) · Show a late reply when a terminal session becomes ready (#554) ([PR #554](https://github.com/vaportown/vapor/pull/554))
+- `2026-12-16T04:54:13-04:00` **vaportown** [`fdc7c07`](https://github.com/vaportown/vaportown/commit/fdc7c07c8511227830e02821cd683fe074d15887) · Show how to point to a page element in a Vapor session (#464) ([PR #464](https://github.com/vaportown/vaportown/pull/464))
+- `2026-12-16T04:59:01-04:00` **vapor** [`6f2cfe4`](https://github.com/vaportown/vapor/commit/6f2cfe400f7209152231d20839a8fb4d04b515dd) · Keep project and Mission labels whole in narrow session panes (#555) ([PR #555](https://github.com/vaportown/vapor/pull/555))
+- `2026-12-16T05:50:05-04:00` **vapor** [`6b89d92`](https://github.com/vaportown/vapor/commit/6b89d928371372bcf674864575214a47cbc809fa) · Keep Codex activity visible beside a queue or a background count (#556) ([PR #556](https://github.com/vaportown/vapor/pull/556))
+- `2026-12-16T08:48:58-04:00` **vaportown** [`c3a437a`](https://github.com/vaportown/vaportown/commit/c3a437a3f9cabc60bf4d1e9881516273929c1133) · Update Pool tour screenshots to CLI 0.7.40 with Age (#465) ([PR #465](https://github.com/vaportown/vaportown/pull/465))
+- `2026-12-16T09:34:46-04:00` **vapor** [`844276a`](https://github.com/vaportown/vapor/commit/844276a56eee2e500fff190f437c5b69ef6154fb) · Release Vapor 0.7.41 for terminal summaries, pane layout, and Codex activity (#557) ([PR #557](https://github.com/vaportown/vapor/pull/557))
+- `2026-12-16T09:50:55-04:00` **vaportown** [`50a767b`](https://github.com/vaportown/vaportown/commit/50a767ba7577e0f794bac23c97faaa6cce6db3a1) · Set prose in IBM Plex Sans and keep the Vapor interface in OpenMono (#466) ([PR #466](https://github.com/vaportown/vaportown/pull/466))
+- `2026-12-16T10:07:22-04:00` **vapor-music** [`5d58ff7`](https://github.com/vaportown/vapor-music/commit/5d58ff74c91553d1c9c43bf9947b342121636d14) · Follow playback below the Studio instrument list in desktop 0.3.1 (#53) ([PR #53](https://github.com/vaportown/vapor-music/pull/53))
+- `2026-12-16T10:13:53-04:00` **vapor-browser** [`c83357f`](https://github.com/vaportown/vapor-browser/commit/c83357fcf2f32f18ff20e15a101155cbdab27a73) · Review optional React component names when pointing to an element (#100) ([PR #100](https://github.com/vaportown/vapor-browser/pull/100))
+- `2026-12-16T10:21:11-04:00` **vapor-mac** [`3c90407`](https://github.com/vaportown/vapor-mac/commit/3c904078c6291e65d6b6634f54e91c57106957f9) · Pin the Music signing workflow to desktop 0.3.1 (#421) ([PR #421](https://github.com/vaportown/vapor-mac/pull/421))
+- `2026-12-16T10:24:54-04:00` **vapor** [`6bc01e3`](https://github.com/vaportown/vapor/commit/6bc01e3bfc89113637753b017a1d3e093e3b6f36) · Cancel plugin helper timers when the daemon stops after dispatch (#558) ([PR #558](https://github.com/vaportown/vapor/pull/558))
+- `2026-12-16T10:47:46-04:00` **vaportown** [`41c81a3`](https://github.com/vaportown/vaportown/commit/41c81a3ff0a7aeffa1b26621dd8332513f62fcdf) · Keep Live score below the instruments and offer Music desktop 0.3.1 (#467) ([PR #467](https://github.com/vaportown/vaportown/pull/467))
+- `2026-12-16T10:59:15-04:00` **vapor-mac** [`273d7f3`](https://github.com/vaportown/vapor-mac/commit/273d7f3f0d65133b5d45d14900ab936b50266f23) · Review a selected React component in the session reply editor (#423) ([PR #423](https://github.com/vaportown/vapor-mac/pull/423))
+- `2026-12-16T11:52:40-04:00` **vapor-mac** [`041b476`](https://github.com/vaportown/vapor-mac/commit/041b4769a0ce3ae1736f4e53240f13d7e4d82a7c) · Open Markdown links from inline chips and set Mac prose in IBM Plex Sans (#422) ([PR #422](https://github.com/vaportown/vapor-mac/pull/422))
+- `2026-12-16T12:00:17-04:00` **vapor** [`7103b27`](https://github.com/vaportown/vapor/commit/7103b276b4b55b1fe82a8b1648dd855375c10612) · Require a reviewed choice before uploads and keep live relay access to status (#544) ([PR #544](https://github.com/vaportown/vapor/pull/544))
+- `2026-12-16T12:08:06-04:00` **vapor-mac** [`f562258`](https://github.com/vaportown/vapor-mac/commit/f5622580c7f60bdc330f036e1eff3133e2aada21) · Release Vapor 0.14.56 (99) for Mac and iPhone (#425) ([PR #425](https://github.com/vaportown/vapor-mac/pull/425))
+- `2026-12-16T12:25:28-04:00` **vapor-mac** [`6ae7749`](https://github.com/vaportown/vapor-mac/commit/6ae7749f6dd9590917d02935d7e99e3be6cda1d4) · Receive shared tab updates on iPhone over Cloud Relay or the local network (#424) ([PR #424](https://github.com/vaportown/vapor-mac/pull/424))
+- `2026-12-16T12:33:34-04:00` **vapor-browser** [`b846851`](https://github.com/vaportown/vapor-browser/commit/b8468519c3a7fb62fc273aeffc54b0e958357efd) · Send incremental screen updates for a shared Browser tab (#102) ([PR #102](https://github.com/vaportown/vapor-browser/pull/102))
+- `2026-12-16T12:40:41-04:00` **vaportown** [`3092208`](https://github.com/vaportown/vaportown/commit/3092208bb05c2763fc4df3e19b52854b2fe01981) · Point Mac downloads and setup commands to Vapor 0.14.56 (#468) ([PR #468](https://github.com/vaportown/vaportown/pull/468))
+- `2026-12-16T12:47:30-04:00` **vapor** [`cbf6d92`](https://github.com/vaportown/vapor/commit/cbf6d92b0fbf274d4beedcf79af34a6fc9d9d5cc) · Release Vapor 0.7.42 to keep the last answer and resume work across limits (#559) ([PR #559](https://github.com/vaportown/vapor/pull/559))
+- `2026-12-16T13:04:54-04:00` **vapor** [`cd66d87`](https://github.com/vaportown/vapor/commit/cd66d87cc1dd2e9ec9651c45a10268cefe021e34) · Resume encrypted file transfers and retire paired access on sign-out (#560) ([PR #560](https://github.com/vaportown/vapor/pull/560))
+- `2026-12-16T13:56:03-04:00` **vapor-spec** [`6fcc696`](https://github.com/vaportown/vapor-spec/commit/6fcc69665fa07ceaf9db9087b9d07d586d8db225) · Define the Vapor launch milestone and its acceptance checks (#79) ([PR #79](https://github.com/vaportown/vapor-spec/pull/79))
+
 ## Repositories
 
-- [**vaportown/vapor**](https://github.com/vaportown/vapor) · Self-organizing Rex task dispatcher, in-place PTY subscription router, and vapord pool daemon (Rust) (421 commits, +560299/-48415)
-- [**vaportown/vaportown**](https://github.com/vaportown/vaportown) · vapor.town website, documentation, accessible UI primitives, and 2D/WebGL mockup studio (339 commits, +977077/-428301)
+- [**vaportown/vapor**](https://github.com/vaportown/vapor) · Self-organizing Rex task dispatcher, in-place PTY subscription router, and vapord pool daemon (Rust) (523 commits, +660183/-63549)
+- [**vaportown/vaportown**](https://github.com/vaportown/vaportown) · vapor.town website, documentation, accessible UI primitives, and 2D/WebGL mockup studio (439 commits, +1264337/-550426)
 - [**vaportown/vapor-plugin-claude-reset**](https://github.com/vaportown/vapor-plugin-claude-reset) · Isolated macOS WebKit lifecycle plugin for redeeming earned Claude quota resets (Swift) (21 commits, +5066/-864)
-- [**vaportown/vapor-browser**](https://github.com/vaportown/vapor-browser) · Standalone macOS WKWebView browser daemon, CLI, and MCP server for coding agents (Swift) (73 commits, +188378/-10526)
-- [**vaportown/vapor-diagrams**](https://github.com/vaportown/vapor-diagrams) · Zero-dependency TypeScript inline SVG diagram engine with OpenMono Nerd glyphs (26 commits, +8225/-907)
-- [**vaportown/vapor-mac**](https://github.com/vaportown/vapor-mac) · Native macOS 14+ menu bar and session window companion (Vapor.app) with live pool/task reducers and Sparkle 2 updates (Swift) (314 commits, +954302/-42065)
-- [**vaportown/vapor-music**](https://github.com/vaportown/vapor-music) · Zero-dependency ESM generative score, URL-text notation, and Web Audio synthesis engine (39 commits, +45324/-2718)
-- [**vaportown/vlint**](https://github.com/vaportown/vlint) · Visual layout and user-journey browser verification CLI for web interfaces (31 commits, +5997/-948)
-- [**vaportown/vapor-forum**](https://github.com/vaportown/vapor-forum) · Local SQLite and Cloudflare D1 coordination forum for coding agents and humans (23 commits, +14673/-538)
-- [**vaportown/vapor-trail**](https://github.com/vaportown/vapor-trail) · Local agent transcript index, reference fuel accounting, and quota forecasts (61 commits, +83341/-22389)
-- [**vaportown/vapor-spec**](https://github.com/vaportown/vapor-spec) · Canonical glossary, required product statements, and verification ledger checks (76 commits, +93954/-21071)
-- [**vaportown/vapor-ui**](https://github.com/vaportown/vapor-ui) · Shared accessible web design system, layout primitives, and visual components (40 commits, +49168/-2372)
-- [**vaportown/cumulus**](https://github.com/vaportown/cumulus) · Claim-to-source documentation verification, passage selectors, and spec checker (Rust) (69 commits, +41268/-2877)
+- [**vaportown/vapor-browser**](https://github.com/vaportown/vapor-browser) · Standalone macOS WKWebView browser daemon, CLI, and MCP server for coding agents (Swift) (90 commits, +265062/-28017)
+- [**vaportown/vapor-diagrams**](https://github.com/vaportown/vapor-diagrams) · Zero-dependency TypeScript inline SVG diagram engine with OpenMono Nerd glyphs (30 commits, +9884/-1204)
+- [**vaportown/vapor-mac**](https://github.com/vaportown/vapor-mac) · Native macOS 14+ menu bar and session window companion (Vapor.app) with live pool/task reducers and Sparkle 2 updates (Swift) (407 commits, +986210/-49135)
+- [**vaportown/vapor-music**](https://github.com/vaportown/vapor-music) · Zero-dependency ESM generative score, URL-text notation, and Web Audio synthesis engine (53 commits, +66010/-5616)
+- [**vaportown/vlint**](https://github.com/vaportown/vlint) · Visual layout and user-journey browser verification CLI for web interfaces (38 commits, +7546/-1139)
+- [**vaportown/vapor-forum**](https://github.com/vaportown/vapor-forum) · Local SQLite and Cloudflare D1 coordination forum for coding agents and humans (24 commits, +14744/-543)
+- [**vaportown/vapor-trail**](https://github.com/vaportown/vapor-trail) · Local agent transcript index, reference fuel accounting, and quota forecasts (67 commits, +84035/-22480)
+- [**vaportown/vapor-spec**](https://github.com/vaportown/vapor-spec) · Canonical glossary, required product statements, and verification ledger checks (80 commits, +97038/-21611)
+- [**vaportown/vapor-ui**](https://github.com/vaportown/vapor-ui) · Shared accessible web design system, layout primitives, and visual components (42 commits, +49265/-3402)
+- [**vaportown/cumulus**](https://github.com/vaportown/cumulus) · Claim-to-source documentation verification, passage selectors, and spec checker (Rust) (83 commits, +45825/-3192)
 
 ## From a prompt to a merge
 
-- **Prompt to merged PR, median**: 40.8 min (middle 50% 14.51 min–216.9 min, 90th percentile 836.82 min)
-- **Attribution coverage**: 624/1514 verified merged PRs linked to one human turn · 20 ambiguous · 870 unlinked
-- **Lines changed per linked prompt, median**: 1,719 across 237 linked prompts · additions plus deletions, summed once per prompt
-- **Prompt length**: 73.8 words on average · 24 median · 859 human prompts across 151 scoped parent sessions
-- **Observed session span, average**: 451.01 min · includes idle gaps and CI waits
-- **Observed turn span, median**: 8.67 min across 850 observed turns
+- **Prompt to merged PR, median**: 50.66 min (middle 50% 16.68 min–203.87 min, 90th percentile 663.84 min)
+- **Attribution coverage**: 836/1878 verified merged PRs linked to one human turn · 26 ambiguous · 1016 unlinked
+- **Lines changed per linked prompt, median**: 1,796 across 308 linked prompts · additions plus deletions, summed once per prompt
+- **Prompt length**: 77.3 words on average · 24 median · 1173 human prompts across 218 scoped parent sessions
+- **Observed session span, average**: 401.02 min · includes idle gaps and CI waits
+- **Observed turn span, median**: 8.43 min across 1160 observed turns
 
 To measure delivery time, we match the indexed commit to GitHub’s merge record. The agent must report the pull request in the same turn. We leave out ambiguous matches and references to earlier work. Elapsed time includes waits. We interpolate between adjacent observations for percentiles.
 
@@ -3077,24 +3629,24 @@ To measure delivery time, we match the indexed commit to GitHub’s merge record
 
 | Recorded interval | Sample | Median | 90th percentile |
 | :--- | ---: | ---: | ---: |
-| Request → PR opened | 537 PRs | 32.58 min | 886.33 min |
-| PR opened → merged | 537 PRs | 8.08 min | 44.31 min |
-| Merge → first assistant report | 537 PRs | 1.47 min | 16.81 min |
-| Request → first assistant report | 537 PRs | 60.58 min | 903.91 min |
-| Last linked report → next captured request | 181 turns | 10.25 min | 213.57 min |
-| Request → next captured request after feedback | 181 turns | 47.75 min | 377.18 min |
+| Request → PR opened | 715 PRs | 40.43 min | 691.01 min |
+| PR opened → merged | 715 PRs | 9.43 min | 48.47 min |
+| Merge → first assistant report | 715 PRs | 1.51 min | 16.13 min |
+| Request → first assistant report | 715 PRs | 66.82 min | 723.28 min |
+| Last linked report → next captured request | 240 turns | 11.93 min | 217.35 min |
+| Request → next captured request after feedback | 240 turns | 54.83 min | 476.78 min |
 
-Across 537 PRs opened during their linked turns, the longest interval was before opening for 409, open to merge for 77, and merge to report for 51. The remaining counts are 0 tied, 87 already open and 0 incomplete.
+Across 715 PRs opened during their linked turns, the longest interval was before opening for 555, open to merge for 99, and merge to report for 61. The remaining counts are 0 tied, 121 already open and 0 incomplete.
 
-Of 237 linked turns, 181 had a subsequent captured request in the same conversation after all linked PRs were reported. 56 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
+Of 308 linked turns, 240 had a subsequent captured request in the same conversation after all linked PRs were reported. 68 had no later captured request, 0 had overlapping feedback, and 0 lacked a complete trace. This measures the observed feedback cadence. Reasoning, active editing, review and waiting can share an interval.
 
 ### Captured sources
 
 | Source | Human prompts | Sessions | Capture state |
 | :--- | ---: | ---: | :--- |
-| Antigravity | 437 | 65 | Captured |
-| Codex | 272 | 50 | Captured |
-| Claude | 150 | 36 | Captured |
+| Antigravity | 555 | 104 | Captured |
+| Codex | 464 | 76 | Captured |
+| Claude | 154 | 38 | Captured |
 
 Empty sources have no estimated delivery or change-size measurements. Source populations differ in task mix and capture coverage. Native user-event mirrors, forked histories, system input, and tool results are excluded from human prompt counts.
 
@@ -3120,13 +3672,13 @@ Worker usage follows Antigravity launch receipts, Codex response IDs, and Claude
 
 ### Fuel for captured work
 
-Trail matched 1054 of 1054 reviewed turns. The matched receipts contain 331394 model usage records and 314924 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
+Trail matched 1429 of 1429 reviewed turns. The matched receipts contain 455757 model usage records and 429263 have a reference price. Reference prices use `models.dev/2026-12-13/standard-text-v1`.
 
 One fuel equals one cent of standard API token usage.
 
 | Work | Matched turns | Priced / observed records | Reference fuel | Timed tool calls |
 | :--- | ---: | ---: | ---: | ---: |
-| All captured work | 1054 | 314924 / 331394 | 2,601,378.98 | 108239 / 129982 |
+| All captured work | 1429 | 429263 / 455757 | 3,549,998.75 | 169874 / 200279 |
 | Wave 01 · Start with a session that survives a swap | 2 | 127 / 127 | 695.59 | 0 / 55 |
 | Wave 02 · Give the browser its own home | 9 | 418 / 418 | 2,445.01 | 0 / 353 |
 | Wave 03 · Make the native tools installable | 13 | 547 / 547 | 3,350.35 | 0 / 368 |
@@ -3178,7 +3730,14 @@ One fuel equals one cent of standard API token usage.
 | Wave 58 · Read session chapters in the terminal, share native Apps on iOS, and ship Vapor 0.7.29 | 3 | 579 / 672 | 4,944.59 | 468 / 566 |
 | Wave 59 · Specify Waves 1 through 4, share native Spaces, and ship Vapor 0.7.31 | 2 | 1567 / 1727 | 11,473.46 | 790 / 790 |
 | Wave 61 · Quarantine corrupt rate updates, tighten approval menus to 2 ms, and release Trail 0.6.9 | 2 | 1057 / 1057 | 8,654.75 | 0 / 493 |
-| Other captured work | 851 | 249206 / 263106 | 2,037,583.63 | 92941 / 104527 |
+| Wave 62 · Review Mission drafts and explain closed approvals | 3 | 1230 / 1259 | 10,970.25 | 204 / 353 |
+| Wave 63 · Keep replies and drafts through a handoff | 7 | 7405 / 7787 | 62,447.33 | 3893 / 4324 |
+| Wave 64 · Resume private transfers and explain approval handoffs | 2 | 13530 / 14003 | 114,195.09 | 5984 / 5984 |
+| Wave 65 · Measure reviews and audition desktop edits | 11 | 9445 / 10414 | 75,121.48 | 4876 / 4999 |
+| Wave 66 · Recover work in Rex and open arrangements in Studio | 16 | 9990 / 11525 | 81,356.79 | 6357 / 6940 |
+| Wave 67 · Share a single Browser tab with iPhone | 12 | 8844 / 10172 | 69,383.8 | 6723 / 7154 |
+| Wave 68 · Point to a page element from a session | 11 | 12297 / 14516 | 100,034.99 | 9851 / 10169 |
+| Other captured work | 1164 | 300804 / 317793 | 2,472,693.67 | 116688 / 134901 |
 
 Each turn enters one wave when its verified deliveries belong to that wave. Other measured turns appear in Other captured work. Tool time sums paired parent tool calls and can overlap. Unpriced usage remains outside the fuel sum.
 

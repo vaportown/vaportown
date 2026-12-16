@@ -20,7 +20,7 @@ Try changing one sentence in \`apps/web/public/prompts.md\` in a disposable chec
 
 ## When a project gives this work to agents
 
-The [buildlog Mission](https://github.com/vaportown/vaportown/blob/main/buildlog/mission.json) listens for \`buildlog.refresh\`. It groups commits and compares merge times with the work recorded in each turn. The prompt archive stays fixed. A separate Mission maintains [News](/news).
+The [buildlog Mission](https://github.com/vaportown/vaportown/blob/main/buildlog/mission.json) listens for \`buildlog.refresh\`. It groups commits and compares merge times with the work recorded in each turn. The archive includes excerpts from the first ten days and daily prompt counts from later buildlog entries. A separate Mission maintains [News](/news).
 
 When two readings would lead to different promises, an agent working on a Mission can ask the owner in Forum. During a Mission pass, \`vapor ask --forum\` sends a question to that Mission’s Forum. Keep the question ID so the next pass can find the answer. A reply settles what the author meant. Check release evidence separately.
 

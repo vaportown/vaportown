@@ -188,8 +188,8 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor 0.7.40 at 687bd542. swap.rs lines 5213–5234 take 80 terminal lines and pass the active Codex rollout path to the adapter. The excerpt matches the previous tag at lines 4886–4907. The release tests cover skipping a copy for another provider, an oversized record, and dropping resume and fork arguments on a replacement launch.",
-    "fingerprint": "657e31cecbe25d573a2c357d9d33ea52836abe73767e04b0aeaad48cc5529067"
+    "evidence": "Vapor 0.7.40 at 687bd542. swap.rs lines 5213–5234 take 80 terminal lines and pass the active Codex rollout path to the adapter. The excerpt matches the previous tag at lines 4886–4907. The release tests cover skipping a copy for another provider, an oversized record, and dropping resume and fork arguments on a replacement launch. The new buildlog line for Vapor #505 concerns rechecking native Codex login availability in onboarding.rs. The pinned tests still cover selection of the active rollout and the size of the copied record.",
+    "fingerprint": "3a1d61db81a0b88c58df352d8f8fff296a2b5f8264ccf00f26a8dbbee75b85a6"
   },
   "cli.harness": {
     "assessment": "supported",
@@ -212,8 +212,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor 0.7.40 at 687bd542. land_cli.rs lines 80–221 and 881–927 parse a URL, number, or current branch, --no-merge, --merge, and --method. The release tests require two matching complete fallback check sets. A passing rerun updates the visible checks on a failed commit without rearming the merge, as docs/landing.md lines 56 and 109 explain.",
-    "fingerprint": "8ede8f9441d0a2dbdc4db52a9bca1aaa29067a9062c9362841ce7778df73ec16"
+    "evidence": "Vapor 0.7.40 at 687bd542. land_cli.rs lines 80–221 and 881–927 parse a URL, number, or current branch, --no-merge, --merge, and --method. The release tests require two matching complete fallback check sets. A passing rerun updates the visible checks on a failed commit without rearming the merge, as docs/landing.md lines 56 and 109 explain. The buildlog cites Vapor #468 for the synchronous --wait option. The reviewed 0.7.40 landing parser supports --wait, and the guide continues to distinguish watching checks from authorizing a merge.",
+    "fingerprint": "9d010a68ef44e91154cdc9f08e4062ce78953dc8dff531589b0777e455e75a7e"
   },
   "cli.license": {
     "assessment": "supported",
@@ -248,8 +248,8 @@
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor 0.7.40 at 687bd542. command.rs lines 771–915 parse the plugin commands. state.rs lines 106–110 give a session naming plugin ten seconds. plugins.rs lines 1155–1158 choose the shorter deadline and lines 1424–1439 apply an optional sandbox. The routing timeout test includes time waiting for a slot.",
-    "fingerprint": "a828e77d8cc7213443c9e01fbfc33c69fb25a9c886f88de1591abbaa7bc25a30"
+    "evidence": "Vapor 0.7.40 at 687bd542. command.rs lines 771–915 parse the plugin commands. state.rs lines 106–110 give a session naming plugin ten seconds. plugins.rs lines 1155–1158 choose the shorter deadline and lines 1424–1439 apply an optional sandbox. The routing timeout test includes time waiting for a slot. The buildlog cites Mac #359 for showing a verified chapter title in session details on older hosts. The commit changes the chapter panel and cache tests, separate from the plug-in's naming timeout and sandbox.",
+    "fingerprint": "34228aa057500b7ca1bd45dc10d7b1e6ba1d6e1ade0e1a4c28ee1ce18c2bfe3a"
   },
   "cli.probe": {
     "assessment": "supported",
@@ -523,9 +523,9 @@
   },
   "hooks.claude": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The short hook label now expands to the complete PreToolUse example next to the exit-status-2 explanation. It matches the previous directory and reviewed template in both formats, including the distinction between a reminder and a sandbox.",
-    "fingerprint": "ce967702fa220475be45102193d06ad669e2030ebf0acffe7472751178b6d225"
+    "date": "2026-12-16",
+    "evidence": "The short hook label now expands to the complete PreToolUse example next to the exit-status-2 explanation. It matches the previous directory and reviewed template in both formats, including the distinction between a reminder and a sandbox. Vapor #490 implements Antigravity PreToolUse and Claude PermissionRequest for native approvals. The separate published template exercises Claude Code's documented PreToolUse behavior.",
+    "fingerprint": "5dfc9af4a46c96768fd54cbe65f900deb2869bbf3a45f023b1f28549d8f80876"
   },
   "identity.deletion": {
     "assessment": "supported",
@@ -649,15 +649,15 @@
   },
   "mac.power": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "In Mac 0.14.50 (24530d0), KeepAwakeController.swift lines 60–62 default Keep awake on and Keep unlocked off. Lines 207–228 and 260–277 handle unavailable assertions and limit the display request to both enabled settings. The separate idle system and display requests are at lines 540–559. PoolView.swift lines 128–181 conditionally show the display toggle and label refusals. KeepAwakeTests.swift covers preference lifetime, refusals, and overlapping assertions on an update relaunch. Both guides describe idle sleep and leave the display request optional.",
-    "fingerprint": "b23be3a50bec8e3d701b749feea97312925d303add6852e280c98807da7e61c8"
+    "date": "2026-12-16",
+    "evidence": "In Mac 0.14.50 (24530d0), KeepAwakeController.swift lines 60–62 default Keep awake on and Keep unlocked off. Lines 207–228 and 260–277 handle unavailable assertions and limit the display request to both enabled settings. The separate idle system and display requests are at lines 540–559. PoolView.swift lines 128–181 conditionally show the display toggle and label refusals. KeepAwakeTests.swift covers preference lifetime, refusals, and overlapping assertions on an update relaunch. Both guides describe idle sleep and leave the display request optional. The buildlog cites Mac #393, which added handoff handling and tests for retaining the two settings across an update relaunch. The linked commit preserves the separate idle-system and display assertions.",
+    "fingerprint": "7b72201cd0f5aae65f251584252486135ee53d6751ef27dd8a648cd34797a4dc"
   },
   "mac.prompts": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The full Mac guide entry links to the same page and Markdown, preserving the reviewed prompt, session return and draft recovery choices. Compared both labels with the Mac session replay and its keyboard navigation.",
-    "fingerprint": "97c29a494941c216a6ca8a5976607013eda7528621a54d66ddd326be3decafd9"
+    "date": "2026-12-16",
+    "evidence": "The full Mac guide entry links to the same page and Markdown, preserving the reviewed prompt, session return and draft recovery choices. Compared both labels with the Mac session replay and its keyboard navigation. The buildlog cites site #411 for illustrating the session grid and related Mac controls. The reviewed guide and its keyboard and prompt behavior still match the pinned Mac source.",
+    "fingerprint": "30e967706a6bbcdd40116cb0b4309a630ee8599da82641c67190b3b875f96dfb"
   },
   "mac.recovery": {
     "assessment": "supported",
