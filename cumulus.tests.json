@@ -179,6 +179,7 @@
       "before": "VAPOR_PINNED_RELEASE=\"v0.7.39\"",
       "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
+        "browser.phone",
         "mac.install"
       ]
     },
@@ -504,6 +505,7 @@
       "before": "export const MAC_VERSION = \"0.14.53\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
+        "browser.phone",
         "cli.forum",
         "mac.browser",
         "mac.install"
@@ -514,6 +516,7 @@
       "before": "export const MAC_BROWSER_VERSION = \"0.9.9\";",
       "after": "export const MAC_BROWSER_VERSION = \"0.9.1\";",
       "expect": [
+        "browser.phone",
         "mac.browser"
       ]
     },
@@ -522,6 +525,7 @@
       "before": "export const MAC_CLI_VERSION = \"0.7.39\";",
       "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
+        "browser.phone",
         "mac.install"
       ]
     },
@@ -6612,6 +6616,7 @@
       "before": "internal = [g for g in groups if g[\"attributes\"].get(\"isInternalGroup\")]",
       "after": "internal = groups",
       "expect": [
+        "browser.phone",
         "ios.access"
       ],
       "expectBroken": [
@@ -6624,6 +6629,7 @@
       "before": "case \"approved\", \"complete\", \"authorized\":",
       "after": "case \"complete\":",
       "expect": [
+        "browser.phone",
         "ios.access",
         "relay.pairing"
       ],
@@ -6683,6 +6689,7 @@
       "before": "let browser = KeyChord([.command, .shift], \"B\")",
       "after": "let browser = KeyChord([.command, .option], \"B\")",
       "expect": [
+        "browser.phone",
         "mac.browser"
       ],
       "expectBroken": [
@@ -6786,6 +6793,7 @@
       "before": "Enter the eight characters",
       "after": "Enter the six digits",
       "expect": [
+        "browser.phone",
         "cli.cloud",
         "ios.access"
       ],
@@ -10390,6 +10398,7 @@
       "after": "href: \"/pricing\"",
       "expect": [
         "access.iphone-beta",
+        "browser.phone",
         "ios.access"
       ]
     },
@@ -10415,6 +10424,7 @@
       "before": "start a session or answer a project question in Forum.",
       "after": "start a session or join without pairing.",
       "expect": [
+        "browser.phone",
         "cli.forum",
         "ios.access"
       ]
@@ -10696,6 +10706,7 @@
       "before": "return \"Reset unknown\"",
       "after": "return \"Resets today\"",
       "expect": [
+        "browser.phone",
         "ios.access",
         "mac.meters"
       ],
@@ -15251,6 +15262,7 @@
       "before": "public static let current = \"0.14.53\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
+        "browser.phone",
         "cli.forum",
         "mac.browser",
         "mac.install"
@@ -15275,6 +15287,7 @@
       "before": "includes Vapor Browser ${MAC_BROWSER_VERSION}",
       "after": "includes Vapor Browser 0.9.3",
       "expect": [
+        "browser.phone",
         "mac.browser"
       ]
     },
@@ -15434,7 +15447,7 @@
     "browser.release-upstream": {
       "repository": "browser",
       "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-      "before": "public static let current = \"0.9.3\"",
+      "before": "public static let current = \"0.9.9\"",
       "after": "public static let current = \"0.9.4\"",
       "expect": [
         "browser.archive",
@@ -15452,8 +15465,8 @@
     "browser.build-upstream": {
       "repository": "browser",
       "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-      "before": "static let buildNumber = \"21\"",
-      "after": "static let buildNumber = \"22\"",
+      "before": "static let buildNumber = \"27\"",
+      "after": "static let buildNumber = \"28\"",
       "expect": [],
       "expectBroken": []
     },
@@ -15561,7 +15574,7 @@
     },
     "browser.archive-name": {
       "path": "apps/web/src/data/browser-archive.json",
-      "before": "\"version\": \"0.9.3\"",
+      "before": "\"version\": \"0.9.9\"",
       "after": "\"version\": \"0.9.2\"",
       "expect": [
         "browser.archive"
@@ -16335,6 +16348,7 @@
       "before": "Choose Claim reset in Vapor for Mac",
       "after": "Choose Check reset in Vapor for Mac",
       "expect": [
+        "browser.phone",
         "cli.claude-reset",
         "ios.access"
       ],
@@ -16889,6 +16903,7 @@
       "before": "Apple bindings and an internal TestFlight build",
       "after": "Apple bindings and a public App Store release",
       "expect": [
+        "browser.phone",
         "ios.access",
         "spec.ios"
       ],
@@ -17317,6 +17332,7 @@
       "before": "The phone sends a copy of the file.",
       "after": "The phone shares a path.",
       "expect": [
+        "browser.phone",
         "ios.access",
         "ios.context",
         "mac.attachments",
@@ -22487,6 +22503,7 @@
       "before": "if let token = poll.accessToken, !token.isEmpty",
       "after": "if let token = poll.providerToken, !token.isEmpty",
       "expect": [
+        "browser.phone",
         "ios.access",
         "relay.pairing"
       ]
@@ -22595,6 +22612,7 @@
       "before": "await registerPushTokenIfReady()\n                        guard !Task.isCancelled, authGeneration == generation, cloudToken == token",
       "after": "await checkPushSettings()\n                        guard !Task.isCancelled, authGeneration == generation, cloudToken == token",
       "expect": [
+        "browser.phone",
         "ios.access"
       ]
     },
@@ -28694,6 +28712,7 @@
       "before": "let left = 10_000 - window.used",
       "after": "let left = window.used",
       "expect": [
+        "browser.phone",
         "ios.access",
         "mac.meters"
       ],
@@ -28705,6 +28724,7 @@
       "before": "if expired { return \"Awaiting new reading\" }",
       "after": "if expired { return \"Reset unknown\" }",
       "expect": [
+        "browser.phone",
         "ios.access",
         "mac.meters"
       ],
@@ -29405,6 +29425,7 @@
       "before": "self == .pool ? \"Logins\"",
       "after": "self == .pool ? \"Pool\"",
       "expect": [
+        "browser.phone",
         "ios.access"
       ],
       "expectBroken": [
@@ -29417,6 +29438,7 @@
       "before": "Choose Logins to check quota",
       "after": "Choose Pool to check quota",
       "expect": [
+        "browser.phone",
         "ios.access"
       ]
     },
@@ -29433,6 +29455,7 @@
       "before": "guidance = \"To respond, use the session’s terminal on \\(mac).\"",
       "after": "guidance = \"Tap Request to respond.\"",
       "expect": [
+        "browser.phone",
         "ios.access"
       ],
       "expectBroken": []
@@ -29451,6 +29474,7 @@
       "before": "XCTAssertFalse(app.buttons[\"Allow once\"].exists)",
       "after": "XCTAssertTrue(app.buttons[\"Allow once\"].exists)",
       "expect": [
+        "browser.phone",
         "ios.access"
       ],
       "expectBroken": [
@@ -29560,6 +29584,7 @@
       "before": "For a permission request in a terminal, return to that terminal.",
       "after": "Approve a terminal permission in Forum.",
       "expect": [
+        "browser.phone",
         "cli.forum",
         "ios.access"
       ],
@@ -29914,7 +29939,11 @@
       "path": "apps/web/src/data/product.ts",
       "before": "Vapor Browser comes with the app.",
       "after": "Vapor Browser requires a separate download.",
-      "expect": ["mac.install", "mac.browser"]
+      "expect": [
+        "browser.phone",
+        "mac.browser",
+        "mac.install"
+      ]
     },
     "download.mac-action": {
       "kind": "document",
@@ -29928,7 +29957,10 @@
       "path": "apps/web/src/routes/DownloadPage.tsx",
       "before": "Included with Vapor for Mac",
       "after": "Separate purchase",
-      "expect": ["mac.browser"]
+      "expect": [
+        "browser.phone",
+        "mac.browser"
+      ]
     },
     "download.trail-heading": {
       "kind": "document",
@@ -30287,6 +30319,7 @@
       "before": "the iOS test build, and a connected computer",
       "after": "any web browser",
       "expect": [
+        "browser.phone",
         "ios.access"
       ]
     },
@@ -30478,6 +30511,7 @@
       "before": "can install the CLI for you.",
       "after": "always installs the CLI.",
       "expect": [
+        "browser.phone",
         "cli.platforms",
         "mac.browser",
         "mac.install"
@@ -30948,9 +30982,159 @@
       "before": "Session alerts on iPhone require Vapor Pro.",
       "after": "Session alerts on iPhone work for free.",
       "expect": [
+        "browser.phone",
         "ios.access",
         "relay.alerts"
       ]
+    },
+    "browser.phone-offer": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/PhoneSharing.swift",
+      "before": "options: [\"Share tab\", \"Forget iPhone…\"], armAfter: .milliseconds(500))",
+      "after": "options: [\"Share window\", \"Forget iPhone…\"], armAfter: .milliseconds(500))",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-scroll": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/PhoneWebPage.swift",
+      "before": "scrollBy({top: scroll * innerHeight, behavior: 'instant'});",
+      "after": "scrollBy({top: 0, behavior: 'instant'});",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-scan": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/Tab/IOSTabScanner.swift",
+      "before": "didTapOn item: RecognizedItem",
+      "after": "didRecognize item: RecognizedItem",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": [
+        "browser.phone"
+      ]
+    },
+    "browser.service-install": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowser/main.swift",
+      "before": "let explicitBinary = flagValue(\"--binary\", in: actionArgs)",
+      "after": "let explicitBinary = flagValue(\"--executable\", in: actionArgs)",
+      "expect": [
+        "browser.install"
+      ],
+      "expectBroken": [
+        "browser.install"
+      ]
+    },
+    "browser.phone-attention": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSTasksView.swift",
+      "before": "!store.isPreview, current, activity.needsYou,",
+      "after": "!store.isPreview, current,",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-open": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/Tab/IOSTabSheet.swift",
+      "before": "Button(\"Open shared tab\") { session.open() }",
+      "after": "Button(\"Open the window\") { session.open() }",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": [
+        "browser.phone"
+      ]
+    },
+    "browser.demo-launch": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserPhoneDemo.tsx",
+      "before": "Open shared tab</label> on the paired iPhone.",
+      "after": "Open the screen</label> on any iPhone.",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.demo-aria": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserPhoneDemo.tsx",
+      "before": "aria-label=\"Open shared tab\"",
+      "after": "aria-label=\"Open screen\"",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.demo-font": {
+      "kind": "document",
+      "path": "apps/web/src/components/BrowserPhoneDemo.tsx",
+      "before": "fontSize=\"32\"",
+      "after": "fontSize=\"33\"",
+      "expect": []
+    },
+    "browser.phone-eligibility": {
+      "kind": "document",
+      "path": "apps/web/src/data/tour.ts",
+      "before": "macOS 26+, and the test build on iOS 26+",
+      "after": "macOS 14+, and any iPhone",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-stop": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "leaves the agent waiting for you on the Mac",
+      "after": "lets the agent continue without a reply",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-setup": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Tap the code in the preview and confirm it’s you.",
+      "after": "Wait for the camera to pair automatically.",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-data": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The devices encrypt the images and controls.",
+      "after": "Cloud Relay reads the images and controls.",
+      "expect": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-reply": {
+      "repository": "mac",
+      "path": "Sources/VaporTabLink/Exchange.swift",
+      "before": "return try output.seal(reply.body, sequence: sequence, header: Packet.reply.header, requestHash: pending.hash)",
+      "after": "return reply.body",
+      "expect": [
+        "browser.phone"
+      ],
+      "expectBroken": [
+        "browser.phone"
+      ]
+    },
+    "browser.phone-nearby": {
+      "path": "apps/web/src/data/tour.ts",
+      "kind": "document",
+      "before": "day: \"Dec 15\"",
+      "after": "day: \"Dec 16\"",
+      "expect": []
     },
     "tour.alert-clock-control": {
       "kind": "document",

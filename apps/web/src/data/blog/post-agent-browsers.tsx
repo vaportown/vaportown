@@ -15,7 +15,7 @@ const opening = `Three agents are checking a change to your staging site. One op
 
 Give the first two agents separate tabs in a profile signed in to staging. Give the third a fresh profile. If you put all three in the first profile, the shared link might work only because the visitor was already signed in. That would hide the bug you wanted to catch.`;
 
-export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, "2026-12-13", opening, [
+export const POST_AGENT_BROWSERS = essay(BROWSER_ARTICLE, "2026-12-16", opening, [
   {
     id: "the-multi-agent-browser-dilemma",
     label: "Choose who shares a sign-in",

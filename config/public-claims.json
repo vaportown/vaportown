@@ -1093,6 +1093,16 @@
     "harness.md",
     "harness/index.html"
   ],
+  "browser.phone": [
+    "docs/cloud-relay.md",
+    "docs/cloud-relay/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html",
+    "index.html",
+    "index.md"
+  ],
   "browser.handoff": [
     "docs/vapor-browser.md",
     "docs/vapor-browser/index.html",
