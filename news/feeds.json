@@ -5,6 +5,7 @@
     "youtubeChannelId": "UC-DRzaGnL_vtBUpCFH5M0tg"
   },
   "discussion": [
+    { "name": "Robot Central", "terms": ["OpenAI", "ChatGPT", "Skydive", "robotics"], "url": "https://robotcentral.com/feed/" },
     { "name": "TestingCatalog", "terms": ["OpenAI", "ChatGPT", "Codex", "Google", "Gemini", "Anthropic", "Claude", "DeepSeek"], "url": "https://www.testingcatalog.com/rss/" },
     { "name": "TechRadar", "terms": ["Apple", "Mac", "OpenAI", "ChatGPT", "Google", "Microsoft", "GitHub", "Amazon"], "url": "https://www.techradar.com/feeds.xml" },
     { "name": "TechCrunch", "terms": ["funding", "raises", "acquires", "Oracle", "GitHub", "Apple", "OpenAI", "Anthropic"], "url": "https://techcrunch.com/feed/" }

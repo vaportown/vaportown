@@ -4,11 +4,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
-import { publicPost, searchPosts } from "../../scripts/news-posts.mjs";
+import { postSubject, publicPost, searchPosts } from "../../scripts/news-posts.mjs";
 
 const nowMs = Date.parse("2026-12-15T23:45:00Z");
 const diversity = JSON.parse(readFileSync("news/config.json", "utf8")).diversity;
-const story = { id: "local", originals: [{ title: "Meet River compiler for Linux", publisher: "Studio",
+const story = { id: "local", originals: [{ title: "Meet River compiler for Linux | Cloudflare", publisher: "Cloudflare",
   url: "https://studio.example/release" }] };
 const id = (n: number) => String((BigInt(nowMs - 60_000 - 1288834974657) << 22n) + BigInt(n));
 const link = (n: number, user = "studio") => "https://x.com/" + user + "/status/" + id(n);
@@ -23,6 +23,27 @@ function home(n: number, words: string, xLikes = 50) {
     discussionUrl: link(n, "privateHandle"), url: link(n, "privateHandle"), authorHandle: "privateHandle",
     publishedAt: new Date(nowMs - 60_000).toISOString(), metrics: { xLikes } };
 }
+
+it("finds the subject of unedited publisher titles before an editor has named the story", () => {
+  for (const [title, publisher, subject, related, unrelated] of [
+    ["Meet Skydive | OpenAI", "OpenAI", "Skydive", "Trying Skydive in ChatGPT", "OpenAI introduces ChatGPT"],
+    ["Using Skydive on your Mac | OpenAI Help Center", "OpenAI Help Center", "Skydive",
+      "Skydive edits my clip", "OpenAI Help Center article for Mac users"],
+    ["Introducing GPT‑6.3 Astra | OpenAI", "openai.com", "GPT-6.3",
+      "GPT-6.3 Astra can migrate a codebase", "OpenAI updates GPT-6.2"],
+    ["GitHub Sponsors - Payout delay · community · Discussion #1 · GitHub", "GitHub", "GitHub Sponsors",
+      "GH Sponsor payouts", "GitHub discussion about an unrelated delay"],
+    ["State of AI 2026 | OpenRouter", "OpenRouter", "OpenRouter",
+      "The State of AI report from OpenRouter", "State of AI in a different survey"],
+    ["What 3.13 quadrillion tokens processed on OpenRouter show about the AI economy", "stripe.com", "OpenRouter",
+      "New token figures from OpenRouter", "What does Stripe charge?"],
+  ] as const) {
+    const query = postSubject([{ title, publisher }]);
+    assert.equal(query.subject, subject, title);
+    assert.ok(query.relevance(related) > 0, related);
+    assert.equal(query.relevance(unrelated), 0, unrelated);
+  }
+});
 
 it("ranks in context, checks public words and discloses neither a timeline nor a widget", async () => {
   const feed = [
@@ -57,7 +78,8 @@ it("ranks in context, checks public words and discloses neither a timeline nor a
   assert.deepEqual(row.posts.map(p => p.url), [link(20), link(10, "second"), link(2, "builder")]);
   assert.equal(requests.length, 8);
   assert.ok(requests.includes(story.originals[0]!.url));
-  assert.equal(new URL(requests.find(s => s.includes("algolia"))!).searchParams.get("query"), "River");
+  const search = requests.map(s => new URL(s)).find(u => u.hostname === "hn.algolia.com");
+  assert.equal(search?.searchParams.get("query"), "River");
   const checks = requests.map(url => new URL(url)).filter(u => u.hostname === "publish.x.com");
   assert.equal(checks.length, 6);
   for (const u of checks) {
@@ -70,8 +92,9 @@ it("ranks in context, checks public words and discloses neither a timeline nor a
 
 it("an unavailable index or withdrawn post cannot promote a private copy", async () => {
   const getText = async (url: string) => {
-    if (url.includes("publish.x.com")) throw Error("404");
-    if (url.includes("algolia")) return { text: "not JSON" };
+    const { hostname } = new URL(url);
+    if (hostname === "publish.x.com") throw Error("404");
+    if (hostname === "hn.algolia.com") return { text: "not JSON" };
     throw Error("offline");
   };
   const feeds = [{ name: "Examples", terms: ["River"], url: "https://journal.example/news" }];
@@ -100,7 +123,9 @@ it("finds relevant public demos without a home capture and caps the number of ch
       "<link>https://journal.example/report</link><pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>" };
     if (url === "https://journal.example/report") return { text: '<a href="' + link(44) + '">Example</a>' };
     if (url === story.originals[0]!.url) return { text: "" };
-    if (url.includes("algolia")) return { text: JSON.stringify({ hits: Array.from({ length: 100 }, (_, n) => ({ url: link(n) })) }) };
+    if (new URL(url).hostname === "hn.algolia.com") {
+      return { text: JSON.stringify({ hits: Array.from({ length: 100 }, (_, n) => ({ url: link(n) })) }) };
+    }
     checked++;
     const found = new URL(url).searchParams.get("url");
     if (found?.endsWith(id(44))) return { text: JSON.stringify(card(44, "studio")) };

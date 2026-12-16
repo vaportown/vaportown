@@ -51,22 +51,30 @@ export async function publicPost(id, getText = fetchBoundedText) {
 // Search only the vocabulary of opened public documents. Never use the
 // cluster label, which can contain an unpublished home timeline item.
 export function postSubject(originals, entity, angle = "") {
-  const headline = originals[0].title.replace(/^(?:meet|introducing|announcing|welcome to)\s+/i, "");
-  const subject = entity || extractPrimaryEntity(headline);
+  function normalize(text) {
+    return text.normalize("NFKC").replace(/\p{Dash_Punctuation}/gu, "-").replace(/https?:\/\/\S+/gi, " ")
+      .replace(/\b(?:gh|github) sponsors?\b/gi, "GitHub Sponsors");
+  }
+  function words(text) {
+    return " " + normalize(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  }
+  // Fresh originals have the publisher's full page title, before anyone
+  // has assigned a primary entity. A site suffix can outrank the product.
+  const first = originals[0];
+  const headline = normalize(first.title)
+    .replace(/\s+[-|·]\s+([^|·]+)$/, (suffix, site) => words(first.publisher).includes(words(site)) ? "" : suffix)
+    .replace(/^(?:meet|introducing|announcing|using|welcome to|what|how|why|state of)\s+/i, "");
+  const inferred = /\bGitHub Sponsors\b/.test(headline) ? "GitHub Sponsors" : extractPrimaryEntity(headline);
+  const subject = entity || (inferred === "general" ? extractPrimaryEntity(first.publisher) : inferred);
   // Require a name as well as scoring the surrounding words. Two common
   // words in long release titles produced many unrelated popular results.
-  function words(text) {
-    return " " + text.toLowerCase().replace(/https?:\/\/\S+/g, " ")
-      .replace(/\b(?:gh|github) sponsors?\b/g, "github sponsors")
-      .replace(/[^a-z0-9]+/g, " ").trim() + " ";
-  }
   const name = words(subject);
-  const terms = [...tokenizeNewsText([angle, ...originals.map(d => d.title)].join(" "))]
+  const terms = [...tokenizeNewsText(normalize([angle, ...originals.map(d => d.title)].join(" ")))]
     .filter(t => !name.includes(words(t)));
   const generic = subject.length < 5 || originals.some(d => words(d.publisher).includes(name));
   function relevance(text) {
     if (subject === "general" || !name.trim() || !words(text).includes(name)) return 0;
-    const tokens = tokenizeNewsText(text);
+    const tokens = tokenizeNewsText(normalize(text));
     const hits = terms.filter(t => tokens.has(t));
     if (generic && !hits.length) return 0;
     return 1 + Math.min(hits.length, 5);
@@ -76,7 +84,7 @@ export function postSubject(originals, entity, angle = "") {
 
 async function publicReferences(story, subject, relevance, catalog, nowMs, getText) {
   const pages = catalog.map(hit => ({ url: hit.url, rank: relevance(hit.title) }))
-    .filter(hit => hit.rank).sort((a, b) => b.rank - a.rank).slice(0, 2);
+    .filter(hit => hit.rank).sort((a, b) => b.rank - a.rank).slice(0, 3);
   const urls = [...new Set([...story.originals.slice(0, 3), ...pages].map(s => s.url).filter(candidateUrl))];
   const refs = [];
   let failed = 0;
