@@ -59,6 +59,7 @@
     "news:scan-x": "node --import tsx scripts/news-x-scan.mjs",
     "news:rank": "node --import tsx scripts/news.mjs rank",
     "news:research": "node --import tsx scripts/news.mjs research",
+    "news:posts": "node --import tsx scripts/news.mjs posts",
     "news:synthesize": "node --import tsx scripts/news.mjs synthesize",
     "news:status": "node --import tsx scripts/news.mjs status",
     "news:build": "node --import tsx scripts/news.mjs build",

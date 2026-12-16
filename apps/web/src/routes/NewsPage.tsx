@@ -116,6 +116,7 @@ function storyResults(dataset: NewsDataset, filters: NewsFilters) {
     if (filters.feed && !item.channels.some(channel => channel === filters.feed)) return false;
     if (!words.length) return true;
     const content = [item.title, item.dek, item.directAnswer, item.primaryEntity, ...item.entities,
+      item.post?.author, item.post?.summary,
       item.publishedAt, ...item.channels.map(formatNewsChannelLabel), ...item.sources.flatMap(s => [s.publisher, s.title]),
       ...item.sections.flatMap(s => [s.heading, ...s.paragraphs]), item.limits,
     ].join(" ").toLowerCase();
@@ -313,6 +314,17 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
             <h1 className="vb-title">{renderInlineCode(topic.title)}</h1>
             <p>{renderInlineCode(topic.directAnswer)}</p>
             <Citations topic={topic} ids={topic.sourceIds} />
+            {topic.post && (
+              <aside className="vn-post" aria-label="Public post">
+                <div>
+                  <a href={topic.post.url} rel="noreferrer">
+                    {topic.post.author} on X<span aria-hidden="true">&nbsp;↗</span>
+                  </a>
+                  <DateLine value={topic.post.publishedAt} />
+                </div>
+                <p>{topic.post.summary}</p>
+              </aside>
+            )}
           </header>
           <div className="vn-body">
             <nav aria-label="In this story" className="vn-toc">

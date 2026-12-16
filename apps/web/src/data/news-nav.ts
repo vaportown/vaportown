@@ -223,7 +223,8 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     "faqs": [],
     "citationUrls": [
       "https://openai.com/index/introducing-gpt-6-3-astra",
-      "https://openai.com/index/gpt-6-astra"
+      "https://openai.com/index/gpt-6-astra",
+      "https://developers.openai.com/api/docs/guides/persistent-reasoning"
     ]
   },
   {

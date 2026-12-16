@@ -153,6 +153,14 @@ export interface NewsReviewProvenance {
   readonly sourceCheckedAt: string;
 }
 
+// A reviewed public example. It has no source ID and cannot support a claim.
+export interface NewsPost {
+  readonly url: string;
+  readonly author: string;
+  readonly publishedAt: string;
+  readonly summary: string;
+}
+
 export interface NewsTopic {
   readonly sourceIds?: readonly string[];
   readonly slug: string;
@@ -160,6 +168,7 @@ export interface NewsTopic {
   readonly dek: string;
   readonly seoDescription: string;
   readonly directAnswer: string;
+  readonly post?: NewsPost;
   readonly targetQuery: string;
   readonly pillar: NewsPillarId;
   readonly isSerendipity: boolean;

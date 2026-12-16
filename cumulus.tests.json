@@ -28300,8 +28300,17 @@
     },
     "news.checker": {
       "path": "scripts/content-news.mjs",
-      "before": "attr(a, \"href\")",
-      "after": "attr(a, \"title\")",
+      "before": "[attr(a, \"href\"), collapse(text(a))]",
+      "after": "[attr(a, \"title\"), collapse(text(a))]",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.post-checker": {
+      "path": "scripts/content-news.mjs",
+      "before": "posts.map(a => attr(a, \"href\"))",
+      "after": "posts.map(a => attr(a, \"title\"))",
       "expect": [
         "news.provenance"
       ],
@@ -28363,6 +28372,40 @@
       "path": "apps/web/src/routes/NewsPage.tsx",
       "before": "We couldn’t load the stories.",
       "after": "Unable to open the news.",
+      "expect": [],
+      "expectBroken": []
+    },
+    "news.post-page": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "<a href={topic.post.url} rel=\"noreferrer\">",
+      "after": "<a href=\"/news\" rel=\"noreferrer\">",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.post-markdown": {
+      "path": "packages/domain/src/news.ts",
+      "before": "[${escapeMarkdownLinkText(author)} on X](${url})",
+      "after": "[Public post](${url})",
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-permission": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "n.need === \"permission\"",
+      "after": "n.need === \"none\"",
+      "expect": [
+        "news.schedule"
+      ],
+      "expectBroken": []
+    },
+    "news.schedule-instruction-control": {
+      "path": "scripts/missions-editorial.mjs",
+      "before": "Install the pinned dependencies there.",
+      "after": "Install the pinned dependencies in that worktree.",
       "expect": [],
       "expectBroken": []
     },

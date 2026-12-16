@@ -9,6 +9,7 @@ import type {
   NewsDiversityConfig,
   NewsPillarId,
   NewsPillarMeta,
+  NewsPost,
   NewsPrimarySource,
   NewsRankedCandidate,
   NewsSourceChannel,
@@ -854,6 +855,28 @@ function isNewsDate(value: string): boolean {
   return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
 }
 
+// The timestamp is encoded in the high bits of an X Snowflake. Keep IDs
+// as strings until shifting so adjacent posts cannot round to the same ID.
+export function newsPostTime(id: string): number {
+  return /^[1-9]\d{16,18}$/.test(id) ? Number(BigInt(id) >> 22n) + 1288834974657 : NaN;
+}
+
+export function newsPostId(url: string): string | undefined {
+  return /^https:\/\/x\.com\/(?!i\/)[\w]{1,15}\/status\/([1-9]\d{16,18})$/i.exec(url)?.[1];
+}
+
+function isPublicPost(value: unknown): value is NewsPost {
+  if (!value || typeof value !== "object" || Object.keys(value).length !== 4) return false;
+  const { url, author, publishedAt, summary } = value as NewsPost;
+  const id = typeof url === "string" && url.startsWith("https://x.com/") && newsPostId(url);
+  // Plain editorial text only. Reject copied embed markup, additional links
+  // and extra fields such as private metrics, media and original post text.
+  return !!id && new Date(newsPostTime(id)).toISOString().slice(0, 10) === publishedAt &&
+    [author, summary].every(s => typeof s === "string" && s.trim() === s && !!s &&
+      !/[\r\n<>\[\]`*\\]|https?:|www\./iu.test(s)) &&
+    author.length <= 80 && summary.length <= 240;
+}
+
 export function compileNewsDataset(
   configFile: NewsConfigFile,
   topicsFile: NewsTopicsFile,
@@ -919,6 +942,13 @@ export function compileNewsDataset(
 
   for (const topic of sortedTopics) {
     const prefix = `topic(${topic.slug})`;
+    if (topic.post !== undefined) {
+      if (!isPublicPost(topic.post)) errors.push(prefix + ".post: expected a dated public X permalink, author and plain summary.");
+      else {
+        errors.push(...auditNewsProse(prefix + ".post.summary", topic.post.summary));
+        errors.push(...auditNewsProse(prefix + ".post.author", topic.post.author, { checkRelativeDates: false }));
+      }
+    }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topic.slug) || topic.slug.length > 76) {
       errors.push(`${prefix}: slug must be lowercase kebab-case <= 76 chars.`);
     }
@@ -1177,6 +1207,7 @@ export function isNewsDataset(value: unknown): value is NewsDataset {
         !ALL_NEWS_PILLARS.includes(candidate.pillar) || typeof candidate.targetQuery !== "string" ||
         typeof candidate.isSerendipity !== "boolean" || candidate.updatedAt < candidate.publishedAt ||
         !Number.isSafeInteger(candidate.readingMinutes) || typeof candidate.seoDescription !== "string" ||
+        (candidate.post !== undefined && !isPublicPost(candidate.post)) ||
         (candidate.correction !== undefined && typeof candidate.correction !== "string") ||
         !isNewsDate(candidate.review.sourceCheckedAt) || candidate.review.sourceCheckedAt < candidate.updatedAt ||
         !textList([candidate.review.author]) || !["AI review", "Editorial review"].includes(candidate.review.reviewerType) ||
@@ -1301,6 +1332,10 @@ export function renderNewsTopicMarkdown(topic: NewsTopic, siteOrigin = "https://
     ).join(" · "), "");
   };
   references(topic.sourceIds);
+  if (topic.post) {
+    const { url, author, publishedAt, summary } = topic.post;
+    lines.push(`[${escapeMarkdownLinkText(author)} on X](${url}) · ${publishedAt}\\`, escapeMarkdownInlineHtml(summary), "");
+  }
   const table = topic.evidenceTable;
   if (table) {
     lines.push(

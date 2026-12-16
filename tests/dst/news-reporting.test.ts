@@ -462,7 +462,7 @@ it("holds unsupported work, binds every review to the evidence and resumes after
 
   const base = archive.topics.find(t => t.slug === "go-project-ai-contributions-review");
   const ids = ["src-1"];
-  const fixture = { ...base, sourceIds: ids, slug: "new-report", tables: [], faqs: [],
+  const fixture = { ...base, sourceIds: ids, slug: "new-report", tables: [], faqs: [], post: { summary: secret },
     dek: "The test build took 32 seconds on the developer’s machine.",
     sections: base.sections.map(s => ({ ...s, sourceIds: ids })) };
   const date = "2026-12-15";
@@ -479,8 +479,10 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   const model = resumableModel(state, date, invoke);
   const local = await draftStory(item, { ...vars, model });
   assert.equal(local.topic, undefined);
+  assert.ok(local.proposal, JSON.stringify(local.issues));
   assert.equal(local.proposal.review, undefined);
   assert.equal(local.proposal.figures, undefined);
+  assert.equal(local.proposal.post, undefined);
   const timing = local.figures.find(row => row.field === "dek");
   assert.match(timing.passages[0].text, /Median build time was 32 seconds/);
   assert.ok(!JSON.stringify(local.figures).includes(secret));

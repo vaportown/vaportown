@@ -11,6 +11,7 @@
  *   node --import tsx scripts/news.mjs sync
  *   node --import tsx scripts/news.mjs rank [--limit 4]
  *   node --import tsx scripts/news.mjs research [--limit 4] [--retry]
+ *   node --import tsx scripts/news.mjs posts [--story slug] [--check]
  *   node --import tsx scripts/news.mjs synthesize [--limit 4]
  *   node --import tsx scripts/news.mjs build
  *   node --import tsx scripts/news.mjs check
@@ -26,6 +27,7 @@ import { candidateUrl, githubIssueEvidence, publisherLinks, researchLead, search
 import { fingerprint, readState, STATE_DIR, writeState } from "./news-state.mjs";
 import { resumableModel } from "./news-model.mjs";
 import { draftStory } from "./news-draft.mjs";
+import { publicPost, searchPosts } from "./news-posts.mjs";
 
 const execFileAsync = promisify(execFile);
 import {
@@ -44,6 +46,7 @@ import {
   clusterNewsCandidates,
   compileNewsDataset,
   newsCitations,
+  newsPostId,
   extractPrimaryEntity,
   selectDiverseNewsShortlist,
 } from "../packages/domain/src/news.ts";
@@ -505,16 +508,64 @@ export async function runResearch(limit = 4, retry = false) {
   writeState(RESEARCHED_PATH, research);
   console.log("[research]", research.items.length, "eligible,", research.held.length, "held.");
   if (research.held.some(h => h.failed)) process.exitCode = 2;
+  // An optional discussion search must not hold a verified article or
+  // leak into its model inputs. A new search replaces the private report.
+  try {
+    await runPosts();
+  } catch {
+    console.warn("[posts] Search incomplete. Rerun news:posts before using any suggestions.");
+  }
   return research.items;
 }
 
-export async function runSynthesize(limit = 4, preview = false, externalReview = false) {
+function freshResearch() {
   const ranked = freshShortlist();
   const research = readState(RESEARCHED_PATH);
   if (!research?.researchedAt || research.shortlistId !== fingerprint(ranked) ||
-      research.items.some(item => !ranked.shortlist.some(c => fingerprint(c) === fingerprint(item.candidate)))) {
+      research.items.some(item => item.evidenceId !== fingerprint(item.originals) ||
+        !ranked.shortlist.some(c => fingerprint(c) === fingerprint(item.candidate)))) {
     throw new Error("Run news:research on this shortlist before drafting.");
   }
+  return research;
+}
+
+export async function runPosts(slug, check = false) {
+  const topics = readJson(TOPICS_PATH).topics.filter(topic => !slug || topic.slug === slug);
+  if (slug && !topics.length) throw new Error("Choose a published news slug.");
+  if (check) {
+    let checked = 0;
+    for (const { slug, post } of topics) {
+      if (!post) continue;
+      const confirmed = await publicPost(newsPostId(post.url)).catch(() => null);
+      if (confirmed?.url !== post.url || confirmed.author !== post.author || confirmed.publishedAt !== post.publishedAt) {
+        console.error("[posts] Recheck the public link, byline and date in", slug);
+        process.exitCode = 2;
+      } else checked++;
+    }
+    console.log("[posts] Confirmed", checked, "public links. Read each post to verify its summary.");
+    return;
+  }
+  const nowMs = Date.now();
+  const research = slug ? null : freshResearch();
+  const stories = research ? research.items.map(({ candidate, originals }) => ({ id: candidate.clusterId, originals })) :
+    topics.map(t => ({ id: t.slug, entity: t.primaryEntity, angle: t.title + " " + t.directAnswer, originals: newsCitations(t) }));
+  const path = resolve(STATE_DIR, slug ? "posts/" + slug + ".json" : "posts.json");
+  const start = { startedAt: new Date(nowMs).toISOString(), shortlistId: research?.shortlistId ?? null };
+  writeState(path, start);
+  const since = Math.max(nowMs - 86_400_000, Date.parse(readState(resolve(STATE_DIR, "coverage.json"))?.startedAt) || 0);
+  const feed = currentItems(readState(X_CANDIDATES_PATH), nowMs, since);
+  const report = await searchPosts(stories, { nowMs, feed, diversity: readJson(CONFIG_PATH).diversity,
+    feeds: readJson(FEEDS_PATH).discussion });
+  writeState(path, { ...start, ...report, finishedAt: new Date().toISOString() });
+  const count = report.items.reduce((n, row) => n + row.posts.length, 0);
+  console.log("[posts]", count, "public links for review across", stories.length, "stories.");
+  if (report.unavailableFeeds.length || report.items.some(row => row.failed || row.unavailable)) {
+    console.warn("[posts] Some public references were unavailable. Check the private report.");
+  }
+}
+
+export async function runSynthesize(limit = 4, preview = false, externalReview = false) {
+  const research = freshResearch();
   const archive = readJson(TOPICS_PATH);
   const config = readJson(CONFIG_PATH);
   const now = new Date().toISOString();
@@ -701,6 +752,9 @@ export async function runNewsCli(argv = process.argv.slice(2)) {
     case "research":
       await runResearch(limitArg, restArgs.includes("--retry"));
       break;
+    case "posts":
+      await runPosts(optionValue(restArgs, "--story"), restArgs.includes("--check"));
+      break;
     case "synthesize":
       await runSynthesize(limitArg, restArgs.includes("--preview"), restArgs.includes("--external-review"));
       break;
@@ -714,7 +768,7 @@ export async function runNewsCli(argv = process.argv.slice(2)) {
       cmdStatus();
       break;
     default:
-      console.error(`Unknown subcommand "${subcmd}". Use collect, sync, rank, research, synthesize, build, check, or status.`);
+      console.error(`Unknown subcommand "${subcmd}". Use collect, sync, rank, research, posts, synthesize, build, check, or status.`);
       process.exit(1);
   }
 }

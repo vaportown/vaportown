@@ -13,6 +13,9 @@ Skydive, OpenAI’s new Mac assistant, shares a usage limit with ChatGPT Work an
 
 [OpenAI](https://openai.com/index/meet-skydive) · [OpenAI Help Center](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac)
 
+[OpenAI on X](https://x.com/OpenAI/status/2132580140375040288) · 2026-12-14\
+Steve Way tells Skydive where to cut a clip in Adobe Premiere, then asks it to move the clip into a new sequence.
+
 ## Who can use it
 
 OpenAI began rolling out Skydive on December 14 in the ChatGPT desktop app for macOS 26 and later. Business Premium seats have access wherever ChatGPT is available. Pro plans exclude the UK, Switzerland and the European Economic Area.

@@ -23763,6 +23763,13 @@
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
           "range": {
+            "start": "{topic.post && (",
+            "end": "</aside>"
+          }
+        },
+        {
+          "path": "apps/web/src/routes/NewsPage.tsx",
+          "range": {
             "start": "function Sources({ topic }: { topic: NewsTopic }) {",
             "end": "</footer>"
           }

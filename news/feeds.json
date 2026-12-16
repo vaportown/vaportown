@@ -4,6 +4,11 @@
     "feedUrl": "https://feeds.transistor.fm/technology-brother",
     "youtubeChannelId": "UC-DRzaGnL_vtBUpCFH5M0tg"
   },
+  "discussion": [
+    { "name": "TestingCatalog", "terms": ["OpenAI", "ChatGPT", "Codex", "Google", "Gemini", "Anthropic", "Claude", "DeepSeek"], "url": "https://www.testingcatalog.com/rss/" },
+    { "name": "TechRadar", "terms": ["Apple", "Mac", "OpenAI", "ChatGPT", "Google", "Microsoft", "GitHub", "Amazon"], "url": "https://www.techradar.com/feeds.xml" },
+    { "name": "TechCrunch", "terms": ["funding", "raises", "acquires", "Oracle", "GitHub", "Apple", "OpenAI", "Anthropic"], "url": "https://techcrunch.com/feed/" }
+  ],
   "publishers": [
     { "name": "OpenAI", "terms": ["OpenAI", "ChatGPT", "Codex"], "url": "https://openai.com/news/rss.xml" },
     { "name": "Apple", "terms": ["Apple", "Mac", "iPhone", "iPad"], "url": "https://www.apple.com/newsroom/rss-feed.rss" },

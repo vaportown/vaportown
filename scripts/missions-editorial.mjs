@@ -126,6 +126,18 @@ function cmdStatus() {
           if (!pass) issues.push("active pass not found");
           else if (pass.state === "checkpointed" && age > 30) issues.push("checkpointed pass still holds reservation");
           else if (age > 120) issues.push("pass still reserved after two hours");
+          if (pass?.state === "running") {
+            // A live reservation can outlast a failed automatic answer.
+            // The top-level needs_you count covers the entire host.
+            try {
+              const { notifications } = JSON.parse(runVapor(["notification", "ls", "--session", pass.id]));
+              if (notifications.some(n => n.refs?.session === pass.id && n.state === "open" && n.need === "permission")) {
+                issues.push("permission request in " + pass.id + " (check the terminal before retrying)");
+              }
+            } catch {
+              issues.push("could not check pending permissions for this pass");
+            }
+          }
         }
         if (issues.length) {
           console.warn(`    Needs attention: ${issues.join(", ")}`);

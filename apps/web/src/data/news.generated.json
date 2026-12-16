@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-15T23:21:00.000Z"
+    "updatedAt": "2026-12-16T00:22:00.000Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -227,7 +227,7 @@
     "totalTopics": 13,
     "serendipityTopics": 2,
     "multiSourceTopics": 9,
-    "totalPrimarySources": 26,
+    "totalPrimarySources": 27,
     "pillarCounts": {
       "agents-and-harnesses": 2,
       "generative-media-3d": 1,
@@ -255,6 +255,12 @@
         "guide",
         "release"
       ],
+      "post": {
+        "author": "OpenAI",
+        "url": "https://x.com/OpenAI/status/2132580140375040288",
+        "publishedAt": "2026-12-14",
+        "summary": "Steve Way tells Skydive where to cut a clip in Adobe Premiere, then asks it to move the clip into a new sequence."
+      },
       "targetQuery": "skydive chatgpt mac usage limits",
       "pillar": "agents-and-harnesses",
       "isSerendipity": false,
@@ -756,6 +762,12 @@
       "sourceIds": [
         "github"
       ],
+      "post": {
+        "author": "Tadhg Lewis",
+        "url": "https://x.com/tadhglewis/status/2131764353997451699",
+        "publishedAt": "2026-12-12",
+        "summary": "Lewis asked GitHub to fix months-long delays in Sponsors payouts. Two days later, GitHub confirmed a backlog of manual reviews in its community forum."
+      },
       "targetQuery": "github sponsors still not paying developers",
       "pillar": "autonomous-business",
       "isSerendipity": true,
@@ -1151,6 +1163,12 @@
         "release",
         "original"
       ],
+      "post": {
+        "author": "OpenAI Developers",
+        "url": "https://x.com/OpenAIDevs/status/2131467829304320247",
+        "publishedAt": "2026-12-11",
+        "summary": "For migrations that take hours, OpenAI suggests using persistent mode in Codex or the Responses API."
+      },
       "targetQuery": "astra 6.3 launch",
       "pillar": "generative-media-3d",
       "isSerendipity": false,
@@ -1176,6 +1194,16 @@
           "paragraphs": [
             "OpenAI says an early tester used GPT-6.3 Astra to build a tool that translates shaders from DirectX and Vulkan to Metal, Apple’s graphics API. Shaders control visual effects such as reflections on water."
           ]
+        },
+        {
+          "id": "migration-deadline",
+          "heading": "What deadline can you set in the Responses API?",
+          "sourceIds": [
+            "persistent"
+          ],
+          "paragraphs": [
+            "In the Responses API, persistent mode is in beta. The only supported deadline is `24h`. Astra can finish sooner, and you can renew the deadline for another 24 hours. Add the hosted `clock` tool and omit `reasoning.effort`."
+          ]
         }
       ],
       "limits": "OpenAI’s table covers programming tasks across languages. Its shader example gives no success rate for porting a particular game or cost for translating its shaders.",
@@ -1198,6 +1226,14 @@
           "channel": "primary",
           "kind": "release",
           "publishedAt": "2026-09-03"
+        },
+        {
+          "id": "persistent",
+          "title": "Persistent reasoning in the Responses API",
+          "url": "https://developers.openai.com/api/docs/guides/persistent-reasoning",
+          "publisher": "OpenAI API documentation",
+          "channel": "primary",
+          "kind": "documentation"
         },
         {
           "id": "show",

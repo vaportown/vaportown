@@ -90,7 +90,10 @@ it("checks both RSS names, the JSON feed, and Markdown against the archive", () 
     const title = topic.title.replace(/`([^`]+)`/g, "$1");
     const graph = metadata(newsCitations(topic).map(s => s.url),
       topic.slug, topic.publishedAt, topic.updatedAt, title);
-    const brief = "<article><h1>" + escapeHtml(title) + "</h1>" + links +
+    const { post } = topic;
+    const example = post ? '<p><a href="' + post.url + '">' + escapeHtml(post.author) + ' on X</a> · ' +
+      post.publishedAt + "<br>" + escapeHtml(post.summary) + "</p>" : "";
+    const brief = "<article><h1>" + escapeHtml(title) + "</h1>" + example + links +
       "<p>" + formatNewsProvenanceNote(topic.review) + "</p></article>";
     html.set("news/" + topic.slug + "/index.html", graph + brief);
   }
@@ -104,6 +107,35 @@ it("checks both RSS names, the JSON feed, and Markdown against the archive", () 
   assert.equal(scopeOf("news.json"), "feed");
   assert.equal(scopeOf("news/feed.xml"), "feed");
   assert.equal(scopeOf("newsroom/index.html"), "current");
+});
+
+it("keeps the public example readable and separate from original citations in both editions", () => {
+  const config = JSON.parse(readFileSync("news/config.json", "utf8"));
+  const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
+  const post = { author: "Reader & Co", url: "https://x.com/example/status/2132557293476823001",
+    publishedAt: "2026-12-14", summary: "A reader tried the new controls on a Mac." };
+  const topic = { ...archive.topics[0], post };
+  const { files } = newsFiles(config, { ...archive, topics: [topic] });
+  const markdown = files.get("news/" + topic.slug + ".md");
+  verifyNewsArticle("news/example.md", markdown, topic);
+  for (const [before, after] of [
+    [post.url, post.url + "?ref_src=feed"], [post.author, "Another reader"],
+    [post.publishedAt + "\\", "2025-12-14\\"], [post.summary, "Different claim."],
+  ]) assert.throws(() => verifyNewsArticle("news/example.md", markdown.replace(before, after), topic), /public post/);
+  assert.ok(!newsCitations(topic).some(s => s.url === post.url));
+  assert.ok(!files.get("news/rss.xml").includes("x.com/example"));
+  const source = { title: "Release", url: "https://example.org/release", channel: "primary", kind: "release" };
+  const story = { title: "Sample brief", slug: "example", review, post, sources: [source],
+    publishedAt: "2026-01-03", updatedAt: "2026-01-03" };
+  const card = '<p><a href="' + post.url + '">Reader &amp; Co on X</a> · ' + post.publishedAt + "<br>" + post.summary + "</p>";
+  const display = (html: string, urls = [source.url]) =>
+    verifyNewsArticle("news/example/index.html", metadata(urls) + page(sourceLink(source)).replace(heading, html + heading), story);
+  display(card);
+  for (const changed of ["", card + card, card.replace("<p>", "<p hidden>"), card.replace("Reader", "Sponsor"),
+    card.replace("on a Mac", "on Linux"), card.replace("/example/", "/imposter/")]) {
+    assert.throws(() => display(changed), /public post/);
+  }
+  assert.throws(() => display(card, [source.url, post.url]), /citations/);
 });
 
 it("rejects impossible calendar dates before emitting a feed or a review note", () => {
