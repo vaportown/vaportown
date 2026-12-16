@@ -24,7 +24,7 @@
 import {describeSound, theory} from '../index.mjs';
 import {createScrubber, formatTime, barStarts} from './scrubber.mjs';
 import {partColours} from './part-art.mjs';
-import {lyricLines, scoreLyrics} from './live-lines.mjs';
+import {drumName, lyricLines, scoreLyrics} from './live-lines.mjs';
 import {chordTimeline, chordAt, classifyNotes, findMotifs, energyCurve, drumFigures, laneOf, laneKinds, tone, fnNames, toneNames} from './analysis.mjs';
 
 // ---- palette
@@ -35,9 +35,6 @@ const sceneHue = [[.56, .66, .86], [.86, .7, .5], [.55, .8, .72], [.84, .6, .78]
 const motifHue = [[1, .86, .55], [.55, .9, 1], [.85, .7, 1], [.7, 1, .7], [1, .7, .6], [.95, .95, .8]];
 const laneTitle = {melody: 'MELODY', harmony: 'HARMONY', bass: 'BASS', drums: 'DRUMS', texture: 'TEXTURE'};
 const drumOrder = ['rise', 'fall', 'rev', 'imp', 'nz', 'cr', 'rd', 'rb', 'o', 'h', 'p', 'sh', 'tb', 'tr', 'cb', 'wb', 'cl', 'gu', 'sn', 'bgh', 'bgl', 'cgh', 'cgl', 'ht', 'mt', 'lt', 'tk', 'r', 'c', 's', 'k'];
-const drumName = {k: 'Kick', s: 'Snare', c: 'Clap', r: 'Rim', h: 'Hat', o: 'Open', p: 'Pedal', cr: 'Crash', rd: 'Ride', rb: 'Bell', ht: 'Tom↑', mt: 'Tom', lt: 'Tom↓',
-  sh: 'Shakr', tb: 'Tamb', cb: 'Cowbl', cl: 'Clave', wb: 'Block', tr: 'Tri', cgh: 'Conga', cgl: 'Cnga↓', bgh: 'Bongo', bgl: 'Bngo↓', gu: 'Guiro', sn: 'Snap', tk: 'Taiko',
-  rise: 'Riser', fall: 'Down', rev: 'Rev', imp: 'Impct', nz: 'Noise'};
 const drumShape = id => /^(k|lt|mt|ht|tk|cg|bg)/.test(id) ? 0 : /^(s|c|r|cl|sn|wb)$/.test(id) ? 1 : 2;      // round skins, square snaps, diamond metal
 const sweepLanes = new Set(['rise', 'fall', 'rev', 'nz']);
 const effectWords = {lp: 'filter', hp: 'thin', drive: 'drive', crush: 'crush', cho: 'chorus', pha: 'phaser', fla: 'flanger', rotary: 'rotary', trem: 'trem',
@@ -408,7 +405,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
   // ---- state
   let performance = null, colours = [], analysis = null, sound = [], built = null;
   let width = 1, height = 1, dpr = 1, dirty = true, active = true, focus = -1;
-  const inset = {left: 0, right: 0, bottom: 0, top: 64};
+  const inset = {left: 0, right: 0, bottom: 0, top: 64, readout: 0, sidebar: 0};
   const view = {pps: 0, zoom: 1, tLeft: 0, x0: 0, span: 1, lastClock: 0, scrub: null, scrubUntil: 0, now: 0};
   const stats = {frames: 0, cpu: 0, worst: 0, build: 0, instances: 0};
 
@@ -446,13 +443,17 @@ export function createScoreView(canvas, {onSeek} = {}) {
 
   // ---- layout: where each band sits, in CSS pixels
   function layout() {
-    const phone = width <= 720;
-    const left = inset.left + (phone ? 6 : 4), right = width - inset.right - (phone ? 6 : 14);
-    const top = phone ? Math.max(inset.top + 34, 150) : Math.max(inset.top, 60), bottom = height - inset.bottom - 2;
+    const phone = width <= 720 || inset.sidebar > 0;
+    const left = (inset.sidebar || inset.left) + (phone ? 6 : 4), right = width - inset.right - (phone ? 6 : 14);
+    const reserved = inset.readout ? inset.readout + 6 : 34;
+    const top = inset.sidebar ? 6 : phone ? Math.max(inset.top + reserved, 150) : Math.max(inset.top, 60);
+    const bottom = height - inset.bottom - 2;
     const gutter = phone ? 26 : 38, plotL = left + gutter, plotR = Math.max(plotL + 40, right);
-    const ribbon = {y: top, h: phone ? 20 : 24};
-    const ruler = {y: ribbon.y + ribbon.h + 1, h: 13};
-    const chords = {y: ruler.y + ruler.h + 1, h: phone ? 26 : 30};
+    // When tools leave little room, Live score already shows the scene and bar.
+    const compact = phone && (inset.sidebar || inset.readout) && bottom - top < 176;
+    const ribbon = {y: top, h: compact ? 0 : phone ? 20 : 24};
+    const ruler = {y: ribbon.y + ribbon.h + 1, h: compact ? 0 : 13};
+    const chords = {y: ruler.y + ruler.h + 1, h: compact ? 15 : phone ? 26 : 30};
     const minimap = {h: 24}; minimap.y = bottom - minimap.h;
     const lanesBottom = minimap.y - 24;
     // On short screens keep chord names and give the numeral row to the words.
@@ -504,6 +505,13 @@ export function createScoreView(canvas, {onSeek} = {}) {
       else if (lane.kind === 'drums') drumRows += lane.rows.length;
       else weight += lane.high - lane.low + 1;
     }
+    // On a short phone with notation open, keep notes above the scrubber even at the minimum row height.
+    if (box.phone && (inset.sidebar || inset.readout) && fixed + (weight + drumRows) * .5 > avail) {
+      for (const lane of lanes) if (lane.automation.length) {
+        fixed -= lane.automation.length * box.strip + 2;
+        lane.automation = [];
+      }
+    }
     // Drum rows carry names, so they keep a readable height; pitched lanes share what is left.
     const first = (avail - fixed) / Math.max(1, weight + drumRows * 1.7);
     // In a short viewport, compress the rows before they overlap the seek control.
@@ -546,11 +554,11 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const names = [...new Set(sections.map(s => s.name))];
     const hueOf = name => sceneHue[names.indexOf(name) % sceneHue.length];
     const energy = analysis.energy;
-    for (let i = 0; i + 1 < energy.values.length && i * energy.step < seconds; i++) {
+    if (box.ribbon.h) for (let i = 0; i + 1 < energy.values.length && i * energy.step < seconds; i++) {
       const t = i * energy.step;
       shape(back, 0, t, Math.min(energy.step, seconds - t), box.ribbon.y + 2, box.ribbon.h - 3, [.85, .85, .85, .1], K.area, [energy.values[i] * .9, energy.values[i + 1] * .9, .28, 0], [0, 0, 0], -1, born(t));
     }
-    sections.forEach((sec, i) => {
+    if (box.ribbon.h) sections.forEach((sec, i) => {
       const hue = hueOf(sec.name), prev = sections[i - 1], b = born(sec.start);
       shape(back, 0, sec.start, sec.end - sec.start, box.ribbon.y, box.ribbon.h, rgba(hue, .1), K.rect, [2, 0, sec.end - sec.start, 2], [0, 0, 1], -1, b);
       shape(back, 0, sec.start, sec.end - sec.start, box.ribbon.y, 2, rgba(hue, .75), K.rect, [1, 0, sec.end - sec.start, 0], [0, 0, 0], -1, b);
@@ -578,7 +586,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
         shape(back, 0, t, 0, box.ruler.y + (k ? 7 : 0), plotBottom - box.ruler.y - (k ? 7 : 0), k ? [1, 1, 1, .09] : [1, 1, 1, .2], K.grid, [k ? bar : 1e3, 6, 0, 0], [0, 0, 0], -1, b);
         for (let q = 1; q < perBar; q++) shape(back, 0, t + q * beat, 0, box.chords.y + box.chords.h + 2, plotBottom - box.chords.y - box.chords.h - 2, [1, 1, 1, .035], K.grid, [beat, 9, 0, 0], [0, 0, 0], -1, b);
         const numW = textWidth(String(n), 0);
-        label(text, String(n), t, t + bar * Math.min(level, 64), box.ruler.y + 6.5 + cy(0), 0, rgba(faint, k ? .95 : 1), {roomy: true, lead: 3, b});
+        if (box.ruler.h) label(text, String(n), t, t + bar * Math.min(level, 64), box.ruler.y + 6.5 + cy(0), 0, rgba(faint, k ? .95 : 1), {roomy: true, lead: 3, b});
         void numW;
       }
     });
@@ -774,10 +782,6 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const sets = {back, frame, notes, curves, text, fixedText};
     stats.instances = 0;
     for (const [name, rows] of Object.entries(sets)) { const s = rows.sorted(); L[name].set(s); stats.instances += s.n; }
-    // The live score sits over what has already played, at the foot of the lanes.
-    main.style.setProperty('--score-live-left', Math.round(box.plotL + 4) + 'px');
-    main.style.setProperty('--score-live-width', Math.round(Math.max(box.plotW * box.playhead - 16, 200)) + 'px');
-    main.style.setProperty('--score-live-bottom', Math.round(height - box.lanesBottom + 4) + 'px');
     // Notes are found by searching back from now over the longest note; the few longer than 12 s are kept apart and checked on their own.
     const longNotes = [];
     events.forEach((e, i) => { if (e.d > 12) longNotes.push(i); });
@@ -1104,9 +1108,12 @@ export function createScoreView(canvas, {onSeek} = {}) {
   return {
     show, paint,
     focus(part) { focus = part ?? -1; },
-    inset({left = 0, right = 0, bottom = 0}) {
-      const top = parseFloat(getComputedStyle(canvas.parentElement).getPropertyValue('--live-top')) || inset.top;
-      if (inset.left !== left || inset.right !== right || inset.bottom !== bottom || inset.top !== top) { Object.assign(inset, {left, right, bottom, top}); dirty = true; }
+    inset({left = 0, right = 0, bottom = 0, top = inset.top, readout = 0, sidebar = 0}) {
+      const next = {left, right, bottom, top, readout, sidebar};
+      if (Object.keys(next).some(key => inset[key] !== next[key])) {
+        Object.assign(inset, next);
+        dirty = true;
+      }
     },
     colours: () => colours,
     turn() {},

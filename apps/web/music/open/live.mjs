@@ -4,7 +4,7 @@
 // A view of the score that shares the roll's transport and part colours.
 import {sceneFields, instrument, expandIdiom, lane, lanes, limits, formatTrack} from '../index.mjs';
 import {asLines} from './text.mjs';
-import {clipBars, scoreEdits, writtenBar, transitionCues, sungChord} from './live-lines.mjs';
+import {clipBars, drumName, scoreEdits, writtenBar, transitionCues, sungChord} from './live-lines.mjs';
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), {className, textContent: text});
 const pitches = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -62,7 +62,7 @@ function makeRow(clip, colours) {
   code.append(prefix, phrase);
   el.title = clip.value ? clip.key + ':' + clip.value : clip.key + ' rests';
   el.append(key, code, heard);
-  return {...clip, el, phrase, before, mark, after, heard, lyric, tones, pattern, token: null};
+  return {...clip, el, before, mark, after, heard, lyric, tones, pattern};
 }
 
 function drawRow(row, pos, notes, playing) {
@@ -74,14 +74,6 @@ function drawRow(row, pos, notes, playing) {
     put(row.before, frame + (token ? raw.slice(0, token.from) : raw));
     put(row.mark, token ? raw.slice(token.from, token.to) : '');
     put(row.after, token ? raw.slice(token.to) : '');
-    // Keep long phrases legible when the cursor crosses the edge of a narrow phone.
-    if (token !== row.token && token && raw.length > 12) {
-      const offset = row.mark.offsetLeft, visible = row.phrase.clientWidth;
-      if (visible && (offset < row.phrase.scrollLeft || offset + row.mark.offsetWidth > row.phrase.scrollLeft + visible)) {
-        row.phrase.scrollLeft = Math.max(0, offset - visible / 3);
-      }
-    }
-    row.token = token;
   }
   const labels = new Set();
   if (row.lyric) {
@@ -95,14 +87,14 @@ function drawRow(row, pos, notes, playing) {
     for (const pitch of pitches) labels.add(pitchName(pitch));
   } else if (playing) for (const event of notes) {
     if (event.part !== row.part.index || (row.lane && row.lane !== event.lane)) continue;
-    labels.add(event.lane ? (lanes[event.lane]?.name ?? event.lane) : pitchName(event.pitch));
+    labels.add(event.lane ? (drumName[event.lane] ?? event.lane) : pitchName(event.pitch));
   }
   const names = [...labels];
   put(row.tones, names.slice(0, 3).join('·') + (names.length > 3 ? '…' : ''));
   row.el.classList.toggle('live-sounding', playing && names.length > 0);
 }
 
-export function createLiveScore(root) {
+export function createLiveScore(root, onToggle) {
   const toggle = make('button', 'live-toggle');
   toggle.type = 'button';
   toggle.title = 'Follow the written rhythm and sounding notes. Select a part to isolate its line.';
@@ -113,6 +105,7 @@ export function createLiveScore(root) {
   toggle.append(name, meter);
   const body = make('div', 'live-body');
   body.id = 'live-body';
+  body.tabIndex = 0;
   body.hidden = initialCompact;
   const scene = make('div', 'live-scene');
   const declaration = make('b', ''), harmony = make('span', 'live-harmony'), barNumber = make('span', 'live-bar');
@@ -131,6 +124,7 @@ export function createLiveScore(root) {
     body.hidden = !body.hidden;
     toggle.setAttribute('aria-expanded', String(!body.hidden));
     lastPlay = null;
+    onToggle();
   };
 
   let score, colours, sectionIndex, currentFocus, rows, cursor = 0, active = [], last = -Infinity, lastPlay = null;

@@ -3,6 +3,11 @@
 
 import {asLines} from './text.mjs';
 
+// The key beside the drum rows and the live score use the same short names.
+export const drumName = {k: 'Kick', s: 'Snare', c: 'Clap', r: 'Rim', h: 'Hat', o: 'Open', p: 'Pedal', cr: 'Crash', rd: 'Ride', rb: 'Bell', ht: 'Tom↑', mt: 'Tom', lt: 'Tom↓',
+  sh: 'Shakr', tb: 'Tamb', cb: 'Cowbl', cl: 'Clave', wb: 'Block', tr: 'Tri', cgh: 'Conga', cgl: 'Cnga↓', bgh: 'Bongo', bgl: 'Bngo↓', gu: 'Guiro', sn: 'Snap', tk: 'Taiko',
+  rise: 'Riser', fall: 'Down', rev: 'Rev', imp: 'Impct', nz: 'Noise'};
+
 // Preserve the spelling of each step so that one moving mark can follow the written rhythm.
 // Unknown notation stays visible in full and simply has no step cursor.
 const pitchedToken = /[.\-]|[udbsagpnq]*(?:[A-G][bs]?-?\d|[1-9xXoDU])(?:\+[udbsagpnq]*(?:[A-G][bs]?-?\d|[1-9xXoDU]))*/gy;

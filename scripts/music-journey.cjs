@@ -203,6 +203,27 @@ async function verifyHookGrid(page, width) {
   await page.locator('#hook-undo').click();
 }
 
+async function checkPhoneScore(page) {
+  await page.waitForFunction(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const box = window.vaporMusic.roll.stats().box;
+    return rect('#live-body').height > 0 && rect('#live-score').bottom <= rect('#field').top + box.ribbon.y &&
+      box.lanesBottom > box.lanesTop && rect('#score-seek').bottom <= rect('#parts').top;
+  });
+}
+
+async function checkLandscapeScore(page) {
+  await page.waitForFunction(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const score = rect('#live-score'), seek = rect('#score-seek'), controls = rect('.transport-caption');
+    const phrase = document.querySelector('.live-phrase'), box = window.vaporMusic.roll.stats().box;
+    return rect('#live-body').height >= 20 && score.right <= controls.left && score.right <= seek.left &&
+      rect('.actions').bottom <= score.top && rect('.view-switch').top >= score.bottom &&
+      phrase.clientWidth > 0 && phrase.scrollWidth <= phrase.clientWidth + 1 && box.lanesBottom > box.lanesTop &&
+      document.elementFromPoint(seek.left + 8, seek.bottom - 12)?.closest('#score-seek');
+  });
+}
+
 async function verifyHooks(browser) {
   for (const width of [1280, 390, 320]) {
     const touch = width < 720, errors = [], foreign = [];
@@ -230,6 +251,15 @@ async function verifyHooks(browser) {
       await page.goto(base + first);
       await ready(page);
       await tap(page, 'more-tools');
+      if (width === 320) {
+        await page.setViewportSize({width, height: 568});
+        await page.locator('.live-toggle').tap();
+        await checkPhoneScore(page);
+        await page.setViewportSize({width: 568, height: 320});
+        await checkLandscapeScore(page);
+        await page.locator('.live-toggle').tap();
+        await page.setViewportSize({width, height: 844});
+      }
       const original = await score(page);
       const activate = async locator => touch ? locator.tap() : locator.click();
       const editor = page.locator('#hook-editor');
@@ -458,6 +488,28 @@ async function checkLessonCues(page, current, upcoming) {
   assert.deepEqual(await layout.jsonValue(), {clipped: [], overlap: false});
 }
 
+// The notation follows the clock without taking space from the notes or the scrubber.
+async function checkLiveSidebar(page) {
+  const layout = await page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const parts = rect('#parts'), score = rect('#live-score'), seek = rect('#score-seek');
+    const body = document.querySelector('#live-body');
+    return {
+      belowParts: score.top >= parts.bottom && score.left >= parts.left - 1 && score.right <= parts.right + 1,
+      besideNotes: !seek.width || score.right < seek.left,
+      aboveTransport: score.bottom <= rect('.transport-caption').top,
+      readable: body.clientHeight >= 40 && body.scrollWidth <= body.clientWidth + 1,
+      clippedSteps: [...body.querySelectorAll('.live-phrase mark:not(:empty)')].filter(mark => {
+        const bounds = mark.getBoundingClientRect(), phrase = mark.parentElement.getBoundingClientRect();
+        return !bounds.width || bounds.left < phrase.left - 1 || bounds.right > phrase.right + 1 ||
+          mark.scrollWidth > mark.clientWidth + 1;
+      }).map(mark => mark.textContent),
+      compact: [...document.querySelectorAll('#parts button')].every(button => button.offsetHeight >= 24 && button.offsetHeight <= 32),
+    };
+  });
+  assert.deepEqual(layout, {belowParts: true, besideNotes: true, aboveTransport: true, readable: true, clippedSteps: [], compact: true});
+}
+
 async function checkDesktopLinks(page) {
   // The desktop app has its own release tag, independent of the browser synth.
   const repo = 'https://github.com/vaportown/vapor-music';
@@ -561,15 +613,14 @@ async function verifyLessons(browser, watch) {
     await checkLessonCues(page, 'Major', 'Natural');
     await tap(page, 'play');
     await page.locator('.live-toggle').tap();
+    await checkPhoneScore(page);
+    const overview = page.locator('#score-seek');
+    await scrub(page, overview, .5);
+    assert.ok(Math.abs(await progress(overview) - .5) < .02);
     await page.setViewportSize({width: 568, height: 320});
-    await page.waitForFunction(() => {
-      const rect = selector => document.querySelector(selector).getBoundingClientRect();
-      const score = rect('#live-score'), controls = rect('.transport-caption');
-      const phrase = document.querySelector('.live-phrase');
-      return rect('#live-body').height >= 20 && score.bottom <= controls.top &&
-        rect('.actions').bottom <= controls.top && rect('.view-switch').top >= score.bottom &&
-        phrase.clientWidth > 0 && phrase.scrollWidth <= phrase.clientWidth + 1;
-    });
+    await checkLandscapeScore(page);
+    const cue = page.locator('#next');
+    assert.ok(await cue.evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'The full lesson cue fits');
     await image(page, 'piano-scales-568.png');
     await page.locator('.live-toggle').tap();
     assert.equal(await page.locator('#live-body').isVisible(), false);
@@ -582,6 +633,16 @@ async function verifyLessons(browser, watch) {
     await page.locator('#keybox').waitFor();
     await tap(page, 'key');
     await page.locator('#keybox').waitFor({state: 'hidden'});
+    // At the narrowest sidebar, leave room for a whole chord between a long part name and its sounding pitches.
+    await page.setViewportSize({width: 721, height: 680});
+    await page.goto(base + '/music/v19.Held-Chord/tempo=90/percussion:k80s/violoncelli:epiano/A=chords:C,Am,F,G;percussion.h:xxxxxxxxxxxxxxxx;violoncelli:KC3+E3+G3+C4');
+    await ready(page);
+    await page.evaluate(() => document.fonts.ready);
+    await tap(page, 'play');
+    await page.locator('.live-sounding mark').filter({hasText: 'C3+E3+G3+C4'}).waitFor();
+    await checkLiveSidebar(page);
+    await page.locator('.live-toggle').press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'live-body');
     await page.setViewportSize(mobile.viewport);
 
     await page.goto(base + '/music/circle-of-fifths');
@@ -792,6 +853,7 @@ async function run() {
     await ready(page);
     assert.equal(await page.locator('#title').textContent(), demoTitle);
     assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 0);
+    await checkLiveSidebar(page);
     await image(page, 'music-shared.png');
     const overview = page.locator('#score-seek');
     await scrub(page, overview, .67);
@@ -811,6 +873,11 @@ async function run() {
     assert.equal(await progress(overview), 0);
     await tap(page, 'more-tools');
     assert.equal(await page.locator('#dj-open:visible, #reroll:visible, .view-switch:visible').count(), 3);
+    await checkLiveSidebar(page);
+    await page.locator('.live-toggle').press('Enter');
+    assert.equal(await page.locator('#live-body').isVisible(), false);
+    await page.locator('.live-toggle').press('Space');
+    await checkLiveSidebar(page);
     await tap(page, 'more-tools');
     assert.equal(await page.locator('#reroll').isVisible(), false);
     await page.goBack();
@@ -842,6 +909,7 @@ async function run() {
       [...row.children].map(el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; })))) {
       assert.ok(Math.max(...centers) - Math.min(...centers) < 1, 'Pattern, part and sounding note share a center');
     }
+    await checkLiveSidebar(page);
     const colours = await drawn(page);
     // Every part that is sounding says so, and names the effects on it.
     assert.ok(await page.locator('#parts button:not(.resting)').count() >= 1);
@@ -860,9 +928,11 @@ async function run() {
     const labels = page.locator('.words .scene > i, .words .chord, .words .pad').filter({visible: true, hasText: /\S/});
     assert.ok(await labels.count() >= 1, 'The roll names a chord or drum pad');
     await page.locator('#parts button').first().click();
+    await checkLiveSidebar(page);
     await image(page, '01-roll.png');
     await tap(page, 'watch');
     assert.equal(await page.locator('.hud.bottom').isVisible(), false);
+    assert.equal(await page.locator('#live-score').isVisible(), false);
     assert.ok(await drawn(page, '.roll-3d') > 30, 'The 3D roll fills the stage');
     await image(page, '01-full-view.png');
     await page.keyboard.press('Escape');
@@ -1242,7 +1312,7 @@ async function run() {
     await mobile.waitForSelector('#field[data-silent="false"][data-playing="true"]');
     await sounding(mobile);
     await tap(mobile, 'close');
-    assert.equal(await mobile.locator('#live-score details').evaluate(el => el.open), false, 'Live score stays collapsed by default on mobile so it never covers the roll');
+    assert.equal(await mobile.locator('#live-body').isVisible(), false, 'Live score starts collapsed on a phone');
     await tap(mobile, 'more-tools');
     await pick(mobile, 'style', 'ambnt', 'Ambient', true);
     await pick(mobile, 'cross', 'sam', 'Same', true);

@@ -740,8 +740,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Matched the Apple silicon and Linux x64 links and the agent steps to desktop-v0.3.0 at 118a078. GitHub verified all four assets. Anonymous downloads matched the release checksums, and the update feed matched the ZIP and Linux archive by size and SHA-256. The browser opened a score from the page without installing the app.",
-    "fingerprint": "7c581de76c4d22ddddab66d4ca339ca8bcb3a99b997f30fc455c84c73103a489"
+    "evidence": "desktop-v0.3.1 at 5d58ff7. The Apple silicon and Linux x64 links and agent steps matched the tagged guide. GitHub attested all four assets. Public downloads matched the checksums, and both feed entries matched the published sizes and SHA-256 digests. The browser opened the player without installing the app. The 0.3.0 Linux updater staged 0.3.1 and kept its prior version.",
+    "fingerprint": "8fb9147a694d24f7072e1507123acd5497537d31fb32afc99f644a11396c8fc2"
   },
   "music.evolve": {
     "assessment": "supported",
@@ -782,8 +782,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Resolved both fallback links in the built guide. Under music-assets/2.12.0-3e095d178b62c674 the language, reference, composing, stems, and DJ files matched the release byte for byte. Both skill downloads also matched.",
-    "fingerprint": "3ac5136e05454171b5ee583a4a3d1258e91290f74e9a78e23200c2d49e7cc219"
+    "evidence": "verifyMusicExamples parsed both fallback links with scripting disabled under music-assets/2.12.0-381c35cbd929bb7a. The language, reference, composing, DJ, and stems guides and both skill paths matched the pinned 2.12.0 files at 118a078 byte for byte.",
+    "fingerprint": "6df62e963d902831504462b5daec0fef468bbd991548d95c4ae5a80ece14261d"
   },
   "music.samples": {
     "assessment": "supported",

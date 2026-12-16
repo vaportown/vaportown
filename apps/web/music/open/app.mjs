@@ -928,8 +928,10 @@ function fit() {
   if (mainEl.classList.contains('watching')) { roll.inset({}); return; }
   const box = canvas.getBoundingClientRect(), phone = innerWidth <= 720, legend = $('parts').getBoundingClientRect();
   const header = document.querySelector('.hud.top');
-  const top = Math.max(...Array.from(header.children, child => child.getBoundingClientRect().bottom)) - box.top + 10;
-  canvas.parentElement.style.setProperty('--live-top', Math.ceil(top) + 'px');
+  const sidebar = document.querySelector('.hud.bottom').offsetLeft;
+  const edge = sidebar ? header.getBoundingClientRect().bottom : Math.max(...Array.from(header.children, child => child.getBoundingClientRect().bottom));
+  const top = Math.ceil(edge - box.top + 10);
+  mainEl.style.setProperty('--live-top', top + 'px');
   if (phone && !$('editor').hidden && window.visualViewport) {
     const viewport = window.visualViewport, bottom = viewport.offsetTop + viewport.height;
     $('editor').style.setProperty('--keyboard-inset', Math.max(0, box.bottom - bottom) + 'px');
@@ -938,12 +940,13 @@ function fit() {
   const deck = $('deck-bar');
   const firstControl = deck && !deck.hidden ? deck : document.querySelector('.transport-caption');
   const bottomEdge = phone && legend.height ? legend.top : firstControl.getBoundingClientRect().top;
-  mainEl.style.setProperty('--parts-bottom', Math.round(box.bottom - bottomEdge + 6) + 'px');
+  const bottom = Math.round(box.bottom - bottomEdge + 6);
+  mainEl.style.setProperty('--parts-bottom', bottom + 'px');
   roll.inset({
-    top,
+    top, bottom, sidebar,
+    readout: phone && innerHeight > 420 && roll.view === 'score' && !$('live-body').hidden ? $('live-score').offsetHeight : 0,
     left: phone ? 0 : Math.round(legend.right - box.left + 14),
     right: phone || $('editor').hidden ? 0 : Math.round($('editor').getBoundingClientRect().width),
-    bottom: Math.round(box.bottom - bottomEdge + 6)
   });
 }
 function editor(show) {
@@ -971,7 +974,7 @@ function start() {
   }});
   $('watch').onclick = () => watch(!mainEl.classList.contains('watching'));
   for (const event of ['pointermove', 'pointerdown', 'focusin']) mainEl.addEventListener(event, reveal);
-  live = createLiveScore($('live-score'));
+  live = createLiveScore($('live-score'), fit);
   library = createLibrary({
     onReplay: (score, label) => {
       forgetPrompt();
