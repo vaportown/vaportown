@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked HashiCorp’s restoration notice, run settings and audit dates, Fly.io’s CLI and disk migration rules, and Google’s confidence example and probability bounds against nine original documents. Matched 58 source titles and links across 17 HTML and Markdown briefs, review credits and dates, article citations, interactive data, JSON and both RSS feeds. All 39 News paths passed. The checks rejected 116 changed links, 24 changed example fields and 34 changed reviewer credits. Verified the three new briefs at 320, 768 and 1440 pixels with and without JavaScript. Rechecked the News date extraction and all formats after the Vision reader change.",
-    "fingerprint": "62eadcf6a26e386705f5e12eab59568bfa5c2140b55f7c66f2fbf10da46497ca"
+    "evidence": "Checked HashiCorp’s restoration notice, run settings and audit dates, Fly.io’s CLI and disk migration rules, and Google’s confidence example and probability bounds against nine original documents. Matched 58 source titles and links across 17 HTML and Markdown briefs, review credits and dates, article citations, interactive data, JSON and both RSS feeds. All 39 News paths passed. The checks rejected 116 changed links, 24 changed example fields and 34 changed reviewer credits. Verified the three new briefs at 320, 768 and 1440 pixels with and without JavaScript. Matched the six new section IDs to the static headings. Checked each destination in the loaded reader and on a fresh visit without scripts at phone and desktop widths.",
+    "fingerprint": "521ad7beb0590f9e82d7e73ee2a636be897e4ccefe110330bf2245798c00dccc"
   },
   "news.schedule": {
     "assessment": "supported",

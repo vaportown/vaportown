@@ -273,7 +273,7 @@
       ],
       "sections": [
         {
-          "id": "runs",
+          "id": "which-setting-controls-the-run",
           "heading": "Which setting controls the run",
           "paragraphs": [
             "Workspace admins can open Settings and select General to review Auto-apply. The main switch covers runs that start in the web interface, through the API, or from a version control webhook.",
@@ -284,7 +284,7 @@
           ]
         },
         {
-          "id": "audit",
+          "id": "save-older-audit-records-before-december-28",
           "heading": "Save older audit records before December 28",
           "paragraphs": [
             "Standard and Premium customers can retrieve audit records as far back as November 26. Use the Audit Trails API to save older records before HashiCorp restores the usual 14-day limit."
@@ -370,7 +370,7 @@
       ],
       "sections": [
         {
-          "id": "switch",
+          "id": "where-new-sprites-run",
           "heading": "Where new Sprites run",
           "paragraphs": [
             "Fly.io made Sprites 2 generally available on December 15. A Sprite is a Linux environment that sleeps when idle.",
@@ -382,7 +382,7 @@
           ]
         },
         {
-          "id": "move",
+          "id": "moving-an-existing-sprite",
           "heading": "Moving an existing Sprite",
           "paragraphs": [
             "Create a new Sprite with a durable disk and copy your files into it. An ephemeral disk resets on every cold start.",
@@ -469,7 +469,7 @@
       ],
       "sections": [
         {
-          "id": "ratings",
+          "id": "what-happens-in-a-tie",
           "heading": "What happens in a tie",
           "paragraphs": [
             "Google released Gemini Decision 2 through the Decisions API in Google AI Studio on December 15. Its migration guide compares two predictions on a scale from 0 to 5.",
@@ -482,7 +482,7 @@
           ]
         },
         {
-          "id": "bounds",
+          "id": "when-a-parser-rejects-a-valid-answer",
           "heading": "When a parser rejects a valid answer",
           "paragraphs": [
             "For a yes or no question, `noul` gives the probability of yes. Decision 1 kept that value between 0.01 and 0.99. Decision 2 allows the full range from 0 to 1. A check for the old bounds would reject valid results such as 0.004 or 0.997."
