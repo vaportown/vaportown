@@ -1093,6 +1093,15 @@
     "harness.md",
     "harness/index.html"
   ],
+  "browser.session": [
+    "docs/mac-app.md",
+    "docs/mac-app/index.html",
+    "docs/vapor-browser.md",
+    "docs/vapor-browser/index.html",
+    "browser.md",
+    "browser/index.html",
+    "llms-full.txt"
+  ],
   "browser.phone": [
     "docs/cloud-relay.md",
     "docs/cloud-relay/index.html",

@@ -44,7 +44,7 @@ export function BrowserContent({ hash, handoff, workflow }: {
         <div className="panel-inner">
           <div className="section-head">
             <h2 className="section-title">Show your agent where to look</h2>
-            <p className="section-lead">Keep work sign-ins separate. Step in when a site needs you, or show your agent how to repeat a workflow.</p>
+            <p className="section-lead">When a site needs you, take over the tab. Choose Return to agent when you’re done, or Cancel to stop the handoff.</p>
           </div>
           <div className="cols-3">
             <article className="col-card" id="how">
@@ -52,8 +52,9 @@ export function BrowserContent({ hash, handoff, workflow }: {
               <p>Agents using one profile share its sign-ins. Give separate profiles to agents that use different logins.</p>
             </article>
             <article className="col-card">
-              <h3>Take over a tab</h3>
-              <p>Choose Return to agent when you’re done, or Cancel to stop the handoff.</p>
+              <h3>Point to a button</h3>
+              <p>{BROWSER.point}</p>
+              <a href="/docs/vapor-browser#point-to-an-element" className="sl-link">How to select an element →</a>
             </article>
             <article className="col-card">
               <h3>Record a workflow</h3>

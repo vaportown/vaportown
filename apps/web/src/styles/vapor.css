@@ -1457,6 +1457,12 @@ a code:not(pre code) {
   gap: 8px;
 }
 
+/* RouteScroll aligns a guide fragment when the interactive article replaces
+   the initial HTML. A second anchor inside the article can undo that scroll. */
+.docs-shell .docs-content {
+  overflow-anchor: none;
+}
+
 .doc-section {
   margin-bottom: 32px;
   padding-bottom: 26px;
