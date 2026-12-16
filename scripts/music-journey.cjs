@@ -728,6 +728,9 @@ async function run() {
     assert.equal(await search.inputValue(), 'no such style/');
     await search.press('Escape');
     assert.ok(await styles.evaluate(button => document.activeElement === button));
+    await page.keyboard.press('/');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'query');
+    assert.equal(await search.count(), 0);
     assert.equal(await page.locator('li:visible').count(), featured.length);
     await pick(page, 'family', 'shgz', 'Shoegaze');
     assert.equal(await page.locator('li:visible').count(), 1);

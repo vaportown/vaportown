@@ -121,12 +121,14 @@ get('empty').querySelector('button').onclick = () => {
 };
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-  if (event.key === '/' && !event.target.matches('input')) {
+  // Claim the shortcut before the closed picker starts a type-ahead search.
+  if (event.key === '/' && !(event.target instanceof HTMLInputElement)) {
     event.preventDefault();
+    event.stopPropagation();
     query.select();
   } else if (event.target === query && event.key === 'Enter') {
     list.querySelector('li:not([hidden]) .highlight')?.click();
   }
-});
+}, {capture: true});
 filter();
 filters.hidden = false;
