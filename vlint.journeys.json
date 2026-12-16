@@ -1609,7 +1609,12 @@
           "image": "05-sources.png"
         },
         {
-          "action": "Open the index on a phone with a malformed capture.",
+          "action": "Open a story with a public example and tab past its supporting documents.",
+          "expect": "The next link names the author on X. The date and summary appear without loading anything from X.",
+          "image": "05a-public-post.png"
+        },
+        {
+          "action": "Open the index on a phone with a malformed post link.",
           "expect": "The reader can retry or open Markdown.",
           "image": "06-retry.png"
         },
@@ -1622,6 +1627,11 @@
           "action": "Tap the lead story.",
           "expect": "The introduction and its sources fit the width of the phone.",
           "image": "08-phone-report.png"
+        },
+        {
+          "action": "Read the public example on the phone.",
+          "expect": "The byline, date and full summary fit below the original sources at 320 px.",
+          "image": "08a-public-post.png"
         },
         {
           "action": "Open a comparison on the phone.",

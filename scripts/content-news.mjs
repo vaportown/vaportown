@@ -27,6 +27,7 @@ function children(node) {
 
 function text(node) {
   if (node.nodeName === "#text") return node.value;
+  if (node.tagName === "br") return " ";
   return children(node).map(text).join("");
 }
 
@@ -63,6 +64,17 @@ export function verifyNewsArticle(document, source, topic) {
   const [body] = bodies;
   const titles = [...elements(body, "h1")].map(h => collapse(text(h)));
   assert.deepEqual(titles, [collapse(headline)], document + ": headline differs");
+  const posts = [...elements(body, "a")].filter(a => /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\//i.test(attr(a, "href")));
+  assert.deepEqual(posts.map(a => attr(a, "href")), topic.post ? [topic.post.url] : [], document + ": public post differs");
+  if (topic.post) {
+    const { author, publishedAt, summary } = topic.post;
+    const byline = author + " on X";
+    assert.equal(text(posts[0]), byline, document + ": public post author differs");
+    const line = posts[0].parentNode;
+    assert.equal(line.tagName, "p", document + ": expected an attributed summary");
+    assert.equal(collapse(text(line)), collapse(byline + " · " + publishedAt + " " + summary),
+      document + ": public post date or summary differs");
+  }
   for (const group of newsSourceGroups(topic)) {
     const headings = [...elements(body, "h2")].filter(h => collapse(text(h)) === group.label);
     assert.equal(headings.length, 1, document + ": expected one heading for " + group.label);

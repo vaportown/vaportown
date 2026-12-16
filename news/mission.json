@@ -20,13 +20,13 @@
       "step": "Find the original reporting",
       "actor": "agent",
       "command": "npm run news:research",
-      "verification": "Inspect the whole TBPN story list in private reporting-queue.json, including stories outside the shortlist. Search the web for original announcements, technical documentation, filings or papers for each material development. Open, date and compare sources. Supply missing independent links using the private source map in the playbook. Rerun research after changing the source map. For a research outage, run npm run news:research -- --retry once on the same shortlist. Review Ahrefs and Search Console before choosing the angle. Check prior coverage for an update instead of creating a duplicate."
+      "verification": "Read every TBPN lead in reporting-queue.json. Find and open original announcements, technical documentation, filings or papers for material developments. Review dates and counterevidence. Update the private source map and rerun research as needed. For an outage, retry once with npm run news:research -- --retry. Review Ahrefs, Search Console and prior coverage. Inspect posts.json for public examples from the topic search. Keep the home feed private. Skip posts without useful evidence."
     },
     {
       "step": "Write and verify",
       "actor": "checker",
       "command": "npm run news:synthesize",
-      "verification": "Read the private proposals. Use only opened primary documents. Write from the originals if the provider is unavailable. Keep unpublished work private. Review dates, numbers, attribution, novelty and the practical consequence. Get a different agent to verify every story and source before adding the copy with actual credits to news/topics.json. Build and verify the News outputs, including HTML, Markdown and feeds. Follow the Cumulus, preflight and independent PR review instructions."
+      "verification": "Write from primary documents and check each figure against the wording in the source. Keep drafts private. A public X post may add one attributed example after the opening citations. Verify the post separately with npm run news:posts -- --check and read it in context. Get a different agent to check every story, example and original before adding the copy and credits to news/topics.json. Verify HTML, Markdown and feeds. Follow the Cumulus, preflight and independent PR review instructions."
     },
     {
       "step": "Publish and check the next run",

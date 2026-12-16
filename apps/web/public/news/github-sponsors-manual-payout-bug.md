@@ -13,6 +13,9 @@ A GitHub Community administrator confirmed on December 14, 2026 that a backlog o
 
 [GitHub Community](https://github.com/orgs/community/discussions/208563#discussioncomment-20400533)
 
+[Tadhg Lewis on X](https://x.com/tadhglewis/status/2131764353997451699) · 2026-12-12\
+Lewis asked GitHub to fix months-long delays in Sponsors payouts. Two days later, GitHub confirmed a backlog of manual reviews in its community forum.
+
 ## A maintainer describes a 131-day wait
 
 Tadhg Lewis says his first sponsorship was worth A$750 in July 2025. He says support told him the account was still set to manual payouts pending review. Lewis reports that he received the money after 131 days.

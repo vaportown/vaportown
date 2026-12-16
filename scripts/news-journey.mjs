@@ -14,6 +14,7 @@ const data = JSON.parse(await readFile(new URL("../apps/web/public/news.json", i
 const lead = data.topics[0];
 const example = data.topics.find(item => item.channels.includes("tbpn") && item.sources.some(s => s.channel === "tbpn"));
 const table = data.topics.find(item => item.evidenceTable);
+const withPost = data.topics.find(item => item.post);
 const errors = [];
 const owned = await openBrowser();
 console.log(JSON.stringify(owned.receipt));
@@ -34,9 +35,12 @@ async function open(phone, recover = false) {
   let requests = 0;
   await context.route("**/*", route => {
     const url = new URL(route.request().url());
+    if (/(^|\.)(?:x\.com|twitter\.com|twimg\.com|t\.co)$/.test(url.hostname)) {
+      errors.push("Requested a social widget while reading the story");
+    }
     if (url.origin !== origin) return route.abort();
     if (recover && /\/news\.generated-.*\.json$/.test(url.pathname)) {
-      if (!requests++) return route.fulfill({ json: { ...data, topics: [{ ...lead, sections: null }] } });
+      if (!requests++) return route.fulfill({ json: { ...data, topics: [{ ...lead, post: { url: "invalid" } }] } });
       return route.fulfill({ json: data });
     }
     return route.continue();
@@ -72,6 +76,28 @@ async function checkSources(page, topic) {
   return Math.round((await page.locator(".vn-headline .vn-citations a").first().boundingBox()).y);
 }
 
+async function checkPost(page, name) {
+  // The archive may have no public examples after a withdrawal.
+  if (!withPost) return;
+  await openInteractivePage(page, origin + "/news/" + withPost.slug);
+  await checkSources(page, withPost);
+  const { url, author, publishedAt, summary } = withPost.post;
+  const example = page.getByRole("complementary", { name: "Public post" });
+  const link = example.getByRole("link", { name: author + " on X", exact: true });
+  assert.equal(await link.getAttribute("href"), url);
+  assert.equal(await link.getAttribute("rel"), "noreferrer");
+  assert.equal(await example.locator("time").getAttribute("datetime"), publishedAt);
+  assert.equal(await example.locator("p").textContent(), summary);
+  const last = page.locator(".vn-headline .vn-citations a").last();
+  const source = await last.boundingBox();
+  assert.ok(source.y + source.height <= (await link.boundingBox()).y);
+  await last.focus();
+  await page.keyboard.press("Tab");
+  assert.ok(await link.evaluate(a => a === document.activeElement));
+  await example.evaluate(el => el.scrollIntoView({ block: "center" }));
+  await checkpoint(page, name);
+}
+
 try {
   const wide = await open(false);
   const desktop = await verifyEdition(wide);
@@ -105,6 +131,7 @@ try {
   await wide.goBack();
   await filtered.waitFor();
   assert.equal(wide.url(), saved);
+  await checkPost(wide, "05a-public-post");
   await wide.context().close();
 
   const phone = await open(true, true);
@@ -116,6 +143,7 @@ try {
   await phone.locator(".vn-lead h3 a").tap();
   const sourcePhone = await checkSources(phone, lead);
   await checkpoint(phone, "08-phone-report");
+  await checkPost(phone, "08a-public-post");
   await openInteractivePage(phone, origin + "/news/" + table.slug);
   await phone.locator(".vn-table").scrollIntoViewIfNeeded();
   await checkpoint(phone, "09-phone-table");

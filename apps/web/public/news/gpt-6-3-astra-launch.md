@@ -13,6 +13,9 @@ OpenAI reports that GPT-6.3 Astra scored 89.6% at $46.77 per task on Vals Code M
 
 [OpenAI](https://openai.com/index/introducing-gpt-6-3-astra) · [OpenAI archive](https://openai.com/index/gpt-6-astra)
 
+[OpenAI Developers on X](https://x.com/OpenAIDevs/status/2131467829304320247) · 2026-12-11\
+For migrations that take hours, OpenAI suggests using persistent mode in Codex or the Responses API.
+
 ## OpenAI’s comparison on Vals Code Migration v1.1
 
 | Model | Score | Cost per task |
@@ -30,6 +33,12 @@ OpenAI says an early tester used GPT-6.3 Astra to build a tool that translates s
 
 [OpenAI](https://openai.com/index/introducing-gpt-6-3-astra)
 
+## What deadline can you set in the Responses API?
+
+In the Responses API, persistent mode is in beta. The only supported deadline is `24h`. Astra can finish sooner, and you can renew the deadline for another 24 hours. Add the hosted `clock` tool and omit `reasoning.effort`.
+
+[OpenAI API documentation](https://developers.openai.com/api/docs/guides/persistent-reasoning)
+
 ## Limits
 
 OpenAI’s table covers programming tasks across languages. Its shader example gives no success rate for porting a particular game or cost for translating its shaders.
@@ -42,6 +51,7 @@ An earlier version mixed results from the original GPT-6 Astra release with the 
 
 - [Introducing GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra) · OpenAI · 2026-12-11
 - [GPT-6 Astra announcement and December update](https://openai.com/index/gpt-6-astra) · OpenAI archive · 2026-09-03
+- [Persistent reasoning in the Responses API](https://developers.openai.com/api/docs/guides/persistent-reasoning) · OpenAI API documentation
 
 ## Discussion and episodes
 

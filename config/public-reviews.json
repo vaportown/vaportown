@@ -853,9 +853,9 @@
   },
   "news.provenance": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The revised News links describe developer reporting and original documents. The updated reader selector still covers News. Verified titles, source URLs, review notes, citations, generated data and both feeds for 13 reports. Changing each of the 40 source destinations separately in HTML and Markdown failed all 80 checks.",
-    "fingerprint": "fffa854ef9bbc11a803ca8e6dd8dcbfdf3b97adf1683b638c0c2d3e0b2dbb570"
+    "date": "2026-12-16",
+    "evidence": "Checked the GitHub backlog dates, the Premiere sequence against the launch recording and persistent mode against the Responses API guide. Confirmed the three public links, bylines and dates. Compared 13 reports in HTML and Markdown, 41 source titles and URLs, review dates, article citations, both RSS paths and the interactive archive. All 82 source mutations and 24 post mutations failed as expected. Replayed the keyboard and phone journey with no requests to X.",
+    "fingerprint": "ba34ad026c7274ac98006434eb900a9147cae35c07c74657407958c3d05483a7"
   },
   "plans.auth": {
     "assessment": "supported",

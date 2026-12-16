@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import fc from "fast-check";
 import { canonicalizeNewsUrl, classifyCandidatePillar, clusterNewsCandidates, compileNewsDataset, isNewsDataset,
-  newsCitationLabel, newsCitations, renderNewsTopicMarkdown } from "@vaportown/domain";
+  newsCitationLabel, newsCitations, newsPostId, newsPostTime, renderNewsTopicMarkdown } from "@vaportown/domain";
 import { candidateUrl, matchLinks, rssLinks } from "../../scripts/news-sources.mjs";
 import { figuresForReview } from "../../scripts/news-draft.mjs";
 import { checkCoverage, episodesFromFeed, parseCaptions, transcriptWindows } from "../../scripts/news-tbpn.mjs";
@@ -15,6 +15,31 @@ import { linkedArtifact } from "../../scripts/news-x-scan.mjs";
 const config = JSON.parse(readFileSync("news/config.json", "utf8"));
 const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
 const { dataset } = compileNewsDataset(config, archive);
+
+it("keeps adjacent post IDs distinct and rejects unreviewed fields in builds and browser data", () => {
+  const lead = dataset.topics[0]!;
+  const tick = Date.parse("2026-12-14T23:59:59.999Z");
+  fc.assert(fc.property(fc.integer({ min: 0, max: 4194303 }), suffix => {
+    const id = String((BigInt(tick - 1288834974657) << 22n) + BigInt(suffix));
+    const post = { url: "https://x.com/example/status/" + id, author: "Reader",
+      publishedAt: "2026-12-14", summary: "A reader shows an edit in a new sequence." };
+    assert.equal(newsPostId(post.url), id);
+    assert.equal(newsPostTime(id), tick);
+    const data = { ...dataset, topics: [{ ...lead, post }] };
+    assert.ok(isNewsDataset(data));
+    assert.ok(renderNewsTopicMarkdown(data.topics[0]!).includes(post.url));
+    for (const invalid of [null, { ...post, metrics: {} }, { ...post, html: "<script>" },
+      { ...post, publishedAt: "2026-12-15" }, { ...post, author: "   " }, { ...post, summary: "[go](other)" },
+      { ...post, summary: "A line\n# Heading" }, { ...post, summary: "<iframe>" },
+      ...[post.url + "?s=20", post.url + "/photo/1", post.url.replace("x.com", "x.com.example.org"),
+        post.url.replace("example/", "i/"), post.url.replace("https:", "http:"), "https://x.com/example/status/7",
+        "https://x.com/home"].map(url => ({ ...post, url }))]) {
+      const topics = [{ ...lead, post: invalid }];
+      assert.equal(isNewsDataset({ ...dataset, topics }), false);
+      assert.ok(compileNewsDataset(config, { ...archive, topics }).errors.some(e => e.includes(".post:")));
+    }
+  }), { numRuns: 12, examples: [[0], [1], [4194303]] });
+});
 
 it("shows nearby source wording for each figure without borrowing evidence from a different citation", () => {
   const originals = [

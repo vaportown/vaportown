@@ -17,6 +17,8 @@ npm run missions:editorial -- setup --only news --update-only
 
 A new host without an existing Mission needs the same setup command without `--update-only`. Confirm the printed next time, the 86400 second interval, available fuel and active state. The host must be awake and connected for the pass to start on time. An overdue wake or a checkpoint that still holds its reservation needs investigation. Check the run history and hostname before requesting a manual wake. Never force a receipt or clear another pass.
 
+A running pass can be waiting for a permission decision. Status checks the current session for an open approval request. Inspect that terminal before retrying a command. Even in Auto mode, Vapor can report an unconfirmed answer after it has sent the key. Check what ran and use the approved network path for reporting commands. Never send a second answer blindly.
+
 <!-- watch[news.schedule] -->
 ```sh
 npm run missions:editorial -- signal news
@@ -82,6 +84,18 @@ For a repeat story, update the existing URL when the same subject changes. Prese
 
 Read [the writing guide](../WRITING.md), [the public style](../STYLE.md) and [the News prompt](GENERATION_STYLE.md). Gemini 4 Neon proposes wording from public documents. The default command saves a private proposal without a review record. It never sends an unpublished draft for outside review or writes one to the archive. If the provider is unavailable, the Mission can work directly from the public originals. Record the actual writer and reviewer. Hold the story when a source, critical detail or review is missing.
 
+### Find a public example on X
+
+After checking the originals, `news:research` looks for posts on each eligible story. Open `posts.json` in the private reporting directory. Check the finish time and match `shortlistId` to the current research. To repeat the search without rewriting the drafts, run `npm run news:posts`. For an existing story, run `npm run news:posts -- --story <slug>` and read `posts/<slug>.json`.
+
+The search matches names from public documents against the current X capture locally. It also looks for permalinks in the originals, Hacker News submissions and recent coverage. X’s [public oEmbed service](https://docs.x.com/x-for-websites/oembed-api) receives only a post ID in a standard link. The search checks the public wording, byline and date, then keeps up to three links from distinct authors. A close topic match comes first. Media and engagement help choose what to read next. The order applies only to the candidates found in this pass. Check `failed`, `unavailable` and `unavailableFeeds` for gaps. If a service is down, retry the search once and continue with the originals.
+
+Open each candidate in context. Who wrote it, what did they see and what can the reader learn? Prefer a demonstration, a maintainer’s reply or an independent measurement. Check the author against a separate public source. Check a clip against the recording and a technical claim against its documentation. Skip promotions, generic reactions, private material, misleading excerpts and anything you cannot confirm.
+
+When one example earns its place, add an optional `post` to the story. Use the canonical `url`, public `author`, UTC date in `publishedAt` and a short `summary` in your own words. Keep it separate from `sources`, `sourceIds` and the original discovery channels. Never paste a post, widget, count or private capture into the archive. The writer receives no suggestions. A second reviewer checks the final example. Leave it out when the story already answers the question.
+
+Run `npm run news:posts -- --check` before publication. It checks the public links, names and dates in the archive. If one changes or disappears, verify the change and correct or remove the example. An outage alone cannot establish a deletion. Record the gap and hold any unverified addition.
+
 ### Verify the publication
 
 Read each proposed story aloud. Fix every issue and check each number, comparison and attribution against the cited passage. Have a different agent verify the final wording and original documents. Add only reviewed stories and their review records to `news/topics.json`. Preserve existing dates and slugs. Update the archive timestamp and run the checks. Skip publication when no story qualifies.
@@ -95,7 +109,7 @@ npm run news:verify
 Only with the owner’s explicit permission to send unpublished drafts and the supporting extracts to Gemini, `news:synthesize` also accepts `--external-review`. That mode requests independent review from Gemini 4 Carbon and can send revisions back for another review. Add `--preview` to keep the results private. Otherwise it applies approved drafts locally. An interrupted review can resume from the last successful step. Never publish an unreviewed draft. Recheck every edit.
 
 <!-- watch[news.provenance] -->
-Each story has a durable `/news/<slug>` route and a 1:1 Markdown twin at `/news/<slug>.md`. The source of record is `news/topics.json`. The build produces the article, interactive data, Markdown, `/news.json` and the RSS feed at /news/rss.xml (mirrored at /news/feed.xml). The opening links and article metadata cite only primary sources. The source list distinguishes discussion links and timed episodes.
+Each story has a durable `/news/<slug>` route and a 1:1 Markdown twin at `/news/<slug>.md`. The source of record is `news/topics.json`. The build produces the article, interactive data, Markdown, `/news.json` and the RSS feed at /news/rss.xml (mirrored at /news/feed.xml). The opening citations and article metadata point only to primary sources. A public post can follow the opening citations as a dated, attributed example. The source list distinguishes discussion links and timed episodes.
 
 <!-- watch[news.provenance] -->
 After the build, [review the source and published passages](../docs/engineering/content-review.md) for `news.provenance`. Compare each changed brief with its primary sources before recording the review. Check headline, dates, links, corrections and reviewer in the built HTML, Markdown and feeds. Check the narrow and wide screens with the [News journey](../docs/engineering/journeys.md#read-vapor-news).

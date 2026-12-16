@@ -45,6 +45,10 @@ const [group, cmd, id] = args;
 const data = JSON.parse(fs.readFileSync("snapshot.json", "utf8"));
 fs.appendFileSync("calls.jsonl", JSON.stringify(args) + "\n");
 if (group === "doctor") console.log(JSON.stringify({ vapord: { status: "ready" } }));
+else if (group === "notification") {
+  if (cmd !== "ls" || id !== "--session" || args[3] !== data.missions[0].active_run_id) throw Error("wrong session");
+  console.log(JSON.stringify({ needs_you: 12, notifications: data.notifications ?? [] }));
+}
 else if (group !== "mission") throw Error("unexpected group");
 else if (cmd === "list") console.log(JSON.stringify(data));
 else if (id !== "vaportown-news") throw Error("wrong target");
@@ -74,6 +78,8 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   assert.deepEqual(initial.missions[0].brief.wake, expected);
   assert.equal(initial.missions[0].brief.note, "preserve");
   assert.match(initial.missions[0].brief.instructions, /news:collect/);
+  assert.match(initial.missions[0].brief.instructions, /Inspect posts\.json/);
+  assert.match(initial.missions[0].brief.instructions, /news:posts -- --check/);
   assert.match(initial.missions[0].brief.instructions, /sibling worktree based on origin\/main/);
   assert.match(initial.missions[0].brief.instructions, /Save the next wake before removing/);
   initial.missions[0].brief.wake = { kind: "interval", every_secs: 14400, next_at_secs: 111 };
@@ -91,6 +97,20 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   assert.equal(captured.filter(call => call[1] === "edit").length, 2);
 
   const occupied = read();
+  occupied.missions[0].active_run_id = "current";
+  occupied.passes = [{ id: "current", state: "running", started_at_secs: Date.parse(before) / 1000 - 120 }];
+  const pending = { need: "permission", state: "open", refs: { session: "current" }, body: "private request message" };
+  occupied.notifications = [pending, { ...pending, refs: { session: "elsewhere" } }];
+  write(occupied);
+  const waiting = run("status");
+  assert.equal(waiting.status, 2);
+  assert.match(waiting.stderr, /permission.*current/);
+  assert.doesNotMatch(waiting.stderr + waiting.stdout, /private request message/);
+  assert.deepEqual(read(), occupied);
+  occupied.notifications[0].state = "resolved";
+  write(occupied);
+  assert.equal(run("status").status, 0, "ignore closed requests and other sessions");
+
   occupied.missions[0].active_run_id = "abandoned";
   occupied.passes = [{ id: "abandoned", state: "checkpointed", started_at_secs: Date.parse(before) / 1000 - 5400 }];
   write(occupied);
