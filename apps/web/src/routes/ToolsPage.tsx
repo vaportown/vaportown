@@ -456,13 +456,13 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
       <section className="panel t-paper" id="cache-rates">
         <div className="panel-inner">
-          <div className="eyebrow-quiet">models.dev/2026-12-06/standard-text-v1</div>
+          <div className="eyebrow-quiet">models.dev/2026-12-13/standard-text-v1</div>
           <div className="section-head">
             <h2 className="section-title">
               Text API rates per million tokens
             </h2>
             <p className="section-lead">
-              These <a href="https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json">Trail reference rates</a>{" "}
+              These <a href="https://github.com/vaportown/vapor-trail/blob/v0.6.10/data/rates.json">Trail reference rates</a>{" "}
               apply to separate categories of tokens. The calculator treats cache
               writes as fresh input when the snapshot omits a write price.
             </p>

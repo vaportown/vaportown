@@ -17,7 +17,7 @@ export interface RouteMetaEntry {
 export const CLI_SHARE_CARD = {
   title: "Keep working in the same terminal pane",
   // claim[cli.rotation]
-  subtitle: "At a Claude Code or Codex limit, Vapor can start a new session on another subscription.",
+  subtitle: "At a supported usage limit, Vapor can start a new session on another subscription.",
 };
 
 export const BROWSER_SHARE_CARD = {

@@ -27,7 +27,7 @@ export const COMPARISON_GROUPS: readonly ComparisonGroup[] = [
     scope: "Suppose a review stops midway through a test. Check whether the tool changes a login, resumes a conversation, or starts a new one. A reset on the current plan can also let you finish.",
     columns: ["What it manages", "What happens at a limit", "Better than Vapor at"],
     rows: [
-      ["Vapor", "/docs/in-place-rotation", "Subscriptions configured on the host", "Tries a banked Codex reset when available. Can hand recent context to a fresh Claude Code or Codex session in the same pane.", "A handoff starts a new conversation."],
+      ["Vapor", "/docs/in-place-rotation", "Subscriptions configured on the host", "Can try a banked Codex reset or one turn on Opus after a Gemini limit in Antigravity. Can switch harnesses in the same pane.", "A handoff starts a new conversation."],
       ["CodexBar", "https://github.com/steipete/CodexBar", "Provider usage windows", "Shows the time left until a reset", "Comparing limits across providers in the Mac menu bar"],
       ["claude-swap", "https://github.com/realiti4/claude-swap", "Claude Code logins", "Automatic mode can change the active login before a quota stop", "Changing the login a running Claude client can pick up"],
       ["ccswap", "https://github.com/errhythm/ccswap", "Active CLI logins", "Polls quota and selects another login by policy. Codex needs a restart.", "Choosing a login by a schedule or an upcoming reset"],

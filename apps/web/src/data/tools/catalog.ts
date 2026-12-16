@@ -1826,7 +1826,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How does Vapor handle a session that reaches a limit?",
         answer:
-          "For Claude Code and Codex, Vapor can start a replacement in the same pane and pass recent context to it. An eligible subscription and a supported handoff are required. For Antigravity, selection happens at launch.",
+          "At a supported usage limit, Vapor can switch to another eligible harness in the same pane. It can try a banked Codex reset first. If Gemini hits a limit in Antigravity, Vapor can try one turn on Claude Opus when both windows for the Claude and GPT group have room.",
       },
     ],
   },
@@ -2105,7 +2105,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Reference model cache-tier pricing (USD per 1M tokens)",
       "",
-      "Use the [Vapor Trail rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) from December 6, 2026. The calculator counts unpriced cache writes as fresh input. Compare with the provider’s current rate before budgeting.",
+      "Use the [Vapor Trail rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.10/data/rates.json) from December 13, 2026. The calculator counts unpriced cache writes as fresh input. Compare with the provider’s current rate before budgeting.",
       "",
       "| Model | Client | Fresh input | Cache read | Cache write | Output | Context pricing |",
       "| --- | --- | ---: | ---: | ---: | ---: | --- |",

@@ -193,6 +193,6 @@ Suppose two Codex panes are running in the same directory. A message in the seco
     label: "What to check after a handoff",
     body: `Return to the review that opened this article. If the first session wrote another turn, read it before repeating a command. If the pane switched, the new client can inspect the same files. A test that started before the limit may have finished, failed, or stopped without producing a result.
 
-If Codex has a banked reset, Vapor tries it before starting a replacement. Switching from Claude Code to Codex or back requires an eligible subscription and a policy that permits the change. Vapor picks an Antigravity subscription at launch. See the [rotation guide](/docs/in-place-rotation) for what each path preserves.`,
+If Codex has a banked reset, Vapor tries it before starting a replacement. Switching from Claude Code to Codex or back requires an eligible subscription and a policy that permits the change. The version tested here, Vapor 0.7.27, picked an Antigravity subscription at launch. See the [rotation guide](/docs/in-place-rotation) for what each path preserves.`,
   },
 ]);

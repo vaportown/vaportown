@@ -1,6 +1,114 @@
 {
   "version": 1,
   "cases": {
+    "clients.usage-model-choice": {
+      "kind": "document",
+      "path": "apps/web/src/data/model-comparison.ts",
+      "before": "It can also switch harnesses in the same pane.",
+      "after": "It cannot switch in the same pane.",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "clients.usage-model-retry": {
+      "kind": "document",
+      "path": "apps/web/src/data/model-comparison.ts",
+      "before": "Vapor can try one turn on Claude Opus",
+      "after": "Vapor can try any model",
+      "expect": [
+        "cli.commands",
+        "cli.rotation",
+        "clients.usage"
+      ]
+    },
+    "clients.usage-planner": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "when both windows for the Claude and GPT group have room",
+      "after": "when either usage window has room",
+      "expect": [
+        "cli.rotation",
+        "clients.usage"
+      ]
+    },
+    "clients.usage-comparison": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "both its five-hour and weekly windows",
+      "after": "only its weekly window",
+      "expect": [
+        "cli.rotation",
+        "clients.usage"
+      ]
+    },
+    "clients.usage-table": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "one turn on Opus after a Gemini limit",
+      "after": "one turn on any available model",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "clients.usage-model-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/model-comparison.ts",
+      "before": "One subscription vs. Vapor",
+      "after": "One subscription or Vapor",
+      "expect": []
+    },
+    "clients.usage-planner-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Will two subscriptions cover twice as much work?",
+      "after": "Will two subscriptions cover twice the work?",
+      "expect": []
+    },
+    "clients.usage-weekly": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "share five-hour and weekly limits",
+      "after": "use different limits",
+      "expect": [
+        "clients.usage"
+      ],
+      "expectBroken": [
+        "clients.usage"
+      ]
+    },
+    "clients.usage-default": {
+      "path": "apps/web/src/data/docs.ts",
+      "before": "leaves your default alone",
+      "after": "changes your default",
+      "expect": [
+        "clients.usage"
+      ],
+      "expectBroken": []
+    },
+    "clients.usage-single": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Switching from Gemini to Opus can use a different one.",
+      "after": "Switching to Opus always works.",
+      "expect": [
+        "clients.usage"
+      ]
+    },
+    "clients.usage-empty-claude": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "If either Claude window reads 0%",
+      "after": "If the two Claude windows both read 0%",
+      "expect": [
+        "clients.usage"
+      ]
+    },
+    "clients.usage-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "Read the whole message",
+      "after": "Read the message in full",
+      "expect": []
+    },
     "guide.editorial-control": {
       "kind": "document",
       "path": "apps/web/src/data/workflow-editorial.ts",
@@ -459,7 +567,7 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.40\";",
+      "before": "export const CLI_VERSION = \"0.7.44\";",
       "after": "export const CLI_VERSION = \"0.7.33\";",
       "expect": [
         "cli.approvals",
@@ -2501,7 +2609,8 @@
       "before": "Check your usage after submitting a request.",
       "after": "Assume that the offer was applied.",
       "expect": [
-        "cli.claude-reset"
+        "cli.claude-reset",
+        "cli.rotation"
       ]
     },
     "turn.wait-ms": {
@@ -4460,8 +4569,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L5213-L5234",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4044-L4053",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4044-L4051",
       "expect": [
         "cli.handoff"
       ]
@@ -4469,8 +4578,8 @@
     "citation.codex": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L157-L189",
-      "after": "${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L158-L189",
+      "before": "${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L151-L177",
+      "after": "${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L152-L177",
       "expect": [
         "cli.handoff"
       ]
@@ -4487,8 +4596,8 @@
     "citation.state": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2752-L2842",
-      "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2614-L2693",
+      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2773-L2863",
+      "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2774-L2863",
       "expect": [
         "rex.rules"
       ]
@@ -4506,8 +4615,8 @@
     "citation.command": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1132-L1205",
-      "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179",
+      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1152-L1225",
+      "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1153-L1225",
       "expect": [
         "cli.approvals"
       ]
@@ -8142,14 +8251,18 @@
       "path": "apps/web/music/build.mjs",
       "before": "const desktopTag = `desktop-v",
       "after": "const desktopTag = `preview-v",
-      "expect": ["music.desktop"]
+      "expect": [
+        "music.desktop"
+      ]
     },
     "music.desktop-platform": {
       "kind": "document",
       "path": "apps/web/music/landing.html",
       "before": "Apple silicon <span>macOS 13+",
       "after": "Intel <span>macOS 13+",
-      "expect": ["music.desktop"]
+      "expect": [
+        "music.desktop"
+      ]
     },
     "music.desktop-control": {
       "kind": "document",
@@ -8163,7 +8276,9 @@
       "path": "apps/web/music/landing.html",
       "before": "copies a link that contains the score and leaves out your prompt.",
       "after": "copies a link that contains the score and the full prompt.",
-      "expect": ["music.sharing"]
+      "expect": [
+        "music.sharing"
+      ]
     },
     "music.landing-credit-control": {
       "kind": "document",
@@ -8177,7 +8292,9 @@
       "path": "apps/web/music/docs.html",
       "before": "Share and Copy link leave out your prompt.",
       "after": "Share and Copy link include your prompt.",
-      "expect": ["music.sharing"]
+      "expect": [
+        "music.sharing"
+      ]
     },
     "music.midi-draft": {
       "path": "apps/web/music/open/app.mjs",
@@ -9274,7 +9391,9 @@
       "path": "apps/web/src/data/agent-skills.ts",
       "before": "name: \"maintain-content\"",
       "after": "name: \"review-passages\"",
-      "expect": ["tools.skills"]
+      "expect": [
+        "tools.skills"
+      ]
     },
     "skills.catalog-heading": {
       "kind": "document",
@@ -10302,7 +10421,9 @@
       "path": "apps/web/blog/build.mjs",
       "before": "price: String(monthly.amountCents / 100),",
       "after": "price: \"20\",",
-      "expect": ["pro.monthly"],
+      "expect": [
+        "pro.monthly"
+      ],
       "expectBroken": []
     },
     "pro.monthly-parameter-control": {
@@ -10796,8 +10917,8 @@
     "daemon-setup.pairing": {
       "repository": "vapor",
       "path": "crates/vapor/src/daemon.rs",
-      "before": "let relay = crate::cloud::cloud_config_path(&home).is_file();",
-      "after": "let relay = false;",
+      "before": "let relay = relay_mode(",
+      "after": "let relay = unpaired_mode(",
       "expect": [
         "cli.daemon"
       ],
@@ -12992,7 +13113,7 @@
     "agent-skill.rotation": {
       "kind": "document",
       "path": "skills/vapor/SKILL.md",
-      "before": "At a supported Claude Code or Codex limit",
+      "before": "At a supported Claude Code, Codex, or Antigravity limit",
       "after": "At any limit",
       "expect": [
         "cli.handoff",
@@ -13353,8 +13474,8 @@
     },
     "daemon-setup.paired-linux": {
       "path": "crates/vapor/src/systemd.rs",
-      "before": "exec.push(\"--relay\".into());",
-      "after": "exec.push(\"--local\".into());",
+      "before": "exec.extend(cfg.relay.args());",
+      "after": "exec.extend(Vec::<String>::new());",
       "expect": [
         "cli.daemon"
       ],
@@ -13377,7 +13498,8 @@
       "before": "replaces the service definition and restarts",
       "after": "keeps the service definition and never restarts",
       "expect": [
-        "cli.daemon"
+        "cli.daemon",
+        "relay.pairing"
       ],
       "kind": "document"
     },
@@ -13989,7 +14111,7 @@
     "trail.bundled-version": {
       "repository": "vapor",
       "path": "scripts/stage-trail.sh",
-      "before": "version=0.6.7",
+      "before": "version=0.6.10",
       "after": "version=0.6.8",
       "expect": [
         "trail.install"
@@ -14001,7 +14123,7 @@
     "trail.companion-path": {
       "repository": "vapor",
       "path": "crates/vapor-providers/src/trail.rs",
-      "before": "\"vapor-trail-0.6.7\"",
+      "before": "\"vapor-trail-0.6.10\"",
       "after": "\"vapor-trail-0.6.8\"",
       "expect": [
         "trail.install"
@@ -14409,8 +14531,8 @@
     "release.linux.render-relay": {
       "repository": "vapor",
       "path": "crates/vapor/src/systemd.rs",
-      "before": "if cfg.relay {",
-      "after": "if !cfg.relay {",
+      "before": "quote_arg(&cfg.vapord_bin.to_string_lossy()),",
+      "after": "quote_arg(\"vapord\"),",
       "expect": [
         "cli.daemon"
       ],
@@ -14617,7 +14739,7 @@
     "release.relay.route": {
       "repository": "vapor",
       "path": "crates/vapord/src/relay.rs",
-      "before": "let Some(mut event) = relayed(event) else {",
+      "before": "let Some(mut event) = access.event(event) else {",
       "after": "let Some(mut event) = Some(event) else {",
       "expect": [
         "relay.pairing"
@@ -24436,7 +24558,7 @@
       "expectBroken": []
     },
     "guide.spec.rule": {
-      "repository": "spec",
+      "repository": "cli-spec",
       "path": "behaviour/turns-and-summaries.md",
       "before": "Vapor MUST generate the session title as a short summary of its latest chapter.",
       "after": "Vapor MUST take the session title from its first turn.",
@@ -24446,7 +24568,7 @@
       "expectBroken": []
     },
     "guide.spec.rule-neighbor": {
-      "repository": "spec",
+      "repository": "cli-spec",
       "path": "behaviour/turns-and-summaries.md",
       "before": "MUST NOT offer a way to edit them by hand",
       "after": "MAY allow manual edits",
@@ -24955,11 +25077,20 @@
         "tools.spec.title"
       ]
     },
+    "guide.spec.source-commit": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "dc685c7f4b174b7ec11b23c8fcc3be060a9b96a2",
+      "after": "main",
+      "expect": [
+        "tools.spec.title"
+      ]
+    },
     "guide.spec.source-link": {
       "kind": "document",
       "path": "apps/web/src/data/vapor-spec.ts",
-      "before": "bafa013e05683ad812b35284ed5b83798872590c",
-      "after": "main",
+      "before": "turns-and-summaries.md#L410",
+      "after": "turns-and-summaries.md#L404",
       "expect": [
         "tools.spec.title"
       ]
@@ -24985,7 +25116,7 @@
     "guide.spec.test-location": {
       "kind": "document",
       "path": "apps/web/src/data/vapor-spec.ts",
-      "before": "L236-L272",
+      "before": "L247-L283",
       "after": "L220-L265",
       "expect": [
         "tools.spec.title"
@@ -25429,7 +25560,7 @@
     },
     "notice.vapor-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "687bd5422e80595a29579a16e4ecf4a3c370d41f",
+      "before": "05fb627e9205c6ab5ae740d18a87c9f583998531",
       "after": "2e781f6a5cba6084c4233fd5540086729d42c79e",
       "expect": [
         "cli.platforms"
@@ -25448,7 +25579,7 @@
     "ios.privacy-release": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "On Vapor 0.7.32 through 0.7.40, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.44, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "cli.files",
@@ -25458,7 +25589,7 @@
     "ios.host-release": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "On Vapor 0.7.32 through 0.7.40, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.44, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "ios.file-access"
@@ -25645,7 +25776,7 @@
     "guide.link.data": {
       "kind": "document",
       "path": "apps/web/src/data/vapor-spec.ts",
-      "before": "href: TITLE_FILE + \"#L236-L272\"",
+      "before": "href: TITLE_FILE + \"#L247-L283\"",
       "after": "href: TITLE_FILE + \"#L57-L62\"",
       "expect": [
         "tools.spec.title"
@@ -28279,8 +28410,12 @@
       "path": "apps/web/src/data/blog/ReadingPage.tsx",
       "before": "[\"/app\", \"/news\"].includes(path) || path.startsWith(\"/news/\")",
       "after": "[\"/app\", \"/news\"].includes(path)",
-      "expect": ["news.provenance"],
-      "expectBroken": ["news.provenance"]
+      "expect": [
+        "news.provenance"
+      ],
+      "expectBroken": [
+        "news.provenance"
+      ]
     },
     "news.article-prompts-control": {
       "path": "apps/web/blog/landing-prerender.mjs",
@@ -28483,7 +28618,9 @@
       "path": "apps/web/src/routes/NewsPage.tsx",
       "before": "<h2 id={aliases.get(group.id)}>{group.label}</h2>",
       "after": "<h2 id={aliases.get(group.id)}>{group.id}</h2>",
-      "expect": ["news.provenance"],
+      "expect": [
+        "news.provenance"
+      ],
       "expectBroken": []
     },
     "news.section-next-control": {
@@ -29981,7 +30118,9 @@
       "path": "apps/web/src/data/product.ts",
       "before": "Linux x86-64 or ARM64",
       "after": "Linux ARM64 only",
-      "expect": ["cli.platforms"]
+      "expect": [
+        "cli.platforms"
+      ]
     },
     "download.mac-bundle": {
       "kind": "document",
@@ -30000,7 +30139,9 @@
       "path": "apps/web/src/routes/DownloadPage.tsx",
       "before": "<MacInstall location=",
       "after": "<WindowsInstall location=",
-      "expect": ["mac.install"]
+      "expect": [
+        "mac.install"
+      ]
     },
     "download.browser-heading": {
       "kind": "document",
@@ -30018,56 +30159,72 @@
       "path": "apps/web/src/routes/DownloadPage.tsx",
       "before": "Included with the CLI",
       "after": "Separate purchase",
-      "expect": ["trail.install"]
+      "expect": [
+        "trail.install"
+      ]
     },
     "download.trail-link": {
       "kind": "document",
       "path": "apps/web/src/routes/DownloadPage.tsx",
       "before": "REPOS.trail + \"#install\"",
       "after": "REPOS.browser",
-      "expect": ["trail.install"]
+      "expect": [
+        "trail.install"
+      ]
     },
     "download.local-plan": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
       "before": "You pay for your AI plan separately.",
       "after": "Vapor pays for all your subscriptions.",
-      "expect": ["pro.local"]
+      "expect": [
+        "pro.local"
+      ]
     },
     "download.relay-plan": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
       "before": "helps cover the cost of hosting Cloud Relay.",
       "after": "includes free hosting on every plan.",
-      "expect": ["pro.sync"]
+      "expect": [
+        "pro.sync"
+      ]
     },
     "download.beta-terms": {
       "kind": "document",
       "path": "apps/web/src/data/product.ts",
       "before": "Testing is free on any plan.",
       "after": "Upgrade to test.",
-      "expect": ["access.iphone-beta"]
+      "expect": [
+        "access.iphone-beta"
+      ]
     },
     "download.beta-request": {
       "kind": "document",
       "path": "apps/web/src/routes/DownloadPage.tsx",
       "before": "href={IPHONE_BETA_PATH}",
       "after": "href=\"/pricing\"",
-      "expect": ["access.iphone-beta"]
+      "expect": [
+        "access.iphone-beta"
+      ]
     },
     "download.beta-demo": {
       "kind": "document",
       "path": "apps/web/src/routes/AppPage.tsx",
       "before": "href={IPHONE_BETA_PATH}",
       "after": "href=\"/pricing\"",
-      "expect": ["access.iphone-beta"]
+      "expect": [
+        "access.iphone-beta"
+      ]
     },
     "download.beta-markdown": {
       "kind": "document",
       "path": "apps/web/src/data/marketing-markdown.ts",
       "before": "[${DOWNLOAD.betaLabel}](${base}${IPHONE_BETA_PATH})",
       "after": "[${DOWNLOAD.betaLabel}](${base}/pricing)",
-      "expect": ["access.iphone-beta"]
+      "expect": [
+        "access.iphone-beta"
+      ]
     },
     "download.nav-label": {
       "kind": "document",
@@ -31629,6 +31786,90 @@
       "after": "A null percentage means every interval was classified.",
       "expect": [
         "cli.switch-report"
+      ]
+    },
+    "citation.opus-retry": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap/agy_opus.rs#L154-L270",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap/agy_opus.rs#L155-L270",
+      "expect": [
+        "cli.commands",
+        "cli.rotation"
+      ]
+    },
+    "citation.opus-test": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "${CLI_SOURCE}/crates/vapor/tests/e2e_pty_rotation.rs#L1643-L1706",
+      "after": "${CLI_SOURCE}/crates/vapor/tests/e2e_pty_rotation.rs#L1644-L1706",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "cli.rotation-before-launch": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "limit in both groups",
+      "after": "limit in either group",
+      "expect": [
+        "cli.commands",
+        "cli.rotation"
+      ]
+    },
+    "cli.rotation-both-groups": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/ranking.rs",
+      "before": ".all(|group| group.five_hour.iter().chain(&group.weekly).any(limited))",
+      "after": ".any(|group| group.five_hour.iter().chain(&group.weekly).any(limited))",
+      "expect": [
+        "cli.harness",
+        "cli.rotation",
+        "pool.local",
+        "pool.ranking"
+      ],
+      "expectBroken": []
+    },
+    "cli.rotation-opus-usage": {
+      "repository": "vapor",
+      "path": "crates/vapor-providers/src/antigravity/opus.rs",
+      "before": "now.checked_sub(usage.observed_at_secs)? > 15 * 60",
+      "after": "now.checked_sub(usage.observed_at_secs)? > 90 * 60",
+      "expect": [
+        "cli.rotation"
+      ],
+      "expectBroken": []
+    },
+    "cli.rotation-opus-retry": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/swap/agy_opus.rs",
+      "before": "if client.attempted == Some(enters) {",
+      "after": "if false {",
+      "expect": [
+        "cli.rotation"
+      ],
+      "expectBroken": [
+        "cli.rotation"
+      ]
+    },
+    "cli.rotation-host-contact": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client/session_approval.rs",
+      "before": "Offer::Retry => {",
+      "after": "Offer::Retry => return,",
+      "expect": [
+        "cli.rotation"
+      ],
+      "expectBroken": []
+    },
+    "cli.rotation-host-lost": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "the local service stays unreachable",
+      "after": "the local service is connected",
+      "expect": [
+        "cli.rotation",
+        "cli.daemon"
       ]
     }
   }

@@ -403,7 +403,15 @@
     "index.html",
     "index.md",
     "pricing/index.html",
-    "pricing.md"
+    "pricing.md",
+    "compare/antigravity-vs-cursor.md",
+    "compare/antigravity-vs-cursor/index.html",
+    "models.md",
+    "models/index.html",
+    "tools/subscription-pool-planner.md",
+    "tools/subscription-pool-planner/index.html",
+    "compare.md",
+    "compare/index.html"
   ],
   "cli.forges": [
     "harness/index.html",
@@ -767,6 +775,16 @@
   "tools.contrast": [
     "tools/theme-contrast-checker.md",
     "tools/theme-contrast-checker/index.html"
+  ],
+  "clients.usage": [
+    "docs/quota-errors-and-limit-troubleshooting.md",
+    "docs/quota-errors-and-limit-troubleshooting/index.html",
+    "compare/antigravity-vs-cursor.md",
+    "compare/antigravity-vs-cursor/index.html",
+    "models.md",
+    "models/index.html",
+    "tools/subscription-pool-planner.md",
+    "tools/subscription-pool-planner/index.html"
   ],
   "clients.install": [
     "docs/install-and-update-claude-code-codex-and-antigravity.md",

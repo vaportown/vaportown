@@ -13,7 +13,7 @@ export const VAPOR_DIAGRAM_SPEC: DiagramSpec = {
   eyebrow: "VAPOR ARCHITECTURE  ·  vapor.town",
   headerBadge: "Sessions and harnesses",
   ariaLabel:
-    "Vapor ranks harnesses with vapord and can switch harnesses in the same pane at a Claude Code or Codex limit.",
+    "Vapor ranks harnesses with vapord and can switch harnesses in the same pane at a supported usage limit.",
   width: 960,
   height: 460,
   columns: [
@@ -44,7 +44,7 @@ export const VAPOR_DIAGRAM_SPEC: DiagramSpec = {
               badge: "Switch",
               title: "At a limit",
               lines: [
-                "Claude Code or Codex",
+                "Checks the client’s notice",
                 "Can switch harnesses",
               ],
             },
@@ -649,7 +649,7 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
   eyebrow: "HOW VAPOR WORKS  ·  vapor.town",
   headerBadge: "KEEP WORKING AT A LIMIT",
   ariaLabel:
-    "When Claude Code or Codex reaches a limit, Vapor can prepare another harness in the same pane. A local JSON handoff can include terminal output and up to 20 recent messages.",
+    "When Claude Code, Codex, or Antigravity reaches a limit, Vapor can prepare another harness in the same pane. A local JSON handoff can include terminal output and up to 20 recent messages.",
   width: 960,
   height: 430,
   columns: [
@@ -747,7 +747,7 @@ export const HOW_VAPOR_WORKS_DIAGRAM_SPEC: DiagramSpec = {
           rows: [
             { icon: "verified", tone: "ok", label: "Claude Code", meta: "in pool" },
             { icon: "verified", tone: "ok", label: "Codex CLI", meta: "reset credit" },
-            { icon: "verified", tone: "ok", label: "Antigravity", meta: "picked at start" },
+            { icon: "verified", tone: "ok", label: "Antigravity", meta: "model groups" },
           ],
         },
         {

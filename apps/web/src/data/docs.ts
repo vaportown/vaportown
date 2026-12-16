@@ -419,7 +419,7 @@ ${CLI_SETUP.import.code} &&
         id: "four-cache-tiers",
         heading: "Count each token once",
         paragraphs: [],
-        markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [December 6, 2026 rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) changes the price of a whole request above 272,000 input tokens for GPT-6.2 Sol and Astra. A model’s maximum context length is a separate limit.\n\nTo reproduce the change in the calculator, choose **GPT-6.2 Sol**. Set the cache hit rate and cache writes to 0%. Type `1000` in the output field and `272000` in the input field. **Per turn at this mix** should read $0.554.\n\nChange only the input to `272001`. The estimate rises to $1.103004. The higher rate applies to the whole call. All 272,001 input tokens move from $2 to $4 per million, and the 1,000 output tokens move from $10 to $15 per million.\n\nThe boundary applies per request. Two shorter calls with 272,001 input tokens between them can both stay below it. If Trail has only an aggregate token change that crosses a tier, it [leaves that amount unpriced](https://github.com/vaportown/vapor-trail/blob/v0.6.7/src/pricing.rs#L116-L144). Check the priced-call count before drawing a conclusion from a total.",
+        markdown: "Separate fresh input, cache writes, cache reads, and output. For example, a 100,000-token prompt might contain 90,000 tokens read from cache, 5,000 written to cache, and 5,000 fresh tokens. Counting the entire prompt as fresh would overstate its price.\n\nUse the [agent cost calculator](/tools/agent-cost-calculator) to vary the mix. The [December 13, 2026 rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.10/data/rates.json) changes the price of a whole request above 272,000 input tokens for GPT-6.2 Sol and Astra. A model’s maximum context length is a separate limit.\n\nTo reproduce the change in the calculator, choose **GPT-6.2 Sol**. Set the cache hit rate and cache writes to 0%. Type `1000` in the output field and `272000` in the input field. **Per turn at this mix** should read $0.554.\n\nChange only the input to `272001`. The estimate rises to $1.103004. The higher rate applies to the whole call. All 272,001 input tokens move from $2 to $4 per million, and the 1,000 output tokens move from $10 to $15 per million.\n\nThe boundary applies per request. Two shorter calls with 272,001 input tokens between them can both stay below it. If Trail has only an aggregate token change that crosses a tier, it [leaves that amount unpriced](https://github.com/vaportown/vapor-trail/blob/v0.6.7/src/pricing.rs#L116-L144). Check the priced-call count before drawing a conclusion from a total.",
       },
       {
         setup: [SETUP.trail],
@@ -511,15 +511,15 @@ ${CLI_SETUP.import.code} &&
     sections: [
       {
         id: "sequence",
-        heading: "What happens at a Claude Code or Codex usage limit",
+        heading: "What happens at a Claude Code, Codex, or Antigravity limit",
         paragraphs: [
-          "Run `vapor claude` or `vapor codex` in your terminal. Vapor watches for the client’s 5-hour or weekly quota stop. You can keep the same pane and working directory while Vapor finds another ready harness.",
+          "Run `vapor claude`, `vapor codex`, or `vapor agy` in your terminal. Vapor watches for a quota stop. You can keep the same pane and working directory while Vapor finds another ready harness.",
         ],
         diagram: {
           title: "The CLI, vapord, and native vendor CLIs",
           chart: "vapor",
         },
-        markdown: `1. **Try a reset.** If Codex has a banked reset, Vapor tries to redeem it. A successful reset keeps the current session running.
+        markdown: `1. **Check whether the conversation can continue.** Vapor can try a banked Codex reset. If Gemini stops in Antigravity, Vapor can try [one turn on Claude Opus](/docs/quota-errors-and-limit-troubleshooting#one-turn-on-opus). A successful retry keeps the conversation open.
 2. **Choose a harness.** Vapor looks for an eligible sign-in with the same provider first. Routing can allow a different provider if none is available.
 3. **Prepare the handoff.** Vapor writes a private JSON file under \`~/.local/state/vapor/handoffs\` and starts a replacement process.
 4. **Recheck the original.** ${ROTATION_CHECK}
@@ -530,7 +530,7 @@ ${CLI_SETUP.import.code} &&
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L5213-L5234) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
+          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L4044-L4053) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
@@ -538,6 +538,7 @@ ${CLI_SETUP.import.code} &&
             ["Codex to Codex", "Vapor can copy the log for the active conversation. The file can contain more than the 20 messages in the JSON."],
             ["Codex to another provider", "The handoff can include recent messages. The native Codex log stays with Codex."],
             ["Claude Code to a replacement", "Vapor can stage a copy of the Claude transcript when it finds one, even for a different provider."],
+            ["Antigravity to a replacement", "The handoff carries terminal output. The native transcript stays with the original harness."],
           ],
         },
       },
@@ -553,7 +554,8 @@ ${CLI_SETUP.import.code} &&
         id: "what-does-not-switch",
         heading: "Which clients trigger a switch",
         paragraphs: [
-          "The screen detector recognizes Claude Code and Codex quota stops. For an idle Codex session, a recent, unresolved usage limit in its own log can trigger the same check even if the screen layout changes. A dialog, a draft, or recent typing can block that fallback. Vapor [checks the failure again](/blog/rex-and-the-layer-above-the-harness) before switching. With `vapor agy`, Vapor selects a harness at launch. An Antigravity screen does not trigger this switch.",
+          "In Antigravity, look for “Individual quota reached,” a reset time, and an error ID above an empty editor. Vapor waits if you have a draft. The same text in a log alone cannot trigger an Antigravity switch.",
+          "For an idle Codex session, a recent, unresolved usage limit in its own log can trigger the same check even if the screen layout changes. A dialog, a draft, or recent typing can block that fallback. Vapor [checks the failure again](/blog/rex-and-the-layer-above-the-harness) before switching.",
         ],
       },
       {
@@ -590,7 +592,7 @@ ${CLI_SETUP.import.code} &&
         heading: "Keep the handoff private",
         paragraphs: [
           "The handoff can contain your latest prompt, up to 80 lines of terminal output, and local paths. Even a handoff to a different provider can record the source transcript’s path. A managed Codex profile omits that path from the transcript metadata.",
-          `The [Codex reader](${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L157-L189) skips lines over 2 MiB when selecting messages. It can read the next line. That size limit leaves the separate copy of the log intact. Keep both files private.`,
+          `The [Codex reader](${CLI_SOURCE}/crates/vapor-providers/src/codex.rs#L151-L177) skips lines over 2 MiB when selecting messages. It can read the next line. That size limit leaves the separate copy of the log intact. Keep both files private.`,
           "To inspect available harnesses without printing the handoff, run these commands in a second terminal.",
         ],
         terminal: {
@@ -737,7 +739,7 @@ max_panes_per_window = 1`,
         ],
         bullets: [
           "Check the rule count before dispatching. The sample has one rule and one custom bucket. An invalid file produces a warning and Vapor falls back to defaults.",
-          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2752-L2842) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
+          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2773-L2863) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
           "A `select_account` plugin has one second to return an `account_id`. Vapor checks readiness and quota before using that choice.",
         ],
       },
@@ -979,7 +981,7 @@ vapor agy --no-auto-approve --approvals off --sandbox`,
         paragraphs: [
           "A long debugging session can run out of room for the next file while the subscription has hours left. Check context usage in the client and quota separately. [Claude Code’s context view](https://code.claude.com/docs/en/context-window) and [Codex’s session commands](https://learn.chatgpt.com/docs/cli/slash-commands) show what the client can report. `vapor harness status` shows the pool.",
           "Compaction summarizes the conversation. It cannot replenish a provider’s usage allowance. Conversely, switching subscriptions cannot make a single oversized prompt smaller. Check [model rates](/docs/coding-agent-pricing-and-quotas) before estimating a charge for a long request.",
-          "For example, in the December 6, 2026 [Vapor Trail rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json), GPT-6.2 Sol and Astra have two price tiers. Above 272,000 input tokens, the input and cache rates double and the output rate rises by half. The table lists one rate for each token class for Claude Opus 5.5 and Fable 5.2.",
+          "For example, in the December 13, 2026 [Vapor Trail rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.10/data/rates.json), GPT-6.2 Sol and Astra have two price tiers. Above 272,000 input tokens, the input and cache rates double and the output rate rises by half. The table lists one rate for each token class for Claude Opus 5.5 and Fable 5.2.",
         ],
       },
       {
@@ -1066,7 +1068,7 @@ Open      Ask the owner before changing the public error format`,
         paragraphs: [
           // claim[cli.approvals]
           `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L44-L145) skips those defaults when it recognizes an explicit client permission setting.`,
-          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1132-L1205) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
+          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1152-L1225) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
           // claim[cli.continuation]
           "With `--approvals auto`, Vapor can ask another agent to review a finished reply and prompt the first agent to finish your request. To keep retries for temporary errors but skip these follow-ups, use `--no-auto-followup`.",
           "A [local approval record](/docs/coding-agent-pricing-and-quotas#trail-privacy) can contain a command summary and a working directory. Use the [timing report](/blog/agent-tracing-tools#approval-wait) if you only need to measure a delay.",
@@ -1526,8 +1528,78 @@ vapor trigger firings answer-log`,
     group: "Operations",
     eyebrow: "Troubleshooting",
     title: "Troubleshoot a Claude Code, Codex, or Antigravity limit",
-    description: "Tell a quota reset from a context limit, a sign-in failure, or a busy service. Read Vapor’s meters and check whether the next session is likely to fit.",
+    description: "Check which usage limit stopped a turn in Claude Code, Codex, or Antigravity. Decide whether to change models, switch harnesses, or wait for a reset.",
     sections: [
+      {
+        id: "which-limit",
+        heading: "Can another model finish the test?",
+        paragraphs: [
+          "You ask an agent to fix a failing test. It edits the file and a usage notice appears before you see a result. Check the last line of the test output first. If the run finished, use its result. If it’s running, let it finish.",
+          "Once the agent stops, check the allowance the next turn would use. In Antigravity, switching from one Gemini model to another draws on the same allowance. Switching from Gemini to Opus can use a different one.",
+        ],
+        table: {
+          headers: ["Client", "Where to look", "What changes the next step"],
+          rows: [
+            [
+              "Antigravity",
+              "Run `agy usage` in another terminal.",
+              "You can reach Gemini’s weekly limit and have room for Claude Opus. Check both [usage windows for the Claude and GPT group](https://antigravity.google/docs/cli/commands/usage/).",
+            ],
+            [
+              "Claude Code",
+              "Enter `/status` in Claude Code.",
+              "On Pro and Max, Claude and Claude Code [share five-hour and weekly limits](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan). Opening Claude on the web uses the same allowance.",
+            ],
+            [
+              "Codex",
+              "Enter `/status` in Codex.",
+              "Codex can [finish an active turn](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan). If it stops, look for an available reset. On plans with [shared usage](https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits), work in ChatGPT can count too.",
+            ],
+          ],
+        },
+      },
+      {
+        id: "antigravity-usage-limits",
+        heading: "Antigravity says “Individual quota reached”",
+        paragraphs: [
+          "Check the model in the footer. If it’s Gemini, run these commands in another terminal with the same sign-in. We ran both commands with Antigravity CLI 1.5.32. [Google documents `agy usage`](https://antigravity.google/docs/cli/commands/usage/) for 1.5.22 and later.",
+        ],
+        codeBlocks: [
+          {
+            title: "Check the limits and list the models",
+            lang: "bash",
+            code: "agy usage\nagy models",
+          },
+        ],
+      },
+      {
+        id: "one-turn-on-opus",
+        heading: "Try one turn on Opus",
+        paragraphs: [
+          "Suppose Gemini has 0% left this week. The Claude and GPT group has 90% of its five-hour allowance and 52% of its weekly allowance left. If `agy models` lists `claude-opus-5-5-high`, the example below can use that group. Substitute an Opus ID from your list.",
+          "If you run Antigravity directly, enter the command in the stopped conversation. Google’s [one-prompt model command](https://antigravity.google/docs/cli/reference/) leaves your default alone. If either Claude window reads 0%, wait until both have room or [look for another harness](/docs/in-place-rotation).",
+        ],
+        codeBlocks: [
+          {
+            title: "Ask your agent to check the interrupted run",
+            lang: "text",
+            code: "/model claude-opus-5-5-high Check the last test run. If it finished, report the result. If it is running, wait for it. If it never started, run the failing test once.",
+          },
+        ],
+      },
+      {
+        id: "keep-the-terminal",
+        heading: "When to use Vapor",
+        paragraphs: [
+          `For one stopped test, a manual model change may be enough. For a longer run, start with \`vapor agy\`. In [Vapor version ${CLI_VERSION}](${CLI_SOURCE}/crates/vapor/src/swap/agy_opus.rs#L154-L270), the full Gemini quota notice above an empty editor can trigger one Opus turn in the same conversation.`,
+          "Vapor looks for an Opus release in `agy models` and a reading from the last 15 minutes with room in both Claude windows. If the reading is missing, either window is full, or Opus also hits a limit, Vapor looks for another eligible harness. With none available, the original stays open.",
+          `A handoff needs a running session. If your only Antigravity harness has reached the [limit in both groups](${CLI_SOURCE}/crates/vapor-core/src/ranking.rs#L179-L193) before launch, \`vapor agy\` reports [No eligible harness](#no-eligible-harness).`,
+          "Vapor skips this retry if you turn off the session’s automatic replies or the local service stays unreachable. Run [`vapor daemon status`](/docs/getting-started#start-service) to check the service. Routed Missions and pending handoffs also skip this retry.",
+          "Use `vapor agy --no-auto-continue` to decide when to resume. If you type while Vapor prepares the retry, check the editor before pressing Enter.",
+          `In a [terminal test with a simulated client](${CLI_SOURCE}/crates/vapor/tests/e2e_pty_rotation.rs#L1643-L1706), Vapor sent one Opus command. In a second run with no weekly Claude allowance left, Vapor switched to the available Codex harness. We ran the usage and model checks against Antigravity without sending a paid prompt.`,
+          "[Check the subscriptions on this host](#preventive-commands). In a [handoff](/docs/in-place-rotation), the new session can keep the pane and working directory. Check the last test result before asking the replacement to repeat a command.",
+        ],
+      },
       {
         id: "limit-taxonomy",
         heading: "Read the whole message",
@@ -2539,7 +2611,7 @@ diff -u "$dir/direct.md" "$dir/negotiated.md"`,
         heading: "What changes when Vapor switches harnesses?",
         paragraphs: [
           WORK.session,
-          "Run `vapor sessions` to see the current state of each session. Claude Code and Codex can switch harnesses at a usage limit. Antigravity uses one active login per host.",
+          "Run `vapor sessions` to see the current state of each session. Claude Code, Codex, and Antigravity can switch harnesses at a usage limit. [Check the client’s quota notice](/docs/in-place-rotation#what-does-not-switch) before sending another prompt.",
         ],
       },
       {

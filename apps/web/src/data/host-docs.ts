@@ -617,7 +617,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
         heading: "Connect the host that runs your sessions",
         paragraphs: [
           "If the host appears online in the companion, [check the session list](/docs/cloud-relay#check-relay). Otherwise, choose one way to start `vapord` on that host.",
-          "With the default settings, `vapor daemon install` writes a LaunchAgent on macOS or a systemd user service on Linux. After pairing, both include `--relay`. Installing again replaces the service definition and restarts `vapord`. Wait for work to finish first.",
+          "With the default settings, `vapor daemon install` writes a LaunchAgent on macOS or a systemd user service on Linux. After pairing, both include `--relay`. A new installation shares status and usage. Installing again replaces the service definition and restarts `vapord`. Wait for work to finish first.",
           "If you manage the service yourself, add `--relay` to your own startup command and restart the service when work allows. Keep your `--listen` and `--state` settings.",
           "On Linux without a systemd user session, run the foreground command in a second terminal and leave it open. If a foreground process is running, wait for work to finish and stop it before starting another.",
         ],
@@ -631,7 +631,8 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
         heading: "Check the session list from another device",
         paragraphs: [
           "Leave a session open on the host. On a paired iPhone, choose the host and open Sessions. From another paired workstation, run the command below. The relay address applies to this command only.",
-          "To start another session from a Mac, [choose the host that can read the files](/docs/mac-app#choose-a-mac). If you want to reopen the original conversation, select its entry in Sessions.",
+          "A host sharing status shows “Session on another computer” and declines remote actions. To let a paired device start sessions or read their content, run `vapor daemon install --relay-content` on the host when it’s idle. The service restarts. Run `vapor daemon install --no-relay-content` to return to status only.",
+          "With content sharing on, [choose the host that can read the files](/docs/mac-app#choose-a-mac) to start another session from a Mac. To reopen the original conversation, select its entry in Sessions.",
           "Look for the session you left open. If the host is offline, run `vapor daemon status` on that host. A healthy local service can answer while the relay is disconnected. Check that the service started with `--relay` and that the host is awake.",
         ],
         codeBlocks: [
@@ -672,7 +673,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
           "To start in another app, choose Vapor from Share and tap Save to Vapor. Open New session, review the selection, and choose Add to draft. Shared links and text become ordinary prompt text and do not trigger a separate confirmation on their own. One image or PDF becomes an attachment.",
           "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. In New session, review the attachment and choose Add to draft before sending it.",
-          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.40, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.44, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
         ],
       },
       {
@@ -694,7 +695,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
         paragraphs: [
           // claim[browser.phone]
           "When you [share a Vapor Browser tab](/docs/vapor-browser#iphone-tab), your Mac sends images of that tab to your iPhone. Taps and scrolls travel back to your Mac. The devices encrypt the images and controls. Cloud Relay uses the host and device IDs to route them.",
-          "When you open a session from another device, Cloud Relay carries the full record and its facets in transit. A facet adds details to a session. Workspace traffic can include prompts, repository and folder names, harness labels, usage readings, Forum posts, and answers.",
+          "With `--relay` alone, Cloud Relay carries IDs, status, and usage. With `--relay-content`, Cloud Relay can carry the full record and its facets in transit. A facet adds details to a session. Workspace traffic can include prompts, repository and folder names, harness labels, usage readings, Forum posts, and answers.",
           `The local Sessions view prefers a verified chapter title. The [Vapor host](${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L131-L164) replaces the title with “Session on another computer” and clears the pin before sync. The relay uses the same title even if an older app pinned a title.`,
           "The [sync rules](https://github.com/vaportown/vaportown/blob/2689f4efc1a5b6e89b50cb11df58e1d3aa9a42e3/packages/domain/src/session-fields.ts) clear the prompt, working directory, project, headline, terminal names, and text of a pending question when the relay saves or returns a session row. Reading an older row leaves its stored bytes in place. A separate upload can retain a long prompt or a collection of facets after the row drops the reference. See [telemetry settings](/docs/telemetry#turn-off) to control usage reporting.",
         ],

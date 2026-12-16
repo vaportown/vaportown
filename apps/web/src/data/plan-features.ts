@@ -20,7 +20,7 @@ export const PRICING = {
 
 export const FREE_FEATURES = [
   "Run Claude Code, Codex, or Antigravity from the Mac app or CLI.",
-  "At a Claude Code or Codex limit, switch subscriptions in the same pane.",
+  "At a supported usage limit, switch subscriptions in the same pane.",
   "Let Vapor ask an agent to continue after a temporary error.",
   "Check your usage with Vapor Trail.",
   "Give your agents a separate browser on Mac.",

@@ -54,7 +54,7 @@ vapor codex --no-auto-approve --approvals off --sandbox workspace-write --ask-fo
 vapor agy --no-auto-approve --approvals off --sandbox
 ```
 
-At a supported Claude Code or Codex limit, Vapor can start a fresh session in the same pane if another eligible subscription is available. The [handoff](https://vapor.town/docs/in-place-rotation) can include recent messages and terminal output. Check whether the replacement started working before resending anything. Antigravity uses subscription selection at launch.
+At a supported Claude Code, Codex, or Antigravity limit, Vapor can start a fresh session in the same pane if another eligible subscription is available. The [handoff](https://vapor.town/docs/in-place-rotation) can include recent messages and terminal output. Check whether the replacement started working before resending anything. In Antigravity, run `agy usage` in another terminal to compare the Gemini and Claude allowances. Check the [Opus retry conditions](https://vapor.town/docs/quota-errors-and-limit-troubleshooting#one-turn-on-opus) before sending another prompt.
 
 ## Investigate a stop
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { agentMarkdown, spec } from "./guide-setup";
-import { CLI_SOURCE, CLI_VERSION, REPOS } from "./product";
+import { CLI_SOURCE, CLI_SPEC_COMMIT, CLI_VERSION, REPOS } from "./product";
 
 // spec[ref spec.describe.only-shipped]
 // spec[ref session.title.generated+2]
@@ -22,13 +22,13 @@ export const TITLE_RULE = "Vapor MUST generate the session title as a short summ
 // watch[tools.spec.title]
 export const TITLE_FILE = CLI_SOURCE + "/crates/vapor-providers/src/digest.rs";
 // watch[tools.spec.title]
-export const TITLE_SOURCE = REPOS.spec + "/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/turns-and-summaries.md#L404";
+export const TITLE_SOURCE = REPOS.spec + "/blob/" + CLI_SPEC_COMMIT + "/behaviour/turns-and-summaries.md#L410";
 
 export const SPEC_TRAIL = [
   // watch[tools.spec.title]
   { label: "Requirement", location: "turns-and-summaries.md", href: TITLE_SOURCE, text: TITLE_RULE },
   { label: "Implementation", location: "digest.rs:57", href: TITLE_FILE + "#L57-L62", text: "The validator caps a chapter title at 12 words." },
-  { label: "Test", location: "digest.rs:236", href: TITLE_FILE + "#L236-L272", text: "The test repeats one word 13 times and expects the validator to reject the title." },
+  { label: "Test", location: "digest.rs:247", href: TITLE_FILE + "#L247-L283", text: "The test repeats one word 13 times and expects the validator to reject the title." },
 ] as const;
 
 // watch[tools.spec.title]

@@ -211,7 +211,7 @@ export function verifyTrailExamples(build, source) {
     cacheWritePerM: entry.cache_write ?? null,
     outputPerM: entry.output,
   });
-  assert.equal(prices.date, "2026-12-06");
+  assert.equal(prices.date, "2026-12-13");
   assert.equal(study.date, "2026-12-03");
   for (const { id, vendor, label, harness, tier, ...base } of AGENT_RATE_MODELS) {
     const row = prices.providers[vendor.toLowerCase()][id];
@@ -619,7 +619,7 @@ function verifyReviewTime(dir, run) {
 
 // Repeated URLs can hide a broken action. Check each label with its own target.
 export function verifyCitationLinks(html, markdown, [spec, validator, test]) {
-  const trail = [["turns-and-summaries.md", spec], ["digest.rs:57", validator], ["digest.rs:236", test]];
+  const trail = [["turns-and-summaries.md", spec], ["digest.rs:57", validator], ["digest.rs:247", test]];
   const actions = [["Read the validator", validator], ["Read the test", test]];
   verifySpecLinks(html, markdown, trail, actions);
 }
@@ -710,7 +710,7 @@ export function verifySpecGuide(html, markdown, vapor, binary) {
     const digest = "crates/vapor-providers/src/digest.rs";
     const rust = read(digest).split("\n");
     const links = [spec];
-    for (const [role, from, to] of [["impl", 57, 62], ["verify", 236, 272]]) {
+    for (const [role, from, to] of [["impl", 57, 62], ["verify", 247, 283]]) {
       assert.ok(rust[from - 1].includes(marker(current, role)));
       links.push(REPOS.vapor + "/blob/v" + CLI_VERSION + "/" + digest + "#L" + from + "-L" + to);
     }

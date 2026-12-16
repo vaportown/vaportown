@@ -127,6 +127,17 @@ it("lists the inputs needed to reproduce both monthly Opus examples", () => {
   assert.match(sample, /\$518\b.*\$2,099\b/);
 });
 
+it("explains the Antigravity retry and handoff in both the model guide and pool planner", () => {
+  const guide = formatModelsIndexMarkdown("https://vapor.town");
+  const planner = renderToolMarkdown(getToolBySlug("subscription-pool-planner")!, "https://vapor.town");
+  for (const page of [guide, planner]) {
+    assert.match(page, /Gemini[^.\n]*limit[^.\n]*one turn on Claude Opus/i);
+    assert.match(page, /Claude and GPT group/);
+    assert.match(page, /switch (?:to another eligible harness|harnesses) in the same pane/);
+    assert.doesNotMatch(page, /does not trigger automatic mid-session switching|For Antigravity, selection happens at launch/);
+  }
+});
+
 it("keeps the rounded fees and example workload separate in the subscription planner", () => {
   const markdown = renderToolMarkdown(getToolBySlug("subscription-pool-planner")!, "https://vapor.town");
   for (const p of SUBSCRIPTION_POOL_PORTFOLIOS) {

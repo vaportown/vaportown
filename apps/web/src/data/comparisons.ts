@@ -1277,10 +1277,11 @@ vapor trail status`,
       },
       {
         question: "Can Vapor switch an Antigravity session at a limit?",
-        answer: "Vapor selects the subscription at launch for Antigravity. Its in-place response to a detected usage limit covers Claude Code and Codex.",
+        answer: "Yes. With an empty editor and the full quota notice, Vapor can start a replacement in the same pane. If Gemini reached the limit, Vapor can try Claude Opus in the same conversation first. Antigravity’s Claude and GPT group needs room in both its five-hour and weekly windows.",
       },
     ],
     related: [
+      ["Check Antigravity usage limits", "/docs/quota-errors-and-limit-troubleshooting"],
       ["Read about handoffs", "/docs/in-place-rotation"],
       ["Compare single-agent UI workflows", "/compare/antigravity-vs-claude-code"],
     ],
