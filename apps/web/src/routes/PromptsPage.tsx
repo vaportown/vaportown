@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useRef, useState } from "react";
+import activity from "../data/prompt-activity.generated.json";
 import {
-  archive, buildlogDay, byline, clock, days, method, note, number, period,
+  archive, buildlogDay, byline, clock, days, dayTitle, method, note, number, period,
   selectDays, share, study, totalPrompts, totalWords, type Excerpt,
 } from "../data/prompt-archive";
 
@@ -103,7 +104,10 @@ export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
               <div><dt>prompts studied</dt><dd>{number(totalPrompts)}</dd></div>
               <div><dt>median words</dt><dd>{study.median}</dd></div>
             </dl>
-            <a className="pa-study-link" href="#prompt-lengths">See the prompt length study ↓</a>
+            <div className="pa-reading-links">
+              <a className="pa-study-link" href="#prompt-lengths">Length study ↓</a>
+              {activity.latestPromptAt && <a className="pa-study-link" href="#prompt-activity">Recent activity ↓</a>}
+            </div>
           </div>
         </header>
         <div className="pa-columns">
@@ -147,6 +151,30 @@ export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
             ))}
           </div>
         </div>
+        {activity.latestPromptAt && (
+          <section id="prompt-activity" className="pa-study" aria-labelledby="prompt-activity-title">
+            <div className="pa-study-intro">
+              <h2 id="prompt-activity-title">Recent prompt activity</h2>
+              <p>Daily human-prompt counts from the buildlog after December 13.</p>
+              <p className="pa-meta">Latest recorded prompt{" "}
+                <time dateTime={activity.latestPromptAt}>
+                  {dayTitle(activity.latestPromptAt.slice(0, 10))} at {activity.latestPromptAt.slice(11, 16)} (UTC−4)
+                </time>
+              </p>
+            </div>
+            <table className="pa-distribution pa-activity" aria-labelledby="prompt-activity-title">
+              <thead><tr><th scope="col">Day</th><th scope="col">Recorded prompts</th></tr></thead>
+              <tbody>
+                {activity.days.map(({ date, prompts }) => (
+                  <tr key={date}>
+                    <td><a href={buildlogDay(date)}>{dayTitle(date)}</a></td>
+                    <td>{number(prompts)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
         <PromptStudy />
         <footer className="pa-footer">
           <p>{note}</p>

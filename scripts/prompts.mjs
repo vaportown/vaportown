@@ -3,7 +3,9 @@
 
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import { archive, buildlogDay, byline, clock, days, method, note, number, period, share, study, totalPrompts, totalWords } from "../apps/web/src/data/prompt-archive.ts";
+import { archive, buildlogDay, byline, clock, days, dayTitle, method, note, number, period, share, study, totalPrompts, totalWords } from "../apps/web/src/data/prompt-archive.ts";
+
+import { isHumanBuildlogPrompt } from "../packages/domain/src/buildlog-transcript.ts";
 
 const origin = "https://vapor.town";
 const project = new URL("../", import.meta.url);
@@ -54,6 +56,22 @@ for (const entry of archive.excerpts) {
   assert(times.get(url) >= previous, "Expected a related buildlog commit at or after " + id);
 }
 
+const { operator } = JSON.parse(await readFile(new URL("apps/web/src/data/buildlog.generated.json", project), "utf8"));
+const counts = new Map();
+const studyEnd = study.days.at(-1).date;
+let latest = "";
+for (const event of operator.events.filter(isHumanBuildlogPrompt)) {
+  const local = new Date(event.timestampMs - 4 * 60 * 60 * 1000).toISOString();
+  const date = local.slice(0, 10);
+  if (date <= studyEnd) continue;
+  counts.set(date, (counts.get(date) ?? 0) + 1);
+  if (local > latest) latest = local;
+}
+const recent = {
+  latestPromptAt: latest ? latest.slice(0, 19) + "-04:00" : null,
+  days: [...counts].sort(([a], [b]) => b.localeCompare(a)).map(([date, prompts]) => ({ date, prompts })),
+};
+
 const lines = [
   "# " + archive.title, "", period, "", archive.intro, "", note, "",
   number(totalPrompts) + " prompts studied · " + study.median + " median words · " + archive.excerpts.length + " excerpts", "",
@@ -74,6 +92,17 @@ for (const day of days) {
   }
 }
 
+if (recent.latestPromptAt) {
+  lines.push("## Recent prompt activity", "",
+    "Daily human-prompt counts from the buildlog after December 13. Latest recorded prompt " +
+      dayTitle(recent.latestPromptAt.slice(0, 10)) + " at " + recent.latestPromptAt.slice(11, 16) + " (UTC−4).", "",
+    "| Day | Recorded prompts |", "| --- | ---: |");
+  for (const { date, prompts } of recent.days) {
+    lines.push("| [" + dayTitle(date) + "](" + origin + buildlogDay(date) + ") | " + number(prompts) + " |");
+  }
+  lines.push("");
+}
+
 lines.push("## How long were the prompts?", "",
   "The " + study.opening.prompts + " openings had a median of " + study.opening.median +
     " words. The " + study.followUp.prompts + " follow-ups had a median of " + study.followUp.median + ".", "",
@@ -85,10 +114,11 @@ for (const row of study.lengths) {
 lines.push("", "### How the study counted prompts", "", method, "");
 
 for (const [file, text] of [
-  ["prompts.md", lines.join("\n")],
-  ["prompts.json", JSON.stringify(archive, null, 2) + "\n"],
+  ["apps/web/public/prompts.md", lines.join("\n")],
+  ["apps/web/public/prompts.json", JSON.stringify({ ...archive, recent }, null, 2) + "\n"],
+  ["apps/web/src/data/prompt-activity.generated.json", JSON.stringify(recent, null, 2) + "\n"],
 ]) {
-  const url = new URL("apps/web/public/" + file, project);
+  const url = new URL(file, project);
   if (mode === "build") await writeFile(url, text);
   else assert(await readFile(url, "utf8") === text, file + " differs. Run npm run prompts:build.");
 }

@@ -39,7 +39,10 @@ test("search preserves chronology and clearing restores the entire calendar", ()
 test("Markdown and JSON carry the same original words and commit links", () => {
   const read = (name: string) => readFileSync("apps/web/public/prompts." + name, "utf8");
   const md = read("md");
-  assert.deepEqual(JSON.parse(read("json")), archive);
+  const { recent, ...publicArchive } = JSON.parse(read("json"));
+  assert.deepEqual(publicArchive, archive);
+  assert.deepEqual(recent, JSON.parse(readFileSync("apps/web/src/data/prompt-activity.generated.json", "utf8")));
+  for (const { date } of recent.days) assert.ok(md.includes("/buildlog#day-" + date));
   for (const day of days) {
     assert.ok(md.includes("/buildlog#day-" + day.iso));
     for (const p of day.excerpts) {

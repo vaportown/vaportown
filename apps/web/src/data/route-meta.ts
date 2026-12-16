@@ -228,7 +228,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/prompts",
     title: "The prompts that built Vapor · The first ten days",
     description:
-      "Read the original coding agent prompts behind Vapor and vapor.town, from the first request through day ten. Follow each excerpt to a related commit.",
+      "Read the first ten days of coding agent prompts behind Vapor, follow excerpts to related commits, and see recent daily prompt counts.",
     ogImage: "/og/vapor-prompts.png",
     ogAlt: "The prompts that built Vapor, December 4–13, 2026.",
     markdownHref: "/prompts.md",

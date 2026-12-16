@@ -770,7 +770,9 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
     const prompts = get("prompts");
     assert.ok(prompts.includes('id="prompt-vp-03"') && prompts.includes('id="prompt-vp-19"'));
     const dates = [...prompts.matchAll(/href="\/buildlog#(day-[\d-]+)"/g)].map(match => match[1]);
-    assert.equal(new Set(dates).size, 10);
+    const recent = JSON.parse(readFileSync("apps/web/src/data/prompt-activity.generated.json", "utf8"));
+    assert.equal(new Set(dates).size, 10 + recent.days.length);
+    for (const { date } of recent.days) assert.ok(dates.includes("day-" + date), date);
     for (const id of dates) assert.ok(buildlog.includes('id="' + id + '"'), "Missing buildlog target " + id);
     assert.ok(!prompts.includes('id="prompt-search"'), "Search needs JavaScript");
     assert.ok(get("blog/documentation-drift").includes("platforms.json"));
