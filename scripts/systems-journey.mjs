@@ -209,16 +209,25 @@ async function engineExamples(page, name) {
   await page.goto(origin + "/workflows/review-a-change");
   const trial = page.locator(".wf-exercise");
   await trial.waitFor();
-  const narrow = await page.locator(".wf-down").isVisible();
-  const next = narrow ? "ArrowDown" : "ArrowRight";
-  const across = narrow ? "ArrowRight" : "ArrowDown";
-  await page.locator("[data-node=tests]").focus();
   const focused = () => page.evaluate(() => document.activeElement.dataset.node);
-  await page.keyboard.press(next);
-  assert.equal(await focused(), "summarize");
-  await page.locator("[data-node=tests]").focus();
-  await page.keyboard.press(across);
-  assert.equal(await focused(), "review");
+  const viewport = page.viewportSize();
+  // At these widths the rotated map is wide in both one and two columns.
+  const widths = name === "desktop" ? [560, 960, viewport.width] : [viewport.width];
+  for (const width of widths) {
+    if (page.viewportSize().width !== width) await page.setViewportSize({ ...viewport, width });
+    const vertical = await page.locator(".wf-down").isVisible();
+    const next = vertical ? "ArrowDown" : "ArrowRight";
+    const across = vertical ? "ArrowRight" : "ArrowDown";
+    await page.locator("[data-node=build]").focus();
+    await page.keyboard.press(next);
+    assert.equal(await focused(), "tests", "Enter the fork at " + width);
+    await page.keyboard.press(next);
+    assert.equal(await focused(), "summarize", "Join the branches at " + width);
+    await page.keyboard.press(vertical ? "ArrowUp" : "ArrowLeft");
+    assert.equal(await focused(), "tests", "Revisit Test at " + width);
+    await page.keyboard.press(across);
+    assert.equal(await focused(), "review");
+  }
   await page.keyboard.press("Enter");
   await page.locator("#step-review[aria-current]").waitFor();
   await page.keyboard.press("Escape");

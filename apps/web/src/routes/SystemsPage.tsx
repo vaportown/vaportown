@@ -83,9 +83,15 @@ function adjacentStep(nodes: HTMLAnchorElement[], index: number, key: string) {
   const horizontal = key === "ArrowRight" || key === "ArrowLeft";
   if (!horizontal && key !== "ArrowDown" && key !== "ArrowUp") return;
   const sign = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+  // Compare positions in the diagram's 100 × 100 grid. Pixel distances
+  // would skip a fork when a vertical map becomes wider than it is tall.
+  const map = nodes[index]!.closest(".wf-surface")!.getBoundingClientRect();
   const center = (node: HTMLAnchorElement) => {
     const box = node.getBoundingClientRect();
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    return {
+      x: Math.round(100 * (box.x + box.width / 2 - map.x) / map.width),
+      y: Math.round(100 * (box.y + box.height / 2 - map.y) / map.height),
+    };
   };
   const origin = center(nodes[index]!);
   let distance = Infinity;
