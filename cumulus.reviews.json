@@ -740,8 +740,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Matched the Apple silicon and Linux x64 links and the agent steps to desktop-v0.3.0 at 118a078. GitHub verified all four assets. Anonymous downloads matched the release checksums, and the update feed matched the ZIP and Linux archive by size and SHA-256. The browser opened a score from the page without installing the app.",
-    "fingerprint": "85fe9e7410e10d3c6d2316a1d5f55faace71b49780d5cd0ad3f6d19552703e77"
+    "evidence": "desktop-v0.3.1 at 5d58ff7. The Apple silicon and Linux x64 links and agent steps matched the tagged guide. GitHub attested all four assets. Public downloads matched the checksums, and both feed entries matched the published sizes and SHA-256 digests. The browser opened the player without installing the app. The 0.3.0 Linux updater staged 0.3.1 and kept its prior version.",
+    "fingerprint": "7fed9373be346f39d6ba66b76c3293def105f60bad33125a7a57ca4800fede9a"
   },
   "music.evolve": {
     "assessment": "supported",
