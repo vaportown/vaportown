@@ -182,7 +182,7 @@
   "cli.graphics": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "I rendered seven lossless captures with the terminal interface from 0.7.39 at 95cc12e7. Compared text and Kitty graphics at 104 and 52 columns. Both show provider marks, session icons, 2% left for Claude personal, and 66% left for Claude work. The checkout session moved to Claude work when Claude personal reached 0%. Only the wide Pool view showed the readiness gauge. The mode and width tests cover the fallback and 58-column boundary.",
+    "evidence": "Rendered the three Sessions and question captures with 0.7.39 at 95cc12e7 and the four Pool captures with 0.7.40 at 687bd542. Compared text and Kitty graphics at 104 and 52 columns. Both widths show provider marks, session icons, 2% left for Claude personal, and 66% left for Claude work. The checkout session moved to Claude work when Claude personal reached 0%, and its Age restarted on the new harness. Narrow Pool uses horizontal dividers below 66 columns. Only the wide Pool view showed the readiness gauge. The mode and width tests cover the fallback and 58-column boundary.",
     "fingerprint": "4129082d1a1b3dd7f5c5a9f707f19b0cb26b06385be7888399aaa84d71a89ebe"
   },
   "cli.handoff": {
