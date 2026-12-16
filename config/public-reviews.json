@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked HashiCorp’s restoration notice, run settings and audit dates, Fly.io’s CLI and disk migration rules, and Google’s confidence example and probability bounds against nine original documents. Matched 58 source titles and links across 17 HTML and Markdown briefs, review credits and dates, article citations, interactive data, JSON and both RSS feeds. All 39 News paths passed. The checks rejected 116 changed links, 24 changed example fields and 34 changed reviewer credits. Verified the three new briefs at 320, 768 and 1440 pixels with and without JavaScript. Matched the six new section IDs to the static headings. Checked each destination in the loaded reader and on a fresh visit without scripts at phone and desktop widths.",
-    "fingerprint": "7b8a8a3696be4fb5094b33c6d92c14298821f37e1f81c09ee27c624cb75542f9"
+    "evidence": "Retained the editorial checks from d4e2c2ea. All 17 stories have matching source lists, dates and review credits in HTML and Markdown. Checked the 58 source links, three public examples, article citations, app data, JSON and both RSS feeds. The verifier rejected 116 changed source links, 34 altered review notes and six changed example links. Opened each story at a section on a phone and desktop with and without JavaScript. All four views exposed the same 155 bookmark targets. Replayed a failed load and retry, a reload and the earlier primary sources link.",
+    "fingerprint": "65d06097214ded6617bd5437d1eb1de2498f84c2452b2046c97638183efd4594"
   },
   "plans.auth": {
     "assessment": "supported",

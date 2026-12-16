@@ -27,10 +27,10 @@ async function checkpoint(page, name) {
   await page.screenshot({ path: join(output, name + ".png") });
 }
 
-async function open(phone, recover = false) {
+async function open(phone, recover = false, path = "/news", javaScriptEnabled = true) {
   const context = await owned.browser.newContext({
     viewport: phone ? { width: 320, height: 700 } : { width: 1440, height: 900 },
-    hasTouch: phone, isMobile: phone, reducedMotion: "reduce", colorScheme: phone ? "dark" : "light",
+    javaScriptEnabled, hasTouch: phone, isMobile: phone, reducedMotion: "reduce", colorScheme: phone ? "dark" : "light",
   });
   let requests = 0;
   await context.route("**/*", route => {
@@ -48,8 +48,23 @@ async function open(phone, recover = false) {
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on("pageerror", error => errors.push(error.message));
-  await openInteractivePage(page, origin + "/news");
+  if (javaScriptEnabled) await openInteractivePage(page, origin + path);
+  else await page.goto(origin + path);
   return page;
+}
+
+async function checkBookmark(page, section) {
+  // No clicks or scrollIntoView here. Check the position a reader gets
+  // after pasting a URL, including when the archive arrived on retry.
+  await page.waitForFunction(() => document.fonts.status === "loaded", null, { polling: 50 });
+  const heading = page.getByRole("heading", { name: section.heading.replaceAll("`", ""), exact: true });
+  await heading.waitFor();
+  const { y, height } = await heading.boundingBox();
+  assert.ok(y >= 0 && y + height <= page.viewportSize().height, "Bookmark should reveal " + section.heading);
+  assert.ok(await heading.evaluate(h => {
+    const r = h.getBoundingClientRect();
+    return h.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  }), "A fixed header obscured the bookmarked section");
 }
 
 async function verifyEdition(page) {
@@ -149,6 +164,26 @@ try {
   await checkpoint(phone, "09-phone-table");
   assert.ok(await phone.locator(".vn-table").evaluate(el => el.scrollWidth <= el.clientWidth));
   await phone.context().close();
+  const section = example.sections.at(-1);
+  const path = "/news/" + example.slug + "#" + section.id;
+  const bookmarked = await open(true, true, path);
+  await bookmarked.getByRole("alert").waitFor();
+  await bookmarked.getByRole("button", { name: "Try again" }).tap();
+  await bookmarked.locator(".vn-copy").waitFor();
+  await checkBookmark(bookmarked, section);
+  await checkpoint(bookmarked, "10-retry-bookmark");
+  await bookmarked.reload();
+  await bookmarked.locator(".vn-copy").waitFor();
+  await checkBookmark(bookmarked, section);
+  await openInteractivePage(bookmarked, origin + "/news/" + example.slug + "#primary-sources");
+  await bookmarked.locator(".vn-copy").waitFor();
+  await checkBookmark(bookmarked, { heading: "Primary sources" });
+  await bookmarked.context().close();
+
+  const plain = await open(true, false, path, false);
+  await checkBookmark(plain, section);
+  await checkpoint(plain, "11-static-bookmark");
+  await plain.context().close();
   assert.deepEqual(errors, []);
   console.log({ firstHeadlineY: { desktop, mobile }, firstSourceY: { desktop: sourceDesktop, mobile: sourcePhone } });
 } finally {
