@@ -192,6 +192,8 @@ const USER_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const APNS_TOKEN_RE = /^[0-9a-fA-F]{32,256}$/;
 const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes";
 const SITEMAP_LASTMOD = "2026-12-11";
+const TOKENMAXXING_DECK_URL =
+  "https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing";
 const MIRROR_HOSTS = new Set(["vaportown.co"]);
 
 export function isMirrorHost(hostname: string): boolean {
@@ -678,6 +680,9 @@ export default {
       }
       if (pathname === "/download/mac.dmg") {
         return Response.redirect(MAC_DMG_URL, 302);
+      }
+      if (/^\/tokenmaxxing\/?$/i.test(pathname)) {
+        return Response.redirect(TOKENMAXXING_DECK_URL, 302);
       }
       if (pathname === "/404" || pathname === "/404/" || pathname === "/404.html") {
         return servePageNotFound(url, method, env.ASSETS);
