@@ -46,6 +46,12 @@ function downloadArticle(path: string, markdown: string) {
   if (path === "/buildlog") {
     // Keep the archive on the same origin in previews and on the mirror.
     body = body.replace("](https://vapor.town/prompts)", "](/prompts)");
+    // A link to a day should land on the same date with or without the interactive charts.
+    const headings = new Map<string, string>();
+    for (const match of body.matchAll(/^### (Day \d+ \((\d{4}-\d{2}-\d{2})\))$/gm)) {
+      headings.set(match[1]!, "day-" + match[2]);
+    }
+    return { title: header[1], description: header[2], body, headings };
   } else if (path === "/vocab" || path.startsWith("/vocab/")) {
     // Keep the reader in the HTML glossary. Only the downloaded copy
     // needs a link back to its own interactive example.

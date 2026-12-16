@@ -44,6 +44,11 @@
           "action": "Follow the link from the buildlog with JavaScript disabled.",
           "expect": "The same excerpts and commit links are present. There are no inactive search controls.",
           "image": "08-paper.png"
+        },
+        {
+          "action": "Open December 7 from the script-free archive.",
+          "expect": "The buildlog opens at the Day 4 heading for December 7.",
+          "image": "09-paper-day.png"
         }
       ],
       "run": [
@@ -58,6 +63,7 @@
         "apps/web/public/styles/prompts.css",
         "apps/web/src/worker.ts",
         "apps/web/blog/landing-prerender.mjs",
+        "apps/web/src/data/blog/ReadingPage.tsx",
         "scripts/prompts.mjs",
         "scripts/prompts-journey.cjs"
       ]

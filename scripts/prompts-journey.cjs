@@ -134,6 +134,10 @@ async function run() {
     await checkLog(paper);
     assert.equal(await paper.locator("input,button").count(), 0);
     await screenshot(paper, "08-paper.png");
+    await paper.locator('a[href="/buildlog#day-2026-12-07"]').click();
+    await paper.waitForURL(base + "/buildlog#day-2026-12-07");
+    await atAnchor(paper, "day-2026-12-07");
+    await screenshot(paper, "09-paper-day.png");
     assert.deepEqual(errors, []);
     console.log("inspect-prompts OK (desktop, touch, search recovery, bookmarks, day links and script-free reading).");
   } finally {
