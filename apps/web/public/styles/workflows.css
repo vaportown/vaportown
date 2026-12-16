@@ -502,7 +502,7 @@
   border-radius: var(--radius-action);
   border: 1px solid var(--line);
 }
-.wf-inspector summary, .wf-original summary {
+:is(.wf-inspector,.wf-original,.workflow-embed) summary {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -511,8 +511,8 @@
   line-height: 1.4;
   list-style: none;
 }
-.wf-inspector summary::-webkit-details-marker, .wf-original summary::-webkit-details-marker { display:none; }
-.wf-inspector summary::before, .wf-original summary::before {
+:is(.wf-inspector,.wf-original,.workflow-embed) summary::-webkit-details-marker { display: none; }
+:is(.wf-inspector,.wf-original,.workflow-embed) summary::before {
   content: "";
   width: .4rem;
   height: .4rem;
@@ -522,11 +522,11 @@
   flex: none;
   margin-inline: .2rem;
 }
-:is(.wf-inspector,.wf-original) [open] > summary::before, .wf-original[open] > summary::before {
+:is(.wf-inspector,.workflow-embed) [open] > summary::before, .wf-original[open] > summary::before {
   transform: rotate(135deg) translate(-.1rem, .1rem);
 }
 .wf-inspector details[open] { padding-bottom: 1rem; }
-.wf-inspector summary:hover, .wf-original summary:hover { color: var(--accent); }
+:is(.wf-inspector,.wf-original,.workflow-embed) summary:hover { color: var(--accent); }
 .wf-inspector h2 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .wf-map-return { display: none; }
 
@@ -573,7 +573,19 @@
 .workflow-rehearsal h3 { font: inherit; font-weight: bold; margin-block: .8rem .3rem; }
 
 /* Passive embeds support step links and retain the precise SVG hit targets. */
-.workflow-embed { color-scheme: light dark; margin: 0; padding: clamp(.75rem, 3vw, 2rem); overflow-wrap: anywhere; }
+.workflow-embed {
+  margin: 0;
+  padding: clamp(.75rem, 3vw, 2rem);
+  color: var(--ink-dark);
+  background: var(--paper);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workflow-embed a { color: inherit; text-underline-offset: .22em; }
+.workflow-embed :is(summary, a:not(svg a)):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.workflow-embed summary { cursor: pointer; font-weight: 700; }
+.workflow-embed .wf-step-name { font-weight: bold; }
+.workflow-embed .workflow-steps > li::marker { color: var(--ink-dark-muted); }
 .workflow-embed main { max-width: 60rem; margin: auto; }
 .workflow-embed h1 { font-size: clamp(1.25rem, 4vw, 2rem); }
 .workflow-embed figure { margin: 1rem 0; }
@@ -583,8 +595,12 @@
 .workflow-map a { fill: transparent; }
 .workflow-map a:hover rect, .workflow-map a:focus-visible rect { stroke: currentColor; stroke-width: 4; }
 .workflow-embed .workflow-steps { padding-inline-start: 2rem; }
-.workflow-embed .workflow-steps > li { padding: .5rem; scroll-margin-top: 2rem; }
-.workflow-embed .workflow-steps > li:target { outline: 2px solid currentColor; border-radius: var(--radius-action); }
+.workflow-embed .workflow-steps > li { padding: .8rem; scroll-margin-top: 2rem; border-top: 1px solid var(--rule-on-light); }
+.workflow-embed .workflow-steps > li:target {
+  outline: 2px solid var(--accent);
+  border-radius: var(--radius-action);
+  background: var(--surface-overlay);
+}
 .workflow-embed .workflow-steps > li:not(:target) > dl { display: none; }
 .workflow-embed .workflow-steps p { margin: .25rem 0; }
 

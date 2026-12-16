@@ -44,6 +44,9 @@ ${loopLesson}
 ${loopBrief}`;
 
 export function loopHtml() {
+  const { rows, reason } = scoreAttempts(samples);
+  const results = rows.map((row, i) => `<li><span>${i + 1}. ${row.ms} ms</span>
+    <strong data-kept="${row.verdict === "Kept"}">${row.verdict}</strong></li>`).join("");
   return `<section class="wf-loop" id="improve" aria-labelledby="loop-title">
     <div>
       <span class="wf-kicker">Practice · Improving a score</span>
@@ -54,7 +57,8 @@ export function loopHtml() {
       </details>
     </div>
     <div class="wf-trial" data-practice="loop">
-      <noscript><p>After the failed run, 219 ms is slower than the best result. A passing 146 ms run reaches the target on the fourth attempt.</p></noscript>
+      <div class="wf-trial-meta"><strong>Sample results</strong><span>${reason}</span></div>
+      <ol aria-label="Sample attempts">${results}</ol>
     </div>
   </section>`;
 }

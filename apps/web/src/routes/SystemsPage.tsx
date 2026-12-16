@@ -27,6 +27,8 @@ function enhance(article: HTMLElement) {
     return { frame, text, lang, rendered };
   });
   const samples = [...article.querySelectorAll<HTMLElement>("[data-practice]")];
+  // Replace the worked example with its editable version on first mount.
+  for (const sample of samples) sample.replaceChildren();
   const shares = [...article.querySelectorAll<HTMLElement>("[data-copy-step]")].map(frame => {
     const link = frame.closest("li")!.querySelector<HTMLAnchorElement>(".wf-step-name")!;
     return { frame, href: link.href };
@@ -63,6 +65,41 @@ function selectCode(frame: HTMLElement) {
   range.selectNodeContents(code);
   selection?.removeAllRanges();
   selection?.addRange(range);
+}
+
+function returnToDiagram(container: HTMLElement) {
+  const node = container.querySelector<HTMLElement>('.wf-node[aria-current="step"]');
+  if (!node) return false;
+  node.focus({ preventScroll: true });
+  node.closest(".wf-diagram")?.scrollIntoView({ block: "center", behavior: "instant" });
+  return true;
+}
+
+// The map rotates on phones. Move toward the closest step in the requested
+// direction at a fork. Keep linear wraparound at the edges of the diagram.
+function adjacentStep(nodes: HTMLAnchorElement[], index: number, key: string) {
+  if (key === "Home") return nodes[0];
+  if (key === "End") return nodes.at(-1);
+  const horizontal = key === "ArrowRight" || key === "ArrowLeft";
+  if (!horizontal && key !== "ArrowDown" && key !== "ArrowUp") return;
+  const sign = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+  const center = (node: HTMLAnchorElement) => {
+    const box = node.getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const origin = center(nodes[index]!);
+  let distance = Infinity;
+  let nearest = nodes[(index + sign + nodes.length) % nodes.length];
+  for (const node of nodes) {
+    const { x, y } = center(node);
+    const along = sign * (horizontal ? x - origin.x : y - origin.y);
+    const across = Math.abs(horizontal ? y - origin.y : x - origin.x);
+    if (along > 0 && along >= across && along + across < distance) {
+      nearest = node;
+      distance = along + across;
+    }
+  }
+  return nearest;
 }
 
 // Keep the links working as ordinary fragments before hydration. On a wide
@@ -155,11 +192,7 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
       return;
     }
     if (event.target.closest(".wf-map-return")) {
-      const node = event.currentTarget.querySelector<HTMLElement>('[aria-current="step"]');
-      if (!node) return;
-      event.preventDefault();
-      node.focus({ preventScroll: true });
-      node.closest(".wf-diagram")?.scrollIntoView({ block: "center", behavior: "instant" });
+      if (returnToDiagram(event.currentTarget)) event.preventDefault();
       return;
     }
     const link = event.target.closest<HTMLAnchorElement>('a[href*="#step-"]');
@@ -178,19 +211,27 @@ export function SystemsPage({ path }: { readonly path: SystemPath }) {
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const menu = event.target instanceof Element && event.target.closest<HTMLDetailsElement>(".wf-filter");
+    if (!(event.target instanceof Element)) return;
+    const menu = event.target.closest<HTMLDetailsElement>(".wf-filter");
     if (menu && moveInFilter(menu, event.key)) {
       event.preventDefault();
       return;
     }
+    if (event.key === "Escape" && event.target.closest(".wf-inspector")) {
+      const disclosure = event.target.closest<HTMLDetailsElement>("details[open]");
+      if (disclosure) {
+        disclosure.open = false;
+        disclosure.querySelector("summary")?.focus();
+      } else returnToDiagram(event.currentTarget);
+      event.preventDefault();
+      return;
+    }
+    if (!event.target.matches("[data-node]")) return;
     const nodes = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>("[data-node]")];
-    const i = nodes.findIndex(node => node === event.target);
-    if (i < 0) return;
-    const offsets: Record<string, number> = { ArrowLeft: i - 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: nodes.length - 1 };
-    const next = offsets[event.key];
-    if (next === undefined) return;
+    const next = adjacentStep(nodes, nodes.findIndex(node => node === event.target), event.key);
+    if (!next) return;
     event.preventDefault();
-    nodes[(next + nodes.length) % nodes.length]?.focus();
+    next.focus();
   }
 
   useEffect(() => {

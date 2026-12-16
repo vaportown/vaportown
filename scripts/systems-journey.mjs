@@ -208,6 +208,21 @@ async function inspectResult(page, id) {
 async function engineExamples(page, name) {
   await page.goto(origin + "/workflows/review-a-change");
   const trial = page.locator(".wf-exercise");
+  await trial.waitFor();
+  const narrow = await page.locator(".wf-down").isVisible();
+  const next = narrow ? "ArrowDown" : "ArrowRight";
+  const across = narrow ? "ArrowRight" : "ArrowDown";
+  await page.locator("[data-node=tests]").focus();
+  const focused = () => page.evaluate(() => document.activeElement.dataset.node);
+  await page.keyboard.press(next);
+  assert.equal(await focused(), "summarize");
+  await page.locator("[data-node=tests]").focus();
+  await page.keyboard.press(across);
+  assert.equal(await focused(), "review");
+  await page.keyboard.press("Enter");
+  await page.locator("#step-review[aria-current]").waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await focused(), "review");
   const state = id => page.locator('[data-node="' + id + '"]').getAttribute("data-result");
   const result = trial.getByRole("status");
   const tests = trial.getByRole("checkbox", { name: "Tests pass" });
@@ -283,6 +298,11 @@ try {
         await practice(page, name);
         await engineExamples(page, name);
         await page.goto(origin + "/workflows");
+      } else {
+        const rows = page.locator(".wf-trial li");
+        assert.deepEqual(await rows.locator("strong").allTextContents(), ["Kept", "Tests failed", "No improvement", "Kept"]);
+        assert.match(await rows.last().textContent(), /146 ms/);
+        await capture(page, name + "-improve", page.locator("#improve"));
       }
       await filterWorkflows(page, name, javaScriptEnabled);
       await page.getByRole("link", { name: /^Engine tests/ }).click();
@@ -372,7 +392,10 @@ try {
         await page.getByRole("button", { name: "Copy JSON" }).click();
         assert.deepEqual(JSON.parse(await page.evaluate(() => window.copiedCommand)), rule);
         await capture(page, name + "-json", page.locator("#step-check details[open]"));
-        await page.locator("#step-check").getByText("Read the JSON rule", { exact: true }).click();
+        await page.keyboard.press("Escape");
+        assert.equal(await excerpt.isVisible(), false);
+        assert.ok(await page.locator("#step-check summary").filter({ hasText: "Read the JSON rule" })
+          .evaluate(el => el === document.activeElement));
         const viewer = page.locator("#step-check details").filter({ hasText: "Inspect in the CLI" });
         await viewer.locator("summary").click();
         assert.equal((await viewer.locator("pre code").innerText()).trim(), "vapor workflow show 'https://vapor.town" + new URL(page.url()).pathname + new URL(page.url()).search + "#step-check'");

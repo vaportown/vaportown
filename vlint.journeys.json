@@ -1955,8 +1955,8 @@
           "image": "desktop-improve.png"
         },
         {
-          "action": "Try the four pairs of test and review results.",
-          "expect": "A summary requires both successes. Either failure explains the skipped step.",
+          "action": "Use the arrow keys to cross the two branches. Inspect Review, press Escape and try all four pairs of results.",
+          "expect": "Focus returns to Review. A summary requires both successes. Either failure explains the skipped step.",
           "image": "desktop-gate.png"
         },
         {
@@ -2010,8 +2010,8 @@
           "image": "phone-improve.png"
         },
         {
-          "action": "Try the four pairs of test and review results.",
-          "expect": "A summary requires both successes. Either failure explains the skipped step.",
+          "action": "Use the arrow keys to cross the two branches. Inspect Review, press Escape and try all four pairs of results.",
+          "expect": "Focus returns to Review. A summary requires both successes. Either failure explains the skipped step.",
           "image": "phone-gate.png"
         },
         {
@@ -2058,6 +2058,11 @@
           "action": "Browse four workflows and choose a Mission or an engine test.",
           "expect": "The opening identifies a procedure and shows what each example lets you try.",
           "image": "without-js-index.png"
+        },
+        {
+          "action": "Read the benchmark results without JavaScript.",
+          "expect": "The failed 138 ms run and slower 219 ms run leave the best unchanged. The fourth attempt reaches the target.",
+          "image": "without-js-improve.png"
         },
         {
           "action": "Choose Code review and Rust + Cargo from the filter menus, then reload and clear both.",
