@@ -3,10 +3,10 @@
   "meta": {
     "title": "The Vapor Manifesto",
     "subtitle": "You should be able to lend a friend a program and get it back with a change you wish you’d thought of.",
-    "belief": "Imagine a neighborhood tool library. You can borrow a drill for a week. On Wednesdays the volunteers lend tools at the school and the return desk at the workshop is closed.",
+    "belief": "For a small experiment in neighborhood memory, consider a tool library. You can borrow a drill for a week. On Wednesdays the volunteers lend tools at the school, so the return desk at the workshop is closed.",
     "homebrewPreamble": "On March 5, 1975, 32 people turned up at a garage for the first meeting of the Homebrew Computer Club. Six had homebuilt computers running. Asked what they might do with one, people suggested watering the lawn, making music, and building “neighborhood memory networks.”",
     "interpreterNote": "Drafted with AI from the founder’s prompts and reviewed by a separate Codex agent (GPT-6). The tool library is imaginary. The notes below distinguish what you can use from what we’d like to build.",
-    "updatedAt": "2026-12-16T00:58:00Z"
+    "updatedAt": "2026-12-16T01:16:00Z"
   },
   "themes": [
     {
@@ -226,7 +226,7 @@
       "claim": "A volunteer adds a holiday to the calendar. By morning she’d like to know who’s affected. She’d also like to be the one who decides what to tell them.",
       "narrative": [
         "A prompt can ask for a list. A skill can teach an agent where to find the right file. A workflow can say what to do when two calendars disagree, and where to stop.",
-        "A Mission gives that work a life beyond one conversation. In Vapor you can give it a reason to wake up, a budget, and a place to leave a question. For this one we’d give it dates and loan numbers. The volunteer can look up the names.",
+        "A Mission gives that work a life beyond one conversation. In Vapor you can give it a reason to wake up, a daily fuel allowance, and a place to leave a question. We’d give it dates and loan numbers. The volunteer can look up the names.",
         "Imagine one person with a whole city of agents at their disposal. Some tend machines. Some translate manuals. One has spent the winter trying to get a two-dollar moisture sensor to talk to the sprinklers.",
         "If each of them needs five minutes of your attention every morning, congratulations on your new job.",
         "We’d like to pass the work around, too. You could publish the calendar check with the code, the rules, a sample week, and the answers you expect. A friend could read it over, run it once, and decide whether it ever runs again."
@@ -234,7 +234,7 @@
       "marginNote": {
         "id": "mn-05",
         "label": "A stopping rule you can try",
-        "body": "In the workflow exercise, keep the fastest change that passes the tests. Stop at 150 milliseconds or after four attempts. The exercise runs in your browser."
+        "body": "One fuel represents one US cent at reference API prices. Your subscription bill can be different. In the workflow exercise, keep the fastest change that passes the tests. Stop at 150 milliseconds or after four attempts."
       },
       "homebrewBenchNote": "Try a faster result that fails its tests. Check which result the next attempt has to beat.",
       "linkedPromptIds": ["vp-07", "vp-10", "vp-11", "vp-12", "vp-13", "vp-14"],
@@ -258,7 +258,7 @@
       "marginNote": {
         "id": "mn-06",
         "label": "A score you can edit",
-        "body": "Open First Light in Vapor Music. Change the tempo from 118 to 128 in the address and play it again. Both versions fit in a message."
+        "body": "Play First Light at 118 beats per minute in Vapor Music. Change 118 to 128 in the address and listen again. Both versions fit in a message."
       },
       "homebrewBenchNote": "Pass a score back and forth. Ask your friend for a better last bar. What would you need to keep if you liked both endings?",
       "linkedPromptIds": ["vp-05", "vp-10", "vp-14", "vp-16", "vp-17", "vp-18", "vp-19"],

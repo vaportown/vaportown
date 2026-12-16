@@ -181,7 +181,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.",
-      "lastSeenSha": "671bb3d3ecb06fbde92c1ecddc594ee9cd25ef50"
+      "lastSeenSha": "58684f8286f7b977e79387c768ef0f66d3a9273a"
     },
     {
       "id": "vapor-forum-wiki",
@@ -246,7 +246,7 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.",
-      "lastSeenSha": "2306994e3e81d4ced94f3f6014a19d0df164cf7f"
+      "lastSeenSha": "93491c64270668524f3434e4bf2feca710e31cc7"
     },
     {
       "id": "vapor-music-readme",
@@ -259,7 +259,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Shows how the First Light link carries a score and where to edit its tempo.",
-      "lastSeenSha": "ddb92c7505e6c2408e81496e08d36c9dde7eb449"
+      "lastSeenSha": "c88dde302ded0f3ab0cca31664b1fcf9c37b154b"
     },
     {
       "id": "vaportown-workflows",
@@ -272,7 +272,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Keeps a faster passing change until the target or attempt limit ends the exercise.",
-      "lastSeenSha": "2306994e3e81d4ced94f3f6014a19d0df164cf7f"
+      "lastSeenSha": "93491c64270668524f3434e4bf2feca710e31cc7"
     }
   ]
 }

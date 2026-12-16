@@ -336,9 +336,12 @@ export function loanWeekFromSearch(search: string): LoanWeek | undefined {
   return { start, closed };
 }
 
-export function loanWeekPath({ start, closed }: LoanWeek): string {
-  const days = loanDays.filter(day => closed.has(day));
-  return `/vision?borrowed=${start}&closed=${days.join(".")}#loan-test-title`;
+export function loanWeekParams({ start, closed }: LoanWeek) {
+  return new URLSearchParams({ borrowed: start, closed: loanDays.filter(day => closed.has(day)).join(".") });
+}
+
+export function loanWeekPath(week: LoanWeek): string {
+  return `/vision?${loanWeekParams(week)}#loan-test-title`;
 }
 
 export function loanReturn(start: LoanDay, closed: ReadonlySet<LoanDay>) {
@@ -388,20 +391,37 @@ export function filterVisionLineage(
   return lineage.filter((node) => node.era === era);
 }
 
+// Check the fields the reader dereferences before mounting the archive. A
+// partial record should offer the same retry as a failed download.
+function hasText<T>(row: T, ...keys: (keyof T)[]) {
+  return row != null && keys.every(key => typeof row[key] === "string");
+}
+
+function hasRecords<T>(rows: readonly T[] | undefined, expected?: number): rows is readonly T[] {
+  return Array.isArray(rows) && rows.length > 0 && (expected === undefined || rows.length === expected);
+}
+
 export function isVisionDataset(value: unknown): value is VisionDataset {
   if (!value || typeof value !== "object") return false;
   const v = value as Partial<VisionDataset>;
   return (
     v.schemaVersion === 1 &&
-    Boolean(v.meta && typeof v.meta.title === "string") &&
-    Boolean(v.stats && typeof v.stats.totalTheses === "number") &&
-    Array.isArray(v.themes) &&
-    Array.isArray(v.missionSubstrate) &&
-    Array.isArray(v.theses) &&
-    Array.isArray(v.lineage) &&
-    Array.isArray(v.prompts) &&
-    Array.isArray(v.sources) &&
-    Array.isArray(v.ledger)
+    !!v.meta && hasText(v.meta, "title", "updatedAt") && !!v.stats &&
+    hasRecords(v.themes) && v.themes.every(t => hasText(t, "id", "shortLabel")) &&
+    hasRecords(v.theses, v.stats.totalTheses) &&
+    v.theses.every(t => hasText(t, "id", "title")) &&
+    hasRecords(v.missionSubstrate, v.stats.totalMissions) &&
+    v.missionSubstrate.every(m => hasText(m, "missionId", "title", "briefCommand") &&
+      hasRecords(m.stages) && m.stages.every(stage => hasText(stage, "step", "command", "verification"))) &&
+    hasRecords(v.lineage, v.stats.totalLineageNodes) &&
+    v.lineage.every(n => hasText(n, "id", "yearLabel", "work", "thinker", "linkedThesisId")) &&
+    hasRecords(v.prompts, v.stats.totalPrompts) &&
+    v.prompts.every(p => hasText(p, "id", "title", "timestamp", "verbatimQuote", "agentInterpretation", "shippedOutcome") &&
+      Array.isArray(p.linkedSourceIds) && Array.isArray(p.linkedThesisIds)) &&
+    hasRecords(v.sources, v.stats.totalSources) &&
+    v.sources.every(s => hasText(s, "id", "title", "url") && (s.lastSeenSha === undefined || typeof s.lastSeenSha === "string")) &&
+    hasRecords(v.ledger, v.stats.shippedRows + v.stats.specifiedRows + v.stats.horizonRows) &&
+    v.ledger.every(r => hasText(r, "id", "status", "capability", "surface", "todayDetail", "horizonDetail"))
   );
 }
 

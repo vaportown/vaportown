@@ -48,6 +48,16 @@ describe("vision domain compiler & editorial gates", () => {
     assert.ok(auditVisionAuthoredProse("test", "Never write VaporTown in prose.").length > 0);
   });
 
+  it("keeps a damaged note or missing record out of the reading view", () => {
+    const { manifesto, prompts, sources, lineage } = loadArchive();
+    const { dataset } = compileVisionDataset(manifesto, prompts, sources, lineage);
+    const [first, ...others] = dataset.prompts;
+    for (const broken of [null, { ...first, timestamp: 42 }, { ...first, linkedSourceIds: null }]) {
+      assert.equal(isVisionDataset({ ...dataset, prompts: [broken, ...others] }), false);
+    }
+    assert.equal(isVisionDataset({ ...dataset, sources: dataset.sources.slice(1) }), false);
+  });
+
   it("rejects a one-way citation from either side of the prompt archive", () => {
     const { manifesto, prompts, sources, lineage } = loadArchive();
     const chapter = manifesto.theses[0];

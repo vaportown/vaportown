@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useRef, useState } from "react";
-import { defaultLoanWeek, loanDays, loanReturn, loanWeekFromSearch, loanWeekPath, type LoanWeek } from "@vaportown/domain";
+import { defaultLoanWeek, loanDays, loanReturn, loanWeekFromSearch, loanWeekParams, loanWeekPath, type LoanWeek } from "@vaportown/domain";
 import { useCodeCopy } from "./CodeCopyButton";
 
 function ShareWeek({ url }: { readonly url: string }) {
   const { copy, copied } = useCodeCopy({ text: url, lang: "text" });
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (copied === false) {
       field.current?.focus();
@@ -22,7 +22,7 @@ function ShareWeek({ url }: { readonly url: string }) {
       </button>
       {copied === false && (
         <label className="vv-manual">Copy the selected link
-          <input readOnly ref={field} value={url} onFocus={e => e.currentTarget.select()} />
+          <textarea readOnly rows={7} ref={field} value={url} onFocus={e => e.currentTarget.select()} />
         </label>
       )}
     </>
@@ -49,8 +49,7 @@ export function VisionCalendar({ interactive }: { readonly interactive: boolean 
     // An edited or reset shared week should still work after a refresh.
     const url = new URL(window.location.href);
     if (url.searchParams.has("borrowed") || url.searchParams.has("closed")) {
-      url.searchParams.set("borrowed", next.start);
-      url.searchParams.set("closed", loanDays.filter(day => next.closed.has(day)).join("."));
+      loanWeekParams(next).forEach((value, key) => url.searchParams.set(key, value));
       window.history.replaceState(window.history.state, "", url);
     }
   }

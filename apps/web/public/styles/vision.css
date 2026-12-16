@@ -29,7 +29,7 @@
 .vv-page :is(a, button, summary) { cursor: pointer; }
 .vv-page :is(a,button,summary):hover { color: var(--stamp); text-decoration-color: currentColor; }
 .vv-page button:not(.code-copy) { border: 0; background: none; padding: 0; min-height: 2.75rem; }
-.vv-page :is(a,summary,button,input):focus-visible { outline: 2px solid var(--stamp); outline-offset: 3px; }
+.vv-page :is(a,summary,button,input,textarea):focus-visible { outline: 2px solid var(--stamp); outline-offset: 3px; }
 .vv-page :is(details,section)[id] { scroll-margin-top: calc(var(--anchor-offset) + 1rem); }
 .vv-page [hidden] { display: none; }
 .vv-cover, .vv-thesis-card {
@@ -132,7 +132,7 @@
 .vv-ticket-actions { border-top: 1px dashed var(--line); justify-content: space-between; font-size: .82rem; padding-top: .26rem; }
 .vv-page .vv-ticket .vv-copy { font-weight: bold; }
 .vv-manual { order: 1; width: 100%; }
-.vv-manual input, .vv-find input {
+.vv-manual textarea, .vv-find input {
   display: block;
   background: transparent;
   width: 100%;
@@ -145,6 +145,7 @@
   padding: 0 .75rem;
 }
 
+.vv-manual textarea { margin-top: .5rem; field-sizing: content; min-height: 3.75rem; padding-block: .5em; overflow-wrap: anywhere; resize: vertical; }
 .vv-thesis-card {
   grid-template-columns: minmax(0, 2.2fr) minmax(14rem, 1fr);
   border-bottom: 1px solid var(--rule);
@@ -185,7 +186,7 @@
   margin-left: auto;
   font-weight: 400;
 }
-.vv-page details[open] > summary::after { content: "−"; }
+.vv-page details[open] > summary::after { content: "–"; }
 .vv-page summary:hover::after, .vv-page details:target > summary { color: var(--stamp); }
 .vv-archive, .vv-retry { padding-top: 2rem; }
 .vv-shelf { border-block-start: 1px solid var(--line); }
@@ -219,7 +220,13 @@
 .vv-stage-row strong { display: block; margin-bottom: .5rem; }
 .vv-records .code-frame { max-width: 100%; }
 .vv-records pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.vv-retry button { margin-right: 1.6rem; }
+.vv-retry {
+  margin-top: 1.5rem;
+  padding: .8rem 1.25rem;
+  border-left: 2px solid var(--stamp);
+  background: color-mix(in srgb, var(--stamp) 5%, transparent);
+}
+.vv-page .vv-retry button { margin-right: 1.6rem; font-weight: bold; }
 
 @media (max-width: 66rem) {
   .vv-page { --gap: 2.7rem; padding-inline: 3.4vw; }

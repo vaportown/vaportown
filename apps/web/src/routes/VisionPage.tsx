@@ -19,7 +19,7 @@ function loadVisionCapture(retry = false): Promise<VisionDataset> {
       .then(async (res) => {
         if (!res.ok) throw new Error("Vision dataset unavailable");
         const raw: unknown = await res.json();
-        if (!isVisionDataset(raw)) throw new Error("Vision dataset malformed");
+        if (!isVisionDataset(raw) || raw.meta.updatedAt !== meta.updatedAt) throw new Error("Vision dataset malformed");
         cachedVision = raw;
         return raw;
       })
@@ -58,12 +58,13 @@ type ReadingProps = {
 // depends on the separate request for the source records.
 export function VisionReading({ dataset, interactive = false, failed, retry }: ReadingProps) {
   const article = useRef<HTMLElement>(null);
-  const mounted = useRef(false);
+  const restoreAnchor = useRef(true);
   useEffect(() => {
     const root = article.current!;
     let frame = 0;
     function follow() {
-      const target = document.getElementById(location.hash.slice(1));
+      if (!location.hash) return;
+      const target = document.getElementById(location.hash.slice(1)) ?? root.querySelector<HTMLElement>(".vv-retry");
       if (!target || !root.contains(target)) return;
       if (target.hidden) target.dispatchEvent(new Event("vision-reveal", { bubbles: true }));
       for (let el: HTMLElement | null = target; el && el !== root; el = el.parentElement) {
@@ -71,6 +72,7 @@ export function VisionReading({ dataset, interactive = false, failed, retry }: R
       }
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        restoreAnchor.current = false;
         target.scrollIntoView({ block: "start", behavior: "instant" });
         if (target instanceof HTMLDetailsElement) target.querySelector("summary")?.focus({ preventScroll: true });
       });
@@ -83,8 +85,7 @@ export function VisionReading({ dataset, interactive = false, failed, retry }: R
     // A late collection of notes must not move a reader who has already
     // scrolled away from the chapter named in the address.
     const hash = document.getElementById(location.hash.slice(1));
-    if (!mounted.current || hash?.closest(".vv-archive")) follow();
-    mounted.current = true;
+    if (restoreAnchor.current || hash?.closest(".vv-archive")) follow();
     window.addEventListener("hashchange", follow);
     root.addEventListener("click", repeat);
     return () => {
@@ -92,7 +93,7 @@ export function VisionReading({ dataset, interactive = false, failed, retry }: R
       window.removeEventListener("hashchange", follow);
       root.removeEventListener("click", repeat);
     };
-  }, [dataset]);
+  }, [dataset, failed]);
 
   return (
     <article ref={article} id="manifesto" className="t-paper vv-page">
@@ -158,7 +159,7 @@ export function VisionReading({ dataset, interactive = false, failed, retry }: R
         {dataset ? <VisionArchive data={dataset} interactive={interactive} /> : failed ? (
           <div role="alert" className="vv-retry">
             <p>The notes and sources couldn’t load. The essay and calendar are available.</p>
-            <button type="button" onClick={retry}>Retry loading archive</button>
+            <button type="button" onClick={() => { restoreAnchor.current = true; retry?.(); }}>Retry loading archive</button>
             <a href="/vision.md">Read the Markdown edition</a>
           </div>
         ) : <p role="status">Loading notes and sources…</p>}

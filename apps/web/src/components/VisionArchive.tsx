@@ -43,6 +43,10 @@ export function VisionArchive({ data, interactive }: ArchiveProps) {
   const [theme, setTheme] = useState<VisionThemeId | null>(null);
   const [provider, setProvider] = useState<VisionPromptProvider | null>(null);
   const [query, setQuery] = useState("");
+  // Keep the commands searchable but wait to fetch the shell grammar until
+  // the reader opens one of the two examples.
+  const [readBrief, setReadBrief] = useState(false);
+  const commandLanguage = readBrief ? "bash" : "text";
   const search = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLElement>(null);
   const prompts = filterVisionPrompts(data.prompts, { query, theme, provider });
@@ -151,7 +155,8 @@ export function VisionArchive({ data, interactive }: ArchiveProps) {
         <p>{visionMissionPreface}</p>
         <a href="/workflows/editorial-missions">Check the public files without starting a Mission</a>
         {data.missionSubstrate.map(m => (
-          <details key={m.missionId} id={m.missionId} data-example={m.missionId}>
+          <details key={m.missionId} id={m.missionId} data-example={m.missionId}
+            onToggle={e => { if (e.currentTarget.open) setReadBrief(true); }}>
             <summary>{m.title}</summary>
             <div>
               <p><a href={m.targetRoute}>{m.missionId}</a> · {m.summary}</p>
@@ -159,13 +164,13 @@ export function VisionArchive({ data, interactive }: ArchiveProps) {
               {m.stages.map(stage => (
                 <section key={stage.step} className="vv-stage-row">
                   <p><strong>{stage.step} ({stage.actor})</strong> {stage.verification}</p>
-                  <CodeBlock lang="bash" code={stage.command} copyable={interactive} preserveSelection />
+                  <CodeBlock lang={commandLanguage} code={stage.command} copyable={interactive} preserveSelection />
                 </section>
               ))}
               <p><b>When to ask</b> {m.forumEscalation}</p>
               <p>This example needs an unused Mission ID in the vaportown project. Read the{" "}
                 <a href="/workflows/editorial-missions">setup notes</a> before running it.</p>
-              <CodeBlock lang="bash" code={m.briefCommand} copyable={interactive} preserveSelection />
+              <CodeBlock lang={commandLanguage} code={m.briefCommand} copyable={interactive} preserveSelection />
             </div>
           </details>
         ))}

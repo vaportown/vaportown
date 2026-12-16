@@ -6,7 +6,7 @@
 - Markdown URL: https://vapor.town/vision.md
 - JSON: https://vapor.town/vision.json
 - Buildlog: https://vapor.town/buildlog
-- Updated: 2026-12-16T00:58:00Z
+- Updated: 2026-12-16T01:16:00Z
 
 ---
 
@@ -14,7 +14,7 @@ On March 5, 1975, 32 people turned up at a garage for the first meeting of the H
 
 [Read the March 1975 newsletter](https://www.digibarn.com/collections/newsletters/homebrew/V1_01/index.html).
 
-Imagine a neighborhood tool library. You can borrow a drill for a week. On Wednesdays the volunteers lend tools at the school and the return desk at the workshop is closed.
+For a small experiment in neighborhood memory, consider a tool library. You can borrow a drill for a week. On Wednesdays the volunteers lend tools at the school, so the return desk at the workshop is closed.
 
 [Try the lending rule](https://vapor.town/vision#loan-test-title) or [save the Python example](https://vapor.town/examples/loan_dates.py).
 
@@ -91,7 +91,7 @@ A volunteer adds a holiday to the calendar. By morning she’d like to know who�
 
 A prompt can ask for a list. A skill can teach an agent where to find the right file. A workflow can say what to do when two calendars disagree, and where to stop.
 
-A Mission gives that work a life beyond one conversation. In Vapor you can give it a reason to wake up, a budget, and a place to leave a question. For this one we’d give it dates and loan numbers. The volunteer can look up the names.
+A Mission gives that work a life beyond one conversation. In Vapor you can give it a reason to wake up, a daily fuel allowance, and a place to leave a question. We’d give it dates and loan numbers. The volunteer can look up the names.
 
 Imagine one person with a whole city of agents at their disposal. Some tend machines. Some translate manuals. One has spent the winter trying to get a two-dollar moisture sensor to talk to the sprinklers.
 
@@ -167,7 +167,7 @@ Vapor’s Mission tests disable one rule at a time and check whether a scenario 
 
 ### A stopping rule you can try
 
-In the workflow exercise, keep the fastest change that passes the tests. Stop at 150 milliseconds or after four attempts. The exercise runs in your browser.
+One fuel represents one US cent at reference API prices. Your subscription bill can be different. In the workflow exercise, keep the fastest change that passes the tests. Stop at 150 milliseconds or after four attempts.
 
 [Try four attempts](https://vapor.town/workflows#improve)
 
@@ -178,7 +178,7 @@ In the workflow exercise, keep the fastest change that passes the tests. Stop at
 
 ### A score you can edit
 
-Open First Light in Vapor Music. Change the tempo from 118 to 128 in the address and play it again. Both versions fit in a message.
+Play First Light at 118 beats per minute in Vapor Music. Change 118 to 128 in the address and listen again. Both versions fit in a message.
 
 [Open First Light](https://vapor.town/music/v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs)
 
@@ -469,11 +469,11 @@ vapor mission create vaportown-vision 'Compare selected prompts with project sou
 - **[vapor/README.md](https://github.com/vaportown/vapor/blob/main/README.md)** (`ddd407b`) (architecture, shipped): Shows how to select a subscription and what survives a change of session.
 - **[vapor/docs/field-memory.md](https://github.com/vaportown/vapor/blob/main/docs/field-memory.md)** (`ddd407b`) (architecture, shipped): Shows how to record observations and claims in Field, share a signed local app, and post to an invite-only Space.
 - **[vapor-trail/README.md](https://github.com/vaportown/vapor-trail/blob/main/README.md)** (`55339d6`) (architecture, shipped): Explains how to read a local session history and estimate usage from the calls Trail can price.
-- **[vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md)** (`671bb3d`) (architecture, shipped): Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.
+- **[vapor-browser/README.md](https://github.com/vaportown/vapor-browser/blob/main/README.md)** (`58684f8`) (architecture, shipped): Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.
 - **[vapor-forum/wiki/01-vision-and-context.md](https://github.com/vaportown/vapor-forum/blob/main/wiki/01-vision-and-context.md)** (`20be4dc`) (architecture, shipped): Explains why a project needs a place for questions and decisions that outlast one conversation.
 - **[vapor-mac/README.md](https://github.com/vaportown/vapor-mac/blob/main/README.md)** (`279d4eb`) (architecture, shipped): Describes the Mac client, the iOS project, local apps, Spaces, and their connections to a host.
 - **[cumulus/README.md](https://github.com/vaportown/cumulus/blob/main/README.md)** (`c84f770`) (editorial, shipped): Shows how to find passages that may need revision after a source change.
 - **[.github/MESSAGING.md](https://github.com/vaportown/.github/blob/main/MESSAGING.md)** (`bf570b3`) (editorial, shipped): Connects product language to earlier ideas about personal computing.
-- **[vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md)** (`2306994`) (editorial, shipped): Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.
-- **[vapor-music/README.md](https://github.com/vaportown/vapor-music/blob/main/README.md)** (`ddb92c7`) (architecture, shipped): Shows how the First Light link carries a score and where to edit its tempo.
-- **[vaportown/apps/web/src/data/workflow-loop.ts](https://github.com/vaportown/vaportown/blob/main/apps/web/src/data/workflow-loop.ts)** (`2306994`) (architecture, shipped): Keeps a faster passing change until the target or attempt limit ends the exercise.
+- **[vaportown/buildlog/EDITORIAL.md](https://github.com/vaportown/vaportown/blob/main/buildlog/EDITORIAL.md)** (`93491c6`) (editorial, shipped): Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.
+- **[vapor-music/README.md](https://github.com/vaportown/vapor-music/blob/main/README.md)** (`c88dde3`) (architecture, shipped): Shows how the First Light link carries a score and where to edit its tempo.
+- **[vaportown/apps/web/src/data/workflow-loop.ts](https://github.com/vaportown/vaportown/blob/main/apps/web/src/data/workflow-loop.ts)** (`93491c6`) (architecture, shipped): Keeps a faster passing change until the target or attempt limit ends the exercise.
