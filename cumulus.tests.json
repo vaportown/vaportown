@@ -365,10 +365,16 @@
         "music.tempo"
       ]
     },
+    "music.web-package-name-control": {
+      "path": "apps/web/package.json",
+      "before": "\"name\": \"@vaportown/web\"",
+      "after": "\"name\": \"@vaportown/music-control\"",
+      "expect": []
+    },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.11.0/vapor-music-2.11.0.tgz\"",
-      "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.11.1/vapor-music-2.11.1.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.12.0/vapor-music-2.12.0.tgz\"",
+      "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.12.1/vapor-music-2.12.1.tgz\"",
       "expect": [
         "music.audio",
         "music.chord-lesson",
@@ -19633,7 +19639,7 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "fe442ac150419cf4c75c3c61bacaa01950b2a11d",
+      "before": "118a078a8f4d037ce82ec8a55ab87a234869f98e",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "music.cli"

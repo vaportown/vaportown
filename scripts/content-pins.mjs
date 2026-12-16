@@ -51,7 +51,7 @@ export const pins = {
   mac: { tag: "v" + MAC_VERSION, commit: "974461450df3f6673bf22e36a5687d616e5794b0" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
-    commit: "fe442ac150419cf4c75c3c61bacaa01950b2a11d",
+    commit: "118a078a8f4d037ce82ec8a55ab87a234869f98e",
   },
   // The host ships one companion. Its rate table can predate the standalone release.
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
