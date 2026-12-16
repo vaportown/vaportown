@@ -1,0 +1,200 @@
+{
+  "title": "The prompts that built Vapor",
+  "intro": "Our first ten days building Vapor and vapor.town, in prompts and commits.",
+  "excerpts": [
+    {
+      "id": "vp-03",
+      "timestamp": "2026-12-04T12:11:48-04:00",
+      "client": "Antigravity",
+      "quote": "ok yeah let's build vapor. i like the idea of relying on rex for multi-machine pooling... 1. in-place swap is what i want. 2. new public repo at hraness/vapor",
+      "change": "Switch sessions in place",
+      "url": "https://github.com/vaportown/vapor/commit/55df16dbf27df521f2bb5e7ec7708a40b474f131"
+    },
+    {
+      "id": "vp-04",
+      "timestamp": "2026-12-04T13:30:54-04:00",
+      "client": "Antigravity",
+      "quote": "assess what our general principles should be for this kind of thing like where to use each tool... goal is to maintain velocity",
+      "change": "Choose verification tools",
+      "url": "https://github.com/vaportown/vaportown/commit/f8f9a563fc817aa19c2b9c0046e6840c833b8099"
+    },
+    {
+      "id": "w2-p1",
+      "timestamp": "2026-12-04T14:16:03-04:00",
+      "client": "Antigravity",
+      "quote": "yes... i like vapor-browser, as it's a standalone product that works with any agent (just happens to also work with vapor as a plugin)",
+      "change": "Start Vapor Browser",
+      "url": "https://github.com/vaportown/vapor-browser/commit/65d2d1c5d15086014e2b37d7154e72ea79b4173e"
+    },
+    {
+      "id": "w2-p2",
+      "timestamp": "2026-12-04T15:30:45-04:00",
+      "client": "Antigravity",
+      "quote": "lets revisit our diagram style, which relates to our general use of icons, which is kind of all over the place (like tons of icons everywhere)",
+      "change": "Reduce the number of icons",
+      "url": "https://github.com/vaportown/vaportown/commit/8bb4c34e009e28f77f01889192244ba44f0658b7"
+    },
+    {
+      "id": "w3-p2",
+      "timestamp": "2026-12-04T16:58:28-04:00",
+      "client": "Antigravity",
+      "quote": "ok lets use the euler spiral one, use this in the header and favicon and also incorporate into the readmes of the various respos",
+      "change": "Adopt the spiral",
+      "url": "https://github.com/vaportown/vaportown/commit/1062fe03e4fbcfdd417f36669102090ecfe44ba2"
+    },
+    {
+      "id": "w4-p1",
+      "timestamp": "2026-12-04T17:24:48-04:00",
+      "client": "Antigravity",
+      "quote": "ok so the thing i would like to plan out and figure out how to do in vapor-mac app is like a design where i can use the mac app to dispatch tasks",
+      "change": "Send work from the Mac app",
+      "url": "https://github.com/vaportown/vapor-mac/commit/38b8ddbce717b94b57baca822ccd70bfe8154220"
+    },
+    {
+      "id": "vp-05",
+      "timestamp": "2026-12-04T19:22:42-04:00",
+      "client": "Antigravity",
+      "quote": "i want to create a /buildlog on vapor.town/buildlog which documents chronologically the work and links to the commits across different related repos... use your own editorial voice to paint a narrative throughline, and encode this process so that future editors can extend what you ahve started",
+      "change": "Publish the first buildlog",
+      "url": "https://github.com/vaportown/vaportown/commit/ba6aa48589dd8dfd89acaab46cb5f6b93d4549f9"
+    },
+    {
+      "id": "w7-p2",
+      "timestamp": "2026-12-04T19:37:25-04:00",
+      "client": "Antigravity",
+      "quote": "also i kinda miss the old style let's return to that in a lot of ways while preserving some of the learnings here",
+      "change": "Bring back the original colors",
+      "url": "https://github.com/vaportown/vaportown/commit/06cc2debb3bbc7d5a831d3143226aa4c57382b35"
+    },
+    {
+      "id": "vp-02",
+      "timestamp": "2026-12-04T20:18:24-04:00",
+      "client": "Antigravity",
+      "quote": "this is like the subscription (and device) router... which doesn't need to be used with rex or the rest of the vapor ui because it's all designed to be modular and really meet you where you are and fit into many different shapes of coding agent setup",
+      "change": "Explain the router",
+      "url": "https://github.com/vaportown/vaportown/commit/3527d2a1a7bacf4022ac397e5b5658a96df9885d"
+    },
+    {
+      "id": "w8-metrics",
+      "timestamp": "2026-12-04T20:31:31-04:00",
+      "client": "Antigravity",
+      "quote": "time from  prompt-to-merged-pr probably indicates like agent velocity and dev velocity",
+      "change": "Measure time to merge",
+      "url": "https://github.com/vaportown/vaportown/commit/7dbb1f99cfb8614b356e7f249f4554fe2f576f7e"
+    },
+    {
+      "id": "vp-06",
+      "timestamp": "2026-12-05T09:51:17-04:00",
+      "client": "Claude Code",
+      "quote": "right now there's some kind of notification bubble in the vapor menu bar but let's only do that when we can reliably make that a \"Needs you\" badge",
+      "change": "Add the Needs you badge",
+      "url": "https://github.com/vaportown/vapor-mac/commit/4e957e5ff66e46b941f9f54bab1d66245fb3e024"
+    },
+    {
+      "id": "vp-07",
+      "timestamp": "2026-12-05T18:56:03-04:00",
+      "client": "Antigravity",
+      "quote": "this is a forum for your agents. the vapor app will have a plugin interface to use the board",
+      "change": "Sketch the Forum",
+      "url": "https://github.com/vaportown/vapor-forum/commit/8274df03bbc0f4c1f881adcef6ba8fd5c02ca1f5"
+    },
+    {
+      "id": "vp-08",
+      "timestamp": "2026-12-05T20:25:52-04:00",
+      "client": "Antigravity",
+      "quote": "vapor is a product with a daemon, mac app, iOS app, and TUI. i want to make it so that all the app surfaces are based on a shared specification with shared business logic code and as much shared ui as possible, so that it's easy to keep all the codebases in sync, low maintenance and zero drift. but i want the uis to always be native to the platform",
+      "change": "Start a shared specification",
+      "url": "https://github.com/vaportown/vapor-spec/commit/a62de3b2509ea467f48989e0580260287c5283f0"
+    },
+    {
+      "id": "vp-09",
+      "timestamp": "2026-12-05T20:29:30-04:00",
+      "client": "Antigravity",
+      "quote": "design a flexible user programmable system that can build itself over time, like this would be true self-growing software where the individual browser automation adapter layer is grown from the user's browsing activity, and it can also learn workflows.",
+      "change": "Record a browser workflow",
+      "url": "https://github.com/vaportown/vapor-browser/commit/a36f9d4268dd3d1e2432636cc8a6b80013c5e9fd"
+    },
+    {
+      "id": "vp-11",
+      "timestamp": "2026-12-06T01:54:29-04:00",
+      "client": "Codex",
+      "quote": "i think there could be a general concept of \"fuel\" across vaportown, like a normalized measure of tokens, this would be the holy grail and really the north star, as then we could use fuel as a budget and also have a more normalized way to think about effort required for different tasks",
+      "change": "Add fuel to the buildlog",
+      "url": "https://github.com/vaportown/vaportown/commit/166f9be20b48905d5ef8340f3cf8d45c82ef4970"
+    },
+    {
+      "id": "vp-12",
+      "timestamp": "2026-12-06T09:29:53-04:00",
+      "client": "Codex",
+      "quote": "wondering whether it would be better to have a more flexible concept of like a goal or a mission, and iterate on that mission using this idea of fuel... a more organic form of scheduling, where it is just intermediated by an agent to decide what to do, and the intervals are dynamic based on fuel",
+      "change": "Give a Mission a budget",
+      "url": "https://github.com/vaportown/vapor/commit/b66e00d345846974a5b6bb2ac39aeb9076b26bce"
+    },
+    {
+      "id": "vp-13",
+      "timestamp": "2026-12-10T14:13:19-04:00",
+      "client": "Codex",
+      "quote": "often usage limits will run out (or other blocking issues will be encountered) when i'm busy or asleep, which results in wasted time where we could have been working (and using our intelligence budget).",
+      "change": "Hand off a session at a limit",
+      "url": "https://github.com/vaportown/vapor/commit/4174b1fdcb037ce48e7e049be4db4367ea68eee0"
+    },
+    {
+      "id": "vp-14",
+      "timestamp": "2026-12-10T16:44:11-04:00",
+      "client": "Codex",
+      "quote": "One deep inspiration is Steve Yegge's Gastown... A core idea of \"Missions\" is that this programmable substrate can be used to model \"Work Systems\"... Vapor is like LangChain, or DSPy, but instead of for businesses, it's for individuals, using their personal AI subscriptions and running these systems on their personal computers.",
+      "change": "Publish the first work systems",
+      "url": "https://github.com/vaportown/vaportown/commit/e90e260fc81de18a5cd204ed9036858ce7393aad"
+    },
+    {
+      "id": "vp-15",
+      "timestamp": "2026-12-10T23:11:08-04:00",
+      "client": "Codex",
+      "quote": "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with",
+      "change": "Share an app design",
+      "url": "https://github.com/vaportown/vapor-mac/commit/c13ef565f82ec9eaddf7482fa56fd83c85ecb138"
+    },
+    {
+      "id": "vp-10",
+      "timestamp": "2026-12-11T14:58:33-04:00",
+      "client": "Codex",
+      "quote": "My dream is that there is a large community of people building workflows that can run in vapor, they publish them anywhere eg on GitHub, and there are really good registries for finding them. These workflows can be one-off tasks, or like the \"seed\" to build a project, or some kind of ongoing operational lifecycle or ecosystem",
+      "change": "Pin workflows to a revision",
+      "url": "https://github.com/vaportown/vaportown/commit/843148dffeb88d1d953d768efd30ce5a1fb6575b"
+    },
+    {
+      "id": "vp-16",
+      "timestamp": "2026-12-11T15:37:52-04:00",
+      "client": "Antigravity",
+      "conversation": true,
+      "quote": "it should feel a little bit insane, a little zany, a little DIY and homebrew, like the vibe we are trying to create is the Homebrew Computer Club.",
+      "change": "Trace the Homebrew reference",
+      "url": "https://github.com/vaportown/vaportown/commit/4ef2f1335eaff4b1c81550b681e07814ff0fbb53"
+    },
+    {
+      "id": "vp-17",
+      "timestamp": "2026-12-12T13:48:33-04:00",
+      "client": "Codex",
+      "quote": "Goal is that if I change the product, or some referenced thing gets updated, it's easy to detect.",
+      "change": "Start Cumulus",
+      "url": "https://github.com/vaportown/cumulus/commit/0997de643b8f64f0020c76b93493f415663cc10e"
+    },
+    {
+      "id": "vp-18",
+      "timestamp": "2026-12-13T15:00:48-04:00",
+      "client": "Codex",
+      "quote": "i feel like if we get this apps thing right what we could be enabling is like a kind of inter-friend/collaborator internet like you could create all kinds of community spaces this way?",
+      "change": "Exchange apps in Spaces",
+      "url": "https://github.com/vaportown/vaportown/commit/3d09f9c0751f94cde06dc1c24a9c2c6674c1e6eb"
+    },
+    {
+      "id": "vp-19",
+      "timestamp": "2026-12-13T20:35:07-04:00",
+      "client": "Antigravity",
+      "conversation": true,
+      "quote": "Web Forum on vapor.town: Separate shared store (never synced with personal Field), passkey-verified posting for subscribers, explicit copy-with-preview sharing, no Field refs or agent posting. lets actually remove this from the plans its too unrelated to the current forum stuff and instead i could just take feedabck using a custom field app and share with a small group",
+      "change": "Share posts in a Space",
+      "url": "https://github.com/vaportown/vapor/commit/98f1ef4f207aafd7acb2610ecb2b35274967ae50"
+    }
+  ]
+}

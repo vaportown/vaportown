@@ -92,7 +92,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         ogImage: routeMeta.ogImage,
         ogVideo: routeMeta.ogVideo,
         ogAlt: routeMeta.ogAlt,
-        ogType: cleanPath === "/buildlog" || cleanPath === "/vision" ? "article" : "website",
+        ogType: cleanPath === "/buildlog" || cleanPath === "/prompts" ? "article" : "website",
         markdownHref: routeMeta.markdownHref,
       });
     } else if (cleanPath.startsWith("/blog/")) {
@@ -314,11 +314,11 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
         onTrigger: () => go("/buildlog"),
       },
       {
-        id: "go-vision",
-        keys: "g v",
-        label: "Go to vision manifesto",
+        id: "go-prompts",
+        keys: "g p",
+        label: "Go to the first prompts",
         group: "Navigation",
-        onTrigger: () => go("/vision"),
+        onTrigger: () => go("/prompts"),
       },
       {
         id: "go-blog",
@@ -529,7 +529,7 @@ function AppShellInner({ children }: { readonly children: ReactNode }) {
                 ["Tools", "/tools"],
                 ["Compare", "/compare"],
                 ["Directory", "/directory"],
-                ["Vision", "/vision"],
+                ["Prompts", "/prompts"],
                 ["Buildlog", "/buildlog"],
                 ["Pricing", "/pricing"],
                 ["Privacy", "/privacy"],

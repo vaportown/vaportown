@@ -26,8 +26,8 @@
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The 0.9.9 help lists tab, handoff, and workflow operations. At 58684f82 the MCP round trip captured epoch 1, navigated to epoch 2, and rejected the old click. Tool registration and the CLI and MCP workflow tests passed. SessionState checks references. The isolated profile and history tests used a local fixture. The native WebKit cases exercised a tap, a scroll, and navigation on generated pages.",
-    "fingerprint": "578b9276a0173fc99a3f1fe00d3b1ef17a00f7b937c9958241c2c40b3f6a1a64"
+    "evidence": "The archive quotes the original Browser requests. Compared the remaining command guide and reference with session, tab, handoff and workflow registration and the expectedEpoch check at Browser 0.9.9 (58684f82). The recorded release round trip rejected an old click after navigation. Phone sharing and local authentication are separate operations.",
+    "fingerprint": "6e6a45c0c5bb2ba6bdbb900dabd32064da6e8d935295a8e420c3fbeef1720104"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -56,8 +56,8 @@
   "browser.phone": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Mac 0.14.53 (96) includes Browser 0.9.9, and the installer selects 0.7.39. The iPhone workflow distributed build 96 to internal TestFlight testers. The app and Browser require version 26 of their respective OS for sharing. IOSHostsView and IOSTabSession select a paired Mac. The Worker checks the Pro plan and device before forwarding. A local relay with sample data verified no image before approval, an encrypted 341198-byte frame, a tap and a scroll applied once, and a confirmed return. Simulator and WebKit tests covered stopping, taking back the tab, and interruptions. Matched the site demo to the iPhone captures at 320, 390, and 1440 pixels. The test used a local relay with a simulated Pro plan.",
-    "fingerprint": "3c948da28a26f4511b872acbcc09c29b14d2f18bbeda07077eb2bdb59f255abe"
+    "evidence": "Verified the same Browser 0.9.9 offer at 58684f82, iOS host picker and Open shared tab action in 97446145, and paired feature at 95cc12e7 as in the release review. The Worker still checks entitlement and the paired devices. The released demo uses sample data and requires the iPhone test app. The new archive link leaves the pairing guide and installer unchanged.",
+    "fingerprint": "d487988d877de9fa2b4e72b19ccb02e4587655d68aa22b0d98903974233fe3b6"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -86,8 +86,8 @@
   "cli.ask": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked vapor ask --help in an isolated Vapor 0.7.37 home. At 4e5a6ea6 notification_cli.rs requires a nonempty question for --forum. mission_checkpoint.rs uses the current pass. The brief guards the question variable and only asks if the sources leave a choice.",
-    "fingerprint": "4ede4f809f93e171fbdc9777c53d81e10b8bea70c40d01b9af49762be89c321a"
+    "evidence": "Verified the ask dispatch in command.rs, the Forum question in notification_cli.rs and the Mission checkpoint call at Vapor 95cc12e7. The workflow still requires an active pass and a question. A regression case changes that condition and the nearby heading is a control.",
+    "fingerprint": "65648b9d2470f7d72f5c7b558c992dfe9a4c8f7440cccd2304301c2a3d5b6e65"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -116,8 +116,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The parser and released 0.7.39 help agree on claude, codex, agy, tui, doctor --json, and --version. Compared the provider argument handling and registration commands at 95cc12e7 with the command examples. The isolated signed package reported 0.7.39. Launch and sign-in are distinct operations. Verified the terminal command in the Rex guide and the vision page against the app and Space tests.",
-    "fingerprint": "6ea475db99fa6b77e54d87d956c69aa35c8c113c52807b68b970aa259d2b95cd"
+    "evidence": "Compared command.rs at Vapor 0.7.39 (95cc12e7) with the command guide and full Markdown reference. The provider commands, tui, --version and doctor --json examples are unchanged. The archive adds historical agent names without introducing any launch instructions.",
+    "fingerprint": "07791c48091916a57710645da0a3c12f0340da6735599f6bb537037ab313b3d7"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -212,8 +212,8 @@
   "cli.license": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared the CLI entry and Markdown with LICENSE at 4e5a6ea6. FSL-1.1-MIT grants MIT for each version on its second anniversary. The copy identifies the CLI and the Python download has its own notice.",
-    "fingerprint": "8380da62558fa83aee8311140bb7c8116f2d7a4ef3f0f10a5713c234c50a2419"
+    "evidence": "Removed the old availability entry. Compared the remaining CLI license text and the corresponding downloads with LICENSE at Vapor 95cc12e7. The current grant is FSL-1.1-MIT. The MIT grant applies on the second anniversary of each release.",
+    "fingerprint": "10bced4ac01e00dc59973d1b3ba458d4fcae63cf6c2718cb9ba300190744d576"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -224,8 +224,8 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Verified signed 0.7.39 in three shells. All refused a partial transfer and an empty installer. On a fresh host an unknown folder failed. The example created one project Mission with the expected fuel and event. A duplicate was refused. Compared the setup interview, Rex project tests, spare flags, and pass ledger with the guide. Replayed the current paired grant, restart, Forum answer, overrun, and spare admission, plus the News schedule. The earlier checks cover relay versions 0.7.0, 0.7.2, 0.7.3, and 0.7.4. The vision example reads a local checkpoint from standard input and keeps the Forum question ID.",
-    "fingerprint": "4f8c8ba8e86810f71cd30bbeac1e1a84be7c7aa35f35b32f5192cdbbcf962fe7"
+    "evidence": "Matched the buildlog brief to mission.rs and the settlement rules at 95cc12e7. Its event remains buildlog.refresh with 120 daily fuel, 240 capacity and a 40 estimate. The recording CLI test rejects setup and signals for both retired and static routes. The News schedule remains separate.",
+    "fingerprint": "99edb88c8a91b8c4a553e49e32f77a9f918ef647dd7f7a865dadfb923d6a103f"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -529,9 +529,9 @@
   },
   "ios.access": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The iOS release script at 1b8c11c targets internal TestFlight groups. A free beta request in App, Download or Pricing grants no subscription. The guide requires a paired host. The Worker and pairedDevices verify the phone, online host and plan before forwarding a tab request. Sessions uses Needs you and Working. Logins shows the selected host’s quota and reset times. IOSSessionActivity directs terminal permissions to that computer. The phone demo showed progress, usage and a simulated reply.",
-    "fingerprint": "65488bdcd7b3c5a7b60e88df7f2c3781a79892f5d8e9f1b319772c24c7d60745"
+    "date": "2026-12-16",
+    "evidence": "Compared ios-testflight.py at 97446145 with the unchanged App, Download and Pricing pages. The release script targets internal groups. The dated request for native interfaces makes no distribution promise. The workflow distinguishes a simulator check from public availability.",
+    "fingerprint": "086d132b9df074ed6c6bb7b2a2d47e5697d191efb371adfef8ddd3791d296b0b"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -601,9 +601,9 @@
   },
   "mac.launcher": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) starts with no global shortcut. PanelShortcut.swift#L70-L90 suggests Option-Space. PanelShortcutController.swift#L66-L80,L116-L129 respects the saved shortcut or Off and retains the previous binding if a change fails. General offers Shortcut (SettingsView.swift#L62 and MainSettingsView.swift#L174-L175), also offered in welcome (OnboardingWindow.swift#L306). The #391 Swift suites exercised fresh, custom, saved, and disabled states, including registration failure. A read-only Dvorak layout check confirmed the paste warning follows V. This describes Mac only.",
-    "fingerprint": "22a9a5f975ed9de7c916969e24a57ad44cf7f62a49d341b95fd2c92ce959ded8"
+    "date": "2026-12-16",
+    "evidence": "Checked PanelShortcut.swift and PanelShortcutController.swift at the Mac 0.14.53 pin 97446145. The initial setting is off and Option-Space is suggested. The historical Mac request links to the dispatch commit without giving current shortcut instructions.",
+    "fingerprint": "d4624c0fe5f320aa29bcbb02972355e7648055bc6cd563cfb8883e5f4c5fa109"
   },
   "mac.meters": {
     "assessment": "supported",
@@ -746,8 +746,8 @@
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Matched First Light in the manifesto HTML and Markdown to the Music 2.11.0 README. At 118 and 128 BPM the 16 beats contained 146 events. Seven links from the two articles and the comparison matched their Markdown targets. The tests counted 88, 16, and 42 events for house and 20 more drum hits for deep. At 90 BPM the house score kept 146 events. Two seed 9 runs matched.",
-    "fingerprint": "692924c05696ce6373b54e607b280769af5834a5de84e7add9c82b09e86bb068"
+    "evidence": "The former essay links are gone. The two articles and comparison and their Markdown copies are unchanged. Checked the example against Music 2.11.0 at fe442ac1 and the existing 16-beat checks at 118 and 128 BPM. The house and deep versions retain the same bass and piano.",
+    "fingerprint": "7cb2ff733f4496a11610413e056f5607d74f3438339c0d7bc4e046b1f20d5c7d"
   },
   "music.form": {
     "assessment": "supported",
@@ -866,8 +866,8 @@
   "news.schedule": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The recording CLI test created and updated only vaportown-news, preserved a saved brief, skipped an unchanged update and refused a reserved pass. The status check flagged an open permission in that pass alone. Tested the 86400-second interval at 23:45 UTC, midnight and the year boundary. The helper sent wake. Vapor 0.7.37 mission.rs lines 163–186 and 594–598 distinguish interval, wake and signal. The store checks the event key at missions.rs lines 504–509.",
-    "fingerprint": "a3bd24ceceb0e6e9cf1afcc9314f96e2b77b8ffade53bdabcb7c6c29e82031ee"
+    "evidence": "Compared the 23:45 UTC News brief with the helper and ran the recording CLI test. Creating and updating News preserves the interval and skips an unchanged update. The rejected archive setup and signal tests leave the saved briefs alone. All 39 published News files match the base.",
+    "fingerprint": "a2a9d2520a62bbac610d0c5a975c2ccf1c02578082848c673828b5f964eca0c4"
   },
   "plans.auth": {
     "assessment": "supported",
@@ -1099,9 +1099,9 @@
   },
   "site.discovery": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared GET and HEAD with the built sitemap and both LLM files on the canonical, mirror and preview origins. Direct and negotiated Markdown agreed for the directory, privacy and workflows. Both privacy formats remain. The two documentation aliases were removed. The initial HTML links reached all 336 canonical sitemap pages within three clicks.",
-    "fingerprint": "ed324ebbd173546c225f175f4952c07bcb9d1ac247a43aa4badb35a1daacc400"
+    "date": "2026-12-16",
+    "evidence": "Compared the build, sitemap, directory and both LLM exports with Worker GET and HEAD behavior. The prompt page and Markdown edition replace the essay. Old HTML, Markdown and JSON addresses redirect to their counterparts. The static buildlog retains its full text and a link to the archive.",
+    "fingerprint": "cf5edeb4a03396daf886d807b4a3be49af055f6dddf731d99bd8d5b463339db1"
   },
   "site.event-forwarding": {
     "assessment": "supported",
@@ -1129,9 +1129,9 @@
   },
   "site.telemetry": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Analytics and proxy tests covered direct visits, identity, failures, campaign fields, and score privacy. Intercepted requests recorded one browser_agent copy with language bash and none for denials or seven setup prompts. No clipboard text, extra query, or fragment reached the event. Seven delayed rejections left the successful retry intact.",
-    "fingerprint": "a317161225263eb0e5deb4b42a5d854f8f8e3650883af7b963896fbcd53cef39"
+    "date": "2026-12-16",
+    "evidence": "Ran the attribution, proxy, telemetry route and Worker tests. The archive replaces the retired route in the static path list. The same normalization strips query strings and fragments. Search stays in React state. The event allowlist, Music path grouping and campaign logic are unchanged.",
+    "fingerprint": "66ac2d29f62ea26f3ab4858e37f0e55b7301bd6f17d249aa1c88aeecd335a0d4"
   },
   "site.usage-fields": {
     "assessment": "supported",
@@ -1207,9 +1207,9 @@
   },
   "tools.cumulus": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the opening, commands, example, and setup request at Cumulus 9d66c42a with both pages and the full Markdown reference. The signed 0.18.0 demo and the tag at 082eb958 reported README.md line 2 and install.md line 4. Removing Linux reopened both. Editing the color left both alone. Ran the Git search. Compared the link check and suggested edits with the lychee and Detail documentation. Removing any one of the three citations broke the review.",
-    "fingerprint": "c8459a7b863fbce62422917dd3e1daa3652842ad16bceaf65268de395babde0d"
+    "date": "2026-12-16",
+    "evidence": "The retired essay no longer supplies a tools row. Checked the affected examples against Cumulus 0.18.0 at 082eb958 and the unchanged guide. The editorial question probe identifies cli.ask when the active-pass limit is removed and leaves the nearby heading alone.",
+    "fingerprint": "571d9e38b4cc1833bc0a1b60c90e076459b4c698526b6ca7c8ff68ba450693a1"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1321,9 +1321,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the title and trail lookups with the index at bafa013e and the setup request at c843d8bf. The site and CLI returned the same trail rule. An unknown ID failed. A locally rehashed edit passed locally and failed against the trusted checkout. Verified the CI pin, required job, and critical web rollup.",
-    "fingerprint": "88d8791f19e34b29a6872042336906f02ffbf7ced110dc8b2e2c3cae3a316ff5"
+    "date": "2026-12-16",
+    "evidence": "Matched the surviving requirement references to the spec index at bafa013e and the guide at c843d8bf. Ran the locked spec check, web rollup and workflow verification tests. The original shared specification request links to the initial repository commit.",
+    "fingerprint": "3e68f734be5a9e622aba1a11646d87c9b992b378cd099eeb3d2c8dd07c2be093"
   },
   "tools.spec.citation": {
     "assessment": "supported",
@@ -1345,9 +1345,9 @@
   },
   "tools.vlint": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the 0.10.0 archive with f748211c, the HTML and Markdown instructions, and the linked tools’ documentation. The sample receipt overflowed by 36px at 320px and fit with #fit. The TypeScript config imported a sibling module. The default look showed one view and --at all showed both. Without configured states, check, snap, and diff exited 2. After setup, snap and diff agreed.",
-    "fingerprint": "0b053cf7ceb5723f1f949dcd445f56b39b5dd23ffd47db7726ab45de79816498"
+    "date": "2026-12-16",
+    "evidence": "Checked the state and journey instructions against the pinned vlint 0.10.0 release at f748211c. Ran map and walk for the prompt archive, buildlog and editorial workflow with the lockfile browser. The removed essay row has no replacement install claim. The tool guide and downloads are unchanged.",
+    "fingerprint": "c4aea63ef9a2ea1571daf6c74d22d8201691c10b11c33edaaafc6be8196a80c2"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1448,14 +1448,14 @@
   "trail.forecast": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The quota example is unchanged. Replayed quota-window.mjs with synthetic data, Vapor 0.7.37 and its bundled Trail 0.6.7 in a disposable home. The six-interval result was 60.11 to 62.72 fuel. The new note uses the same reference unit.",
-    "fingerprint": "f1fc039f090bd27436587ffa7e6c5d6145e9e342e93ba32a368ffbd969cce816"
+    "evidence": "The quota guide and synthetic example are unchanged. Checked the six-interval range of 60.11 to 62.72 fuel against Trail a21248ae. The earlier replay used that same bundled 0.6.7 release. The archive records a request for budgets without adding a forecast.",
+    "fingerprint": "52920ec0f7d0becc0234ffa9a5a8a3c6e1e7c2fcbff6b9eaa53ff5eccea6a355"
   },
   "trail.fuel": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared the budget note with Trail 0.6.7 README and pricing.rs at a21248ae. The unit is one US cent of API-equivalent usage. Replayed the four calls with 0.6.7 and 0.6.9. Each reported 3.92 priced fuel and USD 0.0392 API value. The note distinguishes a subscription bill from that value.",
-    "fingerprint": "1b8bf5ce16cb2f0390bf6e3371e3bceab679636837ab890b9178a44745781b51"
+    "evidence": "Compared the unchanged unit and sample with pricing.rs at a21248ae. One fuel represents one US cent at the reference rate. The existing four-call replay produced 3.92 fuel and USD 0.0392 on both Trail releases. The new excerpt quotes the initial proposal for a shared measure.",
+    "fingerprint": "fae7c187845eb6d563a7115a886e0a1b086ee98eee562b6f6334835cb2403d4e"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1466,20 +1466,20 @@
   "trail.month": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The fee example is unchanged. Rechecked December 2026 in America/Los_Angeles for one synthetic payer under Trail 0.6.7 and 0.6.9. At a USD 1 fee, USD 0.0392 of priced calls returned 0.039 per fee. The new budget note describes the separate reference price.",
-    "fingerprint": "41590d1649e9c2159bba957381c81ed6507c1bc4ac5b1c177be9b3ab37c14a54"
+    "evidence": "The monthly comparison and example match the base. Checked the one-payer calculation at a21248ae and 0813de00. The synthetic December replay produced 0.039 per fee for USD 0.0392 against a USD 1 fee. No new price comparison appears in the archive.",
+    "fingerprint": "03361d229ebb309aa0d2650ed0e1cc88d4b10764a15debbfd70f09349b3b7e3c"
   },
   "trail.privacy": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "In disposable homes with both 0.6.7 and 0.6.9, two synthetic Claude logs produced four exchanges with zero saved prompts or finals. show --include-text recovered the standard-root exchange. An outside log required its original --source for recovery. An identical copy, a different file, and --source without --include-text failed. One-time reads retained zero text cells. Opting one source in stored only its two prompts and two finals. Resyncing the other or rebuilding without the flag kept earlier text. In a synthetic Vapor profile, bare sync and automatic lookup found the file only on 0.6.9. Explicit --claude and show --include-text --source worked in both and preserved the same retention rules.",
-    "fingerprint": "a28de578822312bd84452413aaf9280bc6ad5e743505e0129436f028d49b0a52"
+    "date": "2026-12-16",
+    "evidence": "Compared the metadata defaults with Trail 0.6.7 and 0.6.9 and the unchanged guide. Both fresh fixture indexes recorded two exchanges with no prompt or answer text. The archive reads only the previously published excerpts and the public commit cache.",
+    "fingerprint": "a3e2a710b23429163fef5e9558ee5cc6479761f03789108c2168c273c103543f"
   },
   "trail.sample": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Replayed search-retry.jsonl in isolated Trail 0.6.7 and 0.6.9 databases. Both recorded two exchanges, four priced calls, 3.92 fuel in total and 1.96 for the retry. The download test independently computed these amounts and checked the failed tool and its retry.",
-    "fingerprint": "9eaaf6485e314729c7ef0d0345191a8aa47585296f1cfcef90b50927d8e263be"
+    "evidence": "The sample and guide match the tested versions at a21248ae and 0813de00. The isolated search-retry replay on both returned two exchanges, four priced calls, 3.92 total fuel and 1.96 for the retry. The original requests add no sample totals.",
+    "fingerprint": "bbb57dbcf2b2f9ff937fe1fce93879168f51d151944e6cbb175303d2b25fe8c1"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1514,14 +1514,14 @@
   "work.apps": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Ran the offscreen native-apps journey and all five NativeAppsFlowTests at Mac 0.14.51 (1b8c11c0). Share app showed the design and reuse terms without the books. The two-folder test saved the signed file, added an empty copy and kept the recipient’s entry, favorite and personal title across an update. Matched Mac Settings and the terminal keys and file signer from Vapor 4e5a6ea6 to the plugin guide, manifesto, Markdown and full reference.",
-    "fingerprint": "dde5d43330b149849f7ceba589650a12cc569a6e57a556416f32dbb5487a2d37"
+    "evidence": "Checked the native editors and flow tests at Mac 97446145 and file handling at Vapor 95cc12e7. The native sharing files are unchanged since the offscreen two-folder test on 0.14.51. Adding a signed design starts with an empty copy and preserves the sender’s data. The archive quotes the original idea for sharing.",
+    "fingerprint": "e1244050d16f4f588da97887d4b56859b4bc8b6e1169757914a1036260aacabc"
   },
   "work.field": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Read spec bafa013e glossary.md lines 774–784 and decision 1310. Project discussions belong to the Field and a reusable procedure does not grant access to project records. The guide retains Forum and the discussion example. The phone tour starts in Sessions and makes keeping the answer as a project decision optional. Verified the answer flow with a synthetic question and no private thread.",
-    "fingerprint": "6464fd338d91920589a09455fe4367b6052e949da9834791aea9c2557f786ec7"
+    "date": "2026-12-16",
+    "evidence": "Compared the original Forum request and the later decision about a public forum with glossary.md and decision 1310 at bafa013e. The requests are dated and the later conversation is labeled. The current guide still separates a shared procedure from project records.",
+    "fingerprint": "c95576148ed132844209fd143821b09eaccbce8089d597535eb7b3559a89c67b"
   },
   "work.missions": {
     "assessment": "supported",

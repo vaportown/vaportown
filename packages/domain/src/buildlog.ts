@@ -706,6 +706,8 @@ export function renderBuildlogMarkdown(
     "",
     dataset.meta.thesis,
     "",
+    `[Read the first ten days of prompts](${origin}/prompts)`,
+    "",
     `- **Canonical URL**: ${origin}/buildlog`,
     `- **JSON**: ${origin}/buildlog.json`,
     `- **Commits**: ${dataset.stats.totalCommits} across ${dataset.stats.totalRepos} repositories (${dataset.stats.commitsPerHour} commits/hr)`,

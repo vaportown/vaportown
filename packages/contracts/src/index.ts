@@ -11,7 +11,6 @@ export * from "./model-dispatch.js";
 export * from "./sync.js";
 export * from "./task-history.js";
 export * from "./storage-report.js";
-export * from "./vision.js";
 export * from "./vocab.js";
 export * from "./session-views.js";
 export * from "./browser-view.js";

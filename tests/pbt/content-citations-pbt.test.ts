@@ -105,7 +105,7 @@ it("checks every current Markdown citation and keeps each source location", (t) 
   const forms = ["[source](" + url + ' "Title")', "[source](<" + url + ">)", "<" + url + ">", "[source]: " + url];
   const rows = forms.map((text, extractedLine) => ({ ...row, text, extractedLine: extractedLine + 1 }));
   const ignored = [
-    ...["blog/cli.md", "buildlog/index.md", "vision.md", "vocab/cli.md", "ra/cli.md", "docs/cli.html"]
+    ...["blog/cli.md", "buildlog/index.md", "prompts.md", "vocab/cli.md", "ra/cli.md", "docs/cli.html"]
       .map((document) => ({ ...row, document, watches: [] })),
     ...["`" + row.text + "`", row.text.replace(tag, "v1.0.0"), row.text.replace("/vapor/", "/vapor-mac/")]
       .map((text) => ({ ...row, text, watches: [] })),

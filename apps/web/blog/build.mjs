@@ -438,7 +438,7 @@ function buildRouteJsonLd(routePath, meta, bundle) {
     };
   }
 
-  if (routePath === "/buildlog" || routePath === "/vision") {
+  if (routePath === "/buildlog" || routePath === "/prompts") {
     return {
       "@context": "https://schema.org",
       "@graph": [
@@ -1222,8 +1222,8 @@ export async function prepareBlog() {
       "/download.md",
       "/buildlog",
       "/buildlog.md",
-      "/vision",
-      "/vision.md",
+      "/prompts",
+      "/prompts.md",
       ...newsSitemapPaths(),
       "/blog.md",
       ...blogSitemapPaths(),
@@ -1288,8 +1288,8 @@ export async function prepareBlog() {
     ].join("\n\n"),
     ["## Agent setup prompts", ...prompts].join("\n\n"),
     ...marketingDocs.map((m) => withoutPrompts(m.content)),
-    ...(existsSync(path.join(publicDir, "vision.md"))
-      ? [(await readFile(path.join(publicDir, "vision.md"), "utf8")).trim()]
+    ...(existsSync(path.join(publicDir, "prompts.md"))
+      ? [(await readFile(path.join(publicDir, "prompts.md"), "utf8")).trim()]
       : []),
     ...(existsSync(path.join(publicDir, "news.md"))
       ? [(await readFile(path.join(publicDir, "news.md"), "utf8")).trim()]
@@ -1413,7 +1413,7 @@ export function emitStaticBlogHtmlPlugin() {
           description: entry.description,
           canonicalUrl,
           markdownHref: entry.markdownHref,
-          ogType: entry.path === "/buildlog" || entry.path === "/vision" ? "article" : "website",
+          ogType: entry.path === "/buildlog" || entry.path === "/prompts" ? "article" : "website",
           imageUrl,
           videoUrl: entry.path.startsWith("/vocab") ? undefined : videoUrl,
           imageAlt: entry.ogAlt,

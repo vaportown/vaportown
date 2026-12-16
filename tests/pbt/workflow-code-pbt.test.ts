@@ -72,7 +72,7 @@ test("escaped arguments stay literal in highlighted examples", async () => {
 });
 
 test("inline commands distinguish the executable and preserve the original words", () => {
-  const sample = "<code>vapor workflow list</code> and <code>npm run vision:check</code> or <code>vapor</code>";
+  const sample = "<code>vapor workflow list</code> and <code>npm run prompts:check</code> or <code>vapor</code>";
   const html = markWorkflowCommands(sample);
   assert.equal(text(parseFragment(html)), text(parseFragment(sample)));
   assert.deepEqual(elements(parseFragment(html), "span").map(text), ["vapor", "npm"]);

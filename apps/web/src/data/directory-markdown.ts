@@ -98,10 +98,10 @@ export const DIRECTORY_CORE_ROUTES: readonly {
     summary: "Compare daily token counts, code changes, and pull requests across projects.",
   },
   {
-    path: "/vision",
-    mdPath: "/vision.md",
-    label: "Project vision",
-    summary: "Read the original requests behind Vapor and see which design decisions they shaped.",
+    path: "/prompts",
+    mdPath: "/prompts.md",
+    label: "The prompts that built Vapor",
+    summary: "Read excerpts from the first ten days and follow each to a related commit.",
   },
   {
     path: "/news",

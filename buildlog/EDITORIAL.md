@@ -21,15 +21,29 @@ buildlog/tokens.cache.json            Frozen historical provider and worker traf
 buildlog/trail.cache.json             Scoped normalized receipt, reference fuel, and tool-duration measurements
 buildlog/chapters.json                Editor-owned narrative chapters, curated prompt quotes & habits
 scripts/buildlog.mjs                  Incremental sync, compiler, and integrity checks
-scripts/missions-editorial.mjs        Host status, setup, and signals for two example Missions
+scripts/missions-editorial.mjs        Host status, setup, and signals for the buildlog and News
 apps/web/src/data/buildlog.generated.json  Compiled lazy-loaded dataset for /buildlog
 apps/web/public/buildlog.json         Static edge JSON feed
 apps/web/public/buildlog.md           Static edge Markdown feed for humans & LLMs
 ```
 
+## The first ten days of prompts
+
+The [archive](https://vapor.town/prompts) covers December 4–13, 2026 in the buildlog’s UTC−4 calendar. The first day starts with the request to build Vapor. The selection ends with a change of plans for the web forum. Subsequent buildlog refreshes leave this selection alone.
+
+The source is [prompts.json](../apps/web/src/data/prompts.json). It contains excerpts already published in the original [prompt collection](https://github.com/vaportown/vaportown/blob/57fd29120e272390e5f5db1720f6c4499814019b/vision/prompts.json) and [buildlog chapters](chapters.json). Retain the words, spelling, timestamp, stable excerpt ID and conversation label when correcting a link. A related commit illustrates the work. The link alone cannot establish which prompt caused a change. A day without a selection still links to its activity.
+
+Keep raw conversations and private identifiers out of the source. The archive has no scheduled refresh. Run `npm run prompts:build` after an approved correction and `npm run prompts:check` to compare the public JSON and Markdown with the selection and commit cache.
+
+## Inspect an editorial Mission
+
+Run `npm run missions:editorial -- status` to inspect the selected host. The script checks the buildlog and News IDs. Check the host and the full list when a row says `unregistered`. Use `vapor mission show vaportown-buildlog --json` to inspect a matching brief.
+
+With owner authorization, `npm run missions:editorial -- setup --only buildlog --cwd "$PWD"` creates or updates the [buildlog brief](mission.json). Add `--update-only` to require an existing Mission. Omitting `--only` also changes [News](../news/EDITORIAL.md). Signaling `buildlog.refresh` can start a pass that reads local records and uses fuel.
+
 ## Update the record
 
-An editorial change can use the public files alone. The following refresh reads local records. Run it only when the owner authorizes the sources and the new reporting period. For a requested Mission, follow [the host procedure](../vision/EDITORIAL.md#inspect-an-editorial-mission). The setup command edits both briefs. Signaling `buildlog.refresh` can start a pass.
+An editorial change can use the public files alone. The following refresh reads local records. Run it only when the owner authorizes the sources and the new reporting period. For a requested Mission, follow [the host procedure](#inspect-an-editorial-mission).
 
 ### 1. Refresh the approved records
 

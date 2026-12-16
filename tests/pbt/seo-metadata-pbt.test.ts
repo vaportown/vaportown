@@ -273,7 +273,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       "/pricing",
       "/download",
       "/buildlog",
-      "/vision",
+      "/prompts",
       "/blog",
       "/news",
       "/tools",
@@ -516,7 +516,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
           "/templates",
           "/templates/typescript-nextjs-and-react",
           "/directory",
-          "/vision",
+          "/prompts",
           "/news",
         ),
         fc.integer({ min: 0, max: 10 }),
@@ -765,7 +765,14 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
       ...TEMPLATE_NAV_ITEMS, ...FORUM_NAV_ITEMS, ...DOC_NAV_ITEMS, ...COMPARE_NAV_ITEMS, ...MODEL_LINKS, ...TOOL_NAV_ITEMS]) {
       assert.ok(get("directory").includes(`href="${entry.path}"`), entry.path);
     }
-    assert.ok(get("vision").includes('id="substrate"'), "The workflow links to the example briefs before the app loads");
+    const buildlog = get("buildlog");
+    assert.ok(buildlog.includes('href="/prompts"'), "The buildlog links to the prompts before the app loads");
+    const prompts = get("prompts");
+    assert.ok(prompts.includes('id="prompt-vp-03"') && prompts.includes('id="prompt-vp-19"'));
+    const dates = [...prompts.matchAll(/href="\/buildlog#(day-[\d-]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(dates).size, 10);
+    for (const id of dates) assert.ok(buildlog.includes('id="' + id + '"'), "Missing buildlog target " + id);
+    assert.ok(!prompts.includes('id="prompt-search"'), "Search needs JavaScript");
     assert.ok(get("blog/documentation-drift").includes("platforms.json"));
     assert.ok(get("docs/coding-agent-pricing-and-quotas").includes('id="plans-compared"'));
     assert.ok(get("blog/claude-code-pricing-and-real-session-costs").includes('id="workload-cost-anatomy"'));

@@ -219,7 +219,7 @@ const MARKETING_MD_ROUTES = new Set([
   "/privacy",
   "/download",
   "/buildlog",
-  "/vision",
+  "/prompts",
   "/blog",
   "/news",
 ]);
@@ -246,7 +246,7 @@ const ROOT_MD_FILES = new Set([
   "/blog.md",
   "/news.md",
   "/buildlog.md",
-  "/vision.md",
+  "/prompts.md",
 ]);
 const PRERENDERED_NOINDEX_ROUTES = new Set([
   "/auth",
@@ -666,6 +666,14 @@ export default {
         headers.set("content-security-policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         return new Response(page.body, { headers });
       }
+      // Keep bookmarks to the public excerpts and the original machine-readable links.
+      if (/^\/vision(?:\/index\.html|\/|\.md|\.json)?$/i.test(pathname)) {
+        const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
+        url.pathname = /\.json$/i.test(pathname) ? "/prompts.json" : markdown ? "/prompts.md" : "/prompts";
+        url.searchParams.delete("borrowed");
+        url.searchParams.delete("closed");
+        return new Response(null, { status: 308, headers: { Location: url.href, Vary: "Accept" } });
+      }
       // Studio bookmarks open the product choices in Getting started, including Markdown readers.
       if (/^\/studio(?:\/index\.html|\/|\.md)?$/i.test(pathname)) {
         const markdown = /\.md$/i.test(pathname) || prefersMarkdown(request);
@@ -1009,8 +1017,8 @@ export default {
             "/download.md",
             "/buildlog",
             "/buildlog.md",
-            "/vision",
-            "/vision.md",
+            "/prompts",
+            "/prompts.md",
             "/news",
             "/news.md",
             "/news/rss.xml",

@@ -1,6 +1,6 @@
 {
   "names": {
-    "account": 131,
+    "account": 130,
     "task": 69
   },
   "verified": [
@@ -27,10 +27,15 @@
     "telemetry.identity.opaque-id-only",
     "telemetry.proxy.filter",
     "telemetry.proxy.no-address",
+    "ui.design.site-and-app",
     "vapor-pro.active.grace",
     "vapor-pro.enforce.server",
     "vapor-pro.hosted.required",
     "vapor-pro.ios.us-link-switch",
-    "vapor-pro.price.from-billing"
+    "vapor-pro.plans.monthly-annual",
+    "vapor-pro.price.from-billing",
+    "workflow.diagram",
+    "workflow.example",
+    "workflow.library"
   ]
 }

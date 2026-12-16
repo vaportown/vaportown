@@ -52,7 +52,16 @@ function downloadArticle(path: string, markdown: string) {
   const header = /^# ([^\n]+)\n\n(?:> ([^\n]+)\n\n)?/.exec(source);
   if (!header?.[1]) throw new Error("Missing download title for " + path);
   let body = source.slice(header[0].length);
-  if (path === "/vocab" || path.startsWith("/vocab/")) {
+  if (path === "/buildlog") {
+    // Keep the archive on the same origin in previews and on the mirror.
+    body = body.replace("](https://vapor.town/prompts)", "](/prompts)");
+    // A link to a day should land on the same date with or without the interactive charts.
+    const headings = new Map<string, string>();
+    for (const match of body.matchAll(/^### (Day \d+ \((\d{4}-\d{2}-\d{2})\))$/gm)) {
+      headings.set(match[1]!, "day-" + match[2]);
+    }
+    return { title: header[1], description: header[2], body, headings };
+  } else if (path === "/vocab" || path.startsWith("/vocab/")) {
     // Keep the reader in the HTML glossary. Only the downloaded copy
     // needs a link back to its own interactive example.
     body = body.replace(/ · \[Interactive example\]\(https:\/\/vapor\.town\/vocab\/[a-z0-9/-]+\)/g, "")

@@ -147,6 +147,8 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
     .first()
     .waitFor();
 
+  await page.locator('#velocity .bv-prompts[href="/prompts"]').waitFor();
+
   // Verify topline KPIs.
   const commitsCard = await page.locator('.be-topline [data-metric="commits"] dd').innerText();
   assert.equal(commitsCard.replaceAll(',', ''), String(feed.stats.totalCommits));

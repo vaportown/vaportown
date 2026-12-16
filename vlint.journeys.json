@@ -1,84 +1,71 @@
 {
   "version": 1,
   "journeys": {
-    "inspect-vision": {
-      "title": "Read the Vapor Manifesto and test a lending rule",
+    "inspect-prompts": {
+      "title": "Read the first ten days of prompts and find the change a request inspired",
       "start": "Serve a fresh build on a loopback port. Set VAPOR_URL to that address and use the Chromium version pinned by Playwright.",
       "steps": [
         {
-          "action": "Open the manifesto on a wide screen.",
-          "expect": "The essay and lending slip open together. The full essay is readable without opening the notes.",
-          "image": "01-desktop-manifesto.png"
+          "action": "Open the first ten days of prompts from the buildlog.",
+          "expect": "The first request is readable and every excerpt has a link to a related commit.",
+          "image": "01-first-day.png"
         },
         {
-          "action": "Try Monday, move the loan with the arrow keys and close Thursday. Share a week, navigate back and forward through two calendar links, then reset.",
-          "expect": "Monday exposes the extra day. Wednesday now gives Friday. The saved link restores both closures. Back, Forward and Copy all agree with the week in the address bar. A week with no open day has no due date. Reset and a new link recover.",
-          "image": "02-return-desk.png"
+          "action": "Find the request to publish a buildlog, using mixed case.",
+          "expect": "Only matching excerpts and their dates remain. The first request for the buildlog links to its initial commit.",
+          "image": "02-find-buildlog.png"
         },
         {
-          "action": "Filter the reading list to early works and follow the opening newsletter link.",
-          "expect": "The filter clears, the 1975 entry opens and its link points to the first Homebrew newsletter.",
-          "image": "03-newsletter.png"
+          "action": "Search for a phrase absent from the archive, then clear it.",
+          "expect": "An explanation and a clear button replace the list. Clearing restores all excerpts and keeps focus in the search field.",
+          "image": "03-empty.png"
         },
         {
-          "action": "Search for Gastown, open the result, then narrow the filters until nothing matches. Reset and follow a chapter citation.",
-          "expect": "One request appears with its interpretation and evidence. Reset restores focus. The citation opens the right request through a different filter.",
-          "image": "04-prompt.png"
+          "action": "Jump to December 10 and follow the first timestamp.",
+          "expect": "The URL and highlighted excerpt identify the request about usage limits.",
+          "image": "04-permalink.png"
         },
         {
-          "action": "Check proposed work, then open the released entry about apps. Inspect the example Missions.",
-          "expect": "The entry names the platform and hosting requirement. Both illustrative briefs remain readable, including the archived manifesto example.",
-          "image": "05-availability.png"
+          "action": "Open an old bookmarked excerpt on a 320 px phone.",
+          "expect": "The bookmark lands on the request for a buildlog and its commit link fits.",
+          "image": "05-phone-bookmark.png"
         },
         {
-          "action": "Read the opening on a dark 320 px phone.",
-          "expect": "The title and lead fit without horizontal scrolling.",
-          "image": "06-phone-dark-320.png"
+          "action": "Return to the opening, search for browser and clear the search by touch.",
+          "expect": "The opening words are visible without scrolling. All ten days return after the search.",
+          "image": "06-phone-start.png"
         },
         {
-          "action": "Tap a weekday, close Thursday and inspect the results.",
-          "expect": "The slip shows Thursday as closed and Friday as the first return date. The Python download is available.",
-          "image": "07-calendar-phone.png"
+          "action": "Open December 7 in the buildlog, a day without a selected excerpt.",
+          "expect": "The page scrolls to the correct day when the buildlog data arrives.",
+          "image": "07-day-in-buildlog.png"
         },
         {
-          "action": "Block the clipboard, copy the link manually, then retry and reopen the link.",
-          "expect": "The field selects the complete URL. Retry copies only the chosen week and the shared example opens on the lending slip.",
-          "image": "08-manual-link.png"
+          "action": "Follow the link from the buildlog with JavaScript disabled.",
+          "expect": "The same excerpts and commit links are present. There are no inactive search controls.",
+          "image": "08-paper.png"
         },
         {
-          "action": "Search the archive on the phone for a missing phrase and reset.",
-          "expect": "The empty message explains what happened. Reset clears the filter.",
-          "image": "09-empty-search.png"
-        },
-        {
-          "action": "Open a chapter with a damaged archive, try Monday, then retry loading the notes.",
-          "expect": "The essay, lending slip and Markdown link remain available. Retry preserves the selected day and chapter. A damaged reading-list note also offers a retry that restores a direct prompt link.",
-          "image": "10-recovery-alert.png"
-        },
-        {
-          "action": "Open the page with JavaScript disabled and read a prompt.",
-          "expect": "The complete essay, example dates and Python download are present. The notes open with native controls.",
-          "image": "11-paper.png"
+          "action": "Open December 7 from the script-free archive.",
+          "expect": "The buildlog opens at the Day 4 heading for December 7.",
+          "image": "09-paper-day.png"
         }
       ],
       "run": [
         "node",
-        "scripts/vision-journey.cjs"
+        "scripts/prompts-journey.cjs"
       ],
       "sources": [
-        "apps/web/src/routes/VisionPage.tsx",
-        "apps/web/src/components/VisionCalendar.tsx",
-        "apps/web/src/components/VisionArchive.tsx",
-        "apps/web/public/styles/vision.css",
+        "apps/web/src/routes/PromptsPage.tsx",
+        "apps/web/src/routes/BuildlogPage.tsx",
+        "apps/web/src/data/prompt-archive.ts",
+        "apps/web/src/data/prompts.json",
+        "apps/web/public/styles/prompts.css",
+        "apps/web/src/worker.ts",
         "apps/web/blog/landing-prerender.mjs",
-        "apps/web/public/examples/loan_dates.py",
-        "packages/domain/src/vision.ts",
-        "packages/contracts/src/vision.ts",
-        "vision/manifesto.json",
-        "vision/prompts.json",
-        "vision/lineage.json",
-        "vision/sources.json",
-        "scripts/vision-journey.cjs"
+        "apps/web/src/data/blog/ReadingPage.tsx",
+        "scripts/prompts.mjs",
+        "scripts/prompts-journey.cjs"
       ]
     },
     "inspect-buildlog": {
@@ -87,7 +74,7 @@
       "steps": [
         {
           "action": "Check the totals for commits and prompts, then change the daily measures.",
-          "expect": "The totals agree with the records. Turning off the last measure restores all four. The page links to the verification article.",
+          "expect": "The totals agree with the records. Turning off the last measure restores all four. The page links to the first ten days of prompts and the verification article.",
           "image": "01-desktop-velocity.png"
         },
         {

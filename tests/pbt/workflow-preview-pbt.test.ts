@@ -85,7 +85,11 @@ test("keyboard and pointer bounds match both published diagram themes", () => {
         .update("4ef2f1335eaff4b1c81550b681e07814ff0fbb53\0")
         .update(read("src/data/workflow-diagrams/editorial-missions.json")).digest("hex");
       assert.equal(item.revision, digest);
-      assert.ok(md.includes("buildlog.refresh") && md.includes("vision.refresh"));
+      assert.ok(md.includes("buildlog.refresh") && md.includes("prompts:check"));
+      for (const content of [page, md]) {
+        assert.ok(content.includes("/prompts"));
+        assert.ok(!content.includes("vision.refresh"));
+      }
       assert.ok(page.includes("/system-diagrams/editorial-missions-" + digest + ".json"));
     }
     if (item.packageName) {

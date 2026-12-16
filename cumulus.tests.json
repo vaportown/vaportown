@@ -1,33 +1,21 @@
 {
   "version": 1,
   "cases": {
-    "vision.risk-app-file": {
+    "guide.editorial-control": {
       "kind": "document",
-      "path": "vision/manifesto.json",
-      "pointer": "/theses/2/marginNote/body",
-      "value": "Choose Share app to send a friend a signed design. Their copy includes your entire reading list.",
-      "expect": ["work.apps"]
-    },
-    "vision.ctrl-app-file": {
-      "kind": "document",
-      "path": "vision/manifesto.json",
-      "pointer": "/theses/2/homebrewBenchNote",
-      "value": "Make a reading list. Ask a friend where to put the books they put down.",
+      "path": "apps/web/src/data/workflow-editorial.ts",
+      "before": "## Check the public files",
+      "after": "## Check the published records",
       "expect": []
     },
-    "vision.browser-scope": {
+    "guide.editorial-risk": {
       "kind": "document",
-      "path": "vision/manifesto.json",
-      "pointer": "/ledger/3/todayDetail",
-      "value": "Vapor Browser shares named WebKit profiles on every platform.",
-      "expect": ["browser.commands"]
-    },
-    "vision.essay-control": {
-      "kind": "document",
-      "path": "vision/manifesto.json",
-      "pointer": "/meta/subtitle",
-      "value": "Read about a workshop.",
-      "expect": []
+      "path": "apps/web/src/data/workflow-editorial.ts",
+      "before": "During a Mission pass, \\`vapor ask --forum\\` sends a question",
+      "after": "At any time, \\`vapor ask --forum\\` sends a question",
+      "expect": [
+        "cli.ask"
+      ]
     },
     "dispatch.parse-provider": {
       "repository": "vapor",
@@ -26704,8 +26692,8 @@
     "workflow.scheduler.control": {
       "kind": "document",
       "path": "apps/web/src/data/system-nav.ts",
-      "before": "Track shipped changes and vision sources.",
-      "after": "Track shipped changes.",
+      "before": "Compare a request with the change that shipped.",
+      "after": "Compare the request and the change.",
       "expect": []
     },
     "workflow.scheduler.outcome": {
@@ -28023,7 +28011,7 @@
       "path": "news/EDITORIAL.md",
       "kind": "document",
       "before": "-- signal news",
-      "after": "-- signal vision",
+      "after": "-- signal buildlog",
       "expect": [
         "news.schedule"
       ]
@@ -28257,10 +28245,10 @@
       "expect": ["news.provenance"],
       "expectBroken": ["news.provenance"]
     },
-    "news.article-vision-control": {
+    "news.article-prompts-control": {
       "path": "apps/web/blog/landing-prerender.mjs",
-      "before": "case \"/vision\":",
-      "after": "case \"/vision-summary\":",
+      "before": "case \"/prompts\":",
+      "after": "case \"/prompts-summary\":",
       "expect": []
     },
     "news.article-metadata": {
@@ -30386,15 +30374,6 @@
       "path": "apps/web/src/data/host-docs.ts",
       "before": "If another launcher uses Option-Space",
       "after": "If your browser uses a paste shortcut",
-      "expect": [
-        "mac.launcher"
-      ]
-    },
-    "guide.launcher-vision": {
-      "kind": "document",
-      "path": "vision/prompts.json",
-      "before": "or choose Option-Space in Settings",
-      "after": "or press Command-Shift-V",
       "expect": [
         "mac.launcher"
       ]

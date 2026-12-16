@@ -911,7 +911,7 @@ try {
   await page.getByRole("heading", { level: 1, name: HOME.title }).waitFor();
   const hero = page.locator(".hero-panel");
   assert.ok((await hero.innerText()).includes(HOME.planned));
-  assert.equal(await hero.locator('a[href="/vision"], a[href="/app"]').count(), 0);
+  assert.equal(await hero.locator('a[href="/prompts"], a[href="/app"]').count(), 0);
   await checkInstaller(page);
 
   // Search must copy the same short launch command as the homepage.

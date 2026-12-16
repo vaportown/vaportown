@@ -62,7 +62,7 @@ jobs:
           else
             echo "formal=false" >> "$GITHUB_OUTPUT"
           fi
-          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vision/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|news-journey|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
+          if [ "${{ github.event_name }}" != "pull_request" ] || printf '%s\n' "$DIFF" | grep -Eq '^(apps/web/|packages/|buildlog/|config/|news/|skills/|vlint\.|\.vlint/|scripts/(navigation-(journey|assertions|typography)|news-journey|music-transfer|tool-inputs|vlint-shard|serve-cloud-journeys)|tests/(integration/spaces-browser\.mjs$|fixtures/portable-app-v1\.json$)|tsconfig(\.base)?\.json$|package(-lock)?\.json$|\.node-version$|\.github/workflows/ci\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -95,6 +95,8 @@ jobs:
         run: npm run test:unit
       - name: Verify published Buildlog against its scoped Trail capture
         run: npm run buildlog:check
+      - name: Verify the public prompt excerpts and commit links
+        run: npm run prompts:check
       - name: Build web app
         run: npm run build
       - name: Install the verified Cumulus release
