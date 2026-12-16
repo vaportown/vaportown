@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import type { VlintFindingId } from "@vaportown/contracts";
+import { VLINT_ENFORCED_FINDINGS, type VlintFindingId } from "@vaportown/contracts";
 import { REPOS, VLINT_VERSION } from "./product";
 import { agentMarkdown, fenced, GUIDE_START, setupMarkdown, vlint, VLINT_SETUP } from "./guide-setup";
 import { VLINT_NAV_ITEMS, resolveVlintDocSlug, type VlintNavItem } from "./vlint-nav";
@@ -34,7 +34,7 @@ export const VLINT_SECTIONS = {
   ...Object.fromEntries(VLINT_SETUP.map(({ id, heading }) => [id, heading])),
   receipt: "Where did the cents go?",
   // watch[tools.vlint.findings]
-  findings: "What the 28 findings mean",
+  findings: `What the ${VLINT_ENFORCED_FINDINGS.size} findings mean`,
   compare: "Which test would catch the mistake?",
   docs: "Guides, recipes, and CLI reference",
   faq: "Visual linting FAQ",
@@ -145,6 +145,7 @@ export const VLINT_EXAMPLES: Partial<Record<VlintFindingId, string>> = {
   contrast: "/vocab/defects/low-contrast-surface",
   "small-target": "/vocab/defects/cramped-touch-target",
   combobox: "/vocab/defects/broken-combobox-popup",
+  panel: "/vocab/accordion",
   "no-name": "/vocab/defects/missing-accessible-name",
   image: "/vocab/defects/stretched-image",
 };

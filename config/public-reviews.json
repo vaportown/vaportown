@@ -1345,9 +1345,9 @@
   },
   "tools.vlint.findings": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Matched all 28 kinds in the f748211c reference with both formats of the landing page and guide. The summaries agree across pages. In Chromium 159, five missing or hidden panel trials and two missing Close labels failed with 0.10.0 and passed with 0.9.4. Restoring each cleared the finding. The release tests cover inactive tabs, collapsed buttons, multiple targets, and labels referenced from hidden text.",
-    "fingerprint": "75832fc537882430fc5eb7041cbfac979bebab0a6efb554a44f073d4378db9f7"
+    "date": "2026-12-16",
+    "evidence": "The reference at f748211c, both HTML lists, and both Markdown tables agree on all 28 findings. In vlint 0.10.0, an expanded button and a selected tab exposed missing or hidden panels. A collapsed button, inactive tab, and controls naming zero or multiple targets produced no panel finding. Only Variation hid the open Saver answer.",
+    "fingerprint": "9d13e50c8ce9d427bfc88857f42172329f7281554679a973f49827d55a864aec"
   },
   "tools.vlint.geometry": {
     "assessment": "supported",
@@ -1477,9 +1477,9 @@
   },
   "vocab.methods": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The glossary accepts the same 28 finding names as vlint 0.10.0. Compared the manual checks in HTML and Markdown for 120 terms and 22 comparisons, including Segmented control and Popover vs. tooltip. The 68 linked entries include an inspection command. The glossary replay passed. The published package accepted all 14 fixed cases and detected the expected finding in all ten broken cases.",
-    "fingerprint": "fe87fda02634325af0463521709be50055956c24e4af756ee9e468f444c01f8d"
+    "date": "2026-12-16",
+    "evidence": "Compared the source list with all 28 vlint 0.10.0 findings and ran the term and comparison tests in HTML and Markdown. The glossary replay opened both fares. Only Variation reported a hidden Saver panel. Closing Saver cleared the finding and Tab reached Flex. The ten defect examples each produced the expected finding and their fixed pages passed.",
+    "fingerprint": "91e3f230df9fbc8d9b6ab50eeaa24d113668434c0c0db1608741d0fa90234b5f"
   },
   "vocab.picker": {
     "assessment": "supported",

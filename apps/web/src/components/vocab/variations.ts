@@ -12,7 +12,7 @@ export const variations: Readonly<Record<string, string>> = {
   "command-palette": "Type a word that matches no command. Enter starts a rename even though the list is empty.",
   "segmented-control": "Changing the range resets the selected date to May 1. Watch what happens to May 31 as you move from Week to Day.",
   "combobox": "Arrows commit each airport as you move. Highlight Portland, press Escape, and see which code the form sends.",
-  "accordion": "Opening one answer closes the previous one. Try comparing two fares side by side.",
+  "accordion": "Open Saver, then Flex. Both buttons say they are expanded, but the Saver answer disappears.",
   "tabs": "Arrow keys activate each tab on the way through. Watch the request count as focus passes through Activity.",
   "toast-notification": "The fallback for a denied copy disappears after 1.5 seconds. Try following it with the keyboard.",
   "alert-banner": "The banner keeps a count but hides the filenames while offline. Reconnect to see which uploads need attention.",

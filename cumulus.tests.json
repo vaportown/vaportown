@@ -1568,6 +1568,23 @@
         "vocab.methods"
       ]
     },
+    "vocab.hidden-fare": {
+      "path": "apps/web/src/components/vocab/ControlExamples.tsx",
+      "before": "hidden={!visible}",
+      "after": "hidden={!active}",
+      "expect": [
+        "vocab.methods"
+      ],
+      "expectBroken": [
+        "vocab.methods"
+      ]
+    },
+    "vocab.fare-label": {
+      "path": "apps/web/src/components/vocab/ControlExamples.tsx",
+      "before": "Open both fares and compare baggage fees.",
+      "after": "Compare the fees for these fares.",
+      "expect": []
+    },
     "vocab.wrong-proof": {
       "path": "scripts/vocab-vlint-verify.mjs",
       "before": "phone\", expectedKind: \"page-scroll\"",
@@ -6330,7 +6347,7 @@
     "vlint.finding-title": {
       "kind": "document",
       "path": "apps/web/src/data/vlint-docs.ts",
-      "before": "What the 28 findings mean",
+      "before": "What the ${VLINT_ENFORCED_FINDINGS.size} findings mean",
       "after": "What the 27 findings mean",
       "expect": [
         "tools.vlint.findings"
@@ -6339,11 +6356,30 @@
     "vlint.finding-count": {
       "kind": "document",
       "path": "apps/web/src/data/vlint-nav.ts",
-      "before": "28 vlint findings",
+      "before": "${VLINT_ENFORCED_FINDINGS.size} vlint findings",
       "after": "27 vlint findings",
       "expect": [
         "tools.vlint.findings"
       ]
+    },
+    "vlint.panel-description": {
+      "kind": "document",
+      "path": "apps/web/src/data/vlint-docs.ts",
+      "before": "names one panel in aria-controls",
+      "after": "names one or more panels in aria-controls",
+      "expect": [
+        "tools.vlint.findings"
+      ]
+    },
+    "vlint.panel-multiple": {
+      "repository": "vlint",
+      "path": "src/inspect.ts",
+      "before": "if (!id || /\\s/u.test(id)) continue;",
+      "after": "if (!id) continue;",
+      "expect": [
+        "tools.vlint.findings"
+      ],
+      "expectBroken": []
     },
     "vlint.finding-row": {
       "kind": "document",

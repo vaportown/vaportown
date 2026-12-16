@@ -15648,6 +15648,20 @@
           "line": "<RequestAndTest prompt={cmp.agentPrompt} test={cmp.manualCheck} />"
         },
         {
+          "path": "apps/web/src/components/vocab/ControlExamples.tsx",
+          "range": {
+            "start": "function Fares({ broken }: ExampleProps) {",
+            "end": "<div id={id + i} hidden={!visible}>"
+          }
+        },
+        {
+          "path": "scripts/vocab-journey.mjs",
+          "range": {
+            "start": "async function exampleFindings(page, kind) {",
+            "end": "assert.ok(await focused(flex));"
+          }
+        },
+        {
           "path": "scripts/vocab-vlint-verify.mjs",
           "range": {
             "start": "const BROKEN_PROOF_CASES = [",
@@ -15722,6 +15736,7 @@
         "        finding: \"spill\"",
         "        finding: \"image\"",
         "        finding: \"combobox\"",
+        "        finding: \"panel\"",
         "        finding: \"off-center\"",
         "        finding: \"edge-sliver\"",
         "        finding: \"floating-footer\"",
@@ -15745,6 +15760,8 @@
         "> `image` · ",
         "> combobox · ",
         "> `combobox` · ",
+        "> panel · ",
+        "> `panel` · ",
         "> off-center · ",
         "> `off-center` · ",
         "> edge-sliver · ",
@@ -16717,7 +16734,7 @@
       "maxAgeDays": 30
     },
     "tools.vlint.findings": {
-      "statement": "The vlint landing page and findings guide describe the same 28 finding kinds as the release reference.",
+      "statement": "The vlint landing page and findings guide each describe every finding in the release reference.",
       "review": "Compare the names, count, and summaries in both HTML and Markdown with the tagged findings guide. Read the rules and tests for changed behavior, including exceptions. Compare the working and broken examples for any affected finding.",
       "maxAgeDays": 120,
       "terms": [
@@ -16725,10 +16742,8 @@
         "finding kinds"
       ],
       "mentions": [
-        "## What the 28 findings",
-        "> What the 28 findings",
-        ">What the 28 findings",
-        "28 vlint findings",
+        "findings mean",
+        "vlint findings measures",
         "Up to three elements can help",
         "An ancestor or the element itself clips",
         "Text extends past the left, right",

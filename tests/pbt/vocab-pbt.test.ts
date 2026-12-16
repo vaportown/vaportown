@@ -9,7 +9,8 @@ import { SaxesParser } from "saxes";
 import { variations } from "../../apps/web/src/components/vocab/variations.ts";
 import { examples } from "../../apps/web/src/components/vocab/examples-index.tsx";
 import { VLINT_ENFORCED_FINDINGS, vocabComparisonMdPath } from "@vaportown/contracts";
-import { VLINT_FINDINGS_GROUPS } from "../../apps/web/src/data/vlint-docs.ts";
+import { VLINT_NAV_ITEMS } from "../../apps/web/src/data/vlint-nav.ts";
+import { VLINT_FINDINGS_GROUPS, VLINT_SECTIONS } from "../../apps/web/src/data/vlint-docs.ts";
 import {
   computeVlintCoverageMatrix,
   renderVocabComparisonDiagramSvg,
@@ -56,6 +57,10 @@ describe("Vocabulary catalog integrity and PBT", () => {
     const names = headings.flatMap((line) => [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1]));
     assert.deepEqual(new Set(names), VLINT_ENFORCED_FINDINGS);
     const reference = VLINT_FINDINGS_GROUPS.flatMap((g) => g.items.map(({ kind }) => kind));
+    assert.equal(reference.length, names.length);
+    assert.ok(VLINT_SECTIONS.findings.includes(`${names.length} findings`));
+    const guide = VLINT_NAV_ITEMS.find(({ slug }) => slug === "findings");
+    assert.ok(guide?.description.includes(`${names.length} vlint findings`));
     assert.deepEqual(new Set(reference), VLINT_ENFORCED_FINDINGS);
   });
 

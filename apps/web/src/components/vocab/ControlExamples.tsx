@@ -114,15 +114,16 @@ function Fares({ broken }: ExampleProps) {
     <>
       {["Saver", "Flex"].map((name, i) => {
         const active = open.includes(i);
+        const visible = active && (!broken || open.at(-1) === i);
         return (
           <div key={name} className="ve-rule">
             <h4>
               <button aria-controls={id + i} aria-expanded={active}
-                onClick={() => setOpen(active ? open.filter((n) => n !== i) : [...(broken ? [] : open), i])}>
+                onClick={() => setOpen(active ? open.filter((n) => n !== i) : [...open, i])}>
                 {name} {active ? "−" : "+"}
               </button>
             </h4>
-            <div id={id + i} hidden={!active}>
+            <div id={id + i} hidden={!visible}>
               <p>{i ? "One bag included." : "Your first bag costs $20."}</p>
               <a href={"#" + id} onClick={() => setFee(i ? 0 : 20)}>Bag fee calculator</a>
             </div>
