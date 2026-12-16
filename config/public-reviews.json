@@ -734,8 +734,8 @@
   "music.desktop": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Matched the platform and session instructions to desktop-v0.2.1 at 7c841a1. The built page links the Mac disk image, Linux archive, and tagged guide. GitHub attestations and anonymous downloads matched the checksums. The update ZIP and Linux archive matched the byte lengths and SHA-256 values in the feed. Gatekeeper accepted the notarized Mac app and disk image. The Mac app and terminal helper target arm64 and macOS 13. The Linux binaries are x86-64. A muted Chromium replay followed the browser link and produced audio at the narrow and wide layouts.",
-    "fingerprint": "055fd3269b77104f4970c7dc2c76b579c32bed78bf3b8fd2dccaec8d093ee3ca"
+    "evidence": "Matched the Apple silicon and Linux x64 links and the agent steps to desktop-v0.3.0 at 118a078. GitHub verified all four assets. Anonymous downloads matched the release checksums, and the update feed matched the ZIP and Linux archive by size and SHA-256. The browser opened a score from the page without installing the app.",
+    "fingerprint": "7c581de76c4d22ddddab66d4ca339ca8bcb3a99b997f30fc455c84c73103a489"
   },
   "music.evolve": {
     "assessment": "supported",
