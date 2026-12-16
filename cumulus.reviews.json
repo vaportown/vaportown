@@ -122,8 +122,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. The Apple binary reports its version, lists claude, codex, agy, and tui, and returns a JSON report from doctor --json. A private daemon accepted harness add with a temporary directory and rejected an unknown provider. The signed agy entry point ran against a mock client.",
-    "fingerprint": "9ca507c42eba0ffead5a9804e9faab5ef5d6eae385f266b14ddaf54cd0ee421f"
+    "evidence": "Vapor 0.7.44. The Apple binary reports its version, lists claude, codex, agy, and tui, and returns a JSON report from doctor --json. A private daemon accepted harness add with a temporary directory and rejected an unknown provider. The signed agy entry point ran against a mock client. Antigravity CLI 1.5.32 listed the guide’s Carbon, Neon, and Opus IDs.",
+    "fingerprint": "58ff930c3721e93cdab83210f6323c672d83ac31ed8b60f3f23c30653d53dec4"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -188,8 +188,8 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44. Inspected the staged copy and the separate bounded message and screen excerpts in stage.rs, claude.rs, codex.rs, and swap.rs. The release tests exercised private JSON, session identity, long turns, and oversized records. The signed PTY fixture retained the last completed work in both continue and recap handoffs.",
-    "fingerprint": "1be4e98d6f1c14b26faf047bd27ba635f926e0427822bd9d6cc8fcfa0b27bd16"
+    "evidence": "Vapor 0.7.44. Inspected the staged copy and the separate bounded message and screen excerpts in stage.rs, claude.rs, codex.rs, and swap.rs. Lines 4044 to 4053 in swap.rs select the active Codex log. The release tests exercised private JSON, session identity, long turns, and oversized records. The signed PTY fixture retained the last completed work in both continue and recap handoffs.",
+    "fingerprint": "cf7df3c6e8cf1dc3c93c2e9063ff4159ff7e454db3015b7fd6e7c5491199009f"
   },
   "cli.harness": {
     "assessment": "supported",
@@ -284,8 +284,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor 0.7.44 at 05fb627e. Replayed ten terminal cases with the signed Apple CLI, a temporary daemon, and mock clients. A wrapped Gemini limit prompted one advertised Opus turn. A full Claude window, no Opus, and a new refusal led to Codex. Quoted text, a log without the notice, new work, and a changed draft caused no automatic submission. Compared the opt-outs and final input check in agy_opus.rs with both page formats. With Gemini at zero and Claude available the turn ran. A fresh start with both groups spent reported No eligible harness and opened no client.",
-    "fingerprint": "aea60ef1259365516e153d1e50cfa08d5dccd74d3d9f8243649fb31f797ad86c"
+    "evidence": "Vapor 0.7.44 at 05fb627e. Ten signed CLI replays used a private daemon and mock clients. A wrapped Gemini notice triggered one advertised Opus turn. A full Claude window, no Opus, and a second refusal led to Codex. Quotes, a log alone, new work, and draft edits prevented submission. Starting with both groups spent opened no client. Compared agy_opus.rs, the model guide, planner, and comparisons. The 0.7.27 examples name their release.",
+    "fingerprint": "ca3fc40a584a5706b1e9a4405ec5bfab9796eac5260b97cdeacf52cd3bc93356"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -482,8 +482,8 @@
   "clients.usage": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked Google’s usage and one-prompt model references, Anthropic’s shared usage guidance, and OpenAI’s plan and shared limit pages. Antigravity CLI 1.5.32 returned both groups and both windows from agy usage and listed the example Opus ID. Signed Vapor 0.7.44 replays distinguished available and full Claude windows. Verified the commands, links, and outcomes in HTML and Markdown at 320 and 1440 pixels without a paid prompt.",
-    "fingerprint": "3b7d373862e780eb4c41f04f0fa11c9686d8347c59f3053e00fc3986cbf36b00"
+    "evidence": "Compared Google’s usage and single-prompt references with Anthropic’s and OpenAI’s shared limits guidance. Antigravity CLI 1.5.32 reported both groups and their five-hour and weekly windows. The model list included the example Opus ID. Signed Vapor 0.7.44 replays distinguished available and full Claude windows. Checked the planner, model guide, comparisons, and quota examples in HTML and Markdown. No paid prompt ran.",
+    "fingerprint": "a8ad949a456dedb63def0eb99295003248445ff8200f0a86d3c39c0aa7b15af8"
   },
   "codex.sandbox": {
     "assessment": "supported",

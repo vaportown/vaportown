@@ -1826,7 +1826,7 @@ export const TOOL_PAGES: readonly ToolPageSpec[] = [
       {
         question: "How does Vapor handle a session that reaches a limit?",
         answer:
-          "For Claude Code and Codex, Vapor can start a replacement in the same pane and pass recent context to it. An eligible subscription and a supported handoff are required. For Antigravity, selection happens at launch.",
+          "At a supported usage limit, Vapor can switch to another eligible harness in the same pane. It can try a banked Codex reset first. If Gemini hits a limit in Antigravity, Vapor can try one turn on Claude Opus when both windows for the Claude and GPT group have room.",
       },
     ],
   },

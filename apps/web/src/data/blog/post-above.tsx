@@ -103,7 +103,7 @@ At a Codex limit, a successful banked reset can keep the original session runnin
 
 The replacement starts a **fresh session** in the same directory. A local JSON handoff can include up to 20 recent messages from you and the agent combined, plus up to 80 lines of terminal output. Vapor can also stage a copy of the Claude transcript. Vapor copies a Codex log only for another Codex session, and only when it can identify the active conversation. Treat those files as private.
 
-If no subscription from the same provider is ready, policy can allow a switch between Claude Code and Codex. With no eligible replacement, the original stays visible. Vapor selects Antigravity at launch. The [handoff guide](/docs/in-place-rotation) lists what each case preserves.`,
+If no subscription from the same provider is ready, policy can allow a switch between Claude Code and Codex. With no eligible replacement, the original stays visible. Vapor 0.7.27 selected the Antigravity subscription at launch. The [handoff guide](/docs/in-place-rotation) lists what each case preserves.`,
   },
   {
     id: "delegation",

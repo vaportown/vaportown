@@ -1,6 +1,69 @@
 {
   "version": 1,
   "cases": {
+    "clients.usage-model-choice": {
+      "kind": "document",
+      "path": "apps/web/src/data/model-comparison.ts",
+      "before": "It can also switch harnesses in the same pane.",
+      "after": "It cannot switch in the same pane.",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "clients.usage-model-retry": {
+      "kind": "document",
+      "path": "apps/web/src/data/model-comparison.ts",
+      "before": "Vapor can try one turn on Claude Opus",
+      "after": "Vapor can try any model",
+      "expect": [
+        "cli.commands",
+        "cli.rotation",
+        "clients.usage"
+      ]
+    },
+    "clients.usage-planner": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "when both windows for the Claude and GPT group have room",
+      "after": "when either usage window has room",
+      "expect": [
+        "cli.rotation",
+        "clients.usage"
+      ]
+    },
+    "clients.usage-comparison": {
+      "kind": "document",
+      "path": "apps/web/src/data/comparisons.ts",
+      "before": "both its five-hour and weekly windows",
+      "after": "only its weekly window",
+      "expect": [
+        "cli.rotation",
+        "clients.usage"
+      ]
+    },
+    "clients.usage-table": {
+      "kind": "document",
+      "path": "apps/web/src/data/compare-groups.ts",
+      "before": "one turn on Opus after a Gemini limit",
+      "after": "one turn on any available model",
+      "expect": [
+        "cli.rotation"
+      ]
+    },
+    "clients.usage-model-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/model-comparison.ts",
+      "before": "One subscription vs. Vapor",
+      "after": "One subscription or Vapor",
+      "expect": []
+    },
+    "clients.usage-planner-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/tools/catalog.ts",
+      "before": "Will two subscriptions cover twice as much work?",
+      "after": "Will two subscriptions cover twice the work?",
+      "expect": []
+    },
     "clients.usage-weekly": {
       "path": "apps/web/src/data/docs.ts",
       "before": "share five-hour and weekly limits",
@@ -4506,8 +4569,8 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L5714-L5740",
-      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L5715-L5740",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4044-L4053",
+      "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4044-L4051",
       "expect": [
         "cli.handoff"
       ]

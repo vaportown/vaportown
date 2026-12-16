@@ -4560,8 +4560,8 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/swap.rs#L5714-L5740",
-          "line": "let built_handoff = if let Some(prior) = evidence.forward {"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/swap.rs#L4044-L4053",
+          "line": "ProviderKind::Codex => failures.active_path(),"
         },
         {
           "repository": "vapor",
@@ -4639,7 +4639,7 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/swap.rs#L5714-L5740",
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/swap.rs#L4044-L4053",
         "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/codex.rs#L151-L177",
         "can include recent messages and terminal output",
         "The handoff carries terminal output"
@@ -5068,7 +5068,8 @@
         "When Gemini runs out",
         "Opus retry conditions",
         "a banked Codex reset",
-        "What happens at a Claude Code, Codex, or Antigravity limit"
+        "What happens at a Claude Code, Codex, or Antigravity limit",
+        "switch harnesses in the same pane"
       ],
       "maxAgeDays": 180
     },
@@ -10327,7 +10328,8 @@
         "Suppose Gemini has 0%",
         "If you run Antigravity directly",
         "the stopped Antigravity conversation",
-        "/model claude-opus-5-5-high"
+        "/model claude-opus-5-5-high",
+        "Claude and GPT group"
       ],
       "review": "Check the linked plan and CLI references. Run agy usage and agy models without logging identifiers. Compare a weekly Gemini limit with room for Opus and with a full Claude window. Check the example and the three clients’ next steps in HTML and Markdown.",
       "maxAgeDays": 30

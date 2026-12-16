@@ -522,7 +522,7 @@ export const MODEL_DECISION_PATTERNS: readonly DecisionPattern[] = [
   {
     heading: "One subscription vs. Vapor",
     summary:
-      "On one subscription with rare caps, pass a model flag directly to your CLI. Add Vapor for one local spend ledger or in-pane switching at Claude Code and Codex limits.",
+      "If you rarely hit a limit, choose a model in your CLI. Vapor can track spend across Claude Code, Codex, and Antigravity. It can also switch harnesses in the same pane.",
     linkLabel: "Compare Vapor with running CLIs directly",
     linkHref: "/compare",
   },
@@ -577,7 +577,7 @@ agy models
 agy --model gemini-4-carbon-high
 vapor agy --model gemini-4-neon-xhigh`,
     boundaryNote:
-      "With `vapor agy`, Vapor selects a configured sign-in at launch. An Antigravity screen does not trigger automatic mid-session switching.",
+      "Start with `vapor agy`. If Gemini hits a limit, Vapor can try one turn on Claude Opus in the same conversation. Run `agy usage` to check both windows for the Claude and GPT group.",
     pricingGuideSlug: "google-gemini-api-and-ai-ultra-pricing",
   },
   {
