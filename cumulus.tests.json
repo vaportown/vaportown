@@ -378,8 +378,8 @@
     },
     "music.shared-package": {
       "path": "apps/web/package.json",
-      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.10.1/vapor-music-2.10.1.tgz\"",
-      "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.10.2/vapor-music-2.10.2.tgz\"",
+      "before": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.11.0/vapor-music-2.11.0.tgz\"",
+      "after": "\"vapor-music\": \"https://github.com/vaportown/vapor-music/releases/download/v2.11.1/vapor-music-2.11.1.tgz\"",
       "expect": [
         "music.audio",
         "music.chord-lesson",
@@ -5920,19 +5920,21 @@
     },
     "music-skill.actual-tempo": {
       "path": "skill/SKILL.md",
-      "before": "Glass-Hours/tempo=122/",
+      "before": "Glass-Hours/tempo=119/",
       "after": "Glass-Hours/tempo=120/",
       "expect": [
-        "music.form"
+        "music.form",
+        "music.evolve"
       ],
       "expectBroken": [],
       "repository": "music"
     },
-    "music-skill.other-score": {
+    "music-skill.shared-ending": {
       "path": "skill/SKILL.md",
-      "before": "Paper-Lanterns/tempo=78/",
-      "after": "Paper-Lanterns/tempo=79/",
+      "before": "Out=A;b:.;into:fade/form=Intro",
+      "after": "Out=A;b:.;into:cut/form=Intro",
       "expect": [
+        "music.form",
         "music.evolve"
       ],
       "expectBroken": [],
@@ -19596,7 +19598,7 @@
     },
     "music.pin": {
       "path": "scripts/content-pins.mjs",
-      "before": "ddb92c7505e6c2408e81496e08d36c9dde7eb449",
+      "before": "fe442ac150419cf4c75c3c61bacaa01950b2a11d",
       "after": "0000000000000000000000000000000000000000",
       "expect": [
         "music.cli"
@@ -20884,11 +20886,11 @@
       "expect": [],
       "expectBroken": []
     },
-    "music-scene.hero-control": {
+    "music-scene.pluck-control": {
       "repository": "music",
       "path": "skill/SKILL.md",
-      "before": "v19.Exchange/tempo=168/",
-      "after": "v19.Exchange/tempo=169/",
+      "before": "Try `r:~upcut` over a two-bar drum break",
+      "after": "Try `r:~upcut` over a four-bar drum break",
       "expect": [],
       "expectBroken": []
     },

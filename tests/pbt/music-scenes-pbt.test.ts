@@ -30,6 +30,15 @@ function play(score: string) {
   };
 }
 
+it("plays an editor link with an extra note in bar one without shifting the following bars", () => {
+  const start = "https://vapor.town/music/v19.Two/human=90/p:tri/A=chords:C*4;p:";
+  const original = play(start + "C4").events;
+  const edited = play(start + "D4E4,C4,C4,C4;p.timing:2.1").events;
+  assert.deepEqual(original.map(e => e.pitch), [60, 60, 60, 60]);
+  assert.deepEqual(edited.map(e => e.pitch), [62, 64, 60, 60, 60]);
+  assert.deepEqual(edited.slice(2), original.slice(1));
+});
+
 it("copies a scene, then clears its keys and ending without changing the source", () => {
   const line = instruction("- **Inheritance**");
   const edit = line.match(/\x60(B=A;[^\x60]+)\x60/)?.[1];
@@ -55,11 +64,11 @@ it("copies a scene, then clears its keys and ending without changing the source"
     }), { seed: 1719, numRuns: 24 });
 });
 
-it("runs the printed evolve step count on Paper Lanterns and keeps the fade last", () => {
-  const command = instruction("To edit a link,");
+it("runs the printed evolve step count on Glass Hours and keeps the fade last", () => {
+  const command = instruction("Preserve unrelated text.");
   const steps = command.match(/\x60evolve "<link>" --steps (\d+)\x60/)?.[1];
   assert.equal(steps, "3");
-  const link = instruction("https://vapor.town/music/v19.Paper-Lanterns/");
+  const link = instruction("https://vapor.town/music/v19.Glass-Hours/");
   const before = play(link).sections;
   assert.equal(before.at(-1)?.into, "fade");
   const dir = mkdtempSync(join(tmpdir(), "music-evolve-"));
@@ -88,8 +97,8 @@ it("runs the printed evolve step count on Paper Lanterns and keeps the fade last
 });
 
 it("starts the printed two-bar roll halfway through a four-bar scene", () => {
-  const line = instruction("4. Change something");
-  assert.ok(line.includes("`into:build2` rolls across two bars"));
+  const line = instruction("4. Try a gap");
+  assert.ok(line.includes("`into:build2` rolls over two bars"));
   const base = "v19.Build/human=0/auto=off/tempo=120/d:k909/A=bars:4;chords:C;d.k:x---";
   const snares = (ending: string) => play(base + ending).events.filter(e => e.lane === "s");
   assert.equal(snares("").length, 0);
@@ -99,7 +108,7 @@ it("starts the printed two-bar roll halfway through a four-bar scene", () => {
 });
 
 it("edits the last beat of the piano and the shared effects on both channels", () => {
-  const words = instruction("4. Change something").match(/into:[a-z0-9]+/g);
+  const words = instruction("4. Try a gap").match(/into:[a-z0-9]+/g);
   assert.deepEqual(words, ["into:build2", "into:chop6", "into:brake", "into:cut"]);
   const score = "v19.Edit/tempo=120/human=0/auto=off/space=hall.decay55/echo=8d.fb45/"
     + "keys:piano.rev50.dly70/A=bars:1;chords:C;keys:xxxx";

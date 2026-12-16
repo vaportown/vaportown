@@ -7512,7 +7512,7 @@
         {
           "path": "apps/web/package.json",
           "pointer": "/dependencies/vapor-music",
-          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.10.1/vapor-music-2.10.1.tgz"
+          "equals": "https://github.com/vaportown/vapor-music/releases/download/v2.11.0/vapor-music-2.11.0.tgz"
         },
         {
           "path": "apps/web/music/build.mjs",
@@ -7520,7 +7520,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "commit: \"ddb92c7505e6c2408e81496e08d36c9dde7eb449\","
+          "line": "commit: \"fe442ac150419cf4c75c3c61bacaa01950b2a11d\","
         },
         {
           "path": "scripts/content-examples.mjs",
@@ -7738,7 +7738,7 @@
       ]
     },
     "music.form": {
-      "statement": "At 120 beats per minute in 4/4, the ten entries in the example form take 80 seconds with four bars per scene. Sixteen four-bar scenes take 128 seconds. Both times exclude the audio tail. The Glass Hours link uses that ten-scene form at 122 beats per minute.",
+      "statement": "At 120 beats per minute in 4/4, the ten entries in the example form take 80 seconds with four bars per scene. Sixteen four-bar scenes take 128 seconds. Both times exclude the audio tail. The Glass Hours link uses that ten-scene form at 119 beats per minute.",
       "review": "Play the Glass Hours score with the installed Music package at its printed tempo. Change it to 120 beats per minute and count repeated scenes. Compare the last section end with the beat count and tempo. Run the sixteen-scene example separately. Change the meter and tempo as controls.",
       "sources": [
         {
@@ -7781,8 +7781,8 @@
           "repository": "music",
           "path": "skill/SKILL.md",
           "range": {
-            "start": "Deep house, two arpeggios phasing over a Dorian vamp:",
-            "end": "Lo-fi soul, written-out bass, keys, and two answering melodies:"
+            "start": "## Complete example",
+            "end": "## Changing a score"
           }
         },
         {
@@ -20685,7 +20685,7 @@
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.10.1/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
+          "line": "For a sung request, deliver rendered audio. The score URL alone plays the guide. Follow [the local singer](https://github.com/vaportown/vapor-music/blob/v2.11.0/docs/vocals.md#record-a-connected-line) to make a time-aligned `bf_emma` WAV, or use the supplied recording. Keep audio outside the score. For chops, add a second `emma` part whose `words` select syllables from the lead."
         },
         {
           "repository": "music",
@@ -20705,12 +20705,12 @@
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.10.1/docs/vocals.md#build-a-local-bank)."
+          "line": "Add `--voice-bank file.json` to use [local syllables](https://github.com/vaportown/vapor-music/blob/v2.11.0/docs/vocals.md#build-a-local-bank)."
         },
         {
           "repository": "music",
           "path": "docs/stems.md",
-          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.10.1/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
+          "line": "Add `--samples pack.json` to [play local recordings](https://github.com/vaportown/vapor-music/blob/v2.11.0/docs/samples.md). Each whole take or set of slices uses the original part’s stem. The JavaScript equivalent is the `samples` option."
         },
         {
           "repository": "music",
@@ -21243,21 +21243,21 @@
       ]
     },
     "music.evolve": {
-      "statement": "The Music CLI can extend Paper Lanterns with three new scenes. A scene can play more than once. The fade stays last.",
-      "review": "Run the skill’s evolve command on Paper Lanterns. Inspect the score before the ending, count distinct new scene names, and confirm the longer score keeps its final fade. Try zero steps.",
+      "statement": "The Music CLI can extend Glass Hours with three new scenes. A scene can play more than once. The fade stays last.",
+      "review": "Run the skill’s evolve command on Glass Hours. Inspect the score before the ending, count distinct new scene names, and confirm the longer score keeps its final fade. Try zero steps.",
       "sources": [
         {
           "repository": "music",
           "path": "skill/SKILL.md",
           "range": {
-            "start": "Lo-fi soul, written-out bass, keys, and two answering melodies:",
+            "start": "## Complete example",
             "end": "## Changing a score"
           }
         },
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "To edit a link, modify only what was requested and keep the rest of the text unchanged. To continue a piece, add scenes that inherit from earlier ones and append their names to `form=`. Running `evolve \"<link>\" --steps 3` appends scenes automatically."
+          "line": "Preserve unrelated text. Extend a scene by inheritance and append it to `form=`, or run `evolve \"<link>\" --steps 3`."
         },
         {
           "repository": "music",
@@ -21297,12 +21297,12 @@
       "maxAgeDays": 180,
       "mentions": [
         "Running `evolve",
-        "v19.Paper-Lanterns/tempo=",
+        "v19.Glass-Hours/tempo=",
         "[Vapor Music skill]("
       ],
       "terms": [
         "--steps",
-        "Paper Lanterns",
+        "Glass Hours",
         "evolve"
       ]
     },
@@ -21313,7 +21313,7 @@
         {
           "repository": "music",
           "path": "skill/SKILL.md",
-          "line": "4. Change something every four or eight bars. `into:build2` rolls across two bars. `into:chop6` repeats the first sixth of the last beat six times, `into:brake` slows the mix to a stop, and `into:cut` mutes the last half beat including tails."
+          "line": "4. Try a gap before a return. `into:build2` rolls over two bars. `into:chop6` repeats the first sixth of the last beat six times, `into:brake` slows the last beat, and `into:cut` mutes the last half beat."
         },
         {
           "repository": "music",
