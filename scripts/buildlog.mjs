@@ -419,7 +419,7 @@ async function readPromptTranscript(source) {
           ...(eventType === "user_message" ? { message } : {}),
           ...(eventType === "message" && ["assistant", "user"].includes(role) ? { content: textParts(content) } : {}),
         } }));
-      } else rows.push(JSON.stringify({ type, timestamp, ordinal }));
+      } else rows.push(JSON.stringify({ type: type ?? null, timestamp, ordinal }));
     } else {
       const { type, timestamp, uuid, cwd, sessionId, isSidechain, agentId, isMeta, isCompactSummary, forkedFrom, turnOrigin, origin, message } = row;
       rows.push(JSON.stringify({

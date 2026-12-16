@@ -90,7 +90,9 @@ Every `(repo, sha)` in `buildlog/commits.cache.json` must appear once in `buildl
 
 ```sh
 npm run buildlog:build
+npm run prompts:build
 npm run buildlog:check
+npm run prompts:check
 npm run typecheck
 npm run test:all
 npm run build
@@ -105,7 +107,7 @@ npm run budgets
 
 1. Append the new repository entry to `buildlog/repos.json` with a distinct, high-contrast lane `color`.
 2. Run `npm run buildlog:sync-commits -- --fetch` to pull its history once into `buildlog/commits.cache.json`.
-3. Assign its commits to existing or new chapters in `buildlog/chapters.json`, then run `npm run buildlog:build && npm run buildlog:check`.
+3. Assign its commits to existing or new chapters in `buildlog/chapters.json`, then compile and verify the public editions.
 
 ## Delivery metrics and transcript evidence
 
