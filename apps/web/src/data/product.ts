@@ -96,7 +96,9 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.40";
+export const CLI_VERSION = "0.7.44";
+// watch[tools.spec.title]
+export const CLI_SPEC_COMMIT = "dc685c7f4b174b7ec11b23c8fcc3be060a9b96a2";
 export const MAC_LOGINS_SECTION = "accounts";
 export const MAC_LOGINS_PATH = `/docs/mac-app#${MAC_LOGINS_SECTION}`;
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
@@ -118,7 +120,7 @@ export const VLINT_RELEASE = `${REPOS.vlint}/releases/download/v${VLINT_VERSION}
 // claim[cli.continuation]
 export const CONTINUATION_NOTE = "Vapor can ask the agent to continue once per eligible transient API failure. The first wait is 15 seconds. Typing after the failure cancels that attempt.";
 
-export const HANDOFF_DESCRIPTION = "See what happens at a Claude Code or Codex usage limit, which messages can reach the next session, and when Vapor stays on the original harness.";
+export const HANDOFF_DESCRIPTION = "See what happens at a Claude Code, Codex, or Antigravity usage limit, which messages can reach the next session, and when Vapor stays on the original harness.";
 // claim[cli.handoff]
 export const HANDOFF_SUMMARY = "The local JSON handoff can include terminal output and up to 20 recent messages from you and the agent.";
 // claim[cli.claude-reset]
@@ -128,7 +130,7 @@ export const ROTATION_CHECK = "Vapor checks that the replacement is ready before
 
 export const HOME = {
   title: "Run your swarm.",
-  summary: "Run Claude Code, Codex, and Antigravity with your own subscriptions. At a Claude Code or Codex limit, Vapor can switch subscriptions in the same terminal.",
+  summary: "Run Claude Code, Codex, and Antigravity with your own subscriptions. At a usage limit, Vapor can switch subscriptions in the same terminal.",
   terms: "Free Mac app and CLI. The CLI also runs on Linux.",
   // spec[ref platform.tier.one-table]
   // claim[platform.plans]
@@ -138,7 +140,7 @@ export const HOME = {
 export const CLI = {
   title: "Keep working in your terminal",
   start: "When Vapor asks, choose Find and import to add your sign-ins. Then start your agent from your project folder.",
-  summary: "Run Claude Code, Codex, or Antigravity from your project folder. Vapor can switch subscriptions at a Claude Code or Codex limit and keep the work in the same pane.",
+  summary: "Run Claude Code, Codex, or Antigravity from your project folder. Vapor can switch subscriptions at a usage limit and keep the work in the same pane.",
 } as const;
 
 export const BROWSER = {

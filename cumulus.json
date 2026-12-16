@@ -1133,7 +1133,7 @@
         },
         {
           "path": "scripts/content-pins.mjs",
-          "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"687bd5422e80595a29579a16e4ecf4a3c370d41f\" },"
+          "line": "vapor: { tag: \"v\" + CLI_VERSION, commit: \"05fb627e9205c6ab5ae740d18a87c9f583998531\" },"
         },
         {
           "repository": "vapor",
@@ -1446,7 +1446,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -1639,7 +1639,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -1673,7 +1673,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/missions.md#decide-when-to-return",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/missions.md#decide-when-to-return",
           "range": {
             "start": "## Decide when to return",
             "end": "### Choose where to ask a question"
@@ -1682,7 +1682,7 @@
         {
           "repository": "vapor",
           "path": "docs/missions.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/missions.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/missions.md",
           "range": {
             "start": "### Check why an answer hasn’t started a pass",
             "end": "## Set the pace with fuel"
@@ -1873,7 +1873,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -2858,7 +2858,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "contains": "vapor trail [ARGS...]"
+          "line": "vapor trail [ARGS...]                   Run Vapor Trail on this machine"
         },
         {
           "repository": "trail",
@@ -2883,17 +2883,17 @@
         {
           "repository": "trail",
           "path": "Cargo.toml",
-          "line": "version = \"0.6.7\""
+          "line": "version = \"0.6.10\""
         },
         {
           "repository": "vapor",
           "path": "scripts/stage-trail.sh",
-          "line": "version=0.6.7"
+          "line": "version=0.6.10"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/trail.rs",
-          "line": "pub const EXECUTABLE: &str = \"vapor-trail-0.6.7\";"
+          "line": "pub const EXECUTABLE: &str = \"vapor-trail-0.6.10\";"
         },
         {
           "repository": "vapor",
@@ -3060,7 +3060,7 @@
         {
           "repository": "trail",
           "path": "src/pricing.rs",
-          "line": "pub const BASIS: &str = \"models.dev/2026-12-06/standard-text-v1\";"
+          "line": "pub const BASIS: &str = \"models.dev/2026-12-13/standard-text-v1\";"
         },
         {
           "repository": "trail",
@@ -3086,7 +3086,7 @@
           "repository": "trail",
           "path": "data/rates.json",
           "pointer": "/date",
-          "equals": "2026-12-06"
+          "equals": "2026-12-13"
         },
         {
           "repository": "trail",
@@ -3491,7 +3491,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapord/src/approvals.rs#L317-L347",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapord/src/approvals.rs#L317-L347",
           "line": ".args([\"record-approvals\", \"--include-text\"])"
         },
         {
@@ -3588,7 +3588,7 @@
             "start": "## Find a slow approval",
             "end": "## Compare builds"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/health.md#find-a-slow-approval"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/health.md#find-a-slow-approval"
         },
         {
           "repository": "vapor",
@@ -3608,7 +3608,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -4446,15 +4446,15 @@
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
           "range": {
-            "start": "fn read_public_turns(path: &Path) -> std::io::Result<Vec<PublicTurn>> {",
-            "end": "Ok(turns.into())"
+            "start": "fn read_public_turns(path: &Path) -> std::io::Result<CodexHistory> {",
+            "end": "Ok(turns)"
           }
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
           "range": {
-            "start": "if explicit_rollout",
+            "start": ".is_some_and(|path| !crate::conversation::is_root_codex_rollout_for_cwd(path, cwd))",
             "end": ".map_err(|_| \"Could not read the active Codex conversation.\".to_owned())?;"
           }
         },
@@ -4462,8 +4462,8 @@
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
           "range": {
-            "start": "let built_handoff = if active.provider == ProviderKind::Codex {",
-            "end": "evidence.path,"
+            "start": "let built_handoff = if let Some(prior) = evidence.forward {",
+            "end": "evidence.source,"
           }
         },
         {
@@ -4495,7 +4495,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/claude.rs",
-          "line": "recent_turns = extract_public_turns(&raw, MAX_RECENT_TURNS);"
+          "line": "history = public_history(&raw, MAX_RECENT_TURNS);"
         },
         {
           "repository": "vapor",
@@ -4515,7 +4515,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/claude.rs",
-          "contains": "stage_file_atomic(&src_transcript, &staged_dst)"
+          "contains": "stage_file_atomic(src_transcript, &staged_dst)"
         },
         {
           "repository": "vapor",
@@ -4525,7 +4525,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "contains": ".join(\"handoffs\")"
+          "line": ".join(\"handoffs\")"
         },
         {
           "repository": "vapor",
@@ -4560,13 +4560,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor/src/swap.rs#L5213-L5234",
-          "line": "let built_handoff = if active.provider == ProviderKind::Codex {"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/swap.rs#L5714-L5740",
+          "line": "let built_handoff = if let Some(prior) = evidence.forward {"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/codex.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-providers/src/codex.rs#L157-L189",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/codex.rs#L151-L177",
           "line": "if line.len() as u64 > RECORD_LIMIT {"
         },
         {
@@ -4579,7 +4579,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         }
       ],
       "targets": [
@@ -4639,20 +4639,21 @@
         "Codex sessions can share",
         "when selecting messages",
         "terminal output and no messages",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor/src/swap.rs#L5213-L5234",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-providers/src/codex.rs#L157-L189",
-        "can include recent messages and terminal output"
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/swap.rs#L5714-L5740",
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/codex.rs#L151-L177",
+        "can include recent messages and terminal output",
+        "The handoff carries terminal output"
       ],
       "maxAgeDays": 180
     },
     "cli.rotation": {
-      "statement": "Vapor can try a replacement at a Claude Code or Codex limit. It checks readiness and rechecks the original before it switches. Routing can restrict cross-provider fallback.",
-      "review": "Start a named provider with no eligible harness. Simulate a limit on the screen and in the open root Codex log. Try a blocked dialog, edited draft, unavailable replacement, and late work by the original. Check readiness, provider preferences, and ranking in the release tests. Follow each keystroke from the read to the write and flush. Check for pending input and late output before the original gives up its pane.",
+      "statement": "Vapor can try a replacement at a Claude Code, Codex, or Antigravity limit. It checks readiness and rechecks the original before it switches. On a direct Gemini session, the full quota notice above an empty editor can trigger one Opus turn if both Claude windows have room and the model is listed. Routing can restrict cross-provider fallback. A direct launch with an unreachable local service skips the Opus retry. A fresh Antigravity launch requires an eligible harness. If both groups have reached a limit on the only harness, the client does not open.",
+      "review": "Start a named provider with no eligible harness. Simulate a limit on the screen and in the open root Codex log. Try a blocked dialog, edited draft, unavailable replacement, and late work by the original. Check readiness, provider preferences, and ranking in the release tests. Follow each keystroke from the read to the write and flush. Check for pending input and late output before the original gives up its pane. Try launching with both Antigravity groups full. Test the Antigravity quota notice, a different footer, a full Claude window, a missing Opus offer, a second refusal, and new input. Check the one-turn command and opt-outs.",
       "sources": [
         {
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
-          "line": "RotationEffect::StageAndSpawnReplacement { lease, .. } => {"
+          "line": "RotationEffect::StageAndSpawnReplacement { lease, handoff } => {"
         },
         {
           "repository": "vapor",
@@ -4696,6 +4697,20 @@
         },
         {
           "repository": "vapor",
+          "path": "crates/vapor-core/src/ranking.rs",
+          "line": "pub fn account_limit(account: &AccountRecord, now_secs: u64) -> bool {",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-core/src/ranking.rs#L179-L193"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-core/src/ranking.rs",
+          "range": {
+            "start": "pub fn account_limit(account: &AccountRecord, now_secs: u64) -> bool {",
+            "end": "usage.five_hour.iter().chain(&usage.weekly).any(limited)"
+          }
+        },
+        {
+          "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
           "line": "config.allow_cross_provider = false;"
         },
@@ -4736,7 +4751,7 @@
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
           "range": {
-            "start": "let screen_limit = is_limit_state(view.classification);",
+            "start": "let screen_limit = is_limit_state(view.classification).filter(|_| {",
             "end": "None => transcript_limit.map(|failure| (failure.summary, Some(failure.id))),"
           }
         },
@@ -4745,7 +4760,7 @@
           "path": "crates/vapor/src/swap.rs",
           "range": {
             "start": "fn fresh_limit(&self, failure: TurnFailure, len: u64) -> Option<TurnFailure> {",
-            "end": "(len != 0 && failure.at_ms > unix_ms(self.started_at)).then_some(failure)"
+            "end": "ProviderKind::Antigravity => return None,"
           }
         },
         {
@@ -4758,7 +4773,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -4834,7 +4849,7 @@
           "repository": "vapor",
           "path": "crates/vapor/src/swap.rs",
           "range": {
-            "start": "let outcome = self.drive_rotation_effects(",
+            "start": "let (outcome, delivery) = self.drive_rotation_effects(",
             "end": "input_at_detection,"
           }
         },
@@ -4877,6 +4892,63 @@
             "start": "RotationEffect::CommitInPlaceSwap {",
             "end": "*active = replacement;"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap/agy_opus.rs",
+          "range": {
+            "start": "impl<T: PoolTransport + 'static> PtySessionRunner<T> {",
+            "end": "Outcome::Withheld"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-providers/src/antigravity/opus.rs",
+          "range": {
+            "start": "fn available_group(usage: &UsageSnapshot, now: u64) -> Option<&QuotaGroup> {",
+            "end": "select(self.0, &catalog)"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap.rs",
+          "range": {
+            "start": "&& action == stage::HandoffAction::Resume",
+            "end": "agy_opus::Outcome::Submitted => emit_osc_force("
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor-vt/src/antigravity_screen.rs",
+          "contains": "Individual quota reached."
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/swap/agy_opus.rs",
+          "line": "if client.attempted == Some(enters) {",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/swap/agy_opus.rs#L154-L270"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/tests/e2e_pty_rotation.rs",
+          "line": "Available | Narrow | Refused | SameRepaint => {",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/tests/e2e_pty_rotation.rs#L1643-L1706"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/tests/e2e_pty_rotation.rs",
+          "range": {
+            "start": "fn real_pty_gemini_limit_tries_available_opus_in_the_same_conversation() {",
+            "end": "assert_eq!(dir.join(\"moved\").exists(), rotating);"
+          }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/client/session_approval.rs",
+          "range": {
+            "start": "let mut earlier_host = false;",
+            "end": "gate.set_enabled(status.enabled);"
+          }
         }
       ],
       "targets": [
@@ -4898,7 +4970,7 @@
         },
         {
           "path": "apps/web/src/lib/vapor-diagrams/catalog.ts",
-          "quote": "\"Claude Code or Codex\""
+          "quote": "\"Checks the client’s notice\""
         },
         {
           "path": "apps/web/src/lib/vapor-diagrams/catalog.ts",
@@ -4910,17 +4982,17 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "quote": "At a Claude Code or Codex limit,",
+          "quote": "with your own subscriptions. At a usage limit,",
           "context": "line"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "quote": "Vapor can switch subscriptions at a Claude Code or Codex limit",
+          "quote": "Vapor can switch subscriptions at a usage limit",
           "context": "line"
         },
         {
           "path": "apps/web/src/data/plan-features.ts",
-          "quote": "At a Claude Code or Codex limit,",
+          "quote": "At a supported usage limit,",
           "context": "line"
         },
         {
@@ -4931,6 +5003,16 @@
         {
           "path": "apps/web/src/data/product-comparisons.ts",
           "quote": "With another eligible subscription, Vapor can start",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "${CLI_SOURCE}/crates/vapor/src/swap/agy_opus.rs#L",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "quote": "${CLI_SOURCE}/crates/vapor/tests/e2e_pty_rotation.rs#L",
           "context": "line"
         }
       ],
@@ -4967,7 +5049,26 @@
         "At a Claude Code or Codex limit",
         "Vapor can switch subscriptions at a Claude Code",
         "on another available subscription in the same pane",
-        "Vapor can switch subscriptions"
+        "Vapor can switch subscriptions",
+        "At a supported Claude Code, Codex, or Antigravity limit",
+        "Vapor can try one",
+        "an Antigravity switch",
+        "Vapor can try Claude Opus",
+        "the full Gemini quota notice",
+        "Vapor sent one Opus command",
+        "Vapor looks for an Opus release",
+        "A handoff needs a running session",
+        "Vapor skips this retry",
+        "both Claude windows",
+        "At a supported usage limit",
+        "Antigravity can switch harnesses",
+        "Codex, or Antigravity reaches a limit",
+        "Antigravity usage limit",
+        "model groups",
+        "When Gemini runs out",
+        "Opus retry conditions",
+        "a banked Codex reset",
+        "What happens at a Claude Code, Codex, or Antigravity limit"
       ],
       "maxAgeDays": 180
     },
@@ -5106,7 +5207,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/forge_client.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapord/src/forge_client.rs#L2927-L2941",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapord/src/forge_client.rs#L2927-L2941",
           "line": "\"Do\": forgejo_merge_do(method),"
         },
         {
@@ -5144,7 +5245,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         }
       ],
       "mentions": [
@@ -5179,7 +5280,7 @@
         "workflow checks",
         "glab",
         "auto-merge is disabled",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapord/src/forge_client.rs#L2927-L2941",
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapord/src/forge_client.rs#L2927-L2941",
         "The first two commands run 29",
         "vcr_replays_all_ten_forge_families_offline",
         "The integration job fails and the pipeline requires it",
@@ -5360,7 +5461,7 @@
           "repository": "vapor",
           "path": "crates/vapor-providers/src/mission_routing.rs",
           "range": {
-            "start": "const EFFORTS: [&str; 8] = [",
+            "start": "pub(crate) const EFFORTS: [&str; 8] = [",
             "end": "\"ultra\","
           }
         },
@@ -5611,7 +5712,7 @@
       "maxAgeDays": 180
     },
     "cli.daemon": {
-      "statement": "vapor daemon accepts install, start, status, restart, and uninstall. The status command reports the host version from a successful health response. A foreground daemon can run on Linux without a systemd user service. Installation writes a LaunchAgent on macOS or enables a systemd user service on Linux. Both include --relay when they find the pairing configuration. Reinstalling replaces the service definition and restarts the daemon. A stopped Linux service can start again. The health check can succeed without a systemd unit. The lifetime of a user service after logout depends on the user manager. Without a pairing or a separate Relay credential, a startup command that requests Relay fails. The restart subcommand acts on the managed service.",
+      "statement": "vapor daemon accepts install, start, status, restart, and uninstall. The status command reports the host version from a successful health response. A foreground daemon can run on Linux without a systemd user service. Installation writes a LaunchAgent on macOS or enables a systemd user service on Linux. Both include --relay when they find the pairing configuration. A new install shares status. The content flag enables remote actions, and the opt-out returns to status only. Reinstalling replaces the service definition and restarts the daemon. A stopped Linux service can start again. The health check can succeed without a systemd unit. The lifetime of a user service after logout depends on the user manager. Without a pairing or a separate Relay credential, a startup command that requests Relay fails. The restart subcommand acts on the managed service.",
       "sources": [
         {
           "repository": "vapor",
@@ -5670,7 +5771,7 @@
           "repository": "vapor",
           "path": "crates/vapor/src/daemon.rs",
           "range": {
-            "start": "let relay = crate::cloud::cloud_config_path(&home).is_file();",
+            "start": "let relay = relay_mode(",
             "end": "let plist_xml = render_launch_agent_plist(&cfg);"
           }
         },
@@ -5678,7 +5779,7 @@
           "repository": "vapor",
           "path": "crates/vapor/src/daemon.rs",
           "range": {
-            "start": "let relay_arg = if cfg.relay {",
+            "start": "let relay_arg: String = cfg",
             "end": "<string>{state}</string>{relay_arg}"
           }
         },
@@ -5786,7 +5887,7 @@
           "path": "crates/vapor/src/systemd.rs",
           "range": {
             "start": "pub fn render_unit(cfg: &UnitConfig) -> String {",
-            "end": "exec.push(\"--relay\".into());"
+            "end": "exec.extend(cfg.relay.args());"
           }
         },
         {
@@ -5800,6 +5901,14 @@
           "repository": "vapor",
           "path": "crates/vapor/src/systemd.rs",
           "line": "start_for_setup()?;"
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "range": {
+            "start": "pub fn relay_mode(",
+            "end": "_ => RelayMode::StatusOnly,"
+          }
         }
       ],
       "mentions": [
@@ -5853,7 +5962,9 @@
         "[CLI_HOST_SETUP]",
         "[CLI_QUICK_SETUP]",
         "put its bin directory on your",
-        "For a Cargo build, run"
+        "For a Cargo build, run",
+        "A new installation shares status",
+        "A host sharing status shows"
       ],
       "review": "Check the daemon subcommand and each option in install and maintenance examples against the released parser. Compare the two Linux setup paths and check the state option. Follow the short installer redirect and compare the file with the release. In a fresh shell without the installation directory on PATH, check that the copied block finds the CLI before the daemon command. Compare the macOS LaunchAgent and Linux user unit with and without a pairing file. Check how reinstalling each affects a running host. Check the Linux user service and the foreground command with and without --relay. Match the platform title to each code block. On a Linux test host, compare daemon status before startup, with a foreground process, and with a user service. Confirm the user manager’s state after its last session ends with lingering off and on. Check the loginctl manual. Confirm each Copy button contains one startup path at most. Test a second shell without ~/.local/bin on PATH. Compare the stored service arguments before and after logout. Check the default, foreground, and custom service instructions separately.",
       "maxAgeDays": 180
@@ -6327,7 +6438,7 @@
           "path": "docs/extensions.md",
           "repository": "vapor",
           "line": "macOS applies a Seatbelt profile. Linux on x86-64 or ARM64 requires Landlock ABI 3 or later and seccomp. If the requested sandbox is unavailable, the host fails the invocation before running the plugin. To opt in, add the `sandbox` field to the manifest.",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/extensions.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/extensions.md"
         },
         {
           "repository": "vapor",
@@ -6384,7 +6495,7 @@
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/programmable-routing.md",
           "range": {
             "start": "## Capability hooks",
             "end": "### Move the review to a release window"
@@ -6400,7 +6511,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         }
       ],
       "mentions": [
@@ -8231,7 +8342,7 @@
       ]
     },
     "trail.tiers": {
-      "statement": "The December 6 calculator uses a higher rate for GPT-6.2 Sol and Astra above 272,000 input tokens. The selected Opus and Fable rows have no such tier. A reference rate is separate from subscription quota.",
+      "statement": "The December 13 calculator uses a higher rate for GPT-6.2 Sol and Astra above 272,000 input tokens. The selected Opus and Fable rows have no such tier. A reference rate is separate from subscription quota.",
       "review": "Compare the six rows with the pinned Trail data, including any context_over_200k fallback. Test amounts on both sides of 272,000 input tokens. Compare one call with an aggregate that crosses the same threshold. Inspect guides for claims that a larger request doubles quota use or that all models use one tier. Enter the exact two input counts in the calculator with no cache and 1,000 output tokens. Compare selected rates, the per-turn values, and keyboard edits on desktop and phone.",
       "maxAgeDays": 180,
       "sources": [
@@ -8368,7 +8479,7 @@
             "start": "fn overlapping(db: &SqliteConn, task: &ForumTask, now: u64) -> Result<Vec<String>, String> {",
             "end": "Ok(peers)"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-store/src/forum_claims.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-store/src/forum_claims.rs"
         },
         {
           "repository": "vapor",
@@ -8409,7 +8520,7 @@
             "start": "fn require_host(device: &str, host: &str, id: &str) -> Result<(), String> {",
             "end": "return Err(\"Send the Forum claim to the host that owns this work item\".into());"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-store/src/forum_claims/deadlines.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-store/src/forum_claims/deadlines.rs"
         },
         {
           "repository": "vapor",
@@ -8523,7 +8634,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -8843,7 +8954,7 @@
             "start": "const EARNED_RESET_MIN_USED_BPS: u16 = 9_800;",
             "end": "const EARNED_RESET_MIN_REMAINING_SECS: u64 = 86_400;"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-providers/src/claude_usage.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/claude_usage.rs"
         },
         {
           "repository": "vapor",
@@ -9287,7 +9398,7 @@
         {
           "repository": "vapor",
           "path": "docs/harness-sign-in.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/harness-sign-in.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/harness-sign-in.md",
           "range": {
             "start": "## How renewal works",
             "end": "## When Vapor cannot renew"
@@ -9303,7 +9414,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         }
       ],
       "mentions": [
@@ -9943,7 +10054,7 @@
       ]
     },
     "pricing.reference": {
-      "statement": "The calculator uses six model rows from the December 6, 2026 Trail snapshot. It charges fresh input for writes without a listed rate.",
+      "statement": "The calculator uses six model rows from the December 13, 2026 Trail snapshot. It charges fresh input for writes without a listed rate.",
       "maxAgeDays": 180,
       "review": "Compare model IDs, units, rates, and tier notes with the pinned Trail table. Test the blend when there is no write price. Recompute the Opus FAQ. Keep the December 3 workload examples separate from the rate snapshot and current quotes.",
       "sources": [
@@ -9951,8 +10062,8 @@
           "path": "data/rates.json",
           "repository": "trail",
           "pointer": "/date",
-          "equals": "2026-12-06",
-          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json"
+          "equals": "2026-12-13",
+          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.10/data/rates.json"
         },
         {
           "path": "data/rates.json",
@@ -9984,7 +10095,7 @@
             "start": "export const AGENT_RATE_MODELS: readonly AgentRateModel[] = [",
             "end": "export function ratesFor(model: AgentRateModel, context: number): Rates {"
           },
-          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json"
+          "url": "https://github.com/vaportown/vapor-trail/blob/v0.6.10/data/rates.json"
         },
         {
           "path": "apps/web/src/data/tools/catalog.ts",
@@ -10165,6 +10276,61 @@
       ],
       "review": "Read criteria 1.4.3 and 1.4.6, including exceptions and large-text thresholds. Run the theme contrast tests. Check both scores for #888888 on black and reverse the colors to confirm polarity. Test the two teal presets on white, try a translucent swatch, and change the dark accent in the five-palette example. Check the before and after values for the rust pair and all 110 results.",
       "maxAgeDays": 180
+    },
+    "clients.usage": {
+      "statement": "Antigravity meters Gemini separately from the Claude and GPT group. The one-prompt model command preserves the preferred model. Claude Code can share limits with Claude, and Codex can share usage with ChatGPT. An active Codex turn may finish.",
+      "sources": [
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "usage windows for the Claude and GPT group",
+          "url": "https://antigravity.google/docs/cli/commands/usage/"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "share five-hour and weekly limits",
+          "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "finish an active turn",
+          "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "[shared usage](https://help.openai.com/",
+          "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "contains": "one-prompt model command",
+          "url": "https://antigravity.google/docs/cli/reference/"
+        },
+        {
+          "path": "apps/web/src/data/docs.ts",
+          "range": {
+            "start": "id: \"antigravity-usage-limits\",",
+            "end": "id: \"keep-the-terminal\","
+          }
+        }
+      ],
+      "mentions": [
+        "In Antigravity, switching from one Gemini model",
+        "Run `agy usage` in another terminal",
+        "Gemini’s weekly limit",
+        "Enter `/status` in Claude Code",
+        "Enter `/status` in Codex",
+        "Opening Claude on the web",
+        "Codex can [finish an active turn]",
+        "Codex can finish an active turn",
+        "Check the model in the footer",
+        "Check the limits and list the models",
+        "Suppose Gemini has 0%",
+        "If you run Antigravity directly",
+        "the stopped Antigravity conversation",
+        "/model claude-opus-5-5-high"
+      ],
+      "review": "Check the linked plan and CLI references. Run agy usage and agy models without logging identifiers. Compare a weekly Gemini limit with room for Opus and with a full Claude window. Check the example and the three clients’ next steps in HTML and Markdown.",
+      "maxAgeDays": 30
     },
     "clients.install": {
       "statement": "The guides use the Claude Code and Antigravity shell installers. Codex examples use the npm package @openai/codex or the codex Homebrew cask. The workstation script calls agy login. A failed transfer stops before that client’s login. Earlier clients may have signed in.",
@@ -11091,7 +11257,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapord/src/state.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapord/src/state.rs#L2752-L2842",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapord/src/state.rs#L2773-L2863",
           "line": "let mut provider = req.provider.unwrap_or(resolved.provider);"
         },
         {
@@ -11104,12 +11270,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/programmable-routing.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/programmable-routing.md",
           "range": {
             "start": "### Where the pane goes",
             "end": "### File format and errors"
@@ -11129,7 +11295,7 @@
         "built-in groups are ci",
         "If you pass `--provider claude`",
         "an explicit --provider wins",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapord/src/state.rs#L2752-L2842",
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapord/src/state.rs#L2773-L2863",
         "/v1/routing",
         "the rule can choose the window"
       ],
@@ -11881,7 +12047,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-store/src/scrub.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-store/src/scrub.rs#L131-L164",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-store/src/scrub.rs#L131-L164",
           "line": "/// Empties the prompt, folder, automatic title, project, headline, terminal session"
         },
         {
@@ -11894,7 +12060,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         }
       ],
       "mentions": [
@@ -11911,7 +12077,7 @@
         "a pending question when the relay",
         "the relay saves or returns",
         "The namespace with an empty object",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-store/src/scrub.rs#L131-L164"
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-store/src/scrub.rs#L131-L164"
       ],
       "terms": [
         "session row",
@@ -12261,7 +12427,7 @@
       ]
     },
     "relay.pairing": {
-      "statement": "Pairing issues a Vapor device token. The host uses its own provider sign-ins. The relay carries harness labels, usage, and session data, which can include text someone sends.",
+      "statement": "Pairing issues a Vapor device token. The host uses its own provider sign-ins. A new relay connection shares IDs, status, and usage by default. With content sharing enabled, the relay can carry live session text and remote actions.",
       "maxAgeDays": 120,
       "sources": [
         {
@@ -12307,8 +12473,8 @@
           "repository": "vapor",
           "path": "crates/vapord/src/relay.rs",
           "range": {
-            "start": "async fn encode_host_hello(",
-            "end": "serialize_remote_message(&hello)"
+            "start": "let tasks = access.tasks(state.presented_tasks());",
+            "end": "let payload = serialize_remote_message(&hello).map_err(|e| e.to_string())?;"
           }
         },
         {
@@ -12342,7 +12508,7 @@
           "repository": "vapor",
           "path": "crates/vapord/src/relay.rs",
           "range": {
-            "start": "let Some(mut event) = relayed(event) else {",
+            "start": "let Some(mut event) = access.event(event) else {",
             "end": "match serialize_remote_message(&msg) {"
           }
         },
@@ -12395,6 +12561,14 @@
             "start": "async fn relay_rpc_cannot_reach_local_only_configuration_or_plugins() {",
             "end": "403"
           }
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapor/src/daemon.rs",
+          "range": {
+            "start": "pub fn relay_mode(",
+            "end": "_ => RelayMode::StatusOnly,"
+          }
         }
       ],
       "mentions": [
@@ -12407,7 +12581,11 @@
         "from a paired device requires",
         "Pair Macs, Linux hosts, and iPhone",
         "If the host is missing, check its Cloud Relay connection",
-        "Pairing your iPhone does not sign"
+        "Pairing your iPhone does not sign",
+        "A new installation shares status",
+        "A host sharing status shows",
+        "With content sharing on",
+        "Cloud Relay carries IDs"
       ],
       "terms": [
         "provider tokens",
@@ -12683,7 +12861,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -12757,13 +12935,13 @@
         {
           "repository": "vapor",
           "path": "crates/vapor/src/approvals.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor/src/approvals.rs#L44-L145",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/approvals.rs#L44-L145",
           "line": "pub(crate) const CODEX_AUTO_REVIEW_ARGS: [&str; 6] = ["
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/command.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor/src/command.rs#L1132-L1205",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/command.rs#L1152-L1225",
           "line": "autopilot.approvals = Some(crate::approvals::ApprovalMode::Off);"
         },
         {
@@ -12848,8 +13026,8 @@
         "These examples use CLI and host",
         "Start Claude Code with manual approvals",
         "client you name starts first",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor/src/approvals.rs#L44-L145",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor/src/command.rs#L1132-L1205",
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/approvals.rs#L44-L145",
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/command.rs#L1152-L1225",
         "For a supervised session",
         "A default launch can approve a folder"
       ],
@@ -14720,7 +14898,7 @@
             "start": "let native = observed.is_some();",
             "end": "return readiness_changed.then_some((idx, account, None, false));"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapord/src/probe.rs"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapord/src/probe.rs"
         },
         {
           "path": "crates/vapord/src/state.rs",
@@ -14769,7 +14947,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         }
       ],
       "mentions": [
@@ -15068,7 +15246,7 @@
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/host_identity.rs",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-providers/src/host_identity.rs#L11-L14",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/host_identity.rs#L11-L14",
           "line": "home.join(\".config/vapor/host-id\")"
         },
         {
@@ -15081,12 +15259,12 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor/src/guide.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor/src/guide.md#check-where-you-are",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor/src/guide.md#check-where-you-are",
           "line": "## Check where you are"
         }
       ],
@@ -15106,7 +15284,7 @@
         "32-digit lowercase hexadecimal ID",
         "launch receipts](",
         "host with launch receipts",
-        "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-providers/src/host_identity.rs#L11-L14",
+        "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/host_identity.rs#L11-L14",
         "A launch receipt lets you",
         "Rex can open a pane before Vapor",
         "the initial provider even if",
@@ -15782,7 +15960,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         }
       ],
       "mentions": [
@@ -16233,8 +16411,8 @@
         },
         {
           "path": "crates/vapord/src/state.rs",
-          "contains": "PLUGIN_TIMEOUT: Duration = Duration::from_millis(1000);",
-          "repository": "vapor"
+          "repository": "vapor",
+          "line": "const SELECT_ACCOUNT_PLUGIN_TIMEOUT: Duration = Duration::from_millis(1000);"
         },
         {
           "path": "crates/vapor-core/src/lease.rs",
@@ -17104,7 +17282,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -17134,7 +17312,7 @@
           "repository": "vapor",
           "path": "crates/vapor-store/src/local_health/report.rs",
           "line": "s.failure = Fraction::of(s.failed, s.failed + s.continued);",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-store/src/local_health/report.rs#L710-L717"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-store/src/local_health/report.rs#L710-L717"
         },
         {
           "repository": "vapor",
@@ -17155,7 +17333,7 @@
         {
           "repository": "vapor",
           "path": "docs/health.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/health.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/health.md",
           "range": {
             "start": "## Did the session continue?",
             "end": "## Capture an example"
@@ -17240,11 +17418,11 @@
             "start": "## When a trigger fires",
             "end": "## Commands"
           },
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/triggers.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/triggers.md"
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -17289,7 +17467,7 @@
         {
           "repository": "vapor",
           "path": "docs/notifications.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/notifications.md",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/notifications.md",
           "line": "vapor notification show <id>"
         },
         {
@@ -21801,7 +21979,7 @@
           "repository": "vapor",
           "path": "docs/public-workflows.md",
           "line": "Inspect the steps a release check can take before starting a Mission. The terminal viewer reads examples bundled with Vapor and works offline.",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/public-workflows.md"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/public-workflows.md"
         },
         {
           "repository": "vapor",
@@ -22685,13 +22863,13 @@
       "maxAgeDays": 180
     },
     "ios.file-access": {
-      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. On Vapor 0.7.32 through 0.7.40, the host grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
+      "statement": "When a person sends an attachment from an iPhone, the host imports it before dispatch. The copy can outlast a failed launch. On Vapor 0.7.32 through 0.7.44, the host grants access through Vapor files to the receiving session. Other sessions need their own permission. Vapor 0.7.29 and 0.7.31 allow other local sessions to read the copy.",
       "maxAgeDays": 60,
-      "review": "Compare import, the per-session grant, and byte reads against session_may_see and read in crates/vapord/src/files.rs in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055), v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1), v0.7.32 (a4945c8ae5726690ea6cfe529e31756d94e76bbf), v0.7.33 (2e781f6a5cba6084c4233fd5540086729d42c79e), v0.7.34 (8a466c6bba515fb72b6fc4f43159941862a536d2), v0.7.35 (90295b968a874e595e99f0cf4664ae82708d5c19), v0.7.36 (7d55a69bc469673bb939673c39056c032e111453), v0.7.37 (4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4), v0.7.38 (c6317f509ad6c024a172ff2df273c5956e512170), v0.7.39 (95cc12e7bdf030e7721af70473c10116c13d4e63), and v0.7.40 (687bd5422e80595a29579a16e4ecf4a3c370d41f). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
+      "review": "Compare import, the per-session grant, and byte reads against session_may_see and read in crates/vapord/src/files.rs in the signed Vapor releases v0.7.29 (f65717e4dcba034e169301608bfa5a55fbe77055), v0.7.31 (8e7bd441bbc1a5c831072c2f2964b9b50e55d1b1), v0.7.32 (a4945c8ae5726690ea6cfe529e31756d94e76bbf), v0.7.33 (2e781f6a5cba6084c4233fd5540086729d42c79e), v0.7.34 (8a466c6bba515fb72b6fc4f43159941862a536d2), v0.7.35 (90295b968a874e595e99f0cf4664ae82708d5c19), v0.7.36 (7d55a69bc469673bb939673c39056c032e111453), v0.7.37 (4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4), v0.7.38 (c6317f509ad6c024a172ff2df273c5956e512170), v0.7.39 (95cc12e7bdf030e7721af70473c10116c13d4e63), v0.7.40 (687bd5422e80595a29579a16e4ecf4a3c370d41f), v0.7.41 (844276a56eee2e500fff190f437c5b69ef6154fb), v0.7.42 (cbf6d92b0fbf274d4beedcf79af34a6fc9d9d5cc), v0.7.43 (43eba188200acfdee6b71c0c948a5aa05d5e1001), and v0.7.44 (05fb627e9205c6ab5ae740d18a87c9f583998531). Test an authorized reader and an unrelated session, a failed launch, and removal from the person’s shell. Keep these statements specific to Vapor files. Check the paired host version independently of the Mac installer.",
       "sources": [
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "repository": "vapor",
@@ -22871,13 +23049,13 @@
           }
         },
         {
-          "repository": "spec",
+          "repository": "cli-spec",
           "path": "behaviour/turns-and-summaries.md",
           "range": {
             "start": "spec[session.title.generated+2]",
             "end": "spec[session.title.automatic]"
           },
-          "url": "https://github.com/vaportown/vapor-spec/blob/bafa013e05683ad812b35284ed5b83798872590c/behaviour/turns-and-summaries.md#L404"
+          "url": "https://github.com/vaportown/vapor-spec/blob/dc685c7f4b174b7ec11b23c8fcc3be060a9b96a2/behaviour/turns-and-summaries.md#L410"
         },
         {
           "path": "scripts/content-examples.mjs",
@@ -22899,7 +23077,7 @@
         },
         {
           "path": "apps/web/src/data/product.ts",
-          "line": "export const CLI_VERSION = \"0.7.40\";"
+          "line": "export const CLI_VERSION = \"0.7.44\";"
         },
         {
           "path": "apps/web/src/data/vapor-spec.ts",
@@ -22916,13 +23094,13 @@
           "repository": "vapor",
           "path": "crates/vapor-providers/src/digest.rs",
           "line": "// spec[impl session.title.generated+2] spec[impl session.title.regenerated]",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-providers/src/digest.rs#L57-L62"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/digest.rs#L57-L62"
         },
         {
           "repository": "vapor",
           "path": "crates/vapor-providers/src/digest.rs",
           "line": "// spec[verify session.title.generated+2] spec[verify session.title.not-redundant]",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-providers/src/digest.rs#L236-L272"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-providers/src/digest.rs#L247-L283"
         },
         {
           "path": "scripts/content-examples.mjs",
@@ -23204,7 +23382,7 @@
           "repository": "vapor",
           "path": "crates/vapor-program/tests/engine/tasks.rs",
           "line": "fn t08_fan_out_and_in_ignores_stale_and_duplicate_results() {",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-program/tests/engine/tasks.rs#L232"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-program/tests/engine/tasks.rs#L232"
         },
         {
           "path": "apps/web/src/data/systems.ts",
@@ -23464,7 +23642,7 @@
           "repository": "vapor",
           "path": "crates/vapor-program/tests/engine/tasks.rs",
           "line": "fn t12_dependency_scheduler_with_cap_skips_and_cycles() {",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/crates/vapor-program/tests/engine/tasks.rs#L450"
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/crates/vapor-program/tests/engine/tasks.rs#L450"
         },
         {
           "path": "apps/web/src/data/systems.ts",
@@ -24779,7 +24957,7 @@
         {
           "repository": "vapor",
           "path": "docs/programmable-routing.md",
-          "url": "https://github.com/vaportown/vapor/blob/v0.7.40/docs/programmable-routing.md#where-the-pane-goes",
+          "url": "https://github.com/vaportown/vapor/blob/v0.7.44/docs/programmable-routing.md#where-the-pane-goes",
           "line": "### Where the pane goes"
         },
         {

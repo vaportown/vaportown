@@ -768,6 +768,10 @@
     "tools/theme-contrast-checker.md",
     "tools/theme-contrast-checker/index.html"
   ],
+  "clients.usage": [
+    "docs/quota-errors-and-limit-troubleshooting.md",
+    "docs/quota-errors-and-limit-troubleshooting/index.html"
+  ],
   "clients.install": [
     "docs/install-and-update-claude-code-codex-and-antigravity.md",
     "docs/install-and-update-claude-code-codex-and-antigravity/index.html",

@@ -1296,7 +1296,7 @@ describe("SEO, AEO, and GEO metadata & content-negotiation invariants", () => {
         heading: SPEC_TITLE,
         mustInclude: ['id="ask-your-agent"', spec.prompt, 'href="/vapor-spec.md"', 'href="/blog/spec-driven-development-tools"', REPOS.spec,
           "cumulus spec show session.title.generated", "session.title.generated+2", "cumulus spec check --summary",
-          "citation.md:1", "digest.rs:236", "cargo test --locked -p vapor-providers"],
+          "citation.md:1", "digest.rs:247", "cargo test --locked -p vapor-providers"],
       },
       {
         route: "/cumulus",

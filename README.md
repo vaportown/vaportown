@@ -31,7 +31,7 @@ vapor harness status
 
 A harness is one subscription configured on that host. Look for another ready harness. The [routing rules](https://vapor.town/docs/pool-and-rex) determine which ones can take over.
 
-At a supported Claude Code or Codex limit, Vapor can start a fresh session on an eligible subscription in the same terminal pane and working directory. The [handoff](https://vapor.town/docs/in-place-rotation) can include recent messages and terminal output. Antigravity supports subscription selection at launch.
+At a supported Claude Code, Codex, or Antigravity limit, Vapor can start a fresh session on an eligible subscription in the same terminal pane and working directory. The [handoff](https://vapor.town/docs/in-place-rotation) can include recent messages and terminal output. When Gemini runs out, Vapor can try one turn on [Claude Opus in the same Antigravity conversation](https://vapor.town/docs/quota-errors-and-limit-troubleshooting#one-turn-on-opus) first.
 
 <p align="center">
   <a href="https://vapor.town"><img alt="Vapor’s Mac menu beside a terminal running coding agents in split panes" src="docs/images/home.png" width="100%" /></a>

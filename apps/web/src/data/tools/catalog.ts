@@ -2105,7 +2105,7 @@ export function renderToolMarkdown(tool: ToolPageSpec, origin: string): string {
     header.push(
       "## Reference model cache-tier pricing (USD per 1M tokens)",
       "",
-      "Use the [Vapor Trail rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.6/data/rates.json) from December 6, 2026. The calculator counts unpriced cache writes as fresh input. Compare with the provider’s current rate before budgeting.",
+      "Use the [Vapor Trail rate table](https://github.com/vaportown/vapor-trail/blob/v0.6.10/data/rates.json) from December 13, 2026. The calculator counts unpriced cache writes as fresh input. Compare with the provider’s current rate before budgeting.",
       "",
       "| Model | Client | Fresh input | Cache read | Cache write | Output | Context pricing |",
       "| --- | --- | ---: | ---: | ---: | ---: | --- |",

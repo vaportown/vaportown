@@ -93,12 +93,17 @@ it("fits the registered paths and bounds Git arguments and tree output by bytes"
   });
   assert.equal(select(Array.from({ length: 111 }, (_, i) => `crates/part/src/page-${i}.rs`)).length, 111);
   assert.throws(() => select([]), /registered source/);
-  const exact = Array.from({ length: 128 }, (_, n) => String(n).padStart(64, "x"));
+  const treeBytes = (paths: string[]) => Buffer.byteLength(
+    paths.map((path) => "100755 blob " + "f".repeat(40) + "\t" + path + "\0").join(""),
+  );
+  const exact = Array.from({ length: 128 }, (_, n) => String(n).padStart(74, "x"));
+  assert.equal(treeBytes(exact), 16 * 1024);
   assert.deepEqual(select([...exact, ...exact]), exact);
   assert.throws(() => select([exact[0]! + "x", ...exact.slice(1)]), /path budget/);
   fc.assert(fc.property(fc.array(fc.integer({ min: 1, max: 240 }), { minLength: 1, maxLength: 180 }), (widths) => {
     const paths = widths.map((width, i) => `src/${i}/${"a".repeat(width)}`);
-    const bytes = paths.reduce((n, path) => n + Buffer.byteLength(path) + 64, 0);
+    const bytes = treeBytes(paths);
+    assert.ok(Buffer.byteLength(paths.map((path) => "/" + path + "\0").join("")) <= bytes);
     if (bytes <= 16 * 1024) assert.deepEqual(select([...paths, ...paths]), paths);
     else assert.throws(() => select(paths), /path budget/);
   }));
@@ -143,6 +148,17 @@ it("admits literal workflow files without opening up arbitrary hidden paths", ()
       assert.ok(literalSourcePath(prefix + name + ext));
       assert.equal(literalSourcePath(prefix + insert + name + ext), false);
     }));
+});
+
+it("keeps the CLI guide on the specification used by its release", async () => {
+  const alias = "cli-spec";
+  const never = () => assert.fail("The CLI release selects its spec");
+  assert.equal((await inspect(alias, never, never)).status, "locked");
+  assert.equal(sourceRepos[alias], sourceRepos.spec);
+  const sources = registry.claims["tools.spec.title"].sources;
+  const rule = sources.find((source: { repository?: string }) => source.repository === alias);
+  assert.ok(rule);
+  assert.ok(rule.url.startsWith("https://github.com/vaportown/vapor-spec/blob/" + pins[alias].commit + "/" + rule.path + "#L"));
 });
 
 it("checks the archived helper at an exact source commit without treating it as a release", async () => {

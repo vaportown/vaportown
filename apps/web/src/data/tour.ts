@@ -14,7 +14,7 @@ export const TOUR = {
   // claim[cli.commands]
   terminal: "See your sessions with Kitty graphics in a supported terminal. Press 2 to see which subscriptions are ready.",
   // claim[cli.rotation]
-  rotation: "At a Claude Code or Codex limit, Vapor can continue the work on another available subscription in the same pane.",
+  rotation: "At a supported usage limit, Vapor can continue the work on another available subscription in the same pane.",
   // claim[cli.continuation]
   retry: "After a temporary API error, Vapor can ask the agent to continue. The first wait is 15 seconds. Typing cancels the retry.",
   // claim[ios.access]

@@ -12,7 +12,7 @@ import { verifyCitationLabels, verifyCitationLinks, verifySpecComparison, withEx
 
 it("pairs each guide link with its source even when the same URL appears twice", () => {
   const links = ["/rule", "/validator", "/test"];
-  const labels = ["turns-and-summaries.md", "digest.rs:57", "digest.rs:236", "Read the validator", "Read the test"];
+  const labels = ["turns-and-summaries.md", "digest.rs:57", "digest.rs:247", "Read the validator", "Read the test"];
   const targets = [...links, links[1], links[2]];
   const web = (i: number, url: string) => `<a href="${url}"><span>${labels[i]}</span></a>`;
   const md = (i: number, url: string) => `[${labels[i]}](${url})`;

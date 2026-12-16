@@ -7,12 +7,12 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
+import { CLI_SPEC_COMMIT, CLI_VERSION, CUMULUS_VERSION, MAC_VERSION, VLINT_VERSION } from "../apps/web/src/data/product.ts";
 import { verifyPinnedBinary } from "./content-binary.mjs";
 import { archiveRelease } from "./content-browser.mjs";
 
 const products = {
-  cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", vlint: "vlint",
+  cumulus: "cumulus", vapor: "vapor", spec: "vapor-spec", "cli-spec": "vapor-spec", vlint: "vlint",
   reset: "vapor-plugin-claude-reset", browser: "vapor-browser", mac: "vapor-mac",
   trail: "vapor-trail", "trail-standalone": "vapor-trail", music: "vapor-music",
 };
@@ -44,6 +44,7 @@ export const pins = {
   cumulus: { tag: "v" + CUMULUS_VERSION, commit: "082eb958ad41f2a7a82462adbe8bb3b9a4b2c89c" },
   reset: { branch: "main", commit: "e91a082b0a1891272ce86778aa97a7869879012a" },
   spec: { commit: read(".spec/lock.json").commit },
+  "cli-spec": { commit: CLI_SPEC_COMMIT },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
     commit: "43a0fe7c581409db0db00e636d540d794631dd3b",
@@ -54,10 +55,10 @@ export const pins = {
     commit: "118a078a8f4d037ce82ec8a55ab87a234869f98e",
   },
   // The host ships one companion. Its rate table can predate the standalone release.
-  trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
+  trail: { tag: "v0.6.10", commit: "4ecd36112f5e2aa63b45008e9ea2d11c537275c9" },
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "687bd5422e80595a29579a16e4ecf4a3c370d41f" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "05fb627e9205c6ab5ae740d18a87c9f583998531" },
 };
 
 // A guide always lives in the same repository as its product.
@@ -94,18 +95,22 @@ export function literalSourcePath(file) {
     || /^\.github\/workflows\/\w[\w.-]*\.ya?ml$/.test(file));
 }
 
+const sourcePathBudget = 16 * 1024;
+// A regular blob in ls-tree -z has a six-digit mode, type, full SHA-1,
+// tab, literal path, and NUL. The executable mode takes the same space.
+// The slash and NUL in each sparse pattern fit inside this allowance.
+const treeEntryOverhead = Buffer.byteLength("100644 blob " + "0".repeat(40) + "\t\0");
+
 export function sourceFiles(alias, claims) {
   const sources = Object.values(claims).flatMap((claim) => claim.sources ?? []);
   assert.ok(Object.hasOwn(sourceRepos, alias), "Unknown source repository");
   const files = [...new Set(sources.filter((s) => s.repository === alias).map((s) => s.path))];
   assert.ok(files.length, "Expected registered source files");
-  // Reserve 64 bytes per path for the mode, type, object ID, and delimiters
-  // in ls-tree -z. This also covers the slash and NUL in each sparse pattern.
   let bytes = 0;
   for (const file of files) {
     assert.ok(literalSourcePath(file), "Expected a literal source path");
-    bytes += Buffer.byteLength(file) + 64;
-    assert.ok(bytes <= 16 * 1024, alias + " exceeds the Git source path budget of 16 KiB");
+    bytes += Buffer.byteLength(file) + treeEntryOverhead;
+    assert.ok(bytes <= sourcePathBudget, alias + " exceeds the Git source path budget of 16 KiB");
   }
   return files;
 }
@@ -132,6 +137,7 @@ export async function checkout(dir, alias, pin, claims = registry.claims) {
     const actual = (await git(path, "rev-parse", "FETCH_HEAD^{commit}")).stdout.trim();
     assert.equal(actual, commit, alias + ": unexpected source for " + ref);
     const entries = (await git(path, "ls-tree", "-z", commit, "--", ...files)).stdout;
+    assert.ok(Buffer.byteLength(entries) <= sourcePathBudget, alias + " exceeds the Git tree output budget of 16 KiB");
     for (const entry of entries.split("\0").filter(Boolean)) {
       assert.match(entry, /^100(?:644|755) blob [0-9a-f]{40}\t/);
       assert.ok(files.includes(entry.split("\t")[1]));

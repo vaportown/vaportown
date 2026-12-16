@@ -199,7 +199,7 @@ export const DOC_NAV_ITEMS: readonly DocNavItem[] = [
     "Quota troubleshooting",
     "Operations",
     "Troubleshoot a Claude Code, Codex, or Antigravity limit",
-    "Tell a quota reset from a context limit, a sign-in failure, or a busy service. Read Vapor’s meters and check whether the next session is likely to fit.",
+    "Check which usage limit stopped a turn in Claude Code, Codex, or Antigravity. Decide whether to change models, switch harnesses, or wait for a reset.",
   ),
   item(
     "authenticated-browser-workflows-and-human-handoff",
