@@ -8,6 +8,7 @@ Write for a developer deciding whether to change a dependency, try a tool, check
 - Drop corporate history, job projections, unrelated spending commitments and promotional descriptions unless they change what the reader can do. Replace product slogans with the specific capability. A short update may need only one section.
 - Give the most important limitation or unresolved question once, in plain language. Avoid a list of facts a company chose to omit. When a new release fixes a reported problem, lead with the fix and put earlier measurements in context.
 - Name the author of a measurement. Keep the baseline, scope, sample, version and units beside the result. Separate an individual report from a project statement.
+- Use the exact measure in the headline, listing, description and article. Free cash flow and operating cash flow can have opposite signs. Annual recurring revenue and revenue earned in a year measure different things. Cut a number when its meaning will not fit. Preserve qualifiers such as “nearly” and “at least.” Keep forecasts conditional.
 - Look for the exception that changes a reader’s decision. Use an actual example from the source. Never make one up.
 - A speaker, a trending post and a search result can point to a document. Only the supplied original documents support statements in the story.
 - Cover only the development in the supporting passages. If a document lists many changes, use the dated entry for this release.
