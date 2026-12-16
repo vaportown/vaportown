@@ -9,22 +9,22 @@ import { WORK } from "./work";
 // Each entry says what a reader can actually do with it on the released host.
 export const useCases = {
   "check-a-guide": {
-    label: "Mission setup", action: "Set up a Mission", kind: "fork", link: "Set up a release check",
+    label: "Mission setup", action: "Set up a Mission", link: "Set up a release check",
     rule: "After a release, fix a broken step or ask the author which example to keep.",
     boundary: "Set up an event on your host. Your release script sends the signal for each new version.",
   },
   "review-a-change": {
-    label: "Engine example", action: "Replay the test", kind: "join", link: "Try a failed check",
+    label: "Engine example", action: "Replay the test", link: "Try a failed check",
     rule: "Wait for tests and an independent review. A failed check stops the summary.",
     boundary: "This example runs in the program engine’s test suite. The requests use sample results.",
   },
   "compare-items": {
-    label: "Engine example", action: "Replay the test", kind: "batch", link: "Send sample replies",
+    label: "Engine example", action: "Replay the test", link: "Send sample replies",
     rule: "Collect results in any order. Ignore late or duplicate replies and report in the original order.",
     boundary: "The engine test simulates replies. It makes no requests to a live agent.",
   },
   "editorial-missions": {
-    label: "Project guide", action: "Check the files", kind: "edit", link: "Trace a publishing decision",
+    label: "Project guide", action: "Check the files", link: "Trace a publishing decision",
     rule: "Separate what shipped from what was promised. Ask the owner when the evidence leaves a choice.",
     boundary: "Try the file checks in a copy of this website. The two standing Missions require separate setup.",
   },
@@ -32,7 +32,7 @@ export const useCases = {
 
 export const workflowIntro = `# Workflows
 
-${WORK.workflow} Decide what happens when a test fails, a release arrives, or progress stalls.`;
+${WORK.workflow} Decide when to stop, retry, or ask for help.`;
 
 export const workflowConcepts = `## When does a workflow help?
 
@@ -54,57 +54,84 @@ To run the release check, create a Mission with the supplied brief and send a re
 
 The review and batch examples run as tests in the Vapor source tree. The JSON diagrams show how steps connect. Where a package is available, its definition also lists the permissions. The released CLI has no command to install and run those files.`;
 
-export function miniDiagram(kind: (typeof useCases)[Workflow["slug"]]["kind"]) {
-  const middle = kind === "join" ? [[36, 7], [36, 29]] : [[36, 18]];
-  const start = kind === "edit" ? [[6, 7], [6, 29]] : [[6, 18]];
-  const finish = kind === "fork" ? [[66, 7], [66, 29]] : [[66, 18]];
-  const edges = (a: number[][], b: number[][]) => a.flatMap(([x, y]) => b.map(([to, ty]) =>
-    `M${x} ${y} L${to} ${ty}`));
-  const lines = kind === "batch" ? "M6 18H66 M6 18L36 7L66 18 M6 18L36 29L66 18"
-    : [...edges(start, middle), ...edges(middle, finish), ...(kind === "edit" ? ["M6 7H56L66 18 M6 29H56L66 18"] : [])].join(" ");
-  const points = kind === "batch" ? [...start, [36, 7], ...middle, [36, 29], ...finish] : [...start, ...middle, ...finish];
-  return `<svg class="wf-mini" aria-hidden="true" width="72" height="36" viewBox="0 0 72 36">
-    <path d="${lines}" fill="none" stroke="currentColor" stroke-width="1.5"/>
-    ${points.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4" stroke="currentColor" stroke-width="2" fill="${x === 6 ? "currentColor" : "var(--paper)"}"/>`).join("")}</svg>`;
+const setup: Record<Workflow["host"], string> = {
+  "macOS arm64": "Vapor CLI",
+  "Program engine": "Rust + Cargo",
+  "Host setup guide": "Node.js 24",
+};
+
+type Facet = (typeof FACETS)[number][0];
+const modes = [["", "All"], ["Standing Mission", "Missions"], ["Program example", "Engine tests"]] as const;
+const options = (key: Facet) => [...new Set(WORKFLOWS.map(item => item[key]))];
+
+// A filtered URL can be opened, bookmarked or changed before scripts load.
+// Carry forward only known values. Never echo an arbitrary query in the HTML.
+export function workflowControls(query: URLSearchParams) {
+  const selected = new URLSearchParams();
+  for (const [field] of FACETS) {
+    const value = query.get(field);
+    if (value && options(field).some(option => value === option)) selected.set(field, value);
+  }
+
+  function choice(field: Facet, value: string, label: string) {
+    const params = new URLSearchParams(selected);
+    if (value) params.set(field, value);
+    else params.delete(field);
+    const active = (query.get(field) || "") === value;
+    const url = "/workflows" + (params.size ? "?" + params.toString().replaceAll("&", "&amp;") : "");
+    return `<a href="${url}"${active ? ' aria-current="true"' : ""}>${label} <span>${matchingWorkflows(params).length}</span></a>`;
+  }
+
+  const menus = FACETS.filter(([field]) => field !== "mode").map(([field, label]) => {
+    const display = (value: string) => field === "host" ? setup[value as Workflow["host"]] : value;
+    const selectedValue = selected.get(field);
+    const value = selectedValue && display(selectedValue);
+    return `<details class="wf-filter" name="workflow-filter" data-filter="${field}">
+      <summary${value ? ` aria-label="${label}, ${value}"` : ""}>${value || label}</summary>
+      <div class="wf-options">${choice(field, "", field === "purpose" ? "All purposes" : "All setups")}
+        ${options(field).map(option => choice(field, option, display(option))).join("")}
+      </div></details>`;
+  });
+  const tabs = modes.map(([value, label]) => choice("mode", value, label)).join("");
+  const count = matchingWorkflows(query).length;
+  return `<nav class="wf-toolbar" aria-label="Filter workflows">
+    <div class="wf-tabs">${tabs}</div>
+    <div class="wf-menus">${menus.join("")}</div>
+    ${count && (selected.has("host") || selected.has("purpose")) ? '<a class="wf-clear" href="/workflows">Clear filters</a>' : ""}
+  </nav>
+  <p id="workflow-empty"${count ? " hidden" : ""}>No workflows match these filters. <a href="/workflows">Show all workflows</a>.</p>`;
 }
 
 // spec[impl workflow.library]
-// A GET form works before hydration and without a client. Untrusted filter
-// values only select an existing entry, never become part of the response.
-export function workflowCatalogHtml(query: URLSearchParams): string {
+// The Worker only replaces the controls and list visibility. Keep the diagrams
+// in the built page, out of the request handler and its bundle.
+export function applyWorkflowFilters(html: string, query: URLSearchParams): string {
   const matches = matchingWorkflows(query);
-  const advanced = Boolean(query.get("purpose") || query.get("host") || !matches.length);
-  const controls = FACETS.map(([field,label]) => {
-    const options = [...new Set(WORKFLOWS.map(item => item[field]))];
-    return `<label>${label}<select name="${field}"><option value="">All</option>${options.map(value =>
-      `<option value="${value}"${query.get(field) === value ? " selected" : ""}>${value}</option>`).join("")}</select></label>`;
-  });
-  const modes = [["", "All"], ["Standing Mission", "Missions"], ["Program example", "Engine tests"]] as const;
-  const tabs = modes.map(([mode,label]) => {
-    const active = !advanced && (query.get("mode") || "") === mode;
-    return `<a href="/workflows${mode ? "?mode=" + encodeURIComponent(mode) : ""}"${active ? ' aria-current="page"' : ""}>${label} <span>${WORKFLOWS.filter(item => !mode || item.mode === mode).length}</span></a>`;
-  }).join("");
+  return html
+    .replace(/<!--workflow-controls-->[\s\S]*?<!--\/workflow-controls-->/, () =>
+      "<!--workflow-controls-->" + workflowControls(query) + "<!--/workflow-controls-->")
+    .replace(/(<li data-workflow="([\w-]+)")(?: hidden)?>/g, (_, tag: string, slug: string) =>
+      tag + (matches.some(row => row.slug === slug) ? ">" : " hidden>"));
+}
+
+export function workflowCatalogHtml(query: URLSearchParams, preview: (item: Workflow) => string): string {
   const items = WORKFLOWS.map(item => {
     const info = useCases[item.slug];
-    return `<li data-workflow="${item.slug}"${matches.includes(item) ? "" : " hidden"}>
-      <a class="wf-entry" href="${workflowPath(item)}" aria-label="${item.title}">
-        <div class="wf-entry-meta"><span>${info.label}</span>${miniDiagram(info.kind)}</div>
-        <h2>${item.title}</h2><p>${info.rule}</p>
+    return `<li data-workflow="${item.slug}">
+      <a class="wf-entry" href="${workflowPath(item)}" aria-label="${item.title}" aria-describedby="rule-${item.slug}">
+        ${preview(item)}
+        <div class="wf-description">
+          <span class="wf-entry-meta">${info.label} <span>· ${setup[item.host]}</span></span>
+          <h2>${item.title}</h2>
+          <p id="rule-${item.slug}">${info.rule}</p>
+        </div>
         <span class="wf-entry-footer">${info.link}<span aria-hidden="true">→</span></span>
       </a></li>`;
   });
-  return `<div class="wf-catalog">
-    <nav class="wf-tabs" aria-label="Workflow type">${tabs}</nav>
-    <details class="wf-more"${advanced ? " open" : ""}><summary>Filters</summary>
-      <form class="workflow-filters" method="get" action="/workflows">${controls.join("")}<button class="btn btn-primary">Apply</button><a href="/workflows">Reset</a></form>
-    </details>
-    <ul class="workflow-list">${items.join("")}</ul>
-    <p id="workflow-empty"${matches.length ? " hidden" : ""}>No workflows match these filters. <a href="/workflows">Show all workflows</a>.</p></div>`;
-}
-
-export function applyWorkflowFilters(html: string, query: URLSearchParams): string {
-  return html.replace(/<!--workflow-catalog-->[\s\S]*?<!--\/workflow-catalog-->/, () =>
-    "<!--workflow-catalog-->" + workflowCatalogHtml(query) + "<!--/workflow-catalog-->");
+  return applyWorkflowFilters(`<div class="wf-catalog">
+    <div class="wf-controls"><!--workflow-controls--><!--/workflow-controls--></div>
+    <span class="wf-status" role="status"></span>
+    <ul class="workflow-list">${items.join("")}</ul></div>`, query);
 }
 
 export function workflowCatalogMarkdown(query: URLSearchParams): string {

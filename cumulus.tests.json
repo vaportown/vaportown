@@ -20969,6 +20969,22 @@
       "after": "Send a release",
       "expect": []
     },
+    "workflow.editorial.forum": {
+      "kind": "document",
+      "path": "apps/web/src/data/workflow-editorial.ts",
+      "before": "vapor ask --forum \"Did you mean any phone or the iPhone in the test?\"",
+      "after": "vapor ask \"Did you mean any phone or the iPhone in the test?\"",
+      "expect": [
+        "cli.ask"
+      ]
+    },
+    "workflow.editorial.notice": {
+      "kind": "document",
+      "path": "apps/web/src/data/workflow-editorial.ts",
+      "before": "Run this example only if you want to send the question.",
+      "after": "Run this example only when you want to send the question.",
+      "expect": []
+    },
     "workflow.batch.practice": {
       "kind": "document",
       "path": "apps/web/src/components/WorkflowPractice.tsx",

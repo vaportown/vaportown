@@ -6,12 +6,14 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import fc from "fast-check";
+import { parseFragment } from "parse5";
+import { elements, text } from "../support/html.ts";
 import { diagramLayout } from "../../apps/web/src/lib/vapor-diagrams/render.ts";
 import { FACETS, WORKFLOWS, matchingWorkflows, workflowStepHref } from "../../apps/web/src/data/system-nav.ts";
 import { systemArticleHtml, systemMarkdown, workflowEmbedHtml } from "../../apps/web/src/data/systems.ts";
 import { BASELINE_MS, TARGET_MS, samples, scoreAttempts } from "../../apps/web/src/data/workflow-loop.ts";
 import { definitionExcerpt } from "../../apps/web/src/data/workflow-preview.ts";
-import { applyWorkflowFilters, workflowCatalogMarkdown } from "../../apps/web/src/data/workflow-catalog.ts";
+import { applyWorkflowFilters, workflowCatalogMarkdown, workflowControls } from "../../apps/web/src/data/workflow-catalog.ts";
 import { workflowPath } from "../../apps/web/src/data/system-nav.ts";
 
 const site = new URL("../../apps/web/", import.meta.url);
@@ -113,12 +115,44 @@ test("GET facets intersect in catalog order across URL round trips", () => {
     assert.deepEqual(matchingWorkflows(new URLSearchParams(query.toString())), expected);
     const filtered = applyWorkflowFilters(systemArticleHtml("/workflows"), query);
     assert.equal(filtered, systemArticleHtml("/workflows", query));
+    assert.equal(applyWorkflowFilters(filtered, query), filtered);
+    assert.equal(applyWorkflowFilters(filtered, new URLSearchParams()), systemArticleHtml("/workflows"));
     const md = workflowCatalogMarkdown(query);
     for (const row of WORKFLOWS) {
       assert.equal(filtered.includes(`data-workflow="${row.slug}">`), expected.includes(row));
       assert.equal(md.includes(`## [${row.title}]`), expected.includes(row));
     }
   }));
+});
+
+test("catalog previews follow each diagram and the filter links count their actual results", () => {
+  const catalog = parseFragment(systemArticleHtml("/workflows"));
+  assert.equal(elements(catalog, "select").length, 0);
+  for (const item of WORKFLOWS) {
+    const link = elements(catalog, "a").find(a => a.attrs.some(attr => attr.name === "aria-label" && attr.value === item.title))!;
+    const diagram = JSON.parse(read("src/data/workflow-diagrams/" + item.diagram + ".json"));
+    const nodes = elements(link, "span").filter(span => span.attrs.some(attr => attr.value === "wf-mini-node"));
+    assert.equal(nodes.length, diagram.columns.flatMap((column: { cards: unknown[] }) => column.cards).length);
+    assert.equal(elements(link, "path").length, diagram.arrows.length);
+  }
+
+  for (const item of WORKFLOWS) {
+    const query = new URLSearchParams({ mode: item.mode, purpose: item.purpose, host: item.host });
+    const controls = parseFragment(workflowControls(query));
+    assert.equal(elements(controls, "details").length, 2);
+    const options = elements(controls, "a").filter(a => elements(a, "span").length);
+    assert.equal(options.filter(a => a.attrs.some(attr => attr.name === "aria-current")).length, FACETS.length);
+    for (const option of options) {
+      const href = option.attrs.find(attr => attr.name === "href")!.value;
+      const target = new URL(href, "https://vapor.town");
+      assert.equal(target.pathname, "/workflows");
+      assert.ok(FACETS.filter(([key]) => query.get(key) !== target.searchParams.get(key)).length <= 1);
+      assert.equal(text(elements(option, "span")[0]!), String(matchingWorkflows(target.searchParams).length));
+    }
+  }
+  const unsupported = workflowControls(new URLSearchParams({ host: "<bad>", mode: "old-mode", extra: "outside" }));
+  assert.doesNotMatch(unsupported, /bad|old-mode|outside/);
+  assert.match(unsupported, /No workflows match/);
 });
 
 test("the public rehearsal stays on its pinned step and retains the failed check at its source line", () => {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { escapeXml as esc } from "../lib/vapor-diagrams/render";
+import { diffStyle } from "../lib/highlighter";
 import type { Workflow } from "./system-nav";
 import example from "./workflow-packages/release-guide-rehearsal.json";
 
@@ -24,9 +25,11 @@ const facts: [string, string][] = [
 ];
 
 function linesHtml(lines: typeof passage.lines) {
-  return `<ol class="rehearsal-lines" aria-label="Source lines">${lines.map(row =>
-    `<li value="${row.line}">${row.kind === "failed_check" ? "<strong>Failed check</strong> " : ""}<code>${esc(row.text)}</code></li>`
-  ).join("")}</ol>`;
+  return `<ol class="rehearsal-lines" aria-label="Source lines">${lines.map(row => {
+    const failed = row.kind === "failed_check";
+    const style = failed ? "wf-failed" : diffStyle(row.text);
+    return `<li${style ? ` class="${style}"` : ""} value="${row.line}">${failed ? "<strong>Failed check</strong> " : ""}<code>${esc(row.text)}</code></li>`;
+  }).join("")}</ol>`;
 }
 
 // This is a public example from the pinned spec. Rendering needs neither a session nor a host.

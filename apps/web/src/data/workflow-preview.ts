@@ -110,8 +110,8 @@ export function workflowPreview(item: Workflow, graph: DiagramSpec, embedded = f
       const title = cardPlacements.find(p => p.card.id === edge.to)!.card.title;
       return `<a href="${href(edge.to)}">${esc(embedded ? title : nextLabel(item, card.id, edge.to, title))}</a>`;
     });
-    const intro = embedded ? "" : `<span class="wf-kicker">Step ${index + 1} of ${cardPlacements.length}</span>`;
-    const details = embedded ? fields : fields && `<details><summary>Inputs and permissions</summary>${fields}${definitionHtml(item, card.id)}</details>`;
+    const intro = embedded ? "" : `<div class="wf-step-heading"><span class="wf-kicker">Step ${index + 1} of ${cardPlacements.length}</span><div data-copy-step></div></div>`;
+    const details = embedded ? fields : fields && `<details><summary>Inputs and permissions</summary>${fields}</details>${definitionHtml(item, card.id)}`;
     const viewer = !embedded && item.packageName
       ? `<details><summary>Inspect in the CLI</summary>
           <p>Read this step offline. Opening a diagram starts no sessions.</p>
@@ -120,7 +120,7 @@ export function workflowPreview(item: Workflow, graph: DiagramSpec, embedded = f
         </details>` : "";
     const onward = nextSteps.length
       ? `<small class="wf-next">${embedded ? "Next · " : ""}${nextSteps.join(embedded ? " · " : "")}</small>`
-      : embedded ? "" : `<small class="wf-next"><a href="#instructions">See how to try it ↓</a></small>`;
+      : embedded ? "" : `<small class="wf-next"><a href="#instructions">View instructions ↓</a></small>`;
     return `<li tabindex="-1" id="step-${esc(card.id)}">${intro}<a class="wf-step-name" href="${href(card.id)}">${esc(card.title)}</a>
       <p>${esc(card.subtitle ?? "")}</p>${!embedded ? `<p>${esc(stepNote(item, card.id))}</p>` : ""}
       ${onward}${stepRehearsalHtml(item, card.id)}${details}${viewer}</li>`;
@@ -134,10 +134,9 @@ export function workflowPreview(item: Workflow, graph: DiagramSpec, embedded = f
     ? `<figure id="diagram"><div class="workflow-map">${picture}<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Inspect a step">${links}</svg></div></figure>${steps}`
     : `<div class="wf-workspace">
       <div class="wf-map-col">
-        <div class="wf-map-label"><h2>Explore the steps</h2><span>Choose a step to see what happens.</span></div>
+        <div class="wf-map-label"><h2>Sample run</h2><span>Select a step to inspect it.</span></div>
         ${workflowMap(item, graph)}
-        ${item.slug === "review-a-change" || item.slug === "compare-items"
-          ? `<div data-practice="${item.slug}"></div>` : ""}
+        <div data-practice="${item.slug}"></div>
       </div>
       <section class="wf-inspector" aria-labelledby="steps">${steps}
         <a class="wf-map-return" href="#diagram">↑ Back to diagram</a>

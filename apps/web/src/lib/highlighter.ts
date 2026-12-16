@@ -182,7 +182,7 @@ function escapeHtml(raw: string): string {
 
 // Keep the same line treatment while Shiki loads. File headers name the
 // two sides of a patch, so leave them out of the edits.
-function diffStyle(line: string) {
+export function diffStyle(line: string) {
   if (/^(?:---|\+\+\+)[ \t]/.test(line)) return;
   if (line.startsWith("+")) return "diff-added";
   if (line.startsWith("-")) return "diff-removed";
@@ -210,6 +210,7 @@ export function escapeFallbackHtml(code: string, rawLang?: string): string {
 export async function highlightToHtmlAsync(
   code: string,
   rawLang?: string,
+  tokenizeTimeLimit = 500,
 ): Promise<string> {
   const trimmed = code.replace(/\n$/, "");
   const lang = normalizeLang(rawLang);
@@ -224,6 +225,7 @@ export async function highlightToHtmlAsync(
   return highlighter.codeToHtml(trimmed, {
     lang,
     theme: "vesper",
+    tokenizeTimeLimit,
     transformers: edits ? [{
       line(node, line) {
         const edit = edits[line - 1];

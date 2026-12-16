@@ -1941,7 +1941,7 @@
       ]
     },
     "read-work-systems": {
-      "title": "Choose a workflow, try a decision and inspect a pinned step",
+      "title": "Filter workflows, try a decision and inspect a pinned step",
       "start": "Serve the production build on loopback with scripts/serve-cloud-journeys.mjs and set VAPOR_URL.",
       "steps": [
         {
@@ -1955,8 +1955,8 @@
           "image": "desktop-improve.png"
         },
         {
-          "action": "Try the four pairs of test and review results.",
-          "expect": "A summary requires both successes. Either failure explains the skipped step.",
+          "action": "Use the arrow keys to cross the two branches. Inspect Review, press Escape and try all four pairs of results.",
+          "expect": "Focus returns to Review. A summary requires both successes. Either failure explains the skipped step.",
           "image": "desktop-gate.png"
         },
         {
@@ -1965,8 +1965,23 @@
           "image": "desktop-batch.png"
         },
         {
+          "action": "Choose Code review and Rust + Cargo from the filter menus. Try Escape, an outside click, Back and reload.",
+          "expect": "Both choices stay in the URL. The review example stays visible and the benchmark keeps its result when filters change.",
+          "image": "desktop-filters.png"
+        },
+        {
+          "action": "Try a missing preset, inspect the result and open the instructions. Go back and switch to a passing guide.",
+          "expect": "The diagram keeps the selected step and the request for an answer. A passing guide waits for a release instead. Nothing runs on the host.",
+          "image": "desktop-decision.png"
+        },
+        {
+          "action": "Copy the guide step link, deny clipboard access and read the JSON rule.",
+          "expect": "The link keeps the step and revision. A refused copy selects the link for manual copying. The highlighted rule names the release prerequisite.",
+          "image": "desktop-json.png"
+        },
+        {
           "action": "Open the library and follow the guide check on a desktop.",
-          "expect": "The catalog defines a Workflow. The article shows its commands and release diagram, and Back returns to Workflows. Opening a pinned step selects it directly.",
+          "expect": "Open the first exercise and inspect its highlighted commands. Back returns to Workflows and a pinned link opens its step.",
           "image": "desktop.png"
         },
         {
@@ -1981,7 +1996,7 @@
         },
         {
           "action": "Open the editorial example on a desktop.",
-          "expect": "The checks for the two public files precede the host status command. Reading the guide sends no writes.",
+          "expect": "The public checks, Forum question and host status command each have their own highlighted block. The example sends no question.",
           "image": "desktop-editorial.png"
         },
         {
@@ -1995,8 +2010,8 @@
           "image": "phone-improve.png"
         },
         {
-          "action": "Try the four pairs of test and review results.",
-          "expect": "A summary requires both successes. Either failure explains the skipped step.",
+          "action": "Use the arrow keys to cross the two branches. Inspect Review, press Escape and try all four pairs of results.",
+          "expect": "Focus returns to Review. A summary requires both successes. Either failure explains the skipped step.",
           "image": "phone-gate.png"
         },
         {
@@ -2005,8 +2020,23 @@
           "image": "phone-batch.png"
         },
         {
+          "action": "Choose Code review and Rust + Cargo from the filter menus. Try Escape, an outside click, Back and reload.",
+          "expect": "Both choices stay in the URL. The review example stays visible and the benchmark keeps its result when filters change.",
+          "image": "phone-filters.png"
+        },
+        {
+          "action": "Try a missing preset, inspect the result and open the instructions. Go back and switch to a passing guide.",
+          "expect": "The diagram keeps the selected step and the request for an answer. A passing guide waits for a release instead. Nothing runs on the host.",
+          "image": "phone-decision.png"
+        },
+        {
+          "action": "Copy the guide step link, deny clipboard access and read the JSON rule.",
+          "expect": "The link keeps the step and revision. A refused copy selects the link for manual copying. The highlighted rule names the release prerequisite.",
+          "image": "phone-json.png"
+        },
+        {
           "action": "Read the same system on a narrow phone in dark appearance.",
-          "expect": "The dark diagram loads and code fits the viewport.",
+          "expect": "Open the first exercise and inspect its highlighted commands. Back returns to Workflows and a pinned link opens its step.",
           "image": "phone.png"
         },
         {
@@ -2021,7 +2051,7 @@
         },
         {
           "action": "Open the editorial example on a phone.",
-          "expect": "The checks for the two public files precede the host status command. Reading the guide sends no writes.",
+          "expect": "The public checks, Forum question and host status command each have their own highlighted block. The example sends no question.",
           "image": "phone-editorial.png"
         },
         {
@@ -2030,8 +2060,18 @@
           "image": "without-js-index.png"
         },
         {
+          "action": "Read the benchmark results without JavaScript.",
+          "expect": "The failed 138 ms run and slower 219 ms run leave the best unchanged. The fourth attempt reaches the target.",
+          "image": "without-js-improve.png"
+        },
+        {
+          "action": "Choose Code review and Rust + Cargo from the filter menus, then reload and clear both.",
+          "expect": "The review example stays visible. Clear filters returns to all four workflows without JavaScript.",
+          "image": "without-js-filters.png"
+        },
+        {
           "action": "Open the guide with JavaScript disabled.",
-          "expect": "The first document includes the guide and step links. Filters, empty results and Reset work with JavaScript disabled.",
+          "expect": "The initial HTML contains all steps, highlighted commands and links that open the selected revision.",
           "image": "without-js.png"
         },
         {
@@ -2046,7 +2086,7 @@
         },
         {
           "action": "Open the editorial example without JavaScript.",
-          "expect": "The checks for the two public files precede the host status command. Reading the guide sends no writes.",
+          "expect": "The public checks, Forum question and host status command each have their own highlighted block. The example sends no question.",
           "image": "without-js-editorial.png"
         }
       ],
@@ -2060,6 +2100,13 @@
         "apps/web/src/data/workflow-loop.ts",
         "apps/web/src/data/workflow-map.ts",
         "apps/web/src/data/workflow-preview.ts",
+        "apps/web/src/data/workflow-rehearsal.ts",
+        "apps/web/src/data/workflow-editorial.ts",
+        "apps/web/src/lib/workflow-filters.ts",
+        "apps/web/src/lib/workflow-code.ts",
+        "apps/web/src/data/blog/workflow-code.ts",
+        "apps/web/src/components/CodeBlock.tsx",
+        "apps/web/public/styles/workflow-code.css",
         "apps/web/public/styles/workflows.css",
         "apps/web/src/data/systems.ts",
         "apps/web/src/data/system-nav.ts",

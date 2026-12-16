@@ -28,7 +28,7 @@ export const workflowStepHref = (item: Workflow, id: string) =>
   `${workflowPath(item)}?rev=${item.revision}#step-${encodeURIComponent(id)}`;
 export const SYSTEM_PATHS: readonly SystemPath[] = ["/workflows", ...WORKFLOWS.map(workflowPath)];
 export const FACETS = [
-  ["purpose", "Purpose"], ["mode", "Adoption"], ["host", "Verified on"],
+  ["purpose", "Purpose"], ["mode", "Adoption"], ["host", "Setup"],
 ] as const;
 
 export function matchingWorkflows(query: URLSearchParams): readonly Workflow[] {
