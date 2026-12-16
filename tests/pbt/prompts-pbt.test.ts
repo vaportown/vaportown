@@ -5,14 +5,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import fc from "fast-check";
-import { archive, byline, clock, days, selectDays } from "../../apps/web/src/data/prompt-archive.ts";
+import { archive, byline, clock, days, selectDays, study, totalPrompts, totalWords } from "../../apps/web/src/data/prompt-archive.ts";
 
 test("the ten-day selection stays in buildlog time across readers’ time zones", () => {
   assert.deepEqual(days.map(d => d.iso), Array.from({ length: 10 }, (_, i) => "2026-12-" + String(i + 4).padStart(2, "0")));
   assert.equal(days[0]?.title, "Friday, December 4");
-  assert.deepEqual(days.filter(d => !d.excerpts.length).map(d => d.short), ["Dec 7", "Dec 8", "Dec 9"]);
+  assert.ok(days.every(d => d.excerpts.length >= 4));
   assert.deepEqual(days.flatMap(day => day.excerpts), archive.excerpts);
-  assert.equal(archive.excerpts.length, 24);
+  assert.equal(archive.excerpts.length, 56);
   assert.match(archive.excerpts[0]!.quote, /^ok yeah let's build vapor/);
   assert.equal(archive.excerpts.at(-1)?.id, "vp-19");
   assert.equal(byline(archive.excerpts.at(-1)!), "Conversation in Antigravity");
@@ -43,9 +43,21 @@ test("Markdown and JSON carry the same original words and commit links", () => {
   for (const day of days) {
     assert.ok(md.includes("/buildlog#day-" + day.iso));
     for (const p of day.excerpts) {
-      assert.ok(md.includes("> " + p.quote));
+      assert.ok(md.includes("> " + p.quote.replaceAll("\n", "\n> ")));
       assert.ok(md.includes("/prompts#prompt-" + p.id));
       assert.ok(md.includes("](" + p.url + ")"));
     }
+  }
+});
+
+test("the ten-day study totals reconcile across each reading", () => {
+  assert.equal(totalPrompts, 949);
+  assert.equal(totalWords, 65502);
+  assert.equal(study.median, 23);
+  assert.equal(study.opening.median, 45);
+  assert.equal(study.followUp.median, 20);
+  for (const group of [study.days, study.lengths, [study.opening, study.followUp]]) {
+    assert.equal(group.reduce((n, row) => n + row.prompts, 0), totalPrompts);
+    assert.equal(group.reduce((n, row) => n + row.words, 0), totalWords);
   }
 });

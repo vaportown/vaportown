@@ -36,8 +36,8 @@
           "image": "06-phone-start.png"
         },
         {
-          "action": "Open December 7 in the buildlog, a day without a selected excerpt.",
-          "expect": "The page scrolls to the correct day when the buildlog data arrives.",
+          "action": "Jump to December 7 on a phone and open the matching buildlog day.",
+          "expect": "Five excerpts are visible on December 7. Its buildlog link opens the correct day when the charts load.",
           "image": "07-day-in-buildlog.png"
         },
         {
@@ -49,6 +49,11 @@
           "action": "Open December 7 from the script-free archive.",
           "expect": "The buildlog opens at the Day 4 heading for December 7.",
           "image": "09-paper-day.png"
+        },
+        {
+          "action": "Open the length study and inspect its method.",
+          "expect": "The table compares prompt and word shares over seven ranges. The method names the source, time zone, filtering and counting rules.",
+          "image": "10-study.png"
         }
       ],
       "run": [
