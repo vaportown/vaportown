@@ -526,8 +526,14 @@ export const DESIGN_COMPONENT_TERMS: readonly VocabTerm[] = [
         difference: "Progressive disclosure describes the decision to defer some detail. An accordion is one implementation.",
       },
     ],
-    manualCheck: "Open two fares, close the first, and Tab forward. The next focus stop should skip the hidden fee link. Check the second fare without reopening it.",
+    manualCheck: "Open Saver, then Flex. Compare both fees. Close Saver and press Tab. Focus should skip the hidden calculator link and land on Flex. Its answer should stay open.",
     vlintRules: [
+      {
+        finding: "panel",
+        defectLabel: "An expanded fare points to a hidden answer",
+        status: "enforced",
+        expectedSignal: "Choose Variation. Open Saver, then Flex. Saver keeps aria-expanded set to true while the panel named by aria-controls is hidden. vlint skips collapsed buttons and controls that name several panels.",
+      },
       {
         finding: "cut-off",
         defectLabel: "A translated answer runs past an animated height",

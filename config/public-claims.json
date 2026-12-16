@@ -1331,6 +1331,8 @@
     "blog/feed.xml"
   ],
   "vocab.methods": [
+    "vocab/accordion.md",
+    "vocab/accordion/index.html",
     "vocab/combobox.md",
     "vocab/combobox/index.html",
     "vocab/defects/low-contrast-surface.md",

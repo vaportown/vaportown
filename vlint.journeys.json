@@ -1408,6 +1408,11 @@
           "image": "02-airport.png"
         },
         {
+          "action": "Open Saver and Flex, then close Saver and press Tab. Repeat in Variation.",
+          "expect": "Both answers stay visible in Example. In Variation, vlint reports the hidden Saver panel. Closing Saver clears the finding and Tab reaches Flex.",
+          "image": "02-fares.png"
+        },
+        {
           "action": "Cancel an edit, rename a file that changes position, and accept two star requests in reverse order. Reject the next change and retry.",
           "expect": "Focus follows the renamed file. The late reply leaves the star off. Retry saves the star.",
           "image": "03-star.png"

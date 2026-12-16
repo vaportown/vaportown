@@ -1,6 +1,8 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import { VLINT_ENFORCED_FINDINGS } from "@vaportown/contracts";
+
 export interface VlintNavItem {
   readonly searchTitle: string;
   readonly path: string;
@@ -28,7 +30,7 @@ export const VLINT_NAV_ITEMS = [
     title: "Read a vlint finding",
     searchTitle: "vlint rules · Overflow, clipped text, hit targets, and contrast",
     description:
-      "Identify what each of the 28 vlint findings measures. Trace a selector to its cause, interpret a contrast reading, and record a narrow exception.",
+      `Identify what each of the ${VLINT_ENFORCED_FINDINGS.size} vlint findings measures. Trace a selector to its cause, interpret a contrast reading, and record a narrow exception.`,
     path: "/vlint/docs/findings",
     mdPath: "/vlint/docs/findings.md",
   },

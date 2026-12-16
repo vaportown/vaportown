@@ -375,17 +375,48 @@ async function delayedReplies(page) {
   await page.clock.resume();
 }
 
+async function exampleFindings(page, kind) {
+  const result = await page.evaluate(inspectPage, {
+    scope: ".ve-example", tapTarget: 24, touch: false, scroll: false, scripts: false,
+  });
+  return result.findings.filter((finding) => finding.kind === kind).map((finding) => finding.message);
+}
+
+async function fares(page) {
+  const stage = await visit(page, "accordion");
+  const saver = stage.getByRole("button", { name: /Saver/ });
+  const flex = stage.getByRole("button", { name: /Flex/ });
+  const cost = stage.getByText("Your first bag costs $20.");
+  for (const variation of [false, true]) {
+    if (variation) await page.getByRole("radio", { name: "Variation" }).click();
+    await saver.press("Enter");
+    assert.ok(await cost.isVisible());
+    await flex.press("Enter");
+    assert.equal(await saver.getAttribute("aria-expanded"), "true");
+    assert.equal(await flex.getAttribute("aria-expanded"), "true");
+    assert.ok(await stage.getByText("One bag included.").isVisible());
+    assert.equal(await cost.isVisible(), !variation);
+    const findings = await exampleFindings(page, "panel");
+    if (variation) {
+      assert.equal(findings.length, 1);
+      assert.match(findings[0], /Saver.*expanded.*hidden/);
+      await checkpoint(page, "02-fares.png");
+    } else {
+      assert.deepEqual(findings, []);
+    }
+    await saver.press("Enter");
+    await page.keyboard.press("Tab");
+    assert.ok(await focused(flex));
+    assert.deepEqual(await exampleFindings(page, "panel"), []);
+  }
+}
+
 async function images(page) {
   const stage = await visit(page, "defects/stretched-image");
   const diagram = stage.locator("img");
   await diagram.evaluate((img) => img.decode());
   assert.deepEqual(await diagram.evaluate((img) => [img.naturalWidth, img.naturalHeight]), [400, 200]);
-  const inspect = async () => {
-    const result = await page.evaluate(inspectPage, {
-      scope: ".ve-example", tapTarget: 24, touch: false, scroll: false, scripts: false,
-    });
-    return result.findings.filter((finding) => finding.kind === "image").map((finding) => finding.message);
-  };
+  const inspect = () => exampleFindings(page, "image");
   for (const [fit, count] of [["contain", 0], ["cover", 0], ["fill", 1]]) {
     await stage.getByRole("button", { name: fit, exact: true }).click();
     const found = await inspect();
@@ -606,6 +637,7 @@ async function run() {
   const page = await openPage({ viewport: { width: 1280, height: 900 } });
   await search(page);
   await controls(page);
+  await fares(page);
   await keyboardEdges(page);
   await changes(page);
   await measurements(page);
