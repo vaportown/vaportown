@@ -186,8 +186,11 @@ export function compileVisionDataset(
       errors.push(`Thesis ${thesis.id} must link at least one owner prompt.`);
     }
     for (const pid of thesis.linkedPromptIds) {
-      if (!promptById.has(pid)) {
+      const prompt = promptById.get(pid);
+      if (!prompt) {
         errors.push(`Thesis ${thesis.id} links unknown prompt id ${pid}`);
+      } else if (!prompt.linkedThesisIds.includes(thesis.id)) {
+        errors.push(`Prompt ${pid} needs a link back to thesis ${thesis.id}`);
       }
     }
     if (thesis.linkedSourceIds.length === 0) {
@@ -213,8 +216,11 @@ export function compileVisionDataset(
       errors.push(`Prompt ${p.id} must link to at least one thesis.`);
     }
     for (const tid of p.linkedThesisIds) {
-      if (!thesisById.has(tid)) {
+      const thesis = thesisById.get(tid);
+      if (!thesis) {
         errors.push(`Prompt ${p.id} links unknown thesis id ${tid}`);
+      } else if (!thesis.linkedPromptIds.includes(p.id)) {
+        errors.push(`Thesis ${tid} needs a link back to prompt ${p.id}`);
       }
     }
   }
@@ -305,7 +311,35 @@ export function compileVisionDataset(
 // The lending desk repeats its schedule every week. A loan can start
 // elsewhere, including on a day when the return desk is closed.
 export const loanDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
-type LoanDay = typeof loanDays[number];
+export type LoanDay = typeof loanDays[number];
+
+export interface LoanWeek {
+  readonly start: LoanDay;
+  readonly closed: ReadonlySet<LoanDay>;
+}
+
+export function defaultLoanWeek(): LoanWeek {
+  return { start: "Wednesday", closed: new Set(["Wednesday"]) };
+}
+
+// A shared week carries just the two inputs. Recompute the answer at the desk.
+export function loanWeekFromSearch(search: string): LoanWeek | undefined {
+  const params = new URLSearchParams(search);
+  if (!params.has("borrowed") && !params.has("closed")) return defaultLoanWeek();
+  if (params.getAll("borrowed").length !== 1 || params.getAll("closed").length !== 1) return;
+  const start = loanDays.find(day => day === params.get("borrowed"));
+  const list = params.get("closed");
+  if (!start || list === null) return;
+  const names = list ? list.split(".") : [];
+  const closed = new Set(loanDays.filter(day => names.includes(day)));
+  if (closed.size !== names.length) return;
+  return { start, closed };
+}
+
+export function loanWeekPath({ start, closed }: LoanWeek): string {
+  const days = loanDays.filter(day => closed.has(day));
+  return `/vision?borrowed=${start}&closed=${days.join(".")}#loan-test-title`;
+}
 
 export function loanReturn(start: LoanDay, closed: ReadonlySet<LoanDay>) {
   const day = (days: number) => loanDays[(loanDays.indexOf(start) + days) % loanDays.length]!;
@@ -375,6 +409,20 @@ export function visionStatus(status: VisionDeliveryStatus): string {
   return { shipped: "Released", specified: "Specified", horizon: "Proposed" }[status];
 }
 
+export const visionExamples: Readonly<Record<string, { label: string; href: string }>> = {
+  "thesis-01-field": { label: "How Field memory works", href: "https://github.com/vaportown/vapor/blob/main/docs/field-memory.md" },
+  "thesis-02-homebrew": { label: "How a handoff works", href: "/harness" },
+  "thesis-03-malleable": { label: "Share a design on Mac", href: "https://github.com/vaportown/vapor-mac#share-an-app-with-a-friend" },
+  "thesis-04-rigor": { label: "Try the return calendar", href: "/vision#loan-test-title" },
+  "thesis-05-cities": { label: "Try four attempts", href: "/workflows#improve" },
+  "thesis-06-republic": {
+    label: "Open First Light",
+    href: "/music/v19.First-Light/tempo=118/key=Am/drums:k909/bass:sub/keys:epiano/A=chords:Am9,Fmaj7,C,G;drums:~house;bass:~pump;keys:~stabs",
+  },
+};
+
+export const visionMissionPreface = "We tried a daily Mission for this essay. It compared new requests with what we’d built. We’ve since archived it. We’ll take our chances with yesterday’s convictions. The two examples here start a pass on a matching event if the host has enough fuel.";
+
 export function renderVisionMarkdown(dataset: VisionDataset, origin: string): string {
   let originEnd = origin.length;
   while (originEnd > 0 && origin.charCodeAt(originEnd - 1) === 47) {
@@ -398,34 +446,20 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
     "",
     "---",
     "",
-    "## A personal computer you can change",
-    "",
-    dataset.meta.belief,
-    "",
-    "### One question from the Homebrew Computer Club",
-    "",
     dataset.meta.homebrewPreamble,
     ...(lineageById.get("homebrew-1975")?.url
       ? ["", `[Read the March 1975 newsletter](${lineageById.get("homebrew-1975")?.url}).`] : []),
     "",
-    `*${dataset.meta.interpreterNote}*`,
+    dataset.meta.belief,
     "",
-    "### What’s in the archive",
-    "",
-    `- ${dataset.stats.totalTheses} proposals, ${dataset.stats.totalPrompts} founder prompts, and ${dataset.stats.totalSources} project sources from ${dataset.stats.totalRepos} repositories.`,
-    `- ${dataset.stats.totalLineageNodes} milestones in computing history and ${dataset.stats.totalMissions} example Missions.`,
-    `- Released · ${dataset.stats.shippedRows}. Specified · ${dataset.stats.specifiedRows}. Proposed · ${dataset.stats.horizonRows}.`,
-    "",
-    "---",
-    "",
-    "## Part I. A computer for the people who use it",
+    `[Try the lending rule](${base}/vision#loan-test-title) or [save the Python example](${base}/examples/loan_dates.py).`,
     "",
   ];
 
   for (const thesis of dataset.theses) {
-    lines.push(`### ${thesis.index}. ${thesis.title}`);
+    lines.push(`## ${thesis.title}`);
     lines.push("");
-    lines.push(`**${thesis.claim}**`);
+    lines.push(thesis.claim);
     lines.push("");
     for (const para of thesis.narrative) {
       lines.push(para);
@@ -433,7 +467,7 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
     }
     if (thesis.id === "thesis-04-rigor") {
       lines.push(
-        "#### When is the drill due?",
+        "### When is the drill due?",
         "",
         "The school stall can lend a tool even when the return desk is closed. The same hours repeat each week.",
         "",
@@ -442,12 +476,19 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
         "| Wednesday | Wednesday | Thursday | Thursday (+8 days) |",
         "| Monday | Wednesday | Tuesday | Monday (+7 days) |",
         "| Wednesday | Wednesday and Thursday | Thursday (closed) | Friday (+9 days) |",
+        "| Wednesday | Every day | Thursday (closed) | No open day |",
         "",
-        `[Save loan_dates.py](${base}/examples/loan_dates.py) and run \`python3 loan_dates.py\` for all seven loans. The file starts with Wednesday closed. Edit \`CLOSED\` to try your own week.`,
+        `[Save loan_dates.py](${base}/examples/loan_dates.py) and run \`python3 loan_dates.py\` for all seven loans. The file starts with Wednesday closed. Edit \`CLOSED\` to try your own week, or use \`CLOSED = set()\` to open every day.`,
         "",
       );
     }
-    lines.push(`> **${thesis.marginNote.label}** ${thesis.marginNote.body}`);
+  }
+
+  lines.push("---", "", "## Notes on the essay", "", dataset.meta.interpreterNote, "");
+  for (const thesis of dataset.theses) {
+    lines.push(`### ${thesis.marginNote.label}`, "", thesis.marginNote.body, "");
+    const example = visionExamples[thesis.id];
+    if (example) lines.push(`[${example.label}](${example.href.startsWith("/") ? base : ""}${example.href})`);
     lines.push("");
     lines.push(`- **Try this** ${thesis.homebrewBenchNote}`);
     const pLinks = thesis.linkedPromptIds
@@ -470,7 +511,7 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part II. Ideas we borrowed");
+  lines.push("## Where the ideas came from");
   lines.push("");
   lines.push("| Year | Author and work | The idea | Where it shows up | An open question |");
   lines.push("| --- | --- | --- | --- | --- |");
@@ -484,7 +525,7 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part III. The founder’s words and our reading");
+  lines.push("## The founder’s prompts");
   lines.push("");
   lines.push("These are excerpts. The word counts refer to the full prompts.", "");
   for (const p of dataset.prompts) {
@@ -504,9 +545,9 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
   lines.push("---");
   lines.push("");
   lines.push(
-    "## Part IV. How to maintain two different histories",
+    "## Two example Missions",
     "",
-    "A commit can tell us what changed. We need the person’s words to explain why. These example briefs give each job to a separate Mission. Each one needs a configured host, an event, and enough fuel for a pass.",
+    visionMissionPreface,
     "",
     `[Check the public files without starting a Mission](${base}/workflows/editorial-missions).`,
     "",
@@ -522,7 +563,7 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
     );
     lines.push(`- **When to ask** ${m.forumEscalation}`);
     lines.push("");
-    lines.push("This example creates a Mission in the vaportown project. Read the setup notes before running it.", "");
+    lines.push("This example needs an unused Mission ID in the vaportown project. Read the setup notes before running it.", "");
     lines.push("```sh");
     lines.push(m.briefCommand);
     lines.push("```");
@@ -537,7 +578,7 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part V. What you can use");
+  lines.push("## What you can use");
   lines.push("");
   lines.push("| Capability | Where to look | Status | What you can verify | What we would like to try |");
   lines.push("| --- | --- | --- | --- | --- |");
@@ -550,7 +591,7 @@ export function renderVisionMarkdown(dataset: VisionDataset, origin: string): st
 
   lines.push("---");
   lines.push("");
-  lines.push("## Part VI. Project sources");
+  lines.push("## Project sources");
   lines.push("");
   for (const src of dataset.sources) {
     const shaSuffix = src.lastSeenSha ? ` (\`${src.lastSeenSha.slice(0, 7)}\`)` : "";

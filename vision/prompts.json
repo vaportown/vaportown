@@ -267,7 +267,7 @@
       "sourceKind": "prompt",
       "verbatimQuote": "i feel like if we get this apps thing right what we could be enabling is like a kind of inter-friend/collaborator internet like you could create all kinds of community spaces this way?",
       "agentInterpretation": "Keep app designs portable and local by default so friends can share layouts and invite-only Spaces without sharing machines, harnesses, or private records.",
-      "shippedOutcome": "Vapor for Mac and the terminal UI ship local apps and invite-only Spaces. Opening a shared app file starts an empty app on your device, and collaborators can send signed edit suggestions for review. Hosting a Space requires an active Vapor Pro plan, while invited members join with a free vapor.town account. Space posts live on vapor.town, where Vapor and Space members can read them.",
+      "shippedOutcome": "Vapor for Mac and vapor tui ship local apps and invite-only Spaces. Opening a shared app file starts an empty app on your device, and collaborators can send signed edit suggestions for review. Hosting a Space requires an active Vapor Pro plan. Invited members join with a free vapor.town account. Space posts live on vapor.town, where Vapor and Space members can read them.",
       "linkedSourceIds": ["spec-apps-and-spaces", "vapor-field-memory-doc", "vapor-mac-readme"],
       "linkedThesisIds": ["thesis-03-malleable", "thesis-06-republic"]
     },

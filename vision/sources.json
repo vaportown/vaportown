@@ -12,7 +12,7 @@
       "role": "constitution",
       "status": "shipped",
       "summary": "Lists the records a person can keep and distinguishes local history, synced records, and planned additions.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "spec-decisions-field",
@@ -25,7 +25,7 @@
       "role": "decision",
       "status": "specified",
       "summary": "Explains who can use a person’s work and how it differs from a public copy.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "spec-retire-web-forum",
@@ -38,7 +38,7 @@
       "role": "decision",
       "status": "specified",
       "summary": "Retires the planned public web Forum in favor of a personal Field view and small-group shared apps.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "spec-apps-and-spaces",
@@ -51,7 +51,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Separates sharing a signed app design from joining an invite-only Space or publishing a post.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "spec-malleable-ui",
@@ -64,7 +64,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Describes what a person should be able to select, open, and change across clients.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "spec-mission-actors",
@@ -77,7 +77,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Defines what a Mission can do with a message and how it records the effects.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "spec-programs",
@@ -90,7 +90,7 @@
       "role": "constitution",
       "status": "specified",
       "summary": "Specifies a function of state and input and the checks a host should perform before acting on the result.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "spec-work-systems",
@@ -103,7 +103,7 @@
       "role": "decision",
       "status": "specified",
       "summary": "Describes how to reuse a procedure across Missions and compare fuel use for similar work.",
-      "lastSeenSha": "4d77e5988000371814f8338c87d4039ea6487f9e"
+      "lastSeenSha": "c843d8bf559e13d4ad5714f2a373e717fd7346fc"
     },
     {
       "id": "vapor-missions-doc",
@@ -116,7 +116,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Shows how to set a brief, assign fuel, and choose when another pass can start.",
-      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
+      "lastSeenSha": "ddd407bdedc8ac9d49c42a098f335e9c13c325f3"
     },
     {
       "id": "vapor-mission-actor-doc",
@@ -129,7 +129,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Separates the commands you can try through a host from the rules the kernel tests in simulation.",
-      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
+      "lastSeenSha": "ddd407bdedc8ac9d49c42a098f335e9c13c325f3"
     },
     {
       "id": "vapor-readme",
@@ -142,7 +142,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Shows how to select a subscription and what survives a change of session.",
-      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
+      "lastSeenSha": "ddd407bdedc8ac9d49c42a098f335e9c13c325f3"
     },
     {
       "id": "vapor-field-memory-doc",
@@ -155,7 +155,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Shows how to record observations and claims in Field, share a signed local app, and post to an invite-only Space.",
-      "lastSeenSha": "6995988f75bfbb0de01e5ab3b11eff2e9c1dd273"
+      "lastSeenSha": "ddd407bdedc8ac9d49c42a098f335e9c13c325f3"
     },
     {
       "id": "vapor-trail-readme",
@@ -168,7 +168,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Explains how to read a local session history and estimate usage from the calls Trail can price.",
-      "lastSeenSha": "0813de007788b6540150ceb4c16b9353c499861e"
+      "lastSeenSha": "55339d6f57c5027e90c118d2ff12ad7e67a909df"
     },
     {
       "id": "vapor-browser-readme",
@@ -181,7 +181,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Covers browser profiles, sign-in, and the checks that keep a command tied to a page snapshot.",
-      "lastSeenSha": "2f12a026b6ed45887d601f5340c9431ed5aace9f"
+      "lastSeenSha": "671bb3d3ecb06fbde92c1ecddc594ee9cd25ef50"
     },
     {
       "id": "vapor-forum-wiki",
@@ -194,7 +194,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Explains why a project needs a place for questions and decisions that outlast one conversation.",
-      "lastSeenSha": "3be516f9f702e39b96bd51d909ee74757c40e27b"
+      "lastSeenSha": "20be4dc407f59e1173d3cc094830caaeadaed92d"
     },
     {
       "id": "vapor-mac-readme",
@@ -207,7 +207,7 @@
       "role": "architecture",
       "status": "shipped",
       "summary": "Describes the Mac client, the iOS project, local apps, Spaces, and their connections to a host.",
-      "lastSeenSha": "54d4047e462a935e822beedfb474098e7faf9098"
+      "lastSeenSha": "279d4eb67ce1fd72fc1eed166027e87a8a7c57be"
     },
     {
       "id": "cumulus-readme",
@@ -220,7 +220,7 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Shows how to find passages that may need revision after a source change.",
-      "lastSeenSha": "8a8c0777291b16f14eb1b0243b2a60ca7fec56cf"
+      "lastSeenSha": "c84f770b483947d68849d3aa53b49840bb871e01"
     },
     {
       "id": "github-messaging",
@@ -233,7 +233,7 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Connects product language to earlier ideas about personal computing.",
-      "lastSeenSha": "0c93a95ef276eaeaa67013de6c40baccbcdffbbd"
+      "lastSeenSha": "bf570b3746091a35b9bbf9579a3cadc76e080ce1"
     },
     {
       "id": "vaportown-buildlog-editorial",
@@ -246,7 +246,33 @@
       "role": "editorial",
       "status": "shipped",
       "summary": "Explains which commits count, how a prompt can be linked to a merged change, and what the charts leave out.",
-      "lastSeenSha": "05e9ff45fe97772d4d832b1c96a57895f9a95b00"
+      "lastSeenSha": "2306994e3e81d4ced94f3f6014a19d0df164cf7f"
+    },
+    {
+      "id": "vapor-music-readme",
+      "repo": "vapor-music",
+      "githubSlug": "vaportown/vapor-music",
+      "path": "README.md",
+      "url": "https://github.com/vaportown/vapor-music/blob/main/README.md",
+      "title": "Passing a score from hand to hand",
+      "theme": "workflows-and-p2p",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Shows how the First Light link carries a score and where to edit its tempo.",
+      "lastSeenSha": "ddb92c7505e6c2408e81496e08d36c9dde7eb449"
+    },
+    {
+      "id": "vaportown-workflows",
+      "repo": "vaportown",
+      "githubSlug": "vaportown/vaportown",
+      "path": "apps/web/src/data/workflow-loop.ts",
+      "url": "https://github.com/vaportown/vaportown/blob/main/apps/web/src/data/workflow-loop.ts",
+      "title": "A stopping rule you can test",
+      "theme": "missions-and-cities",
+      "role": "architecture",
+      "status": "shipped",
+      "summary": "Keeps a faster passing change until the target or attempt limit ends the exercise.",
+      "lastSeenSha": "2306994e3e81d4ced94f3f6014a19d0df164cf7f"
     }
   ]
 }

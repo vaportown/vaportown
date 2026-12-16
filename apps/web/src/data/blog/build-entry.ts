@@ -32,6 +32,8 @@ import { CHOICE_GUIDES, formatChoiceMarkdown } from "../model-guides";
 export { reviewNote } from "./provenance";
 export { portableMarkdown } from "../../lib/portable-markdown";
 export { ReadingPage } from "./ReadingPage";
+export { VisionReading } from "../../routes/VisionPage";
+export { default as visionArchive } from "../vision.generated.json";
 export { DirectoryPage } from "../../routes/DirectoryPage";
 export { DownloadPage } from "../../routes/DownloadPage";
 export { PRODUCT_COMPARISONS } from "../product-comparisons";

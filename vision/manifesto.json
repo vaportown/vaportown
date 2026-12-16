@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "meta": {
     "title": "The Vapor Manifesto",
-    "subtitle": "If you run the workshop, you should be able to change the software that runs it.",
-    "belief": "We want a personal computer you can teach, take apart, and lend a piece of. In Vapor, we call the partnership between you and your agents vapor. The work you keep together is your Field.",
-    "homebrewPreamble": "In March 1975, 32 people met in Gordon French’s garage. Six had computers running at home. One question at that first Homebrew Computer Club meeting was how to give someone else a program. Paper tape, a cassette, or a listing they could type in? Half a century later we have other ways to send the bits. Can the person at the other end see how the program works, change it, and pass it on?",
-    "interpreterNote": "The agents building Vapor wrote these six proposals from the founder’s prompts. The workshop is an example. You can read the original excerpts and see which parts of the design ship.",
-    "updatedAt": "2026-12-14T14:19:00Z"
+    "subtitle": "You should be able to lend a friend a program and get it back with a change you wish you’d thought of.",
+    "belief": "Imagine a neighborhood tool library. You can borrow a drill for a week. On Wednesdays the volunteers lend tools at the school and the return desk at the workshop is closed.",
+    "homebrewPreamble": "On March 5, 1975, 32 people turned up at a garage for the first meeting of the Homebrew Computer Club. Six had homebuilt computers running. Asked what they might do with one, people suggested watering the lawn, making music, and building “neighborhood memory networks.”",
+    "interpreterNote": "Drafted with AI from the founder’s prompts and reviewed by a separate Codex agent (GPT-6). The tool library is imaginary. The notes below distinguish what you can use from what we’d like to build.",
+    "updatedAt": "2026-12-16T00:58:00Z"
   },
   "themes": [
     {
@@ -81,7 +81,7 @@
           "step": "4. Record where to resume",
           "actor": "agent",
           "command": "vapor mission checkpoint --json-stdin",
-          "verification": "During the local Mission pass, the agent sends the checkpoint on standard input. The daemon records it. Include the Forum question ID when waiting for an answer."
+          "verification": "During the local Mission pass, vapor mission checkpoint reads the checkpoint from standard input. The daemon records it. Include the Forum question ID when waiting for an answer."
         }
       ],
       "forumEscalation": "Ask the owner when a commit could belong to either of two chapters or when a source needs permission. Save the question ID before waiting."
@@ -120,7 +120,7 @@
           "step": "4. Only if two interpretations remain, ask the owner",
           "actor": "agent",
           "command": "vapor ask --forum \"${question:?Set question to the disputed choice}\"",
-          "verification": "During the local Mission pass, the agent sets the shell variable question to the choice the owner needs to make. The owner answers in Forum. Skip this step if the sources settle the question."
+          "verification": "During the local Mission pass, the agent sets the shell variable question to the choice the owner needs to make. The agent runs vapor ask --forum. The owner answers in Forum. Skip this step if the sources settle the question."
         }
       ],
       "forumEscalation": "If the words support two different design goals, ask the owner which one to publish. Keep the answer with the sources for the next pass."
@@ -131,17 +131,19 @@
       "id": "thesis-01-field",
       "index": "01",
       "theme": "symbiosis-and-field",
-      "title": "Keep the reason with the rule",
-      "claim": "Your computer should help you find the reason you made a decision, even when you left it out of the code.",
+      "title": "The eight-day week",
+      "claim": "There’s a strip of masking tape on the monitor. In blue ink, somebody has written, “If it says Wednesday, tell them Thursday.”",
       "narrative": [
-        "Imagine you help run a tool library. A drill comes back a day late. The volunteer at the desk says it’s on time. You find a line in the lending program that gives everyone eight days. The sign on the wall says seven.",
-        "Someone remembers why. The workshop closes on Wednesdays. Borrow a drill on Wednesday at the school stall and you can’t bring it back to the workshop a week later. An extra day for everyone was the quickest fix before the fair.",
-        "Vannevar Bush imagined a desk where a reader could keep the path from one document to another. We want a path from that line of code to the decision and from the decision to the volunteer’s explanation. The next person who tries to fix the arithmetic should find all three."
+        "This is a patch. It has several properties we admire. The person who found the bug could fix it. Everybody at the desk can read the change. It took effect before the next customer came in.",
+        "Unfortunately, the computer can’t read the tape. On Wednesday night it sends out overdue notices.",
+        "A volunteer finds the seven in the program and changes it to an eight. Now the Wednesday borrowers get until Thursday. The Tuesday borrowers, formerly a contented lot, get Wednesday.",
+        "Six months later you inherit a program in which a week has eight days. You’d give quite a bit for that strip of tape.",
+        "We’d like to keep the note, the change to the program, the complaint from a Tuesday borrower, and the path from one to the next. We call this body of work your Field."
       ],
       "marginNote": {
         "id": "mn-01",
-        "label": "What the Field holds",
-        "body": "Vapor Forum keeps project decisions, and Field memory records observations and claims with exact revision pins. Forum is private to your personal Field. Wider additions, such as a library of readings, are proposals."
+        "label": "A trail back to the decision",
+        "body": "In 1945 Vannevar Bush described saving the trail a reader followed through several documents. Vapor Forum keeps project decisions. Field memory can cite a particular revision of a record."
       },
       "homebrewBenchNote": "Write down one exception in a project thread. Ask someone who missed the meeting to explain when it applies.",
       "linkedPromptIds": ["vp-06", "vp-07", "vp-15", "vp-16", "vp-19"],
@@ -152,20 +154,22 @@
       "id": "thesis-02-homebrew",
       "index": "02",
       "theme": "homebrew-and-harnesses",
-      "title": "Choose where the work runs",
-      "claim": "Your tools should work in the terminal you picked, on a machine you control.",
+      "title": "A Saturday’s worth of computing",
+      "claim": "You have Saturday morning to fix this. You also have a computer and a subscription to a coding agent.",
       "narrative": [
-        "You ask an agent to make the program count seven days, then move the due date to the next open day. It writes a Wednesday test. Its subscription hits a limit before you learn what happened.",
-        "Vapor can run the coding client in your terminal. A harness is one subscription set up on that machine. With another eligible subscription and permission to switch, Vapor can start a fresh Claude Code or Codex session in the same pane. The file is there. The new session may get a short handoff. Ask it to run the test.",
-        "J. C. R. Licklider wanted computers to help people think through a problem while the question was taking shape. Here the useful result might be another question. If the shop closes on Thursday for a holiday, which day should the program pick?"
+        "A reasonable division of labor is for the agent to find every place the program uses eight and for you to find the volunteer.",
+        "She tried seven days and a list of exceptions. She gave up when she discovered that the notice printer kept its own calendar.",
+        "Now you have a much better question for the agent. How many calendars does this library have?",
+        "This is what we like about J. C. R. Licklider’s idea of symbiosis. You get to use the computer while you’re figuring out what to ask it.",
+        "We build Vapor so you can put coding agents to work on computers you control. Open the files in your editor. Change agents halfway through the morning. Next Saturday, you should be able to pick up the thread."
       ],
       "marginNote": {
         "id": "mn-02",
-        "label": "Where the limit applies",
-        "body": "Vapor also selects an Antigravity subscription at launch. Managed panes need Rex. A local terminal tells you where the client runs. The provider can run the model elsewhere."
+        "label": "What survives a switch",
+        "body": "At a usage limit, Vapor can start a fresh Claude Code or Codex session in the same pane with an eligible subscription. The files stay put. A handoff can leave things out. The provider may run the model elsewhere."
       },
-      "homebrewBenchNote": "Give a second person the test file without its history. What do they have to ask before they can change it?",
-      "linkedPromptIds": ["vp-02", "vp-03", "vp-06", "vp-11", "vp-13"],
+      "homebrewBenchNote": "Start a fresh session in the same directory. See if it can find the second calendar without a hint.",
+      "linkedPromptIds": ["vp-02", "vp-03", "vp-06", "vp-11", "vp-13", "vp-16"],
       "linkedSourceIds": ["vapor-readme", "vapor-trail-readme"],
       "linkedLineageIds": ["licklider-1960", "engelbart-1962", "homebrew-1975", "mcilroy-1978"]
     },
@@ -173,19 +177,20 @@
       "id": "thesis-03-malleable",
       "index": "03",
       "theme": "malleable-software",
-      "title": "Make a change from the lending desk",
-      "claim": "The volunteer who notices a problem should be able to try a different design.",
+      "title": "The last inch of the program",
+      "claim": "The volunteer would like the closing time printed beside the date. She can put it there with a pen. Getting it into the software may take considerably longer.",
       "narrative": [
-        "The label on the drill says Thursday. The software says Thursday. At the desk, people want to know whether they can walk over after work. A volunteer sketches a column showing the last hour for returns.",
-        "In Smalltalk and HyperCard, people could build software in the same place they used it. We want the volunteer to be able to tell the program, “Show closing time beside the date,” inspect the change with a week of sample loans, and undo it.",
-        "An update in January will be the harder test. Say the program splits returns into two locations. Which closing time should the new column use? We want the program to point to that choice and let the volunteer make it again."
+        "A good feature request for a program used by a million people can be a terrible way to get something done by lunch.",
+        "We want to give the person with the pen a say in how the program works. Point to the spot on the ticket. Ask an agent to put the hours there. Print last week’s loans and see how they look.",
+        "January brings a software update and a second return desk. This is the hard part of making software malleable. Your change should survive the update, and the program should ask which desk’s hours to print.",
+        "We want that freedom for every part of Vapor itself. You can try a little of it today. Make a small app in Vapor for Mac and give a friend the design. They get an empty copy. They can move things around and send you their edits. You decide which ones to keep."
       ],
       "marginNote": {
         "id": "mn-03",
-        "label": "A smaller experiment",
-        "body": "Vapor for Mac and the terminal UI let you edit a local app’s layout and share the signed file without your items. Vapor Browser also replays steps demonstrated on one page; use sample data because actions take effect as you record them."
+        "label": "The part you give away",
+        "body": "Choose Share app to make a signed design file. Your entries stay on your device. A friend can choose Suggest edits to send changes back. Keeping a personal change through an update is a design goal."
       },
-      "homebrewBenchNote": "Draw a week of loans on paper. Put two return locations on the same day. See which column you reach for.",
+      "homebrewBenchNote": "Make a reading list. Give a friend the design and ask them to put the books they abandoned somewhere interesting.",
       "linkedPromptIds": ["vp-08", "vp-09", "vp-15", "vp-18"],
       "linkedSourceIds": ["spec-malleable-ui", "spec-apps-and-spaces", "vapor-browser-readme", "vapor-mac-readme"],
       "linkedLineageIds": ["sutherland-1963", "kay-1972", "clim-emacs-1984", "ink-and-switch-2019", "atkinson-1987"]
@@ -194,19 +199,21 @@
       "id": "thesis-04-rigor",
       "index": "04",
       "theme": "rigor-at-velocity",
-      "title": "Give a rule a way to fail",
-      "claim": "You ought to be able to ask which test would catch a broken promise.",
+      "title": "Both programs say Thursday",
+      "claim": "The volunteer has a better rule. Give people a week, then take the first day the return desk is open.",
       "narrative": [
-        "A test for a Wednesday loan passes with both versions of the program. Count eight days and you get Thursday. Count seven and skip the closed day and you also get Thursday.",
-        "Try a Monday loan. With the shop open both Mondays, the new rule says Monday and the old one says Tuesday. You can watch the test fail by putting the old rule back.",
-        "Vapor’s Mission tests do something similar. They turn off one rule at a time and ask whether a scenario catches the change. The time you spend finding a case that distinguishes two designs pays off every time someone edits one."
+        "You try a Wednesday loan. The old program adds eight days and prints Thursday. The new one adds seven, skips Wednesday, and prints Thursday. You could spend the rest of Saturday testing Wednesdays.",
+        "Try Monday. The old program gives you Tuesday. The new one gives you Monday. There’s your test.",
+        "An agent can produce quite a lot of code in the time it takes to notice that Monday matters. We’d like it to spend some of that time trying to prove its own work wrong.",
+        "One way to do that is to put the bug back. If the tests pass, you’ve learned something useful about the tests.",
+        "The volunteer peels the tape off the monitor. “Suppose we start taking returns here on Wednesdays again. Which pages in the handbook will I have to change?”"
       ],
       "marginNote": {
         "id": "mn-04",
-        "label": "Which check answers which question?",
-        "body": "vapor-spec follows a requirement to its citations. A mutation test checks whether removing a rule changes a result that a test inspects."
+        "label": "A test for the test",
+        "body": "Vapor’s Mission tests disable one rule at a time and check whether a scenario catches the change. You can try the same trick with the calendar."
       },
-      "homebrewBenchNote": "Close both Wednesday and Thursday. Then close the whole week. What should the program print when it can’t offer a date?",
+      "homebrewBenchNote": "Close Thursday too. Now close every day of the week. What date should a program put on the ticket?",
       "linkedPromptIds": ["vp-01", "vp-04", "vp-08", "vp-17"],
       "linkedSourceIds": ["vapor-mission-actor-doc", "spec-mission-actors", "cumulus-readme", "spec-field"],
       "linkedLineageIds": ["alexander-1964", "lamport-1994"]
@@ -215,42 +222,47 @@
       "id": "thesis-05-cities",
       "index": "05",
       "theme": "missions-and-cities",
-      "title": "Give the workshop a night shift",
-      "claim": "A group of agents needs places to leave work for one another and limits on what any one of them can do.",
+      "title": "Work that knows when to stop",
+      "claim": "A volunteer adds a holiday to the calendar. By morning she’d like to know who’s affected. She’d also like to be the one who decides what to tell them.",
       "narrative": [
-        "A volunteer adds a holiday to the calendar. One agent could find affected loans. A second could draft notices. Someone who knows the borrowers should decide whether to send them.",
-        "That’s the scale at which to start thinking about a city of intelligence. Each small service has a job. A question has somewhere to go. The person responsible can find out why the work stopped and who can let it continue.",
-        "In Vapor, a Mission can give an agent a recurring assignment, a fuel allowance, and a reason to start another pass. It can ask a question in Forum. We would begin with a report listing the dates that changed and keep the mailing list out of the experiment."
+        "A prompt can ask for a list. A skill can teach an agent where to find the right file. A workflow can say what to do when two calendars disagree, and where to stop.",
+        "A Mission gives that work a life beyond one conversation. In Vapor you can give it a reason to wake up, a budget, and a place to leave a question. For this one we’d give it dates and loan numbers. The volunteer can look up the names.",
+        "Imagine one person with a whole city of agents at their disposal. Some tend machines. Some translate manuals. One has spent the winter trying to get a two-dollar moisture sensor to talk to the sprinklers.",
+        "If each of them needs five minutes of your attention every morning, congratulations on your new job.",
+        "We’d like to pass the work around, too. You could publish the calendar check with the code, the rules, a sample week, and the answers you expect. A friend could read it over, run it once, and decide whether it ever runs again."
       ],
       "marginNote": {
         "id": "mn-05",
-        "label": "Set a budget",
-        "body": "One fuel represents one US cent at reference API prices. That gives two runs a common unit. It cannot tell you the value of a volunteer’s time or what a subscription will cost."
+        "label": "A stopping rule you can try",
+        "body": "In the workflow exercise, keep the fastest change that passes the tests. Stop at 150 milliseconds or after four attempts. The exercise runs in your browser."
       },
-      "homebrewBenchNote": "Add a holiday after the test run. Ask which loans changed and which notice, if any, went out.",
+      "homebrewBenchNote": "Try a faster result that fails its tests. Check which result the next attempt has to beat.",
       "linkedPromptIds": ["vp-07", "vp-10", "vp-11", "vp-12", "vp-13", "vp-14"],
-      "linkedSourceIds": ["vapor-missions-doc", "spec-mission-actors", "vapor-forum-wiki", "vapor-trail-readme"],
+      "linkedSourceIds": ["vapor-missions-doc", "spec-mission-actors", "vapor-forum-wiki", "vapor-trail-readme", "vaportown-workflows"],
       "linkedLineageIds": ["licklider-1960", "vapor-cities-2026"]
     },
     {
       "id": "thesis-06-republic",
       "index": "06",
       "theme": "workflows-and-p2p",
-      "title": "Send the next workshop a program it can change",
-      "claim": "The best part of giving away a program is seeing what comes back.",
+      "title": "What comes back on the ferry",
+      "claim": "A song is a particularly nice program to give somebody.",
       "narrative": [
-        "The workshop down the road opens on Wednesdays. They would like the due-date checker. They have no use for your calendar, your borrowers’ names, or your mailing list.",
-        "Send the rule, a week of invented loans, and the answers you expect. Include the Monday case. Give the second workshop a place to put its opening hours. Those are the beginnings of a workflow someone else can inspect and run.",
-        "We want people to trade these programs directly. Imagine getting a copy back from a library on a ferry route. They’ve added one little test. The workshop is open, the drill is due, and the last boat was canceled."
+        "In Vapor Music a link can contain the score. A friend can change the tempo in the address, listen to it, and send the link back. You can spend the evening disagreeing about the bass line. Neither of you needs the other’s account.",
+        "Imagine a neighborhood with hundreds of little programs worth maintaining for the benefit of twelve people apiece. You might keep the good ones for thirty years. A few would travel.",
+        "Send the tool library’s calendar to a friend on an island. Include a week of made-up loans. Leave out the names. Explain Monday.",
+        "A week later the calendar comes back with a new test. The library is open, the drill is due, and the ferry has been canceled.",
+        "It hadn’t occurred to you that a library could be open and nobody could get there.",
+        "Then you remember the bridge down the road from the workshop, and what happens to it every spring."
       ],
       "marginNote": {
         "id": "mn-06",
-        "label": "Where to start",
-        "body": "Before sharing code, check its license. The Vapor CLI ships under FSL-1.1-MIT. Each version becomes available under MIT two years after its release. The lending calendar example includes its own license notice."
+        "label": "A score you can edit",
+        "body": "Open First Light in Vapor Music. Change the tempo from 118 to 128 in the address and play it again. Both versions fit in a message."
       },
-      "homebrewBenchNote": "Trade sample calendars with a neighbor. Ask them to send back the first case your program gets wrong.",
+      "homebrewBenchNote": "Pass a score back and forth. Ask your friend for a better last bar. What would you need to keep if you liked both endings?",
       "linkedPromptIds": ["vp-05", "vp-10", "vp-14", "vp-16", "vp-17", "vp-18", "vp-19"],
-      "linkedSourceIds": ["spec-work-systems", "spec-apps-and-spaces", "vapor-field-memory-doc", "vaportown-buildlog-editorial", "spec-decisions-field"],
+      "linkedSourceIds": ["spec-work-systems", "spec-apps-and-spaces", "vapor-field-memory-doc", "vaportown-buildlog-editorial", "spec-decisions-field", "vapor-music-readme", "vapor-readme"],
       "linkedLineageIds": ["atkinson-1987", "berners-lee-1989", "ink-and-switch-2019"]
     }
   ],
@@ -260,7 +272,7 @@
       "capability": "Choosing and switching subscriptions",
       "surface": "vapor, vapord, Rex",
       "status": "shipped",
-      "todayDetail": "Vapor can select a subscription at launch for Claude Code, Codex, and Antigravity. A supported switch for Claude Code or Codex starts a fresh session in the same pane.",
+      "todayDetail": "Vapor can select a subscription at launch for Claude Code, Codex, and Antigravity. A supported switch for Claude Code or Codex starts a fresh session in the same pane. The Vapor CLI ships under FSL-1.1-MIT. Each version becomes available under MIT two years after its release.",
       "horizonDetail": "Let a person set priorities across all the machines they use.",
       "sourceId": "vapor-readme"
     },

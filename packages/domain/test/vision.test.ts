@@ -48,7 +48,19 @@ describe("vision domain compiler & editorial gates", () => {
     assert.ok(auditVisionAuthoredProse("test", "Never write VaporTown in prose.").length > 0);
   });
 
-  it("renders a self-contained Markdown twin with all six parts and standing Missions", () => {
+  it("rejects a one-way citation from either side of the prompt archive", () => {
+    const { manifesto, prompts, sources, lineage } = loadArchive();
+    const chapter = manifesto.theses[0];
+    const prompt = prompts.find((p: { id: string }) => p.id === chapter.linkedPromptIds[0]);
+    chapter.linkedPromptIds.shift();
+    const compile = () => compileVisionDataset(manifesto, prompts, sources, lineage).errors;
+    assert.ok(compile().includes(`Thesis ${chapter.id} needs a link back to prompt ${prompt.id}`));
+    chapter.linkedPromptIds.push(prompt.id);
+    prompt.linkedThesisIds = prompt.linkedThesisIds.filter((id: string) => id !== chapter.id);
+    assert.ok(compile().includes(`Prompt ${prompt.id} needs a link back to thesis ${chapter.id}`));
+  });
+
+  it("renders a self-contained Markdown twin with all six parts and example Missions", () => {
     const { manifesto, prompts, sources, lineage } = loadArchive();
     const { dataset } = compileVisionDataset(manifesto, prompts, sources, lineage);
     const md = renderVisionMarkdown(dataset, "https://vapor.town");
