@@ -260,6 +260,8 @@ export function buildMarketingMarkdownDocs(origin: string): readonly MarketingMa
           "",
           "## Show your agent where to look",
           "",
+          BROWSER.point + " [How to select an element](" + base + "/docs/vapor-browser#point-to-an-element)",
+          "",
           `In the [interactive example](${base}/browser#teach), show your agent how to find Deployment #184 in Staging. You decide whether to save the steps. [Learn how replay works](${base}/docs/vapor-browser#workflows).`,
           "",
           "## Install Vapor Browser on its own",

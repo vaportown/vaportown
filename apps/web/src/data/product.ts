@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Use one verified version for the setup script, its app selection, and the disk image.
-export const MAC_VERSION = "0.14.53";
+export const MAC_VERSION = "0.14.55";
 
 // Wait for curl's exit status before handing any bytes to the interpreter.
 // The subshell keeps the script out of the caller's environment.
@@ -96,12 +96,12 @@ export const BROWSER_COMMANDS = "Use the CLI or an MCP client to inspect a page,
 export const FORUM_CLAIM_NOTE = "A host accepts one active claim per work item. Only the issuing host can change a timed claim. If two sessions claim work in the same file, the claim receipt can flag the overlap. Both sessions can edit the file.";
 
 // Current CLI citations follow the source used for review. Keep dated examples pinned.
-export const CLI_VERSION = "0.7.39";
+export const CLI_VERSION = "0.7.40";
 export const MAC_LOGINS_SECTION = "accounts";
 export const MAC_LOGINS_PATH = `/docs/mac-app#${MAC_LOGINS_SECTION}`;
 export const MAC_DMG_URL = `${REPOS.mac}/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`;
-export const MAC_CLI_VERSION = "0.7.39";
-export const MAC_BROWSER_VERSION = "0.9.9";
+export const MAC_CLI_VERSION = "0.7.40";
+export const MAC_BROWSER_VERSION = "0.10.3";
 export const CLI_SOURCE = `${REPOS.vapor}/blob/v${CLI_VERSION}`;
 export const PINNED_CLI_INSTALL = installScript(
   `https://raw.githubusercontent.com/vaportown/vapor/v${CLI_VERSION}/scripts/install.sh`,
@@ -143,6 +143,8 @@ export const CLI = {
 
 export const BROWSER = {
   title: "Give your agents their own browser",
+  // claim[browser.session]
+  point: "Two buttons say Export. In a session on your Mac, point to the one you mean and add it to your reply.",
   summary: "Ask an agent to check a site on your Mac. When it needs you to sign in, take the tab and hand it back.",
 } as const;
 

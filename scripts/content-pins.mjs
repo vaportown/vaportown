@@ -46,9 +46,9 @@ export const pins = {
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
-    commit: "58684f8286f7b977e79387c768ef0f66d3a9273a",
+    commit: "43a0fe7c581409db0db00e636d540d794631dd3b",
   },
-  mac: { tag: "v" + MAC_VERSION, commit: "974461450df3f6673bf22e36a5687d616e5794b0" },
+  mac: { tag: "v" + MAC_VERSION, commit: "cf3b67aff68aec628837e469d8a13b59b781691e" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "118a078a8f4d037ce82ec8a55ab87a234869f98e",
@@ -57,7 +57,7 @@ export const pins = {
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "95cc12e7bdf030e7721af70473c10116c13d4e63" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "687bd5422e80595a29579a16e4ecf4a3c370d41f" },
 };
 
 // A guide always lives in the same repository as its product.

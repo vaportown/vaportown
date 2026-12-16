@@ -20,14 +20,14 @@
   "browser.archive": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The signed 0.9.9 archive from 58684f82 has SHA-256 beginning 496c0374. Both unzip and the site verification script counted 25,278,122 uncompressed bytes. The comparison pages show 25.3 decimal MB. Developer ID, notarization, Gatekeeper, and the Sparkle signature passed. An altered signature failed. The article links the same version and carries a December 16 source review.",
-    "fingerprint": "17cd84c4c364362ad6da355214fc4dec6a210d28f7ef06837a5274ce5c422733"
+    "evidence": "Downloaded the signed Browser 0.10.3 build 33 ZIP from the release at 43a0fe7c. Its 8,942,769 bytes have SHA-256 d6a046f8af538268ba96f328e05b186f482ffdb687ac38dcd222661922afbef8. The 482 entries unpack to 26,404,193 bytes, or 26.4 MB in comparisons.ts. The tag, plist, appcast signature, and content:browser check agree.",
+    "fingerprint": "77649fc4a9888cbbb4c88723ec51f8c9388e09ea81e1f0a588422b31a30bfdab"
   },
   "browser.commands": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The archive quotes the original Browser requests. Compared the remaining command guide and reference with session, tab, handoff and workflow registration and the expectedEpoch check at Browser 0.9.9 (58684f82). The recorded release round trip rejected an old click after navigation. Phone sharing and local authentication are separate operations.",
-    "fingerprint": "6e6a45c0c5bb2ba6bdbb900dabd32064da6e8d935295a8e420c3fbeef1720104"
+    "evidence": "All 26 selected CLI, MCP, profile, and epoch passages match between f7629751 and 43a0fe7c. Version 0.10.3 adds social site operations and an optional matchIndex in SiteCapabilityContracts.swift. That option belongs to the site operation driver. The session picker, workflow replay, and ordinary open, wait, snapshot, click, teach, capabilities, run, and close commands retain their prior contracts. The signed helper listed 29 tools over both transports and resolved a tab from the same session through the local command link.",
+    "fingerprint": "2e97a48b6925d3b9353cfa2e7f30c569c4829c7fc6a83fc66874befa0fc40cdf"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -38,26 +38,32 @@
   "browser.handoff": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor Browser 0.9.9 at 58684f82 distinguishes completion and cancellation in LoginHandoff.swift line 111, Protocol.swift line 790, and WebKitWorkflows.swift lines 37–44. Cancellation can exit zero. Matched 27 rendered copies of eight examples and ran 88 synthetic status checks. Only done continued a login or show --wait, and only learned continued teach. Missing, malformed, cancelled, multiline, and wrong-type results stopped. Eight handoff content tests passed. The examples used synthetic replies.",
-    "fingerprint": "989814e1ab668f8f43782c7ef617d314e01696ea862f3aeb50f6c427e7634380"
+    "evidence": "All five upstream handoff selections match between f7629751 and 43a0fe7c. Login and show require done, teach requires learned, and picker cancellation returns cancelled without an element. The published plutil and awk checks continue to target login, show, and teach. I tested the site status guard with 32 synthetic cases in Bash and Zsh. Only the expected status let the next command run.",
+    "fingerprint": "dcb1d2e07e723058c2082902a686b30dd546f12582062930e4f825ca3c01d6b8"
   },
   "browser.install": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Verified the standalone 0.9.9 ZIP from 58684f82 against release metadata, checksums, the notarized arm64 executable, and the macOS 14.0 minimum. With a temporary home and staged download, the installer linked the CLI and skipped rules when requested. An empty and a partial transfer both failed before installation. The preview wrote no rules. A second setup preserved edits and a symbolic link. The site script fixtures check a separate service install and health check.",
-    "fingerprint": "676342be3ede0d2cad07901b0157cb1d04004de3cf696f0e64350f756355853e"
+    "evidence": "Compared Browser 0.10.3 at 43a0fe7c with the downloaded app. Package.swift, README.md line 82, scripts/install.sh, and the build 33 plist agree on arm64 and macOS 14. The installer keeps --no-agent-rules. The site command waits for a nonempty script and chains installation with a service check. The shell fixtures covered download and installation failures. The signed Mac 0.14.55 helper matches the standalone release.",
+    "fingerprint": "873c3d7584de96815f8b1094a5438fadec01fac51e5a507fcdd107fef70cf221"
   },
   "browser.output": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Ran the 0.9.9 CLI against the disposable loopback replies in test-cli-output.py. Snapshot and logs stayed inline up to 262,144 bytes. Above that, the preview pointed to a private file containing the result. The test covers an explicit output file, a denied write, and the warning when a cleared log cannot be saved. The guide covers both the 16 KiB preview and the 256 KiB limit.",
-    "fingerprint": "f7635a288b859ae53b66ea192d6fbd1c0dd9d4c4a0c025970a3d442cafd3b5e0"
+    "evidence": "The five output code passages at 43a0fe7c match f7629751. ToolOutputCap.swift lines 35–110 and main.swift lines 1087–1139, 1292–1374, and 1543–1562 keep snapshot --json and logs inline through 262,144 bytes. Oversize output returns a preview of up to 16,384 bytes, truncated, totalBytes, and spillPath. A write failure returns error and exits 1. Explicit --out uses the requested file. WebKitEngine.swift lines 1342–1355 clear the logs before the CLI writes. The signed 0.10.3 helper passed inline, output file, and failed-write tests.",
+    "fingerprint": "2c2bfbcb3e4d8e481f9df0789751d02d60c107c78d7c34337fa40b3a1799b741"
   },
   "browser.phone": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Verified the same Browser 0.9.9 offer at 58684f82, iOS host picker and Open shared tab action in 97446145, and paired feature at 95cc12e7 as in the release review. The Worker still checks entitlement and the paired devices. The released demo uses sample data and requires the iPhone test app. The new archive link leaves the pairing guide and installer unchanged.",
-    "fingerprint": "d487988d877de9fa2b4e72b19ccb02e4587655d68aa22b0d98903974233fe3b6"
+    "evidence": "Browser 0.10.3 at 43a0fe7c. PhoneSharing.swift 147–180 and PhoneHandoff.swift 34–62 require a saved profile on an HTTPS page, macOS 26, and a confirmed Share tab for up to ten minutes. Taps and scrolling travel to the shared tab. Text entry and element requests stay on Mac. Vapor 0.7.40 paired.rs 105–117 advertises support on eligible hosts. Mac 0.14.55 at cf3b67af. IOSHostsView and IOSTabLauncher require pairing and a live matching request. The session view invokes IOSTabLauncher, which labels Open shared tab with the Mac name. IOSTabSession rechecks the request. IOSTabSheet includes Stop sharing and a separate confirmation for Return to agent. The shared-tab replay uses simulator data. ios-testflight.py lines 360–377 limit distribution to internal TestFlight groups after Apple processing.",
+    "fingerprint": "1100f77fded2139e4899cdf9d2c2c4b24b91bc24f038e0b038e9e088eca80b3f"
+  },
+  "browser.session": {
+    "assessment": "supported",
+    "date": "2026-12-16",
+    "evidence": "On Mac 0.14.55 at cf3b67af, SessionBrowserPanel, SessionInput, and the session-browser replay show a removable page or element before Reply or Queue. The replay includes both 320 and 688 point widths. The picker code matches Browser 0.10.0 at f7629751 in 0.10.3 at 43a0fe7c. BrowserElementPickerTests exercised a pointer, arrows and Space, confirmation, cancellation, zero page clicks, input exclusion, and replacement of a button before confirmation. A 0.7.40 PTY replay had one mock client open a tab using signed Browser 0.10.3 and its successor resolve the same document in the same pane. Both terminal and dispatched sessions refused the old reference on navigation. A separate signed client check rejected a reference from another session and expired it on navigation. A disposable WebKit request and the 0.7.40 service fixture preserved one alert across Claude Code to Codex in the same session, then cleared it on cancellation. IOSSessionActivity directs the person to the Mac for a selection. A paired phone can open an expressly shared tab for a different kind of request.",
+    "fingerprint": "2d5aed7bf37baedc5bb937cee3c6718c48829e54bd89916fbf619adaad0883d9"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -80,8 +86,8 @@
   "cli.approvals": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared launch options in command.rs and the changed review paths in swap.rs at 95cc12e7 with the setup, manual Claude, and approval examples. The release tests covered the review and off policies, client overrides, a blank redraw during an off/on cycle, input before a complete menu, a changed thread or choice, and interrupted delivery. The pending decision must match the current prompt and session.",
-    "fingerprint": "3d8e8c1bc7b1834ca18d44b7b35d1550b1408ee1421993b7fa6db5ab9a32ca7e"
+    "evidence": "Vapor 0.7.40 at 687bd542. command.rs lines 1136–1205 and 2726–2753 resolve launch options. Lines 3291–3301 restrict native automatic review to Auto, permit ordinary Mission passes, and exclude private mailboxes. Tests passed for explicit client permissions on all three providers and the private mailbox exception.",
+    "fingerprint": "370e790f69696683b2191a47f21260fcb62de13487f3cf7096aff341c8cb7c2a"
   },
   "cli.ask": {
     "assessment": "supported",
@@ -104,8 +110,8 @@
   "cli.claude-reset": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared the 0.7.39 claude_usage and reset paths, the 0.14.52 ProviderLoginsSection and PoolStore, and the reset guide. The synthetic check_verifies_offer_and_closes_tab passed. Background checks inspect the offer. Both named Mac actions can request it on the indicated host. The built-in path checks enrollment and records the request before the browser click, then asks for usage. A runnable plugin takes precedence. No sign-in or offer was used.",
-    "fingerprint": "315522845865a29fa246bd07edb5afddf0bb3c18a3d838ca566b41349ada7358"
+    "evidence": "Vapor 0.7.40 at 687bd542. probe.rs lines 526–588 and state.rs lines 5522–5724 separate checking the Claude offer from requesting it. The release tests verified that a check closes the tab, a claim writes its journal before the click, and a duplicate attempt is blocked. Vapor for Mac 0.14.55 at cf3b67af. ProviderLoginsSection.swift 144–198 and 449–469 retain the login menu, named peer, Claim reset, and sign-in paths. PoolStore.swift 2982–3049 checks the destination and handles restored or submitted results.",
+    "fingerprint": "07505e5911c7e0f3ba7bc5d34f4ed396ba0a7cb415106dc5cdccf5bd329ee094"
   },
   "cli.cloud": {
     "assessment": "supported",
@@ -116,8 +122,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked the command parser and doctor JSON flag at Vapor 0.7.39 (95cc12e7) against the CLI guide and full site reference. The new archive entries quote dated requests and identify the clients used in the study. They add no installation or launch instructions.",
-    "fingerprint": "294726c118d67b7ac8b788f2b98d9c1f6a7e07e301cd1181c46c9e3321b3e76d"
+    "evidence": "Vapor 0.7.40 at 687bd542. command.rs lines 204–214, 288–300, 358, and 387–425 recognize --version, claude, codex, agy, tui, and doctor with --json. The doctor parser test passed. The signed Apple silicon archive also reported the host version and Browser 0.10.3 on a disposable socket. After stopping the test Browser, doctor reported the disconnect.",
+    "fingerprint": "c79777e3d778871a99aa1c8ec7d052075d61992baee5eb8d450232e37873b949"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -152,14 +158,14 @@
   "cli.files": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At 95cc12e7, command.rs and file_cli.rs distinguish files ls from files rm with a required file ID. The 0.7.39 parser and session_file_access tests passed. The host moves the item to trash and restricts trash access. The privacy page and cleanup example describe that operation.",
-    "fingerprint": "ff80986de1145e36fc0c75ac1d51078571f9b1573d638f79d39f2d9d67876e61"
+    "evidence": "Vapor 0.7.40 at 687bd542. command.rs line 222 routes files to file_cli.rs lines 94–148. The parser accepts ls and rm with a file ID. files.rs line 137 and the session access test cover the trash path.",
+    "fingerprint": "fedf38d220b2fe406420da03074cfe964031eec1753909fdc0d3fcc4858753b1"
   },
   "cli.forge-actions": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared the 0.7.39 land catalog and help with forge.rs, forge_client.rs, and the command guide. Ten families distinguish read, merge, and withdrawal capabilities. GitHub, GitLab, and Azure DevOps support withdrawal. The watch-only rows omit merge actions. The GitLab parser, three-strategy mappings, and registration tests passed. Checked fixture behavior separately from live forge access.",
-    "fingerprint": "f28fe3d58262fdcd07f984b3e84b6af7ae3816675bbceebb483fa0315e098fc0"
+    "evidence": "Vapor 0.7.40 at 687bd542. forge.rs lines 51–182 and forge_client.rs lines 2613–3119 distinguish GitHub, GitLab, and Azure DevOps recall from watch-only paths for SourceHut and Tangled. The watch-only test confirms no merge is queued. The comparison used local source and fixtures.",
+    "fingerprint": "e0d281dc72a58d8ad43f551d19e98b5c2502ccd7b4c7321e8e34a37d26f4e360"
   },
   "cli.forges": {
     "assessment": "supported",
@@ -170,8 +176,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At 95cc12e7, workspace_keys maps 3 to Forum. The terminal journey reads a thread. Compared the issuing-host claim and overlap paths with the Forum guide and the Mac and iOS actions at 97446145. A pending Forum answer differs from a host-confirmed Mission answer. The earlier reconnect replay checked the project and question, kept the draft through lost confirmation, and recovered the answer with one submission. Recording a decision remains a separate choice.",
-    "fingerprint": "4765d1916b563668ff2f8823d13adade9d6aef436fd6bf07e9b562c1d2223acc"
+    "evidence": "Vapor 0.7.40 at 687bd542. The Forum key in workspace.spec.yaml and workspace_keys.rs lines 2–24 leads to app.rs lines 1641–1646 and command.rs lines 1720–1727. forum_claims.rs lines 79–98 and 181–192 enforce the issuing host. The timed claim overlap and answer after restart tests passed. Vapor for Mac 0.14.55 at cf3b67af. SessionDetailView.swift 42 and the iOS sessionForumQuestion modifier at line 1726 keep the Mission question. IOSForumPage.swift 92 and 331–352 cover pending sync. MissionWorkspaceModel.swift 820–881 compares the answer before clearing the draft. ForumDrafts.swift 33 starts the optional decision off.",
+    "fingerprint": "9d6b086f7a512fbcfbd21d752755867ce996cb362033362e2e41b528995f5363"
   },
   "cli.graphics": {
     "assessment": "supported",
@@ -182,8 +188,8 @@
   "cli.handoff": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The 0.7.39 swap and transcript paths retain 20 recent messages and 80 lines of screen history, separately from copying the transcript. Codex needs the matching log and a Codex destination for staging. Claude can stage across providers. The release suite passed the handoff JSON and transcript tests. I compared the local paths, large records, and missing source behavior with the guide and tour.",
-    "fingerprint": "5bdd402238471a16662f786a22fdafe963e457c63c6eff3d468e569bf5dba5c6"
+    "evidence": "Vapor 0.7.40 at 687bd542. swap.rs lines 5213–5234 take 80 terminal lines and pass the active Codex rollout path to the adapter. The excerpt matches the previous tag at lines 4886–4907. The release tests cover skipping a copy for another provider, an oversized record, and dropping resume and fork arguments on a replacement launch.",
+    "fingerprint": "11db8234e6cb7f33214d8675ff7a58f27ce487035d8c353a281de99c605df361"
   },
   "cli.harness": {
     "assessment": "supported",
@@ -206,8 +212,8 @@
   "cli.landing": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The signed 0.7.39 help lists --no-merge, --merge, --method, and --forges. The parser and registration tests cover a URL, number, branch lookup, joining a watch, and explicit upgrade. The reducer tests cover named checks and two identical complete fallback sets. The published example starts a watch. The 0.7.39 GitLab adapter distinguishes allowed failures from a cancellation.",
-    "fingerprint": "3c43acbbce68a997d0fe345ffbf3e0ff17f93fbe422a2e692ba52f370d549936"
+    "evidence": "Vapor 0.7.40 at 687bd542. land_cli.rs lines 80–221 and 881–927 parse a URL, number, or current branch, --no-merge, --merge, and --method. The release tests require two matching complete fallback check sets. A passing rerun updates the visible checks on a failed commit without rearming the merge, as docs/landing.md lines 56 and 109 explain.",
+    "fingerprint": "6110fd05a5f7ff64bb611e14cf8ef43ee12af40388772e50a242cbf705cc4c14"
   },
   "cli.license": {
     "assessment": "supported",
@@ -224,14 +230,14 @@
   "cli.missions": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Matched the buildlog brief to mission.rs and the settlement rules at 95cc12e7. Its event remains buildlog.refresh with 120 daily fuel, 240 capacity and a 40 estimate. The recording CLI test rejects setup and signals for both retired and static routes. The News schedule remains separate.",
-    "fingerprint": "99edb88c8a91b8c4a553e49e32f77a9f918ef647dd7f7a865dadfb923d6a103f"
+    "evidence": "Vapor 0.7.40 at 687bd542. mission.rs lines 77–231 parse fuel and wake rules. docs/missions.md lines 51–78 cover pass estimates, waiting for fuel, and answers. state.rs lines 2271–2308 compare the project and directory on the selected host. Tests cover preserving an answer across restart and recovering from a rejected project. Vapor for Mac 0.14.55 at cf3b67af. DaemonFeatures.swift 140–147 gates Missions on host support. VaporMissionWorkspace.swift 480–497 shows answer review, Check answer, and the separate decision toggle.",
+    "fingerprint": "b1880f41dc0a0e1ddb50bb6b8f6b78460d6fdc038151c6dd43a379e4f09c838d"
   },
   "cli.platforms": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Verified the four 0.7.39 targets and their signed manifests, archives, and checksums. At 95cc12e7 the target and release-choice scripts passed. Linux x86-64 uses GNU for glibc 2.39 with SQLite and musl on older setups. The other targets cover Linux ARM64 and Apple silicon. The download page distinguishes a Windows SSH client from installing a host.",
-    "fingerprint": "8af6fc6cd28a4cc9543f6fb2a17256fca060753779e493ed6dd9b597c1437247"
+    "evidence": "Vapor 0.7.40 at 687bd542. scripts/install.sh lines 97–145 map Apple silicon to Darwin ARM64, Linux x86_64 to GNU or musl, and Linux ARM64 to musl. Lines 172–184 honor VAPOR_VERSION before resolving the latest tag. release-build.yml lines 39–48 name all four targets. Verified manifest signatures, hashes, and GitHub build attestations for the four published archives. Ran the Apple silicon package locally.",
+    "fingerprint": "439ac4b71201c8a0e25a5fe414265ee0a74ed3c255657c6a2c1fd53bf90a0d45"
   },
   "cli.plugin-test": {
     "assessment": "supported",
@@ -242,14 +248,14 @@
   "cli.plugins": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At 95cc12e7 the plugin parser accepts ls, new, test, reload, and eject. Compared event handling, native execution, shorter deadlines, and session naming in the plugin guide with the release paths. The ejected_session_namer_answers_like_the_built_in fixture passed with synthetic input.",
-    "fingerprint": "de8092a9dd4fb40b5936a9de124c17d0617f4a09f6a4ded0e0029307878205b1"
+    "evidence": "Vapor 0.7.40 at 687bd542. command.rs lines 771–915 parse the plugin commands. state.rs lines 106–110 give a session naming plugin ten seconds. plugins.rs lines 1155–1158 choose the shorter deadline and lines 1424–1439 apply an optional sandbox. The routing timeout test includes time waiting for a slot.",
+    "fingerprint": "c0d89732416a223dd00b46e880d6f260b6ee0a81ca57cf3c027635e77665f74b"
   },
   "cli.probe": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At 95cc12e7, probe.rs 232–241 distinguishes a local sign-out from an unavailable reading. A failed probe can leave older usage visible. The daemon_state_probe_upserts_persists_and_broadcasts test passed. The Mac guide tells readers how to check the age of the reading.",
-    "fingerprint": "53993fd40266ba8a2f91fd1efbd6fe9e6ec85336b371e7c2cd2ed2c6005cac4a"
+    "evidence": "Vapor 0.7.40 at 687bd542. probe.rs lines 232–341 distinguish a new reading from a failed probe. state.rs lines 5086–5148 apply successful observations. The cached offer and stale probe tests passed.",
+    "fingerprint": "7dd1771622b3390fd8647cd995db7e3e381332b9fb02c18b35fdd2900977a91e"
   },
   "cli.protocol-fixtures": {
     "assessment": "supported",
@@ -266,8 +272,8 @@
   "cli.receipt": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Ran the start and lookup examples with the signed 0.7.39 host and an isolated Rex. After the lost reply, one session moved from launching to failed on a host without a usable login. The receipt and sessions output agreed on its ID and state. The shell refused a repeated start. Different paths, providers, line endings, a missing request, and a call from inside a session left one session.",
-    "fingerprint": "e2b5e67b4def2a03b89f87eb078d51aeb89246078c332d9e754544fac20e9460"
+    "evidence": "Vapor 0.7.40 at 687bd542 made one synthetic pane request. An exact lookup returned the same session ID. Dropping the final newline or changing the checkout or provider produced HTTP 422. Unknown IDs produced HTTP 502. Short and uppercase IDs failed parsing. None of those lookups created another pane. With Rex absent the receipted launch failed before the host recorded a session. model_dispatch.rs lines 171–185 copy the receipt before dispatch and apply Browser presentation to the returned session. session_views.rs lines 196–225 and 287–335 keep the requested provider and original inputs. Release tests cover a lookup after rotation and a repeat request that opens no second Rex pane.",
+    "fingerprint": "8fc65c2e72a29297a9fd9626240ec2000221dceacf775294e621b654ff4bb9c5"
   },
   "cli.rollback": {
     "assessment": "supported",
@@ -278,8 +284,8 @@
   "cli.rotation": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At 95cc12e7, swap.rs and rotation.rs recheck the original and the proposed replacement. The 0.7.39 real_pty_rotates_in_place_on_usage_limit_and_delivers_handoff test passed. In the tour the checkout moves from Claude personal to Claude work, conditional on an eligible login. The classification and simulation paths distinguish Claude Code and Codex limit handling from Antigravity.",
-    "fingerprint": "2285fa2ba58f3fad3c63f07624415d5940e057dc45cf17170127197c3fab4863"
+    "evidence": "Vapor 0.7.40 at 687bd542. swap.rs lines 5297–5481 check readiness and the original session before a switch. Lines 5851–5854 carry the cross-provider policy. Release tests cover a signed-out replacement, a withdrawn limit on the original session, and an alternate Codex harness without old resume arguments.",
+    "fingerprint": "0b703924423bcfa3d034ab37f2d924291b1c2257c380080cf4389e29db9c3aad"
   },
   "cli.routing": {
     "assessment": "supported",
@@ -296,8 +302,8 @@
   "cli.selection": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared the 0.7.39 ranking and reserve paths with 0.7.38, then checked 8999 and 9000 five-hour basis points and 7999 and 8000 weekly basis points in both input orders. The five-hour boundary changes order. The weekly boundary prevents a new Frontier allocation. The 0.7.39 reserve protection test passed.",
-    "fingerprint": "d413eda2d64d74d3e0758a1941f2d642f142396003d7614ec436122f8d51c9f4"
+    "evidence": "Vapor 0.7.40 at 687bd542. ranking.rs lines 24–164 and 353–366 use the five-hour threshold. health.rs lines 199–278 and fuel_governor.rs lines 18–269 govern Frontier eligibility and the reserve. Tests cover rejecting an ineligible Frontier lease and selecting a lower tier.",
+    "fingerprint": "d1b0347e0ffacc611d1912625389a04b9383cebde73813e589556c101e7f5f6c"
   },
   "cli.sessions": {
     "assessment": "supported",
@@ -308,8 +314,8 @@
   "cli.switch-report": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "With the signed 0.7.39 CLI and a private fixture, no working time produced null, 750 ms unclassified gave 0%, 250 of 1000 gave 25%, and 750 of 2000 gave 37.5%. Verified filtering and disabling capture. Compared the outcome counters and after-delivery evidence in the health code with the failure fraction. Only failures and confirmed continuations enter the denominator.",
-    "fingerprint": "5ee2c0bc4be971aade3b21a15e0dd76783518a41822f989c95242f0089a4ca67"
+    "evidence": "Vapor 0.7.40 at 687bd542. local_health/report.rs lines 710–717 divide failures by failures plus continuations. swap/health.rs lines 465–502 and swap.rs lines 5515–5558 separate the commit from the later outcome. health.rs lines 185–205 return a null percentage for an empty working interval. Tests cover interrupted switches and disabling local capture.",
+    "fingerprint": "fb9883b5e7f0ecf7ea4c897154c04caf20ac112239595ec728fad5bf102020fc"
   },
   "cli.telemetry": {
     "assessment": "supported",
@@ -326,8 +332,8 @@
   "cli.trigger-test": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "On an isolated 0.7.39 host a historical notification acknowledgment gave no_match and the answer matched. Testing and enabling the trigger left no firing history. One later synthetic event fired once. Compared the examples with trigger_cli.rs and the stored definition.",
-    "fingerprint": "e48bb3793550daa29670fa072b791af0b80258b4e0f53ff6f6f3b9fa6578ba9d"
+    "evidence": "Vapor 0.7.40 at 687bd542. trigger_cli.rs lines 42–139 and triggers_v2.rs lines 1120–1175 separate a test decision from execution. triggers.md lines 346–373 and notification_cli.rs lines 148–257 distinguish a notification acknowledgement from an answer.",
+    "fingerprint": "f1d1621564d8f02603c2a02a2a017f5b103d694edda18edb3810bdef652dda7c"
   },
   "cli.update-data": {
     "assessment": "supported",
@@ -349,9 +355,9 @@
   },
   "cli.worktrees": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 command.rs at 4e5a6ea dispatches with a requested working directory. Direct runs take the current directory and pin the initial provider at lines 2563–2568. The revised News guide uses Git to create a separate checkout from origin/main and changes to it before running npm. I built and verified the site from a sibling worktree. No provider handoff changed.",
-    "fingerprint": "4145b91f15079529333ca6fc6383ea8470f9ebaa32e2082b4af9694d11e723b5"
+    "date": "2026-12-16",
+    "evidence": "Using packaged Vapor 0.7.40 at 687bd542, two Git worktrees began at the same commit. The synthetic clients launched by vapor codex and vapor claude reported orders-code and orders-guide respectively. Both commands exited zero and both worktrees remained clean. A separate dispatch for each used the exact checkout path and requested provider. With an unrecognized project name and no --cwd the pane received the host’s home directory. The default in vapord/src/state.rs at 2619 and resolve_named_project in vapor-core/src/dispatch.rs at 650–684 match the run. command.rs and swap.rs distinguish initial provider choice from a later switch.",
+    "fingerprint": "5df12d7b883fa8e542a12697590e3d13bd515e15849cc1d65a43eabb1e1f5965"
   },
   "clients.agent-browser": {
     "assessment": "supported",
@@ -548,8 +554,8 @@
   "ios.file-access": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared model_dispatch, capture, state, and files in 0.7.38 (c6317f50) and 0.7.39 (95cc12e7) with the reviewed 0.7.37 ranges. The grants and byte reads match 0.7.32 through 0.7.37. The earlier 0.7.29 and 0.7.31 paths lacked that grant check. The 0.7.39 capture and file access tests covered the receiving session, an unrelated reader, and trash. Import precedes launch, so the previously demonstrated retained copy after a failed dispatch remains possible.",
-    "fingerprint": "9c831391bb9a275640e6fe21664518d3864321fbdf75c026ef859247bb2963b4"
+    "evidence": "Vapor 0.7.40 at 687bd542. All eight selected ranges match across 0.7.32 through 0.7.39. In 0.7.40 model_dispatch.rs lines 136–174 import before dispatch, and state.rs lines 2999–3006 grant access before launch. The other seven ranges match. The passing dispatch test at lines 345–355 reads the bytes and denies both the local path and an unrelated session. Versions 0.7.29 and 0.7.31 omit the session grant and read check.",
+    "fingerprint": "60d2f4acb68f5c554590aab94957aea16a7149c3176d6350b414d7966c00818e"
   },
   "ios.update-check": {
     "assessment": "supported",
@@ -572,8 +578,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The signed Mac 0.14.53 ZIP and disk image contain Vapor Browser 0.9.9 build 27. Compared every file, link, and mode in both helpers with the notarized 0.9.9 package. Both update feeds matched, and both signatures passed. At 97446145 the manifest, keyboard shortcut, and View menu agree with the guide. The standalone size comparison measures 0.9.3.",
-    "fingerprint": "929b76d4b603a2e79c444f67aab015bf8dadc828253e5a478529b80c7f768f9c"
+    "evidence": "Vapor for Mac 0.14.55 at cf3b67af. KeyChord.swift, AppDelegate.swift, and MainWindowController.swift retain Command-Shift-B and Open VaporBrowser. browser-release.json names Browser 0.10.3 build 33 at 43a0fe7c. Verified the embedded helper against the signed standalone archive and ran the session and navigation fixture with that helper.",
+    "fingerprint": "a7e02add5c5de1f3c52532d20e2a3ad18b35d74650bdaa2bd85bdea29915c0ca"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -596,8 +602,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Verified both Mac 0.14.53 downloads, their signatures, tickets, and checksums. Both bundles match. At 97446145, the setup panel and scripts/install.sh select 0.7.39. All 17 installer tests passed. Replayed the setup command with nine fixtures, including fresh, matching, newer, partial, and mismatched installs. An interrupted download stopped before copying. An offline host kept the app and skipped import.",
-    "fingerprint": "a428af7335a27e70967a41505f130803bb3e0f272495c9c207e57786dafe1001"
+    "evidence": "At cf3b67af, Package.swift, the README, and bundle-app.sh agree on the Mac requirements. SetupSection and OnboardingWindow show separate checklist and welcome steps. The signed 0.14.55 installer carries host 0.7.40. Four isolated option combinations distinguish app install, host install, and starting a fresh service. Running the tagged daemon status command reported 0.7.40 for the disposable host and unreachable after shutdown.",
+    "fingerprint": "4008be609ec3b473bffbc9852f65ee8bdf7164c8ca927e786a3054e4144bf93b"
   },
   "mac.launcher": {
     "assessment": "supported",
@@ -607,9 +613,9 @@
   },
   "mac.meters": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) The reading model at lines 16–132 (sources[0]) and the login inventory at lines 75–111 (sources[6]) separate readiness, activity, cooldown, and expired readings. ProviderLoginsSection.swift lines 258, 335, and 395 show quota left and reset times. The captured Claude personal meter shows 2% left before transfer, matching 98% used in the terminal. Checked the remaining percentages and reset labels in Logins.",
-    "fingerprint": "547aa4a031f4548d8de326f6c3e1aef10d839d843aad53bc2359408bf3c44879"
+    "date": "2026-12-16",
+    "evidence": "Vapor for Mac 0.14.55 at cf3b67af. The quota meter shows the remaining allowance, expiry, prior readings, and session counts. ProviderLoginsSection.swift lines 419–424 look up the current row inside LiveClock. The hover card computes the title with the same tick as the reading. Checked that call and the separate meter in Settings.",
+    "fingerprint": "3fef917cb6c3c7502f92ecc41eb7f3ef2fc5819cc6ff9e9df0216a82bd88b838"
   },
   "mac.navigation": {
     "assessment": "supported",
@@ -661,9 +667,9 @@
   },
   "mac.session-input": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor for Mac 0.14.51 (1b8c11c) PoolStore.swift line 215, SessionInput.swift line 481, and DaemonFeatures.swift line 122 restrict Reply and Queue to supported local sessions on 0.7.35 or later, excluding Mission passes. SessionInputControl.swift lines 75–158 and the host session_input.rs line 116 cover cancellation and expiry. ProviderLoginsSection.swift line 517 covers a pending update. The phone example uses a linked question, separate from local input and terminal approvals.",
-    "fingerprint": "24c6bee8d955a0961de5dab6069f3f4b9a0831b7e6b61820f248bd44da0fbb2d"
+    "date": "2026-12-16",
+    "evidence": "Vapor 0.7.40 at 687bd542. vapor-proto/src/session_input.rs line 12 names the local input feature. vapor-store/src/session_input.rs lines 116–117 give Queue one hour and Reply 15 seconds. session_approval/input.rs lines 309 and 674–708 check the prompt revision and relay exclusions. Vapor for Mac 0.14.55 at cf3b67af. PoolStore.swift 241–254 requires a matching online default local host. SessionInput.swift 596–598 excludes Mission passes. Lines 228–291 retry a failed opening read only on a blank editor, and 296–325 check the current Browser attachment before sending. SessionInputControl.swift 52–56, 87–103, and 160–178 show review, Reply or Queue, the delivery check, manual status, and cancellation. SessionInputTests.swift 241–275 verifies recovery without resending the reply.",
+    "fingerprint": "cf2cc5e1fcb201cb071466836f3bd7038e5f25d3639b0d458b94b0822afed66c"
   },
   "mac.telemetry": {
     "assessment": "supported",
@@ -686,8 +692,8 @@
   "mcp.settings": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared client scopes and paths with the Claude Code, Codex, and Antigravity MCP guides. Browser 0.9.9 printed the expected eight client paths and the generic connection in an empty home. Each plain result matched the JSON path. An unknown client exited 2. No settings were written. The TOML and JSON examples both parse to vapor-browser with argument mcp.",
-    "fingerprint": "13c7ef2d305a3e9f5804db0fb77d98e87b4b6adc9a1e97fcc1cceaacd458d7bd"
+    "evidence": "AgentConfig.swift is byte-identical at f7629751 and 43a0fe7c. The eight named client examples and the generic HTTP target remain documented in README.md lines 228–242. The Claude and Antigravity scope guidance is unchanged. Both JSON and TOML snippets parsed with mcp as the only argument. The signed helper exposed the documented tools over stdio and Streamable HTTP. Client services were outside the test.",
+    "fingerprint": "754eceb2221d0fc533cf3e799a48e3bdf9c4a05a671fe80a3d4702cb2d8387a7"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1045,9 +1051,9 @@
   },
   "relay.pairing": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the device poll response with the 0.7.37 saved token and host greeting and the 0.14.51 phone keychain and online host filter. Pairing uses a Vapor token. The host keeps provider sign-ins. The relay tests exercised live snapshots, messages and revocation. Pricing discloses workspace traffic separately.",
-    "fingerprint": "b681289509c20d42a6784930f27d247c3d283fe089ddc20246393f69943500bf"
+    "date": "2026-12-16",
+    "evidence": "Vapor 0.7.40 at 687bd542. relay.rs lines 588–604 send the harness list, leases, and sessions with their current requests. Tests at lines 1242–1268 cover the Browser request digest, sharing and priority flags, reconnect, and clearance. The local-only route test at lines 1082–1110 also rejects inbox deletion over the relay. Vapor for Mac 0.14.55 at cf3b67af. README 271 keeps provider credentials on the host. IOSPoolStore.swift 611–624 polls device authorization. CompanionAppStore.swift 159–162 and 225 check host availability. The four Mac selections match.",
+    "fingerprint": "7f39cafade5cd666367b84f46bc1c5b7133efba290666b4bb0892e849204366b"
   },
   "relay.sessions": {
     "assessment": "supported",
@@ -1058,14 +1064,14 @@
   "relay.storage": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared scrub.rs at 95cc12e7 with the relay’s session-fields, user-pool, and sync paths. All 58 sync cases passed. Ordinary reads and catch-up filtered legacy pinned titles and unknown fields without changing the stored rows. Removing a reference left the uploaded object readable. The guide and privacy page limit the filtering promise to the fields on synced rows, separate from live traffic.",
-    "fingerprint": "e96d99273d954f78c91e977dcdca374b7443a441e31be184a6a51bab21d572f2"
+    "evidence": "Vapor 0.7.40 at 687bd542. vapor-store/src/scrub.rs lines 126–163 replace the session title with “Session on another computer” and clear the pin before sync. This code covers outbound session rows. The relay filters old stored rows separately.",
+    "fingerprint": "3e2c680ab4268089584154f57b53f1730012296816e8f8e8ec40d5716ae83856"
   },
   "rex.panel": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "For the 0.7.38 terminal in a simulated Rex workspace, the list and 17 launches shared six columns by three rows. A full tab reused one exited pane. Live programs and other tabs stayed open. A lost launch reply, Escape, search, and Enter on the same draft left one request. An edited draft made a second. Focus worked for a live pane. Host 0.7.35 used ordinary placement. Compared the direct and configured paths with 95cc12e7 and the published guide. The linked Where the pane goes section describes the tab preference and both overrides.",
-    "fingerprint": "6c7b8d45f3e5b8b50f82c26444109c9e8ca68fce9d7beff9d38ef81ff20268a6"
+    "evidence": "Vapor 0.7.40 at 687bd542. dispatch/panel.rs lines 15–182 count the list as one pane in a six-column, three-row layout. app.rs lines 1023–1089 and state.rs lines 2852–2872 handle launch and placement. Tests cover replacing a focus target and requiring review after a timeout.",
+    "fingerprint": "3c0d62f5ef485ba008c581b4857cadd143bf4484322609399af49095827a489f"
   },
   "rex.placement": {
     "assessment": "supported",
@@ -1076,8 +1082,8 @@
   "rex.rules": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At 95cc12e7, state.rs checks routing.toml before the JSON fallback and limits routing and selection plugins to 1500 and 1000 ms. The routing fixture parsed the guide TOML, confirmed seven placements including the two migration cases, and rejected a misspelling. Compared dispatch.rs precedence, explicit provider, cap, and tab tests with the status and routing examples.",
-    "fingerprint": "78f31fa9d646d696fb2cae4dcb72b89f898df3dd1fbb703cbb205f2df95e7ad5"
+    "evidence": "Vapor 0.7.40 at 687bd542. dispatch.rs lines 314–381 and 534–734 apply custom buckets ahead of built-in matches. state.rs lines 106–107 set 1.5 seconds for routing and 1 second for selection. Lines 2752–2842 preserve the explicit provider. Tests cover TOML buckets, rules, and invalid pane caps.",
+    "fingerprint": "e98a34af9de3627b75aca8ad3dd7d3e578008aea7539cee5128c0e753181ad14"
   },
   "signin.email": {
     "assessment": "supported",
@@ -1316,8 +1322,8 @@
   "tools.skills": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked all seven Skills.sh listings, eight ClawHub entries, and the MCP registry. Compared the Browser skill at 58684f82 with AgentSetup and tested preview, edited content, and a linked skill in a temporary home. The signed 0.7.39 CLI found a healthy synthetic service with zero ready harnesses, an empty Mission list, and no admission. An unknown Mission returned 404. Skills 1.11.0 installed the 0.9.9 skill in a temporary project. Its SHA-256 matched the published skill.",
-    "fingerprint": "91fcd096662eb993b599e4a5b2dac619b657486d669371caf7ef9823dbd421e8"
+    "evidence": "I compared SKILL.md at 43a0fe7c with Snapshot.swift lines 645–827 and the final newline added by AgentSetup.swift lines 218–219. The exact bytes occur in the local 0.10.3 app executable. SHA-256 c3bc8d7a6e43a659083cc0bc6796d6eddd4e5211ef644cacf89ed441ebdef1cc matches AgentSetup.swift line 243. Lines 237–249 and 398–402 retain the recognized 0.9.9 and 0.10.0–0.10.3 copies and skip a modified skill. SKILL.md lines 141–143 cover pick and context. In three disposable client homes, the signed helper upgraded a previous copy, preserved local edits, and removed unchanged files on request. Marketplace listings were outside this test.",
+    "fingerprint": "e1740fdc3d683e5b2f8207d64fe5d3f2076f5ebee67b34874defb76b666a3755"
   },
   "tools.spec": {
     "assessment": "supported",
@@ -1340,8 +1346,8 @@
   "tools.spec.title": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The lookup at Vapor 0.7.39 and the product lock at bafa013e agree on session.title.generated+2. Compared digest.rs lines 57 and 236 with the linked validator and test. The exact Cargo filter ran one test and passed, including the 13-word refusal. An unversioned citation failed and +2 passed. The walkthrough covered both viewport sizes. A length limit does not measure title quality.",
-    "fingerprint": "d4f0e44e669ef56c692855f9b349ccc82261860ee12e38a5553d1883c3be01f2"
+    "evidence": "Vapor 0.7.40 at 687bd542. The pinned .spec/index.json entry identifies revision 2 of session.title.generated. digest.rs lines 47–63 and 236–276 cite that revision in the implementation and test. The validator rejects a chapter title containing 13 words. Cumulus 0.18.0 printed the title rule with revision 2 on the release checkout. The provider test a_boundary_requires_both_chapter_pairs_in_the_single_turn_response passed.",
+    "fingerprint": "9fe126be77bc64096fd252232c05a9d2844266d4d991ccafe72fb4e77d867d5e"
   },
   "tools.vlint": {
     "assessment": "supported",
@@ -1436,8 +1442,8 @@
   "trail.approvals": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Ran the public example with signed Vapor 0.7.39 and Trail 0.6.7. Only --include-text kept the four text fields. Duplicate rows had no effect. Answers, withdrawals and unfinished waits gave 12 seconds, 7 seconds and unknown. The overlapping examples gave 12 and 17. Session filtering left the database unchanged. Invalid IDs and 4097 rows failed. Checked approvals.rs and swap/health.rs against the capture, handoff, withdrawal, unconfirmed write and session tests.",
-    "fingerprint": "e34ad8e042e373ce2996a50a23cadb120142fa0a2188a39b370cd32ae07bc581"
+    "evidence": "Vapor 0.7.40 at 687bd542. vapord/src/state.rs line 1334 sends approval records to Trail. vapord/src/approvals.rs lines 319–346 invoke record-approvals --include-text without a transcript sync check. docs/health.md lines 75–162 distinguish terminal answers, technical interruptions, and withdrawal. Trail implements its own wait calculation.",
+    "fingerprint": "411c8765dbaaf1a91d50c8c324617c863f88e23a34c733559230d14311a7789d"
   },
   "trail.commands": {
     "assessment": "supported",
@@ -1532,8 +1538,8 @@
   "workflow.batch": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At 95cc12e7 both t08 engine tests passed. Replayed the JS steps for x, y, and z, a second round for x and y, an older result, a duplicate, and an unknown key. The notice reported x=4, y=3 despite y finishing first. All six orders with z, constructor, and a passed. Compared the example, diagram, HTML, and Markdown with the desktop and phone exercises. Inputs and session requests were synthetic.",
-    "fingerprint": "ec1ec13d44ed908dcafa95689d8e24ffa40c47ccb6b30139f2537fa983949970"
+    "evidence": "Vapor 0.7.40 at 687bd542. t08_fan_out_in.js lines 4–22 and t08_fan_out_and_in_ignores_stale_and_duplicate_results at lines 232–313 pin the two rounds. The release tests rejected late and duplicate results and reported the final values in input order.",
+    "fingerprint": "3de48111540b7e4cd259e6307eccb9b897118cefeec78e714d46b3c9cf086f51"
   },
   "workflow.replay": {
     "assessment": "supported",
@@ -1544,13 +1550,13 @@
   "workflow.scheduler": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Ran t12 at 95cc12e7 and its JS fixture for both reply orders and all four pairs of results. After build, tests and review ran together. Only two successes started the summary. A third ready step waited for a free slot. Compared the dependency handler and schedule call with the diagram, desktop and phone exercises, HTML, and Markdown. These are synthetic outcomes.",
-    "fingerprint": "a29157f2b9c6d1a7d2f3d14d019e322b8410e2a74e3d8dc05a3c210db3bffc84"
+    "evidence": "Vapor 0.7.40 at 687bd542. t12_scheduler.js lines 23–59 and t12_dependency_scheduler_with_cap_skips_and_cycles at lines 450–481 require both checks to succeed before the summary. The release scheduler test covered skipped dependents, limits, and cycles.",
+    "fingerprint": "17fd04624aa7441366ecf2c439c40c6de4cc951f385a7bca25ea162672a12c19"
   },
   "workflow.viewer": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "With 0.7.39 at 95cc12e7, list found two bundled workflows. Show and redirected open agreed on eight pinned step URLs in a disposable home. A missing revision failed. Matched the catalog, linked snippets, and browser exercise after the site update. Only the two bundled definitions offer viewer commands. The guide configures a separate Mission for the release event.",
-    "fingerprint": "02520883c9e83d9b4004b389855976d81c8ba7abbb6a79937dc66d366068d5e5"
+    "evidence": "Vapor 0.7.40 at 687bd542. workflow_cli.rs lines 9–29 and workflow_preview.rs lines 81–112 read bundled definitions by reference and revision. The release test for neighboring revisions passed. A missing revision cannot select a different example.",
+    "fingerprint": "55250efde0700b794900a00eb581a7085ee033125ed1400061224007e504ae9b"
   }
 }

@@ -94,8 +94,10 @@ export const MAC_GUIDES: readonly DocPage[] = [
         bullets: [
           "Open the session in the window, or choose **Reply…** or **Queue…** in the menu bar to open its editor. The prompt above the grid starts a new session.",
           "Type one line in the session, such as `Which test covers refunds?`. At an empty prompt, choose **Reply** to send it.",
+          // claim[browser.session]
+          "To show your agent which button you mean, [point to it in Vapor Browser](/docs/vapor-browser#point-to-an-element) and add it to your reply.",
           "While the agent works, choose **Queue** to wait up to one hour for an empty prompt. Choose **Cancel** while the message is queued.",
-          "If you see **Unconfirmed**, choose **Check status** and check the terminal before sending again.",
+          "If you see **Checking delivery…**, wait for the result. If it says **Unconfirmed**, choose **Check status** and look in the terminal before sending again.",
           "In the session window, select the question title to answer it. It may appear under **Request in Vapor** or **Requests in Vapor**. Answer terminal questions in the terminal. For **Request unavailable**, check **Requests** in the Vapor menu.",
           "For a single permission, return to the terminal that asked. In the session window, **Vapor Approve** controls automatic approvals for that session. Your coding client keeps its own approval settings.",
         ],
@@ -267,6 +269,30 @@ export const MAC_GUIDES: readonly DocPage[] = [
         },
       },
       {
+        id: "point-to-an-element",
+        // claim[browser.session]
+        heading: "Point to an element on your Mac",
+        paragraphs: [
+          // claim[browser.session]
+          "Your page has two Export buttons. To show your agent which one to change, open the session in Vapor’s main window on the Mac running it. Look for **Reply** or **Queue**.",
+        ],
+        bullets: [
+          // claim[browser.session]
+          "Choose **Open browser**, paste the address, and choose **Open link**. If a tab is listed, choose **Open tab** to check the page. With several tabs, choose the site name first. Private tabs can’t be attached.",
+          // claim[browser.session]
+          "Once the page loads, choose **Point to element…** in Vapor. Click the button to highlight it without pressing it. You can also move with the arrow keys and press Space to select. The picker skips text fields and embedded frames.",
+          // claim[browser.session]
+          "Check the highlight and choose **Use in prompt**. Back in Vapor, type “Make this label easier to read.” Review the selection and choose **Reply**. If the agent is working, choose [Queue](/docs/mac-app#reply). **Remove** drops the selection and keeps your text.",
+          // claim[browser.session]
+          "To refer to the page as a whole, choose **Use in prompt** in the session. If you’ve already picked an element, remove it from the draft and choose **Use tab**.",
+          // claim[browser.session]
+          "If the agent asks which button you mean, open the session in **Needs you** on your Mac. Choose **Pick element…**, then point and choose **Send selection**. **Cancel** tells the agent you stopped without sharing an element.",
+          // spec[impl session.switch.same-session]
+          // claim[browser.session]
+          "The tab stays with this session when Vapor switches subscriptions. If the page changes and the selection expires, choose **Remove** in your draft. Use **Point again…** or **Point to element…** to pick a new target.",
+        ],
+      },
+      {
         id: "sign-in",
         heading: "Sign in once per profile",
         paragraphs: [
@@ -293,7 +319,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           // watch[mcp.settings]
           "For Claude Code, the printed command adds the server for you alone in the current project. To share it with the project, merge the JSON snippet into [`.mcp.json`](https://code.claude.com/docs/en/mcp).",
           // claim[browser.install]
-          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.9.9](https://github.com/vaportown/vapor-browser/releases/tag/v0.9.9) prints both paths and leaves both files untouched.",
+          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.10.3](https://github.com/vaportown/vapor-browser/releases/tag/v0.10.3) prints both paths and leaves both files untouched.",
         ],
         table: {
           headers: ["Agent", "Configuration command"],
@@ -317,7 +343,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           "Open tabs, inspect pages, and replay workflows from the CLI or an MCP client. The table lists CLI commands. Replace the example URL with a test site you control.",
           "Run `vapor-browser snapshot <tabId>` with the tab ID returned by `open`. The result gives each control a reference like @e7 and reports the page version. Pass that version with `--epoch` when you click or type. To wait for content, supply a nonempty `--selector` or `--text` that appears on your test page. Use the latest snapshot for each action. Keep the tab open to teach the workflow below.",
           // claim[browser.output]
-          "In standalone Vapor Browser 0.9.9, if the JSON from `snapshot <tabId> --json` or `logs <tabId>` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages. With `snapshot <tabId> --json --out <file>`, the CLI writes to the file you choose and returns its path and size.",
+          "In standalone Vapor Browser 0.10.3, if the JSON from `snapshot <tabId> --json` or `logs <tabId>` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages. With `snapshot <tabId> --json --out <file>`, the CLI writes to the file you choose and returns its path and size.",
           // watch[browser.output]
           "If the CLI cannot save the file, the command exits with status 1 and returns `error` in place of `spillPath`. Save a copy of the logs before you run `logs <tabId> --clear`. The daemon clears its buffer before the CLI saves the result.",
         ],
@@ -399,7 +425,7 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
           // claim[browser.phone]
           "On your iPhone, open **Settings → Connected Macs**. Tap **Vapor Browser** under your Mac. The first time, choose **Scan pairing code** and point the camera at your Mac. Tap the code in the preview and confirm it’s you.",
           // claim[browser.phone]
-          "Check the site on your Mac and choose **Share tab**. On your iPhone, tap **Open shared tab** and confirm it’s you. Once you’ve paired, you can also open the viewer from **Shared tab** in a session that needs you.",
+          "Check the site on your Mac and choose **Share tab**. On your iPhone, tap **Open shared tab** and confirm it’s you. After pairing, you can also open the session in **Needs you**. If its tab is shared, tap the row that names your Mac, such as **Open shared tab on Mac Studio**.",
           // claim[browser.phone]
           "Tap or scroll to make your choice. Use your Mac for typing, sign-in forms, and embedded pages.",
           // claim[browser.phone]
@@ -646,7 +672,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
           "To start in another app, choose Vapor from Share and tap Save to Vapor. Open New session, review the selection, and choose Add to draft. Shared links and text become ordinary prompt text and do not trigger a separate confirmation on their own. One image or PDF becomes an attachment.",
           "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. In New session, review the attachment and choose Add to draft before sending it.",
-          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.39, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.40, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
         ],
       },
       {

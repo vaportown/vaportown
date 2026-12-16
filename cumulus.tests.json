@@ -176,7 +176,7 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.39\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.40\"",
       "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
         "browser.phone",
@@ -459,7 +459,7 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.39\";",
+      "before": "export const CLI_VERSION = \"0.7.40\";",
       "after": "export const CLI_VERSION = \"0.7.33\";",
       "expect": [
         "cli.approvals",
@@ -508,10 +508,11 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.53\";",
+      "before": "export const MAC_VERSION = \"0.14.55\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "browser.phone",
+        "browser.session",
         "cli.forum",
         "mac.browser",
         "mac.install"
@@ -519,16 +520,17 @@
     },
     "version.mac-browser": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_BROWSER_VERSION = \"0.9.9\";",
+      "before": "export const MAC_BROWSER_VERSION = \"0.10.3\";",
       "after": "export const MAC_BROWSER_VERSION = \"0.9.1\";",
       "expect": [
         "browser.phone",
+        "browser.session",
         "mac.browser"
       ]
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.39\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.40\";",
       "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
         "browser.phone",
@@ -4458,7 +4460,7 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4886-L4907",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L5213-L5234",
       "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
       "expect": [
         "cli.handoff"
@@ -4485,7 +4487,7 @@
     "citation.state": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2747-L2837",
+      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2752-L2842",
       "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2614-L2693",
       "expect": [
         "rex.rules"
@@ -6696,6 +6698,7 @@
       "after": "let browser = KeyChord([.command, .option], \"B\")",
       "expect": [
         "browser.phone",
+        "browser.session",
         "mac.browser"
       ],
       "expectBroken": [
@@ -15265,10 +15268,11 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.53\"",
+      "before": "public static let current = \"0.14.55\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "browser.phone",
+        "browser.session",
         "cli.forum",
         "mac.browser",
         "mac.install"
@@ -15282,7 +15286,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"96\"",
+      "before": "static let buildNumber = \"98\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -15294,6 +15298,7 @@
       "after": "includes Vapor Browser 0.9.3",
       "expect": [
         "browser.phone",
+        "browser.session",
         "mac.browser"
       ]
     },
@@ -15453,7 +15458,7 @@
     "browser.release-upstream": {
       "repository": "browser",
       "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-      "before": "public static let current = \"0.9.9\"",
+      "before": "public static let current = \"0.10.3\"",
       "after": "public static let current = \"0.9.4\"",
       "expect": [
         "browser.archive",
@@ -15471,7 +15476,7 @@
     "browser.build-upstream": {
       "repository": "browser",
       "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-      "before": "static let buildNumber = \"27\"",
+      "before": "static let buildNumber = \"33\"",
       "after": "static let buildNumber = \"28\"",
       "expect": [],
       "expectBroken": []
@@ -15580,7 +15585,7 @@
     },
     "browser.archive-name": {
       "path": "apps/web/src/data/browser-archive.json",
-      "before": "\"version\": \"0.9.9\"",
+      "before": "\"version\": \"0.10.3\"",
       "after": "\"version\": \"0.9.2\"",
       "expect": [
         "browser.archive"
@@ -25424,7 +25429,7 @@
     },
     "notice.vapor-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "95cc12e7bdf030e7721af70473c10116c13d4e63",
+      "before": "687bd5422e80595a29579a16e4ecf4a3c370d41f",
       "after": "2e781f6a5cba6084c4233fd5540086729d42c79e",
       "expect": [
         "cli.platforms"
@@ -25443,7 +25448,7 @@
     "ios.privacy-release": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "On Vapor 0.7.32 through 0.7.39, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.40, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "cli.files",
@@ -25453,7 +25458,7 @@
     "ios.host-release": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "On Vapor 0.7.32 through 0.7.39, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.40, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "ios.file-access"
@@ -27986,6 +27991,32 @@
         "browser.commands"
       ]
     },
+    "cli.project-home": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "With a project name alone, the agent can start in your home directory.",
+      "after": "A project name always selects your current checkout.",
+      "expect": [
+        "cli.worktrees"
+      ]
+    },
+    "cli.project-fallback": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/dispatch.rs",
+      "before": "let cwd = explicit_cwd.unwrap_or(default_cwd).to_string();",
+      "after": "let cwd = default_cwd.to_string();",
+      "expect": [
+        "cli.worktrees",
+        "rex.rules"
+      ]
+    },
+    "cli.worktree-control": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "A pane runs a session.",
+      "after": "Each pane runs a session.",
+      "expect": []
+    },
     "news.guide-worktree": {
       "path": "news/EDITORIAL.md",
       "kind": "document",
@@ -29525,6 +29556,18 @@
         "mac.session-input"
       ]
     },
+    "reply.delivery-check": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionInputControl.swift",
+      "before": "let automatic = editor.checksStatus(of: item)",
+      "after": "let automatic = false",
+      "expect": [
+        "mac.session-input"
+      ],
+      "expectBroken": [
+        "mac.session-input"
+      ]
+    },
     "reply.wait": {
       "path": "Sources/VaporApp/MainWindow/SessionInputControl.swift",
       "before": "var acceptsSessionInput: Bool { attention == nil && (state == .idle || state == .working) }",
@@ -29947,6 +29990,7 @@
       "after": "Vapor Browser requires a separate download.",
       "expect": [
         "browser.phone",
+        "browser.session",
         "mac.browser",
         "mac.install"
       ]
@@ -29965,6 +30009,7 @@
       "after": "Separate purchase",
       "expect": [
         "browser.phone",
+        "browser.session",
         "mac.browser"
       ]
     },
@@ -30518,6 +30563,7 @@
       "after": "always installs the CLI.",
       "expect": [
         "browser.phone",
+        "browser.session",
         "cli.platforms",
         "mac.browser",
         "mac.install"
@@ -31219,6 +31265,84 @@
       "before": "Compare ways to keep working",
       "after": "Compare session controls",
       "expect": []
+    },
+    "browser.selection-open": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "linkOpenButton = BrowserActionButton(title: \"Open link\", variant: .inverted)",
+      "after": "linkOpenButton = BrowserActionButton(title: \"Preview\", variant: .inverted)",
+      "expect": [
+        "browser.session"
+      ],
+      "expectBroken": [
+        "browser.session"
+      ]
+    },
+    "browser.selection-close": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "linkCloseButton.toolTip = \"Close the link field (Esc)\"",
+      "after": "linkCloseButton.toolTip = \"Close the address field (Esc)\"",
+      "expect": []
+    },
+    "browser.selection-confirm": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "doneButton.setLabel(forPrompt ? \"Use in prompt\" : \"Send selection\")",
+      "after": "doneButton.setLabel(\"Send\")",
+      "expect": [
+        "browser.session"
+      ],
+      "expectBroken": [
+        "browser.session"
+      ]
+    },
+    "browser.selection-control": {
+      "repository": "browser",
+      "path": "Sources/VaporBrowserUI/HandoffFooter.swift",
+      "before": "updateMessage(message ?? \"Select an element\")",
+      "after": "updateMessage(message ?? \"Select a control\")",
+      "expect": []
+    },
+    "browser.selection-remove": {
+      "repository": "mac",
+      "path": "Sources/VaporApp/MainWindow/SessionInputControl.swift",
+      "before": "Button(\"Remove\") { editor.removeBrowserAttachment() }",
+      "after": "Button(\"Remove\") { editor.draft = \"\" }",
+      "expect": [
+        "browser.session"
+      ],
+      "expectBroken": [
+        "browser.session"
+      ]
+    },
+    "browser.selection-draft": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "Review the selection and choose **Reply**.",
+      "after": "The selection sends the reply automatically.",
+      "expect": [
+        "browser.session",
+        "mac.session-input"
+      ]
+    },
+    "browser.selection-continuity": {
+      "kind": "document",
+      "path": "apps/web/src/data/host-docs.ts",
+      "before": "The tab stays with this session when Vapor switches subscriptions.",
+      "after": "A new session inherits the tab.",
+      "expect": [
+        "browser.session"
+      ]
+    },
+    "browser.selection-card": {
+      "kind": "document",
+      "path": "apps/web/src/data/product.ts",
+      "before": "point to the one you mean and add it to your reply",
+      "after": "press both without asking for review",
+      "expect": [
+        "browser.session"
+      ]
     },
     "compare.profile": {
       "kind": "document",

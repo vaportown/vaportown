@@ -415,11 +415,22 @@ async function searchDuringStartup(page) {
   assert.ok(await guide.evaluate(headingInView),
     "Keep the reading position when loading the interactive guide.");
 
-  await page.goto(origin + "/docs/mac-app#install-app");
-  const heading = page.locator("main:not([data-prerendered-route]) #install-app > h2");
-  await heading.waitFor();
-  assert.ok(await heading.evaluate(headingInView),
-    "Keep the requested heading below the header during startup.");
+  for (const [guide, section] of [
+    ["mac-app", "install-app"],
+    ["vapor-browser", "point-to-an-element"],
+    ["mac-app", "reply"],
+  ]) {
+    await openInteractivePage(page, `${origin}/docs/${guide}#${section}`);
+    const heading = page.locator(`main #${section} > h2`);
+    await heading.waitFor();
+    // The browser may adjust the scroll position after painting the guide.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    assert.ok(await heading.evaluate(headingInView),
+      `Keep the ${guide}#${section} heading below the header after startup.`);
+  }
 }
 
 async function directoryNavigation(page, size) {
