@@ -23,6 +23,8 @@ export const TOUR = {
   answer: "Choose Answer in Mission to reply to a Mission question. You can save your reply as a project decision.",
   // claim[ios.access,relay.alerts]
   browserPhone: "The tab stays on your Mac. Session alerts on iPhone require Vapor Pro. Pair the iOS test build with your Mac and allow notifications.",
+  // claim[browser.phone]
+  sharedTab: "Tap or scroll in one Mac tab from your iPhone. You’ll need Vapor Pro, macOS 26+, and the test build on iOS 26+.",
   // claim[browser.handoff]
   browserDemo: "Choose Work to open a sample Google Sheets file. Return the tab to your agent to find the failed checkout test.",
 } as const;
