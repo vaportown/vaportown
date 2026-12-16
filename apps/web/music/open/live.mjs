@@ -94,7 +94,7 @@ function drawRow(row, pos, notes, playing) {
   row.el.classList.toggle('live-sounding', playing && names.length > 0);
 }
 
-export function createLiveScore(root) {
+export function createLiveScore(root, onToggle) {
   const toggle = make('button', 'live-toggle');
   toggle.type = 'button';
   toggle.title = 'Follow the written rhythm and sounding notes. Select a part to isolate its line.';
@@ -124,6 +124,7 @@ export function createLiveScore(root) {
     body.hidden = !body.hidden;
     toggle.setAttribute('aria-expanded', String(!body.hidden));
     lastPlay = null;
+    onToggle();
   };
 
   let score, colours, sectionIndex, currentFocus, rows, cursor = 0, active = [], last = -Infinity, lastPlay = null;

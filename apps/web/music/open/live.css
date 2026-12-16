@@ -118,8 +118,9 @@
 }
 @media (max-width: 720px), (max-height: 420px) {
   #live-score {
+    --live-space: calc(100% - var(--live-top, 76px) - var(--parts-bottom, 120px));
     position: absolute; top: var(--live-top, 76px); left: max(14px, env(safe-area-inset-left));
-    width: min(calc(100% - 28px), 22rem); max-height: calc(100% - var(--live-top, 76px) - var(--parts-bottom, 120px)); font-size: 12px;
+    width: min(calc(100% - 28px), 22rem); max-height: var(--live-space); font-size: 12px;
   }
   .live-body { min-width: min(14rem, 100%); }
   .live-lines { max-height: min(13vh, 90px); }
@@ -129,6 +130,17 @@
   .live-lines { max-height: 48px; }
   .live-diff { max-height: 40px; }
   .live-write p { max-height: 2.8em; overflow-y: auto; }
+}
+@media (max-width: 720px) and (height > 420px) {
+  /* Keep the plot still as parts change. Leave 180px for the plot and a 6px gap. */
+  main[data-view=score] #live-score:has(.live-toggle[aria-expanded=true]) {
+    height: clamp(48px, min(var(--live-space) * .3, var(--live-space) - 186px), 170px);
+  }
+  main[data-view=score] :is(.live-lines, .live-diff) { max-height: none; overflow: visible; }
+  @media (max-height: 640px) {
+    main[data-view=score] .live-body { padding-block: 0; }
+    main[data-view=score] .live-scene { margin-bottom: 0; line-height: 1.25; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   #live-score[data-playing=true] .live-code mark { color: var(--voice); text-decoration: underline; background: none; }

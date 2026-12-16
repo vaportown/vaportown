@@ -203,6 +203,15 @@ async function verifyHookGrid(page, width) {
   await page.locator('#hook-undo').click();
 }
 
+async function checkPhoneScore(page) {
+  await page.waitForFunction(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const box = window.vaporMusic.roll.stats().box;
+    return rect('#live-body').height > 0 && rect('#live-score').bottom <= rect('#field').top + box.ribbon.y &&
+      box.lanesBottom > box.lanesTop && rect('#score-seek').bottom <= rect('#parts').top;
+  });
+}
+
 async function verifyHooks(browser) {
   for (const width of [1280, 390, 320]) {
     const touch = width < 720, errors = [], foreign = [];
@@ -230,6 +239,13 @@ async function verifyHooks(browser) {
       await page.goto(base + first);
       await ready(page);
       await tap(page, 'more-tools');
+      if (width === 320) {
+        await page.setViewportSize({width, height: 568});
+        await page.locator('.live-toggle').tap();
+        await checkPhoneScore(page);
+        await page.locator('.live-toggle').tap();
+        await page.setViewportSize({width, height: 844});
+      }
       const original = await score(page);
       const activate = async locator => touch ? locator.tap() : locator.click();
       const editor = page.locator('#hook-editor');
@@ -583,6 +599,10 @@ async function verifyLessons(browser, watch) {
     await checkLessonCues(page, 'Major', 'Natural');
     await tap(page, 'play');
     await page.locator('.live-toggle').tap();
+    await checkPhoneScore(page);
+    const overview = page.locator('#score-seek');
+    await scrub(page, overview, .5);
+    assert.ok(Math.abs(await progress(overview) - .5) < .02);
     await page.setViewportSize({width: 568, height: 320});
     await page.waitForFunction(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
