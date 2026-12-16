@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-16T01:01:30.000Z
+- Updated: 2026-12-16T01:43:54.483Z
 
 ---
 
@@ -14,6 +14,24 @@
 We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.
 
 ## Latest stories
+
+### [HCP Terraform is back with auto-apply off](https://vapor.town/news/hcp-terraform-auto-apply-after-outage)
+
+2026-12-15 · Engineering · [Markdown](https://vapor.town/news/hcp-terraform-auto-apply-after-outage.md)
+
+Standard and Premium customers can save older audit records before December 28.
+
+### [The old CLI loses access when you enable Sprites 2](https://vapor.town/news/fly-io-sprites-2-cli-migration)
+
+2026-12-15 · AI agents · [Markdown](https://vapor.town/news/fly-io-sprites-2-cli-migration.md)
+
+Fly.io leaves existing environments on version 1. The change in command-line access applies to them too.
+
+### [Gemini Decision 2 weighs the gap between ratings](https://vapor.town/news/gemini-decision-2-confidence-thresholds)
+
+2026-12-15 · Benchmarks · [Markdown](https://vapor.town/news/gemini-decision-2-confidence-thresholds.md)
+
+Google’s API can now return a probability below 1% for a yes or no question.
 
 ### [Skydive uses your Codex allowance even while it listens](https://vapor.town/news/skydive-mac-chatgpt-codex-usage)
 

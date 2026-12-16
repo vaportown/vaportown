@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Retained the OpenRouter source review from 0739bee4. Compared all 33 published News files with that build, including the 14 articles, Markdown, JSON and both feeds. The 46 sources and review dates are unchanged. ReadingPage.tsx still extracts each article date. Probed removing the News path and separately changing the new manifesto route. Only the former broke the claim. Replayed the News and metadata tests.",
-    "fingerprint": "4618d0030960a8552d6256029337f4c0ee21dbae9572c656fd6f855bc5464b9d"
+    "evidence": "Checked HashiCorp’s restoration notice, run settings and audit dates, Fly.io’s CLI and disk migration rules, and Google’s confidence example and probability bounds against nine original documents. Matched 58 source titles and links across 17 HTML and Markdown briefs, review credits and dates, article citations, interactive data, JSON and both RSS feeds. All 39 News paths passed. The checks rejected 116 changed links, 24 changed example fields and 34 changed reviewer credits. Verified the three new briefs at 320, 768 and 1440 pixels with and without JavaScript. Matched the six new section IDs to the static headings. Checked each destination in the loaded reader and on a fresh visit without scripts at phone and desktop widths.",
+    "fingerprint": "521ad7beb0590f9e82d7e73ee2a636be897e4ccefe110330bf2245798c00dccc"
   },
   "news.schedule": {
     "assessment": "supported",

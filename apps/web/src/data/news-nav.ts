@@ -22,6 +22,70 @@ export interface NewsNavItem {
 
 export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
   {
+    "slug": "hcp-terraform-auto-apply-after-outage",
+    "title": "HCP Terraform is back with auto-apply off",
+    "dek": "Standard and Premium customers can save older audit records before December 28.",
+    "seoDescription": "HashiCorp disabled auto-apply when it restored HCP Terraform. Check which setting controls your runs and when the extra audit history expires.",
+    "directAnswer": "HashiCorp restored HCP Terraform on December 15 with auto-apply off for every run and workspace. If a Git push leaves a plan awaiting approval, check the workspace settings.",
+    "pillar": "systems-and-verification",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news",
+      "x-feed"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844",
+      "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings",
+      "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails"
+    ]
+  },
+  {
+    "slug": "fly-io-sprites-2-cli-migration",
+    "title": "The old CLI loses access when you enable Sprites 2",
+    "dek": "Fly.io leaves existing environments on version 1. The change in command-line access applies to them too.",
+    "seoDescription": "Once an organization enables Sprites 2, Fly.io’s standalone sprite command loses access to Sprites 1 too. See how to connect and what to move.",
+    "directAnswer": "Once your organization enables Sprites 2, the `sprite` command can’t reach even the Sprites still on version 1. Switch to `fly sprites` in flyctl v0.5.34 or later before the upgrade.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://docs.fly.io/sprites/sprites-2/move-from-sprites-1",
+      "https://docs.fly.io/sprites/sprites-2/overview",
+      "https://community.fly.io/t/sprites-2-0-is-generally-available/29346"
+    ]
+  },
+  {
+    "slug": "gemini-decision-2-confidence-thresholds",
+    "title": "Gemini Decision 2 weighs the gap between ratings",
+    "dek": "Google’s API can now return a probability below 1% for a yes or no question.",
+    "seoDescription": "Gemini Decision 2 weighs the spread of possible ratings. Check confidence thresholds and the bounds on yes or no probabilities before you switch.",
+    "directAnswer": "If your app flags uncertain ratings for human review, retest the cutoff. Gemini Decision 2 now considers how close the likely ratings are when it reports confidence.",
+    "pillar": "frontier-evals",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "hacker-news"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2",
+      "https://aistudio.google.com/docs/decisions-api.md",
+      "https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions"
+    ]
+  },
+  {
     "slug": "skydive-mac-chatgpt-codex-usage",
     "title": "Skydive uses your Codex allowance even while it listens",
     "dek": "OpenAI’s new Mac assistant can click and type across apps. Its meter runs even during a pause in the conversation.",
