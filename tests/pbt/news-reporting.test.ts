@@ -8,12 +8,59 @@ import fc from "fast-check";
 import { canonicalizeNewsUrl, classifyCandidatePillar, clusterNewsCandidates, compileNewsDataset, isNewsDataset,
   newsCitationLabel, newsCitations, renderNewsTopicMarkdown } from "@vaportown/domain";
 import { candidateUrl, matchLinks, rssLinks } from "../../scripts/news-sources.mjs";
+import { figuresForReview } from "../../scripts/news-draft.mjs";
 import { checkCoverage, episodesFromFeed, parseCaptions, transcriptWindows } from "../../scripts/news-tbpn.mjs";
 import { linkedArtifact } from "../../scripts/news-x-scan.mjs";
 
 const config = JSON.parse(readFileSync("news/config.json", "utf8"));
 const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
 const { dataset } = compileNewsDataset(config, archive);
+
+it("shows nearby source wording for each figure without borrowing evidence from a different citation", () => {
+  const originals = [
+    { extract: "Operating cash flow was $6.4 billion. Free cash flow was negative $24.4 billion." },
+    { extract: "Revenue grew 40%. The previous version was v1.4.2." },
+  ];
+  const topic = {
+    title: "Cloud revenue grew 40%", dek: "Cash flow fell to negative $24.4 billion.",
+    seoDescription: "An estimate of $4 billion", directAnswer: "Revenue grew 40%.", sourceIds: ["src-1"],
+    sections: [{ heading: "Version v1.4.2", paragraphs: ["It grew by 40%."], sourceIds: ["src-2"] }],
+    evidenceTable: { caption: "Quarterly results", headers: ["Item", "Amount"], rows: [["Operating", "$6.4 billion"]],
+      sourceIds: ["src-1"] },
+    faqs: [{ question: "How much?", answer: "They reported 40% growth.", sourceIds: ["src-2"] }],
+    limits: "This excludes 12 other accounts.",
+  };
+  const checks = figuresForReview(topic, originals);
+  assert.deepEqual(checks.map(row => row.number), ["40", "24.4", "4", "40", "1.4.2", "40", "6.4", "40", "12"]);
+  assert.match(checks[1]!.passages[0]!.text, /Free cash flow was negative \$24\.4 billion/);
+  assert.match(checks[1]!.draft, /Cash flow fell/);
+  assert.equal(checks[0]!.passages[0]!.sourceId, "src-2");
+  assert.deepEqual(checks.filter(row => !row.passages.length).map(row => row.field),
+    ["seoDescription", "directAnswer", "limits"]);
+  assert.match(checks[6]!.draft, /Operating.*Amount.*\$6\.4 billion/);
+  assert.equal(checks[6]!.field, "evidenceTable.rows[0][1]");
+});
+
+it("keeps versions intact and shows table units without counting a row label again for each cell", () => {
+  const topic = { title: "GPU results", dek: "", seoDescription: "", directAnswer: "", sections: [], faqs: [],
+    limits: "", evidenceTable: { caption: "Measurements", headers: ["Machine", "Throughput (GB/s)", "Time (ms)"],
+      rows: [["M4 with v2.31.0", "320", "31"]], sourceIds: ["src-1"] } };
+  const checks = figuresForReview(topic, [{ extract: "M4 with v2.31.0 reached 320 GB/s." }]);
+  assert.deepEqual(checks.map(row => row.number), ["4", "2.31.0", "320", "31"]);
+  assert.match(checks[2]!.draft, /M4 with v2\.31\.0.*Throughput \(GB\/s\).*320/);
+  assert.deepEqual(checks[3]!.passages, []);
+});
+
+it("matches grouped digits exactly and bounds repeated excerpts in a private draft", () => {
+  fc.assert(fc.property(fc.integer({ min: 1000, max: 99999999 }), n => {
+    const amount = n.toLocaleString("en-US");
+    const [check] = figuresForReview({ title: amount + " files", dek: "", seoDescription: "",
+      directAnswer: "", sections: [], faqs: [], limits: "" },
+    [{ extract: ("Count " + n + " across all users. ").repeat(200) }, { extract: "Count " + n + "1" }]);
+    assert.ok(check.passages.length > 0 && check.passages.length <= 2);
+    assert.ok(check.passages.every(p => p.sourceId === "src-1" && p.text.includes(String(n)) && p.text.length < 240));
+  }), { numRuns: 50 });
+});
 
 it("reads every timed caption, including the last and both sides of every window cut", () => {
   const time = (s: number) => new Date(s * 1000).toISOString().slice(11, 23);

@@ -528,11 +528,14 @@ export async function runSynthesize(limit = 4, preview = false, externalReview =
     const id = item.candidate.clusterId;
     console.log("[draft]", id);
     try {
-      const { topic, proposal, issues } = await draftStory(item, {
+      const { topic, proposal, issues, figures } = await draftStory(item, {
         archive: { ...archive, topics: [...results.topics, ...archive.topics] }, config, date, externalReview, model,
       });
-      if (proposal) results.proposals.push({ id, proposal, issues });
-      else if (topic) results.topics.push(topic);
+      if (proposal) {
+        results.proposals.push({ id, proposal, issues, figures });
+        console.log("[draft]", figures.length, "figures to check,", figures.filter(f => !f.passages.length).length,
+          "without matching digits in the cited extracts. Review figures in drafts.json.");
+      } else if (topic) results.topics.push(topic);
       else results.held.push({ id, issues });
     } catch (error) {
       results.held.push({ id, failed: true, issues: [error.message] });
