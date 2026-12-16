@@ -710,26 +710,26 @@
   "music.audio": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The First Light render from Music 2.11.0 produced 529,200 frames on each channel at 44.1 kHz, with signal after the eighth second. The player clock tests covered the three scheduling examples and the separate requested start for two decks.",
-    "fingerprint": "ca1633bb87c4642e2e958019c852bf938274da4e0566dbd7f2978272d3e05ef6"
+    "evidence": "Music 2.12.0 rendered First Light into 529,200 frames per channel at 44.1 kHz. The left channel carried signal beyond eight seconds. The clock tests passed all three examples and the explicit two-deck start.",
+    "fingerprint": "7fcfad62a515848bac72b1359181f12f3b7e79c41fb9156a2d02d8dfd75bb04a"
   },
   "music.buses": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Parsed the five echo divisions and the bus settings in the 2.11.0 skill. Stereo tests preserved the kick’s first 8 ms and recovered at 130 ms. A hi-hat alone left the mix unchanged. Values beyond both ends of pump and recover rendered like the limits.",
-    "fingerprint": "566531ed792f75eeff38d79dc0ba7fa6a6d2da7fad7108781df8ea131e91b031"
+    "evidence": "Compared the 2.12.0 skill with the installed copy. The bus tests parsed all five echo divisions. Each channel preserved the first 8 ms of a kick and returned within 2% of the control at 130 ms. The isolated hi-hat matched the control. The engine tests exercised both ends of the pump and recovery ranges.",
+    "fingerprint": "1eef7e14dfcd329cf0562f724262a631c411d0e1ac031de7c2f6350f7224bf7d"
   },
   "music.chord-lesson": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Played both chord orders with Music 2.11.0. The piano made four attacks with x and eight with x-x-. Interpreting slow jazz trio with three drafts and seeds 1 and 2 produced different chord sequences.",
-    "fingerprint": "586a6ac9f5d518fa3a298241f16ffed6a1d207a3d9195f67511bba5ed041fa26"
+    "evidence": "The 2.12.0 chord lesson kept the order of both C, G, Am, F and C, Am, F, G. The piano made four attacks with x and eight with x-x-. The slow jazz trio prompt gave different chords for seeds 1 and 2.",
+    "fingerprint": "93890753b3b50a25232b22e05efd1c9d1975bb31102fc35c2bd4afb0317d3179"
   },
   "music.cli": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Matched the Music 2.11.0 package, guides, and skill to fe442ac with verifyMusicExamples. Ran check, inspected stdin, and generated the club and lofi examples with a local brief. Repeating each submission returned the same link and score.",
-    "fingerprint": "20feccdebb0fb203249eaee4c5db8110e9a4497c5c346c2475d1d7a886236583"
+    "evidence": "The installed 2.12.0 archive matched GitHub, npm, and the pinned files at 118a078. verifyMusicExamples compared the skill and guides, checked the sample link, inspected standard input, and submitted club and lofi scores from a local brief. Retries kept each score URL.",
+    "fingerprint": "06e95ee80feb30809e142f4a43cadd71ab2f33ccecadcfabd9a39279df6ea8d0"
   },
   "music.desktop": {
     "assessment": "supported",
@@ -740,50 +740,50 @@
   "music.evolve": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Ran the Music 2.11.0 CLI on the skill’s Glass Hours link with three steps. The earlier sections matched, three distinct scene names appeared before the ending, and the last section kept its fade. Zero steps failed.",
-    "fingerprint": "aab4d7eb437c2b53170b7cb2ad48cce4dfd0aa33da8a58768e96abc2d3aebc97"
+    "evidence": "The 2.12.0 CLI extended Glass Hours by three distinct scenes, kept the preceding sections unchanged, and moved the final fade to the end of the longer piece. The CLI rejected zero steps.",
+    "fingerprint": "9eee990afa3926cbad443574a71ab4c17eedf11de4019a2f4698578dc2031e8e"
   },
   "music.first-light": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The former essay links are gone. The two articles and comparison and their Markdown copies are unchanged. Checked the example against Music 2.11.0 at fe442ac1 and the existing 16-beat checks at 118 and 128 BPM. The house and deep versions retain the same bass and piano.",
-    "fingerprint": "2c13a47d88465faf215926c6a6883a4cb7f4bb08e595d521bf54ff7a2d1ae49e"
+    "evidence": "Checked seven First Light links with the 2.12.0 CLI and matched the Markdown and HTML targets. At 118, 120, and 128 BPM the house version gave 88, 16, and 42 events by part. Deep added 20 drum hits. The 90 BPM variation kept all 146 house events. Seed 9 repeated the same link.",
+    "fingerprint": "0f91f7ff577167aa9f1b03fde7c2fcaaac2521d0e3f51192e0f6b7e2c8a8f0d8"
   },
   "music.form": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Played the 2.11.0 Glass Hours link at 119 BPM and counted ten four-bar sections, 160 beats, and 80.672 seconds before the tail. At 120 BPM the same form took 80 seconds, and sixteen four-bar sections took 128 seconds. The form tests varied tempo and meter.",
-    "fingerprint": "e8ef20532b2507922346dfba742d09726ce27ca3108506adaa666151f3946121"
+    "evidence": "The 2.12.0 skill’s Glass Hours link gave 160 beats across ten four-bar sections in 80.672 seconds at 119 BPM. At 120 BPM that form took 80 seconds. The form test counted repeated sections and verified 128 seconds for sixteen.",
+    "fingerprint": "5b5d637fdd264598d9b6b9e947003df150af6176e5096945f3b637b940db6c47"
   },
   "music.inheritance": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The 2.11.0 scene test compared B=A and the printed override at 24 combinations of tempo and ending. The override changed chords, cleared keys and the ending, kept the bass pattern, and left both performances of A intact.",
-    "fingerprint": "f6b073814194f7439f00b1edad1df22028350be1a49d09d0c12bf0aab58048f4"
+    "evidence": "The 2.12.0 scene test varied the tempo and ending while comparing a copy with the printed override. The override played F, G, Am, Am with the inherited bass, omitted keys and the ending, and left both performances of A unchanged.",
+    "fingerprint": "e6df3e256cb80516d92fbf9b644040600f1a9eb847a9024b0f74a26158fd307e"
   },
   "music.lessons": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared all 18 initial scores in the 2.11.0 build with their Markdown and HTML. The lesson tests exercised the 12 circle pairs. One and three periods shortened only the last chord to half and quarter duration. The browser replay covered the lesson dialog, a prompt override, and a playing piano roll at 320 px.",
-    "fingerprint": "b5a80acfeaac91c00a16df71eee3f465d2b2b8ce1a86a36d9e56df4e427b55dc"
+    "evidence": "Matched 18 default scores in the 2.12.0 build to their lesson HTML and Markdown. The browser opened the lesson dialog and played the piano roll. The circle test covered 12 pairs. One or three periods kept every pitch and start fixed and reduced the final four durations by half or to a quarter.",
+    "fingerprint": "4b8762790c3e3c8df96b42791756b38b11e7aeca445094ac8d972bc96ffcb7b1"
   },
   "music.midi-editor": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The 2.11.0 lesson played notes 60, 64, 67, and 72 on beats zero through three. Changing C5 to B4 gave a 106-byte MIDI file with an MThd header and note 71. The text reader rejected the file as a score. The Chromium journey tested the instructions with scripts off and compared the WAV download with the exported mix.",
-    "fingerprint": "12bbe052d494dae2a82a94211e8d74f278457a76f41e486f3697404e76a8abac"
+    "evidence": "The 2.12.0 lesson played 60, 64, 67, and 72 on beats zero to three. With B4 at the end, the 106-byte MIDI export contained note 71. The score reader rejected those bytes. Chromium opened the lesson with scripts disabled and compared the WAV worker output with the stem mix.",
+    "fingerprint": "9e9b0af8bbf9d8058faffcd1a55d362fc03373dd996f893913c921de5b8b012f"
   },
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Parsed both no-script links in the built guide against the installed 2.11.0 package. The language, reference, composing, stems, and DJ guides under music-assets/2.11.0-e79ced99d3ab156b match that release byte for byte.",
-    "fingerprint": "21fd744b737d1013ec6e911069283f949cd9751f4b9d946f29e2b9a30f724914"
+    "evidence": "Resolved both fallback links in the built guide. Under music-assets/2.12.0-3e095d178b62c674 the language, reference, composing, stems, and DJ files matched the release byte for byte. Both skill downloads also matched.",
+    "fingerprint": "3ac5136e05454171b5ee583a4a3d1258e91290f74e9a78e23200c2d49e7cc219"
   },
   "music.samples": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Ran the 2.11.0 Flash example with a left-channel test tone. Both lead and bits used the recording. The mix, three stems, and returns each contained 352,800 stereo frames. A changed byte failed the digest check. Chromium played the guide without a sample pack.",
-    "fingerprint": "f7188de0d13fd658abd82e3246e2889a32a714f5880a99df0ffe8bf9c66de476"
+    "evidence": "Ran the 2.12.0 Flash recipe with a test tone in the left channel. Both parts used the recording. The mix, three parts, and returns each held 352,800 stereo frames. The CLI rejected a changed recording. Chromium played the guide without a pack.",
+    "fingerprint": "c4721c6cec5dd487a7edd3faf57c3b6b5bcd5df25a4068654eba2b411292d81a"
   },
   "music.sharing": {
     "assessment": "supported",
@@ -800,14 +800,14 @@
   "music.stems": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The Music 2.11.0 Chromium replay canceled a draft export and downloaded the retry. The ZIP contained the edited score, MIDI, mix, returns, and two part WAVs. The WAV files aligned, and the mix matched Save WAV.",
-    "fingerprint": "76ea7c1a15b620980f30fe77fb4a0faadf516da0c4b254b63b4aecd079789a74"
+    "evidence": "Canceled an export of an edited draft in the 2.12.0 browser player. The retry produced a ZIP with the edited score, MIDI, two part WAVs, returns, and mix. The WAVs aligned and the mix matched Save WAV.",
+    "fingerprint": "3969c9f39b677d5eb16eb6663a60e717ddecce686a9f776b3e5bcc4ca01bdca7"
   },
   "music.synth-lesson": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Music 2.11.0 played note 69 on beats zero and four with sine and saw. Substituting square or sine preserved the two notes and changed the second instrument. Changing the second A4 to B4 produced note 71.",
-    "fingerprint": "8283e9a40846449c82371f96d215607e8456a533bc01bb6baa8a581cbcb68a0d"
+    "evidence": "Music 2.12.0 placed A4 at beats zero and four. Changing the second instrument from saw to square or sine preserved both pitches and starts. Editing the second pitch to B4 yielded note 71.",
+    "fingerprint": "897f165210149253e6547a5177a235d5633dd7fea22ba63eb4c9c17c04e0a080"
   },
   "music.tempo": {
     "assessment": "supported",
@@ -818,8 +818,8 @@
   "music.tempo-beat": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "In Music 2.11.0 four taps 500 ms apart gave 120 BPM. The 16 hi-hat starts ran from zero through 7.5 seconds in half-second steps. Replacing xxxx with x... left four hits two seconds apart.",
-    "fingerprint": "4a0404e5705d5ed2a411d93a61095dc6938dde9c1805c0133689c513aa9cb41f"
+    "evidence": "In the 2.12.0 lesson, four taps 500 ms apart gave 120 BPM. Sixteen hi-hats started at half-second intervals from 0 to 7.5 seconds. The x... pattern left four hits at 0, 2, 4, and 6 seconds.",
+    "fingerprint": "744b34d722e50f4e9a3dea2afaa4135213adccb867eb487a9c7960af683ef7e5"
   },
   "music.transfer": {
     "assessment": "supported",
@@ -836,8 +836,8 @@
   "music.transitions": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The 2.11.0 scene tests found the two-bar snare roll halfway through a four-bar section. On both channels the last beat repeated its first sixth six times for chop6, slowed for brake, and lost its last half for cut, including the shared effects.",
-    "fingerprint": "0676882215a84ac23eb241d3d3b80a083e36d5fefce95da8c3c78104ba23a595"
+    "evidence": "The 2.12.0 scene tests placed a two-bar snare roll four seconds into an eight-second section. The stereo render tests verified the six repeats, slowdown, and cut on the last beat of the piano and its shared effects.",
+    "fingerprint": "8a50682f8ae8420fa9da0e287f0c4d00d9fc25bdd8abb9489d27447e19233f0e"
   },
   "native.crash-fields": {
     "assessment": "supported",
