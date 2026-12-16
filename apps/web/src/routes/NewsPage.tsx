@@ -1,7 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
 import type { NewsDataset, NewsTopic } from "@vaportown/contracts";
 import {
@@ -16,6 +16,7 @@ import { CodeBlock } from "../components/CodeBlock";
 import { ROUTE_PAGE_META } from "../data/route-meta";
 import { VaporSuiteCta } from "../components/VaporSuiteCta";
 import { applyDocumentMeta } from "../lib/page-meta";
+import { newsBookmarks } from "../lib/news-bookmarks";
 import newsCaptureUrl from "../data/news.generated.json?url";
 import "../styles/news.css";
 
@@ -269,12 +270,12 @@ function Citations({ topic, ids }: { topic: NewsTopic; ids?: readonly string[] |
   );
 }
 
-function Sources({ topic }: { topic: NewsTopic }) {
+function Sources({ topic, aliases }: { topic: NewsTopic; aliases: ReadonlyMap<string, string | undefined> }) {
   return (
     <footer className="vn-sources">
       {newsSourceGroups(topic).map(group => (
         <section id={group.id} key={group.id}>
-          <h2>{group.label}</h2>
+          <h2 id={aliases.get(group.id)}>{group.label}</h2>
           <ul>
             {group.links.map(src => (
               <li key={src.id}>
@@ -292,6 +293,21 @@ function Sources({ topic }: { topic: NewsTopic }) {
 }
 
 function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: NewsDataset }) {
+  // The route's scroll handler can run while the feed is still loading.
+  // Resolve the current fragment once the story (or a retry) first mounts.
+  useLayoutEffect(() => {
+    if (!window.location.hash) return;
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (target?.closest(".vn-copy")) target.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [topic.slug]);
+  const bookmarks = newsBookmarks(topic);
+  const aliases = new Map(bookmarks.map(({ id, alias }) => [id, alias]));
   const label = dataset.pillars.find(p => p.id === topic.pillar)?.shortLabel;
   const table = topic.evidenceTable;
   const multiple = newsCitations(topic).length > 1;
@@ -329,18 +345,12 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
           <div className="vn-body">
             <nav aria-label="In this story" className="vn-toc">
               <span>In this story</span>
-              {table && <a href="#evidence">{table.caption}</a>}
-              {topic.sections.map(s => <a key={s.id} href={"#" + s.id}>{s.heading}</a>)}
-              <a href="#limits">Limits</a>
-              {topic.faqs.length > 0 && <a href="#questions">Common questions</a>}
-              {topic.correction && <a href="#correction">Correction</a>}
-              {newsSourceGroups(topic).map(group =>
-                <a key={group.id} href={"#" + group.id}>{group.label}</a>)}
+              {bookmarks.map(({ id, heading }) => <a key={id} href={"#" + id}>{renderInlineCode(heading)}</a>)}
             </nav>
             <div className="vn-copy">
               {table && (
                 <section id="evidence">
-                  <h2 id="table-title">{table.caption}</h2>
+                  <h2 id="table-title"><span id={aliases.get("evidence")}>{table.caption}</span></h2>
                   <table aria-labelledby="table-title" className="vn-table">
                     <thead><tr>{table.headers.map((h, i) => <th key={i} scope="col">{renderInlineCode(h)}</th>)}</tr></thead>
                     <tbody>
@@ -356,7 +366,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
               )}
               {topic.sections.map(section => (
                 <section id={section.id} key={section.id}>
-                  <h2>{renderInlineCode(section.heading)}</h2>
+                  <h2 id={aliases.get(section.id)}>{renderInlineCode(section.heading)}</h2>
                   {section.paragraphs.map((p, i) => <p key={i}>{renderInlineCode(p)}</p>)}
                   {section.codeBlock && <CodeBlock lang={section.codeBlock.language} code={section.codeBlock.code} />}
                   {multiple && <Citations topic={topic} ids={section.sourceIds} />}
@@ -368,7 +378,7 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
               </section>
               {topic.faqs.length > 0 && (
                 <section id="questions">
-                  <h2>Common questions</h2>
+                  <h2 id={aliases.get("questions")}>Common questions</h2>
                   {topic.faqs.map((faq, i) => (
                     <div key={i}>
                       <h3>{renderInlineCode(faq.question)}</h3>
@@ -379,10 +389,10 @@ function NewsTopicDetailView({ topic, dataset }: { topic: NewsTopic; dataset: Ne
                 </section>
               )}
               {topic.correction && <section id="correction"><h2>Correction</h2><p>{topic.correction}</p></section>}
-              <Sources topic={topic} />
+              <Sources topic={topic} aliases={aliases} />
               {topic.relatedLinks.length > 0 && (
                 <section id="related">
-                  <h2>Related on Vapor</h2>
+                  <h2 id={aliases.get("related")}>Related on Vapor</h2>
                   {topic.relatedLinks.map(link => <p key={link.href}><a href={link.href}>{link.label}</a> {link.reason}</p>)}
                 </section>
               )}

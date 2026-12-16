@@ -877,6 +877,17 @@ function isPublicPost(value: unknown): value is NewsPost {
     author.length <= 80 && summary.length <= 240;
 }
 
+function invalidNewsSectionIds(sections: NewsTopic["sections"]): string[] {
+  const used = new Set(["root", "table-title", "evidence", "sources", "discussion", "questions",
+    "limits", "related", "summary", "correction"]);
+  const invalid: string[] = [];
+  for (const { id } of sections) {
+    if (!/^[a-z0-9-]+$/.test(id) || used.has(id)) invalid.push(id);
+    used.add(id);
+  }
+  return invalid;
+}
+
 export function compileNewsDataset(
   configFile: NewsConfigFile,
   topicsFile: NewsTopicsFile,
@@ -1039,12 +1050,10 @@ export function compileNewsDataset(
     if (topic.sections.length < 1) {
       errors.push(`${prefix}.sections: must contain at least one section.`);
     }
-    const sectionIds = new Set(["evidence", "sources", "discussion", "questions", "limits", "related", "summary", "correction"]);
+    for (const id of invalidNewsSectionIds(topic.sections)) {
+      errors.push(`${prefix}.section(${id}): invalid or duplicate section id.`);
+    }
     for (const sec of topic.sections) {
-      if (!/^[a-z0-9-]+$/.test(sec.id) || sectionIds.has(sec.id)) {
-        errors.push(`${prefix}.section(${sec.id}): invalid or duplicate section id.`);
-      }
-      sectionIds.add(sec.id);
       errors.push(...auditNewsProse(`${prefix}.section(${sec.id}).heading`, sec.heading));
       if (sec.paragraphs.length === 0) {
         errors.push(`${prefix}.section(${sec.id}): must have at least one paragraph.`);
@@ -1211,9 +1220,10 @@ export function isNewsDataset(value: unknown): value is NewsDataset {
         (candidate.correction !== undefined && typeof candidate.correction !== "string") ||
         !isNewsDate(candidate.review.sourceCheckedAt) || candidate.review.sourceCheckedAt < candidate.updatedAt ||
         !textList([candidate.review.author]) || !["AI review", "Editorial review"].includes(candidate.review.reviewerType) ||
-        !Array.isArray(candidate.sections) || !Array.isArray(candidate.faqs) ||
+        !Array.isArray(candidate.sections) || !candidate.sections.length || !Array.isArray(candidate.faqs) ||
         !candidate.sections.every(sec => textList([sec?.id, sec?.heading]) && textList(sec?.paragraphs) &&
           (!sec.codeBlock || textList([sec.codeBlock.code, sec.codeBlock.language]))) ||
+        invalidNewsSectionIds(candidate.sections).length ||
         !candidate.faqs.every(faq => typeof faq?.question === "string" && typeof faq.answer === "string")) return false;
     const table = candidate.evidenceTable;
     if (table !== undefined && (!table || typeof table.caption !== "string" ||
@@ -1259,7 +1269,7 @@ export function formatNewsProvenanceNote(review: NewsTopic["review"]): string {
   return `Vapor News drafted this brief with ${review.draftedBy}. ${review.reviewerType} by ${review.reviewer}. Primary sources checked on ${review.sourceCheckedAt}.`;
 }
 
-function escapeMarkdownInlineHtml(text: string): string {
+export function escapeMarkdownInlineHtml(text: string): string {
   let out = "";
   let i = 0;
   while (i < text.length) {

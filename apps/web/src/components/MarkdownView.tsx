@@ -9,19 +9,13 @@ import { CodeBlock } from "./CodeBlock";
 import { VaporDiagram } from "./VaporDiagram";
 import { NerdGlyph } from "./NerdGlyph";
 import { classifyProseColumns } from "../lib/table-columns";
+import { slugifyHeading } from "../lib/heading-id";
 
 export interface MarkdownViewProps {
   readonly markdown: string;
   readonly className?: string;
   readonly headingIds?: ReadonlyMap<string, string> | undefined;
-}
-
-function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
+  readonly sections?: readonly { id: string; markdown: string; alias: string | undefined }[] | undefined;
 }
 
 function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): ReactNode {
@@ -86,7 +80,9 @@ function renderInline(tokens: readonly Token[] | undefined, keyPrefix: string): 
   });
 }
 
-function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: ReadonlyMap<string, string>): ReactNode {
+function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: ReadonlyMap<string, string>,
+  sections?: MarkdownViewProps["sections"]): ReactNode {
+  let sectionIndex = 0;
   return tokens.map((token, idx) => {
     const key = `${keyPrefix}-${idx}`;
     switch (token.type) {
@@ -97,6 +93,11 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
         const t = token as Tokens.Heading;
         const id = headingIds?.get(t.text) ?? slugifyHeading(t.text);
         const content = renderInline(t.tokens, key);
+        if (sections && t.depth === 2) {
+          const section = sections[sectionIndex++];
+          if (!section || section.markdown !== t.text) throw new Error("Unexpected Markdown section: " + t.text);
+          return <h2 key={key} id={section.id}>{section.alias ? <span id={section.alias}>{content}</span> : content}</h2>;
+        }
         if (t.depth === 1) return <h1 key={key} id={id}>{content}</h1>;
         if (t.depth === 2) return <h2 key={key} id={id}>{content}</h2>;
         if (t.depth === 3) return <h3 key={key} id={id}>{content}</h3>;
@@ -248,11 +249,14 @@ function renderBlocks(tokens: readonly Token[], keyPrefix: string, headingIds?: 
   });
 }
 
-export function MarkdownView({ markdown, className, headingIds }: MarkdownViewProps) {
+export function MarkdownView({ markdown, className, headingIds, sections }: MarkdownViewProps) {
   const tokens = marked.lexer(markdown, { gfm: true, breaks: false });
+  if (sections && sections.length !== tokens.filter(t => t.type === "heading" && t.depth === 2).length) {
+    throw new Error("Markdown headings do not match the section bookmarks");
+  }
   return (
     <div className={className ? `md-prose ${className}` : "md-prose"}>
-      {renderBlocks(tokens, "md", headingIds)}
+      {renderBlocks(tokens, "md", headingIds, sections)}
     </div>
   );
 }

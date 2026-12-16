@@ -28436,6 +28436,20 @@
       "expect": [],
       "expectBroken": []
     },
+    "news.section-source-label": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "<h2 id={aliases.get(group.id)}>{group.label}</h2>",
+      "after": "<h2 id={aliases.get(group.id)}>{group.id}</h2>",
+      "expect": ["news.provenance"],
+      "expectBroken": []
+    },
+    "news.section-next-control": {
+      "path": "apps/web/src/routes/NewsPage.tsx",
+      "before": "<nav aria-label=\"More news\" className=\"vn-next\">",
+      "after": "<nav aria-label=\"More news\" className=\"vn-next\" data-check=\"\">",
+      "expect": [],
+      "expectBroken": []
+    },
     "news.post-page": {
       "path": "apps/web/src/routes/NewsPage.tsx",
       "before": "<a href={topic.post.url} rel=\"noreferrer\">",
