@@ -99,7 +99,8 @@ test("every HTML entry loads the shared foundation and all local faces resolve",
     face.walkDecls("unicode-range", d => { rangeValue = d.value.trim(); });
     face.walkDecls("src", declaration => {
       if (family === '"IBM Plex Sans"') {
-        const filename = `IBMPlexSans-${weight === "700" ? "Bold" : style === "normal" ? "Regular" : ""}${style === "italic" ? "Italic" : ""}-Latin1.woff2`;
+        const variant = (weight === "700" ? "Bold" : "") + (style === "italic" ? "Italic" : "");
+        const filename = `IBMPlexSans-${variant || "Regular"}-Latin1.woff2`;
         assert.equal(declaration.value, `url("/fonts/${filename}") format("woff2")`);
         assert.equal(read(fontDirectory + filename).subarray(0, 4).toString(), "wOF2");
         readingFaces.push(`${weight}:${style}`);

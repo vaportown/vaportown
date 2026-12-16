@@ -30,6 +30,10 @@ export async function verifySiteTypography(page, origin) {
     assert.equal(response?.status(), status, path);
     await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
     await page.locator(marker).first().waitFor({ state: "attached" });
+    if (path === "/browser") {
+      await page.locator(".browser-guides #agents > summary").click();
+      await page.locator(".browser-guides .ps-note").first().waitFor({ state: "visible" });
+    }
     if (path === "/docs") {
       const guides = await page.locator(".docs-nav-list a").evaluateAll(links => links.map(a => a.pathname));
       assert.ok(guides.length, "The documentation index must expose guides to check.");
@@ -50,7 +54,7 @@ export async function verifySiteTypography(page, origin) {
       const reading = "IBM Plex Sans";
       const roles = [
         ".hero-sub", "p.section-lead", ".col-card p", ".vs-cta p", ".product-detail > p",
-        ".home-platforms", ".tour-caption", ".bh-note", ".dev-result p",
+        ".home-platforms", ".tour-caption", ".bh-note", ".dev-result p", ".browser-guides p",
         ".md-prose :is(p, li, blockquote, td.is-prose)", ".docs-desc", ".doc-section > p", ".doc-bullets",
         ".essay-summary p", ".vb-dek", ".vb-index-card-dek", ".vb-takeaway-list", ".vb-margin-note-body",
         ".vb-prose :is(p, ul, ol, blockquote)", ".vb-note-body",
