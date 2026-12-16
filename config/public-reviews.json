@@ -776,8 +776,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared the two fallback links in the built guide and the files under music-assets/2.11.0-34b2e22a195d1c48 with the installed release. The language, reference, composing, stems, and DJ guides matched byte for byte.",
-    "fingerprint": "86bf67d0e7b0d6c546ab02d52d7fe10893ce9aa24d6e82c3dee164fe8ed76dee"
+    "evidence": "Parsed both no-script links in the built guide against the installed 2.11.0 package. The language, reference, composing, stems, and DJ guides under music-assets/2.11.0-e79ced99d3ab156b match that release byte for byte.",
+    "fingerprint": "21fd744b737d1013ec6e911069283f949cd9751f4b9d946f29e2b9a30f724914"
   },
   "music.samples": {
     "assessment": "supported",

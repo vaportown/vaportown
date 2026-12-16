@@ -11,6 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="/brand/vapor-music.svg" />
     <link rel="stylesheet" href="/styles/vapor-foundation.css" />
     <link rel="stylesheet" href="__MUSIC_BASE__/open/landing.css" />
+    <link rel="stylesheet" href="__MUSIC_BASE__/open/search-select.css" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Vapor Music · Write and share playable scores" />
     <meta property="og:description" content="Open a score, change a note, and share your version in a link." />
@@ -62,8 +63,9 @@
             <input type="search" id="query" aria-label="Search by style or track" placeholder="Find a style or track" aria-keyshortcuts="/" autocomplete="off" />
             <kbd>/</kbd>
           </label>
-          <div id="families" role="group" aria-label="Style family"></div>
-          <select id="family" aria-label="Style family"></select>
+          <select id="family" aria-label="Style" data-search-placeholder="Find a style or family">
+            <option value="">All styles</option>
+          </select>
           <output id="count" for="query family"></output>
           <button id="pause" hidden><span></span><span></span></button>
         </div>

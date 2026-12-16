@@ -1,6 +1,7 @@
 // Copyright 2026 XTE Industries LLC
 // SPDX-License-Identifier: FSL-1.1-MIT
 
+import {enhanceSelect} from './search-select.mjs';
 import {findTracks, loadScore} from './catalog.mjs';
 import {createPreview} from './preview.mjs';
 import {createScrubber, formatTime} from './scrubber.mjs';
@@ -85,19 +86,25 @@ for (const row of list.children) {
 }
 
 const tracks = [...rows.values()], filters = document.querySelector('.filters');
-const query = get('query'), families = get('families'), family = get('family');
-for (const name of [...new Set(['', ...tracks.map(track => track.family)])].sort()) {
-  const button = document.createElement('button');
-  button.textContent = name || 'All styles';
-  button.value = name;
-  button.onclick = () => { family.value = name; filter(); };
-  families.append(button);
-  family.add(new Option(button.textContent, name));
+const query = get('query'), family = get('family');
+function group(label) {
+  const group = document.createElement('optgroup');
+  group.label = label;
+  family.append(group);
+  return group;
 }
+const families = group('Families');
+for (const name of [...new Set(tracks.map(track => track.family))].sort()) {
+  families.append(new Option(name, name));
+  const styles = group(name);
+  for (const track of tracks.filter(t => t.family === name).sort((a, b) => a.style.localeCompare(b.style))) {
+    styles.append(new Option(track.style, track.genre));
+  }
+}
+const picker = enhanceSelect(family);
 
 function filter() {
   const matches = findTracks(tracks, query.value, family.value);
-  for (const button of families.children) button.setAttribute('aria-pressed', String(button.value === family.value));
   for (const track of tracks) track.row.hidden = !matches.includes(track);
   for (const track of matches) list.append(track.row);
   get('empty').hidden = matches.length !== 0;
@@ -108,17 +115,20 @@ function filter() {
 query.oninput = family.onchange = filter;
 get('empty').querySelector('button').onclick = () => {
   query.value = family.value = '';
+  picker.sync();
   filter();
   query.focus();
 };
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-  if (event.key === '/' && event.target !== query) {
+  // Claim the shortcut before the closed picker starts a type-ahead search.
+  if (event.key === '/' && !(event.target instanceof HTMLInputElement)) {
     event.preventDefault();
+    event.stopPropagation();
     query.select();
   } else if (event.target === query && event.key === 'Enter') {
     list.querySelector('li:not([hidden]) .highlight')?.click();
   }
-});
+}, {capture: true});
 filter();
 filters.hidden = false;

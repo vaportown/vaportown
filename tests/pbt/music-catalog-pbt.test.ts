@@ -26,6 +26,14 @@ test("raw style IDs find the right piece despite case, spacing, and punctuation"
   }));
 });
 
+test("the style menu can isolate every style, even Deep house (club) within the Club family", () => {
+  for (const track of tracks) {
+    assert.deepEqual(findTracks(tracks, "", track.genre), [track]);
+    assert.deepEqual(findTracks(tracks, track.title, track.genre), [track]);
+    assert.deepEqual(findTracks(tracks, "no such title", track.genre), []);
+  }
+});
+
 test("a family narrows any query without renumbering or losing tracks on reset", () => {
   const order = [...tracks];
   fc.assert(fc.property(fc.constantFrom(...tracks), fc.string(), (track, query) => {

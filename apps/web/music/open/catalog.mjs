@@ -9,12 +9,12 @@ const normalize = value => value.toLowerCase().normalize('NFKD').replace(/[^a-z0
 
 // Keep the published track numbers and order within each rank. A search for Lo-fi
 // puts the dedicated style ahead of Lo-fi hip-hop, even though hip-hop comes first.
-export function findTracks(tracks, query, family = '') {
+export function findTracks(tracks, query, filter = '') {
   const key = normalize(query);
   const exact = [], related = [];
   for (const track of tracks) {
     const {genre, style, title, number} = track;
-    if (family && family !== track.family) continue;
+    if (filter && filter !== track.family && filter !== genre) continue;
     const names = [genre, style, title, ...(aliases[genre] ?? [])].map(normalize);
     if (names.includes(key) || key === number || key === String(Number(number))) exact.push(track);
     else if (names.some(name => name.includes(key))) related.push(track);
