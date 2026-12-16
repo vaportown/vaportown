@@ -74,7 +74,9 @@ npm run news:synthesize
 
 For a research outage, use `npm run news:research -- --retry` once before drafting. It keeps completed checks on the same shortlist, including editorial rejections, and revisits interrupted or inaccessible documents.
 
-Read the saved research and `drafts.json`. Search results supply links only. Open every original. Verify that the supporting passages match the event and version. Record the actual publication date only if known. Check Ahrefs, Search Console, direct search results and the community questions before choosing a headline or URL. Keep research under `briefs/`. Report missing data explicitly. Avoid extrapolating from a sparse query or a partial Search Console window.
+Read the saved research and `drafts.json`. Check `figures` beside each private proposal. It pairs each number in the copy with nearby wording in up to two passages per source. When a block cites specific documents, only those documents appear. Read the original even when the digits match. Check the exact measure, unit, sign, time period, baseline and attribution. An empty list of passages can mean a conversion, a rounded value or missing evidence. Check the calculation or remove the claim.
+
+Search results supply links only. Open every original. Verify that the supporting passages match the event and version. Record the actual publication date only if known. Check Ahrefs, Search Console, direct search results and the community questions before choosing a headline or URL. Keep research under `briefs/`. Report missing data explicitly. Avoid extrapolating from a sparse query or a partial Search Console window.
 
 For a repeat story, update the existing URL when the same subject changes. Preserve its publication date and add a dated correction for a material error. For a new story, make the opening useful without the listing. Attribute self-reports and give versions, baselines, units and sample sizes. Tie the opening, sections and any comparison or question to specific original documents by `sourceIds`. Use tables and questions only where they help. Keep the discovery links separate. Skip speculation, unsupported claims and product pitches.
 

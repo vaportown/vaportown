@@ -434,7 +434,8 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   const config = JSON.parse(readFileSync("news/config.json", "utf8"));
   const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
   const doc = { url: "https://river.example/releases/1", title: "River compiler release", publisher: "River",
-    kind: "release", extract: "The River team released a compiler that builds Linux modules on Mac. ".repeat(11) };
+    kind: "release", extract: "Median build time was 32 seconds on the test host. " +
+      "The River team released a compiler that builds Linux modules on Mac. ".repeat(11) };
   const support = "The River team released a compiler that builds Linux modules on Mac.";
   const originals = await checkOriginals("Release", [doc], async () => ({ sources: [
     { index: 9, basis: "wrong", excerpt: support },
@@ -462,6 +463,7 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   const base = archive.topics.find(t => t.slug === "go-project-ai-contributions-review");
   const ids = ["src-1"];
   const fixture = { ...base, sourceIds: ids, slug: "new-report", tables: [], faqs: [],
+    dek: "The test build took 32 seconds on the developer’s machine.",
     sections: base.sections.map(s => ({ ...s, sourceIds: ids })) };
   const date = "2026-12-15";
   const vars = { config, archive: { ...archive, topics: [] }, date };
@@ -478,6 +480,11 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   const local = await draftStory(item, { ...vars, model });
   assert.equal(local.topic, undefined);
   assert.equal(local.proposal.review, undefined);
+  assert.equal(local.proposal.figures, undefined);
+  const timing = local.figures.find(row => row.field === "dek");
+  assert.match(timing.passages[0].text, /Median build time was 32 seconds/);
+  assert.ok(!JSON.stringify(local.figures).includes(secret));
+  assert.ok(!JSON.stringify(local.proposal).includes("Median build time"));
   assert.deepEqual(local.issues, []);
   assert.deepEqual(calls, [WRITER]);
   const enable = { ...vars, model, externalReview: true };
@@ -487,6 +494,8 @@ it("holds unsupported work, binds every review to the evidence and resumes after
   assert.deepEqual(calls, [WRITER, REVIEWER, REVIEWER]);
   assert.deepEqual(approved.issues, []);
   assert.equal(approved.topic.review.reviewer, "Gemini 4 Carbon");
+  assert.equal(approved.topic.figures, undefined);
+  assert.ok(!JSON.stringify(approved.topic).includes("Median build time"));
   const duplicate = await draftStory(item, { ...enable, archive: { ...archive, topics: [approved.topic] } });
   assert.equal(duplicate.topic, undefined);
   assert.match(duplicate.issues[0], /Already covered/);
