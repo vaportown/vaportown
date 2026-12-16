@@ -44,6 +44,14 @@ async function atAnchor(page, id) {
   }, id);
 }
 
+async function atPaperDay(page, route, date) {
+  const id = "day-" + date;
+  // A link can commit before the static buildlog has loaded its styles and scrolled to the day.
+  await page.waitForURL(base + route + "#" + id, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  await atAnchor(page, id);
+}
+
 const archive = require("../apps/web/src/data/prompts.json");
 const layout = require("../apps/web/src/data/prompt-map.generated.json");
 const topics = require("../apps/web/src/data/prompt-topics.json");
@@ -280,17 +288,14 @@ async function run() {
     assert.match(await latestLink.locator("../..").textContent(), new RegExp(latest.prompts.toLocaleString("en-US") + "$"));
     await screenshot(paper, "11-recent-activity.png", activity);
     await latestLink.click();
-    await atAnchor(paper, "day-" + latest.date);
+    await atPaperDay(paper, "/buildlog", latest.date);
     await paper.goBack();
     await paper.locator('.pa-log a[href="/buildlog#day-2026-12-07"]').click();
-    await paper.waitForURL(base + "/buildlog#day-2026-12-07");
-    await atAnchor(paper, "day-2026-12-07");
+    await atPaperDay(paper, "/buildlog", "2026-12-07");
     await screenshot(paper, "09-paper-day.png");
     assert.equal(await paper.locator('a[href^="/prompts#day-"]').count(), Object.keys(dayCounts).length);
     await paper.locator('a[href="/prompts#day-2026-12-07"]').click();
-    await paper.waitForURL(base + "/prompts#day-2026-12-07");
-    await paper.evaluate(() => document.fonts.ready);
-    await atAnchor(paper, "day-2026-12-07");
+    await atPaperDay(paper, "/prompts", "2026-12-07");
     assert.equal(await paper.locator("#day-2026-12-07 blockquote").count(), 5);
     assert.deepEqual(errors, []);
     console.log("inspect-prompts OK (topics, zoom, keyboard, touch, filter recovery, bookmarks, day links and script-free reading).");
