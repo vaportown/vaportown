@@ -71,7 +71,7 @@ async function handPickers(page, touch = false) {
   if (!await hand.evaluate(el => el.open)) { const summary = hand.locator('summary'); if (touch) await summary.tap(); else await summary.click(); }
 }
 async function pick(page, id, query, label, touch = false) {
-  if (id !== 'try-example') await handPickers(page, touch);
+  if (id === 'style' || id === 'cross') await handPickers(page, touch);
   const trigger = page.locator('[data-select-for="' + id + '"]');
   if (touch) await trigger.tap(); else await trigger.click();
   const input = page.getByRole('combobox');
@@ -718,6 +718,24 @@ async function run() {
     }
     assert.deepEqual(await page.locator('.cue').allTextContents(), featured.map(demo => demo.cue));
     const query = page.locator('#query');
+    const styles = page.locator('[data-select-for="family"]');
+    await styles.focus();
+    await styles.press('ArrowDown');
+    const search = page.getByRole('combobox', {name: 'Style'});
+    await search.fill('no such style');
+    assert.equal(await page.getByRole('option').count(), 0);
+    await search.press('/');
+    assert.equal(await search.inputValue(), 'no such style/');
+    await search.press('Escape');
+    assert.ok(await styles.evaluate(button => document.activeElement === button));
+    assert.equal(await page.locator('li:visible').count(), featured.length);
+    await pick(page, 'family', 'shgz', 'Shoegaze');
+    assert.equal(await page.locator('li:visible').count(), 1);
+    assert.equal(await page.locator('li:visible').getAttribute('data-genre'), 'shoegaze');
+    await query.fill('hip hop');
+    await page.locator('#empty button').click();
+    assert.equal(await styles.innerText(), 'All styles');
+    assert.equal(await page.locator('li:visible').count(), featured.length);
     await page.keyboard.press('/');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'query');
     await query.fill('lo-fi');
@@ -1191,12 +1209,15 @@ async function run() {
     mobile.on('pageerror', error => { exceptions.push(error.message); console.error(error.message); });
     await mobile.goto(base + '/music');
     const family = featured.at(-1).family;
-    await mobile.locator('#family').selectOption(family);
+    await pick(mobile, 'family', family, family, true);
     assert.equal(await mobile.locator('li:visible').count(), featured.filter(row => row.family === family).length);
     await mobile.locator('li:visible .highlight').last().tap();
     await sounding(mobile);
+    await pick(mobile, 'family', 'bossa', 'Bossa nova', true);
+    assert.equal(await mobile.locator('li:visible').count(), 1);
+    assert.equal(await mobile.locator('li:visible').getAttribute('data-genre'), 'bossa');
     await mobile.locator('#pause').tap();
-    await mobile.locator('#family').selectOption('');
+    await pick(mobile, 'family', 'all', 'All styles', true);
     const mini = mobile.locator('.roll').first();
     await scrub(mobile, mini, .6);
     assert.ok(Math.abs(await progress(mini) - .6) < .02);
