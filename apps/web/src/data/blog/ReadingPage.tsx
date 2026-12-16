@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 // Build-only. The app replaces this reading view when the router loads.
-import { renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
+import { isNewsDataset, renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
+import news from "../news.generated.json";
+import { newsBookmarks } from "../../lib/news-bookmarks";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
 import { SETUP } from "../guide-setup";
 import { MAC_SECTIONS, MAC_TITLE } from "../mac";
@@ -29,6 +31,13 @@ interface ReadingPageProps {
   readonly download?: string;
   readonly posts: readonly BlogPostDocument[];
 }
+
+function newsByPath(data: unknown) {
+  if (!isNewsDataset(data)) throw new Error("Invalid News archive for static pages");
+  return new Map(data.topics.map(topic => ["/news/" + topic.slug, topic]));
+}
+
+const newsTopics = newsByPath(news);
 
 // The download has a canonical URL and other metadata before the body. Keep
 // those in the page head. Fail the build if the download format changes.
@@ -71,7 +80,9 @@ function downloadArticle(path: string, markdown: string) {
     if (path.startsWith("/news/")) {
       const date = /^- Published: (\d{4}-\d{2}-\d{2})/m.exec(source)?.[1];
       if (!date) throw new Error("Missing News publication date on " + path);
-      return { title: header[1], description: header[2], body, date };
+      const topic = newsTopics.get(path);
+      if (!topic) throw new Error("Missing News section data for " + path);
+      return { title: header[1], description: header[2], body, date, sections: newsBookmarks(topic) };
     }
   }
   return { title: header[1], description: header[2], body };
@@ -82,6 +93,7 @@ interface ReadingArticle {
   readonly description: string | undefined;
   readonly body: string;
   readonly headings?: ReadonlyMap<string, string>;
+  readonly sections?: ReturnType<typeof newsBookmarks>;
   readonly date?: string;
   readonly review?: BlogPostDocument["review"];
 }
@@ -232,6 +244,7 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
             <MarkdownView
               markdown={page.body}
               headingIds={page.headings}
+              sections={page.sections}
               className={path === "/vlint/docs/reference" ? "vlint-reference" : ""}
             />
             {page.review && (

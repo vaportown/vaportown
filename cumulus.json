@@ -23751,7 +23751,7 @@
         {
           "path": "apps/web/src/routes/NewsPage.tsx",
           "range": {
-            "start": "function Sources({ topic }: { topic: NewsTopic }) {",
+            "start": "function Sources({ topic, aliases }: { topic: NewsTopic; aliases: ReadonlyMap<string, string | undefined> }) {",
             "end": "</footer>"
           }
         },

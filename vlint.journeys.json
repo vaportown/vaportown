@@ -1648,6 +1648,16 @@
           "action": "Open a comparison on the phone.",
           "expect": "Table labels remain visible without horizontal scrolling.",
           "image": "09-phone-table.png"
+        },
+        {
+          "action": "Open a section bookmark on a phone. Retry the failed load and reload the page.",
+          "expect": "The reader lands on the requested heading after each load. The original primary sources bookmark still works.",
+          "image": "10-retry-bookmark.png"
+        },
+        {
+          "action": "Follow the same section link with JavaScript disabled.",
+          "expect": "The static story opens at the same heading with the first paragraph in view.",
+          "image": "11-static-bookmark.png"
         }
       ],
       "run": [
@@ -1656,6 +1666,9 @@
       ],
       "sources": [
         "apps/web/src/routes/NewsPage.tsx",
+        "apps/web/src/data/blog/ReadingPage.tsx",
+        "apps/web/src/components/MarkdownView.tsx",
+        "apps/web/src/lib/news-bookmarks.ts",
         "apps/web/src/styles/news.css",
         "news/topics.json",
         "packages/domain/src/news.ts",

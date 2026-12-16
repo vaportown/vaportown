@@ -5,7 +5,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { it } from "node:test";
 import fc from "fast-check";
-import { formatNewsProvenanceNote, newsCitations, newsSourceGroups } from "@vaportown/domain";
+import { parseFragment } from "parse5";
+import { elements, text } from "../support/html.ts";
+import { loadBlogBundle } from "../../apps/web/blog/build.mjs";
+import { renderLandingRouteHtml } from "../../apps/web/blog/landing-prerender.mjs";
+import { newsBookmarks } from "../../apps/web/src/lib/news-bookmarks.ts";
+import { compileNewsDataset, formatNewsProvenanceNote, isNewsDataset, newsCitations, newsSourceGroups } from "@vaportown/domain";
 import { verifyNewsArticle, verifyNewsPublication } from "../../scripts/content-news.mjs";
 import { newsFiles } from "../../scripts/news-files.mjs";
 import { passages, serialize } from "../../scripts/content-review.mjs";
@@ -17,6 +22,66 @@ const review = {
 };
 const note = formatNewsProvenanceNote(review);
 const heading = "<h2>Primary sources</h2>";
+
+it("keeps both bookmark formats on the same static heading for every article", async () => {
+  const bundle = await loadBlogBundle();
+  const load = (file: string) => JSON.parse(readFileSync(file, "utf8"));
+  const { dataset, files } = newsFiles(load("news/config.json"), load("news/topics.json"));
+  for (const topic of dataset.topics) {
+    const path = "/news/" + topic.slug;
+    const markdown = files.get(path.slice(1) + ".md");
+    const rendered = parseFragment(renderLandingRouteHtml(path, bundle, markdown));
+    const headings = elements(rendered, "h2");
+    const expected = newsBookmarks(topic);
+    assert.equal(headings.length, expected.length, path);
+    const seen = new Set<string>();
+    for (const [i, { id, alias, heading }] of expected.entries()) {
+      const h2 = headings[i]!;
+      assert.equal(text(h2), heading.replaceAll("`", ""), path);
+      const targets = [h2, ...elements(h2, "span")].flatMap(node =>
+        node.attrs.filter(a => a.name === "id").map(a => a.value));
+      assert.deepEqual(targets, alias ? [id, alias] : [id], path);
+      for (const target of targets) {
+        assert.ok(!seen.has(target), path + "#" + target);
+        seen.add(target);
+      }
+    }
+    for (const { id } of topic.sections) assert.ok(seen.has(id), path + "#" + id);
+    assert.ok(seen.has("sources") && seen.has("primary-sources"));
+    assert.throws(() => renderLandingRouteHtml(path, bundle, markdown.replace("\n## ", "\n## Wrong ")),
+      /Unexpected Markdown section/);
+    assert.throws(() => renderLandingRouteHtml(path, bundle, markdown.replace("\n## ", "\n### ")),
+      /section bookmarks/);
+  }
+});
+
+it("reserves reader landmarks and never lets a heading take another section's bookmark", () => {
+  const config = JSON.parse(readFileSync("news/config.json", "utf8"));
+  const archive = JSON.parse(readFileSync("news/topics.json", "utf8"));
+  const { dataset } = compileNewsDataset(config, archive);
+  const lead = dataset.topics[0]!;
+  const original = lead.sections[0]!;
+  const sections = [
+    { ...original, id: "kept", heading: "Another heading" },
+    { ...original, id: "another-heading", heading: "Kept" },
+    { ...original, id: "limits-test", heading: "Limits" },
+    { ...original, id: "first", heading: "Read `usage.cost`" },
+    { ...original, id: "second", heading: "Read usage.cost" },
+  ];
+  const story = { ...lead, sections };
+  const entries = newsBookmarks(story);
+  const ids = entries.flatMap(({ id, alias }) => alias ? [id, alias] : [id]);
+  assert.equal(ids.length, new Set(ids).size);
+  assert.equal(entries.find(e => e.id === "first")?.alias, "read-usagecost");
+  assert.equal(entries.find(e => e.id === "second")?.alias, undefined);
+  assert.ok(isNewsDataset({ ...dataset, topics: [story] }));
+  for (const id of ["kept", "root", "table-title", "sources", "discussion", "limits", "questions",
+    "correction", "related", "evidence", "two words", "invalid#hash"]) {
+    const topics = [{ ...lead, sections: [...sections, { ...original, id }] }];
+    assert.equal(isNewsDataset({ ...dataset, topics }), false, id);
+    assert.ok(compileNewsDataset(config, { ...archive, topics }).errors.some(e => e.includes("section id")), id);
+  }
+});
 
 function escapeHtml(text: string) {
   return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;")

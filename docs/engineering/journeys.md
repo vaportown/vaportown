@@ -27,6 +27,8 @@ Run `npm run news:build` before the site build. With the loopback server and pin
 
 Inspect the first screen, a search with no matches, a saved filter, the first supporting document and the timed TBPN link. Check the public example on a 320 px phone in dark mode. Confirm the name, date and summary match the Markdown and the page makes no request to X. The table must show each value with its column label, and the lead headline must fit above the fold.
 
+Compare the final two phone screenshots. Opening a section link after a failed load and opening the same address without JavaScript should put the same heading below the navigation bar. The walk also reloads the link and checks the older `#primary-sources` address.
+
 ## Recover browser files
 
 Check an old app link and download saved items from a temporary browser profile.
