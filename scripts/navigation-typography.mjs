@@ -14,6 +14,7 @@ export async function verifySiteTypography(page, origin) {
     ["/browser", ".browser-intro h1"], ["/download", "h1"], ["/compare", "h1"],
     ["/models", ".vt-model-picker .ui-select-trigger"],
     ["/buildlog", ".bv-day-card"], ["/prompts", ".pa-page blockquote"], ["/blog", ".vb-title"],
+    ["/news", ".vn-story"], ["/directory", ".directory-short"], ["/workflows", ".wf-head"],
     ["/pricing", "h1"], ["/pricing?checkout=canceled", ".status-banner"],
     ["/account", "h1"], ["/account?enterprise=1", "#account-email"], ["/device", "h1"], ["/auth", "h1"], ["/auth/verify", "h1"],
     ["/music", "#listen"], ["/music/transfer", "#file"],
@@ -27,6 +28,7 @@ export async function verifySiteTypography(page, origin) {
   async function checkRoute(path, marker, { navTimeout, status = 200 } = {}) {
     const response = await page.goto(origin + path, navTimeout ? { timeout: navTimeout } : undefined);
     assert.equal(response?.status(), status, path);
+    await page.locator("main[data-prerendered-route]").waitFor({ state: "detached" });
     await page.locator(marker).first().waitFor({ state: "attached" });
     if (path === "/docs") {
       const guides = await page.locator(".docs-nav-list a").evaluateAll(links => links.map(a => a.pathname));
@@ -38,16 +40,50 @@ export async function verifySiteTypography(page, origin) {
       assert.ok(posts.length >= 3, "The blog index must expose published essays to check.");
       for (const post of posts) routes.set(post, ".vb-title");
     }
+    if (path === "/news") {
+      const story = await page.locator(".vn-story h3 a").first().evaluate(link => link.pathname);
+      routes.set(story, ".vn-copy");
+    }
+    // spec[verify ui.design.site-and-app]
     const result = await page.evaluate(async () => {
-      const expected = "OpenMono Nerd";
+      const mono = "OpenMono Nerd";
+      const reading = "IBM Plex Sans";
+      const roles = [
+        ".hero-sub", "p.section-lead", ".col-card p", ".vs-cta p", ".product-detail > p",
+        ".home-platforms", ".tour-caption", ".bh-note", ".dev-result p",
+        ".md-prose :is(p, li, blockquote, td.is-prose)", ".docs-desc", ".doc-section > p", ".doc-bullets",
+        ".essay-summary p", ".vb-dek", ".vb-index-card-dek", ".vb-takeaway-list", ".vb-margin-note-body",
+        ".vb-prose :is(p, ul, ol, blockquote)", ".vb-note-body",
+        ".vn-story p", ".vn-method p", ".vn-headline p", ".vn-copy section p",
+        ".pricing p:not(.plan-price)", ".pricing .plan-features", ".pricing .plan-steps",
+        ".dl-intro", ".dl-guide p", ".dl-hosting p", ".dl-remote p", ".dl-page details > p",
+        ".directory-short", ".pa-opening > p", ".pa-page blockquote", ".pa-study-intro p:not(.pa-meta)",
+        ".pa-method p", ".pa-footer > p", ".compare-header p", ".compare-results p", ".compare section > p",
+        ".vt-intro", ".vt-directory article p", ".vt-faq-item p", ".vt-models-header p", ".vt-method",
+        ".vt-choice-lead p", ".vt-setup-panel p", ".vt-pricing-guides p",
+        ":is(.wf-head, .wf-description, .wf-loop, .wf-learn, .wf-instructions, .wf-brief) p",
+        ".be-cover-copy p", ".be-prose p", ".be-chapter-copy p", ".be-atlas-cover p", ".be-lede",
+        ".bv-wave-strategy", ".bv-wave-narrative p", ".be-method-grid p", ".be-trail > p:not([class])",
+        ".be-token-ledger > p:not(.be-caption)", ".be-analysis-intro",
+      ].join(",");
+      const ui = [
+        "nav, h1, h2, h3, h4, h5, h6, button, input, textarea, select, label, pre, code, kbd, samp",
+        ".btn, .nf-glyph, .vn-citations, .vb-prose figure, .vb-figure, .vb-takeaway-kicker, .vb-takeaway-title",
+      ].join(",");
       const faces = await document.fonts.load('16px "OpenMono Nerd"', "Vapor");
       await document.fonts.ready;
       const violations = [];
       let elements = 0;
+      let paragraphs = 0;
       function check(element, pseudo) {
         const family = getComputedStyle(element, pseudo).fontFamily.split(",")[0].trim().replace(/["']/g, "");
-        const target = element.closest('.bh-window .gs-sheet[data-sample-site="sheets"]') ? "Arial" : expected;
-        if (family !== target) violations.push({ tag: element.localName, class: element.getAttribute("class"), pseudo, family, target });
+        const target = element.closest('.bh-window .gs-sheet[data-sample-site="sheets"]') ? "Arial"
+          : element.closest(ui) ? mono : element.closest(roles) ? reading : mono;
+        if (target === reading) paragraphs++;
+        if (family !== target) violations.push({
+          tag: element.localName, class: element.getAttribute("class"), parent: element.parentElement?.className,
+          pseudo, family, target,
+        });
         elements++;
       }
       for (const element of document.body.querySelectorAll("*")) {
@@ -56,12 +92,18 @@ export async function verifySiteTypography(page, origin) {
         if (ownsText || element.matches("button, input, select, textarea")) check(element);
         if (element.matches("input[type=file]")) check(element, "::file-selector-button");
       }
-      return { loaded: faces.some(f => f.status === "loaded"), elements, violations };
+      const readingLoaded = [...document.fonts].some(face =>
+        face.family.includes(reading) && face.status === "loaded" && face.weight === "400" && face.style === "normal");
+      return { loaded: faces.some(f => f.status === "loaded"), elements, paragraphs, readingLoaded, violations };
     });
     assert.ok(result.loaded && result.elements > 0, `${path} must render text with its local OpenMono face.`);
     assert.deepEqual(result.violations, [], path);
     await assertVerticalAlignment(page);
-    readings.push({ path, elements: result.elements });
+    if (["/", "/app", "/docs", "/blog", "/news"].includes(path)) {
+      assert.ok(result.paragraphs, `${path} must contain visible prose.`);
+    }
+    if (result.paragraphs) assert.ok(result.readingLoaded, `${path} must render prose with the bundled IBM Plex Sans.`);
+    readings.push({ path, elements: result.elements, paragraphs: result.paragraphs });
   }
 
   for (const [path, marker] of routes) {

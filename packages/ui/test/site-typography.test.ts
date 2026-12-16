@@ -39,23 +39,27 @@ function checkFoundation(css: string, path: string): string[] {
     let allowed = true;
     if (prop === "--font-mono") {
       allowed = path === sharedSheet && value === VAPOR_FONT_FAMILY;
+    } else if (prop === "--font-reading") {
+      allowed = path === sharedSheet && value === '"IBM Plex Sans", system-ui, sans-serif';
     } else if (foundationTokens.has(prop)) {
       allowed = path === sharedSheet;
     } else if (prop === "font-family" && face?.type === "atrule" && face.name === "font-face") {
-      allowed = path === sharedSheet && value === '"OpenMono Nerd"';
+      allowed = path === sharedSheet && ['"OpenMono Nerd"', '"IBM Plex Sans"'].includes(value);
     } else if (prop === "font-family") {
-      allowed = value === "inherit" || value === "var(--font-mono)" ||
+      allowed = value === "inherit" || value === "var(--font-mono)" || value === "var(--font-reading)" ||
         (path === workbookSheet && face?.type === "rule" && face.selector === ".gs-sheet" && value === "Arial, sans-serif");
     } else if (prop === "font") {
       allowed = value === "inherit" ||
-        (postcss.list.comma(value).length === 1 && postcss.list.space(value).at(-1) === "var(--font-mono)");
+        (postcss.list.comma(value).length === 1 &&
+          ["var(--font-mono)", "var(--font-reading)"].includes(postcss.list.space(value).at(-1) ?? ""));
     }
     if (!allowed) violations.push(`${path}:${declaration.source?.start?.line} ${prop}: ${value}`);
   });
   return violations;
 }
 
-test("site styles share the foundation palette, spacing and OpenMono family", () => {
+// spec[verify ui.design.site-and-app]
+test("site styles share the foundation palette, spacing, and reading and UI typefaces", () => {
   const paths = files("apps/web/**/*.css", "packages/*/src/**/*.css");
   assert.ok(paths.includes(sharedSheet));
   const published = new Set<string>();
@@ -64,6 +68,8 @@ test("site styles share the foundation palette, spacing and OpenMono family", ()
   assert.deepEqual(paths.flatMap(path => checkFoundation(read(path).toString(), path)), []);
   assert.equal(checkFoundation("h1 { font: 700 20px Georgia, var(--font-mono) }", "drift.css").length, 1);
   assert.equal(checkFoundation(":root { --font-mono: Arial }", "drift.css").length, 1);
+  assert.equal(checkFoundation(":root { --font-reading: serif }", "drift.css").length, 1);
+  assert.equal(checkFoundation('p { font-family: "IBM Plex Sans" }', "drift.css").length, 1);
   assert.equal(checkFoundation("button { font-family: system-ui }", "drift.css").length, 1);
   assert.equal(checkFoundation(".gs-sheet { font-family: Arial, sans-serif }", workbookSheet).length, 0);
   assert.equal(checkFoundation("button { font-family: Arial, sans-serif }", workbookSheet).length, 1);
@@ -72,7 +78,7 @@ test("site styles share the foundation palette, spacing and OpenMono family", ()
   assert.equal(checkFoundation("header { --radius-action: 999px }", "drift.css").length, 1);
 });
 
-test("every HTML entry loads the shared foundation and all four local faces resolve", () => {
+test("every HTML entry loads the shared foundation and all local faces resolve", () => {
   const documents = files("apps/web/**/*.html");
   assert.ok(documents.includes("apps/web/index.html"));
   for (const path of documents) {
@@ -80,8 +86,11 @@ test("every HTML entry loads the shared foundation and all four local faces reso
   }
   assert.equal(postcss.list.comma(VAPOR_FONT_FAMILY)[0], '"OpenMono Nerd"');
   const sources: string[] = [];
+  const readingFaces: string[] = [];
   const rangesByFace = new Map<string, Array<[number, number]>>();
   sheet.walkAtRules("font-face", face => {
+    let family = "";
+    face.walkDecls("font-family", d => { family = d.value; });
     let weight = "400";
     let style = "normal";
     let rangeValue = "";
@@ -89,6 +98,13 @@ test("every HTML entry loads the shared foundation and all four local faces reso
     face.walkDecls("font-style", d => { style = d.value.trim(); });
     face.walkDecls("unicode-range", d => { rangeValue = d.value.trim(); });
     face.walkDecls("src", declaration => {
+      if (family === '"IBM Plex Sans"') {
+        const filename = `IBMPlexSans-${weight === "700" ? "Bold" : style === "normal" ? "Regular" : ""}${style === "italic" ? "Italic" : ""}-Latin1.woff2`;
+        assert.equal(declaration.value, `url("/fonts/${filename}") format("woff2")`);
+        assert.equal(read(fontDirectory + filename).subarray(0, 4).toString(), "wOF2");
+        readingFaces.push(`${weight}:${style}`);
+        return;
+      }
       const match = /^url\("\/fonts\/(OpenMonoNerd-[A-Za-z]+(?:-latin)?\.woff2)"\) format\("woff2"\)$/.exec(declaration.value);
       assert.ok(match, declaration.value);
       const filename = match[1]!;
@@ -96,7 +112,7 @@ test("every HTML entry loads the shared foundation and all four local faces reso
       sources.push(filename);
     });
     if (rangeValue) {
-      const key = `${weight}:${style}`;
+      const key = `${family}:${weight}:${style}`;
       const existing = rangesByFace.get(key) ?? [];
       for (const token of rangeValue.split(",")) {
         const m = /^U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?$/.exec(token.trim());
@@ -116,6 +132,9 @@ test("every HTML entry loads the shared foundation and all four local faces reso
     `OpenMonoNerd-${style}-latin.woff2`,
   ]).sort();
   assert.deepEqual(sources.sort(), expectedFaces);
+  assert.deepEqual(readingFaces.sort(), ["400:italic", "400:normal", "700:italic", "700:normal"]);
+  assert.match(read(fontDirectory + "licenses/ibm-plex-sans.txt").toString(), /SIL OPEN FONT LICENSE Version 1.1/);
+  assert.match(read(sharedSheet).toString(), /:root\s*{[^}]*--font-reading:\s*"IBM Plex Sans"/);
   assert.match(read(sharedSheet).toString(), /:root\s*{[^}]*--font-mono:[^}]*font-family:\s*var\(--font-mono\)/);
 });
 

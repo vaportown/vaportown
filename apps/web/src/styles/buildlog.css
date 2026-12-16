@@ -22,13 +22,13 @@
 .be-cover-readings strong { font: 400 29px/1 var(--font-mono); letter-spacing: -.05em; }
 .be-cover-readings span { font: 9px/1.8 var(--font-mono); color: var(--muted); }
 .be-cover-copy { max-width: 560px; }
-.be-cover-copy p, .be-prose p, .be-chapter-copy p { font: 15px/1.7 var(--font-mono); }
+.be-cover-copy p, .be-prose p, .be-chapter-copy p { font: 15px/1.7 var(--font-reading); }
 .be-cover-copy .be-deck { font-size: 20px; line-height: 1.4; letter-spacing: -.01em; margin: 0 0 12px; }
 .be-cover-copy strong, .be-prose strong { font-weight: 600; }
 .be-contents { display: flex; flex-wrap: wrap; gap: 12px 26px; border-top: 1px solid var(--rule); padding: 7px 0; margin-top: 12px; letter-spacing: 0; font-size: 12px; }
 .be-contents a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 30px; }
 .be-opening-note { display: flex; align-items: center; gap: 28px; margin: 26px 0 0; padding-bottom: 36px; }
-.be-opening-note p { font: 12px/1.85 var(--font-mono); max-width: 78ch; margin: 0; color: var(--muted); }
+.be-opening-note p { font: 12px/1.85 var(--font-reading); max-width: 78ch; margin: 0; color: var(--muted); }
 .be-opening-note strong { color: var(--be-ink); }
 .be-spark { width: 110px; min-width: 80px; height: 30px; color: var(--be-accent); }
 .be-section { padding-block: 32px; border-top: 1px solid var(--rule); }
@@ -108,10 +108,10 @@
 .be-trace-landmarks small { font-size: 8px; opacity: .7; }
 .be-trace-explanation { background: var(--surface-sub); padding: 15px 16px; min-height: 158px; }
 .be-trace-explanation > strong { font: 11px var(--font-mono); }
-.be-trace-explanation p { font: 13px/1.8 var(--font-mono); margin: 9px 0 0; }
+.be-trace-explanation p { font: 13px/1.8 var(--font-reading); margin: 9px 0 0; }
 .be-composition-case { margin: 25px 0 0; border-top: 1px solid var(--rule); padding-top: 20px; }
 .be-composition-case h4 { font: 400 22px/1.3 var(--font-mono); margin: 8px 0 12px; }
-.be-composition-case p { font: 13px/1.8 var(--font-mono); }
+.be-composition-case p { font: 13px/1.8 var(--font-reading); }
 .be-composition-case button { font-size: 10px; }
 .be-composition-bar { display: flex; height: 18px; margin: 18px 0 12px; }
 .be-composition-bar > span { display: block; transition: background-color 180ms ease; }
@@ -136,7 +136,7 @@
 .be-essay summary > span { color: var(--muted); font: 10px/1.7 var(--font-mono); margin-left: 14px; }
 .be-method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; margin: 24px 0 0; }
 .be-method-grid h3 { font: 500 12px/1.6 var(--font-mono); margin: 0 0 8px; }
-.be-method-grid p { font: 13px/1.9 var(--font-mono); color: var(--muted); margin: 0 0 15px; }
+.be-method-grid p { font: 13px/1.9 var(--font-reading); color: var(--muted); margin: 0 0 15px; }
 .be-chronicle-intro { max-width: 65ch; font: 15px/1.85 var(--font-mono); margin: 22px 0; }
 .be-chronicle-controls { display: flex; align-items: end; gap: 14px; margin: 24px 0; }
 .be-chronicle-controls > label { flex: 1; }
@@ -146,7 +146,7 @@
 .be-strategy { font: 13px/1.7 var(--font-mono); color: var(--muted); margin: 0 0 14px; max-width: 85ch; }
 .be-chapter-copy { max-width: 740px; }
 .be-chapter blockquote { border-left: 2px solid var(--rule); margin: 14px 0; padding: 1px 0 1px 15px; max-width: 760px; }
-.be-chapter blockquote p { font: italic 16px/1.6 var(--font-mono); margin: 5px 0 9px; }
+.be-chapter blockquote p { font: italic 16px/1.6 var(--font-reading); margin: 5px 0 9px; }
 .be-chapter blockquote cite { font: 9px/1.8 var(--font-mono); color: var(--muted); }
 .be-ledger { margin-top: 20px; }
 .be-commit-link { display: grid; grid-template-columns: 50px 130px minmax(0, 1fr) 110px; gap: 10px; align-items: baseline; border-top: 1px solid var(--rule); padding: 10px 0; font: 10px/1.8 var(--font-mono); text-decoration: none; }
@@ -171,7 +171,7 @@
 .be-section-heading .be-section-number span { display: block; margin-top: 7px; letter-spacing: .05em; }
 .be-section-heading h2 { font: 400 29px/1.17 var(--font-mono); letter-spacing: -.022em; margin: 0; }
 .be-section-heading h2 em { color: var(--muted); font-weight: 400; }
-.be-section-heading > p { margin: 0; font: 14px/1.7 var(--font-mono); }
+.be-section-heading > p { margin: 0; font: 14px/1.7 var(--font-reading); }
 .be-chronicle-controls { margin: 0 0 20px; }
 .be-chronicle-controls input { max-width: 580px; }
 .be-chronicle-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.5fr); gap: 34px; align-items: start; }
@@ -202,7 +202,7 @@
 .be-pattern-index { grid-row: 1 / 4; font: 10px/1.8 var(--font-mono); color: var(--be-accent); }
 .be-pattern h3 { grid-column: 2; grid-row: 1; font: 400 22px/1.25 var(--font-mono); margin: 0 0 7px; }
 .be-pattern blockquote { grid-column: 2; grid-row: 2 / 4; font: italic 14px/1.65 var(--font-mono); margin: 0; color: var(--muted); }
-.be-pattern > p { grid-column: 3; grid-row: 1 / 3; font: 14px/1.7 var(--font-mono); margin: 0; }
+.be-pattern > p { grid-column: 3; grid-row: 1 / 3; font: 14px/1.7 var(--font-reading); margin: 0; }
 .be-pattern > a { grid-column: 3; grid-row: 3; font: 9px/1.75 var(--font-mono); text-decoration: underline; text-underline-offset: 3px; margin-top: 6px; }
 .be-pattern-afterword { font: 15px/1.7 var(--font-mono); max-width: 95ch; margin: 20px 0 0; }
 .be-ratchet-loop { display: flex; flex-wrap: wrap; gap: 8px 14px; list-style: none; padding: 16px 0; border-block: 1px solid var(--rule); margin: 0 0 18px; font: 10px/1.7 var(--font-mono); }
@@ -216,7 +216,7 @@
 .be-ratchet-table strong { font-weight: 500; color: var(--ok); }
 .be-ratchet-table a { font-size: 9px; margin-left: 7px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .be-analysis { margin-top: 22px; }
-.be-analysis-intro, .be-token-ledger > p { max-width: 90ch; font: 14px/1.7 var(--font-mono); margin: 18px 0; }
+.be-analysis-intro, .be-token-ledger > p:not(.be-caption) { max-width: 90ch; font: 14px/1.7 var(--font-reading); margin: 18px 0; }
 .be-evidence .be-section-heading { margin-bottom: 20px; }
 
 @media (max-width: 800px) {
@@ -301,7 +301,7 @@
 
 .be-atlas-cover { display: flex; align-items: start; justify-content: space-between; gap: 28px; margin: 23px 0 20px; }
 .be-atlas-cover h1 { text-wrap: balance; }
-.be-atlas-cover p { font: 14px/1.6 var(--font-mono); max-width: 49ch; margin: 0; }
+.be-atlas-cover p { font: 14px/1.6 var(--font-reading); max-width: 49ch; margin: 0; }
 .be-atlas { --mark: var(--ink-dark); margin: 0 0 16px; padding: 16px 20px 10px; background: var(--surface-sub); border-top: 2px solid var(--mark); color: var(--be-ink); }
 .be-atlas-header, .be-story-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
 .be-atlas h2, .be-story-heading h2 { font: 700 clamp(22px, 2.4vw, 32px)/1.18 var(--font-mono); letter-spacing: -.035em; margin: 0; }
@@ -410,7 +410,7 @@
 
 .be-linked-example { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; margin: 14px 0 0; border-left: 2px solid var(--ink-dark); background: var(--surface-sub); }
 .be-linked-example h3 { margin: 0 0 4px; font: 18px/1.2 var(--font-mono); }
-.be-linked-example p { max-width: 79ch; margin: 0; font: 14px/1.45 var(--font-mono); }
+.be-linked-example p { max-width: 79ch; margin: 0; font: 14px/1.45 var(--font-reading); }
 .be-linked-example a { font: 11px/1.5 var(--font-mono); text-underline-offset: 3px; }
 @media (max-width: 600px) { .be-linked-example { display: grid; } }
 
@@ -544,11 +544,12 @@
 .be-trail { margin: 24px 0; border-top: 1px solid var(--rule); padding-top: 18px; }
 .be-trail h3 { font-size: 17px; margin: 0 0 12px; }
 .be-trail > p { max-width: 82ch; margin: 12px 0; }
+.be-trail > p:not([class]) { font-family: var(--font-reading); }
 .be-trail-details summary { cursor: pointer; padding-block: 10px; }
 .be-trail-details .be-caption { overflow-wrap: anywhere; }
 
 /* Day-by-day profile and prompt-length effort figures. */
-.be-lede { font: 15px/1.7 var(--font-mono); max-width: 78ch; margin: 0 0 22px; }
+.be-lede { font: 15px/1.7 var(--font-reading); max-width: 78ch; margin: 0 0 22px; }
 .be-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .be-days { margin: 0; }
 .be-days-scroll { overflow-x: auto; border-top: 1px solid var(--be-ink); }
