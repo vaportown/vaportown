@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked OpenRouter’s 47 weekly values against its chart data, the November 9 and November 23 cutoffs, Stripe’s price comparison, the usage fields and TBPN’s player at 1:40:02. Matched 46 source titles and links across 14 articles, reviewer dates, citations, Markdown, both feeds and interactive data. Replayed all 33 routes. All 92 altered source destinations and 24 altered example fields failed publication checks. Verified field names and links on a 320 px phone and desktop with and without JavaScript.",
-    "fingerprint": "b63dda1d7cc9b77071dd07f47c827e6d1c1e671512ad1516d710c931c90de8d9"
+    "evidence": "Retained the OpenRouter source review from 0739bee4. Compared all 33 published News files with that build, including the 14 articles, Markdown, JSON and both feeds. The 46 sources and review dates are unchanged. ReadingPage.tsx still extracts each article date. Probed removing the News path and separately changing the new manifesto route. Only the former broke the claim. Replayed the News and metadata tests.",
+    "fingerprint": "4618d0030960a8552d6256029337f4c0ee21dbae9572c656fd6f855bc5464b9d"
   },
   "news.schedule": {
     "assessment": "supported",
