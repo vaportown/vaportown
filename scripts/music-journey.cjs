@@ -212,6 +212,18 @@ async function checkPhoneScore(page) {
   });
 }
 
+async function checkLandscapeScore(page) {
+  await page.waitForFunction(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const score = rect('#live-score'), seek = rect('#score-seek'), controls = rect('.transport-caption');
+    const phrase = document.querySelector('.live-phrase'), box = window.vaporMusic.roll.stats().box;
+    return rect('#live-body').height >= 20 && score.right <= controls.left && score.right <= seek.left &&
+      rect('.actions').bottom <= score.top && rect('.view-switch').top >= score.bottom &&
+      phrase.clientWidth > 0 && phrase.scrollWidth <= phrase.clientWidth + 1 && box.lanesBottom > box.lanesTop &&
+      document.elementFromPoint(seek.left + 8, seek.bottom - 12)?.closest('#score-seek');
+  });
+}
+
 async function verifyHooks(browser) {
   for (const width of [1280, 390, 320]) {
     const touch = width < 720, errors = [], foreign = [];
@@ -243,6 +255,8 @@ async function verifyHooks(browser) {
         await page.setViewportSize({width, height: 568});
         await page.locator('.live-toggle').tap();
         await checkPhoneScore(page);
+        await page.setViewportSize({width: 568, height: 320});
+        await checkLandscapeScore(page);
         await page.locator('.live-toggle').tap();
         await page.setViewportSize({width, height: 844});
       }
@@ -604,14 +618,9 @@ async function verifyLessons(browser, watch) {
     await scrub(page, overview, .5);
     assert.ok(Math.abs(await progress(overview) - .5) < .02);
     await page.setViewportSize({width: 568, height: 320});
-    await page.waitForFunction(() => {
-      const rect = selector => document.querySelector(selector).getBoundingClientRect();
-      const score = rect('#live-score'), controls = rect('.transport-caption');
-      const phrase = document.querySelector('.live-phrase');
-      return rect('#live-body').height >= 20 && score.bottom <= controls.top &&
-        rect('.actions').bottom <= controls.top && rect('.view-switch').top >= score.bottom &&
-        phrase.clientWidth > 0 && phrase.scrollWidth <= phrase.clientWidth + 1;
-    });
+    await checkLandscapeScore(page);
+    const cue = page.locator('#next');
+    assert.ok(await cue.evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'The full lesson cue fits');
     await image(page, 'piano-scales-568.png');
     await page.locator('.live-toggle').tap();
     assert.equal(await page.locator('#live-body').isVisible(), false);

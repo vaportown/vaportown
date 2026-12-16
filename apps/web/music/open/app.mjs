@@ -928,7 +928,9 @@ function fit() {
   if (mainEl.classList.contains('watching')) { roll.inset({}); return; }
   const box = canvas.getBoundingClientRect(), phone = innerWidth <= 720, legend = $('parts').getBoundingClientRect();
   const header = document.querySelector('.hud.top');
-  const top = Math.ceil(Math.max(...Array.from(header.children, child => child.getBoundingClientRect().bottom)) - box.top + 10);
+  const sidebar = document.querySelector('.hud.bottom').offsetLeft;
+  const edge = sidebar ? header.getBoundingClientRect().bottom : Math.max(...Array.from(header.children, child => child.getBoundingClientRect().bottom));
+  const top = Math.ceil(edge - box.top + 10);
   mainEl.style.setProperty('--live-top', top + 'px');
   if (phone && !$('editor').hidden && window.visualViewport) {
     const viewport = window.visualViewport, bottom = viewport.offsetTop + viewport.height;
@@ -941,7 +943,7 @@ function fit() {
   const bottom = Math.round(box.bottom - bottomEdge + 6);
   mainEl.style.setProperty('--parts-bottom', bottom + 'px');
   roll.inset({
-    top, bottom,
+    top, bottom, sidebar,
     readout: phone && innerHeight > 420 && roll.view === 'score' && !$('live-body').hidden ? $('live-score').offsetHeight : 0,
     left: phone ? 0 : Math.round(legend.right - box.left + 14),
     right: phone || $('editor').hidden ? 0 : Math.round($('editor').getBoundingClientRect().width),

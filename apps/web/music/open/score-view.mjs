@@ -405,7 +405,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
   // ---- state
   let performance = null, colours = [], analysis = null, sound = [], built = null;
   let width = 1, height = 1, dpr = 1, dirty = true, active = true, focus = -1;
-  const inset = {left: 0, right: 0, bottom: 0, top: 64, readout: 0};
+  const inset = {left: 0, right: 0, bottom: 0, top: 64, readout: 0, sidebar: 0};
   const view = {pps: 0, zoom: 1, tLeft: 0, x0: 0, span: 1, lastClock: 0, scrub: null, scrubUntil: 0, now: 0};
   const stats = {frames: 0, cpu: 0, worst: 0, build: 0, instances: 0};
 
@@ -443,14 +443,14 @@ export function createScoreView(canvas, {onSeek} = {}) {
 
   // ---- layout: where each band sits, in CSS pixels
   function layout() {
-    const phone = width <= 720;
-    const left = inset.left + (phone ? 6 : 4), right = width - inset.right - (phone ? 6 : 14);
+    const phone = width <= 720 || inset.sidebar > 0;
+    const left = (inset.sidebar || inset.left) + (phone ? 6 : 4), right = width - inset.right - (phone ? 6 : 14);
     const reserved = inset.readout ? inset.readout + 6 : 34;
-    const top = phone ? Math.max(inset.top + reserved, 150) : Math.max(inset.top, 60);
+    const top = inset.sidebar ? 6 : phone ? Math.max(inset.top + reserved, 150) : Math.max(inset.top, 60);
     const bottom = height - inset.bottom - 2;
     const gutter = phone ? 26 : 38, plotL = left + gutter, plotR = Math.max(plotL + 40, right);
     // When tools leave little room, Live score already shows the scene and bar.
-    const compact = phone && inset.readout > 0 && bottom - top < 176;
+    const compact = phone && (inset.sidebar || inset.readout) && bottom - top < 176;
     const ribbon = {y: top, h: compact ? 0 : phone ? 20 : 24};
     const ruler = {y: ribbon.y + ribbon.h + 1, h: compact ? 0 : 13};
     const chords = {y: ruler.y + ruler.h + 1, h: compact ? 15 : phone ? 26 : 30};
@@ -506,7 +506,7 @@ export function createScoreView(canvas, {onSeek} = {}) {
       else weight += lane.high - lane.low + 1;
     }
     // On a short phone with notation open, keep notes above the scrubber even at the minimum row height.
-    if (box.phone && inset.readout && fixed + (weight + drumRows) * .5 > avail) {
+    if (box.phone && (inset.sidebar || inset.readout) && fixed + (weight + drumRows) * .5 > avail) {
       for (const lane of lanes) if (lane.automation.length) {
         fixed -= lane.automation.length * box.strip + 2;
         lane.automation = [];
@@ -1108,9 +1108,10 @@ export function createScoreView(canvas, {onSeek} = {}) {
   return {
     show, paint,
     focus(part) { focus = part ?? -1; },
-    inset({left = 0, right = 0, bottom = 0, top = inset.top, readout = 0}) {
-      if (inset.left !== left || inset.right !== right || inset.bottom !== bottom || inset.top !== top || inset.readout !== readout) {
-        Object.assign(inset, {left, right, bottom, top, readout});
+    inset({left = 0, right = 0, bottom = 0, top = inset.top, readout = 0, sidebar = 0}) {
+      const next = {left, right, bottom, top, readout, sidebar};
+      if (Object.keys(next).some(key => inset[key] !== next[key])) {
+        Object.assign(inset, next);
         dirty = true;
       }
     },

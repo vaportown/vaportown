@@ -366,12 +366,12 @@ main.watching.hide-controls:has(#field[data-playing=true]) .roll-3d { cursor: no
   .hud.legend .view-switch { position: absolute; inset: auto 12px var(--parts-bottom, 110px) auto; margin: 0; }
 }
 @media (max-width: 720px) { .legend:has(.view-switch) #parts { padding-right: 8px; mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); } .view-switch { margin-left: 4px; } }
-/* A phone on its side can fit Live score beside the title and play controls. */
+/* In landscape, keep the play controls and notation beside the score. */
 @media (min-width: 480px) and (max-height: 420px) {
   .transport-caption #next { font-size: 11px; }
   #reroll { margin-top: 5px; padding-top: 4px; gap: 4px; }
   .hud.bottom { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
-  main:not(.watching):has(#live-score:not([hidden]) .live-toggle[aria-expanded=true]) {
+  main[data-view=score], main:not(.watching):has(#live-score:not([hidden]) .live-toggle[aria-expanded=true]) {
     --score-column: clamp(210px, 44vw, 330px);
 
     #live-score {
@@ -390,6 +390,13 @@ main.watching.hide-controls:has(#field[data-playing=true]) .roll-3d { cursor: no
     .piece-meta { font-size: clamp(10px, 1.93vw, 11px); }
     .actions { justify-content: flex-start; gap: 4px; }
     .actions :is(button, .switch) { min-height: 29px; padding-inline: 6px; font-size: 11px; }
+    &[data-view=score] {
+      --score-column: clamp(180px, min(42vw, 100vw - 304px), 280px);
+      .hud.top { left: 0; right: auto; width: var(--score-column); max-height: 60%; }
+      .hud.bottom { left: var(--score-column); padding-inline: 6px max(10px, env(safe-area-inset-right)); }
+      #live-score { top: var(--live-top); max-height: calc(100% - var(--live-top) - 36px - max(8px, env(safe-area-inset-bottom))); }
+      .hud.legend .view-switch { bottom: max(8px, env(safe-area-inset-bottom)); }
+    }
   }
 }
 main[data-view=score] #keybox { position: absolute; left: calc(100% + 10px); top: 0; width: min(430px, calc(100vw - 230px)); margin: 0; z-index: 2; }

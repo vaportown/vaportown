@@ -121,7 +121,9 @@
   .transport-caption { gap: 6px; }
   .transport-caption #dj-open { max-width: 27%; }
 }
-@media (max-width: 560px) {
+/* Leave room for the cue when the score shares a row with the sidebar. */
+.hud.bottom { container: transport / inline-size; }
+@container transport (max-width: 560px) {
   .transport-caption { align-items: center; flex-wrap: wrap; row-gap: 2px; margin-bottom: 4px; }
   .transport-caption #now { flex: 1; max-width: none; }
   .transport-caption #next { order: 1; flex: 0 0 100%; }

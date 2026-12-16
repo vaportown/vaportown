@@ -782,8 +782,8 @@
   "music.reference": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "verifyMusicExamples parsed both fallback links with scripting disabled under music-assets/2.12.0-06e880d4cdb03773. The language, reference, composing, DJ, and stems guides and both skill paths matched the pinned 2.12.0 files at 118a078 byte for byte.",
-    "fingerprint": "4fc0188561b61771162651203b88b919ab21915d840e6ac55c7bb44a5d8b242d"
+    "evidence": "verifyMusicExamples parsed both fallback links with scripting disabled under music-assets/2.12.0-381c35cbd929bb7a. The language, reference, composing, DJ, and stems guides and both skill paths matched the pinned 2.12.0 files at 118a078 byte for byte.",
+    "fingerprint": "6df62e963d902831504462b5daec0fef468bbd991548d95c4ae5a80ece14261d"
   },
   "music.samples": {
     "assessment": "supported",
