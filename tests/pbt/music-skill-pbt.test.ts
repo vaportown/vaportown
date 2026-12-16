@@ -103,7 +103,7 @@ it("keeps the ten-entry example separate from the sixteen-scene duration", () =>
   const form = sequence!.split(".");
   assert.equal(form.length, Number(shortCount));
   assert.deepEqual([bpm, shortCount, shortSeconds, count, seconds].map(Number), [120, 10, 80, 16, 128]);
-  // The downloadable link uses the same form at 122 bpm.
+  // The downloadable link uses the same form at 119 bpm.
   const url = instruction("https://vapor.town/music/v19.Glass-Hours/");
   function fromLink(link: string, tempo: number) {
     const track = readScore(link);
@@ -118,8 +118,8 @@ it("keeps the ten-entry example separate from the sixteen-scene duration", () =>
     assert.equal(score.beats, 160);
     return Number(score.seconds);
   }
-  assert.ok(Math.abs(fromLink(url, 122) - 160 * 60 / 122) < 1e-9);
-  assert.equal(fromLink(url.replace("/tempo=122/", "/tempo=" + bpm + "/"), Number(bpm)), Number(shortSeconds));
+  assert.ok(Math.abs(fromLink(url, 119) - 160 * 60 / 119) < 1e-9);
+  assert.equal(fromLink(url.replace("/tempo=119/", "/tempo=" + bpm + "/"), Number(bpm)), Number(shortSeconds));
   const longer = play([...Array(Number(count) - 1).fill("A"), "Out"], Number(bpm));
   assert.deepEqual([longer.beats, longer.seconds], [256, Number(seconds)]);
 });
