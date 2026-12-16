@@ -24,7 +24,7 @@
 import {describeSound, theory} from '../index.mjs';
 import {createScrubber, formatTime, barStarts} from './scrubber.mjs';
 import {partColours} from './part-art.mjs';
-import {lyricLines, scoreLyrics} from './live-lines.mjs';
+import {drumName, lyricLines, scoreLyrics} from './live-lines.mjs';
 import {chordTimeline, chordAt, classifyNotes, findMotifs, energyCurve, drumFigures, laneOf, laneKinds, tone, fnNames, toneNames} from './analysis.mjs';
 
 // ---- palette
@@ -35,9 +35,6 @@ const sceneHue = [[.56, .66, .86], [.86, .7, .5], [.55, .8, .72], [.84, .6, .78]
 const motifHue = [[1, .86, .55], [.55, .9, 1], [.85, .7, 1], [.7, 1, .7], [1, .7, .6], [.95, .95, .8]];
 const laneTitle = {melody: 'MELODY', harmony: 'HARMONY', bass: 'BASS', drums: 'DRUMS', texture: 'TEXTURE'};
 const drumOrder = ['rise', 'fall', 'rev', 'imp', 'nz', 'cr', 'rd', 'rb', 'o', 'h', 'p', 'sh', 'tb', 'tr', 'cb', 'wb', 'cl', 'gu', 'sn', 'bgh', 'bgl', 'cgh', 'cgl', 'ht', 'mt', 'lt', 'tk', 'r', 'c', 's', 'k'];
-const drumName = {k: 'Kick', s: 'Snare', c: 'Clap', r: 'Rim', h: 'Hat', o: 'Open', p: 'Pedal', cr: 'Crash', rd: 'Ride', rb: 'Bell', ht: 'Tom↑', mt: 'Tom', lt: 'Tom↓',
-  sh: 'Shakr', tb: 'Tamb', cb: 'Cowbl', cl: 'Clave', wb: 'Block', tr: 'Tri', cgh: 'Conga', cgl: 'Cnga↓', bgh: 'Bongo', bgl: 'Bngo↓', gu: 'Guiro', sn: 'Snap', tk: 'Taiko',
-  rise: 'Riser', fall: 'Down', rev: 'Rev', imp: 'Impct', nz: 'Noise'};
 const drumShape = id => /^(k|lt|mt|ht|tk|cg|bg)/.test(id) ? 0 : /^(s|c|r|cl|sn|wb)$/.test(id) ? 1 : 2;      // round skins, square snaps, diamond metal
 const sweepLanes = new Set(['rise', 'fall', 'rev', 'nz']);
 const effectWords = {lp: 'filter', hp: 'thin', drive: 'drive', crush: 'crush', cho: 'chorus', pha: 'phaser', fla: 'flanger', rotary: 'rotary', trem: 'trem',
@@ -774,10 +771,6 @@ export function createScoreView(canvas, {onSeek} = {}) {
     const sets = {back, frame, notes, curves, text, fixedText};
     stats.instances = 0;
     for (const [name, rows] of Object.entries(sets)) { const s = rows.sorted(); L[name].set(s); stats.instances += s.n; }
-    // The live score sits over what has already played, at the foot of the lanes.
-    main.style.setProperty('--score-live-left', Math.round(box.plotL + 4) + 'px');
-    main.style.setProperty('--score-live-width', Math.round(Math.max(box.plotW * box.playhead - 16, 200)) + 'px');
-    main.style.setProperty('--score-live-bottom', Math.round(height - box.lanesBottom + 4) + 'px');
     // Notes are found by searching back from now over the longest note; the few longer than 12 s are kept apart and checked on their own.
     const longNotes = [];
     events.forEach((e, i) => { if (e.d > 12) longNotes.push(i); });
