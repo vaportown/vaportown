@@ -25,9 +25,9 @@
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The Browser sign-in handoffs entry opens the same staging guide in HTML and Markdown. The expanded summary asks readers to verify their identity after sign-in and recover when an element reference expires. This matches the reviewed snapshot recovery for Browser 0.9.3.",
-    "fingerprint": "1a103bb540a7f8424d232d8865a5727da609aa80ae1fa35f00a690b451620591"
+    "date": "2026-12-16",
+    "evidence": "The manifesto’s browser row retains the macOS, named WebKit profile, epoch and sign-in limits. Checked Vapor Browser 0.9.3 README and WebKitEngine.swift at c044c1fa, where click and type validate the reference and expected epoch.",
+    "fingerprint": "8c075bf1221cabbdc98870c70944fa70eefda50a778fa89d8b0883928fdf4f67"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -79,9 +79,9 @@
   },
   "cli.ask": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 at 4e5a6ea6 parses the Forum flag and checks for a question in notification_cli.rs. The handler in mission_checkpoint.rs requires a Mission pass. The HTML and Markdown editions show the same quoted question and tell the reader that running it sends the question. The static and interactive examples left the host alone.",
-    "fingerprint": "87c7fbe0c80e1b8b001b612cb9446eb51379fd9ad9258e8e2c5ff2f6a3a56471"
+    "date": "2026-12-16",
+    "evidence": "Checked vapor ask --help in an isolated Vapor 0.7.37 home. At 4e5a6ea6 notification_cli.rs requires a nonempty question for --forum. mission_checkpoint.rs uses the current pass. The brief guards the question variable and only asks if the sources leave a choice.",
+    "fingerprint": "0fccfcfa0e859685e87954bce7b67b8f56887c6b195256e90f6c39c866100055"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -109,9 +109,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared command.rs, provider and terminal help at 4e5a6ea6 with Vapor 0.7.37 in fresh homes. The guide checks doctor, shell context and existing Missions before creation. First launch and provider sign-in remain separate. The published install reported Vapor 0.7.37 and Trail 0.6.7.",
-    "fingerprint": "66e4c7fc6488a523db06fe170ea20123594c810335ace927a325b6ec5aa4ebbc"
+    "date": "2026-12-16",
+    "evidence": "Read command.rs at 4e5a6ea6 for --version, tui, doctor, claude, codex and agy. Verified the terminal name in the app and Spaces entry and the founder’s note. The Mac 0.14.51 README describes opening a shared design and returning proposed edits.",
+    "fingerprint": "5cbca2f7c499e00f27c4c11c8df8683057653cf4640994e27c5ce931d5859665"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -205,9 +205,9 @@
   },
   "cli.license": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Checked the pricing link and Markdown against the CLI LICENSE at 4e5a6ea. It names FSL-1.1-MIT with a future MIT grant on the second anniversary. The plan comparison limits this statement to the CLI and separates additional commercial rights from Enterprise support.",
-    "fingerprint": "2a01d86dd2007fc78fe5b293fef5aa952a02ab4600d17b08a3ce9e08cf583ec4"
+    "date": "2026-12-16",
+    "evidence": "Compared the CLI entry and Markdown with LICENSE at 4e5a6ea6. FSL-1.1-MIT grants MIT for each version on its second anniversary. The copy identifies the CLI and the Python download has its own notice.",
+    "fingerprint": "8fd366413d594a5a5a9e22f0b40f1afa3973009c8790bcc6a1e909abf52fef72"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -217,9 +217,9 @@
   },
   "cli.missions": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Checked mission.rs and settlement.rs at 4e5a6ea6 and ran the built commands on a clean host. An unknown folder failed. A checkout started at 90 fuel, duplicate creation returned 409, and replaying v1.8.0 kept one wake. Accounted for a 30 fuel reservation, pause, refund and recovery. The Forum, folder, restart and overrun fixtures passed. Relay passed with 0.7.0, 0.7.2, 0.7.3, 0.7.4 and 0.7.37. The pinned install ran in sh, zsh and bash with a verified local archive. All three refused a partial transfer.",
-    "fingerprint": "9f05878012e3247350990cf4186329086538e03f8db14a6743d423737c3a034c"
+    "date": "2026-12-16",
+    "evidence": "Checked Vapor 0.7.37 mission help, mission.rs and docs/missions.md at 4e5a6ea6. Both example briefs use matching events with 120 daily fuel, 240 capacity and distinct estimates. A schedule is separate. The archived daily brief is historical. The examples explain the active pass and checkpoint question ID.",
+    "fingerprint": "162a1e2c37205a2998264dc0a6dfd80172511a336308f7ddec8ce026d453d04a"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -523,9 +523,9 @@
   },
   "ios.access": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared all three iPhone descriptions in the two directory formats against the previous edition. Each still states the Pro and iOS test-build requirements. The download replay reached the separate beta request and sign-in path on desktop and phone without submitting a request.",
-    "fingerprint": "2fb83a7734501499018f7aa4229f9095b8947bccb91f00f68c9e13c7b1c1c53b"
+    "date": "2026-12-16",
+    "evidence": "The published availability entry retains the iOS test build, paired host and Vapor Pro conditions. Checked Mac 0.14.51 README and the iOS pool and Forum sources at 1b8c11c0. The example names a reply to the host’s Forum. The iPhone companion remains in testing.",
+    "fingerprint": "e73bdbced629f665e18f57e95b43aa79d719d7976120251db5e11f34bd4c1582"
   },
   "ios.actions": {
     "assessment": "supported",
@@ -595,9 +595,9 @@
   },
   "mac.launcher": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Mac 0.14.50 (24530d0) starts with no global shortcut. PanelShortcut.swift#L70-L90 suggests Option-Space. PanelShortcutController.swift#L66-L80,L116-L129 respects the saved shortcut or Off and retains the previous binding if a change fails. General offers Shortcut (SettingsView.swift#L62 and MainSettingsView.swift#L174-L175), also offered in welcome (OnboardingWindow.swift#L306). The #391 Swift suites exercised fresh, custom, saved, and disabled states, including registration failure. A read-only Dvorak layout check confirmed the paste warning follows V. This describes Mac only.",
-    "fingerprint": "d27296681b0e329b3947115327a01892b11d6c5f19a6b34e0ea958e5730e8229"
+    "date": "2026-12-16",
+    "evidence": "Read PanelShortcut.swift at 1b8c11c0 lines 70 and 84–93. The default is off. Option-Space is a suggested binding. The two reading editions retain a choice between the menu bar and configuring a shortcut in Settings.",
+    "fingerprint": "8b735cd930af678bc0d99c437f77316982aabf7d899d47d5ee9b6e684233bd95"
   },
   "mac.meters": {
     "assessment": "supported",
@@ -739,9 +739,9 @@
   },
   "music.first-light": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the First Light links in both articles and the comparison with their Markdown twins. Vapor Music 2.10.1 produced 88, 16, and 42 events for house at 118, 120, and 128 BPM and 108, 16, and 42 for deep at 118. The guide kept 146 events at 90 and 118 BPM. Two seed 9 runs matched. Verified the Share and editor controls in Chromium.",
-    "fingerprint": "deaad7e623c1b7fdeb26bea47a9118df3c39f3edaf53683f7beb3e5d8cc50bee"
+    "date": "2026-12-16",
+    "evidence": "Compared the score in the manifesto HTML and Markdown with the Vapor Music link in README. Ran the exact score under 2.10.1 at 118 and 128 BPM. Both played 16 beats with 146 events and no warnings. The four-bar property test also checked the switch to ~deep and the extra 20 drum hits.",
+    "fingerprint": "70b223e564fbc0998aa87268146c7862570752d484ec34f4d31657dd9f0b486d"
   },
   "music.form": {
     "assessment": "supported",
@@ -1189,9 +1189,9 @@
   },
   "tools.cumulus": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The Developer tools and Cumulus entries retain the same Git-diff and documentation checks as the previous directory. Compared their destinations with the 0.18.0 example. Both browser widths showed the removed platform while the color control left the OS selection alone.",
-    "fingerprint": "92c462cf6f7c611da8087a24a0e847b921acb1069f5829c161e2a27ec30e9474"
+    "date": "2026-12-16",
+    "evidence": "Compared the Cumulus 0.18.0 affected examples at 082eb958 with the release-check row. The probe for an overbroad browser statement flagged browser.commands, and a separate edit to the essay did not. Comparing the two built editions with the prior index found no lost watches.",
+    "fingerprint": "040d65340ba1c86755c1a5a2d94c739077637302ce36aa78d0264bdf33f74fb4"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
@@ -1303,9 +1303,9 @@
   },
   "tools.spec": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the title and trail lookups with the index at bafa013e and the setup request at c843d8bf. The site and CLI returned the same trail rule. An unknown ID failed. A locally rehashed edit passed locally and failed against the trusted checkout. Verified the CI pin, required job, and critical web rollup.",
-    "fingerprint": "4db884d252f7ee5148eb8ddda61e0743186b1262dc719c1dfab4e35a4e900fc5"
+    "date": "2026-12-16",
+    "evidence": "The tools row still ties requirement citations to vapor-spec. Ran the site checks against the locked bafa013e index, verified the pin with Cumulus, and compared the web component rollup with its declared gaps.",
+    "fingerprint": "f8c1a6c5df5c2cd74a61f043c0d3b48ee2a7b49cbf4c634235a827800a7bc435"
   },
   "tools.spec.citation": {
     "assessment": "supported",
@@ -1327,9 +1327,9 @@
   },
   "tools.vlint": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the 0.10.0 archive with f748211c, the HTML and Markdown instructions, and the linked tools’ documentation. The sample receipt overflowed by 36px at 320px and fit with #fit. The TypeScript config imported a sibling module. The default look showed one view and --at all showed both. Without configured states, check, snap, and diff exited 2. After setup, snap and diff agreed.",
-    "fingerprint": "3907f919a864959904d892f52d90a00feeaaf9348493d1f93fb8aed2077a5024"
+    "date": "2026-12-16",
+    "evidence": "Read the pinned 0.10.0 CLI help and ran its map, check and walk commands against the built page using Chromium 159. All five views and eleven checkpoints passed. Both reading editions identify vlint as the interface replay tool.",
+    "fingerprint": "78dc0931d4f7f523415ea2579a2cc7dd1d7b1a5edf7588f9a0a8ffca36952c20"
   },
   "tools.vlint.clipping": {
     "assessment": "supported",
@@ -1429,15 +1429,15 @@
   },
   "trail.forecast": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The unmodified published quota-window.mjs and search-retry.jsonl reproduced the dated 0.6.6 example on Vapor 0.7.35 with bundled Trail 0.6.7. Missing payer gave zero spans, three unattributed points, and unknown fit. At minute three the range was 71.87 to 74.48 fuel and the fit was unknown. Minute six had 47 percent remaining, six spans, three held out, and 60.11 to 62.72 fuel. Requests for 60, 61, and 64 yielded yes, unknown, and no. A disposable copy with the specified six-point jump showed 41 percent, 26.13 to 54.88 fuel, zero unattributed points, and no for all three requests. Every input was synthetic and no provider was contacted. The 0.7.37 Apple silicon archive includes the identical 0.6.7 Trail executable (SHA-256 214133a30b7d42833ed439c4b67481396984decfb25ee1f0c4a494d53e161414). Reviewed rendered /models.md and /models/index.html: no changes to forecast examples; dependent review refreshed after adding canonical Trail commands to /models.",
-    "fingerprint": "e1e4cdfef79e920d7e39c2d224daff712482a09bd526be392f3c89c0ce996972"
+    "date": "2026-12-16",
+    "evidence": "The quota example is unchanged. Replayed quota-window.mjs with synthetic data, Vapor 0.7.37 and its bundled Trail 0.6.7 in a disposable home. The six-interval result was 60.11 to 62.72 fuel. The new note uses the same reference unit.",
+    "fingerprint": "d7cf3197e0fac6031d2f6729245ac6375ae96420b66a85865d5bdc1ccca2a747"
   },
   "trail.fuel": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Trail 0.6.7 a21248a and 0.6.9 0813de0 helper-receipt priced 5,000 fresh, 36,000 cached, zero write, and 600 output tokens of Claude Opus 5.5 at 3,920,000 microfuel. Adding 1,000 short cache writes gave 4,420,000. Unknown model and zero usage returned null with distinct reasons. Basis dates were 2026-12-06 and 2026-12-13. verifyTrailExamples matched six calculator rows, two tier overrides, six benchmarks dated 2026-12-03, and the usage download to the bundled source. Summing 1,054 generated buildlog receipts yielded 2,601,378,976,540 microfuel, 314,924 priced calls of 331,394, and 108,239 timed tools of 129,982. HTML and Markdown both show 2,601,378.98 fuel and one cent per fuel. The 0.7.37 Apple silicon archive includes the identical 0.6.7 Trail executable (SHA-256 214133a30b7d42833ed439c4b67481396984decfb25ee1f0c4a494d53e161414). Reviewed rendered /models.md and /models/index.html: keeps reference API pricing separate from subscription invoices and does not alter Trail fuel units or token classes.",
-    "fingerprint": "04c03f2c1b3d99cc4d169dae14a6e252725212078ceb3d4257ee165adf8638b8"
+    "date": "2026-12-16",
+    "evidence": "Compared the budget note with Trail 0.6.7 README and pricing.rs at a21248ae. The unit is one US cent of API-equivalent usage. Replayed the four calls with 0.6.7 and 0.6.9. Each reported 3.92 priced fuel and USD 0.0392 API value. The note distinguishes a subscription bill from that value.",
+    "fingerprint": "9289edc760f3096c3faead8139a294ce5af78b827701df0d9d480be977022231"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1447,21 +1447,21 @@
   },
   "trail.month": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Using Vapor 0.7.35 and bundled Trail 0.6.7 under America/Los_Angeles, a synthetic exchange spanning UTC midnight split into 1.36 fuel in November 2026 and 2.56 in December. For work-claude the November --fee 200 example priced one of five calls. Its positive $0.0136 API value rounded to 0.000 times the fee. A second payer contributed $0.0392 separately, displayed as 0.039 at a $1 fee. Four other unbound calls stayed out of both payer totals. Omitting the payer or month, or combining a fee with --exchange, returned exit 1. The 0.7.37 Apple silicon archive includes the identical 0.6.7 Trail executable (SHA-256 214133a30b7d42833ed439c4b67481396984decfb25ee1f0c4a494d53e161414). Reviewed rendered /models.md and /models/index.html: reuses canonical TRAIL_MONTH command without altering monthly fee multiple calculations or examples.",
-    "fingerprint": "e60a966ab9162c15a99bede4c20bf22db0238a92cb8b3b0a9ec87e5477107ba9"
+    "date": "2026-12-16",
+    "evidence": "The fee example is unchanged. Rechecked December 2026 in America/Los_Angeles for one synthetic payer under Trail 0.6.7 and 0.6.9. At a USD 1 fee, USD 0.0392 of priced calls returned 0.039 per fee. The new budget note describes the separate reference price.",
+    "fingerprint": "75175f95ee2271f123e04ec7eef63fb18eec3cf237331eaa9ed0068db4dd527e"
   },
   "trail.privacy": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "In disposable homes with both 0.6.7 and 0.6.9, two synthetic Claude logs produced four exchanges with zero saved prompts or finals. show --include-text recovered the standard-root exchange. An outside log required its original --source for recovery. An identical copy, a different file, and --source without --include-text failed. One-time reads retained zero text cells. Opting one source in stored only its two prompts and two finals. Resyncing the other or rebuilding without the flag kept earlier text. In a synthetic Vapor profile, bare sync and automatic lookup found the file only on 0.6.9. Explicit --claude and show --include-text --source worked in both and preserved the same retention rules.",
-    "fingerprint": "abf111d8d104b553aafc181c341001530d9c9c1159dc2235657595c9705412cc"
+    "date": "2026-12-16",
+    "evidence": "Compared the availability entry with Trail 0.6.7 and 0.6.9. Synced only the fixture search-retry.jsonl to two fresh databases. Each recorded two exchanges with zero prompt or final answer fields populated. Text previously included by choice can persist.",
+    "fingerprint": "e912e68feec22e63f5d11e636992ab8f2d3ffc6a82aa0a912da20cd641ba8352"
   },
   "trail.sample": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "With the published search-retry.jsonl, Vapor 0.7.35’s Trail 0.6.7 and standalone 0.6.9 each produced two exchanges, four priced calls, one of two tools failed, and 3.92 fuel. Syncing twice indexed the log once. The 2026-12-06 status and latest exchange report matched both tables. Totals were 5,000 fresh input, 36,000 cache reads, zero writes, and 600 output tokens. The retry had half those counts and cost 1.96 fuel. At unchanged total input volume, repricing half of the cache reads as fresh gave 10.76 fuel. Repricing every read as fresh gave 17.60. The 0.7.37 Apple silicon archive includes the identical 0.6.7 Trail executable (SHA-256 214133a30b7d42833ed439c4b67481396984decfb25ee1f0c4a494d53e161414). Reviewed rendered /models.md and /models/index.html: no changes to the search-retry sample receipts; dependent review refreshed after adding canonical Trail commands to /models.",
-    "fingerprint": "fa5b9f95d18f189fa17c425415b48e650705c27dd28b69fbcac0f9a1802c86ca"
+    "date": "2026-12-16",
+    "evidence": "Replayed search-retry.jsonl in isolated Trail 0.6.7 and 0.6.9 databases. Both recorded two exchanges, four priced calls, 3.92 fuel in total and 1.96 for the retry. The download test independently computed these amounts and checked the failed tool and its retry.",
+    "fingerprint": "b91e53f732788a52c6666c92a87c6682aa872e3f2198e5e0acf6b510e36ac82f"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1501,9 +1501,9 @@
   },
   "work.field": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Read spec bafa013e glossary.md lines 774–784 and decision 1310. Project discussions belong to the Field and a reusable procedure does not grant access to project records. The guide retains Forum and the discussion example. The phone tour starts in Sessions and makes keeping the answer as a project decision optional. Verified the answer flow with a synthetic question and no private thread.",
-    "fingerprint": "a3a774985aabd0dd6972383d4e754c7272a7c7e892ceffec71237872497940d5"
+    "date": "2026-12-16",
+    "evidence": "Compared the personal Field and project thread example to glossary.md at bafa013e lines 774–784 and decision 1310. Checked the Mac 0.14.51 sharing instructions. The essay keeps the volunteer’s records separate from the copy of a design and marks future editing behavior as a goal.",
+    "fingerprint": "597d34eb401552240a9d1d177cb9cc3fa5e1b3786f81d959f3c649c7976bd51a"
   },
   "work.missions": {
     "assessment": "supported",
