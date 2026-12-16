@@ -48,19 +48,19 @@ Requests for better checks included spotting clipped edges on a page and finding
 
 ### Buildlog · 8
 
-The first brief asked for a timeline of commits. Later prompts added the time to merge, compared token use, and questioned an outlier in the fuel figures.
+The first brief asked for a timeline of commits. Later prompts asked for the time to merge, proposed a common measure of token use, and questioned an outlier in the fuel figures.
 
 [Log](https://vapor.town/prompts#prompt-vp-05) · [Merges](https://vapor.town/prompts#prompt-w8-metrics) · [Prompts](https://vapor.town/prompts#prompt-dec-04-2301) · [Charts](https://vapor.town/prompts#prompt-dec-05-0033) · [Fuel](https://vapor.town/prompts#prompt-vp-11) · [Trail](https://vapor.town/prompts#prompt-dec-06-0203) · [Refresh](https://vapor.town/prompts#prompt-dec-13-0923) · [Outlier](https://vapor.town/prompts#prompt-dec-13-1017)
 
 ### Site design · 7
 
-A choice of spiral settled the mark for the header and favicon. Later requests covered color themes and text that disappeared in dark mode.
+The spiral became the mark for the header and favicon. Later requests covered color themes and text that was hard to read in dark mode.
 
 [Icons](https://vapor.town/prompts#prompt-w2-p2) · [Spiral](https://vapor.town/prompts#prompt-w3-p2) · [Colors](https://vapor.town/prompts#prompt-w7-p2) · [Themes](https://vapor.town/prompts#prompt-dec-09-1754) · [Contrast](https://vapor.town/prompts#prompt-dec-11-0904) · [Homebrew](https://vapor.town/prompts#prompt-vp-16) · [URLs](https://vapor.town/prompts#prompt-dec-12-0208)
 
 ### Seascape · 6
 
-One request called for a brighter glow on the water. Another pointed out a seam in the clouds. Later prompts asked for different scenes across pages.
+One request called for a brighter glow on the water. Later prompts asked for different scenes across pages and pointed out a seam in the clouds.
 
 [Glow](https://vapor.town/prompts#prompt-dec-07-2124) · [Sky](https://vapor.town/prompts#prompt-dec-09-1808) · [Waves](https://vapor.town/prompts#prompt-dec-09-2107) · [Reuse](https://vapor.town/prompts#prompt-dec-09-2114) · [Scenes](https://vapor.town/prompts#prompt-dec-10-1359) · [Clouds](https://vapor.town/prompts#prompt-dec-11-0514)
 

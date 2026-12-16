@@ -129,7 +129,7 @@ export function PromptGrid({ interactive, active, topicId, visible, onPick, chil
             if (!item || !ids[i]) return <span key={i} className="pa-hole" aria-hidden="true">{sketch}</span>;
             const props = {
               className: "pa-cell", "data-topic": item.topic.id, "data-id": item.id,
-              "aria-label": item.change + ", " + item.topic.name, title: item.change,
+              "aria-label": [item.label, item.change, item.topic.name].join(", "), title: item.change,
             };
             const content = (
               <span className="pa-slip" aria-hidden="true">

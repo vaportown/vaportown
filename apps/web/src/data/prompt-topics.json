@@ -72,7 +72,7 @@
   {
     "id": "buildlog",
     "name": "Buildlog",
-    "summary": "The first brief asked for a timeline of commits. Later prompts added the time to merge, compared token use, and questioned an outlier in the fuel figures.",
+    "summary": "The first brief asked for a timeline of commits. Later prompts asked for the time to merge, proposed a common measure of token use, and questioned an outlier in the fuel figures.",
     "labels": {
       "vp-05": "Log",
       "w8-metrics": "Merges",
@@ -87,7 +87,7 @@
   {
     "id": "design",
     "name": "Site design",
-    "summary": "A choice of spiral settled the mark for the header and favicon. Later requests covered color themes and text that disappeared in dark mode.",
+    "summary": "The spiral became the mark for the header and favicon. Later requests covered color themes and text that was hard to read in dark mode.",
     "labels": {
       "w2-p2": "Icons",
       "w3-p2": "Spiral",
@@ -101,7 +101,7 @@
   {
     "id": "seascape",
     "name": "Seascape",
-    "summary": "One request called for a brighter glow on the water. Another pointed out a seam in the clouds. Later prompts asked for different scenes across pages.",
+    "summary": "One request called for a brighter glow on the water. Later prompts asked for different scenes across pages and pointed out a seam in the clouds.",
     "labels": {
       "dec-07-2124": "Glow",
       "dec-09-1808": "Sky",

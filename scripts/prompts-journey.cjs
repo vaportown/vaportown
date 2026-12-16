@@ -150,6 +150,12 @@ async function run() {
   async function checkLog(page) {
     const log = page.locator(".pa-log");
     await log.getByRole("heading", { name: "Start with the router" }).waitFor();
+    const tiles = page.locator(".pa-cell");
+    assert.equal(await tiles.count(), archive.excerpts.length);
+    assert.ok(await tiles.evaluateAll(items => items.every(item => {
+      const label = item.querySelector(".pa-label")?.textContent;
+      return label && item.getAttribute("aria-label")?.startsWith(label);
+    })), "Visible map labels must work as voice commands for buttons and static links");
     assert.deepEqual(await log.locator("blockquote").allTextContents(), archive.excerpts.map(p => p.quote));
     assert.deepEqual(await log.locator("a.pa-commit").evaluateAll(links => links.map(a => a.href)),
       archive.excerpts.map(p => p.url));
