@@ -48,7 +48,7 @@ export const pins = {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
     commit: "c044c1fa0e38f311899bc5ad45948445d51298e5",
   },
-  mac: { tag: "v" + MAC_VERSION, commit: "1b8c11c0b8136022ddb0e9d4bb5abd044762c3f9" },
+  mac: { tag: "v" + MAC_VERSION, commit: "974461450df3f6673bf22e36a5687d616e5794b0" },
   music: {
     tag: musicTag(read("apps/web/package.json").dependencies["vapor-music"]),
     commit: "fe442ac150419cf4c75c3c61bacaa01950b2a11d",
@@ -57,7 +57,7 @@ export const pins = {
   trail: { tag: "v0.6.7", commit: "a21248ae8ef1c03716dd1fef3d26bd2ade6f46de" },
   "trail-standalone": { tag: "v0.6.9", commit: "0813de007788b6540150ceb4c16b9353c499861e" },
   vlint: { tag: "v" + VLINT_VERSION, commit: "f748211c2f2711d786c3de771ab8c2e469028198" },
-  vapor: { tag: "v" + CLI_VERSION, commit: "4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4" },
+  vapor: { tag: "v" + CLI_VERSION, commit: "95cc12e7bdf030e7721af70473c10116c13d4e63" },
 };
 
 // A guide always lives in the same repository as its product.

@@ -523,7 +523,7 @@ async function checkTerminalTour(page) {
     assert.equal(await action(label).getAttribute("aria-pressed"), "true");
     await checkImage(image, "kitty-" + phase + (narrow ? "-narrow" : "-desktop"));
     if (phase === "sessions") assert.equal(await caption.innerText(), TOUR.terminal);
-    else assert.match(await caption.innerText(), /Claude personal.+98%.+Claude work/);
+    else assert.match(await caption.innerText(), /Claude personal has 2% of its five-hour quota left\. Claude work has 66%\./);
     await checkZoom(page, button(terminal, "Enlarge " + label), label, image, phase === "sessions");
     await fits(page);
   }

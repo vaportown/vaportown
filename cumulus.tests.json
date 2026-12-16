@@ -188,7 +188,7 @@
     "install.mac-pin": {
       "repository": "mac",
       "path": "scripts/install.sh",
-      "before": "VAPOR_PINNED_RELEASE=\"v0.7.35\"",
+      "before": "VAPOR_PINNED_RELEASE=\"v0.7.39\"",
       "after": "VAPOR_PINNED_RELEASE=\"v0.7.33\"",
       "expect": [
         "mac.install"
@@ -464,7 +464,7 @@
     },
     "version.cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const CLI_VERSION = \"0.7.37\";",
+      "before": "export const CLI_VERSION = \"0.7.39\";",
       "after": "export const CLI_VERSION = \"0.7.33\";",
       "expect": [
         "cli.approvals",
@@ -513,7 +513,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.51\";",
+      "before": "export const MAC_VERSION = \"0.14.53\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "cli.forum",
@@ -523,7 +523,7 @@
     },
     "version.mac-browser": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_BROWSER_VERSION = \"0.9.2\";",
+      "before": "export const MAC_BROWSER_VERSION = \"0.9.9\";",
       "after": "export const MAC_BROWSER_VERSION = \"0.9.1\";",
       "expect": [
         "mac.browser"
@@ -531,7 +531,7 @@
     },
     "version.mac-cli": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_CLI_VERSION = \"0.7.35\";",
+      "before": "export const MAC_CLI_VERSION = \"0.7.39\";",
       "after": "export const MAC_CLI_VERSION = \"0.7.33\";",
       "expect": [
         "mac.install"
@@ -2353,6 +2353,7 @@
       "before": "&& !self.config.pin_initial_provider,",
       "after": "&& self.config.pin_initial_provider,",
       "expect": [
+        "cli.selection",
         "pool.ranking",
         "cli.rotation",
         "cli.worktrees"
@@ -4459,7 +4460,7 @@
     "citation.swap": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4708-L4729",
+      "before": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4886-L4907",
       "after": "${CLI_SOURCE}/crates/vapor/src/swap.rs#L4193-L4214",
       "expect": [
         "cli.handoff"
@@ -4486,7 +4487,7 @@
     "citation.state": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2664-L2744",
+      "before": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2747-L2837",
       "after": "${CLI_SOURCE}/crates/vapord/src/state.rs#L2614-L2693",
       "expect": [
         "rex.rules"
@@ -4505,7 +4506,7 @@
     "citation.command": {
       "kind": "document",
       "path": "apps/web/src/data/docs.ts",
-      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1127-L1200",
+      "before": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1132-L1205",
       "after": "${CLI_SOURCE}/crates/vapor/src/command.rs#L1111-L1179",
       "expect": [
         "cli.approvals"
@@ -9474,7 +9475,7 @@
     "health.citation": {
       "path": "apps/web/src/data/docs.ts",
       "kind": "document",
-      "before": "report.rs#L610-L617",
+      "before": "report.rs#L710-L717",
       "after": "report.rs#L519-L526",
       "expect": [
         "cli.switch-report"
@@ -10051,6 +10052,36 @@
       "expect": [
         "ios.actions"
       ]
+    },
+    "ios.place-delivery-time": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/PushNotificationDelegate.swift",
+      "before": "let delivered = response.notification.date",
+      "after": "let delivered = Date()",
+      "expect": [
+        "ios.actions"
+      ],
+      "expectBroken": []
+    },
+    "ios.place-forward-delivery": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/PushNotificationDelegate.swift",
+      "before": "return { await IOSPlaceMonitor.shared.respond(id, delivered: delivered) }",
+      "after": "return { await IOSPlaceMonitor.shared.respond(id, delivered: Date()) }",
+      "expect": [
+        "ios.actions"
+      ],
+      "expectBroken": [
+        "ios.actions"
+      ]
+    },
+    "ios.place-adjacent-push": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/PushNotificationDelegate.swift",
+      "before": "let info = request.content.userInfo",
+      "after": "let info = request.content.userInfo // session route",
+      "expect": [],
+      "expectBroken": []
     },
     "ios.place-response": {
       "repository": "mac",
@@ -15229,7 +15260,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.51\"",
+      "before": "public static let current = \"0.14.53\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "cli.forum",
@@ -15245,7 +15276,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"94\"",
+      "before": "static let buildNumber = \"96\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -18495,8 +18526,8 @@
     "approval.acceptance": {
       "repository": "vapor",
       "path": "docs/health.md",
-      "before": "From Enter until the client shows progress, an empty prompt, or a different request",
-      "after": "From Enter until the client clears the screen",
+      "before": "From the completed write until the client shows progress, an empty prompt, or a different request",
+      "after": "From the completed write until the client clears the screen",
       "expect": [
         "trail.approvals"
       ],
@@ -25381,7 +25412,7 @@
     },
     "notice.vapor-commit": {
       "path": "scripts/content-pins.mjs",
-      "before": "4e5a6ea67bebeba038df7fff9ead2d6d9e8b49e4",
+      "before": "95cc12e7bdf030e7721af70473c10116c13d4e63",
       "after": "2e781f6a5cba6084c4233fd5540086729d42c79e",
       "expect": [
         "cli.platforms"
@@ -25400,7 +25431,7 @@
     "ios.privacy-release": {
       "kind": "document",
       "path": "apps/web/src/data/privacy.ts",
-      "before": "On Vapor 0.7.32 through 0.7.37, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.39, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "cli.files",
@@ -25410,7 +25441,7 @@
     "ios.host-release": {
       "kind": "document",
       "path": "apps/web/src/data/host-docs.ts",
-      "before": "On Vapor 0.7.32 through 0.7.37, the host grants access",
+      "before": "On Vapor 0.7.32 through 0.7.39, the host grants access",
       "after": "On Vapor 0.7.32 and 0.7.33, the host grants access",
       "expect": [
         "ios.file-access"
@@ -31068,8 +31099,8 @@
     "graphics.width": {
       "repository": "vapor",
       "path": "crates/vapor-tui/src/ui.rs",
-      "before": "area.width < 48 || area.height < 6 {",
-      "after": "area.width < 80 || area.height < 6 {",
+      "before": "const MIN_GAUGE_WIDTH: u16 = 58;",
+      "after": "const MIN_GAUGE_WIDTH: u16 = 49;",
       "expect": [
         "cli.graphics"
       ],
@@ -31144,6 +31175,153 @@
       "after": "Ask your agent to index every session",
       "expect": [
         "trail.install"
+      ]
+    },
+    "rex.panel-columns": {
+      "repository": "vapor",
+      "expectBroken": [
+        "rex.panel"
+      ],
+      "path": "crates/vapor-core/src/dispatch/panel.rs",
+      "before": "const COLUMNS: usize = 6;",
+      "after": "const COLUMNS: usize = 5;",
+      "expect": [
+        "rex.panel"
+      ]
+    },
+    "rex.panel-header": {
+      "repository": "vapor",
+      "path": "crates/vapor-core/src/dispatch/panel.rs",
+      "before": "Place work beside a terminal session list.",
+      "after": "Choose a pane for the session list.",
+      "expect": []
+    },
+    "rex.panel-link": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "docs/programmable-routing.md#where-the-pane-goes",
+      "after": "docs/programmable-routing.md#file-format-and-errors",
+      "expect": [
+        "cli.commands",
+        "rex.panel"
+      ]
+    },
+    "rex.panel-preference": {
+      "repository": "vapor",
+      "path": "docs/programmable-routing.md",
+      "before": "Vapor tries the tab that holds the list first.",
+      "after": "Vapor opens a new tab for every launch.",
+      "expect": [
+        "rex.panel",
+        "rex.rules"
+      ],
+      "expectBroken": [
+        "rex.panel"
+      ]
+    },
+    "rex.panel-capacity": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "up to 17 sessions in six columns",
+      "after": "up to 18 sessions in six columns",
+      "expect": [
+        "rex.panel"
+      ]
+    },
+    "rex.panel-keep": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "self.closed_prompt = Some(std::mem::take(&mut self.draft));",
+      "after": "self.closed_prompt = None;",
+      "expect": [
+        "rex.panel"
+      ],
+      "expectBroken": [
+        "rex.panel"
+      ]
+    },
+    "rex.panel-open": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "\"n Open draft\"",
+      "after": "\"n New prompt\"",
+      "expect": [
+        "rex.panel"
+      ],
+      "expectBroken": [
+        "rex.panel"
+      ]
+    },
+    "rex.panel-recover": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "to reopen the draft before you quit Vapor",
+      "after": "to reopen the draft after you quit Vapor",
+      "expect": [
+        "rex.panel"
+      ]
+    },
+    "rex.panel-retry": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "**Ctrl+R** resends the prompt",
+      "after": "**Enter** resends the prompt",
+      "expect": [
+        "rex.panel"
+      ]
+    },
+    "rex.dispatch-capacity": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "a new tab holds up to four panes by default",
+      "after": "a new tab holds up to 18 panes by default",
+      "expect": [
+        "cli.dispatch",
+        "rex.placement"
+      ]
+    },
+    "rex.section-id": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "id: \"session-list\"",
+      "after": "id: \"terminal-list\"",
+      "expect": []
+    },
+    "graphics.quota-left": {
+      "kind": "document",
+      "path": "apps/web/src/components/TerminalTour.tsx",
+      "before": "Claude personal has 2% of its five-hour quota left.",
+      "after": "Claude personal has 98% of its five-hour quota left.",
+      "expect": [
+        "cli.graphics"
+      ]
+    },
+    "graphics.tour-timing": {
+      "kind": "document",
+      "path": "apps/web/src/components/TerminalTour.tsx",
+      "before": "phase: \"pool\", ms: 5600",
+      "after": "phase: \"pool\", ms: 5900",
+      "expect": []
+    },
+    "switch-report.coverage": {
+      "kind": "document",
+      "path": "apps/web/src/data/docs.ts",
+      "before": "coverage is 25%. The other 750 ms",
+      "after": "coverage is 75%. The other 750 ms",
+      "expect": [
+        "cli.switch-report"
+      ]
+    },
+    "switch-report.no-interval": {
+      "repository": "vapor",
+      "expectBroken": [
+        "cli.switch-report"
+      ],
+      "path": "docs/health.md",
+      "before": "A null percentage means no working interval was observed.",
+      "after": "A null percentage means every interval was classified.",
+      "expect": [
+        "cli.switch-report"
       ]
     }
   }
