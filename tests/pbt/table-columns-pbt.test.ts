@@ -36,6 +36,24 @@ test("identifiers and figures without spaces never wrap, however long", () => {
   }));
 });
 
+test("a short note keeps the reading face beside a model and a price", () => {
+  const headers = ["Plan or model", "Output", "Notes"];
+  const rows = [["Peak", "$1.20", "Use the UTC time of the request."]];
+  assert.deepEqual(classifyProseColumns(rows, {headers}), [false, false, true]);
+});
+
+test("named models and short explanations retain their column roles", () => {
+  const headers = ["Model", "Meaning"];
+  const rows = [["Example Model with an extended name", "A second copy of a record"]];
+  assert.deepEqual(classifyProseColumns(rows, {headers}), [false, true]);
+});
+
+test("properties and commands retain literal values beside a description", () => {
+  const headers = ["Event properties", "Install command", "Description"];
+  const rows = [["worker_id, process_id, started_at, reply_id", "npm install --save-dev example-tool", "Install locally."]];
+  assert.deepEqual(classifyProseColumns(rows, {headers}), [false, false, true]);
+});
+
 test("the SemiAnalysis table wraps only its note column", () => {
   const table = [
     ["Claude Ultra", "claude-opus-5-5", "$11,726", "1,172,600 fuel", "58.63x", "Full 5h and weekly utilization ceiling"],

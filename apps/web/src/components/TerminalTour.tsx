@@ -53,7 +53,7 @@ function ClientPane({ phase }: { phase: Phase }) {
   const limited = phase === "limited";
   const retrying = phase === "retry" || phase === "complete";
   return (
-    <div className="tour-log">
+    <div className="tour-log" data-type="code">
       <div className="tour-log-prompt tour-log-start">❯ {TOUR.prompt}</div>
       <div className="tour-log-read tour-log-start"><b>Read</b> checkout/PaymentForm.tsx</div>
       <div className="tour-log-output tour-log-start">The iPhone keyboard hides the Pay button.</div>

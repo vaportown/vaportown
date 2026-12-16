@@ -159,7 +159,10 @@
   text-align: left;
   color: inherit;
   cursor: pointer;
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   transition: border-color 140ms ease, background 140ms ease;
 }
 
@@ -676,7 +679,10 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   transition: border-color 140ms ease, background 140ms ease;
   min-width: 0;
 }

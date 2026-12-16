@@ -129,12 +129,12 @@ export function workflowPreview(item: Workflow, graph: DiagramSpec, embedded = f
   const scheduler = declaration ? "<details><summary>Scheduler actions</summary><dl>" +
     Object.entries(declaration).map(([when,op]) => `<dt>${esc(when.replaceAll("_", " "))}</dt><dd>${esc(op)}</dd>`).join("") + "</dl></details>" : "";
   const picture = `<picture><source media="(prefers-color-scheme: dark)" srcset="/system-diagrams/${item.diagram}-dark.svg"><img src="/system-diagrams/${item.diagram}-light.svg" alt="${esc(graph.ariaLabel)}"></picture>`;
-  const steps = `<h2 id="steps">Steps</h2><ol class="workflow-steps">${outline}</ol>${scheduler}`;
+  const steps = `<h2 id="steps">Steps</h2><ol class="workflow-steps" data-type="ui">${outline}</ol>${scheduler}`;
   const layout = embedded
     ? `<figure id="diagram"><div class="workflow-map">${picture}<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Inspect a step">${links}</svg></div></figure>${steps}`
     : `<div class="wf-workspace">
       <div class="wf-map-col">
-        <div class="wf-map-label"><h2>Sample run</h2><span>Select a step to inspect it.</span></div>
+        <div class="wf-map-label"><h2>Sample run</h2><span data-type="reading">Select a step to inspect it.</span></div>
         ${workflowMap(item, graph)}
         <div data-practice="${item.slug}"></div>
       </div>

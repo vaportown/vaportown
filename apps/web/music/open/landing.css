@@ -45,13 +45,13 @@ h2 { font-size: 1.3rem; color: var(--ink-light); }
   gap: 6px 16px; align-items: center; padding-block: 10px;
 }
 .search, .filters :is(select, .ui-select-trigger) {
-  min-width: 0; height: 44px; color: inherit; font: inherit;
+  min-width: 0; height: 44px; color: inherit; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit;
   border: 1px solid var(--rule-on-dark); border-radius: var(--radius-action);
   padding-inline: 14px; background-color: var(--guide-on-dark);
 }
 .search { display: flex; align-items: center; gap: 10px; color: var(--ink-light-muted); }
 .search:focus-within { border-color: var(--accent); }
-input { padding: 0; color: var(--ink-light); font: inherit; flex: 1; min-width: 0; border: none; background: none; }
+input { padding: 0; color: var(--ink-light); font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; flex: 1; min-width: 0; border: none; background: none; }
 input:focus-visible { outline: none; }
 input::placeholder { color: var(--ink-light-muted); }
 kbd { padding-inline: 6px; border: 1px solid var(--rule-on-dark); border-radius: 4px; font-size: .8rem; }

@@ -112,7 +112,7 @@ function TokenCountField({
         />
       </div>
       {incomplete !== null && (
-        <span className="vt-stat-sub" id={hint} role="status">
+        <span className="vt-stat-sub" id={hint} data-type="reading" role="status">
           Enter a whole number from {min.toLocaleString("en-US")} to {max.toLocaleString("en-US")}.
           The estimate uses {count.toLocaleString("en-US")}.
         </span>
@@ -399,8 +399,8 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   height={148}
                   style={{ maxWidth: "100%", height: "auto", display: "block", marginBottom: 10 }}
                 />
+                <p>Paste into your GitHub profile <code>README.md</code> (or generate locally with <code>trail badge --markdown</code>)</p>
                 <CodeBlock
-                  title="Paste into your GitHub profile README.md (or generate locally with trail badge --markdown)"
                   lang="markdown"
                   code={`[![Vapor Trail coding agent token scorecard](https://vapor.town/api/trail/badge.svg?spend=${Math.round(estimate.monthlyApiCachedUsd)}&fee=${fee}&cache=${cacheHitPct.toFixed(1)}&window=30d)](https://vapor.town/tools/agent-cost-calculator)`}
                 />
@@ -491,7 +491,7 @@ function AgentCostCalculatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     <td data-label="Cache read">${m.cacheReadPerM.toFixed(2)}</td>
                     <td data-label="Cache write">{m.cacheWritePerM === null ? "Unlisted" : formatUsd(m.cacheWritePerM, 2)}</td>
                     <td data-label="Output">${m.outputPerM.toFixed(2)}</td>
-                    <td data-label="Long-context rule">
+                    <td data-label="Long-context rule" className="is-prose">
                       {rateTierLabel(m)}
                     </td>
                   </tr>
@@ -720,7 +720,7 @@ function McpTokenEstimatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <div className="vt-stat-num">
                     {result.cliFixedFrontmatterTokensPerTurn.toLocaleString("en-US")} tok
                   </div>
-                  <div className="vt-stat-sub">
+                  <div className="vt-stat-sub" data-type="reading">
                     Add 850 tokens for each invocation in this example
                   </div>
                 </div>
@@ -956,7 +956,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
                     <span>
                       <strong>{cap.label}</strong>
                       <br />
-                      <span style={{ color: "var(--ink-dark-muted)" }}>
+                      <span style={{ color: "var(--ink-dark-muted)" }} data-type="reading">
                         {cap.detail}
                       </span>
                     </span>
@@ -1023,7 +1023,7 @@ function SandboxPolicyBuilderBody({ tool }: { readonly tool: ToolPageSpec }) {
               <ul className="vt-diag-list" aria-label="Sandbox diagnostics">
                 {policy.findings.map((f) => (
                   <li className="vt-diag-item" key={f.id}>
-                    <span className="vt-diag-badge">
+                    <span className="vt-diag-badge" data-type="ui">
                       {f.severity === "ok"
                         ? "Pass"
                         : f.severity === "warn"
@@ -1116,7 +1116,7 @@ function RoutingTomlSimulatorBody({ tool }: { readonly tool: ToolPageSpec }) {
               </label>
               <label className="vt-field">
                 <span className="vt-field-head">Sample dispatch prompt</span>
-                <textarea className="vt-select" id="route-prompt" rows={3} value={prompt}
+                <textarea data-type="code" className="vt-select" id="route-prompt" rows={3} value={prompt}
                   onChange={(e) => setPrompt(e.target.value)} />
               </label>
               <div className="vt-tag-options" role="group" aria-label="Add a tag to the prompt">
@@ -1395,7 +1395,7 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
                     {audit.lineCount} lines · {audit.wordCount} words
                   </span>
                 </label>
-                <textarea
+                <textarea data-type="code"
                   id="agents-md-input"
                   className="vt-textarea"
                   value={content}
@@ -1461,7 +1461,7 @@ function AgentsMdAuditorBody({ tool }: { readonly tool: ToolPageSpec }) {
               <ul className="vt-diag-list" aria-label="Portability findings">
                 {audit.findings.map((f) => (
                   <li className="vt-diag-item" key={f.id}>
-                    <span className="vt-diag-badge">
+                    <span className="vt-diag-badge" data-type="ui">
                       {f.severity === "ok"
                         ? "Pass"
                         : f.severity === "warn"
@@ -1867,7 +1867,7 @@ function ContextCompactionSimulatorBody({
               }))} />
               <ul className="vt-diag-list" aria-label="Compaction diagnostics">
                 <li className="vt-diag-item">
-                  <span className="vt-diag-badge">
+                  <span className="vt-diag-badge" data-type="ui">
                     Price tier
                   </span>
                   <strong>
@@ -1941,7 +1941,7 @@ function TranscriptScrubberBody({ tool }: { readonly tool: ToolPageSpec }) {
                     </span>
                   )}
                 </label>
-                <textarea
+                <textarea data-type="code"
                   id="jsonl-input"
                   className="vt-textarea"
                   value={rawInput}
@@ -2062,7 +2062,7 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   onChange={(e) => setSiteOrigin(e.target.value)}
                 />
                 {!validOrigin && (
-                  <span className="vt-stat-sub" role="status" id="origin-help">
+                  <span className="vt-stat-sub" role="status" id="origin-help" data-type="reading">
                     Enter an HTTP or HTTPS origin like https://example.com without a path, query or sign-in details.
                   </span>
                 )}
@@ -2154,7 +2154,7 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                       : `Literal / exclusions · ${audit.blockedSearchBots.length}`}
                   </span>
                 </label>
-                <textarea
+                <textarea data-type="code"
                   id="robots-audit-input"
                   className="vt-textarea"
                   value={pastedRobots}
@@ -2181,10 +2181,10 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
 
             <div className="vt-card" id="tool-results" tabIndex={-1} aria-live="polite">
               <h2 className="vt-step">2 · Sample files</h2>
-              <div style={{ marginBottom: 14 }}>
+              <p style={{ marginBottom: 14 }}>
                 Replace the example paths and sitemap with your own before publishing.
                 The rules describe crawler preferences. Require authentication for private pages.
-              </div>
+              </p>
               <div className="vt-stat-grid">
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Rules for /</div>
@@ -2200,7 +2200,7 @@ function AiCrawlerValidatorBody({ tool }: { readonly tool: ToolPageSpec }) {
                   <div className="vt-stat-num" style={{ fontSize: 14 }}>
                     {policy.contentSignalHeader}
                   </div>
-                  <div className="vt-stat-sub">Content-Signal describes how your content may be used.</div>
+                  <div className="vt-stat-sub" data-type="reading">Content-Signal describes how your content may be used.</div>
                 </div>
               </div>
 
@@ -2374,7 +2374,7 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">All sample boxes</div>
                   <div className="vt-stat-num">{bytes(plan.boxBytes)}</div>
-                  <div className="vt-stat-sub">Each box contains 1,180 bytes before encoding.</div>
+                  <div className="vt-stat-sub" data-type="reading">Each box contains 1,180 bytes before encoding.</div>
                 </div>
                 <div className="vt-stat-box">
                   <div className="vt-stat-label">Two signatures</div>
@@ -2450,7 +2450,7 @@ function PostQuantumReadinessBody({ tool }: { readonly tool: ToolPageSpec }) {
                     <td data-label="Reference">{spec.standard}</td>
                     <td data-label="First field">{bytes(spec.left)}</td>
                     <td data-label="Second field">{bytes(spec.right)}</td>
-                    <td data-label="What the two numbers measure">{spec.notes}</td>
+                    <td data-label="What the two numbers measure" className="is-prose">{spec.notes}</td>
                   </tr>
                 ))}
               </tbody>

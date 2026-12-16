@@ -67,7 +67,7 @@ function highlightShellLine(line: string): ReactNode {
 export function TerminalFrame({ title, commands, prompt = "$", copyEventTarget, interactive = true }: TerminalFrameProps) {
   return (
     <figure className="term-frame code-frame has-caption">
-      <figcaption className="code-caption">{title}</figcaption>
+      <figcaption className="code-caption" data-type="ui">{title}</figcaption>
       {interactive && <CodeCopyButton text={commands.join("\n")} lang="bash" copyEventTarget={copyEventTarget} />}
       <pre className="term-body">
         {commands.map((cmd, idx) => {

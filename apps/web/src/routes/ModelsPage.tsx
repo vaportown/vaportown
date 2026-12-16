@@ -377,7 +377,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
           <p style={{ marginBottom: 12 }}>
             Text rates in USD per million tokens. Plan fees use the billing period shown.
           </p>
-          <ul style={{ marginBottom: 20 }}>
+          <ul style={{ marginBottom: 20 }} data-type="ui">
             {page.sources.map(([label, href]) => (
               <li key={href}>
                 <a className="sl-link" href={href} style={{ display: "inline-block", paddingBlock: 8 }}>
@@ -397,7 +397,7 @@ export function ModelDetailPage({ slug }: { readonly slug: string }) {
                 {page.rateTable.map((row) => (
                   <tr key={row.label + row.contextWindow}>
                     {MODEL_RATE_COLUMNS.map(([key, label]) => (
-                      <td key={key} data-label={label}>
+                      <td key={key} data-label={label} className={key === "planBenchmark" ? "is-prose" : undefined}>
                         {key === "label" ? <strong>{row[key]}</strong> : row[key]}
                       </td>
                     ))}

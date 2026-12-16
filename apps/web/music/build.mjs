@@ -264,11 +264,16 @@ export async function musicAssets() {
   });
   files.set('examples/tracks.mjs', Buffer.from('export const tracks = ' + JSON.stringify(examples) + ';\n'));
   await addTree(files, path.join(source, 'open'), 'open');
-  const selector = await build({
-    entryPoints: [require.resolve('@vaportown/ui/search-select')], platform: 'browser', format: 'esm',
-    bundle: true, write: false, minify: true,
-  });
-  files.set('open/search-select.mjs', selector.outputFiles[0].contents);
+  for (const [name, entry] of [
+    ['search-select', require.resolve('@vaportown/ui/search-select')],
+    ['table-columns', path.join(source, '../src/lib/table-columns.ts')],
+  ]) {
+    const module = await build({
+      entryPoints: [entry], platform: 'browser', format: 'esm',
+      bundle: true, write: false, minify: true,
+    });
+    files.set('open/' + name + '.mjs', module.outputFiles[0].contents);
+  }
   files.set('open/search-select.css', await readFile(require.resolve('@vaportown/ui/search-select.css')));
   await addTree(files, path.join(source, 'musicbox'), 'runtime/musicbox');
   await addTree(files, path.join(source, 'vendor'), 'runtime');
@@ -364,7 +369,7 @@ async function demoRows() {
         <span class="marker" style="left: ${100 * start / seconds}%" aria-hidden="true"></span>
       </div>
       <button type="button" class="highlight" disabled data-start="${start}" aria-label="Play highlight of ${title} at ${formatTime(start)}">Highlight ${formatTime(start)}</button>
-      <span class="cue">${escapeXml(cue)}</span>
+      <span class="cue" data-type="reading">${escapeXml(cue)}</span>
       <button type="button" class="stamp" disabled aria-label="Copy track and time for ${title}" title="Copy track and time">
         <span class="elapsed">0:00</span> / <time datetime="PT${Math.round(seconds)}S">${formatTime(seconds)}</time>
         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1"/><path d="M10 3V2H2V10H3"/></svg>

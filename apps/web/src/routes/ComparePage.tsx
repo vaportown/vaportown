@@ -68,7 +68,7 @@ function GuideList() {
           onChange={value => change(query, value)} />
       </div>
       {guides.length > 0 && (
-        <ul className="compare-results" aria-label="Head-to-head guides">
+        <ul className="compare-results" data-type="ui" aria-label="Head-to-head guides">
           {guides.map(({ item, tools }) => (
             <li key={item.slug}>
               <Link to="/compare/$slug" params={{ slug: item.slug }} aria-label={[item.navLabel, ...tools].join(", ")}>

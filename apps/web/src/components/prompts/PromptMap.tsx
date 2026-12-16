@@ -116,7 +116,7 @@ export function PromptMap({ interactive, results, current, search, topicId, onSe
             {search && <button type="button" aria-label="Clear search" onClick={clear}>
               <NerdGlyph name="close" size="sm" />
             </button>}
-          </div> : <span>Choose a cell to read the excerpt.</span>}
+          </div> : <span data-type="reading">Choose a cell to read the excerpt.</span>}
         </PromptGrid>
         {current
           ? <Inspector entry={current} interactive={interactive} results={results} onPick={onPick} />
@@ -139,7 +139,7 @@ export function PromptMap({ interactive, results, current, search, topicId, onSe
           <p>{mapMethod} We used t-SNE to place the points and{" "}
             <a href={mapPaper}>ShuffleSnap</a> to give each point its own cell. The positions approximate similarity.</p>
           <dl>{topics.map(t => <div key={t.id}>
-            <dt className="pa-key" data-topic={t.id}>{t.name}</dt><dd>{t.summary}</dd>
+            <dt className="pa-key" data-topic={t.id}>{t.name}</dt><dd data-type="reading">{t.summary}</dd>
           </div>)}</dl>
         </details>
       </div>

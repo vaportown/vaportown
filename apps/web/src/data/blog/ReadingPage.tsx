@@ -96,6 +96,7 @@ interface ReadingArticle {
   readonly description: string | undefined;
   readonly body: string;
   readonly headings?: ReadonlyMap<string, string>;
+  readonly readingColumns?: readonly string[];
   readonly sections?: ReturnType<typeof newsBookmarks>;
   readonly date?: string;
   readonly review?: BlogPostDocument["review"];
@@ -152,6 +153,7 @@ function article(path: string, posts: readonly BlogPostDocument[], download?: st
     title: comparison.title,
     description: comparison.description,
     date: comparison.reviewedAt,
+    readingColumns: comparison.table.columns,
     body: afterHeader(renderComparisonMarkdown(comparison, SITE_META.url), "\n---\n"),
     headings: new Map(comparison.sections.map(({ heading, id }) => [heading, id])),
   };
@@ -247,12 +249,13 @@ export function ReadingPage({ path, posts, download }: ReadingPageProps) {
             <MarkdownView
               markdown={page.body}
               headingIds={page.headings}
+              readingColumns={page.readingColumns}
               sections={page.sections}
               className={path === "/vlint/docs/reference" ? "vlint-reference" : ""}
             />
             {page.review && (
-              <footer className="vb-provenance">
-                <strong>Provenance:</strong> {reviewNote(page.review)}
+              <footer className="vb-provenance" data-type="reading">
+                <strong data-type="ui">Provenance:</strong> {reviewNote(page.review)}
               </footer>
             )}
           </>

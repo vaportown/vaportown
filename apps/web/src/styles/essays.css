@@ -41,7 +41,7 @@
   min-width: 0;
   width: 20ch;
   min-height: 42px;
-  font: 400 14px/1.4 var(--font-mono);
+  font: 400 14px/1.4 var(--font-role);
   padding: 0;
 }
 .essay-filter input::placeholder { color: var(--vb-muted); opacity: 1; }
@@ -69,7 +69,7 @@
   flex-wrap: wrap;
   gap: 5px 14px;
   color: var(--vb-muted);
-  font: 400 12.5px/1.5 var(--font-mono);
+  font: 400 12.5px/1.5 var(--font-role);
 }
 .essay-info span:first-child { color: var(--accent); font-weight: 700; }
 .essay-row:not(.essay-lead) .essay-info { flex-direction: column; }
@@ -77,7 +77,7 @@
 .essay-summary { min-width: 0; }
 .essay-row .essay-summary h2 {
   margin: 0;
-  font: 700 clamp(18px, 1.6vw, 22px)/1.34 var(--font-mono);
+  font: 700 clamp(18px, 1.6vw, 22px)/1.34 var(--font-role);
   letter-spacing: -.025em;
   text-wrap: pretty;
 }
@@ -86,7 +86,7 @@
   max-width: 78ch;
   margin: 9px 0 0;
   color: var(--vb-muted);
-  font: 400 15px/1.6 var(--font-reading);
+  font: 400 15px/1.6 var(--font-role);
   text-wrap: pretty;
 }
 .essay-links {
@@ -125,7 +125,7 @@
   align-self: center;
   min-width: 0;
   margin: 0;
-  font: 400 13px/1.5 var(--font-mono);
+  font: 400 13px/1.5 var(--font-role);
 }
 
 .essay-meters figcaption { font-weight: 700; font-size: 14px; }

@@ -9,7 +9,6 @@
 }
 .directory .panel-inner { max-width: 1120px; }
 .directory :is(h1, h2, p, ul) { margin: 0; }
-.directory-short { font-family: var(--font-reading); }
 .directory h1 { font-size: clamp(26px, 3.7vw, 44px); line-height: 1.12; letter-spacing: -.035em; }
 .directory :is(header, nav, label, .directory-bar) {
   display: flex;
@@ -26,7 +25,7 @@
   text-decoration-thickness: 1px;
   cursor: pointer;
 }
-.directory button { background: none; border: 0; padding: 0; font: inherit; }
+.directory button { background: none; border: 0; padding: 0; font-size: inherit; line-height: inherit; font-weight: inherit; font-style: inherit; }
 .directory :is(a, button):hover { text-decoration-color: currentColor; }
 .directory :is(a, button, input[type=checkbox]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .directory :is(nav, .directory-bar, .directory-back, .directory-summary) { font-size: 13px; line-height: 1.6; }
@@ -63,7 +62,9 @@
   min-width: 0;
   height: 44px;
   padding: 0;
-  font: inherit;
+  line-height: inherit;
+  font-weight: inherit;
+  font-style: inherit;
   font-size: 16px;
   color: inherit;
   background: none;

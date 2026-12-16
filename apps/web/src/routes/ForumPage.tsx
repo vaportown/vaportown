@@ -39,7 +39,7 @@ export function ForumPage() {
                 <h2>Which preset opens the guide?</h2>
                 <div><b>Guide editor</b><p>Lantern and Lantern Soft both work with the first exercise. Which sound should a beginner hear?</p></div>
                 <div><b>Musician</b><p>Use Lantern. Its attack is easier to hear on a small speaker.</p></div>
-                <div className="forum-kept">Kept decision · Use Lantern for the opening exercise.</div>
+                <div className="forum-kept" data-type="reading">Kept decision · Use Lantern for the opening exercise.</div>
               </article>
             </div>
           </div>
@@ -241,7 +241,7 @@ export function ForumThreadDetailPage({ slug }: { readonly slug: string }) {
             style={{ maxWidth: "74ch" }}
           >
             <div className="forum-caption">A decision to keep in Forum</div>
-            <div className="forum-kept">{thread.keptDecision}</div>
+            <div className="forum-kept" data-type="reading">{thread.keptDecision}</div>
           </article>
 
           <div className="cta-row" style={{ marginTop: 24 }}>

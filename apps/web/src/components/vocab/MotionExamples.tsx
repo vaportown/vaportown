@@ -193,7 +193,7 @@ function Album({ broken, transition = false }: ExampleProps & { readonly transit
         </>
       )}
       {transition && <label><input type="checkbox" checked={fallback} onChange={() => setFallback(!fallback)} /> Skip the API</label>}
-      <output>{path || "Open an album. Change the order, then go back."}</output>
+      <output data-type={path ? "ui" : "reading"}>{path || "Open an album. Change the order, then go back."}</output>
     </>
   );
 }

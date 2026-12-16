@@ -84,11 +84,11 @@
       </header>
 
       <aside class="hud legend" aria-label="Parts">
-        <ul id="parts"></ul>
+        <ul id="parts" data-type="ui"></ul>
         <section id="live-score" aria-label="Live score"></section>
         <button id="key" type="button" aria-expanded="false" aria-controls="keybox">How to read it</button>
         <div id="keybox" hidden>
-          <ul>
+          <ul data-type="ui">
             <li><i class="g bar"></i>held note</li>
             <li><i class="g ring"></i>left to ring</li>
             <li><i class="g hit"></i>drum hit</li>
@@ -118,8 +118,8 @@
           </div>
         </div>
         <div class="transport-caption">
-          <p id="now" role="status" aria-live="polite"></p>
-          <p id="next"></p>
+          <p id="now" data-type="ui" role="status" aria-live="polite"></p>
+          <p id="next" data-type="ui"></p>
           <button id="hook-open" type="button" aria-haspopup="dialog" aria-controls="hook-editor" title="Write a synth hook (H)">Synth hook</button>
           <button id="dj-open" type="button" aria-haspopup="dialog" aria-controls="dj-set">DJ set<span id="dj-state"></span></button>
         </div>
@@ -231,7 +231,7 @@
       <section id="editor" class="panel" hidden aria-label="Score">
         <header>
           <h2>Score</h2>
-          <p><span class="editor-keys"><kbd>Ctrl</kbd><kbd>Space</kbd> suggests · <kbd>⌘</kbd><kbd>↵</kbd> plays </span><a href="/music/docs">Language guide</a></p>
+          <p data-type="ui"><span class="editor-keys"><kbd>Ctrl</kbd><kbd>Space</kbd> suggests · <kbd>⌘</kbd><kbd>↵</kbd> plays </span><a href="/music/docs">Language guide</a></p>
           <button id="close" type="button" aria-label="Close">Close</button>
         </header>
         <div class="score-source"><textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Score text, one line per part or scene"></textarea></div>

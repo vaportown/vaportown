@@ -165,7 +165,7 @@ export function systemArticleHtml(path: SystemPath, query = new URLSearchParams(
     workflowPreview(item, graph),
     `<nav class="wf-sources" aria-label="Workflow files">${sources.join(" ")}</nav>`,
     `<div class="wf-instructions" id="instructions"><aside><h2>${info.action}</h2>
-      <p>${info.boundary}</p><p class="wf-proof">${item.evidence} · ${item.host}</p><a href="/docs/missions#repeat">When to use a Mission →</a></aside>
+      <p>${info.boundary}</p><p class="wf-proof" data-type="ui">${item.evidence} · ${item.host}</p><a href="/docs/missions#repeat">When to use a Mission →</a></aside>
       <div>${article(evidence(item))}</div></div>`,
   ].join("\n");
 }

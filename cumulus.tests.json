@@ -616,7 +616,7 @@
     },
     "version.mac": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_VERSION = \"0.14.56\";",
+      "before": "export const MAC_VERSION = \"0.14.59\";",
       "after": "export const MAC_VERSION = \"0.14.42\";",
       "expect": [
         "browser.phone",
@@ -628,7 +628,7 @@
     },
     "version.mac-browser": {
       "path": "apps/web/src/data/product.ts",
-      "before": "export const MAC_BROWSER_VERSION = \"0.10.3\";",
+      "before": "export const MAC_BROWSER_VERSION = \"0.10.5\";",
       "after": "export const MAC_BROWSER_VERSION = \"0.9.1\";",
       "expect": [
         "browser.phone",
@@ -10444,8 +10444,8 @@
     },
     "local.price-ui": {
       "path": "apps/web/src/routes/PricingPage.tsx",
-      "before": "className=\"plan-price\">$0 · ",
-      "after": "className=\"plan-price\">$10 · ",
+      "before": "$0 · No Vapor sign-in",
+      "after": "$10 · No Vapor sign-in",
       "expect": [
         "pro.local"
       ],
@@ -15390,7 +15390,7 @@
     "mac.release-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "public static let current = \"0.14.56\"",
+      "before": "public static let current = \"0.14.59\"",
       "after": "public static let current = \"0.14.42\"",
       "expect": [
         "browser.phone",
@@ -15408,7 +15408,7 @@
     "mac.build-upstream": {
       "repository": "mac",
       "path": "Sources/VaporMacCore/Models.swift",
-      "before": "static let buildNumber = \"99\"",
+      "before": "static let buildNumber = \"102\"",
       "after": "static let buildNumber = \"85\"",
       "expect": [],
       "expectBroken": []
@@ -31256,8 +31256,8 @@
     "browser.phone-open": {
       "repository": "mac",
       "path": "Sources/VaporIOS/Tab/IOSTabSheet.swift",
-      "before": "Button(\"Open shared tab\") { session.open() }",
-      "after": "Button(\"Open the window\") { session.open() }",
+      "before": "Button(\"Open shared tab\") { session.open(local: local) }",
+      "after": "Button(\"Open the window\") { session.open(local: local) }",
       "expect": [
         "browser.phone"
       ],

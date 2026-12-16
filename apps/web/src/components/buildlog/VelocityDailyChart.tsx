@@ -77,7 +77,7 @@ export function VelocityDailyChart({
           onToggle={onToggleSignal}
           ariaLabel="Daily measures"
         />
-        <span className="bv-toolbar-note">
+        <span className="bv-toolbar-note" data-type="reading">
           Each measure has its own scale
         </span>
       </div>

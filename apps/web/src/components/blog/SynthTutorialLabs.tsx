@@ -59,7 +59,6 @@ const LAB_FRAME_STYLE: React.CSSProperties = {
   color: "#f2f2f0",
   padding: "20px 22px",
   margin: "24px 0",
-  fontFamily: "var(--font-mono)",
 };
 
 const LAB_HEADER_STYLE: React.CSSProperties = {
@@ -88,7 +87,6 @@ function pillBtnStyle(active: boolean, color = "#e85d2a"): React.CSSProperties {
     border: `1.5px solid ${active ? color : "rgba(242,242,240,0.2)"}`,
     background: active ? "rgba(232,93,42,0.18)" : "#1c1c1f",
     color: active ? "#f2f2f0" : "rgba(242,242,240,0.75)",
-    fontFamily: "var(--font-mono)",
     fontSize: 13,
     fontWeight: 600,
     cursor: "pointer",
@@ -177,7 +175,7 @@ export function OscillatorHarmonicsLab() {
     .join(" ");
 
   return (
-    <div style={LAB_FRAME_STYLE} role="region" aria-label="Interactive oscillator and harmonics lab">
+    <div style={LAB_FRAME_STYLE} data-type="ui" role="region" aria-label="Interactive oscillator and harmonics lab">
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color, fontWeight: 700, letterSpacing: "0.06em" }}>
@@ -355,7 +353,7 @@ export function SubtractiveFilterLab() {
     .join(" ");
 
   return (
-    <div style={LAB_FRAME_STYLE} role="region" aria-label="Interactive subtractive SVF filter lab">
+    <div style={LAB_FRAME_STYLE} data-type="ui" role="region" aria-label="Interactive subtractive SVF filter lab">
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color: "#d49b27", fontWeight: 700, letterSpacing: "0.06em" }}>
@@ -464,7 +462,7 @@ export function FmAndEnvelopeLab() {
     .join(" ");
 
   return (
-    <div style={LAB_FRAME_STYLE} role="region" aria-label="Interactive FM synthesis and envelope lab">
+    <div style={LAB_FRAME_STYLE} data-type="ui" role="region" aria-label="Interactive FM synthesis and envelope lab">
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color: accent, fontWeight: 700, letterSpacing: "0.06em" }}>
@@ -619,7 +617,7 @@ export function VaporMusicScoreLab() {
   }, []);
 
   return (
-    <div style={LAB_FRAME_STYLE} role="region" aria-label="Vapor Music score synthesizer">
+    <div style={LAB_FRAME_STYLE} data-type="ui" role="region" aria-label="Vapor Music score synthesizer">
       <div style={LAB_HEADER_STYLE}>
         <div>
           <div style={{ fontSize: 12, color: "#2fa36b", fontWeight: 700, letterSpacing: "0.06em" }}>
@@ -654,6 +652,7 @@ export function VaporMusicScoreLab() {
       </div>
 
       <div
+        data-type="code"
         style={{
           padding: "10px 14px",
           borderRadius: 8,
@@ -684,7 +683,7 @@ export function VaporMusicScoreLab() {
           marginBottom: 10,
         }}
       />
-      <div role="status" style={{ fontSize: 13, color: "rgba(242,242,240,0.72)" }}>
+      <div role="status" data-type="reading" style={{ fontSize: 13, color: "rgba(242,242,240,0.72)" }}>
         {status || `Select Synthesize and play to hear ${preset.name} and see its spectrogram.`}
       </div>
     </div>

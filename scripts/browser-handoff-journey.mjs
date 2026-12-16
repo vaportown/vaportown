@@ -89,7 +89,8 @@ async function exercisePhoneControl(page, demo) {
   await tab("On your Mac").press("ArrowRight");
   await state("mac", "paired");
   assert.match(await calendar.locator("text").first().evaluate(el => getComputedStyle(el).fontFamily), /-apple-system/);
-  assert.match(await demo.locator(".bh-instruction").evaluate(el => getComputedStyle(el).fontFamily), /OpenMono Nerd/);
+  assert.match(await demo.locator(".bh-instruction strong").evaluate(el => getComputedStyle(el).fontFamily), /IBM Plex Sans/);
+  assert.match(await demo.locator(".bh-instruction small").evaluate(el => getComputedStyle(el).fontFamily), /OpenMono Nerd/);
   assert.equal(await demo.locator(".bh-note").last().textContent(), TOUR.sharedTab + " Pair your iPhone");
   // A missing image must not pull focus out of the tab list.
   const currentTab = tab("From your iPhone");
@@ -198,6 +199,8 @@ async function exerciseHandoff(page, demo) {
     if (name === "choose") {
       assert.equal(await phone.count(), 0);
       assert.match(await action(work).innerText(), /@work\.example/);
+      assert.match(await action(work).evaluate(el => getComputedStyle(el).fontFamily), /^Arial/);
+      assert.match(await action("Return to agent").evaluate(el => getComputedStyle(el).fontFamily), /OpenMono Nerd/);
       assert.ok(await action("Return to agent").isDisabled());
       const blank = demo.getByRole("table", { name: "Blank spreadsheet" });
       assert.match(await blank.innerText(), /^[A-E0-9\s]*$/, "Only column letters and row numbers appear before Work.");

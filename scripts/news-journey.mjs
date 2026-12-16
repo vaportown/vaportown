@@ -56,7 +56,9 @@ async function open(phone, recover = false, path = "/news", javaScriptEnabled = 
 async function checkBookmark(page, section) {
   // No clicks or scrollIntoView here. Check the position a reader gets
   // after pasting a URL, including when the archive arrived on retry.
-  await page.waitForFunction(() => document.fonts.status === "loaded", null, { polling: 50 });
+  // A page with scripts disabled cannot run a second timer poll if fonts
+  // are loading on arrival. Wait for the browser's layout promise instead.
+  await page.evaluate(() => document.fonts.ready);
   const heading = page.getByRole("heading", { name: section.heading.replaceAll("`", ""), exact: true });
   await heading.waitFor();
   const { y, height } = await heading.boundingBox();

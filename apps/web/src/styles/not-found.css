@@ -17,7 +17,7 @@ body:has(.not-found-page) {
   overflow: hidden;
   color: var(--paper, #f2f2f0);
   background: linear-gradient(180deg, #162c46, #4b7695 47%, #203b53 49%, #0c2338);
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
 }
 
 .not-found-page .not-found-ocean {
@@ -35,7 +35,7 @@ body:has(.not-found-page) {
   left: 16px;
   right: 16px;
   align-items: flex-end;
-  font-family: var(--font-mono);
+  font-family: var(--font-role);
 }
 
 .not-found-page .vt-ocean-pill-row {

@@ -81,7 +81,7 @@ export function DirectoryPage({ interactive = true }: { readonly interactive?: b
               {href ? <a href={href}>{title} <span aria-hidden="true">→</span></a> : title}
               <small>{entries.length}</small>
             </h2>
-            <ul>
+            <ul data-type="ui">
               {entries.map(item => (
                 <li key={item.path}>
                   <a className="directory-entry" id={item.linkId} href={item.path}>
@@ -89,10 +89,10 @@ export function DirectoryPage({ interactive = true }: { readonly interactive?: b
                       ? <><span className="directory-short">{item.navLabel}</span>{" "}<span className="directory-full">{item.title}</span></>
                       : item.title}
                   </a>{" "}
-                  <span className="directory-summary">{item.description}{" "}
+                  <span className="directory-summary" data-type="reading">{item.description}{" "}
                     {item.mdPath === "/music/skill.md"
-                      ? <a href={item.mdPath}>Music skill</a>
-                      : <a href={item.mdPath} id={item.linkId + "-md"} aria-labelledby={`${item.linkId} ${item.linkId}-md`}>Markdown</a>}
+                      ? <a href={item.mdPath} data-type="ui">Music skill</a>
+                      : <a href={item.mdPath} data-type="ui" id={item.linkId + "-md"} aria-labelledby={`${item.linkId} ${item.linkId}-md`}>Markdown</a>}
                   </span>
                 </li>
               ))}

@@ -28,7 +28,7 @@ export function AppPage() {
               <p className="hero-sub">{MAC_SUMMARY}</p>
             </div>
             <div className="hero-term-col home-install-mac">
-              <p>Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
+              <p data-type="ui">Apple silicon, macOS 14+ · v{MAC_VERSION}</p>
               <MacDownload location="app_hero" />
               <ProductSetup request={SETUP.mac} anchor />
             </div>

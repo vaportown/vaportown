@@ -126,7 +126,7 @@ export function BlogIndexView({ posts }: BlogIndexViewProps) {
               onClick={() => { filter(""); search.current?.focus(); }}>Clear search</button>
           </div>
         )}
-        <ol className="vb-index-list">
+        <ol className="vb-index-list" data-type="ui">
           {visiblePosts.map(({ post }, index) => {
             const lead = index === 0 && !words.length && post.slug === SUBSCRIPTION_YIELDS_ARTICLE.slug;
             return (

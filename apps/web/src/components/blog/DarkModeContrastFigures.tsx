@@ -22,7 +22,7 @@ export function DarkModeContrastFigure() {
     <figure className="vb-figure" id="fig-dark-mode-contrast">
       <div className="vb-fig-head">
         <div className="vb-fig-head-main">
-          <p className="vb-fig-kicker">Example · Inline SVG</p>
+          <p className="vb-fig-kicker" data-type="ui">Example · Inline SVG</p>
           <h3 className="vb-fig-title">Can you read “Build 42 passed”?</h3>
           <p className="vb-fig-sub">Change the background, then change how the SVG chooses its text color.</p>
         </div>

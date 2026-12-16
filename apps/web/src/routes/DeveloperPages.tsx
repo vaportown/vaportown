@@ -41,7 +41,7 @@ export function DeveloperPage() {
             </div>
           </article>
         ))}
-        <p className="ps-note cta-row">
+        <p className="ps-note cta-row" data-type="ui">
           <a className="sl-link" href="/developers.md">Markdown</a>
           <a className="sl-link" href="/tools">Calculators and utilities</a>
           <a className="sl-link" href="/vocab">Design vocabulary</a>

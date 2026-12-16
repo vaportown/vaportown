@@ -112,7 +112,7 @@
   width: 91.858%;
   left: 4.071%;
   color: #f2f0ec;
-  font-family: inherit;
+  font-family: var(--font-role);
   font-weight: 400;
   letter-spacing: 0;
   text-align: left;

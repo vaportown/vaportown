@@ -111,8 +111,8 @@ export function VocabSpecimenLab({
         {!compact && (
           <div id={partsId} className="vv-anatomy-strip" hidden={!showAnatomy}>
             {term.anatomy.map((part) => (
-              <span key={part.id} className="vv-anatomy-chip">
-                <strong>{part.label}.</strong> {part.role}
+              <span key={part.id} className="vv-anatomy-chip" data-type="reading">
+                <strong data-type="ui">{part.label}.</strong> {part.role}
               </span>
             ))}
           </div>

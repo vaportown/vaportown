@@ -47,7 +47,7 @@ function PromptStudy() {
           The {longest.prompts} prompts over 250 words contributed <strong>{share(longest.words, totalWords)}</strong> of
           the {number(totalWords)} words in the study.
         </p>
-        <p className="pa-meta">
+        <p className="pa-meta" data-type="ui">
           {number(study.opening.prompts)} openings · {number(study.followUp.prompts)} follow-ups
         </p>
       </div>
@@ -158,9 +158,9 @@ export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
                     <a href={buildlogDay(day.iso)} aria-label={day.title + " in the buildlog"}>Buildlog ↗</a>
                   </div>
                   <h2>{day.theme}</h2>
-                  <p>{day.prompts} prompts studied · {day.median} median words</p>
+                  <p data-type="ui">{day.prompts} prompts studied · {day.median} median words</p>
                 </header>
-                <ol>{day.excerpts.map(entry =>
+                <ol data-type="ui">{day.excerpts.map(entry =>
                   <Prompt key={entry.id} entry={entry} onPick={interactive ? pick : undefined} />)}</ol>
               </section>
             ))}
@@ -171,7 +171,7 @@ export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
             <div className="pa-study-intro">
               <h2 id="prompt-activity-title">Recent prompt activity</h2>
               <p>Daily human-prompt counts from the buildlog after December 13.</p>
-              <p className="pa-meta">Latest recorded prompt{" "}
+              <p className="pa-meta" data-type="ui">Latest recorded prompt{" "}
                 <time dateTime={activity.latestPromptAt}>
                   {dayTitle(activity.latestPromptAt.slice(0, 10))} at {activity.latestPromptAt.slice(11, 16)} (UTC−4)
                 </time>
