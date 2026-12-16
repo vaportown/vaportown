@@ -110,7 +110,10 @@ async function checkReadingPages(context, viewport) {
         for (const id of ["browser", "trail"]) assert.ok(await main.locator("#" + id).evaluate(el => el.open));
       }
       if (path === "/" || path === "/harness") shared.push(TOUR.terminal, TOUR.rotation, TOUR.retry);
-      if (path === "/" || path === "/browser") shared.push(TOUR.browserDemo, TOUR.browserPhone);
+      if (path === "/" || path === "/browser") {
+        shared.push(TOUR.browserDemo, TOUR.browserPhone, TOUR.sharedTab);
+        assert.ok(raw.includes("[Pair your iPhone](https://vapor.town/docs/vapor-browser#iphone-tab)"), url);
+      }
       if (path === "/" || path === "/app") shared.push(TOUR.dispatch, TOUR.sessions, TOUR.phone);
       if (path === "/app") shared.push(TOUR.answer, TOUR.usage);
       if (path in PRODUCT_COMPARISONS) {

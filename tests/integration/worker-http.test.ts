@@ -533,7 +533,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       // HTTP Accept: text/markdown content negotiation for AI agents
       for (const [routePath, ...expectedSnippets] of [
         ["/", "Run your swarm.", CLI_QUICK_SETUP, macDmgRes.headers.get("location")!, HOME.planned,
-          "Mac app and menu bar", TOUR.prompt, TOUR.browserDemo, "iOS test build", "Check again after a release", "Keep a project decision"],
+          "Mac app and menu bar", TOUR.prompt, TOUR.browserDemo, TOUR.sharedTab, "iOS test build", "Check again after a release", "Keep a project decision"],
         ["/forum", WORK.field, "**Your answer**", "**Answer**",
           "Only the issuing host can change a timed claim", "Both sessions can edit the file", "Keep as project decision",
           "Run `vapor tui` and press `3`", "published examples", "`vapor search Lantern`"],
@@ -560,9 +560,11 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
           `The standalone CLI examples below use ${CLI_VERSION}`],
         ["/docs/reset-claiming", "Sign in to claude.ai", "Check for reset", "Choose Claim reset in Vapor for Mac", "In the iOS test build, the same button", "Check reset via", "Claim reset via", "Reset claimed"],
         ["/docs/vapor-browser", `Vapor for Mac ${MAC_VERSION} includes Vapor Browser ${MAC_BROWSER_VERSION}`, ".agents/mcp_config.json", "~/.gemini/config/mcp_config.json",
-          "adds the server for you alone", "exceeds 256 KiB", "`spillPath`", "returns `error`", "`logs --clear`",
+          "Share a tab with your iPhone", "separate access to the iPhone test build", "Scan pairing code", "Tap the code in the preview",
+          "Open shared tab", "leaves the agent waiting for you on the Mac", "Sharing lasts up to 10 minutes",
+          "adds the server for you alone", "exceeds 256 KiB", "`spillPath`", "returns `error`", "`logs <tabId> --clear`", "`snapshot <tabId> --json --out <file>`",
           "clears its buffer before the CLI saves the result", "--no-agent-rules", "vapor-browser health", "Needs you", "Open link", "Return to agent", "Cancel", "Enable phone passkeys", "Use phone"],
-        ["/browser", TOUR.browserDemo, "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
+        ["/browser", TOUR.browserDemo, TOUR.sharedTab, "Open link", "Return to agent", "Cancel", "--no-agent-rules", "vapor-browser health"],
         ["/docs/cloud-relay", "Choose Logins to check quota", "(Add attachment)", "The phone sends a copy", "one file and one reading", "Photos, Camera, or Files", "Phone context", "Add to preview", "Share and send",
           "reopen **New session**", "Launch unconfirmed", "Check Sessions",
           "Vapor Pro Cloud Relay", "requires access to the iOS test build", "vapor cloud status", "replaces the service definition",

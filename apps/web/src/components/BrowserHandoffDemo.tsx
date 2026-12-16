@@ -3,7 +3,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MacMenuBar, MacWindowTitleBar } from "@vaportown/mockups/mac-window";
+import { Tabs } from "@vaportown/ui";
 import { TOUR, TOUR_TIME } from "../data/tour";
+import { BrowserPhoneDemo } from "./BrowserPhoneDemo";
 import { CheckoutSheet, DemoCursor, sheetResult, type Sheet } from "./CheckoutSheet";
 import { PhoneTour } from "./PhoneTour";
 import { TourControls, useTour } from "./TourControls";
@@ -23,6 +25,13 @@ const frames = [
 ] as const;
 
 export default function BrowserHandoffDemo() {
+  return <Tabs className="bh-examples" ariaLabel="Browser handoff examples" items={[
+    { id: "mac", label: "On your Mac", content: <CheckoutDemo /> },
+    { id: "phone", label: "From your iPhone", content: <BrowserPhoneDemo /> },
+  ]} />;
+}
+
+function CheckoutDemo() {
   const [sheet, setSheet] = useState<Sheet>("Mobile");
   const [compact, setCompact] = useState<"mac" | "phone">("phone");
   const playback = useTour(frames, 0, true, () => {

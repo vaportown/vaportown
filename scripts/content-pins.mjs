@@ -46,7 +46,7 @@ export const pins = {
   spec: { commit: read(".spec/lock.json").commit },
   browser: {
     tag: archiveRelease(registry, read("apps/web/src/data/browser-archive.json")).tag,
-    commit: "c044c1fa0e38f311899bc5ad45948445d51298e5",
+    commit: "58684f8286f7b977e79387c768ef0f66d3a9273a",
   },
   mac: { tag: "v" + MAC_VERSION, commit: "974461450df3f6673bf22e36a5687d616e5794b0" },
   music: {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import type { DocPage } from "@vaportown/contracts";
+import { IPHONE_BETA_PATH } from "../lib/auth-return";
 import { SETUP } from "./guide-setup";
 import { CLI_SETUP, HOST_STATUS_EXAMPLES } from "./terminal-examples";
 import { checkBrowserHandoff } from "./browser-handoff";
@@ -292,7 +293,7 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           // watch[mcp.settings]
           "For Claude Code, the printed command adds the server for you alone in the current project. To share it with the project, merge the JSON snippet into [`.mcp.json`](https://code.claude.com/docs/en/mcp).",
           // claim[browser.install]
-          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.9.3](https://github.com/vaportown/vapor-browser/releases/tag/v0.9.3) prints both paths and leaves both files untouched.",
+          "For [Antigravity](https://antigravity.google/docs/mcp/), use `.agents/mcp_config.json` in the workspace root to limit the change to that project. Use `~/.gemini/config/mcp_config.json` to make the server available across projects. [Vapor Browser 0.9.9](https://github.com/vaportown/vapor-browser/releases/tag/v0.9.9) prints both paths and leaves both files untouched.",
         ],
         table: {
           headers: ["Agent", "Configuration command"],
@@ -316,9 +317,9 @@ ${checkBrowserHandoff('vapor-browser login work https://console.example.com --me
           "Open tabs, inspect pages, and replay workflows from the CLI or an MCP client. The table lists CLI commands. Replace the example URL with a test site you control.",
           "Run `vapor-browser snapshot <tabId>` with the tab ID returned by `open`. The result gives each control a reference like @e7 and reports the page version. Pass that version with `--epoch` when you click or type. To wait for content, supply a nonempty `--selector` or `--text` that appears on your test page. Use the latest snapshot for each action. Keep the tab open to teach the workflow below.",
           // claim[browser.output]
-          "In standalone Vapor Browser 0.9.3, if the JSON from `snapshot --json` or `logs` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages.",
+          "In standalone Vapor Browser 0.9.9, if the JSON from `snapshot <tabId> --json` or `logs <tabId>` exceeds 256 KiB, look for `truncated`. Read the file at `spillPath` to get the full result. The preview contains up to 16 KiB. The file can contain page text and console messages. With `snapshot <tabId> --json --out <file>`, the CLI writes to the file you choose and returns its path and size.",
           // watch[browser.output]
-          "If the CLI cannot save the file, the command exits with status 1 and returns `error` in place of `spillPath`. Save a copy of the logs before you run `logs --clear`. The daemon clears its buffer before the CLI saves the result.",
+          "If the CLI cannot save the file, the command exits with status 1 and returns `error` in place of `spillPath`. Save a copy of the logs before you run `logs <tabId> --clear`. The daemon clears its buffer before the CLI saves the result.",
         ],
         table: {
           headers: ["Group", "CLI commands"],
@@ -384,6 +385,25 @@ ${checkBrowserHandoff("vapor-browser teach tab_1 --as check-staging")}
             lang: "bash",
             code: "vapor-browser close tab_1",
           },
+        ],
+      },
+      {
+        id: "iphone-tab",
+        // claim[browser.phone]
+        heading: "Share a tab with your iPhone",
+        paragraphs: [
+          // claim[browser.phone]
+          `If your agent needs a meeting time, you can pick one on your iPhone. The page stays open on your Mac. You’ll need macOS 26 or later, Vapor Pro with [Cloud Relay](/docs/cloud-relay), and [separate access to the iPhone test build](${IPHONE_BETA_PATH}) on iOS 26 or later.`,
+          // claim[browser.phone]
+          `Use Vapor Browser ${MAC_BROWSER_VERSION} and the Vapor service ${MAC_CLI_VERSION} on your Mac. In a handoff window for an HTTPS page in a saved profile, choose **iPhone**.`,
+          // claim[browser.phone]
+          "On your iPhone, open **Settings → Connected Macs**. Tap **Vapor Browser** under your Mac. The first time, choose **Scan pairing code** and point the camera at your Mac. Tap the code in the preview and confirm it’s you.",
+          // claim[browser.phone]
+          "Check the site on your Mac and choose **Share tab**. On your iPhone, tap **Open shared tab** and confirm it’s you. Once you’ve paired, you can also open the viewer from **Shared tab** in a session that needs you.",
+          // claim[browser.phone]
+          "Tap or scroll to make your choice. Use your Mac for typing, sign-in forms, and embedded pages.",
+          // claim[browser.phone]
+          "Choose **Return to agent** and confirm to let the agent continue. **Stop sharing** leaves the agent waiting for you on the Mac. Sharing lasts up to 10 minutes. It ends if you use the Mac window or put the iPhone app in the background. To share again, choose **iPhone** on your Mac.",
         ],
       },
       {
@@ -646,6 +666,8 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
         id: "what-is-sent",
         heading: "What your devices send and what the relay stores",
         paragraphs: [
+          // claim[browser.phone]
+          "When you [share a Vapor Browser tab](/docs/vapor-browser#iphone-tab), your Mac sends images of that tab to your iPhone. Taps and scrolls travel back to your Mac. The devices encrypt the images and controls. Cloud Relay uses the host and device IDs to route them.",
           "When you open a session from another device, Cloud Relay carries the full record and its facets in transit. A facet adds details to a session. Workspace traffic can include prompts, repository and folder names, harness labels, usage readings, Forum posts, and answers.",
           `The local Sessions view prefers a verified chapter title. The [Vapor host](${CLI_SOURCE}/crates/vapor-store/src/scrub.rs#L131-L164) replaces the title with “Session on another computer” and clears the pin before sync. The relay uses the same title even if an older app pinned a title.`,
           "The [sync rules](https://github.com/vaportown/vaportown/blob/2689f4efc1a5b6e89b50cb11df58e1d3aa9a42e3/packages/domain/src/session-fields.ts) clear the prompt, working directory, project, headline, terminal names, and text of a pending question when the relay saves or returns a session row. Reading an older row leaves its stored bytes in place. A separate upload can retain a long prompt or a collection of facets after the row drops the reference. See [telemetry settings](/docs/telemetry#turn-off) to control usage reporting.",

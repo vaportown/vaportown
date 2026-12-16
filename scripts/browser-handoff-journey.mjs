@@ -19,6 +19,7 @@ export async function verifyBrowserHandoff(page) {
   page.on("request", onRequest);
   try {
     const demo = page.locator(".bh-demo");
+    await exercisePhoneControl(page, demo);
     await exerciseHandoff(page, demo);
     assert.equal(page.url(), url);
     assert.equal(leftDemo, false, "The sample must stay on the page without contacting a sign-in service.");
@@ -28,6 +29,148 @@ export async function verifyBrowserHandoff(page) {
     page.off("popup", onPopup);
     page.off("request", onRequest);
   }
+}
+
+async function exercisePhoneControl(page, demo) {
+  const examples = page.getByRole("tablist", { name: "Browser handoff examples", exact: true });
+  const tab = name => examples.getByRole("tab", { name, exact: true });
+  const button = (name, scope = demo) => scope.getByRole("button", { name, exact: true });
+  const mac = demo.getByRole("group", { name: "Mac", exact: true });
+  const phone = demo.getByRole("group", { name: "iPhone", exact: true });
+  const active = async name => button(name).and(page.locator(":focus")).waitFor({ timeout: 3000 });
+  const calendar = demo.locator('.bh-window svg[data-sample-site="calendar"]');
+  const canvas = phone.locator(".tour-phone-screen");
+  const delayFrame = async (screen, trigger, blocked) => {
+    const url = "**/product/tour/ios-tab-" + screen + ".webp";
+    const gate = Promise.withResolvers();
+    const hold = async route => {
+      await gate.promise;
+      await route.fallback();
+    };
+    await page.route(url, hold);
+    try {
+      await Promise.all([page.waitForRequest(url, { timeout: 3000 }), trigger()]);
+      assert.equal(await canvas.getAttribute("aria-busy"), "true");
+      for (const name of blocked) {
+        assert.ok(await button(name, phone).isDisabled(), name + " must wait for " + screen);
+      }
+      // Removing the previous button must not send Escape to the page body.
+      await phone.locator(":focus").waitFor({ timeout: 3000 });
+      await page.keyboard.press("Enter");
+      assert.equal(await canvas.getAttribute("aria-busy"), "true");
+      const stop = button("Stop sharing", phone);
+      await stop.click({ trial: true, timeout: 3000 });
+      const fits = await stop.locator("span").evaluate(el =>
+        el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth);
+      assert.ok(fits, "The stop control must fit while a phone frame loads.");
+    } finally {
+      gate.resolve();
+      await canvas.locator("img").evaluate(el => el.decode());
+      await page.unroute(url, hold);
+    }
+  };
+  const state = async (step, screen) => {
+    assert.equal(await demo.getAttribute("data-step"), step);
+    const img = demo.locator(".tour-phone-screen img");
+    assert.equal(await img.getAttribute("src"), "/product/tour/ios-tab-" + screen + ".webp");
+    await img.evaluate(el => el.decode());
+    assert.ok(await demo.evaluate(el => el.scrollWidth <= el.clientWidth), step);
+    assert.equal(await demo.locator(".gs-sheet, .bt-stage a, form, input, select, textarea, [contenteditable], iframe, [role=textbox]").count(), 0);
+    assert.deepEqual(await demo.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href"))),
+      ["/docs/vapor-browser#iphone-tab"]);
+  };
+  const reopen = async () => {
+    await button("iPhone").click();
+    await button("Share tab").click();
+    await button("Open shared tab").click();
+    await state("open", "calendar-10");
+  };
+
+  await tab("On your Mac").press("ArrowRight");
+  await state("mac", "paired");
+  assert.match(await calendar.locator("text").first().evaluate(el => getComputedStyle(el).fontFamily), /-apple-system/);
+  assert.match(await demo.locator(".bh-instruction").evaluate(el => getComputedStyle(el).fontFamily), /OpenMono Nerd/);
+  assert.equal(await demo.locator(".bh-note").last().textContent(), TOUR.sharedTab + " Pair your iPhone");
+  // A missing image must not pull focus out of the tab list.
+  const currentTab = tab("From your iPhone");
+  await currentTab.focus();
+  await demo.locator(".tour-phone-screen img").dispatchEvent("error");
+  await demo.getByRole("alert").waitFor();
+  assert.ok(await currentTab.evaluate(el => el.matches(":focus")), "A failed preview stole focus");
+  await button("Reload preview").click();
+  await active("iPhone");
+  await state("mac", "paired");
+  // When focus was inside the demo, keep it on the recovery action.
+  await demo.locator(".tour-phone-screen img").dispatchEvent("error");
+  await active("Reload preview");
+  await page.keyboard.press("Enter");
+  await active("iPhone");
+  await state("mac", "paired");
+  assert.equal(await button("Open shared tab").count(), 0);
+  await button("iPhone").click();
+  await active("Share tab");
+  await page.keyboard.press("Escape");
+  await active("iPhone");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await active("Open shared tab");
+  await state("waiting", "paired");
+  await delayFrame("calendar", () => page.keyboard.press("Space"), ["9 am", "10 am", "11 am", "Return to agent"]);
+  await active("9 am");
+  await state("open", "calendar");
+  const frame = await canvas.boundingBox();
+  for (const hour of [9, 11, 10]) {
+    const slot = button(hour + " am", phone);
+    const hit = await slot.boundingBox();
+    assert.ok(hit.width >= 24 && hit.height >= 24, "All three time choices need a tap target at phone width.");
+    // Exercise the ink in the simulator capture, independent of the button overlay.
+    const centerY = 950 + 885 * (354 + 110 * (hour - 9)) / 720;
+    const tap = () => canvas.click({ position: { x: frame.width * 116 / 960, y: frame.height * centerY / 2556 } });
+    if (hour === 9) await delayFrame("calendar-9", tap, ["9 am", "10 am", "11 am", "Return to agent"]);
+    else await tap();
+    await active(hour + " am");
+    assert.equal(await slot.getAttribute("aria-pressed"), "true");
+    await state("open", "calendar-" + hour);
+    assert.equal(await calendar.locator("text").filter({ hasText: /selected/ }).textContent(), hour + " am selected");
+  }
+  const compact = await button("View on Mac").isVisible();
+  if (compact) await button("View on Mac").click();
+  assert.ok(await mac.isVisible());
+  if (compact) {
+    await button("Back to iPhone").click();
+    await active("10 am");
+  }
+  await delayFrame("confirm-10", () => button("Return to agent", phone).click(), ["Cancel", "Return to agent"]);
+  await active("Cancel");
+  await state("confirm", "confirm-10");
+  await page.keyboard.press("Enter");
+  await active("10 am");
+  await button("Stop sharing", phone).click();
+  await state("stopped", "stopped");
+  assert.equal(await button("10 am", mac).getAttribute("aria-pressed"), "true");
+  assert.equal(await button("Return to agent", phone).count(), 0);
+
+  await reopen();
+  if (compact) await button("View on Mac").click();
+  // The first local click stops sharing without choosing a different time.
+  await button("Stop sharing and use the Mac").click();
+  await state("stopped", "stopped");
+  assert.equal(await button("10 am", mac).getAttribute("aria-pressed"), "true");
+  await reopen();
+  await button("Return to agent", phone).click();
+  await active("Cancel");
+  await page.keyboard.press("Tab");
+  await active("Return to agent");
+  await page.keyboard.press("Enter");
+  await active("Start over");
+  await state("returned", "returned");
+  assert.match(await demo.getByRole("status").innerText(), /10 am/);
+  assert.equal(await button("Stop sharing").count(), 0);
+  await page.keyboard.press("Enter");
+  await active("iPhone");
+  await state("mac", "paired");
+  assert.doesNotMatch(await calendar.textContent(), /selected/);
+  await tab("From your iPhone").press("ArrowLeft");
 }
 
 async function exerciseHandoff(page, demo) {

@@ -1977,7 +1977,10 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowser/main.swift",
-          "line": "case \"install\":"
+          "range": {
+            "start": "private func runService(args: [String]) -> Int32 {",
+            "end": "let explicitBinary = flagValue(\"--binary\", in: actionArgs)"
+          }
         },
         {
           "repository": "browser",
@@ -2001,7 +2004,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.9.3\""
+          "line": "public static let current = \"0.9.9\""
         },
         {
           "path": "apps/web/src/data/product.ts",
@@ -2111,7 +2114,7 @@
         {
           "path": "apps/web/src/data/browser-archive.json",
           "pointer": "/unpackedBytes",
-          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.9.3/VaporBrowser-0.9.3-macos.zip"
+          "url": "https://github.com/vaportown/vapor-browser/releases/download/v0.9.9/VaporBrowser-0.9.9-macos.zip"
         },
         {
           "path": "apps/web/src/data/browser-archive.json",
@@ -2124,7 +2127,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.9.3\""
+          "line": "public static let current = \"0.9.9\""
         }
       ],
       "mentions": [
@@ -7417,7 +7420,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.9.3\""
+          "line": "public static let current = \"0.9.9\""
         }
       ],
       "mentions": [
@@ -12888,6 +12891,152 @@
           "context": "line"
         }
       ]
+    },
+    "browser.phone": {
+      "statement": "A person can offer one HTTPS handoff tab from a saved profile on macOS 26 or later, pair and open it in the iPhone test app on iOS 26 or later, tap, scroll, and confirm a return. Stopping leaves the agent waiting. Devices encrypt the images and input. Cloud Relay routes them by host and device IDs and requires Vapor Pro.",
+      "review": "Check the released Mac installer and Browser pin. Follow the paired device check to the Mac listener and the iPhone buttons. Exercise a fresh offer, a stopped share, a confirmed return, and an interruption. Check the demo at both widths against the simulator. Confirm distribution and state which parts used sample data.",
+      "dependsOn": [
+        "ios.access",
+        "mac.browser"
+      ],
+      "sources": [
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowser/PhoneHandoff.swift"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PhoneSharing.swift",
+          "line": "options: [\"Share tab\", \"Forget iPhone…\"], armAfter: .milliseconds(500))"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PhoneSharing.swift",
+          "range": {
+            "start": "if host.peer == nil {",
+            "end": "try exchange.share(handoff, origin: origin)"
+          }
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PhoneSharing.swift",
+          "contains": "Use your Mac for sign-in forms and embedded pages."
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PhoneWebPage.swift"
+        },
+        {
+          "repository": "browser",
+          "path": "Sources/VaporBrowserUI/PhoneOffer.swift"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSHostsView.swift",
+          "line": "IOSTabLauncher(store: store, host: host)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/Tab/IOSTabLauncher.swift"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/IOSTasksView.swift",
+          "range": {
+            "start": "if #available(iOS 26, *), !store.isPreview, current, activity.needsYou,",
+            "end": "IOSTabLauncher(store: store, host: host, task: task)"
+          }
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/Tab/IOSTabScanner.swift",
+          "line": "func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) {"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/Tab/IOSTabSheet.swift",
+          "line": "Button(\"Open shared tab\") { session.open() }"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/Tab/IOSTabSheet.swift",
+          "contains": "Button(\"Scan pairing code\")"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporIOS/Tab/IOSTabSession.swift"
+        },
+        {
+          "path": "apps/web/src/data/product.ts",
+          "line": "export const MAC_CLI_VERSION = \"0.7.39\";"
+        },
+        {
+          "repository": "mac",
+          "path": "scripts/install.sh",
+          "line": "VAPOR_PINNED_RELEASE=\"v0.7.39\""
+        },
+        {
+          "repository": "vapor",
+          "path": "crates/vapord/src/relay/paired.rs",
+          "line": "features.push(BROWSER_VIEW_FEATURE);"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporTabLink/Packet.swift",
+          "line": "let box = try AES.GCM.seal(data, using: key, nonce: nonce(sequence), authenticating: aad)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporTabLink/Exchange.swift",
+          "line": "let data = try input.seal(command.body, sequence: sequence, header: Packet.request.header)"
+        },
+        {
+          "repository": "mac",
+          "path": "Sources/VaporTabLink/Exchange.swift",
+          "line": "return try output.seal(reply.body, sequence: sequence, header: Packet.reply.header, requestHash: pending.hash)"
+        },
+        {
+          "path": "apps/web/src/server/browser-view.ts",
+          "line": "host_id: host.hostId, host_device_id: host.deviceId, device_id: phone,"
+        },
+        {
+          "path": "apps/web/src/server/browser-view.ts",
+          "line": "host.ws.send(JSON.stringify({ type: \"browser_view_request\", request_id: id, authority, envelope: request.envelope }));"
+        },
+        {
+          "path": "apps/web/src/server/browser-view.ts",
+          "line": "const envelope = await result.promise;"
+        },
+        {
+          "path": "apps/web/src/server/paired-session-views.ts",
+          "line": "sources.entitled(account),"
+        }
+      ],
+      "targets": [
+        {
+          "path": "apps/web/src/components/BrowserPhoneDemo.tsx",
+          "quote": "case \"waiting\": return",
+          "context": "line"
+        },
+        {
+          "path": "apps/web/src/components/BrowserPhoneDemo.tsx",
+          "quote": "onClick={() => show(\"open\")} />}",
+          "context": "line"
+        }
+      ],
+      "mentions": [
+        "Tap or scroll in one Mac tab",
+        "Share a tab with your iPhone",
+        "Taps and scrolls travel back to your Mac",
+        "Tap the code in the preview",
+        "leaves the agent waiting for you"
+      ],
+      "terms": [
+        "Open shared tab",
+        "Scan pairing code",
+        "one Mac tab"
+      ],
+      "maxAgeDays": 60
     },
     "browser.handoff": {
       "statement": "A successful Browser RPC can return a cancellation. Only done completes a sign-in handoff and only learned indicates a saved recording.",
@@ -19130,7 +19279,7 @@
         {
           "repository": "browser",
           "path": "Sources/VaporBrowserCore/Lifecycle.swift",
-          "line": "public static let current = \"0.9.3\""
+          "line": "public static let current = \"0.9.9\""
         }
       ],
       "mentions": [
@@ -19141,8 +19290,8 @@
       ],
       "terms": [
         "spillPath",
-        "logs --clear",
-        "snapshot --json"
+        "logs <tabId> --clear",
+        "snapshot <tabId> --json"
       ]
     },
     "tools.cumulus.probe": {

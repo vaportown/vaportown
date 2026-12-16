@@ -19,15 +19,15 @@
   },
   "browser.archive": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Matched the standalone Browser 0.9.3 ZIP to the immutable release. SHA-256 starts with a924afa1. Its 239 entries total 21,382,202 bytes uncompressed, or 21.4 decimal MB on both comparison pages. The app passed signature, stapler, and Gatekeeper checks. The update signature verified the ZIP and rejected a one-byte change. The dated measurements retain their own archives.",
-    "fingerprint": "5e1491aec70b8b4e349f20ae3211b2d2a74975e8a9b802afe8dd18c7967ae277"
+    "date": "2026-12-16",
+    "evidence": "The signed 0.9.9 archive from 58684f82 has SHA-256 beginning 496c0374. Both unzip and the site verification script counted 25,278,122 uncompressed bytes. The comparison pages show 25.3 decimal MB. Developer ID, notarization, Gatekeeper, and the Sparkle signature passed. An altered signature failed. The article links the same version and carries a December 16 source review.",
+    "fingerprint": "17cd84c4c364362ad6da355214fc4dec6a210d28f7ef06837a5274ce5c422733"
   },
   "browser.commands": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor Browser 0.9.3 (c044c1f) registers session commands in SessionCommands.swift. SessionState.swift line 317 checks page epochs and WebKitEngine.swift resolves named profile storage. The revised News guide uses the read-only scan with a named profile. I ran that scan on the reporting host. It returned leads without opening a sign-in handoff. The page interaction examples are unchanged.",
-    "fingerprint": "2420b1e33121bee50dc89836ddaccad27ad20311b8da4a2def17587e7af65a26"
+    "date": "2026-12-16",
+    "evidence": "The 0.9.9 help lists tab, handoff, and workflow operations. At 58684f82 the MCP round trip captured epoch 1, navigated to epoch 2, and rejected the old click. Tool registration and the CLI and MCP workflow tests passed. SessionState checks references. The isolated profile and history tests used a local fixture. The native WebKit cases exercised a tap, a scroll, and navigation on generated pages.",
+    "fingerprint": "578b9276a0173fc99a3f1fe00d3b1ef17a00f7b937c9958241c2c40b3f6a1a64"
   },
   "browser.crash": {
     "assessment": "supported",
@@ -37,21 +37,27 @@
   },
   "browser.handoff": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor Browser 0.9.3 (c044c1f) LoginHandoff.swift line 111 distinguishes done from cancelled. WebKitWorkflows.swift lines 37–44 and Protocol.swift line 772 distinguish a learned workflow from cancellation. In the browser journey, Cancel and Escape stopped the workbook example, retry opened the same profile, and Return to agent produced different results for Mobile and Desktop. The separate recording example required approval to replay.",
+    "date": "2026-12-16",
+    "evidence": "Vapor Browser 0.9.9 at 58684f82 distinguishes completion and cancellation in LoginHandoff.swift line 111, Protocol.swift line 790, and WebKitWorkflows.swift lines 37–44. Cancellation can exit zero. Matched 27 rendered copies of eight examples and ran 88 synthetic status checks. Only done continued a login or show --wait, and only learned continued teach. Missing, malformed, cancelled, multiline, and wrong-type results stopped. Eight handoff content tests passed. The examples used synthetic replies.",
     "fingerprint": "989814e1ab668f8f43782c7ef617d314e01696ea862f3aeb50f6c427e7634380"
   },
   "browser.install": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Verified the 0.9.3 archive against the GitHub digest. The standalone installer at c044c1f matches the tested script at c2306552. The Apple silicon install, agent preview, saved edits, and interrupted download checks passed. The project command installs the GitHub skill. ClawHub inspection returned the earlier vapor-browser 0.1.0 under hraness.",
-    "fingerprint": "554e46f522c44f32673000bd365bc8c677452fad3f4d12179026820589cf411c"
+    "date": "2026-12-16",
+    "evidence": "Verified the standalone 0.9.9 ZIP from 58684f82 against release metadata, checksums, the notarized arm64 executable, and the macOS 14.0 minimum. With a temporary home and staged download, the installer linked the CLI and skipped rules when requested. An empty and a partial transfer both failed before installation. The preview wrote no rules. A second setup preserved edits and a symbolic link. The site script fixtures check a separate service install and health check.",
+    "fingerprint": "676342be3ede0d2cad07901b0157cb1d04004de3cf696f0e64350f756355853e"
   },
   "browser.output": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Ran the 0.9.3 executable against synthetic daemon replies for snapshot --json and logs. Both stayed inline through 256 KiB. Larger replies gave a preview and a spillPath whose file matched the original result. A denied write returned error and status 1. The daemon handles logs --clear before the CLI writes the file, so the guide recommends saving the log first.",
-    "fingerprint": "68208c8f32e2ae7e21785a6cc4026108c921f5aaf5292357cb7248737c54279d"
+    "date": "2026-12-16",
+    "evidence": "Ran the 0.9.9 CLI against the disposable loopback replies in test-cli-output.py. Snapshot and logs stayed inline up to 262,144 bytes. Above that, the preview pointed to a private file containing the result. The test covers an explicit output file, a denied write, and the warning when a cleared log cannot be saved. The guide covers both the 16 KiB preview and the 256 KiB limit.",
+    "fingerprint": "f7635a288b859ae53b66ea192d6fbd1c0dd9d4c4a0c025970a3d442cafd3b5e0"
+  },
+  "browser.phone": {
+    "assessment": "supported",
+    "date": "2026-12-16",
+    "evidence": "Mac 0.14.53 (96) includes Browser 0.9.9, and the installer selects 0.7.39. The iPhone workflow distributed build 96 to internal TestFlight testers. The app and Browser require version 26 of their respective OS for sharing. IOSHostsView and IOSTabSession select a paired Mac. The Worker checks the Pro plan and device before forwarding. A local relay with sample data verified no image before approval, an encrypted 341198-byte frame, a tap and a scroll applied once, and a confirmed return. Simulator and WebKit tests covered stopping, taking back the tab, and interruptions. Matched the site demo to the iPhone captures at 320, 390, and 1440 pixels. The test used a local relay with a simulated Pro plan.",
+    "fingerprint": "3c948da28a26f4511b872acbcc09c29b14d2f18bbeda07077eb2bdb59f255abe"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -170,7 +176,7 @@
   "cli.graphics": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The seven checkout captures use the 0.7.38 terminal renderer, unchanged in 0.7.39. I compared the 104 and 52 column by 24 row cells and Kitty placements with text mode. Pool shows 2% left on Claude personal and 66% on Claude work. Checked the provider marks, session icons, readiness gauge, and the session’s move to Claude work. The desktop and phone tours passed with those images.",
+    "evidence": "I rendered seven lossless captures with the terminal interface from 0.7.39 at 95cc12e7. Compared text and Kitty graphics at 104 and 52 columns. Both show provider marks, session icons, 2% left for Claude personal, and 66% left for Claude work. The checkout session moved to Claude work when Claude personal reached 0%. Only the wide Pool view showed the readiness gauge. The mode and width tests cover the fallback and 58-column boundary.",
     "fingerprint": "f9f6b7414ed00831afe40dec151463d8e0e3d3e97a0f499378e55217ba00cb2c"
   },
   "cli.handoff": {
@@ -679,9 +685,9 @@
   },
   "mcp.settings": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "The Claude Code, Codex, and Antigravity MCP references agree with the project and user paths, list commands, and project trust requirements. Codex mcp list --help accepted the command in a disposable home. The rendered TOML and JSON parse to the same vapor-browser mcp invocation. In a fresh home Browser 0.9.3 printed the expected paths for eight clients and generic MCP, rejected an unknown client with exit 2, and wrote no client settings.",
-    "fingerprint": "684e78a00f2bac8a652b5c3cea9c596fd11de93a7f896d34cf52cc7a44275918"
+    "date": "2026-12-16",
+    "evidence": "Compared client scopes and paths with the Claude Code, Codex, and Antigravity MCP guides. Browser 0.9.9 printed the expected eight client paths and the generic connection in an empty home. Each plain result matched the JSON path. An unknown client exited 2. No settings were written. The TOML and JSON examples both parse to vapor-browser with argument mcp.",
+    "fingerprint": "13c7ef2d305a3e9f5804db0fb77d98e87b4b6adc9a1e97fcc1cceaacd458d7bd"
   },
   "mcp.stdio": {
     "assessment": "supported",
@@ -1309,9 +1315,9 @@
   },
   "tools.skills": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Skills 1.11.0 installed all seven project skills. ClawHub 0.28.0 installed the four vaportown skills. Their files match GitHub, including vlint 1.0.1 for the 0.10.0 reference. Verified all seven Skills.sh pages and eight ClawHub listings. Four missing pages returned 200 and failed the metadata check. Matched the copied commands and README prompt at six widths. Vapor 0.7.37 distinguished an offline service from zero ready harnesses. An unknown Mission returned 404.",
-    "fingerprint": "801e326c65e1fa8b1563bd24b7f8753be98cc8093c709c9dfb42627d1600bf4f"
+    "date": "2026-12-16",
+    "evidence": "Checked all seven Skills.sh listings, eight ClawHub entries, and the MCP registry. Compared the Browser skill at 58684f82 with AgentSetup and tested preview, edited content, and a linked skill in a temporary home. The signed 0.7.39 CLI found a healthy synthetic service with zero ready harnesses, an empty Mission list, and no admission. An unknown Mission returned 404. Skills 1.11.0 installed the 0.9.9 skill in a temporary project. Its SHA-256 matched the published skill.",
+    "fingerprint": "91fcd096662eb993b599e4a5b2dac619b657486d669371caf7ef9823dbd421e8"
   },
   "tools.spec": {
     "assessment": "supported",
