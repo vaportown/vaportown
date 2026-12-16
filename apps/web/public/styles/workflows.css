@@ -23,6 +23,9 @@
 .systems-article h2 { font-size: clamp(1.2rem, 2.3vw, 1.65rem); letter-spacing: -.025em; }
 .systems-article h3 { font-size: 1.08rem; }
 .systems-article p + p { margin-top: .8rem; }
+:is(.wf-head, .wf-description, .wf-loop, .wf-learn, .wf-instructions, .wf-brief) p {
+  font-family: var(--font-reading);
+}
 .systems-article :is(a:not(.wf-entry,.wf-node,.wf-action,.wf-tabs a,.wf-options a,.wf-step-name), summary:not(.wf-filter summary,.wf-inspector summary,.wf-original summary)) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -58,7 +61,7 @@
   outline-color: var(--ink-dark);
 }
 .systems-article input[type="checkbox"] { margin: 0; }
-.systems-article :not(pre) > code { font: inherit; font-size: .93em; }
+.systems-article :not(pre) > code { font-size: .93em; }
 .systems-article img { display: block; width: 100%; height: auto; }
 
 .wf-head, .wf-head nav, .wf-crumbs, .wf-sources,

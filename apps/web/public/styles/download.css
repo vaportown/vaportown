@@ -10,6 +10,7 @@
 
 .dl-page > .seascape-wave-backdrop { opacity: .15; }
 .dl-page :is(h1, h2, p) { margin: 0; }
+.dl-page :is(.dl-intro, .dl-guide p, .dl-hosting p, .dl-remote p, details > p) { font-family: var(--font-reading); }
 .dl-page p { color: var(--muted); text-wrap: pretty; }
 .dl-page h1 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.14; letter-spacing: -.035em; }
 .dl-page h2 { font-size: clamp(20px, 2.1vw, 26px); line-height: 1.24; letter-spacing: -.025em; }

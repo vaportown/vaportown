@@ -1,6 +1,11 @@
 /* Copyright 2026 XTE Industries LLC
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
+.docs-desc, .doc-section > p, .doc-bullets {
+  font-family: var(--font-reading);
+  text-wrap: pretty;
+}
+
 .guide-page .panel-inner {
   max-width: 1380px;
 }

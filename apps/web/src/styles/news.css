@@ -31,7 +31,12 @@
 .vn-shell a.btn { text-decoration: none; }
 .vn-shell :where(input, select, button) { font: inherit; color: inherit; }
 .vn-shell button { background: transparent; border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.vn-shell code { font-family: inherit; background: var(--surface-sub); padding: 0.06em 0.2em; }
+.vn-shell code { background: var(--surface-sub); padding: 0.06em 0.2em; }
+:is(.vn-story, .vn-method, .vn-headline, .vn-copy section) p:not(.vn-citations) {
+  font-family: var(--font-reading);
+  text-wrap: pretty;
+}
+.vn-copy section p:not(.vn-citations) { max-width: 68ch; }
 
 .vn-mast, .vn-results, .vn-back, .vn-next {
   display: flex;

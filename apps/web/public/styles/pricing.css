@@ -46,6 +46,8 @@
   padding-block: 4px;
 }
 
+.pricing :is(p:not(.plan-price), .plan-features, .plan-steps) { font-family: var(--font-reading); }
+
 .pricing p,
 .pricing ul,
 .pricing ol {

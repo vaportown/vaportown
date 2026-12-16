@@ -87,7 +87,7 @@ These rules target rhetorical habits rather than necessary grammar. Keep a contr
 
 ### Code spans and file names in vapor.town prose
 
-The whole site is set in one monospace face, so inline code is marked only by a quiet wine tint (`--code-ink`), never a chip. That tint has to keep meaning something, so use it sparingly.
+Body paragraphs use IBM Plex Sans. Inline code uses OpenMono Nerd and a wine tint (`--code-ink`). Keep it inline without a chip and use it sparingly.
 
 - Mark text the reader types, copies or searches for: commands (`vapor pool import`), flags (`--profile`), environment variables, config keys, short identifiers such as a function or protocol message the next sentence explains.
 - Never mark numbers, prices, percentages, durations, sizes, dates, versions in running text, product or plan names (Vapor Browser, ChatGPT Pro, Claude in Chrome), company or project names, model families, states (working, idle) or ordinary words for emphasis. Use **bold** for emphasis, sparingly.

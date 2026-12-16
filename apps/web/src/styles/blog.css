@@ -70,7 +70,7 @@
 .vb-dek {
   margin: 0;
   max-width: 72ch;
-  font: 400 clamp(15px, 1.5vw, 18px)/1.58 var(--font-mono);
+  font: 400 clamp(15px, 1.5vw, 18px)/1.58 var(--font-reading);
   color: var(--vb-muted);
 }
 
@@ -224,7 +224,7 @@
 .vb-index-card-dek {
   margin: 0 0 16px;
   max-width: 76ch;
-  font: 400 14px/1.65 var(--font-mono);
+  font: 400 14px/1.65 var(--font-reading);
   color: var(--vb-muted);
 }
 
@@ -397,7 +397,7 @@
 .vb-margin-note-body,
 .vb-margin-note-body p {
   margin: 0;
-  font: 400 12px/1.6 var(--font-mono);
+  font: 400 12px/1.6 var(--font-reading);
   color: var(--vb-muted);
 }
 
@@ -431,7 +431,7 @@
 .vb-takeaway-list {
   margin: 0 !important;
   padding-left: 18px !important;
-  font: 400 13px/1.62 var(--font-mono) !important;
+  font: 400 13px/1.62 var(--font-reading) !important;
   color: var(--vb-muted) !important;
 }
 
@@ -510,14 +510,14 @@
 
 .vb-prose p {
   margin: 0 0 18px;
-  font: 400 14.5px/1.76 var(--font-mono);
+  font: 400 14.5px/1.76 var(--font-reading);
   color: var(--ink-dark);
 }
 
 .vb-prose :is(ul, ol) {
   margin: 0 0 20px;
   padding-left: 22px;
-  font: 400 14px/1.72 var(--font-mono);
+  font: 400 14px/1.72 var(--font-reading);
   color: var(--ink-dark);
 }
 
@@ -540,12 +540,16 @@
   padding: 8px 0 8px 16px;
   border-left: 3px solid var(--accent);
   background: var(--vb-surface);
-  font: italic 400 14px/1.7 var(--font-mono);
+  font: italic 400 14px/1.7 var(--font-reading);
   color: var(--vb-muted);
 }
 
 .vb-prose blockquote p:last-child {
   margin-bottom: 0;
+}
+
+.vb-prose :is(figure, .vb-figure) :is(p, ul, ol), .vb-prose .vb-takeaway-kicker {
+  font-family: var(--font-mono);
 }
 
 /* Inline code inherits the site-wide quiet wine tint from vapor.css. */
@@ -583,7 +587,7 @@
 
 .vb-note-body {
   min-width: 0;
-  font: 400 13px/1.68 var(--font-mono);
+  font: 400 13px/1.68 var(--font-reading);
   color: var(--vb-muted);
 }
 

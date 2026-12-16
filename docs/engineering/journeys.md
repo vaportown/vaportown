@@ -63,9 +63,11 @@ npx --no-install vlint walk device-recovery
 
 ## Site design foundation
 
-Every vapor.town HTML entry links `/styles/vapor-foundation.css`. This sheet owns the paper and charcoal palette, ink, rules, accent, radius, gutter and the four self-hosted OpenMono Nerd faces. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning. Headings, prose, controls, code and charts inherit the font. End CSS `font` shorthands with `var(--font-mono)`. Set hierarchy with size, weight, spacing and line height.
+Every vapor.town HTML entry links `/styles/vapor-foundation.css`. This sheet defines the paper and charcoal palette, ink, rules, accent, radius, gutter, and local fonts. Map component and theme colors to its tokens. Use semantic colors for data series and instrument voices where they carry meaning.
 
-Keep the product inside a demo true to its own interface. Use release captures for Vapor screens and the renderer’s native graphics for terminals. The illustrated Google Sheets workbook uses Arial inside `.gs-sheet`. Both type checks enforce that boundary. Vapor’s controls, captions, and copy around the workbook keep OpenMono. Use local examples and keep sign-in choices and replies on the page.
+Use `var(--font-reading)` for paragraphs, quotations, and lists of sentences. The site serves IBM Plex Sans in regular, bold, italic, and bold italic. Headings, labels, controls, code, and charts use OpenMono Nerd through `var(--font-mono)`. End CSS `font` shorthands with the token for that role. Check the same passage with scripts on and off.
+
+Keep the product inside a demo true to its own interface. Use release captures for Vapor screens and the renderer’s native graphics for terminals. The illustrated Google Sheets workbook uses Arial inside `.gs-sheet`. Both type checks enforce that boundary. The tour caption uses IBM Plex Sans. The controls use OpenMono Nerd. Use local examples and keep sign-in choices and replies on the page.
 
 Canvas and standalone SVG use `VAPOR_FONT_FAMILY` from `@vaportown/ui/typography`. Rebuild the music desk's GPU glyph atlas from the bundled regular and bold faces with `python3 scripts/build-music-type.py` (Pillow with WOFF2 support). `npm run test:unit` checks the foundation, documents and atlas provenance. Against a fresh build with `VAPOR_URL` set, run `npm run test:navigation -- --section=typography` for rendered type coverage.
 

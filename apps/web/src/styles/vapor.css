@@ -2,8 +2,7 @@
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
 /* ==========================================================================
-   VAPOR.TOWN — Monospace-Forward Swiss-Grid Industrial Editorial System
-   Typography: OpenMono Nerd v1.001 (self-hosted WOFF2, SIL OFL 1.1)
+   Vapor uses OpenMono Nerd for UI and IBM Plex Sans for prose.
    Syntax: Shiki v4 (TextMate JS Engine) | Diagrams: vapor-diagrams (OpenMono Nerd SVG)
    ========================================================================== */
 
@@ -492,6 +491,7 @@ a {
 
 .hero-claim-col .home-platforms {
   margin-top: 14px;
+  font-size: 14px;
 }
 
 .hero-term-col .home-install {
@@ -588,16 +588,23 @@ a {
   letter-spacing: -0.03em;
 }
 
+/* spec[impl ui.design.site-and-app] */
+:where(.hero-sub, p.section-lead, .col-card p, .vs-cta p, .product-detail > p, .home-platforms,
+       .reading-page > p, .reading-page > section > p, .md-prose :is(p, ol, ul, blockquote, td.is-prose)) {
+  font-family: var(--font-reading);
+  text-wrap: pretty;
+}
+
 .hero-sub {
   margin: 0 0 26px;
   max-width: 60ch;
-  font-size: 14.5px;
-  line-height: 1.75;
+  text-wrap: balance;
+  font-size: 16px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
-/* Inline code: everything is already monospace, so a quiet wine tint marks
-   literal text without the visual noise of a bordered chip. */
+/* Inline code keeps the same wine tint as code in mono labels. */
 code:not(pre code) {
   padding: 0;
   border: 0;
@@ -768,8 +775,8 @@ a code:not(pre code) {
 .section-head > .hero-sub {
   grid-column: span 5;
   margin: 0;
-  font-size: 14px;
-  line-height: 1.72;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -822,8 +829,8 @@ a code:not(pre code) {
 
 .col-card p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.72;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -1203,7 +1210,7 @@ a code:not(pre code) {
 }
 
 /* ==========================================================================
-   Monospace Markdown Prose (.md-prose)
+   Markdown prose (.md-prose)
    ========================================================================== */
 
 .panel-inner.reading-page {
@@ -1262,8 +1269,7 @@ a code:not(pre code) {
 .reading-page h2 { font-size: 18px; }
 
 .md-prose {
-  font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.72;
   color: inherit;
   min-width: 0;
