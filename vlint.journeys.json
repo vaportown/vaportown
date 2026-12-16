@@ -1989,7 +1989,7 @@
         },
         {
           "action": "Open the calculators, dedicated comparisons, and new workflow guides on a 320px phone.",
-          "expect": "Controls, tables and common questions fit within 320 px without horizontal scrolling.",
+          "expect": "Controls, tables, and common questions fit within 320 px without horizontal scrolling. Links in the quota guide display commands as code without visible backticks.",
           "image": "05-calculator-phone.png"
         }
       ],
@@ -2005,7 +2005,9 @@
         "apps/web/src/routes/ModelsPage.tsx",
         "apps/web/src/routes/TemplatesPage.tsx",
         "apps/web/src/routes/DirectoryPage.tsx",
+        "apps/web/src/routes/DocsPage.tsx",
         "apps/web/src/styles/tools.css",
+        "apps/web/src/components/InlineCode.tsx",
         "apps/web/src/components/CodeBlock.tsx",
         "apps/web/src/components/CodeCopyButton.tsx",
         "apps/web/src/data/tool-nav.ts",

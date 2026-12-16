@@ -34,6 +34,10 @@ export function withGuideLinks(text: string): ReactNode {
       return <strong key={idx}>{withGuideLinks(part.slice(2, -2))}</strong>;
     }
     const split = part.indexOf("](");
-    return <a key={idx} className="sl-link" href={part.slice(split + 2, -1)}>{part.slice(1, split)}</a>;
+    return (
+      <a key={idx} className="sl-link" href={part.slice(split + 2, -1)}>
+        {withInlineCode(part.slice(1, split))}
+      </a>
+    );
   });
 }
