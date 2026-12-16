@@ -23780,7 +23780,7 @@
         },
         {
           "path": "apps/web/src/data/blog/ReadingPage.tsx",
-          "line": "} else if ([\"/app\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
+          "line": "} else if ([\"/app\", \"/news\"].includes(path) || path.startsWith(\"/news/\")) {"
         },
         {
           "path": "apps/web/blog/build.mjs",

@@ -79,9 +79,9 @@
   },
   "cli.ask": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 at 4e5a6ea6 accepts --forum with a nonempty question in notification_cli.rs lines 257–268. The handler in mission_checkpoint.rs lines 92–99 needs a Mission pass and posts the question to its Forum. The editorial example keeps the whole question in one quoted argument and warns that running it sends the question.",
-    "fingerprint": "a3cbf8770b94409bbc36f783509220254d4daffda33216ecdd988c1c81c8e654"
+    "date": "2026-12-16",
+    "evidence": "Checked vapor ask --help in an isolated Vapor 0.7.37 home. At 4e5a6ea6 notification_cli.rs requires a nonempty question for --forum. mission_checkpoint.rs uses the current pass. The brief guards the question variable and only asks if the sources leave a choice.",
+    "fingerprint": "4ede4f809f93e171fbdc9777c53d81e10b8bea70c40d01b9af49762be89c321a"
   },
   "cli.cargo": {
     "assessment": "supported",
@@ -109,9 +109,9 @@
   },
   "cli.commands": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared command.rs, provider and terminal help at 4e5a6ea6 with Vapor 0.7.37 in fresh homes. The guide checks doctor, shell context and existing Missions before creation. First launch and provider sign-in remain separate. The published install reported Vapor 0.7.37 and Trail 0.6.7.",
-    "fingerprint": "a9ef0ea7290e48745c206d61ccd48ecb272d7754298a5a1bcf6c0762bcd1b778"
+    "date": "2026-12-16",
+    "evidence": "Read command.rs at 4e5a6ea6 for --version, tui, doctor, claude, codex and agy. Verified the terminal name in the app and Spaces entry and the founder’s note. The Mac 0.14.51 README describes opening a shared design and returning proposed edits.",
+    "fingerprint": "566d5ee3bd3b38611aa93d4b7be5cdaa90173f8b8160b8974f0fb9bbabd9cf46"
   },
   "cli.continuation": {
     "assessment": "supported",
@@ -205,9 +205,9 @@
   },
   "cli.license": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Vapor 0.7.37 LICENSE lines 1 through 5 specify FSL-1.1-MIT. Lines 87 through 92 grant MIT terms two years after distribution. The source link on the homepage and its Markdown export name FSL-1.1-MIT.",
-    "fingerprint": "ceccf297224f45103c4eb0593d9fa9e61f6877b90aa27c61272b6fa660f4aba2"
+    "date": "2026-12-16",
+    "evidence": "Compared the CLI entry and Markdown with LICENSE at 4e5a6ea6. FSL-1.1-MIT grants MIT for each version on its second anniversary. The copy identifies the CLI and the Python download has its own notice.",
+    "fingerprint": "8380da62558fa83aee8311140bb7c8116f2d7a4ef3f0f10a5713c234c50a2419"
   },
   "cli.messaging": {
     "assessment": "supported",
@@ -217,9 +217,9 @@
   },
   "cli.missions": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Checked mission.rs and settlement.rs at 4e5a6ea6, then ran the guide commands on an isolated 0.7.37 host. An unknown folder failed. A checkout started at 90 fuel, duplicate creation returned 409 and replaying v1.8.0 kept one wake. Verified reservation, pause, refund, restart, Forum and overrun handling. Relay passed with 0.7.0, 0.7.2, 0.7.3, 0.7.4 and 0.7.37. Three shells installed from a verified archive and rejected a partial transfer. The News fixture confirmed a daily interval at 23:45 UTC, fresh setup, update only, status, wake and protection for a reserved pass.",
-    "fingerprint": "aac65c62f8b15bf2970854b4b5227dd9270ae8ea391c7fab77cffaa69e7db0bf"
+    "date": "2026-12-16",
+    "evidence": "Checked Vapor 0.7.37 mission help, mission.rs and docs/missions.md at 4e5a6ea6. Both example briefs use matching events with 120 daily fuel, 240 capacity and distinct estimates. A schedule is separate. The archived daily brief is historical. The examples explain the active pass and checkpoint question ID.",
+    "fingerprint": "2469269e5c35ddf0c152405a1c4cee1b881507b352ef29a8b24225d8c12060e9"
   },
   "cli.platforms": {
     "assessment": "supported",
@@ -739,9 +739,9 @@
   },
   "music.first-light": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared the First Light links in both articles and the comparison with their Markdown twins. Vapor Music 2.10.1 produced 88, 16, and 42 events for house at 118, 120, and 128 BPM and 108, 16, and 42 for deep at 118. The guide kept 146 events at 90 and 118 BPM. Two seed 9 runs matched. Verified the Share and editor controls in Chromium.",
-    "fingerprint": "bfa1b1f0bb63ceb78f10108018a81476e75bcc40b86489d964cc20b3f716b291"
+    "date": "2026-12-16",
+    "evidence": "Compared the score in the manifesto HTML and Markdown with the Vapor Music link in README. Ran the exact score under 2.10.1 at 118 and 128 BPM. Both played 16 beats with 146 events and no warnings. The four-bar property test also checked the switch to ~deep and the extra 20 drum hits.",
+    "fingerprint": "70d32787a3c8e4fd679d3fbc754aa8a598beb48a0d59767f2c856c550f5ab0c2"
   },
   "music.form": {
     "assessment": "supported",
@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked OpenRouter’s 47 weekly values against its chart data, the November 9 and November 23 cutoffs, Stripe’s price comparison, the usage fields and TBPN’s player at 1:40:02. Matched 46 source titles and links across 14 articles, reviewer dates, citations, Markdown, both feeds and interactive data. Replayed all 33 routes. All 92 altered source destinations and 24 altered example fields failed publication checks. Verified field names and links on a 320 px phone and desktop with and without JavaScript.",
-    "fingerprint": "b63dda1d7cc9b77071dd07f47c827e6d1c1e671512ad1516d710c931c90de8d9"
+    "evidence": "Retained the OpenRouter source review from 0739bee4. Compared all 33 published News files with that build, including the 14 articles, Markdown, JSON and both feeds. The 46 sources and review dates are unchanged. ReadingPage.tsx still extracts each article date. Probed removing the News path and separately changing the new manifesto route. Only the former broke the claim. Replayed the News and metadata tests.",
+    "fingerprint": "4618d0030960a8552d6256029337f4c0ee21dbae9572c656fd6f855bc5464b9d"
   },
   "news.schedule": {
     "assessment": "supported",
@@ -1435,15 +1435,15 @@
   },
   "trail.forecast": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Reviewed quota.rs lines 88–153, 259, and 502–527, quota-window.mjs, and TrailFigures.tsx against the recorded December 15 fixture run with bundled Trail 0.6.7. The six-interval sample gives 60.11–62.72 fuel at minute six. A missing payer leaves the fit unknown. The app illustration is removed. The public quota fixture and forecast in the guide have the same inputs.",
-    "fingerprint": "319c385156b18b31541c6f6ebc95c7ff6379796a25ad33bdf4be2bd121610a78"
+    "date": "2026-12-16",
+    "evidence": "The quota example is unchanged. Replayed quota-window.mjs with synthetic data, Vapor 0.7.37 and its bundled Trail 0.6.7 in a disposable home. The six-interval result was 60.11 to 62.72 fuel. The new note uses the same reference unit.",
+    "fingerprint": "f1fc039f090bd27436587ffa7e6c5d6145e9e342e93ba32a368ffbd969cce816"
   },
   "trail.fuel": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared pricing.rs lines 10, 97–102, 181, and 240–252, the two rate tables, and the guide with the December 15 Trail 0.6.7 and 0.6.9 receipts. The four classes give 3,920,000 microfuel for the sample. Adding 1,000 short cache writes gives 4,420,000. One fuel represents one US cent at the reference rates. The app landing page omits the budget illustration. The guide keeps the cost explanation.",
-    "fingerprint": "f4bd826562b362642afc7f65022414fce159ffd54fff5b6e350366d825d9ec77"
+    "date": "2026-12-16",
+    "evidence": "Compared the budget note with Trail 0.6.7 README and pricing.rs at a21248ae. The unit is one US cent of API-equivalent usage. Replayed the four calls with 0.6.7 and 0.6.9. Each reported 3.92 priced fuel and USD 0.0392 API value. The note distinguishes a subscription bill from that value.",
+    "fingerprint": "1b8bf5ce16cb2f0390bf6e3371e3bceab679636837ab890b9178a44745781b51"
   },
   "trail.install": {
     "assessment": "supported",
@@ -1453,9 +1453,9 @@
   },
   "trail.month": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Reviewed cli.rs line 208 and the monthly comparison in sources[1–5] at lines 116, 147, and 170–176 against the December 15 Trail 0.6.7 fixture. The UTC boundary split the two calls into 1.36 fuel for November and 2.56 for December. A fee comparison requires one month and one payer. The Mission illustration is removed from the product page. The monthly example and fee calculation in the guide are unchanged.",
-    "fingerprint": "1e86aff879cb738c4eceb34ceff6a8d2930d22685adb400fd3bae1c34be725bf"
+    "date": "2026-12-16",
+    "evidence": "The fee example is unchanged. Rechecked December 2026 in America/Los_Angeles for one synthetic payer under Trail 0.6.7 and 0.6.9. At a USD 1 fee, USD 0.0392 of priced calls returned 0.039 per fee. The new budget note describes the separate reference price.",
+    "fingerprint": "41590d1649e9c2159bba957381c81ed6507c1bc4ac5b1c177be9b3ab37c14a54"
   },
   "trail.privacy": {
     "assessment": "supported",
@@ -1465,9 +1465,9 @@
   },
   "trail.sample": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "Compared search-retry.jsonl, TrailFigures.tsx line 35, and the summary renderer in sources[2] at line 55 with the recorded Trail 0.6.7 and 0.6.9 index runs. The inputs and totals match two exchanges, four calls, one failed tool, and 3.92 fuel. Repricing half the cache reads as fresh yields 10.76 fuel. The product tour does not use the retired budget graphic. The public sample remains in the Trail guide.",
-    "fingerprint": "8ca77895d4932e2b74aca0326a2c5cc1c1230d216c808b9f1f29dc0fb978ab1b"
+    "date": "2026-12-16",
+    "evidence": "Replayed search-retry.jsonl in isolated Trail 0.6.7 and 0.6.9 databases. Both recorded two exchanges, four priced calls, 3.92 fuel in total and 1.96 for the retry. The download test independently computed these amounts and checked the failed tool and its retry.",
+    "fingerprint": "9eaaf6485e314729c7ef0d0345191a8aa47585296f1cfcef90b50927d8e263be"
   },
   "trail.tiers": {
     "assessment": "supported",
@@ -1501,9 +1501,9 @@
   },
   "work.apps": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "In 0.14.44, MainSettingsView opens Apps from Tools. NativeAppsFlowTests passed the two-person design exchange with separate entries. The plugin guide, Markdown, and reference use Open Apps on this Mac and describe sharing the design.",
-    "fingerprint": "e1244050d16f4f588da97887d4b56859b4bc8b6e1169757914a1036260aacabc"
+    "date": "2026-12-16",
+    "evidence": "Ran the offscreen native-apps journey and all five NativeAppsFlowTests at Mac 0.14.51 (1b8c11c0). Share app showed the design and reuse terms without the books. The two-folder test saved the signed file, added an empty copy and kept the recipient’s entry, favorite and personal title across an update. Matched Mac Settings and the terminal keys and file signer from Vapor 4e5a6ea6 to the plugin guide, manifesto, Markdown and full reference.",
+    "fingerprint": "dde5d43330b149849f7ceba589650a12cc569a6e57a556416f32dbb5487a2d37"
   },
   "work.field": {
     "assessment": "supported",

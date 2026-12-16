@@ -39,7 +39,9 @@ Only scan private prompt histories in an environment where the owner has authori
 
 ## Inspect an editorial Mission
 
-The public page describes two example briefs. Check the selected host before assuming either runs there.
+The daily manifesto Mission is archived. Revise the essay by hand when the argument changes. A release can call for a correction to the evidence without a rewrite of the essay.
+
+The public page preserves two example briefs. Check the selected host before assuming either runs there.
 
 ```sh
 npm run missions:editorial -- status
@@ -69,4 +71,4 @@ npm run budgets
 npm run verify:public
 ```
 
-Read the compiled `apps/web/public/vision.md` alongside the browser version. Both use the same four source files. Check the status, surrounding context of each quote, public links, and the consequences of the example. Run the `inspect-vision` walk in [the journey guide](../docs/engineering/journeys.md#buildlog-articles-and-tools) and review all seven screenshots, including the phone calendar and recovery from a damaged archive. Follow the content review procedure in the [editorial guide](../docs/editorial/guide.md).
+Read the compiled `apps/web/public/vision.md` alongside the browser version. Both use the same four source files. Check the status, surrounding context of each quote, public links, and the consequences of the example. Run the `inspect-vision` walk in [the journey guide](../docs/engineering/journeys.md#buildlog-articles-and-tools) and inspect all eleven screenshots, including the shared calendar on a phone, the script-free edition and recovery from a damaged archive. Follow the content review procedure in the [editorial guide](../docs/editorial/guide.md).

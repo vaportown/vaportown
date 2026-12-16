@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
+import manifesto from "../vision/manifesto.json" with { type: "json" };
 import { cumulus, spec, vlint } from "../apps/web/src/data/guide-setup.ts";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
@@ -281,10 +282,9 @@ const CARDS = [
   },
   {
     file: "vapor-vision.png",
-    eyebrow: "The Vapor Manifesto",
+    eyebrow: manifesto.meta.title,
     title: "A computer you can change",
-    subtitle:
-      "If you run the workshop, you should be able to change the software that runs it.",
+    subtitle: manifesto.meta.subtitle,
     pathLabel: "vapor.town/vision",
     footerRight: "Personal computing",
   },

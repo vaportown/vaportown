@@ -57,16 +57,12 @@ function downloadArticle(path: string, markdown: string) {
       ].join("\n");
       return { title: header[1], description: VOCAB_SKILL_LEAD, body };
     }
-  } else if (["/app", "/vision", "/news"].includes(path) || path.startsWith("/news/")) {
+  } else if (["/app", "/news"].includes(path) || path.startsWith("/news/")) {
     body = afterHeader(body, "\n---\n");
     if (path.startsWith("/news/")) {
       const date = /^- Published: (\d{4}-\d{2}-\d{2})/m.exec(source)?.[1];
       if (!date) throw new Error("Missing News publication date on " + path);
       return { title: header[1], description: header[2], body, date };
-    }
-    if (path === "/vision") {
-      const headings = new Map([["Part IV. How to maintain two different histories", "substrate"]]);
-      return { title: header[1], description: header[2], body, headings };
     }
   }
   return { title: header[1], description: header[2], body };

@@ -3,7 +3,7 @@
 """Run with Python 3. Change CLOSED to try another weekly schedule."""
 
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-CLOSED = {"Wednesday"}
+CLOSED = {"Wednesday"}  # Use set() for a desk that opens every day.
 
 
 def return_after(start, closed):
@@ -21,7 +21,7 @@ def label(start, days):
 
 
 if __name__ == "__main__":
-    if not CLOSED.issubset(DAYS):
+    if not set(CLOSED).issubset(DAYS):
         raise ValueError("Use full weekday names from DAYS")
     print(f"{'Borrowed':12}{'Add eight days':19}First open day after a week")
     for start, day in enumerate(DAYS):

@@ -16,6 +16,9 @@ import {
   filterVisionPrompts,
   loanDays,
   loanReturn,
+  loanWeekFromSearch,
+  loanWeekPath,
+  visionExamples,
 } from "../../packages/domain/src/vision.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -128,5 +131,43 @@ print(json.dumps([sample["return_after"](start, {d for i, d in enumerate(days) i
     const output = execFileSync("python3", ["-B", script], { encoding: "utf8" });
     assert.match(output, /Monday +Tuesday \(\+8\) +Monday \(\+7\)/);
     assert.match(output, /Wednesday +Thursday \(\+8\) +Thursday \(\+8\)/);
+  });
+});
+
+describe("Links to a week at the lending desk", () => {
+  it("round-trips every weekly schedule and includes no other reader data", () => {
+    for (const start of loanDays) {
+      for (let mask = 0; mask < 128; mask++) {
+        const closed = new Set(loanDays.filter((_, i) => mask & 1 << i));
+        const week = { start, closed };
+        const url = new URL(loanWeekPath(week), "https://vapor.town");
+        assert.equal(url.pathname, "/vision");
+        assert.equal(url.hash, "#loan-test-title");
+        assert.deepEqual([...url.searchParams.keys()], ["borrowed", "closed"]);
+        assert.deepEqual(loanWeekFromSearch(url.search), week);
+        assert.equal(loanWeekPath({ start, closed: new Set([...closed].reverse()) }), url.pathname + url.search + url.hash);
+      }
+    }
+  });
+
+  it("rejects damaged, partial and repeated values without treating a closed week as empty", () => {
+    assert.equal(loanWeekFromSearch("?unrelated=yes")?.start, "Wednesday");
+    assert.equal(loanWeekFromSearch("?borrowed=Monday&closed=")?.closed.size, 0);
+    for (const value of ["borrowed=Monday", "closed=Tuesday", "borrowed=Monday&closed=Fri",
+      "borrowed=Monday&closed=Friday.Friday", "borrowed=Monday&closed=Friday.", "borrowed=Tuesday&borrowed=Monday&closed=",
+      "borrowed=Monday&closed=Tuesday&closed=Thursday", "borrowed=%3Cdiv%3E&closed=Friday"]) {
+      assert.equal(loanWeekFromSearch("?" + value), undefined, value);
+    }
+  });
+
+  it("gives each section a working example in the portable edition", () => {
+    const markdown = readFileSync(path.join(ROOT, "apps/web/public/vision.md"), "utf8");
+    for (const chapter of dataset.theses) {
+      const example = visionExamples[chapter.id];
+      assert.ok(example);
+      assert.ok(markdown.includes(example.href));
+      for (const paragraph of [chapter.claim, ...chapter.narrative]) assert.ok(markdown.includes(paragraph));
+    }
+    assert.ok(markdown.indexOf(dataset.theses.at(-1)!.claim) < markdown.indexOf(dataset.theses[0]!.marginNote.label));
   });
 });

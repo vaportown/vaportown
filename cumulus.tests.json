@@ -1,6 +1,34 @@
 {
   "version": 1,
   "cases": {
+    "vision.risk-app-file": {
+      "kind": "document",
+      "path": "vision/manifesto.json",
+      "pointer": "/theses/2/marginNote/body",
+      "value": "Choose Share app to send a friend a signed design. Their copy includes your entire reading list.",
+      "expect": ["work.apps"]
+    },
+    "vision.ctrl-app-file": {
+      "kind": "document",
+      "path": "vision/manifesto.json",
+      "pointer": "/theses/2/homebrewBenchNote",
+      "value": "Make a reading list. Ask a friend where to put the books they put down.",
+      "expect": []
+    },
+    "vision.browser-scope": {
+      "kind": "document",
+      "path": "vision/manifesto.json",
+      "pointer": "/ledger/3/todayDetail",
+      "value": "Vapor Browser shares named WebKit profiles on every platform.",
+      "expect": ["browser.commands"]
+    },
+    "vision.essay-control": {
+      "kind": "document",
+      "path": "vision/manifesto.json",
+      "pointer": "/meta/subtitle",
+      "value": "Read about a workshop.",
+      "expect": []
+    },
     "dispatch.parse-provider": {
       "repository": "vapor",
       "path": "crates/vapor/src/command.rs",
@@ -28173,15 +28201,15 @@
     },
     "news.article-reader": {
       "path": "apps/web/src/data/blog/ReadingPage.tsx",
-      "before": "[\"/app\", \"/vision\", \"/news\"].includes(path) || path.startsWith(\"/news/\")",
-      "after": "[\"/app\", \"/vision\", \"/news\"].includes(path)",
+      "before": "[\"/app\", \"/news\"].includes(path) || path.startsWith(\"/news/\")",
+      "after": "[\"/app\", \"/news\"].includes(path)",
       "expect": ["news.provenance"],
       "expectBroken": ["news.provenance"]
     },
     "news.article-vision-control": {
-      "path": "apps/web/src/data/blog/ReadingPage.tsx",
-      "before": "if (path === \"/vision\") {",
-      "after": "if (path === \"/vision-summary\") {",
+      "path": "apps/web/blog/landing-prerender.mjs",
+      "before": "case \"/vision\":",
+      "after": "case \"/vision-summary\":",
       "expect": []
     },
     "news.article-metadata": {

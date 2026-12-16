@@ -228,7 +228,7 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     path: "/vision",
     title: "The Vapor Manifesto · A computer you can change",
     description:
-      "If you run the workshop, you should be able to change the software that runs it. Try a lending rule and explore six proposals for personal computing.",
+      "What makes a computer personal? Change the lending rule in a neighborhood tool library, try a Monday loan, and pass your version to a friend.",
     ogImage: "/og/vapor-vision.png",
     ogAlt: "The Vapor Manifesto. A computer you can change.",
     markdownHref: "/vision.md",

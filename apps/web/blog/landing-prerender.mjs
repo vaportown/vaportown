@@ -122,6 +122,9 @@ export function renderLandingRouteHtml(routePath, bundle, download) {
     }
     case "/harness":
       return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(bundle.CliContent)));
+    case "/vision":
+      return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath },
+        createElement(bundle.VisionReading, { dataset: bundle.visionArchive })));
     case "/directory":
       return renderToStaticMarkup(createElement("main", { "data-prerendered-route": routePath }, createElement(bundle.DirectoryPage, { interactive: false })));
     case "/download":

@@ -6,39 +6,59 @@
       "start": "Serve a fresh build on a loopback port. Set VAPOR_URL to that address and use the Chromium version pinned by Playwright.",
       "steps": [
         {
-          "action": "Filter the six proposals by Malleable UI, then restore the full list.",
-          "expect": "The filter leaves one proposal. Resetting it restores six.",
+          "action": "Open the manifesto on a wide screen.",
+          "expect": "The essay and lending slip open together. The full essay is readable without opening the notes.",
           "image": "01-desktop-manifesto.png"
         },
         {
-          "action": "Follow the return calendar link from a filtered view. Change the loan to Monday, then try Wednesday with the return desk closed on Thursday too.",
-          "expect": "The eight-day rule fails on Monday. With both closures, a Wednesday loan is due on Friday. Closing every day gives no return date. Reset restores Thursday.",
-          "image": "06-calendar.png"
+          "action": "Try Monday, move the loan with the arrow keys and close Thursday. Share a week, navigate back and forward through two calendar links, then reset.",
+          "expect": "Monday exposes the extra day. Wednesday now gives Friday. The saved link restores both closures. Back, Forward and Copy all agree with the week in the address bar. A week with no open day has no due date. Reset and a new link recover.",
+          "image": "02-return-desk.png"
         },
         {
-          "action": "Choose the 1975 Homebrew Computer Club meeting.",
-          "expect": "The inspector names the club, links to the newsletter, and describes an open question for Vapor.",
-          "image": "02-computing-lineage.png"
+          "action": "Filter the reading list to early works and follow the opening newsletter link.",
+          "expect": "The filter clears, the 1975 entry opens and its link points to the first Homebrew newsletter.",
+          "image": "03-newsletter.png"
         },
         {
-          "action": "Search for Gastown, try a phrase with no results, reset the search, and find the Mission examples.",
-          "expect": "Only vp-14 matches Gastown. Reset restores all excerpts. The page describes both briefs.",
-          "image": "03-founder-prompts-and-missions.png"
+          "action": "Search for Gastown, open the result, then narrow the filters until nothing matches. Reset and follow a chapter citation.",
+          "expect": "One request appears with its interpretation and evidence. Reset restores focus. The citation opens the right request through a different filter.",
+          "image": "04-prompt.png"
         },
         {
-          "action": "Open the manifesto on a 320 px phone in dark mode.",
-          "expect": "The diagrams, quotes, and status table fit the screen or scroll within their own panels.",
-          "image": "04-phone-dark-320.png"
+          "action": "Check proposed work, then open the released entry about apps. Inspect the example Missions.",
+          "expect": "The entry names the platform and hosting requirement. Both illustrative briefs remain readable, including the archived manifesto example.",
+          "image": "05-availability.png"
         },
         {
-          "action": "Repeat the calendar changes on a 320 px phone.",
-          "expect": "The controls and return dates fit the screen. The Python example is available to save.",
+          "action": "Read the opening on a dark 320 px phone.",
+          "expect": "The title and lead fit without horizontal scrolling.",
+          "image": "06-phone-dark-320.png"
+        },
+        {
+          "action": "Tap a weekday, close Thursday and inspect the results.",
+          "expect": "The slip shows Thursday as closed and Friday as the first return date. The Python download is available.",
           "image": "07-calendar-phone.png"
         },
         {
-          "action": "Open /vision#thesis-03-malleable with a damaged archive, check the Markdown link, and retry.",
-          "expect": "The alert links to /vision.md. The retry opens the requested proposal.",
-          "image": "05-recovery-alert.png"
+          "action": "Block the clipboard, copy the link manually, then retry and reopen the link.",
+          "expect": "The field selects the complete URL. Retry copies only the chosen week and the shared example opens on the lending slip.",
+          "image": "08-manual-link.png"
+        },
+        {
+          "action": "Search the archive on the phone for a missing phrase and reset.",
+          "expect": "The empty message explains what happened. Reset clears the filter.",
+          "image": "09-empty-search.png"
+        },
+        {
+          "action": "Open a chapter with a damaged archive, try Monday, then retry loading the notes.",
+          "expect": "The essay, lending slip and Markdown link remain available. Retry preserves the selected day and chapter. A damaged reading-list note also offers a retry that restores a direct prompt link.",
+          "image": "10-recovery-alert.png"
+        },
+        {
+          "action": "Open the page with JavaScript disabled and read a prompt.",
+          "expect": "The complete essay, example dates and Python download are present. The notes open with native controls.",
+          "image": "11-paper.png"
         }
       ],
       "run": [
@@ -47,7 +67,11 @@
       ],
       "sources": [
         "apps/web/src/routes/VisionPage.tsx",
-        "apps/web/src/styles/vision.css",
+        "apps/web/src/components/VisionCalendar.tsx",
+        "apps/web/src/components/VisionArchive.tsx",
+        "apps/web/public/styles/vision.css",
+        "apps/web/blog/landing-prerender.mjs",
+        "apps/web/public/examples/loan_dates.py",
         "packages/domain/src/vision.ts",
         "packages/contracts/src/vision.ts",
         "vision/manifesto.json",
