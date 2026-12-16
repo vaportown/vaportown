@@ -56,14 +56,14 @@
   "browser.phone": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Browser 0.10.3 at 43a0fe7c. PhoneSharing.swift 147–180 and PhoneHandoff.swift 34–62 require a saved profile on an HTTPS page, macOS 26, and a confirmed Share tab for up to ten minutes. Taps and scrolling travel to the shared tab. Text entry and element requests stay on Mac. Vapor 0.7.40 paired.rs 105–117 advertises support on eligible hosts. Mac 0.14.55 at cf3b67af. IOSHostsView and IOSTabLauncher require pairing and a live matching request. The session view invokes IOSTabLauncher, which labels Open shared tab with the Mac name. IOSTabSession rechecks the request. IOSTabSheet includes Stop sharing and a separate confirmation for Return to agent. The shared-tab replay uses simulator data. ios-testflight.py lines 360–377 limit distribution to internal TestFlight groups after Apple processing.",
-    "fingerprint": "1100f77fded2139e4899cdf9d2c2c4b24b91bc24f038e0b038e9e088eca80b3f"
+    "evidence": "Vapor for Mac 0.14.56 at f5622580 keeps all 11 selected Mac sources for phone sharing. The signed app carries Browser 0.10.3 (33) at 43a0fe7c. IOSTabLauncher checks the paired Mac and offered request. IOSTabSheet separates Stop sharing from the confirmed Return to agent. All 20 TabLinkTests passed, including an interrupted opening, a stopped share, and a confirmed return. The Browser demo and iPhone simulator replays used sample data. The portrait and landscape views show both actions. The stopped and returned results differ. The guide names macOS 26 and service 0.7.40. The iOS distribution script targets internal TestFlight groups.",
+    "fingerprint": "8312183ba3e7571611382bf8c105aead9cc6a7bdf56fef2e5162b22a1b060d78"
   },
   "browser.session": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "On Mac 0.14.55 at cf3b67af, SessionBrowserPanel, SessionInput, and the session-browser replay show a removable page or element before Reply or Queue. The replay includes both 320 and 688 point widths. The picker code matches Browser 0.10.0 at f7629751 in 0.10.3 at 43a0fe7c. BrowserElementPickerTests exercised a pointer, arrows and Space, confirmation, cancellation, zero page clicks, input exclusion, and replacement of a button before confirmation. A 0.7.40 PTY replay had one mock client open a tab using signed Browser 0.10.3 and its successor resolve the same document in the same pane. Both terminal and dispatched sessions refused the old reference on navigation. A separate signed client check rejected a reference from another session and expired it on navigation. A disposable WebKit request and the 0.7.40 service fixture preserved one alert across Claude Code to Codex in the same session, then cleared it on cancellation. IOSSessionActivity directs the person to the Mac for a selection. A paired phone can open an expressly shared tab for a different kind of request.",
-    "fingerprint": "2d5aed7bf37baedc5bb937cee3c6718c48829e54bd89916fbf619adaad0883d9"
+    "evidence": "Vapor for Mac 0.14.56 at f5622580 adds the nearest React component name in SessionBrowserPanel. The 320 and 688 point session-browser replay showed the page and element drafts, removal, and handoff. All 12 SessionBrowserPanelTests passed, including a changed component, a different session, and navigation. The iPhone simulator directs a selection to the Mac. Browser 0.10.3 at 43a0fe7c matches the signed helper byte for byte. The earlier pointer, keyboard, node replacement, and provider switch replays used the same Browser and service 0.7.40.",
+    "fingerprint": "9d38afa07f19d2146086a011a3836214c4fc4d36c62f3d7cb80a21029fd60e0a"
   },
   "browser.telemetry": {
     "assessment": "supported",
@@ -176,8 +176,8 @@
   "cli.forum": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor 0.7.40 at 687bd542. The Forum key in workspace.spec.yaml and workspace_keys.rs lines 2–24 leads to app.rs lines 1641–1646 and command.rs lines 1720–1727. forum_claims.rs lines 79–98 and 181–192 enforce the issuing host. The timed claim overlap and answer after restart tests passed. Vapor for Mac 0.14.55 at cf3b67af. SessionDetailView.swift 42 and the iOS sessionForumQuestion modifier at line 1726 keep the Mission question. IOSForumPage.swift 92 and 331–352 cover pending sync. MissionWorkspaceModel.swift 820–881 compares the answer before clearing the draft. ForumDrafts.swift 33 starts the optional decision off.",
-    "fingerprint": "9d6b086f7a512fbcfbd21d752755867ce996cb362033362e2e41b528995f5363"
+    "evidence": "Vapor for Mac 0.14.56 at f5622580 changes the release line among 18 selected Forum sources. ForumDraftsTests, SessionForumQuestionTests, CompanionForumTests, and MissionRecoveryTests passed. They cover separate projects, changed questions, a lost receipt, and reading the answer before retrying. The iPhone simulator showed the pending sync notice on edit and reopen. The decision option starts off. The Forum page points to this release. Vapor 0.7.40 at 687bd542 keeps the workspace key, issuing host rule, and earlier timed claim and restart tests.",
+    "fingerprint": "b39262e075704576bf041a6a6202326e0124551260e1b35e339e47d2ca02c76c"
   },
   "cli.graphics": {
     "assessment": "supported",
@@ -578,8 +578,8 @@
   "mac.browser": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Vapor for Mac 0.14.55 at cf3b67af. KeyChord.swift, AppDelegate.swift, and MainWindowController.swift retain Command-Shift-B and Open VaporBrowser. browser-release.json names Browser 0.10.3 build 33 at 43a0fe7c. Verified the embedded helper against the signed standalone archive and ran the session and navigation fixture with that helper.",
-    "fingerprint": "a7e02add5c5de1f3c52532d20e2a3ad18b35d74650bdaa2bd85bdea29915c0ca"
+    "evidence": "The Mac 0.14.56 ZIP and disk image at f5622580 contain the arm64 Browser 0.10.3 build 33 executable. The embedded helper matches the admitted standalone files, modes, and links at 43a0fe7c. Verified browser-release.json and the signed bundle. AppDelegate handles Command-Shift-B, and MainWindowController adds Open VaporBrowser under View. BrowserOpenTests exercised an empty list, an open tab, and recovery after a closed tab. The guide names the same helper and shortcut.",
+    "fingerprint": "a344a3b370a0fe8538d19da53e0624caca0fbbfb66cd8916670e5ea90391bfb1"
   },
   "mac.dispatch": {
     "assessment": "supported",
@@ -602,8 +602,8 @@
   "mac.install": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "At cf3b67af, Package.swift, the README, and bundle-app.sh agree on the Mac requirements. SetupSection and OnboardingWindow show separate checklist and welcome steps. The signed 0.14.55 installer carries host 0.7.40. Four isolated option combinations distinguish app install, host install, and starting a fresh service. Running the tagged daemon status command reported 0.7.40 for the disposable host and unreachable after shutdown.",
-    "fingerprint": "4008be609ec3b473bffbc9852f65ee8bdf7164c8ca927e786a3054e4144bf93b"
+    "evidence": "Vapor for Mac 0.14.56 build 99 at f5622580. Verified the signed ZIP, disk image, macOS 14 minimum, and update signature. The installer pins 0.7.40. Ran the setup block with the signed ZIP, a temporary app destination, and simulated host commands. Only a new pair started the service. Matching and newer pairs stayed in place. A mismatch, missing daemon, and interrupted host download left the app installed. An offline status stopped import. A corrupt ZIP stopped installation. The 17 host installer tests and the setup checklist and welcome tests passed. The app swap left the running process open. The site links, tagged script, version option, and Finder instructions agree.",
+    "fingerprint": "593f1fcf92181e47238cd2eed779d085a51d23cf79cd9d13f7afc39246bbb81f"
   },
   "mac.launcher": {
     "assessment": "supported",
