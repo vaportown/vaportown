@@ -854,8 +854,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Checked the GitHub backlog dates, the Premiere sequence against the launch recording and persistent mode against the Responses API guide. Confirmed the three public links, bylines and dates. Compared 13 reports in HTML and Markdown, 41 source titles and URLs, review dates, article citations, both RSS paths and the interactive archive. All 82 source mutations and 24 post mutations failed as expected. Replayed the keyboard and phone journey with no requests to X.",
-    "fingerprint": "ba34ad026c7274ac98006434eb900a9147cae35c07c74657407958c3d05483a7"
+    "evidence": "Checked OpenRouter’s 47 weekly values against its chart data, the November 9 and November 23 cutoffs, Stripe’s price comparison, the usage fields and TBPN’s player at 1:40:02. Matched 46 source titles and links across 14 articles, reviewer dates, citations, Markdown, both feeds and interactive data. Replayed all 33 routes. All 92 altered source destinations and 24 altered example fields failed publication checks. Verified field names and links on a 320 px phone and desktop with and without JavaScript.",
+    "fingerprint": "2c6eee1cd744f569a60c84cceb2e2edbccd19aa3baf86a0b87bdcb57495122eb"
   },
   "plans.auth": {
     "assessment": "supported",

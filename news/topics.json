@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-16T00:22:00.000Z"
+    "updatedAt": "2026-12-16T01:01:30.000Z"
   },
   "topics": [
     {
@@ -234,6 +234,112 @@
           "publisher": "Hacker News",
           "channel": "hacker-news",
           "kind": "discussion"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "openrouter-token-usage-and-cost-2026",
+      "title": "Why token usage on OpenRouter grew faster than spending",
+      "dek": "OpenRouter’s average cost per million paid tokens fell from $0.88 to $0.14. You can check the charge for each API call and, when available, how much input came from cache.",
+      "seoDescription": "OpenRouter customers used 52 times as many paid tokens and spent 8.4 times as much. See how caching affects the cost of an API request.",
+      "targetQuery": "OpenRouter token usage and cost",
+      "primaryEntity": "OpenRouter",
+      "entities": [
+        "OpenRouter",
+        "Stripe",
+        "Chat Completions",
+        "prompt caching"
+      ],
+      "pillar": "agents-and-harnesses",
+      "channels": [
+        "tbpn"
+      ],
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "isSerendipity": false,
+      "directAnswer": "OpenRouter customers used 52 times as many paid tokens in the week of November 23 as in the week of January 5, 2026. They spent 8.4 times as much. Across the service, the average price per million paid tokens fell 84%, from $0.88 to $0.14.",
+      "sourceIds": [
+        "annual",
+        "data"
+      ],
+      "sections": [
+        {
+          "id": "repeated-input",
+          "heading": "Why repeated instructions can cost less",
+          "paragraphs": [
+            "A coding agent may send the same project instructions with every request. Each small piece of text counts as a token. When the provider saves its work on a repeated passage, it can charge less for those cached tokens even though they still count toward usage.",
+            "OpenRouter’s breakdown of the price drop ends two weeks earlier, on November 9. Between January 5 and November 9, the share of input tokens served from cache rose from 28% to 85%. Caching and a shift to cheaper open-weight models accounted for most of the decline over that period."
+          ],
+          "sourceIds": [
+            "data",
+            "stripe"
+          ]
+        },
+        {
+          "id": "one-request",
+          "heading": "How to check the cost of a request",
+          "paragraphs": [
+            "For a standard OpenRouter Chat Completions request, `usage.cost` gives the charge in credits. In `usage`, open `prompt_tokens_details` and look for `cached_tokens`. If it’s there, compare it with `usage.prompt_tokens` to see how much of the input came from cache. Add the charges for all the calls it took to finish the task."
+          ],
+          "sourceIds": [
+            "usage"
+          ]
+        }
+      ],
+      "limits": "OpenRouter published its report on December 8. The averages combine models and providers. The spending comparison excludes free models, requests using customers’ own provider keys, resellers, and internal accounts.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "annual",
+          "title": "State of AI 2026, figures V.1 and V.11",
+          "url": "https://openrouter.ai/state-of-ai/2026",
+          "publisher": "OpenRouter",
+          "publishedAt": "2026-12-08",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "data",
+          "title": "Weekly prices, spending, and cache use in the chart data (JSON)",
+          "url": "https://openrouter.ai/state-of-ai-2026.json",
+          "publisher": "OpenRouter",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "stripe",
+          "title": "What changed the average price of a token",
+          "url": "https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026",
+          "publisher": "Stripe",
+          "publishedAt": "2026-12-08",
+          "channel": "primary",
+          "kind": "report"
+        },
+        {
+          "id": "usage",
+          "title": "Token counts and charges in a Chat Completions response",
+          "url": "https://openrouter.ai/docs/cookbook/administration/usage-accounting",
+          "publisher": "OpenRouter API documentation",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "show",
+          "title": "TBPN discussion of OpenRouter spending at 1:40:02",
+          "url": "https://share.transistor.fm/s/934f5b5f#t=1h40m2s",
+          "publisher": "TBPN",
+          "publishedAt": "2026-12-15",
+          "channel": "tbpn",
+          "kind": "transcript"
         }
       ],
       "relatedLinks": [],

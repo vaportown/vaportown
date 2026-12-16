@@ -5,7 +5,7 @@
 - Canonical URL: https://vapor.town/news
 - JSON feed: https://vapor.town/news.json
 - RSS feed: https://vapor.town/news/rss.xml
-- Updated: 2026-12-16T00:22:00.000Z
+- Updated: 2026-12-16T01:01:30.000Z
 
 ---
 
@@ -26,6 +26,12 @@ OpenAI’s new Mac assistant can click and type across apps. Its meter runs even
 2026-12-15 · Business · [Markdown](https://vapor.town/news/openai-enterprise-signals-output-per-user.md)
 
 Some ChatGPT Enterprise customers can now compare their usage with other firms. Asana’s test migration shows what the numbers leave out.
+
+### [Why token usage on OpenRouter grew faster than spending](https://vapor.town/news/openrouter-token-usage-and-cost-2026)
+
+2026-12-15 · AI agents · [Markdown](https://vapor.town/news/openrouter-token-usage-and-cost-2026.md)
+
+OpenRouter’s average cost per million paid tokens fell from $0.88 to $0.14. You can check the charge for each API call and, when available, how much input came from cache.
 
 ### [Go asks contributors to review their own AI-assisted code](https://vapor.town/news/go-project-ai-contributions-review)
 

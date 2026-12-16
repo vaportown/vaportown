@@ -6,7 +6,7 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 00:22:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 01:01:30 GMT</lastBuildDate>
     <item>
       <title>Skydive uses your Codex allowance even while it listens</title>
       <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>
@@ -22,6 +22,14 @@
       <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
       <category>autonomous-business</category>
       <description>In November, the top 10% of companies in OpenAI’s ChatGPT Enterprise study generated 8.1 times as many output tokens per active user as the middle 10%, on average. In May the ratio was 4.9. A token is a small piece of text or code a model produces.</description>
+    </item>
+    <item>
+      <title>Why token usage on OpenRouter grew faster than spending</title>
+      <link>https://vapor.town/news/openrouter-token-usage-and-cost-2026</link>
+      <guid isPermaLink="true">https://vapor.town/news/openrouter-token-usage-and-cost-2026</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>agents-and-harnesses</category>
+      <description>OpenRouter customers used 52 times as many paid tokens in the week of November 23 as in the week of January 5, 2026. They spent 8.4 times as much. Across the service, the average price per million paid tokens fell 84%, from $0.88 to $0.14.</description>
     </item>
     <item>
       <title>Go asks contributors to review their own AI-assisted code</title>

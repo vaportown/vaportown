@@ -66,6 +66,28 @@ export const NEWS_NAV_ITEMS: readonly NewsNavItem[] = [
     ]
   },
   {
+    "slug": "openrouter-token-usage-and-cost-2026",
+    "title": "Why token usage on OpenRouter grew faster than spending",
+    "dek": "OpenRouter’s average cost per million paid tokens fell from $0.88 to $0.14. You can check the charge for each API call and, when available, how much input came from cache.",
+    "seoDescription": "OpenRouter customers used 52 times as many paid tokens and spent 8.4 times as much. See how caching affects the cost of an API request.",
+    "directAnswer": "OpenRouter customers used 52 times as many paid tokens in the week of November 23 as in the week of January 5, 2026. They spent 8.4 times as much. Across the service, the average price per million paid tokens fell 84%, from $0.88 to $0.14.",
+    "pillar": "agents-and-harnesses",
+    "isSerendipity": false,
+    "publishedAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "readingMinutes": 1,
+    "channels": [
+      "tbpn"
+    ],
+    "faqs": [],
+    "citationUrls": [
+      "https://openrouter.ai/state-of-ai/2026",
+      "https://openrouter.ai/state-of-ai-2026.json",
+      "https://stripe.com/blog/analyzing-quadrillions-of-tokens-processed-on-openrouter-2026",
+      "https://openrouter.ai/docs/cookbook/administration/usage-accounting"
+    ]
+  },
+  {
     "slug": "go-project-ai-contributions-review",
     "title": "Go asks contributors to review their own AI-assisted code",
     "dek": "Go maintainers can close unreviewed submissions. Authors need to understand every line of code they change and explain why a fix matters.",
