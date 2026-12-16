@@ -10,7 +10,7 @@ import "./terminal-tour.css";
 
 const chapters = [
   { label: "Sessions", short: "Sessions", caption: TOUR.terminal },
-  { label: "Usage", short: "Usage", caption: "Claude personal has used 98% of its five-hour allowance. Claude work has room." },
+  { label: "Usage", short: "Usage", caption: "Claude personal has 2% of its five-hour quota left. Claude work has 66%." },
   { label: "At a limit", short: "Limit", caption: TOUR.rotation },
   { label: "Auto-continue", short: "Continue", caption: TOUR.retry },
 ] as const;
@@ -26,8 +26,8 @@ const frames = [
 ] as const;
 
 const captures = {
-  sessions: "Vapor terminal workspace with Kitty graphics. Fix mobile checkout is open alongside four other sessions.",
-  pool: "Pool lists usage for four subscriptions. The checkout session runs on Claude personal.",
+  sessions: "Vapor terminal workspace with Kitty graphics. Fix mobile checkout is selected in a list of five sessions.",
+  pool: "Pool shows the quota left on four subscriptions. The checkout session runs on Claude personal.",
   transfer: "Claude personal has reached its five-hour limit. The checkout session runs on Claude work.",
   question: "Fix mobile checkout needs your input. The iPhone keyboard covers Pay.",
 };

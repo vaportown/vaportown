@@ -626,7 +626,7 @@ export const REMOTE_GUIDES: readonly DocPage[] = [
           "Vapor converts photos to JPEG without the original GPS tags. Choose an image up to 24 MiB, an unlocked PDF, or a UTF-8 text file. The copy sent to the host must fit in 256 KiB.",
           "To start in another app, choose Vapor from Share and tap Save to Vapor. Open New session, review the selection, and choose Add to draft. Shared links and text become ordinary prompt text and do not trigger a separate confirmation on their own. One image or PDF becomes an attachment.",
           "In Shortcuts, Prepare context for Vapor saves up to 4 KiB of text on your phone. In New session, review the attachment and choose Add to draft before sending it.",
-          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.37, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
+          "The host stores the copy in Vapor files before launch. The copy can remain if the session fails to start. On Vapor 0.7.32 through 0.7.39, the host grants access to the receiving session. Other sessions need separate permission to read the copy through Vapor files. On hosts running Vapor 0.7.29 or 0.7.31, other sessions can read it too. If the host lacks attachment support, update Vapor on that host or remove the attachment.",
         ],
       },
       {

@@ -912,6 +912,11 @@
     "index.html",
     "index.md"
   ],
+  "rex.panel": [
+    "docs/rex-task-dispatch.md",
+    "docs/rex-task-dispatch/index.html",
+    "llms-full.txt"
+  ],
   "rex.placement": [
     "app.md",
     "app/index.html",

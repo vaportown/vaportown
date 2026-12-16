@@ -530,7 +530,7 @@ ${CLI_SETUP.import.code} &&
         heading: "What carries over in the handoff",
         paragraphs: [
           HANDOFF_SUMMARY,
-          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L4708-L4729) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
+          `Two Codex sessions can share a folder. Vapor uses the [active conversation](${CLI_SOURCE}/crates/vapor/src/swap.rs#L4886-L4907) to select the log. Without a match, the handoff can contain terminal output and no messages. A missing log or a working directory mismatch can stop the handoff. The handoff can’t restore the previous client’s in-memory state.`,
         ],
         table: {
           headers: ["Source and destination", "Transcript available to the replacement"],
@@ -562,6 +562,7 @@ ${CLI_SETUP.import.code} &&
         paragraphs: [
           `On the machine running the session, use the [local health report](${CLI_SOURCE}/docs/health.md) in Vapor ${CLI_VERSION}. The host sample tells you about the machine. The development report records outcomes from sessions you ran with local capture enabled.`,
           "Read `development.enabled` and `development.current.observations` first. Capture starts off. If you need to reproduce a problem, run `vapor health development on` in an ordinary terminal outside a Vapor session, then start a new session. Capture can’t reconstruct an earlier switch.",
+          "With capture enabled, read `development.screen_label_coverage.current.classified_share.percent` before comparing timings. If Vapor recognizes 250 ms of activity in one second of work, coverage is 25%. The other 750 ms is unclassified. A value of `0` means all the observed time was unclassified. A value of `null` means there was no working interval to measure.",
         ],
         codeBlocks: [
           {
@@ -580,7 +581,7 @@ ${CLI_SETUP.import.code} &&
         },
         bullets: [
           "A switch can leave the replacement waiting. A prompt left in the editor counts as a failure. After sending a prompt, Vapor looks for the replacement to start working. A wait for input or an idle editor ends that check. A later turn cannot confirm the earlier switch.",
-          `For the rate, read \`development.current.switches.failure.percent\`. The [calculation](${CLI_SOURCE}/crates/vapor-store/src/local_health/report.rs#L610-L617) divides failures by failures plus continuations. Inspect \`exhausted\`, \`withdrawn\`, and \`unconfirmed\` alongside it.`,
+          `For the rate, read \`development.current.switches.failure.percent\`. The [calculation](${CLI_SOURCE}/crates/vapor-store/src/local_health/report.rs#L710-L717) divides failures by failures plus continuations. Inspect \`exhausted\`, \`withdrawn\`, and \`unconfirmed\` alongside it.`,
           "The seven-day report holds up to 8,192 local observations. They stay out of sync and product analytics. Running `vapor health development off` stops capture and clears this history. Save any figures you need first.",
         ],
       },
@@ -619,6 +620,23 @@ ${CLI_SETUP.import.code} &&
         ],
       },
       {
+        id: "session-list",
+        heading: "Keep the session list beside your work",
+        paragraphs: [
+          // claim[rex.panel]
+          `In a local Rex pane, run \`vapor tui\` with [Vapor ${CLI_VERSION}](${CLI_SOURCE}/docs/programmable-routing.md#where-the-pane-goes). Press **1** for Sessions and **n** for a prompt. For a project named \`api\`, type \`@api Find the retry tests. Leave the files unchanged.\` and press **Enter**. The new session opens beside the list.`,
+          // watch[rex.panel]
+          "Select a live session and press **o** to open its pane. Press **2** for Pool to compare the quota left on each subscription. With an older host, the host chooses the tab and **Open in Rex** can be absent.",
+          // watch[rex.panel]
+          "By default the list shares a tab with up to 17 sessions in six columns and three rows. A custom bucket, an explicit tab or session, or a configured pane limit takes priority. When space runs out, Vapor can replace a finished pane it opened. It opens the replacement and checks that the old program has exited before closing its pane. If the programs are busy, Vapor opens another tab.",
+          // watch[rex.panel]
+          "If the launch is unconfirmed, press **Esc** and check Rex for the new pane. Press **n** in Sessions to reopen the draft before you quit Vapor. **Enter** leaves the unchanged draft in place. **Ctrl+R** resends the prompt and can start a second session.",
+        ],
+        codeBlocks: [
+          { title: "Open the list inside Rex", lang: "bash", code: "vapor tui" },
+        ],
+      },
+      {
         id: "deterministic-routing",
         heading: "Choose a project, window, and pane",
         paragraphs: [
@@ -627,7 +645,7 @@ ${CLI_SETUP.import.code} &&
         bullets: [
           "To name the project and choose a working directory explicitly, pass `--project` and `--cwd`. A project label by itself may leave the working directory unchanged.",
           "The first matching keyword picks a tab. A prompt containing “tests” goes to `ci`, and “css” selects `ui`. The keyword “login” selects `auth`. Other prompts go to `main` unless a rule or custom bucket applies.",
-          "A new tab holds up to four panes by default. Vapor fills open slots before looking for a reusable exited pane. If no slot or pane is available, Vapor can open another tab such as `main-2`.",
+          "For `vapor dispatch`, a new tab holds up to four panes by default. Vapor fills open slots before looking for a reusable exited pane. If no slot or pane is available, Vapor can open another tab such as `main-2`.",
           "Run `vapor sessions` to see which agents are starting, working, waiting, or finished. If a pane looks empty, check that its process has exited before using it for something else.",
         ],
         codeBlocks: [
@@ -718,7 +736,7 @@ max_panes_per_window = 1`,
         ],
         bullets: [
           "Check the rule count before dispatching. The sample has one rule and one custom bucket. An invalid file produces a warning and Vapor falls back to defaults.",
-          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2664-L2744) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
+          `Custom buckets run before built-in ones. A \`route_dispatch\` plugin has 1.5 seconds to suggest a window and provider. An explicit \`--provider\` [selects the first client](${CLI_SOURCE}/crates/vapord/src/state.rs#L2747-L2837) even when rules or plugins suggest another one. A later quota limit can trigger a switch. See [routing keys and timeouts](${CLI_SOURCE}/docs/programmable-routing.md).`,
           "A `select_account` plugin has one second to return an `account_id`. Vapor checks readiness and quota before using that choice.",
         ],
       },
@@ -1047,7 +1065,7 @@ Open      Ask the owner before changing the public error format`,
         paragraphs: [
           // claim[cli.approvals]
           `Run \`vapor --version\` to check your CLI. On a direct launch with default settings, Vapor ${CLI_VERSION} requests automatic review in the client. It passes \`--permission-mode auto\` to Claude Code or \`--mode auto\` to Antigravity. Check that your client and plan support [Antigravity auto mode](https://antigravity.google/docs/cli/modes/). For Codex it requests a writable workspace, approvals on request, and automatic review. [The launch code](${CLI_SOURCE}/crates/vapor/src/approvals.rs#L44-L145) skips those defaults when it recognizes an explicit client permission setting.`,
-          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1127-L1200) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
+          `Use \`--approvals review\` in a trusted directory to ask for a second opinion. Vapor can answer the startup folder prompt on this launch. If you want to answer it yourself, keep \`--no-auto-approve\`. [Vapor’s launch settings](${CLI_SOURCE}/crates/vapor/src/command.rs#L1132-L1205) turn recommendations off when you pass that flag or set \`VAPOR_AUTO_APPROVE=0\`, even with \`--approvals review\`.`,
           // claim[cli.continuation]
           "With `--approvals auto`, Vapor can ask another agent to review a finished reply and prompt the first agent to finish your request. To keep retries for temporary errors but skip these follow-ups, use `--no-auto-followup`.",
           "A [local approval record](/docs/coding-agent-pricing-and-quotas#trail-privacy) can contain a command summary and a working directory. Use the [timing report](/blog/agent-tracing-tools#approval-wait) if you only need to measure a delay.",
