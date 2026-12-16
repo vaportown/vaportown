@@ -1364,6 +1364,11 @@ export function emitStaticBlogHtmlPlugin() {
             : path.join(distClientDir, routePath.replace(/^\/+/, ""), "index.html");
         await mkdir(path.dirname(targetPath), { recursive: true });
         let html = injectHeadMetadata(baseHtml, meta);
+        if (routePath === "/prompts") {
+          // A late font swap can shift a bookmarked date by several lines
+          // across the long archive, especially on a script-free phone.
+          html = html.replace("<head>", '<head>\n    <link rel="preload" href="/fonts/IBMPlexSans-Regular-Latin1.woff2" as="font" type="font/woff2" crossorigin>');
+        }
         let landingBody = renderLandingRouteHtml(routePath, bundle);
         // For public pages without a custom reading view, use the exact download
         // shipped with this build. Skip account pages and interactive labs.

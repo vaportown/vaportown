@@ -11,6 +11,8 @@
     "README.md",
     "skills/vapor/SKILL.md",
     "apps/web/src/data/prompts.json",
+    "apps/web/src/data/prompt-topics.json",
+    "apps/web/src/components/prompts/*.tsx",
     "buildlog/mission.json",
     "apps/web/music/docs.html",
     "apps/web/src/data/blog/post-*.tsx",

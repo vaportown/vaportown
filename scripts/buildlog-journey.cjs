@@ -191,15 +191,18 @@ async function verifyVelocityPage(page, feed, { isPhone = false, saveCheckpoints
   }
   assert.equal(await page.locator('.bv-matrix-table tbody tr').count(), velocity.projects.rows.length);
   const firstProject = velocity.projects.rows[0].repoId;
+  const excerptLinks = await page.locator('.bv-excerpts').count();
   const firstRepoBtn = page.locator('.bv-matrix-table tbody .bv-repo-btn').first();
   await firstRepoBtn.click();
   assert.equal(await firstRepoBtn.getAttribute('aria-pressed'), 'true');
   await page.locator('#projects .bv-filter-pill').getByText(firstProject).waitFor();
+  assert.equal(await page.locator('.bv-excerpts').count(), 0, 'A project filter must not show whole-day excerpt counts.');
   if (saveCheckpoints && !isPhone) {
     await screenshot(page, '02-project-matrix.png', '#projects');
   }
   await page.locator('#projects .bv-filter-pill button', { hasText: 'All projects' }).click();
   assert.equal(await page.locator('#projects .bv-filter-pill').count(), 0);
+  assert.equal(await page.locator('.bv-excerpts').count(), excerptLinks);
 
   // Exercise compact 24-hour activity overlays and work summaries (no bulky hour-receipt drawer).
   const dayCards = page.locator('.bv-day-card');

@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import type { DailyHourlyRecord } from "@vaportown/domain";
+import { promptDayLink } from "../../data/prompt-day-links";
 import { clock, number } from "./essay";
 import {
   VelocityComboChart,
@@ -47,6 +48,8 @@ function DayVelocityCard({
     fuelDollars: cell.trailFuelDollars,
   }));
 
+  // Excerpt counts cover the complete day in the archive's UTC−4 calendar.
+  const excerpts = !repoFilter && tzOffsetMinutes === -240 ? promptDayLink(day.date) : undefined;
   const peak = day.summary.busiestHour;
   const peakMeasure = peak?.changedLines ? "changed lines"
     : peak?.commits ? "commits" : peak?.trailTokens ? "tokens" : "prompts";
@@ -57,6 +60,7 @@ function DayVelocityCard({
         <div>
           <span className="bv-day-kicker">Day {day.dayNumber}</span>
           <h3>{formatDayHeading(day.date)}</h3>
+          {excerpts && <a className="bv-excerpts" href={excerpts.href}>{excerpts.label} →</a>}
         </div>
         <dl className="bv-day-kpis" aria-label={`Summary for ${day.date}`}>
           <div>

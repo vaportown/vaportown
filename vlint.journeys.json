@@ -2,13 +2,28 @@
   "version": 1,
   "journeys": {
     "inspect-prompts": {
-      "title": "Read the first ten days of prompts and find the change a request inspired",
+      "title": "Explore related prompts by topic and find the change a request inspired",
       "start": "Serve a fresh build on a loopback port. Set VAPOR_URL to that address and use the Chromium version pinned by Playwright.",
       "steps": [
         {
-          "action": "Open the first ten days of prompts from the buildlog.",
-          "expect": "The first request is readable and every excerpt has a link to a related commit.",
+          "action": "Open the map of the first ten days of prompts from the buildlog.",
+          "expect": "Each day links to its excerpt count. The map opens with the first request and a link to its related commit.",
           "image": "01-first-day.png"
+        },
+        {
+          "action": "Use the arrow keys, zoom in, move to the last cell and drag the map.",
+          "expect": "The selection follows the keyboard. Dragging reveals other excerpts without selecting one.",
+          "image": "12-zoom.png"
+        },
+        {
+          "action": "Fit the map, choose Sessions and follow a related prompt outside the topic. Combine Buildlog with a date, then reset an empty result.",
+          "expect": "The topic summary and the remaining cells agree. A related prompt can take you to another topic. Reset restores every cell.",
+          "image": "13-sessions.png"
+        },
+        {
+          "action": "Open the length study and inspect its method.",
+          "expect": "The table compares prompt and word shares over seven ranges. The method names the source, time zone, filtering and counting rules.",
+          "image": "10-study.png"
         },
         {
           "action": "Find the request to publish a buildlog, using mixed case.",
@@ -21,8 +36,8 @@
           "image": "03-empty.png"
         },
         {
-          "action": "Jump to December 10 and follow the first timestamp.",
-          "expect": "The URL and highlighted excerpt identify the request about usage limits.",
+          "action": "Jump to December 10 and follow the first timestamp. Show it on the map, filter it out and go back.",
+          "expect": "The URL and highlighted excerpt identify the request about usage limits. Going back restores the hidden request.",
           "image": "04-permalink.png"
         },
         {
@@ -31,34 +46,39 @@
           "image": "05-phone-bookmark.png"
         },
         {
-          "action": "Return to the opening, search for browser and clear the search by touch.",
-          "expect": "The opening words are visible without scrolling. All ten days return after the search.",
+          "action": "Return to the opening on a phone.",
+          "expect": "The opening words are visible without scrolling.",
           "image": "06-phone-start.png"
         },
         {
-          "action": "Jump to December 7 on a phone and open the matching buildlog day.",
+          "action": "Choose Seascape, tap a cell and zoom in. Fit the map and show all topics again.",
+          "expect": "The map shows the words of the selected prompt. The topic menu collapses after a choice.",
+          "image": "14-phone-zoom.png"
+        },
+        {
+          "action": "Jump to December 7, search for browser, clear the search by touch and open the matching buildlog day.",
           "expect": "Five excerpts are visible on December 7. Its buildlog link opens the correct day when the charts load.",
           "image": "07-day-in-buildlog.png"
         },
         {
-          "action": "Follow the link from the buildlog with JavaScript disabled.",
-          "expect": "The same excerpts and commit links are present. There are no inactive search controls.",
+          "action": "Return from the buildlog to that day’s five excerpts.",
+          "expect": "The day links back to the correct heading in the prompt archive.",
+          "image": "15-phone-day.png"
+        },
+        {
+          "action": "Follow the link from the buildlog with JavaScript disabled and choose a cell.",
+          "expect": "Every cell links to its excerpt. The same commit links are present. There are no inactive controls.",
           "image": "08-paper.png"
-        },
-        {
-          "action": "Open December 7 from the script-free archive.",
-          "expect": "The buildlog opens at the Day 4 heading for December 7.",
-          "image": "09-paper-day.png"
-        },
-        {
-          "action": "Open the length study and inspect its method.",
-          "expect": "The table compares prompt and word shares over seven ranges. The method names the source, time zone, filtering and counting rules.",
-          "image": "10-study.png"
         },
         {
           "action": "Read the latest prompt counts with JavaScript disabled and open the newest buildlog day.",
           "expect": "The newest date and count match the JSON feed. The link opens that day in the buildlog.",
           "image": "11-recent-activity.png"
+        },
+        {
+          "action": "Open December 7 from the script-free archive and follow the excerpt link back.",
+          "expect": "The buildlog opens at the Day 4 heading for December 7. Its link returns to the five excerpts.",
+          "image": "09-paper-day.png"
         }
       ],
       "run": [
@@ -69,11 +89,20 @@
         "apps/web/src/routes/PromptsPage.tsx",
         "apps/web/src/routes/BuildlogPage.tsx",
         "apps/web/src/data/prompt-archive.ts",
+        "apps/web/src/components/prompts/PromptGrid.tsx",
+        "apps/web/src/components/prompts/PromptMap.tsx",
+        "apps/web/src/components/buildlog/VelocityDailyLog.tsx",
+        "apps/web/src/data/prompt-map.ts",
+        "apps/web/src/data/prompt-map.generated.json",
+        "apps/web/src/data/prompt-topics.json",
+        "apps/web/src/data/prompt-days.generated.json",
+        "apps/web/src/data/prompt-day-links.ts",
         "apps/web/src/data/prompts.json",
         "apps/web/src/data/prompt-activity.generated.json",
         "apps/web/public/styles/prompts.css",
         "apps/web/src/worker.ts",
         "apps/web/blog/landing-prerender.mjs",
+        "apps/web/blog/build.mjs",
         "apps/web/src/data/blog/ReadingPage.tsx",
         "scripts/prompts.mjs",
         "scripts/prompts-journey.cjs"

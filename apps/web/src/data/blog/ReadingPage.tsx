@@ -4,6 +4,7 @@
 // Build-only. The app replaces this reading view when the router loads.
 import { isNewsDataset, renderDocMarkdown, VOCAB_SKILL_LEAD, VOCAB_SKILL_SETUP } from "@vaportown/domain";
 import news from "../news.generated.json";
+import { promptDayLink } from "../prompt-day-links";
 import { newsBookmarks } from "../../lib/news-bookmarks";
 import { buildMarketingMarkdownDocs, renderForumOverviewBody } from "../marketing-markdown";
 import { SETUP } from "../guide-setup";
@@ -57,9 +58,11 @@ function downloadArticle(path: string, markdown: string) {
     body = body.replace("](https://vapor.town/prompts)", "](/prompts)");
     // A link to a day should land on the same date with or without the interactive charts.
     const headings = new Map<string, string>();
-    for (const match of body.matchAll(/^### (Day \d+ \((\d{4}-\d{2}-\d{2})\))$/gm)) {
-      headings.set(match[1]!, "day-" + match[2]);
-    }
+    body = body.replace(/^### (Day \d+ \((\d{4}-\d{2}-\d{2})\))$/gm, (line, title, date) => {
+      headings.set(title, "day-" + date);
+      const excerpts = promptDayLink(date);
+      return excerpts ? line + "\n\n[" + excerpts.label + "](" + excerpts.href + ")" : line;
+    });
     return { title: header[1], description: header[2], body, headings };
   } else if (path === "/vocab" || path.startsWith("/vocab/")) {
     // Keep the reader in the HTML glossary. Only the downloaded copy
