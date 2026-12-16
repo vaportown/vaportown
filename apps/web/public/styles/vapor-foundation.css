@@ -10,6 +10,12 @@
 @font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-BoldItalic-latin.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+2000-21FF,U+2300-232B}
 @font-face{font-family:"OpenMono Nerd";src:url("/fonts/OpenMonoNerd-BoldItalic.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap;unicode-range:U+0100-1FFF,U+2200-22FF,U+232C-10FFFF}
 
+/* @ibm/plex-sans 2.0.0, OFL-1.1 */
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-Regular-Latin1.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-Italic-Latin1.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-Bold-Latin1.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("/fonts/IBMPlexSans-BoldItalic-Latin1.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap}
+
 :root {
   --page: #c4c4c1;
   --dark: #232323;
@@ -45,6 +51,7 @@
   --gutter: 10px;
 
   --font-mono: "OpenMono Nerd", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-reading: "IBM Plex Sans", system-ui, sans-serif;
   font-family: var(--font-mono);
 }
 
@@ -166,6 +173,6 @@
 }
 
 button, input, select, option, optgroup, textarea, input::file-selector-button,
-code, pre, kbd, samp {
-  font-family: inherit;
+code, pre, kbd, samp, .btn, .nf-glyph {
+  font-family: var(--font-mono);
 }

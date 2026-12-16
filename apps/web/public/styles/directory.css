@@ -9,6 +9,7 @@
 }
 .directory .panel-inner { max-width: 1120px; }
 .directory :is(h1, h2, p, ul) { margin: 0; }
+.directory-short { font-family: var(--font-reading); }
 .directory h1 { font-size: clamp(26px, 3.7vw, 44px); line-height: 1.12; letter-spacing: -.035em; }
 .directory :is(header, nav, label, .directory-bar) {
   display: flex;

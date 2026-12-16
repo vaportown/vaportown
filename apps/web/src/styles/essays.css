@@ -86,7 +86,7 @@
   max-width: 78ch;
   margin: 9px 0 0;
   color: var(--vb-muted);
-  font: 400 14px/1.65 var(--font-mono);
+  font: 400 15px/1.6 var(--font-reading);
   text-wrap: pretty;
 }
 .essay-links {

@@ -1,6 +1,11 @@
 /* Copyright 2026 XTE Industries LLC
  * SPDX-License-Identifier: FSL-1.1-MIT */
 
+.bh-note {
+  font-family: var(--font-reading);
+  text-wrap: pretty;
+}
+
 .bh-examples { container-type: inline-size; }
 .bh-examples .ui-tab-list { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 0; }
 .bh-examples .ui-tab { font-size: clamp(13px, 1.6cqi, 16px); }
