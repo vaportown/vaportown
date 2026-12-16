@@ -6,7 +6,31 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 01:01:30 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 01:43:54 GMT</lastBuildDate>
+    <item>
+      <title>HCP Terraform is back with auto-apply off</title>
+      <link>https://vapor.town/news/hcp-terraform-auto-apply-after-outage</link>
+      <guid isPermaLink="true">https://vapor.town/news/hcp-terraform-auto-apply-after-outage</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>systems-and-verification</category>
+      <description>HashiCorp restored HCP Terraform on December 15 with auto-apply off for every run and workspace. If a Git push leaves a plan awaiting approval, check the workspace settings.</description>
+    </item>
+    <item>
+      <title>The old CLI loses access when you enable Sprites 2</title>
+      <link>https://vapor.town/news/fly-io-sprites-2-cli-migration</link>
+      <guid isPermaLink="true">https://vapor.town/news/fly-io-sprites-2-cli-migration</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>agents-and-harnesses</category>
+      <description>Once your organization enables Sprites 2, the sprite command can’t reach even the Sprites still on version 1. Switch to fly sprites in flyctl v0.5.34 or later before the upgrade.</description>
+    </item>
+    <item>
+      <title>Gemini Decision 2 weighs the gap between ratings</title>
+      <link>https://vapor.town/news/gemini-decision-2-confidence-thresholds</link>
+      <guid isPermaLink="true">https://vapor.town/news/gemini-decision-2-confidence-thresholds</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>
+      <category>frontier-evals</category>
+      <description>If your app flags uncertain ratings for human review, retest the cutoff. Gemini Decision 2 now considers how close the likely ratings are when it reports confidence.</description>
+    </item>
     <item>
       <title>Skydive uses your Codex allowance even while it listens</title>
       <link>https://vapor.town/news/skydive-mac-chatgpt-codex-usage</link>

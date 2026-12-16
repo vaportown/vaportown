@@ -4,7 +4,7 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-16T01:01:30.000Z"
+    "updatedAt": "2026-12-16T01:43:54.483Z"
   },
   "diversity": {
     "mmrLambda": 0.68,
@@ -224,27 +224,322 @@
     }
   ],
   "stats": {
-    "totalTopics": 14,
+    "totalTopics": 17,
     "serendipityTopics": 2,
-    "multiSourceTopics": 10,
-    "totalPrimarySources": 31,
+    "multiSourceTopics": 13,
+    "totalPrimarySources": 40,
     "pillarCounts": {
-      "agents-and-harnesses": 3,
+      "agents-and-harnesses": 4,
       "generative-media-3d": 1,
       "local-and-edge-models": 3,
-      "frontier-evals": 0,
+      "frontier-evals": 1,
       "autonomous-business": 2,
-      "systems-and-verification": 4,
+      "systems-and-verification": 5,
       "serendipity": 1
     },
     "channelCounts": {
       "tbpn": 4,
-      "hacker-news": 11,
-      "x-feed": 2
+      "hacker-news": 14,
+      "x-feed": 3
     },
     "latestPublishedAt": "2026-12-15"
   },
   "topics": [
+    {
+      "slug": "hcp-terraform-auto-apply-after-outage",
+      "title": "HCP Terraform is back with auto-apply off",
+      "dek": "Standard and Premium customers can save older audit records before December 28.",
+      "seoDescription": "HashiCorp disabled auto-apply when it restored HCP Terraform. Check which setting controls your runs and when the extra audit history expires.",
+      "directAnswer": "HashiCorp restored HCP Terraform on December 15 with auto-apply off for every run and workspace. If a Git push leaves a plan awaiting approval, check the workspace settings.",
+      "sourceIds": [
+        "update",
+        "settings"
+      ],
+      "targetQuery": "hcp terraform auto-apply after outage",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news",
+        "x-feed"
+      ],
+      "primaryEntity": "HCP Terraform",
+      "entities": [
+        "HCP Terraform",
+        "HashiCorp",
+        "Terraform Cloud"
+      ],
+      "sections": [
+        {
+          "id": "runs",
+          "heading": "Which setting controls the run",
+          "paragraphs": [
+            "Workspace admins can open Settings and select General to review Auto-apply. The main switch covers runs that start in the web interface, through the API, or from a version control webhook.",
+            "If a successful run in one workspace starts a run in another, check the second workspace. It has a separate auto-apply setting for run triggers."
+          ],
+          "sourceIds": [
+            "settings"
+          ]
+        },
+        {
+          "id": "audit",
+          "heading": "Save older audit records before December 28",
+          "paragraphs": [
+            "Standard and Premium customers can retrieve audit records as far back as November 26. Use the Audit Trails API to save older records before HashiCorp restores the usual 14-day limit."
+          ],
+          "sourceIds": [
+            "update",
+            "audit"
+          ]
+        }
+      ],
+      "limits": "If the person who queued a plan lacks permission to apply it, someone with that permission must approve it even with auto-apply on.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "update",
+          "title": "HCP Terraform restoration and customer actions, December 15 update",
+          "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844",
+          "publisher": "HashiCorp",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-07"
+        },
+        {
+          "id": "settings",
+          "title": "Workspace settings",
+          "url": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings",
+          "publisher": "HashiCorp",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "audit",
+          "title": "Audit Trails API",
+          "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails",
+          "publisher": "HashiCorp",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Discussion during the outage",
+          "url": "https://news.ycombinator.com/item?id=50889233",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-14"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "fly-io-sprites-2-cli-migration",
+      "title": "The old CLI loses access when you enable Sprites 2",
+      "dek": "Fly.io leaves existing environments on version 1. The change in command-line access applies to them too.",
+      "seoDescription": "Once an organization enables Sprites 2, Fly.io’s standalone sprite command loses access to Sprites 1 too. See how to connect and what to move.",
+      "directAnswer": "Once your organization enables Sprites 2, the `sprite` command can’t reach even the Sprites still on version 1. Switch to `fly sprites` in flyctl v0.5.34 or later before the upgrade.",
+      "sourceIds": [
+        "move",
+        "overview"
+      ],
+      "targetQuery": "fly.io sprites 2 cli migration",
+      "pillar": "agents-and-harnesses",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Sprites 2",
+      "entities": [
+        "Sprites 2",
+        "Fly.io",
+        "Sprites 1",
+        "flyctl"
+      ],
+      "sections": [
+        {
+          "id": "switch",
+          "heading": "Where new Sprites run",
+          "paragraphs": [
+            "Fly.io made Sprites 2 generally available on December 15. A Sprite is a Linux environment that sleeps when idle.",
+            "Organizations creating their first Sprite start on version 2. If your team already uses version 1, an admin can switch new Sprites to version 2 in the organization’s settings. Existing Sprites stay on version 1."
+          ],
+          "sourceIds": [
+            "release",
+            "overview"
+          ]
+        },
+        {
+          "id": "move",
+          "heading": "Moving an existing Sprite",
+          "paragraphs": [
+            "Create a new Sprite with a durable disk and copy your files into it. An ephemeral disk resets on every cold start.",
+            "Version 2 uses a different base image, so reinstall your packages and language runtimes. Recreate your services and settings. The old Sprite can keep running while you test the new one."
+          ],
+          "sourceIds": [
+            "move",
+            "overview"
+          ]
+        }
+      ],
+      "limits": "Checkpoints stay with the old Sprite. Make a fresh checkpoint on version 2 before you retire the original.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "move",
+          "title": "Sprites migration guide",
+          "url": "https://docs.fly.io/sprites/sprites-2/move-from-sprites-1",
+          "publisher": "Fly.io",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "overview",
+          "title": "Sprites 2 overview",
+          "url": "https://docs.fly.io/sprites/sprites-2/overview",
+          "publisher": "Fly.io",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "release",
+          "title": "Sprites 2.0 general availability",
+          "url": "https://community.fly.io/t/sprites-2-0-is-generally-available/29346",
+          "publisher": "Fly.io",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50906969",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-15"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon and Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "slug": "gemini-decision-2-confidence-thresholds",
+      "title": "Gemini Decision 2 weighs the gap between ratings",
+      "dek": "Google’s API can now return a probability below 1% for a yes or no question.",
+      "seoDescription": "Gemini Decision 2 weighs the spread of possible ratings. Check confidence thresholds and the bounds on yes or no probabilities before you switch.",
+      "directAnswer": "If your app flags uncertain ratings for human review, retest the cutoff. Gemini Decision 2 now considers how close the likely ratings are when it reports confidence.",
+      "sourceIds": [
+        "release",
+        "migration"
+      ],
+      "targetQuery": "gemini decision 2 confidence thresholds",
+      "pillar": "frontier-evals",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-15",
+      "updatedAt": "2026-12-15",
+      "readingMinutes": 1,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Gemini Decision 2",
+      "entities": [
+        "Gemini Decision 2",
+        "Gemini Decision 1",
+        "Google",
+        "Decisions API"
+      ],
+      "sections": [
+        {
+          "id": "ratings",
+          "heading": "What happens in a tie",
+          "paragraphs": [
+            "Google released Gemini Decision 2 through the Decisions API in Google AI Studio on December 15. Its migration guide compares two predictions on a scale from 0 to 5.",
+            "One splits the probability evenly between 2 and 3. The other splits it evenly between 0 and 5. Gemini Decision 1 reported 0.5 confidence in both cases because it used the highest probability for any one rating. Decision 2 gives the first prediction higher confidence.",
+            "If you still need the old measure for a `score` answer, take the largest value in `probabilities`. Google recommends testing each question type on labeled examples from your own traffic before choosing a cutoff."
+          ],
+          "sourceIds": [
+            "release",
+            "migration"
+          ]
+        },
+        {
+          "id": "bounds",
+          "heading": "When a parser rejects a valid answer",
+          "paragraphs": [
+            "For a yes or no question, `noul` gives the probability of yes. Decision 1 kept that value between 0.01 and 0.99. Decision 2 allows the full range from 0 to 1. A check for the old bounds would reject valid results such as 0.004 or 0.997."
+          ],
+          "sourceIds": [
+            "migration",
+            "reference"
+          ]
+        }
+      ],
+      "limits": "For multiple-choice questions, `confidence` still means the probability of the winning option.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Gemini Decision 2 release",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-15"
+        },
+        {
+          "id": "migration",
+          "title": "Decisions API calibration and migration guide",
+          "url": "https://aistudio.google.com/docs/decisions-api.md",
+          "publisher": "Google AI Studio",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "reference",
+          "title": "Decisions API answer types",
+          "url": "https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions",
+          "publisher": "Google Cloud",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50911482",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-15"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Codex",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Codex agent",
+        "sourceCheckedAt": "2026-12-15"
+      }
+    },
     {
       "slug": "skydive-mac-chatgpt-codex-usage",
       "title": "Skydive uses your Codex allowance even while it listens",
