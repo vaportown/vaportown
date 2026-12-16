@@ -4,6 +4,8 @@
 
 The first commit in this record set up the Rust project for a terminal router. A change to that router can reach several programs, each in its own repository. Pick a day, then look at the commits under it. A large change can come from a generated file. A short prompt can approve work that started earlier. Use the counts to find the work you want to read.
 
+[Read the first ten days of prompts](https://vapor.town/prompts)
+
 - **Canonical URL**: https://vapor.town/buildlog
 - **JSON**: https://vapor.town/buildlog.json
 - **Commits**: 1533 across 13 repositories (6.5 commits/hr)

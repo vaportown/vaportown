@@ -16,9 +16,9 @@ export const WORKFLOWS = [
     packageName: null, revision: DIAGRAM_REVISION,
     summary: "Request one session per item. Collect each result once and report in input order.",
     purpose: "Research", mode: "Program example", host: "Program engine", evidence: "Engine fixture" },
-  { slug: "editorial-missions", title: "Maintain a buildlog and vision manifesto", diagram: "editorial-missions",
-    packageName: null, revision: "809c52fe757df5e22c4437254ac8ad78487cb3543ff96a16968bbff5f552daf4",
-    summary: "Track shipped changes and vision sources. Ask for an editorial decision when the evidence leaves a choice.",
+  { slug: "editorial-missions", title: "Check the buildlog against the prompts", diagram: "editorial-missions",
+    packageName: null, revision: "6539ee976bd1b8da6a31efcbb8e029d023caa1d7a8129ae5c5ae4be91554563b",
+    summary: "Compare a request with the change that shipped. Ask the owner when the wording leaves room for doubt.",
     purpose: "Publishing", mode: "Standing Mission", host: "Host setup guide", evidence: "Editorial playbooks" },
 ] as const;
 export type Workflow = typeof WORKFLOWS[number];

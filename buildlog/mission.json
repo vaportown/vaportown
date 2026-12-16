@@ -1,0 +1,39 @@
+{
+  "missionId": "vaportown-buildlog",
+  "targetRoute": "/buildlog",
+  "title": "Trace a change through the buildlog",
+  "workClass": "taste",
+  "wakeEventKey": "buildlog.refresh",
+  "dailyFuel": 120,
+  "capacityFuel": 240,
+  "estimateFuel": 40,
+  "summary": "Group related commits across repositories. Link a merged pull request to a prompt only when the records support the link. Include every indexed commit before publication.",
+  "briefCommand": "vapor mission create vaportown-buildlog 'Group related commits, review pull requests and Trail usage, and check coverage before publication. Ask the owner about uncertain matches.' --title 'Trace a change through the buildlog' --project vaportown --class taste --daily-fuel 120 --capacity 240 --estimate 40 --event buildlog.refresh",
+  "stages": [
+    {
+      "step": "1. Find new work",
+      "actor": "agent",
+      "command": "npm run buildlog:sync -- --fetch && npm run buildlog:sync-pulls && npm run buildlog:sync-prompts",
+      "verification": "Check the repository revision, the merge commit, and the time of the conversation. Keep raw transcripts out of the public files."
+    },
+    {
+      "step": "2. Reconcile token and fuel counts",
+      "actor": "agent",
+      "command": "npm run buildlog:sync-tokens && npm run buildlog:sync-trail",
+      "verification": "Compare the selected turns with their Trail records. Treat an unpriced call as missing cost data."
+    },
+    {
+      "step": "3. Check the chapters",
+      "actor": "checker",
+      "command": "npm run buildlog:build && npm run buildlog:check",
+      "verification": "Assign each indexed commit once. Build the public copies and verify they match the sources."
+    },
+    {
+      "step": "4. Record where to resume",
+      "actor": "agent",
+      "command": "vapor mission checkpoint --json-stdin",
+      "verification": "During the local Mission pass, vapor mission checkpoint reads the checkpoint from standard input. The daemon records it. Include the Forum question ID when waiting for an answer."
+    }
+  ],
+  "forumEscalation": "Ask the owner when a commit could belong to either of two chapters or when a source needs permission. Save the question ID before waiting."
+}

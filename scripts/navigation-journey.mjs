@@ -685,7 +685,8 @@ async function recovery(page) {
     await page.waitForURL(`${origin}${destination}`);
   }
   await page.goto(`${origin}/vision`);
-  await page.getByRole("heading", { level: 1, name: /The Vapor Manifesto/ }).waitFor();
+  await page.waitForURL(`${origin}/prompts`);
+  await page.getByRole("heading", { level: 1, name: "The prompts that built Vapor" }).waitFor();
   await page.goto(`${origin}/lab`);
   await page.getByRole("heading", { level: 1, name: "Unlisted experiments for Vapor visual craft" }).waitFor();
   await page.getByRole("link", { name: "Open Icons Lab" }).click();

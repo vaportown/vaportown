@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import sharp from "sharp";
-import manifesto from "../vision/manifesto.json" with { type: "json" };
+import prompts from "../apps/web/src/data/prompts.json" with { type: "json" };
 import { cumulus, spec, vlint } from "../apps/web/src/data/guide-setup.ts";
 import { BLOG_NAV_ITEMS } from "../apps/web/src/data/blog/manifest.ts";
 import { COMPARE_NAV_ITEMS } from "../apps/web/src/data/compare-nav.ts";
@@ -281,12 +281,12 @@ const CARDS = [
     footerRight: "Activity and usage",
   },
   {
-    file: "vapor-vision.png",
-    eyebrow: manifesto.meta.title,
-    title: "A computer you can change",
-    subtitle: manifesto.meta.subtitle,
-    pathLabel: "vapor.town/vision",
-    footerRight: "Personal computing",
+    file: "vapor-prompts.png",
+    eyebrow: "December 4–13, 2026",
+    title: prompts.title,
+    subtitle: prompts.intro,
+    pathLabel: "vapor.town/prompts",
+    footerRight: "The first ten days",
   },
   {
     file: "vapor-blog.png",

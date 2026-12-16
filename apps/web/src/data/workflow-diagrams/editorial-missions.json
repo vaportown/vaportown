@@ -1,7 +1,7 @@
 {
   "id": "editorial-missions",
   "eyebrow": "Editorial Missions",
-  "ariaLabel": "Two editorial Missions check shipped changes and vision sources. They can ask the owner for a decision before publishing.",
+  "ariaLabel": "Compare shipped changes with the original prompts. Ask the owner for a decision when the evidence is ambiguous.",
   "columns": [
     {
       "id": "read",
@@ -12,9 +12,9 @@
           "subtitle": "Verify the buildlog sources."
         },
         {
-          "id": "vision",
-          "title": "Read vision sources",
-          "subtitle": "Trace each editorial claim."
+          "id": "prompts",
+          "title": "Read prompt excerpts",
+          "subtitle": "Check the original words."
         }
       ]
     },
@@ -45,7 +45,7 @@
       "to": "ask"
     },
     {
-      "from": "vision",
+      "from": "prompts",
       "to": "ask"
     },
     {
@@ -53,7 +53,7 @@
       "to": "publish"
     },
     {
-      "from": "vision",
+      "from": "prompts",
       "to": "publish"
     },
     {

@@ -8,7 +8,6 @@
     "developers/index.html",
     "docs/clawhub-and-agent-skills-browser-automation.md",
     "docs/clawhub-and-agent-skills-browser-automation/index.html",
-    "vision.md",
     "llms-full.txt"
   ],
   "tools.cumulus.install": [
@@ -44,7 +43,6 @@
     "compare/aws-kiro-spec-driven-ide-vs-vapor.md",
     "developers/index.html",
     "developers.md",
-    "vision.md",
     "vapor-spec/index.html",
     "vapor-spec.md",
     "llms-full.txt"
@@ -60,7 +58,6 @@
     "developers/index.html",
     "docs/clawhub-and-agent-skills-browser-automation.md",
     "docs/clawhub-and-agent-skills-browser-automation/index.html",
-    "vision.md",
     "vlint.md",
     "vlint/docs/how-it-compares.md",
     "vlint/docs/how-it-compares/index.html",
@@ -104,7 +101,6 @@
   "cli.license": [
     "index.html",
     "index.md",
-    "vision.md",
     "pricing.md",
     "pricing/index.html"
   ],
@@ -194,7 +190,6 @@
     "browser/index.html",
     "browser.md",
     "docs/vapor-browser.md",
-    "vision.md",
     "blog/agent-browsers-and-vapor-browser.md",
     "compare/vapor-browser-vs-playwright-mcp.md",
     "compare/vapor-browser-vs-playwright-mcp/index.html",
@@ -231,9 +226,7 @@
     "docs/mac-app.md",
     "docs/mac-app/index.html",
     "buildlog.md",
-    "buildlog/index.html",
-    "vision.md",
-    "vision/index.html"
+    "buildlog/index.html"
   ],
   "trail.install": [
     "docs/mac-mini-always-on-coding-agent-host.md",

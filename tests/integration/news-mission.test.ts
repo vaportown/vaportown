@@ -66,6 +66,16 @@ fs.writeFileSync("snapshot.json", JSON.stringify(data));
   const run = (...args: string[]) => spawnSync(process.execPath, ["--import", clock, join(process.cwd(), script), ...args], {
     cwd: home, encoding: "utf8", timeout: 8000, env: { HOME: home, PATH: home },
   });
+  const originalMissions = read();
+  for (const target of ["vision", "vaportown-vision", "prompts"]) {
+    const rejected = run("setup", "--only", target, "--cwd", home);
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /No matching editorial Mission/);
+    const signal = run("signal", target);
+    assert.notEqual(signal.status, 0);
+    assert.match(signal.stderr, /Unknown editorial mission target/);
+    assert.deepEqual(read(), originalMissions);
+  }
   const setup = ["setup", "--only", "news", "--cwd", home];
   const missing = run(...setup, "--update-only");
   assert.notEqual(missing.status, 0);

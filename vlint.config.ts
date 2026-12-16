@@ -272,10 +272,10 @@ export default defineConfig({
       expect: (page) => assertGuide(page, "vlint-doc"),
     },
     buildlog: { url: "/buildlog", ready: "#velocity h1" },
-    vision: {
-      url: "/vision",
-      ready: "button.vv-copy",
-      expect: page => assertNoOverflow(page, "vision"),
+    prompts: {
+      url: "/prompts",
+      ready: "#prompt-search",
+      expect: page => assertNoOverflow(page, "prompts"),
     },
     music: "/music",
     lab: { url: "/lab", ready: ".lab-index-grid .lab-exp-card" },

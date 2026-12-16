@@ -53,7 +53,7 @@ export function routeOf(doc) {
 export function scopeOf(doc) {
   if (doc === "news.json" || /\.xml$|(?:^|\/)llms(?:-full)?\.txt$/.test(doc)) return "feed";
   const route = routeOf(doc);
-  if (/^\/(?:blog|buildlog|vision)(?:\/|$)|^\/forum\//.test(route)) return "history";
+  if (/^\/(?:blog|buildlog|prompts)(?:\/|$)|^\/forum\//.test(route)) return "history";
   const slug = /^\/vlint\/docs\/([^/]+)$/.exec(route)?.[1];
   if (/^\/(?:ra|music\/legacy)(?:\/|$)/.test(route) || (slug && resolveVlintDocSlug(slug) !== slug)) return "alias";
   if (/^\/(?:vocab|music-assets|fonts|lab|404)(?:\/|$)/.test(route)) return "reference";

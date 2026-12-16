@@ -122,6 +122,7 @@ export function BuildlogPage() {
               Try the capture again
             </button>
             <a href="/buildlog.md">Read the Markdown edition</a>
+            <a href="/prompts">Read the first ten days of prompts</a>
           </div>
         ) : (
           <p role="status">Opening the recorded capture…</p>
@@ -182,6 +183,12 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
     el?.focus({ preventScroll: true });
   }
 
+  // The router may try to restore a fragment before the capture has loaded.
+  useEffect(() => {
+    const date = /^#day-(\d{4}-\d{2}-\d{2})$/.exec(window.location.hash)?.[1];
+    if (date) jumpToDay(date);
+  }, []);
+
   function chooseProvider(provider: BuildlogEssayProvider | null) {
     setActiveProvider(provider);
     setSelectedPromptId(null);
@@ -205,7 +212,10 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
         </div>
 
         <div className="be-atlas-cover">
-          <h1>{DATA.meta.title}</h1>
+          <div>
+            <h1>{DATA.meta.title}</h1>
+            <a className="bv-prompts" href="/prompts">The first ten days of prompts →</a>
+          </div>
           <p className="bv-cover-lead">
             {DATA.meta.subtitle} This snapshot spans {DATA.stats.totalRepos}{" "}
             {DATA.stats.totalRepos === 1 ? "repository" : "repositories"} and {velocity.dates.length}{" "}
@@ -275,10 +285,6 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
         />
 
         <div className="bv-cover-links">
-          <span>
-            Why we build Vapor{" "}
-            <a href="/vision">Read the manifesto →</a>
-          </span>
           <span>
             How we test changes{" "}
             <a href="/blog/formal-verification-and-testing">
@@ -561,7 +567,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
               : `Updated · ${timezone}`}
           </span>
           <div>
-            <a href="/vision">The Vapor Manifesto</a>
+            <a href="/prompts">The prompts that built Vapor</a>
             <a href="/blog/formal-verification-and-testing">Verification architecture</a>
             <a href="/buildlog.json">Data JSON</a>
             <a href="/buildlog.md">Markdown edition</a>

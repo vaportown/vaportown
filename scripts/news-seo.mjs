@@ -455,7 +455,7 @@ export function loadVaporSiteInventory() {
     { href: "/developers", label: "Cumulus, vapor-spec, and vlint developer tools", topics: ["verification", "spec", "documentation", "visual lint", "tla+", "lean 4"] },
     { href: "/music", label: "Vapor Music browser synthesizer & sequencer", topics: ["audio", "music", "sequencer", "webgl", "web audio", "synthesis"] },
     { href: "/buildlog", label: "Vapor multi-repo engineering buildlog", topics: ["velocity", "commits", "fuel", "trail", "swarm"] },
-    { href: "/vision", label: "The Vapor Manifesto", topics: ["symbiosis", "field", "malleable", "personal computing", "homebrew"] },
+    { href: "/prompts", label: "The prompts that built Vapor", topics: ["prompts", "prompting", "buildlog"] },
   ];
 }
 

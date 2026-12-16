@@ -224,14 +224,14 @@ export const ROUTE_PAGE_META: Readonly<Record<string, RouteMetaEntry>> = {
     ogAlt: "How we measure the work behind Vapor. Compare token counts, code changes, and pull requests.",
     markdownHref: "/buildlog.md",
   },
-  "/vision": {
-    path: "/vision",
-    title: "The Vapor Manifesto · A computer you can change",
+  "/prompts": {
+    path: "/prompts",
+    title: "The prompts that built Vapor · The first ten days",
     description:
-      "What makes a computer personal? Change the lending rule in a neighborhood tool library, try a Monday loan, and pass your version to a friend.",
-    ogImage: "/og/vapor-vision.png",
-    ogAlt: "The Vapor Manifesto. A computer you can change.",
-    markdownHref: "/vision.md",
+      "Read the original coding agent prompts behind Vapor and vapor.town, from the first request through day ten. Follow each excerpt to a related commit.",
+    ogImage: "/og/vapor-prompts.png",
+    ogAlt: "The prompts that built Vapor, December 4–13, 2026.",
+    markdownHref: "/prompts.md",
   },
   "/blog": {
     path: "/blog",

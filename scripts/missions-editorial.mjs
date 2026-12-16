@@ -4,13 +4,13 @@
 
 /**
  * Provision, inspect, and signal the standing Vapor Missions that construct
- * and maintain vapor.town/buildlog, vapor.town/vision, and vapor.town/news on vapord.
+ * and maintain vapor.town/buildlog and vapor.town/news on vapord.
  *
  * Usage:
  *   node scripts/missions-editorial.mjs status
  *   node scripts/missions-editorial.mjs setup [--cwd <repo-path>] [--only <mission-id>] [--update-only]
  *   node scripts/missions-editorial.mjs next news
- *   node scripts/missions-editorial.mjs signal <buildlog|vision|news> [event-id]
+ *   node scripts/missions-editorial.mjs signal <buildlog|news> [event-id]
  */
 
 import { execFileSync } from "node:child_process";
@@ -20,12 +20,11 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const MANIFESTO_PATH = resolve(ROOT, "vision/manifesto.json");
+const BUILDLOG_MISSION_PATH = resolve(ROOT, "buildlog/mission.json");
 const NEWS_MISSION_PATH = resolve(ROOT, "news/mission.json");
 
 function loadMissionSpecs() {
-  const manifesto = JSON.parse(readFileSync(MANIFESTO_PATH, "utf8"));
-  const specs = [...(manifesto.missionSubstrate ?? [])];
+  const specs = [JSON.parse(readFileSync(BUILDLOG_MISSION_PATH, "utf8"))];
   if (existsSync(NEWS_MISSION_PATH)) {
     specs.push(JSON.parse(readFileSync(NEWS_MISSION_PATH, "utf8")));
   }
@@ -68,7 +67,7 @@ function buildInstructions(spec, targetCwd) {
   return [
     `${workspaceRule}${spec.summary}`,
     "",
-    "Follow the editorial playbook in the repository (`buildlog/EDITORIAL.md` for `/buildlog`, `vision/EDITORIAL.md` for `/vision`, `news/EDITORIAL.md` for `/news`).",
+    "Follow the editorial playbook in the repository (`buildlog/EDITORIAL.md` for `/buildlog` and `news/EDITORIAL.md` for `/news`).",
     stageLines,
     "",
     spec.forumEscalation,
@@ -260,7 +259,7 @@ function cmdSignal(args) {
     (s) => s.missionId === target || s.targetRoute === `/${target}` || s.missionId === `vaportown-${target}`,
   );
   if (!spec) {
-    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: buildlog | vision | news`);
+    console.error(`Unknown editorial mission target "${target ?? ""}". Expected: buildlog | news`);
     process.exit(1);
   }
   if (spec.everySeconds) {

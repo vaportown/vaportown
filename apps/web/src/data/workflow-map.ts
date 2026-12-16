@@ -10,7 +10,7 @@ const shortName: Record<string, string> = {
   release: "Release", check: "Check", wait: "Wait", ask: "Ask",
   build: "Build", tests: "Test", review: "Review", summarize: "Summary",
   round: "Start", map: "Map", join: "Collect",
-  buildlog: "Changes", vision: "Vision", publish: "Publish",
+  buildlog: "Changes", prompts: "Prompts", publish: "Publish",
 };
 
 // spec[impl workflow.diagram]
@@ -104,7 +104,7 @@ const notes: Record<Workflow["slug"], Record<string, string>> = {
   },
   "editorial-missions": {
     buildlog: "A merged change tells you what shipped. Keep its revision and the date with the entry.",
-    vision: "Read what the owner asked for. A passing simulator test alone cannot establish that everyone has access.",
+    prompts: "Read what the owner asked for. A passing simulator test alone cannot establish that everyone has access.",
     ask: "Ask whether the promise covers one tested device or every phone. Keep the answer with the source.",
     publish: "Check the generated page against its source. Resolve any open editorial decision before publishing.",
   },

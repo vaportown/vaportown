@@ -109,7 +109,7 @@ function ChooseBranch({ item }: {item: Workflow}) {
     release: ["passed", "Sent"], check: ["passed", "Checked"], ask: question,
     wait: ask ? ["skipped", "Skipped"] : ["waiting", "Waiting"],
   } : {
-    buildlog: ["passed", "Read"], vision: ["passed", "Read"], ask: question,
+    buildlog: ["passed", "Read"], prompts: ["passed", "Read"], ask: question,
     publish: ask ? ["waiting", "On hold"] : ["passed", "Ready"],
   };
   const report = guide

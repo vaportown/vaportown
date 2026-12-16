@@ -10,9 +10,8 @@
     "apps/web/src/lib/vapor-diagrams/catalog.ts",
     "README.md",
     "skills/vapor/SKILL.md",
-    "vision/manifesto.json",
-    "vision/prompts.json",
-    "vision/lineage.json",
+    "apps/web/src/data/prompts.json",
+    "buildlog/mission.json",
     "apps/web/music/docs.html",
     "apps/web/src/data/blog/post-*.tsx",
     "apps/web/src/routes/*Page.tsx",
@@ -872,12 +871,6 @@
         "vapor_spec show",
         "cumulus spec show"
       ],
-      "targets": [
-        {
-          "path": "vision/manifesto.json",
-          "quote": "vapor-spec, vapor-sim, vlint, and Cumulus"
-        }
-      ],
       "mentions": [
         "vapor_spec show",
         "Trace requirements to tests",
@@ -1035,10 +1028,6 @@
         {
           "path": "README.md",
           "quote": "a vlint journey and a screenshot comparison"
-        },
-        {
-          "path": "vision/manifesto.json",
-          "quote": "vapor-spec, vapor-sim, vlint, and Cumulus"
         }
       ],
       "mentions": [
@@ -2261,25 +2250,6 @@
           }
         },
         {
-          "path": "vision/manifesto.json",
-          "pointer": "/ledger/3/id",
-          "equals": "led-browser"
-        },
-        {
-          "path": "vision/manifesto.json",
-          "pointer": "/ledger/3/surface",
-          "equals": "Vapor Browser"
-        },
-        {
-          "path": "vision/manifesto.json",
-          "pointer": "/ledger/3/status",
-          "equals": "shipped"
-        },
-        {
-          "path": "vision/manifesto.json",
-          "pointer": "/ledger/3/capability"
-        },
-        {
           "repository": "browser",
           "path": "Sources/VaporBrowser/WebKitEngine.swift",
           "line": "store = WKWebsiteDataStore.nonPersistent()"
@@ -2370,11 +2340,6 @@
       ],
       "maxAgeDays": 180,
       "targets": [
-        {
-          "path": "vision/manifesto.json",
-          "pointer": "/ledger/3/todayDetail",
-          "quote": "Vapor Browser shares named WebKit profiles"
-        },
         {
           "path": "apps/web/src/components/BrowserContent.tsx",
           "quote": "Give separate profiles",
@@ -7461,7 +7426,9 @@
       "statement": "The Music page links the Mac disk image, Linux archive, and in-app agent setup guide to the same desktop release.",
       "review": "Match the platform labels and agent steps to the tagged guide. Compare both downloads with the release checksums. Open the browser player without downloading the app.",
       "sources": [
-        {"path": "apps/web/music/desktop-release.json"},
+        {
+          "path": "apps/web/music/desktop-release.json"
+        },
         {
           "path": "apps/web/music/build.mjs",
           "range": {

@@ -43,7 +43,10 @@ function downloadArticle(path: string, markdown: string) {
   const header = /^# ([^\n]+)\n\n(?:> ([^\n]+)\n\n)?/.exec(source);
   if (!header?.[1]) throw new Error("Missing download title for " + path);
   let body = source.slice(header[0].length);
-  if (path === "/vocab" || path.startsWith("/vocab/")) {
+  if (path === "/buildlog") {
+    // Keep the archive on the same origin in previews and on the mirror.
+    body = body.replace("](https://vapor.town/prompts)", "](/prompts)");
+  } else if (path === "/vocab" || path.startsWith("/vocab/")) {
     // Keep the reader in the HTML glossary. Only the downloaded copy
     // needs a link back to its own interactive example.
     body = body.replace(/ · \[Interactive example\]\(https:\/\/vapor\.town\/vocab\/[a-z0-9/-]+\)/g, "")

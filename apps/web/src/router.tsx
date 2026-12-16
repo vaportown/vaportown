@@ -23,9 +23,9 @@ const BuildlogPage = lazyWithRetry(
   () => import("./routes/BuildlogPage").then((m) => ({ default: m.BuildlogPage })),
   "BuildlogPage",
 );
-const VisionPage = lazyWithRetry(
-  () => import("./routes/VisionPage").then((m) => ({ default: m.VisionPage })),
-  "VisionPage",
+const PromptsPage = lazyWithRetry(
+  () => import("./routes/PromptsPage").then((m) => ({ default: m.PromptsPage })),
+  "PromptsPage",
 );
 const NewsIndexPage = lazyWithRetry(
   () => import("./routes/NewsPage").then((m) => ({ default: m.NewsIndexPage })),
@@ -392,10 +392,19 @@ const updatesRoute = createRoute({
   },
 });
 
-const visionRoute = createRoute({
+const legacyVisionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/vision",
-  component: VisionPage,
+  beforeLoad: ({ location }) => {
+    const hash = location.hash.replace(/^#/, "");
+    throw redirect({ to: "/prompts", ...(hash ? { hash } : {}), replace: true });
+  },
+});
+
+const promptsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/prompts",
+  component: PromptsPage,
 });
 
 const changelogRoute = createRoute({
@@ -669,7 +678,8 @@ const routeTree = rootRoute.addChildren([
   newsSlugRoute,
   buildlogRoute,
   updatesRoute,
-  visionRoute,
+  promptsRoute,
+  legacyVisionRoute,
   changelogRoute,
   downloadRoute,
   pricingRoute,
