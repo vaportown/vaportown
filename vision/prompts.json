@@ -222,7 +222,7 @@
       "sourceKind": "prompt",
       "verbatimQuote": "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with... Ink & Switch, geoffrey litt, alan kay, hypercard, and all the malleable software luminaries... ability to select and comment on any element of the UI... save text into Field",
       "agentInterpretation": "A local change should be small enough to review and explicit enough to revisit when a new release changes its meaning.",
-      "shippedOutcome": "Vapor for Mac and the terminal UI let you edit local apps, suggest changes, and keep personal items through an update. Personal views for customizable regions, excluding fixed approval, composer, sign-in, and Settings screens, are specified in the interface specification.",
+      "shippedOutcome": "Vapor for Mac and the terminal UI let you edit local apps and suggest changes. A friend accepting an update can keep their items and personal edits. The interface specification describes personal views for other regions. Approval, composer, sign-in, and Settings screens stay fixed.",
       "linkedSourceIds": ["spec-malleable-ui", "spec-apps-and-spaces", "spec-decisions-field"],
       "linkedThesisIds": ["thesis-01-field", "thesis-03-malleable"]
     },

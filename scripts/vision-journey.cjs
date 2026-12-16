@@ -55,6 +55,12 @@ async function makeContext(browser, viewport, interceptState) {
     if (!["http:", "https:"].includes(u.protocol)) return route.continue();
     if (u.origin !== new URL(base).origin || !["HEAD", "GET"].includes(req.method())) return route.abort();
     if (interceptState?.failFirst && isVisionCaptureRequest(req)) {
+      if (interceptState.failFirst === "note") {
+        interceptState.failFirst = false;
+        const archive = JSON.parse(await fs.readFile(path.join(__dirname, "../apps/web/public/vision.json"), "utf8"));
+        archive.lineage[0].coreIdea = { damaged: true };
+        return route.fulfill({ status: 200, json: archive });
+      }
       interceptState.failFirst = false;
       return route.fulfill({
         status: 200,
@@ -66,7 +72,6 @@ async function makeContext(browser, viewport, interceptState) {
   });
   return ctx;
 }
-
 
 const button = (scope, name) => scope.getByRole("button", { name, exact: true });
 const link = (scope, name) => scope.getByRole("link", { name, exact: true });
@@ -183,6 +188,38 @@ async function calendar(page, touch) {
   assert.equal(await ticket.getByRole("alert").count(), 0);
 }
 
+async function checkWeekHistory(page) {
+  const ticket = page.locator(".vv-ticket");
+  const borrowed = day => ticket.getByRole("radio", { name: day, exact: true });
+  const monday = base + "/vision?borrowed=Monday&closed=Wednesday#loan-test-title";
+  await page.goto(monday);
+  await ready(page);
+  await link(page, "Prompts").click();
+  await atAnchor(page, "prompts");
+  await link(page, "Try the return calendar").click();
+  await atAnchor(page, "loan-test-title");
+  await borrowed("Friday").check();
+  await page.goBack();
+  await page.goBack();
+  await page.waitForURL(monday);
+  assert.ok(await borrowed("Monday").isChecked(), "Back should restore the week in the address");
+  await button(ticket, "Copy calendar link").click();
+  assert.equal(await page.evaluate(() => window.copiedText), monday);
+  await page.goForward();
+  await page.goForward();
+  await page.waitForURL(monday.replace("Monday", "Friday"));
+  assert.ok(await borrowed("Friday").isChecked(), "Forward should restore the edited shared week");
+
+  // An ordinary chapter link has no week of its own.
+  await page.goto(base + "/vision");
+  await ready(page);
+  await borrowed("Friday").check();
+  await link(page, "Prompts").click();
+  await atAnchor(page, "prompts");
+  await page.goBack();
+  assert.ok(await borrowed("Friday").isChecked(), "Keep the reader’s unshared week across chapter links");
+}
+
 async function readNotes(page) {
   await link(page, "Reading list").click();
   const history = page.locator("#lineage");
@@ -265,6 +302,7 @@ async function run() {
     await screenshot(page, "01-desktop-manifesto.png");
     await calendar(page, false);
     await readNotes(page);
+    await checkWeekHistory(page);
 
     const narrow = await open(phone);
     await ready(narrow);
@@ -291,6 +329,14 @@ async function run() {
     await ready(retry);
     await atAnchor(retry, "thesis-03-malleable");
     assert.equal(await retry.locator(".vv-ticket output strong").last().textContent(), "Monday (+7 days)");
+    const brokenNote = await open(desktop, "#prompt-vp-14", { failFirst: "note" });
+    await brokenNote.locator(".vv-retry").waitFor();
+    assert.equal(await brokenNote.locator(".vv-thesis-card").count(), 6);
+    await button(brokenNote, "Retry loading archive").click();
+    await ready(brokenNote);
+    await atAnchor(brokenNote, "prompt-vp-14");
+    await brokenNote.locator("#prompts[open] #prompt-vp-14[open] blockquote").waitFor();
+
     const direct = await open(desktop, "#prompt-vp-14");
     await ready(direct);
     await atAnchor(direct, "prompt-vp-14");

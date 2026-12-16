@@ -88,7 +88,7 @@
       "work": "Personal Dynamic Media",
       "coreIdea": "Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas.",
       "vaporInheritance": "You can create a local app in Vapor, edit its layout, and share the signed design with a friend.",
-      "horizonExtension": "Could a volunteer change a column at the desk and take it through the next update?",
+      "horizonExtension": "Could a program notice that a second return desk makes the volunteer’s column ambiguous?",
       "linkedThesisId": "thesis-03-malleable",
       "url": "https://vpri.org/pdf/m1977001_dynamedia.pdf"
     },

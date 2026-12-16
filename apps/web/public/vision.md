@@ -6,7 +6,7 @@
 - Markdown URL: https://vapor.town/vision.md
 - JSON: https://vapor.town/vision.json
 - Buildlog: https://vapor.town/buildlog
-- Updated: 2026-12-16T01:16:00Z
+- Updated: 2026-12-16T01:34:00Z
 
 ---
 
@@ -56,7 +56,7 @@ We want to give the person with the pen a say in how the program works. Point to
 
 January brings a software update and a second return desk. This is the hard part of making software malleable. Your change should survive the update, and the program should ask which desk’s hours to print.
 
-We want that freedom for every part of Vapor itself. You can try a little of it today. Make a small app in Vapor for Mac and give a friend the design. They get an empty copy. They can move things around and send you their edits. You decide which ones to keep.
+We’d like to give you that kind of say in how Vapor itself works. You can try a little of it today. Make a small app in Vapor for Mac and give a friend the design. They can move things around and send you their edits. You decide which ones to keep.
 
 ## Both programs say Thursday
 
@@ -145,7 +145,7 @@ At a usage limit, Vapor can start a fresh Claude Code or Codex session in the sa
 
 ### The part you give away
 
-Choose Share app to make a signed design file. Your entries stay on your device. A friend can choose Suggest edits to send changes back. Keeping a personal change through an update is a design goal.
+Choose Share app to send a friend a signed design. Their copy starts empty. They can send changes back with Suggest edits and keep their own entries and edits when they accept your next version. Asking which desk’s hours to print is still on our wish list.
 
 [Share a design on Mac](https://github.com/vaportown/vapor-mac#share-an-app-with-a-friend)
 
@@ -199,7 +199,7 @@ Play First Light at 118 beats per minute in Vapor Music. Change 118 to 128 in th
 | 1963 | Ivan Sutherland, [Sketchpad](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf) | A person could draw a shape and state which relationships should survive an edit. | Vapor’s workflow diagrams let a reader select a step and inspect what follows it. | Could you draw a rule between two steps, then try a case that breaks it? |
 | 1964 | Christopher Alexander, [Notes on the Synthesis of Form](https://christopher-alexander-ces-archive.org/book/notes-on-the-synthesis-of-form/) | Alexander looked for points where a design failed to fit its surroundings. | Cumulus marks instructions that need another look when a source changes. | Which assumptions about one workshop stop working in another? |
 | 1965 | Ted Nelson, [A File Structure for the Complex, the Changing, and the Indeterminate](https://elmcip.net/critical-writing/complex-information-processing-file-structure-complex-changing-and-indeterminate) | Nelson described a way to work on related pieces of writing without fixing them in a single order. | Forum threads can link back to source material while keeping discussion in one place. | Could an edit show every saved conclusion that relied on the earlier text? |
-| 1972–1977 | Alan Kay and Adele Goldberg, [Personal Dynamic Media](https://vpri.org/pdf/m1977001_dynamedia.pdf) | Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas. | You can create a local app in Vapor, edit its layout, and share the signed design with a friend. | Could a volunteer change a column at the desk and take it through the next update? |
+| 1972–1977 | Alan Kay and Adele Goldberg, [Personal Dynamic Media](https://vpri.org/pdf/m1977001_dynamedia.pdf) | Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas. | You can create a local app in Vapor, edit its layout, and share the signed design with a friend. | Could a program notice that a second return desk makes the volunteer’s column ambiguous? |
 | 1975 | Fred Moore and the Homebrew Computer Club, [Homebrew Computer Club newsletter, first issue](https://www.digibarn.com/collections/newsletters/homebrew/V1_01/index.html) | People shared parts, working designs, and questions about how to exchange programs. | Vapor publishes sample workflows with the steps and decisions visible. | What would another workshop change before sending a copy back? |
 | 1978 | M. D. McIlroy, E. N. Pinson, and B. A. Tague, [UNIX Time-Sharing System, foreword](https://en.blog.marcinszewczyk.net/assets/posts/unix-commands-cheat-sheet/references/mcilroy1978.pdf) | The authors recommend programs that do one job well and produce output another program can use. | The Vapor CLI can return JSON. A script can read it without trying to interpret a terminal display. | Can a workflow say which inputs it needs before it gets access to a project? |
 | 1984–1985 | Richard Stallman, [The GNU Project](https://www.gnu.org/gnu/thegnuproject.html) | Stallman describes starting GNU Emacs in 1984 and sharing an early version the following year. | Vapor’s examples include plugins you can edit and run on your own host. | Could two people exchange a small edit and compare what it changes before installing it? |
@@ -339,7 +339,7 @@ These are excerpts. The word counts refer to the full prompts.
 > "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with... Ink & Switch, geoffrey litt, alan kay, hypercard, and all the malleable software luminaries... ability to select and comment on any element of the UI... save text into Field"
 
 - **How the agents interpreted it** A local change should be small enough to review and explicit enough to revisit when a new release changes its meaning.
-- **What shipped or entered the spec** Vapor for Mac and the terminal UI let you edit local apps, suggest changes, and keep personal items through an update. Personal views for customizable regions, excluding fixed approval, composer, sign-in, and Settings screens, are specified in the interface specification.
+- **What shipped or entered the spec** Vapor for Mac and the terminal UI let you edit local apps and suggest changes. A friend accepting an update can keep their items and personal edits. The interface specification describes personal views for other regions. Approval, composer, sign-in, and Settings screens stay fixed.
 
 ### `vp-10` · Make a procedure someone else can run
 
@@ -449,7 +449,7 @@ vapor mission create vaportown-vision 'Compare selected prompts with project sou
 | Local apps and invite-only Spaces | Vapor.app, vapor tui | Released | Vapor for Mac and the terminal UI let you build local apps offline, share signed designs, and propose edits while items stay on your device. Hosting an invite-only Space requires an active Vapor Pro plan, and invited members join with a free vapor.town account. Vapor stores Space posts on vapor.town, where Vapor and Space members can read them. | Run multi-view app packages and encrypt Space posts end to end across desktop and mobile clients. |
 | Observations and claims in Field | vapor (CLI) | Released | The Vapor CLI records observations and claims with exact revision pins on a local host. Mission passes read only the revisions and quotes you grant, and the CLI can format one search page in memory with a reviewed signed app file. | Sync cited claims and reviewed quotes across paired hosts with end-to-end encryption. |
 | Finding records across the Field | vapor-spec (FIELD.md, fields.md) | Specified | Local sessions, Forum posts, and Field memory work on a host. The broader Field specification adds saved readings, recordings, and shared actions to browse, search, open, link, cite, and discuss records across clients. | Follow a decision back through a conversation to a passage in a book. |
-| Personal views | vapor-spec (vapor-ui.md, fields.md) | Specified | The interface specification defines shared view documents, and the Field specification adds packed grid and infinite canvas modes. Clients ship local apps and read-only Forum cards, while personal views that carry edits across updates are specified. | Try a change at the workbench and carry it to the lending desk. |
+| Personal views | vapor-spec (vapor-ui.md, fields.md) | Specified | The interface specification describes personal views for parts of Vapor. The Field specification includes a packed grid and an infinite canvas. Local apps already let a recipient keep personal edits when accepting an update. | Try a change at the workbench and carry it to the lending desk. |
 | Exchanging workflows directly | Workflow examples | Proposed | The site has example workflows you can inspect, and signed app files travel between individuals. A peer-to-peer network for trading workflows between workshops is a proposal. | Borrow a workflow, test it on a sample, and send a revision back to its author. |
 
 ---

@@ -6,7 +6,7 @@
     "belief": "For a small experiment in neighborhood memory, consider a tool library. You can borrow a drill for a week. On Wednesdays the volunteers lend tools at the school, so the return desk at the workshop is closed.",
     "homebrewPreamble": "On March 5, 1975, 32 people turned up at a garage for the first meeting of the Homebrew Computer Club. Six had homebuilt computers running. Asked what they might do with one, people suggested watering the lawn, making music, and building “neighborhood memory networks.”",
     "interpreterNote": "Drafted with AI from the founder’s prompts and reviewed by a separate Codex agent (GPT-6). The tool library is imaginary. The notes below distinguish what you can use from what we’d like to build.",
-    "updatedAt": "2026-12-16T01:16:00Z"
+    "updatedAt": "2026-12-16T01:34:00Z"
   },
   "stats": {
     "totalTheses": 6,
@@ -230,12 +230,12 @@
         "A good feature request for a program used by a million people can be a terrible way to get something done by lunch.",
         "We want to give the person with the pen a say in how the program works. Point to the spot on the ticket. Ask an agent to put the hours there. Print last week’s loans and see how they look.",
         "January brings a software update and a second return desk. This is the hard part of making software malleable. Your change should survive the update, and the program should ask which desk’s hours to print.",
-        "We want that freedom for every part of Vapor itself. You can try a little of it today. Make a small app in Vapor for Mac and give a friend the design. They get an empty copy. They can move things around and send you their edits. You decide which ones to keep."
+        "We’d like to give you that kind of say in how Vapor itself works. You can try a little of it today. Make a small app in Vapor for Mac and give a friend the design. They can move things around and send you their edits. You decide which ones to keep."
       ],
       "marginNote": {
         "id": "mn-03",
         "label": "The part you give away",
-        "body": "Choose Share app to make a signed design file. Your entries stay on your device. A friend can choose Suggest edits to send changes back. Keeping a personal change through an update is a design goal."
+        "body": "Choose Share app to send a friend a signed design. Their copy starts empty. They can send changes back with Suggest edits and keep their own entries and edits when they accept your next version. Asking which desk’s hours to print is still on our wish list."
       },
       "homebrewBenchNote": "Make a reading list. Give a friend the design and ask them to put the books they abandoned somewhere interesting.",
       "linkedPromptIds": [
@@ -466,7 +466,7 @@
       "work": "Personal Dynamic Media",
       "coreIdea": "Their 1977 paper describes the Dynabook and experiments in Smalltalk. Children could write programs to explore their own ideas.",
       "vaporInheritance": "You can create a local app in Vapor, edit its layout, and share the signed design with a friend.",
-      "horizonExtension": "Could a volunteer change a column at the desk and take it through the next update?",
+      "horizonExtension": "Could a program notice that a second return desk makes the volunteer’s column ambiguous?",
       "linkedThesisId": "thesis-03-malleable",
       "url": "https://vpri.org/pdf/m1977001_dynamedia.pdf"
     },
@@ -863,7 +863,7 @@
       "sourceKind": "prompt",
       "verbatimQuote": "the ideal north star goal is for everything in vapor to be built using this malleable setup where you can basically change how everything looks by chatting with your agent, but it's still super easy for us as the authors of vapor to maintain and push updates that you can realign any forked ui with... Ink & Switch, geoffrey litt, alan kay, hypercard, and all the malleable software luminaries... ability to select and comment on any element of the UI... save text into Field",
       "agentInterpretation": "A local change should be small enough to review and explicit enough to revisit when a new release changes its meaning.",
-      "shippedOutcome": "Vapor for Mac and the terminal UI let you edit local apps, suggest changes, and keep personal items through an update. Personal views for customizable regions, excluding fixed approval, composer, sign-in, and Settings screens, are specified in the interface specification.",
+      "shippedOutcome": "Vapor for Mac and the terminal UI let you edit local apps and suggest changes. A friend accepting an update can keep their items and personal edits. The interface specification describes personal views for other regions. Approval, composer, sign-in, and Settings screens stay fixed.",
       "linkedSourceIds": [
         "spec-malleable-ui",
         "spec-apps-and-spaces",
@@ -1351,7 +1351,7 @@
       "capability": "Personal views",
       "surface": "vapor-spec (vapor-ui.md, fields.md)",
       "status": "specified",
-      "todayDetail": "The interface specification defines shared view documents, and the Field specification adds packed grid and infinite canvas modes. Clients ship local apps and read-only Forum cards, while personal views that carry edits across updates are specified.",
+      "todayDetail": "The interface specification describes personal views for parts of Vapor. The Field specification includes a packed grid and an infinite canvas. Local apps already let a recipient keep personal edits when accepting an update.",
       "horizonDetail": "Try a change at the workbench and carry it to the lending desk.",
       "sourceId": "spec-malleable-ui"
     },

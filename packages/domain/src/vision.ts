@@ -322,10 +322,14 @@ export function defaultLoanWeek(): LoanWeek {
   return { start: "Wednesday", closed: new Set(["Wednesday"]) };
 }
 
+export function hasLoanWeek(params: URLSearchParams) {
+  return params.has("borrowed") || params.has("closed");
+}
+
 // A shared week carries just the two inputs. Recompute the answer at the desk.
 export function loanWeekFromSearch(search: string): LoanWeek | undefined {
   const params = new URLSearchParams(search);
-  if (!params.has("borrowed") && !params.has("closed")) return defaultLoanWeek();
+  if (!hasLoanWeek(params)) return defaultLoanWeek();
   if (params.getAll("borrowed").length !== 1 || params.getAll("closed").length !== 1) return;
   const start = loanDays.find(day => day === params.get("borrowed"));
   const list = params.get("closed");
@@ -397,6 +401,10 @@ function hasText<T>(row: T, ...keys: (keyof T)[]) {
   return row != null && keys.every(key => typeof row[key] === "string");
 }
 
+function hasStrings(values: unknown): values is readonly string[] {
+  return Array.isArray(values) && values.every(value => typeof value === "string");
+}
+
 function hasRecords<T>(rows: readonly T[] | undefined, expected?: number): rows is readonly T[] {
   return Array.isArray(rows) && rows.length > 0 && (expected === undefined || rows.length === expected);
 }
@@ -407,21 +415,31 @@ export function isVisionDataset(value: unknown): value is VisionDataset {
   return (
     v.schemaVersion === 1 &&
     !!v.meta && hasText(v.meta, "title", "updatedAt") && !!v.stats &&
+    [v.stats.totalTheses, v.stats.totalMissions, v.stats.totalPrompts, v.stats.totalLineageNodes,
+      v.stats.totalSources, v.stats.shippedRows, v.stats.specifiedRows, v.stats.horizonRows]
+      .every(count => Number.isSafeInteger(count) && count >= 0) &&
     hasRecords(v.themes) && v.themes.every(t => hasText(t, "id", "shortLabel")) &&
     hasRecords(v.theses, v.stats.totalTheses) &&
     v.theses.every(t => hasText(t, "id", "title")) &&
     hasRecords(v.missionSubstrate, v.stats.totalMissions) &&
-    v.missionSubstrate.every(m => hasText(m, "missionId", "title", "briefCommand") &&
-      hasRecords(m.stages) && m.stages.every(stage => hasText(stage, "step", "command", "verification"))) &&
+    v.missionSubstrate.every(m =>
+      hasText(m, "missionId", "title", "briefCommand", "summary", "workClass", "targetRoute", "wakeEventKey", "forumEscalation") &&
+      [m.dailyFuel, m.capacityFuel, m.estimateFuel].every(Number.isSafeInteger) &&
+      hasRecords(m.stages) && m.stages.every(stage => hasText(stage, "step", "actor", "command", "verification"))) &&
     hasRecords(v.lineage, v.stats.totalLineageNodes) &&
-    v.lineage.every(n => hasText(n, "id", "yearLabel", "work", "thinker", "linkedThesisId")) &&
+    v.lineage.every(n =>
+      hasText(n, "id", "yearLabel", "work", "thinker", "era", "linkedThesisId", "coreIdea", "vaporInheritance", "horizonExtension") &&
+      (n.url === undefined || typeof n.url === "string")) &&
     hasRecords(v.prompts, v.stats.totalPrompts) &&
-    v.prompts.every(p => hasText(p, "id", "title", "timestamp", "verbatimQuote", "agentInterpretation", "shippedOutcome") &&
-      Array.isArray(p.linkedSourceIds) && Array.isArray(p.linkedThesisIds)) &&
+    v.prompts.every(p =>
+      hasText(p, "id", "title", "timestamp", "theme", "provider", "verbatimQuote", "agentInterpretation", "shippedOutcome") &&
+      Number.isSafeInteger(p.words) && hasStrings(p.linkedSourceIds) && hasStrings(p.linkedThesisIds)) &&
     hasRecords(v.sources, v.stats.totalSources) &&
-    v.sources.every(s => hasText(s, "id", "title", "url") && (s.lastSeenSha === undefined || typeof s.lastSeenSha === "string")) &&
+    v.sources.every(s => hasText(s, "id", "title", "url", "repo", "summary") &&
+      (s.lastSeenSha === undefined || typeof s.lastSeenSha === "string")) &&
     hasRecords(v.ledger, v.stats.shippedRows + v.stats.specifiedRows + v.stats.horizonRows) &&
-    v.ledger.every(r => hasText(r, "id", "status", "capability", "surface", "todayDetail", "horizonDetail"))
+    v.ledger.every(r => hasText(r, "id", "sourceId", "capability", "surface", "todayDetail", "horizonDetail") &&
+      (r.status === "shipped" || r.status === "specified" || r.status === "horizon"))
   );
 }
 

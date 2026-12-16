@@ -1501,9 +1501,9 @@
   },
   "work.apps": {
     "assessment": "supported",
-    "date": "2026-12-15",
-    "evidence": "In 0.14.44, MainSettingsView opens Apps from Tools. NativeAppsFlowTests passed the two-person design exchange with separate entries. The plugin guide, Markdown, and reference use Open Apps on this Mac and describe sharing the design.",
-    "fingerprint": "e1244050d16f4f588da97887d4b56859b4bc8b6e1169757914a1036260aacabc"
+    "date": "2026-12-16",
+    "evidence": "Ran the offscreen native-apps journey and all five NativeAppsFlowTests at Mac 0.14.51 (1b8c11c0). Share app showed the design and reuse terms without the books. The two-folder test saved the signed file, added an empty copy and kept the recipient’s entry, favorite and personal title across an update. Matched Mac Settings and the terminal keys and file signer from Vapor 4e5a6ea6 to the plugin guide, manifesto, Markdown and full reference.",
+    "fingerprint": "dde5d43330b149849f7ceba589650a12cc569a6e57a556416f32dbb5487a2d37"
   },
   "work.field": {
     "assessment": "supported",

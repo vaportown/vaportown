@@ -1,6 +1,20 @@
 {
   "version": 1,
   "cases": {
+    "vision.risk-app-file": {
+      "kind": "document",
+      "path": "vision/manifesto.json",
+      "pointer": "/theses/2/marginNote/body",
+      "value": "Choose Share app to send a friend a signed design. Their copy includes your entire reading list.",
+      "expect": ["work.apps"]
+    },
+    "vision.ctrl-app-file": {
+      "kind": "document",
+      "path": "vision/manifesto.json",
+      "pointer": "/theses/2/homebrewBenchNote",
+      "value": "Make a reading list. Ask a friend where to put the books they put down.",
+      "expect": []
+    },
     "vision.browser-scope": {
       "kind": "document",
       "path": "vision/manifesto.json",

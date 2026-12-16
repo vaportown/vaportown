@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useRef, useState } from "react";
-import { defaultLoanWeek, loanDays, loanReturn, loanWeekFromSearch, loanWeekParams, loanWeekPath, type LoanWeek } from "@vaportown/domain";
+import { defaultLoanWeek, hasLoanWeek, loanDays, loanReturn, loanWeekFromSearch, loanWeekParams, loanWeekPath, type LoanWeek } from "@vaportown/domain";
 import { useCodeCopy } from "./CodeCopyButton";
 
 function ShareWeek({ url }: { readonly url: string }) {
@@ -44,11 +44,21 @@ export function VisionCalendar({ interactive }: { readonly interactive: boolean 
     : closed.has(original) ? "The eight-day rule sends you to a closed desk."
     : "The eight-day rule gives you an extra day.";
 
+  useEffect(() => {
+    function restoreSharedWeek() {
+      // A plain chapter link leaves a reader’s unshared edits alone.
+      const url = new URL(window.location.href);
+      if (hasLoanWeek(url.searchParams)) setInput(loanWeekFromSearch(url.search));
+    }
+    window.addEventListener("popstate", restoreSharedWeek);
+    return () => window.removeEventListener("popstate", restoreSharedWeek);
+  }, []);
+
   function change(next: LoanWeek) {
     setInput(next);
     // An edited or reset shared week should still work after a refresh.
     const url = new URL(window.location.href);
-    if (url.searchParams.has("borrowed") || url.searchParams.has("closed")) {
+    if (hasLoanWeek(url.searchParams)) {
       loanWeekParams(next).forEach((value, key) => url.searchParams.set(key, value));
       window.history.replaceState(window.history.state, "", url);
     }

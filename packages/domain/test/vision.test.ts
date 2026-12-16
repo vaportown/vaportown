@@ -52,10 +52,27 @@ describe("vision domain compiler & editorial gates", () => {
     const { manifesto, prompts, sources, lineage } = loadArchive();
     const { dataset } = compileVisionDataset(manifesto, prompts, sources, lineage);
     const [first, ...others] = dataset.prompts;
-    for (const broken of [null, { ...first, timestamp: 42 }, { ...first, linkedSourceIds: null }]) {
+    for (const broken of [null, { ...first, timestamp: 42 }, { ...first, linkedSourceIds: null }, { ...first, linkedSourceIds: [{}] }]) {
       assert.equal(isVisionDataset({ ...dataset, prompts: [broken, ...others] }), false);
     }
     assert.equal(isVisionDataset({ ...dataset, sources: dataset.sources.slice(1) }), false);
+    assert.equal(isVisionDataset({ ...dataset, stats: { ...dataset.stats, totalSources: undefined } }), false);
+    for (const [name, fields] of Object.entries({
+      ledger: ["status", "todayDetail", "sourceId"],
+      lineage: ["coreIdea", "vaporInheritance", "horizonExtension", "url"],
+      missionSubstrate: ["summary", "forumEscalation", "wakeEventKey", "workClass", "estimateFuel"],
+      prompts: ["words", "verbatimQuote", "timestamp", "linkedThesisIds"],
+      sources: ["repo", "summary", "lastSeenSha"],
+    })) {
+      for (const field of fields) {
+        const copy = JSON.parse(JSON.stringify(dataset));
+        copy[name][0][field] = { broken: true };
+        assert.equal(isVisionDataset(copy), false, name + "." + field);
+      }
+    }
+    const copy = JSON.parse(JSON.stringify(dataset));
+    copy.missionSubstrate[0].stages[0].actor = {};
+    assert.equal(isVisionDataset(copy), false);
   });
 
   it("rejects a one-way citation from either side of the prompt archive", () => {
