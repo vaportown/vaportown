@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { topics, topicOf, mapMethod, mapPaper } from "../apps/web/src/data/prompt-map.ts";
+import layout from "../apps/web/src/data/prompt-map.generated.json" with { type: "json" };
 import { readFile, writeFile } from "node:fs/promises";
 import { archive, buildlogDay, byline, clock, days, dayTitle, method, note, number, period, share, study, totalPrompts, totalWords } from "../apps/web/src/data/prompt-archive.ts";
 
@@ -56,6 +59,41 @@ for (const entry of archive.excerpts) {
   assert(times.get(url) >= previous, "Expected a related buildlog commit at or after " + id);
 }
 
+// Map data may only refer to the reviewed collection. A recent count refresh
+// must work offline, without a model, vectors, or a second copy of any prompt.
+const covered = new Set();
+const topicIds = new Set();
+for (const topic of topics) {
+  assert.deepEqual(Object.keys(topic).sort(), ["id", "labels", "name", "summary"]);
+  assert.match(topic.id, /^[a-z-]+$/);
+  assert(!topicIds.has(topic.id));
+  topicIds.add(topic.id);
+  assert(topic.name.trim() && topic.summary.trim() && Object.keys(topic.labels).length);
+  for (const [id, label] of Object.entries(topic.labels)) {
+    assert(ids.has(id) && !covered.has(id), "Unknown or repeated topic member " + id);
+    covered.add(id);
+    assert(label.trim() && label.length <= 8, "Check the map label for " + id);
+  }
+}
+assert.deepEqual(covered, ids, "Each published excerpt needs a topic");
+assert.deepEqual(Object.keys(layout).sort(), ["cells", "columns", "inputSha256", "model"]);
+assert.match(layout.model, /^mlx-community\/embeddinggemma-2-4bit@[a-f0-9]{40}$/);
+const inputs = archive.excerpts.map(p => [p.id, p.change, p.quote, topicOf(p).id]);
+assert.equal(layout.inputSha256, createHash("sha256").update(JSON.stringify(inputs)).digest("hex"),
+  "Prompt map is stale. Run uv run scripts/prompt-map.py on a host with the pinned model.");
+assert(Number.isSafeInteger(layout.columns) && layout.columns > 0);
+assert.equal(layout.cells.length, Math.ceil(ids.size / layout.columns) * layout.columns);
+const mapped = new Set();
+for (const cell of layout.cells) {
+  if (cell === null) continue;
+  assert.deepEqual(Object.keys(cell).sort(), ["id", "related"]);
+  assert(ids.has(cell.id) && !mapped.has(cell.id), "Unknown or repeated map cell " + cell.id);
+  mapped.add(cell.id);
+  assert(Array.isArray(cell.related) && cell.related.length === 3 && new Set(cell.related).size === 3);
+  assert(cell.related.every(id => id !== cell.id && ids.has(id)), "Invalid related link for " + cell.id);
+}
+assert.deepEqual(mapped, ids, "Each published excerpt needs a cell");
+
 const { operator } = JSON.parse(await readFile(new URL("apps/web/src/data/buildlog.generated.json", project), "utf8"));
 const counts = new Map();
 const studyEnd = study.days.at(-1).date;
@@ -72,11 +110,18 @@ const recent = {
   days: [...counts].sort(([a], [b]) => b.localeCompare(a)).map(([date, prompts]) => ({ date, prompts })),
 };
 
+const excerptCounts = Object.fromEntries(days.map(day => [day.iso, day.excerpts.length]));
 const lines = [
   "# " + archive.title, "", period, "", archive.intro, "", note, "",
   number(totalPrompts) + " prompts studied · " + study.median + " median words · " + archive.excerpts.length + " excerpts", "",
   "[Buildlog](" + origin + "/buildlog) · [JSON](" + origin + "/prompts.json)", "",
 ];
+lines.push("## Prompts by topic", "", mapMethod, "",
+  "The [map](" + origin + "/prompts#prompt-map) uses t-SNE and [ShuffleSnap](" + mapPaper + ") to place the excerpts.", "");
+for (const topic of topics) {
+  lines.push("### " + topic.name + " · " + Object.keys(topic.labels).length, "", topic.summary, "",
+    Object.entries(topic.labels).map(([id, label]) => `[${label}](${origin}/prompts#prompt-${id})`).join(" · "), "");
+}
 for (const day of days) {
   lines.push(
     "## " + day.title + " · " + day.theme, "",
@@ -85,7 +130,7 @@ for (const day of days) {
   );
   for (const entry of day.excerpts) {
     lines.push(
-      `[${clock(entry)}](${origin}/prompts#prompt-${entry.id}) · ${byline(entry)}`, "",
+      `[${clock(entry)}](${origin}/prompts#prompt-${entry.id}) · ${byline(entry)} · ${topicOf(entry).name}`, "",
       "> " + entry.quote.replaceAll("\n", "\n> "), "",
       `[${entry.change}](${entry.url})`, "",
     );
@@ -115,7 +160,8 @@ lines.push("", "### How the study counted prompts", "", method, "");
 
 for (const [file, text] of [
   ["apps/web/public/prompts.md", lines.join("\n")],
-  ["apps/web/public/prompts.json", JSON.stringify({ ...archive, recent }, null, 2) + "\n"],
+  ["apps/web/public/prompts.json", JSON.stringify({ ...archive, recent, topics, map: layout }, null, 2) + "\n"],
+  ["apps/web/src/data/prompt-days.generated.json", JSON.stringify(excerptCounts, null, 2) + "\n"],
   ["apps/web/src/data/prompt-activity.generated.json", JSON.stringify(recent, null, 2) + "\n"],
 ]) {
   const url = new URL(file, project);

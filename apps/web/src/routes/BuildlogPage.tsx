@@ -214,7 +214,7 @@ function BuildlogVelocityView({ dataset: DATA }: { readonly dataset: BuildlogDat
         <div className="be-atlas-cover">
           <div>
             <h1>{DATA.meta.title}</h1>
-            <a className="bv-prompts" href="/prompts">The first ten days of prompts →</a>
+            <a className="bv-prompts" href="/prompts">Browse prompts by topic →</a>
           </div>
           <p className="bv-cover-lead">
             {DATA.meta.subtitle} This snapshot spans {DATA.stats.totalRepos}{" "}

@@ -37,6 +37,14 @@ The analysis collected human prompts from native records across all three client
 
 Keep raw conversations and private identifiers out of the source. The archive has no scheduled refresh. After compiling a buildlog refresh or correcting the selection, run `npm run prompts:build` and `npm run prompts:check`. These commands generate and verify the recent counts and the public JSON and Markdown editions.
 
+### Arrange the topic map
+
+Use [prompt-topics.json](../apps/web/src/data/prompt-topics.json) to assign each published ID one topic and a short label of at most eight characters. Summarize each topic from its excerpts. A label, summary or recent count change needs only the two archive commands above.
+
+When you add an excerpt or change an ID, quote, commit label or topic assignment, run `uv run scripts/prompt-map.py` first. It needs Python 3.12 and a running local Vapor ML service with the EmbeddingGemma 2 generation pinned in the script. It reads only the two public source files. Review the layout and three related links per cell, then rebuild and check the archive. Commit the generated layout, day counts and public editions with the change. The site build and the browser use the checked-in results and need no model.
+
+The script compares each commit label and excerpt together. The three related links rank cosine similarity. For the map, the script adds a small weight for shared topics before projecting the vectors with t-SNE. [ShuffleSnap](https://arxiv.org/abs/2612.06808) assigns one cell to each excerpt. The script tries twelve rotations and keeps the one with the most matches sharing an edge or corner. Only public IDs, model information, grid width and the input digest go into the layout. A gap after filtering preserves a prompt’s place on the map.
+
 ## Inspect an editorial Mission
 
 Run `npm run missions:editorial -- status` to inspect the selected host. The script checks the buildlog and News IDs. Check the host and the full list when a row says `unregistered`. Use `vapor mission show vaportown-buildlog --json` to inspect a matching brief.

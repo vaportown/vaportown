@@ -591,5 +591,574 @@
         "prompts": 71
       }
     ]
+  },
+  "topics": [
+    {
+      "id": "sessions",
+      "name": "Sessions",
+      "summary": "The first request called for switching sessions in place. Later prompts asked how to keep work going when a subscription hits its limit.",
+      "labels": {
+        "vp-03": "Swap",
+        "w4-p1": "Dispatch",
+        "vp-02": "Router",
+        "dec-08-2159": "Voice",
+        "dec-09-0903": "Primer",
+        "dec-10-0829": "Release",
+        "vp-13": "Limits"
+      }
+    },
+    {
+      "id": "apps",
+      "name": "Mac and iPhone",
+      "summary": "A click on the menu bar icon sometimes did nothing. Other requests narrowed when to show a badge and which permissions to ask for.",
+      "labels": {
+        "vp-06": "Badge",
+        "dec-07-1039": "Menu bar",
+        "dec-07-1208": "Open Rex",
+        "dec-07-2152": "Panel",
+        "dec-08-1013": "Setup",
+        "dec-08-1029": "Access",
+        "dec-12-0213": "iPhone"
+      }
+    },
+    {
+      "id": "browser",
+      "name": "Browser",
+      "summary": "An early brief called for a browser any agent could use. Later prompts covered recording workflows, uploading files, and handing control back.",
+      "labels": {
+        "w2-p1": "Browser",
+        "vp-09": "Record",
+        "dec-06-0244": "Uploads",
+        "dec-09-0905": "Handoff"
+      }
+    },
+    {
+      "id": "workflows",
+      "name": "Workflows",
+      "summary": "The prompts explored how to give agents a budget and how people could share workflows, app designs, and posts.",
+      "labels": {
+        "vp-07": "Forum",
+        "vp-12": "Budget",
+        "vp-14": "Systems",
+        "vp-15": "Forks",
+        "vp-10": "Versions",
+        "vp-18": "Spaces",
+        "vp-19": "Posts"
+      }
+    },
+    {
+      "id": "tools",
+      "name": "Code and tools",
+      "summary": "Requests for better checks included spotting clipped edges on a page and finding references that needed an update after a product change.",
+      "labels": {
+        "vp-04": "Checks",
+        "dec-04-1631": "Review",
+        "dec-05-0938": "License",
+        "dec-05-1016": "Linter",
+        "vp-08": "Spec",
+        "dec-07-2012": "Rust CLI",
+        "dec-08-1640": "Gutters",
+        "vp-17": "Cumulus",
+        "dec-12-1831": "Rust",
+        "dec-13-0936": "vlint"
+      }
+    },
+    {
+      "id": "buildlog",
+      "name": "Buildlog",
+      "summary": "The first brief asked for a timeline of commits. Later prompts added the time to merge, compared token use, and questioned an outlier in the fuel figures.",
+      "labels": {
+        "vp-05": "Log",
+        "w8-metrics": "Merges",
+        "dec-04-2301": "Prompts",
+        "dec-05-0033": "Charts",
+        "vp-11": "Fuel",
+        "dec-06-0203": "Trail",
+        "dec-13-0923": "Refresh",
+        "dec-13-1017": "Outlier"
+      }
+    },
+    {
+      "id": "design",
+      "name": "Site design",
+      "summary": "A choice of spiral settled the mark for the header and favicon. Later requests covered color themes and text that disappeared in dark mode.",
+      "labels": {
+        "w2-p2": "Icons",
+        "w3-p2": "Spiral",
+        "w7-p2": "Colors",
+        "dec-09-1754": "Themes",
+        "dec-11-0904": "Contrast",
+        "vp-16": "Homebrew",
+        "dec-12-0208": "URLs"
+      }
+    },
+    {
+      "id": "seascape",
+      "name": "Seascape",
+      "summary": "One request called for a brighter glow on the water. Another pointed out a seam in the clouds. Later prompts asked for different scenes across pages.",
+      "labels": {
+        "dec-07-2124": "Glow",
+        "dec-09-1808": "Sky",
+        "dec-09-2107": "Waves",
+        "dec-09-2114": "Reuse",
+        "dec-10-1359": "Scenes",
+        "dec-11-0514": "Clouds"
+      }
+    }
+  ],
+  "map": {
+    "model": "mlx-community/embeddinggemma-2-4bit@8ab839e127cb8cb305edd71fb7a02c82f2d49ab3",
+    "inputSha256": "17380a4b696ac251e93ce86695a912cf2856ae439bf26b96c1f7176f569e2928",
+    "columns": 8,
+    "cells": [
+      {
+        "id": "dec-12-1831",
+        "related": [
+          "dec-07-2012",
+          "vp-17",
+          "vp-03"
+        ]
+      },
+      {
+        "id": "dec-07-2012",
+        "related": [
+          "dec-12-1831",
+          "dec-06-0203",
+          "vp-10"
+        ]
+      },
+      {
+        "id": "dec-10-0829",
+        "related": [
+          "vp-17",
+          "vp-10",
+          "dec-05-1016"
+        ]
+      },
+      {
+        "id": "dec-09-0903",
+        "related": [
+          "vp-03",
+          "dec-08-1029",
+          "dec-08-1013"
+        ]
+      },
+      {
+        "id": "vp-03",
+        "related": [
+          "dec-07-1208",
+          "dec-09-0903",
+          "dec-08-1013"
+        ]
+      },
+      {
+        "id": "vp-13",
+        "related": [
+          "vp-03",
+          "dec-05-0033",
+          "dec-04-1631"
+        ]
+      },
+      {
+        "id": "dec-08-1013",
+        "related": [
+          "dec-08-1029",
+          "w4-p1",
+          "dec-07-1208"
+        ]
+      },
+      {
+        "id": "dec-08-1029",
+        "related": [
+          "vp-07",
+          "vp-15",
+          "dec-08-1013"
+        ]
+      },
+      {
+        "id": "dec-05-0938",
+        "related": [
+          "w2-p1",
+          "vp-15",
+          "dec-07-1039"
+        ]
+      },
+      {
+        "id": "vp-17",
+        "related": [
+          "dec-12-1831",
+          "vp-09",
+          "dec-08-1640"
+        ]
+      },
+      {
+        "id": "vp-08",
+        "related": [
+          "vp-15",
+          "w4-p1",
+          "vp-02"
+        ]
+      },
+      {
+        "id": "dec-08-2159",
+        "related": [
+          "vp-07",
+          "vp-15",
+          "dec-07-1039"
+        ]
+      },
+      {
+        "id": "vp-02",
+        "related": [
+          "vp-15",
+          "vp-07",
+          "vp-08"
+        ]
+      },
+      {
+        "id": "w4-p1",
+        "related": [
+          "vp-15",
+          "vp-08",
+          "dec-08-1013"
+        ]
+      },
+      {
+        "id": "dec-07-1208",
+        "related": [
+          "vp-03",
+          "dec-07-1039",
+          "dec-08-1013"
+        ]
+      },
+      {
+        "id": "dec-12-0213",
+        "related": [
+          "dec-08-1029",
+          "vp-07",
+          "vp-15"
+        ]
+      },
+      {
+        "id": "dec-13-0936",
+        "related": [
+          "dec-05-1016",
+          "dec-08-1640",
+          "vp-17"
+        ]
+      },
+      {
+        "id": "vp-04",
+        "related": [
+          "dec-04-1631",
+          "vp-15",
+          "w8-metrics"
+        ]
+      },
+      {
+        "id": "dec-04-1631",
+        "related": [
+          "vp-04",
+          "vp-15",
+          "vp-10"
+        ]
+      },
+      {
+        "id": "vp-10",
+        "related": [
+          "vp-14",
+          "vp-15",
+          "vp-05"
+        ]
+      },
+      {
+        "id": "vp-15",
+        "related": [
+          "vp-08",
+          "vp-07",
+          "w4-p1"
+        ]
+      },
+      {
+        "id": "dec-07-2152",
+        "related": [
+          "dec-07-1039",
+          "vp-06",
+          "w4-p1"
+        ]
+      },
+      {
+        "id": "dec-07-1039",
+        "related": [
+          "dec-07-2152",
+          "vp-06",
+          "vp-15"
+        ]
+      },
+      {
+        "id": "vp-06",
+        "related": [
+          "dec-07-1039",
+          "vp-15",
+          "dec-07-2152"
+        ]
+      },
+      {
+        "id": "dec-05-1016",
+        "related": [
+          "dec-13-0936",
+          "dec-08-1640",
+          "vp-17"
+        ]
+      },
+      {
+        "id": "dec-08-1640",
+        "related": [
+          "dec-05-1016",
+          "dec-11-0514",
+          "vp-17"
+        ]
+      },
+      {
+        "id": "vp-12",
+        "related": [
+          "vp-14",
+          "vp-11",
+          "vp-09"
+        ]
+      },
+      {
+        "id": "vp-14",
+        "related": [
+          "vp-10",
+          "w4-p1",
+          "vp-07"
+        ]
+      },
+      {
+        "id": "vp-07",
+        "related": [
+          "vp-15",
+          "w2-p1",
+          "dec-08-1029"
+        ]
+      },
+      {
+        "id": "w2-p1",
+        "related": [
+          "vp-07",
+          "dec-07-1039",
+          "vp-15"
+        ]
+      },
+      {
+        "id": "dec-06-0244",
+        "related": [
+          "w2-p1",
+          "dec-07-2152",
+          "dec-07-1039"
+        ]
+      },
+      {
+        "id": "vp-09",
+        "related": [
+          "vp-14",
+          "vp-10",
+          "vp-17"
+        ]
+      },
+      {
+        "id": "dec-09-2107",
+        "related": [
+          "dec-10-1359",
+          "dec-07-2124",
+          "dec-11-0514"
+        ]
+      },
+      {
+        "id": "dec-10-1359",
+        "related": [
+          "dec-09-2114",
+          "dec-09-2107",
+          "dec-09-1754"
+        ]
+      },
+      {
+        "id": "dec-09-1754",
+        "related": [
+          "dec-11-0904",
+          "dec-10-1359",
+          "w7-p2"
+        ]
+      },
+      {
+        "id": "vp-19",
+        "related": [
+          "vp-18",
+          "vp-07",
+          "vp-15"
+        ]
+      },
+      {
+        "id": "vp-18",
+        "related": [
+          "vp-19",
+          "vp-07",
+          "vp-15"
+        ]
+      },
+      {
+        "id": "dec-09-0905",
+        "related": [
+          "vp-07",
+          "dec-09-0903",
+          "dec-08-1029"
+        ]
+      },
+      {
+        "id": "dec-13-0923",
+        "related": [
+          "dec-06-0203",
+          "dec-04-2301",
+          "dec-08-1013"
+        ]
+      },
+      {
+        "id": "dec-04-2301",
+        "related": [
+          "vp-05",
+          "dec-13-0923",
+          "dec-06-0203"
+        ]
+      },
+      {
+        "id": "dec-07-2124",
+        "related": [
+          "dec-11-0514",
+          "dec-09-2107",
+          "dec-10-1359"
+        ]
+      },
+      {
+        "id": "dec-09-2114",
+        "related": [
+          "dec-10-1359",
+          "dec-09-2107",
+          "dec-11-0514"
+        ]
+      },
+      {
+        "id": "dec-11-0904",
+        "related": [
+          "dec-09-1754",
+          "dec-10-1359",
+          "dec-12-0208"
+        ]
+      },
+      {
+        "id": "w7-p2",
+        "related": [
+          "w3-p2",
+          "w2-p2",
+          "dec-09-1754"
+        ]
+      },
+      {
+        "id": "w2-p2",
+        "related": [
+          "w7-p2",
+          "dec-05-0033",
+          "dec-08-1640"
+        ]
+      },
+      {
+        "id": "dec-05-0033",
+        "related": [
+          "w2-p2",
+          "vp-11",
+          "vp-09"
+        ]
+      },
+      {
+        "id": "dec-06-0203",
+        "related": [
+          "vp-11",
+          "dec-13-0923",
+          "vp-05"
+        ]
+      },
+      {
+        "id": "vp-05",
+        "related": [
+          "dec-04-2301",
+          "dec-06-0203",
+          "vp-11"
+        ]
+      },
+      {
+        "id": "dec-11-0514",
+        "related": [
+          "dec-09-1808",
+          "dec-08-1640",
+          "dec-07-2124"
+        ]
+      },
+      {
+        "id": "dec-09-1808",
+        "related": [
+          "dec-11-0514",
+          "dec-09-2107",
+          "dec-12-0208"
+        ]
+      },
+      {
+        "id": "dec-12-0208",
+        "related": [
+          "dec-07-2152",
+          "dec-10-1359",
+          "dec-09-2114"
+        ]
+      },
+      {
+        "id": "vp-16",
+        "related": [
+          "vp-07",
+          "w3-p2",
+          "vp-14"
+        ]
+      },
+      {
+        "id": "w3-p2",
+        "related": [
+          "w7-p2",
+          "dec-04-2301",
+          "dec-09-1754"
+        ]
+      },
+      {
+        "id": "dec-13-1017",
+        "related": [
+          "vp-11",
+          "vp-17",
+          "vp-12"
+        ]
+      },
+      {
+        "id": "vp-11",
+        "related": [
+          "dec-06-0203",
+          "vp-05",
+          "dec-05-0033"
+        ]
+      },
+      {
+        "id": "w8-metrics",
+        "related": [
+          "vp-04",
+          "vp-09",
+          "vp-12"
+        ]
+      }
+    ]
   }
 }

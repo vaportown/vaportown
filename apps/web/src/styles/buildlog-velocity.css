@@ -531,6 +531,15 @@
   letter-spacing: -0.02em;
 }
 
+.bv-day-header .bv-excerpts {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--be-ink);
+  font: 11px/1.6 var(--font-mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .bv-day-kpis {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, auto));

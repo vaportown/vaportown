@@ -1208,8 +1208,8 @@
   "tools.cumulus": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "The retired essay no longer supplies a tools row. Checked the affected examples against Cumulus 0.18.0 at 082eb958 and the unchanged guide. The editorial question probe identifies cli.ask when the active-pass limit is removed and leaves the nearby heading alone.",
-    "fingerprint": "51ce3af624250381762f3fbf7f05755676e9587c287281016680a7f305c9e29d"
+    "evidence": "The map and Markdown label link to the original Cumulus request, vp-17, and its initial commit 0997de64. Cumulus 0.18.0 (082eb958) matched the pinned README and the two rendered guides. Removing Linux from /os flagged README.md line 2 and install.md line 4. A color-only edit flagged neither. The comparison rows agree with the linked project documentation.",
+    "fingerprint": "074f14269c60eb0b7510ba3ddf055066f88ce3ba8c58a488ccdc33fd82147012"
   },
   "tools.cumulus.batch": {
     "assessment": "supported",
