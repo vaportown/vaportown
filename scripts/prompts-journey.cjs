@@ -73,7 +73,7 @@ async function run() {
 
   async function checkLog(page) {
     const log = page.locator(".pa-log");
-    await log.getByRole("heading", { name: "Friday, December 4" }).waitFor();
+    await log.getByRole("heading", { name: "Start with the router" }).waitFor();
     assert.deepEqual(await log.locator("blockquote").allTextContents(), archive.excerpts.map(p => p.quote));
     assert.deepEqual(await log.locator("a.pa-commit").evaluateAll(links => links.map(a => a.href)),
       archive.excerpts.map(p => p.url));
@@ -91,6 +91,14 @@ async function run() {
     await search.waitFor();
     await checkLog(page);
     await screenshot(page, "01-first-day.png");
+    await page.getByRole("link", {name: "See the prompt length study"}).click();
+    await atAnchor(page, "prompt-lengths");
+    await page.getByRole("table", {name: "Share of prompts and words, by prompt length"}).waitFor();
+    await page.getByText("How the study counted prompts").click();
+    await page.getByText(/Word counts split prompt text/).waitFor();
+    await screenshot(page, "10-study.png");
+    await page.locator('footer a[href="#prompts"]').click();
+    await atAnchor(page, "prompts");
 
     await search.fill("  bUiLdLoG  ");
     const firstLog = page.locator("#prompt-vp-05");
@@ -115,11 +123,14 @@ async function run() {
     await mobile.waitForURL(base + "/prompts#prompt-vp-05");
     await atAnchor(mobile, "prompt-vp-05");
     await screenshot(mobile, "05-phone-bookmark.png");
-    await mobile.locator('footer.pa-bar a[href="#prompts"]').tap();
+    await mobile.locator('footer a[href="#prompts"]').tap();
     await atAnchor(mobile, "prompts");
     const firstLine = await mobile.locator(".pa-log blockquote").first().boundingBox();
     assert.ok(firstLine && firstLine.y + 26 <= phone.viewport.height, "Read the opening words without scrolling");
     await screenshot(mobile, "06-phone-start.png");
+    await mobile.getByRole("link", { name: /Monday, December 7, 5 excerpts/ }).tap();
+    await atAnchor(mobile, "day-2026-12-07");
+    assert.equal(await mobile.locator("#day-2026-12-07 blockquote").count(), 5);
     await mobile.locator("#prompt-search").fill("browser");
     await mobile.getByRole("button", { name: "Clear search" }).tap();
     await checkLog(mobile);

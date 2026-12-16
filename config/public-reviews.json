@@ -116,8 +116,8 @@
   "cli.commands": {
     "assessment": "supported",
     "date": "2026-12-16",
-    "evidence": "Compared command.rs at Vapor 0.7.39 (95cc12e7) with the command guide and full Markdown reference. The provider commands, tui, --version and doctor --json examples are unchanged. The archive adds historical agent names without introducing any launch instructions.",
-    "fingerprint": "649535fede439fc8357be01fb314fbc3031ed32e5f7a2b6d28e26c3c21f2ce8c"
+    "evidence": "Checked the command parser and doctor JSON flag at Vapor 0.7.39 (95cc12e7) against the CLI guide and full site reference. The new archive entries quote dated requests and identify the clients used in the study. They add no installation or launch instructions.",
+    "fingerprint": "a9be1cf6d146d519deee1e5c67bcfd9783e51f481d8daf307036fe2a2fa9edf5"
   },
   "cli.continuation": {
     "assessment": "supported",

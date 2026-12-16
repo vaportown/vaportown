@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import { useEffect, useRef, useState } from "react";
-import { archive, buildlogDay, byline, clock, note, period, selectDays, type Excerpt } from "../data/prompt-archive";
+import {
+  archive, buildlogDay, byline, clock, days, method, note, number, period,
+  selectDays, share, study, totalPrompts, totalWords, type Excerpt,
+} from "../data/prompt-archive";
 
 function Prompt({ entry }: { entry: Excerpt }) {
   const id = "prompt-" + entry.id;
@@ -22,12 +25,47 @@ function Prompt({ entry }: { entry: Excerpt }) {
   );
 }
 
+function PromptStudy() {
+  const longest = study.lengths.at(-1)!;
+  return (
+    <section id="prompt-lengths" className="pa-study" aria-labelledby="prompt-lengths-title">
+      <div className="pa-study-intro">
+        <h2 id="prompt-lengths-title">How long were the prompts?</h2>
+        <p>
+          Opening prompts had a median of <strong>{study.opening.median} words</strong>.
+          Follow-ups dropped to <strong>{study.followUp.median}</strong>.
+          The {longest.prompts} prompts over 250 words contributed <strong>{share(longest.words, totalWords)}</strong> of
+          the {number(totalWords)} words in the study.
+        </p>
+        <p className="pa-meta">
+          {number(study.opening.prompts)} openings · {number(study.followUp.prompts)} follow-ups
+        </p>
+      </div>
+      <table className="pa-distribution">
+        <caption>Share of prompts and words, by prompt length</caption>
+        <thead><tr><th scope="col">Words</th><th scope="col">Prompts</th><th scope="col">All words</th></tr></thead>
+        <tbody>
+          {study.lengths.map(row => (
+            <tr key={row.label}>
+              <th scope="row">{row.label}</th>
+              <td><div className="pa-quantity"><span>{share(row.prompts, totalPrompts)}</span>
+                <meter aria-hidden="true" max={100} value={100 * row.prompts / totalPrompts} /></div></td>
+              <td><div className="pa-quantity"><span>{share(row.words, totalWords)}</span>
+                <meter aria-hidden="true" max={100} value={100 * row.words / totalWords} /></div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <details className="pa-method"><summary>How the study counted prompts</summary><p>{method}</p></details>
+    </section>
+  );
+}
+
 export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
   const [search, setSearch] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const selection = selectDays(search);
   const count = selection.reduce((sum, day) => sum + day.excerpts.length, 0);
-  const filtering = search.trim().length > 0;
 
   function clear() {
     setSearch("");
@@ -50,16 +88,26 @@ export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
     <article className="t-paper pa-page" id="prompts">
       <link rel="stylesheet" href="/styles/prompts.css" precedence="page" />
       <div className="pa-book">
-        <header>
+        <header className="pa-cover">
           <div className="pa-bar">
             <a href="/buildlog">← Buildlog</a>
             <span>{period}</span>
           </div>
-          <h1>{archive.title}</h1>
-          <p>{archive.intro}</p>
+          <div className="pa-opening">
+            <h1>{archive.title}</h1>
+            <p>{archive.intro}</p>
+          </div>
+          <div className="pa-readings">
+            <dl className="pa-summary">
+              <div><dt>excerpts</dt><dd>{archive.excerpts.length}</dd></div>
+              <div><dt>prompts studied</dt><dd>{number(totalPrompts)}</dd></div>
+              <div><dt>median words</dt><dd>{study.median}</dd></div>
+            </dl>
+            <a className="pa-study-link" href="#prompt-lengths">See the prompt length study ↓</a>
+          </div>
         </header>
         <div className="pa-columns">
-          <aside>
+          <aside className="pa-controls">
             {interactive && (
               <div role="search">
                 <label htmlFor="prompt-search">Search the prompts</label>
@@ -67,48 +115,45 @@ export function PromptsPage({ interactive = true }: { interactive?: boolean }) {
                   placeholder="Words, dates, agents"
                   onChange={e => setSearch(e.target.value)}
                   onKeyDown={e => { if (e.key === "Escape") clear(); }} />
+                {search && <div className="pa-count">
+                  <span role="status">{count} {count === 1 ? "match" : "matches"}</span>
+                  <button type="button" onClick={clear}>Clear search</button>
+                </div>}
               </div>
             )}
-            <div className="pa-count">
-              <span role="status">{count} {count === 1 ? "excerpt" : "excerpts"}</span>
-              {search && <button type="button" onClick={clear}>Clear search</button>}
-            </div>
-            {count > 0 && (
-              <nav aria-label="Dates in December">
-                {selection.map(day => (
-                  <a key={day.iso} href={"#day-" + day.iso}>
-                    {day.short}
-                    <span aria-hidden="true">{"▏".repeat(day.excerpts.length)}</span>
-                    <span>{day.excerpts.length || "–"}</span>
-                  </a>
-                ))}
-              </nav>
-            )}
-            <div className="pa-notes">
-              <p>{note}</p>
-              <a href="/prompts.md">Markdown</a>{" · "}<a href="/prompts.json">JSON</a>
-            </div>
+            {count > 0 && <nav aria-label="Dates in December">
+              {selection.map(day => (
+                <a key={day.iso} href={"#day-" + day.iso} aria-label={day.title + ", " + day.excerpts.length + " excerpts"}>
+                  <span aria-hidden="true">{day.short}</span>
+                  <span className="pa-day-count" aria-hidden="true">{day.excerpts.length}</span>
+                </a>
+              ))}
+            </nav>}
           </aside>
           <div className="pa-log">
             {!count && <p className="pa-empty">No excerpts match. Try “browser” or clear the search to read all ten days.</p>}
             {selection.map(day => (
-              <section key={day.iso} id={"day-" + day.iso} className={day.excerpts.length ? "" : "pa-gap"}>
-                <div className="pa-day">
-                  <h2><time dateTime={day.iso}>{day.title}</time></h2>
-                  <a href={buildlogDay(day.iso)} aria-label={day.title + " in the buildlog"}>
-                    {day.excerpts.length ? "Buildlog →" : "Buildlog only →"}
-                  </a>
-                </div>
-                {day.excerpts.length > 0 && (
-                  <ol>{day.excerpts.map(entry => <Prompt key={entry.id} entry={entry} />)}</ol>
-                )}
+              <section key={day.iso} id={"day-" + day.iso}>
+                <header className="pa-day">
+                  <div className="pa-day-meta">
+                    <time dateTime={day.iso}>{day.title}</time>
+                    <a href={buildlogDay(day.iso)} aria-label={day.title + " in the buildlog"}>Buildlog ↗</a>
+                  </div>
+                  <h2>{day.theme}</h2>
+                  <p>{day.prompts} prompts studied · {day.median} median words</p>
+                </header>
+                <ol>{day.excerpts.map(entry => <Prompt key={entry.id} entry={entry} />)}</ol>
               </section>
             ))}
           </div>
         </div>
-        <footer className="pa-bar">
-          <a href="#prompts">Back to the start ↑</a>
-          <a href="/buildlog">Read the buildlog →</a>
+        <PromptStudy />
+        <footer className="pa-footer">
+          <p>{note}</p>
+          <div className="pa-bar">
+            <div><a href="/prompts.md">Markdown</a>{" · "}<a href="/prompts.json">JSON</a></div>
+            <a href="#prompts">Back to the start ↑</a>
+          </div>
         </footer>
       </div>
     </article>

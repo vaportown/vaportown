@@ -2,13 +2,17 @@
 
 December 4–13, 2026
 
-Our first ten days building Vapor and vapor.town, in prompts and commits.
+Ten days of briefs, fixes, and revisions, in prompts and commits.
 
-Abridged, with the original spelling. Links go to related commits. Times follow the buildlog (UTC−4).
+Excerpts preserve the original spelling. Ellipses mark omissions. Commit links show related changes. All dates and times use UTC−4.
+
+949 prompts studied · 23 median words · 56 excerpts
 
 [Buildlog](https://vapor.town/buildlog) · [JSON](https://vapor.town/prompts.json)
 
-## Friday, December 4
+## Friday, December 4 · Start with the router
+
+168 prompts studied · 41.5 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-04)
 
@@ -35,6 +39,12 @@ Abridged, with the original spelling. Links go to related commits. Times follow 
 > lets revisit our diagram style, which relates to our general use of icons, which is kind of all over the place (like tons of icons everywhere)
 
 [Reduce the number of icons](https://github.com/vaportown/vaportown/commit/8bb4c34e009e28f77f01889192244ba44f0658b7)
+
+[16:31](https://vapor.town/prompts#prompt-dec-04-1631) · To Antigravity
+
+> yeah i like this idea... let's do some adversarial review though and research on similar projects and figure out a really bulletproof plan here …
+
+[Start testing the native dispatch flow](https://github.com/vaportown/vapor-mac/commit/38b8ddbce717b94b57baca822ccd70bfe8154220)
 
 [16:58](https://vapor.town/prompts#prompt-w3-p2) · To Antigravity
 
@@ -72,15 +82,41 @@ Abridged, with the original spelling. Links go to related commits. Times follow 
 
 [Measure time to merge](https://github.com/vaportown/vaportown/commit/7dbb1f99cfb8614b356e7f249f4554fe2f576f7e)
 
-## Saturday, December 5
+[23:01](https://vapor.town/prompts#prompt-dec-04-2301) · To Codex
+
+> i think the strategic chronicle and prompting techniques and patterns are actually the most interesting like topline part here …
+
+[Put prompting at the top of the buildlog](https://github.com/vaportown/vaportown/commit/92afda911bcd5025783e2cd5fa918e685f47e646)
+
+## Saturday, December 5 · Make the rules explicit
+
+73 prompts studied · 19 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-05)
+
+[00:33](https://vapor.town/prompts#prompt-dec-05-0033) · To Codex
+
+> so this could still be much better like the work record and velocity section with all the like weird window horizontal sliders is quite confusing …
+
+[Rework hourly charts and enforce design tokens](https://github.com/vaportown/vaportown/commit/f790a9b93816d31c4981ed89ad52deb043720a75)
+
+[09:38](https://vapor.town/prompts#prompt-dec-05-0938) · To Claude Code
+
+> i've changed my mind about the license for vapor, it is MIT but i just started working on it less than 24hrs ago and i wanna change it to FSL. the plugins can be MIT. …
+
+[Change Vapor’s license](https://github.com/vaportown/vapor/commit/231b2d1cbaeb17720d535b6c87e836bc362c2122)
 
 [09:51](https://vapor.town/prompts#prompt-vp-06) · To Claude Code
 
 > right now there's some kind of notification bubble in the vapor menu bar but let's only do that when we can reliably make that a "Needs you" badge
 
 [Add the Needs you badge](https://github.com/vaportown/vapor-mac/commit/4e957e5ff66e46b941f9f54bab1d66245fb3e024)
+
+[10:16](https://vapor.town/prompts#prompt-dec-05-1016) · To Antigravity
+
+> ok keep ra and rename to visual linter …
+
+[Describe ra as a visual linter](https://github.com/vaportown/vlint/commit/2603ff5ae628e8230f97d7e0539b621953596895)
 
 [18:56](https://vapor.town/prompts#prompt-vp-07) · To Antigravity
 
@@ -100,7 +136,9 @@ Abridged, with the original spelling. Links go to related commits. Times follow 
 
 [Record a browser workflow](https://github.com/vaportown/vapor-browser/commit/a36f9d4268dd3d1e2432636cc8a6b80013c5e9fd)
 
-## Sunday, December 6
+## Sunday, December 6 · Measure the work
+
+47 prompts studied · 39 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-06)
 
@@ -110,33 +148,150 @@ Abridged, with the original spelling. Links go to related commits. Times follow 
 
 [Add fuel to the buildlog](https://github.com/vaportown/vaportown/commit/166f9be20b48905d5ef8340f3cf8d45c82ef4970)
 
+[02:03](https://vapor.town/prompts#prompt-dec-06-0203) · To Codex
+
+> ok, let's build all of this out end to end build it completely until it's full ydone installed and providing real value and also rebuild the buildlog to be efficient and based on trail …
+
+[Use Trail to measure the buildlog](https://github.com/vaportown/vaportown/commit/f1c5c887cb460aab7e9ff981ce93ba06bb2c1b0d)
+
+[02:44](https://vapor.town/prompts#prompt-dec-06-0244) · To Codex
+
+> why can't you upload files is this something that vapor browser is not capable of if so we need to fix this
+
+[Open the file picker from the browser](https://github.com/vaportown/vapor-browser/commit/af632c3f36b34b95c334c6fd77027cbf1c69cb28)
+
 [09:29](https://vapor.town/prompts#prompt-vp-12) · To Codex
 
 > wondering whether it would be better to have a more flexible concept of like a goal or a mission, and iterate on that mission using this idea of fuel... a more organic form of scheduling, where it is just intermediated by an agent to decide what to do, and the intervals are dynamic based on fuel
 
 [Give a Mission a budget](https://github.com/vaportown/vapor/commit/b66e00d345846974a5b6bb2ac39aeb9076b26bce)
 
-## Monday, December 7
+## Monday, December 7 · Fix the daily friction
+
+56 prompts studied · 27.5 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-07)
 
-No excerpts selected for this day.
+[10:39](https://vapor.town/prompts#prompt-dec-07-1039) · To Codex
 
-## Tuesday, December 8
+> so right now i just clicked on the vapor menu bar app icon and nothing showed up clearly we have some kind of bug here and it's a really bad one... really need to prevent this class of failure mode entirely …
+
+[Keep Vapor reachable from the menu bar](https://github.com/vaportown/vapor-mac/commit/29d59e748799b6d4ed872e7353ac6caf2652b215)
+
+[12:08](https://vapor.town/prompts#prompt-dec-07-1208) · To Claude Code
+
+> in vapor, the open in rex button does not properly open in rex, it focuses the rex window but does not go to the proper session or focus the pane
+
+[Make Open in Rex switch sessions](https://github.com/vaportown/vapor-mac/commit/8041919d57723e0e00eb80cf01dd09c6b0935543)
+
+[20:12](https://vapor.town/prompts#prompt-dec-07-2012) · To Claude Code
+
+> it seems weird and maybe unintentional that trail is built using python, we should really consider if we should be using another language that's more ideal, eg for dev velocity and maintainability and consistency with other repo code …
+
+[Port Trail to a standalone Rust binary](https://github.com/vaportown/vapor-trail/commit/532d02230f11d27c16f318ef625ea614254396d4)
+
+[21:24](https://vapor.town/prompts#prompt-dec-07-2124) · To Antigravity
+
+> the biolumniescence looks too staticky
+> ^ and the luminescence doesn't really glow enough we need more of a visible glow …
+
+[Rework ocean glow and rain](https://github.com/vaportown/vaportown/commit/ced8e228b9328df88c73af17fbd679362541ca4f)
+
+[21:52](https://vapor.town/prompts#prompt-dec-07-2152) · To Claude Code
+
+> i think the activity tab in vapor isn't very useful, not sure what tasks vs pool difference is and basically not sure how i should use this so i think we can just remove it... i think everything we need in the menu bar can be in home. we don't need the button to open browser. the cmd enter shortcut hint should be in the prompt bar footer like next to pasted images (and make sure we handle multiple pasted imgs properly like perhaps just say "Image" first like compress to that and then compress to just the icon... also the icon doesn't look like an image  not sure what that is... also see how it wraps funny...
+
+[Move the menu bar panel to one page](https://github.com/vaportown/vapor-mac/commit/ba5a12ccb36fccd8ae067c8067ca58dd1beb364e)
+
+## Tuesday, December 8 · Make setup feel immediate
+
+41 prompts studied · 30 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-08)
 
-No excerpts selected for this day.
+[10:13](https://vapor.town/prompts#prompt-dec-08-1013) · To Claude Code
 
-## Wednesday, December 9
+> instead of Dispatch a task to Rex, it should just say Dispatch a task. also let's make sure we have a really good onboarding flow for Vapor where it walks you through downloading Rex …
+
+[Install Rex from a setup checklist](https://github.com/vaportown/vapor-mac/commit/95227abee75d6de488c61facd4f2dffb1319a8ff)
+
+[10:29](https://vapor.town/prompts#prompt-dec-08-1029) · To Claude Code
+
+> do we have like state of the art onboarding walkthrough for the permissions that vapor needs i think there are standard ways to do this really nicely in a mac app and i want to make sure we do this with vapor on install and onboarding
+
+[Add a first-run permissions guide](https://github.com/vaportown/vapor-mac/commit/a31b2ddd86fe9563b9bdfa5bf26c886d6319381b)
+
+[16:40](https://vapor.town/prompts#prompt-dec-08-1640) · To Antigravity
+
+> is this like something we can visually lint for with ra seems like it would be a useful feature maybe
+
+[Detect uneven gutters and clipped edges](https://github.com/vaportown/vlint/commit/d1afb4b8177d0a84a6eec418127da6b51239777c)
+
+[21:59](https://vapor.town/prompts#prompt-dec-08-2159) · To Claude Code
+
+> btw, it seems claude has a voice slash command to use voice in the claude code tui, we should support this in vapor tui as well, with consistent ux
+
+[Add dictation to the terminal UI](https://github.com/vaportown/vapor/commit/08f2fad61b4e3653774c919f5eeacc8e3b2b4ca4)
+
+## Wednesday, December 9 · Teach the tools how to hand off
+
+137 prompts studied · 24 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-09)
 
-No excerpts selected for this day.
+[09:03](https://vapor.town/prompts#prompt-dec-09-0903) · To Claude Code
 
-## Thursday, December 10
+> 2. yes i want to do this, i imagine there are other vapor instructions that would be good to insert and we should have some general small packet around sessions started with vapor …
+
+[Carry the primer in each client](https://github.com/vaportown/vapor-spec/commit/e5bcc5d615bdbe0d07b5c7fc6ad799537ebb8112)
+
+[09:05](https://vapor.town/prompts#prompt-dec-09-0905) · To Claude Code
+
+> let's do both... make sure the handoff footer is well laid out with good text wrapping so that everything the agent wants me to see is visible and make sure things are compact but still easy to use, consumer friendly, etc.
+
+[Show the full browser handoff instruction](https://github.com/vaportown/vapor-browser/commit/9ad85ff19c1926607b49296eb99a7c26afe19941)
+
+[17:54](https://vapor.town/prompts#prompt-dec-09-1754) · To Antigravity
+
+> … this small set of syntax highlighting theme inspired color theme options, as well as supporting light and dark mode. …
+
+[Add an appearance switcher to the site](https://github.com/vaportown/vaportown/commit/37fd022581463f1d270b37fe08c5118826808717)
+
+[18:08](https://vapor.town/prompts#prompt-dec-09-1808) · To Antigravity
+
+> i wanna polish the seascape on vapor.town the scne, one issue is i sometimes get these like square blocks appearing in the sky seems like unitnentional artifacts not sure what's causing them but we must fix
+
+[Remove sky artifacts in the seascape](https://github.com/vaportown/vaportown/commit/4db3328c56af91928f701fdc1a822e8be8c8b119)
+
+[21:07](https://vapor.town/prompts#prompt-dec-09-2107) · To Antigravity
+
+> i want to be able to change the sea through some presets for clamness like i want to be able to see much more turbulence
+
+[Add sea-state presets](https://github.com/vaportown/vaportown/commit/5be7d27e2d579bbd4a611a2234258632bdfacd47)
+
+[21:14](https://vapor.town/prompts#prompt-dec-09-2114) · To Antigravity
+
+> also, let's update hraness.com so that it displays this scene, but at the top, we can leave the laptop and everything it can be identical we should reuse the code somehow... but actually let's decouple it so that its no laptop …
+
+[Extract a reusable ocean scene](https://github.com/vaportown/vaportown/commit/59ec08b083b586ca93c0e90ae0c8d764680dae7f)
+
+## Thursday, December 10 · Keep work moving
+
+96 prompts studied · 12.5 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-10)
+
+[08:29](https://vapor.town/prompts#prompt-dec-10-0829) · To Codex
+
+> get this pushed and is the quota rotate wait for reset fix also being worked on.... we also need a consistent statndard here to always get changed pushed to PR and landed …
+
+[Verify switching and handoffs for the release](https://github.com/vaportown/vaportown/commit/eaeb0e54207c8477483401b46715d05e51c82162)
+
+[13:59](https://vapor.town/prompts#prompt-dec-10-1359) · To Antigravity
+
+> ok i like the latest... can we make sure we do this on all pages but like vary the scene like have a bunch of different loops we can use
+
+[Vary the ocean scenes across the site](https://github.com/vaportown/vaportown/commit/f46a6f8191c8569f125efe37810f424caeca06c8)
 
 [14:13](https://vapor.town/prompts#prompt-vp-13) · To Codex
 
@@ -156,9 +311,23 @@ No excerpts selected for this day.
 
 [Share an app design](https://github.com/vaportown/vapor-mac/commit/c13ef565f82ec9eaddf7482fa56fd83c85ecb138)
 
-## Friday, December 11
+## Friday, December 11 · Make the interface hold up
+
+106 prompts studied · 25 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-11)
+
+[05:14](https://vapor.town/prompts#prompt-dec-11-0514) · To Codex
+
+> in the seascape i found this issue where the clouds render with this clearly visible line break, please fix this issue
+
+[Fix the sky seam](https://github.com/vaportown/vaportown/commit/b90b84de4d567d774edda9fef7528193e29f3d51)
+
+[09:04](https://vapor.town/prompts#prompt-dec-11-0904) · To Codex
+
+> we have this themeing issue that needs to be fixed on the marketing site, in darkmode black text can be hard to read like this, we must establish rules that prevent this from happenign again …
+
+[Check contrast across themes](https://github.com/vaportown/vaportown/commit/47d36f6ddef29afc69a7e8bbae351b4ef4ecdd67)
 
 [14:58](https://vapor.town/prompts#prompt-vp-10) · To Codex
 
@@ -172,9 +341,23 @@ No excerpts selected for this day.
 
 [Trace the Homebrew reference](https://github.com/vaportown/vaportown/commit/4ef2f1335eaff4b1c81550b681e07814ff0fbb53)
 
-## Saturday, December 12
+## Saturday, December 12 · Handle the edges
+
+104 prompts studied · 15 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-12)
+
+[02:08](https://vapor.town/prompts#prompt-dec-12-0208) · To Antigravity
+
+> we must make paths on vapor.town case insensitive (or there must be like reasonable conventions here) i went to vapor.town/MUSIC and got a 404 (we should also make the 404 page nice like we could just display the ocean seascape scene …
+
+[Accept mixed-case URLs and improve the 404](https://github.com/vaportown/vaportown/commit/67437a75610e6f863ac7e8a35e0a5f0023a80a55)
+
+[02:13](https://vapor.town/prompts#prompt-dec-12-0213) · To Codex
+
+> I want to think about the permissions we request or have available to request for the Vapor mobile apps, like camera roll access clearly for photo attachments, file access for file attachments, but i think we can go deeper. One thing that would be useful is location access, which vapor can broadcast as an available signal for agents to read or missions to use as triggers. I'm not sure if there are others that would be useful for this personal agent swarm, which is the vision for Vapor. I don't want to risk app store review rejection though, so I want an assessment of how common this is and what other things we could do with mobile device signals and data available to vapor agents.
+
+[Review attachments on iPhone](https://github.com/vaportown/vapor-mac/commit/31c9380b05f8c5515669d4d2e4557ee40419a8a2)
 
 [13:48](https://vapor.town/prompts#prompt-vp-17) · To Codex
 
@@ -182,9 +365,35 @@ No excerpts selected for this day.
 
 [Start Cumulus](https://github.com/vaportown/cumulus/commit/0997de643b8f64f0020c76b93493f415663cc10e)
 
-## Sunday, December 13
+[18:31](https://vapor.town/prompts#prompt-dec-12-1831) · To Codex
+
+> why python shouldn't we use rust for consistency with other projects
+
+[Move Cumulus to Rust](https://github.com/vaportown/cumulus/commit/fcc44b50f76f0bd34d43aa5589ba52b391fcae7a)
+
+## Sunday, December 13 · Choose what to leave out
+
+121 prompts studied · 19 median words
 
 [Day in the buildlog](https://vapor.town/buildlog#day-2026-12-13)
+
+[09:23](https://vapor.town/prompts#prompt-dec-13-0923) · To Antigravity
+
+> update the build log, also check on the mission that's supposed to keep the buildlog up to date. i think the install instructions could be more compact and simple for mac app and cli like simply a download button? …
+
+[Refresh the buildlog and simplify install choices](https://github.com/vaportown/vaportown/commit/551dfc5295bec4b8f1e965ca719d89191c490db6)
+
+[09:36](https://vapor.town/prompts#prompt-dec-13-0936) · To Antigravity
+
+> btw another thing is we changed the name of ra to vlint …
+
+[Update references to the vlint name](https://github.com/vaportown/vaportown/commit/9c5e32a6b5829a6125a1539af9424741f1cdee0a)
+
+[10:17](https://vapor.town/prompts#prompt-dec-13-1017) · To Antigravity
+
+> this 9.88B tok/$68 fuel day seems like a weird outlier and probably a bug??
+
+[Reconcile the fuel figures](https://github.com/vaportown/vaportown/commit/f18d5e2bb1e580ebbd5e5cf4308a7befef1b9a3e)
 
 [15:00](https://vapor.town/prompts#prompt-vp-18) · To Codex
 
@@ -197,3 +406,21 @@ No excerpts selected for this day.
 > Web Forum on vapor.town: Separate shared store (never synced with personal Field), passkey-verified posting for subscribers, explicit copy-with-preview sharing, no Field refs or agent posting. lets actually remove this from the plans its too unrelated to the current forum stuff and instead i could just take feedabck using a custom field app and share with a small group
 
 [Share posts in a Space](https://github.com/vaportown/vapor/commit/98f1ef4f207aafd7acb2610ecb2b35274967ae50)
+
+## How long were the prompts?
+
+The 157 openings had a median of 45 words. The 792 follow-ups had a median of 20.
+
+| Words | Prompts | Share of prompts | Total words | Share of words |
+| --- | ---: | ---: | ---: | ---: |
+| 1–5 | 171 | 18.0% | 486 | 0.7% |
+| 6–15 | 202 | 21.3% | 2084 | 3.2% |
+| 16–30 | 173 | 18.2% | 3884 | 5.9% |
+| 31–60 | 162 | 17.1% | 6795 | 10.4% |
+| 61–120 | 124 | 13.1% | 10548 | 16.1% |
+| 121–250 | 79 | 8.3% | 13255 | 20.2% |
+| 251+ | 38 | 4.0% | 28450 | 43.4% |
+
+### How the study counted prompts
+
+The December 15 prompt study read local Antigravity, Claude Code, and Codex transcripts. It screened out automated messages, probes, repeated turns, and unrelated sessions. We counted prompts from December 4–13 (UTC−4), the buildlog’s first ten days. The excerpts also draw on the original buildlog and prompt archive. Word counts split prompt text on whitespace after removing attachment lists. Pasted text can still count. An opening prompt is the first retained message in a session. The study and the buildlog use different capture and inclusion rules.
