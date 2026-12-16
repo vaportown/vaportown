@@ -10,7 +10,7 @@
   margin: 0 var(--gutter) var(--gutter);
   padding: clamp(1rem, 4vw, 3.2rem) clamp(.85rem, 5vw, 4.2rem);
   border-radius: var(--radius);
-  font: 1rem/1.6 system-ui, sans-serif;
+  font: 1rem/1.6 var(--font-mono);
   overflow-wrap: anywhere;
 }
 .pa-book { max-width: 69rem; margin-inline: auto; }
@@ -36,10 +36,10 @@
 }
 .pa-cover > .pa-bar { border-top: 1px solid currentColor; padding-block: .85rem; }
 .pa-cover h1 {
-  font: 700 clamp(2.3rem, 6.6vw, 6rem)/.98 system-ui, sans-serif;
-  letter-spacing: -.07em;
+  font: 700 clamp(2rem, 4.6vw, 4.125rem)/1.08 var(--font-mono);
+  letter-spacing: -.045em;
   text-wrap: balance;
-  max-width: 12ch;
+  max-width: 17ch;
   margin-block: clamp(.4rem, 2.6vw, 2.2rem) .95rem;
 }
 .pa-opening > p {
@@ -114,7 +114,7 @@
 }
 .pa-day-meta time { color: var(--pa-accent); }
 .pa-day h2,.pa-study h2 {
-  font-size: clamp(1.45rem, 3.4vw, 2.65rem);
+  font-size: clamp(1.35rem, 3vw, 2.3rem);
   letter-spacing: -.05em;
   line-height: 1.1;
   text-wrap: balance;
@@ -152,7 +152,7 @@
 .pa-study-intro p { margin-block: .75rem; }
 .pa-study-intro .pa-meta { color: var(--pa-muted); }
 .pa-distribution { width: 100%; border-collapse: collapse; table-layout: fixed; font: .85rem/1.45 var(--font-mono); }
-.pa-distribution caption { font: 600 .875rem/1.45 system-ui, sans-serif; text-align: left; margin-bottom: .65rem; }
+.pa-distribution caption { font: 600 .875rem/1.45 var(--font-mono); text-align: left; margin-bottom: .65rem; }
 .pa-distribution :is(th,td) { border-bottom: 1px solid var(--pa-rule); text-align: left; padding: .42rem .5rem .42rem 0; }
 .pa-distribution th:first-child { width: 8ch; }
 .pa-quantity { display: grid; grid-template-columns: 5.1ch minmax(0,1fr); align-items: center; gap: .5rem; }
@@ -194,7 +194,16 @@
   .pa-method { margin-top: .75rem; }
 }
 @media (max-width:390px) {
-  .pa-cover h1 { font-size: 2.25rem; margin-bottom: .65rem; }
+  .pa-cover h1 { font-size: 1.8rem; margin-bottom: .55rem; }
+  .pa-cover > .pa-bar { padding-block: .55rem; font-size: .72rem; }
+  .pa-opening > p { font-size: .85rem; line-height: 1.4; }
+  .pa-cover .pa-summary { margin-block: .55rem .15rem; }
+  .pa-summary div { padding-block: .35rem; }
+  .pa-controls { margin-bottom: .7rem; }
+  .pa-day h2 { font-size: 1.2rem; }
+  .pa-day p { font-size: .7rem; }
+  .pa-log ol { margin-top: .45rem; }
+  .pa-log li { padding-top: .65rem; }
   .pa-summary dt { font-size: .72rem; }
   .pa-quantity { grid-template-columns: 1fr; gap: .2rem; }
 }

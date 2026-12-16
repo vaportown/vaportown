@@ -2,7 +2,7 @@
 
 December 4–13, 2026
 
-Ten days of briefs, bug reports, and revisions. Read the prompts alongside the commits that followed.
+Ten days of briefs, fixes, and revisions, in prompts and commits.
 
 Excerpts preserve the original spelling. Ellipses mark omissions. Commit links show related changes. All dates and times use UTC−4.
 
@@ -423,4 +423,4 @@ The 157 openings had a median of 45 words. The 792 follow-ups had a median of 20
 
 ### How the study counted prompts
 
-The December 15 prompt study read local Antigravity, Claude Code, and Codex transcripts. It screened out automated messages, probes, repeated turns, and unrelated sessions. This page recomputes the study’s first ten calendar days at UTC−4. Word counts split prompt text on whitespace after removing attachment lists. Pasted text can still count. An opening prompt is the first retained message in a session. The study and the buildlog use different capture and inclusion rules.
+The December 15 prompt study read local Antigravity, Claude Code, and Codex transcripts. It screened out automated messages, probes, repeated turns, and unrelated sessions. We counted prompts from December 4–13 (UTC−4), the buildlog’s first ten days. The excerpts also draw on the original buildlog and prompt archive. Word counts split prompt text on whitespace after removing attachment lists. Pasted text can still count. An opening prompt is the first retained message in a session. The study and the buildlog use different capture and inclusion rules.

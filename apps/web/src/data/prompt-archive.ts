@@ -23,7 +23,7 @@ export const days = study.days.map(day => ({
 
 export const period = "December 4–13, 2026";
 export const note = "Excerpts preserve the original spelling. Ellipses mark omissions. Commit links show related changes. All dates and times use UTC−4.";
-export const method = "The December 15 prompt study read local Antigravity, Claude Code, and Codex transcripts. It screened out automated messages, probes, repeated turns, and unrelated sessions. This page recomputes the study’s first ten calendar days at UTC−4. Word counts split prompt text on whitespace after removing attachment lists. Pasted text can still count. An opening prompt is the first retained message in a session. The study and the buildlog use different capture and inclusion rules.";
+export const method = "The December 15 prompt study read local Antigravity, Claude Code, and Codex transcripts. It screened out automated messages, probes, repeated turns, and unrelated sessions. We counted prompts from December 4–13 (UTC−4), the buildlog’s first ten days. The excerpts also draw on the original buildlog and prompt archive. Word counts split prompt text on whitespace after removing attachment lists. Pasted text can still count. An opening prompt is the first retained message in a session. The study and the buildlog use different capture and inclusion rules.";
 export const clock = (p: Excerpt) => p.timestamp.slice(11, 16);
 export const byline = (p: Excerpt) => (p.conversation ? "Conversation in " : "To ") + p.client;
 export const buildlogDay = (iso: string) => "/buildlog#day-" + iso;

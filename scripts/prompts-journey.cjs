@@ -125,6 +125,8 @@ async function run() {
     await screenshot(mobile, "05-phone-bookmark.png");
     await mobile.locator('footer a[href="#prompts"]').tap();
     await atAnchor(mobile, "prompts");
+    const firstLine = await mobile.locator(".pa-log blockquote").first().boundingBox();
+    assert.ok(firstLine && firstLine.y + 26 <= phone.viewport.height, "Read the opening words without scrolling");
     await screenshot(mobile, "06-phone-start.png");
     await mobile.getByRole("link", { name: /Monday, December 7, 5 excerpts/ }).tap();
     await atAnchor(mobile, "day-2026-12-07");
