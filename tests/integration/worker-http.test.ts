@@ -493,7 +493,7 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.ok(trailMdBody.includes("Atuin Threads"));
       assert.ok(trailMdBody.includes("[Letta Trajectory](https://github.com/letta-ai/trajectory)"));
 
-      // Short installer redirects
+      // Short installer and presentation redirects
       const installShRes = await worker.fetch(new Request("https://vapor.town/install.sh"), env);
       assert.equal(installShRes.status, 302);
       assert.equal(
@@ -504,6 +504,28 @@ describe("Worker HTTP integration (D1 + docs + blog + auth)", () => {
       assert.equal(macDmgRes.status, 302);
       assert.equal(macDmgRes.headers.get("location"),
         `https://github.com/vaportown/vapor-mac/releases/download/v${MAC_VERSION}/Vapor-${MAC_VERSION}-macos.dmg`);
+      const tokenmaxxingTarget =
+        "https://docs.google.com/presentation/d/15IfU0Yo7C-wUXgIh9WW4IImTUCrpU2bywcH2fizRC0k/edit?usp=sharing";
+      for (const path of ["/tokenmaxxing", "/tokenmaxxing/", "/TokenMaxxing", "/TOKENMAXXING/", "/tokenmaxxing?ref=share"]) {
+        const res = await worker.fetch(new Request(`https://vapor.town${path}`), env);
+        assert.equal(res.status, 302, path);
+        assert.equal(res.headers.get("location"), tokenmaxxingTarget, path);
+      }
+      const tokenmaxxingHead = await worker.fetch(
+        new Request("https://vapor.town/tokenmaxxing", { method: "HEAD" }),
+        env,
+      );
+      assert.equal(tokenmaxxingHead.status, 302);
+      assert.equal(tokenmaxxingHead.headers.get("location"), tokenmaxxingTarget);
+      assert.equal(await tokenmaxxingHead.text(), "");
+      for (const [method, path] of [
+        ["GET", "/tokenmaxxing/extra"],
+        ["GET", "/tokenmaxxing.md"],
+        ["POST", "/tokenmaxxing"],
+      ] as const) {
+        const res = await worker.fetch(new Request(`https://vapor.town${path}`, { method }), env);
+        assert.equal(res.status, 404, `${method} ${path}`);
+      }
 
       const macSetup = MAC_HOST_SETUP;
       const checkedImport = "vapor daemon status &&\n  vapor harness import &&\n  vapor harness status";
