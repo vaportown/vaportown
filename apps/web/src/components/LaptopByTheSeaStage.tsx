@@ -80,7 +80,6 @@ declare global {
       readonly skySeconds: number | null;
       readonly atmosphere: string | null;
       readonly solarElevation: number;
-      readonly warp: number;
       readonly oceanOnly: boolean;
       readonly moodLabel: string;
       readonly cloudPreset: SeasideCloudPreset;
@@ -663,7 +662,6 @@ function skyTelemetry({ mood, twilight }: ReturnType<typeof buildCuratedSeasideS
     skySeconds: twilight ? twilightTime(twilight.seconds) : null,
     atmosphere: twilight ? TWILIGHT_WEATHER[twilightWeather(twilight.seconds)]!.name : null,
     solarElevation: mood.sunElDeg,
-    warp: twilight?.warp ?? 0,
   };
 }
 
@@ -769,7 +767,7 @@ const SKY_GUIDE = {
   Polar: "Silver clouds at blue hour",
 } as const;
 
-const INITIAL_SKY = { seconds: 0, playing: true, cycling: true, warp: true, oceanOnly: false };
+const INITIAL_SKY = { seconds: 0, playing: true, cycling: true, oceanOnly: false };
 
 function describeTwilight(seconds: number) {
   return `${twilightLabel(seconds)}, ${twilightSlider(seconds).toFixed(1)} of ${TWILIGHT_SECONDS} seconds`;
@@ -791,6 +789,7 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
   const moodRef = useRef<SeasideMoodId>(DEFAULT_SEASIDE_MOOD_ID);
   const cloudRef = useRef<SeasideCloudPreset>("cumulus");
   const seaRef = useRef<SeasideSeaStateOverride>("breezy");
+  const [sampler] = useState(() => new TwilightSampler());
   const skyClock = useRef({ ...INITIAL_SKY });
   const [sky, setSky] = useState(INITIAL_SKY);
   const [staticSky, setStaticSky] = useState(true);
@@ -816,12 +815,12 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
     if (elapsedRef.current) elapsedRef.current.textContent = elapsedTwilight(seconds);
   };
 
-  const changeSky = (change: Partial<typeof INITIAL_SKY>) => {
+  const changeSky = (change: Partial<typeof INITIAL_SKY>, keepHistory = false) => {
     const next = { ...skyClock.current, ...change };
     skyClock.current = next;
     setSky(next);
     syncSlider(next.seconds);
-    overrideRevisionRef.current += 1;
+    if (!keepHistory) overrideRevisionRef.current += 1;
     requestRenderRef.current?.();
   };
 
@@ -830,13 +829,19 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
     const seconds = start + (next === "night" || next === "day" ? 0 : TWILIGHT_PRESETS[next]);
     moodRef.current = next;
     setMoodId(next);
+    sampler.resetWeather();
     changeSky({ cycling: false, playing: false, seconds });
   };
 
   const setCycle = (seconds: number, playing: boolean) => {
+    const previous = skyClock.current;
+    const easing = previous.playing && playing && !staticSky
+      && twilightWeather(previous.seconds) !== twilightWeather(seconds);
+    if (easing) sampler.changeWeather(previous.seconds, seconds);
+    else if (seconds !== previous.seconds) sampler.resetWeather();
     moodRef.current = "gold";
     setMoodId("gold");
-    changeSky({ seconds, playing, cycling: true });
+    changeSky({ seconds, playing, cycling: true }, easing);
   };
 
   const handleSetCloud = (next: SeasideCloudPreset) => {
@@ -917,7 +922,6 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
     const guard = { cancelled: false };
     let activeCleanup: (() => void) | null = null;
     const bootStart = performance.now();
-    const sampler = new TwilightSampler();
     // Integrate a wind clock so changing the sea never teleports cloud banks.
     // Holding the timeline freezes the entire sky while the sea keeps moving.
     let cloudSeconds = 5.35;
@@ -927,7 +931,6 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
       // tab, reduced motion, or GPU backpressure must not skip a sunset.
       const clock = skyClock.current;
       if (still !== previousStatic) {
-        // A static frame must not blend with a warped predecessor.
         previousStatic = still;
         overrideRevisionRef.current += 1;
         setStaticSky(still);
@@ -942,12 +945,13 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
       }
       const mood = moodRef.current;
       const frame = mood === "day" || mood === "night" ? undefined
-        : sampler.sample(skyClock.current.seconds, clock.cycling && clock.warp && !still);
+        : sampler.sample(skyClock.current.seconds);
       const scene = buildCuratedSeasideScene(mood, cloudRef.current, seaRef.current, frame, clock.cycling);
       const wind = scene.params.windSpeedMps;
       const wavePace = 0.56 + Math.min(0.42, Math.max(0, wind - 4.5) * 0.024);
       const simDt = still ? 0 : Math.min(dtMs, 50) * 0.001 * wavePace;
-      if (!clock.cycling || clock.playing) cloudSeconds += simDt * (0.65 + wind * 0.08);
+      // Slow the drift of all three cloud decks independently of the waves.
+      if (!clock.cycling || clock.playing) cloudSeconds += simDt * (0.65 + wind * 0.08) * 0.3;
       return { ...scene, simDt };
     };
 
@@ -2480,17 +2484,17 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
       guard.cancelled = true;
       activeCleanup?.();
     };
-  }, []);
+  }, [sampler]);
 
   if (webglFallback) return poster;
 
   const air = twilightWeather(sky.seconds);
   const inTwilight = moodId !== "day" && moodId !== "night";
   const weather = TWILIGHT_WEATHER[air]!.name;
-  const phase = twilightTime(sky.seconds);
+  const phase = twilightLabel(sky.seconds);
   const marker = moodId === "night" ? "#93c5fd" : moodId === "day" ? "#38bdf8"
-    : phase >= 36 && phase < 45 ? "#93c5fd" : phase >= 29 && phase < 53 ? "#c4b5fd"
-    : phase >= 13 && phase < 70 ? "#fda4af" : "#fbbf24";
+    : phase === "Blue Hour" ? "#93c5fd" : phase === "Violet Dusk" || phase === "First Light" ? "#c4b5fd"
+    : phase === "Golden Hour" || phase === "Amber Light" || phase === "Morning Light" ? "#fbbf24" : "#fda4af";
   const activeMood = SEASIDE_MOODS.find((m) => m.id === moodId) ?? SEASIDE_MOODS[2]!;
   const activeCloudLabel = SEASIDE_CLOUD_OPTIONS.find((c) => c.id === cloudPreset)?.label ?? "Cumulus";
   const activeSeaLabel = SEA_STATE_OPTIONS.find((s) => s.id === seaState)?.label ?? "Calm";
@@ -2515,7 +2519,7 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
           title={`Explore twilight, clouds and sea · ${activeCloudLabel} · ${activeSeaLabel} Sea`}
         >
           <i aria-hidden="true" style={{ background: marker }} />
-          {sky.cycling ? twilightLabel(sky.seconds) : activeMood.phaseLabel}
+          {sky.cycling ? phase : activeMood.phaseLabel}
           {inTwilight ? ` · ${weather}` : ` · ${activeCloudLabel}`}
           {sky.oceanOnly && " · Ocean view"}
           <span aria-hidden="true">{controlsOpen ? "▴" : "▾"}</span>
@@ -2551,18 +2555,6 @@ export function LaptopByTheSeaStage({ poster }: { readonly poster: ReactElement 
                 onChange={e => setCycle(air * TWILIGHT_SECONDS + e.currentTarget.valueAsNumber, false)}
               />
               <small ref={elapsedRef} aria-hidden="true">{elapsedTwilight(skyClock.current.seconds)}</small>
-              {!staticSky && (
-                <button
-                  type="button"
-                  className="btn btn-compact"
-                  title="Bend the sky and its reflection during twilight"
-                  aria-pressed={sky.warp && sky.cycling}
-                  disabled={!sky.cycling}
-                  onClick={() => changeSky({ warp: !sky.warp })}
-                >
-                  Warp
-                </button>
-              )}
             </div>
             <div className="seaside-set seaside-air" role="group" aria-label="Atmosphere">
               <span>Atmosphere{inTwilight && ` · ${SKY_GUIDE[weather]}`}</span>

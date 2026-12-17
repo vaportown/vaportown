@@ -4,7 +4,7 @@
 
 /**
  * The default sweep holds the real homepage still for reproducible frames.
- * On a GPU, add --motion to time live playback and compare both sides of Warp.
+ * On a GPU, add --motion to time live playback and verify pause and resume.
  * Browser frame intervals describe page responsiveness. Read the stage's own
  * telemetry for submitted FPS, backend, tier and optional GPU timestamps.
  *
@@ -266,15 +266,16 @@ try {
   const button = name => panel.getByRole("button", { name, exact: true });
   const timeline = panel.getByRole("slider", { name: "Twilight" });
   await toggle.click();
+  assert.equal(await button("Warp").count(), 0);
   await button("Cumulus").click();
   await button("Ocean view").click();
   for (const [name, air, time] of [
-    ["07-afterglow", "Coastal", 27],
-    ["08-blue-hour", "Clear", 40],
-    ["09-sulfate", "Volcanic", 33],
-    ["10-cirrus", "Ice", 61],
-    ["11-nacreous", "Pearl", 24],
-    ["12-noctilucent", "Polar", 40],
+    ["07-afterglow", "Coastal", 101.2],
+    ["08-blue-hour", "Clear", 150],
+    ["09-sulfate", "Volcanic", 124],
+    ["10-cirrus", "Ice", 229],
+    ["11-nacreous", "Pearl", 90],
+    ["12-noctilucent", "Polar", 150],
   ]) {
     await toggle.click();
     await button(air).click();
@@ -283,35 +284,35 @@ try {
     await page.waitForFunction(([a, t]) => {
       const scene = window.__VAPOR_SEASIDE_TELEMETRY__;
       return scene?.oceanOnly && scene.cloudPreset === "cumulus"
-        && scene.atmosphere === a && scene.skySeconds === t;
+        && scene.atmosphere === a && Math.abs(scene.skySeconds - t) < 1e-6;
     }, [air, time]);
     await capture(name);
-    if (!motion) assert.equal(phaseCaptures.at(-1).warp, 0);
-    if (motion && time === 27) {
-      assert.equal(phaseCaptures.at(-1).warp, -1);
-      // Switching the OS preference in mid-fold must discard history,
-      // hold this exact time and restore the user's setting on return.
+    if (motion && air === "Coastal") {
+      // A change in motion preference must hold the exact light and
+      // keep the timeline paused until the visitor resumes it.
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.waitForFunction(t => {
         const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
-        return sky?.skySeconds === t && sky.fps === 0 && sky.warp === 0;
+        return sky?.skySeconds === t && sky.fps === 0;
       }, time);
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.waitForFunction(t => {
-        const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
-        return sky?.skySeconds === t && sky.warp === -1;
-      }, time);
       await toggle.click();
-      await button("Warp").click();
-      await page.keyboard.press("Escape");
-      await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.warp === 0);
-      await capture("07b-unwarped");
-      assert.equal(phaseCaptures.at(-1).skySeconds, time);
-      await toggle.click();
+      await button("Play twilight").waitFor();
+      assert.equal(await timeline.inputValue(), String(time));
       await button("Play twilight").click();
       await page.waitForFunction(t => window.__VAPOR_SEASIDE_TELEMETRY__?.skySeconds > t, time);
       await button("Pause twilight").click();
-      await button("Warp").click();
+      // The polar crossing dips almost five degrees deeper at Blue Hour.
+      // A live selection should pass through the intervening light.
+      await timeline.fill("145");
+      await button("Play twilight").click();
+      await button("Polar").click();
+      await page.waitForFunction(() => {
+        const sky = window.__VAPOR_SEASIDE_TELEMETRY__;
+        return sky?.atmosphere === "Polar" && sky.solarElevation < -6 && sky.solarElevation > -9;
+      });
+      await page.waitForFunction(() => window.__VAPOR_SEASIDE_TELEMETRY__?.solarElevation < -10);
+      await button("Pause twilight").click();
       await page.keyboard.press("Escape");
     }
   }

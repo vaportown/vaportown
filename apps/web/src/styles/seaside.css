@@ -105,7 +105,7 @@
 .seaside-air .btn { padding-inline: 5px; }
 .seaside-set.seaside-time input { flex-grow: 4; }
 .seaside-time small {
-  min-width: 6ch;
+  min-width: 7ch;
   font-size: 11px;
   line-height: 1.25;
   text-align: right;

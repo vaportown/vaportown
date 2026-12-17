@@ -7,7 +7,7 @@ import fc from "fast-check";
 import {
   ANGLE_OFFSET, CLOUD_OFFSET, PEARL_OFFSET, POLAR_OFFSET, SKY_HEADER, SUN_OFFSET, TWILIGHT_FLOATS, TWILIGHT_PERIOD,
   TWILIGHT_PRESETS, TWILIGHT_SECONDS, TWILIGHT_WEATHER, TwilightGlBuffer, TwilightSampler, dropletPhase,
-  TWILIGHT_SLIDER_MAX, advanceTwilight, twilightConditions, twilightSlider, twilightTime, twilightWeather, wrapTwilight,
+  TWILIGHT_SLIDER_MAX, advanceTwilight, twilightConditions, twilightLabel, twilightSlider, twilightTime, twilightWeather, wrapTwilight,
 } from "../../packages/seascape/src/twilight.ts";
 import {
   CLOUD_ROWS, DEG, SKY_ROWS, SKY_SIZE, SKY_STRIDE, SPECTRAL_COUNT, SUN_RADIUS,
@@ -98,7 +98,7 @@ describe("Twilight optics", () => {
     assert.deepEqual([dominant(7), dominant(8), dominant(12)], [2, 1, 0]);
     assert.ok(polarParticles(450).silver.efficiency > 2 * polarParticles(650).silver.efficiency);
 
-    const t = TWILIGHT_SECONDS * TWILIGHT_WEATHER.findIndex(a => a.name === "Polar") + 40;
+    const t = TWILIGHT_SECONDS * TWILIGHT_WEATHER.findIndex(a => a.name === "Polar") + TWILIGHT_SECONDS / 2;
     const air = twilightConditions(t);
     assert.ok(air.elevation < -10);
     for (const h of [1.1, 10.5, 22]) assert.deepEqual(sunlight(air, h), [0, 0, 0]);
@@ -110,10 +110,10 @@ describe("Twilight optics", () => {
     const sampler = new TwilightSampler();
     const mode = (t: number) => sampler.sample(t).uniforms[4 * POLAR_OFFSET + 3]!;
     assert.equal(mode(t), -1);
-    assert.equal(mode(t - 40), 0);
+    assert.equal(mode(t - TWILIGHT_SECONDS / 2), 0);
     const pearl = TWILIGHT_SECONDS * TWILIGHT_WEATHER.findIndex(a => a.name === "Pearl");
-    assert.equal(mode(pearl + 25), 1);
-    assert.equal(mode(pearl + 79.99), 0);
+    assert.equal(mode(pearl + 94), 1);
+    assert.equal(mode(pearl + TWILIGHT_SECONDS - .01), 0);
   });
 
   it("gets a blue zenith from ozone and a stronger red afterglow from elevated haze before grading", () => {
@@ -124,13 +124,13 @@ describe("Twilight optics", () => {
       assert.ok(table.every(c => Number.isFinite(c) && c >= 0));
       return table;
     };
-    const noOzone = sky(40, { ozoneDU: 0 }), blue = sky(40);
+    const noOzone = sky(150, { ozoneDU: 0 }), blue = sky(150);
     const zenith = (SKY_ROWS - 1) * 4 * SKY_STRIDE;
     const ratio = (s: Float32Array) => s[zenith + 2]! / s[zenith]!;
     assert.ok(ratio(blue) > 2 * ratio(noOzone));
     assert.ok(blue[0]! > blue[2]! && blue[zenith + 2]! > blue[zenith]!);
     const horizon = 3 * 4 * SKY_STRIDE;
-    assert.ok(sky(30)[horizon]! > 1.5 * sky(30, { sulfateDepth: 0 })[horizon]!);
+    assert.ok(sky(112.5)[horizon]! > 1.5 * sky(112.5, { sulfateDepth: 0 })[horizon]!);
   });
 });
 
@@ -173,7 +173,7 @@ describe("Continuous seaside sky", () => {
       t = advanceTwilight(t, 40);
     }
     assert.equal(t, 0);
-    close(advanceTwilight(479.99, 16.662), .006662, 1e-10);
+    close(advanceTwilight(TWILIGHT_PERIOD - .01, 16.662), .006662, 1e-10);
   });
 
   it("keeps shared shader storage aligned and finite through sunset, sunrise and the period seam", () => {
@@ -191,7 +191,6 @@ describe("Continuous seaside sky", () => {
       close(Math.hypot(...frame.sunDir), 1, 1e-12);
       assert.ok(frame.uniforms.every(Number.isFinite));
       assert.ok(frame.uniforms.subarray(SKY_HEADER * 4, SUN_OFFSET * 4).every(c => c >= 0));
-      assert.ok(Math.abs(frame.warp) <= 1);
       if (frame.elevation < -1) assert.deepEqual(frame.sunshine, [0, 0, 0]);
     }
     const zero = sampler.sample(0).uniforms.slice();
@@ -205,7 +204,7 @@ describe("Continuous seaside sky", () => {
     assert.equal(packet.header.length, SKY_HEADER * 4);
     assert.equal(packet.table.length, TwilightGlBuffer.width * 4);
     const sampler = new TwilightSampler();
-    for (const t of [19.9, 31, 60.3, 344, 440]) {
+    for (const t of [74.9, 116, 222.3, 1290, 1650]) {
       const frame = sampler.sample(t);
       packet.update(frame);
       assert.deepEqual(packet.header, frame.uniforms.subarray(0, SKY_HEADER * 4));
@@ -215,27 +214,75 @@ describe("Continuous seaside sky", () => {
     }
   });
 
-  it("replays reverse scrubs exactly and switches the optical warp independently of daylight", () => {
+  it("takes five minutes per sky and eases into fresh air during the last minute", () => {
+    assert.equal(TWILIGHT_SECONDS, 300);
+    assert.equal(TWILIGHT_PERIOD, 1800);
+    assert.equal(twilightLabel(TWILIGHT_PRESETS.sunset), "Sunset Ember");
+    assert.equal(twilightLabel(150), "Blue Hour");
+    assert.equal(twilightLabel(TWILIGHT_PRESETS.dawn), "Sunrise");
+    // Only Clear has the warm surface layer. Follow its arrival along
+    // the coast, then its retreat as the volcanic haze takes over.
+    const warm = (t: number) => twilightConditions(t).warmWater;
+    assert.equal(warm(240), 0);
+    assert.equal(warm(270), .5);
+    assert.equal(warm(300), 1);
+    assert.equal(warm(540), 1);
+    assert.equal(warm(570), .5);
+    assert.equal(warm(600), 0);
+    for (let t = 0; t < TWILIGHT_PERIOD; t++) {
+      const a = twilightConditions(t);
+      const b = twilightConditions(t + 1);
+      assert.ok(Math.abs(a.warmWater - b.warmWater) <= .025);
+      assert.ok(Math.abs(a.elevation - b.elevation) < (a.polar < 0 ? .25 : .14));
+    }
+  });
+
+  it("changes the air over eight seconds without moving the wind or jumping on a second click", () => {
+    const sky = new TwilightSampler();
+    const steady = new TwilightSampler();
+    const start = 150;
+    const ice = 3 * TWILIGHT_SECONDS + start;
+    const clear = TWILIGHT_SECONDS + start;
+    const initial = sky.sample(start).uniforms.slice();
+    sky.changeWeather(start, ice);
+    assert.deepEqual(sky.sample(ice).uniforms, initial);
+    const halfway = sky.sample(ice + 4).uniforms.slice();
+    close(halfway[27]!, (.08 + .96) / 2, 1e-6); // aligned ice plates
+    sky.changeWeather(ice + 4, clear + 4);
+    assert.deepEqual(sky.sample(clear + 4).uniforms, halfway);
+    const end = sky.sample(clear + 12).uniforms.slice();
+    assert.deepEqual(end.subarray(28, 30), steady.sample(start + 12).uniforms.subarray(28, 30));
+    const target = steady.sample(clear + 12).uniforms;
+    assert.deepEqual(end.subarray(0, 28), target.subarray(0, 28));
+    assert.deepEqual(end.subarray(30), target.subarray(30));
+
+    // A selection can outlast the last sunrise. The first sample of the
+    // next crossing should still be partway through the change.
+    const nearEnd = TWILIGHT_PERIOD - 4;
+    sky.changeWeather(296, nearEnd);
+    const joining = sky.sample(0).uniforms;
+    close(joining[27]!, (twilightConditions(296).plates + twilightConditions(0).plates) / 2, 1e-6);
+    sky.resetWeather();
+    assert.deepEqual(sky.sample(0).uniforms, steady.sample(0).uniforms);
+  });
+
+  it("replays reverse scrubs exactly and resolves both horizon crossings between solves", () => {
     const sampler = new TwilightSampler();
-    for (const time of [9, 27, 51, 68]) {
-      const warped = sampler.sample(time + .074);
-      assert.ok(Math.abs(warped.warp) > .4);
-      const copy = warped.uniforms.slice();
+    for (const time of [74.1, 101.25, 222.2, 284.6, 1799.91]) {
+      const frame = sampler.sample(time);
+      const copy = frame.uniforms.slice();
       sampler.sample(time + 50);
       sampler.sample(time - 5);
-      const still = sampler.sample(time + .074, false);
-      assert.equal(still.warp, 0);
-      assert.deepEqual(still.sunDir, warped.sunDir);
-      copy[28] = 0;
+      const still = sampler.sample(time);
+      assert.deepEqual(still.sunDir, frame.sunDir);
       assert.deepEqual(still.uniforms, copy);
     }
     // The projected limb and glitter stay in phase even between sky solves.
-    for (const t of [19.905, 20.05, 20.17, 20.325, 59.012, 60.345]) {
+    for (const t of [74.905, 75.05, 75.17, 75.325, 221.012, 223.345]) {
       const air = twilightConditions(t);
       const frame = sampler.sample(t);
       close(frame.uniforms[7]!, visibleSun(air.elevation * DEG, SUN_RADIUS, air.warmWater), 1e-7);
     }
-    assert.equal(sampler.sample(TWILIGHT_PRESETS.gold).warp, 0);
     const evening = sampler.sample(TWILIGHT_PRESETS.sunset);
     const morning = sampler.sample(TWILIGHT_PRESETS.dawn);
     close(morning.elevation, evening.elevation, 1e-8);

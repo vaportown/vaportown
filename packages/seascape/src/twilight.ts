@@ -29,7 +29,7 @@ const STATES = [
   [ 3.1, -20.0, .018, 0.50, 326, .002, .63, .39, .38, 22],
 ] as const;
 
-const STEP = 8;
+const STEP = 30;
 export const TWILIGHT_SECONDS = STATES.length * STEP;
 export const TWILIGHT_PRESETS = { gold: 0, sunset: 2 * STEP, dawn: 8 * STEP } as const;
 // At the end of each crossing the new air mass arrives gradually. Ozone is
@@ -74,7 +74,38 @@ export function twilightSlider(seconds: number) {
   return Math.min(TWILIGHT_SLIDER_MAX, Math.round(twilightTime(seconds) * 10) / 10);
 }
 
-export function twilightConditions(seconds: number) {
+type AirMass = Record<Exclude<keyof typeof TWILIGHT_WEATHER[number], "name">, number>;
+interface WeatherChange {
+  readonly start: number;
+  readonly from: AirMass;
+}
+const CHANGE_SECONDS = 8;
+
+function mixAir(a: AirMass, b: AirMass, t: number): AirMass {
+  if (t === 0) return a;
+  if (t === 1) return b;
+  const mix = (key: keyof AirMass) => a[key] + (b[key] - a[key]) * t;
+  return {
+    marine: mix("marine"), haze: mix("haze"), ozone: mix("ozone"), low: mix("low"), mid: mix("mid"),
+    ice: mix("ice"), plates: mix("plates"), warmWater: mix("warmWater"), polar: mix("polar"),
+  };
+}
+
+function weatherAt(seconds: number, change?: WeatherChange): AirMass {
+  const current = twilightWeather(seconds);
+  const from = TWILIGHT_WEATHER[current]!;
+  const to = TWILIGHT_WEATHER[(current + 1) % TWILIGHT_WEATHER.length]!;
+  // Let the incoming weather settle over the full minute after sunrise.
+  const fade = smooth(TWILIGHT_PRESETS.dawn, TWILIGHT_SECONDS, twilightTime(seconds));
+  const air = mixAir(from, to, fade);
+  if (!change) return air;
+  // The preceding spectral sample can fall just before the click, even
+  // across the end of the period. Keep that sample on the initial side.
+  const elapsed = wrapTwilight(seconds - change.start + 1) - 1;
+  return mixAir(change.from, air, smooth(0, CHANGE_SECONDS, elapsed));
+}
+
+export function twilightConditions(seconds: number, change?: WeatherChange) {
   const time = twilightTime(seconds);
   const pos = time / STEP;
   const i = Math.floor(pos);
@@ -90,35 +121,33 @@ export function twilightConditions(seconds: number) {
     return b + (c - b) * u * u * (3 - 2 * u)
       + u * (1 - u) * ((1 - u) * tangent(b - a, c - b) - u * tangent(c - b, d - c));
   };
-  const current = twilightWeather(seconds);
-  const from = TWILIGHT_WEATHER[current]!;
-  const to = TWILIGHT_WEATHER[(current + 1) % TWILIGHT_WEATHER.length]!;
-  const fade = smooth(70, TWILIGHT_SECONDS, time);
-  const factor = (key: Exclude<keyof typeof from, "name">) => from[key] + (to[key] - from[key]) * fade;
-  const polar = factor("polar");
+  const air = weatherAt(seconds, change);
+  const polar = air.polar;
   const sun = sample(0);
-  // Descend a little farther in summer so the 82 km ice remains in
-  // sunlight over a dark lower sky. Both horizon crossings stay aligned.
-  const elevation = sun + 4.82 * Math.min(0, polar) * smooth(2.7, 5.9, -sun);
+  // Give the 82 km ice a dark lower sky. Spread the extra depression
+  // over two minutes while the disc is entirely below the horizon.
+  const midnight = TWILIGHT_SECONDS / 2;
+  const dark = 1 - smooth(0, 2 * STEP, Math.abs(time - midnight));
+  const elevation = sun + 4.82 * Math.min(0, polar) * dark;
   return {
-    polar, elevation, azimuth: sample(1), aerosolDepth: sample(2) * factor("marine"),
-    angstrom: sample(3), ozoneDU: sample(4) + factor("ozone"), sulfateDepth: sample(5) * factor("haze"),
-    cumulus: sample(6) * factor("low"), altocumulus: sample(7) * factor("mid"),
-    cirrus: Math.min(1, sample(8) * factor("ice")), diameter: sample(9), plates: factor("plates"), warmWater: factor("warmWater"),
+    polar, elevation, azimuth: sample(1), aerosolDepth: sample(2) * air.marine,
+    angstrom: sample(3), ozoneDU: sample(4) + air.ozone, sulfateDepth: sample(5) * air.haze,
+    cumulus: sample(6) * air.low, altocumulus: sample(7) * air.mid,
+    cirrus: Math.min(1, sample(8) * air.ice), diameter: sample(9), plates: air.plates, warmWater: air.warmWater,
   };
 }
 
 export function twilightLabel(seconds: number): string {
   const t = twilightTime(seconds);
-  if (t < 6 || t >= 75) return "Golden Hour";
-  if (t < 13) return "Amber Light";
-  if (t < 21) return "Sunset Ember";
-  if (t < 29) return "Afterglow";
-  if (t < 36) return "Violet Dusk";
-  if (t < 45) return "Blue Hour";
-  if (t < 53) return "First Light";
-  if (t < 62) return "Rose Dawn";
-  if (t < 70) return "Sunrise";
+  if (t < 22 || t >= 280) return "Golden Hour";
+  if (t < 49) return "Amber Light";
+  if (t < 79) return "Sunset Ember";
+  if (t < 109) return "Afterglow";
+  if (t < 135) return "Violet Dusk";
+  if (t < 169) return "Blue Hour";
+  if (t < 199) return "First Light";
+  if (t < 232) return "Rose Dawn";
+  if (t < 262) return "Sunrise";
   return "Morning Light";
 }
 
@@ -134,19 +163,7 @@ export function dropletPhase(diameter: number) {
   ] as const;
 }
 
-// A refractive wave near each handoff. Use world angles so an orbit, the
-// direct sky, and the sky reflected by a wave all see the same disturbance.
-function refraction(t: number) {
-  const pulses = [[9, 5, .62], [27, 7, -1], [51, 7, .88], [68, 5, -.5]] as const;
-  for (const [center, halfWidth, spin] of pulses) {
-    const p = (t - center) / halfWidth;
-    if (Math.abs(p) >= 1) continue;
-    return [spin * (1 - p * p) ** 3, .24 + .23 * p] as const;
-  }
-  return [0, 0] as const;
-}
-
-export const CLOUD_OFFSET = 10;
+export const CLOUD_OFFSET = 9;
 export const POLAR_OFFSET = CLOUD_OFFSET + 2 * CLOUD_ROWS;
 export const PEARL_OFFSET = POLAR_OFFSET + CLOUD_ROWS;
 export const SKY_HEADER = PEARL_OFFSET + PEARL_SAMPLES;
@@ -165,8 +182,7 @@ function illuminate(air: Atmosphere, height: number, gain: number): Rgb {
   return scaled(beam, gain / (1 + beam[0] * gain * .38));
 }
 
-function bake(seconds: number, solver: SkySolver, data: Float32Array) {
-  const air = twilightConditions(seconds);
+function bake(air: ReturnType<typeof twilightConditions>, solver: SkySolver, data: Float32Array) {
   const e = air.elevation;
   // Simulate the camera opening its aperture in civil twilight. Smooth the
   // shoulder so there is no change of exposure velocity at the horizon.
@@ -210,7 +226,7 @@ function bake(seconds: number, solver: SkySolver, data: Float32Array) {
   const middle = [fill(0, .34), fill(1, .34), fill(2, .34)];
   const ice = [fill(0, .16), fill(1, .16), fill(2, .16)];
   const disc = scaled(beam, 1 / (.002 + beam[0]));
-  // The first ten vec4s have the same layout in both shader languages.
+  // Both shader languages use the same header layout.
   data.set(disc, 4);
   data.set([...base, air.cumulus], 8);
   data.set([...cap, air.aerosolDepth], 12);
@@ -236,7 +252,7 @@ function bake(seconds: number, solver: SkySolver, data: Float32Array) {
   data[TWILIGHT_FLOATS - 1] = 33 / (0.0016 + beam[0]);
 }
 
-const RATE = 5; // spectral solves per second, interpolated at the display rate
+const RATE = 2; // spectral solves per second, interpolated at the display rate
 
 export interface TwilightFrame {
   readonly uniforms: Float32Array;
@@ -248,7 +264,6 @@ export interface TwilightFrame {
   readonly direct: Rgb;
   readonly bounce: Rgb;
   readonly rays: number;
-  readonly warp: number;
   readonly seconds: number;
 }
 
@@ -274,19 +289,37 @@ export class TwilightSampler {
   private readonly slots = [-1, -1];
   private readonly data = new Float32Array(TWILIGHT_FLOATS);
 
+  private change: WeatherChange | undefined;
+  private windOffset = 0;
+
+  /** Only a live atmosphere selection eases in. Retarget from the current
+   * air mixture and leave the wind where it is, even on repeated clicks. */
+  changeWeather(previous: number, next: number) {
+    this.change = { start: next, from: weatherAt(previous, this.change) };
+    this.windOffset = wrapTwilight(this.windOffset + previous - next);
+    this.slots.fill(-1);
+  }
+
+  resetWeather() {
+    if (this.change) this.slots.fill(-1);
+    this.change = undefined;
+    this.windOffset = 0;
+  }
+
   private table(tick: number) {
     const key = tick % (TWILIGHT_PERIOD * RATE);
     const index = key % 2;
     const result = this.tables[index]!;
     if (key !== this.slots[index]) {
-      bake(key / RATE, this.solver, result);
+      bake(twilightConditions(key / RATE, this.change), this.solver, result);
       this.slots[index] = key;
     }
     return result;
   }
 
-  sample(seconds: number, warpEnabled = true): TwilightFrame {
+  sample(seconds: number): TwilightFrame {
     const t = wrapTwilight(seconds);
+    if (this.change && wrapTwilight(t - this.change.start) >= CHANGE_SECONDS) this.change = undefined;
     const k = Math.floor(t * RATE);
     const f = t * RATE - k;
     const a = this.table(k);
@@ -294,7 +327,7 @@ export class TwilightSampler {
     const d = this.data;
     for (let i = 4; i < d.length; ++i) d[i] = a[i]! + f * (b[i]! - a[i]!);
 
-    const air = twilightConditions(t);
+    const air = twilightConditions(t, this.change);
     const elevation = apparentElevation(air.elevation, air.warmWater);
     // The narrow refracted limb must move at the display rate.
     d[TWILIGHT_FLOATS - 2] = air.elevation * DEG;
@@ -302,24 +335,17 @@ export class TwilightSampler {
     const el = elevation * DEG;
     const az = air.azimuth * DEG;
     const sunDir: Rgb = [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)];
-    const [pulse, radius] = refraction(twilightTime(t));
-    const warp = warpEnabled ? pulse : 0;
     d.set([...sunDir, 1], 0);
-    const drift = 2 * Math.PI * t * (1 / TWILIGHT_SECONDS + 1 / TWILIGHT_PERIOD);
-    d.set([warp, radius, Math.sin(drift), Math.cos(drift)], 28);
-    // The axes rotate at a slightly different rate from the solar arc. A
-    // broad dawn sweep can become an oblique arch at the next crossing.
-    const tilt = .48 * Math.sin(drift - 2.1) + .23 * Math.cos(2 * drift - .55);
-    const squeeze = .84 + .46 * Math.cos(drift - 1.08);
-    const asymmetry = .182 * Math.sin(2 * drift + 2.05);
-    d.set([Math.cos(tilt), Math.sin(tilt), squeeze, asymmetry], 36);
+    const drift = 2 * Math.PI * wrapTwilight(t + this.windOffset) * (1 / TWILIGHT_SECONDS + 1 / TWILIGHT_PERIOD);
+    d[28] = Math.sin(drift);
+    d[29] = Math.cos(drift);
     const rays = .66 * smooth(-.4, 3, elevation);
     const rgb = (i: number): Rgb => [d[i]!, d[i + 1]!, d[i + 2]!];
     const direct = rgb(8);
     const middle = rgb(16);
     const ambient = rgb(24);
     return {
-      uniforms: d, sunDir, elevation, seconds: t, warp, rays, direct, ambient,
+      uniforms: d, sunDir, elevation, seconds: t, rays, direct, ambient,
       sunshine: scaled(rgb(4), d[7]!),
       horizon: rgb((SKY_HEADER + 3 * SKY_STRIDE) * 4),
       bounce: [middle[0] * .57 + direct[0] * .07, middle[1] * .52 + direct[1] * .05, middle[2] * .54],

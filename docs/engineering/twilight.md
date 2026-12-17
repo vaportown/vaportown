@@ -1,21 +1,21 @@
 # Twilight at the seaside desk
 
-Open the [seascape](https://vapor.town/#seascape) at the bottom of the home page. Choose **Golden Hour · Coastal**. The label changes as the sun moves. Choose **Ocean view** to see the whole sky. Open the phase label again and drag the slider to hold a moment. The number beside it shows seconds into this crossing. Changing the atmosphere keeps the same time. Press Escape to close the panel and again to bring the desk back.
+Open the [seascape](https://vapor.town/#seascape) at the bottom of the home page. Choose **Golden Hour · Coastal**. The label changes as the sun moves. Choose **Ocean view** to see the whole sky. Open the phase label again and drag the slider to hold a moment. The number beside it shows seconds into this crossing. Choose another atmosphere during playback to ease into it over eight seconds. Choose it while paused to compare the two skies immediately at the same time. Press Escape to close the panel and again to bring the desk back.
 
-One sunset and sunrise take 80 seconds. Six crossings take eight minutes. The wind keeps moving across the joins. **Pause** holds the sky while the sea continues to move. **Warp** switches the optical effect on or off, including on a paused frame. With reduced motion, the whole scene holds still and the slider jumps directly to the chosen sky.
+One sunset and sunrise take five minutes. The six atmospheres take half an hour. Over the last minute of each sunrise the air gradually changes, and the wind carries the clouds into the next cycle. **Pause** holds the sky while the sea continues to move. With reduced motion, the whole scene holds still and the slider jumps directly to the chosen sky.
 
 ## What to look for
 
 | Atmosphere | Seconds into a crossing | Check |
 | --- | --- | --- |
-| Coastal | 16–21 | The flattened disc sinks into the waterline. The glitter path follows the visible limb and fades. Look under the cloud bases for evaporating rain. |
-| Clear | 19–21 | A warm surface layer can stretch or split the lower limb. Inspect at full resolution. |
-| Volcanic | 30–36 | Elevated sulfate stays lit after the lower clouds darken. Compare the red horizon with Clear at the same time. |
-| Ice | 5–23 | Look for a partial halo about 22° from the sun, bright spots at its sides and a pillar that can outlast the disc. |
-| Pearl | 24–30 | Turn Warp off to separate the pink and green bands of nacreous ice from the moving lens. |
-| Polar | 36–44 | Silver-blue ripples catch sunlight high above a dark lower sky. The sun dips to −10.72° in this crossing. |
+| Coastal | 60–79 | The flattened disc sinks into the waterline. The glitter path follows the visible limb and fades. Look under the cloud bases for evaporating rain. |
+| Clear | 71–79 | A warm surface layer can stretch or split the lower limb. Inspect at full resolution. |
+| Volcanic | 112–135 | Elevated sulfate stays lit after the lower clouds darken. Compare the red horizon with Clear at the same time. |
+| Ice | 19–86 | Look for a partial halo about 22° from the sun, bright spots at its sides and a pillar that can outlast the disc. |
+| Pearl | 90–112 | Look for pink and green bands in nacreous ice above the darker clouds. |
+| Polar | 135–165 | Silver-blue ripples catch sunlight high above a dark lower sky. The sun dips to −10.72° in this crossing. |
 
-The [timeline](../../packages/seascape/src/twilight.ts) describes an imaginary bay. The sun sets and rises in one field of view. Weather changes over seconds and polar winter and summer follow one another. The camera opens up in twilight and uses a fixed white balance and a small chroma boost. These are choices for the scene. The island in `/lab/town` keeps its own clock and weather.
+The [timeline](../../packages/seascape/src/twilight.ts) describes an imaginary bay. The sun sets and rises in one field of view. Weather changes over minutes and polar winter and summer follow one another. The camera opens up in twilight and uses a fixed white balance and a small chroma boost. These are choices for the scene. The island in `/lab/town` keeps its own clock and weather.
 
 ## Where the colour comes from
 
@@ -33,7 +33,7 @@ The sky calculation uses a small refractive lift for sunlight. [The disc](../../
 
 Each pixel near the sun integrates four vertical samples and the horizontal chord of the disc, with limb darkening. We share a centre-path extinction estimate across the disc. The apparent centre aims the reflection. The unblocked fraction of the disc and the cloud transmittance modulate its strength. The ocean uses a [Cox–Munk slope distribution](https://doi.org/10.1364/JOSA.44.000838) for unresolved glitter. Close to the camera, resolved waves already supply much of the slope variance.
 
-## Clouds and the moving lens
+## Clouds and wind
 
 The [WebGPU](../../packages/seascape/src/cloud-lab-webgpu.ts) and [WebGL2](../../packages/mockups/src/webgl/volumetric-clouds.ts) volume traces sample the same low-cloud shapes. Wind shears the updrafts. Dry air erodes the edges and reduces the optical depth. The direct term uses the [HG plus Draine fit for water droplets](https://research.nvidia.com/labs/rtr/approximate-mie/) with a softened forward peak. A cached light field approximates self-shadowing and scattered light between lobes. Below wet cores, wind shifts streaks of [virga](https://cloudatlas.wmo.int/clouds-supplementary-features-virga.html). Their cross section decreases with the square of the fall distance, following a [simplified evaporation law](https://pmc.ncbi.nlm.nih.gov/articles/PMC11578036/).
 
@@ -44,15 +44,15 @@ The [WebGPU](../../packages/seascape/src/cloud-lab-webgpu.ts) and [WebGL2](../..
 - Winter [nacreous ice](https://doi.org/10.1364/AO.54.00B140) at 22 km uses a narrow particle distribution around 1.05 µm. We rescale its angular diffraction pattern as crystals grow along a wave.
 - Summer [noctilucent ice](https://doi.org/10.5194/angeo-40-407-2022) at 82 km uses a median radius of 50 nm and a vertical optical depth of 0.0001 at 550 nm. Look for gravity waves in the thin sunlit layer after the lower sky darkens.
 
-Warp is fictional. Near seconds 9, 27, 51 and 68 an elliptical wave rotates and stretches the direction used to sample the atmosphere and clouds. The brightest edges follow the fold in the radial mapping, offset slightly by colour. The water samples that same sky. The effect tapers out at the waterline and the solar disc. The desk, laptop and glass keep their shapes.
+The wind clock runs separately from the waves. The sun moves along a smooth curve through ten observations spaced 30 seconds apart. Between seconds 240 and 300, the atmosphere solver gradually takes on the next sky’s aerosol load, ozone, cloud cover and crystal alignment. The blend starts and ends with zero slope. Choosing a different atmosphere during playback starts a shorter blend from the air currently in view. The clouds keep their position and the sun stays on course. The water reflects the changing sky throughout.
 
 ## Replay and verification
 
-Follow the [browser checks](journeys.md#seascape-and-device-artwork). The CPU solves a 17 by 5 sky table five times per second and keeps two adjacent results. The shaders interpolate the table and resolve the narrow aerosol peak separately. WebGPU reads the packet from one uniform buffer. WebGL2 keeps 63 vectors in uniforms and reads the other 130 from a single row of unfiltered 32-bit floating-point texels. The disc, reflection and lens move at the display rate. The clock stops offscreen. Slower devices can reduce resolution or hold a frame.
+Follow the [browser checks](journeys.md#seascape-and-device-artwork). The CPU solves a 17 by 5 sky table twice per second and keeps two adjacent results. The shaders interpolate the table and resolve the narrow aerosol peak separately. WebGPU reads the packet from one uniform buffer. WebGL2 keeps 62 vectors in uniforms and reads the other 130 from a single row of unfiltered 32-bit floating-point texels. The disc and its reflection move at the display rate. The clock stops offscreen. Slower devices can reduce resolution or hold a frame.
 
 ```sh
 node --import tsx --test tests/pbt/twilight-pbt.test.ts
 VAPOR_URL=http://127.0.0.1:PORT OUT_DIR=/tmp/twilight npm run bench:seascape -- --motion
 ```
 
-Compare `07-afterglow.png` and `07b-unwarped.png` at the same time. Repeat with `--motion --webgl` to force the WebGL2 path on a GPU. Check that Day to Gold replaces the large cloud with the scattered coastal formation and leaves no WebGL errors. Check `telemetry.fps` in `bench-report.json` for stage playback. Page animation callbacks can continue even when a renderer is idle. On a GPU, replace `--motion` with `--posters` to regenerate the two stills in the output directory. Inspect the desk and the phone crop before copying the WebP files to `apps/web/public/product/`.
+Inspect `07-afterglow.png` for cloud detail and its reflection. The motion check pauses the sky, changes the browser’s motion preference, then resumes from the same point. Repeat with `--motion --webgl` to force the WebGL2 path on a GPU. Check that Day to Gold replaces the large cloud with the scattered coastal formation and leaves no WebGL errors. Check `telemetry.fps` in `bench-report.json` for stage playback. Page animation callbacks can continue even when a renderer is idle. On a GPU, replace `--motion` with `--posters` to regenerate the two stills in the output directory. Inspect the desk and the phone crop before copying the WebP files to `apps/web/public/product/`.
