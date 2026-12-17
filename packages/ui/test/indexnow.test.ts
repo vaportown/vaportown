@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: FSL-1.1-MIT
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   accepted,
+  builtNews,
   changed,
   ENDPOINT,
   fingerprint,
@@ -23,6 +25,25 @@ import {
 } from '../../../scripts/indexnow.mjs';
 
 describe('IndexNow submission helper', () => {
+  it('records the exact built archive and readable hub and story bytes', async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'indexnow-build-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const archive = JSON.stringify({ topics: [{ slug: 'story' }] }) + '\n';
+    await mkdir(join(dir, 'news/story'), { recursive: true });
+    await writeFile(join(dir, 'news.json'), archive);
+    await writeFile(join(dir, 'news/index.html'), '<h1>Hub</h1>');
+    await assert.rejects(builtNews(dir), /ENOENT/);
+    await writeFile(join(dir, 'news/story/index.html'), '<h1>Story</h1>');
+    assert.deepEqual(await builtNews(dir), {
+      archiveSha256: createHash('sha256').update(archive).digest('hex'),
+      pages: { 'https://vapor.town/news': fingerprint('Hub'), 'https://vapor.town/news/story': fingerprint('Story') },
+    });
+    await writeFile(join(dir, 'news.json'), JSON.stringify({ topics: [{ slug: '../other' }] }));
+    await assert.rejects(builtNews(dir), /News/);
+    assert.throws(() => parseArgs(['--deploy-receipt']), /file/);
+    assert.throws(() => parseArgs(['--deploy-receipt', 'deploy.json']), /state/);
+  });
+
   it('accepts canonical https://vapor.town URLs and rejects foreign origins', () => {
     assert.equal(isOurs('https://vapor.town/'), true);
     assert.equal(isOurs('https://vapor.town/tools/agent-cost-calculator'), true);
