@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseFragment } from "parse5";
 import { verifyNews } from "./content-news.mjs";
 import { verifyHealth } from "./deploy-health.mjs";
 import { builtNews, deploymentNews, fingerprint, SITE } from "./indexnow.mjs";
@@ -61,6 +62,27 @@ async function download(item, fetchImpl, signal) {
   return Buffer.concat(parts);
 }
 
+// An HTML request can add one Cloudflare analytics tag at the edge.
+// Preserve every byte of the page, including its scripts and link destinations.
+function matchesPage(data, expected) {
+  if (data.equals(expected)) return true;
+  const extra = data.length - expected.length;
+  const at = expected.lastIndexOf("</body>");
+  if (extra <= 0 || extra > 4096 || at < 0 ||
+      !data.subarray(0, at).equals(expected.subarray(0, at)) ||
+      !data.subarray(at + extra).equals(expected.subarray(at))) return false;
+  const added = data.subarray(at, at + extra).toString("utf8").trim();
+  if (!added.startsWith("<script ") || !added.endsWith("</script>")) return false;
+  let invalid = false;
+  const { childNodes } = parseFragment(added, { onParseError: () => { invalid = true; } });
+  const [tag] = childNodes;
+  if (invalid || childNodes.length !== 1 || tag.tagName !== "script" || tag.childNodes.length) return false;
+  const attrs = Object.fromEntries(tag.attrs.map(a => [a.name, a.value]));
+  return tag.attrs.length === 5 && attrs.type === "module" && attrs.crossorigin === "anonymous" &&
+    /^https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\/[a-zA-Z0-9]+$/.test(attrs.src) &&
+    /^sha512-[A-Za-z0-9+/]{86}==$/.test(attrs.integrity) && Boolean(attrs["data-cf-beacon"]);
+}
+
 // Only a complete read bracketed by the same healthy revision can succeed.
 export async function readDeployment(receipt, { asset, built, read, fetchImpl = fetch }) {
   const news = deploymentNews(receipt);
@@ -78,7 +100,8 @@ export async function readDeployment(receipt, { asset, built, read, fetchImpl = 
       if (file === "news.json") assert.equal(hash(data), news.archiveSha256, "Archive differs from receipt");
       if (type === "text/html") {
         assert.equal(fingerprint(data.toString("utf8")), news.pages[SITE + "/" + path], "Page differs from receipt");
-      } else if (file !== "sitemap.xml") {
+        assert.ok(matchesPage(data, read(file)), "HTML differs from the local build");
+      } else {
         assert.ok(data.equals(read(file)), "File differs from the local build");
       }
       // The two Markdown representations must each equal the built copy.

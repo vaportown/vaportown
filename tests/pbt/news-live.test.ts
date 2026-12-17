@@ -52,6 +52,7 @@ it("checks discovery links and indexing directives in the document head", () => 
     const valid = canonical + rss + md;
     const check = (html: string) => verifyNewsHead(parse("<head>" + html + "</head>"), base);
     check(valid);
+    assert.throws(() => check(valid + '</head><body><meta name="robots" content="noindex">'));
     for (const edit of [rss + md, valid + canonical, canonical + md, canonical + rss, valid.replace(".md", ".html"),
       valid + '<meta name="robots" content="NoIndex,follow">', valid + '<meta name="Googlebot" content="none">']) {
       assert.throws(() => check(edit));

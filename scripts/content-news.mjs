@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked } from "marked";
 import { parse } from "parse5";
+import { SaxesParser } from "saxes";
 import { formatNewsProvenanceNote, NEWS_CORRECTIONS_URL, newsCitations, newsPublicationDates, newsSourceGroups } from "../packages/domain/src/news.ts";
 import { newsFiles } from "./news-files.mjs";
 
@@ -107,12 +108,36 @@ export function verifyNewsSitemap(dataset, sitemap) {
   const expected = [["https://vapor.town/news", dataset.meta.updatedAt], ...dataset.topics.map(topic =>
     ["https://vapor.town/news/" + topic.slug, newsPublicationDates(topic).modified])];
   const news = [];
-  for (const block of sitemap.split("<url>").slice(1)) {
-    const loc = /<loc>([^<]+)<\/loc>/.exec(block)?.[1];
-    if (loc && /^https:\/\/vapor\.town\/news(?:$|[./?#])/.test(loc)) {
-      news.push([loc, /<lastmod>([^<]+)<\/lastmod>/.exec(block)?.[1]]);
+  const parser = new SaxesParser();
+  let depth = 0, row, field;
+  parser.on("doctype", () => assert.fail("News sitemap cannot declare a document type"));
+  parser.on("opentag", ({ name }) => {
+    ++depth;
+    if (depth === 1) assert.equal(name, "urlset", "News sitemap root");
+    if (depth === 2) {
+      assert.equal(name, "url", "News sitemap entry");
+      row = {};
     }
-  }
+    if (depth === 3 && (name === "loc" || name === "lastmod")) {
+      assert.ok(!Object.hasOwn(row, name), "News sitemap repeated " + name);
+      field = name;
+      row[name] = "";
+    }
+    if (depth > 3 && field) assert.fail("News sitemap nested " + field);
+  });
+  const append = value => { if (field) row[field] += value; };
+  parser.on("text", append);
+  parser.on("cdata", append);
+  parser.on("closetag", () => {
+    if (depth === 3) field = undefined;
+    if (depth === 2) {
+      const loc = row.loc?.trim();
+      assert.ok(loc, "News sitemap missing loc");
+      if (/^https:\/\/vapor\.town\/news(?:$|[./?#])/.test(loc)) news.push([loc, row.lastmod?.trim()]);
+    }
+    --depth;
+  });
+  parser.write(sitemap).close();
   assert.deepEqual(news.sort(), expected.sort(), "News sitemap requires canonical pages with their actual revision dates");
 }
 
@@ -124,7 +149,7 @@ export function verifyNewsHead(root, base) {
   assert.deepEqual(targets("canonical"), ["https://vapor.town/" + base], base + " canonical");
   assert.ok(targets("alternate", "application/rss+xml").includes("/news/rss.xml"), base + " RSS alternate");
   assert.deepEqual(targets("alternate", "text/markdown"), ["/" + base + ".md"], base + " Markdown alternate");
-  for (const meta of head.childNodes.filter(node => node.tagName === "meta")) {
+  for (const meta of elements(root, "meta")) {
     if (/^(robots|googlebot|bingbot)$/i.test(attr(meta, "name") ?? "")) {
       assert.doesNotMatch(attr(meta, "content") ?? "", /\b(?:noindex|none)\b/i, base + " blocks indexing");
     }

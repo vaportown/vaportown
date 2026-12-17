@@ -914,8 +914,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Reviewed all five revised briefs against their original documents and the separate wording review. Confirmed the Fly restrictions, Gemini billing example, Skydive quota, OpenRouter denominator, and DeepSeek release. Compared the first production times with deployment records. The 320 px and desktop journey covered bylines, next steps, and bookmarks. Verified 20 articles and the hub against the production receipt for 4451648a. All 89 reads passed, including the HTML, two Markdown formats, bylines, citations, feeds, interactive data, dates, and 21 preview images. Replayed those responses with an incorrect article date, indexing block, stale sitemap and feed, damaged preview, missing Markdown canonical, and a change of revision. Each failed. The Cumulus edit cases check the command and the receipt comparison.",
-    "fingerprint": "1191bd210dc7e7b67dc0b0e42d20c65a4ef39a6ef5b67abfdcb0ef057c0b92d3"
+    "evidence": "Reviewed all five revised briefs against their original documents and the separate wording review. Confirmed the Fly restrictions, Gemini billing example, Skydive quota, OpenRouter denominator, and DeepSeek release. Compared the first production times with deployment records. The 320 px and desktop journey covered bylines, next steps, and bookmarks. Verified 20 articles and the hub against the production receipt for 4451648a. All 89 reads passed, including the HTML, two Markdown formats, bylines, citations, feeds, interactive data, dates, and 21 preview images. A control matched the full build, allowing the edge analytics script. Fourteen damaged replays failed, including changes to link destinations, article dates, indexing directives, module scripts, sitemap XML, feeds, previews, the Markdown canonical, and the live revision. The Cumulus edit cases check the command and the receipt comparison.",
+    "fingerprint": "ac781d80ee7981dabe6a6ab2c993c3bf2a596d74d8d2b901e3411dd9aa3c1fef"
   },
   "plans.auth": {
     "assessment": "supported",

@@ -170,7 +170,7 @@ For a published edition, set `run` to the numeric ID of the successful Productio
 ```
 
 <!-- watch[news.provenance] -->
-The verifier checks the live revision before and after reading the News pages, feeds, sitemap, interactive archive, previews, and both Markdown responses. It sends no submissions. Keep the successful result with the private reporting evidence. If two revisions overlap, let the rollout finish, confirm the deployed revision, and verify again. Record unresolved differences in the checkpoint. Never republish to retry verification.
+The verifier checks the live revision before and after reading the News pages, feeds, sitemap, interactive archive, previews, and both Markdown responses. It compares the files with the build and allows one Cloudflare analytics script at the end of an HTML page. It sends no submissions. Keep the successful result with the private reporting evidence. If two revisions overlap, let the rollout finish, confirm the deployed revision, and verify again. Record unresolved differences in the checkpoint. Never republish to retry verification.
 
 ### Close every pass
 

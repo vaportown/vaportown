@@ -12,8 +12,24 @@ const sha = "e".repeat(40);
 const health = { status: "ok", service: "vaportown", commitSha: sha, auth: { mode: "live", emailBindingReady: true } };
 const asset = "assets/news.generated-r_39-w.json";
 const archive = JSON.stringify({ topics: [{ slug: "story" }] });
+const script = '<script type="module" src="/assets/main.js"></script>';
+const beacon = '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v1" ' +
+  'integrity="sha512-' + "A".repeat(86) + '==" data-cf-beacon=\'{"version":"1"}\' crossorigin="anonymous"></script>';
+const pageHtml = (name: string) => "<html><body><h1>" + name + '</h1><a href="/news/story">Story</a>' +
+  '<a href="https://example.org/source">Source</a>' + script + "</body></html>";
+const edits: Record<string, (html: string) => string> = {
+  link: html => html.replace('href="/news/story"', 'href="/news/missing"'),
+  citation: html => html.replace("example.org/source", "example.org/missing"),
+  module: html => html.replace(script, ""),
+  indexing: html => html.replace("</body>", '<meta name="robots" content="noindex"></body>'),
+  analytics: html => html.replace("</body>", beacon + "\n</body>"),
+  second: html => html.replace("</body>", beacon + beacon + "</body>"),
+  handler: html => html.replace("</body>", beacon.replace("<script ", '<script onload="alert(1)" ') + "</body>"),
+  origin: html => html.replace("</body>", beacon.replace("insights.com/", "insights.com.example.org/") + "</body>"),
+  inline: html => html.replace("</body>", beacon.replace("</script>", "alert(1)</script>") + "</body>"),
+};
 const file = (name: string) => Buffer.from(
-  name === "news.json" || name === asset ? archive : name.endsWith(".html") ? "<h1>" + name + "</h1>" : name);
+  name === "news.json" || name === asset ? archive : name.endsWith(".html") ? pageHtml(name) : name);
 const built = {
   archiveSha256: createHash("sha256").update(archive).digest("hex"),
   pages: Object.fromEntries(["news", "news/story"].map(path =>
@@ -61,6 +77,9 @@ function run(fault = "", seed = 0) {
         if (fault === "network") throw new Error("offline");
       }
       if (fault === "cache" && path === "sitemap.xml") headers.delete("cache-control");
+      if (type === "text/html" && edits[fault] && path === (fault === "link" ? "news" : "news/story")) {
+        return new Response(edits[fault]!(pageHtml(name)), { headers });
+      }
       return new Response(fault === key ? "previous edition" : file(name), { headers });
     } finally {
       active--;
@@ -81,12 +100,23 @@ it("rejects a different release before making any requests", async () => {
   assert.deepEqual(calls, []);
 });
 
+it("rejects changes that keep the same text and permits only the edge analytics script", async () => {
+  const original = pageHtml("news/story/index.html");
+  for (const [fault, edit] of Object.entries(edits)) {
+    assert.equal(fingerprint(edit(original)), fingerprint(original), fault);
+    const { verify, check } = run(fault);
+    if (fault === "analytics") await verify();
+    else await assert.rejects(verify(), fault);
+    check();
+  }
+});
+
 it("refuses a mixed deployment, drains active requests and allows an independent recheck", async () => {
   const faults = [
     "revision-1", "revision-2", "network", "mime", "redirect", "canonical", "vary", "robots", "cache",
     "news.json application/json", asset + " application/json", "news/rss.xml application/rss+xml",
     "news/feed.xml application/rss+xml", "news text/html", "news/story text/html",
-    "news/story.md text/markdown", "news/story text/markdown", "og/news-story.png image/png",
+    "news/story.md text/markdown", "news/story text/markdown", "og/news-story.png image/png", "sitemap.xml application/xml",
   ];
   for (const seed of parseSeeds(8)) {
     for (const fault of faults) {
