@@ -872,8 +872,8 @@
   "news.provenance": {
     "assessment": "supported",
     "date": "2026-12-17",
-    "evidence": "Compared the source titles, links, review dates, and credits on both sides of 25610787. Inline marks preserve the source text. The News integrity check passed for 17 topics. The archive, JSON and RSS tests passed, including the second RSS address. Replayed read-vapor-news on narrow and wide views with and without scripts. Verified the Antigravity source link inherits the title size and the publisher line retains its own type.",
-    "fingerprint": "538688922a31637aba36a905a6bfc5acccfcfbc3e87e61efdccf2621f7a5d776"
+    "evidence": "Compared the Redis signing-key rotation, Gemini Live Duplex 1 and Windows Legacy BIOS briefs with eight primary documents and three separate discussion links. An independent story reviewer checked the final wording and a second reviewer confirmed both normalized Redis documentation URLs redirect to the reviewed originals. Checked all 20 built briefs for matching HTML and Markdown headlines, source titles and URLs, reviewer and date, and NewsArticle primary citations. Verified the interactive archive, JSON, Markdown and both RSS addresses against the same source. Replaced an APT documentation href in a disposable copy and confirmed the verifier rejected it.",
+    "fingerprint": "f04d3b89df747245e7b09989212d2e7e9c0f1c7dd0d1bda0d7fd1c395acfd2c2"
   },
   "news.schedule": {
     "assessment": "supported",

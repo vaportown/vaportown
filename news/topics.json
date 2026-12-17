@@ -4,9 +4,344 @@
     "title": "Vapor News",
     "subtitle": "Reporting on AI tools, open source and the systems that run them.",
     "methodNote": "We follow TBPN, Hacker News and X for leads. We check the original documents, link them beside each story and separate them from discussion. We publish when there’s something new to report.",
-    "updatedAt": "2026-12-16T01:43:54.483Z"
+    "updatedAt": "2026-12-17T04:42:03.107Z"
   },
   "topics": [
+    {
+      "slug": "redis-linux-package-signing-key-rotation",
+      "title": "Redis replaces its compromised Linux package signing key",
+      "dek": "APT and RPM repositories on packages.redis.io use separate signing keys. Remove the compromised key before your next update.",
+      "seoDescription": "Redis revoked its compromised Linux package signing key after a December 14 GitHub Actions breach. Replace the APT or RPM key before updating.",
+      "directAnswer": "If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).",
+      "sourceIds": [
+        "incident",
+        "apt",
+        "rpm"
+      ],
+      "targetQuery": "redis packages.redis.io signing key replacement",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Redis",
+      "entities": [
+        "Redis",
+        "Redis Open Source",
+        "GitHub Actions",
+        "AWS KMS",
+        "Redis Cloud Terraform provider"
+      ],
+      "sections": [
+        {
+          "id": "replace-the-revoked-key",
+          "heading": "What to replace on APT and RPM hosts",
+          "paragraphs": [
+            "Redis marked the key from `packages.redis.io/gpg` (Key ID `5F4349D6BF53AA0C`) compromised and revoked. It re-signed APT metadata and RPM packages in AWS KMS, keeping private keys outside GitHub Actions. Removing the old key does not stop Redis.",
+            "On Debian and Ubuntu, remove keyrings holding the old key, or run `sudo apt-key del 5F4349D6BF53AA0C` if it is in `/etc/apt/trusted.gpg`. Switch scripts and Dockerfiles to `packages.redis.io/keys/deb` and verify the fingerprint.",
+            "On Rocky Linux and AlmaLinux, remove `gpg-pubkey-bf53aa0c` and import `packages.redis.io/keys/rpm`. Update the repository `gpgkey` URL and verify the RPM fingerprint."
+          ],
+          "sourceIds": [
+            "incident",
+            "apt",
+            "rpm"
+          ]
+        },
+        {
+          "id": "what-the-intrusion-exposed",
+          "heading": "What the intrusion exposed",
+          "paragraphs": [
+            "Redis reported an attacker accessed a test-results service on December 13 and read stored credentials. On December 14, the attacker used compromised GitHub tokens to add malicious workflows to internal and nine public repositories, including Redis Search, RedisJSON, and Redis Time Series.",
+            "Redis revoked the tokens, replaced three GitHub App keys, and disabled GitHub Actions across 208 repositories. The attacker took 8.4 MB of backups from 26 entry-level Redis databases purchased via third-party services in Redis-managed storage. Redis contacted affected owners and said no other tier was affected.",
+            "Redis said official client libraries were unaffected, and Redis Software storage logs showed attacker reads without writes. Docker Hub logs for `redis` and `redislabs` through December 15 at 04:55 UTC showed no confirmed attacker activity."
+          ],
+          "sourceIds": [
+            "incident"
+          ]
+        }
+      ],
+      "limits": "Verification of Redis Cloud Terraform provider 2.21.0 against source and build records is pending, though no malicious workflow reached its repo. Reviews also cover temporary branches, cloud keys, AI credentials, and the `jsonpath_rs` crates.io token.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "incident",
+          "title": "Security Incident: Update on Redis development systems and software releases",
+          "url": "https://redis.io/blog/security-incident-redis-development-systems-122026",
+          "publisher": "Redis",
+          "channel": "primary",
+          "kind": "report",
+          "publishedAt": "2026-12-16"
+        },
+        {
+          "id": "apt",
+          "title": "Install Redis Open Source using APT",
+          "url": "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/apt",
+          "publisher": "Redis",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "rpm",
+          "title": "Install Redis Open Source using RPM",
+          "url": "https://redis.io/docs/latest/operate/oss_and_stack/install/install-stack/rpm",
+          "publisher": "Redis",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50923985",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-16"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Antigravity agent",
+        "sourceCheckedAt": "2026-12-17"
+      }
+    },
+    {
+      "slug": "gemini-live-duplex-session-billing",
+      "title": "Gemini Live Duplex 1 bills open sessions even during silence",
+      "dek": "Google also shipped Gemini Live 1 at token rates. Teams moving from Gemini 4 Live should check history seeding and inline media rules.",
+      "seoDescription": "Google launched Gemini Live 1 and Gemini Live Duplex 1. Compare per-second silence billing, token caching, transport rules, and Gemini 4 Live migration limits.",
+      "directAnswer": "Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16 on Free and Paid tiers. Duplex 1 streams simultaneous audio and video on v1beta, and paid sessions bill per second from connect to disconnect even during silence.",
+      "sourceIds": [
+        "release",
+        "duplex",
+        "live"
+      ],
+      "targetQuery": "gemini live 1 gemini live duplex 1 pricing api",
+      "pillar": "generative-media-3d",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Gemini Live 1",
+      "entities": [
+        "Gemini Live 1",
+        "Gemini Live Duplex 1",
+        "Gemini 4 Live",
+        "Google",
+        "Live Interactions API"
+      ],
+      "sections": [
+        {
+          "id": "duplex-billing-and-keepalive",
+          "heading": "Two meters and a WebSocket keepalive on Duplex 1",
+          "paragraphs": [
+            "Gemini Live Duplex 1 (`gemini-live-duplex-1`) listens, watches 1 FPS video, and speaks on one timeline without turn pauses. Background reasoning and function calls bill separately at $1.50 per million input tokens, $7.50 output, and $0.075 implicitly cached input. Until Google ships its planned $0.02 per minute standby rate, open paid sessions bill at full session rates during silence.",
+            "WebRTC sessions ending with no conversation incur a 15-second minimum per interaction, while WebSocket sessions bill exact whole seconds. Over direct WebSockets, clients must stream zero-PCM silence chunks every 100 ms to 500 ms to avoid stalling or triggering the 60-second idle timeout."
+          ],
+          "sourceIds": [
+            "duplex",
+            "release"
+          ]
+        },
+        {
+          "id": "upgrading-from-gemini-4-live",
+          "heading": "Upgrading production voice agents to Gemini Live 1",
+          "paragraphs": [
+            "Gemini Live 1 (`gemini-live-1`) keeps Gemini 4 Live’s paid token rates across over 2,000 preset voices, including $3.00 per million audio input tokens and $12.00 audio output. Implicit caching adds a 95% discount on repeated input tokens. Apps on `BidiGenerateContent` WebSockets and partner integrations can upgrade by changing the model name.",
+            "Two migration catches apply: media must be sent inline rather than by File API URI, and `BidiGenerateContent` omits `setup.history_config` and model-turn history seeding. Teams needing that seeding can use create-time silent input on the Live Interactions API or stay on `gemini-4-live`, which has no announced shutdown date."
+          ],
+          "sourceIds": [
+            "live",
+            "release"
+          ]
+        }
+      ],
+      "evidenceTable": {
+        "caption": "Gemini Live 1 and Gemini Live Duplex 1",
+        "headers": [
+          "Detail",
+          "Gemini Live 1",
+          "Gemini Live Duplex 1"
+        ],
+        "rows": [
+          [
+            "Release stage",
+            "Stable, rolling out in Gemini app",
+            "v1beta only"
+          ],
+          [
+            "API transport",
+            "Live Interactions and Bidi WebSocket",
+            "Live Interactions only"
+          ],
+          [
+            "Languages",
+            "70+ languages",
+            "Optimized for English"
+          ],
+          [
+            "Paid billing",
+            "Per token, 95% cache discount",
+            "$0.09/min audio ($0.105 with video) plus thinking tokens"
+          ],
+          [
+            "Session timeout",
+            "1 hour disconnected",
+            "60 seconds idle or detached"
+          ]
+        ],
+        "sourceIds": [
+          "duplex",
+          "live",
+          "release"
+        ]
+      },
+      "limits": "Live Interactions sessions require setting `store` to false on both models, disabling cross-session persistence. Google advises against using Duplex 1 in always-on apps because continuous capture can record bystanders, and says voice quality outside English may vary.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "release",
+          "title": "Gemini Live 1 and Gemini Live Duplex 1",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1",
+          "publisher": "Google",
+          "channel": "primary",
+          "kind": "release",
+          "publishedAt": "2026-12-16"
+        },
+        {
+          "id": "duplex",
+          "title": "Gemini Live Duplex 1 documentation",
+          "url": "https://aistudio.google.com/docs/models/gemini-live-duplex-1.md",
+          "publisher": "Google AI Studio",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "live",
+          "title": "Gemini Live 1 documentation",
+          "url": "https://aistudio.google.com/docs/models/gemini-live-1.md",
+          "publisher": "Google AI Studio",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50925298",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-16"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Antigravity agent",
+        "sourceCheckedAt": "2026-12-17"
+      }
+    },
+    {
+      "slug": "windows-legacy-bios-boot-removal",
+      "title": "Future Windows releases remove Legacy BIOS boot code",
+      "dek": "Windows Insider Preview builds go UEFI-only in January 2027. Generation 1 VMs and Legacy BIOS installs cannot upgrade, while supported releases keep updates.",
+      "seoDescription": "Microsoft will drop Legacy BIOS boot code starting with January 2027 Insider builds. Check affected PCs, Hyper-V and Azure Generation 1 VMs, and support rules.",
+      "directAnswer": "Starting with January 2027 Insider Preview builds, future Windows 11 and Windows Server releases will require UEFI firmware. Microsoft is removing Legacy BIOS boot components, blocking upgrades and clean installs on Legacy BIOS machines and Generation 1 virtual machines.",
+      "sourceIds": [
+        "kb"
+      ],
+      "targetQuery": "windows legacy bios boot removal kb5143468",
+      "pillar": "systems-and-verification",
+      "isSerendipity": false,
+      "publishedAt": "2026-12-16",
+      "updatedAt": "2026-12-16",
+      "readingMinutes": 2,
+      "channels": [
+        "hacker-news"
+      ],
+      "primaryEntity": "Windows",
+      "entities": [
+        "Windows 11",
+        "Windows Server",
+        "Microsoft",
+        "UEFI",
+        "Hyper-V",
+        "Azure"
+      ],
+      "sections": [
+        {
+          "id": "what-stops-installing",
+          "heading": "What stops installing and how to check",
+          "paragraphs": [
+            "Microsoft published the deprecation notice on December 12. Future Windows Setup media stops on Legacy BIOS systems with an error stating that the PC must use UEFI firmware. The cutoff affects Legacy BIOS hardware, Hyper-V and Azure Generation 1 virtual machines, and PXE or imaging templates targeting BIOS boot.",
+            "Check a Windows PC in `msinfo32` under BIOS Mode, or run `Get-VM | Select-Object Name, Generation` on a Hyper-V host. On Azure, check VM generation in the portal. Azure requires Trusted launch for Gen1-to-Gen2 upgrades, prior MBR-to-GPT disk conversion on Windows, and a backup because VMs cannot roll back to Generation 1."
+          ],
+          "sourceIds": [
+            "kb",
+            "azure"
+          ]
+        },
+        {
+          "id": "supported-versions-keep-working",
+          "heading": "Supported versions and Hyper-V hosts keep working",
+          "paragraphs": [
+            "Supported releases are unaffected, including Windows 11 versions 24H2 through 26H2 and Windows Server 2019, 2022, and 2025. They will continue running on Legacy BIOS devices and receiving security and quality updates, including Legacy BIOS boot fixes, under Microsoft’s published lifecycles.",
+            "Hyper-V will also keep running Generation 1 virtual machines with supported Windows releases, even on hosts upgraded to a future Windows version. Only the new Windows releases require a Generation 2 UEFI virtual machine."
+          ],
+          "sourceIds": [
+            "kb"
+          ]
+        }
+      ],
+      "limits": "Microsoft has not announced release dates for the next Windows 11 or Windows Server versions. Its planned additional guidance and tooling for converting Legacy BIOS installations to UEFI are unpublished.",
+      "faqs": [],
+      "sources": [
+        {
+          "id": "kb",
+          "title": "Legacy BIOS boot support removal from future Windows releases",
+          "url": "https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/12/kb5143468-legacy-bios-boot-support-removal-from-future-windows-releases",
+          "publisher": "Microsoft Support",
+          "channel": "primary",
+          "kind": "documentation",
+          "publishedAt": "2026-12-12"
+        },
+        {
+          "id": "azure",
+          "title": "Upgrade existing Azure Gen1 VMs to Gen2 (Trusted launch)",
+          "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/trusted-launch-existing-vm-gen-1",
+          "publisher": "Microsoft Learn",
+          "channel": "primary",
+          "kind": "documentation"
+        },
+        {
+          "id": "hn",
+          "title": "Reader discussion",
+          "url": "https://news.ycombinator.com/item?id=50917281",
+          "publisher": "Hacker News",
+          "channel": "hacker-news",
+          "kind": "discussion",
+          "publishedAt": "2026-12-16"
+        }
+      ],
+      "relatedLinks": [],
+      "review": {
+        "author": "Vapor News",
+        "draftedBy": "Gemini 4 Neon",
+        "reviewerType": "AI review",
+        "reviewer": "an independent Antigravity agent",
+        "sourceCheckedAt": "2026-12-17"
+      }
+    },
     {
       "slug": "hcp-terraform-auto-apply-after-outage",
       "title": "HCP Terraform is back with auto-apply off",

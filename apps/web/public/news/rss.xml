@@ -6,7 +6,31 @@
     <atom:link href="https://vapor.town/news/rss.xml" rel="self" type="application/rss+xml" />
     <description>Reporting on AI tools, open source and the systems that run them.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 01:43:54 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 04:42:03 GMT</lastBuildDate>
+    <item>
+      <title>Redis replaces its compromised Linux package signing key</title>
+      <link>https://vapor.town/news/redis-linux-package-signing-key-rotation</link>
+      <guid isPermaLink="true">https://vapor.town/news/redis-linux-package-signing-key-rotation</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>systems-and-verification</category>
+      <description>If you install Redis Open Source from packages.redis.io, remove its compromised signing key before your next update. On December 16, Redis replaced it with separate APT and RPM keys signing through AWS Key Management Service (AWS KMS).</description>
+    </item>
+    <item>
+      <title>Gemini Live Duplex 1 bills open sessions even during silence</title>
+      <link>https://vapor.town/news/gemini-live-duplex-session-billing</link>
+      <guid isPermaLink="true">https://vapor.town/news/gemini-live-duplex-session-billing</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>generative-media-3d</category>
+      <description>Google released Gemini Live 1 and Gemini Live Duplex 1 on December 16 on Free and Paid tiers. Duplex 1 streams simultaneous audio and video on v1beta, and paid sessions bill per second from connect to disconnect even during silence.</description>
+    </item>
+    <item>
+      <title>Future Windows releases remove Legacy BIOS boot code</title>
+      <link>https://vapor.town/news/windows-legacy-bios-boot-removal</link>
+      <guid isPermaLink="true">https://vapor.town/news/windows-legacy-bios-boot-removal</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>systems-and-verification</category>
+      <description>Starting with January 2027 Insider Preview builds, future Windows 11 and Windows Server releases will require UEFI firmware. Microsoft is removing Legacy BIOS boot components, blocking upgrades and clean installs on Legacy BIOS machines and Generation 1 virtual machines.</description>
+    </item>
     <item>
       <title>HCP Terraform is back with auto-apply off</title>
       <link>https://vapor.town/news/hcp-terraform-auto-apply-after-outage</link>
