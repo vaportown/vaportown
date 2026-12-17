@@ -59,6 +59,30 @@ it("rechecks just the stalled view in a fresh process and reports both browser r
   }
 });
 
+it("checks both light and dark inspections when the same viewport stalls in each theme", () => {
+  const first = attempt(reports(clean.map((look, i) => i < 2 ? timeout(i) : look)));
+  const one = attempt(reports([clean[0]], true)), two = attempt(reports([clean[1]], true));
+  const pass = simulate(first, one, two);
+  assert.equal(pass.status, 0);
+  assert.deepEqual(pass.calls.slice(1).map(call => call.slice(-3)), [
+    ["--at", "phone", "home"], ["--at", "phone.dark", "home"],
+  ]);
+  const again = simulate(first, attempt(reports([timeout(0)])));
+  assert.equal(again.status, 1);
+  assert.equal(again.calls.length, 2);
+  const incomplete = simulate(first, one, attempt(reports([timeout(1)])));
+  assert.equal(incomplete.status, 1);
+  assert.equal(incomplete.calls.length, 3);
+  const stolen = simulate(first, one, one);
+  assert.equal(stolen.status, 1);
+  for (const indexes of [[0, 2], [0, 3], [0, 1, 2]]) {
+    const stalled = attempt(reports(clean.map((look, i) => indexes.includes(i) ? timeout(i) : look)));
+    const result = simulate(stalled);
+    assert.equal(result.status, 1);
+    assert.equal(result.calls.length, 1);
+  }
+});
+
 it("preserves the original failures and never retries another check or a partial batch", () => {
   const good = simulate(attempt(reports(clean, true)));
   assert.equal(good.status, 0);

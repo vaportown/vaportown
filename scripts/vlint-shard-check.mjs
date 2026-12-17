@@ -74,17 +74,25 @@ export function checkBatch({ states, jobs, url }, run = spawnSync, log = console
   if (!first) return 1;
   const failures = first.looks.filter(look => look.findings.length);
   if (first.ok) return failures.length ? 1 : 0;
-  if (first.live || failures.length !== 1) return 1;
-  const [failed] = failures;
-  if (!isDeepStrictEqual(failed.findings, [inspectionTimeout]) || failed.fullPicture !== null ||
-      !Number.isFinite(failed.ms) || failed.ms < 63000) return 1;
-  const { state, view } = failed;
-  log(`::warning::vlint could not finish inspecting ${state} at ${view}. Retrying that view once in a fresh browser.`);
-  const retry = check([failed], "1", ["--at", view, state]);
-  if (!retry?.ok || retry.live || retry.looks[0].findings.length) return 1;
-  if (retry.looks[0].url !== failed.url || !isDeepStrictEqual(retry.receipt, first.receipt)) {
-    log("The vlint retry used a different page or browser.");
-    return 1;
+  if (first.live || !failures.length || failures.length > 2) return 1;
+  if (failures.length === 2) {
+    // The two phone themes share one viewport. A stall across pages or
+    // viewport sizes needs investigation, even if the message is identical.
+    const [a, b] = failures;
+    if (a.state !== b.state || a.url !== b.url || !isDeepStrictEqual(a.viewport, b.viewport) ||
+        !isDeepStrictEqual([a.view, b.view].sort(), ["phone", "phone.dark"])) return 1;
+  }
+  if (failures.some(look => !isDeepStrictEqual(look.findings, [inspectionTimeout]) ||
+      look.fullPicture !== null || !Number.isFinite(look.ms) || look.ms < 63000)) return 1;
+  for (const failed of failures) {
+    const { state, view } = failed;
+    log(`::warning::vlint could not finish inspecting ${state} at ${view}. Retrying that view once in a fresh browser.`);
+    const retry = check([failed], "1", ["--at", view, state]);
+    if (!retry?.ok || retry.live || retry.looks[0].findings.length) return 1;
+    if (retry.looks[0].url !== failed.url || !isDeepStrictEqual(retry.receipt, first.receipt)) {
+      log("The vlint retry used a different page or browser.");
+      return 1;
+    }
   }
   return 0;
 }
