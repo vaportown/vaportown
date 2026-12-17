@@ -12,6 +12,8 @@ import { router } from "./router";
 import "./styles/vapor.css";
 import "@vaportown/ui/styles.css";
 import "./styles/superlogical.css";
+// Section links also work before the News route loads or with scripts off.
+import "./styles/news-bookmarks.css";
 
 installCanvasRoundRectPolyfill();
 installObservability();

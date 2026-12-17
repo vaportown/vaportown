@@ -1881,8 +1881,8 @@
           "image": "10-retry-bookmark.png"
         },
         {
-          "action": "Follow the same section link with JavaScript disabled.",
-          "expect": "The static story opens at the same heading with the first paragraph in view.",
+          "action": "Follow the same section link with JavaScript disabled. Let the reading font load after the jump.",
+          "expect": "The heading stays in view when the text above it changes height.",
           "image": "11-static-bookmark.png"
         }
       ],
@@ -1896,6 +1896,7 @@
         "apps/web/src/components/MarkdownView.tsx",
         "apps/web/src/lib/news-bookmarks.ts",
         "apps/web/src/styles/news.css",
+        "apps/web/src/styles/news-bookmarks.css",
         "news/topics.json",
         "packages/domain/src/news.ts",
         "scripts/news-journey.mjs"
